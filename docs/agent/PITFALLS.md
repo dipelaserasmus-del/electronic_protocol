@@ -47,6 +47,9 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   time UTC is still the day before.
 - **A timing flake under load**: the R1i section drag test failed once in a full run and passed alone; rerun before
   digging.
+- **Livewire round-trips in browser tests**: after a click that calls the server (e.g. «Καθαρισμός»), wait for its
+  visible result before the next input, or the reply overwrites what was typed or chosen meanwhile (K01: the X02
+  history test chose «login», the clear's reply reset it).
 - **The test factory** writes protocols without a folder and attachments; checks that count «pending» or «without
   attachment» see them: give test protocols a folder and an ΑΔΑ row when that matters (`IntegrityChecksTest::book()`).
 - **Tests run without Vite** (no `/build/` links in test HTML).
