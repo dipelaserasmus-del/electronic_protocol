@@ -1,6 +1,6 @@
 # Moving to the new version (XAMPP → Docker on the same Windows 11 PC)
 
-Last update: 2026-11-28 17:23 (P01)
+Last update: 2026-11-28 22:16 (P01; review: the rehearsal reset, files emptied before the import)
 
 The step-by-step move of the production server from the old version (XAMPP: Apache, PHP 8.1, MariaDB 10.4) to the
 new one (Docker Desktop: nginx, PHP 8.5, MySQL 8.4), on the **same Windows 11 PC**. Every step has been rehearsed by
@@ -57,9 +57,14 @@ step says *PowerShell* or *the browser*.
 ## 2. A rehearsal on the server, next to the old version
 
 Do §3–§6 once **with `APP_PORT=8090`** while XAMPP keeps working on port 80: the new version opens at
-`http://localhost:8090` with a copy of today's data, and nobody is disturbed. Check it (§6), then, on the day of the
-move, start again from §5 with a fresh export (`docker compose down -v` first empties the rehearsal's database; the
-files are copied again).
+`http://localhost:8090` with a copy of today's data, and nobody is disturbed. Check it (§6). On the day of the move,
+start again from a clean new version:
+```bash
+docker compose down -v      # removes the containers and the rehearsal's database (never the old one)
+docker compose up -d        # the containers again, with an empty database
+rm -rf local-data/server-files
+```
+then §5 with a fresh export and a fresh copy of the files (§5.4 also empties the files the rehearsal put in place).
 
 ## 3. The `.env`
 
@@ -120,8 +125,12 @@ The first start builds the image (10–20 minutes: Ubuntu, PHP, the pages' style
    `migrate` brings the old tables to the new version: Greek and emoji everywhere (utf8mb4), long subjects, the
    assignments table, real dates (old impossible dates are kept aside in `legacy_invalid_dates`), the trash, the
    history, the checks. Nothing is deleted.
-4. **The files into place, by the database** (only reads `local-data/server-files`; it says what it could not find):
+4. **The files into place, by the database** (only reads `local-data/server-files`; it says what it could not find).
+   The first command empties the new version's own `arxeio` and `trash` (only what a rehearsal put there: the import
+   keeps a file that is already in place, so a file changed on the old server since then would stay old). Only during
+   the move, never once people work on the new version.
    ```bash
+   docker compose exec app rm -rf storage/app/arxeio storage/app/trash
    docker compose exec app php artisan attachments:import local-data/server-files --apply
    docker compose exec app php artisan attachments:fill-metadata
    docker compose exec app php artisan folders:glossary --apply
