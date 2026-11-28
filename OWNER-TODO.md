@@ -1,6 +1,6 @@
 # Your to-do list
 
-Kept up to date by Claude after every task. Most important first. Last update: 2026-11-28 16:50 (V02 the versions report shows the release; Z03 final security review: 11 findings fixed; Z02 sign-in limits, secure cookies, security headers; Z01d real dates inside the app, the old code removal complete; Z01c the old form's save and autocomplete removed; Z01b the sign-in pages in the new look, the old layout gone; Z01a old code nothing used removed, Z01 in four parts; X02 Ιστορικό ενεργειών: who changed what, per protocol too; X01 the log of who changed what is recorded, shown with X02; A06 Έλεγχοι: without an attachment, the checks complete; A05 Έλεγχοι: possible duplicates; A04 Έλεγχοι: pending protocols; A03 Έλεγχοι: dates out of order; B03d date reset closed: you have not met it again; A01 Έλεγχοι πρωτοκόλλου: the last 30 days' checks, missing numbers with their neighbours; milestone M1: the state before Batch 10 recorded, tag `milestone-M1-batch-9.7`; Batch 10 started; Batch 9.7 done: summary written; R2v receipt for paper; R6m Ρυθμίσεις as you planned them, every setting checked (docs/SETTINGS.md); V01b versions report: what each component does, what Batch 10 should change; R1q form: buttons, TAB order, «ΝΕΟ» files; R2u list: 👁 first, head blends in; R2t list head fixed; R4q e-mail files previewed; 👁 in the list; R5y inbox: saved e-mail tinted and followed; R4p stamp see-through or opaque per file; R1p keyword suggestions in the form; R4o stamp on pictures; R4n stamp place per file; R5x inbox: a registered e-mail marked green; F10 image: apt fallback; V01 versions report: old, current and newest versions, flagged; R5w inbox: back to the top; R4m old server never stamped; N06 Symfony security updates; R2s printed book for paper; R5v inbox order per user, range once; R1o time left in days, hours, minutes; R3k no «Νέο» for readers; R6l related numbers to existing protocols; R2r e-mail file last, by its date; R2q Από / Προς tooltip on lines; R6k logs: export, masked by default; R6j logs: Σήμερα; R2p ΑΔΑ pill in the list; R2o «Χωρίς φάκελο» in full; R4l shorter trash notice; R1n fix: «leave page?» when saving; R1m ΑΔΑ-only attachment row; R1l the form shows a refused save; R6i folder rules to existing protocols; R6h fix: saving folder Φ12; R6g folders: sort, a code shows its protocols; R6f Ρυθμίσεις as GitHub's, approved; R5u the inbox look only in the inbox's menu; R2n no folder flagged in the list; R5t stamp the files after registering; R4k the stamp's number and date on white; R5s a folder for every e-mail; R5r a refused Καταχώριση is seen; R4j grey 👁 where there is no preview; R2m list header, ↻ in the top bar, ↑ to the top; R5q inbox look per user, with «Καμία»; R4i the stamp for everyone, designer for administrators; R3j − / + for the narrow page; Batch 9.6 done: direct links, search by when / who, rename, preview, stamp, protocol trash, envelopes, notepad, logs; Batch 9.5 summary written; before: D07–D11 your folder list and real copy, the inbox, the list). Times are Greek time.
+Kept up to date by Claude after every task. Most important first. Last update: 2026-11-28 17:23 (P01 the guide for the move: docs/DEPLOYMENT.md; V02 the versions report shows the release; Z03 final security review: 11 findings fixed; Z02 sign-in limits, secure cookies, security headers; Z01d real dates inside the app, the old code removal complete; Z01c the old form's save and autocomplete removed; Z01b the sign-in pages in the new look, the old layout gone; Z01a old code nothing used removed, Z01 in four parts; X02 Ιστορικό ενεργειών: who changed what, per protocol too; X01 the log of who changed what is recorded, shown with X02; A06 Έλεγχοι: without an attachment, the checks complete; A05 Έλεγχοι: possible duplicates; A04 Έλεγχοι: pending protocols; A03 Έλεγχοι: dates out of order; B03d date reset closed: you have not met it again; A01 Έλεγχοι πρωτοκόλλου: the last 30 days' checks, missing numbers with their neighbours; milestone M1: the state before Batch 10 recorded, tag `milestone-M1-batch-9.7`; Batch 10 started; Batch 9.7 done: summary written; R2v receipt for paper; R6m Ρυθμίσεις as you planned them, every setting checked (docs/SETTINGS.md); V01b versions report: what each component does, what Batch 10 should change; R1q form: buttons, TAB order, «ΝΕΟ» files; R2u list: 👁 first, head blends in; R2t list head fixed; R4q e-mail files previewed; 👁 in the list; R5y inbox: saved e-mail tinted and followed; R4p stamp see-through or opaque per file; R1p keyword suggestions in the form; R4o stamp on pictures; R4n stamp place per file; R5x inbox: a registered e-mail marked green; F10 image: apt fallback; V01 versions report: old, current and newest versions, flagged; R5w inbox: back to the top; R4m old server never stamped; N06 Symfony security updates; R2s printed book for paper; R5v inbox order per user, range once; R1o time left in days, hours, minutes; R3k no «Νέο» for readers; R6l related numbers to existing protocols; R2r e-mail file last, by its date; R2q Από / Προς tooltip on lines; R6k logs: export, masked by default; R6j logs: Σήμερα; R2p ΑΔΑ pill in the list; R2o «Χωρίς φάκελο» in full; R4l shorter trash notice; R1n fix: «leave page?» when saving; R1m ΑΔΑ-only attachment row; R1l the form shows a refused save; R6i folder rules to existing protocols; R6h fix: saving folder Φ12; R6g folders: sort, a code shows its protocols; R6f Ρυθμίσεις as GitHub's, approved; R5u the inbox look only in the inbox's menu; R2n no folder flagged in the list; R5t stamp the files after registering; R4k the stamp's number and date on white; R5s a folder for every e-mail; R5r a refused Καταχώριση is seen; R4j grey 👁 where there is no preview; R2m list header, ↻ in the top bar, ↑ to the top; R5q inbox look per user, with «Καμία»; R4i the stamp for everyone, designer for administrators; R3j − / + for the narrow page; Batch 9.6 done: direct links, search by when / who, rename, preview, stamp, protocol trash, envelopes, notepad, logs; Batch 9.5 summary written; before: D07–D11 your folder list and real copy, the inbox, the list). Times are Greek time.
 
 ## ▶ Your next message
 **Milestone M1** (2026-11-28): the state before Batch 10 is recorded in
@@ -14,7 +14,7 @@ parts, as you agreed: **Z01a** done (files and code nothing used; nothing to try
 new look (step 124), **Z01c** the old form's save code and **Z01d** real dates inside the app (nothing to try): the old code is
 gone. **Z02** security headers and limits (nothing to try). **Z03** the final security review: 11 findings
 fixed ([report](docs/reports/Z03.md)); one thing for the move: `APP_URL` (below). **V02**: the versions report
-shows the release (step 105: no red rows left).
+shows the release (step 105: no red rows left). **P01**: [the guide for the move](docs/DEPLOYMENT.md).
 
 Batch 9.7 is done ([summary](docs/reports/BATCH-9.7.md)): 48 of your requests of 25–27 November. *Ρυθμίσεις* as you
 planned them in the planner, every setting checked against the code and explained in
@@ -367,36 +367,11 @@ Open *Εισερχόμενα*.
    as it is (my suggestion), or ask for the browser libraries.
 
 ## Final deployment (when all tasks are completed and verified)
-1. I'll write a step-by-step guide for moving the server from XAMPP to Docker Desktop on the same Windows 11 PC:
-   - back up the database, the files and the server's `.env`;
-   - check the attachment file names on the server (`php tools\check-attachment-names.php …`, F08);
-   - load the database: `migrate:adopt-legacy`, then `migrate`. This also converts to utf8mb4, long subjects, the
-     assignments table, real dates and the trash columns;
-   - copy the attachment files into the new app, by the database: `php artisan attachments:import <the old
-     storage\app folder> --apply` (D10; only reads the old folder; the same as *Real data: load* rehearses);
-   - measure the attachments (`php artisan attachments:fill-metadata`, D03);
-   - check the user list for unknown administrators, and that everyone who works with the protocol is *Ενεργός*
-     (inactive users cannot log in, R6a);
-   - press *Διαχείριση → Backup → Νέο αντίγραφο* once and check the file opens (it needs `mysqldump`, which the Docker
-     stack has; the old setting «Διαδρομή του mysqldump» is gone: `MYSQLDUMP_PATH` in `.env` only if needed, R6m);
-   - choose how many days the trash keeps deleted attachments (30 if left empty; the old trash gets these days from
-     the deployment day);
-   - set *Αρ.Πρωτοκόλλου για ξεκίνημα* to the first number to check for missing numbers (R2c);
-   - apply the folder glossary and the Φ.43 → Φ.46 merge: `php artisan folders:glossary --apply` (D07, after the files
-     are copied: it moves them);
-   - load your official stamp: `php artisan stamp:import <the stamp folder>` (R4e);
-   - **old files and the stamp (R4m; you, 2026-11-26: the old server never stamped):** `migrate` marks no file as
-     «stamp inside» when the old setting *putStamp* is off. Check with `php artisan stamp:old`: «PDF όπου η παλιά
-     σφραγίδα αφαιρείται: 0» and, if any file is still counted, run `php artisan stamp:old --none-stamped` (no file is
-     touched). Then every old file follows *Με σφραγίδα* like the new ones;
-   - write the log one file per day: `LOG_CHANNEL=daily` (and `LOG_DAILY_DAYS`, default 14) in `.env` (R6e);
-   - decide how long the history of who changed what is kept: `AUDIT_KEEP_DAYS` in `.env` (empty keeps everything,
-     X01);
-   - leave `SESSION_SECURE_COOKIE` empty in `.env`: over HTTPS the cookies become Secure by themselves, over plain HTTP
-     sign-in keeps working (Z02); `true` only if another server in front does the HTTPS;
-   - **`APP_URL` in `.env` = the address the users type** (e.g. `http://192.168.1.10`): the password-reset e-mails
-     link to it (Z03), and the web server should answer only to that address;
-   - if you applied the Apache rules below in the meantime, remove them before the move.
+1. **The guide is ready: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** (P01): Docker Desktop and the code, **a rehearsal on
+   port 8090 next to the old version** (any day, the office keeps working), the `.env` (`APP_URL` = the address the
+   users type, `LOG_CHANNEL=daily`, `AUDIT_KEEP_DAYS`, the mail accounts), the database and files (the same steps as
+   *Real data: load*), the stamp, the checks in the application, the switch, backups and updates, and the way back
+   (XAMPP is only stopped, never changed). Read it once and tell me what is unclear or different on your server.
 
    The old server's PHP 8.1, Apache 2.4.58 and MariaDB 10.4 are past end of life and miss critical security fixes
    ([VERSIONS.md](docs/reports/VERSIONS.md)): keep it reachable only from the office network until the move.
