@@ -107,33 +107,50 @@ class PreviewTest extends FeatureTestCase
         Storage::put('arxeio/Φ.9/77-20261101_σάρωση.png', ob_get_clean());
         $target = Storage::path('arxeio/Φ.9/77-20261101_σάρωση.png');
 
-        $crafted = $this->docx('Έγγραφο με εικόνα');
-        $file = tempnam(sys_get_temp_dir(), 'docx');
-        file_put_contents($file, $crafted);
-        $zip = new \ZipArchive();
-        $zip->open($file);
-        $doc = $zip->getFromName('word/document.xml');
-        $pict = '<w:p><w:r><w:pict><v:shape xmlns:v="urn:schemas-microsoft-com:vml" style="width:10pt;height:10pt">'
-            .'<v:imagedata r:id="rIdOut"/></v:shape></w:pict></w:r></w:p>';
-        $zip->addFromString('word/document.xml', preg_replace('~(<w:body>)~', '$1'.$pict, $doc, 1));
-        $rels = $zip->getFromName('word/_rels/document.xml.rels');
-        $zip->addFromString('word/_rels/document.xml.rels', str_replace('</Relationships>',
-            '<Relationship Id="rIdOut" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="'.$target.'" TargetMode="External"/></Relationships>', $rels));
-        $zip->close();
-        $crafted = file_get_contents($file);
+        $crafted = $this->withPicture($this->docx('Έγγραφο με εικόνα'),
+            '<Relationship Id="rIdOut" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="'.$target.'" TargetMode="External"/>');
 
-        $this->assertTrue(\App\Support\OfficeImages::hasExternal($file));
-        $plain = tempnam(sys_get_temp_dir(), 'docx');
-        file_put_contents($plain, $this->docx('απλό'));
-        $this->assertFalse(\App\Support\OfficeImages::hasExternal($plain), 'an ordinary docx');
-        @unlink($plain);
-        @unlink($file);
+        // review of Z03: read as XML, not as text; whatever the declared type; ordinary links do not count
+        $image = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image';
+        $link = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink';
+        foreach ([
+            'as written by Word' => [true, '<Relationship Id="rIdOut" Type="'.$image.'" Target="'.$target.'" TargetMode="External"/>'],
+            'spaces around =' => [true, '<Relationship Id="rIdOut" Type="'.$image.'" Target="'.$target.'" TargetMode = "External" />'],
+            'a character reference' => [true, '<Relationship Id="rIdOut" Type="'.$image.'" Target="'.$target.'" TargetMode="Extern&#97;l"/>'],
+            "single quotes" => [true, "<Relationship Id='rIdOut' Type='".$image."' Target='".$target."' TargetMode='External'/>"],
+            'declared as a link, used by the picture' => [true, '<Relationship Id="rIdOut" Type="'.$link.'" Target="'.$target.'" TargetMode="External"/>'],
+            'an ordinary link, no picture uses it' => [false, '<Relationship Id="rIdLink" Type="'.$link.'" Target="https://example.org/" TargetMode="External"/>'],
+        ] as $case => [$expected, $relationship]) {
+            $file = tempnam(sys_get_temp_dir(), 'docx');
+            file_put_contents($file, $this->withPicture($this->docx('x'), $relationship));
+            $this->assertSame($expected, \App\Support\OfficeImages::hasExternal($file), $case);
+            @unlink($file);
+        }
 
         $a = $this->attach('Με εικόνα.docx', $crafted);
         $html = $this->actingAs($this->admin())->get('/preview/'.$a->id)->assertOk()->getContent();
         $this->assertStringContainsString('Έγγραφο με εικόνα', $html, 'the text is still shown');
         $this->assertStringNotContainsString('data:image', $html, 'the server file was not read into the preview');
         $this->assertStringNotContainsString(base64_encode(Storage::get('arxeio/Φ.9/77-20261101_σάρωση.png')), $html);
+    }
+
+    /** A docx with a picture (v:imagedata r:id="rIdOut") and this relationship added to word/document.xml's */
+    private function withPicture(string $docx, string $relationship): string
+    {
+        $file = tempnam(sys_get_temp_dir(), 'docx');
+        file_put_contents($file, $docx);
+        $zip = new \ZipArchive();
+        $zip->open($file);
+        $pict = '<w:p><w:r><w:pict><v:shape xmlns:v="urn:schemas-microsoft-com:vml" style="width:10pt;height:10pt">'
+            .'<v:imagedata r:id="rIdOut"/></v:shape></w:pict></w:r></w:p>';
+        $zip->addFromString('word/document.xml', preg_replace('~(<w:body>)~', '$1'.$pict, $zip->getFromName('word/document.xml'), 1));
+        $zip->addFromString('word/_rels/document.xml.rels', str_replace('</Relationships>', $relationship.'</Relationships>',
+            $zip->getFromName('word/_rels/document.xml.rels')));
+        $zip->close();
+        $out = file_get_contents($file);
+        @unlink($file);
+
+        return $out;
     }
 
     public function test_spreadsheets_show_every_sheet_with_the_stored_values_and_at_most_the_first_rows(): void
