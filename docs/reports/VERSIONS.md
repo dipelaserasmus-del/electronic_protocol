@@ -100,7 +100,7 @@ Only the **login, registration and password-reset pages** still use the old layo
 | [bootstrap-datepicker](#c-bootstrap-datepicker "The original app's calendar pop-up for choosing dates.") | 1.7.0-dev | 1.7.0-dev | 1.10.1 | 🟠 | |
 | [jasny-bootstrap (fileinput)](#c-jasny-bootstrap-fileinput "The original app's file-picker fields for attachments.") | 3.1.3 | 3.1.3 | 4.0.0 | 🟠 | Unmaintained. |
 | [toastr](#c-toastr "The original app's small pop-up notices («Αποθηκεύτηκε», errors) in the corner of the screen.") | 2.1.x | 2.1.x | 2.1.4 (2018) | 🟠 | Unmaintained. |
-| [Bootstrap 3.3.7 CSS from maxcdn in viewEmail.blade.php](#c-bootstrap-3-3-7-css-in-viewemail-blade-php "The stylesheet link inside the HTML copy of an e-mail that the app saves when an inbox e-mail is registered. It only styles that saved copy and runs no script.") | yes | yes | — | 🟠 | Only in the HTML copy saved when an e-mail is registered (no script). |
+| [Bootstrap 3.3.7 CSS from maxcdn in viewEmail.blade.php](#c-bootstrap-3-3-7-css-in-viewemail-blade-php "The stylesheet link inside the HTML copy of an e-mail that the app saves when an inbox e-mail is registered. It only styles that saved copy and runs no script.") | yes | removed | — | 🟢 | Replaced by the copy's own few styles (Z02, 2026-11-28): opening a copy saved from then on asks no outside site. Copies saved before still name the CDN; the page rule (CSP) of the application does not cover a downloaded file. |
 
 ## 4. Development and test tools
 

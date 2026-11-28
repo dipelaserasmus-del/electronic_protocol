@@ -29,13 +29,15 @@ Route::post('logout', [LoginController::class, 'logout'])->name('logout');
 
 // Registration Routes... (open only until the first administrator exists, see App\Support\Registration)
 Route::get('register', [RegisterController::class, 'showRegistrationForm'])->name('register');
-Route::post('register', [RegisterController::class, 'register'])->middleware('throttle:5,1');
+Route::post('register', [RegisterController::class, 'register'])->middleware('throttle:5,1,register');
 
 // Password Reset Routes...
+// Z02: each throttle has its own prefix: without one, Laravel counts every throttled route of a user (or an address) in
+// one bucket, so e.g. typing in the search box used up the notepad's saves
 Route::get('password/resetForm', [ForgotPasswordController::class, 'showLinkRequestForm']);
-Route::post('password/email', [ForgotPasswordController::class, 'sendResetLinkEmail']);
+Route::post('password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->middleware('throttle:5,1,reset-link');   // Z02
 Route::get('password/reset', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
-Route::post('password/reset', [ResetPasswordController::class, 'reset'])->name('password.reset');
+Route::post('password/reset', [ResetPasswordController::class, 'reset'])->name('password.update')->middleware('throttle:5,1,reset-password');   // Z02 (was a second «password.reset»)
 // End Auth::routes();
 
 // Everything below needs a logged-in user; each controller adds its role checks (HasMiddleware).
@@ -56,7 +58,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/download/{attachment}', [ProtocolController::class, 'download']);
     Route::get('/preview/{attachment}', [ProtocolController::class, 'preview'])->whereNumber('attachment');   // R4c
     Route::post('/attachments/{attachment}/stamp-place', [\App\Http\Controllers\StampPlaceController::class, 'update'])
-        ->whereNumber('attachment')->middleware('throttle:60,1');   // R4n: the stamp's place on one file
+        ->whereNumber('attachment')->middleware('throttle:60,1,stamp-place');   // R4n: the stamp's place on one file
     Route::get('/trash', [ProtocolFormController::class, 'trash']);   // R4b (administrators)
     Route::get('/trash/{attachment}/download', [ProtocolFormController::class, 'trashDownload'])->whereNumber('attachment');
 
@@ -64,10 +66,10 @@ Route::middleware('auth')->group(function () {
     Route::view('/history', 'history');   // X02: App\Livewire\AuditHistory (administrators: its boot checks the role)
     Route::get('/find', [ProtocolFormController::class, 'search']);   // R3a (old /getFindData removed)
     Route::get('/search', [SearchController::class, 'results']);   // R3c: results of the top-bar box
-    Route::get('/search/suggest', [SearchController::class, 'suggest'])->middleware('throttle:120,1');
-    Route::post('/preferences', [PreferencesController::class, 'update'])->middleware('throttle:60,1');   // R3d
+    Route::get('/search/suggest', [SearchController::class, 'suggest'])->middleware('throttle:120,1,suggest');
+    Route::post('/preferences', [PreferencesController::class, 'update'])->middleware('throttle:60,1,preferences');   // R3d
     Route::get('/notes', [\App\Http\Controllers\NotesController::class, 'show']);   // N05: the user's notepad
-    Route::post('/notes', [\App\Http\Controllers\NotesController::class, 'update'])->middleware('throttle:120,1');
+    Route::post('/notes', [\App\Http\Controllers\NotesController::class, 'update'])->middleware('throttle:120,1,notes');
 
     // R7: printing (App\Http\Controllers\PrintController, App\Livewire\PrintPage); the e-mail receipt is the protocol
     // form's action (ProtocolWriter::sendReceipt), the old POST receiptToEmail is gone
@@ -80,7 +82,7 @@ Route::middleware('auth')->group(function () {
 
     // R5c: the inbox (App\Livewire\EmailInbox); registering and "read" are actions of the page
     Route::get('/inbox', [InboxController::class, 'show']);
-    Route::get('/inbox/count', [InboxController::class, 'count'])->middleware('throttle:30,1');   // R5f: the badge
+    Route::get('/inbox/count', [InboxController::class, 'count'])->middleware('throttle:30,1,inbox-count');   // R5f: the badge
     Route::get('/viewEmails', [InboxController::class, 'old']);
     Route::get('/viewEmailAttachment/{uid}/{key}', [InboxController::class, 'attachment']);
     Route::get('/previewEmailAttachment/{uid}/{key}', [InboxController::class, 'preview']);   // R4c

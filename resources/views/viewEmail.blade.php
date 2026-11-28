@@ -16,9 +16,21 @@
     @endphp
 
 
-    <!-- Styles -->
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"
-        integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
+    {{-- Z02: its own few styles (the copy is kept with the protocol and opened for years); it linked Bootstrap 3 from
+         a CDN, so every opening asked an outside site. The class names stay as they were. --}}
+    <style>
+        body { margin: 0; font: 14px/1.43 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #333; }
+        .container { max-width: 1170px; margin: 0 auto; padding: 0 15px; }
+        .panel { border: 1px solid #ddd; border-radius: 4px; padding: 0 15px; margin-bottom: 20px; }
+        .row { display: flex; flex-wrap: wrap; margin: 0 -15px; }
+        .bg-warning { background: #fcf8e3; }
+        .form-control-static { padding: 7px 15px; box-sizing: border-box; min-height: 34px; overflow-wrap: anywhere; }
+        .col-md-1 { width: 8.333%; } .col-md-2 { width: 16.667%; } .col-md-8 { width: 66.667%; }
+        .col-md-10 { width: 83.333%; } .col-md-11 { width: 91.667%; } .col-md-12 { width: 100%; }
+        @media (max-width: 767px) { [class*="col-md-"] { width: 100%; } }
+        .small { font-size: 85%; }
+        hr { border: 0; border-top: 1px solid #eee; margin: 20px 0; }
+    </style>
 </head>
 
 <body>
