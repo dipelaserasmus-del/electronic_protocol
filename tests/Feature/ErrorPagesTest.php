@@ -83,7 +83,7 @@ class ErrorPagesTest extends FeatureTestCase
         $hidden = Protocol::factory()->number(1)->create();
 
         $this->actingAs($this->writer())->get("/home/{$hidden->id}")->assertNotFound()->assertSee('Η σελίδα δεν βρέθηκε');
-        $this->actingAs($this->writer())->post('/home/' . $hidden->id, $this->protocolForm())->assertForbidden()->assertSee('Δεν επιτρέπεται');
+        $this->actingAs($this->writer())->get('/history')->assertForbidden()->assertSee('Δεν επιτρέπεται');   // administrators only (X02)
     }
 
     public function test_expired_form_shows_page_expired_explanation(): void
@@ -91,7 +91,7 @@ class ErrorPagesTest extends FeatureTestCase
         $this->actingAs($this->writer());
         // a real CSRF check (the testing environment normally skips it)
         $this->app->instance('env', 'production');
-        $this->post('/home', $this->protocolForm())->assertStatus(419)->assertSee('Η σελίδα έληξε');
+        $this->post('/notes', ['text' => 'x'])->assertStatus(419)->assertSee('Η σελίδα έληξε');   // any form: no CSRF token
     }
 
     public function test_debug_mode_keeps_laravel_debug_page(): void

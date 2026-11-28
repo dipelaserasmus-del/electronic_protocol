@@ -58,11 +58,11 @@ class DateColumnsTest extends FeatureTestCase
     public function test_saving_the_form_stores_the_dates(): void
     {
         $this->setting('protocolValidate', 0);   // an administrator who may set the number and the date (R1a)
-        $this->actingAs($this->admin())->post('/home', $this->protocolForm([
+        $this->saveProtocol($this->admin(), [
             'protocolnum' => 1, 'protocolnum_proposed' => 2, 'protocoldate' => '05/01/2026', 'etos' => 2026, 'in_num' => 'Φ.1/2', 'in_date' => '03/01/2026',
             'out_date' => '07/01/2026', 'diekp_eos' => '01/02/2026',
             'in_topos_ekdosis' => 'Δοκιμή', 'in_arxi_ekdosis' => 'Διεύθυνση Δοκιμής', 'in_paraliptis' => 'Διευθυντής', 'out_to' => 'Γραφείο Δοκιμής',
-        ]))->assertSessionHasNoErrors()->assertRedirect();
+        ]);
 
         $row = DB::table('protocols')->first();
         $this->assertSame(['2026-01-05', '2026-01-03', '2026-01-07', '2026-02-01', null],

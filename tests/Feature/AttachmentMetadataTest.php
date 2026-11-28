@@ -16,10 +16,10 @@ class AttachmentMetadataTest extends FeatureTestCase
         $this->setting('safeNewProtocolNum', 0);
         $contents = "%PDF-1.4 D03\n" . str_repeat('x', 5000) . "\n%%EOF\n";
 
-        $this->actingAs($this->writer())->post('/home', $this->protocolForm([
+        $this->saveProtocol($this->writer(), [
             'protocolnum' => 1, 'fakelos' => 'Φ.1',
             'att1' => UploadedFile::fake()->createWithContent('Πρόσκληση.pdf', $contents),
-        ]))->assertRedirect();
+        ]);
 
         $a = Attachment::firstOrFail();
         $this->assertSame(strlen($contents), $a->size);

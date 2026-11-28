@@ -50,16 +50,14 @@ class AssignmentsTest extends FeatureTestCase
     {
         [$d, $e] = [$this->writer(), $this->reader()];
         $admin = $this->admin();
-        $this->actingAs($admin)->post('/home', $this->protocolForm(['protocolnum' => 1, 'diekperaiosi' => ["d{$d->id}", "e{$e->id}"]]))
-            ->assertRedirect();
+        $this->saveProtocol($admin, ['protocolnum' => 1, 'diekperaiosi' => ["d{$d->id}", "e{$e->id}"]]);
         $p = Protocol::where('protocolnum', 1)->firstOrFail();
         $this->assertSame(["d{$d->id}", "e{$e->id}"], $this->rows($p));
 
         // editing goes through a query that skips the model events: the table must follow anyway
-        $this->actingAs($admin)->post("/home/{$p->id}", $this->protocolForm([
-            'protocolnum' => 1, 'protocoldate' => \Carbon\Carbon::createFromFormat('Ymd', $p->protocoldate)->format('d/m/Y'),
-            'diekperaiosi' => ["d{$e->id}"],
-        ]))->assertRedirect();
+        $this->saveProtocol($admin, [
+            'protocolnum' => 1, 'protocoldate' => $p->dateOf('protocoldate')->format('d/m/Y'), 'diekperaiosi' => ["d{$e->id}"],
+        ], $p);
         $this->assertSame(["d{$e->id}"], $this->rows($p));
     }
 
