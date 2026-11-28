@@ -422,6 +422,7 @@ Without that environment: `bash docker/dev/cloud-setup.sh` first (~7 min on a co
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-11-28 22:16 | P01 review | #184 | guide: containers up again after the rehearsal reset; storage/app emptied before the import (as real load) |
 | 2026-11-28 17:23 | P01 | #183 | deployment guide docs/DEPLOYMENT.md |
 | 2026-11-28 16:50 | V02 | #182 | versions report at the release; Symfony 8.2, commonmark, monolog patches |
 | 2026-11-28 15:58 | Z03 | #181 | final security review: 11 findings fixed (reset-link Host, registrant overwrite, docx external pictures …), patch updates |
