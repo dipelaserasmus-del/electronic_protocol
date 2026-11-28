@@ -23,6 +23,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         // logged-in user opens /login → their home page (R3e: their choice, or the role's)
         $middleware->redirectUsersTo(fn () => auth()->user() ? \App\Support\Navigation::landing(auth()->user()) : Home::LIST);
         $middleware->web(append: [EnsureActiveUser::class, TouchUserActivity::class, PurgeTrashDaily::class]);   // R6a: EnsureActiveUser
+        $middleware->prepend(\App\Http\Middleware\SecurityHeaders::class);   // Z02: every response; before the session starts
         $middleware->alias([
             'admin' => MustBeAdmin::class,
             'writer' => MustBeWriterOrAdmin::class,

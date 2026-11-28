@@ -2,7 +2,8 @@
 
 Read this first when (re)starting work. Update it at the end of every task.
 
-## Current state — 2026-11-28 14:44 (after Batches 1–9, 9.5, 9.6 and 9.7; milestone M1; Batch 10: A01, A03–A06, X01, X02, Z01 (a–d) done, next Z02; B03d closed; times are Greek time)
+## Current state — 2026-11-28 15:17 (after Batches 1–9, 9.5, 9.6 and 9.7; milestone M1; Batch 10: A01, A03–A06, X01, X02, Z01, Z02 done, next Z03; B03d closed; times are Greek time)
+- **Z02 (2026-11-28):** `App\Http\Middleware\SecurityHeaders` (global, prepended): nosniff, SAMEORIGIN, same-origin referrer, Permissions-Policy; HSTS and Secure cookies over HTTPS only (`SESSION_SECURE_COOKIE` empty = automatic); CSP on HTML responses without their own (`SecurityHeaders::policy()`; `script-src` keeps 'unsafe-inline' 'unsafe-eval' for Livewire/Alpine: a Z03 note). Every route `throttle` has a prefix (plain ones shared one bucket per user/IP); reset forms 5/min. e-mail copy styles inline, 503 without Google font. `password.update` for POST password/reset. e2e `security-headers.spec.js` checks no CSP violations on 15 pages.
 - **Z01d (2026-11-28):** `App\Casts\DateOnly` on the protocol dates and `attachments.expires`: reads CarbonImmutable (start of day) or null; writes a date, `Y-m-d` or Ymd (20260105) as `Y-m-d`; refuses anything else (InvalidArgumentException). `LegacyYmdDate` removed; receipts use `dateOf()`; factory writes `Y-m-d`. **Z01 complete.** For Z02: `viewEmail.blade.php` still links Bootstrap 3 CSS from maxcdn.
 - **Z01c (2026-11-28):** `POST /home`, `POST /home/{protocol}`, `/getValues` and their `ProtocolController` methods removed. Tests save through `FeatureTestCase::saveProtocol($user, $fields, $protocol)` (same fields as the old form, `att1…`/`ada1…`; reloads the protocol), `saveErrors()`, `assertSaveForbidden()`. `tests/concurrency/parallel-save.sh` runs N PHP processes through ProtocolWriter in the app container.
 - **Z01b (2026-11-28):** login / register / forgot / reset password on `layouts.modern` (`components/auth-card`; same field names and ids); `layouts/app.blade.php`, `public/js`, `public/css`, glyphicons and the old layout's `View::share`s removed (`ipiresiasName` stays for the mail templates). Left for Z02: `viewEmail.blade.php` links Bootstrap 3 CSS from maxcdn (stored e-mail copies). `laravel/ui` stays (auth traits).
@@ -418,6 +419,7 @@ Without that environment: `bash docker/dev/cloud-setup.sh` first (~7 min on a co
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-11-28 15:17 | Z02 | #180 | security headers + CSP, Secure cookies over HTTPS, reset limits, per-route throttle buckets (shared before) |
 | 2026-11-28 14:44 | Z01d | #179 | real dates (DateOnly cast), receipts read dates; Z01 complete |
 | 2026-11-28 14:22 | Z01c | #178 | old form save and autocomplete removed; 46 test saves through ProtocolWriter; parallel-save.sh rewritten |
 | 2026-11-28 13:47 | Z01b | #177 | sign-in pages on the new look; old layout, Bootstrap 3, jQuery 3.1 + Vue 1, plugins removed |

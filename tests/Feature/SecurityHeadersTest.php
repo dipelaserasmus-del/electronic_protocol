@@ -1,0 +1,101 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Middleware\SecurityHeaders;
+use App\Models\Attachment;
+use App\Models\Protocol;
+use App\Models\User;
+use Illuminate\Support\Facades\Storage;
+
+/** Z02: security headers, the page rule (CSP), the session cookie over HTTPS, sign-in and password-reset limits. */
+class SecurityHeadersTest extends FeatureTestCase
+{
+    public function test_pages_get_the_security_headers_and_the_page_rule(): void
+    {
+        foreach (['/login', '/home/list'] as $page) {
+            if ($page !== '/login') {
+                $this->actingAs($this->admin());
+            }
+            $response = $this->get($page)->assertOk()
+                ->assertHeader('X-Content-Type-Options', 'nosniff')->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+                ->assertHeader('Referrer-Policy', 'same-origin')->assertHeader('Permissions-Policy')
+                ->assertHeaderMissing('Strict-Transport-Security');   // plain HTTP: no HSTS
+            $csp = $response->headers->get('Content-Security-Policy');
+            foreach (["default-src 'self'", "object-src 'none'", "frame-ancestors 'self'", "base-uri 'self'", "connect-src 'self'"] as $rule) {
+                $this->assertStringContainsString($rule, $csp, "$page: $rule");
+            }
+            $this->assertDoesNotMatchRegularExpression('~(script|style)-src[^;]*(https?:|\*)~', $csp, 'no scripts or styles from other sites');
+        }
+    }
+
+    public function test_files_keep_their_own_rule_and_pdfs_get_none(): void
+    {
+        Storage::fake();
+        $this->setting('putStamp', 0);
+        $admin = $this->admin();
+        $p = Protocol::factory()->create();
+        $text = Attachment::factory()->create(['protocol_id' => $p->id, 'name' => 'σημείωμα.txt', 'mimeType' => 'text/plain', 'savedPath' => 'arxeio/t/a.txt']);
+        Storage::put('arxeio/t/a.txt', 'κείμενο');
+        $pdf = Attachment::factory()->withFile()->create(['protocol_id' => $p->id, 'name' => 'έγγραφο.pdf']);
+
+        $this->actingAs($admin)->get('/download/'.$text->id)->assertOk()
+            ->assertHeader('Content-Security-Policy', "sandbox; default-src 'none'")->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->actingAs($admin)->get('/download/'.$pdf->id)->assertOk()
+            ->assertHeaderMissing('Content-Security-Policy')   // a CSP can stop the browser's PDF viewer
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN');   // the preview frames it from this site
+    }
+
+    public function test_over_https_the_cookie_is_secure_and_hsts_is_sent(): void
+    {
+        config(['session.secure' => null]);
+        $secure = $this->get('https://localhost/login')->assertOk()->assertHeader('Strict-Transport-Security', 'max-age=31536000');
+        $this->assertTrue(collect($secure->headers->getCookies())->every(fn ($c) => $c->isSecure()), 'every cookie Secure over HTTPS');
+
+        config(['session.secure' => null]);
+        $plain = $this->get('http://localhost/login')->assertOk();
+        $this->assertTrue(collect($plain->headers->getCookies())->every(fn ($c) => ! $c->isSecure()), 'plain HTTP keeps working');
+        $this->assertTrue(collect($plain->headers->getCookies())->firstWhere(fn ($c) => str_contains($c->getName(), 'session'))->isHttpOnly());
+    }
+
+    public function test_a_user_name_is_locked_after_five_wrong_passwords(): void
+    {
+        $user = User::factory()->writer()->create(['password' => bcrypt('σωστός')]);
+        for ($i = 0; $i < 5; $i++) {
+            $this->from('/login')->post('/login', ['username' => $user->username, 'password' => 'λάθος'])->assertSessionHasErrors('username');
+        }
+        $locked = $this->from('/login')->post('/login', ['username' => $user->username, 'password' => 'σωστός']);
+        $locked->assertSessionHasErrors('username');
+        $this->assertGuest();
+        $this->assertStringContainsString('δευτερόλεπτα', session('errors')->first('username'), 'even the right password waits');
+    }
+
+    public function test_password_reset_forms_are_limited(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/password/email', ['email' => "x$i@example.test"])->assertStatus(302);
+        }
+        $this->post('/password/email', ['email' => 'x@example.test'])->assertStatus(429);
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/password/reset', ['token' => 'x', 'username' => 'x', 'password' => 'x', 'password_confirmation' => 'x'])->assertStatus(302);
+        }
+        $this->post('/password/reset', ['token' => 'x'])->assertStatus(429);
+    }
+
+    /** Z02: each limited route counts on its own (Laravel's plain throttle counts them all in one bucket per user) */
+    public function test_one_route_s_limit_does_not_use_up_another_s(): void
+    {
+        $this->actingAs($this->admin());
+        for ($i = 0; $i < 31; $i++) {
+            $this->getJson('/search/suggest?q=abc')->assertOk();
+        }
+        $this->assertNotSame(429, $this->getJson('/inbox/count')->status(), 'the badge (30 a minute) is not refused because of the search box');
+    }
+
+    public function test_the_saved_copy_of_an_e_mail_asks_no_other_site(): void
+    {
+        $this->assertStringNotContainsString('maxcdn', file_get_contents(resource_path('views/viewEmail.blade.php')));
+        $this->assertStringNotContainsString('fonts.googleapis', file_get_contents(resource_path('views/errors/503.blade.php')));
+        $this->assertStringContainsString('https://www.paypal.com', SecurityHeaders::policy(), '«Σχετικά» keeps the donation form');
+    }
+}

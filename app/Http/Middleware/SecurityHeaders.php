@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Z02: security headers on every response, and the session cookie marked Secure when the site is reached over HTTPS.
+ *
+ * - On every response: no MIME sniffing, frames only from this site, the address sent to other sites only as this
+ *   site's name, no camera / microphone / location; Strict-Transport-Security over HTTPS only (an office server
+ *   reached over plain HTTP must stay reachable).
+ * - On HTML pages without a rule of their own, a Content-Security-Policy (CSP): scripts, styles, pictures, fonts,
+ *   frames and requests only from this site; no plugins; forms only to this site; the page framed only by this site.
+ *   Responses that set their own, stricter rule keep it: an e-mail's HTML (InboxController), previews
+ *   (Attachments\Preview), files (SafeFile). PDFs and pictures get none: a CSP on a PDF can stop the browser's viewer.
+ *
+ * Livewire and Alpine evaluate the pages' expressions and add inline scripts, so script-src needs 'unsafe-inline'
+ * 'unsafe-eval': the rule keeps scripts from other sites out, not inline ones (Alpine's CSP build would need every
+ * x-on / x-data expression rewritten; see docs/reports/Z02.md).
+ */
+final class SecurityHeaders
+{
+    /** «Σχετικά» keeps the original author's PayPal donation button (its image and its form) */
+    private const PAYPAL_FORM = 'https://www.paypal.com';
+
+    private const PAYPAL_IMAGES = 'https://www.paypalobjects.com';
+
+    public static function policy(): string
+    {
+        return implode('; ', [
+            "default-src 'self'",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+            "style-src 'self' 'unsafe-inline'",
+            "img-src 'self' data: blob: ".self::PAYPAL_IMAGES,
+            "font-src 'self' data:",
+            "connect-src 'self'",
+            "frame-src 'self' blob:",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self' ".self::PAYPAL_FORM,
+            "frame-ancestors 'self'",
+        ]);
+    }
+
+    public function handle(Request $request, Closure $next): Response
+    {
+        // SESSION_SECURE_COOKIE empty: Secure exactly when this request came over HTTPS (set before the session starts)
+        if (config('session.secure') === null && $request->isSecure()) {
+            config(['session.secure' => true]);
+        }
+
+        $response = $next($request);
+
+        $headers = $response->headers;
+        $defaults = [
+            'X-Content-Type-Options' => 'nosniff',
+            'X-Frame-Options' => 'SAMEORIGIN',
+            'Referrer-Policy' => 'same-origin',
+            'Permissions-Policy' => 'camera=(), microphone=(), geolocation=(), payment=()',
+        ];
+        foreach ($defaults as $name => $value) {
+            if (! $headers->has($name)) {
+                $headers->set($name, $value);
+            }
+        }
+        if ($request->isSecure() && ! $headers->has('Strict-Transport-Security')) {
+            $headers->set('Strict-Transport-Security', 'max-age=31536000');
+        }
+        if (! $headers->has('Content-Security-Policy') && str_starts_with(strtolower((string) $headers->get('Content-Type', 'text/html')), 'text/html')) {
+            $headers->set('Content-Security-Policy', self::policy());
+        }
+
+        return $response;
+    }
+}

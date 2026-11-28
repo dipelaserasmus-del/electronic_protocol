@@ -217,7 +217,7 @@ tasks = [
   { id = "Z01c", title = "Legacy: tests off the old form post, its routes removed", phase = "Z", batch = 10, size = "M", deps = ["Z01b"], status = "done", pr = 178 },
   { id = "Z01d", title = "Legacy: real dates (LegacyYmdDate cast removed)", phase = "Z", batch = 10, size = "M", deps = ["Z01c"], status = "done", pr = 179 },
   { id = "Z01", title = "Remove legacy code (Z01a–Z01d)", phase = "Z", batch = 10, size = "S", deps = ["Z01d"], status = "done", pr = 179 },
-  { id = "Z02", title = "Auth hardening, security headers", phase = "Z", batch = 10, size = "S", deps = ["Z01"], status = "todo" },
+  { id = "Z02", title = "Auth hardening, security headers", phase = "Z", batch = 10, size = "S", deps = ["Z01"], status = "done", pr = 180 },
   { id = "Z03", title = "Final security review", phase = "Z", batch = 10, size = "M", deps = ["Z02"], status = "todo" },
   { id = "Z04", title = "End-user manual (details from the owner later)", phase = "Z", batch = 10, size = "M", deps = ["Z03"], status = "todo" },
   { id = "V02", title = "Versions report updated with the release versions", phase = "Z", batch = 10, size = "S", deps = ["Z03", "V01"], status = "todo" },
