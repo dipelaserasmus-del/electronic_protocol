@@ -23,6 +23,7 @@ class PrintPage extends Component
     public string $fromDate = '';
     public string $toDate = '';
 
+    #[\Livewire\Attributes\Locked]   // Z03: set from the role in mount(), never by the browser
     public bool $mayPrintAttachments = false;
 
     public function mount(string $mode = 'book'): void

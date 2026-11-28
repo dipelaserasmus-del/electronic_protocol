@@ -211,7 +211,10 @@ final class ProtocolWriter
         if (trim((string) ($record['fakelos'] ?? '')) !== trim($oldFolder)) {
             [$assignments, $auto] = FolderRules::merge($assignments, FolderRules::for($record['fakelos'] ?? null));
         }
-        $data = $this->toColumns($record) + ['etos' => $etos, 'protocolnum' => $num, 'user_id' => $user->id];
+        // Z03 (security review): user_id stays the one who registered it (it decides «own entries» and what a limited
+        // user sees); it used to become whoever saved last, which handed the protocol, and its rights, to the saver.
+        // Who changed what is in the audit log (X01).
+        $data = $this->toColumns($record) + ['etos' => $etos, 'protocolnum' => $num];
         try {
             $this->numbering->locked(function () use ($protocol, $data, $assignments, $etos, $num) {
                 if (Protocol::where('etos', $etos)->where('protocolnum', $num)->where('id', '!=', $protocol->id)->exists()) {
@@ -244,13 +247,17 @@ final class ProtocolWriter
     public function markDone(User $user, Protocol $protocol, string $date): void
     {
         \Illuminate\Support\Facades\Gate::forUser($user)->authorize('complete', $protocol);
+        // Z03 (security review): the same rule as the form's button (setting «nobody may edit», the time limit): the
+        // button was hidden, the action could still be called
+        if (! ProtocolAccess::for($user, $protocol)->doneDate) {
+            throw new \Illuminate\Auth\Access\AuthorizationException('Δεν επιτρέπεται πια η αλλαγή της ημερομηνίας διεκπεραίωσης.');
+        }
         $day = DateInput::expand($date);
         if (! $day) {
             throw ValidationException::withMessages(['diekp_date' => 'Η ημερομηνία δεν είναι έγκυρη (ηη/μμ/εεεε).']);
         }
         $note = Carbon::now()->format('d/m/Y H:i:s') . ' διεκπεραιώθηκε από ' . $user->name;
         $protocol->forceFill([
-            'user_id' => $user->id,
             'diekp_date' => CarbonImmutable::createFromFormat('!' . DateInput::FORMAT, $day)->format('Y-m-d'),
             'paratiriseis' => ($protocol->paratiriseis ? $protocol->paratiriseis . ', ' : '') . $note,
         ])->save();
@@ -460,6 +467,11 @@ final class ProtocolWriter
         // the folder becomes part of the attachments' path (arxeio/<folder>/…): no way out of it
         if ($record['fakelos'] !== null && preg_match('~(^|/)\.\.(/|$)|^/|\\\\|\x00~', $record['fakelos'])) {
             $errors['fakelos'] = 'Μη έγκυρος φάκελος.';
+        }
+        // Z03 (security review): arxeio/backups holds the database copies (DatabaseBackup::DIR): a protocol's files
+        // there would show in the administrator's Backup list (and could be taken for a copy, or deleted from there)
+        if ($record['fakelos'] !== null && strtolower(trim(explode('/', $record['fakelos'])[0])) === basename(\App\Services\DatabaseBackup::DIR)) {
+            $errors['fakelos'] = 'Ο φάκελος «backups» κρατά τα αντίγραφα ασφαλείας: επιλέξτε άλλον φάκελο.';
         }
         if ($v['reply_to_email'] !== null && ! filter_var($v['reply_to_email'], FILTER_VALIDATE_EMAIL)) {
             $errors['reply_to_email'] = 'Μη έγκυρη διεύθυνση email.';

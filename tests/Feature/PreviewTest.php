@@ -95,6 +95,47 @@ class PreviewTest extends FeatureTestCase
         $this->assertSandboxed($this->actingAs($admin)->get('/preview/' . $odt->id)->assertSee('Πρακτικό συνεδρίασης'));
     }
 
+    /**
+     * Z03 (security review): a picture linked «External»ly in a docx (a path on the server, a web address) is never
+     * read: PhpWord would put another protocol's scan into this preview, or make the server request the address.
+     */
+    public function test_a_word_picture_linked_outside_the_file_is_not_read(): void
+    {
+        $secret = imagecreatetruecolor(3, 3);
+        ob_start();
+        imagepng($secret);
+        Storage::put('arxeio/Φ.9/77-20261101_σάρωση.png', ob_get_clean());
+        $target = Storage::path('arxeio/Φ.9/77-20261101_σάρωση.png');
+
+        $crafted = $this->docx('Έγγραφο με εικόνα');
+        $file = tempnam(sys_get_temp_dir(), 'docx');
+        file_put_contents($file, $crafted);
+        $zip = new \ZipArchive();
+        $zip->open($file);
+        $doc = $zip->getFromName('word/document.xml');
+        $pict = '<w:p><w:r><w:pict><v:shape xmlns:v="urn:schemas-microsoft-com:vml" style="width:10pt;height:10pt">'
+            .'<v:imagedata r:id="rIdOut"/></v:shape></w:pict></w:r></w:p>';
+        $zip->addFromString('word/document.xml', preg_replace('~(<w:body>)~', '$1'.$pict, $doc, 1));
+        $rels = $zip->getFromName('word/_rels/document.xml.rels');
+        $zip->addFromString('word/_rels/document.xml.rels', str_replace('</Relationships>',
+            '<Relationship Id="rIdOut" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="'.$target.'" TargetMode="External"/></Relationships>', $rels));
+        $zip->close();
+        $crafted = file_get_contents($file);
+
+        $this->assertTrue(\App\Support\OfficeImages::hasExternal($file));
+        $plain = tempnam(sys_get_temp_dir(), 'docx');
+        file_put_contents($plain, $this->docx('απλό'));
+        $this->assertFalse(\App\Support\OfficeImages::hasExternal($plain), 'an ordinary docx');
+        @unlink($plain);
+        @unlink($file);
+
+        $a = $this->attach('Με εικόνα.docx', $crafted);
+        $html = $this->actingAs($this->admin())->get('/preview/'.$a->id)->assertOk()->getContent();
+        $this->assertStringContainsString('Έγγραφο με εικόνα', $html, 'the text is still shown');
+        $this->assertStringNotContainsString('data:image', $html, 'the server file was not read into the preview');
+        $this->assertStringNotContainsString(base64_encode(Storage::get('arxeio/Φ.9/77-20261101_σάρωση.png')), $html);
+    }
+
     public function test_spreadsheets_show_every_sheet_with_the_stored_values_and_at_most_the_first_rows(): void
     {
         $rows = [['Όνομα', 'Τάξη', 'Σύνολο']];
