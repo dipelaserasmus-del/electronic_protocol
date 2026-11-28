@@ -39,16 +39,6 @@
         "auth",
         "web"
     ],
-    "GET getValues/{field}/{id}/{divId}/{multi}": [
-        "auth",
-        "web",
-        "writer:home/list"
-    ],
-    "GET getValues/{term}/{field}/{id}/{divId}/{multi}": [
-        "auth",
-        "web",
-        "writer:home/list"
-    ],
     "GET goto/{etos}/{protocolnum}/{step?}": [
         "auth",
         "web"
@@ -215,16 +205,6 @@
         "auth",
         "throttle:60,1",
         "web"
-    ],
-    "POST home": [
-        "auth",
-        "web",
-        "writer:home/list"
-    ],
-    "POST home/{protocol}": [
-        "auth",
-        "web",
-        "writer:home/list"
     ],
     "POST login": [
         "guest",

@@ -20,12 +20,10 @@ class MailSendingTest extends FeatureTestCase
     /** was: known_bug_receipt_email_on_save_returns_500_but_protocol_is_saved */
     public function test_receipt_email_is_sent_when_saving_a_protocol(): void
     {
-        $response = $this->actingAs($this->writer())->post('/home', $this->protocolForm([
-            'protocolnum' => 1, 'reply_to_email' => 'sender@example.test',
-        ]));
+        $result = $this->saveProtocol($this->writer(), ['protocolnum' => 1, 'reply_to_email' => 'sender@example.test']);
 
         $p = Protocol::firstOrFail();
-        $response->assertRedirect("home/{$p->id}");
+        $this->assertSame($p->id, $result->protocol->id);
         $this->assertCount(1, $this->sentMails());
         $this->assertSame(['Καταχώριση στο Ηλεκτρονικό Πρωτόκολλο.', 'sender@example.test'], $this->subjectAndTo($this->sentMails()->first()));
         $this->assertStringContainsString('απόδειξη παραλαβής σε sender@example.test', $p->paratiriseis);
@@ -41,7 +39,6 @@ class MailSendingTest extends FeatureTestCase
 
         $this->assertCount(1, $this->sentMails());
         $this->assertStringContainsString('απόδειξη παραλαβής', $p->fresh()->paratiriseis);
-        $this->actingAs($this->writer())->post('/receiptToEmail', ['id' => $p->id, 'email' => 'sender@example.test'])->assertNotFound();
     }
 
     public function test_assignment_notifies_the_assignees_through_the_internal_mailer(): void
@@ -64,13 +61,11 @@ class MailSendingTest extends FeatureTestCase
         // a mail server that refuses connections immediately
         config(['mail.mailers.smtp' => ['transport' => 'smtp', 'host' => '127.0.0.1', 'port' => 1, 'timeout' => 2], 'mail.default' => 'smtp']);
 
-        $response = $this->actingAs($this->writer())->post('/home', $this->protocolForm([
-            'protocolnum' => 1, 'reply_to_email' => 'sender@example.test',
-        ]));
+        $result = $this->saveProtocol($this->writer(), ['protocolnum' => 1, 'reply_to_email' => 'sender@example.test']);
 
         $p = Protocol::firstOrFail();
-        $response->assertRedirect("home/{$p->id}");
-        $this->assertStringContainsString('Μη δυνατή αποστολή βεβαίωσης καταχώρισης με email', session('notification')['message']);
+        $this->assertSame($p->id, $result->protocol->id);
+        $this->assertStringContainsString('Μη δυνατή αποστολή βεβαίωσης καταχώρισης με email', implode(' ', $result->warnings));
         $this->assertStringNotContainsString('απόδειξη παραλαβής', (string) $p->paratiriseis);
     }
 

@@ -67,20 +67,6 @@ class ProtocolWriterTest extends FeatureTestCase
             ->assertSee('<mark><strong>&lt;script&gt;</strong></mark>alert(1)', false);
     }
 
-    public function test_autocomplete_passes_values_with_quotes_as_json(): void
-    {
-        $this->setting('protocolValidate', 0);
-        $admin = $this->admin();
-        $this->writer_()->create($admin, $this->protocolForm(['in_topos_ekdosis' => "Ν' Αθηνών\"); alert('x"]));
-
-        $html = $this->actingAs($admin)->get('/getValues/in_topos_ekdosis/in_topos_ekdosis/x/0?term=' . urlencode('Αθ'))->assertOk()->getContent();
-
-        $this->assertStringContainsString('appendValue.apply(null, ', $html);
-        $this->assertStringNotContainsString("'Ν' Αθηνών", $html, 'the value was pasted between quotes before');
-        preg_match('/apply\(null, (.*?)\)">/', $html, $m);
-        $this->assertSame(['in_topos_ekdosis', "Ν' Αθηνών\"); alert('x", 'x', '0'], json_decode(html_entity_decode($m[1], ENT_QUOTES), true));
-    }
-
     public function test_text_input_removes_only_invisible_or_broken_characters(): void
     {
         $this->assertSame('Θέμα -- "α" & β', TextInput::clean("\u{FEFF}  Θέμα -- \"α\" & β\u{200B}\u{00A0} "));
@@ -100,9 +86,7 @@ class ProtocolWriterTest extends FeatureTestCase
         [$writer, $handler, $reader] = [$this->writer(), $this->writer(), $this->reader()];
         $p = Protocol::factory()->number(1)->assignedTo($handler, $reader)->create(['user_id' => $writer->id, 'diekp_eos' => 20261231]);
 
-        $this->actingAs($writer)->post("/home/{$p->id}", $this->protocolForm([
-            'protocolnum' => 1, 'etos' => $p->etos, 'thema' => 'Αλλαγμένο θέμα', 'diekp_eos' => '',
-        ]))->assertSessionHasNoErrors();
+        $this->saveProtocol($writer, ['protocolnum' => 1, 'etos' => $p->etos, 'thema' => 'Αλλαγμένο θέμα', 'diekp_eos' => ''], $p);
 
         $p->refresh();
         $this->assertSame('Αλλαγμένο θέμα', $p->thema);
@@ -137,7 +121,7 @@ class ProtocolWriterTest extends FeatureTestCase
         $p = Protocol::factory()->number(1)->create(['user_id' => $writer->id]);
         DB::table('protocols')->where('id', $p->id)->update(['created_at' => now()->subHour(), 'updated_at' => now()->subHour()]);
 
-        $this->actingAs($writer)->post("/home/{$p->id}", $this->protocolForm(['protocolnum' => 1, 'thema' => 'Αργά']))->assertForbidden();
+        $this->assertSaveForbidden(fn () => $this->saveProtocol($writer, ['protocolnum' => 1, 'thema' => 'Αργά'], $p));
         $this->assertNotSame('Αργά', $p->fresh()->thema);
     }
 
@@ -327,12 +311,11 @@ class ProtocolWriterTest extends FeatureTestCase
     {
         Attachment::creating(fn () => throw new \RuntimeException('disk full'));
 
-        $response = $this->actingAs($this->writer())->from('/home')->post('/home', $this->protocolForm(['ada1' => 'ΑΔΑ-1']));
+        $result = $this->saveProtocol($this->writer(), ['ada1' => 'ΑΔΑ-1']);
 
         $p = Protocol::firstOrFail();
-        $response->assertRedirect("home/{$p->id}");
-        $this->assertSame('warning', session('notification')['alert-type']);
-        $this->assertStringContainsString('Το πρωτόκολλο αποθηκεύτηκε', session('notification')['message']);
+        $this->assertSame($p->id, $result->protocol->id, 'the saved protocol, not «register it again»');
+        $this->assertStringContainsString('Το πρωτόκολλο αποθηκεύτηκε', implode(' ', $result->warnings));
         $this->assertSame(1, Protocol::count());
     }
 

@@ -36,9 +36,7 @@ class AccessControlTest extends FeatureTestCase
 
     public function test_update_of_hidden_protocol_is_forbidden(): void
     {
-        $this->actingAs($this->writer)->post("/home/{$this->foreign->id}", $this->protocolForm([
-            'protocolnum' => 1, 'thema' => 'αλλοιωμένο',
-        ]))->assertForbidden();
+        $this->assertSaveForbidden(fn () => $this->saveProtocol($this->writer, ['protocolnum' => 1, 'thema' => 'αλλοιωμένο'], $this->foreign));
 
         $this->assertSame('Ξένο απόρρητο θέμα', $this->foreign->fresh()->thema);
     }
@@ -47,18 +45,20 @@ class AccessControlTest extends FeatureTestCase
     {
         $this->setting('limitProtocolAccessList', 0);
         $own = Protocol::factory()->number(3)->create(['user_id' => $this->writer->id]);
-        $form = fn (Protocol $p) => $this->protocolForm(['protocolnum' => $p->protocolnum, 'etos' => $p->etos,
-            'protocoldate' => \Carbon\Carbon::createFromFormat('Ymd', $p->protocoldate)->format('d/m/Y'), 'thema' => 'νέο']);
+        $save = fn (Protocol $p) => $this->saveProtocol($this->writer, ['protocolnum' => $p->protocolnum, 'etos' => $p->etos,
+            'protocoldate' => $p->dateOf('protocoldate')->format('d/m/Y'), 'thema' => 'νέο'], $p->fresh());
 
         $this->setting('allowWriterUpdateProtocol', 0);   // ΚΑΝΕΙΣ
-        $this->actingAs($this->writer)->post("/home/{$own->id}", $form($own))->assertForbidden();
+        $this->assertSaveForbidden(fn () => $save($own));
 
         $this->setting('allowWriterUpdateProtocol', 1);   // ΕΝΑΣ: only own
-        $this->actingAs($this->writer)->post("/home/{$this->foreign->id}", $form($this->foreign))->assertForbidden();
-        $this->actingAs($this->writer)->post("/home/{$own->id}", $form($own))->assertRedirect();
+        $this->assertSaveForbidden(fn () => $save($this->foreign));
+        $save($own);
+        $this->assertSame('νέο', $own->fresh()->thema);
 
         $this->setting('allowWriterUpdateProtocol', 2);   // ΟΛΟΙ
-        $this->actingAs($this->writer)->post("/home/{$this->foreign->id}", $form($this->foreign))->assertRedirect();
+        $save($this->foreign);
+        $this->assertSame('νέο', $this->foreign->fresh()->thema);
     }
 
     /** Review finding on S02: the form lets the assignee save the outgoing reply on someone else's protocol */
@@ -67,12 +67,12 @@ class AccessControlTest extends FeatureTestCase
         $this->setting('allowWriterUpdateProtocol', 1);   // ΕΝΑΣ (default): normally only own entries
         $p = $this->mine;                                  // created by someone else, assigned d to $this->writer
 
-        $this->actingAs($this->writer)->post("/home/{$p->id}", $this->protocolForm([
+        $this->saveProtocol($this->writer, [
             'protocolnum' => $p->protocolnum, 'etos' => $p->etos,
-            'protocoldate' => \Carbon\Carbon::createFromFormat('Ymd', $p->protocoldate)->format('d/m/Y'),
+            'protocoldate' => $p->dateOf('protocoldate')->format('d/m/Y'),
             'thema' => $p->thema, 'out_date' => now()->format('d/m/Y'), 'out_to' => 'Διεύθυνση', 'out_perilipsi' => 'Απάντηση',
             'diekp_date' => now()->format('d/m/Y'),   // the form asks for it (R1a: the server too)
-        ]))->assertSessionHasNoErrors()->assertRedirect();
+        ], $p);
 
         $this->assertSame('Απάντηση', $p->fresh()->out_perilipsi);
     }
@@ -83,10 +83,10 @@ class AccessControlTest extends FeatureTestCase
         $this->setting('allowWriterUpdateProtocol', 1);
         $blank = Protocol::factory()->number(9)->create(['thema' => null]);
 
-        $this->actingAs($this->writer)->post("/home/{$blank->id}", $this->protocolForm([
+        $this->saveProtocol($this->writer, [
             'protocolnum' => 9, 'etos' => $blank->etos,
-            'protocoldate' => \Carbon\Carbon::createFromFormat('Ymd', $blank->protocoldate)->format('d/m/Y'), 'thema' => 'Συμπληρώθηκε',
-        ]))->assertRedirect();
+            'protocoldate' => $blank->dateOf('protocoldate')->format('d/m/Y'), 'thema' => 'Συμπληρώθηκε',
+        ], $blank);
 
         $this->assertSame('Συμπληρώθηκε', $blank->fresh()->thema);
     }
@@ -142,19 +142,14 @@ class AccessControlTest extends FeatureTestCase
             ->assertRedirect();
     }
 
-    public function test_autocomplete_only_suggests_visible_protocols_and_known_fields(): void
+    /**
+     * Z01c: the old forms' autocomplete (/getValues, jQuery) is gone; the new form's suggestions (App\Support\Suggestions)
+     * show only what the user may see: GlobalSearchTest::test_suggestions_are_few_marked_escaped_and_only_what_the_user_may_see.
+     */
+    public function test_the_old_autocomplete_is_gone(): void
     {
-        $this->actingAs($this->writer)->get('/getValues/' . urlencode('θέμα') . '/thema/thema/themaList/0')
-            ->assertOk()->assertSee('Δικό μου θέμα')->assertDontSee('απόρρητο');
-
-        $this->actingAs($this->writer)->get('/getValues/a/paratiriseis/x/y/0')->assertNotFound();
-    }
-
-    /** The forms call /getValues/{field}/{id}/{divId}/{multi}?term=... — this route was missing (autocomplete was broken) */
-    public function test_autocomplete_url_used_by_the_forms_works(): void
-    {
-        $this->actingAs($this->writer)->get('/getValues/thema/thema/themaList/0?term=' . urlencode('Δικό'))
-            ->assertOk()->assertSee('Δικό μου θέμα');
+        $this->actingAs($this->writer)->get('/getValues/' . urlencode('θέμα') . '/thema/thema/themaList/0')->assertNotFound();
+        $this->actingAs($this->writer)->get('/getValues/thema/thema/themaList/0?term=' . urlencode('Δικό'))->assertNotFound();
     }
 
     public function test_admin_and_unlimited_users_keep_full_access(): void

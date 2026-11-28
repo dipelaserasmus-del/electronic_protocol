@@ -67,10 +67,8 @@ class ProtocolNumberingTest extends FeatureTestCase
         $this->setting('protocolValidate', 0);   // R6d: only an administrator with checks off chooses a number
         $this->make(5, (int) now()->year);
 
-        $this->actingAs($this->admin())->from('/home')
-            ->post('/home', $this->protocolForm(['protocolnum' => 5, 'protocolnum_proposed' => 6, 'thema' => 'κρατήστε με']))
-            ->assertRedirect('/home')
-            ->assertSessionHasErrors('protocolnum')
-            ->assertSessionHasInput('thema', 'κρατήστε με');
+        $admin = $this->admin();
+        $this->assertArrayHasKey('protocolnum', $this->saveErrors(fn () => $this->saveProtocol($admin, ['protocolnum' => 5, 'protocolnum_proposed' => 6, 'thema' => 'κρατήστε με'])));
+        $this->assertSame(0, \App\Models\Protocol::where('thema', 'κρατήστε με')->count());
     }
 }

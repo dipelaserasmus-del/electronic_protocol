@@ -8,7 +8,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\FeatureTestCase;
 
-/** Characterization of creating / editing / copying protocols (ProtocolController store, update, index). */
+/**
+ * Characterization of creating / editing / copying protocols. Z01c: saved through ProtocolWriter as the form saves
+ * (the old form's POST /home and ProtocolController store / update are gone).
+ */
 class ProtocolStoreTest extends FeatureTestCase
 {
     public function test_new_protocol_form_renders_with_next_number(): void
@@ -25,12 +28,10 @@ class ProtocolStoreTest extends FeatureTestCase
     {
         $user = $this->writer();
 
-        $response = $this->actingAs($user)->post('/home', $this->protocolForm([
-            'protocolnum' => 1, 'thema' => 'Πρόσκληση σε ημερίδα',
-        ]));
+        $result = $this->saveProtocol($user, ['protocolnum' => 1, 'thema' => 'Πρόσκληση σε ημερίδα']);
 
         $p = Protocol::firstOrFail();
-        $response->assertRedirect("home/{$p->id}");
+        $this->assertSame($p->id, $result->protocol->id);
         $this->assertSame('Πρόσκληση σε ημερίδα', $p->thema);
         $this->assertSame((int) now()->format('Ymd'), (int) $p->protocoldate, 'dates are stored as integer Ymd');
         $this->assertSame($user->id, (int) $p->user_id);
@@ -39,9 +40,7 @@ class ProtocolStoreTest extends FeatureTestCase
     /** D05: emoji and other 4-byte characters typed in the form are stored (utf8mb4), also in searches. */
     public function test_emoji_typed_in_the_form_is_stored_and_found(): void
     {
-        $this->actingAs($this->writer())->post('/home', $this->protocolForm([
-            'protocolnum' => 1, 'thema' => 'Γιορτή 🎄 σχολείου', 'paratiriseis' => 'σημείωση 𝔸 ✅',
-        ]));
+        $this->saveProtocol($this->writer(), ['protocolnum' => 1, 'thema' => 'Γιορτή 🎄 σχολείου', 'paratiriseis' => 'σημείωση 𝔸 ✅']);
 
         $p = Protocol::firstOrFail();
         $this->assertSame('Γιορτή 🎄 σχολείου', $p->thema);
@@ -54,7 +53,7 @@ class ProtocolStoreTest extends FeatureTestCase
         Protocol::factory()->number(7)->create();
         Protocol::factory()->number(3)->create();
 
-        $this->actingAs($this->writer())->post('/home', $this->protocolForm(['protocolnum' => 8]));
+        $this->saveProtocol($this->writer(), ['protocolnum' => 8]);
 
         $this->assertDatabaseHas('protocols', ['protocolnum' => 8, 'etos' => now()->year]);
     }
@@ -66,9 +65,7 @@ class ProtocolStoreTest extends FeatureTestCase
         $this->setting('safeNewProtocolNum', 1);
         $this->setting('protocolValidate', 0);   // number field editable (admin, checks OFF)
 
-        $this->actingAs($this->admin())->post('/home', $this->protocolForm([
-            'protocolnum' => 50, 'protocolnum_proposed' => 11, 'protocoldate' => '02/03/' . now()->year,
-        ]));
+        $this->saveProtocol($this->admin(), ['protocolnum' => 50, 'protocolnum_proposed' => 11, 'protocoldate' => '02/03/' . now()->year]);
 
         $this->assertDatabaseHas('protocols', ['protocolnum' => 50, 'protocoldate' => now()->year . '0302']);
         $this->assertDatabaseMissing('protocols', ['protocolnum' => 11]);
@@ -81,9 +78,7 @@ class ProtocolStoreTest extends FeatureTestCase
         $this->setting('safeNewProtocolNum', 1);
         $this->setting('protocolValidate', 0);
 
-        $this->actingAs($this->writer())->post('/home', $this->protocolForm([
-            'protocolnum' => 50, 'protocolnum_proposed' => 11,
-        ]));
+        $this->saveProtocol($this->writer(), ['protocolnum' => 50, 'protocolnum_proposed' => 11]);
 
         $this->assertDatabaseMissing('protocols', ['protocolnum' => 50]);
         $this->assertDatabaseHas('protocols', ['protocolnum' => 11]);
@@ -96,26 +91,21 @@ class ProtocolStoreTest extends FeatureTestCase
         $this->setting('safeNewProtocolNum', 1);
         Protocol::factory()->number(11)->create();   // another user saved 11 after our form was opened
 
-        $this->actingAs($this->writer())->post('/home', $this->protocolForm([
-            'protocolnum' => 11, 'protocolnum_proposed' => 11,
-        ]));
+        $this->saveProtocol($this->writer(), ['protocolnum' => 11, 'protocolnum_proposed' => 11]);
 
         $this->assertDatabaseHas('protocols', ['protocolnum' => 12]);
     }
 
-    /** B03: a typed number that is already used is refused with a clear message; nothing is lost */
+    /** B03: a typed number that is already used is refused with a clear message (the form keeps what was typed) */
     public function test_typed_number_already_used_is_refused_with_message_and_input_kept(): void
     {
         Protocol::factory()->number(10)->create();
         $this->setting('safeNewProtocolNum', 1);
         $this->setting('protocolValidate', 0);   // number field editable (admin, checks OFF)
 
-        $this->actingAs($this->admin())->from('/home')->post('/home', $this->protocolForm([
-            'protocolnum' => 10, 'protocolnum_proposed' => 11, 'thema' => 'Να μη χαθεί',
-        ]))
-            ->assertRedirect('/home')
-            ->assertSessionHasErrors(['protocolnum' => 'Ο Αρ. Πρωτοκόλλου 10 υπάρχει ήδη για το έτος ' . now()->year . '. Επιλέξτε άλλον αριθμό.'])
-            ->assertSessionHasInput('thema', 'Να μη χαθεί');
+        $admin = $this->admin();
+        $errors = $this->saveErrors(fn () => $this->saveProtocol($admin, ['protocolnum' => 10, 'protocolnum_proposed' => 11, 'thema' => 'Να μη χαθεί']));
+        $this->assertSame('Ο Αρ. Πρωτοκόλλου 10 υπάρχει ήδη για το έτος ' . now()->year . '. Επιλέξτε άλλον αριθμό.', $errors['protocolnum']);
 
         $this->assertSame(1, Protocol::count());
     }
@@ -127,10 +117,10 @@ class ProtocolStoreTest extends FeatureTestCase
         $this->setting('safeNewProtocolNum', 1);
         Protocol::factory()->number(11)->create();
 
-        $this->actingAs($this->writer())->post('/home', $this->protocolForm([
+        $this->saveProtocol($this->writer(), [
             'protocolnum' => 11, 'protocolnum_proposed' => 11, 'fakelos' => 'Φ.1',
             'att1' => \Illuminate\Http\UploadedFile::fake()->create('doc.pdf', 5, 'application/pdf'),
-        ]));
+        ]);
 
         $p = Protocol::where('protocolnum', 12)->firstOrFail();
         $this->assertStringStartsWith('arxeio/Φ.1/12-', $p->attachments()->firstOrFail()->savedPath);
@@ -164,10 +154,8 @@ class ProtocolStoreTest extends FeatureTestCase
         Protocol::factory()->number(10)->create();
         $this->setting('safeNewProtocolNum', 0);
 
-        $this->actingAs($this->writer())->post('/home', $this->protocolForm(['protocolnum' => 50, 'thema' => 'Διάλεξα αριθμό']))
-            ->assertSessionHasNoErrors();
-        $this->actingAs($this->writer())->post('/home', $this->protocolForm(['protocolnum' => 10, 'thema' => 'Πήρα τον υπάρχοντα']))
-            ->assertSessionHasNoErrors();
+        $this->saveProtocol($this->writer(), ['protocolnum' => 50, 'thema' => 'Διάλεξα αριθμό']);
+        $this->saveProtocol($this->writer(), ['protocolnum' => 10, 'thema' => 'Πήρα τον υπάρχοντα']);
 
         $this->assertDatabaseMissing('protocols', ['protocolnum' => 50]);
         $this->assertSame(11, (int) Protocol::where('thema', 'Διάλεξα αριθμό')->value('protocolnum'));
@@ -180,9 +168,8 @@ class ProtocolStoreTest extends FeatureTestCase
         Protocol::factory()->number(10)->create();
         $this->setting('protocolValidate', 0);
 
-        $this->actingAs($this->admin())->from('/home')
-            ->post('/home', $this->protocolForm(['protocolnum' => 10, 'protocolnum_proposed' => 11]))
-            ->assertSessionHasErrors('protocolnum');
+        $admin = $this->admin();
+        $this->assertArrayHasKey('protocolnum', $this->saveErrors(fn () => $this->saveProtocol($admin, ['protocolnum' => 10, 'protocolnum_proposed' => 11])));
         $this->assertSame(1, Protocol::count());
     }
 
@@ -190,9 +177,7 @@ class ProtocolStoreTest extends FeatureTestCase
     {
         $this->setting('protocolValidate', 0);
 
-        $this->actingAs($this->admin())->post('/home', $this->protocolForm([
-            'protocolnum' => 5, 'protocolnum_proposed' => 1, 'protocoldate' => '03/02/' . now()->year,
-        ]));
+        $this->saveProtocol($this->admin(), ['protocolnum' => 5, 'protocolnum_proposed' => 1, 'protocoldate' => '03/02/' . now()->year]);
 
         $this->assertDatabaseHas('protocols', ['protocolnum' => 5, 'protocoldate' => now()->year . '-02-03']);
     }
@@ -202,11 +187,11 @@ class ProtocolStoreTest extends FeatureTestCase
     {
         $writer = $this->writer();
 
-        $this->actingAs($writer)->post('/home', $this->protocolForm(['thema' => 'Χωρίς αλλαγή', 'protocoldate' => '03/02/2020']));
+        $this->saveProtocol($writer, ['thema' => 'Χωρίς αλλαγή', 'protocoldate' => '03/02/2020']);
         $this->assertSame(now()->format('Y-m-d'), DB::table('protocols')->where('thema', 'Χωρίς αλλαγή')->value('protocoldate'));
 
         $this->setting('allowWriterChangeDate', 1);
-        $this->actingAs($writer)->post('/home', $this->protocolForm(['thema' => 'Με αλλαγή', 'protocoldate' => '03/02/' . now()->year]));
+        $this->saveProtocol($writer, ['thema' => 'Με αλλαγή', 'protocoldate' => '03/02/' . now()->year]);
         $this->assertSame(now()->year . '-02-03', DB::table('protocols')->where('thema', 'Με αλλαγή')->value('protocoldate'));
     }
 
@@ -216,24 +201,21 @@ class ProtocolStoreTest extends FeatureTestCase
         $this->setting('protocolValidate', 0);
         $admin = $this->admin();
 
-        $this->actingAs($admin)->post('/home', $this->protocolForm(['protocolnum' => 1, 'protocolnum_proposed' => 2, 'protocoldate' => '3/2/' . now()->year]))
-            ->assertSessionHasNoErrors();
+        $this->saveProtocol($admin, ['protocolnum' => 1, 'protocolnum_proposed' => 2, 'protocoldate' => '3/2/' . now()->year]);
         $this->assertSame(now()->year . '-02-03', DB::table('protocols')->where('protocolnum', 1)->value('protocoldate'));
 
-        $this->actingAs($admin)->from('/home')
-            ->post('/home', $this->protocolForm(['protocolnum' => 7, 'protocolnum_proposed' => 2, 'protocoldate' => '31/02/' . now()->year]))
-            ->assertSessionHasErrors('protocoldate');
-        $this->actingAs($admin)->from('/home')
-            ->post('/home', $this->protocolForm(['protocolnum' => 7, 'protocolnum_proposed' => 2, 'in_date' => '2026-01-03']))
-            ->assertSessionHasErrors('in_date');
+        $this->assertArrayHasKey('protocoldate', $this->saveErrors(fn () => $this->saveProtocol($admin, ['protocolnum' => 7, 'protocolnum_proposed' => 2, 'protocoldate' => '31/02/' . now()->year])));
+        $this->assertArrayHasKey('in_date', $this->saveErrors(fn () => $this->saveProtocol($admin, ['protocolnum' => 7, 'protocolnum_proposed' => 2, 'in_date' => '2026-01-03'])));
         $this->assertSame(1, Protocol::count());
     }
 
     public function test_incoming_fields_require_each_other(): void
     {
-        $this->actingAs($this->writer())->from('/home')
-            ->post('/home', $this->protocolForm(['protocolnum' => 1, 'in_num' => '123']))
-            ->assertSessionHasErrors(['in_date', 'in_topos_ekdosis', 'in_arxi_ekdosis', 'in_paraliptis']);
+        $writer = $this->writer();
+        $errors = $this->saveErrors(fn () => $this->saveProtocol($writer, ['protocolnum' => 1, 'in_num' => '123']));
+        foreach (['in_date', 'in_topos_ekdosis', 'in_arxi_ekdosis', 'in_paraliptis'] as $field) {
+            $this->assertArrayHasKey($field, $errors);
+        }
     }
 
     public function test_special_characters_are_stored_verbatim(): void
@@ -241,9 +223,7 @@ class ProtocolStoreTest extends FeatureTestCase
         $text = 'Θέμα -- με "εισαγωγικά", \'απόστροφο\', & 50% ; <b>x</b> \\ _';
         $this->setting('safeNewProtocolNum', 0);
 
-        $this->actingAs($this->writer())->post('/home', $this->protocolForm([
-            'protocolnum' => 1, 'thema' => $text, 'in_perilipsi' => $text,
-        ]));
+        $this->saveProtocol($this->writer(), ['protocolnum' => 1, 'thema' => $text, 'in_perilipsi' => $text]);
 
         $this->assertSame($text, Protocol::firstOrFail()->thema);
     }
@@ -254,10 +234,10 @@ class ProtocolStoreTest extends FeatureTestCase
         $this->setting('safeNewProtocolNum', 0);
         $name = str_repeat('Αίτηση', 25).'.pdf';   // 154 characters, 304 bytes
 
-        $this->actingAs($this->writer())->post('/home', $this->protocolForm([
+        $this->saveProtocol($this->writer(), [
             'protocolnum' => 12, 'fakelos' => 'Φ.1',
             'att1' => UploadedFile::fake()->createWithContent($name, '%PDF-1.4 long name'),
-        ]));
+        ]);
 
         $a = Protocol::firstOrFail()->attachments()->firstOrFail();
         $this->assertSame($name, $a->name, 'shown with its whole name');
@@ -270,10 +250,10 @@ class ProtocolStoreTest extends FeatureTestCase
     {
         $this->setting('allowUserChangeKeepSelect', 1);   // the retention chosen here, not the folder's (R6d)
 
-        $this->actingAs($this->writer())->post('/home', $this->protocolForm([
+        $this->saveProtocol($this->writer(), [
             'fakelos' => 'Φ.1', 'keep' => '5',
             'att1' => UploadedFile::fake()->create('Πρόσκληση.pdf', 20, 'application/pdf'),
-        ]));
+        ]);
 
         $p = Protocol::firstOrFail();
         $a = $p->attachments()->firstOrFail();
@@ -288,10 +268,7 @@ class ProtocolStoreTest extends FeatureTestCase
         $user = $this->writer();
         $p = Protocol::factory()->number(3)->create(['user_id' => $user->id, 'thema' => 'Παλιό']);
 
-        $this->actingAs($user)->post("/home/{$p->id}", $this->protocolForm([
-            'protocolnum' => 3, 'protocoldate' => \Carbon\Carbon::createFromFormat('Ymd', $p->protocoldate)->format('d/m/Y'),
-            'thema' => 'Νέο',
-        ]));
+        $this->saveProtocol($user, ['protocolnum' => 3, 'protocoldate' => $p->dateOf('protocoldate')->format('d/m/Y'), 'thema' => 'Νέο'], $p);
 
         $this->assertSame('Νέο', $p->fresh()->thema);
     }
@@ -304,12 +281,12 @@ class ProtocolStoreTest extends FeatureTestCase
         foreach ([1, 0] as $validate) {
             Protocol::query()->delete();
             $this->setting('protocolValidate', $validate);
-            $this->actingAs($user)->post('/home', $this->protocolForm([
+            $this->saveProtocol($user, [
                 'protocolnum' => 1, 'thema' => $long('Θέμα'),
                 'in_num' => '12', 'in_date' => '02/03/'.now()->year, 'in_topos_ekdosis' => 'Αθήνα',
                 'in_arxi_ekdosis' => $long('Αρχή'), 'in_paraliptis' => 'Γραμματεία', 'in_perilipsi' => $long('Περίληψη'),
                 'out_date' => '03/03/'.now()->year, 'out_to' => 'Διεύθυνση', 'out_perilipsi' => $long('Απάντηση'),
-            ]))->assertSessionHasNoErrors();
+            ]);
 
             $p = Protocol::firstOrFail();
             $this->assertSame($long('Θέμα'), $p->thema, "protocolValidate=$validate");
@@ -319,10 +296,7 @@ class ProtocolStoreTest extends FeatureTestCase
         }
 
         // editing keeps it too
-        $this->actingAs($user)->post("/home/{$p->id}", $this->protocolForm([
-            'protocolnum' => 1, 'protocoldate' => \Carbon\Carbon::createFromFormat('Ymd', $p->protocoldate)->format('d/m/Y'),
-            'thema' => $long('Νέο'),
-        ]));
+        $this->saveProtocol($user, ['protocolnum' => 1, 'protocoldate' => $p->dateOf('protocoldate')->format('d/m/Y'), 'thema' => $long('Νέο')], $p);
         $this->assertSame($long('Νέο'), $p->fresh()->thema);
     }
 
@@ -334,9 +308,8 @@ class ProtocolStoreTest extends FeatureTestCase
     {
         $this->setting('protocolValidate', 1);
 
-        $this->actingAs($this->writer())->post('/home', $this->protocolForm([
-            'protocolnum' => 1, 'thema' => str_repeat('α', Protocol::LONG_TEXT_MAX + 1),
-        ]))->assertSessionHasErrors('thema');
+        $writer = $this->writer();
+        $this->assertArrayHasKey('thema', $this->saveErrors(fn () => $this->saveProtocol($writer, ['protocolnum' => 1, 'thema' => str_repeat('α', Protocol::LONG_TEXT_MAX + 1)])));
 
         $this->assertSame(0, Protocol::count());
     }
@@ -352,8 +325,8 @@ class ProtocolStoreTest extends FeatureTestCase
 
     public function test_reader_cannot_create_protocols(): void
     {
-        $this->actingAs($this->reader())->post('/home', $this->protocolForm(['protocolnum' => 1]))
-            ->assertRedirect('home/list');
+        $reader = $this->reader();
+        $this->assertSaveForbidden(fn () => $this->saveProtocol($reader, ['protocolnum' => 1]));
         $this->assertSame(0, Protocol::count());
     }
 }

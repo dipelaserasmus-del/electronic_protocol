@@ -132,9 +132,7 @@ class NumberGapsTest extends FeatureTestCase
         $year = now()->year;
         $this->book($year, [1, 2, 4], now()->format('md'));
 
-        $this->actingAs($this->admin())->post('/home', $this->protocolForm([
-            'protocolnum' => 3, 'protocolnum_proposed' => 5, 'thema' => 'Συμπλήρωση κενού',
-        ]));
+        $this->saveProtocol($this->admin(), ['protocolnum' => 3, 'protocolnum_proposed' => 5, 'thema' => 'Συμπλήρωση κενού']);
 
         $this->assertDatabaseHas('protocols', ['protocolnum' => 3, 'etos' => $year, 'thema' => 'Συμπλήρωση κενού']);
         $this->assertSame([], app(NumberGaps::class)->find());
