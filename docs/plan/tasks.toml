@@ -224,6 +224,7 @@ tasks = [
   { id = "R2w", title = "List: one band for missing numbers and the checks", phase = "Z", batch = 10, size = "S", deps = ["A06"], status = "done", pr = 185 },
   { id = "P01", title = "Deployment guide: XAMPP → Docker on the same PC", phase = "Z", batch = 10, size = "S", deps = ["V02"], status = "done", pr = 183 },
   { id = "Z04", title = "Manual: user, administrator, sysops (English; Greek later)", phase = "Z", batch = 10, size = "M", deps = ["P01"], status = "done", pr = 186 },
+  { id = "K01", title = "Knowledge base for agents: docs/agent/, five feature guides, HANDOFF split from the task log", phase = "Z", batch = 10, size = "S", deps = ["Z04"], status = "done", pr = 187 },
   { id = "V02", title = "Versions report updated with the release versions", phase = "Z", batch = 10, size = "S", deps = ["Z03", "V01"], status = "done", pr = 182 },
 
 ]

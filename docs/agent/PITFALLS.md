@@ -1,0 +1,66 @@
+# Pitfalls
+
+Last update: 2026-11-29 01:45 (K01)
+
+What has cost time before, one item each: the symptom, then what to do. Add a line when something new bites.
+
+## Environment (the owner's Fedora PC, Docker Desktop)
+
+- **Edited files stay old inside the container.** Docker Desktop's file sharing can keep a file that was replaced
+  with a new inode (`sed -i`, `cp` + `mv`) stale in `ep-dev-app`, so tests run old code. Prefer in-place edits; after
+  `sed -i`, compare `md5sum < file` on the host with `docker exec ep-dev-app sh -c "md5sum < /var/www/html/<file>"`,
+  and if they differ, move the file away and back.
+- **The dev log mixes in the real-data copy.** `./dev.sh up` (demo, port 8080) and `./dev.sh real up` (the owner's
+  real data, port 8081) share the checkout's `storage/logs`. A screenshot or export of *Αρχεία καταγραφής* on a
+  development computer can show real names and files: never commit one.
+- **The dev inbox may hold the owner's private e-mails.** `./dev.sh up` / `./dev.sh mail` load `local-data/emails/`
+  into the mock mailbox; `./dev.sh e2e` loads only invented ones (`--no-private`). Take inbox evidence only through
+  `EVIDENCE=<ID> ./dev.sh e2e … -g "<test>"`.
+- **Two sessions may share the checkout.** Before git commands after a pause: `git branch --show-current`,
+  `git status`; another session may have switched branches. Prefer `git worktree add` for parallel work.
+- **Real data never reaches the repository**: `local-data/` (database dumps, files, e-mails) is git-ignored; never
+  read the real database, not even counts; e-mails in `local-data/emails/` may be read locally for structure only.
+
+## Git and GitHub
+
+- **Chained or piped git commands may be refused** by the session's permission check (`cd … && git commit && git
+  push`, `git push | tail`): run each step as its own command; commit messages from a file (`git commit -F`).
+- **Force-pushes are refused**; never force-push `master`. To update a rebased branch, add commits on top or push a
+  merge commit (`git commit-tree <rebased>^{tree} -p origin/<branch> -p <rebased>`).
+- **A rebased push may start no CI run** for the PR; `gh workflow run` does not count for the PR. Close and reopen
+  the PR (with a comment) to start one.
+- **A CI job can hang or never get a runner** (macOS arm64 shortage; a job shown «in progress» hours after its run
+  finished). Re-run with `gh run rerun <id> --failed` once the run is complete; read the job's annotations before
+  blaming a timeout; don't change branch protection without the owner.
+- **`gh pr merge` merges at once**: read the review comments first; the reviewer reviews the commit present when the
+  PR was opened (comment `@codex review` to review later pushes).
+- **Stacked PRs**: retarget with `gh pr edit N --base master` after the lower one merges; the tracker files conflict
+  mechanically (keep both lines).
+
+## Tests
+
+- **One database for all browser tests**: they share the demo database and run one at a time; a test must not depend
+  on rows other tests leave (unique subjects with `Date.now()`, look things up by id).
+- **Livewire's HTML has `<!--[if BLOCK]>…-->` markers** between elements: assert on text, or allow `<!--.*?-->` in
+  patterns.
+- **Times**: the browser and Node run in Europe/Athens (`playwright.config.js`); between 00:00 and 02:00/03:00 Greek
+  time UTC is still the day before.
+- **A timing flake under load**: the R1i section drag test failed once in a full run and passed alone; rerun before
+  digging.
+- **Livewire round-trips in browser tests**: after a click that calls the server (e.g. «Καθαρισμός»), wait for its
+  visible result before the next input, or the reply overwrites what was typed or chosen meanwhile (K01: the X02
+  history test chose «login», the clear's reply reset it).
+- **The test factory** writes protocols without a folder and attachments; checks that count «pending» or «without
+  attachment» see them: give test protocols a folder and an ΑΔΑ row when that matters (`IntegrityChecksTest::book()`).
+- **Tests run without Vite** (no `/build/` links in test HTML).
+- **In-memory models are stale**: a test that changes rows behind a model must reload it (`fresh()`) before passing it
+  on, as a real request would.
+
+## Production facts (owner's decisions)
+
+- **No changes on the production (XAMPP) server before the move**: no rules, scripts or checks there; such steps go
+  into [DEPLOYMENT.md](../DEPLOYMENT.md).
+- **The old server never stamped files**: after `migrate`, `php artisan stamp:old` must count 0; never run
+  `stamp:old --apply` on its files.
+- **A protocol without a folder is on hold**, not an error (checks count it as pending).
+- **`APP_URL` must be the address users type** (password-reset links use it).

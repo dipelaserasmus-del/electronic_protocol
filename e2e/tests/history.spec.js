@@ -28,6 +28,8 @@ test('a protocol changed, then its history from the form and the whole log (X02)
 
   // the whole log, filtered by action; the export downloads it
   await page.locator('#history-clear').click();
+  // K01 (CI flake): wait for «Καθαρισμός» to come back, or its reply resets the action chosen meanwhile
+  await expect(page.locator('#history-protocol-link')).toHaveCount(0);
   await page.locator('#history-action').selectOption('login');
   await page.locator('#history-apply').click();
   await expect(page).toHaveURL(/action=login/);

@@ -1,0 +1,72 @@
+# Architecture
+
+Last update: 2026-11-29 01:45 (K01)
+
+## In one paragraph
+
+A Laravel 13 application (PHP 8.4/8.5, **MySQL only**) for a Greek school office's protocol registry: every incoming
+and outgoing document gets a number in a yearly book, with its files, its assignments to colleagues and its e-mail.
+It started as the upstream project `g-theodoroy/electronic_protocol` (Laravel 8, jQuery, Bootstrap 3) and was rebuilt
+module by module (Batches 1–10, PRs #1–#186) into Livewire 4 pages on Bootstrap 5, staying usable after every merge.
+Production moves from XAMPP on Windows 11 to Docker Desktop on the same PC ([DEPLOYMENT.md](../DEPLOYMENT.md)).
+
+## The stack
+
+| Layer | What | Where |
+|---|---|---|
+| Containers | `app` (PHP-FPM 8.5 on Ubuntu 26.04), `db` (MySQL 8.4), `nginx`; dev adds GreenMail (IMAP) and Mailpit (SMTP) | `docker-compose.yml`, `docker-compose.dev.yml`, `docker-compose.real.yml`, `Dockerfile`, `docker/` |
+| Routes | everything after sign-in in one `auth` group; role middleware per controller | `routes/web.php`, `bootstrap/app.php` (aliases, global `SecurityHeaders`, web-group middleware) |
+| Pages | Livewire components with Blade views on `layouts.modern`; a few plain controllers for files, JSON and print views | `app/Livewire/*`, `resources/views/livewire/*`, `app/Http/Controllers/*` |
+| Domain services | saving, numbering, access, search, mail, files, stamp, trash, checks, audit | `app/Services/**` |
+| Small helpers | dates, names, navigation, roles, preferences, settings catalogue, mail parsing | `app/Support/**` |
+| Models | `Protocol`, `Attachment` (soft deletes), `ProtocolAssignment`, `Keepvalue` (folders), `FolderAssignment`, `User`, `Role`, `Config` (settings rows), `TrashedProtocol`, `AuditEntry`, `UserNote` | `app/Models/*` |
+| Front end | Bootstrap 5 + bootstrap-icons + small modules (tags, date input, preview, notes, search, inbox), built by Vite into `public/build` (rebuilt by the container's entrypoint when sources change) | `resources/modern/*`, `vite.config.js`, `docker/app/build-assets.sh` |
+| Print | self-contained views for the book, attachments list, receipt, Excel | `layouts/print.blade.php`, `printed*.blade.php`, `receipt.blade.php`, `PrintController` |
+| Commands | data moves and maintenance (import of the old server's files, metadata, glossary, stamp, trash, audit retention) | `app/Console/Commands/*`, `routes/console.php` |
+
+## How a request flows
+
+1. nginx → PHP-FPM → `public/index.php`. Global middleware `SecurityHeaders` (headers; CSP on HTML; Secure cookies
+   over HTTPS), then the web group (session, CSRF, `EnsureActiveUser`, `TouchUserActivity`, `PurgeTrashDaily` which
+   runs the daily clean-ups after the response, on the first signed-in request of the day: there is no cron).
+2. `routes/web.php`: the `auth` group; controllers declare role middleware in `middleware()` (`writer`, `admin`,
+   `email`, `limitList`); routes with a throttle use their own prefix (`throttle:N,1,<name>`).
+3. A Livewire page checks the role in `boot()` (every request) or `mount()` + every action; ids the browser must not
+   change are `#[Locked]`.
+4. Reading protocols: `ProtocolPolicy` (`view`, `isLimited()` for «Περιορισμός λίστας» → `scopeOwnOrAssigned`).
+   Writing protocols: **only** through `ProtocolWriter` (create / update / markDone / assign / attachments / receipt),
+   which asks `ProtocolAccess` what this user may change, takes the number under a lock (`ProtocolNumbering`),
+   validates, saves, then sends mail and the receipt after the commit.
+5. Model events: the `Audited` trait writes the audit log for model changes; writes that bypass models
+   (`DB::table`, mass `update()`, `saveQuietly`) record by hand where a user did them.
+6. Files never come from the request path: downloads read the path from the database after the access check
+   (`SafeFile`); the stamp is put on a cached copy, never on the stored file.
+
+## Data
+
+- **Dates** are DATE columns, read as `CarbonImmutable` through the `DateOnly` cast (it also accepts the old Ymd
+  integers; it refuses display text). `Protocol::dateOf()` gives the same.
+- **Numbers**: unique per year (`protocolnum`, `etos`); given on save; administrators with the checks off may choose
+  one; the placeholder subject «ΕΛΕΥΘΕΡΟ» keeps a number free.
+- **Assignments**: table `protocol_assignments` (type `d` διεκπεραίωση / `e` ενημέρωση), mirrored in the legacy text
+  column `diekperaiosi`.
+- **Settings**: rows in `configs` (key/value), described in `SettingsCatalog` (labels, validation, sections); a few
+  values live in `.env` instead (see [SETTINGS.md](../SETTINGS.md)).
+- **Text**: utf8mb4 everywhere (emoji, Greek), long texts as TEXT; MySQL's `utf8mb4_general_ci` makes searches
+  ignore case and accents.
+- **Files**: `storage/app/arxeio/<folder>/<num>-<Ymd>_<name>`, the trash in `storage/app/trash`, database backups in
+  `storage/app/arxeio/backups`, stamped copies in their own cache folder ([FILES.md](../FILES.md)).
+- **Migrations** also adopt the old production schema (`migrate:adopt-legacy` records an old install's tables as
+  migrated; then `migrate` converts it). Never edit an applied migration; add one.
+
+## Tests and CI
+
+- PHPUnit (≈790 tests) on a real MySQL (`./dev.sh test`, fresh `testing` database); `tests/Feature/FeatureTestCase.php`
+  gives roles (`admin()`, `writer()` …), `setting()`, `protocolForm()`, `saveProtocol()`.
+- Playwright (≈160 browser tests) against the running dev stack (`./dev.sh e2e`; `EVIDENCE=<ID>` saves screenshots);
+  times in Europe/Athens.
+- CI (`.github/workflows/ci.yml`): PHPUnit on PHP 8.4 and 8.5, the browser suite on the full Docker stack, image
+  builds (amd64, arm64), `composer audit` + `npm audit`, `pert.py --check` (PROGRESS.md matches tasks.toml) and a data
+  hygiene check, `dev.sh` tests on Ubuntu and macOS. A route-middleware snapshot (`RouteAccessTest`) fails on any
+  route change until it is regenerated (`UPDATE_ROUTE_SNAPSHOT=1`).
+- The automated reviewer (Codex) comments on each PR; findings are verified, fixed with tests and answered.
