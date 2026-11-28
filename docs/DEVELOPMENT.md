@@ -44,7 +44,8 @@ Your normal `.env` is never used or changed by the dev stack: it reads `.env.dev
 `EVIDENCE=<ID> ./dev.sh e2e` also saves screenshots to `docs/reports/img/<ID>/`. Feature guides (how a feature
 works, the rules its code keeps): [SETTINGS.md](SETTINGS.md), [RELATED-NUMBERS.md](RELATED-NUMBERS.md),
 [FOLDERS.md](FOLDERS.md). Plan and status: [plan/HANDOFF.md](plan/HANDOFF.md), [plan/PROGRESS.md](plan/PROGRESS.md),
-milestones [plan/MILESTONES.md](plan/MILESTONES.md).
+milestones [plan/MILESTONES.md](plan/MILESTONES.md). Moving the production server to this version:
+[DEPLOYMENT.md](DEPLOYMENT.md).
 
 To preview a task branch: `git fetch && git checkout task/<ID>-... && ./dev.sh up`.
 
