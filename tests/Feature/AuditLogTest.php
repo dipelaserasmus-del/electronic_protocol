@@ -50,6 +50,9 @@ class AuditLogTest extends FeatureTestCase
 
         $p->update(['thema' => 'Αίτηση γονέα', 'fakelos' => 'Φ.1']);
         $this->assertSame(['thema' => ['Αίτηση', 'Αίτηση γονέα']], $this->last('updated')->changes, 'only what changed');
+        $p->update(['in_date' => '2026-11-20']);
+        $p->update(['in_date' => new \DateTime('2026-11-21 00:00')]);
+        $this->assertSame(['in_date' => ['2026-11-20', '2026-11-21']], $this->last('updated')->changes, 'Z01d: dates as in the column, no time');
 
         $count = AuditEntry::count();
         $p->touch();

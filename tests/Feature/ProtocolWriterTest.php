@@ -91,7 +91,7 @@ class ProtocolWriterTest extends FeatureTestCase
         $p->refresh();
         $this->assertSame('Αλλαγμένο θέμα', $p->thema);
         $this->assertSame("d{$handler->id},e{$reader->id}", $p->diekperaiosi, 'assignments kept');
-        $this->assertSame(20261231, $p->diekp_eos, 'deadline kept (only assigners change it)');
+        $this->assertSame('2026-12-31', $p->diekp_eos->toDateString(), 'deadline kept (only assigners change it)');
     }
 
     public function test_locked_parts_keep_their_stored_values_whatever_is_posted(): void
@@ -109,8 +109,8 @@ class ProtocolWriterTest extends FeatureTestCase
         ]));
 
         $p->refresh();
-        $this->assertSame([7, 2026, 20260105, 'Αρχικό', '12/3', 'Δήμος', 20260106],
-            [$p->protocolnum, $p->etos, $p->protocoldate, $p->thema, $p->in_num, $p->out_to, $p->diekp_date]);
+        $this->assertSame([7, 2026, '2026-01-05', 'Αρχικό', '12/3', 'Δήμος', '2026-01-06'],
+            [$p->protocolnum, $p->etos, $p->protocoldate->toDateString(), $p->thema, $p->in_num, $p->out_to, $p->diekp_date->toDateString()]);
         $this->assertSame("d{$handler->id}", $p->diekperaiosi);
     }
 

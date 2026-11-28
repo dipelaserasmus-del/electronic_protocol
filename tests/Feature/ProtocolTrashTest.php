@@ -79,7 +79,7 @@ class ProtocolTrashTest extends FeatureTestCase
 
         $this->assertFalse($r['newNumber']);
         $back = Protocol::find($p->id);
-        $this->assertSame([20, (int) $p->etos, $p->protocoldate], [(int) $back->protocolnum, (int) $back->etos, $back->protocoldate]);
+        $this->assertSame([20, (int) $p->etos, $p->protocoldate->toDateString()], [(int) $back->protocolnum, (int) $back->etos, $back->protocoldate->toDateString()]);
         $this->assertSame($p->thema, $back->thema);
         $this->assertStringStartsWith("Αρχική σημείωση\nΕπαναφορά από τον κάδο " . now()->format('d/m/Y') . " 14:30 ({$admin->name}) — αρχικός αρ. πρωτ. 20/{$p->etos}", $back->paratiriseis);
         $this->assertSame([$handler->id], $back->assignments()->pluck('user_id')->all());

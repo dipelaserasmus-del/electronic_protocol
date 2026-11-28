@@ -66,8 +66,8 @@ class Attachment extends Model
         'stamp_in_file',   // R4f
     ];
 
-    /** D03: numbers; D04: DATE column, shown to the legacy code as an integer Ymd (transitional, see LegacyYmdDate) */
-    protected $casts = ['size' => 'integer', 'deleted_by' => 'integer', 'expires' => \App\Casts\LegacyYmdDate::class, 'stamp_in_file' => 'boolean', 'stamp_opaque' => 'boolean'];
+    /** D03: numbers; D04: DATE column, Z01d: read as a date (App\Casts\DateOnly) */
+    protected $casts = ['size' => 'integer', 'deleted_by' => 'integer', 'expires' => \App\Casts\DateOnly::class, 'stamp_in_file' => 'boolean', 'stamp_opaque' => 'boolean'];
 
     public function protocol(){
         return $this->belongsTo('App\Models\Protocol');
@@ -146,7 +146,7 @@ class Attachment extends Model
         return $this->trashed() ? array_values(array_unique([str_replace('arxeio', 'trash', $path), $path])) : [$path];
     }
 
-    /** R6c: the end of the keeping time as a date (the attribute itself is Ymd for legacy code until Z01), or null */
+    /** R6c: the end of the keeping time as a date, or null (the same as ->expires since Z01d) */
     public function expiresDate(): ?\Carbon\CarbonImmutable
     {
         $raw = $this->getAttributes()['expires'] ?? null;

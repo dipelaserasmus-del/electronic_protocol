@@ -45,7 +45,7 @@ class EmailRegistrationTest extends FeatureTestCase
         $p = Protocol::firstOrFail();
         $this->assertSame('Πρόσκληση σε σύσκεψη', $p->thema, 'RFC 2047 subject (ISO-8859-7) decoded');
         $this->assertSame('Γραφείο Σχολικών Δραστηριοτήτων <grafeio@example.org>', $p->in_arxi_ekdosis);
-        $this->assertSame('20260305', (string) $p->in_date, 'date of the e-mail');
+        $this->assertSame('2026-03-05', $p->in_date->toDateString(), 'date of the e-mail');
         $this->assertSame('10:15:00', $p->in_num, 'time of the e-mail as incoming number');
         $this->assertSame('Καλημέρα σας, σας προσκαλούμε στη σύσκεψη της Πέμπτης.', $p->in_perilipsi,
             'text part (quoted-printable ISO-8859-7) decoded and trimmed');

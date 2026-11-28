@@ -408,7 +408,7 @@ class ProtocolFormTest extends FeatureTestCase
             ->assertSee('Διεκπεραιώθηκε')->call('markDone')->assertRedirect();
 
         $p->refresh();
-        $this->assertSame((int) now()->format('Ymd'), $p->diekp_date);
+        $this->assertSame(now()->toDateString(), $p->diekp_date->toDateString());
         $this->assertStringContainsString("διεκπεραιώθηκε από {$reader->name}", $p->paratiriseis);
     }
 
