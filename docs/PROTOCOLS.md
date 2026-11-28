@@ -1,0 +1,207 @@
+# Πρωτόκολλα: the form, saving, numbering, access
+
+Last update: 2026-11-29 01:30 (K01)
+
+A **protocol** (`protocols` row, `App\Models\Protocol`) is one entry of the registry: a number in a numbering year
+(`protocolnum`/`etos`, unique together), the protocol date, a folder (`fakelos`), a subject (`thema`), the incoming and
+outgoing parts, related numbers, keywords, notes, the users it is assigned to and its attachments. This guide covers the
+form at `/home`, how a save goes through `ProtocolWriter`, how numbers are given, who may change which part, dates,
+automatic assignments and receipts. The list (`/home/list`), search, trash, checks and the audit log have their own code.
+
+- [For users](#for-users): what users do here.
+- [For developers and AI assistants](#for-developers-and-ai-assistants): where the code is, how a save works, the rules
+  the code keeps, what to check before changing it.
+
+## For users
+
+- **Νέο πρωτόκολλο** (`/home`): fill the sections, *Αποθήκευση*; the number is given on save (the next free one). Only an
+  administrator with *Έλεγχοι καταχώρισης* off types a number; the field then says *✔ Ελεύθερος*, *✖ Δεσμευμένος* or
+  that the number is held by an «ΕΛΕΥΘΕΡΟ» placeholder, which the new protocol may replace after a tick.
+- **Open / edit** (`/home/{id}`, or the link `/protocol/125/2026`): parts you may not change are read-only; a time limit
+  shows how long you may still change it. *Αντιγραφή ως νέο* (`/home/{id}/1`), *Απόδειξη* (`/receipt/{id}`).
+- **Warnings that do not block**: a subject or incoming number + date already registered, a protocol date out of order
+  with the numbers around it or after today.
+- **Ανάθεση**, *Διεκπεραιώθηκε*, receipt by e-mail, attachments (drop anywhere on the window).
+- The user manual has the details: [registering a protocol](manual/user/register-a-protocol.md) (`manual/user/`).
+- What the settings do: [SETTINGS.md](SETTINGS.md); folders and their automatic assignments: [FOLDERS.md](FOLDERS.md).
+
+## For developers and AI assistants
+
+### Where the code is
+
+| Part | File |
+|---|---|
+| The only write path: `create()`, `update()`, `markDone()`, `assign()`, `delete()`, `removeAttachment()`, `renameAttachment()`, `emailReceipt()` (private `sendReceipt()`), `clean()`, `isPlaceholder()`, `PLACEHOLDER`, `SECTIONS`, `DATES` | `app/Services/Protocols/ProtocolWriter.php` |
+| What a save did (`messages`, `warnings`, `attachmentsAdded`, `replacedPlaceholder`) | `app/Services/Protocols/SaveResult.php` |
+| All-or-nothing failure of an e-mail registration | `app/Services/Protocols/AttachmentsNotSaved.php` (caller `App\Services\Mail\EmailRegistration`) |
+| Numbers: `next()`, `isManual()`, `userMayChooseNumber()`, `create()`, `locked()`, `LOCK` | `app/Services/ProtocolNumbering.php`, exception `app/Services/ProtocolNumberTaken.php` |
+| Which parts a user may change, time limit (`for()`, `canSave`, `head`/`in`/`out`/`doneDate`, `number`, `date`, `canAssign`, `canDelete`, `secondsLeft`) | `app/Services/Protocols/ProtocolAccess.php` |
+| Roles and gates (`role()`, `isLimited()`, `isAssigned()`, `view`, `update`, `create`, `delete`, `assign`, `complete`) | `app/Policies/ProtocolPolicy.php` |
+| The form (Livewire): `mount()`, `save()`, `assignOnly()`, `markDone()`, `sendReceipt()`, `deleteProtocol()`, tags, sections | `app/Livewire/ProtocolForm.php`, `resources/views/livewire/protocol-form.blade.php` |
+| Pages and links | `app/Http/Controllers/ProtocolFormController.php` (`create`, `show`, `link`), `ProtocolController::gotonum()`, `PrintController::receipt()` |
+| Assignments (table `protocol_assignments`, `d` = διεκπεραίωση, `e` = ενημέρωση): `parse()`, `replace()`, `asText()` | `app/Support/Assignments.php` |
+| Assignment e-mail, noted in Παρατηρήσεις | `app/Services/Protocols/AssignmentMail.php` |
+| A folder's automatic assignments: `for()`, `merge()`, `describe()` | `app/Support/FolderRules.php` |
+| Dates out of order (form warning, list ⚠, checks): `check()`, `flags()`, `message()` | `app/Services/DateOrder.php` |
+| Dates: cast (CarbonImmutable), typed input (`expand()`, `shift()`, `FORMAT` = `d/m/Y`) | `app/Casts/DateOnly.php`, `app/Support/DateInput.php` |
+| Same subject / same incoming number notices | `app/Support/SimilarProtocols.php` |
+| Related numbers (`RelatedNumbers::linkOnSave()`; the form's pills `App\Support\RelatedNumbers::resolve()`) | see [RELATED-NUMBERS.md](RELATED-NUMBERS.md) |
+| Model: `DATE_COLUMNS`, `dateOf()`, `LONG_TEXT_MAX`, virtual `diekperaiosi`, scopes `assignedTo`, `assignedFor`, `ownOrAssigned` | `app/Models/Protocol.php` |
+| Section layout per user (`FORM_SECTIONS`, `FORM_ZONES`, `formLayout()`) | `app/Support/UserPreferences.php` |
+
+Routes (`routes/web.php`, all behind `auth`): `GET /home` (new; `?num=N` prefills a number for whoever may choose it),
+`GET /home/{protocol}/{copyAsNew?}` (edit/view, `/1` = copy as new), `GET /protocol/{num}/{year?}` (direct link, R3h),
+`GET /goto/{etos}/{protocolnum}/{step?}` (previous/next, `?find=1` opens that number), `GET /receipt/{protocol}`
+(printable receipt). There is no POST route for a protocol: saving is a Livewire action.
+
+### How it works
+
+A save from the form (`ProtocolForm::save()`):
+
+1. The form builds the input: `$form` fields, assignments as `["d14", "e10"]` from `$handle`/`$inform`,
+   `replace_placeholder`, and `protocolnum_proposed => ''` (any number typed in the new form is the user's choice). An
+   empty subject takes the first new file's name (`SubjectFromFile::guess()`). New files and their ΑΔΑ become rows
+   `['file' => …, 'ada' => …]`.
+2. `ProtocolWriter::create()` / `update()`: `ProtocolAccess::for($user, $protocol)`. Refused (reader, or the policy's
+   `update` denies) → `AuthorizationException` (the form shows a toast).
+3. `clean()`: every text through `TextInput` (single-line, multi-line, lists), dates through `DateInput::expand()` to
+   `dd/mm/yyyy` (or the marker `INVALID`), assignments through `Assignments::parse()`.
+4. `pick()`: for each part of `SECTIONS` the user may not change, the **stored** value replaces what was posted.
+   Assignments and `diekp_eos` only from administrators/assigners (`canAssign`); the protocol date only with
+   `$access->date` (else today for a new one, the stored one on edit); number and year only with `$access->number`.
+5. `validate()`: dates, lengths (255 / `Protocol::LONG_TEXT_MAX`), folder path (no `..`, not `backups`), e-mail,
+   uploads (`SafeFile::refuse()`), new assignees exist; with `protocolValidate` on also the year (current only, new
+   protocols), the subject and the fields that need each other. All errors at once, as `ValidationException` keyed by
+   field; the form puts them in its error bag and dispatches `form-refused`.
+6. `FolderRules::merge()` adds the folder's automatic assignments (new protocol, or moved into another folder) (R1d).
+7. Numbering, under the MySQL lock `ProtocolNumbering::LOCK` (`GET_LOCK`, 15 s) and a transaction:
+   - no chosen number: `ProtocolNumbering::create()` takes `next($etos)` and inserts; a unique-key clash is retried
+     with the next number (5 attempts) (B08);
+   - chosen number (`locked()`): free → insert; held by an «ΕΛΕΥΘΕΡΟ» placeholder without attachments and confirmed →
+     that row becomes the new protocol (same id, number, year); otherwise a `protocolnum` error;
+   - update: `locked()` checks that no other protocol has the number, then saves.
+   `ProtocolNumberTaken` and `UniqueConstraintViolationException` become the message «… υπάρχει ήδη …».
+8. The model saves; setting `$protocol->diekperaiosi` (text form) makes the `saved` event call
+   `Assignments::replace()`, which locks the protocol row and adds/removes `protocol_assignments` rows.
+   `Protocol`, `ProtocolAssignment` and `Attachment` use the `Audited` trait: each created/updated/deleted is written
+   to the audit log ([AUDIT-LOG.md](AUDIT-LOG.md)).
+9. After the row is saved, each further step runs in `afterCommit()`: a failure is reported and becomes a **warning** on
+   the saved protocol, never a second registration. `update()` moves files if the folder changed (`moveFiles()`);
+   `afterSave()` stores attachments (in `arxeio/<folder>/`, named `<num>-<Ymd>_` + the file's name, `FileNames::fit()`; retention from the folder unless
+   `allowUserChangeKeepSelect`), links related numbers (`saveCycleSxetiko`), and with `sendEmailOnDiekperaiosiChange`
+   e-mails **only the assignees this save added** (`AssignmentMail::send()`). `create()` then sends the receipt to
+   `reply_to_email` if given (`sendReceipt()`, noted in Παρατηρήσεις).
+10. The form flashes the headline plus `messages`/`warnings` and redirects to `/home/{id}` (or to `$then`, only a path
+    of this site: `ProtocolForm::sameSite()`).
+
+Other actions: `assign()` (button *Ανάθεση*, gate `assign`) replaces the assignments and deadline, clears `diekp_date`,
+and always e-mails the users it adds. `markDone()` (gate `complete` **and** `ProtocolAccess::doneDate`) sets
+`diekp_date` and appends «… διεκπεραιώθηκε από …» to Παρατηρήσεις. `delete()` (gate `delete`, administrators) moves the
+protocol to the trash (`ProtocolTrash`); its number is free again. `emailReceipt()`: not readers, gate `view`.
+
+The e-mail inbox registers through `create(..., allOrNothing: true)`: if a file cannot be stored, the protocol, its rows
+and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail can be registered again (R5c).
+
+### The rules the code keeps (tests check them)
+
+- **One write path.** Every protocol save, from the form, the inbox and the tests (`FeatureTestCase::saveProtocol()`),
+  goes through `ProtocolWriter`; the form only shows the rules, the writer applies them again.
+- **Locked parts keep their stored values whatever is posted** (`test_locked_parts_keep_their_stored_values_whatever_is_posted`);
+  a writer's save keeps the assignments and deadline (`test_a_writer_saving_keeps_the_assignments`).
+- **Only an administrator with `protocolValidate` off chooses the number** (`ProtocolNumbering::userMayChooseNumber()`;
+  `test_writer_cannot_choose_a_number_with_a_crafted_request`, `test_a_number_posted_by_a_writer_is_ignored_whatever_the_old_setting`,
+  `test_an_existing_number_chosen_by_an_administrator_is_rejected`). Number and year must be whole numbers as typed
+  (`test_number_and_year_must_be_whole_numbers_as_typed`).
+- **Numbers never clash**: allocation and insert run under one lock; a clash is retried, a chosen number that is taken
+  is an error, not an SQL failure (`ProtocolNumberingTest`: `test_duplicate_from_a_concurrent_insert_is_retried_with_next_number`,
+  `test_lock_is_held_during_allocation_and_released_after`, `test_manual_number_taken_at_save_time_raises_specific_exception`).
+- **Next number** = max of the year + 1; `firstProtocolNum` on an empty book (`test_next_number_is_max_plus_one_per_year`).
+- **«ΕΛΕΥΘΕΡΟ»** (`isPlaceholder()`: the subject, ignoring case, `Έ`, spaces and `.!-*`) is replaced only after confirmation
+  and never when it has attachments (also trashed ones); a real protocol is never replaced
+  (`test_manual_number_held_by_a_placeholder_needs_confirmation_then_replaces_it`, `test_a_real_protocol_or_a_placeholder_with_attachments_is_never_replaced`).
+- **`user_id` stays the registrant** whoever saves later (Z03; `SecurityReviewTest::test_the_registrant_stays_whoever_saves`): it
+  decides «own entries» and what a limited user sees.
+- **`markDone()` follows `ProtocolAccess`** (setting «nobody may edit», the time limit), not only the gate
+  (`test_marking_done_follows_the_edit_rules`); gate `complete`: `test_mark_done_requires_assignment_or_role`.
+- **Readers never register or save** (`test_reader_can_not_register_through_the_form`, `test_reader_cannot_create_protocols`,
+  `test_reader_sees_a_read_only_form`); a reader assigned for διεκπεραίωση may only mark it done
+  (`test_reader_assigned_for_handling_marks_it_done`).
+- **Writer edits** follow `allowWriterUpdateProtocol` (0 nobody, 1 own entries, 2 all) and
+  `allowWriterUpdateProtocolTimeInMinutes` (`test_writer_update_follows_allow_writer_update_setting`,
+  `test_writer_outside_the_time_limit_can_not_save`). Exceptions: a protocol without subject is open to every writer
+  (`test_protocol_without_subject_is_editable_by_writers`); the user assigned for διεκπεραίωση may save the outgoing part
+  and the done date until it is done (`test_writer_assigned_for_diekperaiosi_can_save_even_when_not_the_creator`).
+- **«Περιορισμός λίστας»** (`limitProtocolAccessList`, `ProtocolPolicy::isLimited()`): writers and readers see only
+  their own and assigned protocols, everywhere: form, copy, receipt, prints, direct link, notices
+  (`AccessControlTest`: `test_update_of_hidden_protocol_is_forbidden`, `test_copy_as_new_no_longer_bypasses_the_limit`,
+  `test_receipt_respects_the_limit`; `DirectLinkTest::test_missing_forbidden_and_malformed_links_get_the_same_page`).
+  Opening a hidden protocol (form, link, receipt) is a 404, never a 403, so its existence is not told.
+- **The form cannot be pointed at another protocol**: `protocolId`/`copyOf` are `#[Locked]` and `view` is checked on every
+  request (`test_the_form_can_not_be_pointed_at_another_protocol`).
+- **Only administrators and assigners assign** (`test_only_admin_and_assigner_can_assign`); unknown users are refused, an
+  old assignment to a deleted user does not block a save (`test_unknown_users_can_not_be_assigned`,
+  `test_assignment_to_a_deleted_user_does_not_block_saving`); e-mails only to added users
+  (`test_assignment_emails_go_only_to_users_added_by_this_save`).
+- **Folder rules** apply whoever saves, add a user once, διεκπεραίωση replaces ενημέρωση, skip inactive users, apply again
+  only when the folder changes (`FolderRulesTest`).
+- **Dates are real dates**: the five `Protocol::DATE_COLUMNS` are `DATE` columns read as `CarbonImmutable` (`DateOnly`);
+  a typed date is expanded or refused, never stored wrong (`DateColumnsTest`: `test_impossible_dates_are_refused`,
+  `test_cast_conversions`; `test_date_is_completed_or_refused`). `DateInput` and `resources/modern/date-input.js` share
+  `tests/fixtures/date-input-cases.json`.
+- **Warnings never block**: same subject / incoming number (`test_same_subject_is_a_notice_not_a_question`), date out of
+  order or in the future (`test_a_date_out_of_order_or_in_the_future_is_a_warning_that_does_not_block`, `DateOrderTest`).
+- **Saved means saved**: a later failure is a warning on the saved protocol
+  (`test_failure_after_saving_leads_to_the_saved_protocol_with_a_warning`); a file not stored is reported and not
+  recorded (`test_file_that_can_not_be_stored_is_reported_and_not_recorded`).
+- **The folder cannot leave the archive** (`test_folder_can_not_lead_out_of_the_archive`) or be `backups`
+  (`test_the_backups_folder_is_not_a_protocol_folder`); a protocol with attachments cannot lose its folder.
+- **Texts** round-trip verbatim and are shown escaped (`test_special_characters_round_trip_in_every_text_field`,
+  `test_special_characters_are_shown_escaped_in_form_list_and_search`); too long is a message, not an SQL error
+  (`test_texts_longer_than_their_column_are_refused_with_a_message`).
+
+### Before changing it
+
+- **Change rules in the writer/access/policy, not in the view.** The blade only reflects `ProtocolAccess`; a rule only in the
+  form can be bypassed by calling the Livewire action directly (that is how Z03 found `markDone`).
+- `ProtocolPolicy::update()` and `ProtocolAccess::for()` encode the same writer rules twice (gate vs. which parts): change
+  both together. `ProtocolAccess` uses `created_at` and `updated_at` for the time limit: a protocol created out of time but
+  changed within it keeps only some parts open (with incoming and outgoing data: only the outgoing part and done date).
+- **Number allocation** must stay inside `ProtocolNumbering::create()`/`locked()`. A new insert path that skips the lock
+  breaks B08; on non-MySQL drivers the lock is skipped (only MySQL is supported). Keep the unique index
+  `(protocolnum, etos)`: the retry depends on it.
+- Without `yearInUse`, `next()` continues from the most recently **created** protocol, not the year's max (legacy mode).
+- **Never set `user_id` on update.** The audit log records who changed what.
+- Assignments: write them through `$protocol->diekperaiosi = …` before `save()` (or `Assignments::replace()`); a direct
+  `DB::table()` write skips the audit log and the row lock.
+- Dates: compare and format with `dateOf()` / the cast, store `Y-m-d`; `DateOnly::set()` throws on `05/01/2026`. Convert
+  typed values with `DateInput::expand()` first.
+- `afterCommit()` swallows exceptions on purpose (they are `report()`ed); a step that must undo the save belongs before
+  the numbering transaction, or uses the all-or-nothing path.
+- Livewire 4: `wire:model.blur` only syncs in the browser; use `.live`/`.change` when the server must react (number
+  status, date warning). `ProtocolWriter` is fetched with `app()` in `save()`: injected, Livewire would fill it from the
+  browser's arguments.
+- `DateOrder` is shared with the list's ⚠ and the checks page ([CHECKS.md](CHECKS.md)); `isPlaceholder()` with
+  `SimilarProtocols` and `MissingAttachmentRule`; `FolderRules` with folder merges ([FOLDERS.md](FOLDERS.md)).
+- Adding a form field: `ProtocolForm::FIELDS` and `LABELS`, `ProtocolWriter` (`SINGLE_LINE`/`MULTI_LINE`/`DATES`, the right
+  part of `SECTIONS`, `SHORT`/`LONG` lengths), the migration, `FeatureTestCase::protocolForm()`.
+
+### Tests
+
+| File | Covers |
+|---|---|
+| `tests/Feature/ProtocolWriterTest.php` | cleaning, locked parts, time limit, placeholder, files (store, move, fail), assignments and their e-mails, lengths, checks on/off |
+| `tests/Feature/ProtocolFormTest.php` | the Livewire form: number status, layout and sections, tags, notices, date warning, copy, upload, trash, delete, receipt, readers |
+| `tests/Feature/ProtocolNumberingTest.php` | next number, lock, concurrent insert retry, taken manual number |
+| `tests/Feature/AccessControlTest.php` | the policy, «Περιορισμός λίστας», assign/complete gates, prints and receipts |
+| `tests/Feature/AssignmentsTest.php` | `protocol_assignments` kept in step by the form, `assign()`, the legacy text form, list filters |
+| `tests/Feature/FolderRulesTest.php` | automatic assignments |
+| `tests/Feature/DateColumnsTest.php`, `DateOrderTest.php`, `tests/Unit/UiHelpersTest.php` | dates as dates, out-of-order rule, the typed-date cases |
+| `tests/Feature/DirectLinkTest.php` | `/protocol/{num}/{year?}` |
+| `tests/Feature/Legacy/ProtocolStoreTest.php` | old-form behaviour kept: numbers, dates, required fields, attachments, readers |
+| `tests/Feature/SecurityReviewTest.php` | registrant kept, `markDone()` follows `ProtocolAccess`, `backups` folder |
+| `e2e/tests/protocol-form.spec.js`, `auto-assign.spec.js` | the form in the browser (R1b–R1q), automatic assignment (R1d) |
+
+Helpers (`tests/Feature/FeatureTestCase.php`): `saveProtocol($user, $fields, $protocol = null)` saves through
+`ProtocolWriter` with `protocolForm()`'s defaults (files as `att1`/`ada1` …); `saveErrors(fn)` returns field ⇒ first
+message of a refused save; `assertSaveForbidden(fn)` expects an `AuthorizationException`. In e2e use `fillProtocol` /
+`saveProtocol` from `e2e/tests/helpers.js` and pick numbers above the proposed next one.

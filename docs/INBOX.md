@@ -1,0 +1,189 @@
+# Εισερχόμενα (inbox and e-mail)
+
+Last update: 2026-11-29 01:30 (K01)
+
+**Εισερχόμενα** (top bar → *Εισερχόμενα*, address `/inbox`) reads the organisation's mailbox over IMAP and shows its
+e-mails, a page at a time, each with a form that registers it as an incoming protocol: the e-mail itself and the
+attachments kept ticked are stored with the protocol, the e-mail moves out of the inbox, and a receipt («απόδειξη
+παραλαβής») can be sent to the sender. *Αναγνωσμένο* moves an e-mail out without a protocol. A red badge next to
+*Εισερχόμενα* counts the e-mails waiting.
+
+- [For users](#for-users): who has it, what the buttons do.
+- [For developers and AI assistants](#for-developers-and-ai-assistants): where the code is, how a request flows, the
+  rules the code keeps, what to check before changing it.
+
+## For users
+
+**Who:** administrators always; assigners and writers when *Χρήστες με δικαίωμα καταχώρισης email* is empty or names
+them; readers never. With *Λογαριασμός εισερχομένων* empty there is no inbox for anyone.
+
+**What:** the e-mails of the last *N* days (setting), *N* a page, oldest or newest first (each user's ↑/↓). Each one
+has its text and HTML (folded sections), its attachments (open, preview, tick to keep), and the form. *Φάκελος* is
+required. *Καταχώριση* registers it; *Καταχώριση και απόδειξη* also sends a receipt (the only button when the
+administrator requires a receipt for every e-mail). The look of the e-mails («φάκελος» envelope) is each user's choice
+in the user menu.
+
+Step by step, with pictures: [the user manual](manual/user/register-from-email.md).
+
+## For developers and AI assistants
+
+### Where the code is
+
+| Part | File |
+|---|---|
+| Page (Livewire): load, pages, order, register, *Αναγνωσμένο*, tags, «register anyway» | `app/Livewire/EmailInbox.php`, `resources/views/livewire/email-inbox.blade.php`, wrapper `resources/views/inbox.blade.php` |
+| Browser side: waiting counter, scrolling to a refused field / a done e-mail | `resources/modern/inbox.js`; the badge: `resources/modern/inbox-count.js` (every minute and on tab return) |
+| Routes `/inbox`, `/inbox/count`, `/viewEmailAttachment/{uid}/{key}`, `/previewEmailAttachment/{uid}/{key}`, `/viewEmailHtml/{uid}`, old `/viewEmails` (301) | `routes/web.php`, `app/Http/Controllers/InboxController.php` (middleware `auth`, `writer:home/list`, `email`) |
+| Who may open it (route middleware, top bar, every Livewire call) | `app/Support/InboxAccess.php`; middleware `App\Http\Middleware\ProtocolEmail` (alias `email`); menu `Navigation` |
+| A mailbox folder (interface), the IMAP one, opening it (bound in the container) | `app/Services/Mail/Mailbox.php`, `ImapMailbox.php`, `MailboxConnector.php` |
+| A page of e-mails: UIDs, download once, summaries, the shared snapshot | `app/Services/Mail/Inbox.php`, `InboxPage.php`, `InboxMessage.php` |
+| Raw e-mails on disk (`storage/app/mail-cache/<mailbox>/<UIDVALIDITY>/<UID>.eml`) | `app/Services/Mail/MailCache.php` |
+| One registration / move per e-mail across users | `app/Services/Mail/InboxClaims.php` |
+| The badge's count (one per minute for everybody) | `app/Services/Mail/InboxCount.php` |
+| Registering an e-mail as a protocol | `app/Services/Mail/EmailRegistration.php` → `App\Services\Protocols\ProtocolWriter::create()` |
+| Moving between IMAP folders; finding / creating a folder | `app/Support/Imap/MessageMover.php`; folder names `config/imapFolders.php` (`inbox`, `inProtocol`, `beenRead`) |
+| Raw e-mail → parsed message (split Greek encoded words, RFC 2231 continuations joined) | `app/Support/Mail/MailParser.php`, `EncodedWords.php` |
+| What is shown / stored of an e-mail: summary, text, HTML, attachments by key | `app/Support/Mail/MailContent.php` |
+| winmail.dat (TNEF, Outlook) | `app/Support/Mail/Tnef.php` |
+| IMAP header decoding without ext-imap (Greek legacy charsets) | `app/Support/Imap/HeaderDecoder.php` (set in `config/imap.php` → `decoding.decoder.header`) |
+| Why the server failed (slow / login / other) | `app/Support/Mail/MailboxFailure.php` |
+| The stored e-mail file in the list (`email_YYYYMMDD_HHMMSS.eml` or `.html`, label, order) | `app/Support/EmailFile.php` |
+| Receipt and all outgoing mail | `ProtocolWriter::sendReceipt()` (views `receiptEmail` / `receiptProtocol`), `app/Services/OutgoingMail.php`; assignment notices `App\Services\Protocols\AssignmentMail` (mailer `intra-mail`) |
+| Stored copy as a page (`saveEmailAs` empty) | `resources/views/viewEmail.blade.php` |
+| Local real-data copy: test mailbox and SMTP redirect (L03) | `config/imap.php` account `test` (`TEST_IMAP_*`), `app/Support/Mail/TestMailRedirect.php` |
+| IMAP account | `config/imap.php` ← `IMAP_HOST`, `IMAP_PORT`, `IMAP_ENCRYPTION` (`tls` on a port other than 993 = STARTTLS), `IMAP_VALIDATE_CERT`, `IMAP_USERNAME`, `IMAP_PASSWORD`, `IMAP_DEFAULT_ACCOUNT`, `IMAP_PROTOCOL`, `IMAP_TIMEOUT` (default 30); `imap.deferred_inbox` |
+| Dev mock mailbox | `docker/dev/make-emails.php` (synthetic `.eml` → `tests/fixtures/emails/synthetic`, preload `docker/dev/mail-preload`), GreenMail service `imap` in `docker-compose.dev.yml` (`protocol@school.test` / `secret`, port 3143), `./dev.sh mail` |
+
+Settings read (see [SETTINGS.md](SETTINGS.md)): `defaultImapEmail` (the account; empty = no inbox), `allowedEmailUsers`,
+`daysToCheckEmailBack` (`InboxCount::since()`), `emailNumFetch` (per page, at least 1), `emailFetchOrderDesc` (starting
+order; `UserPreferences::inboxNewestFirst()`), `inboxEnvelope` (default look; `UserPreferences::envelope()`),
+`saveEmailAs` (`eml` or empty = `.html`), `emailFileFirst` (`EmailFile::firstSetting()`, the list only),
+`alwaysSendReceitForEmails`, also `allowUserChangeKeepSelect` and `yearInUse`.
+
+### How it works
+
+**Opening the page** (deferred, R5m/R5n):
+1. `GET /inbox` → `InboxController::show()` draws `inbox.blade.php` without the mail server. `EmailInbox::mount()`
+   sets `connecting` and calls `showSnapshot()`: `Inbox::snapshot()` (the UID list of the last successful check by any
+   user, cache key per account + folder, 7 days) and `Inbox::cachedPage()` read only the cache; e-mails done since
+   (`InboxClaims::done()`) show as done. No snapshot: only the waiting banner with a seconds counter.
+2. The browser calls `connect()` (`wire:init`) → `load()` → `MailboxConnector::open()` (webklex client, `connect()`,
+   `ImapMailbox`, which creates the folder if missing).
+3. `Inbox::page()`: `uidValidity()` (EXAMINE), `uidsSince(InboxCount::since())` (one UID SEARCH SINCE), the page's
+   slice by arrival (UID), then `load()` under a per-mailbox cache lock (`MailCache::lockName()`, wait 60 s): only the
+   UIDs not in `MailCache` are fetched, in one `fetchRaw()` (header + body; this marks them seen on the server), then
+   `MailCache::keepOnly()` drops what left the folder and older UIDVALIDITYs. Within the page, e-mails sort by Date.
+4. Summaries: `Inbox::summary()` = `MailContent::summary(MailParser::parse($raw))`, cached 7 days under
+   `SUMMARY_VERSION` (bump it when the summary's shape changes). Renders read only these.
+5. After success: `rememberSnapshot()`, `InboxCount::put($total)`, event `inbox-count` for the badge, `show()` builds
+   each form with `EmailRegistration::defaults()` (a form already typed in keeps its text) and puts
+   `session('inbox')` = mailbox + UIDVALIDITY: the attachment / HTML routes serve only messages of that session's
+   inbox, from the cache (`InboxController::mail()`).
+6. Failure: `report()`, a reference code (`Handler::errorId()`), `MailboxFailure::kind()` (`slow` also when the
+   attempt took ≥ 80 % of the timeout); e-mails already shown stay, marked not current (`stale`).
+
+`refresh()`, `gotoPage()` (clamped to the last page; an emptied page goes back to page 1), `toggleOrder()` (user
+preference `inboxOrder`) ask the server again. `config('imap.deferred_inbox')` false: `mount()` loads at once (tests).
+
+**Registering** (`EmailInbox::register($uid, $receipt, $confirmed)`):
+1. `allowed()`; `alwaysSendReceitForEmails` = `1` forces `$receipt`; the UID must be on this page and not done
+   (also by another user); the raw e-mail must still be in the cache.
+2. Fields the user may not set are emptied (`ProtocolAccess`: assignments, Εξερχόμενο, completion date; retention
+   follows the folder unless `allowUserChangeKeepSelect`). A receipt needs an address (`reply_to_email`, filled from
+   Reply-To, else From).
+3. `EmailRegistration::checkFolder()` (folder required, R5s); an empty subject takes the first attachment's name
+   (`SubjectFromFile::guess()`); `SimilarProtocols::sameSubject()` / `sameIncoming()` found something → refused once
+   with `forms.<uid>.similar`; a second click with `$confirmed` registers it.
+4. `claimed()`: `InboxClaims::lock()` (180 s); another holder → «Άλλος χρήστης καταχωρίζει…»; done meanwhile → shown.
+5. `EmailRegistration::register()`: parses the raw e-mail; files = the e-mail itself (`.eml` as received, or `.html`
+   from `viewEmail`, never stamped, dir `arxeio/emails` without a folder) + each ticked attachment by key (prefix
+   `<key>_`); number, year (`yearInUse`) and date (today) given on save; `paratiriseis` «παρελήφθη με email» when empty;
+   `email_date` from the Date header → `ProtocolWriter::create(..., allOrNothing: true)` (validation, numbering,
+   folder rules, stamp, then `sendReceipt()` with the `receiptEmail` view) → audit `email_registered` → move to
+   `imapFolders.inProtocol` (a failed move is a warning, the protocol stays).
+6. The page: `InboxCount::forget()` and a fresh count, `done[$uid]` (number, messages, warnings), `InboxClaims::remember()`
+   (7 days, with the user's name), event `inbox-done`. A refused registration dispatches `inbox-register-refused`.
+
+**Αναγνωσμένο** (`markRead()`): the same claim, `move()` to `imapFolders.beenRead`. A registered e-mail whose move
+failed may still be moved this way; it is never registered again.
+
+**Outgoing mail:** every send goes through `OutgoingMail::sendHtml()`: a failure is logged and returns `false`
+(`lastError`), never an exception. A sent receipt is appended to *Παρατηρήσεις* («… απόδειξη παραλαβής σε …»); a
+failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from the protocol form.
+
+### The rules the code keeps (tests check them)
+- Access: `InboxAccess::allows()` = an account set, and administrator, or `allowedEmailUsers` empty, or the username
+  in it (whole names, any case); readers never. The route middleware and `EmailInbox::allowed()` (every Livewire call)
+  both check it (`test_only_writers_with_inbox_access`).
+- An e-mail is downloaded once per UIDVALIDITY; the cache keeps only what is still in the folder, never deletes `.part`
+  files or UIDs newer than the list (`test_messages_are_downloaded_once_then_read_from_the_cache`,
+  `test_cache_keeps_only_what_is_still_in_the_inbox_and_follows_uidvalidity`,
+  `test_expiry_leaves_files_of_concurrent_requests_alone`).
+- Nothing is written under `public/` (old `public/tmp/u<id>` copies are deleted on `show()`)
+  (`test_page_shows_decoded_greek_and_writes_nothing_to_public_tmp`).
+- The HTML view: `sandbox allow-same-origin allow-popups allow-popups-to-escape-sandbox; default-src 'none'; img-src
+  data: cid:; style-src 'unsafe-inline'; font-src data:` and `nosniff`: no scripts, no remote pictures (tracking)
+  (`test_html_preview_is_served_to_inbox_users_only_in_a_sandbox`).
+- Attachments are served through `SafeFile::content()` (opened inline only when safe) and previewed through
+  `Attachments\Preview::responseFor()`, only for messages of the user's session inbox
+  (`test_attachment_is_served_with_its_greek_name_to_inbox_users_only`, `test_attachments_are_previewed_for_inbox_users_only`).
+- One e-mail, one protocol, whoever has it on screen (`test_an_email_is_registered_once_whoever_has_it_on_screen`,
+  `test_an_email_being_registered_by_another_user_waits`, `test_a_registered_email_whose_move_failed_can_still_be_marked_read`).
+- All or nothing: a file that cannot be stored leaves no protocol and the e-mail in the inbox
+  (`test_attachment_that_cannot_be_saved_leaves_nothing_behind`, `test_missing_saved_email_is_reported_and_nothing_is_created`).
+- Every e-mail needs a folder (`test_every_email_needs_a_folder`); an error about a field the page lacks is said above
+  the form (`test_a_refused_registration_says_why_above_the_buttons`).
+- A failed move after registering is a warning, not an error (`test_failed_move_after_registering_is_a_warning`).
+- Receipt: needs an address; `alwaysSendReceitForEmails` is enforced on the server (`test_receipt_needs_an_address_and_is_sent_to_it`,
+  `test_always_receipt_is_enforced_on_the_server`); a mail server that is down never breaks saving (`MailSendingTest`).
+- The number and date are given on save, also for users who may choose them in the protocol form
+  (`test_users_who_may_choose_number_or_date_register_too`).
+- Greek: encoded words split inside a letter, legacy charsets (Windows-1253 / ISO-8859-7), RFC 2231 names, emoji and
+  long names are decoded and stored correctly; the raw e-mail stays byte for byte (`MailParser` changes only the parsed
+  copy) (`ImapHeaderDecoderTest`, `EncodedWordsTest`, `MailParserTest`, `EmailRegistrationTest`).
+- winmail.dat: its files (keys `<part>-<n>`) replace it, its text / HTML / subject fill in what the e-mail lacks; an
+  unreadable one stays a plain attachment (`TnefTest`, `test_winmail_files_are_shown_and_registered_instead_of_it`,
+  `test_read_receipt_and_broken_winmail`).
+- Deferred page: drawn without the server, the snapshot shown while connecting, a renumbered mailbox (other
+  UIDVALIDITY) drops typed forms, failure kinds (`InboxLoadingTest`).
+- The badge: one count for everybody, at most once a minute, one request at a time, recounted after an action
+  (`test_the_top_bar_badge_counts_the_inbox_for_everybody`, `test_the_badge_count_is_asked_once_at_a_time`,
+  `test_the_badge_after_an_action_is_counted_not_worked_out`).
+
+### Before changing it
+- **Greek charsets.** Always parse through `MailParser::parse()`, never `Message::from()` directly; never decode
+  header pieces one by one ("??"). Keep `HeaderDecoder` in `config/imap.php` (ext-imap is not installed). Add a
+  synthetic case to `make-emails.php` (and a test) for any new kind of broken header.
+- **Slow servers.** The organisation's server is often slow in the mornings. Each IMAP step gets `IMAP_TIMEOUT`;
+  nginx allows 180 s (`fastcgi_read_timeout`, `docker/nginx/conf.d/app.conf`). Keep server calls out of `render()` and
+  clicks (they read the cache); keep one search + one fetch per page; keep the page deferred. More round trips or a
+  per-message fetch bring the old timeouts back.
+- **Cache keys** include the mailbox and UIDVALIDITY: a UID alone is not an e-mail. Change the summary's shape → bump
+  `Inbox::SUMMARY_VERSION`.
+- **Moving e-mails:** use `MessageMover::move()` (re-selects the source; webklex's `Message::move()` expunged in the
+  wrong, read-only folder, B07). Folder paths may use `.` or `/` as delimiter.
+- **Attachments of any type and size** (20 MB+, no name, TNEF, `application/octet-stream`): never execute or trust the
+  type for inline display; sizes are read from streams; names are cleaned when stored (`FileNames`, F08).
+- **The HTML view's CSP** is the only thing between a sender's HTML and the application's origin: do not add
+  `allow-scripts`, remote `img-src` or `style-src` hosts. `allow-same-origin` is there only so the page can size the frame.
+- **Private mail in the dev inbox.** `./dev.sh mail` also loads `local-data/emails/*.eml` (the owner's private
+  e-mails) into GreenMail. `./dev.sh e2e` reloads with `--no-private`: only invented e-mails, because e2e screenshots
+  are committed. Never take screenshots, fixtures or text from the dev inbox outside `./dev.sh e2e`; check images before
+  committing.
+- **Never connect tests to a real mailbox.** PHPUnit uses `FakeMailbox::install($this->app)`; the real-data copy talks
+  to GreenMail, and its outgoing mail goes to Mailpit or through `TestMailRedirect`.
+- **Outgoing mail** must stay non-fatal: a protocol is saved before any e-mail is sent (`ProtocolWriter::afterCommit()`).
+- Fields added to the inbox form: add them to `EmailInbox::FIELDS` (else errors go above the form), to the input list
+  in `registerChecked()` and to `EmailRegistration::defaults()`.
+
+### Tests
+- `tests/Feature/InboxTest.php`: page, cache, HTML / attachment routes, registering, claims, receipts, winmail, badge.
+- `tests/Feature/InboxLoadingTest.php`: the deferred page, snapshot, failure kinds.
+- `tests/Feature/EmailRegistrationTest.php`: `EmailRegistration::register()` (decoding, long values, emoji, all or nothing).
+- `tests/Feature/Legacy/MailSendingTest.php`: receipts and assignment mails, mail server down.
+- `tests/Feature/TestMailboxAccountTest.php`: the `test` account and `TestMailRedirect` (L03).
+- `tests/Unit/ImapHeaderDecoderTest.php`, `EncodedWordsTest.php`, `MailParserTest.php`, `TnefTest.php`.
+- Helpers: `tests/Support/FakeMailbox.php` (messages by UID, `validity`, `fetches`, `moves`, `refuseMoves`,
+  `unreachable`, `failWith`), `tests/Support/TnefBuilder.php`; fixtures `tests/fixtures/emails/synthetic/*.eml`.
+- e2e (`./dev.sh e2e`, mock mailbox reloaded `--no-private`): `e2e/tests/inbox.spec.js`, `email-registration.spec.js`,
+  `inbox-envelopes.spec.js`.

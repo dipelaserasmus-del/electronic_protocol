@@ -1,0 +1,49 @@
+# Knowledge base for developers and AI agents: start here
+
+Last update: 2026-11-29 01:45 (K01)
+
+How to pick up the development of this application **without reading the whole repository**: read this page, then
+only the guide of the area you work on. Everything here is kept true in the same PR as the code it describes.
+
+## Read in this order
+
+1. **[`CLAUDE.md`](../../CLAUDE.md)**: the working rules agreed with the owner (one branch and PR per task, tests first,
+   evidence, docs in every PR, the hard rules on real data). Binding.
+2. **[`docs/plan/HANDOFF.md`](../plan/HANDOFF.md)**: the current state, the environment, what is open. Short.
+3. **This folder**:
+   - [ARCHITECTURE.md](ARCHITECTURE.md): the stack, the layers, how a request flows, where things live;
+   - [CONVENTIONS.md](CONVENTIONS.md): how code is written here (and why);
+   - [PITFALLS.md](PITFALLS.md): what has bitten before (environment, CI, data, git, tests).
+4. **The feature guide** of the area (table below): where its code is, how it works, the rules it keeps, its tests,
+   what to check before changing it.
+
+History, when you need the «why» of something: the task's report `docs/reports/<ID>.md` (find the ID in the guide or
+with `git log --grep <ID>`), the plan [`BACKLOG.md`](../plan/BACKLOG.md) / [`tasks.toml`](../plan/tasks.toml), the
+batch summaries `docs/reports/BATCH-*.md`, the task log [`docs/plan/TASK-LOG.md`](../plan/TASK-LOG.md).
+
+## The areas and their guides
+
+| Area | Guide | Entry points |
+|---|---|---|
+| Protocols: the form, saving, numbering, dates, access per field, assignments, receipts | [PROTOCOLS.md](../PROTOCOLS.md) | `App\Services\Protocols\ProtocolWriter` (the only write path), `App\Livewire\ProtocolForm`, `App\Services\ProtocolNumbering`, `App\Services\Protocols\ProtocolAccess` |
+| The list and search | [SEARCH-AND-LIST.md](../SEARCH-AND-LIST.md) | `App\Livewire\ProtocolList`, `App\Services\Search\*`, `App\Livewire\SearchPage`, `SearchController` |
+| Inbox and e-mail (IMAP, registering e-mails, receipts, outgoing mail) | [INBOX.md](../INBOX.md) | `App\Livewire\EmailInbox`, `App\Services\Mail\*`, `App\Support\Mail\*` |
+| Files: attachments, preview, the stamp, the trash, retention, backups | [FILES.md](../FILES.md) | `App\Models\Attachment`, `App\Support\SafeFile`, `App\Services\Attachments\*`, `App\Services\Stamp\*`, `App\Services\Protocols\ProtocolTrash` |
+| Users, roles, sign-in, access control, security headers, printing | [USERS-AND-ACCESS.md](../USERS-AND-ACCESS.md) | `App\Policies\ProtocolPolicy`, `bootstrap/app.php`, `routes/web.php`, `App\Http\Middleware\*`, `PrintController` |
+| Folders (codes, retention, automatic assignments, glossary, merges) | [FOLDERS.md](../FOLDERS.md) | `App\Livewire\FolderAdmin`, `App\Services\Folders\*` |
+| Related numbers (Σχετικοί αριθμοί in both protocols) | [RELATED-NUMBERS.md](../RELATED-NUMBERS.md) | `App\Services\Protocols\RelatedNumbers`, `App\Support\RelatedNumbers` |
+| Settings (Ρυθμίσεις and the `.env` values) | [SETTINGS.md](../SETTINGS.md) | `App\Support\SettingsCatalog`, `App\Livewire\SettingsPage`, `App\Models\Config` |
+| Integrity checks (Έλεγχοι πρωτοκόλλου) | [CHECKS.md](../CHECKS.md) | `App\Services\Integrity\*`, `App\Livewire\IntegrityChecks` |
+| Audit log (Ιστορικό ενεργειών) | [AUDIT-LOG.md](../AUDIT-LOG.md) | `App\Services\Audit\*`, `App\Models\Concerns\Audited`, `App\Livewire\AuditHistory` |
+| Smaller parts without a guide | — | the notepad (`NotesController`, `resources/modern/notes.js`, `UserNote`), user preferences (`App\Support\UserPreferences`, `PreferencesController`), the log viewer (`App\Livewire\LogViewer`, `App\Services\Logs\*`), the layout and menus (`layouts/modern.blade.php`, `App\Support\Navigation`) |
+| Running it: development, the real-data copy, the move to production | [DEVELOPMENT.md](../DEVELOPMENT.md), [LOCAL-REAL-DATA.md](../LOCAL-REAL-DATA.md), [DEPLOYMENT.md](../DEPLOYMENT.md) | `dev.sh`, `docker-compose*.yml`, `Dockerfile`, `docker/` |
+| The manual for users, administrators and system operators | [docs/manual/](../manual/README.md) | screenshots: `e2e/tests/manual-screens.spec.js` (`MANUAL=1`) |
+| Versions and security reviews | [VERSIONS.md](../reports/VERSIONS.md), [Z03.md](../reports/Z03.md) | `composer.lock`, `package-lock.json` |
+
+## When you change something
+
+- The guide of the area is updated in the same PR (its «Last update» stamp too); a new area of some size gets a guide
+  in the same format (the existing ones are the model: For users / For developers and AI assistants → Where the code
+  is, How it works, The rules the code keeps, Before changing it, Tests).
+- A screen that changes: retake the manual's pictures and fix the manual's page (`docs/manual/`).
+- A lesson that cost time: one line in [PITFALLS.md](PITFALLS.md).

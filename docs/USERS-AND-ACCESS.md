@@ -1,0 +1,187 @@
+# Χρήστες, ρόλοι και πρόσβαση (users and access)
+
+Last update: 2026-11-29 01:30 (K01)
+
+Every page except the sign-in pages needs a signed-in, **active** user. What that user may see and do depends on
+one of four **roles** (Διαχειριστής, Αναθέτων, Συγγραφέας, Αναγνώστης) and on a few settings, above all
+*Περιορισμός λίστας* (`limitProtocolAccessList`): with it on, writers and readers see only the protocols they
+registered or that are assigned to them. Printing and the Excel export follow the same rules. Administrators manage
+the accounts on *Διαχείριση → Χρήστες* (`/users`); the first administrator registers themselves, and registration
+closes after that.
+
+- [For users](#for-users)
+- [For developers and AI assistants](#for-developers-and-ai-assistants): where the code is, the roles, how a request
+  is guarded, the rules the code keeps.
+
+## For users
+
+- Signing in, a forgotten password: [manual/user/sign-in.md](manual/user/sign-in.md).
+- Printing the protocol book, the attachments, a receipt, Excel: [manual/user/printing.md](manual/user/printing.md).
+- Adding, changing, deactivating users, what each role may do: [manual/admin/users.md](manual/admin/users.md).
+- Closing self-registration on an old installation: [BLOCK-REGISTRATION.md](BLOCK-REGISTRATION.md).
+- Sign-ins (also failed ones) are recorded in the audit log: [AUDIT-LOG.md](AUDIT-LOG.md).
+
+## For developers and AI assistants
+
+### Where the code is
+
+| Part | File |
+|---|---|
+| User (`active` is 1 or NULL; `role_id`; audited, password masked) | `app/Models/User.php` |
+| Role rows (`roles.role` holds the Greek name; ids 1–4 in seeding order admin, assigner, writer, reader) | `app/Models/Role.php`, `database/seeders/DatabaseSeeder.php` |
+| Role names and the users page's descriptions, `Roles::adminId()` | `app/Support/Roles.php` |
+| `users.role_id` defaults to the reader (S00) | `database/migrations/2026_11_12_000001_users_role_default_reader.php` |
+| Who may see / change a protocol: `role()`, `isLimited()`, `view`, `update`, `create`, `delete`, `assign`, `complete` | `app/Policies/ProtocolPolicy.php`, registered by `Gate::policy()` in `app/Providers/AppServiceProvider.php` |
+| Which parts of the form a user may change (sections, number, date, time limit, delete button) | `app/Services/Protocols/ProtocolAccess.php` (`for()`, `writerMayChangeDate()`) |
+| «Own or assigned» query | `Protocol::scopeOwnOrAssigned()` in `app/Models/Protocol.php` |
+| Saving, marking done, assigning, deleting (policy checked again on the server) | `app/Services/Protocols/ProtocolWriter.php` (`update()`, `markDone()`, `delete()`) |
+| Middleware aliases `admin`, `writer`, `email`, `limitList`, `redirectAfterLogin`; global `SecurityHeaders`; web group `EnsureActiveUser`, `TouchUserActivity`, `PurgeTrashDaily`; `redirectUsersTo()` | `bootstrap/app.php`, `app/Http/Middleware/*.php` |
+| Routes: public sign-in routes, then one `auth` group; throttles with their own prefix | `routes/web.php` |
+| Per-controller guards (`HasMiddleware::middleware()`) | `app/Http/Controllers/*.php` |
+| Sign-in, register, forgotten / reset password (laravel/ui traits) | `app/Http/Controllers/Auth/*.php`, `resources/views/auth/*` |
+| Reset e-mail (link from `APP_URL`) | `app/Notifications/ResetPasswordNotification.php` |
+| Registration open only until an active administrator exists | `app/Support/Registration.php` (`isOpen()`, `close()`, marker `storage/conf/.denyregister`) |
+| Users page; account rules | `app/Livewire/UserAdmin.php`, `resources/views/livewire/user-admin.blade.php`; `app/Services/Users/UserAccounts.php` |
+| Menus per role, home page per role / choice | `app/Support/Navigation.php` (`for()`, `manage()`, `landing()`), `config/landing-page.php` |
+| Inbox access (IMAP account set, `allowedEmailUsers`) | `app/Support/InboxAccess.php` |
+| Headers, CSP, Secure cookie over HTTPS | `app/Http/Middleware/SecurityHeaders.php` |
+| Printing: controller, page, range | `app/Http/Controllers/PrintController.php`, `app/Livewire/PrintPage.php`, `app/Services/Printing/PrintRange.php` |
+| Printouts and Excel | `resources/views/printed.blade.php`, `printedAttachments.blade.php`, `printedXls.blade.php`, `receipt.blade.php`, `layouts/print.blade.php`; `app/Exports/ProtocolExport.php` |
+| Row limit of a printout / export | `config('app.print_max_rows')` ← `PRINT_MAX_ROWS` (default 5000), `PrintRange::limit()` |
+| Sign-ins in the audit log | `app/Listeners/AuditAuthEvents.php` (`login`, `logout`, `failed`), see [AUDIT-LOG.md](AUDIT-LOG.md) |
+| Error pages: technical details only for administrators | `app/Exceptions/Handler.php` |
+
+### Roles and what each may do
+
+From the code (A administrator, As assigner, W writer, R reader). «limited» = `ProtocolPolicy::isLimited()`:
+`limitProtocolAccessList` on and the role is W or R.
+
+| What | A | As | W | R | Where it is decided |
+|---|---|---|---|---|---|
+| See protocols (list, search, form, download, preview) | all | all | all; limited: own or assigned (d/e) | as W | `ProtocolPolicy::view`, `ownOrAssigned()` in each list |
+| Lists of other users (`who` = all / a user id, «Όλοι οι χρήστες», «Ανά χρήστη») | yes | yes | no | no | `ProtocolList::canSeeOthers()`, `Navigation::lists()` |
+| New protocol, copy as new (menu «Νέο») | yes | yes | yes | no | `ProtocolPolicy::create`, `Navigation::for()` |
+| Save changes to a protocol | yes | per `allowWriterUpdateProtocol` (0 nobody, 1 own, 2 all) and `allowWriterUpdateProtocolTimeInMinutes`; always if no subject or assigned for διεκπεραίωση (then only the outgoing fields) | as As | no | `ProtocolPolicy::update` + `ProtocolAccess::for()->canSave` |
+| Assign (διεκπεραίωση / ενημέρωση), deadline | yes | yes | no | no | `ProtocolPolicy::assign`, `ProtocolAccess::$canAssign` |
+| Mark «Διεκπεραιώθηκε» | yes | yes | if assigned (d) or creator | as W | `ProtocolPolicy::complete` + `ProtocolAccess::$doneDate` |
+| Choose number and year | if `protocolValidate` off | no | no | no | `ProtocolNumbering::userMayChooseNumber()` |
+| Change the protocol date | as the number, or with `allowWriterChangeDate` | with `allowWriterChangeDate` | as As | no | `ProtocolAccess::writerMayChangeDate()` |
+| Delete a protocol (to the trash) | yes (button only with the number unlocked) | no | no | no | `ProtocolPolicy::delete`, `ProtocolAccess::$canDelete` |
+| Trash (`/trash`) | all; restore, empty for good | own deleted protocols, restore | as As | no | `ProtocolTrash::mayOpen()`, `visibleTo()`, `mayRestore()`, `mayPurge()` |
+| Inbox, register e-mail | yes if an IMAP account is set | if also in `allowedEmailUsers` (empty: everyone) | as As | no | `writer` + `email` middleware, `InboxAccess::allows()`, `EmailInbox::allowed()` |
+| Print the book, Excel export | yes | yes | not when limited | not when limited | `limitList` middleware, `Navigation::manage()` |
+| Print attachments | yes | yes | not when limited | no | `limitList` + `writer` middleware, `PrintPage::$mayPrintAttachments` |
+| Receipt (`/receipt/{protocol}`) | yes | yes | if it may view it | no | `writer` middleware + `Gate::denies('view')` |
+| Έλεγχοι πρωτοκόλλου (`/checks`) | yes | yes | yes (limited: findings filtered) | no | `Checks::allowed()`, see [CHECKS.md](CHECKS.md) |
+| Folders page (`/keep`) | view and change | view | view | view | `FolderAdmin::authorizeAdmin()` on every change |
+| Users, Settings, Backup, Εκκαθάριση, Αρχεία καταγραφής, Ιστορικό ενεργειών, Σφραγίδα αρχείων | yes | no | no | no | `admin:home` middleware and/or the page's `boot()` |
+
+### How a request is guarded
+
+1. **Global:** `SecurityHeaders` (prepended: before the session starts, so it can mark the cookie Secure).
+2. **Web group:** `EnsureActiveUser` logs out a user whose `active` became NULL (redirect to `/login`, or 401 for
+   Livewire / JSON); `TouchUserActivity` updates `sessions.last_activity` (the users page's «last seen»);
+   `PurgeTrashDaily` runs the daily clean-ups after the response.
+3. **Route:** everything except `/`, `login`, `logout`, `register`, `password/*` is inside
+   `Route::middleware('auth')`. Throttles: `throttle:<max>,<minutes>,<prefix>` (`register`, `reset-link`,
+   `reset-password`, `stamp-place`, `suggest`, `preferences`, `notes`, `inbox-count`).
+4. **Controller** (`HasMiddleware`): `admin:home` (`UserController`, `ConfigController`), `writer:home/list`
+   (`InboxController`, most of `ProtocolController`, `PrintController` for attachments and receipt), `email`
+   (`InboxController`), `limitList` (`PrintController` page/book/attachments). `admin` and `writer` **redirect** to
+   their argument; `limitList` and `email` redirect back. Some controllers check inline: `StampController::show()`,
+   `ProtocolFormController::trash()` / `trashDownload()`, `ProtocolController::download()` / `preview()`.
+5. **Livewire page:** a page's own check, in `boot()` (every request, also `/livewire/update`) for `UserAdmin`,
+   `SettingsPage`, `BackupPage`, `ArchivePage`, `LogViewer`, `AuditHistory`, `StampDesigner`; in `mount()` and each
+   action for `IntegrityChecks` (also `render()`), `TrashPage`, `FolderAdmin`, `EmailInbox::allowed()`. A static
+   `allowed()` (`Checks`, `AuditHistory`, `StampDesigner`) is shared with `Navigation::manage()`, so menu and page agree.
+6. **Policy:** `Gate` / `$user->can()` with `ProtocolPolicy`. A protocol the user may not view answers **404**, not
+   403 (`ProtocolForm::mount()` and `protocol()`, `ProtocolFormController`, `PrintController::receipt()`,
+   `StampPlaceController`, downloads).
+7. **ProtocolAccess:** the finer rules of the form (sections, number, date, time limit); `ProtocolWriter` checks it
+   together with the policy, so a hidden button cannot be called.
+8. **Limited lists:** every query that lists protocols adds `ownOrAssigned($user->id)` when `isLimited()`:
+   `ProtocolList::query()`, `ProtocolSearch`, `Suggestions`, `SimilarProtocols`, `ProtocolController::gotonum()`;
+   `Checks` and `DateOrder::message()` hide findings / neighbours the viewer may not see. Printing is refused as a
+   whole for limited users (it lists every protocol).
+
+Sign-in: `LoginController` (`AuthenticatesUsers`) signs in by `username`; `credentials()` adds `active` NOT NULL;
+after 5 wrong attempts for one user name and IP the name waits a minute (laravel/ui `ThrottlesLogins`, defaults).
+After sign-in it goes to `/chkForUpdates`, which forwards to the home page; `RedirectAfterLogin` on `/home/list` and
+`redirectUsersTo()` send to `Navigation::landing()` (the user's choice, else `config/landing-page.php` by `role_id`).
+Logout deletes the user's `tmp` folder `u<id>`. Forgotten password: `ForgotPasswordController` gives
+`SAME_ANSWER` whether or not the e-mail has an account; `ResetPasswordController` resets by `username` + token
+(expires in 60 minutes, `config/auth.php`).
+
+### The rules the code keeps (tests check them)
+
+- **Every non-public route needs `auth`**, and each route's middleware list equals the snapshot
+  (`RouteAccessTest`); a guest is redirected to `/login`.
+- **Inactive users cannot sign in, and are logged out on their next request**; deactivating a user or changing their
+  password deletes their `sessions` rows and their `remember_token` (`UserAccounts::save()`, `endSessions()`;
+  `UserAdminTest::test_an_inactive_user_cannot_log_in`, `test_a_user_deactivated_while_logged_in_is_logged_out_on_the_next_request`,
+  `test_editing_keeps_the_password_when_left_empty_and_ends_sessions_when_changed`).
+- **At least one active administrator stays**; nobody deactivates, demotes or deletes themselves; a user with
+  protocols or assignments is deactivated, not deleted (`UserAccounts::cannotDelete()`; `UserAdminTest`).
+- Passwords: at least `UserAccounts::PASSWORD_MIN` (8), confirmed; an empty password on edit keeps the old one; the
+  username has no spaces and is unique.
+- **Registration** is open only while no active administrator exists and the marker file is absent; the registrant
+  becomes administrator and registration closes; `POST register` is refused (403) otherwise and throttled
+  (`Legacy/AuthTest`). A user row without a role is a reader (`test_default_role_is_reader`).
+- **Login lockout** after five wrong passwords, even the right one waits; the reset forms are limited to 5 a minute;
+  one route's throttle does not use up another's (`SecurityHeadersTest`).
+- **The reset link uses `APP_URL`**, never the request's Host; the reset form does not reveal who has an account
+  (`SecurityReviewTest`).
+- **Admin pages re-check on every request** (a page left open after a demotion refuses:
+  `SecurityReviewTest::test_an_administrator_page_left_open_after_a_demotion_refuses`;
+  `UserAdminTest::test_actions_refuse_non_administrators`).
+- **Locked properties** the browser cannot change: `ProtocolForm::$protocolId`, `$copyOf`,
+  `PrintPage::$mayPrintAttachments`, the `EmailInbox` state (`test_the_print_page_s_attachments_flag_cannot_be_set_from_the_browser`).
+- **The limit holds everywhere:** copy as new, the receipt, saving a hidden protocol, printing
+  (`AccessControlTest`); the policy's edit rules, assigning and marking done (`AccessControlTest`,
+  `SecurityReviewTest::test_marking_done_follows_the_edit_rules`); the registrant stays whoever saves.
+- **Menus follow the roles**: no «Νέο» for readers, no Εκτύπωση when limited, inbox only with an account and the
+  allowed list, other users' lists for A and As (`ModernLayoutTest`).
+- **Headers:** `nosniff`, `SAMEORIGIN`, `same-origin` referrer, Permissions-Policy on every response; HSTS and a
+  Secure session cookie only over HTTPS (when `SESSION_SECURE_COOKIE` is empty); `SecurityHeaders::policy()` on HTML
+  without its own CSP; files keep theirs, PDFs get none (`SecurityHeadersTest`, `e2e/tests/security-headers.spec.js`).
+- **Printing:** at most `PrintRange::limit()` rows, and the printout says when the range had more; invalid range
+  values are listed, not guessed (`PrintTest::test_the_limit_is_said_not_hidden`, `test_range_rules`).
+- **Error pages:** a reference code for everyone, technical details only for administrators (`ErrorPagesTest`).
+
+### Before changing it
+
+- **Route snapshot:** adding, removing or re-guarding a route changes `tests/Feature/snapshots/route-middleware.json`.
+  Regenerate with `UPDATE_ROUTE_SNAPSHOT=1 ./dev.sh test` and read the JSON diff: a lost `auth`, `admin:*`,
+  `writer:*` or `limitList` is a hole. New public routes go in `RouteAccessTest::PUBLIC`. The snapshot covers only
+  routes whose action is an `App\` controller or the `/` closure: `Route::view('/checks')` and `/history` (and the
+  Livewire endpoints) are not in it, so their guard is the component's own check.
+- **Throttle prefixes:** give every new `throttle:` its own third argument; without one, all throttled routes of a
+  user share one counter (`test_one_route_s_limit_does_not_use_up_another_s`).
+- **Livewire:** check the role in `boot()` (or in every action), not only in `mount()`: actions arrive at
+  `/livewire/update` without the route's middleware. Mark `#[Locked]` every public property that carries an id or a
+  permission set by the server. Re-read the protocol and `can('view')` on each request, as `ProtocolForm::protocol()`.
+- **A new list, search, count, suggestion or export of protocols** must apply `ownOrAssigned()` when
+  `ProtocolPolicy::isLimited()`, or be refused to limited users like printing. A finding or message naming another
+  protocol checks `Gate::allows('view')` for the viewer.
+- **One rule, several places:** a role rule changed in `ProtocolPolicy` / `ProtocolAccess` usually needs the menu
+  (`Navigation`), the middleware (`writer`, `limitList`), the `Roles::DESCRIPTIONS` text and the manual changed too.
+  The role names are compared as Greek strings (`Roles`, `ProtocolPolicy`, `Navigation` and two middleware each
+  have their own copy).
+- `EnsureActiveUser` relies on `active`; `endSessions()` relies on `SESSION_DRIVER=database`.
+- Do not build URLs in e-mails from the request (`ResetPasswordNotification` uses `config('app.url')`).
+- A new page with inline scripts from another site breaks the CSP: run `e2e/tests/security-headers.spec.js`.
+
+### Tests
+
+- `tests/Feature/AccessControlTest.php`: the limit, the policy's edit / assign / done rules, printing and receipt.
+- `tests/Feature/RouteAccessTest.php` (+ `snapshots/route-middleware.json`): middleware per route, login required,
+  guests redirected, signed-in users opening `/login` land on their home page.
+- `tests/Feature/Legacy/AuthTest.php`: sign-in, registration (open / closed / throttled), default role.
+- `tests/Feature/SignInPagesTest.php`: the sign-in, register-link, forgotten and reset password pages.
+- `tests/Feature/SecurityHeadersTest.php`: headers, CSP, Secure cookie and HSTS, login lockout, throttles.
+- `tests/Feature/SecurityReviewTest.php`: Z03 findings (registrant, done rules, locked flag, demotion, reset link,
+  one answer, debug and tokens).
+- `tests/Feature/UserAdminTest.php`: the users page and `UserAccounts`.
+- `tests/Feature/ModernLayoutTest.php`: menus per role, home page choice.
+- `tests/Feature/PrintTest.php`, `tests/Feature/ErrorPagesTest.php`.
+- Browser: `e2e/tests/users.spec.js`, `sign-in.spec.js`, `security-headers.spec.js`, `printing.spec.js`.

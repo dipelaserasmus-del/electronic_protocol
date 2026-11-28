@@ -4,7 +4,8 @@
 (Livewire + Bootstrap 5) while staying usable after every merge.
 
 **Start every session by reading [`docs/plan/HANDOFF.md`](docs/plan/HANDOFF.md)** — current state, next task,
-environment set-up and open questions. Plan: [`BACKLOG.md`](docs/plan/BACKLOG.md) (what/why),
+environment set-up and open questions. Then the knowledge base [`docs/agent/README.md`](docs/agent/README.md)
+(architecture, conventions, pitfalls, which guide covers which area) instead of reading the whole repository. Plan: [`BACKLOG.md`](docs/plan/BACKLOG.md) (what/why),
 [`tasks.toml`](docs/plan/tasks.toml) (status/dependencies), [`PROGRESS.md`](docs/plan/PROGRESS.md) (generated).
 Feature guides (how a feature works, the rules its code keeps, what to check before changing it): read the one
 for the feature you touch and update it in the same PR, e.g. [`docs/RELATED-NUMBERS.md`](docs/RELATED-NUMBERS.md).
@@ -18,7 +19,7 @@ for the feature you touch and update it in the same PR, e.g. [`docs/RELATED-NUMB
 4. Evidence report `docs/reports/<ID>.md`: what was wrong, what changed, how verified (tests + browser), owner actions.
 5. **In every task's own PR** (owner, 2026-11-24; also for stacked PRs — never collected into one docs PR at the end):
    update `docs/plan/tasks.toml` (status, `pr`), run `python3 docs/plan/tools/pert.py` (PROGRESS.md), update
-   `HANDOFF.md` (state + task log) and `OWNER-TODO.md` (its try-it step, questions, owner actions, `Last update:`), so
+   `HANDOFF.md` (state; a row in `docs/plan/TASK-LOG.md`) and `OWNER-TODO.md` (its try-it step, questions, owner actions, `Last update:`), so
    `master` is current after each merge.
 6. Open a PR to `master`, wait for **all CI jobs green**, read automated review comments (Codex bot): verify each,
    fix real ones (with tests), reply on the thread. Then merge. The owner allowed Claude to run the **whole PR procedure

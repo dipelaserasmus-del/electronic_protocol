@@ -1,0 +1,172 @@
+# Συνημμένα και αρχεία (attachments and files)
+
+Last update: 2026-11-29 01:30 (K01)
+
+Every protocol can carry files (and ΑΔΑ rows without a file). The file is stored **as it came**, under
+`storage/app/arxeio/<folder>/`, and the database row (`attachments`) points to it. The stamp is put on a **copy** when a
+file is viewed, downloaded or printed; deleting moves files (and whole protocols) to a **trash** that empties itself
+after the retention days; *Εκκαθάριση* moves files whose keeping time has passed to that trash; *Backup* copies the
+database (not the files).
+
+- [For users](#for-users)
+- [For developers and AI assistants](#for-developers-and-ai-assistants): where the code is, the storage layout, how it
+  works, the rules the code keeps, what to check before changing it.
+
+## For users
+
+- Attaching, previewing, downloading, renaming and deleting files: [user manual, attachments](manual/user/attachments.md).
+- The stamp (designer, «Με σφραγίδα» or the originals, its place on one file): [admin manual, stamp](manual/admin/stamp.md).
+- The trash (files and protocols, restore, retention) and *Εκκαθάριση*: [admin manual, trash](manual/admin/trash.md).
+- Database copies (*Backup*) and copying the attachments off the PC: [admin manual, backups](manual/admin/backups.md);
+  the daily routine is also in [DEPLOYMENT.md §8](DEPLOYMENT.md#8-every-day-after-backups-updates).
+- Settings named below (`putStamp`, `trashRetentionDays`, `allowUserChangeKeepSelect`): [SETTINGS.md](SETTINGS.md).
+
+## For developers and AI assistants
+
+### Where the code is
+
+| Part | File |
+|---|---|
+| The row: path, name, type, `keep`/`expires` (`App\Casts\DateOnly`), `size`/`sha256`, soft deletes, `deleted_by`, `trashed_from`, `stamp_in_file`/`stamp_place`/`stamp_opaque` | `app/Models/Attachment.php` (`fillFileMetadata()`, `storedFilePath()`, `fileCandidates()`, `expiresDate()`) |
+| Storing new files, moving them on a folder change, rename, remove | `app/Services/Protocols/ProtocolWriter.php` (`storeAttachments()`, `folderPath()`, `moveFiles()`, `undoCreate()`, `renameAttachment()`, `removeAttachment()`) |
+| Stored file names (clean, byte/char limits, free name) | `app/Support/FileNames.php` (`clean()`, `fit()`, `available()`) |
+| Upload refusal; download headers | `app/Support/SafeFile.php` (`refuse()`, `download()`, `content()`, `kind()`), `config/attachments.php` |
+| Routes `/download/{attachment}`, `/preview/{attachment}` | `app/Http/Controllers/ProtocolController.php` (`download()`, `preview()`) |
+| Preview (text, csv, docx, odt, xlsx, xls, ods, eml → one sandboxed HTML page) | `app/Services/Attachments/Preview.php`, browser side `resources/modern/preview.js` |
+| Word pictures linked «External» (Z03) | `app/Support/OfficeImages.php` (`hasExternal()`) |
+| Stamped copies (cache) | `app/Services/Stamp/StampedCopy.php` (`pathFor()`, `copy()`, `forget()`, `applies()`, `wanted()`, `place()`) |
+| Stamp template, drawing | `app/Services/Stamp/StampTemplate.php` (setting `stampTemplate`), `app/Services/Stamp/StampRenderer.php` (GD, 600 dpi) |
+| Putting the stamp on a file (pdf, docx, odt, jpg, png) | `app/Services/Protocols/Stamp.php` (`prepare()`, `apply()`, `pdf()`, markpdf fallback); `app/Services/Stamp/Pdf/PdfStamper.php` (incremental update), `OldStampRemover.php` (R4g) |
+| Stamp place / opaque on one file (`POST /attachments/{id}/stamp-place`) | `app/Http/Controllers/StampPlaceController.php` |
+| Stamp designer `/stamp` (administrators) | `app/Livewire/StampDesigner.php`, `app/Http/Controllers/StampController.php` |
+| Attachments' trash | `app/Services/Attachments/Trash.php` |
+| Protocols' trash (snapshot) | `app/Services/Protocols/ProtocolTrash.php`, `app/Models/TrashedProtocol.php` |
+| Trash page `/trash`, trashed file download `/trash/{id}/download` | `app/Livewire/TrashPage.php`, `ProtocolFormController::trash()` / `trashDownload()` |
+| *Εκκαθάριση* `/arxeio` (expired files → trash), print list `/expired` | `app/Livewire/ArchivePage.php`, `app/Services/Attachments/Expired.php`, `ConfigController::arxeio()` / `expired()` |
+| Daily clean-up | `app/Http/Middleware/PurgeTrashDaily.php` (web group, `bootstrap/app.php`), `routes/console.php` schedule |
+| Database copies `/backups`, `/downloadBackup/{name}` | `app/Services/DatabaseBackup.php`, `app/Livewire/BackupPage.php`, `ConfigController::downloadBackup()` |
+| Folder merge moves files | `app/Services/Folders/FolderMerge.php` (run by `folders:glossary --apply`) |
+| Commands | `attachments:import` (`ImportServerFiles` → `App\Services\Attachments\ServerFiles`), `attachments:fill-metadata`, `attachments:purge-trash`, `stamp:import`, `stamp:old`, `folders:glossary` (`app/Console/Commands/`) |
+| Size limits (64 MB) | `config/attachments.php` `max_kb`, `config/livewire.php` upload rule, `docker/php/local.ini`, `docker/nginx/conf.d/app.conf` `client_max_body_size 64m` |
+
+### Storage layout
+
+Default disk `local` = `storage/app` (`config/filesystems.php`). In the Docker stack it is the project folder itself
+(bind mount `./:/var/www/html`); `./dev.sh real` mounts `local-data/storage/app` instead.
+
+| Path (under `storage/app`) | What |
+|---|---|
+| `arxeio/<folder>/<num>-<Ymd>_<name>` | A protocol's file. `<folder>` = `protocols.fakelos` as typed (`ProtocolWriter::folderPath()`, `arxeio` alone when there is none); `<num>` = `protocolnum`, `<Ymd>` = the protocol date; `<name>` = `FileNames::clean()` of the uploaded name, the whole name cut by `FileNames::fit()`. A row may add a `prefix` after `_`. |
+| `arxeio/emails/…` | The registered e-mail's own copy when the protocol has no folder (`EmailRegistration`: `dir`). |
+| `trash/<folder>/…` | A trashed file: `arxeio/` replaced by `trash/` (`trash/` prepended otherwise), made unique with `FileNames::available()` («name (2).ext»). |
+| `stamped/<id>-<key>.<ext>` | Stamped copies (`StampedCopy::DIR`); `<key>` = 16 hex of a sha1 over what the stamp depends on. Disposable. |
+| `stamp/emblem.png` | The stamp's emblem (`StampTemplate::EMBLEM`), not public. |
+| `stamp-originals/<path>` | PDFs as they were before `stamp:old --apply` took the old stamp out. |
+| `arxeio/backups/<db>_back_<YmdHis>.sql.gz` | Database copies (`DatabaseBackup::DIR`). A protocol may not use the folder `backups`. |
+
+The `tmp` disk (`public/tmp`) is only the old inbox's per-user copies, deleted on logout (`LoginController::logout()`) and when the inbox opens; nothing new
+is written there. The row: `attachments.savedPath` (path on the default disk, VARCHAR 255), `name` (shown, renamed
+freely), `mimeType` (sent by the browser; used only for downloads of non-inline types), `trashed_from` (where to go back).
+
+### How it works
+
+**Upload.** The form (`ProtocolForm`, panel: drop anywhere, ΑΔΑ per file), the e-mail registration and the legacy
+adapters all call `ProtocolWriter::create()/update()` with `attachments` rows. `validate()` runs `SafeFile::refuse()`
+on every `UploadedFile` (size `attachments.max_kb`; every extension of the name against `blocked_extensions`; the
+content sniffed with finfo). `storeAttachments()` then writes each file with `storeAs($dir, FileNames::fit(...))` and
+`Attachment::updateOrCreate()`s the row (same name again = same path, overwritten, `stamp_in_file` false). `keep` is
+the folder's retention (`Keepvalue::retentionOf()`) unless `allowUserChangeKeepSelect`; `expires` = protocol date +
+`keep` years. A file that cannot be written gives a warning and no row; with `$allOrNothing` (e-mail registration)
+it throws and `undoCreate()` removes the whole protocol. The model's `saving` hook measures `size`/`sha256`. Changing
+the folder runs `moveFiles()` after commit (only files directly in the old folder; a name taken in the new one stays
+with a warning).
+
+**Download and preview.** Both allow whoever `Gate::allows('view', $protocol)` (an attachment without a protocol:
+administrators), else 404. `download()` asks `StampedCopy::pathFor()`: the stamped copy when the file `applies()`
+(protocol file, extension in `Stamp::STAMPABLE`, not `stamp_in_file`) and the user `wanted()` it (preference
+`stamped`, default the setting `putStamp`), unless `?original=1`; it records `downloaded` in the audit log and serves
+through `SafeFile::download()`. A missing file gives a flash message and `back()`. `preview()` converts the **stored**
+file (not stamped) for the converted kinds; PDFs and images are previewed through the download URL (`preview.js`).
+
+**The stamp copy.** `copy()` returns `stamped/<id>-<key>.<ext>` if present; otherwise, under
+`Cache::lock('stamped-copy-<id>')`, it forgets older copies, copies the stored file to a `.part` name, runs
+`Stamp::prepare()/placeAt()/opaque()/apply()` and moves it into place. `apply()`: PDF → `PdfStamper` (incremental,
+`%EP-STAMP`); unreadable PDF → markpdf (`vendor/yasapurnama/document-watermark/bin/markpdf_linux-amd64`); encrypted →
+unchanged; jpg/png → drawn with GD (A4-sized, EXIF applied, ≤ `MAX_PIXELS`); docx/odt → image in the first header
+(docx with external pictures: unchanged). Any failure leaves the copy as the original.
+
+**Trash and restore.** `Trash::trash()` moves the file `arxeio/` → `trash/`, sets `trashed_from`, `protocol_label`,
+`deleted_by`, `deleted_at`, saved quietly and audited. `restore()` (protocol must exist) moves it back to
+`trashed_from` or a free name next to it. `purge()` deletes the file (never one another live row points to) and
+force-deletes the row. Deleting a protocol (`ProtocolWriter::delete()` → `ProtocolTrash::trash()`) snapshots the row,
+assignments and the ids of the attachments trashed with it into `trashed_protocols`, then deletes the `protocols` row
+(number free). `ProtocolTrash::restore()` gives back the same id, the original number if free, else the next number
+of the year in use dated today, a note in *Παρατηρήσεις*; files that cannot come back stay in the trash with
+`deleted_at` = now.
+
+**Daily purge.** No cron in the stack: `PurgeTrashDaily::terminate()` (after the response, signed-in requests only)
+claims today in config `trashLastPurge` with one UPDATE, then runs `ProtocolTrash::purgeExpired()`,
+`Trash::purgeExpired()` and `AuditLog::purgeExpired()`. `trashRetentionDays` empty = 30, 0 = never; files trashed
+before R4b count from `trashRetentionStart`. Same work: `attachments:purge-trash` (scheduled daily in
+`routes/console.php`). *Εκκαθάριση* (`Expired::trashAll()`) only moves expired files to the trash.
+
+**Backup.** `DatabaseBackup::create()` runs `mysqldump` (or `mariadb-dump`; `MYSQLDUMP_PATH` only if its basename is
+one of them) without a shell, password in a 0600 options file, checks `-- Dump completed`, gzips and verifies the
+size, else throws and leaves no file. Only names matching `NAME_PATTERN` are listed, downloaded or deleted. The
+attachments are **not** in it: they are copied by hand (DEPLOYMENT.md §8).
+
+### The rules the code keeps (tests check them)
+
+- The stored file is never changed by viewing: new files are stored unstamped; the stamp is only in `stamped/`, and
+  its key changes with the template, the stamp's values, the file (`sha256`, else size+mtime), the renderer
+  `REVISION`, `stamp_place` and `stamp_opaque` (`StampOnViewTest`).
+- Files saved before R4f (`stamp_in_file`) are never stamped again; `stamp:old --none-stamped` clears the mark only,
+  `--apply` keeps the old bytes in `stamp-originals/` (`OldStampsTest`).
+- Only pdf, png, jpg/jpeg, gif, webp, txt open inline, with the extension's type; everything else downloads, risky
+  stored types become `application/octet-stream`; always `nosniff`, `private, no-store`, and `sandbox` CSP except
+  pdf/raster images (`SafeFileTest`, `secure-files.spec.js`).
+- Uploads over `max_kb`, with a blocked extension anywhere in the name, or sniffed as a program/HTML/SVG are refused
+  and nothing is saved (`SafeFileTest`).
+- The preview page has CSP `sandbox; default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:`;
+  document text is escaped; e-mail HTML loses scripts, frames, `meta`/`base`/`link`, `cid:` pictures become `data:`;
+  a docx with an «External» picture is shown without pictures and not stamped (`PreviewTest`).
+- A stored name fits 255 bytes and `savedPath` 255 characters, keeps its extension, never cuts a character
+  (`FileNamesTest`, `TrashTest::test_same_long_name_twice_still_fits`).
+- A folder cannot leave `arxeio/` (`..`, leading `/`, `\`, NUL) and cannot be `backups`
+  (`ProtocolWriterTest::test_folder_can_not_lead_out_of_the_archive`, `SecurityReviewTest::test_the_backups_folder_is_not_a_protocol_folder`).
+- Trashing never overwrites a file in `trash/`; purging never deletes a file a live row points to; rows trashed
+  before R4b are looked for in `trash/` only (`TrashTest`).
+- The daily clean-up runs once a day however many requests arrive (`TrashTest`) and is recorded as the system, not the
+  user whose request ran it (`AuditLogTest`).
+- Restoring a protocol: original number if free, else a new one; who may restore: administrators any, writers and
+  assigners only their own (`ProtocolTrashTest`).
+- Download and preview follow the protocol's view rule; stamp place: anyone who may view; trash, *Εκκαθάριση*,
+  backups, stamp designer: administrators, checked in `boot()` on every request (`SecurityReviewTest`).
+- A failed or incomplete dump, or a full disk while compressing, reports an error and leaves no file (`BackupTest`).
+
+### Before changing it
+
+- Paths in `savedPath` are relative to the default disk and assumed to start with `arxeio/` or `trash/`; `Trash`,
+  `Attachment::fileCandidates()`, `FolderMerge` and `ServerFiles` all rewrite that prefix. Changing the layout means
+  a migration of every row and of the production copy (`attachments:import` copies by the row's path).
+- Old rows can share a path, and old trashed rows still say `arxeio/…`: keep the "never delete a live file" checks.
+- `StampedCopy::forget()` must run whenever what the stamp shows changes outside the key (soft delete does it).
+  Bump `StampRenderer::REVISION` when the drawing changes so old copies are made again. `stamped/` can be emptied.
+- `size`/`sha256` feed the duplicate check (docs/CHECKS.md) and the stamp key; old files need
+  `attachments:fill-metadata` at migration. Production was never stamped: run `stamp:old --none-stamped`, never `--apply`.
+- Raising the 64 MB limit means `config/attachments.php`, `config/livewire.php`, `docker/php/local.ini` and nginx together.
+- A new previewed type: add to `Preview::CONVERTED`, keep the CSP and the sandboxed frame; a new inline type: add to
+  `attachments.inline` only if it cannot run script.
+- Downloads, trash, restore, purge, rename and stamp-place changes write the audit log (docs/AUDIT-LOG.md); code that
+  saves quietly (`saveQuietly()`) records by hand.
+
+### Tests
+
+- PHPUnit: `tests/Feature/AttachmentsPanelTest.php`, `AttachmentRenameTest.php`, `AttachmentMetadataTest.php`,
+  `SafeFileTest.php`, `PreviewTest.php`, `StampTest.php`, `StampPlaceTest.php`, `StampOnViewTest.php`,
+  `OldStampsTest.php`, `TrashTest.php`, `ProtocolTrashTest.php`, `BackupTest.php`, `ServerFilesTest.php`,
+  `FolderGlossaryTest.php`, `ProtocolWriterTest.php` (files not stored, folder moves), `SecurityReviewTest.php`;
+  `tests/Unit/FileNamesTest.php`.
+- Browser: `e2e/tests/attachments-panel.spec.js`, `attachment-names.spec.js`, `attachment-rename.spec.js`,
+  `preview.spec.js`, `stamp.spec.js`, `stamp-on-view.spec.js`, `trash.spec.js`, `protocol-trash.spec.js`,
+  `backup.spec.js`, `secure-files.spec.js`.
