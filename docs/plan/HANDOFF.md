@@ -2,7 +2,8 @@
 
 Read this first when (re)starting work. Update it at the end of every task.
 
-## Current state — 2026-11-28 17:23 (after Batches 1–9, 9.5, 9.6 and 9.7; milestone M1; Batch 10: everything done except Z04, the end-user manual: ask the owner for its details first; B03d closed; times are Greek time)
+## Current state — 2026-11-28 22:31 (after Batches 1–9, 9.5, 9.6 and 9.7; milestone M1; Batch 10: everything done except Z04, the end-user manual: ask the owner for its details first; B03d closed; times are Greek time)
+- **R2w (owner, 2026-11-28):** the list shows one yellow band: with missing numbers the checks' count is small text left of *Έλεγχοι* inside `#numberGaps` (`#checks-count`); `#checks-notice` only when there are no gaps. «Φαίνονται στη λίστα σε πράσινες γραμμές «ΚΕΝΟ»» removed.
 - **P01 (2026-11-28):** [`docs/DEPLOYMENT.md`](../DEPLOYMENT.md), the move XAMPP → Docker Desktop (WSL 2) on the same PC: code in WSL `~`, a rehearsal on port 8090 next to XAMPP, `.env` table, start, phpMyAdmin export + `sed` import, adopt/migrate, `attachments:import` from `local-data/server-files`, fill-metadata, folders:glossary, stamp:import / stamp:old, checks in the app, the switch (XAMPP off, firewall), backups and updates, the way back. Keep it true when the stack changes.
 - **V02 (2026-11-28):** VERSIONS.md at the release (red rows 4 → 0; PHP image 8.5.4-0ubuntu1.6 with the 2026-11-19 fixes; Laravel 13.44.1; old browser libraries gone); last patch updates Symfony 8.2.0, commonmark 2.10.10, monolog 3.13.0 (Guzzle 8 not taken).
 - **Z03 (2026-11-28):** final security review (report `docs/reports/Z03.md`): reset link from `APP_URL` (was the request's Host), `user_id` no longer overwritten by saves / markDone, docx with External picture links previewed without pictures and not stamped (`App\Support\OfficeImages`), markDone follows `ProtocolAccess::doneDate`, one answer on the reset form, Inbox e-mail HTML loads nothing from outside, folder `backups` refused, `APP_DEBUG` default false, reset token masked in logs, `PrintPage::$mayPrintAttachments` locked, admin pages check the role in `boot()`. Dependencies patched (Laravel 13.44.1, Livewire 4.4.10, PhpSpreadsheet 5.12); audits clean.
@@ -422,6 +423,7 @@ Without that environment: `bash docker/dev/cloud-setup.sh` first (~7 min on a co
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-11-28 22:31 | R2w | #185 | one yellow band in the list: checks count small, left of «Έλεγχοι»; «ΚΕΝΟ» sentence removed |
 | 2026-11-28 22:16 | P01 review | #184 | guide: containers up again after the rehearsal reset; storage/app emptied before the import (as real load) |
 | 2026-11-28 17:23 | P01 | #183 | deployment guide docs/DEPLOYMENT.md |
 | 2026-11-28 16:50 | V02 | #182 | versions report at the release; Symfony 8.2, commonmark, monolog patches |

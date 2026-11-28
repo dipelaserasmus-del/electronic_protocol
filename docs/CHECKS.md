@@ -1,6 +1,6 @@
 # Έλεγχοι πρωτοκόλλου (integrity checks)
 
-Last update: 2026-11-28 11:50 (A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
+Last update: 2026-11-28 22:30 (R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
 
 **Έλεγχοι πρωτοκόλλου** (user menu → *Έλεγχοι πρωτοκόλλου*, address `/checks`) shows what looks wrong in the protocol
 book for a range of protocol dates, by default the **last 30 days**. It only reads: nothing is changed on its own. Each
@@ -20,8 +20,9 @@ assigned to them); missing numbers are shown to everyone who has the page, as in
 *30 ημέρες* and *Φέτος* set the range in one click. At most three years at a time. The range is in the address, so a
 check can be bookmarked.
 
-**In the list:** the yellow *Κενά στην αρίθμηση* notice has a link *Έλεγχοι*; when the other checks (not the gaps,
-which have that notice) find something in the last 30 days, a second line *Έλεγχοι: N ευρήματα* links to the page.
+**In the list:** one yellow band (R2w, owner 2026-11-28). With missing numbers it is *Κενά στην αρίθμηση*, and at its
+right, in small type, how many findings the other checks have in the last 30 days, then the link *Έλεγχοι*. Without
+missing numbers, a band *Έλεγχοι: N ευρήματα* with *Προβολή* appears only when the other checks find something.
 
 ### The checks
 
@@ -52,7 +53,7 @@ looks at the range you choose.
 | Gaps in a date range | `App\Services\NumberGaps::between()` (A02's `find()` stays for the list) |
 | Page | `app/Livewire/IntegrityChecks.php`, `resources/views/livewire/integrity-checks.blade.php`, route `/checks` |
 | Menu entry | `App\Support\Navigation::manage()` (group *Φάκελοι*) |
-| List line | `ProtocolList::render()` (`checksCount`), `#checks-notice` in `protocol-list.blade.php` |
+| List line | `ProtocolList::render()` (`checksCount`); in `protocol-list.blade.php` `#checks-count` inside `#numberGaps`, or `#checks-notice` when there are no gaps (R2w) |
 | Tests | `tests/Feature/IntegrityChecksTest.php`, `e2e/tests/checks.spec.js` |
 
 ### Adding a check

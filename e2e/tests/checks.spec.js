@@ -51,11 +51,12 @@ test('a date out of order on the checks page and in the list\'s line (A03)', asy
     await saveProtocol(page);
     const id = page.url().match(/\/home\/(\d+)$/)[1];
 
-    // the list's line counts it and links to the page
+    // the list counts it and links to the page: in the gaps band when there are missing numbers (R2w, the dev data
+    // has some), else in a band of its own
     await page.goto('/home/list');
-    const notice = page.locator('#checks-notice');
-    await expect(notice).toContainText(/Έλεγχοι:\s+\d+ ευρήμα/);
-    await notice.getByRole('link', { name: 'Προβολή' }).click();
+    await expect(page.locator('#checks-count, #checks-notice')).toContainText(/\d+ ευρήμα/);
+    await evidence(page, 'r2w-one-band', { clip: { x: 0, y: 50, width: 1440, height: 160 } });
+    await page.locator('#numberGaps a.alert-link, #checks-notice a.alert-link').first().click();
     await expect(page).toHaveURL(/\/checks/);
 
     const dates = page.locator('#check-dates');

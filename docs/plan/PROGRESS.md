@@ -7,8 +7,8 @@
 
 | | |
 |---|---|
-| Tasks done | **165 / 166** `██████████████████████████████` 99% |
-| Effort done (PERT) | **67.9 / 68.4 h** `██████████████████████████████` 99% |
+| Tasks done | **166 / 167** `██████████████████████████████` 99% |
+| Effort done (PERT) | **68.2 / 68.7 h** `██████████████████████████████` 99% |
 | Remaining effort, one agent in sequence | **0.5 h ± 0.1** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 0.5 h ± 0.1 |
 | In progress | — |
@@ -37,7 +37,7 @@
 | 9.5 | ✅F09 ✅R2e ✅R6d ✅R2f ✅R2g ✅R2h ✅R5e ✅D07 ✅D08 ✅R1j ✅R3e ✅R2i ✅R3f ✅R1k ✅R2j ✅R5f ✅R5g ✅R3g ✅R2k ✅R5h ✅R5i ✅R5j ✅R5k ✅L03 ✅R5m ✅R5n ✅R5o ✅R2l ✅D09 ✅D10 ✅D11 ✅R5l | 32/32 | `██████████` |
 | 9.6 | ✅R3h ✅R3i ✅R4d ✅R4c ✅R4e ✅R4f ✅R4g ✅R4h ✅R5p ✅N05 ✅R6e | 11/11 | `██████████` |
 | 9.7 | ✅F10 ✅N06 ✅R3j ✅R4i ✅R5q ✅R2m ✅R4j ✅R5r ✅R5s ✅R4k ✅R5t ✅R2n ✅R5u ✅R6f ✅R6g ✅R6h ✅R6i ✅R1l ✅R1m ✅R1n ✅R4l ✅R2o ✅R2p ✅R6j ✅R6k ✅R2q ✅R2r ✅R6l ✅R3k ✅R1o ✅R5v ✅R2s ✅R4m ✅R5w ✅V01 ✅V01b ✅R4n ✅R4o ✅R4p ✅R5y ✅R4q ✅R2t ✅R2u ✅R1q ✅R2v ✅R1p ✅R5x ✅R6m | 48/48 | `██████████` |
-| 10 | ✅A01 ✅A03 ✅A04 ✅A05 ✅A06 ✅X01 ✅X02 ✅Z01a ✅Z01b ✅Z01c ✅Z01d ✅Z01 ✅Z02 ✅Z03 ✅P01 ⬜Z04 ✅V02 | 16/17 | `█████████░` |
+| 10 | ✅A01 ✅A03 ✅A04 ✅A05 ✅A06 ✅X01 ✅X02 ✅Z01a ✅Z01b ✅Z01c ✅Z01d ✅Z01 ✅Z02 ✅Z03 ✅R2w ✅P01 ⬜Z04 ✅V02 | 17/18 | `█████████░` |
 
 ## Dependency network
 
@@ -219,6 +219,7 @@ flowchart LR
     Z01["Z01<br/>Remove legacy code (Z01a–Z01d)"]
     Z02["Z02<br/>Auth hardening, security headers"]
     Z03["Z03<br/>Final security review"]
+    R2w["R2w<br/>List: one band for missing numbers and the checks"]
     P01["P01<br/>Deployment guide: XAMPP → Docker on the same PC"]
     Z04["Z04<br/>End-user manual (details from the owner later)"]
     V02["V02<br/>Versions report updated with the release versions"]
@@ -428,6 +429,7 @@ flowchart LR
   Z01d --> Z01
   Z01 --> Z02
   Z02 --> Z03
+  A06 --> R2w
   V02 --> P01
   P01 --> Z04
   Z03 --> V02
@@ -437,7 +439,7 @@ flowchart LR
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,P01,V02 done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,V02 done
   class Z04 todo
   class Z04 critical
 ```
@@ -631,9 +633,10 @@ gantt
   Z01 Remove legacy code (Z01a–Z01d) :done, z01, 2026-11-15 02:09, 19m
   Z02 Auth hardening, security headers :done, z02, 2026-11-15 02:28, 19m
   Z03 Final security review :done, z03, 2026-11-15 02:47, 33m
-  P01 Deployment guide  XAMPP → Docker on the same PC :done, p01, 2026-11-15 03:20, 19m
-  Z04 End-user manual (details from the owner later) :crit, z04, 2026-11-15 03:39, 33m
-  V02 Versions report updated with the release versions :done, v02, 2026-11-15 04:12, 19m
+  R2w List  one band for missing numbers and the checks :done, r2w, 2026-11-15 03:20, 19m
+  P01 Deployment guide  XAMPP → Docker on the same PC :done, p01, 2026-11-15 03:39, 19m
+  Z04 End-user manual (details from the owner later) :crit, z04, 2026-11-15 03:58, 33m
+  V02 Versions report updated with the release versions :done, v02, 2026-11-15 04:31, 19m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -790,11 +793,11 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R1p** | Protocol form: keywords offered from the subject (on leaving Θέμα) and the files' names | R5d | 0.3 | 0.1 | 4.7 | 5.0 | 11.1 | 11.5 | 6.4 | #154 |
 | ✅ | **R5x** 🔴 | Inbox: a registered e-mail's envelope gets a green stripe on the left | R5q | 0.3 | 0.1 | 10.8 | 11.1 | 10.8 | 11.1 | 0.0 | #155 |
 | ✅ | **R6m** | Ρυθμίσεις as the owner planned them (settings planner): new grouping and texts; mysqldump path and print limit to .env | R6f | 0.3 | 0.1 | 5.3 | 5.6 | 11.1 | 11.5 | 5.9 | #162 |
-| ✅ | **A01** | Integrity-check engine + page | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 10.4 | 10.9 | 6.2 | #168 |
+| ✅ | **A01** | Integrity-check engine + page | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 10.3 | 10.8 | 6.1 | #168 |
 | ✅ | **A03** | Rule: dates going backwards | A01 | 0.3 | 0.1 | 4.7 | 5.0 | 11.1 | 11.5 | 6.4 | #170 |
 | ✅ | **A04** | Rule: εκκρεμότητα | A01 | 0.3 | 0.1 | 4.7 | 5.0 | 11.1 | 11.5 | 6.4 | #171 |
 | ✅ | **A05** | Rule: (partial) duplicates | A01, D03 | 0.5 | 0.1 | 4.7 | 5.3 | 10.9 | 11.5 | 6.2 | #172 |
-| ✅ | **A06** | Rule: missing attachment | A01 | 0.3 | 0.1 | 4.7 | 5.0 | 11.1 | 11.5 | 6.4 | #173 |
+| ✅ | **A06** | Rule: missing attachment | A01 | 0.3 | 0.1 | 4.7 | 5.0 | 10.8 | 11.1 | 6.1 | #173 |
 | ✅ | **X01** | Audit log — recording | N02 | 0.5 | 0.1 | 2.5 | 3.1 | 10.4 | 10.9 | 7.8 | #174 |
 | ✅ | **X02** | Audit log — viewing | X01 | 0.5 | 0.1 | 3.1 | 3.6 | 10.9 | 11.5 | 7.8 | #175 |
 | ✅ | **Z01a** | Legacy: remove what nothing uses (files, routes, methods) | R1c, R1d, R2, R3c, R4b, R5b, R5d, R6a, R6c, R7 | 0.3 | 0.1 | 5.3 | 5.6 | 7.1 | 7.4 | 1.8 | #176 |
@@ -804,6 +807,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z01** | Remove legacy code (Z01a–Z01d) | Z01d | 0.3 | 0.1 | 7.2 | 7.6 | 9.1 | 9.4 | 1.8 | #179 |
 | ✅ | **Z02** | Auth hardening, security headers | Z01 | 0.3 | 0.1 | 7.6 | 7.9 | 9.4 | 9.7 | 1.8 | #180 |
 | ✅ | **Z03** | Final security review | Z02 | 0.5 | 0.1 | 7.9 | 8.4 | 9.7 | 10.3 | 1.8 | #181 |
+| ✅ | **R2w** | List: one band for missing numbers and the checks | A06 | 0.3 | 0.1 | 5.0 | 5.4 | 11.1 | 11.5 | 6.1 | #185 |
 | ✅ | **P01** | Deployment guide: XAMPP → Docker on the same PC | V02 | 0.3 | 0.1 | 8.8 | 9.1 | 10.6 | 10.9 | 1.8 | #183 |
 | ⬜ | **Z04** | End-user manual (details from the owner later) | P01 | 0.5 | 0.1 | 9.1 | 9.6 | 10.9 | 11.5 | 1.8 |  |
 | ✅ | **V02** | Versions report updated with the release versions | Z03, V01 | 0.3 | 0.1 | 8.4 | 8.8 | 10.3 | 10.6 | 1.8 | #182 |
