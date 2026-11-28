@@ -24,6 +24,11 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => auth()->user() ? \App\Support\Navigation::landing(auth()->user()) : Home::LIST);
         $middleware->web(append: [EnsureActiveUser::class, TouchUserActivity::class, PurgeTrashDaily::class]);   // R6a: EnsureActiveUser
         $middleware->prepend(\App\Http\Middleware\SecurityHeaders::class);   // Z02: every response; before the session starts
+        // review of Z04: HTTPS done by another server in front (a reverse proxy) is seen only when that server is
+        // trusted: TRUSTED_PROXIES in .env, «*» or addresses / ranges separated by commas; empty (default) trusts none
+        if (($proxies = trim((string) env('TRUSTED_PROXIES', ''))) !== '') {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
         $middleware->alias([
             'admin' => MustBeAdmin::class,
             'writer' => MustBeWriterOrAdmin::class,

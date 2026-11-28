@@ -1,0 +1,74 @@
+# Administrator's manual
+
+This manual is for the administrators of «Ηλεκτρονικό Πρωτόκολλο»: the users with the role *Διαχειριστής*.
+
+## What an administrator does
+
+An administrator can do everything that the other roles can do: register, search, assign and print protocols. This is
+described in the [user manual](../user/index.md).
+
+In addition, an administrator:
+
+- creates the user accounts and gives each user a role;
+- chooses how the application works for everyone (*Ρυθμίσεις*);
+- keeps the list of folders and how long their files are kept;
+- designs the stamp that appears on the attached files;
+- makes copies of the database;
+- removes old attachments, and empties the trash;
+- reads the record of who did what, and the application's log.
+
+Installing the application, the server, the mail accounts and restoring a copy are the work of the system operator.
+They are described in the [system operator's manual](../sysops/index.md).
+
+## Where the administration pages are
+
+1. Click your name at the top right of any page. The user menu opens.
+2. The left column of the menu has three groups:
+   - *Εκτύπωση*: *Εκτύπωση πρωτοκόλλου* and *Εκτύπωση συνημμένων* (see the user manual).
+   - *Φάκελοι*: *Φάκελοι και διατήρηση*, *Έλεγχοι πρωτοκόλλου* and *Σφραγίδα αρχείων*.
+   - *Διαχείριση*: *Χρήστες*, *Ρυθμίσεις*, *Backup*, *Εκκαθάριση*, *Κάδος*, *Αρχεία καταγραφής* and
+     *Ιστορικό ενεργειών*.
+3. Click the page that you want.
+
+Only administrators see the *Διαχείριση* group and *Σφραγίδα αρχείων*. Other users see *Φάκελοι και διατήρηση* too,
+but they cannot change it.
+
+![The user menu of an administrator, with the Διαχείριση group](../img/admin-menu.png)
+
+## The pages of this manual
+
+1. [Users](users.md): add users, give roles, deactivate, reset a password, delete.
+2. [Settings](settings.md): every setting of *Ρυθμίσεις*, what it does and its default.
+3. [Folders and retention](folders.md): folder codes, how long files are kept, automatic assignments, importing a list.
+4. [The file stamp](stamp.md): design the stamp that appears on attached files.
+5. [Backups](backups.md): make, download and delete copies of the database.
+6. [Clean-up of old files](cleanup.md): move the attachments that have passed their retention to the trash.
+7. [The trash](trash.md): restore or delete for good the deleted protocols and attachments.
+8. [Protocol checks](checks.md): find missing numbers, wrong dates, duplicates and protocols without a file.
+9. [Action history](history.md): who did what and when.
+10. [Log files](logs.md): read the application's log when something goes wrong.
+11. [Inbox and e-mail](inbox-and-mail.md): the mail account of the Inbox, who registers e-mails, receipts and
+    notifications.
+
+## The first days after installation
+
+Do these steps once, in this order, after the system operator gives you the application.
+
+- [ ] **Users.** Open *Χρήστες*. Check that every person who works with the protocol has an account, the correct role,
+  and *Ενεργός* ticked. Add the missing users. See [Users](users.md).
+- [ ] **A second administrator.** Give the role *Διαχειριστής* to a second person you trust. If you are away or
+  forget your password, that person can help.
+- [ ] **Settings.** Open *Ρυθμίσεις*. Write the name of your school or office in *Υπηρεσία/Οργανισμός*. Check
+  *Αρίθμηση και έλεγχοι* (the active year), *Δικαιώματα* and the *E-mail* sections. See [Settings](settings.md).
+- [ ] **Folders.** Open *Φάκελοι και διατήρηση*. Check the folder codes and how long the files of each folder are kept
+  (*Διατήρηση*). Import your folder list if you have one in a spreadsheet. See [Folders and retention](folders.md).
+- [ ] **Stamp.** Open *Σφραγίδα αρχείων*. Check the text and the place of the stamp. See [The file stamp](stamp.md).
+- [ ] **A backup.** Open *Backup* and make the first copy. Download it and keep it on another disk. See
+  [Backups](backups.md).
+- [ ] **A test.** Register one protocol, open its attached file, and check the stamp. Then look at it in
+  *Ιστορικό ενεργειών*. See [Action history](history.md).
+
+## See also
+
+- [User manual](../user/index.md): everyday use (registering, searching, printing).
+- [System operator's manual](../sysops/index.md): installing and running the server.

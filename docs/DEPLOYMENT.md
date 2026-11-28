@@ -83,7 +83,8 @@ nano .env        # or open it from Windows with Notepad: \\wsl$\Ubuntu\home\<use
 | `IMAP_…` | from the old `.env`: the mailbox of *Εισερχόμενα* |
 | `LOG_CHANNEL` | `daily` (one log file per day, R6e); `LOG_DAILY_DAYS=30` keeps 30 days (default 14) |
 | `AUDIT_KEEP_DAYS` | how long *Ιστορικό ενεργειών* keeps entries; empty = everything (X01) |
-| `SESSION_SECURE_COOKIE` | leave empty (Z02: automatic). `true` only if another server in front of this one does HTTPS |
+| `SESSION_SECURE_COOKIE` | leave empty (Z02: automatic over HTTPS) |
+| `TRUSTED_PROXIES` | leave empty; only if another server in front of this one does HTTPS: its address, or `*` (the application then sees the HTTPS; see the system operator's manual, *Security*) |
 | `MYSQLDUMP_PATH`, `PRINT_MAX_ROWS` | leave as in the template |
 
 `APP_KEY` stays empty here: §4 creates a new one (the old key is not needed: owner, S04).

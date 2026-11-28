@@ -1,0 +1,113 @@
+# Daily operation
+
+This page explains what the server does by itself, where the logs are, and what to look at from time to time.
+
+## What starts by itself
+
+- **Docker Desktop** starts when a user signs in to Windows (if *Settings → General → Start Docker Desktop when you
+  sign in* is on).
+- **The containers** `app`, `db` and `nginx` start with Docker Desktop and restart after a crash
+  (`restart: unless-stopped`). A container that you stopped with `docker compose stop` stays stopped until
+  `docker compose start` or `docker compose up -d`.
+- After a power cut or a restart of the PC, the application is back once someone has signed in to Windows and Docker
+  Desktop has started (one or two minutes).
+
+To see the state:
+
+```bash
+cd ~/electronic_protocol
+docker compose ps
+```
+
+All three must be *running* (`db` also *healthy*).
+
+## What runs once a day by itself
+
+The Docker installation has **no scheduler** (no cron). Instead, the **first page that a signed-in user opens each
+day** starts the daily clean-up, after the page has been sent (the user does not wait). It does three things:
+
+1. Deletes for good the **protocols** that have been in the trash longer than *Ρυθμίσεις → Κάδος* allows, with their
+   files.
+2. Deletes for good the **attachments** that have been in the trash that long (default 30 days; 0 = keep them until
+   an administrator empties the trash).
+3. Removes the **history entries** (*Ιστορικό ενεργειών*) older than `AUDIT_KEEP_DAYS` (empty or 0 = keep
+   everything).
+
+It runs only once per day, even if many users sign in at the same moment. If nobody signs in on a day, it runs on
+the next day that someone does. What it deletes is written in the history as an automatic action.
+
+You can also run the same work by hand: see [Commands](commands.md) (`attachments:purge-trash`, `audit:purge`).
+
+**Backups are not made by themselves.** See [Backups and restore](backups-and-restore.md).
+
+## The logs
+
+| Log | Where | How to read it |
+|---|---|---|
+| The application's errors and warnings | `storage/logs` | *Διαχείριση → Αρχεία καταγραφής* in the browser (one day at a time, filters, search), or the files |
+| PHP and the start of the `app` container | the container's output | `docker compose logs app` |
+| Each request to the web server | the `nginx` container's output | `docker compose logs nginx` |
+| MySQL | the `db` container's output | `docker compose logs db` |
+| Slow database queries (over 1 second) | `/var/lib/mysql/slow.log` in the `db` container | `docker compose exec db tail -n 50 /var/lib/mysql/slow.log` |
+
+The application's log files:
+
+- with `LOG_CHANNEL=daily` (recommended): one file per day, `storage/logs/laravel-2026-11-29.log`; files older than
+  `LOG_DAILY_DAYS` (default 14) are deleted by themselves;
+- with `LOG_CHANNEL=stack` (the template's value): one file, `storage/logs/laravel.log`, that keeps growing.
+
+To follow the newest log lines in the Ubuntu window:
+
+```bash
+cd ~/electronic_protocol
+tail -f storage/logs/laravel-$(date +%Y-%m-%d).log
+```
+
+Press *Ctrl+C* to stop. To see the last lines of a container's output: `docker compose logs --tail 100 app`.
+
+## The history of actions
+
+*Διαχείριση → Ιστορικό ενεργειών* records who did what and when: protocols, attachments, assignments, folders,
+users, settings, sign-ins, downloads. Nothing in it can be changed or deleted from the application. Old entries
+leave only through `AUDIT_KEEP_DAYS` in `.env`, for example `AUDIT_KEEP_DAYS=1825` for five years. Restart after you
+change it: `docker compose restart app`.
+
+## Disk space
+
+Everything is on the PC's `C:` disk: Ubuntu's disk (the code and the files) and Docker's disk (the images and the
+database) are files there that grow as needed.
+
+Look from time to time:
+
+```bash
+df -h ~                  # free space on Ubuntu's disk
+du -sh ~/electronic_protocol/storage/app/arxeio      # the attachment files and backups
+du -sh ~/electronic_protocol/storage/app/arxeio/backups
+du -sh ~/electronic_protocol/storage/logs
+docker system df         # images, containers and the database volume
+```
+
+To free space:
+
+- Delete old backups in *Διαχείριση → Backup*, after they have been copied off the PC.
+- Empty the trash, or shorten *Ρυθμίσεις → Κάδος* (see the [administrator manual](../admin/index.md)).
+- Use `LOG_CHANNEL=daily` so that old logs go away.
+- Remove old images after updates: `docker image prune -f`. Remove the build cache: `docker builder prune -f`.
+- Never remove volumes (`docker volume prune`, `docker compose down -v`): the database is a volume.
+
+Also keep free space on `C:` in Windows (*Settings → System → Storage*).
+
+## A short weekly routine
+
+1. `docker compose ps`: three containers *running*.
+2. *Διαχείριση → Αρχεία καταγραφής*: any errors (red) of the week?
+3. *Διαχείριση → Backup → Νέο αντίγραφο*, then a copy of `storage/app` off the PC
+   ([Backups and restore](backups-and-restore.md)).
+4. `df -h ~`: enough free space.
+
+## See also
+
+- [Backups and restore](backups-and-restore.md)
+- [Commands](commands.md)
+- [Troubleshooting](troubleshooting.md)
+- [Administrator manual](../admin/index.md)

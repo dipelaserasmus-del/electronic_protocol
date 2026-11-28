@@ -1,0 +1,57 @@
+# The trash
+
+This page explains where a deleted protocol or file goes, who can bring it back, and how long it stays.
+
+![The trash](../img/user-trash.png)
+
+## What goes to the trash
+
+- **A deleted protocol.** Only an administrator can delete a protocol. It goes to the trash with all its files and
+  assignments. Its number becomes free again.
+- **A removed file.** When you remove a file from a protocol (the red ✕ in *Συνημμένα*), it goes to the trash. See
+  [Attachments](attachments.md).
+
+Nothing is lost at once: the trash keeps everything for a number of days.
+
+## Open the trash
+
+Press your name at the top right, then *Κάδος*. The page *Κάδος* opens on the tab *Πρωτόκολλα*.
+
+- Writers and assigners see only the deleted protocols that **they** registered.
+- Administrators see all of them, and also the tab *Συνημμένα* with the removed files.
+- Readers do not have the trash.
+
+The blue note at the top says how many days the protocols stay, for example *Μένουν 30 ημέρες και μετά διαγράφονται
+οριστικά.* For each protocol, the column *Διαγραφή* shows when it was deleted and the date it will be deleted for
+good (*οριστικά*).
+
+To find a protocol, type its number or a word of its subject in the box *Αριθμός ή θέμα*.
+
+## Restore a deleted protocol
+
+1. Find the protocol in the tab *Πρωτόκολλα*.
+2. Press *Επαναφορά*.
+3. Confirm with *Ναι*.
+
+The protocol comes back with its files and assignments:
+
+- If its number is still free, it gets its own number back: *Το πρωτόκολλο … επανήλθε με τον αριθμό του.*
+- If its number was given to another protocol meanwhile, it gets a new number and today's date. The message says so,
+  and a note in *Παρατηρήσεις* says where it came from.
+
+A message at the top offers a link to open the restored protocol.
+
+## Restore a removed file
+
+Only an administrator can bring back a removed file (tab *Συνημμένα* of the trash). Ask the administrator, and say
+the protocol number and the name of the file.
+
+## How long things stay
+
+After the days set by the administrator, protocols and files are deleted for good, automatically. The administrator
+can also delete them for good earlier. After that, they cannot be restored.
+
+## See also
+- [Attachments](attachments.md)
+- [Edit, copy or delete a protocol](edit-a-protocol.md)
+- [Administrator manual](../admin/index.md)

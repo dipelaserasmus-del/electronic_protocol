@@ -1,0 +1,124 @@
+# Configuration
+
+This page lists every value of the `.env` file that the application reads, with its meaning and its default.
+
+The file is `.env` in the code folder (`~/electronic_protocol/.env`). The template is `.env.example`. The `.env`
+holds passwords: never send it to anyone and never put it in `git`.
+
+Settings that the administrator changes in the browser (*Ρυθμίσεις*) are not here: see the
+[administrator manual](../admin/index.md).
+
+## After you change `.env`
+
+- For the application's values, restart the `app` container:
+  ```bash
+  docker compose restart app
+  ```
+  The application does not keep a cached copy of its configuration (nobody runs `php artisan config:cache`), but the
+  running PHP processes keep the values they have read until they restart. Do not run `config:cache`; if someone did,
+  undo it with `docker compose exec app php artisan config:clear`.
+- For `APP_PORT`, recreate the containers:
+  ```bash
+  docker compose up -d
+  ```
+- `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` and `DB_ROOT_PASSWORD` are used by MySQL **only when it creates the
+  database the first time**. Changing them later in `.env` does not change the database; the application would then
+  fail to connect.
+
+The column *Production* says what to do on the office server: **set** = you must give a value; **check** = look at it;
+**keep** = leave as in the template.
+
+## The application
+
+| Key | Default | Production | Meaning |
+|---|---|---|---|
+| `APP_NAME` | `Ηλ. Πρωτόκολλο` | keep | The name in the browser's title and in e-mails. The session cookie's name is made from it: changing it signs everyone out. |
+| `APP_ENV` | `production` | keep | Must be `production` on the server. |
+| `APP_KEY` | empty | set | The secret key for sessions and cookies. Made by `php artisan key:generate --force`. A new key only signs everyone out; no data depends on it. |
+| `APP_DEBUG` | `false` | keep `false` | `true` shows full technical details of every error to everyone. Never `true` on the server. |
+| `APP_URL` | `http://localhost` | **set** | **The address the users type**, for example `http://192.168.1.10`. The links in password-reset e-mails are built from it. |
+| `APP_PORT` | `80` | check | The port of the PC where `nginx` answers. Read by `docker-compose.yml`, not by the application. |
+| `APP_TIMEZONE` | `Europe/Athens` | keep | The time zone of every date the application shows and fills in. Dates already saved are not converted if you change it. |
+| `ASSET_URL` | empty | keep empty | Another address for the pages' styles and scripts. Not needed. |
+
+## Logs
+
+| Key | Default | Production | Meaning |
+|---|---|---|---|
+| `LOG_CHANNEL` | `stack` | **set `daily`** | `stack` writes everything to one file, `storage/logs/laravel.log`, that grows without end. `daily` writes one file per day, `laravel-YYYY-MM-DD.log`, and deletes old ones. |
+| `LOG_DAILY_DAYS` | `14` | check | With `daily`: how many days of log files are kept, for example `30`. |
+| `LOG_LEVEL` | `warning` in the template | — | Not read by this version: the log keeps every level. |
+
+## Database
+
+| Key | Default | Production | Meaning |
+|---|---|---|---|
+| `DB_CONNECTION` | `mysql` in the template | keep | Must be `mysql`. Without this line the application would look for another kind of database. |
+| `DB_HOST` | `db` | keep | The name of the database container. |
+| `DB_PORT` | `3306` | keep | |
+| `DB_DATABASE` | `laravel` | keep | The database's name. Also the start of each backup file's name. |
+| `DB_USERNAME` | `laravel` | keep | The database user of the application. |
+| `DB_PASSWORD` | `change-me` in the template | **set** | That user's password: long random text. |
+| `DB_ROOT_PASSWORD` | `change-me-too` in the template | **set** | MySQL's administrator password. Used by `docker-compose.yml` and by the restore commands, not by the application. |
+| `MYSQLDUMP_PATH` | empty | keep empty | The program that *Διαχείριση → Backup* runs. Empty = `mysqldump` (or `mariadb-dump`) found in the image. Only those two programs are ever run. |
+
+## Records, printouts and files
+
+| Key | Default | Production | Meaning |
+|---|---|---|---|
+| `AUDIT_KEEP_DAYS` | empty (= 0) | check | Days that *Ιστορικό ενεργειών* keeps entries. Older entries are removed once a day. Empty or `0` keeps everything. Example: `1825` = five years. |
+| `PRINT_MAX_ROWS` | `5000` | keep | The most protocols in one printout or Excel file. The printout says when more were left out. |
+| `ATTACHMENT_MAX_KB` | `65536` (64 MB) | keep | The largest attachment, in KB. Not in the template. PHP and nginx also stop at 64 MB: see [Troubleshooting](troubleshooting.md#uploads-are-refused). |
+| `ATTACHMENT_PREVIEW_MAX_KB` | `10240` (10 MB) | keep | The largest Word, spreadsheet or text file that is converted for the preview. Larger ones are only downloaded. |
+
+## Sessions, cache and background work
+
+| Key | Default | Production | Meaning |
+|---|---|---|---|
+| `SESSION_DRIVER` | `database` in the template | keep | Where sign-ins are kept. |
+| `SESSION_LIFETIME` | `120` | check | Minutes without activity before a user is signed out. |
+| `SESSION_SECURE_COOKIE` | empty | keep empty | Empty = automatic: over HTTPS the cookies are marked *Secure*, over plain HTTP they are not. `true` forces it (see [Security](security.md)). |
+| `TRUSTED_PROXIES` | empty | only behind an HTTPS proxy | The address(es) of another server in front of this one that does HTTPS (comma-separated, ranges allowed), or `*`. Empty trusts none: the forwarded `X-Forwarded-Proto` is ignored. See [Security](security.md). |
+| `SESSION_DOMAIN` | empty | keep empty | |
+| `CACHE_DRIVER` | `file` | keep | The template has `CACHE_STORE=file`; this version reads `CACHE_DRIVER`. Both mean files in `storage/framework/cache`. |
+| `QUEUE_CONNECTION` | `sync` | keep `sync` | Work is done at once. There is no background worker, so do not change it. |
+| `BCRYPT_ROUNDS` | `10` | keep | The cost of the password hashes. |
+
+## Outgoing mail (receipts, assignment notices, password reset)
+
+| Key | Default | Production | Meaning |
+|---|---|---|---|
+| `MAIL_MAILER` | `smtp` | keep | `smtp` sends mail. `log` writes each e-mail into the log instead (useful for a test). |
+| `MAIL_HOST` | — | **set** | The SMTP server, for example `smtp.school.example`. |
+| `MAIL_PORT` | `587` | set | `465` = encrypted from the start (SSL). Any other port = plain start, then encryption (STARTTLS) if the server offers it. |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | empty | set | The account of the SMTP server. |
+| `MAIL_FROM_ADDRESS` | — | **set** | The sender's address of every e-mail, for example `protocol@school.example`. |
+| `MAIL_FROM_NAME` | `Ηλ. Πρωτόκολλο` in the template | check | The sender's name. |
+| `MAIL_TIMEOUT` | `10` | keep | Seconds to wait for the SMTP server, so a slow server does not stop a save. |
+| `MAIL_ENCRYPTION` | — | — | Not used by this version: the port decides (see `MAIL_PORT`). |
+
+## Incoming mail (the *Εισερχόμενα* page)
+
+| Key | Default | Production | Meaning |
+|---|---|---|---|
+| `IMAP_HOST` | — | **set** | The mailbox server, for example `imap.school.example`. |
+| `IMAP_PORT` | `993` | set | `993` with `ssl`; `143` with `starttls` or `tls`. |
+| `IMAP_ENCRYPTION` | `ssl` | set | `ssl`, `starttls`, or `tls`. `tls` on any port except 993 means STARTTLS (as in the old version, so the old `.env` values keep working). |
+| `IMAP_VALIDATE_CERT` | `true` | keep `true` | Check the server's certificate. `false` only for a server with a self-made certificate, and only on the office network. |
+| `IMAP_USERNAME`, `IMAP_PASSWORD` | empty | **set** | The mailbox account. |
+| `IMAP_PROTOCOL` | `imap` | keep | |
+| `IMAP_DEFAULT_ACCOUNT` | `default` | keep | The account name used inside the application. |
+| `IMAP_TIMEOUT` | `30` | check | Seconds the mail server is given to connect and for each reply. Raise it a little (for example `60`) if the server is often slow. Keep it well below 180 seconds (see [Troubleshooting](troubleshooting.md#error-502-or-504)). |
+
+The mail folders the application uses on the server are fixed: `INBOX`, `INBOX.inProtocol` and `INBOX.beenRead`.
+
+## Keys for development only
+
+`TEST_IMAP_…`, `TEST_SMTP_…`, `TEST_MAIL_ONLY_TO` and `ASSETS_AUTO_BUILD` are for the developers' copies. Do not put
+them in the server's `.env`.
+
+## See also
+
+- [Install a new server](install.md)
+- [Security](security.md)
+- [Troubleshooting](troubleshooting.md)

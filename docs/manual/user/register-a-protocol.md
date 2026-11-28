@@ -1,0 +1,95 @@
+# Register a protocol
+
+This page explains how to register a new document: fill in the form, save it, and what to do when saving is
+refused.
+
+![The form of a new protocol](../img/user-new-protocol.png)
+
+## Open a new form
+
+Press *Νέο* in the top bar. The page *Νέο πρωτόκολλο* opens. Readers cannot register protocols.
+
+## Number and date
+
+At the top of the form there are *Έτος*, *Αριθμός πρωτοκόλλου* and *Ημερομηνία παραλαβής*.
+
+- **The number is given when you save.** The form says *Δίνεται κατά την αποθήκευση (επόμενος: …)*. If a colleague
+  saves first, you get the next free number. You cannot choose it.
+- **The date is today's date.** It says *Η σημερινή, όπως ορίζουν οι ρυθμίσεις.* The administrator can allow writers
+  and assigners to change the date (for example for a document received yesterday).
+- Only an administrator, and only when the administrator has turned off the registration checks, can type the number
+  and the year.
+
+If you change the date and it does not fit the order of the numbers, a warning ⚠ appears under it. You can still
+save. See [Protocol checks](checks.md).
+
+## The sections
+
+The form has sections. Each one has a title bar. The coloured ones are *Εισερχόμενο* (green) and *Εξερχόμενο* (blue).
+
+**Γενικά**
+
+- *Φάκελος*: click the field and type a folder code (for example `12`) or a word of its description. Choose with the
+  mouse, or with ↑ ↓ and Enter. The description appears under the field. If the folder assigns its protocols to
+  colleagues automatically, a note says *Με την αποθήκευση: …*. Leave it empty (*—*) only for a protocol on hold.
+- *Θέμα*: the subject. If another protocol has the same subject, a yellow note lists it, so you can check that you do
+  not register the same document twice. If you leave *Θέμα* empty and attach a file, the file's name becomes the
+  subject.
+- *Σχετικοί αριθμοί*: numbers of related protocols. Type a number (`12/2026`, or `12` for this year) and press Enter or
+  a comma. Each number becomes a tag: green ✔ when the protocol exists (↗ opens it), orange ⚠ when it does not exist.
+  Click a tag's text to change it; press ✕ to remove it.
+- *Λέξεις κλειδιά*: keywords. Type a word and press Enter or a comma. While you type, the keywords used before are
+  offered (↑ ↓ to choose). Under the field, *Προτάσεις από το θέμα και τα συνημμένα* offers words; click one to add it.
+- *Παρατηρήσεις*: notes.
+
+**Εισερχόμενο** (a document you received): *Αριθμός εισερχομένου*, *Ημ/νία εισερχομένου*, *Τόπος έκδοσης*,
+*Παραλήπτης*, *Αρχή έκδοσης* (the sender), *Περίληψη*. While you type in *Τόπος έκδοσης*, *Παραλήπτης* and *Αρχή
+έκδοσης*, values used before are offered. If another protocol has the same incoming number and date, a yellow note
+lists it.
+
+**Εξερχόμενο** (a document you send): *Απευθύνεται σε*, *Ημ/νία εξερχομένου*, *Περίληψη*.
+
+**Διεκπεραίωση**: *Διεκπεραιώθηκε την*, the date the protocol was handled. See [Assignments](assignments.md).
+
+**Συνημμένα**: the files. See [Attachments](attachments.md).
+
+**Ανάθεση**: for administrators and assigners. See [Assignments](assignments.md).
+
+**Απόδειξη παραλαβής**: in *Αποστολή απόδειξης στο email*, type an e-mail address. When you save, a receipt is sent
+there. See [Printing](printing.md).
+
+## Arrange the sections
+
+You can arrange the form as you like. Your arrangement is saved with your account.
+
+- Drag a section by its handle ⠿ (left of its title) to another place.
+- Press ▴ at the right of a title to fold a section; ▾ opens it again.
+- *Μία στήλη* or *Δύο στήλες*: one or two columns.
+- *Επαναφορά διάταξης*: back to the original arrangement.
+
+## Save
+
+1. Press *Αποθήκευση*, the round button at the bottom right. It stays in view while you scroll.
+2. The protocol opens with the message *Καταχωρίστηκε με αριθμό …*.
+
+A red dot on *Αποθήκευση* means that you have changes that are not saved. If you try to leave the page, a window
+*Οι αλλαγές δεν έχουν αποθηκευτεί* lists them and asks: *Ακύρωση* (stay), *Χωρίς αποθήκευση* (leave without
+saving) or *Αποθήκευση* (save and leave).
+
+## When saving is refused
+
+If something is missing or wrong, the protocol is not saved. The page moves to the first problem: the field is red
+and the reason is written under it. A folded section opens by itself. Correct it and press *Αποθήκευση* again.
+
+Usually (the administrator decides):
+
+- *Θέμα* is required.
+- In *Εισερχόμενο*, if you fill in one field, you must also fill in the date, *Τόπος έκδοσης*, *Αρχή έκδοσης* and
+  *Παραλήπτης*.
+- In *Εξερχόμενο*, the date and *Απευθύνεται σε* go together.
+
+## See also
+- [Edit, copy or delete a protocol](edit-a-protocol.md)
+- [Attachments](attachments.md)
+- [Register an e-mail](register-from-email.md)
+- [Assignments](assignments.md)

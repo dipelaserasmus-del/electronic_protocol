@@ -1,0 +1,101 @@
+# Protocol checks
+
+The page *Έλεγχοι πρωτοκόλλου* shows what looks wrong in the protocol book for a period: missing numbers, dates out
+of order, possible duplicates, protocols without a file, and pending protocols.
+
+Open it from the user menu: *Φάκελοι* → *Έλεγχοι πρωτοκόλλου*. The yellow band of the *Λίστα* also leads here: click
+*Έλεγχοι* or *Προβολή* in it.
+
+![The page Έλεγχοι πρωτοκόλλου](../img/admin-checks.png)
+
+## Who sees the checks
+
+- Administrators, assigners (*Αναθέτων*) and writers (*Συγγραφέας*) have this page. Readers do not.
+- With the setting *Περιορισμός λίστας* on, a writer sees only findings about protocols that the writer may open.
+  Missing numbers are shown to everyone who has the page, as in the list.
+- As an administrator, you see every finding.
+
+The page only reads. **It never changes anything by itself.** Each finding links to its protocol. You open the
+protocol and correct it, or you leave it as it is if it is right.
+
+## Choose the period
+
+1. The page opens with the last 30 days.
+2. Change *Ημ/νία από* and *Ημ/νία έως* if you want another period, and click *Έλεγχος*. The period can be at most
+   three years.
+3. Or click *30 ημέρες* or *Φέτος* to set the period in one click.
+
+A yellow note says how many findings there are. Each check has its own box, with a short explanation and a green
+*κανένα* when it found nothing.
+
+## The five checks
+
+### Κενά στην αρίθμηση
+
+Numbers missing between the protocols of the period, for example 87 and 89 exist but 88 does not. One line per run of
+missing numbers, with the protocols on either side. A gap appears when a protocol is deleted, or when a number is
+typed by hand. In the current year, numbers below *Αριθμός πρωτοκόλλου για ξεκίνημα* are not checked.
+
+### Ημερομηνίες εκτός σειράς
+
+Numbers are given in order, so the date should never go back as the number goes up. This check lists protocols whose
+date breaks that order, or is after today. The line names the protocols before and after it. Such a date was probably
+typed wrong. If it is right, leave it.
+
+### Πιθανές διπλές καταχωρίσεις
+
+Two protocols that look like the same document registered twice:
+
+- the same attached file (identical content);
+- the same incoming number (unless both senders are written and differ);
+- the same subject, sender and incoming date.
+
+If two protocols are not duplicates (for example, a reply), write the number of one in the *Σχετικοί αριθμοί* of the
+other. Then they are no longer reported.
+
+### Χωρίς συνημμένο
+
+Protocols with no file and no ΑΔΑ. A protocol is not reported when it explains why: it has *Σχετικοί αριθμοί*, it has
+«εκκρεμότητα» in the subject, it is an «ΕΛΕΥΘΕΡΟ» placeholder, or it has no folder. Upload the document, or write in
+*Σχετικοί αριθμοί* where it is.
+
+### Εκκρεμότητες
+
+Pending protocols: the word «εκκρεμότητα» in the subject, or no folder. The line says which. This is a reminder, not
+a mistake, so the *Λίστα* does not count it.
+
+## The band in the Λίστα
+
+The *Λίστα* shows one yellow band:
+
+- with missing numbers: *Κενά στην αρίθμηση* (for the months set in *Έλεγχος κενών αριθμών και ασυνεχειών για τους
+  τελευταίους Ν μήνες*), and on its right how many findings the other checks have in the last 30 days, with the link
+  *Έλεγχοι*;
+- without missing numbers: *Έλεγχοι:* with the number of findings and the link *Προβολή*, only when there are findings.
+
+Missing numbers also appear in the list as green «ΚΕΝΟ» rows, when the list shows *Όλα*, sorted by number.
+
+## Register a missing number
+
+Sometimes a number is missing because a document was never registered. As an administrator you can register it with
+that number.
+
+1. In *Ρυθμίσεις* → *Καταχώριση*, turn **off** *Έλεγχοι-περιορισμοί καταχώρισης* and save. Only then may an
+   administrator choose a number.
+2. On this page, in *Κενά στην αρίθμηση*, click *Καταχώριση με το N* on the line of the gap. Or, in the *Λίστα*, click
+   *Καταχώριση με αριθμό N* on a green «ΚΕΝΟ» row (only for gaps of the active year).
+3. A new protocol opens with that number. Fill it in and save it.
+4. Turn *Έλεγχοι-περιορισμοί καταχώρισης* on again, if you use it.
+
+While the checks are off, the other rules of registration are off too, for everyone. Turn them on again as soon as you
+finish.
+
+If a number is missing because a protocol was deleted, look first in the [trash](trash.md): restoring the protocol
+gives it back its number, if nobody took it.
+
+## See also
+
+- [Settings](settings.md): *Αρίθμηση και έλεγχοι* and *Έλεγχοι-περιορισμοί καταχώρισης*.
+- [The trash](trash.md): deleted protocols.
+- [User manual](../user/index.md): correcting a protocol.
+- [Administrator's manual](index.md)

@@ -1,0 +1,88 @@
+# The screen
+
+This page explains the parts that are the same on every page: the top bar, the user menu, your preferences, the
+notepad, the messages and the date fields.
+
+![The top bar and the list](../img/user-list.png)
+
+## The top bar
+
+The blue bar at the top stays in view while you scroll. From left to right:
+
+- **The name of the application**, with the name of your school or office under it. Press it to go to your home
+  page.
+- ***Νέο***: opens an empty form for a new protocol. See [Register a protocol](register-a-protocol.md). Readers do
+  not have it.
+- ***Λίστα***: press the word to go to your home page (usually the list of protocols). Press the small arrow ▾ next
+  to it to open the other lists:
+  - *Όλα τα πρωτόκολλα*.
+  - Under *Δικά μου*: *προς Διεκπεραίωση*, *προς Ενημέρωση*, *Διεκπεραιώθηκε* (your own assignments).
+  - Administrators and assigners also see *Όλοι οι χρήστες* (the same three lists for everybody) and *Ανά χρήστη*
+    (one line per user, with the short links *Διεκπ.*, *Ενημ.*, *Ολοκλ.*).
+- **↻** (only on the list pages): refreshes the list.
+- ***Εισερχόμενα***: the e-mails that wait to be registered. The red number shows how many e-mails are in the
+  inbox. It updates by itself about once a minute. You see this item only if the administrator allows you to
+  register e-mails. See [Register an e-mail](register-from-email.md).
+- **The search box** (*Αναζήτηση…*): type and press Enter. Press the key `/` on any page to jump into the box. The
+  button with the sliders, at the right of the box, opens the advanced search. See [Search](search.md).
+- **Your name and role**: opens the user menu (below).
+
+On a narrow window (a tablet or a phone), the items fold into a menu button at the right of the bar.
+
+## The user menu
+
+![The user menu](../img/user-menu.png)
+
+Press your name at the top right. The menu has two columns.
+
+**Left column** (pages):
+
+- *Εκτύπωση*: *Εκτύπωση πρωτοκόλλου* and *Εκτύπωση συνημμένων*. See [Printing](printing.md). If the administrator
+  limits the list for writers and readers, these do not appear for them.
+- *Φάκελοι*:
+  - *Φάκελοι και διατήρηση*: the list of folder codes, their descriptions and how long their files are kept. Only
+    administrators can change it.
+  - *Έλεγχοι πρωτοκόλλου*: see [Protocol checks](checks.md). Not for readers.
+  - *Κάδος*: your deleted protocols. See [The trash](trash.md). Not for readers.
+
+**Right column** (*Προτιμήσεις*, your own choices; they are saved with your account and follow you to every
+computer):
+
+- *Πλάτος σελίδας*: *Όλη η οθόνη* uses the whole window. *Στενό, στο κέντρο* keeps the page narrow, in the middle.
+  With the narrow page, the buttons − and + make it narrower or wider, and ↺ brings back the usual width.
+- *Αρχική σελίδα*: the page that opens after you sign in, and when you press the application's name or *Λίστα*:
+  *Όλα τα πρωτόκολλα*, *προς Διεκπεραίωση* or *προς Ενημέρωση*. A ✓ marks your choice.
+- *Εμφάνιση των e-mail*: only on the *Εισερχόμενα* page. See [Register an e-mail](register-from-email.md).
+
+**At the bottom**: *Περί…* (information about the application) and *Έξοδος* (sign out).
+
+## The notepad tab
+
+On the right edge of every page there is a tab *Σημειώσεις*. It opens your private notepad. See
+[Your notepad](notepad.md).
+
+## Back to the top
+
+When you scroll down a long page, a round button with ↑ appears at the bottom right. Press it to go back to the top.
+
+## Messages
+
+- After you save or delete, a coloured message appears at the top of the page: green when all went well, yellow for
+  a warning, red for a problem. Press ✕ to close it.
+- Short messages also appear for a few seconds at the top, in the middle. Click one to close it.
+- Before an action that cannot be undone easily, a window *Επιβεβαίωση* asks you. Press *Ναι* to go on or *Άκυρο* to
+  stop.
+
+## Date fields
+
+Every date field has the same buttons: ◀ and ▶ (one day earlier or later; the keys ↑ and ↓ do the same), *Σήμερα*
+(today) and 📅 (a calendar). You can also type a short date:
+
+- `9` becomes the 9th of this month.
+- `9/4` becomes 9 April of this year.
+- `09/04/2026` is a full date.
+
+## See also
+- [The list of protocols](the-list.md)
+- [Search](search.md)
+- [Your notepad](notepad.md)

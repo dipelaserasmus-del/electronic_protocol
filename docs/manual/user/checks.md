@@ -1,0 +1,78 @@
+# Protocol checks
+
+This page explains the page *Έλεγχοι πρωτοκόλλου*: what each check means and how to use it to correct protocols.
+
+![The protocol checks](../img/user-checks.png)
+
+The checks look for what seems wrong in the protocols of a period: missing numbers, dates out of order, documents
+registered twice, protocols without a file, and pending protocols. **The page changes nothing by itself.** You open
+each protocol and correct it, or leave it as it is if it is right.
+
+Administrators, assigners and writers have this page. Readers do not. If the administrator limits the list, writers
+see only findings about the protocols they may open.
+
+## Run the checks
+
+1. Press your name at the top right, then *Έλεγχοι πρωτοκόλλου*. You can also press *Έλεγχοι* in the yellow band of
+   the list.
+2. The page checks the last 30 days.
+3. To check another period, set *Ημ/νία από* and *Ημ/νία έως* and press *Έλεγχος*. The button *30 ημέρες* sets the
+   last 30 days, and *Φέτος* the current year. At most three years at a time.
+
+A note at the top says how many findings there are. Each check has its own box with an explanation. A green
+*κανένα* means no findings; a yellow number means findings, listed one per line. Click the protocol number in a line
+to open the protocol.
+
+## The checks
+
+### Κενά στην αρίθμηση (missing numbers)
+
+Numbers missing between the protocols of the period, for example 87 and 89 exist but 88 does not. Each line names
+the protocols on either side, with their dates.
+
+A missing number usually means that a protocol was deleted, or that a number was typed by hand. Ask the
+administrator if a number must be filled. Administrators who may choose the number see *Καταχώριση με το …*, which
+opens a new protocol with that number.
+
+### Ημερομηνίες εκτός σειράς (dates out of order)
+
+Numbers are given in order, so a higher number cannot have an earlier date. A protocol whose date breaks this order,
+or is after today, was probably dated by mistake. The line names the protocols before and after it.
+
+Open the protocol and correct the date (if you may change it). If the date is right, leave it. This is the same
+warning as the ⚠ next to the date in the list.
+
+### Πιθανές διπλές καταχωρίσεις (possible duplicates)
+
+Two protocols that look like the same document registered twice, because they have:
+
+- the same attached file, or
+- the same incoming number, or
+- the same subject, sender and incoming date.
+
+Open both. If they really are the same document, ask the administrator to delete one. If they are not duplicates
+(for example an answer, or a second copy on purpose), write the number of one in the *Σχετικοί αριθμοί* of the other.
+They then leave the list.
+
+### Χωρίς συνημμένο (without an attachment)
+
+Protocols with no file and no ΑΔΑ, that do not say why. Upload the document (see [Attachments](attachments.md)), or
+write in *Σχετικοί αριθμοί* the protocol where the document is.
+
+A protocol is not listed here when it has *Σχετικοί αριθμοί*, the word «εκκρεμότητα» in the subject, or no folder.
+
+### Εκκρεμότητες (pending)
+
+Protocols on hold: with the word «εκκρεμότητα» in the subject, or without a folder. Each line says which. This is a
+reminder, not a mistake. When the content arrives, complete the protocol: choose its folder, correct the subject, add
+the file.
+
+## The yellow band in the list
+
+The list of protocols shows a yellow band when there are missing numbers, or findings in the last 30 days. The
+findings of *Εκκρεμότητες* are not counted there. See [The list of protocols](the-list.md).
+
+## See also
+- [The list of protocols](the-list.md)
+- [Search](search.md): the pending check
+- [Edit, copy or delete a protocol](edit-a-protocol.md)

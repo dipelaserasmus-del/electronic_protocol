@@ -1,0 +1,75 @@
+# Edit, copy or delete a protocol
+
+This page explains how to change a protocol that is already saved, how long you may change it, how to make a new
+protocol from an old one, and who can delete a protocol.
+
+![A saved protocol](../img/user-protocol.png)
+
+## Open a protocol
+
+- In the list, click the protocol's row. See [The list of protocols](the-list.md).
+- Or find it with the search box. See [Search](search.md).
+
+The colour and the title of the form tell you what you can do:
+
+| Title | Colour | Meaning |
+|---|---|---|
+| *Επεξεργασία πρωτοκόλλου* | green | You can change it and save. |
+| *Πρωτόκολλο* | grey | You can only read it. |
+
+At the top right, *Τελευταία αλλαγή* shows who changed it last, and when.
+
+## Change and save
+
+1. Change the fields you need. Fields that you may not change are grey.
+2. Press *Αποθήκευση* at the bottom right.
+3. The message *Οι αλλαγές αποθηκεύτηκαν.* appears.
+
+The number of a saved protocol does not change.
+
+## Who may change a protocol, and for how long
+
+The administrator decides. The usual rules for writers and assigners are:
+
+- You may change only the protocols that you registered. (The administrator may allow all writers to change all
+  protocols, or nobody.)
+- There may be a time limit. A blue note shows the time left, for example
+  *Μπορείτε να αλλάξετε το πρωτόκολλο για ακόμη 4 μέρες, 2 ώρες, 56 λεπτά.* After that, the form becomes grey.
+  Each change starts the time again.
+- If the protocol was registered before the time limit but changed recently, some sections lock. For example,
+  *Γενικά* and *Εισερχόμενο* lock, while *Εξερχόμενο* and the done date stay open.
+- A protocol without *Θέμα* stays open to every writer and assigner.
+- If the protocol is assigned to you for *Διεκπεραίωση*, you can fill in *Εξερχόμενο* and *Διεκπεραιώθηκε την* until
+  it is done. See [Assignments](assignments.md).
+
+Administrators can always change a protocol. Readers never can.
+
+## Go to the previous or next protocol
+
+In the title line, *◀ Προηγούμενο* and *Επόμενο ▶* open the protocol with the previous or next number.
+
+## Copy as new
+
+Use this when a new document is very similar to an old one.
+
+1. Open the old protocol.
+2. Press *Αντιγραφή ως νέο* (at the right of the number). You can also choose it from the ⋮ menu of a row in the list.
+3. The page *Αντιγραφή ως νέο πρωτόκολλο* opens with the content of the old protocol.
+4. Change what is different and press *Αποθήκευση*. The copy gets a new number.
+
+Readers cannot copy protocols.
+
+## Delete a protocol
+
+Writers, assigners and readers cannot delete a protocol. If a protocol must be deleted, ask the administrator.
+
+When an administrator deletes a protocol, it goes to the trash with its files, and its number becomes free again.
+The person who registered it can restore it from the trash. See [The trash](trash.md).
+
+To remove only one file from a protocol, see [Attachments](attachments.md).
+
+## See also
+- [Register a protocol](register-a-protocol.md)
+- [Attachments](attachments.md)
+- [The trash](trash.md)
+- [Printing](printing.md)

@@ -1,0 +1,114 @@
+# Inbox and e-mail
+
+This page explains the administrator's part of e-mail: which mail account the *Εισερχόμενα* (Inbox) read, who may
+register e-mails, and which e-mails the application sends.
+
+How users register an e-mail from the Inbox is in the [user manual](../user/index.md).
+
+## What the system operator does, and what you do
+
+| The system operator (server configuration) | You (*Ρυθμίσεις*) |
+|---|---|
+| Sets up the mail accounts that the application may read: the server, the username and the password of each mailbox. | Choose which of these accounts the Inbox uses. |
+| Sets up the outgoing mail server, through which the application sends e-mails. | Choose which e-mails the application sends automatically. |
+| | Choose who may use the Inbox, and how it looks. |
+
+You cannot add a mail account or change its password from the application. If the school gets a new mailbox, or its
+password changes, ask the system operator. See the [system operator's manual](../sysops/index.md).
+
+The settings below are in the user menu: *Διαχείριση* → *Ρυθμίσεις*, group *E-mail*. See also
+[Settings](settings.md).
+
+## Choose the mail account of the Inbox
+
+1. Open *Ρυθμίσεις* → *Λογαριασμός εισερχομένων*.
+2. In *Λογαριασμός εισερχομένων*, choose the account. The list shows the accounts that the system operator set up.
+3. Click *Αποθήκευση*.
+
+The Inbox shows the e-mails of that account's main folder (INBOX). The red number next to *Εισερχόμενα* in the top bar
+counts them.
+
+If you choose the empty choice (—), **nobody** has an Inbox, administrators included. The menu item *Εισερχόμενα*
+disappears. Use this if the school does not register e-mails, or while the mail account has a problem.
+
+## Choose who may register e-mails
+
+In the same section, *Χρήστες με δικαίωμα καταχώρισης email*:
+
+- **Empty**: every administrator, assigner and writer has the Inbox.
+- **With usernames**: only these users have it, and always every administrator. Write the usernames (as on the page
+  *Χρήστες*), separated by spaces, commas or «;». Upper or lower case does not matter. You do not need to write the
+  administrators.
+- Readers (*Αναγνώστης*) never have the Inbox, even if you write their username.
+
+Click *Αποθήκευση*. Users not on the list no longer see *Εισερχόμενα* in the top bar.
+
+## How the Inbox looks
+
+Section *Ρυθμίσεις* → *Εισερχόμενα*:
+
+- *Να εμφανίζονται email των τελευταίων N ημερών*: the Inbox shows e-mails received from the start of the day N days
+  ago (default 7). Older e-mails stay in the mailbox; they are only hidden. Empty: only today's e-mails.
+- *Αριθμός emails που να εμφανίζονται ανά σελίδα*: how many e-mails one page shows (default 5). Fewer load faster;
+  5 to 10 is a good value.
+- *Ταξινόμηση email στα Εισερχόμενα*: the starting order, *Νεότερα πρώτα* or *Παλαιότερα πρώτα*. Each user can change
+  their own order in the Inbox; after that, this setting no longer affects that user.
+- *Διακόσμηση των email (αρχική επιλογή) στη σελίδα των Εισερχομένων*: the starting look of each e-mail
+  (*Αεροπορικός φάκελος*, *Χάρτινος φάκελος με γραμματόσημο*, *Λιτός φάκελος*, *Καμία (μόνο μια γραμμή)*). Each user can
+  choose their own.
+
+An e-mail leaves the Inbox when it is registered, or when a user marks it *Αναγνωσμένο*.
+
+## How a registered e-mail is kept
+
+Section *Ρυθμίσεις* → *Συνημμένα*, *Μορφή αποθήκευσης των αρχείων email*:
+
+- *αρχείο e-mail eml*: the message exactly as received (default). It can be opened later with an e-mail program.
+- *σελίδα html*: a page with the text of the message.
+
+The choice applies to e-mails registered from now on. The e-mail's own file never gets the stamp.
+
+## E-mails that the application sends
+
+Section *Ρυθμίσεις* → *Ειδοποιήσεις*.
+
+### Assignment e-mails
+
+*Αποστολή email σε όποιον ανατίθεται πρωτόκολλο* (default off).
+
+- On: each time a protocol is saved, every user **newly** assigned to it (for Διεκπεραίωση or Ενημέρωση) gets an
+  e-mail. This includes the automatic assignments of folders and of e-mails registered from the Inbox. Each e-mail sent
+  is noted in the protocol's *Παρατηρήσεις*.
+- Turning it on sends nothing for assignments that already exist.
+- A user without a valid e-mail address gets no e-mail, and the person who saves sees a warning. Check the addresses
+  on the page *Χρήστες*.
+- Whatever this setting, the button *Ανάθεση* in the protocol form always sends the e-mail.
+
+### Receipts for registered e-mails
+
+*Αποστολή απόδειξης για κάθε e-mail που καταχωρίζεται* (default off).
+
+- Off: in the Inbox, users choose between *Καταχώριση* (no receipt) and *Καταχώριση και απόδειξη*.
+- On: only *Καταχώριση και απόδειξη* remains, and **every** registration sends a receipt with the protocol number to the
+  sender. The address is taken from the e-mail (its reply address, else its sender); if there is none, the user types
+  one.
+- Marking an e-mail *Αναγνωσμένο* sends nothing.
+- The receipt of the protocol form (*Απόδειξη*) is not affected by this setting.
+
+## When e-mail does not work
+
+- **The Inbox is empty or shows an error**: check that *Λογαριασμός εισερχομένων* is not empty. If it is set, the mail
+  account may have a problem (for example a changed password). Look in [Log files](logs.md) for the time of the error,
+  and tell the system operator.
+- **Users do not receive assignment e-mails or receipts**: check that the setting is on and that the user's e-mail
+  address is correct. If both are right, the outgoing mail server may have a problem: tell the system operator.
+- **«Ξεχάσατε τον κωδικό;» does not send an e-mail**: the same outgoing mail server is used. See [Users](users.md).
+
+## See also
+
+- [Settings](settings.md): every e-mail setting with its default.
+- [Users](users.md): e-mail addresses of users.
+- [Folders and retention](folders.md): automatic assignments.
+- [User manual](../user/index.md): registering an e-mail.
+- [System operator's manual](../sysops/index.md): mail accounts and the outgoing mail server.
+- [Administrator's manual](index.md)

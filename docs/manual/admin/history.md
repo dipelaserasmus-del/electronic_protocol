@@ -1,0 +1,94 @@
+# Action history
+
+The page *Ιστορικό ενεργειών* shows who did what and when: every change to protocols, attachments, assignments,
+folders, users and settings, every sign-in and every file download.
+
+Open it from the user menu: *Διαχείριση* → *Ιστορικό ενεργειών*. Only administrators see this page, because it shows
+the actions and the computers of every user.
+
+![The page Ιστορικό ενεργειών](../img/admin-history.png)
+
+## What is recorded
+
+Each entry says **when**, **who** (the username at that time; it stays even if the user is renamed or deleted),
+**from which computer** (its network address), **what** was done and on what, and, for a change, **each field's old and
+new value**.
+
+| What | Actions recorded |
+|---|---|
+| Protocols | created (with every field written), changed (only the fields that changed), moved to the trash, restored (with the old number, if it got a new one), deleted for good |
+| Attachments | added, changed (for example renamed, or the place of the stamp), moved to the trash, restored, deleted for good, **downloaded** (and whether with the stamp) |
+| Assignments of a protocol (Διεκπεραίωση / Ενημέρωση) | added, changed, removed |
+| Folders and their automatic assignments | created, changed, deleted; a merge of two folders as one entry |
+| Users | created, changed, deleted. **Passwords are never recorded**: the entry only says that the password changed (`***`). |
+| Settings (*Ρυθμίσεις* and the stamp's design) | the setting, its old and its new value |
+| Sign-in | signed in, signed out, failed sign-in (the username typed, never the password) |
+| E-mail | registered from the Inbox, with how many files |
+
+Not recorded: what users only **look at** (the list, a search, a preview) and their own view preferences. Actions
+that the application does by itself, such as the daily clean-up of the trash, are recorded without a user.
+
+The history starts on the day the new version of the application started to run. Older changes were never recorded.
+
+Nobody can change or delete entries from the application.
+
+## Read the list
+
+- The newest entries are first, 50 to a page.
+- The columns are *Πότε*, *Χρήστης* (with the computer's address under it), *Ενέργεια* (a coloured badge), *Αφορά*
+  (what it is about, with a link to the protocol) and *Αλλαγές*.
+- In *Αλλαγές*, each change is written as «field: old → new», with the old value struck through. Long values are cut on
+  the page; the CSV export has them whole.
+
+## Filter the list
+
+1. Choose any of the filters:
+   - *Χρήστης*: one user, *Όλοι*, or «— κανένας (αυτόματα, αποτυχημένες συνδέσεις)» for the automatic actions and the
+     failed sign-ins.
+   - *Ενέργεια*: for example *Δημιουργία*, *Αλλαγή*, *Στον κάδο*, *Επαναφορά*, *Οριστική διαγραφή*, *Διαγραφή*,
+     *Σύνδεση*, *Αποσύνδεση*, *Αποτυχημένη σύνδεση*, *Λήψη αρχείου*, *Καταχώριση e-mail*, *Συγχώνευση φακέλων*.
+   - *Ημ/νία από* and *Ημ/νία έως*.
+   - *Πρωτόκολλο*: a protocol number with its year, for example `125/2026`.
+2. Click *Αναζήτηση*.
+3. *Καθαρισμός* removes all filters.
+
+The filters are kept in the page's address, so you can add a filtered view to your browser's bookmarks.
+
+## A protocol's history
+
+1. Open the protocol.
+2. In the column of actions on the right, under *Απόδειξη*, click *Ιστορικό*.
+
+The history page opens for that protocol only: its own changes, those of its attachments and assignments, and what
+happened to that number before (for example a protocol that had the number and was deleted).
+
+## Export to a file (CSV)
+
+1. Set the filters that you want.
+2. Click *Εξαγωγή CSV*.
+
+The file has everything that the filters show (all pages, not only the one on screen), with the values whole. It opens
+in Excel or LibreOffice with the Greek letters correct.
+
+The file contains personal data (names, addresses of computers, subjects of protocols). Keep it safe, and do not send
+it without a reason.
+
+## Useful questions it answers
+
+- **Who changed this protocol?** Open the protocol and click *Ιστορικό*.
+- **Who deleted a protocol?** Filter *Ενέργεια* = *Στον κάδο*, and the dates.
+- **Did someone try to sign in with a wrong password?** Filter *Ενέργεια* = *Αποτυχημένη σύνδεση*.
+- **Who changed a setting?** Filter *Ενέργεια* = *Αλλαγή* and look for «Ρύθμιση» in *Αφορά*.
+- **Who downloaded a file?** Filter *Ενέργεια* = *Λήψη αρχείου* and the protocol.
+
+## How long entries are kept
+
+The note at the top of the page says it: «Κρατιούνται όλα» (everything is kept) or «Κρατιούνται N ημέρες». The number
+of days is set by the system operator in the server's configuration, not in *Ρυθμίσεις*. Older entries are removed once
+a day. See the [system operator's manual](../sysops/index.md).
+
+## See also
+
+- [Log files](logs.md): technical errors of the application (a different record).
+- [Users](users.md), [Settings](settings.md), [The trash](trash.md): actions that are recorded here.
+- [Administrator's manual](index.md)

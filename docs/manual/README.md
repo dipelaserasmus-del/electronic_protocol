@@ -1,0 +1,20 @@
+# Ηλεκτρονικό Πρωτόκολλο: manual
+
+The manual of the electronic protocol registry, in three parts. Each part is a set of short pages, each answering
+«how do I …», linked to each other. The pictures are in `img/`.
+
+| Part | For | Start here |
+|---|---|---|
+| **User manual** | the office staff who register, find and print protocols, and everyone who is assigned protocols | [user/index.md](user/index.md) |
+| **Administrator's manual** | the application's administrators: users, settings, folders, the stamp, backups, the trash, checks, history, logs | [admin/index.md](admin/index.md) |
+| **System operator's manual** | whoever installs, runs, updates, backs up and repairs the server | [sysops/index.md](sysops/index.md) |
+
+## About this folder
+
+- Everything the manual needs is inside this folder (`docs/manual/`): it can be copied anywhere (a shared drive, a
+  wiki, a USB stick) and read with any Markdown viewer, or as a website by GitHub.
+- The screens are in Greek; their labels are quoted exactly as they appear, in italics (*Αποθήκευση*).
+- The pictures show invented demo data. They are taken by a browser test from the running application:
+  `./dev.sh reset && MANUAL=1 ./dev.sh e2e manual-screens.spec.js` (on a development computer) takes them all again
+  after the screens change.
+- This is the English edition, written to be translated into Greek once, when it is final.
