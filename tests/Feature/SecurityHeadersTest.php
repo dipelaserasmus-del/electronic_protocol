@@ -58,6 +58,48 @@ class SecurityHeadersTest extends FeatureTestCase
         $this->assertTrue(collect($plain->headers->getCookies())->firstWhere(fn ($c) => str_contains($c->getName(), 'session'))->isHttpOnly());
     }
 
+    /** Review of Z04: HTTPS done by a reverse proxy is seen only when the proxy is trusted (TRUSTED_PROXIES) */
+    public function test_https_at_a_trusted_proxy_is_seen_and_an_untrusted_one_is_ignored(): void
+    {
+        config(['session.secure' => null]);
+        $plain = $this->withHeaders(['X-Forwarded-Proto' => 'https'])->get('/login')->assertOk();
+        $plain->assertSee('action="http://localhost/login"', false)->assertHeaderMissing('Strict-Transport-Security');
+
+        \Illuminate\Http\Middleware\TrustProxies::at('*');
+        try {
+            config(['session.secure' => null]);
+            $proxied = $this->withHeaders(['X-Forwarded-Proto' => 'https'])->get('/login')->assertOk();
+            $proxied->assertSee('action="https://localhost/login"', false)->assertHeader('Strict-Transport-Security');
+            $this->assertTrue(collect($proxied->headers->getCookies())->every(fn ($c) => $c->isSecure()));
+        } finally {
+            \Illuminate\Http\Middleware\TrustProxies::flushState();
+        }
+    }
+
+    public function test_trusted_proxies_are_read_from_the_env_at_start(): void
+    {
+        $read = function (): mixed {
+            $property = new \ReflectionProperty(\Illuminate\Http\Middleware\TrustProxies::class, 'alwaysTrustProxies');
+
+            return $property->getValue();
+        };
+        $this->assertNull($read(), 'empty by default: no proxy trusted');
+
+        foreach (['*' => '*', '10.0.0.1, 172.16.0.0/12' => ['10.0.0.1', '172.16.0.0/12']] as $env => $expected) {
+            putenv("TRUSTED_PROXIES=$env");
+            $_ENV['TRUSTED_PROXIES'] = $_SERVER['TRUSTED_PROXIES'] = $env;
+            try {
+                $this->refreshApplication();
+                $this->assertSame($expected, $read());
+            } finally {
+                putenv('TRUSTED_PROXIES');
+                unset($_ENV['TRUSTED_PROXIES'], $_SERVER['TRUSTED_PROXIES']);
+                \Illuminate\Http\Middleware\TrustProxies::flushState();
+            }
+        }
+        $this->refreshApplication();
+    }
+
     public function test_a_user_name_is_locked_after_five_wrong_passwords(): void
     {
         $user = User::factory()->writer()->create(['password' => bcrypt('σωστός')]);

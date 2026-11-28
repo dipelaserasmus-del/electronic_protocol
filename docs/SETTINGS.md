@@ -287,6 +287,7 @@ While typing in *Τόπος έκδοσης*, *Αρχή έκδοσης*, *Παρ�
 | `MYSQLDUMP_PATH` | «Διαδρομή του mysqldump» (`mysqldumpPath`) | empty = `mysqldump` / `mariadb-dump` found on the PATH (the Docker image has it) | the program *Διαχείριση → Backup* runs; only those two programs are ever run |
 | `PRINT_MAX_ROWS` | «Μέγιστες γραμμές εκτύπωσης και Excel» (`maxRowsInXlsExport`) | 5000 | most protocols in one printout or Excel file; the printout says when more were left out |
 | `AUDIT_KEEP_DAYS` | — (new, X01) | empty = keep everything | days the audit log keeps who-did-what; older entries removed once a day ([AUDIT-LOG.md](AUDIT-LOG.md)) |
+| `TRUSTED_PROXIES` | — (new, review of Z04) | empty = none | another server in front that does HTTPS: its address(es) or `*`, so the application sees HTTPS (links, Secure cookies) |
 | `APP_TIMEZONE` | the hidden key `timeZone` (never on the new page) | Europe/Athens | the application's time zone: every date it shows and fills in, also the Inbox's and the e-mail's HTML copy |
 
 Their `configs` rows (and `timeZone`'s) now read «Δεν χρησιμοποιείται πια: ορίζεται στο .env ως … (δείτε το

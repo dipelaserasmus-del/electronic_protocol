@@ -84,12 +84,17 @@ On the office network the application usually runs over plain HTTP. To use HTTPS
 with the certificate) in front of `nginx`. Then:
 
 1. Set `APP_URL` to the `https://…` address.
-2. Set `SESSION_SECURE_COOKIE=true` in `.env`. The application sees only plain HTTP from the proxy, so it cannot
-   decide this by itself.
-3. Let the proxy answer only to that address.
-4. `docker compose restart app`.
+2. The proxy must send the header `X-Forwarded-Proto: https` (most do by default).
+3. Set `TRUSTED_PROXIES` in `.env` to the proxy's address as the application sees it. The application receives the
+   requests through the `nginx` container, so the simplest value is `*` (any address): safe here because the
+   application's port should be reachable only from the proxy. Without it the application ignores the header, takes
+   the pages for plain HTTP and builds `http://` links inside `https://` pages, which browsers block.
+4. With `TRUSTED_PROXIES` set, `SESSION_SECURE_COOKIE` can stay empty (the application now sees HTTPS and marks the
+   cookies *Secure* by itself); `true` also works.
+5. Let the proxy answer only to that address, and let only the proxy reach the application's port.
+6. `docker compose restart app`.
 
-If HTTPS reaches the application directly (no proxy), leave `SESSION_SECURE_COOKIE` empty: it is automatic.
+If HTTPS reaches the application directly (no proxy), leave both empty: it is automatic.
 
 ### Backups off the PC
 

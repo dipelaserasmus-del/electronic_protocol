@@ -77,7 +77,8 @@ The column *Production* says what to do on the office server: **set** = you must
 |---|---|---|---|
 | `SESSION_DRIVER` | `database` in the template | keep | Where sign-ins are kept. |
 | `SESSION_LIFETIME` | `120` | check | Minutes without activity before a user is signed out. |
-| `SESSION_SECURE_COOKIE` | empty | keep empty | Empty = automatic: over HTTPS the cookies are marked *Secure*, over plain HTTP they are not. `true` only when another server in front of this one does HTTPS (see [Security](security.md)). |
+| `SESSION_SECURE_COOKIE` | empty | keep empty | Empty = automatic: over HTTPS the cookies are marked *Secure*, over plain HTTP they are not. `true` forces it (see [Security](security.md)). |
+| `TRUSTED_PROXIES` | empty | only behind an HTTPS proxy | The address(es) of another server in front of this one that does HTTPS (comma-separated, ranges allowed), or `*`. Empty trusts none: the forwarded `X-Forwarded-Proto` is ignored. See [Security](security.md). |
 | `SESSION_DOMAIN` | empty | keep empty | |
 | `CACHE_DRIVER` | `file` | keep | The template has `CACHE_STORE=file`; this version reads `CACHE_DRIVER`. Both mean files in `storage/framework/cache`. |
 | `QUEUE_CONNECTION` | `sync` | keep `sync` | Work is done at once. There is no background worker, so do not change it. |

@@ -89,9 +89,16 @@ All commands are typed in the Ubuntu window. Replace the file name with yours.
    ```bash
    docker compose exec app php artisan down
    ```
-4. **Keep today's database** too, in case you need it again:
+4. **Keep today's database** too, in case you need it again, and **check the copy before going on**: the next step
+   deletes the database, so a failed copy must stop you here.
    ```bash
-   docker compose exec -T db sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --quick --no-tablespaces --default-character-set=utf8mb4 "$MYSQL_DATABASE"' | gzip > ~/before-restore-$(date +%Y%m%d-%H%M).sql.gz
+   docker compose exec -T db sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --quick --no-tablespaces --default-character-set=utf8mb4 "$MYSQL_DATABASE"' > ~/before-restore.sql
+   tail -n 1 ~/before-restore.sql
+   ```
+   The last line must start with `-- Dump completed on`. If it does not (or the command printed an error), **stop**:
+   do not go on to step 5; find the cause first ([Troubleshooting](troubleshooting.md)). If it does, compress it:
+   ```bash
+   gzip ~/before-restore.sql && mv ~/before-restore.sql.gz ~/before-restore-$(date +%Y%m%d-%H%M).sql.gz
    ```
 5. **Empty the database** (it is created again at once, empty, with the same user):
    ```bash
