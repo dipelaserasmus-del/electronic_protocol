@@ -33,7 +33,7 @@ class ProtocolStoreTest extends FeatureTestCase
         $p = Protocol::firstOrFail();
         $this->assertSame($p->id, $result->protocol->id);
         $this->assertSame('Πρόσκληση σε ημερίδα', $p->thema);
-        $this->assertSame((int) now()->format('Ymd'), (int) $p->protocoldate, 'dates are stored as integer Ymd');
+        $this->assertSame(now()->toDateString(), $p->protocoldate->toDateString(), 'today, read as a date (Z01d)');
         $this->assertSame($user->id, (int) $p->user_id);
     }
 
@@ -260,7 +260,7 @@ class ProtocolStoreTest extends FeatureTestCase
         $this->assertSame('Πρόσκληση.pdf', $a->name);
         $this->assertStringStartsWith('arxeio/Φ.1/' . $p->protocolnum . '-', $a->savedPath);
         Storage::disk('local')->assertExists($a->savedPath);
-        $this->assertSame((int) now()->addYears(5)->format('Ymd'), (int) $a->expires);
+        $this->assertSame(now()->addYears(5)->toDateString(), $a->expires->toDateString());
     }
 
     public function test_writer_edits_protocol(): void

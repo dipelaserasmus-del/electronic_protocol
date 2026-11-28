@@ -49,7 +49,7 @@ class DemoDataSeeder extends Seeder
 
             if ($n % 2 === 0 && $p->thema !== 'ΕΛΕΥΘΕΡΟ') {
                 $name = 'Έγγραφο_' . $n . '.pdf';
-                $path = "arxeio/{$p->fakelos}/{$n}-{$p->protocoldate}_$name";
+                $path = "arxeio/{$p->fakelos}/{$n}-{$p->protocoldate->format('Ymd')}_$name";
                 Storage::put($path, "%PDF-1.4\n% synthetic attachment for protocol $n\n");
                 Attachment::create(['protocol_id' => $p->id, 'name' => $name, 'mimeType' => 'application/pdf', 'savedPath' => $path]);
             }

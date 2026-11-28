@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
  * Synthetic protocol entries. All names, numbers and subjects are invented.
- * Dates are stored as integers Ymd (legacy schema, see task D04).
+ * Dates as "Y-m-d" (D04 DATE columns; Z01d: the model reads them as dates).
  * @extends Factory<Protocol>
  */
 class ProtocolFactory extends Factory
@@ -34,7 +34,7 @@ class ProtocolFactory extends Factory
         return [
             'user_id' => User::factory(),
             'protocolnum' => fake()->unique()->numberBetween(1, 999999),
-            'protocoldate' => (int) $date->format('Ymd'),
+            'protocoldate' => $date->format('Y-m-d'),
             'etos' => (int) $date->format('Y'),
             'fakelos' => null,
             'thema' => fake()->randomElement(self::SUBJECTS),
@@ -63,22 +63,23 @@ class ProtocolFactory extends Factory
         return $this->state(fn (array $a) => [
             'protocolnum' => $num,
             'etos' => $etos,
-            'protocoldate' => (int) ($etos . substr((string) $a['protocoldate'], 4)),
+            'protocoldate' => $etos . substr(\App\Casts\DateOnly::column($a['protocoldate']), 4),   // the same day in that year
         ]);
     }
 
     public function onDate(string $ymd): static
     {
-        return $this->state(fn () => ['protocoldate' => (int) $ymd, 'etos' => (int) substr($ymd, 0, 4)]);
+        return $this->state(fn () => ['protocoldate' => \App\Casts\DateOnly::column($ymd), 'etos' => (int) substr($ymd, 0, 4)]);
     }
 
     public function incoming(): static
     {
         return $this->state(function (array $a) {
-            $d = \DateTime::createFromFormat('Ymd', (string) $a['protocoldate'])->modify('-' . fake()->numberBetween(0, 5) . ' days');
+            $d = new \DateTime(\App\Casts\DateOnly::column($a['protocoldate']));
+            $d->modify('-' . fake()->numberBetween(0, 5) . ' days');
             return [
                 'in_num' => fake()->numerify('Φ.##/####/Δ#'),
-                'in_date' => (int) $d->format('Ymd'),
+                'in_date' => $d->format('Y-m-d'),
                 'in_topos_ekdosis' => 'Δοκιμή',
                 'in_arxi_ekdosis' => fake()->randomElement(self::SENDERS),
                 'in_paraliptis' => 'Διευθυντής Σχολείου',

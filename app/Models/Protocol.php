@@ -12,18 +12,18 @@ use Illuminate\Database\Eloquent\Model;
  * @property integer $id
  * @property integer $user_id
  * @property integer $protocolnum
- * @property integer $protocoldate  (D04: DATE column, shown as Ymd integer; dateOf() for a date)
+ * @property ?\Carbon\CarbonImmutable $protocoldate  (D04: DATE column; Z01d: a date, as dateOf())
  * @property integer $etos
  * @property string $fakelos
  * @property string $thema
  * @property string $in_num
- * @property integer $in_date
+ * @property ?\Carbon\CarbonImmutable $in_date
  * @property string $in_topos_ekdosis
  * @property string $in_arxi_ekdosis
  * @property string $in_paraliptis
  * @property string $diekperaiosi
  * @property string $in_perilipsi
- * @property integer $out_date
+ * @property ?\Carbon\CarbonImmutable $out_date
  * @property string $out_to
  * @property string $out_cc
  * @property string $out_perilipsi
@@ -110,15 +110,15 @@ class Protocol extends Model
         'paratiriseis'
     ];
 
-    /** D04: DATE columns, shown to the legacy code as integers Ymd (transitional, see LegacyYmdDate) */
+    /** D04: DATE columns; Z01d: read as dates (App\Casts\DateOnly; until then the old code saw integers Ymd) */
     public const DATE_COLUMNS = ['protocoldate', 'in_date', 'out_date', 'diekp_eos', 'diekp_date'];
 
     protected $casts = [
-        'protocoldate' => \App\Casts\LegacyYmdDate::class,
-        'in_date' => \App\Casts\LegacyYmdDate::class,
-        'out_date' => \App\Casts\LegacyYmdDate::class,
-        'diekp_eos' => \App\Casts\LegacyYmdDate::class,
-        'diekp_date' => \App\Casts\LegacyYmdDate::class,
+        'protocoldate' => \App\Casts\DateOnly::class,
+        'in_date' => \App\Casts\DateOnly::class,
+        'out_date' => \App\Casts\DateOnly::class,
+        'diekp_eos' => \App\Casts\DateOnly::class,
+        'diekp_date' => \App\Casts\DateOnly::class,
     ];
 
     /** D04: a date column as a date (for new code), or null */
