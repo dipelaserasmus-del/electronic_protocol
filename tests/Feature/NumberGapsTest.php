@@ -175,7 +175,7 @@ class NumberGapsTest extends FeatureTestCase
         $this->assertSame($sorted, $order, 'rows in number order');
         $this->assertStringContainsString('/home?num=7', $html);
         $this->assertStringContainsString('/home?num=3', $html);
-        $this->assertStringContainsString('Φαίνονται στη λίστα σε πράσινες γραμμές «ΚΕΝΟ»', $html);
+        $this->assertStringNotContainsString('Φαίνονται στη λίστα σε πράσινες γραμμές', $html, 'R2w: the rows say it');
 
         // ascending: the run follows the protocol below it, the button offers its lowest number
         $asc = \Livewire\Livewire::actingAs($admin)->test(\App\Livewire\ProtocolList::class)->call('sortBy', 'protocolnum')->html();

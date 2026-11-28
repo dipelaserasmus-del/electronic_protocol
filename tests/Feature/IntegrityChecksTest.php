@@ -481,6 +481,21 @@ class IntegrityChecksTest extends FeatureTestCase
         Livewire::actingAs($this->reader())->test(ProtocolList::class)->assertDontSeeHtml('id="checks-notice"');
     }
 
+    /** R2w (owner, 2026-11-28): with missing numbers, one band: the checks' count small, left of «Έλεγχοι» */
+    public function test_one_band_when_there_are_missing_numbers(): void
+    {
+        $today = CarbonImmutable::today();
+        $this->book($today->year, [1, 3], $today->format('md'));
+        FakeRule::$found = [new Finding('κάτι', '1/2026'), new Finding('κάτι ακόμη', '2/2026')];
+        $this->app->bind(Checks::class, fn () => new Checks([FakeRule::class]));
+
+        $html = Livewire::actingAs($this->admin())->test(ProtocolList::class)
+            ->assertSeeHtml('id="numberGaps"')->assertDontSeeHtml('id="checks-notice"')->html();
+        $band = substr($html, strpos($html, 'id="numberGaps"'), 2500);
+        $this->assertMatchesRegularExpression('~id="checks-count">2 ευρήματα τις τελευταίες 30 ημέρες</small>(\s|<!--.*?-->)*<a href="'.preg_quote(url('/checks'), '~').'"[^>]*>Έλεγχοι</a>~', $band,
+            'the count left of the link, inside the gaps band');
+    }
+
     public function test_the_gaps_are_not_counted_twice_in_the_list(): void
     {
         $today = CarbonImmutable::today();
