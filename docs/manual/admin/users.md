@@ -1,0 +1,104 @@
+# Users
+
+The page *Χρήστες* is where you add the people who use the application, give each one a role, and stop or remove
+their access.
+
+Open it from the user menu: *Διαχείριση* → *Χρήστες*.
+
+![The page Χρήστες, with the list of users and the four roles](../img/admin-users.png)
+
+## What you see
+
+- A list of all users, with the columns *Ονοματεπώνυμο*, *Username*, *E-mail*, *Ρόλος*, *Πρωτ.* (the protocols that the
+  user registered), *Εκκρεμή* (open assignments for Διεκπεραίωση; click the number to see them) and
+  *Τελευταία κίνηση*.
+- Your own row has the mark *εσείς*. An inactive user has the mark *ανενεργός* and grey text.
+- Above the list: a search box (*Όνομα, username ή e-mail*), a role filter (*Όλοι οι ρόλοι*) and a state filter
+  (*Ενεργοί και ανενεργοί*, *Μόνο ενεργοί*, *Μόνο ανενεργοί*).
+- Under the list: *Ρόλοι*, one card per role with what the role can do and how many active users have it. Click the
+  number to show only those users.
+
+## The roles
+
+| Role | What the user can do |
+|---|---|
+| *Διαχειριστής* | Everything that the *Αναθέτων* does, and also the administration pages: *Χρήστες*, *Φάκελοι*, *Ρυθμίσεις*, *Backup*, *Εκκαθάριση*, *Κάδος* and the others. With the setting *Έλεγχοι-περιορισμοί καταχώρισης* off, the administrator also chooses the number and the date of a protocol and deletes protocols. |
+| *Αναθέτων* | Everything that the *Συγγραφέας* does, and also assigns protocols for Διεκπεραίωση or Ενημέρωση and sees the lists of all users. |
+| *Συγγραφέας* | Registers protocols and e-mails. Corrects protocols as the settings allow. With *Περιορισμός λίστας* on, sees only the protocols that this user registered or that were assigned to this user. |
+| *Αναγνώστης* | Sees protocols (with *Περιορισμός λίστας* on, only those assigned to this user) and marks «Διεκπεραιώθηκε» on the protocols assigned to this user. Cannot register protocols. |
+
+What a *Συγγραφέας* or an *Αναθέτων* may change in an existing protocol depends on the *Δικαιώματα* section of the
+settings. See [Settings](settings.md).
+
+## Add a user
+
+1. Click *Νέος χρήστης*.
+2. Fill in *Ονοματεπώνυμο*, *Username (για τη σύνδεση)* and *E-mail*. The username cannot contain spaces and must be
+   different from every other username.
+3. Choose the *Ρόλος*. A short text under the list says what the role can do.
+4. Type the password in *Κωδικός* and again in *Ξανά ο κωδικός*. It must have at least 8 characters.
+5. Leave *Ενεργός: συνδέεται και εμφανίζεται στις αναθέσεις* ticked.
+6. Click *Αποθήκευση*.
+
+Give the username and the password to the person. The e-mail address is used for assignment e-mails and for a
+forgotten password, so write an address that the person reads.
+
+## Change a user, or reset a password
+
+1. Click *Επεξεργασία* in the user's row.
+2. Change what you need: name, username, e-mail or role.
+3. To give a new password, type it in *Νέος κωδικός (κενό: μένει ο ίδιος)* and in *Ξανά ο κωδικός*. If you leave these
+   fields empty, the password does not change.
+4. Click *Αποθήκευση*.
+
+When you change a password, the user is signed out on every computer and must sign in with the new password.
+
+Users can also set a new password themselves: on the sign-in page they click *Ξεχάσατε τον κωδικό;* and receive an
+e-mail. This needs a correct e-mail address in their account, and a working mail server (see
+[Inbox and e-mail](inbox-and-mail.md)).
+
+## Deactivate a user (Ενεργός)
+
+When a person stops working with the protocol, deactivate the account instead of deleting it.
+
+1. Click *Επεξεργασία* in the user's row.
+2. Untick *Ενεργός: συνδέεται και εμφανίζεται στις αναθέσεις*. A warning says that the user will be signed out.
+3. Click *Αποθήκευση*.
+
+What happens:
+
+- The user is signed out at once and cannot sign in again.
+- The user is no longer offered in the assignment lists and in the automatic assignments of folders.
+- The user's name stays on every protocol that the user registered or was assigned.
+
+To give access again, tick *Ενεργός* and save.
+
+## Delete a user
+
+Click *Διαγραφή* in the user's row and confirm. You can delete only a user who never registered a protocol and has no
+assignment, for example an account made by mistake. Otherwise the button is grey: point to it to read why. In that
+case deactivate the user instead, so that the name stays in the lists.
+
+## Who is online
+
+The column *Τελευταία κίνηση* shows the date and time of the user's last action in the application. It is empty for a
+user who is not signed in on any computer. On a narrow screen this column is hidden: make the window wider.
+
+## Rules that protect you
+
+- **At least one active administrator always remains.** The application refuses to deactivate, demote or delete the
+  last active *Διαχειριστής*.
+- **You cannot lock yourself out.** You cannot deactivate your own account, remove the role *Διαχειριστής* from
+  yourself, or delete yourself. Another administrator must do it. For this reason, keep a second administrator.
+- **Registration is closed.** Only the very first user of a new installation creates an account alone, and becomes the
+  administrator. From then on, nobody can register alone: new users are created only on this page.
+
+Every change on this page is recorded in [Action history](history.md). Passwords are never recorded: the history only
+says that the password changed.
+
+## See also
+
+- [Settings](settings.md): what each role may change.
+- [Folders and retention](folders.md): automatic assignments to users.
+- [Action history](history.md): who changed which user.
+- [Administrator's manual](index.md)

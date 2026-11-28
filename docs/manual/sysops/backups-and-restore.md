@@ -1,0 +1,145 @@
+# Backups and restore
+
+This page says what a backup contains, how to copy the backups and the files off the PC, and how to restore the
+database from a backup.
+
+## What a backup contains
+
+A backup made in *Διαχείριση → Backup → Νέο αντίγραφο* is **the database only**:
+
+- every protocol, user, folder, setting, assignment, the trash's list and the history (*Ιστορικό ενεργειών*);
+- one compressed SQL file, `<database>_back_<date><time>.sql.gz`, for example `laravel_back_20261129103000.sql.gz`;
+- saved in `storage/app/arxeio/backups` in the code folder
+  (from Windows: `\\wsl$\Ubuntu\home\<your user>\electronic_protocol\storage\app\arxeio\backups`).
+
+The application runs `mysqldump` with a consistent copy (users can keep working), checks that the dump is complete,
+and only then writes the `.gz` file. A failed backup leaves no file and shows an error.
+
+A backup does **not** contain:
+
+- the **attachment files** (`storage/app/arxeio`) and the **trash's files** (`storage/app/trash`);
+- the stamp's picture (`storage/app/stamp`);
+- the `.env` file (passwords, mail accounts).
+
+Backups are made **only when someone presses the button**. Nothing makes them by itself. The administrator's side
+(the page, downloading, deleting) is in the [administrator manual](../admin/index.md).
+
+## How often
+
+- A database backup: every working day, or at least every week.
+- A copy **off the PC** of the backups and of the files: every week, on a disk that is kept outside the PC (or two
+  disks, used in turn). A backup on the same PC does not survive the PC.
+- A copy of `.env` in a safe place, once, and again after every change.
+
+## Copy everything off the PC
+
+Plug in an external disk. In Windows it gets a letter, for example `E:`. In the Ubuntu window it is `/mnt/e`. If
+`/mnt/e` is empty, mount it first:
+
+```bash
+sudo mkdir -p /mnt/e
+sudo mount -t drvfs E: /mnt/e
+```
+
+Then copy the whole `storage/app` folder (files, trash, stamp **and** the database backups) as one archive. One
+archive keeps the Greek file names as they are, whatever the disk's format.
+
+```bash
+cd ~/electronic_protocol
+tar -czf /mnt/e/protocol-files-$(date +%Y-%m-%d).tar.gz -C storage app
+ls -lh /mnt/e/protocol-files-*.tar.gz
+```
+
+You can also copy the folder `\\wsl$\Ubuntu\home\<your user>\electronic_protocol\storage\app` with Windows Explorer.
+
+## A database backup from the command line
+
+The same kind of file as the button makes, written directly to the external disk:
+
+```bash
+cd ~/electronic_protocol
+docker compose exec -T db sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --quick --no-tablespaces --default-character-set=utf8mb4 "$MYSQL_DATABASE"' | gzip > /mnt/e/protocol-db-$(date +%Y%m%d-%H%M).sql.gz
+```
+
+## Check a backup file
+
+```bash
+gunzip -t storage/app/arxeio/backups/laravel_back_20261129103000.sql.gz && echo "file OK"
+zcat storage/app/arxeio/backups/laravel_back_20261129103000.sql.gz | tail -n 1
+```
+
+The last line must start with `-- Dump completed`.
+
+## Restore the database
+
+Use this when the database is damaged or lost, or data must go back to an earlier day. **Everything registered after
+the backup is lost**: write it down first if you can.
+
+All commands are typed in the Ubuntu window. Replace the file name with yours.
+
+1. Go to the code folder and choose the backup file:
+   ```bash
+   cd ~/electronic_protocol
+   ls -lh storage/app/arxeio/backups/
+   ```
+   If the file is on an external disk, copy it into the code folder first, for example
+   `cp /mnt/e/laravel_back_20261129103000.sql.gz ~/electronic_protocol/`, and use that path below.
+2. Check the file (see above).
+3. **Stop the users.** The pages show «Be right back.» (error 503) until step 8:
+   ```bash
+   docker compose exec app php artisan down
+   ```
+4. **Keep today's database** too, in case you need it again:
+   ```bash
+   docker compose exec -T db sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --quick --no-tablespaces --default-character-set=utf8mb4 "$MYSQL_DATABASE"' | gzip > ~/before-restore-$(date +%Y%m%d-%H%M).sql.gz
+   ```
+5. **Empty the database** (it is created again at once, empty, with the same user):
+   ```bash
+   docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "DROP DATABASE IF EXISTS \`$MYSQL_DATABASE\`; CREATE DATABASE \`$MYSQL_DATABASE\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; GRANT ALL ON \`$MYSQL_DATABASE\`.* TO \`$MYSQL_USER\`@\`%\`;"'
+   ```
+6. **Load the backup:**
+   ```bash
+   gunzip -c storage/app/arxeio/backups/laravel_back_20261129103000.sql.gz | docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 "$MYSQL_DATABASE"'
+   ```
+   No output means success. An error names the line of the file.
+7. **Bring the tables to the running version** (needed when the backup is older than the last update; harmless
+   otherwise):
+   ```bash
+   docker compose exec app php artisan migrate --force
+   ```
+8. **Open the application again:**
+   ```bash
+   docker compose exec app php artisan up
+   ```
+9. **Check** in the browser, as an administrator:
+   - you can sign in (users and passwords are those of the backup's day);
+   - *Λίστα*: the newest protocol is the last one of the backup's day; open two or three attachments;
+   - *Έλεγχοι πρωτοκόλλου*: nothing unexpected;
+   - make a new backup (*Διαχείριση → Backup → Νέο αντίγραφο*).
+
+Files attached after the backup's day stay on the disk, but no protocol points to them any more.
+
+## Restore the files
+
+If the attachment files were lost as well (for example on a new PC), put the archive back **before** step 8:
+
+```bash
+cd ~/electronic_protocol
+tar -xzf /mnt/e/protocol-files-2026-11-29.tar.gz -C storage
+docker compose exec app chmod -R a+rwX storage/app
+```
+
+The archive holds `app/…`, so it goes back into `storage/app`. Use the database backup from the same day as the files.
+
+## A whole new PC
+
+1. Install the server as in [Install a new server](install.md), steps 1–4 (not step 5: no `migrate --seed`).
+2. Restore the files (above), then the database (steps 5–9 above; steps 3–4 are not needed on an empty server).
+3. Set `APP_URL` in `.env` to the address the users type, and restart: `docker compose restart app`.
+
+## See also
+
+- [Commands](commands.md)
+- [Daily operation](daily-operation.md)
+- [Troubleshooting](troubleshooting.md)
+- [Administrator manual](../admin/index.md)

@@ -1,0 +1,194 @@
+# Move from the old version
+
+This page moves the server from the old version (XAMPP: Apache, PHP 8.1, MariaDB 10.4) to the new one (Docker
+Desktop: nginx, PHP 8.5, MySQL 8.4) on the **same Windows 11 PC**, with all the protocols, files and users.
+
+**The old installation is never changed.** It is only read (a database export, a copy of its files) and then
+stopped. If anything goes wrong, starting XAMPP again brings the old version back exactly as it was
+(see [The way back](#9-the-way-back)).
+
+Commands in code blocks are typed in the **Ubuntu** window, inside the code folder (`cd ~/electronic_protocol`),
+unless the step says *PowerShell* or *the browser*.
+
+## 0. Before the day
+
+- **Time:** about 2 hours, outside office hours. Nobody may register a protocol from the database export (step 5)
+  until the new version is open (step 7). The rehearsal (step 2) can be done on any day before, while the office
+  works.
+- **The official stamp:** a folder `stamp` with `template.json` and `emblem.png`, on a USB stick.
+- **Passwords at hand:** the Windows administrator of the server; the old `.env` (mail and mailbox accounts); two new
+  database passwords (any long random text).
+- **The address the users type**, for example `http://192.168.1.10`. It goes into `APP_URL` (step 3).
+
+## 1. Docker Desktop and the code
+
+1. Install **Docker Desktop** for Windows with the **WSL 2** back end. Then *Settings → General → Start Docker
+   Desktop when you sign in*: **on**; *Settings → Resources → WSL integration*: **on** for *Ubuntu*.
+2. Install **Ubuntu**: in *PowerShell* as administrator `wsl --install -d Ubuntu`, restart if asked, open *Ubuntu*
+   from the Start menu and choose a user name and a password.
+3. Install **git** and get the code, in the Ubuntu window:
+   ```bash
+   sudo apt update && sudo apt install -y git
+   git clone https://github.com/dipelaserasmus-del/electronic_protocol.git ~/electronic_protocol
+   cd ~/electronic_protocol
+   ```
+4. Copy the USB stick's `stamp` folder to `\\wsl$\Ubuntu\home\<your user>\electronic_protocol\local-data\stamp`.
+
+## 2. A rehearsal next to the old version
+
+Do steps 3–6 once **with `APP_PORT=8090`** while XAMPP keeps working on port 80. The new version then opens at
+`http://localhost:8090` with a copy of today's data, and nobody is disturbed. Check it (step 6).
+
+On the day of the move, start again from a clean new version:
+
+```bash
+docker compose down -v      # removes the containers and the rehearsal's database (never the old one)
+docker compose up -d        # the containers again, with an empty database
+rm -rf local-data/server-files
+```
+
+Then do step 5 with a fresh export and a fresh copy of the files. Step 5.4 also empties the files that the
+rehearsal put in place.
+
+## 3. The `.env`
+
+```bash
+cp .env.example .env
+nano .env
+```
+
+| Line | Value |
+|---|---|
+| `APP_URL` | The address the users type, for example `http://192.168.1.10` (rehearsal: `http://localhost:8090`). |
+| `APP_PORT` | `80` (rehearsal: `8090`). |
+| `APP_DEBUG` | `false` (as in the template). |
+| `DB_PASSWORD`, `DB_ROOT_PASSWORD` | The two new passwords. |
+| `MAIL_…` | From the old `.env`: outgoing mail (receipts, assignment notices). |
+| `IMAP_…` | From the old `.env`: the mailbox of *Εισερχόμενα*. |
+| `LOG_CHANNEL` | `daily`; add `LOG_DAILY_DAYS=30` to keep 30 days (default 14). |
+| `AUDIT_KEEP_DAYS` | How long *Ιστορικό ενεργειών* keeps entries; empty = everything. |
+| `SESSION_SECURE_COOKIE` | Leave empty. `true` only if another server in front of this one does HTTPS. |
+| `MYSQLDUMP_PATH`, `PRINT_MAX_ROWS` | Leave as in the template. |
+
+`APP_KEY` stays empty: step 4 creates a new one. The old key is not needed. Details: [Configuration](configuration.md).
+
+## 4. Start the new version
+
+```bash
+docker compose up -d --build
+docker compose exec -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
+docker compose exec app php artisan key:generate --force
+docker compose exec app chmod -R a+rwX storage bootstrap/cache public/tmp
+```
+
+The first start builds the image (10–20 minutes). `docker compose ps` shows `app`, `db` and `nginx` *running*. The
+address answers once the database is loaded (step 5). Do **not** run `migrate --seed` here: the data comes from the old
+server.
+
+## 5. The data: database and files
+
+**On the day of the move**, from here on nobody registers protocols on the old version.
+
+1. **Export the database** on the old server with **phpMyAdmin** (`http://localhost/phpmyadmin`): the database →
+   *Export* → *Quick*, *SQL* → *Export*. Do not use the old application's *Backup*: it creates empty files. Save the
+   file as `C:\move\protocol.sql`.
+2. **Copy the attachment files**: the old application's whole `storage\app` folder (with `arxeio` and `trash`), from
+   the folder of the old installation under `C:\xampp\htdocs\…`:
+   ```bash
+   mkdir -p local-data/server-files
+   cp -r "/mnt/c/xampp/htdocs/<old folder>/storage/app/." local-data/server-files/ 2> local-data/copy-errors.txt
+   cat local-data/copy-errors.txt       # must be empty
+   ```
+   An error «File name too long» names a file whose name is longer than 255 bytes (Linux's limit). Rename it on the
+   old server, delete `local-data/server-files` and copy again.
+3. **Load the database.** It replaces whatever the new database holds (also the rehearsal's data):
+   ```bash
+   sed -E '/^(CREATE DATABASE|USE) /d' /mnt/c/move/protocol.sql | docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 "$MYSQL_DATABASE"'
+   docker compose exec app php artisan migrate:adopt-legacy
+   docker compose exec app php artisan migrate --force
+   ```
+   `migrate:adopt-legacy` marks the old tables as already created. `migrate` then brings them to the new version:
+   Greek and emoji everywhere (utf8mb4), long subjects, the assignments table, real dates (impossible old dates are
+   kept aside in the table `legacy_invalid_dates`), the trash, the history, the checks. Nothing is deleted.
+4. **The files into place, by the database.** The import only reads `local-data/server-files` and says what it could
+   not find. The first command empties the new version's own `arxeio` and `trash`: only what a rehearsal put there.
+   (The import keeps a file that is already in place, so a file changed on the old server since the rehearsal would
+   stay old.) Run it **only during the move**, never once people work on the new version.
+   ```bash
+   docker compose exec app rm -rf storage/app/arxeio storage/app/trash
+   docker compose exec app php artisan attachments:import local-data/server-files --apply
+   docker compose exec app php artisan attachments:fill-metadata
+   docker compose exec app php artisan folders:glossary --apply
+   docker compose exec app chmod -R a+rwX storage/app
+   ```
+   `attachments:fill-metadata` measures each file (size and fingerprint, used by *Πιθανές διπλές καταχωρίσεις*).
+   `folders:glossary --apply` writes the folders' full descriptions and merges folder Φ.43 into Φ.46, moving their
+   files.
+5. **The stamp:**
+   ```bash
+   docker compose exec app php artisan stamp:import local-data/stamp --preview   # look at local-data/stamp/preview.png
+   docker compose exec app php artisan stamp:import local-data/stamp
+   docker compose exec app php artisan stamp:old
+   ```
+   `stamp:old` must say «PDF όπου η παλιά σφραγίδα αφαιρείται: 0» (the old server never stamped files). If it counts
+   any file, run `docker compose exec app php artisan stamp:old --none-stamped` (no file is touched). Never run
+   `stamp:old --apply` for this server.
+
+## 6. Checks in the application
+
+In the browser, at `APP_URL`, as an administrator:
+
+1. *Διαχείριση → Χρήστες*: no administrator you do not know; everyone who works with the protocol is *Ενεργός*
+   (inactive users cannot sign in).
+2. *Λίστα*: the newest protocols, their dates and attachments (open two or three of them).
+3. *Ρυθμίσεις*:
+   - *Αρίθμηση και έλεγχοι → Αριθμός πρωτοκόλλου για ξεκίνημα*: the first number to check for missing numbers;
+   - *Κάδος*: how many days the trash keeps deleted files (30 if empty; what was already in the old trash counts from
+     today);
+   - *Λογαριασμός εισερχομένων*: the mailbox account; *Εισερχόμενα* shows today's e-mails.
+4. *Διαχείριση → Backup → Νέο αντίγραφο*: a file of some megabytes appears. Download it once and keep it.
+5. *Έλεγχοι πρωτοκόλλου → Φέτος*: what the checks find in this year's protocols, to look at in the coming days.
+6. A test protocol: register one, attach a PDF, look at it with the stamp, then delete it (*Διαγραφή*: it goes to the
+   trash). Its number stays free for the next one.
+
+## 7. The switch: old off, new on port 80
+
+After the rehearsal on 8090: set `APP_PORT=80` and `APP_URL` to the real address in `.env`, then
+`docker compose up -d`.
+
+1. **XAMPP Control Panel**: *Stop* Apache and MySQL. *Config → Autostart*: untick both, so they do not start with
+   Windows. Do not uninstall XAMPP: it is the way back.
+2. `docker compose up -d` (if it was not running on 80 yet), and open `APP_URL` from another PC of the office.
+3. **Windows firewall**: if the other PCs cannot open it, *Windows Defender Firewall → Advanced settings → Inbound
+   rules → New rule → Port → TCP 80 → Allow*, for *Private* networks.
+4. Tell the users: the same address (or the new one), the same user names and passwords. The sign-in page looks new.
+   Passwords set on the old version keep working.
+5. Any Apache rules you added to the old server to block registration or public e-mail copies are no longer needed:
+   the new version closes both gaps itself.
+
+Docker Desktop starts with Windows, and the containers restart by themselves: after a power cut the application comes
+back once someone has signed in to Windows.
+
+## 8. Every day after
+
+- Backups and copies off the PC: [Backups and restore](backups-and-restore.md).
+- New versions and security updates: [Updates](updates.md).
+- The logs and what runs by itself: [Daily operation](daily-operation.md).
+
+## 9. The way back
+
+- **Before step 7**, nothing has changed for the users: keep working on the old version. `docker compose down` stops
+  the new one.
+- **After step 7**, to go back to the old version: `docker compose down`, then *XAMPP Control Panel → Start* Apache and
+  MySQL. Protocols registered on the new version in the meantime are not in the old one: write them down (number,
+  subject) before you go back.
+- **The new version's database from scratch:** `docker compose down -v` (it deletes only the new database, never the
+  old one or any file), then `docker compose up -d`, and steps 4 and 5 again.
+- `docker compose logs app` and *Διαχείριση → Αρχεία καταγραφής* show errors. An error page shows a «Κωδικός
+  σφάλματος» to search for in the log ([Troubleshooting](troubleshooting.md)).
+
+## See also
+
+- [Install a new server](install.md)
+- [Commands](commands.md)
+- [Configuration](configuration.md)

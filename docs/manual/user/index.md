@@ -1,0 +1,57 @@
+# User manual
+
+This manual is for the office staff who work with the «Ηλεκτρονικό Πρωτόκολλο» every day. It explains how to
+register documents, find them, assign them and print them.
+
+The screens of the application are in Greek. In this manual the Greek labels are written in italics, exactly as
+they appear on the screen, for example *Αποθήκευση* or *Νέο*.
+
+Administrators have their own manual: [Administrator manual](../admin/index.md). The people who install and
+maintain the server have theirs: [System operator manual](../sysops/index.md).
+
+## The roles
+
+Every user has one role. The role decides what you can do. Your role is written next to your name, at the top
+right of every page.
+
+| Role | What you can do |
+|---|---|
+| *Διαχειριστής* (administrator) | Everything below, and the administration pages (users, settings, backups, folders). See the [Administrator manual](../admin/index.md). |
+| *Αναθέτων* (assigner) | Register and edit protocols, register e-mails (if allowed), and assign protocols to colleagues for *Διεκπεραίωση* or *Ενημέρωση*. Sees the lists of all users. |
+| *Συγγραφέας* (writer) | Register and edit protocols, attach files, register e-mails (if allowed), search and print. Cannot assign or delete protocols. |
+| *Αναγνώστης* (reader) | View and search protocols. Cannot register or change protocols. If a protocol is assigned to a reader for *Διεκπεραίωση*, the reader can mark it as done. |
+
+The administrator can limit some of these rights. For example, a writer may be allowed to change only the
+protocols that he or she registered, and only for a few minutes or days. When a page in this manual depends on
+such a setting, it says so.
+
+## The pages of this manual
+
+Start here:
+
+1. [Signing in and out](sign-in.md): how to sign in, what to do if you forgot your password.
+2. [The screen](the-screen.md): the top bar, the user menu, your preferences.
+3. [The list of protocols](the-list.md): filters, sorting, pages, warnings, and a row's actions.
+
+Daily work:
+
+4. [Register a protocol](register-a-protocol.md): a new protocol, its number and date, its sections, saving.
+5. [Edit, copy or delete a protocol](edit-a-protocol.md): changing a saved protocol, time limits, «Αντιγραφή ως νέο».
+6. [Attachments](attachments.md): adding files, previewing them, the stamp, renaming and removing files.
+7. [Register an e-mail](register-from-email.md): the *Εισερχόμενα* page, from e-mail to protocol.
+8. [Assignments](assignments.md): assigning protocols, finding your assignments, marking them as done.
+
+Finding and checking:
+
+9. [Search](search.md): the search box, the search words, the advanced search, the pending check.
+10. [Printing](printing.md): the protocol book, the attachments printout, Excel, the receipt.
+11. [Protocol checks](checks.md): missing numbers, wrong dates, possible duplicates and more.
+12. [The trash](trash.md): what happens to a deleted protocol and how to get it back.
+
+Your own tools:
+
+13. [Your notepad](notepad.md): private notes and to-do lists on every page.
+
+## See also
+- [Administrator manual](../admin/index.md)
+- [System operator manual](../sysops/index.md)

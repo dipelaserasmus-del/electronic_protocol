@@ -238,7 +238,7 @@ organisation's official stamp (the owner's image is in git-ignored `local-data/`
 | Z02 | Auth hardening: rate limiting login/reset, secure cookies, security headers/CSP (🔎 S07) | SEC | P2 | S | Z01 |
 | Z03 | Final security review of whole app + dependency audit; final evidence report | SEC | P1 | M | Z02 |
 | P01 | **Deployment guide** ([docs/DEPLOYMENT.md](../DEPLOYMENT.md)): moving the production server from XAMPP to Docker Desktop on the same Windows 11 PC, with a rehearsal next to the old version, the data steps rehearsed by *Real data: load*, checks, the switch, backups and updates, the way back | DOC | P1 | S | V02 |
-| Z04 | **End-user manual** (owner, 2026-11-26): written when everything else is done; the owner gives the details (audience, form, language) later — ask before starting | DOC | P2 | M | Z03 |
+| Z04 | **End-user manual** (owner, 2026-11-26): written when everything else is done. **Details (owner, 2026-11-29):** for the office staff, plus an administrator's and a sysops manual; English first, Greek once final; wiki-like Markdown in one movable folder (`docs/manual/`); task-based quick guide | DOC | P2 | M | Z03 |
 | V01 | **Versions report** (owner, 2026-11-26): table of the platform, frameworks, libraries and servers: the original (upstream / production) version, the current one, the newest available / supported; 🔴 end of life or serious open vulnerabilities, 🟠 outdated, 🟡 behind on patches. [`docs/reports/VERSIONS.md`](../reports/VERSIONS.md) | SEC | P2 | S | — |
 | V02 | Update the versions report after the development (release versions) | SEC | P2 | S | Z03, V01 |
 

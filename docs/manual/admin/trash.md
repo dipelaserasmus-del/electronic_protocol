@@ -1,0 +1,93 @@
+# The trash
+
+The page *Κάδος* keeps the deleted protocols and the deleted attachments for some days, so that you can restore them
+or delete them for good.
+
+Open it from the user menu: *Διαχείριση* → *Κάδος*.
+
+![The page Κάδος, tab Συνημμένα](../img/admin-trash.png)
+
+## What goes to the trash
+
+- **Protocols** that an administrator deleted from the protocol form, with all their attachments.
+- **Attachments** that a user removed from a protocol.
+- **Expired attachments** that you moved from *Εκκαθάριση*. See [Clean-up of old files](cleanup.md).
+
+Nothing is deleted at once. The page has two tabs, *Πρωτόκολλα* and *Συνημμένα*; the number on each tab is how many
+items it holds.
+
+Writers and assigners also have a *Κάδος* in their menu, but they see only the protocols that they registered
+themselves, and only the *Πρωτόκολλα* tab. They can restore these protocols but cannot delete them for good. Only
+administrators see the *Συνημμένα* tab.
+
+## How long things stay
+
+The setting *Αυτόματη εκκαθάριση του κάδου μετά από Ν ημέρες* (in *Ρυθμίσεις* → *Κάδος*) decides it. The default is
+30 days.
+
+- After N days from its deletion, an item is deleted for good, automatically. The check runs once a day.
+- With 0, items stay until you delete them yourself.
+- A change of the setting applies also to the items already in the trash.
+
+The note at the top of each tab says how many days apply. In each row you see the date when the item will be deleted
+for good (*οριστικά* in the protocols tab, *Οριστική διαγραφή* in the files tab, or «χειροκίνητα» when there is no
+automatic deletion).
+
+## Deleted protocols (tab Πρωτόκολλα)
+
+Each row shows the *Αριθμός* and date, the *Θέμα* and who registered it, the *Φάκελος*, the *Διαγραφή* (when and by
+whom it was deleted, and when it goes for good) and the *Αρχεία* (how many files it had).
+
+Use the box *Αριθμός ή θέμα* to find a protocol.
+
+### Restore a protocol
+
+1. Click *Επαναφορά* in the row and confirm.
+2. The protocol comes back with its attachments.
+
+When a protocol is deleted, its number becomes free again. So, on restore:
+
+- if nobody took the number meanwhile, the protocol gets back its number;
+- if the number was given to another protocol, the restored protocol gets a new number (the next free number of the
+  active year) and today's date. A note in *Παρατηρήσεις* keeps the old number.
+
+### Delete a protocol for good
+
+Click *Οριστική διαγραφή* in the row and confirm. The protocol and all its files are removed. **This cannot be undone.**
+
+## Deleted attachments (tab Συνημμένα)
+
+The note at the top says how many files are in the trash, how much space they take, and how many days they stay.
+
+Each row shows the *Αρχείο* (click it to open the file), the *Πρωτόκολλο* it belonged to, the *Διαγραφή* (when and by
+whom) and the *Οριστική διαγραφή* date.
+
+- If the protocol was deleted too, the row says «το πρωτόκολλο είναι στον κάδο» or «το πρωτόκολλο διαγράφηκε». Such a
+  file cannot be restored alone: restore its protocol from the *Πρωτόκολλα* tab.
+- «(το αρχείο λείπει)» means that the file is no longer on the server's disk. Only its record remains.
+
+### Restore an attachment
+
+Click *Επαναφορά* in the row. The file returns to its protocol.
+
+### Delete an attachment for good
+
+Click *Οριστική διαγραφή* in the row and confirm. **This cannot be undone.**
+
+### Empty the trash
+
+Click *Άδειασμα κάδου* (only in the *Συνημμένα* tab) and confirm. **All** the files of the tab are deleted for good.
+Deleted protocols are not touched by this button.
+
+## Good practice
+
+- Before you delete for good or empty the trash, make sure that nothing there is still needed. The database backup
+  (see [Backups](backups.md)) does not contain the files themselves.
+- Every restore and every deletion for good is recorded in [Action history](history.md).
+
+## See also
+
+- [Clean-up of old files](cleanup.md): how expired files reach the trash.
+- [Settings](settings.md): *Αυτόματη εκκαθάριση του κάδου μετά από Ν ημέρες*.
+- [User manual](../user/index.md): how users delete attachments.
+- [Administrator's manual](index.md)

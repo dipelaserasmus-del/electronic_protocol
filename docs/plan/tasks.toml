@@ -223,7 +223,7 @@ tasks = [
   # owner, 2026-11-28: one yellow band in the list (the checks count inside the gaps band)
   { id = "R2w", title = "List: one band for missing numbers and the checks", phase = "Z", batch = 10, size = "S", deps = ["A06"], status = "done", pr = 185 },
   { id = "P01", title = "Deployment guide: XAMPP → Docker on the same PC", phase = "Z", batch = 10, size = "S", deps = ["V02"], status = "done", pr = 183 },
-  { id = "Z04", title = "End-user manual (details from the owner later)", phase = "Z", batch = 10, size = "M", deps = ["P01"], status = "todo" },
+  { id = "Z04", title = "Manual: user, administrator, sysops (English; Greek later)", phase = "Z", batch = 10, size = "M", deps = ["P01"], status = "done", pr = 186 },
   { id = "V02", title = "Versions report updated with the release versions", phase = "Z", batch = 10, size = "S", deps = ["Z03", "V01"], status = "done", pr = 182 },
 
 ]

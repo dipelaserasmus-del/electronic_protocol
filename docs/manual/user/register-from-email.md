@@ -1,0 +1,106 @@
+# Register an e-mail
+
+This page explains how to turn an e-mail of the office mailbox into a protocol, on the page *Εισερχόμενα*.
+
+![The Εισερχόμενα page](../img/user-inbox.png)
+
+You see *Εισερχόμενα* in the top bar only if the administrator allows you to register e-mails. Readers do not have
+it. The red number next to it shows how many e-mails wait in the mailbox.
+
+## Open the inbox
+
+1. Press *Εισερχόμενα* in the top bar.
+2. The page *Εισερχόμενα email* opens. While the application connects to the mail server, a blue note says
+   *Σύνδεση με τον διακομιστή email… Παρακαλώ περιμένετε…*. Meanwhile you see the e-mails of the last refresh.
+3. If the server does not answer, a yellow note says so. Press *Δοκιμή ξανά* after a while.
+
+At the top right:
+
+- *παλαιότερα πρώτα ↑* or *νεότερα πρώτα ↓*: press it to change the order. Your choice is kept for you.
+- *Τελευταία ανανέωση*: when the e-mails were last read from the server.
+- *Ανανέωση*: read the new e-mails now.
+
+## Find an e-mail
+
+- The list on the left shows the e-mails of the current page: the sender, the subject, the time, and 📎 when the
+  e-mail has attachments. Click one and the page goes to it. ‹ and › at the top of the list change page.
+- The page buttons above the e-mails work as in the list of protocols.
+- Each e-mail has a number, for example *3 από 14*.
+
+## Read an e-mail
+
+Each e-mail has the registration form at the top, and the e-mail itself below it:
+
+- *Από*, *Προς*, *Κοιν.*, *Θέμα*, *Απάντηση σε*. A long list of recipients shows *και άλλοι … ▾*; press it to see all.
+- *Κείμενο*: the text. *Εμφάνιση HTML*: the e-mail as it was designed. ↗ next to it opens it in a new tab. Press a
+  title to fold or open it.
+- *Συνημμένα*: the e-mail's files, each with 👁 for a preview. See [Attachments](attachments.md).
+
+## Register the e-mail
+
+The form is already filled in from the e-mail:
+
+| Field | Filled with |
+|---|---|
+| *Θέμα* | The e-mail's subject. Without a subject, the name of its attachment. |
+| *Αριθ. εισερχ.* | The time the e-mail was sent (for example `09:15:00`). If the document has its own protocol number, type that number instead. |
+| *Ημ/νία εισερχ.* | The date the e-mail was sent. |
+| *Αρχή έκδοσης* | The sender. |
+| *Παραλήπτης* | Your name. |
+| *Περίληψη* | The start of the e-mail's text. |
+| *Απόδειξη παραλαβής σε* | The address for a receipt (the e-mail's reply address, or its sender). |
+
+Steps:
+
+1. Choose a *Φάκελος*. **It is required**: without it the e-mail is not registered.
+2. Check the other fields and correct them if needed. *Τόπος έκδοσης* is empty: fill it in if you know it.
+3. If the e-mail is an outgoing document, open *Εξερχόμενο* and fill it in.
+4. Optional: add *Λέξεις κλειδιά* (click a suggestion under the field to add it) and check *Διατήρηση*.
+5. Optional: open *Ανάθεση και απόδειξη παραλαβής*. Administrators and assigners can assign the protocol here. See
+   [Assignments](assignments.md).
+6. In *Συνημμένα*, the ticked files are saved with the protocol. Untick a file that you do not want to keep (for
+   example a logo).
+7. Press one of the buttons at the bottom of the form:
+   - *Καταχώριση*: register the e-mail.
+   - *Καταχώριση και απόδειξη*: register it and send a receipt to the address in *Απόδειξη παραλαβής σε*.
+
+The administrator may require a receipt for every e-mail. Then only *Καταχώριση και απόδειξη* is shown.
+
+While the e-mail is registered, a blue note says *Καταχωρίζεται…*. Do not close the page.
+
+The protocol gets the next free number and today's date. The e-mail itself is also saved with the protocol, as a
+file.
+
+## When it is refused or looks like a duplicate
+
+- If something is missing, the form says *Δεν καταχωρίστηκε.* with the reason. Press *Μετάβαση στο πεδίο* to go to
+  the field.
+- If a protocol with the same subject, or the same incoming number and date, already exists, a yellow note lists it
+  and asks *Να καταχωριστεί ούτως ή άλλως;*. Check the listed protocol. If it is a different document, press
+  *Ναι, καταχώριση*.
+- If a colleague registers the same e-mail at the same time, the page says so. The e-mail is never registered twice.
+
+## After registering
+
+- The e-mail turns green and says *Καταχωρίστηκε με αριθμό …*, with *Άνοιγμα πρωτοκόλλου ↗*.
+- Under it, the files of the new protocol are listed, each with 👁 and *Με σφραγίδα*, so you can print them with the
+  stamp.
+- The e-mail leaves the inbox of the mailbox (it moves to a separate mail folder) and the red number goes down.
+- *Εμφάνιση email ▾* opens the e-mail again; *Απόκρυψη ▴* folds it. *Επόμενο email ↓* goes to the next e-mail that
+  waits.
+
+## An e-mail that is not a protocol
+
+Press *Αναγνωσμένο*. The e-mail leaves the inbox without a protocol and turns grey: *Μεταφέρθηκε στα αναγνωσμένα,
+χωρίς πρωτόκολλο.*
+
+## Choose the look of the e-mails
+
+On the *Εισερχόμενα* page, open the user menu (your name). Under *Εμφάνιση των e-mail* choose *Καμία (μόνο μια
+γραμμή)*, *Αεροπορικός φάκελος*, *Χάρτινος φάκελος* or *Λιτός φάκελος*. The choice is yours only.
+
+## See also
+- [Register a protocol](register-a-protocol.md)
+- [Attachments](attachments.md)
+- [Assignments](assignments.md)
+- [Printing](printing.md)

@@ -1,0 +1,174 @@
+# Troubleshooting
+
+This page lists common problems of the server, how to find their cause, and how to fix them.
+
+Start every check in the Ubuntu window, in the code folder:
+
+```bash
+cd ~/electronic_protocol
+docker compose ps
+```
+
+## The page does not open
+
+1. **Is Docker Desktop running?** Its whale icon must be in the Windows taskbar. If `docker compose ps` says it
+   cannot connect, start Docker Desktop and wait a minute.
+2. **Are the containers running?** `docker compose ps` must show `app`, `db` and `nginx` as *running*. If not:
+   ```bash
+   docker compose up -d
+   docker compose logs --tail 50 nginx
+   ```
+3. **Is the port free?** If `nginx` stops with «port is already allocated», another program uses port 80 (often
+   XAMPP's Apache). Stop it in the *XAMPP Control Panel* and untick it in *Config → Autostart*, or set another
+   `APP_PORT` in `.env` and run `docker compose up -d`.
+4. **Does it open on the server itself?** Open `http://localhost` (or `http://localhost:<APP_PORT>`) on the server.
+   - If it opens there but not on other PCs: the **Windows firewall**. Add an inbound rule: *Windows Defender Firewall
+     → Advanced settings → Inbound rules → New rule → Port → TCP 80 → Allow the connection*, for *Private* networks.
+   - Check that the PC's address has not changed (`ipconfig` in *PowerShell*). Ask whoever manages the office network
+     to give the PC a fixed address, and keep `APP_URL` equal to it.
+
+## Error 502 or 504
+
+- **502 Bad Gateway**: `nginx` works but cannot reach `app`. The `app` container is stopped, is starting, or fails:
+  ```bash
+  docker compose logs --tail 100 app
+  docker compose restart app
+  ```
+  Right after a start or an update, `app` may still be building the pages' styles: wait one or two minutes. If the log
+  says that `vendor/autoload.php` is missing, run `composer install` (see [Updates](updates.md)).
+- **504 Gateway Time-out**: a request took longer than **180 seconds** (the limit in
+  `docker/nginx/conf.d/app.conf`). This happens almost only in *Εισερχόμενα*, when the mail server is very slow. The
+  application waits `IMAP_TIMEOUT` seconds (default 30) for each step of the mail server, and there are several steps.
+  Keep `IMAP_TIMEOUT` between 30 and 60. When the mail server is slow, the inbox page itself says so; try again later.
+
+## An error page with «Κωδικός σφάλματος»
+
+An unexpected error shows the page *Κάτι πήγε στραβά* with a code, for example `E-7K2QX9`. The same code is written in
+the log with the full description.
+
+- An administrator who is signed in also sees *Τεχνικές λεπτομέρειες* on the error page.
+- In the browser: *Διαχείριση → Αρχεία καταγραφής*, the day of the error, search for the code.
+- In the Ubuntu window:
+  ```bash
+  grep -rn "E-7K2QX9" storage/logs/
+  ```
+  The lines after it show the error and where it happened. Send that text (never the `.env`) to whoever maintains the
+  application.
+
+## E-mails are not sent
+
+Receipts, assignment notices and password-reset e-mails use `MAIL_…` in `.env`.
+
+1. Check `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM_ADDRESS` ([Configuration](configuration.md)).
+   Port `465` means SSL; `587` means STARTTLS. Many mail servers accept only the account's own address as
+   `MAIL_FROM_ADDRESS`.
+2. After a change: `docker compose restart app`.
+3. Send a test e-mail (use your own address):
+   ```bash
+   docker compose exec app php artisan tinker --execute="Illuminate\Support\Facades\Mail::raw('Test', fn(\$m) => \$m->to('you@school.example')->subject('Test'));"
+   ```
+   An error is printed at once. No output means that the mail server accepted the e-mail.
+4. Look in the log for the error of a failed sending (*Διαχείριση → Αρχεία καταγραφής*, search «mail» or the server's
+   name).
+5. If it waits and then fails: the network may block outgoing port 587 or 465. Ask whoever manages the network.
+
+## *Εισερχόμενα* is empty or slow
+
+1. *Ρυθμίσεις → Λογαριασμός εισερχομένων*: the account must be the one set in `.env` (see the
+   [administrator manual](../admin/index.md)).
+2. Check `IMAP_HOST`, `IMAP_PORT`, `IMAP_ENCRYPTION`, `IMAP_USERNAME`, `IMAP_PASSWORD`, then
+   `docker compose restart app`.
+3. The inbox page says what went wrong:
+   - the server was **slow**: try again later, or raise `IMAP_TIMEOUT` a little;
+   - the server **refused the user name or password**: check the account;
+   - **other** (name not found, connection refused, certificate): search the log for the error code it shows.
+4. A **certificate** error: the mail server's certificate is not valid for `IMAP_HOST`. Use the exact name the mail
+   provider gives. Only for a server on the office network with a self-made certificate, set
+   `IMAP_VALIDATE_CERT=false`.
+5. Only e-mails of the last days are shown (*Ρυθμίσεις → Εισερχόμενα*). E-mails already registered or marked as
+   read are moved to the mail folders `INBOX.inProtocol` and `INBOX.beenRead`, so they leave the inbox.
+
+## Uploads are refused
+
+The largest file is **64 MB**, set in three places that must agree:
+
+| Where | Line | After a change |
+|---|---|---|
+| `docker/php/local.ini` | `upload_max_filesize=64M`, `post_max_size=64M` | `docker compose up -d --build` (the file is copied into the image) |
+| `docker/nginx/conf.d/app.conf` | `client_max_body_size 64m;` | `docker compose restart nginx` |
+| `.env` | `ATTACHMENT_MAX_KB=65536` | `docker compose restart app` |
+
+- An error **413 Request Entity Too Large** comes from `nginx`: the file is over its limit.
+- A Greek message next to the file comes from the application: the file is too large, or of a type that is never
+  accepted (programs and scripts such as `.exe`, `.bat`, `.js`, `.php`, `.html`, `.svg`). This is on purpose.
+- Changing the first two files makes `git pull` refuse later (see [Updates](updates.md)). Prefer to keep 64 MB.
+
+## Permission errors on `storage`
+
+The log or the error page says «Permission denied» or «failed to open stream», often after a command was run inside
+the container (commands run there as the administrator `root`, and the web server cannot then write to what they
+created). Give the rights back:
+
+```bash
+docker compose exec app chmod -R a+rwX storage bootstrap/cache public/tmp
+```
+
+## Pages without style
+
+If the pages show plain text without colours or menus, the build of the styles failed when `app` started (it needs
+the internet the first time). Look for «the frontend could not be built»:
+
+```bash
+docker compose logs app | grep -i frontend
+docker compose restart app
+```
+
+## Sign-in problems
+
+- **«Πολλές προσπάθειες σύνδεσης…»**: after 5 wrong passwords, that user name is locked on that computer for one
+  minute, even with the right password. Wait one minute.
+- **The user cannot sign in at all**: in *Διαχείριση → Χρήστες* the user must be *Ενεργός*. An administrator can also
+  set a new password there.
+- **«Ξεχάσατε τον κωδικό;»** sends an e-mail with a link. The link is built from `APP_URL`: if it points to a wrong
+  address, correct `APP_URL` and restart `app`. The forms accept 5 requests a minute per computer. The e-mail needs
+  working outgoing mail (above).
+- **«Η σελίδα έληξε» (error 419)**: the page was open longer than `SESSION_LIFETIME` minutes. Reload the page and
+  sign in again.
+- **The only administrator cannot sign in and e-mail does not work**: set a new password from the command line
+  (replace the user name and the password):
+  ```bash
+  docker compose exec app php artisan tinker --execute="App\Models\User::where('username', 'admin')->first()->update(['password' => Illuminate\Support\Facades\Hash::make('a-new-long-password')]);"
+  ```
+  The history records that the password changed.
+
+## Wrong dates or times
+
+- Every date of the application follows `APP_TIMEZONE` (default `Europe/Athens`). A difference of 2 or 3 hours means
+  that `APP_TIMEZONE` is wrong or missing.
+- A difference of some minutes: compare the clocks.
+  ```bash
+  date
+  docker compose exec app date
+  ```
+  The containers use the time of WSL. If it is behind the Windows clock (it can happen after the PC sleeps), run
+  `wsl --shutdown` in *PowerShell*, then start Docker Desktop again. The containers start again by themselves.
+
+## The database does not start
+
+`db` stays *starting* or *unhealthy*, and the application shows errors:
+
+```bash
+docker compose logs --tail 100 db
+df -h ~
+```
+
+A full disk is the most common cause ([Daily operation](daily-operation.md#disk-space)). Never run
+`docker compose down -v`: it deletes the database. If the database is damaged, restore a backup
+([Backups and restore](backups-and-restore.md)).
+
+## See also
+
+- [Configuration](configuration.md)
+- [Daily operation](daily-operation.md)
+- [Commands](commands.md)
+- [Security](security.md)

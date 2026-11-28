@@ -6,7 +6,8 @@
 #   ./dev.sh mail          (re)generate test emails and reload the mock IMAP mailbox
 #   ./dev.sh assets        build the frontend of the new pages if its sources changed (Vite, in the app container)
 #   ./dev.sh test [args]   run the PHPUnit test suite inside the app container (MySQL "testing" DB)
-#   ./dev.sh e2e [args]    browser tests (Playwright) against the running stack; EVIDENCE=<ID> saves screenshots
+#   ./dev.sh e2e [args]    browser tests (Playwright) against the running stack; EVIDENCE=<ID> saves screenshots;
+#                          MANUAL=1 retakes the manual's screenshots (docs/manual/img)
 #   ./dev.sh reset         wipe the dev database and re-seed it
 #   ./dev.sh artisan ...   run an artisan command      ./dev.sh shell   open a shell in the app container
 #   ./dev.sh logs          follow logs                 ./dev.sh down    stop the stack
@@ -212,7 +213,7 @@ case "${1:-help}" in
       else
         net="--network=host"; url=${APP_URL:-http://localhost:$port}
       fi
-      docker run --rm "$net" -u "$(id -u):$(id -g)" -e HOME=/tmp -e EVIDENCE -e APP_URL="$url" \
+      docker run --rm "$net" -u "$(id -u):$(id -g)" -e HOME=/tmp -e EVIDENCE -e MANUAL -e APP_URL="$url" \
         -v "$PWD:/work:z" -w /work/e2e \
         mcr.microsoft.com/playwright:v1.63.0-noble sh -c 'npm install --no-audit --no-fund >/dev/null && npx playwright test "$@"' -- "$@"
     fi

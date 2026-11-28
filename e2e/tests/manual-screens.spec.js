@@ -1,0 +1,131 @@
+// Z04: the screenshots of the manual (docs/manual/img), taken from the running dev stack with its demo data.
+// Runs only when asked:   ./dev.sh reset && MANUAL=1 ./dev.sh e2e manual-screens.spec.js
+// (a fresh demo database, so the pictures show tidy demo protocols, not the leftovers of other browser tests).
+const { test, expect } = require('@playwright/test');
+const path = require('path');
+const fs = require('fs');
+const { login, openInbox } = require('./helpers');
+
+test.skip(!process.env.MANUAL, 'only with MANUAL=1 (the manual\'s screenshots)');
+
+const DIR = path.join(__dirname, '..', '..', 'docs', 'manual', 'img');
+
+/** the page as a user sees it in production: no development toolbar, no «(DEV)» in the name */
+async function asInProduction(page) {
+  await page.evaluate(() => {
+    document.querySelectorAll('.phpdebugbar, .phpdebugbar-openhandler').forEach((el) => el.remove());
+    document.querySelectorAll('.app-brand span, title').forEach((el) => { el.textContent = el.textContent.replace(' (DEV)', ''); });
+  });
+}
+
+async function shot(page, name, options = {}) {
+  fs.mkdirSync(DIR, { recursive: true });
+  await page.waitForLoadState('networkidle');
+  await asInProduction(page);
+  await page.screenshot({ path: path.join(DIR, `${name}.png`), ...options });
+}
+
+/** a protocol of the demo with an attachment that can be previewed, opened from the list */
+async function openProtocolWithFile(page) {
+  await page.goto('/home/list');
+  const id = await page.locator('.protocol-row:has(.preview-button)').first().getAttribute('data-id');
+  await page.goto(`/home/${id}`);
+}
+
+// --- the office staff (user manual) ---
+test('user: sign in', async ({ page }) => {
+  await page.goto('/login');
+  await shot(page, 'user-sign-in');
+});
+
+test('user: the list', async ({ page }) => {
+  await login(page, 'writer');
+  await page.goto('/home/list');
+  await shot(page, 'user-list');
+});
+
+test('user: a new protocol', async ({ page }) => {
+  await login(page, 'writer');
+  await page.goto('/home');
+  await shot(page, 'user-new-protocol');
+});
+
+test('user: a protocol and its attachments', async ({ page }) => {
+  await login(page, 'writer');
+  await openProtocolWithFile(page);
+  await shot(page, 'user-protocol');
+  await shot(page, 'user-protocol-full', { fullPage: true });
+  // (no picture of the 👁 preview: the browser of the tests draws no PDF)
+});
+
+test('user: the inbox', async ({ page }) => {
+  await login(page, 'admin');
+  await openInbox(page);
+  await shot(page, 'user-inbox');
+});
+
+test('user: search', async ({ page }) => {
+  await login(page, 'writer');
+  await page.goto('/find');
+  await shot(page, 'user-search');
+  await page.goto('/search?q=' + encodeURIComponent('πρόσκληση'));
+  await shot(page, 'user-search-results');
+});
+
+test('user: printing and the receipt', async ({ page, context }) => {
+  await login(page, 'writer');
+  await page.goto('/print');
+  await shot(page, 'user-print');
+  await openProtocolWithFile(page);
+  const [receipt] = await Promise.all([context.waitForEvent('page'), page.getByRole('link', { name: 'Απόδειξη' }).click()]);
+  await receipt.setViewportSize({ width: 1440, height: 900 });
+  await receipt.waitForLoadState('networkidle');
+  await asInProduction(receipt);
+  await receipt.screenshot({ path: path.join(DIR, 'user-receipt.png') });
+});
+
+test('user: the notepad', async ({ page }) => {
+  await login(page, 'writer');
+  await page.goto('/home/list');
+  await page.locator('#notepad-tab').click();
+  await expect(page.locator('#notepad-panel')).toBeVisible();
+  await shot(page, 'user-notepad');
+});
+
+test('user: the checks and the trash', async ({ page }) => {
+  await login(page, 'writer');
+  await page.goto('/checks');
+  await shot(page, 'user-checks');
+  await page.goto('/trash');
+  await shot(page, 'user-trash');
+});
+
+test('user: the user menu', async ({ page }) => {
+  await login(page, 'writer');
+  await page.goto('/home/list');
+  await page.locator('nav.app-topbar #nav-user').click();
+  await shot(page, 'user-menu');
+});
+
+// --- the administrator ---
+const ADMIN_PAGES = [
+  ['admin-menu', '/home/list', async (page) => page.locator('nav.app-topbar #nav-user').click()],
+  ['admin-users', '/users'],
+  ['admin-settings', '/settings'],
+  ['admin-folders', '/keep'],
+  ['admin-stamp', '/stamp'],
+  ['admin-backups', '/backups'],
+  ['admin-cleanup', '/arxeio'],
+  ['admin-trash', '/trash'],
+  // no picture of Αρχεία καταγραφής: a development computer's log may hold entries of the real-data copy
+  ['admin-history', '/history'],
+  ['admin-checks', '/checks'],
+];
+for (const [name, url, act] of ADMIN_PAGES) {
+  test(`admin: ${name}`, async ({ page }) => {
+    await login(page, 'admin');
+    await page.goto(url);
+    if (act) await act(page);
+    await shot(page, name);
+  });
+}

@@ -1,0 +1,132 @@
+# Settings
+
+The page *Ρυθμίσεις* is where you choose how the application works for every user: numbering, rights, files and
+e-mail.
+
+Open it from the user menu: *Διαχείριση* → *Ρυθμίσεις*.
+
+![The page Ρυθμίσεις, section Υπηρεσία/Οργανισμός](../img/admin-settings.png)
+
+## How the page works
+
+- On the left is the list of sections, in groups: *Πρωτόκολλο*, *Αρχεία* and *E-mail*. Click a section to show it on
+  the right.
+- Each setting has a short line under it. The ⓘ next to its name gives a longer explanation.
+- *Αποθήκευση* saves only the section that you see. If a value is wrong, it is shown in red at its field and **nothing**
+  of that section is saved. Correct it and save again.
+- A saved change applies at once, for everyone, from their next page.
+- A switch is either on or off. A number field that you leave empty takes the default written below.
+- Every change is recorded in [Action history](history.md), with the old and the new value.
+
+## Υπηρεσία/Οργανισμός
+
+| Setting | What it does | Default |
+|---|---|---|
+| *Όνομα υπηρεσίας / σχολείου* | The name of your school or office. It appears under the application's name at the top of every page and on the sign-in page, on printouts, in the Excel file, on receipts, in assignment e-mails and in the stamp of attached files. Required. | «Όνομα Σχολείου» |
+| *Χρώμα της πάνω μπάρας στις οθόνες της εφαρμογής* | The colour of the top bar, for everyone. Write a colour code such as `#1f4e79`, or an English colour name such as `darkgreen`. Useful to tell a test copy apart from the real one. A name that the browser does not know shows the default blue. | Empty: the application's blue |
+
+## Πρωτόκολλο → Αρίθμηση και έλεγχοι
+
+| Setting | What it does | Default |
+|---|---|---|
+| *Ενεργό έτος πρωτοκόλλησης* | The year of new protocols. Each new protocol takes this year and the next number of this year; a year with no protocols starts at 1. **In January, write the new year.** If you leave it empty, the year is the current year, but the numbering never starts again from 1. It is also the default year of the search and of printing. | The year of installation |
+| *Αριθμός πρωτοκόλλου για ξεκίνημα* | Two uses. 1) The number of the very first protocol, only when there is no protocol at all, of any year. 2) In the current year, numbers below it are never reported as missing (for example, when this year's numbering continues from a paper book). Empty or 0 means 1. | 0 |
+| *Έλεγχος κενών αριθμών και ασυνεχειών για τους τελευταίους Ν μήνες* | How many months back the list looks for missing numbers. Missing numbers appear on the *Λίστα* in a yellow band *Κενά στην αρίθμηση* and as green «ΚΕΝΟ» rows. Administrators, assigners and writers see them; readers do not. From 1 to 24. | Empty: 6 months |
+
+The last two settings are in one frame, *Αρχή αρίθμησης και κενοί αριθμοί*, because they work together: the check
+starts at the larger of the two numbers and goes up to the last number of the year.
+
+**Important:** if *Έλεγχοι-περιορισμοί καταχώρισης* is on and the active year is not the current year, **no new
+protocol can be saved**, from the form or from the Inbox, until you correct the year.
+
+## Πρωτόκολλο → Λίστες και αναζήτηση
+
+| Setting | What it does | Default |
+|---|---|---|
+| *Αυτόματη ανανέωση της λίστας πρωτοκόλλων ανά Ν λεπτά* | The protocol list reloads by itself every N minutes, for everyone. 0 turns it off. A decimal number is written with a dot: `0.5` is every 30 seconds. | 5 |
+| *Αριθμός πρωτοκόλλων που εμφανίζονται ανά σελίδα* | Rows per page of the protocol list (not of the search or the Inbox). From 5 to 1000. | 25 |
+| *Αριθμός αποτελεσμάτων αναζήτησης ανά σελίδα* | Rows per page of the search results. It is not a limit: every result can be reached, page by page. | Empty: 30 |
+
+## Πρωτόκολλο → Καταχώριση
+
+| Setting | What it does | Default |
+|---|---|---|
+| *Έλεγχοι-περιορισμοί καταχώρισης* | On: every save is checked. A subject is required; the incoming and outgoing fields must be complete together; a new protocol must have the current year; administrators cannot choose the number or the year, cannot delete protocols, and change the date only with *Δικαίωμα τροποποίησης ημερομηνίας*. Off: none of these checks. An administrator can then type the number, year and date, delete a protocol, and register a missing number from the list. | On |
+| *Επιτρέπεται πρωτόκολλο χωρίς θέμα* | Only while the checks above are on. A protocol without a subject is accepted only if nothing else is filled in and it has no assignment: a reserved number. Attachments are allowed. Never applies to e-mails from the Inbox. | Off |
+| *Σχετικοί αριθμοί και στα δύο πρωτόκολλα* | When a protocol is saved with a number such as `125/2026` in its *Σχετικοί αριθμοί*, protocol 125/2026 also gets this protocol's number in its own *Σχετικοί αριθμοί*. Write several numbers separated by commas. Nothing is written if the other protocol's field would pass 255 characters. | Off |
+
+**For older protocols.** While *Σχετικοί αριθμοί και στα δύο πρωτόκολλα* is saved on, the button *Εφαρμογή και στα
+υπάρχοντα πρωτόκολλα…* appears under it.
+
+1. Click it. The page counts how many protocols would change, and how many numbers each would get.
+2. Read the text. Only numbers written as number/year count. What is already written stays; the new numbers go at the
+   end. Protocols in the trash do not change. No e-mail is sent.
+3. Click *Εφαρμογή σε N* to apply, or *Άκυρο*.
+
+**Suggestions while typing.** The frame *Προτάσεις κατά την πληκτρολόγηση* holds two settings. While a user types in
+*Τόπος έκδοσης*, *Αρχή έκδοσης*, *Παραλήπτης* and *Απευθύνεται σε*, the field offers the values written most often in
+recent protocols that this user may see.
+
+| Setting | What it does | Default |
+|---|---|---|
+| *Προτάσεις: από πόσα πρόσφατα πρωτόκολλα* | The suggestions come from the latest N protocols. More gives more and older values, but the page opens more slowly. | Empty: 1000 |
+| *Προτάσεις: πόσες τιμές ανά πεδίο* | Each field offers its N most used values, in alphabetical order. | Empty: 50 |
+
+## Πρωτόκολλο → Δικαιώματα
+
+| Setting | What it does | Default |
+|---|---|---|
+| *Δικαιώματα τροποποίησης πρωτοκόλλων* | Who among writers and assigners may change an existing protocol: *Κανένας* (nobody), *Μόνο όποιος το καταχώρισε* (only the protocols they registered), or *Όλοι οι Συγγραφείς και Αναθέτοντες* (all the protocols they can see). Administrators always may; readers never. | *Μόνο όποιος το καταχώρισε* |
+| *Χρονικό όριο που επιτρέπεται η τροποποίηση πρωτοκόλλου (λεπτά)* | How many minutes after its registration or its last change a protocol may still be changed by writers and assigners. After that, it is locked for them (not for administrators). The form shows the time left. Empty or 0: no limit. | 10 |
+| *Δικαίωμα τροποποίησης ημερομηνίας πρωτοκόλλων* | On: writers, assigners and administrators may set the protocol date. Off: a new protocol gets today's date. A protocol registered from the Inbox always gets today's date. | Off |
+| *Περιορισμός λίστας* | On: writers and readers see only the protocols they registered or that were assigned to them, everywhere (list, search, links to files). The *Εκτύπωση* menu is hidden from them. Administrators and assigners always see everything. | Off |
+| *Ελεύθερη επιλογή χρόνου διατήρησης* | On: when a file is added, its retention (*Διατήρηση*) is suggested by the folder and the user may change it. Off: the field is locked and the folder's retention is always used. Files already added keep theirs. | On |
+
+Exceptions to the rights, whatever the settings: a protocol without a subject is open to every writer and assigner,
+and a user assigned for Διεκπεραίωση may fill in the outgoing part and the completion date until that date is set.
+
+## Αρχεία → Συνημμένα
+
+| Setting | What it does | Default |
+|---|---|---|
+| *Ηλεκτρονική-έντυπη σφραγίδα στα συνημμένα (αρχική επιλογή)* | The starting choice of the switch «Με σφραγίδα» for users who never chose. Each user's own choice always wins. See [The file stamp](stamp.md). | Off |
+| *Διεύθυνση Διαύγειας* | The web address in front of an ΑΔΑ. With it, an ΑΔΑ becomes a link in the list and in the protocol form. End it with `/`. Empty: no link. | `http://static.diavgeia.gov.gr/doc/` |
+| *Τα συνημμένα αρχεία EML ή HTML να εμφανίζονται πρώτα στη λίστα πρωτοκόλλων* | On the *Λίστα* only: the file of a registered e-mail is shown before the other files (on) or after them (off). | Off |
+| *Μορφή αποθήκευσης των αρχείων email* | How an e-mail registered from the Inbox is kept with its protocol: *αρχείο e-mail eml* (the message exactly as received) or *σελίδα html* (a page with its text). Only new registrations. | *αρχείο e-mail eml* |
+
+## Αρχεία → Κάδος
+
+| Setting | What it does | Default |
+|---|---|---|
+| *Αυτόματη εκκαθάριση του κάδου μετά από Ν ημέρες* | Deleted attachments and protocols wait in the trash for N days, and then are deleted for good. The check runs once a day. 0: they stay until you delete them. A change applies also to what is already in the trash. | Empty: 30 |
+
+See [The trash](trash.md).
+
+## E-mail
+
+The three e-mail sections are explained, with the tasks they serve, in [Inbox and e-mail](inbox-and-mail.md).
+
+| Section | Setting | Default |
+|---|---|---|
+| *Λογαριασμός εισερχομένων* | *Λογαριασμός εισερχομένων*: the mail account that the Inbox reads. Empty (—): no Inbox for anyone, administrators included. | The main account that the system operator set up |
+| *Λογαριασμός εισερχομένων* | *Χρήστες με δικαίωμα καταχώρισης email*: usernames that may use the Inbox. Empty: every administrator, assigner and writer. | Empty |
+| *Εισερχόμενα* | *Να εμφανίζονται email των τελευταίων N ημερών* | 7 |
+| *Εισερχόμενα* | *Αριθμός emails που να εμφανίζονται ανά σελίδα*: from 1 to 200. | 5 |
+| *Εισερχόμενα* | *Ταξινόμηση email στα Εισερχόμενα*: *Νεότερα πρώτα* or *Παλαιότερα πρώτα*. | *Παλαιότερα πρώτα* |
+| *Εισερχόμενα* | *Διακόσμηση των email (αρχική επιλογή) στη σελίδα των Εισερχομένων* | *Αεροπορικός φάκελος* |
+| *Ειδοποιήσεις* | *Αποστολή email σε όποιον ανατίθεται πρωτόκολλο* | Off |
+| *Ειδοποιήσεις* | *Αποστολή απόδειξης για κάθε e-mail που καταχωρίζεται* | Off |
+
+## Settings that are not on this page
+
+Some values are set by the system operator in the server's configuration, not here: the time zone, the most rows in
+one printout or Excel file, how long the action history is kept, and the mail accounts. See the
+[system operator's manual](../sysops/index.md).
+
+## See also
+
+- [Users](users.md): the roles that the *Δικαιώματα* section talks about.
+- [Folders and retention](folders.md): each folder's retention.
+- [The file stamp](stamp.md): the design of the stamp.
+- [Inbox and e-mail](inbox-and-mail.md)
+- [Administrator's manual](index.md)
