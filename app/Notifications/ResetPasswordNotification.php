@@ -68,10 +68,12 @@ class ResetPasswordNotification extends Notification
         if (static::$createUrlCallback) {
             $url = call_user_func(static::$createUrlCallback, $notifiable, $this->token);
         } else {
-            $url = url(route('password.reset', [
+            // Z03 (security review): the site's address from APP_URL, never from the request: a request sent with another
+            // Host header would otherwise put that site's address, with a valid token, in the user's e-mail
+            $url = rtrim((string) config('app.url'), '/').route('password.reset', [
                 'token' => $this->token,
                 'email' => $notifiable->getEmailForPasswordReset(),
-            ], false));
+            ], false);
         }
 
         return (new MailMessage)

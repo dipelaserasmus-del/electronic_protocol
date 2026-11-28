@@ -171,7 +171,9 @@ class InboxTest extends FeatureTestCase
         $html = $this->actingAs($user)->get('/viewEmailHtml/7')->assertOk();
         $html->assertSee('<b>σύσκεψη</b>', false);
         $this->assertStringStartsWith('sandbox', $html->headers->get('Content-Security-Policy'));
-        $this->assertStringContainsString("script-src 'none'", $html->headers->get('Content-Security-Policy'));
+        // Z03: nothing from outside (default-src 'none': no scripts; pictures only inside the e-mail)
+        $this->assertStringContainsString("default-src 'none'", $html->headers->get('Content-Security-Policy'));
+        $this->assertDoesNotMatchRegularExpression('~img-src[^;]*https?:~', $html->headers->get('Content-Security-Policy'), 'no tracking pictures');
         $this->assertStringNotContainsString('allow-scripts', $html->headers->get('Content-Security-Policy'));
 
         $this->actingAs($user)->get('/viewEmailHtml/8')->assertNotFound();

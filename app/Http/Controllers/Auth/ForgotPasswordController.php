@@ -37,4 +37,20 @@ class ForgotPasswordController extends Controller implements HasMiddleware
 
         return view('auth.passwords.email', compact('allowregister'));
     }
+
+    /**
+     * Z03 (security review): the same answer whether the e-mail has an account or not (and when one was just sent), so
+     * the form does not tell who has an account here
+     */
+    protected function sendResetLinkResponse(\Illuminate\Http\Request $request, $response)
+    {
+        return back()->with('status', self::SAME_ANSWER);
+    }
+
+    protected function sendResetLinkFailedResponse(\Illuminate\Http\Request $request, $response)
+    {
+        return back()->with('status', self::SAME_ANSWER);
+    }
+
+    public const SAME_ANSWER = 'Αν το e-mail ανήκει σε λογαριασμό, στάλθηκε σε αυτό σύνδεσμος για νέο κωδικό.';
 }

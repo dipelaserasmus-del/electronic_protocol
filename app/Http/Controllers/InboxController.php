@@ -81,8 +81,10 @@ class InboxController extends Controller implements HasMiddleware
 
         return response($html)
             ->header('Content-Type', 'text/html; charset=utf-8')
-            // no allow-scripts: same origin only lets the inbox page size the frame; links open in a new tab
-            ->header('Content-Security-Policy', "sandbox allow-same-origin allow-popups allow-popups-to-escape-sandbox; script-src 'none'; object-src 'none'")
+            // no allow-scripts: same origin only lets the inbox page size the frame; links open in a new tab.
+            // Z03 (security review): nothing from the internet either (as the .eml preview, Attachments\Preview): a
+            // picture or style from the sender's site tells them when the e-mail was opened, and from where
+            ->header('Content-Security-Policy', "sandbox allow-same-origin allow-popups allow-popups-to-escape-sandbox; default-src 'none'; img-src data: cid:; style-src 'unsafe-inline'; font-src data:")
             ->header('X-Content-Type-Options', 'nosniff');
     }
 

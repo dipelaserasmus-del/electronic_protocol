@@ -216,6 +216,11 @@ final class Stamp
     /** docx / odt: the stamp in the header of the first section (every page, or the first page only) */
     private function word(string $path, string $ext): ?string
     {
+        // Z03: a picture linked «External»ly would be read from the server's disk or the web into the copy: such a
+        // document is not stamped (it stays as it is; pictures inside the file are fine)
+        if ($ext !== 'odt' && \App\Support\OfficeImages::hasExternal($path)) {
+            return null;
+        }
         $t = $this->template;
         $png = $this->tempPath('png');
         imagepng($this->image, $png);

@@ -44,6 +44,8 @@ class RelatedNumbers
             $p = $r['num'] !== null ? $found->get($r['num'] . '/' . $r['year']) : null;
             return [
                 'text' => $r['text'],
+                // R1f (reported to the owner): a limited user sees that another's number exists (green), not its link
+                // or subject; Z03 kept it: numbers run in sequence, so «N exists» tells next to nothing
                 'exists' => $p !== null,
                 'protocol' => $p && Gate::allows('view', $p) ? $p : null,   // others' protocols: no link, no subject
             ];

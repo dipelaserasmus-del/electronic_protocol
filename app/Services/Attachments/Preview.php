@@ -218,6 +218,10 @@ final class Preview
     private static function word(string $path, string $ext): string
     {
         $reader = \PhpOffice\PhpWord\IOFactory::createReader($ext === 'odt' ? 'ODText' : 'Word2007');
+        // Z03: a picture linked «External»ly would be read from the server's disk or the web: no pictures then
+        if ($ext !== 'odt' && \App\Support\OfficeImages::hasExternal($path)) {
+            $reader->setImageLoading(false);
+        }
         $document = $reader->load($path);
         // PhpWord writes text as it is unless told to escape it: a document's "<script>" must stay text
         $escaping = \PhpOffice\PhpWord\Settings::isOutputEscapingEnabled();

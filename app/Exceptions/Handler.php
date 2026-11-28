@@ -45,7 +45,8 @@ class Handler extends ExceptionHandler
     {
         $context = ['error_id' => self::errorId()];
         if (app()->bound('request')) {
-            $context += ['url' => request()->fullUrl(), 'method' => request()->method()];
+            // Z03 (security review): a password-reset token in the address is not written to the log
+            $context += ['url' => preg_replace('~([?&]token=)[^&]+~', '$1***', request()->fullUrl()), 'method' => request()->method()];
         }
         return array_merge(parent::context(), $context);
     }

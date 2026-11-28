@@ -41,6 +41,12 @@ class UserAdmin extends Component
 
     public array $form = [];
 
+    /** Z03 (security review): on every request, not only when the page opens (a demoted administrator's open page) */
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->role?->role === Roles::ADMIN, 403);
+    }
+
     public function mount(?int $user = null): void
     {
         self::authorizeAdmin();
