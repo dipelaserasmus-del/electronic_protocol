@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Attachment;
 use App\Models\Protocol;
+use App\Services\Folders\Suggestions\TrainingSet;
 use Illuminate\Support\Facades\Artisan;
 
 /** FS01: `folders:suggest-eval` learns from the older protocols, tests on the newest, prints only totals and timings. */
@@ -24,7 +25,12 @@ class FolderSuggestEvalTest extends FeatureTestCase
         Protocol::factory()->create(['fakelos' => null, 'thema' => 'Χωρίς φάκελο']);         // left out: on hold
         Protocol::factory()->create(['fakelos' => 'Φ.12', 'thema' => 'ΕΛΕΥΘΕΡΟ']);            // left out: placeholder
 
-        $this->assertSame(0, Artisan::call('folders:suggest-eval', ['--test' => 25]));
+        TrainingSet::$chunk = 7;   // the 40 attachments are read in several chunks (Codex review on #195)
+        try {
+            $this->assertSame(0, Artisan::call('folders:suggest-eval', ['--test' => 25]));
+        } finally {
+            TrainingSet::$chunk = 2000;
+        }
         $out = Artisan::output();
 
         $this->assertStringContainsString('Protocols with a folder: 40, 2026-10-01 to 2026-10-31, 2 folders.', $out);
@@ -34,6 +40,21 @@ class FolderSuggestEvalTest extends FeatureTestCase
         foreach (['Αναρρωτική', 'Γνωμάτευση', 'dokimi', 'Δοκιμής', 'Φ.12', 'Φ23', 'φ12'] as $private) {
             $this->assertStringNotContainsStringIgnoringCase($private, $out, 'no contents, names, addresses or folder codes');
         }
+    }
+
+    public function test_a_protocol_with_no_known_word_has_no_suggestion_and_is_not_counted_as_shown(): void
+    {
+        for ($day = 1; $day <= 20; $day++) {
+            $new = $day > 15 && $day < 20;   // tested: the newest 5; days 16–19 share no word with the 15 learned
+            Protocol::factory()->create(['protocoldate' => sprintf('2026-10-%02d', $day), 'etos' => 2026, 'fakelos' => 'Φ.12',
+                'thema' => $new ? "Ξεχωριστό καινούργιο $day" : "Αναρρωτική άδεια $day", 'in_arxi_ekdosis' => null]);
+        }
+
+        $this->assertSame(0, Artisan::call('folders:suggest-eval', ['--test' => 25]));
+        $out = Artisan::output();
+
+        $this->assertMatchesRegularExpression('/^\s+0%\s+20%\s+100%$/m', $out,
+            'at confidence 0% only the one with a suggestion is shown (20%), and it is right');
     }
 
     public function test_too_few_protocols_or_a_wrong_date_fail_politely(): void

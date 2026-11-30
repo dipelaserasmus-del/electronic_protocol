@@ -14,6 +14,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class TrainingSet
 {
+    /** Attachments read at a time (a property so a test can cross the chunks). */
+    public static int $chunk = 2000;
+
     /**
      * @return list<array{date: string, folder: string, features: list<string>}>
      */
@@ -22,8 +25,8 @@ final class TrainingSet
         $names = [];
         DB::table('attachments')->whereNull('deleted_at')->whereNotNull('name')
             ->when($from, fn ($q) => $q->whereIn('protocol_id', self::ids($from, $to)))
-            ->orderBy('id')->select(['protocol_id', 'name'])
-            ->lazyById(2000)->each(function ($a) use (&$names) {
+            ->select(['id', 'protocol_id', 'name'])   // lazyById continues from the last row's id
+            ->lazyById(self::$chunk)->each(function ($a) use (&$names) {
                 $names[$a->protocol_id][] = (string) $a->name;
             });
 

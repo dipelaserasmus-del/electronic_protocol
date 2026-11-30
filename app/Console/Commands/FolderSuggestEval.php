@@ -80,7 +80,8 @@ class FolderSuggestEval extends Command
             $outcomes = [];
             foreach ($check as $r) {
                 $s = $model->suggest($r['features']);
-                $outcomes[] = [$s['confidence'] ?? 0.0, $s !== null && $s['folder'] === $r['folder']];
+                // [confidence, right, a suggestion at all]: none when no word of it is known (Codex review on #195)
+                $outcomes[] = [$s['confidence'] ?? 0.0, $s !== null && $s['folder'] === $r['folder'], $s !== null];
             }
             $each = (microtime(true) - $t) / count($check);
             $size = $model->size();
@@ -96,8 +97,9 @@ class FolderSuggestEval extends Command
         $this->line('Shown only above a confidence (last model):');
         $this->line('confidence  shown  right when shown');
         foreach ([0, 30, 50, 70, 80, 90, 95] as $c) {
-            $shown = array_values(array_filter($outcomes, fn ($o) => $o[0] * 100 >= $c));
-            $this->line(sprintf('   %3d%%      %3d%%     %s', $c, $this->pct($outcomes, fn ($o) => $o[0] * 100 >= $c),
+            $isShown = fn ($o) => $o[2] && $o[0] * 100 >= $c;
+            $shown = array_values(array_filter($outcomes, $isShown));
+            $this->line(sprintf('   %3d%%      %3d%%     %s', $c, $this->pct($outcomes, $isShown),
                 $shown === [] ? '–' : $this->pct($shown, fn ($o) => $o[1]).'%'));
         }
         $this->newLine();
