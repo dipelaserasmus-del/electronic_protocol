@@ -860,7 +860,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **A10** | Checks: Εκκρεμότητες only by the word in the subject (no folder: «Χωρίς φάκελο») | A09 | 0.3 | 0.1 | 6.0 | 6.3 | 9.2 | 9.5 | 3.1 | #194 |
 | ✅ | **Z07** | e2e: the section drag test waits for the reset and drags again only a drop that did not land | FS01 | 0.3 | 0.1 | 6.7 | 7.0 | 11.1 | 11.5 | 4.5 | #197 |
 | ✅ | **FS01** | Folder suggestions: the learning model and folders:suggest-eval (accuracy, timings on the real copy) | A10 | 0.3 | 0.1 | 6.3 | 6.7 | 9.5 | 9.8 | 3.1 | #195 |
-| ✅ | **FS02** | Folder suggestions: stored model, folders:learn (360 days / all / range) on request, settings, admin status | FS01 | 0.5 | 0.1 | 6.7 | 7.2 | 9.8 | 10.4 | 3.1 |  |
+| ✅ | **FS02** | Folder suggestions: stored model, folders:learn (360 days / all / range) on request, settings, admin status | FS01 | 0.5 | 0.1 | 6.7 | 7.2 | 9.8 | 10.4 | 3.1 | #198 |
 | ⬜ | **FS03** | Folder suggestions: one suggestion under Φάκελος in the inbox and the form; choices counted | FS02 | 0.5 | 0.1 | 7.2 | 7.8 | 10.4 | 10.9 | 3.1 |  |
 | ⬜ | **FS04** | Folder suggestions: administrators' rules (if this then that, regular expressions), «Δοκιμή» | FS03 | 0.5 | 0.1 | 7.8 | 8.3 | 10.9 | 11.5 | 3.1 |  |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 11.1 | 11.5 | 11.1 | #169 |
