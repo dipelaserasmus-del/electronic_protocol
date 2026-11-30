@@ -26,7 +26,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-11-30 2026-11-30 13:52 | R3l | — | user menu as the owner planned it in a designer page; Προτιμήσεις under ⚙ of each page, with tooltips |
+| 2026-11-30 13:52 | R3l | #196 | user menu as the owner planned it in a designer page; Προτιμήσεις under ⚙ of each page, with tooltips |
 | 2026-11-30 12:05 | FS01 | #195 | folder suggestions: the learning model, `folders:suggest-eval`; Batch 11 planned |
 | 2026-11-30 12:02 | A10 | #194 | checks: Εκκρεμότητες only by the word «εκκρεμότητα» in the subject; no folder only in «Χωρίς φάκελο» |
 | 2026-11-30 10:25 | A09 | #193 | checks: «Χωρίς φάκελο» check, a table column for every check, boxes open/close (table open), 10 ημέρες, spinner |
