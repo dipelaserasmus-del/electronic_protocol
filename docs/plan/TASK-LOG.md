@@ -1,6 +1,6 @@
 # Task log and the history of the state
 
-Last update: 2026-11-30 08:46 (K01: moved here from HANDOFF.md, which keeps only the current state)
+Last update: 2026-11-30 08:53 (K01: moved here from HANDOFF.md, which keeps only the current state)
 
 What was done, newest first: the task log (one row per merged PR), then the notes on the state written after each task
 and batch, as they were at the time. For the current state read [HANDOFF.md](HANDOFF.md); for the «why» of a task
@@ -9,6 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-11-30 08:53 | Z06 | #190 | route test covers Route::view and Livewire endpoints; LivewireAccessTest: each restricted component refuses by itself; the print page checks «Περιορισμός λίστας» on every request |
 | 2026-11-30 08:46 | Z05 | #189 | LOG_LEVEL and CACHE_STORE from the .env templates now read (CACHE_DRIVER still works); manual's configuration page |
 | 2026-11-30 08:24 | BATCH-10 summary | #188 | summary refreshed: K01, what is left for the owner to verify, what is next; 163 remote + 150 local merged task branches deleted (each checked) |
 | 2026-11-29 01:06 | K01 | #187 | knowledge base for agents: docs/agent/ (start here, architecture, conventions, pitfalls); guides for protocols, inbox, list and search, files, users and access; HANDOFF short, history in TASK-LOG.md |

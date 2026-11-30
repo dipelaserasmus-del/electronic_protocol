@@ -72,7 +72,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/notes', [\App\Http\Controllers\NotesController::class, 'update'])->middleware('throttle:120,1,notes');
 
     // R7: printing (App\Http\Controllers\PrintController, App\Livewire\PrintPage); the e-mail receipt is the protocol
-    // form's action (ProtocolWriter::sendReceipt), the old POST receiptToEmail is gone
+    // form's action (ProtocolWriter::emailReceipt), the old POST receiptToEmail is gone
     Route::get('/print', [PrintController::class, 'page']);
     Route::match(['get', 'post'], '/printed', [PrintController::class, 'book']);
     Route::get('/printAttachments', [PrintController::class, 'attachmentsPage']);

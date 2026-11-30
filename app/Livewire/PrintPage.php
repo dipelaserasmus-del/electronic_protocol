@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Config;
+use App\Policies\ProtocolPolicy;
 use App\Services\Printing\PrintRange;
 use Carbon\Carbon;
 use Livewire\Component;
@@ -25,6 +26,15 @@ class PrintPage extends Component
 
     #[\Livewire\Attributes\Locked]   // Z03: set from the role in mount(), never by the browser
     public bool $mayPrintAttachments = false;
+
+    /**
+     * Z06: «Περιορισμός λίστας» keeps writers and readers to their own protocols, so the whole book is not theirs to
+     * print or count. The route says so too (limitList), but Livewire's requests do not pass through it.
+     */
+    public function boot(): void
+    {
+        abort_if(($user = auth()->user()) === null || ProtocolPolicy::isLimited($user), 403);
+    }
 
     public function mount(string $mode = 'book'): void
     {
