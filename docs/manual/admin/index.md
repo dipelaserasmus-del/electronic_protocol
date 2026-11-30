@@ -25,12 +25,12 @@ They are described in the [system operator's manual](../sysops/index.md).
 1. Click your name at the top right of any page. The user menu opens.
 2. The menu has three groups:
    - *Διαχείριση*: *Ρυθμίσεις*, *Χρήστες*, *Backup*, *Αρχεία καταγραφής* and *Ιστορικό ενεργειών*.
-   - *Φάκελοι και αρχεία*: *Φάκελοι και διατήρηση*, *Έλεγχοι πρωτοκόλλου*, *Έντυπη Σφραγίδα*, *Εκκαθάριση* and
-     *Κάδος*.
+   - *Φάκελοι και αρχεία*: *Φάκελοι και διατήρηση*, *Προτεινόμενος φάκελος*, *Έλεγχοι πρωτοκόλλου*, *Έντυπη Σφραγίδα*,
+     *Εκκαθάριση* and *Κάδος*.
    - *Εκτύπωση*: *Εκτύπωση πρωτοκόλλου* and *Εκτύπωση συνημμένων* (see the user manual).
 3. Click the page that you want.
 
-Only administrators see the *Διαχείριση* group, *Έντυπη Σφραγίδα* and *Εκκαθάριση*. Other users see *Φάκελοι και διατήρηση* too,
+Only administrators see the *Διαχείριση* group, *Προτεινόμενος φάκελος*, *Έντυπη Σφραγίδα* and *Εκκαθάριση*. Other users see *Φάκελοι και διατήρηση* too,
 but they cannot change it.
 
 ![The user menu of an administrator, with the Διαχείριση group](../img/admin-menu.png)
@@ -49,6 +49,7 @@ but they cannot change it.
 10. [Log files](logs.md): read the application's log when something goes wrong.
 11. [Inbox and e-mail](inbox-and-mail.md): the mail account of the Inbox, who registers e-mails, receipts and
     notifications.
+12. [Suggested folder](folder-suggestions.md): learn from the registered protocols which folder to suggest.
 
 ## The first days after installation
 

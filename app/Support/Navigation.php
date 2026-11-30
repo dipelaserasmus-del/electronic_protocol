@@ -98,6 +98,9 @@ final class Navigation
         // protocol, the others only their own: ProtocolTrash::visibleTo)
         $files = 'Φάκελοι και αρχεία';
         $groups[$files] = [['label' => 'Φάκελοι και διατήρηση', 'icon' => 'folder2', 'url' => url('/keep')]];
+        if (\App\Livewire\FolderSuggestions::allowed($user)) {   // FS02; owner, 2026-11-30: right under «Φάκελοι και διατήρηση»
+            $groups[$files][] = ['label' => 'Προτεινόμενος φάκελος', 'icon' => 'lightbulb', 'url' => url('/folder-suggestions')];
+        }
         if (\App\Services\Integrity\Checks::allowed($user)) {   // A01: administrators, assigners, writers
             $groups[$files][] = ['label' => 'Έλεγχοι πρωτοκόλλου', 'icon' => 'clipboard-check', 'url' => url('/checks')];
         }

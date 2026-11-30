@@ -7,7 +7,7 @@ const { login, evidence, openInbox } = require('./helpers');
 test('⚙ on every page, at the right end of the title row under the top bar (R3l)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, 'admin');
-  for (const path of ['/home/list', '/home', '/find', '/print', '/keep', '/checks', '/stamp', '/trash', '/users', '/settings', '/backups', '/arxeio', '/logs', '/history', '/about']) {
+  for (const path of ['/home/list', '/home', '/find', '/print', '/keep', '/checks', '/stamp', '/trash', '/users', '/settings', '/backups', '/arxeio', '/logs', '/history', '/folder-suggestions', '/about']) {
     await page.goto(path);
     const gear = page.locator('#page-prefs');
     await expect(gear, path).toBeVisible();

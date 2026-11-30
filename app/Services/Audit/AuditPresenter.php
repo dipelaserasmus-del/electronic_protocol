@@ -25,13 +25,14 @@ final class AuditPresenter
         'downloaded' => 'Λήψη αρχείου',
         'email_registered' => 'Καταχώριση e-mail',
         'folders_merged' => 'Συγχώνευση φακέλων',
+        'folders_learned' => 'Εκμάθηση φακέλων',   // FS02
     ];
 
     /** Bootstrap colour of each action's badge */
     public const COLOURS = [
         'created' => 'success', 'updated' => 'primary', 'trashed' => 'warning', 'restored' => 'info', 'purged' => 'danger',
         'deleted' => 'danger', 'login' => 'secondary', 'logout' => 'secondary', 'login_failed' => 'danger',
-        'downloaded' => 'light', 'email_registered' => 'success', 'folders_merged' => 'primary',
+        'downloaded' => 'light', 'email_registered' => 'success', 'folders_merged' => 'primary', 'folders_learned' => 'info',
     ];
 
     public const TYPES = [

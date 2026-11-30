@@ -92,9 +92,9 @@ class FolderSuggestEval extends Command
         }
 
         // the suggestion is shown only when the model is sure enough: how often, and how often it is then right
-        $outcomes = $results['twice or more, top 5 folders'];
+        $outcomes = $results['words seen twice or more'];   // FS02: the model that is stored (top 5 folders cost accuracy)
         $this->newLine();
-        $this->line('Shown only above a confidence (last model):');
+        $this->line('Shown only above a confidence (words seen twice or more, the stored model):');
         $this->line('confidence  shown  right when shown');
         foreach ([0, 30, 50, 70, 80, 90, 95] as $c) {
             $isShown = fn ($o) => $o[2] && $o[0] * 100 >= $c;

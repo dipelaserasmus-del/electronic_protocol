@@ -39,7 +39,7 @@ class ModernLayoutTest extends FeatureTestCase
         // administrators too); the stamp is «Έντυπη Σφραγίδα»; the groups in this order (Διαχείριση first)
         $this->assertSame([
             'Διαχείριση' => ['Ρυθμίσεις', 'Χρήστες', 'Backup', 'Αρχεία καταγραφής', 'Ιστορικό ενεργειών'],
-            'Φάκελοι και αρχεία' => ['Φάκελοι και διατήρηση', 'Έλεγχοι πρωτοκόλλου', 'Έντυπη Σφραγίδα', 'Εκκαθάριση', 'Κάδος'],   // R4e; A01
+            'Φάκελοι και αρχεία' => ['Φάκελοι και διατήρηση', 'Προτεινόμενος φάκελος', 'Έλεγχοι πρωτοκόλλου', 'Έντυπη Σφραγίδα', 'Εκκαθάριση', 'Κάδος'],   // R4e; A01; FS02 (owner: under «Φάκελοι και διατήρηση»)
             'Εκτύπωση' => ['Εκτύπωση πρωτοκόλλου', 'Εκτύπωση συνημμένων'],
         ], $groups($admin));
         $this->assertSame(1, substr_count(json_encode(Navigation::manage($admin), JSON_UNESCAPED_UNICODE), '"Κάδος"'), 'one Κάδος');
@@ -267,7 +267,7 @@ class ModernLayoutTest extends FeatureTestCase
     {
         $admin = $this->admin();
         $pages = ['/home/list', '/home/list/d', '/home', '/find', '/search?q=x', '/print', '/keep', '/checks', '/stamp', '/trash',
-            '/users', '/settings', '/backups', '/arxeio', '/logs', '/history', '/about', '/protocol/999999/2026'];
+            '/users', '/settings', '/backups', '/arxeio', '/logs', '/history', '/folder-suggestions', '/about', '/protocol/999999/2026'];
         foreach ($pages as $page) {
             $response = $this->actingAs($admin)->get($page);
             $this->assertContains($response->status(), [200, 404], $page);   // 404: «Δεν υπάρχει» (R3h), a page too

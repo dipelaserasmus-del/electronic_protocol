@@ -143,6 +143,8 @@ final class ProtocolWriter
         // the protocol is saved: from here on a failure is a warning on the saved protocol, never a reason to register
         // it again (review of R1a: a retry created a second protocol)
         $this->afterCommit($result, fn () => $this->afterSave($result, $v, [], $assignments, $attachments, $user));
+        // FS02: with «Εκμάθηση σε κάθε καταχώριση» on, its words go into the folder suggestion (never fails the save)
+        \App\Services\Folders\Suggestions\FolderSuggester::learnOne($result->protocol);
         $this->afterCommit($result, fn () => $this->sendReceipt($result, $v['reply_to_email'], $v['email_date']));
 
         return $result;

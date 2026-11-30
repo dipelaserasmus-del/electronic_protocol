@@ -188,7 +188,7 @@ test('settings follow the owner\'s plan (R6m)', async ({ page }) => {
   await page.goto('/settings');
   const nav = page.locator('.settings-nav');
   await expect(nav.locator('.settings-nav-item')).toHaveText(['Υπηρεσία/Οργανισμός', 'Αρίθμηση και έλεγχοι', 'Λίστες και αναζήτηση',
-    'Καταχώριση', 'Δικαιώματα', 'Συνημμένα', 'Κάδος', 'Λογαριασμός εισερχομένων', 'Εισερχόμενα', 'Ειδοποιήσεις']);
+    'Καταχώριση', 'Προτεινόμενος φάκελος', 'Δικαιώματα', 'Συνημμένα', 'Κάδος', 'Λογαριασμός εισερχομένων', 'Εισερχόμενα', 'Ειδοποιήσεις']);
   await expect(nav).not.toContainText('Συντήρηση');
   await expect(nav).not.toContainText('Εκτυπώσεις και Excel');
   await evidence(page, 'r6m-office', { clip: { x: 0, y: 0, width: 1440, height: 720 } });

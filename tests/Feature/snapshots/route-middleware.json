@@ -47,6 +47,10 @@
         "auth",
         "web"
     ],
+    "GET folder-suggestions": [
+        "auth",
+        "web"
+    ],
     "GET goto/{etos}/{protocolnum}/{step?}": [
         "auth",
         "web"

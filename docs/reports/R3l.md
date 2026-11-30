@@ -51,12 +51,12 @@
 - PHPUnit (`./dev.sh test`: 805 tests, green):
   - `ModernLayoutTest::test_menu_items_follow_the_roles`: the groups and their order per role, one *Κάδος*, the
     user menu without preferences, *Πληροφορίες εφαρμογής…*;
-  - `ModernLayoutTest::test_each_page_has_its_own_choices_under_the_gear` (new): 18 pages, one ⚙ each, width with its
+  - `ModernLayoutTest::test_each_page_has_its_own_choices_under_the_gear` (new): 19 pages, one ⚙ each, width with its
     tooltip everywhere, *Αρχική σελίδα* only on the lists, no e-mail look outside the inbox, `wire:ignore`, nothing
     for guests;
   - `ModernLayoutTest` (home page, width, narrow width) and `InboxTest::test_each_user_chooses_the_look_and_none_is_the_line`:
     the choices are read from ⚙ now; the inbox's ⚙ comes right after *Ανανέωση*.
-- Playwright: `e2e/tests/page-preferences.spec.js` (new): ⚙ under the top bar at the right on 15 pages, only the
+- Playwright: `e2e/tests/page-preferences.spec.js` (new): ⚙ under the top bar at the right on 16 pages, only the
   page's sections; the tooltips; the menu stays open while choosing and closes with its tooltip; the inbox's ⚙ next
   to *Ανανέωση* on the same line; the user menu for an administrator and a writer. The specs that used the old menu
   (`modern-layout`, `inbox-envelopes`, `inbox`, `protocol-list`) now use ⚙. Full suite in the cloud sandbox: 163 of
@@ -68,4 +68,4 @@
   και αρχεία*, *Έντυπη Σφραγίδα*; the menu pictures retaken.
 
 ## Owner actions
-- Try it (OWNER-TODO step 132).
+- Try it (OWNER-TODO step 133).
