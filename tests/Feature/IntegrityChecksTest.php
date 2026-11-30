@@ -137,9 +137,10 @@ class IntegrityChecksTest extends FeatureTestCase
         $this->assertSame($twice->id, $rows[2]['id']);
         $this->assertNull($rows[2]['gap']);
         $this->assertSame('07/11/2026', $rows[2]['date']->format('d/m/Y'));
-        // A09: every check has a column; without a folder: pending and «Χωρίς φάκελο», not «Χωρίς συνημμένο» (on hold)
+        // A09: every check has a column; without a folder: «Χωρίς φάκελο», not «Χωρίς συνημμένο» (on hold);
+        // A10: nor «Εκκρεμότητες», which looks only at the subject
         $this->assertSame($waiting->id, $rows[3]['id']);
-        $this->assertSame(['pending' => ['Χωρίς φάκελο.'], 'nofolder' => ['Δεν έχει φάκελο.']], $rows[3]['marks']);
+        $this->assertSame(['nofolder' => ['Δεν έχει φάκελο.']], $rows[3]['marks']);
     }
 
     public function test_a_limited_writer_s_table_has_the_missing_numbers_not_others_protocols(): void
@@ -493,11 +494,13 @@ class IntegrityChecksTest extends FeatureTestCase
         $at(7, ['thema' => 'ΕΛΕΥΘΕΡΟ', 'fakelos' => null]);   // a placeholder waiting for its content (owner, 2026-11-18)
         Protocol::factory()->number(8, 2026)->onDate('20261020')->create(['thema' => 'Εκκρεμότητα', 'fakelos' => 'Φ.1']);
 
+        // A10 (owner, 2026-11-30): only the word in the subject; 5 and 7 (no folder) are the check «Χωρίς φάκελο»
         $found = $this->pending('2026-11-01', '2026-11-30');
-        $this->assertSame(['2/2026', '3/2026', '4/2026', '5/2026', '6/2026', '7/2026'], array_keys($found));
-        $this->assertSame('Εκκρεμότητα στο θέμα.', $found['2/2026']);
-        $this->assertSame('Χωρίς φάκελο.', $found['5/2026']);
-        $this->assertSame('Χωρίς φάκελο. Εκκρεμότητα στο θέμα.', $found['6/2026']);
+        $this->assertSame(['2/2026', '3/2026', '4/2026', '6/2026'], array_keys($found));
+        $this->assertSame(['Εκκρεμότητα στο θέμα.'], array_values(array_unique($found)));
+        $this->assertSame(['5/2026', '6/2026'], array_map(fn (Finding $f) => $f->ref,
+            app(Checks::class)->run($this->admin(), CarbonImmutable::parse('2026-11-01'), CarbonImmutable::parse('2026-11-30'))['nofolder']['findings']),
+            'no folder: the other check (7, ΕΛΕΥΘΕΡΟ, is left out there too)');
         $this->assertSame(['8/2026'], array_keys($this->pending('2026-10-01', '2026-10-31')), 'only the protocols dated in the range');
     }
 

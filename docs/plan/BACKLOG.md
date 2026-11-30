@@ -243,6 +243,23 @@ organisation's official stamp (the owner's image is in git-ignored `local-data/`
 | V01 | **Versions report** (owner, 2026-11-26): table of the platform, frameworks, libraries and servers: the original (upstream / production) version, the current one, the newest available / supported; 🔴 end of life or serious open vulnerabilities, 🟠 outdated, 🟡 behind on patches. [`docs/reports/VERSIONS.md`](../reports/VERSIONS.md) | SEC | P2 | S | — |
 | V02 | Update the versions report after the development (release versions) | SEC | P2 | S | Z03, V01 |
 
+## Phase 6 — Extensions (after the plan)
+
+### Batch 11 — Προτεινόμενος φάκελος (owner, 2026-11-30)
+A suggested folder under *Φάκελος* when registering: from the administrator's rules (if this then that, regular
+expressions) or learned from earlier protocols (subject, attachment names, sender); a click selects it. Owner's
+decisions: inbox **and** form; **one** suggestion; learning from the **last 360 days** by default, all years or a range
+on request; **no scheduler**, learning only when an administrator asks; learning on each save a separate switch, **off**
+by default; the user's choice counted only if it costs nothing. Guide:
+[docs/FOLDER-SUGGESTIONS.md](../FOLDER-SUGGESTIONS.md).
+
+| ID | Task | Cat | Pri | Size | Depends |
+|----|------|-----|-----|------|---------|
+| FS01 | Words of a protocol / e-mail, naive Bayes model, `folders:suggest-eval` (learns from the older, tests on the newest 25%; totals, percentages, timings only). 👤 Owner runs it on the real copy | BE | P2 | S | A10 |
+| FS02 | Model stored as (word, folder, count) rows; `folders:learn`; settings Off / Rules / Rules + learning, learning on each save (off); admin status, «Εκμάθηση τώρα» (360 days / all / from–to) in a process of its own | BE/UI | P2 | M | FS01 |
+| FS03 | One suggestion under *Φάκελος* (inbox and form) above a threshold, click selects, reasons in a tooltip; a counter row per day (shown / taken / other), acceptance on the admin page | UI | P2 | M | FS02 |
+| FS04 | Rules page: conditions (subject / sender address / name / file name; contains / starts / equals / regex, checked, PCRE limits), all / any → folder; rules before learning; «Δοκιμή» on the last protocols | UI/BE | P2 | M | FS03 |
+
 ---
 
 ## Execution order
@@ -263,6 +280,8 @@ organisation's official stamp (the owner's image is in git-ignored `local-data/`
    - **Batch 9.6** (owner's requests, 2026-11-23; before Batch 10): R3h (direct links /protocol/N[/YYYY]) → R3i (search: σήμερα / χθες / εβδομάδα / N μέρες, χρήστης:) → R4d (rename attachments) → R4c (preview in the app) → R4e (stamp designer, official stamp) → R4f (stamp when viewing / printing, with or without) → R4g (old stamped files, investigation) → R4h (deleted protocols to the trash, restore with the original or a new number) → R5p (envelopes in the inbox) → N05 (notepad per user) → R6e (log viewer); summary [BATCH-9.6](../reports/BATCH-9.6.md)
    - **Batch 9.7** (owner's requests after Batch 9.6, 2026-11-25): R3j (− / + / ↺ for the narrow page's width) → R4i (stamp: designer for administrators; the switch for everyone) → R5q (inbox look per user, with «Καμία») → R2m (list header, ↻ in the top bar, ↑ back to the top) → R4j (grey 👁 where there is no preview) → R5r (a refused Καταχώριση is seen) → R5s (a folder for every e-mail) → R4k (number and date on white) → R5t (stamp after registering) → R2n (no folder flagged in the list) → R5u (inbox look only on the inbox page) → R6f (settings as GitHub's; approved) → R6g (folders: sort, code → its protocols) → R6h (fix: saving a folder written without the dot) → R6i (folder rules to existing protocols) → R1l (form: refused save brought into view) → R1m (ΑΔΑ-only attachment row) → R1n (fix: «leave page?» on save) → R4l (shorter trash notice, linked) → R2o («Χωρίς φάκελο» in full) → R2p (ΑΔΑ pill in the list) → R6j (logs: Σήμερα) → R6k (logs: export, masked by default) → R2q (Από / Προς tooltip on lines) → R2r (e-mail file last, by its date) → R6l (related numbers to existing protocols) → R3k (no «Νέο» for readers) → R1o (time left in days, hours, minutes) → R5v (inbox order per user, range once) → R2s (printed book for paper) → R4m (old server never stamped) → R5w (inbox: back to the top) → F10 (image: apt fallback) → N06 (Symfony security updates) → R4n (stamp place per file) → R4o (stamp on pictures) → R1p (keyword suggestions in the form) → R5x (inbox: registered e-mail marked green) → R4p (stamp see-through / opaque per file) → R5y (inbox: saved e-mail tinted, followed) → R4q (e-mail files previewed; 👁 in the list) → R2t (list head fixed) → R2u (list: 👁 first, head blends in) → R1q (form: buttons, TAB order, «ΝΕΟ» files) → R2v (receipt for paper)
 10. **Batch 10:** A01 → A03 → A04 → A05 → A06 → X01 → X02 → Z01 (a → b → c → d) → Z02 → Z03 → V02 → P01 (the deployment guide); Z04 last (milestone M1 before it, [MILESTONES.md](MILESTONES.md))
+
+11. **Batch 11** (owner, 2026-11-30): FS01 → FS02 → FS03 → FS04 (suggested folder)
 
 X01 can be moved earlier at any time (it is generic and doesn't depend on module rebuilds).
 

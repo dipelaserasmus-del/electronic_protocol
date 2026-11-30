@@ -1,6 +1,6 @@
 # Task log and the history of the state
 
-Last update: 2026-11-30 10:25 (A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
+Last update: 2026-11-30 12:05 (FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
 
 What was done, newest first: the task log (one row per merged PR), then the notes on the state written after each task
 and batch, as they were at the time. For the current state read [HANDOFF.md](HANDOFF.md); for the «why» of a task
@@ -9,7 +9,9 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-11-30 13:45 | R3l | — | user menu as the owner planned it (Φάκελοι και αρχεία: Έντυπη Σφραγίδα, Εκκαθάριση, Κάδος for all; Πληροφορίες εφαρμογής…); Προτιμήσεις under ⚙ of each page (width everywhere, home on the list, e-mail look on the inbox), tooltips |
+| 2026-11-30 2026-11-30 13:52 | R3l | — | user menu as the owner planned it (Φάκελοι και αρχεία: Έντυπη Σφραγίδα, Εκκαθάριση, Κάδος for all; Πληροφορίες εφαρμογής…); Προτιμήσεις under ⚙ of each page (width everywhere, home on the list, e-mail look on the inbox), tooltips |
+| 2026-11-30 12:05 | FS01 | #195 | folder suggestions: the learning model, `folders:suggest-eval` (totals and timings only); Batch 11 planned (FS02–FS04) |
+| 2026-11-30 12:02 | A10 | #194 | checks: Εκκρεμότητες only by the word «εκκρεμότητα» in the subject; no folder only in «Χωρίς φάκελο» (owner's answer to question 6) |
 | 2026-11-30 10:25 | A09 | #193 | checks: «Χωρίς φάκελο» check, a table column for every check, boxes open/close (table open), 10 ημέρες, spinner |
 | 2026-11-30 09:46 | A08 | #192 | checks table: a missing number is a row with «Καταχώριση με το N»; columns tinted, rows striped |
 | 2026-11-30 09:08 | A07 | #191 | checks page: a table per protocol (gaps, dates out of order, duplicates) with tooltips, sorting, a new window |

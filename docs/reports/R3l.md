@@ -66,4 +66,4 @@
   και αρχεία*, *Έντυπη Σφραγίδα*; the menu pictures retaken.
 
 ## Owner actions
-- Try it (OWNER-TODO step 130).
+- Try it (OWNER-TODO step 132).
