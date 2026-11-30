@@ -4,7 +4,7 @@ Read this first when (re)starting work, after [`CLAUDE.md`](../../CLAUDE.md); th
 [`docs/agent/README.md`](../agent/README.md) (architecture, conventions, pitfalls, the guide of each area). Update this
 file in every task's PR: the current state, the open items, a row in the [task log](TASK-LOG.md).
 
-## Current state — 2026-11-30 12:02 (Batches 1–10 complete, 174/174 tasks with A10; times are Greek time)
+## Current state — 2026-11-30 12:05 (Batches 1–10 complete; Batch 11 «Προτεινόμενος φάκελος» started: FS01 done; times are Greek time)
 
 - **The plan is done.** The application is rebuilt (Livewire + Bootstrap 5 on Laravel 13, PHP 8.5, MySQL 8.4), the old
   code is gone, the security review is closed, the versions report is at the release
@@ -14,6 +14,10 @@ file in every task's PR: the current state, the open items, a row in the [task l
 - **Waiting on the owner:** reading the manual (then one translation into Greek), the rehearsal of the move on port
   8090, the move itself; the try-it steps in [OWNER-TODO.md](../../OWNER-TODO.md). The merged `task/*` branches were deleted on
   2026-11-30 (owner's go-ahead); the owner's list and the Batch 10 summary say what is left for them.
+- **Batch 11 (owner, 2026-11-30): Προτεινόμενος φάκελος** — a folder suggested when registering, from rules and
+  from learning; plan and owner's decisions in [FOLDER-SUGGESTIONS.md](../FOLDER-SUGGESTIONS.md). FS01 done (model +
+  `folders:suggest-eval`); **next: FS02**, after the owner's evaluation output from the real copy (OWNER-TODO step 131),
+  which sets the threshold and the default period.
 - **Follow-ups**: Z05 and Z06 did the small ones (owner, 2026-11-30); left:
   - the owner's real copy needs `./dev.sh real artisan migrate --force` (its log showed this week's tables missing);
   - optional upgrades, each the owner's call: Guzzle 8, Vite 8, Node 24/26, removing the PDF stamp's markpdf fallback,
@@ -22,6 +26,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-11-30 12:05 | FS01 | #PR | folder suggestions: the learning model, `folders:suggest-eval`; Batch 11 planned |
 | 2026-11-30 12:02 | A10 | #194 | checks: Εκκρεμότητες only by the word «εκκρεμότητα» in the subject; no folder only in «Χωρίς φάκελο» |
 | 2026-11-30 10:25 | A09 | #193 | checks: «Χωρίς φάκελο» check, a table column for every check, boxes open/close (table open), 10 ημέρες, spinner |
 | 2026-11-30 09:46 | A08 | #192 | checks table: a missing number is a row with «Καταχώριση με το N»; columns tinted, rows striped |
