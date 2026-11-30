@@ -1,6 +1,6 @@
 # Έλεγχοι πρωτοκόλλου (integrity checks)
 
-Last update: 2026-11-30 10:25 (A09: «Χωρίς φάκελο», a column for every check, boxes that open and close, 10 ημέρες, a spinner; A08: a missing number is a row of the table, columns tinted, rows striped; A07: the table per protocol; R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
+Last update: 2026-11-30 12:02 (A10: Εκκρεμότητες only by the word in the subject; A09: «Χωρίς φάκελο», a column for every check, boxes that open and close, 10 ημέρες, a spinner; A08: a missing number is a row of the table, columns tinted, rows striped; A07: the table per protocol; R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
 
 **Έλεγχοι πρωτοκόλλου** (user menu → *Έλεγχοι πρωτοκόλλου*, address `/checks`) shows what looks wrong in the protocol
 book for a range of protocol dates, by default the **last 30 days**. It only reads: nothing is changed on its own. Each
@@ -46,8 +46,8 @@ missing numbers, a band *Έλεγχοι: N ευρήματα* with *Προβολ�
 | **Ημερομηνίες εκτός σειράς** | Protocols whose date breaks the order of the numbers (a date going backwards as the numbers go up) or is after today: the ⚠ of the list, for the whole range. The message names the protocols before and after it (number and date). Which protocols are out of order is decided as in the list: the fewest whose removal leaves the dates in order, in each numbering year. A protocol counts when it, or the one before or after it, is dated in the range, so a date typed far off (even a year wrong) is found among its neighbours. Counted in the list's *Έλεγχοι* line. | A03 |
 | **Πιθανές διπλές καταχωρίσεις** | Two protocols that look like the same document registered twice: the **same attached file** (identical content), the **same incoming number** (unless both senders are written and differ), or the **same subject, sender and incoming date**. Case, accents and spaces around do not matter. A file, number or subject that more than 3 protocols share is routine (a logo, an e-mail signature, a circular) and is not compared. Two protocols that name each other in *Σχετικοί αριθμοί* are not reported: if they are not duplicates, write one's number in the other's *Σχετικοί*. One line per pair, about the later one, naming the earlier (number and date) and every reason. The other one is looked for in the same numbering year and the one before. Counted in the list's *Έλεγχοι* line. | A05 |
 | **Χωρίς συνημμένο** | Protocols with no attachment: no file and no *ΑΔΑ* row (a deleted attachment does not count). Left out when the protocol says why: it has *Σχετικοί αριθμοί* (the document is in the related protocol), *εκκρεμότητα* in the subject (it is coming, see *Εκκρεμότητες*), the «ΕΛΕΥΘΕΡΟ» placeholder, or no folder (on hold until its content arrives, your decision of 2026-11-18). Upload the document, or write in *Σχετικοί* where it is. Counted in the list's *Έλεγχοι* line. | A06 |
-| **Εκκρεμότητες** | The pending protocols of the range, as the search's *Έλεγχος εκκρεμοτήτων* finds them: the word *εκκρεμότητα* in the subject (any case or accents, also *ΕΚΚΡΕΜΟΤΗΤΕΣ*) or no folder; the line says which. A protocol without a folder is waiting for its content (your decision, 2026-11-18), not a mistake, so this is a reminder and the list's *Έλεγχοι* line does not count it (the list marks a missing folder itself). | A04 |
-| **Χωρίς φάκελο** | Protocols of the range without a folder, except the «ΕΛΕΥΘΕΡΟ» placeholder. On hold until their content arrives (your decision of 2026-11-18), so the list's *Έλεγχοι* line does not count them. Such a protocol is also in *Εκκρεμότητες*, whose definition is the search's. | A09 |
+| **Εκκρεμότητες** | The pending protocols of the range: the word *εκκρεμότητα* in the subject (any case or accents, also *ΕΚΚΡΕΜΟΤΗΤΕΣ*). Only the subject (your decision of 2026-11-30, A10): a protocol without a folder is the next check, not counted twice. The search's *Έλεγχος εκκρεμοτήτων* still finds both. A reminder, not a mistake, so the list's *Έλεγχοι* line does not count it. | A04, A10 |
+| **Χωρίς φάκελο** | Protocols of the range without a folder, except the «ΕΛΕΥΘΕΡΟ» placeholder. On hold until their content arrives (your decision of 2026-11-18), so the list's *Έλεγχοι* line does not count them. | A09 |
 
 The list's own gap notice (A02) looks at the last *N months* of the setting *Έλεγχος κενών: τελευταίοι μήνες*; the page
 looks at the range you choose.
@@ -102,8 +102,9 @@ looks at the range you choose.
 - `DateOrderRule`: the same `DateOrder::flags()` as the list's ⚠, over the `etos` of the protocols dated in the range;
   a flagged protocol counts if it or its neighbour by number is dated in the range; the message is
   `DateOrder::message($flag, $viewer)`, which hides a neighbour the viewer may not see.
-- `PendingRule`: the same condition as the search's pending check (`fakelos` null or empty, or `thema` LIKE
-  `%εκκρεμοτητ%`, matched by MySQL's `utf8mb4_general_ci`), protocols dated in the range; `inList()` false.
+- `PendingRule`: `thema` LIKE `%εκκρεμοτητ%` (`ProtocolSearch::PENDING_WORD`, matched by MySQL's
+  `utf8mb4_general_ci`), protocols dated in the range; `inList()` false. Not a blank `fakelos` (A10: that is
+  `NoFolderRule`), unlike the search's pending check, which keeps both.
 - `NoFolderRule` (A09): `fakelos` null or empty, protocols dated in the range, not `ProtocolWriter::isPlaceholder()`;
   `inList()` false.
 - The boxes and the table open and close with Bootstrap's collapse; the collapsing element and its heading's button

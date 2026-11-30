@@ -10,11 +10,11 @@ use App\Services\Search\ProtocolSearch;
 use Carbon\CarbonImmutable;
 
 /**
- * A04: the pending protocols of the range, as the search page's «Έλεγχος εκκρεμοτήτων» (R3a) finds them: the word
- * εκκρεμότητα in the subject (any case or accents, also ΕΚΚΡΕΜΟΤΗΤΕΣ: MySQL's utf8mb4_general_ci, D05) or no folder.
- * Owner (2026-11-18): a protocol without a folder is on hold until its content reaches the department, not an error;
- * so this is a reminder of what is still open, and the list's «Έλεγχοι» line does not count it (the list flags a
- * missing folder itself, R2n).
+ * A04: the pending protocols of the range: the word εκκρεμότητα in the subject (any case or accents, also
+ * ΕΚΚΡΕΜΟΤΗΤΕΣ: MySQL's utf8mb4_general_ci, D05). A reminder of what is still open, not an error, so the list's
+ * «Έλεγχοι» line does not count it.
+ * A10 (owner, 2026-11-30): only the subject. A protocol without a folder is the check «Χωρίς φάκελο» (NoFolderRule,
+ * A09), not counted twice; the search's «Έλεγχος εκκρεμοτήτων» (R3a) still finds both.
  */
 final class PendingRule implements Rule
 {
@@ -30,8 +30,8 @@ final class PendingRule implements Rule
 
     public function explanation(): string
     {
-        return 'Πρωτόκολλα σε αναμονή: με τη λέξη «εκκρεμότητα» στο θέμα ή χωρίς φάκελο, όπως τα βρίσκει ο «Έλεγχος '
-            .'εκκρεμοτήτων» της αναζήτησης. Όταν έρθει το περιεχόμενο, συμπληρώστε το πρωτόκολλο.';
+        return 'Πρωτόκολλα σε αναμονή: με τη λέξη «εκκρεμότητα» στο θέμα. Όταν έρθει το περιεχόμενο, '
+            .'συμπληρώστε το πρωτόκολλο. Όσα δεν έχουν φάκελο είναι στο «Χωρίς φάκελο».';
     }
 
     public function inList(): bool
@@ -42,16 +42,9 @@ final class PendingRule implements Rule
     public function findings(CarbonImmutable $from, CarbonImmutable $to, ?User $viewer = null): array
     {
         return Protocol::whereBetween('protocoldate', [$from->toDateString(), $to->toDateString()])
-            ->where(fn ($w) => $w->whereNull('fakelos')->orWhere('fakelos', '')->orWhere('thema', 'LIKE', '%'.ProtocolSearch::PENDING_WORD.'%'))
+            ->where('thema', 'LIKE', '%'.ProtocolSearch::PENDING_WORD.'%')
             ->orderBy('etos')->orderBy('protocolnum')->get()
-            ->map(fn (Protocol $p) => Finding::about($p, self::message(ProtocolSearch::pendingReasons($p))))
+            ->map(fn (Protocol $p) => Finding::about($p, 'Εκκρεμότητα στο θέμα.'))
             ->all();
-    }
-
-    /** @param  list<string>  $reasons  ProtocolSearch::pendingReasons() */
-    private static function message(array $reasons): string
-    {
-        // MySQL matched the subject; PHP's fold (TagList) is the same comparison, so an empty list does not happen
-        return implode(' ', array_map(fn (string $why) => $why === 'folder' ? 'Χωρίς φάκελο.' : 'Εκκρεμότητα στο θέμα.', $reasons ?: ['subject']));
     }
 }

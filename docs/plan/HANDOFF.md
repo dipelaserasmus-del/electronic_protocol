@@ -4,7 +4,7 @@ Read this first when (re)starting work, after [`CLAUDE.md`](../../CLAUDE.md); th
 [`docs/agent/README.md`](../agent/README.md) (architecture, conventions, pitfalls, the guide of each area). Update this
 file in every task's PR: the current state, the open items, a row in the [task log](TASK-LOG.md).
 
-## Current state — 2026-11-30 10:25 (Batches 1–10 complete, 173/173 tasks with A09; times are Greek time)
+## Current state — 2026-11-30 12:02 (Batches 1–10 complete, 174/174 tasks with A10; times are Greek time)
 
 - **The plan is done.** The application is rebuilt (Livewire + Bootstrap 5 on Laravel 13, PHP 8.5, MySQL 8.4), the old
   code is gone, the security review is closed, the versions report is at the release
@@ -22,6 +22,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-11-30 12:02 | A10 | #194 | checks: Εκκρεμότητες only by the word «εκκρεμότητα» in the subject; no folder only in «Χωρίς φάκελο» |
 | 2026-11-30 10:25 | A09 | #193 | checks: «Χωρίς φάκελο» check, a table column for every check, boxes open/close (table open), 10 ημέρες, spinner |
 | 2026-11-30 09:46 | A08 | #192 | checks table: a missing number is a row with «Καταχώριση με το N»; columns tinted, rows striped |
 | 2026-11-30 09:08 | A07 | #191 | checks page: a table per protocol (gaps, dates out of order, duplicates) with tooltips, sorting, a new window |

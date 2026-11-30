@@ -65,13 +65,13 @@ Protocols with no file and no ΑΔΑ. A protocol is not reported when it explain
 
 ### Εκκρεμότητες
 
-Pending protocols: the word «εκκρεμότητα» in the subject, or no folder. The line says which. This is a reminder, not
-a mistake, so the *Λίστα* does not count it.
+Pending protocols: the word «εκκρεμότητα» in the subject. This is a reminder, not a mistake, so the *Λίστα* does not
+count it. Protocols without a folder are in *Χωρίς φάκελο* (the search's *Έλεγχος εκκρεμοτήτων* finds both).
 
 ### Χωρίς φάκελο
 
 Protocols without a folder (not the «ΕΛΕΥΘΕΡΟ» placeholder), waiting for their content. A reminder, like
-*Εκκρεμότητες* (where they appear too), so the *Λίστα* does not count it.
+*Εκκρεμότητες*, so the *Λίστα* does not count it.
 
 ## The band in the Λίστα
 

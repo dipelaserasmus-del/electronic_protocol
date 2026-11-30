@@ -13,8 +13,8 @@ use Carbon\CarbonImmutable;
  * A09 (owner, 2026-11-30): the protocols of the range without a folder, a check of their own. Owner (2026-11-18): a
  * protocol without a folder is on hold until its content reaches the department, not an error; so the list's
  * «Έλεγχοι» line does not count it (the list flags a missing folder itself, R2n). The «ΕΛΕΥΘΕΡΟ» placeholder is left
- * out (a reserved number, empty on purpose), as in MissingAttachmentRule. Εκκρεμότητες (PendingRule) keeps «no
- * folder» among its reasons: it is the search's pending check (R3a).
+ * out (a reserved number, empty on purpose), as in MissingAttachmentRule. A10: Εκκρεμότητες (PendingRule) no longer
+ * counts a missing folder, so such a protocol is in this check only.
  */
 final class NoFolderRule implements Rule
 {

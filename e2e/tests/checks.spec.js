@@ -292,10 +292,11 @@ test('the checks page: a quick range runs at once, the boxes open and close, «�
   await expect(page.locator('#checks-from')).toHaveValue(`${pad(ago.getDate())}/${pad(ago.getMonth() + 1)}/${ago.getFullYear()}`);
   await expect(page.locator('#checks-summary')).toContainText(`από ${pad(ago.getDate())}/${pad(ago.getMonth() + 1)}/${ago.getFullYear()}`);
 
-  // the new protocol: a row with ✓ in «Εκκρεμότητες» and «Χωρίς φάκελο», not in «Χωρίς συνημμένο» (on hold)
+  // the new protocol: a row with ✓ in «Χωρίς φάκελο», not in «Χωρίς συνημμένο» (on hold) nor, since A10, in
+  // «Εκκρεμότητες» (only the word in the subject)
   const row = table.locator(`tr.checks-row[data-id="${id}"]`);
   await expect(row.locator('td[data-check="nofolder"] a.checks-mark')).toHaveCount(1);
-  await expect(row.locator('td[data-check="pending"] a.checks-mark')).toHaveCount(1);
+  await expect(row.locator('td[data-check="pending"] a.checks-mark')).toHaveCount(0);
   await expect(row.locator('td[data-check="attachments"] a.checks-mark')).toHaveCount(0);
 
   // its box: closed, opened by its heading; it stays open when the checks run again
