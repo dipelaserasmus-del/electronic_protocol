@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 /**
- * FS02: Διαχείριση → Προτεινόμενος φάκελος (/folder-suggestions, administrators): whether suggestions are on (the
+ * FS02: Φάκελοι → Προτεινόμενος φάκελος (/folder-suggestions, administrators): whether suggestions are on (the
  * settings are in Ρυθμίσεις), what the last learning run did, and «Εκμάθηση τώρα» for the last 360 days, every year, or
  * a range. Learning runs in the request itself (owner, 2026-11-30: it takes well under a second for months of protocols).
  */

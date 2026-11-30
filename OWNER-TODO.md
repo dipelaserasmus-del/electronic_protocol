@@ -366,7 +366,7 @@ Open *Εισερχόμενα*.
   Nothing changes in the application yet.
 
 - [ ] **132.** After *Update*, on your real copy (8081): first `./dev.sh real artisan migrate --force` (two new tables),
-  then your name → *Διαχείριση* → *Προτεινόμενος φάκελος*. Click *Εκμάθηση τώρα* (the last 360 days): it says how many
+  then your name → *Φάκελοι* → *Προτεινόμενος φάκελος*. Click *Εκμάθηση τώρα* (the last 360 days): it says how many
   protocols and folders it learned from, in well under a second. Try *Όλα τα έτη* and *Από – έως* too. The link
   *Ρυθμίσεις* opens the three settings (suggestions off, 70%, learning on each save off). Users see no suggestion yet:
   that is FS03.

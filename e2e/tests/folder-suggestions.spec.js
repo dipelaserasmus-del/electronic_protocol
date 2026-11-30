@@ -1,4 +1,4 @@
-// FS02: Διαχείριση → «Προτεινόμενος φάκελος» (/folder-suggestions): the state, «Εκμάθηση τώρα» for the last 360 days,
+// FS02: Φάκελοι → «Προτεινόμενος φάκελος» (user menu, under «Φάκελοι και διατήρηση») (/folder-suggestions): the state, «Εκμάθηση τώρα» for the last 360 days,
 // every year or a range; the settings in Ρυθμίσεις. Others get 403.
 const { test, expect } = require('@playwright/test');
 const { login, evidence } = require('./helpers');

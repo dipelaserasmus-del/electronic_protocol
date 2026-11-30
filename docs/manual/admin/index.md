@@ -25,12 +25,12 @@ They are described in the [system operator's manual](../sysops/index.md).
 1. Click your name at the top right of any page. The user menu opens.
 2. The left column of the menu has three groups:
    - *Εκτύπωση*: *Εκτύπωση πρωτοκόλλου* and *Εκτύπωση συνημμένων* (see the user manual).
-   - *Φάκελοι*: *Φάκελοι και διατήρηση*, *Έλεγχοι πρωτοκόλλου* and *Σφραγίδα αρχείων*.
-   - *Διαχείριση*: *Χρήστες*, *Ρυθμίσεις*, *Προτεινόμενος φάκελος*, *Backup*, *Εκκαθάριση*, *Κάδος*, *Αρχεία καταγραφής* and
+   - *Φάκελοι*: *Φάκελοι και διατήρηση*, *Προτεινόμενος φάκελος*, *Έλεγχοι πρωτοκόλλου* and *Σφραγίδα αρχείων*.
+   - *Διαχείριση*: *Χρήστες*, *Ρυθμίσεις*, *Backup*, *Εκκαθάριση*, *Κάδος*, *Αρχεία καταγραφής* and
      *Ιστορικό ενεργειών*.
 3. Click the page that you want.
 
-Only administrators see the *Διαχείριση* group and *Σφραγίδα αρχείων*. Other users see *Φάκελοι και διατήρηση* too,
+Only administrators see the *Διαχείριση* group, *Προτεινόμενος φάκελος* and *Σφραγίδα αρχείων*. Other users see *Φάκελοι και διατήρηση* too,
 but they cannot change it.
 
 ![The user menu of an administrator, with the Διαχείριση group](../img/admin-menu.png)

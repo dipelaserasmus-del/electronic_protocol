@@ -144,14 +144,14 @@ While typing in *Τόπος έκδοσης*, *Αρχή έκδοσης*, *Παρ�
 
 ## Πρωτόκολλο → Προτεινόμενος φάκελος
 
-FS02 (owner, 2026-11-30). How the suggestion works, and the page *Διαχείριση → Προτεινόμενος φάκελος* where an
+FS02 (owner, 2026-11-30). How the suggestion works, and the page *Φάκελοι → Προτεινόμενος φάκελος* where an
 administrator runs the learning: [FOLDER-SUGGESTIONS.md](FOLDER-SUGGESTIONS.md).
 
 ### Προτεινόμενος φάκελος κατά την καταχώριση — `folderSuggestMode`
 - **Values:** empty (*Ανενεργό*, fresh installation), `rules` (*Μόνο από κανόνες*), `learn` (*Από κανόνες και από
   εκμάθηση*).
 - **Does:** with `learn`, a folder learned from the protocols is suggested (FS03 shows it under *Φάκελος* in the inbox
-  and the form; FS04 adds the rules, which come first). Learning itself runs only from *Διαχείριση → Προτεινόμενος
+  and the form; FS04 adds the rules, which come first). Learning itself runs only from *Φάκελοι → Προτεινόμενος
   φάκελος* or `php artisan folders:learn`, whatever this says.
 - **Who:** everyone who registers, from the next page on.
 

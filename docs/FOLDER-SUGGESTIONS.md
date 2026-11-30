@@ -19,7 +19,7 @@ the rules.
 
 ## For users
 
-**Administrators:** *Διαχείριση → Προτεινόμενος φάκελος* (`/folder-suggestions`) shows whether suggestions are on and
+**Administrators:** *Φάκελοι → Προτεινόμενος φάκελος* (`/folder-suggestions`) shows whether suggestions are on and
 what the last learning run did; *Εκμάθηση τώρα* learns from the protocols with a folder of the **last 360 days**
 (default), **all years**, or **from – to**, replacing what was learned. The settings are in *Ρυθμίσεις → Προτεινόμενος
 φάκελος* ([SETTINGS.md](SETTINGS.md)). Others: nothing yet (FS03).

@@ -88,6 +88,9 @@ final class Navigation
             ];
         }
         $groups['Φάκελοι'] = [['label' => 'Φάκελοι και διατήρηση', 'icon' => 'folder2', 'url' => url('/keep')]];
+        if (\App\Livewire\FolderSuggestions::allowed($user)) {   // FS02; owner, 2026-11-30: right under «Φάκελοι και διατήρηση»
+            $groups['Φάκελοι'][] = ['label' => 'Προτεινόμενος φάκελος', 'icon' => 'lightbulb', 'url' => url('/folder-suggestions')];
+        }
         if (\App\Services\Integrity\Checks::allowed($user)) {   // A01: administrators, assigners, writers
             $groups['Φάκελοι'][] = ['label' => 'Έλεγχοι πρωτοκόλλου', 'icon' => 'clipboard-check', 'url' => url('/checks')];
         }
@@ -101,7 +104,6 @@ final class Navigation
             $groups['Διαχείριση'] = [   // owner, 2026-11-20 (was «Διαχειριστής»)
                 ['label' => 'Χρήστες', 'icon' => 'people', 'url' => url('/users')],
                 ['label' => 'Ρυθμίσεις', 'icon' => 'sliders', 'url' => url('/settings')],
-                ['label' => 'Προτεινόμενος φάκελος', 'icon' => 'lightbulb', 'url' => url('/folder-suggestions')],   // FS02
                 ['label' => 'Backup', 'icon' => 'database-down', 'url' => url('/backups')],
                 ['label' => 'Εκκαθάριση', 'icon' => 'eraser', 'url' => url('/arxeio')],
                 ['label' => 'Κάδος', 'icon' => 'trash3', 'url' => url('/trash')],

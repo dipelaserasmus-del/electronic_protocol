@@ -13,7 +13,7 @@ administrator turns it on.
 
 ## Learning
 
-Open it from the user menu: *Διαχείριση* → *Προτεινόμενος φάκελος*. Only administrators see this page.
+Open it from the user menu: *Φάκελοι* → *Προτεινόμενος φάκελος*. Only administrators see this page.
 
 ![The page Προτεινόμενος φάκελος](../img/admin-folder-suggestions.png)
 
