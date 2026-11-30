@@ -230,7 +230,7 @@ tasks = [
   { id = "V02", title = "Versions report updated with the release versions", phase = "Z", batch = 10, size = "S", deps = ["Z03", "V01"], status = "done", pr = 182 },
   { id = "A07", title = "Checks: a table per protocol (tooltips, sorting, a new window)", phase = "Z", batch = 10, size = "S", deps = ["A06"], status = "done", pr = 191 },
   { id = "A08", title = "Checks table: a missing number is a row (Καταχώριση με το N); columns tinted, rows striped", phase = "Z", batch = 10, size = "S", deps = ["A07"], status = "done", pr = 192 },
-  { id = "A09", title = "Checks: «Χωρίς φάκελο», a table column for every check, collapsible boxes, 10 ημέρες, a spinner", phase = "Z", batch = 10, size = "S", deps = ["A08"], status = "done", pr = 0 },
+  { id = "A09", title = "Checks: «Χωρίς φάκελο», a table column for every check, collapsible boxes, 10 ημέρες, a spinner", phase = "Z", batch = 10, size = "S", deps = ["A08"], status = "done", pr = 193 },
 
 ]
 
