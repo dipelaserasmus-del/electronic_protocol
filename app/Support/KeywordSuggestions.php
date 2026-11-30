@@ -25,7 +25,7 @@ final class KeywordSuggestions
      * Common words that say nothing about the subject (folded: lower case, no accents, σ for ς): articles, pronouns,
      * prepositions, conjunctions, and the words of every official letter.
      */
-    private const COMMON = [
+    public const COMMON = [
         'αυτοσ', 'αυτη', 'αυτο', 'αυτοι', 'αυτεσ', 'αυτα', 'αυτου', 'αυτησ', 'αυτων', 'αυτον', 'αυτην', 'εκεινοσ',
         'οποιοσ', 'οποια', 'οποιο', 'οποιου', 'οποιασ', 'οποιων', 'οποιεσ', 'οποιοι', 'καθωσ', 'επειδη', 'ωστοσο',
         'σχετικα', 'σχετικο', 'σχετικη', 'σχετικεσ', 'σχετικων', 'σχετικοσ', 'σχετικου', 'σχετικησ', 'σχετικουσ',

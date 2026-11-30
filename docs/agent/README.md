@@ -33,6 +33,7 @@ batch summaries `docs/reports/BATCH-*.md`, the task log [`docs/plan/TASK-LOG.md`
 | Folders (codes, retention, automatic assignments, glossary, merges) | [FOLDERS.md](../FOLDERS.md) | `App\Livewire\FolderAdmin`, `App\Services\Folders\*` |
 | Related numbers (Σχετικοί αριθμοί in both protocols) | [RELATED-NUMBERS.md](../RELATED-NUMBERS.md) | `App\Services\Protocols\RelatedNumbers`, `App\Support\RelatedNumbers` |
 | Settings (Ρυθμίσεις and the `.env` values) | [SETTINGS.md](../SETTINGS.md) | `App\Support\SettingsCatalog`, `App\Livewire\SettingsPage`, `App\Models\Config` |
+| Folder suggestions (Προτεινόμενος φάκελος; Batch 11, in progress) | [FOLDER-SUGGESTIONS.md](../FOLDER-SUGGESTIONS.md) | `App\Services\Folders\Suggestions\*`, `folders:suggest-eval` |
 | Integrity checks (Έλεγχοι πρωτοκόλλου) | [CHECKS.md](../CHECKS.md) | `App\Services\Integrity\*`, `App\Livewire\IntegrityChecks` |
 | Audit log (Ιστορικό ενεργειών) | [AUDIT-LOG.md](../AUDIT-LOG.md) | `App\Services\Audit\*`, `App\Models\Concerns\Audited`, `App\Livewire\AuditHistory` |
 | Smaller parts without a guide | — | the notepad (`NotesController`, `resources/modern/notes.js`, `UserNote`), user preferences (`App\Support\UserPreferences`, `PreferencesController`), the log viewer (`App\Livewire\LogViewer`, `App\Services\Logs\*`), the layout and menus (`layouts/modern.blade.php`, `App\Support\Navigation`) |
