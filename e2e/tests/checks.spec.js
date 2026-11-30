@@ -3,6 +3,13 @@
 const { test, expect } = require('@playwright/test');
 const { login, evidence, fillProtocol, saveProtocol, setSetting } = require('./helpers');
 
+// A09: each check's box is closed on load; open it before clicking in it or taking its picture
+async function openCheck(page, key) {
+  const toggle = page.locator(`#check-${key} .checks-toggle`);
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+  await expect(page.locator(`#check-${key}-body`)).toHaveAttribute('class', 'collapse show');   // open, not «collapsing»
+}
+
 test('the checks page: a date range, the gaps with their neighbours (A01)', async ({ page }) => {
   await login(page, 'admin');
   await page.goto('/home/list');
@@ -18,6 +25,7 @@ test('the checks page: a date range, the gaps with their neighbours (A01)', asyn
   await expect(page.locator('#checks-from')).toHaveValue(`01/01/${year}`);
   const gaps = page.locator('#check-gaps');
   await expect(gaps).not.toHaveAttribute('data-count', '0');
+  await openCheck(page, 'gaps');
   await expect(page.locator('#checks-summary')).toContainText('ευρήμα');
   const first = gaps.locator('.checks-finding').first();
   await expect(first.locator('.checks-ref')).toContainText(`/${year}`);
@@ -60,6 +68,7 @@ test('a date out of order on the checks page and in the list\'s line (A03)', asy
     await expect(page).toHaveURL(/\/checks/);
 
     const dates = page.locator('#check-dates');
+    await openCheck(page, 'dates');
     await expect(dates.locator('h2, .card-header').first()).toContainText('Ημερομηνίες εκτός σειράς');
     const finding = dates.locator('.checks-finding').filter({ has: page.locator(`a[href$="/home/${id}"]`) });
     await expect(finding.locator('.checks-message')).toContainText('δεν ταιριάζει με τη σειρά των αριθμών');
@@ -101,7 +110,8 @@ test('the same incoming document registered twice (A05)', async ({ page }) => {
 
   await page.goto('/checks');
   const duplicates = page.locator('#check-duplicates');
-  await expect(duplicates.locator('h2')).toHaveText('Πιθανές διπλές καταχωρίσεις');
+  await expect(duplicates.locator('.checks-title')).toHaveText('Πιθανές διπλές καταχωρίσεις');
+  await openCheck(page, 'duplicates');
   const finding = duplicates.locator('.checks-finding').filter({ has: page.locator(`a[href$="/home/${ids[1]}"]`) });
   await expect(finding.locator('.checks-message')).toContainText(/^Μοιάζει με το \d+\/\d{4} \(\d\d\/\d\d\/\d{4}\): ίδιος αριθμός εισερχομένου\.$/);
   await evidence(page, 'a05-duplicates-card', { fullPage: true, clip: await duplicates.evaluate((el) => {
@@ -119,7 +129,8 @@ test('a protocol without an attachment, then with one (A06)', async ({ page }) =
 
   await page.goto('/checks');
   const missing = page.locator('#check-attachments');
-  await expect(missing.locator('h2')).toHaveText('Χωρίς συνημμένο');
+  await expect(missing.locator('.checks-title')).toHaveText('Χωρίς συνημμένο');
+  await openCheck(page, 'attachments');
   const finding = missing.locator('.checks-finding').filter({ has: page.locator(`a[href$="/home/${id}"]`) });
   await expect(finding.locator('.checks-message')).toHaveText('Δεν έχει συνημμένο αρχείο ούτε ΑΔΑ.');
   await evidence(page, 'a06-missing-card', { fullPage: true, clip: await missing.evaluate((el) => {
@@ -152,7 +163,8 @@ test('a pending protocol on the checks page (A04)', async ({ page }) => {
 
   await page.goto('/checks');
   const pending = page.locator('#check-pending');
-  await expect(pending.locator('h2')).toHaveText('Εκκρεμότητες');
+  await expect(pending.locator('.checks-title')).toHaveText('Εκκρεμότητες');
+  await openCheck(page, 'pending');
   const finding = pending.locator('.checks-finding').filter({ has: page.locator(`a[href$="/home/${id}"]`) });
   await expect(finding.locator('.checks-message')).toHaveText('Εκκρεμότητα στο θέμα.');
   await expect(finding.locator('.checks-subject')).toHaveText(thema);
@@ -193,6 +205,7 @@ test('the checks page\'s table: a row per protocol and per missing number, toolt
     await expect(table.locator('table')).toHaveClass(/table-striped/);
     await expect(table.locator('thead th')).toHaveText([
       'Αριθμός πρωτοκόλλου ▲', 'Ημ/νία', 'Θέμα', 'Κενά στην αρίθμηση', 'Ημερομηνίες εκτός σειράς', 'Πιθανές διπλές καταχωρίσεις',
+      'Χωρίς συνημμένο', 'Εκκρεμότητες', 'Χωρίς φάκελο',
     ]);
 
     // a check's heading explains it
@@ -250,4 +263,56 @@ test('the checks page\'s table: a row per protocol and per missing number, toolt
   } finally {
     await setSetting(page, 'protocolValidate', previous);
   }
+});
+
+test('the checks page: a quick range runs at once, the boxes open and close, «Χωρίς φάκελο» (A09)', async ({ page }) => {
+  await login(page, 'writer');
+  await page.goto('/home');
+  const thema = `A09 χωρίς φάκελο ${Date.now()}`;
+  await fillProtocol(page, { thema });   // no folder: on hold until its content arrives
+  await saveProtocol(page);
+  const id = page.url().match(/\/home\/(\d+)$/)[1];
+
+  await page.goto('/checks');
+  const table = page.locator('#checks-table');
+  await expect(page.locator('#checks-table-body')).toHaveClass(/\bshow\b/);   // the table open on load
+  for (const key of ['gaps', 'dates', 'duplicates', 'attachments', 'pending', 'nofolder']) {
+    await expect(page.locator(`#check-${key}-body`)).not.toHaveClass(/\bshow\b/);   // every box closed
+  }
+
+  // «10 ημέρες»: the checks run at once (no «Έλεγχος»); a spinner while they run
+  const today = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const ago = new Date(today); ago.setDate(today.getDate() - 9);
+  await page.route('**/livewire*/update', async (route) => { await new Promise((r) => setTimeout(r, 600)); await route.continue(); });
+  await page.locator('#checks-short').click();
+  await expect(page.locator('#checks-loading')).toBeVisible();
+  await expect(page.locator('#checks-loading')).toBeHidden();
+  await page.unroute('**/livewire*/update');
+  await expect(page.locator('#checks-from')).toHaveValue(`${pad(ago.getDate())}/${pad(ago.getMonth() + 1)}/${ago.getFullYear()}`);
+  await expect(page.locator('#checks-summary')).toContainText(`από ${pad(ago.getDate())}/${pad(ago.getMonth() + 1)}/${ago.getFullYear()}`);
+
+  // the new protocol: a row with ✓ in «Εκκρεμότητες» and «Χωρίς φάκελο», not in «Χωρίς συνημμένο» (on hold)
+  const row = table.locator(`tr.checks-row[data-id="${id}"]`);
+  await expect(row.locator('td[data-check="nofolder"] a.checks-mark')).toHaveCount(1);
+  await expect(row.locator('td[data-check="pending"] a.checks-mark')).toHaveCount(1);
+  await expect(row.locator('td[data-check="attachments"] a.checks-mark')).toHaveCount(0);
+
+  // its box: closed, opened by its heading; it stays open when the checks run again
+  const box = page.locator('#check-nofolder');
+  await expect(box.locator('.checks-title')).toHaveText('Χωρίς φάκελο');
+  await openCheck(page, 'nofolder');
+  const finding = box.locator('.checks-finding').filter({ has: page.locator(`a[href$="/home/${id}"]`) });
+  await expect(finding.locator('.checks-message')).toHaveText('Δεν έχει φάκελο.');
+  await page.locator('#checks-days').click();
+  await expect(page.locator('#checks-summary')).not.toContainText(`από ${pad(ago.getDate())}/`);
+  await expect(page.locator('#check-nofolder-body')).toHaveClass(/\bshow\b/);
+  await expect(finding).toBeVisible();
+  // and the table closes too
+  await page.locator('#checks-table .checks-toggle').click();
+  await expect(page.locator('#checks-table-body')).toHaveAttribute('class', 'collapse');   // closed, not «collapsing»
+  await page.locator('#checks-table .checks-toggle').click();
+  await expect(page.locator('#checks-table-body')).toHaveClass(/\bshow\b/);
+  await page.mouse.move(0, 0);
+  await evidence(page, 'a09-checks', { fullPage: true });
 });

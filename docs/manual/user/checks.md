@@ -5,7 +5,7 @@ This page explains the page *Έλεγχοι πρωτοκόλλου*: what each c
 ![The protocol checks](../img/user-checks.png)
 
 The checks look for what seems wrong in the protocols of a period: missing numbers, dates out of order, documents
-registered twice, protocols without a file, and pending protocols. **The page changes nothing by itself.** You open
+registered twice, protocols without a file, pending protocols, and protocols without a folder. **The page changes nothing by itself.** You open
 each protocol and correct it, or leave it as it is if it is right.
 
 Administrators, assigners and writers have this page. Readers do not. If the administrator limits the list, writers
@@ -16,17 +16,19 @@ see only findings about the protocols they may open.
 1. Press your name at the top right, then *Έλεγχοι πρωτοκόλλου*. You can also press *Έλεγχοι* in the yellow band of
    the list.
 2. The page checks the last 30 days.
-3. To check another period, set *Ημ/νία από* and *Ημ/νία έως* and press *Έλεγχος*. The button *30 ημέρες* sets the
-   last 30 days, and *Φέτος* the current year. At most three years at a time.
+3. To check another period, set *Ημ/νία από* and *Ημ/νία έως* and press *Έλεγχος*. The buttons *10 ημέρες*,
+   *30 ημέρες* and *Φέτος* set the period and check it at once: no need to press *Έλεγχος* after them. At most
+   three years at a time. While the checks run, *Έλεγχος σε εξέλιξη…* shows next to the buttons.
 
-A note at the top says how many findings there are. Below it, the table *Ανά πρωτόκολλο* lists each protocol with a
-date out of order or a possible duplicate, with a ✓ in the column of each problem, and each missing number in a row
-of its own (*Λείπει από την αρίθμηση*).
+A note at the top says how many findings there are. Below it, the table *Ανά πρωτόκολλο* lists each protocol that a
+check found something about, with a ✓ in the column of each check, and each missing number in a row of its own
+(*Λείπει από την αρίθμηση*).
 Hold the mouse over a column's heading for what that check means, and over a ✓ for what was found. Click the number
 or a ✓ to open the protocol in a new window. Click a heading to sort the table by it; click again for the other way.
 
- Each check has its own box with an explanation. A green
-*κανένα* means no findings; a yellow number means findings, listed one per line. Click the protocol number in a line
+Below the table, each check has its own box, closed when the page opens: its heading shows a green *κανένα* (no
+findings) or a yellow number. Click the heading to open it (the explanation and the findings, one per line) or to
+close it; the table closes the same way. Click the protocol number in a line
 to open the protocol.
 
 ## The checks
@@ -72,6 +74,12 @@ A protocol is not listed here when it has *Σχετικοί αριθμοί*, the
 Protocols on hold: with the word «εκκρεμότητα» in the subject, or without a folder. Each line says which. This is a
 reminder, not a mistake. When the content arrives, complete the protocol: choose its folder, correct the subject, add
 the file.
+
+### Χωρίς φάκελο (without a folder)
+
+Protocols without a folder, except the «ΕΛΕΥΘΕΡΟ» placeholder. They wait for their content: when it arrives, choose
+the folder. Like *Εκκρεμότητες*, this is a reminder and the yellow band of the list does not count it. A protocol
+without a folder appears in both.
 
 ## The yellow band in the list
 

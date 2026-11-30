@@ -31,10 +31,14 @@ final class Checks
         Rules\DuplicateRule::class,
         Rules\MissingAttachmentRule::class,
         Rules\PendingRule::class,
+        Rules\NoFolderRule::class,   // A09
     ];
 
-    /** A07: the checks the page's table has a column for, in its order */
-    public const TABLE = ['gaps', 'dates', 'duplicates'];
+    /** A07: the checks the page's table has a column for, in its order (A09: all of them) */
+    public const TABLE = ['gaps', 'dates', 'duplicates', 'attachments', 'pending', 'nofolder'];
+
+    /** A09: the page's shortest quick range («10 ημέρες») */
+    public const SHORT_DAYS = 10;
 
     /** @param  list<class-string<Rule>>  $classes  the rules to run (tests give their own) */
     public function __construct(private readonly array $classes = self::RULES) {}
@@ -50,12 +54,12 @@ final class Checks
         return array_map(fn (string $class) => app($class), $this->classes);
     }
 
-    /** [from, to] of the default range: the last DEFAULT_DAYS days, today included */
-    public static function defaultRange(?CarbonImmutable $today = null): array
+    /** [from, to] of the default range: the last DEFAULT_DAYS days (or $days), today included */
+    public static function defaultRange(?CarbonImmutable $today = null, int $days = self::DEFAULT_DAYS): array
     {
         $today ??= CarbonImmutable::today();
 
-        return [$today->subDays(self::DEFAULT_DAYS - 1), $today];
+        return [$today->subDays($days - 1), $today];
     }
 
     /**
