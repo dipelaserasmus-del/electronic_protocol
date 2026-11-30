@@ -4,7 +4,7 @@ Read this first when (re)starting work, after [`CLAUDE.md`](../../CLAUDE.md); th
 [`docs/agent/README.md`](../agent/README.md) (architecture, conventions, pitfalls, the guide of each area). Update this
 file in every task's PR: the current state, the open items, a row in the [task log](TASK-LOG.md).
 
-## Current state — 2026-11-30 13:52 (Batches 1–10 complete; Batch 11 «Προτεινόμενος φάκελος» started: FS01 done; R3l in progress; times are Greek time)
+## Current state — 2026-11-30 13:52 (Batches 1–10 complete; Batch 11 «Προτεινόμενος φάκελος» started: FS01 done; R3l done (#196); times are Greek time)
 
 - **The plan is done.** The application is rebuilt (Livewire + Bootstrap 5 on Laravel 13, PHP 8.5, MySQL 8.4), the old
   code is gone, the security review is closed, the versions report is at the release
