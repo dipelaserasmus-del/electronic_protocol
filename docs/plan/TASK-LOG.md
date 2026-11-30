@@ -1,6 +1,6 @@
 # Task log and the history of the state
 
-Last update: 2026-11-29 01:06 (K01: moved here from HANDOFF.md, which keeps only the current state)
+Last update: 2026-11-30 08:24 (K01: moved here from HANDOFF.md, which keeps only the current state)
 
 What was done, newest first: the task log (one row per merged PR), then the notes on the state written after each task
 and batch, as they were at the time. For the current state read [HANDOFF.md](HANDOFF.md); for the «why» of a task
@@ -9,6 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-11-30 08:24 | BATCH-10 summary | #188 | summary refreshed: K01, what is left for the owner to verify, what is next; 163 remote + 150 local merged task branches deleted (each checked) |
 | 2026-11-29 01:06 | K01 | #187 | knowledge base for agents: docs/agent/ (start here, architecture, conventions, pitfalls); guides for protocols, inbox, list and search, files, users and access; HANDOFF short, history in TASK-LOG.md |
 | 2026-11-29 00:42 | Z04 | #186 | the manual: user, admin, sysops (37 pages, 24 pictures); BATCH-10 summary; the plan complete |
 | 2026-11-28 22:31 | R2w | #185 | one yellow band in the list: checks count small, left of «Έλεγχοι»; «ΚΕΝΟ» sentence removed |

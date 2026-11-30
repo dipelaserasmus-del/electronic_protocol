@@ -1,6 +1,8 @@
-# Batch 10 — checks, history, the old code removed, security, release (2026-11-28/29)
+# Batch 10 — checks, history, the old code removed, security, release (2026-11-28/30)
 
-The last batch of the plan: 21 tasks, all merged to `master`, each only after every CI job was green (unit tests on
+Last update: 2026-11-30 08:24 (K01 added; the old branches deleted; what is left for you, and what is next)
+
+The last batch of the plan: 22 tasks, all merged to `master`, each only after every CI job was green (unit tests on
 PHP 8.4 and 8.5, the full browser suite on the Docker stack, image builds, security audit) and the automated review
 had been checked; review findings were fixed with tests and answered. Milestone M1 recorded the state before it
 ([MILESTONES.md](../plan/MILESTONES.md)).
@@ -47,12 +49,49 @@ limits, a final review with 11 fixes), the **versions report at the release**, t
 | P01 | The guide for the move ([docs/DEPLOYMENT.md](../DEPLOYMENT.md)); review fixes | [#183](https://github.com/dipelaserasmus-del/electronic_protocol/pull/183), [#184](https://github.com/dipelaserasmus-del/electronic_protocol/pull/184) | [P01](P01.md) |
 | Z04 | The manual: user, administrator, system operator ([docs/manual/](../manual/README.md)) | [#186](https://github.com/dipelaserasmus-del/electronic_protocol/pull/186) | [Z04](Z04.md) |
 | B03d | Closed: the date reset was not seen again (your decision) | [#169](https://github.com/dipelaserasmus-del/electronic_protocol/pull/169) | — |
+| K01 | Knowledge base for a developer or an AI agent who continues the work ([docs/agent/](../agent/README.md)): five new feature guides; HANDOFF short again, the history in [TASK-LOG.md](../plan/TASK-LOG.md); a timing flaw in one browser test fixed | [#187](https://github.com/dipelaserasmus-del/electronic_protocol/pull/187) | [K01](K01.md) |
 | M1 | Milestone before the batch | [#167](https://github.com/dipelaserasmus-del/electronic_protocol/pull/167) | [MILESTONES](../plan/MILESTONES.md) |
 
-### What is left
+### Housekeeping (2026-11-30, your go-ahead)
 
-- **The move** (your timing): [docs/DEPLOYMENT.md](../DEPLOYMENT.md), with a rehearsal on port 8090 first.
-- **The manual in Greek**, once you have read the English edition and asked for changes.
-- Your try-it steps in [OWNER-TODO.md](../../OWNER-TODO.md) (118–126).
-- Optional, each your decision: Guzzle 8, Vite 8, Node 24/26, removing the old PDF stamping fallback, Laravel 14 when
-  it comes (2027).
+The 163 merged `task/*` branches on GitHub and the 150 on this computer are deleted. Each was checked first: its last
+commit is in `master`, or is exactly what its merged PR contained (two old local branches held extra commits; both
+were found in `master` under later PRs). The four other branches on GitHub (`claude/*` ×3, `dev/environment`) are not
+task branches and were left alone.
+
+## What is left for you to verify
+
+In order of importance. Report by number (`118 ok`, `121: …`) as in [OWNER-TODO.md](../../OWNER-TODO.md).
+
+**Before anything else, on your real copy (8081):** `./dev.sh real artisan migrate --force`. It has not had this
+week's database changes (the checks, the history), so those pages would fail there.
+
+1. **Batch 10's own steps, 118–126** (OWNER-TODO, *Batch 10*):
+   - 118–122 *Έλεγχοι πρωτοκόλλου*: the five checks, best tried on your real copy with *Φέτος*. Tell me if *Χωρίς
+     συνημμένο* (122) finds many protocols that are expected to have no file (paper only): then the list's line stops
+     counting them.
+   - 123 *Ιστορικό ενεργειών*; 124 the new sign-in page; 125 the one yellow band in the list.
+   - 126 **the manual** ([docs/manual/](../manual/README.md)): what is wrong, missing or unclear, and whether its form
+     suits you. The Greek translation waits for this.
+2. **Before the move** (these decide whether it goes smoothly):
+   - read [DEPLOYMENT.md](../DEPLOYMENT.md) once and tell me what differs on your server;
+   - *Χρήστες*: everyone who still works with the protocol is *Ενεργός* (inactive users can no longer sign in;
+     question 2);
+   - the rehearsal on port 8090, next to the old version, when it suits you.
+3. **Open questions 1–5** in OWNER-TODO: only 5 (Word / Excel preview) needs a decision; 1–4 are things to confirm.
+4. **The older try-it steps, 1–117**: optional, at your pace. Many are covered by the manual now; the ones worth
+   doing on your real copy say so.
+
+## What is next
+
+The plan is complete; what follows depends on you:
+
+1. **Your answers to the steps above**: I fix whatever you find, each as a small task with its own PR, as before.
+2. **The manual in Greek**, once, after you have read the English edition.
+3. **The move**: the rehearsal on 8090 first, then the switch on a day of your choosing; I can go through
+   [DEPLOYMENT.md](../DEPLOYMENT.md) with you step by step.
+4. **Small follow-ups I noticed** (none affects you; say if you want them done before the move): settings in
+   `.env.example` that the application does not read, a wider check that every page asks for the right role, the
+   print page checking the role itself.
+5. **Optional upgrades**, each your call: Guzzle 8, Vite 8, Node 24/26, removing the old PDF stamping fallback,
+   Laravel 14 when it comes (2027).
