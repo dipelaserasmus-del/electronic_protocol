@@ -15,9 +15,9 @@ Open it from the user menu: *Φάκελοι* → *Έλεγχοι πρωτοκό�
   Missing numbers are shown to everyone who has the page, as in the list.
 - As an administrator, you see every finding.
 
-The table *Ανά πρωτόκολλο* at the top gathers, one row per protocol, what three checks found (missing numbers next
-to it, a date out of order, a possible duplicate), with tooltips on the headings and on each ✓; it sorts by any
-column, and opens a protocol in a new window. The boxes of every check follow it.
+The table *Ανά πρωτόκολλο* at the top gathers what three checks found: a row per protocol with a date out of order
+or a possible duplicate, and a row per missing number, with *Καταχώριση με το N* when you may choose the number.
+Tooltips on the headings and on each ✓; it sorts by any column, and opens a protocol in a new window. The boxes of every check follow it.
 
 The page only reads. **It never changes anything by itself.** Each finding links to its protocol. You open the
 protocol and correct it, or you leave it as it is if it is right.

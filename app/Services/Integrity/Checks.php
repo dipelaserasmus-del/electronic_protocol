@@ -74,25 +74,27 @@ final class Checks
     }
 
     /**
-     * A07: the page's table, one row per protocol that a TABLE check found something about (a gap marks the protocols
-     * on either side of it), ordered by year and number. 'marks' holds the messages of each check, by key.
+     * A07: the page's table, one row per protocol that a TABLE check found something about, and (A08) one row per run
+     * of missing numbers (no protocol: 'id' null, 'gap' the run: year, from, to; 'date' the date of a protocol next to
+     * it, for sorting), ordered by year and number. 'marks' holds the messages of each check, by key.
      *
      * @param  array<string, array{rule: Rule, findings: list<Finding>}>  $results  what run() returned
-     * @return list<array{id: int, ref: string, etos: int, num: int, date: ?CarbonImmutable, subject: ?string, marks: array<string, list<string>>}>
+     * @return list<array{id: ?int, ref: string, etos: int, num: int, date: ?CarbonImmutable, subject: ?string, gap: ?array, marks: array<string, list<string>>}>
      */
     public static function byProtocol(array $results): array
     {
         $rows = [];
         foreach (self::TABLE as $key) {
-            foreach ($results[$key]['findings'] ?? [] as $finding) {
-                foreach ($finding->protocolId !== null ? [$finding] : ($finding->meta['around'] ?? []) as $f) {
-                    [$num, $etos] = array_map('intval', explode('/', $f->ref) + [1 => 0]);
-                    $rows[$f->protocolId] ??= ['id' => $f->protocolId, 'ref' => $f->ref, 'etos' => $etos, 'num' => $num,
-                        'date' => $f->date, 'subject' => $f->subject, 'marks' => []];
-                    $rows[$f->protocolId]['marks'][$key][] = $f->message;
-                }
+            foreach ($results[$key]['findings'] ?? [] as $f) {
+                $gap = $f->protocolId === null ? $f->meta : null;
+                [$num, $etos] = $gap ? [(int) $gap['from'], (int) $gap['year']] : array_map('intval', explode('/', $f->ref) + [1 => 0]);
+                $id = $gap ? "gap-{$etos}-{$num}" : $f->protocolId;
+                $rows[$id] ??= ['id' => $f->protocolId, 'ref' => $f->ref, 'etos' => $etos, 'num' => $num,
+                    'date' => $f->date, 'subject' => $gap ? null : $f->subject, 'gap' => $gap, 'marks' => []];
+                $rows[$id]['marks'][$key][] = $f->message;
             }
         }
+        $rows = array_values($rows);
         usort($rows, fn ($a, $b) => [$a['etos'], $a['num']] <=> [$b['etos'], $b['num']]);
 
         return $rows;

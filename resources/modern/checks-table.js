@@ -34,6 +34,15 @@ function checksTable() {
     };
 }
 
-const register = () => window.Alpine.data('checksTable', checksTable);
+// A08: a heading's or a mark's tooltip; disposed of when Livewire replaces the table (an open one would stay on the page)
+function checksTip() {
+    return {
+        // not kept in the component's data: Alpine would wrap it in a proxy, and dispose() fails on a proxied element
+        init() { window.bootstrap.Tooltip.getOrCreateInstance(this.$el, { placement: 'top', customClass: 'checks-tooltip' }); },
+        destroy() { window.bootstrap.Tooltip.getInstance(this.$el)?.dispose(); },
+    };
+}
+
+const register = () => { window.Alpine.data('checksTable', checksTable); window.Alpine.data('checksTip', checksTip); };
 if (window.Alpine) register();
 document.addEventListener('alpine:init', register);
