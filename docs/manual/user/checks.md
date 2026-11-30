@@ -71,20 +71,18 @@ A protocol is not listed here when it has *Σχετικοί αριθμοί*, the
 
 ### Εκκρεμότητες (pending)
 
-Protocols on hold: with the word «εκκρεμότητα» in the subject, or without a folder. Each line says which. This is a
-reminder, not a mistake. When the content arrives, complete the protocol: choose its folder, correct the subject, add
-the file.
+Protocols on hold: with the word «εκκρεμότητα» in the subject. This is a reminder, not a mistake. When the content
+arrives, complete the protocol: correct the subject, add the file. Protocols without a folder are in *Χωρίς φάκελο*.
 
 ### Χωρίς φάκελο (without a folder)
 
 Protocols without a folder, except the «ΕΛΕΥΘΕΡΟ» placeholder. They wait for their content: when it arrives, choose
-the folder. Like *Εκκρεμότητες*, this is a reminder and the yellow band of the list does not count it. A protocol
-without a folder appears in both.
+the folder. Like *Εκκρεμότητες*, this is a reminder and the yellow band of the list does not count it.
 
 ## The yellow band in the list
 
 The list of protocols shows a yellow band when there are missing numbers, or findings in the last 30 days. The
-findings of *Εκκρεμότητες* are not counted there. See [The list of protocols](the-list.md).
+findings of *Εκκρεμότητες* and *Χωρίς φάκελο* are not counted there. See [The list of protocols](the-list.md).
 
 ## See also
 - [The list of protocols](the-list.md)
