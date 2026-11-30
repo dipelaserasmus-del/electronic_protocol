@@ -19,7 +19,7 @@ new value**.
 | Protocols | created (with every field written), changed (only the fields that changed), moved to the trash, restored (with the old number, if it got a new one), deleted for good |
 | Attachments | added, changed (for example renamed, or the place of the stamp), moved to the trash, restored, deleted for good, **downloaded** (and whether with the stamp) |
 | Assignments of a protocol (Διεκπεραίωση / Ενημέρωση) | added, changed, removed |
-| Folders and their automatic assignments | created, changed, deleted; a merge of two folders as one entry |
+| Folders and their automatic assignments | created, changed, deleted; a merge of two folders as one entry; a learning run of the [suggested folder](folder-suggestions.md) |
 | Users | created, changed, deleted. **Passwords are never recorded**: the entry only says that the password changed (`***`). |
 | Settings (*Ρυθμίσεις* and the stamp's design) | the setting, its old and its new value |
 | Sign-in | signed in, signed out, failed sign-in (the username typed, never the password) |

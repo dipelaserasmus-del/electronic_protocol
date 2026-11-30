@@ -26,6 +26,55 @@ final class FolderModel
 
     private int $total = 0;
 
+    /** FS02: the size of the whole vocabulary when only some words were loaded from the stored model */
+    private ?int $vocabulary = null;
+
+    /**
+     * FS02: a model from the stored rows: the counts of the words needed (not all of them), every folder's totals, and
+     * the number of words of the whole model.
+     *
+     * @param array<string, array<string, int>> $counts word => folder => protocols
+     * @param array<string, array{docs: int, words: int}> $folders
+     */
+    public static function fromStored(array $counts, array $folders, int $vocabulary): self
+    {
+        $m = new self;
+        $m->counts = $counts;
+        foreach ($folders as $folder => $f) {
+            $m->docs[(string) $folder] = (int) $f['docs'];
+            $m->words[(string) $folder] = (int) $f['words'];
+        }
+        $m->total = array_sum($m->docs);
+        $m->vocabulary = $vocabulary;
+
+        return $m;
+    }
+
+    /**
+     * FS02: the rows to store: every (word, folder, protocols).
+     *
+     * @return \Generator<array{feature: string, folder: string, n: int}>
+     */
+    public function rows(): \Generator
+    {
+        foreach ($this->counts as $feature => $folders) {
+            foreach ($folders as $folder => $n) {
+                yield ['feature' => (string) $feature, 'folder' => (string) $folder, 'n' => $n];
+            }
+        }
+    }
+
+    /** @return array<string, array{docs: int, words: int}> FS02: every folder's totals, to store */
+    public function folders(): array
+    {
+        $out = [];
+        foreach ($this->docs as $folder => $n) {
+            $out[(string) $folder] = ['docs' => $n, 'words' => $this->words[$folder] ?? 0];
+        }
+
+        return $out;
+    }
+
     /** @param list<string> $features */
     public function learn(string $folder, array $features): void
     {
@@ -66,7 +115,7 @@ final class FolderModel
         if ($this->total === 0 || $known === []) {
             return null;
         }
-        $vocabulary = count($this->counts);
+        $vocabulary = $this->vocabulary ?? count($this->counts);
         $scores = [];
         foreach ($this->docs as $folder => $n) {
             $denominator = log($this->words[$folder] + self::ALPHA * $vocabulary);

@@ -101,6 +101,7 @@ final class Navigation
             $groups['Διαχείριση'] = [   // owner, 2026-11-20 (was «Διαχειριστής»)
                 ['label' => 'Χρήστες', 'icon' => 'people', 'url' => url('/users')],
                 ['label' => 'Ρυθμίσεις', 'icon' => 'sliders', 'url' => url('/settings')],
+                ['label' => 'Προτεινόμενος φάκελος', 'icon' => 'lightbulb', 'url' => url('/folder-suggestions')],   // FS02
                 ['label' => 'Backup', 'icon' => 'database-down', 'url' => url('/backups')],
                 ['label' => 'Εκκαθάριση', 'icon' => 'eraser', 'url' => url('/arxeio')],
                 ['label' => 'Κάδος', 'icon' => 'trash3', 'url' => url('/trash')],

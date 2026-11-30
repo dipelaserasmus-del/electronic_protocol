@@ -128,12 +128,13 @@ class SettingsPageTest extends FeatureTestCase
      */
     public function test_sections_follow_the_owners_plan(): void
     {
-        $this->assertSame(['office', 'numbering', 'display', 'registration', 'rights', 'files', 'trash', 'mailbox', 'inbox', 'notifications'],
+        // FS02 (owner, 2026-11-30): «Προτεινόμενος φάκελος» added after «Καταχώριση»
+        $this->assertSame(['office', 'numbering', 'display', 'registration', 'suggestions', 'rights', 'files', 'trash', 'mailbox', 'inbox', 'notifications'],
             array_keys(SettingsCatalog::SECTIONS));
-        $this->assertSame([null, 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Αρχεία', 'Αρχεία', 'E-mail', 'E-mail', 'E-mail'],
+        $this->assertSame([null, 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Αρχεία', 'Αρχεία', 'E-mail', 'E-mail', 'E-mail'],
             array_column(SettingsCatalog::SECTIONS, 0));
         foreach (['allowUserChangeKeepSelect' => 'rights', 'saveEmailAs' => 'files', 'sendEmailOnDiekperaiosiChange' => 'notifications',
-            'alwaysSendReceitForEmails' => 'notifications', 'daysToCheckEmailBack' => 'inbox', 'titleColor' => 'office'] as $key => $section) {
+            'alwaysSendReceitForEmails' => 'notifications', 'daysToCheckEmailBack' => 'inbox', 'titleColor' => 'office', 'folderSuggestMode' => 'suggestions'] as $key => $section) {
             $this->assertSame($section, SettingsCatalog::sectionOf($key), $key);
         }
         $this->assertSame(['minutesRefreshInterval', 'showRowsInPage', 'maxRowsInFindPage'], SettingsCatalog::SECTIONS['display'][4]);

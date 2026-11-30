@@ -26,7 +26,7 @@ They are described in the [system operator's manual](../sysops/index.md).
 2. The left column of the menu has three groups:
    - *Εκτύπωση*: *Εκτύπωση πρωτοκόλλου* and *Εκτύπωση συνημμένων* (see the user manual).
    - *Φάκελοι*: *Φάκελοι και διατήρηση*, *Έλεγχοι πρωτοκόλλου* and *Σφραγίδα αρχείων*.
-   - *Διαχείριση*: *Χρήστες*, *Ρυθμίσεις*, *Backup*, *Εκκαθάριση*, *Κάδος*, *Αρχεία καταγραφής* and
+   - *Διαχείριση*: *Χρήστες*, *Ρυθμίσεις*, *Προτεινόμενος φάκελος*, *Backup*, *Εκκαθάριση*, *Κάδος*, *Αρχεία καταγραφής* and
      *Ιστορικό ενεργειών*.
 3. Click the page that you want.
 
@@ -49,6 +49,7 @@ but they cannot change it.
 10. [Log files](logs.md): read the application's log when something goes wrong.
 11. [Inbox and e-mail](inbox-and-mail.md): the mail account of the Inbox, who registers e-mails, receipts and
     notifications.
+12. [Suggested folder](folder-suggestions.md): learn from the registered protocols which folder to suggest.
 
 ## The first days after installation
 

@@ -237,7 +237,7 @@ tasks = [
 
   # owner, 2026-11-30: suggested folder when registering (rules + learning), optional, learning only on request
   { id = "FS01", title = "Folder suggestions: the learning model and folders:suggest-eval (accuracy, timings on the real copy)", phase = "E", batch = 11, size = "S", deps = ["A10"], status = "done", pr = 195 },
-  { id = "FS02", title = "Folder suggestions: stored model, folders:learn (360 days / all / range) on request, settings, admin status", phase = "E", batch = 11, size = "M", deps = ["FS01"], status = "todo" },
+  { id = "FS02", title = "Folder suggestions: stored model, folders:learn (360 days / all / range) on request, settings, admin status", phase = "E", batch = 11, size = "M", deps = ["FS01"], status = "done", pr = 0 },
   { id = "FS03", title = "Folder suggestions: one suggestion under Φάκελος in the inbox and the form; choices counted", phase = "E", batch = 11, size = "M", deps = ["FS02"], status = "todo" },
   { id = "FS04", title = "Folder suggestions: administrators' rules (if this then that, regular expressions), «Δοκιμή»", phase = "E", batch = 11, size = "M", deps = ["FS03"], status = "todo" },
 ]

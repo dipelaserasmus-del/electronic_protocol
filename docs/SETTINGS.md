@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-11-28 12:15 (X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-11-30 14:05 (FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -141,6 +141,30 @@ While typing in *Τόπος έκδοσης*, *Αρχή έκδοσης*, *Παρ�
 - **Values:** empty or 1–1000; empty = 50.
 - **Does:** each field offers its *N* most used values. (Before R6m the code raised any value below 50 to 50, so the
   old stored 10 showed 50: hence the default 50.)
+
+## Πρωτόκολλο → Προτεινόμενος φάκελος
+
+FS02 (owner, 2026-11-30). How the suggestion works, and the page *Διαχείριση → Προτεινόμενος φάκελος* where an
+administrator runs the learning: [FOLDER-SUGGESTIONS.md](FOLDER-SUGGESTIONS.md).
+
+### Προτεινόμενος φάκελος κατά την καταχώριση — `folderSuggestMode`
+- **Values:** empty (*Ανενεργό*, fresh installation), `rules` (*Μόνο από κανόνες*), `learn` (*Από κανόνες και από
+  εκμάθηση*).
+- **Does:** with `learn`, a folder learned from the protocols is suggested (FS03 shows it under *Φάκελος* in the inbox
+  and the form; FS04 adds the rules, which come first). Learning itself runs only from *Διαχείριση → Προτεινόμενος
+  φάκελος* or `php artisan folders:learn`, whatever this says.
+- **Who:** everyone who registers, from the next page on.
+
+### Ελάχιστη βεβαιότητα της εκμάθησης (%) — `folderSuggestMinConfidence`
+- **Values:** empty or 0–100; empty = 70.
+- **Does:** a learned suggestion is shown only when the model gives it at least this probability. Higher: fewer
+  suggestions, more often right. The percentage is never shown to users (owner, 2026-11-30: the model is over-confident).
+
+### Εκμάθηση σε κάθε καταχώριση — `folderSuggestLearnOnSave`
+- **Values:** switch, off by default (owner, 2026-11-30).
+- **Does:** on, and with `folderSuggestMode` = `learn` and a learning run done, every **new** protocol with a folder
+  adds its words to the stored model when it is saved (a few milliseconds; a failure is only logged, the save stands).
+  Edits, folder changes and deletions are not followed: the next *Εκμάθηση τώρα* replaces everything.
 
 ## Πρωτόκολλο → Δικαιώματα
 

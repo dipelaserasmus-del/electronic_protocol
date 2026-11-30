@@ -20,6 +20,7 @@ class LivewireAccessTest extends FeatureTestCase
         Livewire\AuditHistory::class => ['assigner', 'writer', 'reader'],
         Livewire\BackupPage::class => ['assigner', 'writer', 'reader'],
         Livewire\LogViewer::class => ['assigner', 'writer', 'reader'],
+        Livewire\FolderSuggestions::class => ['assigner', 'writer', 'reader'],   // FS02
         Livewire\SettingsPage::class => ['assigner', 'writer', 'reader'],
         Livewire\UserAdmin::class => ['assigner', 'writer', 'reader'],
         Livewire\IntegrityChecks::class => ['reader'],
