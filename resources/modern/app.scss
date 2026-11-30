@@ -335,6 +335,12 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 .checks-tooltip { --bs-tooltip-max-width: 26rem; }
 .checks-tooltip .tooltip-inner { white-space: pre-line; text-align: left; }
 #checks-table .checks-mark { font-size: 1.1rem; line-height: 1; }
+/* A08: each check's column its own tint (under the striping and hover, which Bootstrap lays over --bs-table-bg) */
+#checks-table .checks-col-gaps { --bs-table-bg: var(--bs-warning-bg-subtle); }
+#checks-table .checks-col-dates { --bs-table-bg: var(--bs-info-bg-subtle); }
+#checks-table .checks-col-duplicates { --bs-table-bg: var(--bs-danger-bg-subtle); }
+/* A08: the findings of each check's box striped like the table */
+.checks-rule .checks-finding:nth-child(even) { background-color: var(--bs-tertiary-bg); }
 .protocol-table .protocol-row.row-open .more-files { display: none; }
 .protocol-table .protocol-row.row-open > td { vertical-align: top; }
 .attachment-name > a { min-width: 0; max-width: 100%; }

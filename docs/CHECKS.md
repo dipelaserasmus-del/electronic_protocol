@@ -1,6 +1,6 @@
 # Έλεγχοι πρωτοκόλλου (integrity checks)
 
-Last update: 2026-11-30 08:55 (A07: the table per protocol; R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
+Last update: 2026-11-30 09:46 (A08: a missing number is a row of the table, columns tinted, rows striped; A07: the table per protocol; R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
 
 **Έλεγχοι πρωτοκόλλου** (user menu → *Έλεγχοι πρωτοκόλλου*, address `/checks`) shows what looks wrong in the protocol
 book for a range of protocol dates, by default the **last 30 days**. It only reads: nothing is changed on its own. Each
@@ -22,7 +22,9 @@ check can be bookmarked.
 
 **The table *Ανά πρωτόκολλο*** (A07, owner 2026-11-30), above the checks' boxes: one row per protocol that *Κενά
 στην αρίθμηση*, *Ημερομηνίες εκτός σειράς* or *Πιθανές διπλές καταχωρίσεις* found something about, with its number,
-date and subject and a ✓ in the column of each check. A missing number marks the protocols on either side of it. A
+date and subject and a ✓ in the column of each check. A missing number (or run of numbers) is a row of its own
+(A08), *Λείπει από την αρίθμηση*, with *Καταχώριση με το N* in its column when you may choose the number (as in the
+box below; a ✓ otherwise). Each check's column has its own tint and the rows are striped, as the lines of each box. A
 check's heading explains the check when the mouse is over it; a ✓ shows what was found (the same text as in the
 check's box). The number and each ✓ open the protocol in a new window. A click on a heading sorts the table by it
 (again: the other way); the checks' columns put the marked rows first. The table appears only when one of the three
@@ -73,8 +75,8 @@ looks at the range you choose.
 2. Add it to `Checks::RULES` in the page's order.
 3. Return `Finding::about($protocol, $message)` for a finding about one protocol, so the engine can hide it from users
    who may not see that protocol.
-4. For a column in the table *Ανά πρωτόκολλο*: its key in `Checks::TABLE` (a finding needs a `protocolId`, or
-   `meta['around']` as the gaps).
+4. For a column in the table *Ανά πρωτόκολλο*: its key in `Checks::TABLE` (a finding needs a `protocolId`; one
+   without becomes a row of its own, as the gaps) and a tint in `app.scss` (`.checks-col-<key>`).
 5. Tests in `IntegrityChecksTest` (or the rule's own test), a row in the table above, a step in `OWNER-TODO.md`.
 
 ### The rules the code keeps (tests check them)
@@ -83,10 +85,10 @@ looks at the range you choose.
 - A finding with a `protocolId` is shown only if `Gate::allows('view', $protocol)` when the list is limited
   (`ProtocolPolicy::isLimited`); findings without one (gaps) are shown to all allowed users.
 - The list's line counts only `inList()` rules over `Checks::defaultRange()`; the gaps are not counted twice.
-- `Checks::byProtocol()` (A07): rows only from the `TABLE` rules' findings, one per protocol id, ordered by year and
-  number; a gap's finding has no protocol, so it marks the findings in its `meta['around']`: `NumberGapRule` puts
-  there a `Finding::about()` each protocol on either side **that the viewer may open** (the gap itself stays visible to
-  all, as before). Its message starts with the missing numbers (`88/2026: Λείπει …`).
+- `Checks::byProtocol()` (A07, A08): rows only from the `TABLE` rules' findings, one per protocol id, ordered by year
+  and number; a gap's finding has no protocol, so it is a row of its own (`id` null, `gap` = the run, sorted by its
+  first number and by the date of a protocol next to it), shown to everyone who has the page, as the gaps' box.
+  *Καταχώριση με το N*: the same condition as the box (`userMayChooseNumber()`, the run in the form's year).
 - The table is sorted in the browser (no new run of the checks per click); its `wire:key` changes on every render, so
   Livewire replaces it and the order starts again from the number.
 - The range: both dates valid, from ≤ to, at most `Checks::MAX_DAYS`.

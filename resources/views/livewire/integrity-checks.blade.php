@@ -34,7 +34,9 @@
         {{-- A07 (owner, 2026-11-30): the protocols the first three checks found something about, one row each, sorted in
              the browser (resources/modern/checks-table.js); a heading's tooltip explains its check, a mark's tooltip
              says what was found; the number and the marks open the protocol in a new window. A new key on every
-             render: Livewire replaces the table, and its order starts again from the number. --}}
+             render: Livewire replaces the table, and its order starts again from the number.
+             A08 (owner, 2026-11-30): a missing number is a row of its own, with «Καταχώριση με το N» as in the box below;
+             each check's column its own tint, the rows striped. --}}
         @if ($table)
             @php
                 $tableRules = array_map(fn ($k) => $results[$k]['rule'], array_combine(\App\Services\Integrity\Checks::TABLE, \App\Services\Integrity\Checks::TABLE));
@@ -46,7 +48,7 @@
                     <span class="badge text-bg-warning rounded-pill">{{ count($table) }}</span>
                 </div>
                 <div class="table-responsive">
-                    <table class="table table-sm table-hover align-middle mb-0 small">
+                    <table class="table table-sm table-striped table-hover align-middle mb-0 small">
                         <thead>
                             <tr>
                                 @foreach (['num' => 'Αριθμός πρωτοκόλλου', 'date' => 'Ημ/νία', 'subject' => 'Θέμα'] as $col => $label)
@@ -55,7 +57,7 @@
                                     </th>
                                 @endforeach
                                 @foreach ($tableRules as $key => $rule)
-                                    <th scope="col" class="text-center" :aria-sort="ariaSort('{{ $key }}')">
+                                    <th scope="col" class="text-center checks-col-{{ $key }}" :aria-sort="ariaSort('{{ $key }}')">
                                         <button type="button" class="btn btn-link btn-sm p-0 text-reset fw-semibold text-decoration-none" data-sort="{{ $key }}" @click="sort('{{ $key }}')"
                                                 title="{{ $rule->explanation() }}" {!! $tip !!}>{{ $rule->title() }}<span x-text="arrow('{{ $key }}')"></span></button>
                                     </th>
@@ -64,16 +66,31 @@
                         </thead>
                         <tbody x-ref="body">
                             @foreach ($table as $row)
-                                @php $href = url('/home/'.$row['id']); @endphp
-                                <tr class="checks-row" data-id="{{ $row['id'] }}" data-num="{{ $row['etos'] * 1000000 + $row['num'] }}"
+                                @php
+                                    $href = $row['id'] ? url('/home/'.$row['id']) : null;
+                                    $gap = $row['gap'];
+                                @endphp
+                                <tr class="checks-row" @if ($href) data-id="{{ $row['id'] }}" @else data-gap="{{ $row['ref'] }}" @endif
+                                    data-num="{{ $row['etos'] * 1000000 + $row['num'] }}"
                                     data-date="{{ $row['date']?->format('Ymd') ?? 0 }}" data-subject="{{ $row['subject'] }}"
                                     @foreach ($tableRules as $key => $rule) data-{{ $key }}="{{ count($row['marks'][$key] ?? []) }}" @endforeach>
-                                    <td class="text-nowrap fw-semibold ps-3"><a href="{{ $href }}" target="_blank" rel="noopener" class="checks-ref">{{ $row['ref'] }}</a></td>
-                                    <td class="text-nowrap text-body-secondary">{{ $row['date']?->format('d/m/Y') }}</td>
-                                    <td class="text-break">{{ $row['subject'] }}</td>
+                                    @if ($gap)
+                                        <td class="text-nowrap fw-semibold ps-3 checks-ref">{{ $row['ref'] }}</td>
+                                        <td></td>
+                                        <td class="text-body-secondary fst-italic">{{ $gap['from'] === $gap['to'] ? 'Λείπει από την αρίθμηση' : 'Λείπουν από την αρίθμηση' }}</td>
+                                    @else
+                                        <td class="text-nowrap fw-semibold ps-3"><a href="{{ $href }}" target="_blank" rel="noopener" class="checks-ref">{{ $row['ref'] }}</a></td>
+                                        <td class="text-nowrap text-body-secondary">{{ $row['date']?->format('d/m/Y') }}</td>
+                                        <td class="text-break">{{ $row['subject'] }}</td>
+                                    @endif
                                     @foreach ($tableRules as $key => $rule)
-                                        <td class="text-center" data-check="{{ $key }}">
-                                            @if ($row['marks'][$key] ?? null)
+                                        <td class="text-center checks-col-{{ $key }}" data-check="{{ $key }}">
+                                            @if ($gap && $key === 'gaps' && $canCreate && $gap['year'] == $formYear)
+                                                <a href="{{ url('/home') }}?num={{ $gap['from'] }}" target="_blank" rel="noopener"
+                                                   class="btn btn-sm btn-outline-success rounded-pill text-nowrap py-0 checks-action">Καταχώριση με το {{ $gap['from'] }}</a>
+                                            @elseif ($gap && $key === 'gaps')
+                                                <i class="bi bi-check-lg checks-mark text-warning-emphasis" aria-hidden="true"></i><span class="visually-hidden">{{ $rule->title() }}</span>
+                                            @elseif ($row['marks'][$key] ?? null)
                                                 <a href="{{ $href }}" target="_blank" rel="noopener" class="checks-mark text-warning-emphasis"
                                                    title="{{ implode("\n", $row['marks'][$key]) }}" {!! $tip !!}><i class="bi bi-check-lg" aria-hidden="true"></i><span class="visually-hidden">{{ $rule->title() }}</span></a>
                                             @endif
