@@ -339,14 +339,23 @@ test('sections: drag to the other column, collapse, one column, kept for the use
   await page.goto('/home');
   const zone = (z) => page.locator(`.form-zone[data-zone="${z}"] > .form-section`);
   const ids = async (z) => zone(z).evaluateAll((els) => els.map((e) => e.dataset.section));
-  await page.locator('#layout-reset').click();   // start from the default (earlier runs)
+  // start from the default (earlier runs); Z07: wait for the reset's answer, else the drag can start while Livewire
+  // still re-renders the sections and the drop is lost (no moveSection, a 60 s time-out)
+  const reset = page.waitForResponse((r) => r.url().includes('/livewire') && r.request().postData()?.includes('resetLayout'));
+  await page.locator('#layout-reset').click();
+  await reset;
   await expect.poll(() => ids('left')).toEqual(['general', 'incoming']);
 
-  // drag "Συνημμένα" by its handle onto the left column, above "Γενικά"
+  // drag "Συνημμένα" by its handle onto the left column, above "Γενικά". Z07: a drop that did not land (the sections
+  // unchanged) is dragged again; never one that landed, which would move it once more; then the drop's save
   const saved = page.waitForResponse((r) => r.url().includes('/livewire') && r.request().postData()?.includes('moveSection'));
-  await drag(page, page.locator('[data-section="attachments"] .section-handle'), page.locator('[data-section="general"] .section-head'));
+  await expect(async () => {
+    if ((await ids('left'))[0] !== 'attachments') {
+      await drag(page, page.locator('[data-section="attachments"] .section-handle'), page.locator('[data-section="general"] .section-head'));
+    }
+    await expect.poll(() => ids('left'), { timeout: 3000 }).toEqual(['attachments', 'general', 'incoming']);
+  }).toPass({ timeout: 30000 });
   await saved;
-  await expect.poll(() => ids('left')).toEqual(['attachments', 'general', 'incoming']);
   await expect.poll(() => ids('right')).toEqual(['done', 'outgoing']);
   const left = await page.locator('[data-section="attachments"]').boundingBox();
   const right = await page.locator('[data-section="done"]').boundingBox();

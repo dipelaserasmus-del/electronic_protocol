@@ -4,7 +4,7 @@ Read this first when (re)starting work, after [`CLAUDE.md`](../../CLAUDE.md); th
 [`docs/agent/README.md`](../agent/README.md) (architecture, conventions, pitfalls, the guide of each area). Update this
 file in every task's PR: the current state, the open items, a row in the [task log](TASK-LOG.md).
 
-## Current state — 2026-11-30 12:05 (Batches 1–10 complete; Batch 11 «Προτεινόμενος φάκελος» started: FS01 done; times are Greek time)
+## Current state — 2026-11-30 13:54 (Batches 1–10 complete; Batch 11 «Προτεινόμενος φάκελος» started: FS01 done, Z07 a test fix; times are Greek time)
 
 - **The plan is done.** The application is rebuilt (Livewire + Bootstrap 5 on Laravel 13, PHP 8.5, MySQL 8.4), the old
   code is gone, the security review is closed, the versions report is at the release
@@ -26,6 +26,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-11-30 13:54 | Z07 | #? | e2e: the form's section drag test waits for the reset's answer and drags again only when a drop did not land (a 60 s time-out in a local full run) |
 | 2026-11-30 12:05 | FS01 | #195 | folder suggestions: the learning model, `folders:suggest-eval`; Batch 11 planned |
 | 2026-11-30 12:02 | A10 | #194 | checks: Εκκρεμότητες only by the word «εκκρεμότητα» in the subject; no folder only in «Χωρίς φάκελο» |
 | 2026-11-30 10:25 | A09 | #193 | checks: «Χωρίς φάκελο» check, a table column for every check, boxes open/close (table open), 10 ημέρες, spinner |
