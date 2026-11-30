@@ -22,7 +22,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-11-30 12:02 | A10 | #? | checks: Εκκρεμότητες only by the word «εκκρεμότητα» in the subject; no folder only in «Χωρίς φάκελο» |
+| 2026-11-30 12:02 | A10 | #194 | checks: Εκκρεμότητες only by the word «εκκρεμότητα» in the subject; no folder only in «Χωρίς φάκελο» |
 | 2026-11-30 10:25 | A09 | #193 | checks: «Χωρίς φάκελο» check, a table column for every check, boxes open/close (table open), 10 ημέρες, spinner |
 | 2026-11-30 09:46 | A08 | #192 | checks table: a missing number is a row with «Καταχώριση με το N»; columns tinted, rows striped |
 | 2026-11-30 09:08 | A07 | #191 | checks page: a table per protocol (gaps, dates out of order, duplicates) with tooltips, sorting, a new window |
