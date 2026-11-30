@@ -187,6 +187,7 @@ test('the checks page\'s table: a row per protocol and per missing number, toolt
   try {
     await page.goto('/checks');
     await page.locator('#checks-year').click();   // the demo data has missing numbers this year (A02)
+    await expect(page.locator('#checks-from')).toHaveValue(`01/01/${new Date().getFullYear()}`);
     const table = page.locator('#checks-table');
     await expect(table).toBeVisible();
     await expect(table.locator('table')).toHaveClass(/table-striped/);
@@ -199,6 +200,14 @@ test('the checks page\'s table: a row per protocol and per missing number, toolt
     await expect(page.getByRole('tooltip', { name: /Αριθμοί που λείπουν/ })).toBeVisible();
     await page.mouse.move(0, 0);
     await expect(page.getByRole('tooltip', { name: /Αριθμοί που λείπουν/ })).toHaveCount(0);
+    // A08: a tooltip open when Livewire replaces the table (*Έλεγχος* again, the mouse not moved) goes with it
+    await table.locator('button[data-sort="gaps"]').hover();
+    await expect(page.getByRole('tooltip', { name: /Αριθμοί που λείπουν/ })).toBeVisible();
+    const orphans = () => page.evaluate(() => [...document.querySelectorAll('.tooltip')]
+      .filter((t) => !document.querySelector(`[aria-describedby="${t.id}"]`)).length);
+    await page.locator('#checks-run').evaluate((b) => b.click());
+    await expect.poll(orphans).toBe(0);   // (the new heading, still under the mouse, may show its own)
+    await page.mouse.move(0, 0);
 
     // A08: a missing number is a row of its own, with «Καταχώριση με το N» (in a new window)
     const gap = table.locator('tr.checks-row[data-gap]').first();

@@ -40,7 +40,7 @@
         @if ($table)
             @php
                 $tableRules = array_map(fn ($k) => $results[$k]['rule'], array_combine(\App\Services\Integrity\Checks::TABLE, \App\Services\Integrity\Checks::TABLE));
-                $tip = 'x-data x-init="bootstrap.Tooltip.getOrCreateInstance($el, { placement: \'top\', customClass: \'checks-tooltip\' })"';
+                $tip = 'x-data="checksTip"';   // resources/modern/checks-table.js
             @endphp
             <section class="card shadow-sm mb-3" id="checks-table" x-data="checksTable" wire:key="checks-table-{{ \Illuminate\Support\Str::random(8) }}">
                 <div class="card-header d-flex flex-wrap align-items-center gap-2">
