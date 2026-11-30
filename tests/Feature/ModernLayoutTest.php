@@ -36,14 +36,14 @@ class ModernLayoutTest extends FeatureTestCase
 
         $groups = fn ($user) => array_map(fn ($links) => array_column($links, 'label'), Navigation::manage($user));
         // R3l (owner, 2026-11-30, from the menu designer): «Φάκελοι και αρχεία» with Εκκαθάριση and Κάδος (for
-        // administrators too); the stamp is «Έντυπη Σφραγίδα»
+        // administrators too); the stamp is «Έντυπη Σφραγίδα»; the groups in this order (Διαχείριση first)
         $this->assertSame([
-            'Εκτύπωση' => ['Εκτύπωση πρωτοκόλλου', 'Εκτύπωση συνημμένων'],
-            'Φάκελοι και αρχεία' => ['Φάκελοι και διατήρηση', 'Έλεγχοι πρωτοκόλλου', 'Έντυπη Σφραγίδα', 'Εκκαθάριση', 'Κάδος'],   // R4e; A01
             'Διαχείριση' => ['Ρυθμίσεις', 'Χρήστες', 'Backup', 'Αρχεία καταγραφής', 'Ιστορικό ενεργειών'],
+            'Φάκελοι και αρχεία' => ['Φάκελοι και διατήρηση', 'Έλεγχοι πρωτοκόλλου', 'Έντυπη Σφραγίδα', 'Εκκαθάριση', 'Κάδος'],   // R4e; A01
+            'Εκτύπωση' => ['Εκτύπωση πρωτοκόλλου', 'Εκτύπωση συνημμένων'],
         ], $groups($admin));
         $this->assertSame(1, substr_count(json_encode(Navigation::manage($admin), JSON_UNESCAPED_UNICODE), '"Κάδος"'), 'one Κάδος');
-        $this->assertSame(['Εκτύπωση', 'Φάκελοι και αρχεία'], array_keys($groups($this->writer())), 'only administrators manage the rest');
+        $this->assertSame(['Φάκελοι και αρχεία', 'Εκτύπωση'], array_keys($groups($this->writer())), 'only administrators manage the rest');
         // R4i (owner, 2026-11-25): the stamp for administrators only
         $this->assertSame(['Φάκελοι και διατήρηση', 'Έλεγχοι πρωτοκόλλου', 'Κάδος'], $groups($this->writer())['Φάκελοι και αρχεία']);
         $this->assertSame(['Φάκελοι και διατήρηση', 'Έλεγχοι πρωτοκόλλου', 'Κάδος'], $groups($this->assigner())['Φάκελοι και αρχεία']);
@@ -58,7 +58,7 @@ class ModernLayoutTest extends FeatureTestCase
         $html = $this->actingAs($admin)->get('/about')->assertOk()->getContent();
         $menu = substr($html, strpos($html, 'class="dropdown-menu dropdown-menu-end user-menu"'));
         $menu = substr($menu, 0, strpos($menu, '</nav>'));
-        $this->assertMatchesRegularExpression('~user-menu-manage.*?Εκτύπωση.*?Φάκελοι και αρχεία.*?href="'.preg_quote(url('/trash'), '~').'".*?Διαχείριση.*?href="'.preg_quote(url('/settings'), '~').'".*?Πληροφορίες εφαρμογής….*?Έξοδος~s', $menu);
+        $this->assertMatchesRegularExpression('~user-menu-manage.*?Διαχείριση.*?href="'.preg_quote(url('/settings'), '~').'".*?Φάκελοι και αρχεία.*?href="'.preg_quote(url('/trash'), '~').'".*?Εκτύπωση.*?Πληροφορίες εφαρμογής….*?Έξοδος~s', $menu);
         $this->assertStringNotContainsString('data-preference', $menu);
         $this->assertStringNotContainsString('Πλάτος σελίδας', $menu);
         $this->assertStringNotContainsString('id="nav-3"', $html, 'no Διαχείριση in the bar');

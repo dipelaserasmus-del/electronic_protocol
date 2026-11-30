@@ -358,7 +358,8 @@ Open *Εισερχόμενα*.
   φάκελο*; *Εκκρεμότητες* has only the protocols with «εκκρεμότητα» in the subject. *Αναζήτηση → Έλεγχος
   εκκρεμοτήτων* still finds both, as before.
 
-- [ ] **132.** The menu you planned (R3l): your name → *Φάκελοι και αρχεία* now holds *Έντυπη Σφραγίδα*, *Εκκαθάριση*
+- [ ] **132.** The menu you planned (R3l): your name → the groups *Διαχείριση*, *Φάκελοι και αρχεία*, *Εκτύπωση*, in this
+  order. *Φάκελοι και αρχεία* now holds *Έντυπη Σφραγίδα*, *Εκκαθάριση*
   and *Κάδος* (as administrator too); *Διαχείριση* has *Ρυθμίσεις*, *Χρήστες*, *Backup*, logs, history; at the bottom
   *Πληροφορίες εφαρμογής…*. *Προτιμήσεις* left the menu: on every page a **⚙** at the right of the title (under the
   blue bar) has *Πλάτος σελίδας*; on the list also *Αρχική σελίδα*; on *Εισερχόμενα*, right after *Ανανέωση*,

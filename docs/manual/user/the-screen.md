@@ -33,15 +33,16 @@ On a narrow window (a tablet or a phone), the items fold into a menu button at t
 
 ![The user menu](../img/user-menu.png)
 
-Press your name at the top right. The menu lists pages, in groups:
+Press your name at the top right. The menu lists pages, in groups (administrators also see *Διαχείριση* first; see
+the administrator manual):
 
-- *Εκτύπωση*: *Εκτύπωση πρωτοκόλλου* and *Εκτύπωση συνημμένων*. See [Printing](printing.md). If the administrator
-  limits the list for writers and readers, these do not appear for them.
 - *Φάκελοι και αρχεία*:
   - *Φάκελοι και διατήρηση*: the list of folder codes, their descriptions and how long their files are kept. Only
     administrators can change it.
   - *Έλεγχοι πρωτοκόλλου*: see [Protocol checks](checks.md). Not for readers.
   - *Κάδος*: your deleted protocols. See [The trash](trash.md). Not for readers.
+- *Εκτύπωση*: *Εκτύπωση πρωτοκόλλου* and *Εκτύπωση συνημμένων*. See [Printing](printing.md). If the administrator
+  limits the list for writers and readers, these do not appear for them.
 
 **At the bottom**: *Πληροφορίες εφαρμογής…* (information about the application) and *Έξοδος* (sign out).
 

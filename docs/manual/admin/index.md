@@ -24,10 +24,10 @@ They are described in the [system operator's manual](../sysops/index.md).
 
 1. Click your name at the top right of any page. The user menu opens.
 2. The menu has three groups:
-   - *Εκτύπωση*: *Εκτύπωση πρωτοκόλλου* and *Εκτύπωση συνημμένων* (see the user manual).
+   - *Διαχείριση*: *Ρυθμίσεις*, *Χρήστες*, *Backup*, *Αρχεία καταγραφής* and *Ιστορικό ενεργειών*.
    - *Φάκελοι και αρχεία*: *Φάκελοι και διατήρηση*, *Έλεγχοι πρωτοκόλλου*, *Έντυπη Σφραγίδα*, *Εκκαθάριση* and
      *Κάδος*.
-   - *Διαχείριση*: *Ρυθμίσεις*, *Χρήστες*, *Backup*, *Αρχεία καταγραφής* and *Ιστορικό ενεργειών*.
+   - *Εκτύπωση*: *Εκτύπωση πρωτοκόλλου* and *Εκτύπωση συνημμένων* (see the user manual).
 3. Click the page that you want.
 
 Only administrators see the *Διαχείριση* group, *Έντυπη Σφραγίδα* and *Εκκαθάριση*. Other users see *Φάκελοι και διατήρηση* too,

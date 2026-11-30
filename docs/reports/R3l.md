@@ -14,6 +14,8 @@
      for the administrators too»* (administrators had theirs under *Διαχείριση*).
    - **Διαχείριση**: *Ρυθμίσεις*, *Χρήστες*, *Backup*, *Αρχεία καταγραφής*, *Ιστορικό ενεργειών*.
    - At the bottom: **Πληροφορίες εφαρμογής…** (was *Περί…*) and *Έξοδος*.
+   - A last change in the designer (owner, 2026-11-30): the groups in the order **Διαχείριση, Φάκελοι και αρχεία,
+     Εκτύπωση** (Διαχείριση first; the others see Φάκελοι και αρχεία, then Εκτύπωση).
 2. *Προτιμήσεις* (the menu's right column) is not about the menu: put each preference on the pages where it applies,
    under a **⚙ at the top right of the page, under the top bar**, with a **tooltip for each section**:
    - *Εμφάνιση των e-mail*: only on the inbox, right after *Ανανέωση*;

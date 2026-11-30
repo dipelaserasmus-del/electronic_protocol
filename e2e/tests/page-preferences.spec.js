@@ -85,9 +85,13 @@ test('the user menu: Φάκελοι και αρχεία with Κάδος for admi
     await expect(menu.getByRole('link', { name: 'Πληροφορίες εφαρμογής…' })).toBeVisible();
     await expect(menu).not.toContainText('Προτιμήσεις');
     if (role === 'admin') {
-      // Κάδος under Φάκελοι και αρχεία, above Διαχείριση
-      const [trash, admin] = [await menu.getByRole('link', { name: 'Κάδος' }).boundingBox(), await menu.locator('.dropdown-header', { hasText: 'Διαχείριση' }).boundingBox()];
-      expect(trash.y).toBeLessThan(admin.y);
+      // the groups in the owner's order: Διαχείριση, Φάκελοι και αρχεία (with Κάδος), Εκτύπωση
+      const y = async (loc) => (await loc.boundingBox()).y;
+      const [admin, filesY, trash, print] = [await y(menu.locator('.dropdown-header', { hasText: 'Διαχείριση' })), await y(files),
+        await y(menu.getByRole('link', { name: 'Κάδος' })), await y(menu.locator('.dropdown-header', { hasText: 'Εκτύπωση' }))];
+      expect(admin).toBeLessThan(filesY);
+      expect(filesY).toBeLessThan(trash);
+      expect(trash).toBeLessThan(print);
       await expect(menu.getByRole('link', { name: 'Έντυπη Σφραγίδα' })).toBeVisible();
       await evidence(page, 'r3l-user-menu-admin', { clip: { x: 840, y: 0, width: 600, height: 620 } });
     }
