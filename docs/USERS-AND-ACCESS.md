@@ -1,6 +1,6 @@
 # Χρήστες, ρόλοι και πρόσβαση (users and access)
 
-Last update: 2026-11-29 01:30 (K01)
+Last update: 2026-11-30 08:53 (Z06)
 
 Every page except the sign-in pages needs a signed-in, **active** user. What that user may see and do depends on
 one of four **roles** (Διαχειριστής, Αναθέτων, Συγγραφέας, Αναγνώστης) and on a few settings, above all
@@ -91,7 +91,8 @@ From the code (A administrator, As assigner, W writer, R reader). «limited» = 
    their argument; `limitList` and `email` redirect back. Some controllers check inline: `StampController::show()`,
    `ProtocolFormController::trash()` / `trashDownload()`, `ProtocolController::download()` / `preview()`.
 5. **Livewire page:** a page's own check, in `boot()` (every request, also `/livewire/update`) for `UserAdmin`,
-   `SettingsPage`, `BackupPage`, `ArchivePage`, `LogViewer`, `AuditHistory`, `StampDesigner`; in `mount()` and each
+   `SettingsPage`, `BackupPage`, `ArchivePage`, `LogViewer`, `AuditHistory`, `StampDesigner`, `PrintPage` (the list
+   limit, `ProtocolPolicy::isLimited`, which the `limitList` middleware uses too: Z06); in `mount()` and each
    action for `IntegrityChecks` (also `render()`), `TrashPage`, `FolderAdmin`, `EmailInbox::allowed()`. A static
    `allowed()` (`Checks`, `AuditHistory`, `StampDesigner`) is shared with `Navigation::manage()`, so menu and page agree.
 6. **Policy:** `Gate` / `$user->can()` with `ProtocolPolicy`. A protocol the user may not view answers **404**, not
@@ -152,9 +153,10 @@ Logout deletes the user's `tmp` folder `u<id>`. Forgotten password: `ForgotPassw
 
 - **Route snapshot:** adding, removing or re-guarding a route changes `tests/Feature/snapshots/route-middleware.json`.
   Regenerate with `UPDATE_ROUTE_SNAPSHOT=1 ./dev.sh test` and read the JSON diff: a lost `auth`, `admin:*`,
-  `writer:*` or `limitList` is a hole. New public routes go in `RouteAccessTest::PUBLIC`. The snapshot covers only
-  routes whose action is an `App\` controller or the `/` closure: `Route::view('/checks')` and `/history` (and the
-  Livewire endpoints) are not in it, so their guard is the component's own check.
+  `writer:*` or `limitList` is a hole. New public routes go in `RouteAccessTest::PUBLIC`. The snapshot covers the
+  routes of `App\` controllers, the `/` closure, `Route::view` routes and Livewire's endpoints (Z06; their hashed
+  prefix written `livewire-*`). The endpoints have no login middleware by design: `update` needs Livewire's headers,
+  upload and preview a signed address, and each component checks the user itself (`LivewireAccessTest`).
 - **Throttle prefixes:** give every new `throttle:` its own third argument; without one, all throttled routes of a
   user share one counter (`test_one_route_s_limit_does_not_use_up_another_s`).
 - **Livewire:** check the role in `boot()` (or in every action), not only in `mount()`: actions arrive at
@@ -176,6 +178,9 @@ Logout deletes the user's `tmp` folder `u<id>`. Forgotten password: `ForgotPassw
 - `tests/Feature/AccessControlTest.php`: the limit, the policy's edit / assign / done rules, printing and receipt.
 - `tests/Feature/RouteAccessTest.php` (+ `snapshots/route-middleware.json`): middleware per route, login required,
   guests redirected, signed-in users opening `/login` land on their home page.
+- `tests/Feature/LivewireAccessTest.php`: each component of a restricted page refuses the users its page refuses, by
+  itself; the print page under the list limit, also on a later request (Z06). A new restricted component goes in its
+  `REFUSED` table.
 - `tests/Feature/Legacy/AuthTest.php`: sign-in, registration (open / closed / throttled), default role.
 - `tests/Feature/SignInPagesTest.php`: the sign-in, register-link, forgotten and reset password pages.
 - `tests/Feature/SecurityHeadersTest.php`: headers, CSP, Secure cookie and HSTS, login lockout, throttles.

@@ -21,6 +21,12 @@ class RouteAccessTest extends FeatureTestCase
         'GET password/resetForm', 'POST password/email', 'GET password/reset', 'POST password/reset',
     ];
 
+    /**
+     * Z06: Livewire's own endpoints (every component's actions, uploads) take no login middleware: each component
+     * checks the user itself (LivewireAccessTest). They are in the snapshot so a change to their middleware is seen.
+     */
+    private const LIVEWIRE = ['POST livewire-*/update', 'POST livewire-*/upload-file', 'GET livewire-*/preview-file/{filename}'];
+
     public function test_every_route_keeps_its_middleware(): void
     {
         $actual = $this->routeMiddleware();
@@ -37,7 +43,7 @@ class RouteAccessTest extends FeatureTestCase
     public function test_every_non_public_route_requires_login(): void
     {
         foreach ($this->routeMiddleware() as $route => $middleware) {
-            if (in_array($route, self::PUBLIC, true)) {
+            if (in_array($route, self::PUBLIC, true) || in_array($route, self::LIVEWIRE, true)) {
                 continue;
             }
             $this->assertContains('auth', $middleware, "$route must require login");
@@ -47,7 +53,7 @@ class RouteAccessTest extends FeatureTestCase
     public function test_guest_is_sent_to_login_from_protected_pages(): void
     {
         foreach ($this->appRoutes() as $key => $route) {
-            if (in_array($key, self::PUBLIC, true)) {
+            if (in_array($key, self::PUBLIC, true) || in_array($key, self::LIVEWIRE, true)) {
                 continue;
             }
             $uri = '/'.ltrim(preg_replace('/\{[^}]+\}/', '1', $route->uri()), '/');
@@ -69,7 +75,18 @@ class RouteAccessTest extends FeatureTestCase
         $this->actingAs($writer->fresh())->get('/login')->assertRedirect('/home/list/e');
     }
 
-    /** "METHOD uri" => sorted, de-duplicated middleware of every route served by app controllers / closures. */
+    public function test_the_snapshot_holds_the_view_routes_and_livewire_endpoints(): void
+    {
+        $routes = array_keys($this->routeMiddleware());
+        foreach (['GET checks', 'GET history', ...self::LIVEWIRE] as $route) {
+            $this->assertContains($route, $routes, "$route is not checked");
+        }
+    }
+
+    /**
+     * "METHOD uri" => sorted, de-duplicated middleware of every route served by app controllers / closures, by
+     * Route::view (Z06) and Livewire's endpoints (Z06; their prefix, a hash, written as livewire-*).
+     */
     private function routeMiddleware(): array
     {
         $map = [];
@@ -88,15 +105,17 @@ class RouteAccessTest extends FeatureTestCase
     {
         $routes = [];
         foreach (RouteFacade::getRoutes()->getRoutes() as $route) {
-            $action = $route->getActionName();
-            if (! str_starts_with($action, 'App\\') && $action !== 'Closure') {
-                continue;   // vendor routes (debugbar, storage, health check)
+            $action = ltrim($route->getActionName(), '\\');
+            $livewire = preg_match('#^livewire-[0-9a-f]+/(update|upload-file|preview-file/\{filename\})$#', $route->uri());
+            if (! str_starts_with($action, 'App\\') && $action !== 'Closure'
+                && $action !== \Illuminate\Routing\ViewController::class && ! $livewire) {
+                continue;   // vendor routes (debugbar, storage, health check, Livewire's scripts)
             }
             if ($action === 'Closure' && $route->uri() !== '/') {
                 continue;
             }
             $method = collect($route->methods())->reject(fn ($m) => $m === 'HEAD')->first();
-            $routes[$method.' '.$route->uri()] = $route;
+            $routes[$method.' '.preg_replace('#^livewire-[0-9a-f]+/#', 'livewire-*/', $route->uri())] = $route;
         }
 
         return $routes;

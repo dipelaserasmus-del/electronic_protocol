@@ -3,23 +3,18 @@
 namespace App\Http\Middleware;
 
 use Closure;
-use App\Models\Config;
-use Auth;
+use App\Policies\ProtocolPolicy;
 
+/**
+ * «Περιορισμός λίστας» (setting limitProtocolAccessList): writers and readers see only their own and their assigned
+ * protocols, so pages of the whole book (printing) send them back. The rule: ProtocolPolicy::isLimited (Z06: one
+ * place, also used by the Livewire components of those pages).
+ */
 class LimitProtocolAccessList
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
-     * @return mixed
-     */
     public function handle($request, Closure $next)
     {
-
-        $user = $request->user();
-        if ( Config::getConfigValueOf('limitProtocolAccessList') && in_array($user->role->role, ["Συγγραφέας",  "Αναγνώστης"])){
+        if (ProtocolPolicy::isLimited($request->user())) {
             return redirect()->back();
         }
 

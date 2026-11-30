@@ -2,7 +2,7 @@
 
 Last update: 2026-11-30 08:24 (K01 added; the old branches deleted; what is left for you, and what is next)
 
-The last batch of the plan: 22 tasks, all merged to `master`, each only after every CI job was green (unit tests on
+The last batch of the plan: 24 tasks, all merged to `master`, each only after every CI job was green (unit tests on
 PHP 8.4 and 8.5, the full browser suite on the Docker stack, image builds, security audit) and the automated review
 had been checked; review findings were fixed with tests and answered. Milestone M1 recorded the state before it
 ([MILESTONES.md](../plan/MILESTONES.md)).
@@ -50,6 +50,8 @@ limits, a final review with 11 fixes), the **versions report at the release**, t
 | Z04 | The manual: user, administrator, system operator ([docs/manual/](../manual/README.md)) | [#186](https://github.com/dipelaserasmus-del/electronic_protocol/pull/186) | [Z04](Z04.md) |
 | B03d | Closed: the date reset was not seen again (your decision) | [#169](https://github.com/dipelaserasmus-del/electronic_protocol/pull/169) | — |
 | K01 | Knowledge base for a developer or an AI agent who continues the work ([docs/agent/](../agent/README.md)): five new feature guides; HANDOFF short again, the history in [TASK-LOG.md](../plan/TASK-LOG.md); a timing flaw in one browser test fixed | [#187](https://github.com/dipelaserasmus-del/electronic_protocol/pull/187) | [K01](K01.md) |
+| Z05 | The `.env`'s `LOG_LEVEL` and `CACHE_STORE` are read (they did nothing before) | [#189](https://github.com/dipelaserasmus-del/electronic_protocol/pull/189) | [Z05](Z05.md) |
+| Z06 | Access checks widened: every restricted page's component refuses by itself; the print page checks *Περιορισμός λίστας* on every request | [#190](https://github.com/dipelaserasmus-del/electronic_protocol/pull/190) | [Z06](Z06.md) |
 | M1 | Milestone before the batch | [#167](https://github.com/dipelaserasmus-del/electronic_protocol/pull/167) | [MILESTONES](../plan/MILESTONES.md) |
 
 ### Housekeeping (2026-11-30, your go-ahead)
@@ -90,8 +92,7 @@ The plan is complete; what follows depends on you:
 2. **The manual in Greek**, once, after you have read the English edition.
 3. **The move**: the rehearsal on 8090 first, then the switch on a day of your choosing; I can go through
    [DEPLOYMENT.md](../DEPLOYMENT.md) with you step by step.
-4. **Small follow-ups I noticed** (none affects you; say if you want them done before the move): settings in
-   `.env.example` that the application does not read, a wider check that every page asks for the right role, the
-   print page checking the role itself.
+4. ~~Small follow-ups I noticed~~: **done** before the move at your request (2026-11-30): Z05 and Z06 in the table
+   above.
 5. **Optional upgrades**, each your call: Guzzle 8, Vite 8, Node 24/26, removing the old PDF stamping fallback,
    Laravel 14 when it comes (2027).
