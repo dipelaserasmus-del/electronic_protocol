@@ -828,7 +828,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z06** | Access checks: Livewire endpoints and view routes in the route test, components refuse by themselves, the print page checks the list limit | Z05 | 0.3 | 0.1 | 10.3 | 10.6 | 11.1 | 11.5 | 0.9 | #190 |
 | ✅ | **V02** | Versions report updated with the release versions | Z03, V01 | 0.3 | 0.1 | 8.4 | 8.8 | 9.3 | 9.6 | 0.9 | #182 |
 | ✅ | **A07** | Checks: a table per protocol (tooltips, sorting, a new window) | A06 | 0.3 | 0.1 | 5.0 | 5.4 | 10.8 | 11.1 | 5.8 | #191 |
-| ✅ | **A08** | Checks table: a missing number is a row (Καταχώριση με το N); columns tinted, rows striped | A07 | 0.3 | 0.1 | 5.4 | 5.7 | 11.1 | 11.5 | 5.8 |  |
+| ✅ | **A08** | Checks table: a missing number is a row (Καταχώριση με το N); columns tinted, rows striped | A07 | 0.3 | 0.1 | 5.4 | 5.7 | 11.1 | 11.5 | 5.8 | #192 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 11.1 | 11.5 | 11.1 | #169 |
 
 Whole-project critical path 🔴: F01 → F02 → N01 → N02 → N03 → N04 → R3a → R3b → R3c → R3d → R1j → R3e → R5f → R5g → R5h → R5i → R5j → R5k → R5l → R5m → R5n → R5o → R5p → R5q → R5x → R5y = 11.5 h ± 0.5
