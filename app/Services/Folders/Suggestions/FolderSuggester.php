@@ -46,6 +46,9 @@ final class FolderSuggester
     /** @var array<string, array{docs: int, words: int}>|null the folders' totals, once per request */
     private static ?array $folders = null;
 
+    /** @var int|null the stored model's number of words, once per request */
+    private static ?int $vocabulary = null;
+
     public static function mode(): string
     {
         $mode = (string) Config::getConfigValueOf(self::MODE);
@@ -110,7 +113,7 @@ final class FolderSuggester
                 DB::table('folder_suggest_folders')->insert($rows);
             }
         });
-        self::$folders = null;
+        self::$folders = self::$vocabulary = null;
 
         $size = $model->size();
         $info = ['at' => CarbonImmutable::now()->format('Y-m-d H:i:s'), 'by' => (string) ($by?->name ?? $by?->username ?? ''),
@@ -132,7 +135,7 @@ final class FolderSuggester
      */
     public static function suggest(array $features): ?array
     {
-        if (self::mode() !== 'learn' || $features === [] || ! ($info = self::learned())) {
+        if (self::mode() !== 'learn' || $features === [] || ! self::learned()) {
             return null;
         }
         $counts = [];
@@ -147,7 +150,7 @@ final class FolderSuggester
         self::$folders ??= DB::table('folder_suggest_folders')->get()
             ->mapWithKeys(fn ($f) => [$f->folder => ['docs' => (int) $f->docs, 'words' => (int) $f->words]])->all();
 
-        $s = FolderModel::fromStored($counts, self::$folders, max(1, (int) $info['words']))->suggest($features);
+        $s = FolderModel::fromStored($counts, self::$folders, self::vocabulary())->suggest($features);
 
         return $s !== null && $s['confidence'] * 100 >= self::minConfidence() ? $s : null;
     }
@@ -177,16 +180,25 @@ final class FolderSuggester
                 DB::table('folder_suggest_folders')->upsert([['folder' => $key, 'docs' => 1, 'words' => count($features)]],
                     ['folder'], ['docs' => DB::raw('docs + 1'), 'words' => DB::raw('words + '.count($features))]);
             });
-            self::$folders = null;
+            self::$folders = self::$vocabulary = null;
         } catch (\Throwable $e) {
             report($e);
         }
     }
 
+    /**
+     * The number of words of the stored model, as it is now: learning on save adds words after the run (Codex review on
+     * #198: the run's own count would skew the smoothing). One count of the primary key, once per request.
+     */
+    public static function vocabulary(): int
+    {
+        return self::$vocabulary ??= max(1, DB::table('folder_suggest_words')->distinct()->count('feature'));
+    }
+
     /** Forget what this request loaded (tests; after learning) */
     public static function flush(): void
     {
-        self::$folders = null;
+        self::$folders = self::$vocabulary = null;
     }
 
     /** @return list<array{folder: string, docs: int, words: int}> */

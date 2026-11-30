@@ -80,7 +80,8 @@ a copy of each run's writes until it expires.
    totals. «Εκμάθηση τώρα» on the page and `folders:learn` both call it; the page's default is today − 360 days.
 5. **A suggestion** (`FolderSuggester::suggest(features)`, used by FS03): nothing unless `folderSuggestMode` = `learn`
    and a run exists; one `whereIn` query for the rows of its own words, the folders' totals once per request, the
-   model rebuilt from them (`FolderModel::fromStored`, with the whole vocabulary's size from the run's record); `null`
+   model rebuilt from them (`FolderModel::fromStored`, with the stored model's number of words, counted once per request:
+   learning on save adds words after the run); `null`
    below `folderSuggestMinConfidence`. The folder comes back as its key; FS03 maps it to the folder list.
 6. **Learning on save** (`folderSuggestLearnOnSave`): after a **new** protocol is saved (`ProtocolWriter::create`), its
    words are added (`upsert … n = n + 1`, the folder's totals too), only with learning on and a run done. Never fails

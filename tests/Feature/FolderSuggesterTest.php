@@ -124,6 +124,11 @@ class FolderSuggesterTest extends FeatureTestCase
             'a word already known (4 protocols) counts once more');
         $this->assertSame(5, (int) DB::table('folder_suggest_folders')->where('folder', 'φ23')->value('docs'));
 
+        // Codex review on #198: the vocabulary of a suggestion is the stored model's, new words included
+        FolderSuggester::flush();
+        $this->assertSame(DB::table('folder_suggest_words')->distinct()->count('feature'), FolderSuggester::vocabulary());
+        $this->assertGreaterThan(FolderSuggester::learned()['words'], FolderSuggester::vocabulary(), 'θεατρικη is a new word');
+
         $writer->create($admin, $this->protocolForm(['fakelos' => '', 'thema' => 'Χωρίς φάκελο θεατρική']));
         $this->assertSame(1, (int) DB::table('folder_suggest_words')->where(['feature' => 't:θεατρικη', 'folder' => 'φ23'])->value('n'),
             'a protocol on hold (no folder) is not learned from');
