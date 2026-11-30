@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-11-30 09:08 | A07 | #? | checks page: a table per protocol (gaps, dates out of order, duplicates) with tooltips, sorting, a new window |
+| 2026-11-30 09:08 | A07 | #191 | checks page: a table per protocol (gaps, dates out of order, duplicates) with tooltips, sorting, a new window |
 | 2026-11-30 08:53 | Z06 | #190 | route test covers Route::view and Livewire endpoints; LivewireAccessTest: each restricted component refuses by itself; the print page checks «Περιορισμός λίστας» on every request |
 | 2026-11-30 08:46 | Z05 | #189 | LOG_LEVEL and CACHE_STORE from the .env templates now read (CACHE_DRIVER still works); manual's configuration page |
 | 2026-11-30 08:24 | BATCH-10 summary | #188 | summary refreshed: K01, what is left for the owner to verify, what is next; 163 remote + 150 local merged task branches deleted (each checked) |
