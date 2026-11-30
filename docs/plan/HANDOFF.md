@@ -4,7 +4,7 @@ Read this first when (re)starting work, after [`CLAUDE.md`](../../CLAUDE.md); th
 [`docs/agent/README.md`](../agent/README.md) (architecture, conventions, pitfalls, the guide of each area). Update this
 file in every task's PR: the current state, the open items, a row in the [task log](TASK-LOG.md).
 
-## Current state — 2026-11-30 08:24 (Batches 1–10 complete, 168/168 tasks with K01; times are Greek time)
+## Current state — 2026-11-30 08:46 (Batches 1–10 complete, 169/169 tasks with Z05; times are Greek time)
 
 - **The plan is done.** The application is rebuilt (Livewire + Bootstrap 5 on Laravel 13, PHP 8.5, MySQL 8.4), the old
   code is gone, the security review is closed, the versions report is at the release
@@ -15,8 +15,6 @@ file in every task's PR: the current state, the open items, a row in the [task l
   8090, the move itself; the try-it steps in [OWNER-TODO.md](../../OWNER-TODO.md). The merged `task/*` branches were deleted on
   2026-11-30 (owner's go-ahead); the owner's list and the Batch 10 summary say what is left for them.
 - **Follow-ups noticed, not yet tasks** (raise them with the owner before starting):
-  - `.env.example` lists `LOG_LEVEL` and `CACHE_STORE`, which the application does not read (`config/cache.php`
-    reads `CACHE_DRIVER`; the log keeps every level): tidy or wire them;
   - `RouteAccessTest` collects only routes to `App\` controllers: `Route::view('/checks')`, `Route::view('/history')`
     and Livewire's endpoints are not in the snapshot (their pages check the role themselves); widen the test;
   - `PrintPage` (`/print`) has no role check of its own: it relies on `PrintController`'s middleware;
@@ -27,6 +25,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-11-30 08:46 | Z05 | #189 | LOG_LEVEL and CACHE_STORE from the .env templates now read (CACHE_DRIVER still works); manual's configuration page |
 | 2026-11-30 08:24 | BATCH-10 summary | #188 | summary refreshed: K01, what is left for the owner to verify, what is next; 163 remote + 150 local merged task branches deleted (each checked) |
 | 2026-11-29 01:06 | K01 | #187 | knowledge base for agents: docs/agent/ (start here, architecture, conventions, pitfalls); guides for protocols, inbox, list and search, files, users and access; HANDOFF short, history in TASK-LOG.md |
 | 2026-11-29 00:42 | Z04 | #186 | the manual: user, admin, sysops (37 pages, 24 pictures); BATCH-10 summary; the plan complete |

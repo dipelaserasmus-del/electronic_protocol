@@ -7,8 +7,8 @@
 
 | | |
 |---|---|
-| Tasks done | **168 / 168** `██████████████████████████████` 100% |
-| Effort done (PERT) | **69.1 / 69.1 h** `██████████████████████████████` 100% |
+| Tasks done | **169 / 169** `██████████████████████████████` 100% |
+| Effort done (PERT) | **69.4 / 69.4 h** `██████████████████████████████` 100% |
 | Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 0.0 h ± 0.0 |
 | In progress | — |
@@ -37,7 +37,7 @@
 | 9.5 | ✅F09 ✅R2e ✅R6d ✅R2f ✅R2g ✅R2h ✅R5e ✅D07 ✅D08 ✅R1j ✅R3e ✅R2i ✅R3f ✅R1k ✅R2j ✅R5f ✅R5g ✅R3g ✅R2k ✅R5h ✅R5i ✅R5j ✅R5k ✅L03 ✅R5m ✅R5n ✅R5o ✅R2l ✅D09 ✅D10 ✅D11 ✅R5l | 32/32 | `██████████` |
 | 9.6 | ✅R3h ✅R3i ✅R4d ✅R4c ✅R4e ✅R4f ✅R4g ✅R4h ✅R5p ✅N05 ✅R6e | 11/11 | `██████████` |
 | 9.7 | ✅F10 ✅N06 ✅R3j ✅R4i ✅R5q ✅R2m ✅R4j ✅R5r ✅R5s ✅R4k ✅R5t ✅R2n ✅R5u ✅R6f ✅R6g ✅R6h ✅R6i ✅R1l ✅R1m ✅R1n ✅R4l ✅R2o ✅R2p ✅R6j ✅R6k ✅R2q ✅R2r ✅R6l ✅R3k ✅R1o ✅R5v ✅R2s ✅R4m ✅R5w ✅V01 ✅V01b ✅R4n ✅R4o ✅R4p ✅R5y ✅R4q ✅R2t ✅R2u ✅R1q ✅R2v ✅R1p ✅R5x ✅R6m | 48/48 | `██████████` |
-| 10 | ✅A01 ✅A03 ✅A04 ✅A05 ✅A06 ✅X01 ✅X02 ✅Z01a ✅Z01b ✅Z01c ✅Z01d ✅Z01 ✅Z02 ✅Z03 ✅R2w ✅P01 ✅Z04 ✅K01 ✅V02 | 19/19 | `██████████` |
+| 10 | ✅A01 ✅A03 ✅A04 ✅A05 ✅A06 ✅X01 ✅X02 ✅Z01a ✅Z01b ✅Z01c ✅Z01d ✅Z01 ✅Z02 ✅Z03 ✅R2w ✅P01 ✅Z04 ✅K01 ✅Z05 ✅V02 | 20/20 | `██████████` |
 
 ## Dependency network
 
@@ -223,6 +223,7 @@ flowchart LR
     P01["P01<br/>Deployment guide: XAMPP → Docker on the same PC"]
     Z04["Z04<br/>Manual: user, administrator, sysops (English; Greek later)"]
     K01["K01<br/>Knowledge base for agents: docs/agent/, five feature guides, HANDOFF split from the task log"]
+    Z05["Z05<br/>The .env values LOG_LEVEL and CACHE_STORE read by the application"]
     V02["V02<br/>Versions report updated with the release versions"]
   end
   F01 --> F02
@@ -434,6 +435,7 @@ flowchart LR
   V02 --> P01
   P01 --> Z04
   Z04 --> K01
+  K01 --> Z05
   Z03 --> V02
   V01 --> V02
   classDef done fill:#d4edda,stroke:#28a745,color:#155724
@@ -441,7 +443,7 @@ flowchart LR
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,V02 done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,V02 done
 ```
 
 ## Timeline (one agent, execution order)
@@ -637,7 +639,8 @@ gantt
   P01 Deployment guide  XAMPP → Docker on the same PC :done, p01, 2026-11-15 03:39, 19m
   Z04 Manual  user, administrator, sysops (English; Greek later) :done, z04, 2026-11-15 03:58, 33m
   K01 Knowledge base for agents  docs/agent/, five feature guides, HANDOFF split from the task log :done, k01, 2026-11-15 04:31, 19m
-  V02 Versions report updated with the release versions :done, v02, 2026-11-15 04:50, 19m
+  Z05 The .env values LOG_LEVEL and CACHE_STORE read by the application :done, z05, 2026-11-15 04:50, 19m
+  V02 Versions report updated with the release versions :done, v02, 2026-11-15 05:09, 19m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -652,7 +655,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **S00** | Close open admin registration | F02 | 0.3 | 0.1 | 1.4 | 1.7 | 11.1 | 11.5 | 9.7 | #5 |
 | ✅ | **B03** | Keep manually typed number | F02 | 0.5 | 0.1 | 1.4 | 2.0 | 10.9 | 11.5 | 9.5 | #6 |
 | ✅ | **B08** | Atomic numbering (concurrency) | F02 | 0.5 | 0.1 | 1.4 | 2.0 | 9.5 | 10.0 | 8.1 | #7 |
-| ✅ | **S02** | Central access-control policy | F02 | 0.5 | 0.1 | 1.4 | 2.0 | 4.8 | 5.3 | 3.4 | #8 |
+| ✅ | **S02** | Central access-control policy | F02 | 0.5 | 0.1 | 1.4 | 2.0 | 4.5 | 5.0 | 3.1 | #8 |
 | ✅ | **A02** | Missing-number reminder | B08 | 0.5 | 0.1 | 2.0 | 2.5 | 10.0 | 10.6 | 8.1 | #9 |
 | ✅ | **B09** | Fix all outgoing email (500s) | F02 | 0.3 | 0.1 | 1.4 | 1.7 | 11.1 | 11.5 | 9.7 | #14 |
 | ✅ | **F04** | Real-data loader (owner runs it) | F03 | 0.3 | 0.1 | 0.5 | 0.9 | 2.7 | 3.1 | 2.2 | #15 |
@@ -671,17 +674,17 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **N04** 🔴 | Shared UI components (pills, date input…) | N03 | 0.5 | 0.1 | 3.1 | 3.6 | 3.1 | 3.6 | -0.0 | #33 |
 | ✅ | **D05** | Tables → utf8mb4 | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 9.0 | 9.3 | 8.1 | #34 |
 | ✅ | **D01** | Subject/summary → TEXT | F02 | 0.3 | 0.1 | 1.4 | 1.7 | 4.2 | 4.5 | 2.7 | #35 |
-| ✅ | **R5a** | Email service, EML cache, charsets | N01 | 1.1 | 0.2 | 2.0 | 3.1 | 4.6 | 5.7 | 2.6 | #36 |
+| ✅ | **R5a** | Email service, EML cache, charsets | N01 | 1.1 | 0.2 | 2.0 | 3.1 | 4.3 | 5.4 | 2.3 | #36 |
 | ✅ | **F08** | Attachment names fit 255 bytes (Linux/Docker) | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 11.1 | 11.5 | 10.3 | #37 |
 | ✅ | **D02** | Assignments table (replace d14,e10 text) | F04 | 0.5 | 0.1 | 0.9 | 1.4 | 3.1 | 3.6 | 2.2 | #38 |
-| ✅ | **D03** | Attachment size/hash/deleted_by | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 5.3 | 5.7 | 4.5 | #39 |
+| ✅ | **D03** | Attachment size/hash/deleted_by | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 5.0 | 5.4 | 4.2 | #39 |
 | ✅ | **D04** | Integer dates → DATE columns | F04 | 0.5 | 0.1 | 0.9 | 1.4 | 10.9 | 11.5 | 10.0 | #40 |
 | ✅ | **R1a** | Protocol service (sanitation, copy date…) | D01, D02 | 0.5 | 0.1 | 1.7 | 2.3 | 4.5 | 5.0 | 2.7 | #42 |
 | ✅ | **R1b** | Protocol form screen | R1a, N04 | 0.5 | 0.1 | 3.6 | 4.2 | 5.0 | 5.6 | 1.4 | #43 |
-| ✅ | **R1c** | Attachments panel, drag & drop | R1b, D03 | 0.5 | 0.1 | 4.2 | 4.7 | 6.2 | 6.8 | 2.1 | #44 |
+| ✅ | **R1c** | Attachments panel, drag & drop | R1b, D03 | 0.5 | 0.1 | 4.2 | 4.7 | 5.9 | 6.5 | 1.7 | #44 |
 | ✅ | **R2** | Protocol list rebuild | N04, D02 | 0.5 | 0.1 | 3.6 | 4.2 | 5.4 | 5.9 | 1.7 | #45 |
-| ✅ | **R4a** | Secure file handling | S02 | 0.3 | 0.1 | 2.0 | 2.3 | 5.3 | 5.7 | 3.4 | #46 |
-| ✅ | **R4b** | Attachment trash with retention | R4a, D03 | 0.5 | 0.1 | 2.3 | 2.8 | 5.7 | 6.2 | 3.4 | #47 |
+| ✅ | **R4a** | Secure file handling | S02 | 0.3 | 0.1 | 2.0 | 2.3 | 5.0 | 5.4 | 3.1 | #46 |
+| ✅ | **R4b** | Attachment trash with retention | R4a, D03 | 0.5 | 0.1 | 2.3 | 2.8 | 5.4 | 5.9 | 3.1 | #47 |
 | ✅ | **R1e** | Form feedback: drop (Firefox), related tags, notices | R1c, R4b | 0.3 | 0.1 | 4.7 | 5.0 | 9.7 | 10.0 | 5.0 | #48 |
 | ✅ | **R2b** | List feedback: user filter, detailed view, file names | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 10.0 | 10.6 | 5.9 | #49 |
 | ✅ | **R2c** | Missing numbers as rows in the list | R2b, A02 | 0.5 | 0.1 | 4.7 | 5.3 | 10.6 | 11.1 | 5.9 | #50 |
@@ -695,14 +698,14 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R1h** | Folder codes: φ11 = Φ.11 only, 12 → Φ12 first, list scrolled to the match | R3c | 0.3 | 0.1 | 5.3 | 5.6 | 11.1 | 11.5 | 5.9 | #59 |
 | ✅ | **R3d** 🔴 | Top bar: fewer items (Εκτύπωση, Διατήρηση under Διαχείριση), search in the box, icons, institution under the name; page width per user | R3c | 0.3 | 0.1 | 5.3 | 5.6 | 5.3 | 5.6 | -0.0 | #60 |
 | ✅ | **R1i** | Protocol page sections: collapsible, movable, one/two columns, saved per user | R1g, R3d | 0.5 | 0.1 | 5.9 | 6.5 | 10.9 | 11.5 | 5.0 | #61 |
-| ✅ | **R5c** | Inbox screen (sidebar, collapsible) | R5a, N04 | 0.5 | 0.1 | 3.6 | 4.2 | 5.7 | 6.2 | 2.1 | #62 |
-| ✅ | **R5d** | Register-from-email flow, keywords | R5c, R1a | 0.5 | 0.1 | 4.2 | 4.7 | 6.2 | 6.8 | 2.1 | #63 |
-| ✅ | **R5b** | winmail.dat (TNEF) | R5a | 1.1 | 0.2 | 3.1 | 4.2 | 5.7 | 6.8 | 2.6 | #64 |
-| ✅ | **R6a** | Users & roles screens | N04 | 0.5 | 0.1 | 3.6 | 4.2 | 6.2 | 6.8 | 2.6 | #65 |
-| ✅ | **R6b** | Folders + auto-assignment rules | N04, D02 | 0.5 | 0.1 | 3.6 | 4.2 | 5.9 | 6.4 | 2.3 | #66 |
-| ✅ | **R1d** | Apply auto-assignment on save | R1a, R6b | 0.3 | 0.1 | 4.2 | 4.5 | 6.4 | 6.8 | 2.3 | #67 |
-| ✅ | **R6c** | Settings, backups, archive screens | N04, R4b | 0.5 | 0.1 | 3.6 | 4.2 | 6.2 | 6.8 | 2.6 | #68 |
-| ✅ | **R7** | Printing & exports | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 6.2 | 6.8 | 2.1 | #69 |
+| ✅ | **R5c** | Inbox screen (sidebar, collapsible) | R5a, N04 | 0.5 | 0.1 | 3.6 | 4.2 | 5.4 | 5.9 | 1.7 | #62 |
+| ✅ | **R5d** | Register-from-email flow, keywords | R5c, R1a | 0.5 | 0.1 | 4.2 | 4.7 | 5.9 | 6.5 | 1.7 | #63 |
+| ✅ | **R5b** | winmail.dat (TNEF) | R5a | 1.1 | 0.2 | 3.1 | 4.2 | 5.4 | 6.5 | 2.3 | #64 |
+| ✅ | **R6a** | Users & roles screens | N04 | 0.5 | 0.1 | 3.6 | 4.2 | 5.9 | 6.5 | 2.3 | #65 |
+| ✅ | **R6b** | Folders + auto-assignment rules | N04, D02 | 0.5 | 0.1 | 3.6 | 4.2 | 5.6 | 6.1 | 2.0 | #66 |
+| ✅ | **R1d** | Apply auto-assignment on save | R1a, R6b | 0.3 | 0.1 | 4.2 | 4.5 | 6.1 | 6.5 | 2.0 | #67 |
+| ✅ | **R6c** | Settings, backups, archive screens | N04, R4b | 0.5 | 0.1 | 3.6 | 4.2 | 5.9 | 6.5 | 2.3 | #68 |
+| ✅ | **R7** | Printing & exports | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 5.9 | 6.5 | 1.7 | #69 |
 | ✅ | **F09** | Docker build: apt retries + 30 s time-outs; CI jobs with time limits | F03 | 0.3 | 0.1 | 0.5 | 0.9 | 10.8 | 11.1 | 10.3 | #99 |
 | ✅ | **R2e** | List pager above the list too; previous / next; any page from a list | R2 | 0.3 | 0.1 | 4.2 | 4.5 | 5.9 | 6.2 | 1.7 | #71 |
 | ✅ | **R6d** | Settings: every setting explained (ⓘ), numbering settings framed together, settings without effect hidden; retention per setting in the form too; number always given on save | R6c | 0.5 | 0.1 | 4.2 | 4.7 | 10.0 | 10.6 | 5.9 | #72 |
@@ -780,7 +783,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R2s** | Printed protocol book laid out for paper (sheet on screen, page numbers, cleaner table) | R7 | 0.3 | 0.1 | 4.7 | 5.0 | 10.8 | 11.1 | 6.1 | #146 |
 | ✅ | **R4m** | Old server never stamped: the migration marks no file when putStamp is off; stamp:old --none-stamped | R4g | 0.3 | 0.1 | 5.6 | 5.9 | 11.1 | 11.5 | 5.5 | #149 |
 | ✅ | **R5w** | Inbox: the round ↑ «back to the top» of the list | R2m | 0.3 | 0.1 | 7.9 | 8.2 | 11.1 | 11.5 | 3.3 | #150 |
-| ✅ | **V01** | Versions report: original / current / newest, flagged (docs/reports/VERSIONS.md) | — | 0.3 | 0.1 | 0.0 | 0.3 | 9.6 | 9.9 | 9.6 | #148 |
+| ✅ | **V01** | Versions report: original / current / newest, flagged (docs/reports/VERSIONS.md) | — | 0.3 | 0.1 | 0.0 | 0.3 | 9.3 | 9.6 | 9.3 | #148 |
 | ✅ | **V01b** | Versions report: a description of each component (tooltips + list) and the forecast for after Batch 10 | V01 | 0.3 | 0.1 | 0.3 | 0.6 | 11.1 | 11.5 | 10.8 | #164 |
 | ✅ | **R4n** | Stamp place per file: top left / centre / right from the preview, for every user | R4f | 0.3 | 0.1 | 5.3 | 5.6 | 10.8 | 11.1 | 5.6 | #151 |
 | ✅ | **R4o** | The stamp on JPG and PNG pictures (as an A4 page; EXIF orientation; per-file place) | R4n | 0.3 | 0.1 | 5.6 | 5.9 | 11.1 | 11.5 | 5.5 | #153 |
@@ -801,18 +804,19 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **A06** | Rule: missing attachment | A01 | 0.3 | 0.1 | 4.7 | 5.0 | 10.8 | 11.1 | 6.1 | #173 |
 | ✅ | **X01** | Audit log — recording | N02 | 0.5 | 0.1 | 2.5 | 3.1 | 10.4 | 10.9 | 7.8 | #174 |
 | ✅ | **X02** | Audit log — viewing | X01 | 0.5 | 0.1 | 3.1 | 3.6 | 10.9 | 11.5 | 7.8 | #175 |
-| ✅ | **Z01a** | Legacy: remove what nothing uses (files, routes, methods) | R1c, R1d, R2, R3c, R4b, R5b, R5d, R6a, R6c, R7 | 0.3 | 0.1 | 5.3 | 5.6 | 6.8 | 7.1 | 1.5 | #176 |
-| ✅ | **Z01b** | Legacy: sign-in pages rebuilt, old layout and libraries removed | Z01a | 0.5 | 0.1 | 5.6 | 6.1 | 7.1 | 7.6 | 1.5 | #177 |
-| ✅ | **Z01c** | Legacy: tests off the old form post, its routes removed | Z01b | 0.5 | 0.1 | 6.1 | 6.7 | 7.6 | 8.2 | 1.5 | #178 |
-| ✅ | **Z01d** | Legacy: real dates (LegacyYmdDate cast removed) | Z01c | 0.5 | 0.1 | 6.7 | 7.2 | 8.2 | 8.8 | 1.5 | #179 |
-| ✅ | **Z01** | Remove legacy code (Z01a–Z01d) | Z01d | 0.3 | 0.1 | 7.2 | 7.6 | 8.8 | 9.1 | 1.5 | #179 |
-| ✅ | **Z02** | Auth hardening, security headers | Z01 | 0.3 | 0.1 | 7.6 | 7.9 | 9.1 | 9.4 | 1.5 | #180 |
-| ✅ | **Z03** | Final security review | Z02 | 0.5 | 0.1 | 7.9 | 8.4 | 9.4 | 9.9 | 1.5 | #181 |
+| ✅ | **Z01a** | Legacy: remove what nothing uses (files, routes, methods) | R1c, R1d, R2, R3c, R4b, R5b, R5d, R6a, R6c, R7 | 0.3 | 0.1 | 5.3 | 5.6 | 6.5 | 6.8 | 1.2 | #176 |
+| ✅ | **Z01b** | Legacy: sign-in pages rebuilt, old layout and libraries removed | Z01a | 0.5 | 0.1 | 5.6 | 6.1 | 6.8 | 7.3 | 1.2 | #177 |
+| ✅ | **Z01c** | Legacy: tests off the old form post, its routes removed | Z01b | 0.5 | 0.1 | 6.1 | 6.7 | 7.3 | 7.9 | 1.2 | #178 |
+| ✅ | **Z01d** | Legacy: real dates (LegacyYmdDate cast removed) | Z01c | 0.5 | 0.1 | 6.7 | 7.2 | 7.9 | 8.4 | 1.2 | #179 |
+| ✅ | **Z01** | Remove legacy code (Z01a–Z01d) | Z01d | 0.3 | 0.1 | 7.2 | 7.6 | 8.4 | 8.8 | 1.2 | #179 |
+| ✅ | **Z02** | Auth hardening, security headers | Z01 | 0.3 | 0.1 | 7.6 | 7.9 | 8.8 | 9.1 | 1.2 | #180 |
+| ✅ | **Z03** | Final security review | Z02 | 0.5 | 0.1 | 7.9 | 8.4 | 9.1 | 9.6 | 1.2 | #181 |
 | ✅ | **R2w** | List: one band for missing numbers and the checks | A06 | 0.3 | 0.1 | 5.0 | 5.4 | 11.1 | 11.5 | 6.1 | #185 |
-| ✅ | **P01** | Deployment guide: XAMPP → Docker on the same PC | V02 | 0.3 | 0.1 | 8.8 | 9.1 | 10.3 | 10.6 | 1.5 | #183 |
-| ✅ | **Z04** | Manual: user, administrator, sysops (English; Greek later) | P01 | 0.5 | 0.1 | 9.1 | 9.6 | 10.6 | 11.1 | 1.5 | #186 |
-| ✅ | **K01** | Knowledge base for agents: docs/agent/, five feature guides, HANDOFF split from the task log | Z04 | 0.3 | 0.1 | 9.6 | 10.0 | 11.1 | 11.5 | 1.5 | #187 |
-| ✅ | **V02** | Versions report updated with the release versions | Z03, V01 | 0.3 | 0.1 | 8.4 | 8.8 | 9.9 | 10.3 | 1.5 | #182 |
+| ✅ | **P01** | Deployment guide: XAMPP → Docker on the same PC | V02 | 0.3 | 0.1 | 8.8 | 9.1 | 9.9 | 10.3 | 1.2 | #183 |
+| ✅ | **Z04** | Manual: user, administrator, sysops (English; Greek later) | P01 | 0.5 | 0.1 | 9.1 | 9.6 | 10.3 | 10.8 | 1.2 | #186 |
+| ✅ | **K01** | Knowledge base for agents: docs/agent/, five feature guides, HANDOFF split from the task log | Z04 | 0.3 | 0.1 | 9.6 | 10.0 | 10.8 | 11.1 | 1.2 | #187 |
+| ✅ | **Z05** | The .env values LOG_LEVEL and CACHE_STORE read by the application | K01 | 0.3 | 0.1 | 10.0 | 10.3 | 11.1 | 11.5 | 1.2 | #189 |
+| ✅ | **V02** | Versions report updated with the release versions | Z03, V01 | 0.3 | 0.1 | 8.4 | 8.8 | 9.6 | 9.9 | 1.2 | #182 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 11.1 | 11.5 | 11.1 | #169 |
 
 Whole-project critical path 🔴: F01 → F02 → N01 → N02 → N03 → N04 → R3a → R3b → R3c → R3d → R1j → R3e → R5f → R5g → R5h → R5i → R5j → R5k → R5l → R5m → R5n → R5o → R5p → R5q → R5x → R5y = 11.5 h ± 0.5
