@@ -339,6 +339,14 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 #checks-table .checks-col-gaps { --bs-table-bg: var(--bs-warning-bg-subtle); }
 #checks-table .checks-col-dates { --bs-table-bg: var(--bs-info-bg-subtle); }
 #checks-table .checks-col-duplicates { --bs-table-bg: var(--bs-danger-bg-subtle); }
+#checks-table .checks-col-attachments { --bs-table-bg: var(--bs-primary-bg-subtle); }
+#checks-table .checks-col-pending { --bs-table-bg: var(--bs-success-bg-subtle); }
+#checks-table .checks-col-nofolder { --bs-table-bg: var(--bs-secondary-bg-subtle); }
+#checks-table th[class*="checks-col-"] { min-width: 6.5rem; }
+/* A09: a check's box opens and closes from its heading */
+.integrity-checks .checks-toggle { border: 0; border-radius: 0; padding: .6rem 1rem; }
+.integrity-checks .checks-chevron { transition: transform .15s; }
+.integrity-checks .checks-toggle.collapsed .checks-chevron { transform: rotate(-90deg); }
 /* A08: the findings of each check's box striped like the table */
 .checks-rule .checks-finding:nth-child(even) { background-color: var(--bs-tertiary-bg); }
 .protocol-table .protocol-row.row-open .more-files { display: none; }

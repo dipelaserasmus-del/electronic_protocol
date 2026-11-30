@@ -1,7 +1,7 @@
 # Protocol checks
 
 The page *Έλεγχοι πρωτοκόλλου* shows what looks wrong in the protocol book for a period: missing numbers, dates out
-of order, possible duplicates, protocols without a file, and pending protocols.
+of order, possible duplicates, protocols without a file, pending protocols, and protocols without a folder.
 
 Open it from the user menu: *Φάκελοι* → *Έλεγχοι πρωτοκόλλου*. The yellow band of the *Λίστα* also leads here: click
 *Έλεγχοι* or *Προβολή* in it.
@@ -15,8 +15,7 @@ Open it from the user menu: *Φάκελοι* → *Έλεγχοι πρωτοκό�
   Missing numbers are shown to everyone who has the page, as in the list.
 - As an administrator, you see every finding.
 
-The table *Ανά πρωτόκολλο* at the top gathers what three checks found: a row per protocol with a date out of order
-or a possible duplicate, and a row per missing number, with *Καταχώριση με το N* when you may choose the number.
+The table *Ανά πρωτόκολλο* at the top gathers what every check found: a row per protocol with a finding, and a row per missing number, with *Καταχώριση με το N* when you may choose the number.
 Tooltips on the headings and on each ✓; it sorts by any column, and opens a protocol in a new window. The boxes of every check follow it.
 
 The page only reads. **It never changes anything by itself.** Each finding links to its protocol. You open the
@@ -27,12 +26,13 @@ protocol and correct it, or you leave it as it is if it is right.
 1. The page opens with the last 30 days.
 2. Change *Ημ/νία από* and *Ημ/νία έως* if you want another period, and click *Έλεγχος*. The period can be at most
    three years.
-3. Or click *30 ημέρες* or *Φέτος* to set the period in one click.
+3. Or click *10 ημέρες*, *30 ημέρες* or *Φέτος*: they set the period and run the checks at once (no *Έλεγχος*
+   needed). *Έλεγχος σε εξέλιξη…* shows while they run.
 
-A yellow note says how many findings there are. Each check has its own box, with a short explanation and a green
-*κανένα* when it found nothing.
+A yellow note says how many findings there are. Each check has its own box, closed when the page opens, with its
+count (or a green *κανένα*) in the heading; click the heading to open it.
 
-## The five checks
+## The six checks
 
 ### Κενά στην αρίθμηση
 
@@ -67,6 +67,11 @@ Protocols with no file and no ΑΔΑ. A protocol is not reported when it explain
 
 Pending protocols: the word «εκκρεμότητα» in the subject, or no folder. The line says which. This is a reminder, not
 a mistake, so the *Λίστα* does not count it.
+
+### Χωρίς φάκελο
+
+Protocols without a folder (not the «ΕΛΕΥΘΕΡΟ» placeholder), waiting for their content. A reminder, like
+*Εκκρεμότητες* (where they appear too), so the *Λίστα* does not count it.
 
 ## The band in the Λίστα
 

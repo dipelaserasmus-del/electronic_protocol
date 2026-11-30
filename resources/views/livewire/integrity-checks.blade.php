@@ -14,14 +14,20 @@
             <div class="col-sm-6 col-lg-3">
                 <x-date-input name="to" id="checks-to" label="Ημ/νία έως" :value="$to" wire:model="to" help="" />
             </div>
-            <div class="col-lg-6 d-flex flex-wrap gap-2">
-                <button type="submit" class="btn btn-primary" id="checks-run"><i class="bi bi-clipboard-check me-1" aria-hidden="true"></i>Έλεγχος</button>
-                <button type="button" class="btn btn-outline-secondary" wire:click="range('days')" id="checks-days">{{ \App\Services\Integrity\Checks::DEFAULT_DAYS }} ημέρες</button>
-                <button type="button" class="btn btn-outline-secondary" wire:click="range('year')" id="checks-year">Φέτος</button>
+            {{-- A09: the quick ranges run the checks at once (no «Έλεγχος» needed); a spinner while a run is on its way --}}
+            <div class="col-lg-6 d-flex flex-wrap align-items-center gap-2">
+                <button type="submit" class="btn btn-primary" id="checks-run" wire:loading.attr="disabled" wire:target="check,range"><i class="bi bi-clipboard-check me-1" aria-hidden="true"></i>Έλεγχος</button>
+                <button type="button" class="btn btn-outline-secondary" wire:click="range('short')" id="checks-short" wire:loading.attr="disabled" wire:target="check,range">{{ \App\Services\Integrity\Checks::SHORT_DAYS }} ημέρες</button>
+                <button type="button" class="btn btn-outline-secondary" wire:click="range('days')" id="checks-days" wire:loading.attr="disabled" wire:target="check,range">{{ \App\Services\Integrity\Checks::DEFAULT_DAYS }} ημέρες</button>
+                <button type="button" class="btn btn-outline-secondary" wire:click="range('year')" id="checks-year" wire:loading.attr="disabled" wire:target="check,range">Φέτος</button>
+                <span wire:loading.flex wire:target="check,range" class="align-items-center gap-2 text-body-secondary small" id="checks-loading" role="status">
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>Έλεγχος σε εξέλιξη…
+                </span>
             </div>
         </div>
     </form>
 
+    <div wire:loading.class="opacity-50" wire:target="check,range" id="checks-results">
     @if ($results !== null)
         @if ($total === 0)
             <x-notice type="success" id="checks-summary">Κανένα πρόβλημα από {{ $from }} έως {{ $to }}.</x-notice>
@@ -36,18 +42,25 @@
              says what was found; the number and the marks open the protocol in a new window. A new key on every
              render: Livewire replaces the table, and its order starts again from the number.
              A08 (owner, 2026-11-30): a missing number is a row of its own, with «Καταχώριση με το N» as in the box below;
-             each check's column its own tint, the rows striped. --}}
+             each check's column its own tint, the rows striped.
+             A09 (owner, 2026-11-30): a column for every check; the table and each check's box open and close (Bootstrap's
+             collapse, wire:ignore.self keeps what the user opened across Livewire's updates): the table open on load,
+             the boxes closed. --}}
         @if ($table)
             @php
                 $tableRules = array_map(fn ($k) => $results[$k]['rule'], array_combine(\App\Services\Integrity\Checks::TABLE, \App\Services\Integrity\Checks::TABLE));
                 $tip = 'x-data="checksTip"';   // resources/modern/checks-table.js
             @endphp
-            <section class="card shadow-sm mb-3" id="checks-table" x-data="checksTable" wire:key="checks-table-{{ \Illuminate\Support\Str::random(8) }}">
-                <div class="card-header d-flex flex-wrap align-items-center gap-2">
-                    <h2 class="h6 mb-0 me-auto">Ανά πρωτόκολλο</h2>
-                    <span class="badge text-bg-warning rounded-pill">{{ count($table) }}</span>
-                </div>
-                <div class="table-responsive">
+            <section class="card shadow-sm mb-3" id="checks-table" wire:key="checks-table">
+                <h2 class="card-header h6 mb-0 p-0">
+                    <button type="button" class="btn w-100 d-flex align-items-center gap-2 text-start fw-semibold checks-toggle" wire:ignore.self
+                            data-bs-toggle="collapse" data-bs-target="#checks-table-body" aria-expanded="true" aria-controls="checks-table-body">
+                        <i class="bi bi-chevron-down checks-chevron" aria-hidden="true"></i><span class="me-auto">Ανά πρωτόκολλο</span>
+                        <span class="badge text-bg-warning rounded-pill">{{ count($table) }}</span>
+                    </button>
+                </h2>
+                <div class="collapse show" id="checks-table-body" wire:ignore.self>
+                <div class="table-responsive" x-data="checksTable" wire:key="checks-table-{{ \Illuminate\Support\Str::random(8) }}">
                     <table class="table table-sm table-striped table-hover align-middle mb-0 small">
                         <thead>
                             <tr>
@@ -101,19 +114,24 @@
                         </tbody>
                     </table>
                 </div>
+                </div>
             </section>
         @endif
 
         @foreach ($results as $key => ['rule' => $rule, 'findings' => $findings])
             <section class="card shadow-sm mb-3 checks-rule" id="check-{{ $key }}" data-check="{{ $key }}" data-count="{{ count($findings) }}" wire:key="check-{{ $key }}">
-                <div class="card-header d-flex flex-wrap align-items-center gap-2">
-                    <h2 class="h6 mb-0 me-auto">{{ $rule->title() }}</h2>
-                    @if ($findings)
-                        <span class="badge text-bg-warning rounded-pill">{{ count($findings) }}</span>
-                    @else
-                        <span class="badge text-bg-success rounded-pill"><i class="bi bi-check-lg" aria-hidden="true"></i> κανένα</span>
-                    @endif
-                </div>
+                <h2 class="card-header h6 mb-0 p-0">
+                    <button type="button" class="btn w-100 d-flex align-items-center gap-2 text-start fw-semibold checks-toggle collapsed" wire:ignore.self
+                            data-bs-toggle="collapse" data-bs-target="#check-{{ $key }}-body" aria-expanded="false" aria-controls="check-{{ $key }}-body">
+                        <i class="bi bi-chevron-down checks-chevron" aria-hidden="true"></i><span class="me-auto checks-title">{{ $rule->title() }}</span>
+                        @if ($findings)
+                            <span class="badge text-bg-warning rounded-pill">{{ count($findings) }}</span>
+                        @else
+                            <span class="badge text-bg-success rounded-pill"><i class="bi bi-check-lg" aria-hidden="true"></i> κανένα</span>
+                        @endif
+                    </button>
+                </h2>
+                <div class="collapse" id="check-{{ $key }}-body" wire:ignore.self>
                 <div class="card-body py-2 small text-body-secondary">{{ $rule->explanation() }}</div>
                 @if ($findings)
                     <ul class="list-group list-group-flush">
@@ -133,7 +151,9 @@
                         @endforeach
                     </ul>
                 @endif
+                </div>
             </section>
         @endforeach
     @endif
+    </div>
 </div>

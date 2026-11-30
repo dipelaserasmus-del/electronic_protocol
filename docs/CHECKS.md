@@ -1,6 +1,6 @@
 # Έλεγχοι πρωτοκόλλου (integrity checks)
 
-Last update: 2026-11-30 09:46 (A08: a missing number is a row of the table, columns tinted, rows striped; A07: the table per protocol; R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
+Last update: 2026-11-30 10:25 (A09: «Χωρίς φάκελο», a column for every check, boxes that open and close, 10 ημέρες, a spinner; A08: a missing number is a row of the table, columns tinted, rows striped; A07: the table per protocol; R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
 
 **Έλεγχοι πρωτοκόλλου** (user menu → *Έλεγχοι πρωτοκόλλου*, address `/checks`) shows what looks wrong in the protocol
 book for a range of protocol dates, by default the **last 30 days**. It only reads: nothing is changed on its own. Each
@@ -17,18 +17,22 @@ have it. With *Περιορισμός λίστας* on, a writer sees only findi
 assigned to them); missing numbers are shown to everyone who has the page, as in the list.
 
 **The range:** *Ημ/νία από* / *Ημ/νία έως* (typed like every date: `9`, `9/4`, `09/04/2026`), *Έλεγχος* runs it.
-*30 ημέρες* and *Φέτος* set the range in one click. At most three years at a time. The range is in the address, so a
+*10 ημέρες*, *30 ημέρες* and *Φέτος* set the range and run the checks in one click (no *Έλεγχος* needed); a
+spinner (*Έλεγχος σε εξέλιξη…*) shows while a run is on its way. At most three years at a time. The range is in the address, so a
 check can be bookmarked.
 
-**The table *Ανά πρωτόκολλο*** (A07, owner 2026-11-30), above the checks' boxes: one row per protocol that *Κενά
-στην αρίθμηση*, *Ημερομηνίες εκτός σειράς* or *Πιθανές διπλές καταχωρίσεις* found something about, with its number,
+**The table *Ανά πρωτόκολλο*** (A07, owner 2026-11-30), above the checks' boxes: one row per protocol that a check
+found something about (A09: a column for every check), with its number,
 date and subject and a ✓ in the column of each check. A missing number (or run of numbers) is a row of its own
 (A08), *Λείπει από την αρίθμηση*, with *Καταχώριση με το N* in its column when you may choose the number (as in the
 box below; a ✓ otherwise). Each check's column has its own tint and the rows are striped, as the lines of each box. A
 check's heading explains the check when the mouse is over it; a ✓ shows what was found (the same text as in the
 check's box). The number and each ✓ open the protocol in a new window. A click on a heading sorts the table by it
-(again: the other way); the checks' columns put the marked rows first. The table appears only when one of the three
-found something; *Χωρίς συνημμένο* and *Εκκρεμότητες* stay in their boxes only.
+(again: the other way); the checks' columns put the marked rows first. The table appears only when a check
+found something.
+
+**Open and closed** (A09): the table is open when the page opens, each check's box closed (its title and count show);
+a click on a heading opens or closes it, and what you opened stays open when the checks run again.
 
 **In the list:** one yellow band (R2w, owner 2026-11-28). With missing numbers it is *Κενά στην αρίθμηση*, and at its
 right, in small type, how many findings the other checks have in the last 30 days, then the link *Έλεγχοι*. Without
@@ -43,6 +47,7 @@ missing numbers, a band *Έλεγχοι: N ευρήματα* with *Προβολ�
 | **Πιθανές διπλές καταχωρίσεις** | Two protocols that look like the same document registered twice: the **same attached file** (identical content), the **same incoming number** (unless both senders are written and differ), or the **same subject, sender and incoming date**. Case, accents and spaces around do not matter. A file, number or subject that more than 3 protocols share is routine (a logo, an e-mail signature, a circular) and is not compared. Two protocols that name each other in *Σχετικοί αριθμοί* are not reported: if they are not duplicates, write one's number in the other's *Σχετικοί*. One line per pair, about the later one, naming the earlier (number and date) and every reason. The other one is looked for in the same numbering year and the one before. Counted in the list's *Έλεγχοι* line. | A05 |
 | **Χωρίς συνημμένο** | Protocols with no attachment: no file and no *ΑΔΑ* row (a deleted attachment does not count). Left out when the protocol says why: it has *Σχετικοί αριθμοί* (the document is in the related protocol), *εκκρεμότητα* in the subject (it is coming, see *Εκκρεμότητες*), the «ΕΛΕΥΘΕΡΟ» placeholder, or no folder (on hold until its content arrives, your decision of 2026-11-18). Upload the document, or write in *Σχετικοί* where it is. Counted in the list's *Έλεγχοι* line. | A06 |
 | **Εκκρεμότητες** | The pending protocols of the range, as the search's *Έλεγχος εκκρεμοτήτων* finds them: the word *εκκρεμότητα* in the subject (any case or accents, also *ΕΚΚΡΕΜΟΤΗΤΕΣ*) or no folder; the line says which. A protocol without a folder is waiting for its content (your decision, 2026-11-18), not a mistake, so this is a reminder and the list's *Έλεγχοι* line does not count it (the list marks a missing folder itself). | A04 |
+| **Χωρίς φάκελο** | Protocols of the range without a folder, except the «ΕΛΕΥΘΕΡΟ» placeholder. On hold until their content arrives (your decision of 2026-11-18), so the list's *Έλεγχοι* line does not count them. Such a protocol is also in *Εκκρεμότητες*, whose definition is the search's. | A09 |
 
 The list's own gap notice (A02) looks at the last *N months* of the setting *Έλεγχος κενών: τελευταίοι μήνες*; the page
 looks at the range you choose.
@@ -56,7 +61,7 @@ looks at the range you choose.
 | Engine: the rule list, who may see what, the default range | `app/Services/Integrity/Checks.php` |
 | A rule's contract | `app/Services/Integrity/Rule.php` |
 | A finding (message, reference, protocol id, date, subject, meta) | `app/Services/Integrity/Finding.php` |
-| Rules | `app/Services/Integrity/Rules/*.php` (`NumberGapRule`, `DateOrderRule`, `DuplicateRule`, `MissingAttachmentRule`, `PendingRule`) |
+| Rules | `app/Services/Integrity/Rules/*.php` (`NumberGapRule`, `DateOrderRule`, `DuplicateRule`, `MissingAttachmentRule`, `PendingRule`, `NoFolderRule`) |
 | Dates out of order (shared with the list's ⚠ and the form's warning, R2f) | `App\Services\DateOrder` (`flags()`, `message()`) |
 | What «pending» means (shared with the search's pending check, R3a) | `ProtocolSearch::PENDING_WORD`, `pendingReasons()` |
 | Files' SHA-256 (D03: `attachments.sha256`, indexed; `attachments:fill-metadata` for old files) and related numbers (`RelatedNumbers::numbers()`) | `App\Models\Attachment`, `App\Services\Protocols\RelatedNumbers` |
@@ -99,6 +104,11 @@ looks at the range you choose.
   `DateOrder::message($flag, $viewer)`, which hides a neighbour the viewer may not see.
 - `PendingRule`: the same condition as the search's pending check (`fakelos` null or empty, or `thema` LIKE
   `%εκκρεμοτητ%`, matched by MySQL's `utf8mb4_general_ci`), protocols dated in the range; `inList()` false.
+- `NoFolderRule` (A09): `fakelos` null or empty, protocols dated in the range, not `ProtocolWriter::isPlaceholder()`;
+  `inList()` false.
+- The boxes and the table open and close with Bootstrap's collapse; the collapsing element and its heading's button
+  carry `wire:ignore.self`, so Livewire's update keeps what the user opened (their contents still update). The table's
+  inner part has a new `wire:key` per render (its order starts again), the section around it a fixed one.
 - `MissingAttachmentRule`: `whereDoesntHave('attachments')` (soft-deleted ones excluded by the relation; an ΑΔΑ-only
   row counts as an attachment); left out: non-blank `sxetiko`, blank `fakelos`, `thema` LIKE `%εκκρεμοτητ%`,
   `ProtocolWriter::isPlaceholder()`.

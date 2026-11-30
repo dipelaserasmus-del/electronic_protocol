@@ -12,6 +12,7 @@ use App\Services\Integrity\Rule;
 use App\Services\Integrity\Rules\DateOrderRule;
 use App\Services\Integrity\Rules\DuplicateRule;
 use App\Services\Integrity\Rules\MissingAttachmentRule;
+use App\Services\Integrity\Rules\NoFolderRule;
 use App\Services\Integrity\Rules\NumberGapRule;
 use App\Services\Integrity\Rules\PendingRule;
 use App\Services\NumberGaps;
@@ -120,12 +121,12 @@ class IntegrityChecksTest extends FeatureTestCase
         $this->file($first, 'a');
         $twice = $this->registered(16, '20261107');   // the same file as 15
         $this->file($twice, 'a');
-        Protocol::factory()->number(17, 2026)->onDate('20261108')->create(['fakelos' => null]);   // pending, no file: no column
+        $waiting = Protocol::factory()->number(17, 2026)->onDate('20261108')->create(['fakelos' => null]);   // no folder, no file
         [$from, $to] = [CarbonImmutable::parse('2026-11-01'), CarbonImmutable::parse('2026-11-28')];
 
         $rows = Checks::byProtocol(app(Checks::class)->run($this->admin(), $from, $to));
 
-        $this->assertSame(['11/2026', '12/2026', '16/2026'], array_column($rows, 'ref'), 'ordered by number; 15 is the earlier of the pair');
+        $this->assertSame(['11/2026', '12/2026', '16/2026', '17/2026'], array_column($rows, 'ref'), 'ordered by number; 15 is the earlier of the pair');
         $this->assertSame(['dates'], array_keys($rows[0]['marks']), 'the protocols next to a gap are not marked (A08)');
         $this->assertStringContainsString('δεν ταιριάζει με τη σειρά των αριθμών', $rows[0]['marks']['dates'][0]);
         $this->assertNull($rows[1]['id'], 'the missing number: a row of its own');
@@ -136,6 +137,9 @@ class IntegrityChecksTest extends FeatureTestCase
         $this->assertSame($twice->id, $rows[2]['id']);
         $this->assertNull($rows[2]['gap']);
         $this->assertSame('07/11/2026', $rows[2]['date']->format('d/m/Y'));
+        // A09: every check has a column; without a folder: pending and «Χωρίς φάκελο», not «Χωρίς συνημμένο» (on hold)
+        $this->assertSame($waiting->id, $rows[3]['id']);
+        $this->assertSame(['pending' => ['Χωρίς φάκελο.'], 'nofolder' => ['Δεν έχει φάκελο.']], $rows[3]['marks']);
     }
 
     public function test_a_limited_writer_s_table_has_the_missing_numbers_not_others_protocols(): void
@@ -143,10 +147,11 @@ class IntegrityChecksTest extends FeatureTestCase
         $this->travelTo(Carbon::parse('2026-11-28 10:00'));
         $writer = $this->writer();
         $other = $this->writer();
-        Protocol::factory()->number(1, 2026)->onDate('20261103')->create(['user_id' => $other->id]);
-        Protocol::factory()->number(2, 2026)->onDate('20261120')->create(['user_id' => $other->id]);   // out of order, other's
-        Protocol::factory()->number(3, 2026)->onDate('20261104')->create(['user_id' => $writer->id]);
-        Protocol::factory()->number(5, 2026)->onDate('20261105')->create(['user_id' => $other->id]);
+        $at = fn (int $n, string $ymd, User $u) => $this->complete(Protocol::factory()->number($n, 2026)->onDate($ymd)->create(['user_id' => $u->id, 'fakelos' => 'Φ.1']));
+        $at(1, '20261103', $other);
+        $at(2, '20261120', $other);   // out of order, other's
+        $at(3, '20261104', $writer);
+        $at(5, '20261105', $other);
         $this->setting('limitProtocolAccessList', 1);
         [$from, $to] = [CarbonImmutable::parse('2026-11-01'), CarbonImmutable::parse('2026-11-28')];
 
@@ -158,23 +163,30 @@ class IntegrityChecksTest extends FeatureTestCase
     {
         $today = CarbonImmutable::today();
         $year = $today->year;
-        Protocol::factory()->number(1, $year)->onDate($today->subDays(2)->format('Ymd'))->create();
-        $p = Protocol::factory()->number(2, $year)->onDate($today->format('Ymd'))->create();   // out of order: after 3
-        Protocol::factory()->number(3, $year)->onDate($today->subDay()->format('Ymd'))->create();
-        Protocol::factory()->number(5, $year)->onDate($today->format('Ymd'))->create();   // 4 is missing
+        $at = fn (int $n, CarbonImmutable $d) => $this->complete(Protocol::factory()->number($n, $year)->onDate($d->format('Ymd'))->create(['fakelos' => 'Φ.1']));
+        $at(1, $today->subDays(2));
+        $p = $at(2, $today);   // out of order: after 3
+        $at(3, $today->subDay());
+        $at(5, $today);   // 4 is missing
         $this->setting('yearInUse', $year);
         $this->setting('protocolValidate', 0);   // the administrator may type a number
 
         $html = $this->actingAs($this->admin())->get('/checks')->assertOk()->getContent();
         $this->assertStringContainsString('id="checks-table"', $html);
         $this->assertStringContainsString('table-striped', $html);
-        foreach (['Αριθμός πρωτοκόλλου', 'Ημ/νία', 'Θέμα', 'Κενά στην αρίθμηση', 'Ημερομηνίες εκτός σειράς', 'Πιθανές διπλές καταχωρίσεις'] as $heading) {
+        foreach (['Αριθμός πρωτοκόλλου', 'Ημ/νία', 'Θέμα', 'Κενά στην αρίθμηση', 'Ημερομηνίες εκτός σειράς', 'Πιθανές διπλές καταχωρίσεις',
+            'Χωρίς συνημμένο', 'Εκκρεμότητες', 'Χωρίς φάκελο'] as $heading) {
             $this->assertMatchesRegularExpression('~<th[^>]*>\s*<button[^>]*data-sort="[a-z]+"[^>]*>'.preg_quote(e($heading), '~').'~u', $html, $heading);
         }
         $this->assertMatchesRegularExpression('~<th[^>]*checks-col-dates~', $html, 'each check\'s column its own tint');
         $this->assertStringContainsString('title="'.e(app(NumberGapRule::class)->explanation()).'"', $html, 'a check\'s heading explains it');
         $this->assertSame(2, substr_count($html, 'class="checks-row"'));
-        $this->assertMatchesRegularExpression('~<tr class="checks-row"\s+data-id="'.$p->id.'"[^>]*data-gaps="0"[^>]*data-dates="1"[^>]*data-duplicates="0"~', $html);
+        $this->assertMatchesRegularExpression('~<tr class="checks-row"\s+data-id="'.$p->id.'"[^>]*data-gaps="0"[^>]*data-dates="1"[^>]*data-duplicates="0"[^>]*data-attachments="0"[^>]*data-pending="0"[^>]*data-nofolder="0"~', $html);
+        // A09: the table open, each check's box closed, until the user opens it
+        $this->assertStringContainsString('<div class="collapse show" id="checks-table-body" wire:ignore.self>', $html);
+        $this->assertStringContainsString('<div class="collapse" id="check-dates-body" wire:ignore.self>', $html);
+        $this->assertMatchesRegularExpression('~data-bs-target="#check-dates-body" aria-expanded="false"~', $html);
+        $this->assertStringContainsString('id="checks-loading"', $html, 'a spinner while the checks run');
         $this->assertStringContainsString('<a href="'.url('/home/'.$p->id).'" target="_blank" rel="noopener" class="checks-ref">2/'.$year.'</a>', $html);
         $this->assertMatchesRegularExpression('~<a href="'.preg_quote(url('/home/'.$p->id), '~').'" target="_blank" rel="noopener" class="checks-mark[^"]*"\s+title="[^"]*δεν ταιριάζει~u', $html);
         // the missing number: its own row, «Καταχώριση με το 4» in a new window, as in the box below
@@ -193,14 +205,30 @@ class IntegrityChecksTest extends FeatureTestCase
         $this->assertStringNotContainsString('Καταχώριση με το', $html);
     }
 
-    public function test_no_table_when_the_three_checks_find_nothing(): void
+    public function test_no_table_when_the_checks_find_nothing(): void
     {
         $this->book(2026, [1, 2, 3], '0301');
-        Protocol::factory()->number(4, 2026)->onDate('20260302')->create(['fakelos' => null]);   // pending only
 
         Livewire::actingAs($this->admin())->test(IntegrityChecks::class)
             ->set('from', '01/03/2026')->set('to', '31/3/2026')->call('check')
-            ->assertSeeHtml('id="check-pending"')->assertDontSeeHtml('id="checks-table"');
+            ->assertSeeHtml('id="check-nofolder"')->assertDontSeeHtml('id="checks-table"');
+    }
+
+    /** A09: «Χωρίς φάκελο», a check of its own: not the «ΕΛΕΥΘΕΡΟ» placeholder, not in the list's line */
+    public function test_protocols_without_a_folder_are_a_check_of_their_own(): void
+    {
+        $at = fn (int $n, array $attrs) => $this->complete(Protocol::factory()->number($n, 2026)->onDate('20261105')->create($attrs + ['fakelos' => 'Φ.1']));
+        $at(1, ['thema' => 'Αίτηση γονέα']);
+        $at(2, ['thema' => 'Βεβαίωση', 'fakelos' => null]);
+        $at(3, ['thema' => 'Πρόσκληση', 'fakelos' => '']);
+        $at(4, ['thema' => 'ΕΛΕΥΘΕΡΟ', 'fakelos' => null]);
+        Protocol::factory()->number(5, 2026)->onDate('20261020')->create(['fakelos' => null]);   // outside the range
+
+        $found = app(NoFolderRule::class)->findings(CarbonImmutable::parse('2026-11-01'), CarbonImmutable::parse('2026-11-30'));
+        $this->assertSame(['2/2026', '3/2026'], array_map(fn (Finding $f) => $f->ref, $found));
+        $this->assertSame('Δεν έχει φάκελο.', $found[0]->message);
+        $this->assertFalse(app(NoFolderRule::class)->inList(), 'on hold, not a mistake (owner, 2026-11-18)');
+        $this->assertSame('nofolder', array_key_last(app(Checks::class)->run($this->admin(), CarbonImmutable::parse('2026-11-01'), CarbonImmutable::parse('2026-11-30'))));
     }
 
     /** A03: the dates rule's findings from $from to $to, as [ref => message] */
@@ -529,7 +557,9 @@ class IntegrityChecksTest extends FeatureTestCase
         $today = CarbonImmutable::today();
         Livewire::actingAs($this->admin())->test(IntegrityChecks::class)
             ->call('range', 'year')->assertSet('from', $today->startOfYear()->format('d/m/Y'))->assertSet('to', $today->format('d/m/Y'))
-            ->call('range', 'days')->assertSet('from', $today->subDays(29)->format('d/m/Y'));
+            ->call('range', 'days')->assertSet('from', $today->subDays(29)->format('d/m/Y'))
+            ->call('range', 'short')->assertSet('from', $today->subDays(9)->format('d/m/Y'))->assertSet('to', $today->format('d/m/Y'))
+            ->assertSee($today->subDays(9)->format('d/m/Y'));   // A09: a quick range runs the checks at once
     }
 
     public function test_who_may_open_the_checks(): void

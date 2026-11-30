@@ -30,11 +30,15 @@ class IntegrityChecks extends Component
         $this->to = $this->to !== '' ? $this->to : $to->format(DateInput::FORMAT);
     }
 
-    /** Quick ranges: 'days' (the default 30 days), 'year' (1 January to today) */
+    /** Quick ranges: 'short' (the last 10 days, A09), 'days' (the default 30 days), 'year' (1 January to today) */
     public function range(string $which): void
     {
         $today = CarbonImmutable::today();
-        [$from, $to] = $which === 'year' ? [$today->startOfYear(), $today] : Checks::defaultRange($today);
+        [$from, $to] = match ($which) {
+            'year' => [$today->startOfYear(), $today],
+            'short' => Checks::defaultRange($today, Checks::SHORT_DAYS),
+            default => Checks::defaultRange($today),
+        };
         [$this->from, $this->to] = [$from->format(DateInput::FORMAT), $to->format(DateInput::FORMAT)];
         $this->resetErrorBag();
     }
