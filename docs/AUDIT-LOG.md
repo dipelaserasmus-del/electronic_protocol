@@ -1,6 +1,6 @@
 # Ιστορικό ενεργειών (audit log)
 
-Last update: 2026-11-28 12:53 (X02: the page; X01: recording)
+Last update: 2026-11-30 14:05 (FS02: folders_learned; X02: the page; X01: recording)
 
 The application writes down **who did what and when**: every protocol, attachment, assignment, folder, user and
 setting created, changed or deleted, every sign-in, download and e-mail registration. Nothing in the log can be changed
@@ -35,7 +35,7 @@ and new value**.
 | Protocols | created (with every field written), changed (only the fields that changed, old → new), to the trash, back from the trash (with the old number if it got a new one), deleted for good |
 | Attachments | added, changed (e.g. renamed, the stamp's place on the file), to the trash, back, deleted for good, **downloaded** (and whether with the stamp) |
 | Assignments of a protocol (Διεκπεραίωση / Ενημέρωση) | added, changed, removed |
-| Folders and their automatic assignments | created, changed, deleted; a **merge** of two folders as one entry (how many protocols and files moved) |
+| Folders and their automatic assignments | created, changed, deleted; a **merge** of two folders as one entry (how many protocols and files moved); a **learning run** of the suggested folder (FS02: the period and totals) |
 | Users | created, changed, deleted. The **password is never written**: only that it changed (`***`) |
 | Settings (*Ρυθμίσεις*, the stamp's design) | the setting and its old → new value |
 | Sign-in | signed in, signed out, **failed sign-in** (the user name typed, never the password) |
@@ -62,7 +62,7 @@ does on its own, like the trash's daily clean-up, is recorded **without a user**
 | Writing entries, the system mode, the retention | `app/Services/Audit/AuditLog.php` (`record()`, `protocol()`, `asSystem()`, `purgeExpired()`) |
 | Changes of a model, by themselves | `app/Models/Concerns/Audited.php`, used by `Protocol`, `Attachment`, `ProtocolAssignment`, `FolderAssignment`, `Keepvalue`, `User`, `Config` |
 | Sign-ins | `app/Listeners/AuditAuthEvents.php`, registered in `AppServiceProvider` |
-| Written by hand | `Attachments\Trash::trash()` (saved quietly), `Protocols\ProtocolTrash` (trash, restore, purge: queries), `ProtocolController::download()`, `Mail\EmailRegistration::register()`, `Folders\FolderMerge::apply()` (a query for all protocols), `StampPlaceController::update()` (a file's stamp place, saved quietly: no re-hashing) |
+| Written by hand | `Attachments\Trash::trash()` (saved quietly), `Protocols\ProtocolTrash` (trash, restore, purge: queries), `ProtocolController::download()`, `Mail\EmailRegistration::register()`, `Folders\FolderMerge::apply()` (a query for all protocols), `Folders\Suggestions\FolderSuggester::learn()` (`folders_learned`), `StampPlaceController::update()` (a file's stamp place, saved quietly: no re-hashing) |
 | Retention | `config('app.audit_keep_days')` ← `AUDIT_KEEP_DAYS`; daily in `PurgeTrashDaily` (with the trash) and `php artisan audit:purge` (scheduled in `routes/console.php`) |
 | Page (X02): filters, pages, CSV; administrators (`AuditHistory::allowed`) | `app/Livewire/AuditHistory.php`, `resources/views/livewire/audit-history.blade.php`, route `/history`, menu in `Navigation::manage()`, the form's `data-action="history"` pill |
 | An entry in Greek (actions, what it is about, field labels per kind, names for ids, dates) | `app/Services/Audit/AuditPresenter.php` |

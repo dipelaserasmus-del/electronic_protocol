@@ -55,7 +55,8 @@ final class Features
             $out['n:'.$w] = true;
         }
 
-        return array_keys($out);
+        // FS02: stored in a column of 191 characters; anything longer is not a word worth learning
+        return array_values(array_filter(array_keys($out), fn (string $f) => mb_strlen($f) <= 191));
     }
 
     /** "Name <X@Y.gr>" or "x@y.gr" → "x@y.gr"; null when there is no address */

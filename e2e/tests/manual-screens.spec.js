@@ -120,6 +120,12 @@ const ADMIN_PAGES = [
   // no picture of Αρχεία καταγραφής: a development computer's log may hold entries of the real-data copy
   ['admin-history', '/history'],
   ['admin-checks', '/checks'],
+  // FS02: learning of the suggested folder (after a run of «Εκμάθηση τώρα»), and its settings
+  ['admin-folder-suggestions', '/folder-suggestions', async (page) => {
+    await page.locator('#suggest-learn-now').click();
+    await expect(page.locator('#suggest-done')).toBeVisible();
+  }],
+  ['admin-settings-suggestions', '/settings?setting=folderSuggestMode'],
 ];
 for (const [name, url, act] of ADMIN_PAGES) {
   test(`admin: ${name}`, async ({ page }) => {

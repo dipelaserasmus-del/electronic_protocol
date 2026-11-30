@@ -37,7 +37,7 @@ class ModernLayoutTest extends FeatureTestCase
         $groups = fn ($user) => array_map(fn ($links) => array_column($links, 'label'), Navigation::manage($user));
         $this->assertSame([
             'Εκτύπωση' => ['Εκτύπωση πρωτοκόλλου', 'Εκτύπωση συνημμένων'],
-            'Φάκελοι' => ['Φάκελοι και διατήρηση', 'Έλεγχοι πρωτοκόλλου', 'Σφραγίδα αρχείων'],   // R4e; A01
+            'Φάκελοι' => ['Φάκελοι και διατήρηση', 'Προτεινόμενος φάκελος', 'Έλεγχοι πρωτοκόλλου', 'Σφραγίδα αρχείων'],   // R4e; A01; FS02 (owner: under «Φάκελοι και διατήρηση»)
             'Διαχείριση' => ['Χρήστες', 'Ρυθμίσεις', 'Backup', 'Εκκαθάριση', 'Κάδος', 'Αρχεία καταγραφής', 'Ιστορικό ενεργειών'],
         ], $groups($admin));
         $this->assertSame(['Εκτύπωση', 'Φάκελοι'], array_keys($groups($this->writer())), 'only administrators manage the rest');

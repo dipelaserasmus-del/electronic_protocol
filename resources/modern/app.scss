@@ -441,3 +441,5 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 // R1q (owner, 2026-11-27): a file added but not saved yet: the whole line tinted (theme colours), «ΝΕΟ» before it
 .upload-row { background: var(--bs-warning-bg-subtle); border-left: 4px solid var(--bs-warning) !important; border-radius: .25rem; margin-bottom: 2px; }
 .upload-new { letter-spacing: .04em; }
+// FS02: «Εκμάθηση τώρα» next to the two dates, level with the fields (below their labels)
+@media (min-width: 992px) { .suggest-range-button { padding-top: calc(1.5em + .5rem); } }
