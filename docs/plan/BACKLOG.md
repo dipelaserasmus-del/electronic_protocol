@@ -255,7 +255,7 @@ by default; the user's choice counted only if it costs nothing. Guide:
 | ID | Task | Cat | Pri | Size | Depends |
 |----|------|-----|-----|------|---------|
 | FS01 | Words of a protocol / e-mail, naive Bayes model, `folders:suggest-eval` (learns from the older, tests on the newest 25%; totals, percentages, timings only). 👤 Owner runs it on the real copy | BE | P2 | S | A10 |
-| FS02 | Model stored as (word, folder, count) rows; `folders:learn`; settings Off / Rules / Rules + learning, learning on each save (off); admin status, «Εκμάθηση τώρα» (360 days / all / from–to) in a process of its own | BE/UI | P2 | M | FS01 |
+| FS02 | Model stored as (word, folder, count) rows; `folders:learn`; settings Off / Rules / Rules + learning, minimum confidence (70), learning on each save (off); admin page, «Εκμάθηση τώρα» (360 days / all / from–to) in the request (owner, after FS01's measurement: no background process; no percentage shown to users) | BE/UI | P2 | M | FS01 |
 | FS03 | One suggestion under *Φάκελος* (inbox and form) above a threshold, click selects, reasons in a tooltip; a counter row per day (shown / taken / other), acceptance on the admin page | UI | P2 | M | FS02 |
 | FS04 | Rules page: conditions (subject / sender address / name / file name; contains / starts / equals / regex, checked, PCRE limits), all / any → folder; rules before learning; «Δοκιμή» on the last protocols | UI/BE | P2 | M | FS03 |
 

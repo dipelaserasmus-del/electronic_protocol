@@ -72,6 +72,16 @@ recent protocols that this user may see.
 | *Προτάσεις: από πόσα πρόσφατα πρωτόκολλα* | The suggestions come from the latest N protocols. More gives more and older values, but the page opens more slowly. | Empty: 1000 |
 | *Προτάσεις: πόσες τιμές ανά πεδίο* | Each field offers its N most used values, in alphabetical order. | Empty: 50 |
 
+## Πρωτόκολλο → Προτεινόμενος φάκελος
+
+| Setting | What it does | Default |
+|---|---|---|
+| *Προτεινόμενος φάκελος κατά την καταχώριση* | Whether a folder is suggested when registering: off, only from rules, or from rules and from learning. | *Ανενεργό* |
+| *Ελάχιστη βεβαιότητα της εκμάθησης (%)* | A learned suggestion is shown only when the application is at least this sure. | Empty: 70 |
+| *Εκμάθηση σε κάθε καταχώριση* | Each new protocol with a folder is added at once to what was learned. | Off |
+
+How learning works, and where to run it: [Suggested folder](folder-suggestions.md).
+
 ## Πρωτόκολλο → Δικαιώματα
 
 | Setting | What it does | Default |

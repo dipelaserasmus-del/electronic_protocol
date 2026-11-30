@@ -9,7 +9,7 @@ class Config extends Model
     use \App\Models\Concerns\Audited;   // X01: changes go to the audit log
 
     /** Rows the application writes for itself, not settings a user changed */
-    public const NOT_AUDITED = ['trashLastPurge', 'needsUpdate'];
+    public const NOT_AUDITED = ['trashLastPurge', 'needsUpdate', 'folderSuggestLearned'];   // FS02: a learning run's record
 
     public function auditType(): string
     {
