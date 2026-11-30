@@ -44,13 +44,13 @@ return [
         'single' => [
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),
-            'level' => 'debug',
+            'level' => env('LOG_LEVEL', 'debug'),   // Z05: the lowest level written (the .env templates set it)
         ],
 
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
-            'level' => 'debug',
+            'level' => env('LOG_LEVEL', 'debug'),   // Z05: the lowest level written (the .env templates set it)
             'days' => (int) env('LOG_DAILY_DAYS', 14),   // R6e: how many days' files are kept
         ],
 

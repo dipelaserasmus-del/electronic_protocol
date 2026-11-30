@@ -47,7 +47,7 @@ The column *Production* says what to do on the office server: **set** = you must
 |---|---|---|---|
 | `LOG_CHANNEL` | `stack` | **set `daily`** | `stack` writes everything to one file, `storage/logs/laravel.log`, that grows without end. `daily` writes one file per day, `laravel-YYYY-MM-DD.log`, and deletes old ones. |
 | `LOG_DAILY_DAYS` | `14` | check | With `daily`: how many days of log files are kept, for example `30`. |
-| `LOG_LEVEL` | `warning` in the template | — | Not read by this version: the log keeps every level. |
+| `LOG_LEVEL` | `debug` (`warning` in the template) | keep `warning` | The lowest level written: `warning` keeps warnings and errors, which is all the application itself writes; `debug` keeps everything. |
 
 ## Database
 
@@ -80,7 +80,7 @@ The column *Production* says what to do on the office server: **set** = you must
 | `SESSION_SECURE_COOKIE` | empty | keep empty | Empty = automatic: over HTTPS the cookies are marked *Secure*, over plain HTTP they are not. `true` forces it (see [Security](security.md)). |
 | `TRUSTED_PROXIES` | empty | only behind an HTTPS proxy | The address(es) of another server in front of this one that does HTTPS (comma-separated, ranges allowed), or `*`. Empty trusts none: the forwarded `X-Forwarded-Proto` is ignored. See [Security](security.md). |
 | `SESSION_DOMAIN` | empty | keep empty | |
-| `CACHE_DRIVER` | `file` | keep | The template has `CACHE_STORE=file`; this version reads `CACHE_DRIVER`. Both mean files in `storage/framework/cache`. |
+| `CACHE_STORE` | `file` | keep | Files in `storage/framework/cache`. An older `.env` with `CACHE_DRIVER` instead still works. |
 | `QUEUE_CONNECTION` | `sync` | keep `sync` | Work is done at once. There is no background worker, so do not change it. |
 | `BCRYPT_ROUNDS` | `10` | keep | The cost of the password hashes. |
 

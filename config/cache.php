@@ -18,7 +18,9 @@ return [
     |
     */
 
-    'default' => env('CACHE_DRIVER', 'file'),
+    // Z05: CACHE_STORE (the name in the .env templates and in Laravel since 11); CACHE_DRIVER still works for an
+    // older .env
+    'default' => env('CACHE_STORE', env('CACHE_DRIVER', 'file')),
 
     /*
     |--------------------------------------------------------------------------
