@@ -90,6 +90,13 @@ if [ "$(last 'artisan migrate --force')" -lt "$(last 'rm -rf storage/app/arxeio 
    && [ "$(last 'attachments:import')" -lt "$(last 'attachments:fill-metadata')" ] \
    && [ "$(last 'attachments:fill-metadata')" -lt "$(last 'folders:glossary')" ]; then
   echo "ok   real load: migrate → files → measure → glossary"; else echo "FAIL real load order"; sed 's/^/     /' "$LOG"; fails=$((fails+1)); fi
+# D12: the stamp of local-data/stamp is loaded when it is there, after the files and the glossary; not without it
+if ! grep -q "stamp:import" "$LOG"; then echo "ok   real load without local-data/stamp loads no stamp"; else echo "FAIL real load stamp without folder"; fails=$((fails+1)); fi
+mkdir -p "$WORK/repo/local-data/stamp"; echo '{}' > "$WORK/repo/local-data/stamp/template.json"
+run "real load loads the stamp (D12)" "artisan stamp:import local-data/stamp" real load
+if [ "$(last 'folders:glossary')" -lt "$(last 'stamp:import')" ]; then
+  echo "ok   real load: glossary → stamp"; else echo "FAIL real load stamp order"; fails=$((fails+1)); fi
+rm -r "$WORK/repo/local-data/stamp"
 # D10: a server-files folder without arxeio/ stops before anything is deleted
 rmdir "$WORK/repo/local-data/server-files/arxeio"; : > "$LOG"
 if ! (cd "$WORK/repo" && PATH="$WORK/bin:$PATH" FAKE_LOG="$LOG" "$BASH_BIN" ./dev.sh real load >/dev/null 2>&1) && ! grep -q "rm -rf" "$LOG"; then

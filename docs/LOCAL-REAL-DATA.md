@@ -38,12 +38,13 @@ local-data/
 │   └── protocol.sql (or .sql.gz / .zip)
 ├── server-files/       ← the server's storage/app folder (arxeio/, trash/, …) — load only reads it
 ├── storage/app/        ← the copy's own files: rebuilt from server-files/ on every load (do not put files here)
+├── stamp/              ← optional: the official stamp, template.json (+ emblem.png); loaded on every load (D12)
 └── emails/             ← optional: .eml files to show in the local test mailbox
 ```
 
 ## 3. Load and open
 ```bash
-./dev.sh real load        # VS Code: Run Task… → "Real data: load newest backup + files (local-data/db, local-data/server-files)"
+./dev.sh real load        # VS Code: Run Task… → "Real data: load newest backup + files + stamp (local-data/db, local-data/server-files, local-data/stamp)"
 ```
 Load does the whole move to the new version, as the deployment will (D10):
 1. imports the newest backup into the local copy (it replaces the copy's previous content) and applies the database
@@ -52,7 +53,11 @@ Load does the whole move to the new version, as the deployment will (D10):
    `server-files/` to where its row says (`php artisan attachments:import`). `server-files/` is only read. The case of
    the letters does not matter, as on the Windows server (`φ.12` finds `Φ.12`);
 3. measures the files (size, SHA-256);
-4. applies the folder glossary and the Φ.43 → Φ.46 merge (`folders:glossary --apply`, [FOLDERS.md](FOLDERS.md)).
+4. applies the folder glossary and the Φ.43 → Φ.46 merge (`folders:glossary --apply`, [FOLDERS.md](FOLDERS.md));
+5. **stamp** (D12, owner 2026-11-30): with `local-data/stamp/template.json`, loads the official stamp
+   (`php artisan stamp:import local-data/stamp`, as [DEPLOYMENT.md](DEPLOYMENT.md) does at the move). Each load
+   replaces the stamp's design: keep changes in `template.json`, not only on the page *Σφραγίδα αρχείων*. A stamp
+   that does not load is a warning; the rest stays loaded. Without the folder the stamp stays as the backup has it.
 
 It prints counts only, for example:
 ```
