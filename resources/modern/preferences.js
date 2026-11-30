@@ -98,3 +98,16 @@ function bindWidthSteps() {
 document.addEventListener('DOMContentLoaded', bindWidthSteps);
 document.addEventListener('livewire:navigated', bindWidthSteps);
 document.addEventListener('shown.bs.dropdown', () => document.querySelectorAll('[data-width-steps]').forEach(showWidth));
+
+// R3l (owner, 2026-11-30): the ⓘ of each section under ⚙ explains it (a Bootstrap tooltip, made on first hover or focus);
+// closing the menu closes an open tooltip too
+document.addEventListener('mouseover', showTip);
+document.addEventListener('focusin', showTip);
+function showTip(e) {
+    const el = e.target.closest?.('[data-pref-tip]');
+    if (!el || !window.bootstrap || window.bootstrap.Tooltip.getInstance(el)) return;
+    window.bootstrap.Tooltip.getOrCreateInstance(el, { customClass: 'page-prefs-tooltip' }).show();
+}
+document.addEventListener('hide.bs.dropdown', e => {
+    e.target.closest?.('.page-prefs')?.querySelectorAll('[data-pref-tip]').forEach(el => window.bootstrap?.Tooltip.getInstance(el)?.hide());
+});

@@ -12,7 +12,10 @@
             return base + '?' + p.toString();
         }
     }">
-    <h1 class="h4 mb-3">Εκτύπωση</h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h1 class="h4 mb-0 me-auto">Εκτύπωση</h1>
+        <x-page-preferences />   {{-- R3l --}}
+    </div>
     <div class="card shadow-sm" style="max-width: 46rem">
         <div class="card-header">
             <ul class="nav nav-tabs card-header-tabs" role="tablist">

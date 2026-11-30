@@ -22,6 +22,7 @@
             <input class="form-check-input" type="checkbox" role="switch" id="log-live" wire:model.live="live">
             <label class="form-check-label small" for="log-live">Ανανέωση κάθε 10″</label>
         </div>
+        <x-page-preferences />   {{-- R3l: the page's own choices (⚙) --}}
     </div>
 
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">

@@ -8,6 +8,7 @@
                 <span wire:loading wire:target="create">Δημιουργία…</span>
             </x-pill>
         </x-pill-actions>
+        <x-page-preferences />   {{-- R3l: the page's own choices (⚙) --}}
     </div>
     <x-notice type="info">
         Το αντίγραφο περιέχει τη <strong>βάση δεδομένων</strong> (πρωτόκολλα, χρήστες, ρυθμίσεις), όχι τα συνημμένα αρχεία.

@@ -1,6 +1,6 @@
 # The screen
 
-This page explains the parts that are the same on every page: the top bar, the user menu, your preferences, the
+This page explains the parts that are the same on every page: the top bar, the user menu, your preferences (⚙), the
 notepad, the messages and the date fields.
 
 ![The top bar and the list](../img/user-list.png)
@@ -33,28 +33,35 @@ On a narrow window (a tablet or a phone), the items fold into a menu button at t
 
 ![The user menu](../img/user-menu.png)
 
-Press your name at the top right. The menu has two columns.
-
-**Left column** (pages):
+Press your name at the top right. The menu lists pages, in groups:
 
 - *Εκτύπωση*: *Εκτύπωση πρωτοκόλλου* and *Εκτύπωση συνημμένων*. See [Printing](printing.md). If the administrator
   limits the list for writers and readers, these do not appear for them.
-- *Φάκελοι*:
+- *Φάκελοι και αρχεία*:
   - *Φάκελοι και διατήρηση*: the list of folder codes, their descriptions and how long their files are kept. Only
     administrators can change it.
   - *Έλεγχοι πρωτοκόλλου*: see [Protocol checks](checks.md). Not for readers.
   - *Κάδος*: your deleted protocols. See [The trash](trash.md). Not for readers.
 
-**Right column** (*Προτιμήσεις*, your own choices; they are saved with your account and follow you to every
-computer):
+**At the bottom**: *Πληροφορίες εφαρμογής…* (information about the application) and *Έξοδος* (sign out).
 
-- *Πλάτος σελίδας*: *Όλη η οθόνη* uses the whole window. *Στενό, στο κέντρο* keeps the page narrow, in the middle.
-  With the narrow page, the buttons − and + make it narrower or wider, and ↺ brings back the usual width.
-- *Αρχική σελίδα*: the page that opens after you sign in, and when you press the application's name or *Λίστα*:
-  *Όλα τα πρωτόκολλα*, *προς Διεκπεραίωση* or *προς Ενημέρωση*. A ✓ marks your choice.
-- *Εμφάνιση των e-mail*: only on the *Εισερχόμενα* page. See [Register an e-mail](register-from-email.md).
+## Your preferences (⚙)
 
-**At the bottom**: *Περί…* (information about the application) and *Έξοδος* (sign out).
+![The preferences of the list page, under ⚙](../img/user-preferences.png)
+
+Every page has a button **⚙** at the right end of its title line, under the top bar. It opens *Προτιμήσεις*: your
+own choices for that page. They are saved with your account at once and follow you to every computer. Each page
+shows only the choices it can use. Point at the ⓘ next to a heading (or tap it) to read what it does.
+
+- *Πλάτος σελίδας* (every page): *Όλη η οθόνη* uses the whole window. *Στενό, στο κέντρο* keeps the page narrow, in
+  the middle. With the narrow page, the buttons − and + make it narrower or wider, and ↺ brings back the usual width.
+- *Αρχική σελίδα* (only on the list pages): the page that opens after you sign in, and when you press the
+  application's name or *Λίστα*: *Όλα τα πρωτόκολλα*, *προς Διεκπεραίωση* or *προς Ενημέρωση*.
+- *Εμφάνιση των e-mail* (only on the *Εισερχόμενα* page, after *Ανανέωση*). See
+  [Register an e-mail](register-from-email.md).
+
+A ✓ marks your choice. The menu stays open while you choose, so you see the page change; click outside it or press
+Esc to close it.
 
 ## The notepad tab
 

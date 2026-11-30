@@ -35,25 +35,32 @@ class ModernLayoutTest extends FeatureTestCase
         $this->assertSame(['Λίστα'], $this->labels($this->reader()), 'readers never register e-mails; R3k: nor create');
 
         $groups = fn ($user) => array_map(fn ($links) => array_column($links, 'label'), Navigation::manage($user));
+        // R3l (owner, 2026-11-30, from the menu designer): «Φάκελοι και αρχεία» with Εκκαθάριση and Κάδος (for
+        // administrators too); the stamp is «Έντυπη Σφραγίδα»
         $this->assertSame([
             'Εκτύπωση' => ['Εκτύπωση πρωτοκόλλου', 'Εκτύπωση συνημμένων'],
-            'Φάκελοι' => ['Φάκελοι και διατήρηση', 'Έλεγχοι πρωτοκόλλου', 'Σφραγίδα αρχείων'],   // R4e; A01
-            'Διαχείριση' => ['Χρήστες', 'Ρυθμίσεις', 'Backup', 'Εκκαθάριση', 'Κάδος', 'Αρχεία καταγραφής', 'Ιστορικό ενεργειών'],
+            'Φάκελοι και αρχεία' => ['Φάκελοι και διατήρηση', 'Έλεγχοι πρωτοκόλλου', 'Έντυπη Σφραγίδα', 'Εκκαθάριση', 'Κάδος'],   // R4e; A01
+            'Διαχείριση' => ['Ρυθμίσεις', 'Χρήστες', 'Backup', 'Αρχεία καταγραφής', 'Ιστορικό ενεργειών'],
         ], $groups($admin));
-        $this->assertSame(['Εκτύπωση', 'Φάκελοι'], array_keys($groups($this->writer())), 'only administrators manage the rest');
+        $this->assertSame(1, substr_count(json_encode(Navigation::manage($admin), JSON_UNESCAPED_UNICODE), '"Κάδος"'), 'one Κάδος');
+        $this->assertSame(['Εκτύπωση', 'Φάκελοι και αρχεία'], array_keys($groups($this->writer())), 'only administrators manage the rest');
         // R4i (owner, 2026-11-25): the stamp for administrators only
-        $this->assertSame(['Φάκελοι και διατήρηση', 'Έλεγχοι πρωτοκόλλου', 'Κάδος'], $groups($this->writer())['Φάκελοι']);
-        $this->assertSame(['Φάκελοι και διατήρηση', 'Έλεγχοι πρωτοκόλλου', 'Κάδος'], $groups($this->assigner())['Φάκελοι']);
-        $this->assertSame(['Φάκελοι και διατήρηση'], $groups($this->reader())['Φάκελοι']);
+        $this->assertSame(['Φάκελοι και διατήρηση', 'Έλεγχοι πρωτοκόλλου', 'Κάδος'], $groups($this->writer())['Φάκελοι και αρχεία']);
+        $this->assertSame(['Φάκελοι και διατήρηση', 'Έλεγχοι πρωτοκόλλου', 'Κάδος'], $groups($this->assigner())['Φάκελοι και αρχεία']);
+        $this->assertSame(['Φάκελοι και διατήρηση'], $groups($this->reader())['Φάκελοι και αρχεία']);
         foreach (Navigation::manage($admin) as $links) {
             foreach ($links as $link) {
                 $this->assertNotEmpty($link['icon'], "icon for {$link['label']}");
             }
         }
-        // drawn in the user menu: Διαχείριση on the left, the user's own choices on the right
+        // drawn in the user menu: Διαχείριση in groups, then Περί / Έξοδος. R3l (owner, 2026-11-30): the user's own
+        // choices are no longer here (they are under ⚙ of each page)
         $html = $this->actingAs($admin)->get('/about')->assertOk()->getContent();
         $menu = substr($html, strpos($html, 'class="dropdown-menu dropdown-menu-end user-menu"'));
-        $this->assertMatchesRegularExpression('~user-menu-manage.*?Εκτύπωση.*?Φάκελοι.*?Διαχείριση.*?href="'.preg_quote(url('/settings'), '~').'".*?user-menu-own.*?Πλάτος σελίδας.*?Αρχική σελίδα.*?Περί.*?Έξοδος~s', $menu);
+        $menu = substr($menu, 0, strpos($menu, '</nav>'));
+        $this->assertMatchesRegularExpression('~user-menu-manage.*?Εκτύπωση.*?Φάκελοι και αρχεία.*?href="'.preg_quote(url('/trash'), '~').'".*?Διαχείριση.*?href="'.preg_quote(url('/settings'), '~').'".*?Πληροφορίες εφαρμογής….*?Έξοδος~s', $menu);
+        $this->assertStringNotContainsString('data-preference', $menu);
+        $this->assertStringNotContainsString('Πλάτος σελίδας', $menu);
         $this->assertStringNotContainsString('id="nav-3"', $html, 'no Διαχείριση in the bar');
         foreach (Navigation::for($admin) as $item) {
             $this->assertNotEmpty($item['icon'] ?? null, "icon for {$item['label']}");
@@ -197,9 +204,11 @@ class ModernLayoutTest extends FeatureTestCase
         [$a, $b] = [$this->writer(), $this->writer()];
         $this->assertSame(url('/home/list/d'), Navigation::landing($a));
         $this->actingAs($a)->get('/about')->assertOk()
-            ->assertSee('data-value="d" data-url="'.url('/preferences').'"', false)
-            ->assertSeeInOrder(['data-value="d"', 'aria-pressed="true"'], false)
+            ->assertDontSee('data-preference="home"', false)   // R3l: the choice is under ⚙ of the list only
             ->assertSee('href="'.url('/home/list').'"><i class="bi bi-collection', false);   // Όλα τα πρωτόκολλα: all, always
+        $this->actingAs($a)->get('/home/list')->assertOk()
+            ->assertSee('data-value="d" data-url="'.url('/preferences').'"', false)
+            ->assertSeeInOrder(['data-value="d"', 'aria-pressed="true"'], false);
 
         foreach (['all' => '/home/list', 'e' => '/home/list/e', 'd' => '/home/list/d', 'all ' => null] as $value => $path) {
             $value = trim($value);
@@ -210,7 +219,7 @@ class ModernLayoutTest extends FeatureTestCase
             $html = $this->actingAs($a)->get('/about')->assertOk()->getContent();
             $this->assertMatchesRegularExpression('~class="navbar-brand app-brand" data-home-link href="'.preg_quote($home, '~').'"~', $html);
             $this->assertMatchesRegularExpression('~href="'.preg_quote($home, '~').'"\s*id="nav-1-link"\s*data-home-link\s*>~', $html, 'Λίστα');
-            $this->assertMatchesRegularExpression('~data-value="'.$value.'"[^>]*aria-pressed="true"~', $html);
+            $this->assertMatchesRegularExpression('~data-value="'.$value.'"[^>]*aria-pressed="true"~', $this->actingAs($a)->get($home)->getContent());
             $this->actingAs($a)->withHeader('referer', url('/login'))->get('/chkForUpdates')->assertRedirect($home);   // after login
             $this->actingAs($a)->get('/login')->assertRedirect($home);
         }
@@ -225,7 +234,7 @@ class ModernLayoutTest extends FeatureTestCase
         $this->actingAs($a)->postJson('/preferences', ['key' => 'width', 'value' => 'narrow'])->assertOk();
         $html = $this->actingAs($a)->get('/about')->assertOk()->getContent();
         $this->assertStringNotContainsString('--narrow-width', $html);   // the default until − / + is used
-        $this->assertMatchesRegularExpression('~data-value="narrow".*?Στενό, στο κέντρο.*?data-width-steps[^>]*data-min="40" data-max="160" data-step="5".*?data-width-step="-1".*?data-width-step="1".*?data-width-step="0".*?Αρχική σελίδα~s', $html);
+        $this->assertMatchesRegularExpression('~data-value="narrow".*?Στενό, στο κέντρο.*?data-width-steps[^>]*data-min="40" data-max="160" data-step="5".*?data-width-step="-1".*?data-width-step="1".*?data-width-step="0"~s', $html);
 
         $this->actingAs($a)->postJson('/preferences', ['key' => 'narrowWidth', 'value' => 85])->assertOk()->assertJson(['saved' => true, 'value' => 85]);
         $this->actingAs($a)->get('/about')->assertSee('style="--narrow-width: 85rem"', false);
@@ -249,6 +258,38 @@ class ModernLayoutTest extends FeatureTestCase
     }
 
     /** R3d: page width, saved per user (owner, 2026-11-18) */
+    /**
+     * R3l (owner, 2026-11-30): the user's own choices are under ⚙ at the right end of each page's title row, only those
+     * the page can use, each section with a tooltip: Πλάτος σελίδας on every page, Αρχική σελίδα on the list,
+     * Εμφάνιση των e-mail on the inbox (right after «Ανανέωση»).
+     */
+    public function test_each_page_has_its_own_choices_under_the_gear(): void
+    {
+        $admin = $this->admin();
+        $pages = ['/home/list', '/home/list/d', '/home', '/find', '/search?q=x', '/print', '/keep', '/checks', '/stamp', '/trash',
+            '/users', '/settings', '/backups', '/arxeio', '/logs', '/history', '/about', '/protocol/999999/2026'];
+        foreach ($pages as $page) {
+            $response = $this->actingAs($admin)->get($page);
+            $this->assertContains($response->status(), [200, 404], $page);   // 404: «Δεν υπάρχει» (R3h), a page too
+            $html = $response->getContent();
+            $this->assertSame(1, substr_count($html, 'id="page-prefs"'), "one ⚙ on $page");
+            $prefs = substr($html, strpos($html, 'class="dropdown page-prefs"'));
+            $this->assertMatchesRegularExpression('~data-pref-tip="width" title="Πόσο φαρδιές[^"]*".*?Πλάτος σελίδας.*?data-value="full".*?data-value="narrow".*?data-width-steps~s', $prefs, $page);
+            $list = str_starts_with($page, '/home/list');
+            $this->assertSame($list, str_contains($html, 'data-preference="home"'), "Αρχική σελίδα only on the list ($page)");
+            $this->assertSame($list, str_contains($html, 'data-pref-tip="home"'), $page);
+            $this->assertStringNotContainsString('data-preference="envelope"', $html, $page);
+        }
+        // the list: the home choices with their tooltip
+        $this->assertMatchesRegularExpression('~data-pref-tip="home" title="Ποια λίστα ανοίγει[^"]*".*?Αρχική σελίδα.*?data-value="all".*?data-value="d".*?data-value="e"~s',
+            $this->actingAs($admin)->get('/home/list')->getContent());
+        // the menu keeps the page's state when Livewire redraws it (the list polls)
+        $this->assertMatchesRegularExpression('~class="dropdown page-prefs" wire:ignore~', $this->actingAs($admin)->get('/home/list')->getContent());
+        // not for guests
+        auth()->logout();
+        $this->get('/login')->assertDontSee('page-prefs', false);
+    }
+
     public function test_page_width_is_saved_per_user(): void
     {
         [$a, $b] = [$this->writer(), $this->writer()];

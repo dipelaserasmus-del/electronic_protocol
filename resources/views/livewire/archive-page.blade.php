@@ -9,6 +9,7 @@
                         data-confirm="Να μεταφερθούν στον κάδο τα {{ $total }} αρχεία που έληξαν;">Μεταφορά στον κάδο</x-pill>
             </x-pill-actions>
         @endif
+        <x-page-preferences />   {{-- R3l: the page's own choices (⚙) --}}
     </div>
     <x-notice type="info" id="archive-summary">
         @if ($total)

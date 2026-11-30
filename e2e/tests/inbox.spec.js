@@ -357,9 +357,10 @@ test('a registered e-mail is tinted and bordered green, in every look, and stays
       body: JSON.stringify({ key: 'envelope', value: null }) });
   });
   const choose = async (value) => {
-    await page.locator('#nav-user').click();
+    const item = page.locator(`[data-preference="envelope"][data-value="${value}"]`);
+    if (!(await item.isVisible())) await page.locator('#page-prefs').click();   // R3l: under ⚙, after «Ανανέωση»
     const saved = page.waitForResponse((r) => r.url().endsWith('/preferences') && r.request().method() === 'POST');
-    await page.locator(`[data-preference="envelope"][data-value="${value}"]`).click();
+    await item.click();
     expect((await saved).status()).toBe(200);
   };
   const green = 'rgb(25, 135, 84)';   // Bootstrap's --bs-success

@@ -3,7 +3,7 @@
 The page *Έλεγχοι πρωτοκόλλου* shows what looks wrong in the protocol book for a period: missing numbers, dates out
 of order, possible duplicates, protocols without a file, pending protocols, and protocols without a folder.
 
-Open it from the user menu: *Φάκελοι* → *Έλεγχοι πρωτοκόλλου*. The yellow band of the *Λίστα* also leads here: click
+Open it from the user menu: *Φάκελοι και αρχεία* → *Έλεγχοι πρωτοκόλλου*. The yellow band of the *Λίστα* also leads here: click
 *Έλεγχοι* or *Προβολή* in it.
 
 ![The page Έλεγχοι πρωτοκόλλου](../img/admin-checks.png)

@@ -15,7 +15,6 @@
     $narrow = $user && \App\Support\UserPreferences::get($user, 'width') === 'narrow';
     // R3j (owner, 2026-11-25): the narrow page's own width (− / +), in rem; none = the default
     $narrowWidth = $user ? \App\Support\UserPreferences::get($user, 'narrowWidth') : null;
-    [$widthMin, $widthMax, $widthStep] = \App\Support\UserPreferences::RANGES['narrowWidth'];
 @endphp
 <!DOCTYPE html>
 <html lang="el">
@@ -109,10 +108,11 @@
                            aria-expanded="false" id="nav-user" title="{{ $user->name }} ({{ $user->role?->role }})" aria-label="{{ $user->name }} {{ $user->role?->role }}">
                             <i class="bi bi-person-circle me-1" aria-hidden="true"></i><span class="nav-user-name">{{ $user->name }} <span class="badge text-bg-light ms-1">{{ $user->role?->role }}</span></span>
                         </a>
-                        {{-- R3g (owner, 2026-11-20): Διαχείριση is here, in groups, beside the user's own choices --}}
+                        {{-- R3g (owner, 2026-11-20): Διαχείριση is here, in groups. R3l (owner, 2026-11-30): the user's own choices
+                             (Προτιμήσεις) left this menu for the ⚙ of each page (components/page-preferences) --}}
                         <div class="dropdown-menu dropdown-menu-end user-menu" aria-labelledby="nav-user">
                             <div class="user-menu-columns">
-                                {{-- owner, 2026-11-20: no heading above the groups (the last one is «Διαχείριση»); Προτιμήσεις set apart --}}
+                                {{-- owner, 2026-11-20: no heading above the groups (the last one is «Διαχείριση») --}}
                                 <div class="user-menu-manage" role="group" aria-label="Διαχείριση">
                                     @foreach (\App\Support\Navigation::manage($user) as $group => $links)
                                         <h6 class="dropdown-header">{{ $group }}</h6>
@@ -121,48 +121,10 @@
                                         @endforeach
                                     @endforeach
                                 </div>
-                                <div class="user-menu-own" role="group" aria-labelledby="user-menu-own-title">
-                                    <h6 class="dropdown-header text-uppercase fw-bold" id="user-menu-own-title"><i class="bi bi-person me-1" aria-hidden="true"></i>Προτιμήσεις</h6>
-                                    {{-- R3d: page width, saved with the account (resources/modern/preferences.js) --}}
-                                    <h6 class="dropdown-header">Πλάτος σελίδας</h6>
-                                    <button type="button" class="dropdown-item d-flex align-items-center" data-preference="width" data-value="full" data-url="{{ url('/preferences') }}"
-                                            aria-pressed="{{ $narrow ? 'false' : 'true' }}"><i class="bi bi-arrows-angle-expand me-2" aria-hidden="true"></i>Όλη η οθόνη
-                                        <i class="bi bi-check2 ms-auto ps-3 preference-check" aria-hidden="true"></i></button>
-                                    <button type="button" class="dropdown-item d-flex align-items-center" data-preference="width" data-value="narrow" data-url="{{ url('/preferences') }}"
-                                            aria-pressed="{{ $narrow ? 'true' : 'false' }}"><i class="bi bi-arrows-angle-contract me-2" aria-hidden="true"></i>Στενό, στο κέντρο
-                                        <i class="bi bi-check2 ms-auto ps-3 preference-check" aria-hidden="true"></i></button>
-                                    {{-- R3j (owner, 2026-11-25): the narrow page narrower / wider, or back to the default; saved with the account --}}
-                                    <div class="width-steps d-flex align-items-center gap-1 px-3 pb-1" role="group" aria-label="Πλάτος της στενής σελίδας"
-                                         data-width-steps data-url="{{ url('/preferences') }}" data-min="{{ $widthMin }}" data-max="{{ $widthMax }}" data-step="{{ $widthStep }}">
-                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-width-step="-1" title="Στενότερη" aria-label="Στενότερη σελίδα"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
-                                        <span class="width-steps-value small text-body-secondary text-center flex-grow-1" aria-live="polite"></span>
-                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-width-step="1" title="Φαρδύτερη" aria-label="Φαρδύτερη σελίδα"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
-                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-width-step="0" title="Επαναφορά στο αρχικό πλάτος" aria-label="Επαναφορά στο αρχικό πλάτος"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></button>
-                                    </div>
-                                    {{-- R3e (owner, 2026-11-20): the user's home page (login, the brand link, Λίστα) --}}
-                                    <h6 class="dropdown-header">Αρχική σελίδα</h6>
-                                    @php $home = \App\Support\Navigation::homeChoice($user); @endphp
-                                    @foreach (\App\Support\UserPreferences::HOMES as $key => [$label, $icon, $path])
-                                        <button type="button" class="dropdown-item d-flex align-items-center" data-preference="home" data-value="{{ $key }}" data-url="{{ url('/preferences') }}"
-                                                data-home="{{ url($path) }}" aria-pressed="{{ $home === $key ? 'true' : 'false' }}"><i class="bi bi-{{ $icon }} me-2" aria-hidden="true"></i>{{ $label }}
-                                            <i class="bi bi-check2 ms-auto ps-3 preference-check" aria-hidden="true"></i></button>
-                                    @endforeach
-                                    {{-- R5q (owner, 2026-11-25): the inbox's look, each user's own. R5u (owner, 2026-11-25): only on the
-                                         inbox's page, where it shows (the page sets the section «envelopeChoice») --}}
-                                    @if (View::hasSection('envelopeChoice') && collect(\App\Support\Navigation::for($user))->contains('label', 'Εισερχόμενα'))
-                                        <h6 class="dropdown-header">Εμφάνιση των e-mail</h6>
-                                        @php $envelope = \App\Support\UserPreferences::envelope($user); @endphp
-                                        @foreach (\App\Support\UserPreferences::ENVELOPES as $key => [$label, $icon])
-                                            <button type="button" class="dropdown-item d-flex align-items-center" data-preference="envelope" data-value="{{ $key }}" data-url="{{ url('/preferences') }}"
-                                                    aria-pressed="{{ $envelope === $key ? 'true' : 'false' }}"><i class="bi bi-{{ $icon }} me-2" aria-hidden="true"></i>{{ $label }}
-                                                <i class="bi bi-check2 ms-auto ps-3 preference-check" aria-hidden="true"></i></button>
-                                        @endforeach
-                                    @endif
-                                </div>
                             </div>
                             <hr class="dropdown-divider">
                             <div class="d-flex flex-wrap user-menu-end">
-                                <a class="dropdown-item w-auto flex-grow-1" href="{{ url('/about') }}"><i class="bi bi-info-circle me-2" aria-hidden="true"></i>Περί…</a>
+                                <a class="dropdown-item w-auto flex-grow-1" href="{{ url('/about') }}"><i class="bi bi-info-circle me-2" aria-hidden="true"></i>Πληροφορίες εφαρμογής…</a>
                                 <form method="POST" action="{{ url('/logout') }}" class="flex-grow-1">
                                     @csrf
                                     <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Έξοδος</button>

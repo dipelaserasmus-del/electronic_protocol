@@ -14,6 +14,7 @@
             <x-pill :href="url('/home/list')">Λίστα</x-pill>
             @can('create', \App\Models\Protocol::class)<x-pill :href="url('/home')" variant="primary">Νέο</x-pill>@endcan
         </x-pill-actions>
+        <x-page-preferences />   {{-- R3l: the page's own choices (⚙) --}}
     </div>
 
     {{-- Enter in any field searches (the folder picker: when its list is closed) --}}

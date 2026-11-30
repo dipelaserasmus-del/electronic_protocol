@@ -10,6 +10,7 @@
 @section('title', 'Δεν υπάρχει')
 
 @section('content')
+    <div class="d-flex justify-content-end"><x-page-preferences /></div>   {{-- R3l --}}
     <div class="card shadow-sm mx-auto mt-4" style="max-width: 40rem" id="protocol-missing">
         <div class="card-body p-4 text-center">
             <i class="bi bi-search display-5 text-secondary" aria-hidden="true"></i>

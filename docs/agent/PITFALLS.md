@@ -1,6 +1,6 @@
 # Pitfalls
 
-Last update: 2026-11-29 01:45 (K01)
+Last update: 2026-11-30 13:40 (R3l)
 
 What has cost time before, one item each: the symptom, then what to do. Add a line when something new bites.
 
@@ -18,6 +18,13 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   `EVIDENCE=<ID> ./dev.sh e2e … -g "<test>"`.
 - **Two sessions may share the checkout.** Before git commands after a pause: `git branch --show-current`,
   `git status`; another session may have switched branches. Prefer `git worktree add` for parallel work.
+- **Cloud sandbox: the app image cannot reach npm** (R3l): its TLS proxy breaks `npm ci` inside `docker build`
+  (`SELF_SIGNED_CERT_IN_CHAIN`), so `./dev.sh cloud-up` stops at «build-assets». Build the image once from a copy of
+  the Dockerfile that trusts the proxy's CA, outside the checkout (nothing committed): insert
+  `COPY --from=ccr ca-bundle.crt /usr/local/share/ccr-ca.crt` and `ENV NODE_EXTRA_CA_CERTS=/usr/local/share/ccr-ca.crt`
+  before `RUN build-assets`, then `docker build --network host -f <copy> --build-context ccr=/root/.ccr -t
+  electronic-protocol-app .` and `./dev.sh cloud-up` again. `E2E_HOST_NODE=1 ./dev.sh e2e` runs the browser tests
+  with the sandbox's own Playwright.
 - **Real data never reaches the repository**: `local-data/` (database dumps, files, e-mails) is git-ignored; never
   read the real database, not even counts; e-mails in `local-data/emails/` may be read locally for structure only.
 

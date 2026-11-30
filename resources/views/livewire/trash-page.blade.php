@@ -7,6 +7,7 @@
                 <x-pill variant="danger" wire:click="purgeAll" data-confirm="Να διαγραφούν οριστικά όλα τα {{ $total }} αρχεία του κάδου;">Άδειασμα κάδου</x-pill>
             </x-pill-actions>
         @endif
+        <x-page-preferences />   {{-- R3l: the page's own choices (⚙) --}}
     </div>
     <ul class="nav nav-tabs mb-3" role="tablist">
         <li class="nav-item" role="presentation">

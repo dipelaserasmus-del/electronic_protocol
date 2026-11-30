@@ -23,14 +23,14 @@ They are described in the [system operator's manual](../sysops/index.md).
 ## Where the administration pages are
 
 1. Click your name at the top right of any page. The user menu opens.
-2. The left column of the menu has three groups:
+2. The menu has three groups:
    - *Εκτύπωση*: *Εκτύπωση πρωτοκόλλου* and *Εκτύπωση συνημμένων* (see the user manual).
-   - *Φάκελοι*: *Φάκελοι και διατήρηση*, *Έλεγχοι πρωτοκόλλου* and *Σφραγίδα αρχείων*.
-   - *Διαχείριση*: *Χρήστες*, *Ρυθμίσεις*, *Backup*, *Εκκαθάριση*, *Κάδος*, *Αρχεία καταγραφής* and
-     *Ιστορικό ενεργειών*.
+   - *Φάκελοι και αρχεία*: *Φάκελοι και διατήρηση*, *Έλεγχοι πρωτοκόλλου*, *Έντυπη Σφραγίδα*, *Εκκαθάριση* and
+     *Κάδος*.
+   - *Διαχείριση*: *Ρυθμίσεις*, *Χρήστες*, *Backup*, *Αρχεία καταγραφής* and *Ιστορικό ενεργειών*.
 3. Click the page that you want.
 
-Only administrators see the *Διαχείριση* group and *Σφραγίδα αρχείων*. Other users see *Φάκελοι και διατήρηση* too,
+Only administrators see the *Διαχείριση* group, *Έντυπη Σφραγίδα* and *Εκκαθάριση*. Other users see *Φάκελοι και διατήρηση* too,
 but they cannot change it.
 
 ![The user menu of an administrator, with the Διαχείριση group](../img/admin-menu.png)
@@ -62,7 +62,7 @@ Do these steps once, in this order, after the system operator gives you the appl
   *Αρίθμηση και έλεγχοι* (the active year), *Δικαιώματα* and the *E-mail* sections. See [Settings](settings.md).
 - [ ] **Folders.** Open *Φάκελοι και διατήρηση*. Check the folder codes and how long the files of each folder are kept
   (*Διατήρηση*). Import your folder list if you have one in a spreadsheet. See [Folders and retention](folders.md).
-- [ ] **Stamp.** Open *Σφραγίδα αρχείων*. Check the text and the place of the stamp. See [The file stamp](stamp.md).
+- [ ] **Stamp.** Open *Έντυπη Σφραγίδα*. Check the text and the place of the stamp. See [The file stamp](stamp.md).
 - [ ] **A backup.** Open *Backup* and make the first copy. Download it and keep it on another disk. See
   [Backups](backups.md).
 - [ ] **A test.** Register one protocol, open its attached file, and check the stamp. Then look at it in
