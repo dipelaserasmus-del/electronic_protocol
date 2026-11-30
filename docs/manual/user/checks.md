@@ -19,7 +19,12 @@ see only findings about the protocols they may open.
 3. To check another period, set *Ημ/νία από* and *Ημ/νία έως* and press *Έλεγχος*. The button *30 ημέρες* sets the
    last 30 days, and *Φέτος* the current year. At most three years at a time.
 
-A note at the top says how many findings there are. Each check has its own box with an explanation. A green
+A note at the top says how many findings there are. Below it, the table *Ανά πρωτόκολλο* lists each protocol that
+has missing numbers next to it, a date out of order or a possible duplicate, with a ✓ in the column of each problem.
+Hold the mouse over a column's heading for what that check means, and over a ✓ for what was found. Click the number
+or a ✓ to open the protocol in a new window. Click a heading to sort the table by it; click again for the other way.
+
+ Each check has its own box with an explanation. A green
 *κανένα* means no findings; a yellow number means findings, listed one per line. Click the protocol number in a line
 to open the protocol.
 

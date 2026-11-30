@@ -7,8 +7,8 @@
 
 | | |
 |---|---|
-| Tasks done | **170 / 170** `██████████████████████████████` 100% |
-| Effort done (PERT) | **69.7 / 69.7 h** `██████████████████████████████` 100% |
+| Tasks done | **171 / 171** `██████████████████████████████` 100% |
+| Effort done (PERT) | **70.0 / 70.0 h** `██████████████████████████████` 100% |
 | Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 0.0 h ± 0.0 |
 | In progress | — |
@@ -37,7 +37,7 @@
 | 9.5 | ✅F09 ✅R2e ✅R6d ✅R2f ✅R2g ✅R2h ✅R5e ✅D07 ✅D08 ✅R1j ✅R3e ✅R2i ✅R3f ✅R1k ✅R2j ✅R5f ✅R5g ✅R3g ✅R2k ✅R5h ✅R5i ✅R5j ✅R5k ✅L03 ✅R5m ✅R5n ✅R5o ✅R2l ✅D09 ✅D10 ✅D11 ✅R5l | 32/32 | `██████████` |
 | 9.6 | ✅R3h ✅R3i ✅R4d ✅R4c ✅R4e ✅R4f ✅R4g ✅R4h ✅R5p ✅N05 ✅R6e | 11/11 | `██████████` |
 | 9.7 | ✅F10 ✅N06 ✅R3j ✅R4i ✅R5q ✅R2m ✅R4j ✅R5r ✅R5s ✅R4k ✅R5t ✅R2n ✅R5u ✅R6f ✅R6g ✅R6h ✅R6i ✅R1l ✅R1m ✅R1n ✅R4l ✅R2o ✅R2p ✅R6j ✅R6k ✅R2q ✅R2r ✅R6l ✅R3k ✅R1o ✅R5v ✅R2s ✅R4m ✅R5w ✅V01 ✅V01b ✅R4n ✅R4o ✅R4p ✅R5y ✅R4q ✅R2t ✅R2u ✅R1q ✅R2v ✅R1p ✅R5x ✅R6m | 48/48 | `██████████` |
-| 10 | ✅A01 ✅A03 ✅A04 ✅A05 ✅A06 ✅X01 ✅X02 ✅Z01a ✅Z01b ✅Z01c ✅Z01d ✅Z01 ✅Z02 ✅Z03 ✅R2w ✅P01 ✅Z04 ✅K01 ✅Z05 ✅Z06 ✅V02 | 21/21 | `██████████` |
+| 10 | ✅A01 ✅A03 ✅A04 ✅A05 ✅A06 ✅X01 ✅X02 ✅Z01a ✅Z01b ✅Z01c ✅Z01d ✅Z01 ✅Z02 ✅Z03 ✅R2w ✅P01 ✅Z04 ✅K01 ✅Z05 ✅Z06 ✅V02 ✅A07 | 22/22 | `██████████` |
 
 ## Dependency network
 
@@ -226,6 +226,7 @@ flowchart LR
     Z05["Z05<br/>The .env values LOG_LEVEL and CACHE_STORE read by the application"]
     Z06["Z06<br/>Access checks: Livewire endpoints and view routes in the route test, components refuse by themselves, the print page checks the list limit"]
     V02["V02<br/>Versions report updated with the release versions"]
+    A07["A07<br/>Checks: a table per protocol (tooltips, sorting, a new window)"]
   end
   F01 --> F02
   F02 --> S00
@@ -440,12 +441,13 @@ flowchart LR
   Z05 --> Z06
   Z03 --> V02
   V01 --> V02
+  A06 --> A07
   classDef done fill:#d4edda,stroke:#28a745,color:#155724
   classDef inprogress fill:#cce5ff,stroke:#004085,color:#004085
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02 done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07 done
 ```
 
 ## Timeline (one agent, execution order)
@@ -644,6 +646,7 @@ gantt
   Z05 The .env values LOG_LEVEL and CACHE_STORE read by the application :done, z05, 2026-11-15 04:50, 19m
   Z06 Access checks  Livewire endpoints and view routes in the route test, components refuse by themselves, the print page checks the list limit :done, z06, 2026-11-15 05:09, 19m
   V02 Versions report updated with the release versions :done, v02, 2026-11-15 05:28, 19m
+  A07 Checks  a table per protocol (tooltips, sorting, a new window) :done, a07, 2026-11-15 05:47, 19m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -821,6 +824,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z05** | The .env values LOG_LEVEL and CACHE_STORE read by the application | K01 | 0.3 | 0.1 | 10.0 | 10.3 | 10.8 | 11.1 | 0.9 | #189 |
 | ✅ | **Z06** | Access checks: Livewire endpoints and view routes in the route test, components refuse by themselves, the print page checks the list limit | Z05 | 0.3 | 0.1 | 10.3 | 10.6 | 11.1 | 11.5 | 0.9 | #190 |
 | ✅ | **V02** | Versions report updated with the release versions | Z03, V01 | 0.3 | 0.1 | 8.4 | 8.8 | 9.3 | 9.6 | 0.9 | #182 |
+| ✅ | **A07** | Checks: a table per protocol (tooltips, sorting, a new window) | A06 | 0.3 | 0.1 | 5.0 | 5.4 | 11.1 | 11.5 | 6.1 |  |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 11.1 | 11.5 | 11.1 | #169 |
 
 Whole-project critical path 🔴: F01 → F02 → N01 → N02 → N03 → N04 → R3a → R3b → R3c → R3d → R1j → R3e → R5f → R5g → R5h → R5i → R5j → R5k → R5l → R5m → R5n → R5o → R5p → R5q → R5x → R5y = 11.5 h ± 0.5

@@ -33,6 +33,9 @@ final class Checks
         Rules\PendingRule::class,
     ];
 
+    /** A07: the checks the page's table has a column for, in its order */
+    public const TABLE = ['gaps', 'dates', 'duplicates'];
+
     /** @param  list<class-string<Rule>>  $classes  the rules to run (tests give their own) */
     public function __construct(private readonly array $classes = self::RULES) {}
 
@@ -68,6 +71,31 @@ final class Checks
         }
 
         return $out;
+    }
+
+    /**
+     * A07: the page's table, one row per protocol that a TABLE check found something about (a gap marks the protocols
+     * on either side of it), ordered by year and number. 'marks' holds the messages of each check, by key.
+     *
+     * @param  array<string, array{rule: Rule, findings: list<Finding>}>  $results  what run() returned
+     * @return list<array{id: int, ref: string, etos: int, num: int, date: ?CarbonImmutable, subject: ?string, marks: array<string, list<string>>}>
+     */
+    public static function byProtocol(array $results): array
+    {
+        $rows = [];
+        foreach (self::TABLE as $key) {
+            foreach ($results[$key]['findings'] ?? [] as $finding) {
+                foreach ($finding->protocolId !== null ? [$finding] : ($finding->meta['around'] ?? []) as $f) {
+                    [$num, $etos] = array_map('intval', explode('/', $f->ref) + [1 => 0]);
+                    $rows[$f->protocolId] ??= ['id' => $f->protocolId, 'ref' => $f->ref, 'etos' => $etos, 'num' => $num,
+                        'date' => $f->date, 'subject' => $f->subject, 'marks' => []];
+                    $rows[$f->protocolId]['marks'][$key][] = $f->message;
+                }
+            }
+        }
+        usort($rows, fn ($a, $b) => [$a['etos'], $a['num']] <=> [$b['etos'], $b['num']]);
+
+        return $rows;
     }
 
     /** How many findings of the inList() rules the last DEFAULT_DAYS days have (the list's «Έλεγχοι» line) */

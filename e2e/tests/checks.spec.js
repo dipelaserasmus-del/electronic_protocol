@@ -180,3 +180,48 @@ test('the list\'s gaps notice links to the checks; readers have no checks (A01)'
   const response = await page.goto('/checks');
   expect(response.status()).toBe(403);
 });
+
+test('the checks page\'s table: one row per protocol, tooltips, sorting, a new window (A07)', async ({ page, context }) => {
+  await login(page, 'admin');
+  await page.goto('/checks');
+  await page.locator('#checks-year').click();   // the demo data has missing numbers this year (A02)
+  const table = page.locator('#checks-table');
+  await expect(table).toBeVisible();
+  await expect(table.locator('thead th')).toHaveText([
+    'Αριθμός πρωτοκόλλου ▲', 'Ημ/νία', 'Θέμα', 'Κενά στην αρίθμηση', 'Ημερομηνίες εκτός σειράς', 'Πιθανές διπλές καταχωρίσεις',
+  ]);
+
+  // a check's heading explains it; a mark says what was found
+  await table.locator('button[data-sort="gaps"]').hover();
+  await expect(page.getByRole('tooltip', { name: /Αριθμοί που λείπουν/ })).toBeVisible();
+  await page.mouse.move(0, 0);
+  await expect(page.getByRole('tooltip', { name: /Αριθμοί που λείπουν/ })).toHaveCount(0);
+  const row = table.locator('tr.checks-row[data-gaps="1"], tr.checks-row[data-gaps="2"]').first();
+  const mark = row.locator('td[data-check="gaps"] a.checks-mark');
+  await mark.hover();
+  const ref = (await row.locator('.checks-ref').textContent()).split('/')[0];
+  await expect(page.getByRole('tooltip', { name: /Λείπ(ει|ουν)/ }).filter({ hasText: ref })).toBeVisible();
+  await evidence(page, 'a07-checks-table', { clip: await table.evaluate((el) => {
+    const r = el.getBoundingClientRect();   // the table and the tooltip above it
+    return { x: r.x, y: Math.max(0, r.y + window.scrollY - 60), width: r.width, height: Math.min(r.height + 70, 700) };
+  }) });
+
+  // sorting in the browser: by number both ways, by a check with the marked rows first
+  const numbers = () => table.locator('tr.checks-row').evaluateAll(rows => rows.map(r => Number(r.dataset.num)));
+  const up = await numbers();
+  expect(up).toEqual([...up].sort((a, b) => a - b));
+  await table.locator('button[data-sort="num"]').click();
+  await expect(table.locator('th').first()).toHaveAttribute('aria-sort', 'descending');
+  expect(await numbers()).toEqual([...up].sort((a, b) => b - a));
+  await table.locator('button[data-sort="dates"]').click();
+  const dates = await table.locator('tr.checks-row').evaluateAll(rows => rows.map(r => Number(r.dataset.dates)));
+  expect(dates).toEqual([...dates].sort((a, b) => b - a));
+  await table.locator('button[data-sort="subject"]').click();
+  await expect(table.locator('button[data-sort="subject"]')).toHaveText('Θέμα ▲');
+
+  // a mark opens its protocol in a new window
+  const id = await row.getAttribute('data-id');
+  const [popup] = await Promise.all([context.waitForEvent('page'), mark.click()]);
+  await expect(popup).toHaveURL(new RegExp(`/home/${id}$`));
+  await expect(page).toHaveURL(/\/checks/);
+});

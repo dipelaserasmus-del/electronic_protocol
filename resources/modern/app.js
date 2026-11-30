@@ -12,6 +12,7 @@ import './unsaved';   // R1k
 import './inbox-count';   // R5f
 import './notes';   // N05
 import './preview';   // R4c
+import './checks-table';   // A07
 
 window.bootstrap = bootstrap;
 
