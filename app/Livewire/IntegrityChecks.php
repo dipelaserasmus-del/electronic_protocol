@@ -83,6 +83,7 @@ class IntegrityChecks extends Component
 
         return view('livewire.integrity-checks', [
             'results' => $results,
+            'table' => $results ? Checks::byProtocol($results) : [],   // A07
             'total' => $results ? array_sum(array_map(fn ($r) => count($r['findings']), $results)) : 0,
             'canCreate' => $numbering->userMayChooseNumber($user),
             'formYear' => (int) (\App\Models\Config::getConfigValueOf('yearInUse') ?: CarbonImmutable::now()->year),

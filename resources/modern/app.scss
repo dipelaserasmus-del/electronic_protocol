@@ -330,6 +330,11 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 /* R2q: the tooltip's parts one per line (the text has line breaks: no HTML in it) */
 .from-to-tooltip { --bs-tooltip-max-width: 22rem; }
 .from-to-tooltip .tooltip-inner { white-space: pre-line; text-align: left; }
+
+/* A07: the checks page's table: a heading's explanation and a mark's findings, one per line */
+.checks-tooltip { --bs-tooltip-max-width: 26rem; }
+.checks-tooltip .tooltip-inner { white-space: pre-line; text-align: left; }
+#checks-table .checks-mark { font-size: 1.1rem; line-height: 1; }
 .protocol-table .protocol-row.row-open .more-files { display: none; }
 .protocol-table .protocol-row.row-open > td { vertical-align: top; }
 .attachment-name > a { min-width: 0; max-width: 100%; }

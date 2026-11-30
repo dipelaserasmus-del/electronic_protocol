@@ -105,7 +105,78 @@ class IntegrityChecksTest extends FeatureTestCase
         $this->assertSame('Λείπει 1 αριθμός, ανάμεσα στο 87 (03/11/2026) και στο 89 (05/11/2026).', $findings[0]->message);
         $this->assertSame('Λείπουν 5 αριθμοί, ανάμεσα στο 89 (05/11/2026) και στο 95 (06/11/2026).', $findings[1]->message);
         $this->assertNull($findings[0]->protocolId);
-        $this->assertSame(['year' => 2026, 'from' => 90, 'to' => 94], $findings[1]->meta);
+        $this->assertSame(['year' => 2026, 'from' => 90, 'to' => 94], array_diff_key($findings[1]->meta, ['around' => 0]));
+        $this->assertSame(['89/2026', '95/2026'], array_map(fn (Finding $f) => $f->ref, $findings[1]->meta['around']), 'A07: the protocols on either side');
+        $this->assertSame('90–94/2026: '.$findings[1]->message, $findings[1]->meta['around'][0]->message);
+    }
+
+    /** A07: the page's table: one row per protocol, a gap marks both sides, the other checks have no column */
+    public function test_the_table_has_a_row_per_protocol_with_what_each_check_found(): void
+    {
+        $this->travelTo(Carbon::parse('2026-11-28 10:00'));
+        $this->book(2026, [10], '1103');
+        $this->book(2026, [11], '1120');   // a date out of order, and before a gap
+        $this->book(2026, [13], '1104');
+        $this->book(2026, [14], '1105');
+        $first = $this->registered(15, '20261106');
+        $this->file($first, 'a');
+        $twice = $this->registered(16, '20261107');   // the same file as 15
+        $this->file($twice, 'a');
+        Protocol::factory()->number(17, 2026)->onDate('20261108')->create(['fakelos' => null]);   // pending, no file: no column
+        [$from, $to] = [CarbonImmutable::parse('2026-11-01'), CarbonImmutable::parse('2026-11-28')];
+
+        $rows = Checks::byProtocol(app(Checks::class)->run($this->admin(), $from, $to));
+
+        $this->assertSame(['11/2026', '13/2026', '16/2026'], array_column($rows, 'ref'), 'ordered by number; 15 is the earlier of the pair');
+        $this->assertSame(['gaps', 'dates'], array_keys($rows[0]['marks']));
+        $this->assertSame(['12/2026: Λείπει 1 αριθμός, ανάμεσα στο 11 (20/11/2026) και στο 13 (04/11/2026).'], $rows[0]['marks']['gaps']);
+        $this->assertSame($rows[0]['marks']['gaps'], $rows[1]['marks']['gaps'], 'the protocol after the gap too');
+        $this->assertStringContainsString('δεν ταιριάζει με τη σειρά των αριθμών', $rows[0]['marks']['dates'][0]);
+        $this->assertSame(['duplicates'], array_keys($rows[2]['marks']));
+        $this->assertSame($twice->id, $rows[2]['id']);
+        $this->assertSame('07/11/2026', $rows[2]['date']->format('d/m/Y'));
+    }
+
+    public function test_the_table_leaves_out_the_protocols_a_limited_writer_may_not_open(): void
+    {
+        $writer = $this->writer();
+        $own = Protocol::factory()->number(1, 2026)->onDate('20261103')->create(['user_id' => $writer->id]);
+        Protocol::factory()->number(3, 2026)->onDate('20261104')->create(['user_id' => $this->writer()->id]);
+        $this->setting('limitProtocolAccessList', 1);
+        [$from, $to] = [CarbonImmutable::parse('2026-11-01'), CarbonImmutable::parse('2026-11-30')];
+
+        $results = app(Checks::class)->run($writer, $from, $to);
+        $this->assertCount(1, $results['gaps']['findings'], 'the gap itself is shown to all');
+        $this->assertSame([$own->id], array_column(Checks::byProtocol($results), 'id'));
+        $this->assertCount(2, Checks::byProtocol(app(Checks::class)->run($this->admin(), $from, $to)));
+    }
+
+    public function test_the_page_shows_the_table_with_tooltips_and_links_in_a_new_window(): void
+    {
+        $today = CarbonImmutable::today();
+        $this->book($today->year, [1, 3], $today->format('md'));
+        $p = Protocol::whereEtos($today->year)->where('protocolnum', 3)->first();
+
+        $html = $this->actingAs($this->admin())->get('/checks')->assertOk()->getContent();
+        $this->assertStringContainsString('id="checks-table"', $html);
+        foreach (['Αριθμός πρωτοκόλλου', 'Ημ/νία', 'Θέμα', 'Κενά στην αρίθμηση', 'Ημερομηνίες εκτός σειράς', 'Πιθανές διπλές καταχωρίσεις'] as $heading) {
+            $this->assertMatchesRegularExpression('~<th[^>]*>\s*<button[^>]*data-sort="[a-z]+"[^>]*>'.preg_quote(e($heading), '~').'~u', $html, $heading);
+        }
+        $this->assertStringContainsString('title="'.e(app(NumberGapRule::class)->explanation()).'"', $html, 'a check\'s heading explains it');
+        $this->assertSame(2, substr_count($html, 'class="checks-row"'));
+        $this->assertMatchesRegularExpression('~<tr class="checks-row" data-id="'.$p->id.'"[^>]*data-gaps="1"[^>]*data-dates="0"[^>]*data-duplicates="0"~', $html);
+        $this->assertStringContainsString('<a href="'.url('/home/'.$p->id).'" target="_blank" rel="noopener" class="checks-ref">3/'.$today->year.'</a>', $html);
+        $this->assertMatchesRegularExpression('~<a href="'.preg_quote(url('/home/'.$p->id), '~').'" target="_blank" rel="noopener" class="checks-mark[^"]*"\s+title="2/'.$today->year.': Λείπει 1 αριθμός~u', $html);
+    }
+
+    public function test_no_table_when_the_three_checks_find_nothing(): void
+    {
+        $this->book(2026, [1, 2, 3], '0301');
+        Protocol::factory()->number(4, 2026)->onDate('20260302')->create(['fakelos' => null]);   // pending only
+
+        Livewire::actingAs($this->admin())->test(IntegrityChecks::class)
+            ->set('from', '01/03/2026')->set('to', '31/3/2026')->call('check')
+            ->assertSeeHtml('id="check-pending"')->assertDontSeeHtml('id="checks-table"');
     }
 
     /** A03: the dates rule's findings from $from to $to, as [ref => message] */

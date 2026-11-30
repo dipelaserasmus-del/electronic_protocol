@@ -4,14 +4,18 @@ namespace App\Services\Integrity\Rules;
 
 use App\Models\Protocol;
 use App\Models\User;
+use App\Policies\ProtocolPolicy;
 use App\Services\Integrity\Finding;
 use App\Services\Integrity\Rule;
 use App\Services\NumberGaps;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * A01 (absorbs A02's rule): numbers missing between the protocols of the range, one finding per run of missing
  * numbers, with the protocols on either side. The protocol list keeps its own notice and «ΚΕΝΟ» rows (A02, R2c).
+ * meta: the run (year, from, to) and 'around': a finding about each protocol on either side that the viewer may
+ * open (A07: the page's table marks them).
  */
 final class NumberGapRule implements Rule
 {
@@ -54,9 +58,17 @@ final class NumberGapRule implements Rule
             };
             $message = ($count === 1 ? 'Λείπει 1 αριθμός' : "Λείπουν {$count} αριθμοί").$around.'.';
             $ref = ($count === 1 ? $run['from'] : $run['from'].'–'.$run['to']).'/'.$run['year'];
-            $findings[] = new Finding($message, $ref, date: ($before ?? $after)?->dateOf('protocoldate'), meta: $run);
+            // A07: the protocols on either side, for the page's table (only those the viewer may open)
+            $sides = array_values(array_map(fn (Protocol $p) => Finding::about($p, $ref.': '.$message),
+                array_filter([$before, $after], fn (?Protocol $p) => $p && $this->maySee($viewer, $p))));
+            $findings[] = new Finding($message, $ref, date: ($before ?? $after)?->dateOf('protocoldate'), meta: $run + ['around' => $sides]);
         }
 
         return $findings;
+    }
+
+    private function maySee(?User $viewer, Protocol $p): bool
+    {
+        return $viewer === null || ! ProtocolPolicy::isLimited($viewer) || Gate::forUser($viewer)->allows('view', $p);
     }
 }

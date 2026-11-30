@@ -31,6 +31,62 @@
             </x-notice>
         @endif
 
+        {{-- A07 (owner, 2026-11-30): the protocols the first three checks found something about, one row each, sorted in
+             the browser (resources/modern/checks-table.js); a heading's tooltip explains its check, a mark's tooltip
+             says what was found; the number and the marks open the protocol in a new window. A new key on every
+             render: Livewire replaces the table, and its order starts again from the number. --}}
+        @if ($table)
+            @php
+                $tableRules = array_map(fn ($k) => $results[$k]['rule'], array_combine(\App\Services\Integrity\Checks::TABLE, \App\Services\Integrity\Checks::TABLE));
+                $tip = 'x-data x-init="bootstrap.Tooltip.getOrCreateInstance($el, { placement: \'top\', customClass: \'checks-tooltip\' })"';
+            @endphp
+            <section class="card shadow-sm mb-3" id="checks-table" x-data="checksTable" wire:key="checks-table-{{ \Illuminate\Support\Str::random(8) }}">
+                <div class="card-header d-flex flex-wrap align-items-center gap-2">
+                    <h2 class="h6 mb-0 me-auto">Ανά πρωτόκολλο</h2>
+                    <span class="badge text-bg-warning rounded-pill">{{ count($table) }}</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0 small">
+                        <thead>
+                            <tr>
+                                @foreach (['num' => 'Αριθμός πρωτοκόλλου', 'date' => 'Ημ/νία', 'subject' => 'Θέμα'] as $col => $label)
+                                    <th scope="col" @class(["ps-3" => $loop->first]) :aria-sort="ariaSort('{{ $col }}')">
+                                        <button type="button" class="btn btn-link btn-sm p-0 text-reset fw-semibold text-decoration-none text-nowrap" data-sort="{{ $col }}" @click="sort('{{ $col }}')">{{ $label }}<span x-text="arrow('{{ $col }}')">{{ $col === 'num' ? ' ▲' : '' }}</span></button>
+                                    </th>
+                                @endforeach
+                                @foreach ($tableRules as $key => $rule)
+                                    <th scope="col" class="text-center" :aria-sort="ariaSort('{{ $key }}')">
+                                        <button type="button" class="btn btn-link btn-sm p-0 text-reset fw-semibold text-decoration-none" data-sort="{{ $key }}" @click="sort('{{ $key }}')"
+                                                title="{{ $rule->explanation() }}" {!! $tip !!}>{{ $rule->title() }}<span x-text="arrow('{{ $key }}')"></span></button>
+                                    </th>
+                                @endforeach
+                            </tr>
+                        </thead>
+                        <tbody x-ref="body">
+                            @foreach ($table as $row)
+                                @php $href = url('/home/'.$row['id']); @endphp
+                                <tr class="checks-row" data-id="{{ $row['id'] }}" data-num="{{ $row['etos'] * 1000000 + $row['num'] }}"
+                                    data-date="{{ $row['date']?->format('Ymd') ?? 0 }}" data-subject="{{ $row['subject'] }}"
+                                    @foreach ($tableRules as $key => $rule) data-{{ $key }}="{{ count($row['marks'][$key] ?? []) }}" @endforeach>
+                                    <td class="text-nowrap fw-semibold ps-3"><a href="{{ $href }}" target="_blank" rel="noopener" class="checks-ref">{{ $row['ref'] }}</a></td>
+                                    <td class="text-nowrap text-body-secondary">{{ $row['date']?->format('d/m/Y') }}</td>
+                                    <td class="text-break">{{ $row['subject'] }}</td>
+                                    @foreach ($tableRules as $key => $rule)
+                                        <td class="text-center" data-check="{{ $key }}">
+                                            @if ($row['marks'][$key] ?? null)
+                                                <a href="{{ $href }}" target="_blank" rel="noopener" class="checks-mark text-warning-emphasis"
+                                                   title="{{ implode("\n", $row['marks'][$key]) }}" {!! $tip !!}><i class="bi bi-check-lg" aria-hidden="true"></i><span class="visually-hidden">{{ $rule->title() }}</span></a>
+                                            @endif
+                                        </td>
+                                    @endforeach
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        @endif
+
         @foreach ($results as $key => ['rule' => $rule, 'findings' => $findings])
             <section class="card shadow-sm mb-3 checks-rule" id="check-{{ $key }}" data-check="{{ $key }}" data-count="{{ count($findings) }}" wire:key="check-{{ $key }}">
                 <div class="card-header d-flex flex-wrap align-items-center gap-2">
