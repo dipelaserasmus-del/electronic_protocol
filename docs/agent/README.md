@@ -1,6 +1,6 @@
 # Knowledge base for developers and AI agents: start here
 
-Last update: 2026-12-01 20:41 (P02: OLD-VERSION.md, ops.sh; W03: BRANDING.md; W02: MANUAL-HTML.md; W01: BRANDING.md; K01)
+Last update: 2026-12-02 01:05 (Z11: folder suggestions complete; ARCHITECTURE brought up to Batch 11 and P02; P02: OLD-VERSION.md, ops.sh; W03: BRANDING.md; W02: MANUAL-HTML.md; W01: BRANDING.md; K01)
 
 How to pick up the development of this application **without reading the whole repository**: read this page, then
 only the guide of the area you work on. Everything here is kept true in the same PR as the code it describes.
@@ -35,7 +35,7 @@ batch summaries `docs/reports/BATCH-*.md`, the task log [`docs/plan/TASK-LOG.md`
 | The first page (sign-in form under the banner), the logo top left (W01); the administrator's own pictures (W03) | [BRANDING.md](../BRANDING.md) | `resources/views/welcome.blade.php`, `App\Support\Branding`, `components/brand-logo.blade.php`, `public/images/brand/`, `App\Livewire\BrandingPage`, `App\Services\Branding\BrandImages` |
 | The manual as web pages (`manual:build`, not built until the owner says, W02) | [MANUAL-HTML.md](../MANUAL-HTML.md) | `App\Services\Manual\ManualBuilder`, `manual:build`, `public/manual/` |
 | Settings (Ρυθμίσεις and the `.env` values) | [SETTINGS.md](../SETTINGS.md) | `App\Support\SettingsCatalog`, `App\Livewire\SettingsPage`, `App\Models\Config` |
-| Folder suggestions (Προτεινόμενος φάκελος; Batch 11, in progress) | [FOLDER-SUGGESTIONS.md](../FOLDER-SUGGESTIONS.md) | `App\Services\Folders\Suggestions\*`, `folders:suggest-eval` |
+| Folder suggestions (Προτεινόμενος φάκελος; Batch 11, complete: learning, rules, the suggestion in the inbox and the form) | [FOLDER-SUGGESTIONS.md](../FOLDER-SUGGESTIONS.md) | `App\Services\Folders\Suggestions\*`, `folders:suggest-eval` |
 | Integrity checks (Έλεγχοι πρωτοκόλλου) | [CHECKS.md](../CHECKS.md) | `App\Services\Integrity\*`, `App\Livewire\IntegrityChecks` |
 | Audit log (Ιστορικό ενεργειών) | [AUDIT-LOG.md](../AUDIT-LOG.md) | `App\Services\Audit\*`, `App\Models\Concerns\Audited`, `App\Livewire\AuditHistory` |
 | Smaller parts without a guide | — | the notepad (`NotesController`, `resources/modern/notes.js`, `UserNote`), user preferences (`App\Support\UserPreferences`, `PreferencesController`; shown under ⚙ of each page: `components/page-preferences.blade.php`, R3l), the log viewer (`App\Livewire\LogViewer`, `App\Services\Logs\*`), the layout and menus (`layouts/modern.blade.php`, `App\Support\Navigation`) |

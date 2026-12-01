@@ -1,6 +1,6 @@
 # Pitfalls
 
-Last update: 2026-12-01 20:41 (P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
+Last update: 2026-12-02 01:05 (Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
 
 What has cost time before, one item each: the symptom, then what to do. Add a line when something new bites.
 
@@ -42,6 +42,8 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
 - **`dev.sh on macos-latest` is optional** (owner, 2026-12-01, for the rest of the development): not a required
   check, so merge when the required ones are green; a cancelled or queued Mac job is not re-run. A Mac job that ran
   and **failed** is still read (a bash 3.2 / BSD problem in `dev.sh`). The owner may ask for a Mac run on a PR.
+- **`gh pr checks <N> --watch` right after `gh pr create`** exits at once with «no checks reported» (the run is not
+  registered yet): check that `gh pr checks <N>` lists the jobs, then watch (Z11).
 - **`gh pr merge` merges at once**: read the review comments first; the reviewer reviews the commit present when the
   PR was opened (comment `@codex review` to review later pushes).
 - **Stacked PRs**: retarget with `gh pr edit N --base master` after the lower one merges; the tracker files conflict

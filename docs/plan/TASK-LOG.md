@@ -1,6 +1,6 @@
 # Task log and the history of the state
 
-Last update: 2026-12-01 23:27 (P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
+Last update: 2026-12-02 00:43 (Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
 
 What was done, newest first: the task log (one row per merged PR), then the notes on the state written after each task
 and batch, as they were at the time. For the current state read [HANDOFF.md](HANDOFF.md); for the «why» of a task
@@ -9,6 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-12-02 00:43 | Z11 | #217 | OWNER-TODO checked against the plan: step 142 in «Your next message», steps 144 (sch.gr folders) and 145 (suggestions after some weeks), question 6 (optional upgrades), knowledge-base line corrected; knowledge base reassessed and kept, ARCHITECTURE brought up to Batch 11 and P02 ([Z11.md](../reports/Z11.md)) |
 | 2026-12-01 23:27 | P02 | — | sysops manual: why Ubuntu (WSL) and not Docker Desktop alone (install page, questions table); owner chose to keep WSL Ubuntu |
 | 2026-12-01 20:55 | Z10 | #215 | user manual: dragging an e-mail from the mail program onto a new protocol is the intended way for writers (index, register-a-protocol, register-from-email; fallback: save as .eml first); step 140 ok |
 | 2026-12-01 20:41 | P02 | #213 | `ops.sh` (backup, restore, import-old, export-old) and `legacy:export`: the way back to the old version with the latest data; manual: back-to-the-old-version, Command-line tools, questions table |
