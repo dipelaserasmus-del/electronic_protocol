@@ -164,7 +164,8 @@ jobs:
     # ./dev.sh must work with macOS's bash 3.2 + BSD tools as well as on Linux (L02)
     name: dev.sh on ${{ matrix.os }}
     # F09. A macOS leg cancelled after ~15 min with no step run is GitHub's own queue limit ("not acquired by Runner
-    # ... capacity constraints"), not this one: re-run that job.
+    # ... capacity constraints"), not this one. Z09 (owner, 2026-12-01): the macOS leg is optional, not a required
+    # check of master; a cancelled one is not re-run unless the owner asks.
     timeout-minutes: 15
     strategy:
       fail-fast: false
