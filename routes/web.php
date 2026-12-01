@@ -16,10 +16,9 @@ use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 
-Route::get('/', function () {
-	$allowregister = \App\Support\Registration::isOpen();
-	return view('welcome', compact('allowregister'));
-});
+// W01 (owner, 2026-12-01): the first page is the sign-in page (no extra click on «Είσοδος»); a signed-in user goes on
+// to their landing page (the controller's «guest» middleware). /login shows the same page.
+Route::get('/', [LoginController::class, 'showLoginForm']);
 
 //Auth::routes();
 // Authentication Routes...

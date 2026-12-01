@@ -61,7 +61,7 @@ class LoginController extends Controller implements HasMiddleware
     public function showLoginForm()
     {
         $allowregister = \App\Support\Registration::isOpen();
-        return view('auth.login', compact('allowregister'));
+        return view('welcome', compact('allowregister'));   // W01: the first page and the sign-in form in one
     }
 
     /**

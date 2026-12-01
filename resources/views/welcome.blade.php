@@ -1,98 +1,99 @@
+{{--
+    W01 (owner, 2026-12-01): the first page and the sign-in form in one (was a picture with a «Είσοδος» link to a second
+    page). The page's background is the banner's own paper, stretched over the whole window (public/images/brand/
+    background.webp, ~3 KB); the banner (logo and lettering) right above the form; at the bottom, room for the
+    application's information and the user manual (to come). Shown at / and /login (LoginController::showLoginForm).
+    The form's fields, names and ids are those of the old login page: signing in works as before.
+    Without the logo (Ρυθμίσεις → «Λογότυπο και banner της υπηρεσίας» off): the application's name instead of the banner.
+--}}
+@php
+    use App\Support\Branding;
+    $brandName = config('app.name', 'Ηλ. Πρωτόκολλο');
+    $institution = \App\Models\Config::getConfigValueOf('ipiresiasName');
+    $showLogo = Branding::showLogo();
+@endphp
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="el" class="welcome-page" style="--welcome-bg: url('{{ Branding::asset('background.webp') }}')">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>Ηλ. Πρωτόκολλο</title>
-
-    <!-- Styles -->
-    <link rel="icon" href="{{ URL::asset('favicon.ico') }}" type="image/x-icon" />
-    <style>
-        html,
-        body {
-            background-image: url('images/books.jpg');
-            background-repeat: no-repeat;
-            background-position: center;
-            background-size: cover;
-            color: #FCF4D9;
-            font-weight: 100;
-            height: 100vh;
-            margin: 0;
-            text-shadow: 2px 2px green;
-        }
-
-        .full-height {
-            height: 80vh;
-        }
-
-        .flex-center {
-            align-items: center;
-            display: flex;
-            justify-content: center;
-        }
-
-        .position-ref {
-            position: relative;
-        }
-
-        .top-right {
-            position: absolute;
-            right: 2vmax;
-            top: 2vmax;
-        }
-
-        .content {
-            text-align: center;
-        }
-
-        .title {
-            font-size: 6vmax;
-        }
-
-        .small-title {
-            font-size: 3vmax;
-        }
-
-        .links>a {
-            color: #FCF4D9;
-            padding: 0 1vmax;
-            font-size: 1.5vmax;
-            font-weight: 100;
-            letter-spacing: 2px;
-            text-decoration: none;
-        }
-
-        .m-b-md {
-            margin-bottom: 2vh;
-        }
-
-    </style>
+    <title>Είσοδος · {{ $brandName }}</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
+    @if ($showLogo)
+        {{-- the banner is the largest picture of the page: asked for before the styles are read --}}
+        <link rel="preload" as="image" imagesrcset="{{ Branding::asset('banner-640.webp') }} 640w, {{ Branding::asset('banner-1200.webp') }} 1200w, {{ Branding::asset('banner-2000.webp') }} 2000w"
+              imagesizes="(min-width: 1100px) 1000px, 94vw" fetchpriority="high">
+    @endif
+    @vite(['resources/modern/app.scss'])
 </head>
-
 <body>
-    <div class="flex-center position-ref full-height full">
-        @if (Route::has('login'))
-            <div class="top-right links">
-                <a href="{{ url('/login') }}">Είσοδος</a>
-                @if ($allowregister)
-                    <a href="{{ url('/register') }}">Εγγραφή</a>
-                @endif
+<div class="welcome">
+    <main class="welcome-main">
+        @if ($showLogo)
+            <h1 class="visually-hidden">{{ $brandName }}@if ($institution) · {{ $institution }}@endif</h1>
+            <img class="welcome-banner" id="welcome-banner"
+                 src="{{ Branding::asset('banner-1200.webp') }}"
+                 srcset="{{ Branding::asset('banner-640.webp') }} 640w, {{ Branding::asset('banner-1200.webp') }} 1200w, {{ Branding::asset('banner-2000.webp') }} 2000w"
+                 sizes="(min-width: 1100px) 1000px, 94vw" width="2000" height="400" fetchpriority="high" decoding="async"
+                 alt="{{ $institution ?: 'Λογότυπο της υπηρεσίας' }}">
+        @else
+            <div class="welcome-title" id="welcome-title">
+                <h1 class="display-5 mb-1">{{ $brandName }}</h1>
+                @if ($institution)<div class="fs-5">{{ $institution }}</div>@endif
             </div>
         @endif
 
-        <div class="content">
-            <div class="title m-b-md">
-                Ηλ.Πρωτόκολλο
+        <div class="card welcome-card" id="login-card">
+            <div class="card-body p-4">
+                <div class="text-center mb-3">
+                    @if ($showLogo)<div class="welcome-app-name">{{ $brandName }}</div>@endif
+                    <h2 class="h4 mb-0">Είσοδος</h2>
+                </div>
+                @if (session('status'))
+                    <div class="alert alert-success small" role="status" id="login-card-status">{{ session('status') }}</div>
+                @endif
+                <form method="POST" action="{{ url('/login') }}" id="login-form" novalidate>
+                    @csrf
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Όνομα χρήστη</label>
+                        <input id="username" type="text" name="username" value="{{ old('username') }}" autocomplete="username" required autofocus
+                               class="form-control @error('username') is-invalid @enderror">
+                        @error('username')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Κωδικός</label>
+                        <input id="password" type="password" name="password" autocomplete="current-password" required
+                               class="form-control @error('password') is-invalid @enderror">
+                        @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="remember" id="remember" @checked(old('remember'))>
+                        <label class="form-check-label" for="remember">Να με θυμάσαι</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Είσοδος</button>
+                </form>
+                <div class="text-center small mt-3">
+                    <a href="{{ url('/password/resetForm') }}" id="login-forgot">Ξεχάσατε τον κωδικό;</a>
+                    @if ($allowregister ?? false)
+                        <span class="text-body-secondary mx-1">·</span><a href="{{ url('/register') }}" id="login-register">Εγγραφή</a>
+                    @endif
+                </div>
             </div>
-            <div class="small-title m-b-md">
-                GΘ &copy; Laravel
-            </div>
-
         </div>
-    </div>
-</body>
+    </main>
 
+    {{-- W01: room kept for the application's information («Πληροφορίες») and the user manual; both come later --}}
+    <footer class="welcome-footer" id="welcome-extras">
+        <div class="welcome-extras">
+            <span class="welcome-extra" id="welcome-about" aria-disabled="true" title="Σύντομα διαθέσιμο">
+                Πληροφορίες <span class="badge rounded-pill">σύντομα</span>
+            </span>
+            <span class="welcome-extra" id="welcome-manual" aria-disabled="true" title="Σύντομα διαθέσιμο">
+                Εγχειρίδιο χρήσης <span class="badge rounded-pill">σύντομα</span>
+            </span>
+        </div>
+        <div class="welcome-credit">GΘ &copy; Laravel</div>
+    </footer>
+</div>
+</body>
 </html>

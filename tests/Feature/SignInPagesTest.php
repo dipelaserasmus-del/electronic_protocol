@@ -20,9 +20,13 @@ class SignInPagesTest extends FeatureTestCase
 
     public function test_the_login_page(): void
     {
+        // W01: /login is the first page (banner over the form, no top bar): WelcomePageTest
         $page = $this->get('/login');
-        $this->assertNewLook($page);
-        $page->assertSee('<h1 class="h4 text-center mb-4">Είσοδος</h1>', false)
+        $page->assertOk();
+        foreach (self::OLD as $old) {
+            $page->assertDontSee($old, false);
+        }
+        $page->assertSee('<h2 class="h4 mb-0">Είσοδος</h2>', false)
             ->assertSee('name="username"', false)->assertSee('name="password"', false)->assertSee('name="remember"', false)
             ->assertSee('Ξεχάσατε τον κωδικό;')->assertDontSee('id="nav-user"', false);
     }

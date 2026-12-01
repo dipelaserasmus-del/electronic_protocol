@@ -1,6 +1,6 @@
 # Χρήστες, ρόλοι και πρόσβαση (users and access)
 
-Last update: 2026-11-30 08:53 (Z06)
+Last update: 2026-12-01 11:28 (W01: the sign-in form is the first page; Z06)
 
 Every page except the sign-in pages needs a signed-in, **active** user. What that user may see and do depends on
 one of four **roles** (Διαχειριστής, Αναθέτων, Συγγραφέας, Αναγνώστης) and on a few settings, above all
@@ -38,7 +38,7 @@ closes after that.
 | Middleware aliases `admin`, `writer`, `email`, `limitList`, `redirectAfterLogin`; global `SecurityHeaders`; web group `EnsureActiveUser`, `TouchUserActivity`, `PurgeTrashDaily`; `redirectUsersTo()` | `bootstrap/app.php`, `app/Http/Middleware/*.php` |
 | Routes: public sign-in routes, then one `auth` group; throttles with their own prefix | `routes/web.php` |
 | Per-controller guards (`HasMiddleware::middleware()`) | `app/Http/Controllers/*.php` |
-| Sign-in, register, forgotten / reset password (laravel/ui traits) | `app/Http/Controllers/Auth/*.php`, `resources/views/auth/*` |
+| Sign-in, register, forgotten / reset password (laravel/ui traits) | `app/Http/Controllers/Auth/*.php`, `resources/views/auth/*`; the sign-in form is the first page (`/` and `/login`, `resources/views/welcome.blade.php`, W01: [BRANDING.md](BRANDING.md)) |
 | Reset e-mail (link from `APP_URL`) | `app/Notifications/ResetPasswordNotification.php` |
 | Registration open only until an active administrator exists | `app/Support/Registration.php` (`isOpen()`, `close()`, marker `storage/conf/.denyregister`) |
 | Users page; account rules | `app/Livewire/UserAdmin.php`, `resources/views/livewire/user-admin.blade.php`; `app/Services/Users/UserAccounts.php` |

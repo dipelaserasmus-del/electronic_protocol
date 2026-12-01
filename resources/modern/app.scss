@@ -449,3 +449,63 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 .upload-new { letter-spacing: .04em; }
 // FS02: «Εκμάθηση τώρα» next to the two dates, level with the fields (below their labels)
 @media (min-width: 992px) { .suggest-range-button { padding-top: calc(1.5em + .5rem); } }
+
+/* W01 (owner, 2026-12-01): the institution's logo before the application's name in the top bar */
+.app-topbar .app-brand { display: flex; align-items: center; }
+.app-topbar .brand-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.app-topbar .brand-logo {
+    flex: none; width: 42px; height: 42px; padding: 2px; border-radius: 50%;
+    background: radial-gradient(circle, #fff 62%, rgba(255, 255, 255, .85) 70%, rgba(255, 255, 255, 0) 71%);
+}
+@media (max-width: 575.98px) { .app-topbar .brand-logo { width: 34px; height: 34px; } }
+
+/* W01: the first page = the sign-in page. The banner's paper (background.webp) covers the window; the banner right above
+   the form, its edges faded into that paper; room at the bottom for «Πληροφορίες» and the manual */
+.welcome-page {   // <html>: the paper's colour under anything outside the page (e.g. the debug bar in development)
+    background: #f4e7d4;
+    body { margin: 0; background: transparent; }
+}
+// the picture on the page itself, not on <html>: a root background is sized to the window and stops at its bottom
+.welcome {
+    min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+    background: var(--welcome-bg) center / cover no-repeat;
+}
+.welcome-main {
+    flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: clamp(.75rem, 4vh, 3rem) .75rem 1rem; gap: clamp(.75rem, 3vh, 2rem);
+}
+.welcome-banner {
+    display: block; width: min(94vw, 1000px); height: auto;
+    // the banner's own paper melts into the page's: the darker of the two shows, the edges fade out
+    mix-blend-mode: darken;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent),
+                        linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent),
+                linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+    mask-composite: intersect;
+}
+.welcome-title { text-align: center; color: #1d5f8f; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+.welcome-card {
+    width: min(100%, 25rem);
+    background: rgba(255, 255, 255, .82);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    border: 1px solid rgba(29, 95, 143, .15); border-radius: 1rem;
+    box-shadow: 0 .75rem 2rem rgba(84, 58, 20, .18);
+}
+.welcome-app-name { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: #b4651c; font-weight: 600; }
+.welcome-footer {
+    flex: none; text-align: center; padding: .75rem .75rem 1rem;
+    background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, .45));
+    color: #5b4a33; font-size: .9rem;
+}
+.welcome-extras { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.25rem; min-height: 2.25rem; align-items: center; }
+.welcome-extra {
+    display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .85rem; border-radius: 2rem;
+    background: rgba(255, 255, 255, .55); border: 1px dashed rgba(91, 74, 51, .35); cursor: default;
+    .badge { background: rgba(180, 101, 28, .15); color: #8a4a12; font-weight: 500; }
+}
+.welcome-credit { margin-top: .4rem; font-size: .75rem; opacity: .7; }
+// short windows (a 1366×768 laptop with the browser's bars): a smaller banner keeps the form and the room below in view
+@media (max-height: 820px) and (min-width: 768px) { .welcome-banner { width: min(80vw, 760px); } }
+@media (max-height: 640px) and (orientation: landscape) { .welcome-banner { width: min(70vw, 600px); } }

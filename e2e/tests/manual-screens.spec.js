@@ -14,7 +14,7 @@ const DIR = path.join(__dirname, '..', '..', 'docs', 'manual', 'img');
 async function asInProduction(page) {
   await page.evaluate(() => {
     document.querySelectorAll('.phpdebugbar, .phpdebugbar-openhandler').forEach((el) => el.remove());
-    document.querySelectorAll('.app-brand span, title').forEach((el) => { el.textContent = el.textContent.replace(' (DEV)', ''); });
+    document.querySelectorAll('.app-brand .brand-text > span, .welcome-app-name, title').forEach((el) => { el.textContent = el.textContent.replace(' (DEV)', ''); });
   });
 }
 
