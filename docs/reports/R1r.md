@@ -38,6 +38,10 @@ e-mail (`EmailRegistration::defaults()`).
 - One e-mail fills the form (review of #211): another `.eml` dropped while it is among the new files is only attached,
   with a note, so the date and the receipt address are always those of the e-mail that filled the form; removing that
   e-mail drops its date and address, and another `.eml` can then fill what is still empty.
+- Two files of one save with the same name (an e-mail's «image001.png» twice, or two dropped files) are both kept: the
+  second is stored as «name (2).ext» (`ProtocolWriter::storeAttachments()`, review of #211). Before, the second
+  overwrote the first, also for two same-named files dropped in the form. A file uploaded in a later save still
+  replaces the one stored under its name (R4f).
 - A file named `.eml` that is not an e-mail is attached with a note («δεν διαβάστηκε ως email»). In a saved protocol a
   `.eml` is only attached, as before.
 - The drop box says «Ένα email αποθηκευμένο ως .eml συμπληρώνει και τη φόρμα.» in a new form.
@@ -53,10 +57,10 @@ Choices made here (the owner may change them):
 
 ## How it was verified
 
-- PHPUnit `tests/Feature/EmailUploadFormTest.php` (10 tests): filled in as the inbox, the attachments added, saved
+- PHPUnit `tests/Feature/EmailUploadFormTest.php` (12 tests): filled in as the inbox, the attachments added, saved
   without *Τόπος έκδοσης* with every file; typed fields stay, changed before saving; without the `.eml` the date no
   longer goes with the save; the receipt only on a click; winmail.dat; an attachment that runs code; a non-e-mail
-  `.eml`; a saved protocol; the date cannot be set from the browser; two e-mails never mix (review). Full suite: 854 tests OK.
+  `.eml`; a saved protocol; the date cannot be set from the browser; two e-mails never mix; same-named attachments both kept (review). Full suite: 863 tests OK.
 - Browser (`e2e/tests/email-upload.spec.js`, `EVIDENCE=R1r ./dev.sh e2e`): a chosen `.eml` fills the form, a field is
   changed and the protocol is saved with its four files; a `.eml` **dropped on the window** (a real drop event) fills
   the form, winmail.dat's files are shown instead of it, and the sender button fills the receipt address.

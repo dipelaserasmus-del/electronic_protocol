@@ -147,6 +147,36 @@ class EmailUploadFormTest extends FeatureTestCase
         $this->assertSame(['m.eml', 'note.txt'], $this->uploads($form));
     }
 
+    /** review of R1r: an e-mail's two attachments with the same name are both kept (the second «name (2).ext») */
+    public function test_attachments_with_the_same_name_are_both_kept(): void
+    {
+        $raw = "From: a@example.test\r\nSubject: Δύο εικόνες\r\nDate: Tue, 01 Dec 2026 09:00:00 +0200\r\nMIME-Version: 1.0\r\n"
+            ."Content-Type: multipart/mixed; boundary=\"b\"\r\n\r\n--b\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nΚείμενο\r\n"
+            ."--b\r\nContent-Type: text/plain\r\nContent-Disposition: attachment; filename=\"image001.txt\"\r\n\r\nfirst\r\n"
+            ."--b\r\nContent-Type: text/plain\r\nContent-Disposition: attachment; filename=\"image001.txt\"\r\n\r\nsecond\r\n--b--\r\n";
+        Livewire::actingAs($this->writer())->test(ProtocolForm::class)
+            ->set('picked', [UploadedFile::fake()->createWithContent('m.eml', $raw)])
+            ->call('save')->assertHasNoErrors();
+
+        $files = Protocol::firstOrFail()->attachments()->where('name', 'image001.txt')->orderBy('id')->get();
+        $this->assertCount(2, $files);
+        $this->assertNotSame($files[0]->savedPath, $files[1]->savedPath);
+        $this->assertSame(['first', 'second'], $files->map(fn ($f) => trim(Storage::get($f->savedPath)))->all());
+    }
+
+    /** the same for two files of the same name dropped in one form (it was so before R1r too) */
+    public function test_two_dropped_files_with_the_same_name_are_both_kept(): void
+    {
+        Livewire::actingAs($this->writer())->test(ProtocolForm::class)
+            ->set('form.thema', 'Δύο ίδια ονόματα')
+            ->set('picked', [UploadedFile::fake()->createWithContent('έγγραφο.pdf', '%PDF-1.4 ένα'),
+                UploadedFile::fake()->createWithContent('έγγραφο.pdf', '%PDF-1.4 δύο')])
+            ->call('save')->assertHasNoErrors();
+
+        $files = Protocol::firstOrFail()->attachments()->orderBy('id')->get();
+        $this->assertSame(['%PDF-1.4 ένα', '%PDF-1.4 δύο'], $files->map(fn ($f) => Storage::get($f->savedPath))->all());
+    }
+
     public function test_a_file_named_eml_that_is_not_an_email_is_only_attached(): void
     {
         $form = Livewire::actingAs($this->writer())->test(ProtocolForm::class)
