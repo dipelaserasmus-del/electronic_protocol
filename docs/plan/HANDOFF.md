@@ -4,7 +4,7 @@ Read this first when (re)starting work, after [`CLAUDE.md`](../../CLAUDE.md); th
 [`docs/agent/README.md`](../agent/README.md) (architecture, conventions, pitfalls, the guide of each area). Update this
 file in every task's PR: the current state, the open items, a row in the [task log](TASK-LOG.md).
 
-## Current state — 2026-12-01 14:30 (W03 the administrator's own logo and banner (Διαχείριση → Λογότυπο και banner); W02 Πληροφορίες public, manual:build ready but not run (owner reads the manual first); R5z «Με σφραγίδα» greyed out in the inbox's preview before registering, with a tooltip; W01 the first page is the sign-in form, logo top left (#202); Batches 1–10 complete; Batch 11 «Προτεινόμενος φάκελος»: FS01–FS03 done (#203), Z07 a test fix; R3l done (#196); Z08 a date-dependent test fixed (#200); D12 the stamp in real load (#199); Z09 the macOS check optional; times are Greek time)
+## Current state — 2026-12-01 14:54 (FS04 the administrator's rules: «Προτεινόμενος φάκελος» complete; W03 the administrator's own logo and banner (Διαχείριση → Λογότυπο και banner); W02 Πληροφορίες public, manual:build ready but not run (owner reads the manual first); R5z «Με σφραγίδα» greyed out in the inbox's preview before registering, with a tooltip; W01 the first page is the sign-in form, logo top left (#202); Batches 1–10 complete; Batch 11 «Προτεινόμενος φάκελος»: FS01–FS03 done (#203), Z07 a test fix; R3l done (#196); Z08 a date-dependent test fixed (#200); D12 the stamp in real load (#199); Z09 the macOS check optional; times are Greek time)
 
 - **The plan is done.** The application is rebuilt (Livewire + Bootstrap 5 on Laravel 13, PHP 8.5, MySQL 8.4), the old
   code is gone, the security review is closed, the versions report is at the release
@@ -18,8 +18,9 @@ file in every task's PR: the current state, the open items, a row in the [task l
   from learning; plan and owner's decisions in [FOLDER-SUGGESTIONS.md](../FOLDER-SUGGESTIONS.md). FS01 (model +
   `folders:suggest-eval`, run by the owner on the real copy: defaults set from it) and FS02 (stored model, *Διαχείριση →
   Προτεινόμενος φάκελος*, settings, learning on save) and FS03 (the suggestion under *Φάκελος* in the inbox and the
-  new protocol form, choices counted per day, acceptance on the page) done; **next: FS04** (the administrator's rules,
-  regular expressions, «Δοκιμή»).
+  new protocol form, choices counted per day, acceptance on the page) and FS04 (the administrator's rules: conditions,
+  regular expressions with PCRE limits, order, «Δοκιμή», before learning) done: the feature is complete. W03 (#208) done
+  too: every Batch 11 task is done; its summary (`docs/reports/BATCH-11.md`) is next.
 - **Follow-ups**: Z05 and Z06 did the small ones (owner, 2026-11-30); left:
   - the owner's real copy needs `./dev.sh real artisan migrate --force` (its log showed this week's tables missing);
   - optional upgrades, each the owner's call: Guzzle 8, Vite 8, Node 24/26, removing the PDF stamp's markpdf fallback,
@@ -28,6 +29,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-12-01 14:54 | FS04 | #209 | folder suggestions: the administrator's rules (subject / sender address / name / file name; contains / starts / equals / regex with PCRE limits; all or any), before learning, «Δοκιμή» on the last 500, history |
 | 2026-12-01 13:58 | W03 | #208 | Διαχείριση → Λογότυπο και banner: what pictures are needed; upload → WebP files in storage/app/brand, served by /brand/{file}; restore ([BRANDING.md](../BRANDING.md)) |
 | 2026-12-01 13:15 | W02 | #205 | Πληροφορίες open to all; `manual:build` (HTML manual) ready, not run ([MANUAL-HTML.md](../MANUAL-HTML.md)) |
 | 2026-12-01 13:00 | FS03 | #203 | folder suggestions: one suggestion under Φάκελος in the inbox and the new protocol form (click selects, words in a tooltip, no percentage); choices counted per day; acceptance on the admin page |
