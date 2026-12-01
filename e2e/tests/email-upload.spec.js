@@ -1,0 +1,60 @@
+// R1r (owner, 2026-12-01): an e-mail saved from a mail program (.eml), chosen or dropped in the new protocol form, fills the
+// form in as the inbox does; nothing is saved until Αποθήκευση. Invented e-mails from tests/fixtures/emails/synthetic.
+const fs = require('fs');
+const path = require('path');
+const { test, expect } = require('@playwright/test');
+const { login, evidence, saveProtocol } = require('./helpers');
+
+const fixture = (name) => fs.readFileSync(path.join(__dirname, '..', '..', 'tests', 'fixtures', 'emails', 'synthetic', name));
+
+test('a chosen .eml fills the new form in, adds its attachments, and the form is saved as the user leaves it (R1r)', async ({ page }) => {
+  await login(page, 'writer');
+  await page.goto('/home');
+  await page.setInputFiles('#f-uploads', { name: 'Αποστολή στοιχείων.eml', mimeType: 'message/rfc822', buffer: fixture('04-multiple-attachments.eml') });
+
+  const filled = page.locator('#email-filled');
+  await expect(filled).toContainText('συμπληρώθηκαν: Θέμα');
+  await expect(filled).toContainText('Προστέθηκαν 3 συνημμένα του.');
+  await expect(page.locator('#f-thema')).toHaveValue('Αποστολή στοιχείων — πίνακες και σαρωμένο έγγραφο');
+  await expect(page.locator('#f-in_arxi_ekdosis')).toHaveValue('ΚΕΠΕΑ Δοκιμής <kepa@example.test>');
+  await expect(page.locator('#f-in_date')).toHaveValue('02/11/2026');
+  await expect(page.locator('#f-in_num')).toHaveValue('12:15:00');
+  await expect(page.locator('#f-paratiriseis')).toHaveValue('παρελήφθη με email');
+  await expect(page.locator('.upload-row')).toHaveCount(4);
+  await expect(page.locator('#f-reply_to_email')).toHaveValue('');   // a receipt only when the user asks
+  await evidence(page, 'eml-filled-form', { fullPage: true });
+
+  // the user changes a field, then saves
+  await page.locator('#f-in_num').fill('Φ.12/345');
+  await page.locator('#f-in_num').blur();
+  await saveProtocol(page);
+  await expect(page.locator('#f-in_num')).toHaveValue('Φ.12/345');
+  await expect(page.locator('#attachments')).toContainText('Πίνακας Α.pdf');
+  await expect(page.locator('#attachments')).toContainText('Αποστολή στοιχείων.eml');
+  await evidence(page, 'eml-saved-protocol', { fullPage: true });
+});
+
+test('a .eml dropped on the window fills the form in; the receipt goes to the sender on a click (R1r)', async ({ page }) => {
+  await login(page, 'writer');
+  await page.goto('/home');
+  const raw = fixture('11-outlook-winmail-dat.eml').toString('base64');
+  // a real drop on the page, as from a mail program or the file manager
+  await page.evaluate((b64) => {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const data = new DataTransfer();
+    data.items.add(new File([bytes], 'Αίτηση μετακίνησης.eml', { type: 'message/rfc822' }));
+    for (const type of ['dragenter', 'dragover', 'drop']) {
+      document.body.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }));
+    }
+  }, raw);
+
+  await expect(page.locator('#email-filled')).toContainText('συμπληρώθηκαν: Θέμα');
+  await expect(page.locator('#f-thema')).toHaveValue('Αίτηση μετακίνησης (Outlook winmail)');
+  await expect(page.locator('.upload-row', { hasText: 'winmail.dat' })).toHaveCount(0);   // its files instead of it
+
+  const sender = page.locator('#use-email-reply-to');
+  await sender.scrollIntoViewIfNeeded();
+  await expect(sender).toContainText('outlook@example.test');
+  await sender.click();
+  await expect(page.locator('#f-reply_to_email')).toHaveValue('outlook@example.test');
+});

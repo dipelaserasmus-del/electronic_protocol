@@ -618,6 +618,7 @@ final class ProtocolWriter
         $keep = Config::getConfigValueOf('allowUserChangeKeepSelect') ? $v['keep'] : (Keepvalue::retentionOf($protocol->fakelos) ?: null);
         $expires = ($keep !== null && is_numeric($keep) && $date) ? $date->addYears((int) $keep)->format('Y-m-d') : null;
 
+        $stored = [];   // review of R1r: the paths stored by this save
         foreach ($attachments as $row) {
             $file = $row['file'] ?? null;
             $content = $row['content'] ?? null;
@@ -634,6 +635,12 @@ final class ProtocolWriter
                     : FileNames::clean((string) ($row['name'] ?? ''), $row['mime'] ?? null);
                 $mime = $file ? $file->getMimeType() : ($row['mime'] ?? null);
                 $storeAs = FileNames::fit($protocol->protocolnum . '-' . $date?->format('Ymd') . '_' . ($row['prefix'] ?? ''), $name, $dir);
+                // review of R1r: two files of one save with the same name (an e-mail's «image001.png» twice, or two dropped
+                // files) are both kept: the second becomes «name (2).ext». A file uploaded in a later save still replaces
+                // the one stored under its name (R4f), as before.
+                if (isset($stored["$dir/$storeAs"])) {
+                    $storeAs = basename(FileNames::available("$dir/$storeAs"));
+                }
                 try {
                     $path = $file
                         ? ($file->isValid() ? $file->storeAs($dir, $storeAs) : false)
@@ -653,6 +660,7 @@ final class ProtocolWriter
                     $result->warnings[] = "Το αρχείο «{$name}» δεν αποθηκεύτηκε. Επισυνάψτε το ξανά.";
                     continue;
                 }
+                $stored[$path] = true;
                 if ($strict) {
                     $written[] = $path;
                 }

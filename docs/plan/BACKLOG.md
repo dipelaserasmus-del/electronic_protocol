@@ -259,6 +259,7 @@ by default; the user's choice counted only if it costs nothing. Guide:
 | FS02 | Model stored as (word, folder, count) rows; `folders:learn`; settings Off / Rules / Rules + learning, minimum confidence (70), learning on each save (off); admin page, «Εκμάθηση τώρα» (360 days / all / from–to) in the request (owner, after FS01's measurement: no background process; no percentage shown to users) | BE/UI | P2 | M | FS01 |
 | FS03 | One suggestion under *Φάκελος* (inbox and form) above a threshold, click selects, reasons in a tooltip; a counter row per day (shown / taken / other), acceptance on the admin page | UI | P2 | M | FS02 |
 | FS04 | Rules page: conditions (subject / sender address / name / file name; contains / starts / equals / regex, checked, PCRE limits), all / any → folder; rules before learning; «Δοκιμή» on the last protocols | UI/BE | P2 | M | FS03 |
+| R1r | (owner, 2026-12-01) **An e-mail file in the new form**: a `.eml` chosen or dropped in the new protocol form fills it in as the inbox does (subject, incoming fields, Παρατηρήσεις, the e-mail's date for Τόπος έκδοσης and the receipt); its attachments become new files; only empty fields; nothing saved until Αποθήκευση; the receipt to the sender only on a click. E-mails registered from any mail program | UI/BE | P2 | S | R1c, R5c |
 | D12 | (owner, 2026-11-30) `./dev.sh real load` (task *Real data: load…*) also runs `stamp:import local-data/stamp` when the folder is there, after the glossary; a failure is a warning | DATA | P3 | S | D10 |
 
 ---
@@ -340,6 +341,7 @@ X01 can be moved earlier at any time (it is generic and doesn't depend on module
 | Search: today / yesterday / this week / last N days + who registered | R3i |
 | Laravel logs in the app (Console-like) | R6e |
 | Deleted protocols to the trash; restore (original or new number, original in the notes) | R4h |
+| An .eml dropped in the new protocol form fills it in like the inbox (submit from any mail program) | R1r |
 
 ## Q&A log
 - **Q-1** (B03): number/date at top can be edited, but save resets date to today and number to next free; user re-enters both.
