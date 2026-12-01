@@ -1,6 +1,6 @@
 # Πρωτόκολλα: the form, saving, numbering, access
 
-Last update: 2026-11-29 01:30 (K01)
+Last update: 2026-12-01 16:00 (R1r: an e-mail file fills the new form in)
 
 A **protocol** (`protocols` row, `App\Models\Protocol`) is one entry of the registry: a number in a numbering year
 (`protocolnum`/`etos`, unique together), the protocol date, a folder (`fakelos`), a subject (`thema`), the incoming and
@@ -22,6 +22,9 @@ automatic assignments and receipts. The list (`/home/list`), search, trash, chec
 - **Warnings that do not block**: a subject or incoming number + date already registered, a protocol date out of order
   with the numbers around it or after today.
 - **Ανάθεση**, *Διεκπεραιώθηκε*, receipt by e-mail, attachments (drop anywhere on the window).
+- **An e-mail file (`.eml`) in a new protocol** (R1r, owner 2026-12-01): an e-mail saved from any mail program, chosen or
+  dropped in *Συνημμένα*, fills the form in as the inbox does and its attachments become new files; the user checks the
+  form, changes what they want and saves. Lets an office register e-mails from its own mail program.
 - The user manual has the details: [registering a protocol](manual/user/register-a-protocol.md) (`manual/user/`).
 - What the settings do: [SETTINGS.md](SETTINGS.md); folders and their automatic assignments: [FOLDERS.md](FOLDERS.md).
 
@@ -38,6 +41,7 @@ automatic assignments and receipts. The list (`/home/list`), search, trash, chec
 | Which parts a user may change, time limit (`for()`, `canSave`, `head`/`in`/`out`/`doneDate`, `number`, `date`, `canAssign`, `canDelete`, `secondsLeft`) | `app/Services/Protocols/ProtocolAccess.php` |
 | Roles and gates (`role()`, `isLimited()`, `isAssigned()`, `view`, `update`, `create`, `delete`, `assign`, `complete`) | `app/Policies/ProtocolPolicy.php` |
 | The form (Livewire): `mount()`, `save()`, `assignOnly()`, `markDone()`, `sendReceipt()`, `deleteProtocol()`, tags, sections | `app/Livewire/ProtocolForm.php`, `resources/views/livewire/protocol-form.blade.php` |
+| An e-mail file filling in a new form (R1r): `is()`, `read()` (the inbox's `EmailRegistration::defaults()`, its attachments as Livewire temporary uploads); the form's `fillFromEmail()`, `useEmailReplyTo()` | `app/Services/Mail/EmailUpload.php`, `ProtocolForm` |
 | Pages and links | `app/Http/Controllers/ProtocolFormController.php` (`create`, `show`, `link`), `ProtocolController::gotonum()`, `PrintController::receipt()` |
 | Assignments (table `protocol_assignments`, `d` = διεκπεραίωση, `e` = ενημέρωση): `parse()`, `replace()`, `asText()` | `app/Support/Assignments.php` |
 | Assignment e-mail, noted in Παρατηρήσεις | `app/Services/Protocols/AssignmentMail.php` |
@@ -103,6 +107,17 @@ The e-mail inbox registers through `create(..., allOrNothing: true)`: if a file 
 and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail can be registered again (R5c).
 
 ### The rules the code keeps (tests check them)
+- An e-mail file (`.eml`, by its extension) added to a **new** protocol (also a copy as new) fills in only the fields
+  that are empty and that the user may change (`EmailUpload::FIELDS`: Θέμα, Παρατηρήσεις «παρελήφθη με email», and the
+  incoming fields as the inbox fills them); nothing is saved until *Αποθήκευση*. The `.eml` stays as a new file, and
+  each attachment of it becomes one (winmail.dat's files instead of it), refused like any upload when it runs code. The
+  e-mail's date (`emailDate`, locked) goes with the save as `email_date` only while the `.eml` is still among the new
+  files: Τόπος έκδοσης is then not asked for and the receipt says when the e-mail was sent, as in the inbox. The
+  receipt address is never filled in by itself (a receipt is sent on save): a button offers the sender. In a saved
+  protocol a `.eml` is only attached. One e-mail fills the form (`emailSource`): another `.eml` while it is among the
+  new files is only attached, so two e-mails' date and receipt address never mix; removing it drops its date and
+  address (the fields stay). A file named `.eml` that is not an e-mail is attached with a note
+  (`tests/Feature/EmailUploadFormTest.php`; e2e `email-upload.spec.js`).
 
 - **One write path.** Every protocol save, from the form, the inbox and the tests (`FeatureTestCase::saveProtocol()`),
   goes through `ProtocolWriter`; the form only shows the rules, the writer applies them again.
@@ -190,6 +205,7 @@ and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail c
 | File | Covers |
 |---|---|
 | `tests/Feature/ProtocolWriterTest.php` | cleaning, locked parts, time limit, placeholder, files (store, move, fail), assignments and their e-mails, lengths, checks on/off |
+| `tests/Feature/EmailUploadFormTest.php` | an e-mail file filling in the new form (R1r) |
 | `tests/Feature/ProtocolFormTest.php` | the Livewire form: number status, layout and sections, tags, notices, date warning, copy, upload, trash, delete, receipt, readers |
 | `tests/Feature/ProtocolNumberingTest.php` | next number, lock, concurrent insert retry, taken manual number |
 | `tests/Feature/AccessControlTest.php` | the policy, «Περιορισμός λίστας», assign/complete gates, prints and receipts |

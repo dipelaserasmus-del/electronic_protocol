@@ -73,6 +73,19 @@ class ProtocolForm extends Component
     public string $newAda = '';
     /** R1b: receipt by e-mail for a protocol already saved */
     public string $receiptEmail = '';
+    /**
+     * R1r: a new protocol filled in from an e-mail file (.eml): its date (sent with the save while the .eml is among the
+     * new files, as the inbox does), the reply address offered for the receipt, and what the page says it filled in
+     */
+    #[Locked]
+    public ?string $emailDate = null;
+    #[Locked]
+    public string $emailReplyTo = '';
+    #[Locked]
+    public string $emailNotice = '';
+    /** review of R1r: the new file (its temporary name) whose e-mail filled the form in; date and reply address are its own */
+    #[Locked]
+    public string $emailSource = '';
 
     public function mount(?Protocol $protocol = null, bool $copy = false, ?int $prefillNum = null): void
     {
@@ -196,6 +209,10 @@ class ProtocolForm extends Component
         if (trim((string) $this->form['thema']) === '' && ($guess = $this->suggestedSubject())) {
             $input['thema'] = $guess;
         }
+        // R1r: filled in from an e-mail file still among the new files: its date, as when registering from the inbox
+        if (! $this->protocolId && $this->emailDate !== null && $this->emailSourceIndex() !== null) {
+            $input['email_date'] = $this->emailDate;
+        }
         // FS03: the folder suggested for it (as shown under «Φάκελος»), counted with the save
         $input['folder_suggested'] = $this->folderSuggestion()['fakelos'] ?? null;
         $adas = array_values($this->uploadAdas);
@@ -289,6 +306,17 @@ class ProtocolForm extends Component
             }
             $this->uploads[] = $file;
             $this->uploadAdas[] = '';
+            // R1r: an e-mail file in a new protocol fills the form in, and its attachments become new files
+            // review of R1r: one e-mail fills the form; another .eml while it is there is only attached (no mixing of two
+            // e-mails' fields, date or receipt address)
+            if (! $this->protocolId && \App\Services\Mail\EmailUpload::is($file)) {
+                if ($this->emailSourceIndex() === null) {
+                    $refused = [...$refused, ...$this->fillFromEmail($file)];
+                } else {
+                    $this->emailNotice = "Η φόρμα έχει ήδη συμπληρωθεί από άλλο email: το «{$file->getClientOriginalName()}» "
+                        .'επισυνάφθηκε χωρίς να αλλάξει η φόρμα. Για να συμπληρωθεί από αυτό, αφαιρέστε πρώτα το προηγούμενο.';
+                }
+            }
         }
         $this->picked = [];
         if ($refused) {
@@ -296,8 +324,81 @@ class ProtocolForm extends Component
         }
     }
 
+    /**
+     * R1r (owner, 2026-12-01): the fields the e-mail fills in, only those still empty (what the user typed stays) and only
+     * those the user may change; then the user checks the form and saves it.
+     *
+     * @return list<string> attachments refused (SafeFile)
+     */
+    private function fillFromEmail(\Livewire\Features\SupportFileUploads\TemporaryUploadedFile $file): array
+    {
+        $mail = \App\Services\Mail\EmailUpload::read($file, Auth::user());
+        if ($mail === null) {
+            $this->emailNotice = "Το «{$file->getClientOriginalName()}» δεν διαβάστηκε ως email: επισυνάφθηκε χωρίς να συμπληρωθεί η φόρμα.";
+            return [];
+        }
+        $access = ProtocolAccess::for(Auth::user(), new Protocol());
+        $filled = [];
+        foreach (\App\Services\Mail\EmailUpload::FIELDS as $field => $part) {
+            $value = $mail['fields'][$field] ?? '';
+            if ($value !== '' && $access->{$part} && trim((string) $this->form[$field]) === '') {
+                $this->form[$field] = $value;
+                $filled[] = self::LABELS[$field];
+            }
+        }
+        $this->emailSource = $file->getFilename();
+        $this->emailDate = $mail['email_date'];
+        $this->emailReplyTo = $mail['reply_to'];
+
+        $refused = [];
+        $added = 0;
+        foreach ($mail['files'] as $part) {
+            if ($why = \App\Support\SafeFile::refuse($part)) {
+                $refused[] = $why;
+                $part->delete();
+                continue;
+            }
+            $this->uploads[] = $part;
+            $this->uploadAdas[] = '';
+            $added++;
+        }
+
+        $subject = $mail['subject'] !== '' ? "«{$mail['subject']}»" : 'χωρίς θέμα';
+        $this->emailNotice = "Από το email $subject "
+            .($filled ? 'συμπληρώθηκαν: '.implode(', ', $filled).'.' : 'δεν συμπληρώθηκε κανένα πεδίο: όσα συμπληρώνει είχαν ήδη τιμή.')
+            .($added ? ' '.($added === 1 ? 'Προστέθηκε 1 συνημμένο του.' : "Προστέθηκαν $added συνημμένα του.") : '')
+            .' Ελέγξτε τη φόρμα και πατήστε Αποθήκευση.';
+
+        return $refused;
+    }
+
+    /** R1r: where the e-mail that filled the form is among the new files (its date goes with the save only then), or null */
+    private function emailSourceIndex(): ?int
+    {
+        if ($this->emailSource === '') {
+            return null;
+        }
+        foreach (array_values((array) $this->uploads) as $i => $file) {
+            if ($file->getFilename() === $this->emailSource) {
+                return $i;
+            }
+        }
+        return null;
+    }
+
+    /** R1r: the receipt goes to the e-mail's sender only when the user asks (a click), never by itself */
+    public function useEmailReplyTo(): void
+    {
+        $this->form['reply_to_email'] = $this->emailReplyTo;
+    }
+
     public function removeUpload(int $index): void
     {
+        // review of R1r: the e-mail that filled the form removed: its date and reply address go with it (the fields stay)
+        if ($this->emailSourceIndex() === $index) {
+            $this->emailSource = $this->emailReplyTo = $this->emailNotice = '';
+            $this->emailDate = null;
+        }
         $uploads = array_values((array) $this->uploads);
         $adas = array_values($this->uploadAdas);
         unset($uploads[$index], $adas[$index]);

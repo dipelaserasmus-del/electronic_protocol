@@ -1,6 +1,6 @@
 # Συνημμένα και αρχεία (attachments and files)
 
-Last update: 2026-11-29 01:30 (K01)
+Last update: 2026-12-01 16:50 (R1r: two files of one save with the same name both kept)
 
 Every protocol can carry files (and ΑΔΑ rows without a file). The file is stored **as it came**, under
 `storage/app/arxeio/<folder>/`, and the database row (`attachments`) points to it. The stamp is put on a **copy** when a
@@ -74,7 +74,9 @@ freely), `mimeType` (sent by the browser; used only for downloads of non-inline 
 adapters all call `ProtocolWriter::create()/update()` with `attachments` rows. `validate()` runs `SafeFile::refuse()`
 on every `UploadedFile` (size `attachments.max_kb`; every extension of the name against `blocked_extensions`; the
 content sniffed with finfo). `storeAttachments()` then writes each file with `storeAs($dir, FileNames::fit(...))` and
-`Attachment::updateOrCreate()`s the row (same name again = same path, overwritten, `stamp_in_file` false). `keep` is
+`Attachment::updateOrCreate()`s the row (same name again in a later save = same path, overwritten, `stamp_in_file`
+false; two files of **one** save with the same name are both kept, the second as «name (2).ext» through
+`FileNames::available()`, review of R1r). `keep` is
 the folder's retention (`Keepvalue::retentionOf()`) unless `allowUserChangeKeepSelect`; `expires` = protocol date +
 `keep` years. A file that cannot be written gives a warning and no row; with `$allOrNothing` (e-mail registration)
 it throws and `undoCreate()` removes the whole protocol. The model's `saving` hook measures `size`/`sha256`. Changing

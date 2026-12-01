@@ -1,6 +1,6 @@
 # Batch 11 — Προτεινόμενος φάκελος, your look, smaller requests (2026-11-30 / 12-01)
 
-Last update: 2026-12-01 17:05 (written while R1r, #211, waited for CI)
+Last update: 2026-12-01 18:38 (R1r merged; every task of the batch in master)
 
 Your requests after the plan was complete: 14 tasks. Each was merged to `master` only after its required CI jobs
 were green (unit tests on PHP 8.4 and 8.5, the full browser suite on the Docker stack, image builds, security audit,
@@ -32,7 +32,7 @@ and from your own rules), **your look** (the sign-in page under your banner, you
 
 | Task | Result | PR | Report |
 |---|---|---|---|
-| R1r | An e-mail file (`.eml`) chosen or dropped on a new protocol fills the form in as the inbox does; its attachments become the protocol's files | [#211](https://github.com/dipelaserasmus-del/electronic_protocol/pull/211) (waiting for CI when this was written) | [R1r](R1r.md) |
+| R1r | An e-mail file (`.eml`) chosen or dropped on a new protocol fills the form in as the inbox does; its attachments become the protocol's files | [#211](https://github.com/dipelaserasmus-del/electronic_protocol/pull/211) | [R1r](R1r.md) |
 | R5z | In the inbox, *Με σφραγίδα* in a file's preview is greyed out before registering (a tooltip says why) | [#204](https://github.com/dipelaserasmus-del/electronic_protocol/pull/204) | [R5z](R5z.md) |
 | D12 | *Real data: load* also loads your stamp from `local-data/stamp` | [#199](https://github.com/dipelaserasmus-del/electronic_protocol/pull/199) | [D12](D12.md) |
 
@@ -59,7 +59,7 @@ tables: three for the suggestions, one for the rules).
 
 1. **This batch's steps:**
    - 140 *Προτεινόμενος φάκελος → Κανόνες*: write a rule, *Δοκιμή*, save; then see it suggested.
-   - 141 drop an `.eml` file on *Νέο* (R1r, once merged).
+   - 141 drop an `.eml` file on *Νέο* (R1r).
    - 139 your logo and banner; 138 the first page and *Πληροφορίες* signed out.
    - 134 *Run Task… → Real data: load …* with your stamp.
    - 133 the menu as you planned it (R3l, Batch 10's last request); 130 *Χωρίς φάκελο* in the checks.

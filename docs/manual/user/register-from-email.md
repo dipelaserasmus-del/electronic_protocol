@@ -101,6 +101,24 @@ Press *Αναγνωσμένο*. The e-mail leaves the inbox without a protocol a
 On the *Εισερχόμενα* page, press **⚙** after *Ανανέωση*. Under *Εμφάνιση των e-mail* choose *Καμία (μόνο μια
 γραμμή)*, *Αεροπορικός φάκελος*, *Χάρτινος φάκελος* or *Λιτός φάκελος*. The choice is yours only.
 
+## Register an e-mail from your own mail program
+
+You can also register an e-mail that is not in the office mailbox, or without opening *Εισερχόμενα*:
+
+1. In your mail program, save the e-mail as a file (`.eml`): in Thunderbird *File → Save As → File*, or drag
+   the e-mail out of the list onto your desktop. Outlook's `.msg` files are not e-mails of this kind: save as `.eml`.
+2. Open a new form (*Νέο πρωτόκολλο*) and drop the `.eml` file anywhere on the window, or choose it with *επιλέξτε* in
+   *Συνημμένα*.
+3. The form is filled in as on *Εισερχόμενα*: *Θέμα*, the incoming fields (the time and date the e-mail was sent, the
+   sender as *Αρχή έκδοσης*, you as *Παραλήπτης*, the start of the text as *Περίληψη*) and *Παρατηρήσεις* «παρελήφθη
+   με email». A blue note at the top says what was filled in. Fields you had already typed in are not changed.
+4. The e-mail file and each of its attachments appear in *Συνημμένα* as new files (*ΝΕΟ*). Press *αφαίρεση* on the
+   ones you do not want to keep.
+5. Check the form, change what you want, choose a *Φάκελος*, and press *Αποθήκευση*. Nothing is saved before that.
+
+A receipt is not sent by itself: under *Αποστολή απόδειξης στο email*, press *Στον αποστολέα του email: …* to fill
+in the sender's address, then save.
+
 ## See also
 - [Register a protocol](register-a-protocol.md)
 - [Attachments](attachments.md)
