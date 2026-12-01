@@ -908,7 +908,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z09** | CI: the macOS dev.sh check optional (owner) | Z08 | 0.3 | 0.1 | 7.3 | 7.7 | 10.2 | 10.5 | 2.9 | #201 |
 | ✅ | **Z10** | Manual: writers save an e-mail by dragging it from their mail program onto a new protocol (owner) | Z09 | 0.3 | 0.1 | 7.7 | 8.0 | 10.5 | 10.8 | 2.8 | #215 |
 | ✅ | **Z11** | OWNER-TODO: missing owner items (upgrades, sch.gr folders, suggestions review, step 142); knowledge base reassessed | Z10 | 0.3 | 0.1 | 8.0 | 8.3 | 10.8 | 11.1 | 2.8 | #217 |
-| ✅ | **Z12** | The close-task skill (.claude/skills): documents, PR, CI, review, merge as one checklist | Z11 | 0.3 | 0.1 | 8.3 | 8.6 | 11.1 | 11.5 | 2.8 |  |
+| ✅ | **Z12** | The close-task skill (.claude/skills): documents, PR, CI, review, merge as one checklist | Z11 | 0.3 | 0.1 | 8.3 | 8.6 | 11.1 | 11.5 | 2.8 | #218 |
 | ✅ | **FS01** | Folder suggestions: the learning model and folders:suggest-eval (accuracy, timings on the real copy) | A10 | 0.3 | 0.1 | 6.3 | 6.7 | 9.2 | 9.5 | 2.9 | #195 |
 | ✅ | **FS02** | Folder suggestions: stored model, folders:learn (360 days / all / range) on request, settings, admin status | FS01 | 0.5 | 0.1 | 6.7 | 7.2 | 9.8 | 10.4 | 3.1 | #198 |
 | ✅ | **FS03** | Folder suggestions: one suggestion under Φάκελος in the inbox and the form; choices counted | FS02 | 0.5 | 0.1 | 7.2 | 7.8 | 10.4 | 10.9 | 3.1 | #203 |

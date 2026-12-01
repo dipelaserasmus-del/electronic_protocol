@@ -36,7 +36,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-02 01:06 | Z12 | #PR | `.claude/skills/close-task/SKILL.md`: closing a task as one checklist (verify, documents, self-check, PR, CI, review, merge), pointing to CLAUDE.md / CONVENTIONS / PITFALLS; linked from CLAUDE.md and docs/agent ([Z12.md](../reports/Z12.md)) |
+| 2026-12-02 01:06 | Z12 | #218 | `.claude/skills/close-task/SKILL.md`: closing a task as one checklist (verify, documents, self-check, PR, CI, review, merge), pointing to CLAUDE.md / CONVENTIONS / PITFALLS; linked from CLAUDE.md and docs/agent ([Z12.md](../reports/Z12.md)) |
 | 2026-12-02 00:43 | Z11 | #217 | OWNER-TODO checked against the plan: step 142 in «Your next message», steps 144 (sch.gr folders) and 145 (suggestions after some weeks), question 6 (optional upgrades), knowledge-base line corrected; knowledge base reassessed and kept, ARCHITECTURE brought up to Batch 11 and P02 ([Z11.md](../reports/Z11.md)) |
 | 2026-12-01 20:55 | Z10 | #215 | user manual: writers (Συγγραφέας) save an e-mail by dragging it from their mail program onto a new protocol (owner); step 140 ok |
 | 2026-12-01 20:41 | P02 | #213 | `ops.sh` (backup, restore, import-old, export-old) and `legacy:export`: the way back to the old version with the latest data; manual: back-to-the-old-version, Command-line tools, questions table |

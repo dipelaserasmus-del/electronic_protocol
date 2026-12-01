@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-02 01:06 | Z12 | #PR | `.claude/skills/close-task/SKILL.md`: closing a task as one checklist (verify, documents, self-check, PR, CI, review, merge), pointing to CLAUDE.md / CONVENTIONS / PITFALLS; linked from CLAUDE.md and docs/agent ([Z12.md](../reports/Z12.md)) |
+| 2026-12-02 01:06 | Z12 | #218 | `.claude/skills/close-task/SKILL.md`: closing a task as one checklist (verify, documents, self-check, PR, CI, review, merge), pointing to CLAUDE.md / CONVENTIONS / PITFALLS; linked from CLAUDE.md and docs/agent ([Z12.md](../reports/Z12.md)) |
 | 2026-12-02 00:43 | Z11 | #217 | OWNER-TODO checked against the plan: step 142 in «Your next message», steps 144 (sch.gr folders) and 145 (suggestions after some weeks), question 6 (optional upgrades), knowledge-base line corrected; knowledge base reassessed and kept, ARCHITECTURE brought up to Batch 11 and P02 ([Z11.md](../reports/Z11.md)) |
 | 2026-12-01 23:27 | P02 | — | sysops manual: why Ubuntu (WSL) and not Docker Desktop alone (install page, questions table); owner chose to keep WSL Ubuntu |
 | 2026-12-01 20:55 | Z10 | #215 | user manual: dragging an e-mail from the mail program onto a new protocol is the intended way for writers (index, register-a-protocol, register-from-email; fallback: save as .eml first); step 140 ok |
