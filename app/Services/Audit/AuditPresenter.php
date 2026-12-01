@@ -65,7 +65,7 @@ final class AuditPresenter
         'attachment' => ['name' => 'Όνομα αρχείου'],
         'folder' => ['fakelos' => 'Κωδικός φακέλου', 'keep' => 'Διατήρηση (έτη)'],
         'folder_assignment' => ['type' => 'Είδος (d: διεκπεραίωση, e: ενημέρωση)'],
-        'folder_suggest_rule' => ['name' => 'Όνομα κανόνα', 'folder' => 'Φάκελος', 'match' => 'Συνθήκες (all: όλες, any: μία)', 'conditions' => 'Συνθήκες', 'position' => 'Σειρά'],
+        'folder_suggest_rule' => ['name' => 'Όνομα κανόνα', 'folder' => 'Φάκελος', 'match' => 'Αν ισχύει', 'conditions' => 'Συνθήκες', 'position' => 'Σειρά', 'active' => 'Ενεργός'],
         'assignment' => ['type' => 'Είδος (d: διεκπεραίωση, e: ενημέρωση)'],
     ];
 

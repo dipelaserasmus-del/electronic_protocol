@@ -111,8 +111,10 @@ a copy of each run's writes until it expires.
    both «Μόνο από κανόνες» and «Από κανόνες και από εκμάθηση»; the first that matches and whose folder is still in the
    list wins (`rule` = its name; the tooltip names it). «Δοκιμή» runs the rule in the form, unsaved, on the last 500
    protocols (by id) with their attachments' names: how many match, how many already have its folder, the first 10.
-   Adding, changing, switching and deleting a rule are in the action history (`folder_suggest_rule`, with the
-   conditions in words).
+   Adding, changing, switching, moving and deleting a rule are in the action history (`folder_suggest_rule`): a new
+   rule with every field (name, folder, «Αν ισχύει», the conditions in words, on/off), a deleted one with every field
+   as it was, a change with what changed, a move with each rule's old and new place (Codex review on #209: the page and
+   the CSV show only the changes).
 8. **Shown** (`FolderSuggestion::for(subject, sender, fileNames)`): a rule's folder, or FolderSuggester's suggestion as a folder of
    today's list (`keepvalues`, read once per request; a learned folder no longer in the list: none), its description,
    and `because` with the words as they were written (`θέμα: …, όνομα αρχείου: …, αποστολέας: …, διεύθυνση, τομέας`).

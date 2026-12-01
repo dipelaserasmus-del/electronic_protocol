@@ -186,12 +186,20 @@ class FolderSuggestRulesTest extends FeatureTestCase
         $page->call('deleteRule', $rule->id);
         $this->assertSame(['Προσκλήσεις'], FolderSuggestRule::pluck('name')->all());
 
-        $this->assertSame(['created', 'updated', 'created', 'updated', 'deleted'],
-            AuditEntry::where('entity_type', 'folder_suggest_rule')->orderBy('id')->pluck('action')->all());
-        $this->assertSame(['Αιτήσεις', 'Αιτήσεις εκπαιδευτικών'],
-            AuditEntry::where('entity_type', 'folder_suggest_rule')->where('action', 'updated')->first()->changes['name']);
-        $this->assertStringContainsString('Θέμα περιέχει «αιτηση» ή Όνομα αρχείου περιέχει «έντυπο»',
-            AuditEntry::where('entity_type', 'folder_suggest_rule')->where('action', 'created')->first()->context['conditions']);
+        // the history: every change, as the page and the CSV show it (AuditPresenter::changes; Codex review on #209)
+        $entries = AuditEntry::where('entity_type', 'folder_suggest_rule')->orderBy('id')->get();
+        $this->assertSame(['created', 'updated', 'created', 'updated', 'updated', 'updated', 'deleted'], $entries->pluck('action')->all(),
+            'added, renamed, a second added, the two swapped places, switched off, deleted');
+        $shown = fn (AuditEntry $e) => array_column(\App\Services\Audit\AuditPresenter::changes($e, false), 2, 0);
+        $this->assertEquals(['Όνομα κανόνα' => 'Αιτήσεις', 'Φάκελος' => 'Φ.1.1', 'Αν ισχύει' => 'μία από τις συνθήκες',
+            'Συνθήκες' => 'Θέμα περιέχει «αιτηση» ή Όνομα αρχείου περιέχει «έντυπο»', 'Ενεργός' => 'ναι'], $shown($entries[0]), 'a new rule whole');
+        $this->assertSame(['Αιτήσεις', 'Αιτήσεις εκπαιδευτικών'], $entries[1]->changes['name']);
+        $this->assertSame(['name'], array_keys($entries[1]->changes), 'only what changed');
+        $this->assertEquals([[2, 1], [1, 2]], [$entries[3]->changes['position'], $entries[4]->changes['position']], 'the order');
+        $this->assertSame([true, false], $entries[5]->changes['active']);
+        $deleted = array_column(\App\Services\Audit\AuditPresenter::changes($entries[6], false), 1, 0);
+        $this->assertSame('Θέμα περιέχει «αιτηση» ή Όνομα αρχείου περιέχει «έντυπο»', $deleted['Συνθήκες'], 'a deleted rule: what it matched');
+        $this->assertStringEndsWith('Αιτήσεις εκπαιδευτικών → Φ.1.1', \App\Services\Audit\AuditPresenter::subject($entries[6]));
 
         // a rule whose folder is gone is flagged
         \App\Models\Keepvalue::where('fakelos', 'Φ.1')->delete();

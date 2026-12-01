@@ -146,19 +146,13 @@ class FolderSuggestions extends Component
             'match' => $this->rule['match'], 'conditions' => SuggestRules::clean($this->rule['conditions']), 'active' => (bool) $this->rule['active']];
         if ($this->rule['id'] === null) {
             $r = FolderSuggestRule::create($values + ['position' => (int) FolderSuggestRule::max('position') + 1]);
-            AuditLog::record('created', 'folder_suggest_rule', $r->id, null, null, self::auditContext($r));
+            self::audit('created', $r, [], self::snapshot($r));
             $said = "Ο κανόνας «{$r->name}» προστέθηκε.";
         } else {
             $r = FolderSuggestRule::findOrFail($this->rule['id']);
-            $r->fill($values);
-            $changes = [];
-            foreach ($r->getDirty() as $field => $new) {
-                $changes[$field] = [$r->getOriginal($field), $r->{$field}];
-            }
-            $r->save();
-            if ($changes) {
-                AuditLog::record('updated', 'folder_suggest_rule', $r->id, null, $changes, self::auditContext($r));
-            }
+            $before = self::snapshot($r);
+            $r->fill($values)->save();
+            self::audit('updated', $r, $before, self::snapshot($r));
             $said = "Ο κανόνας «{$r->name}» αποθηκεύτηκε.";
         }
         $this->rule = $this->tried = null;
@@ -169,7 +163,7 @@ class FolderSuggestions extends Component
     {
         $r = FolderSuggestRule::findOrFail($id);
         $r->delete();
-        AuditLog::record('deleted', 'folder_suggest_rule', $id, null, null, self::auditContext($r));
+        self::audit('deleted', $r, self::snapshot($r), []);
         if (($this->rule['id'] ?? null) === $id) {
             $this->rule = $this->tried = null;
         }
@@ -179,23 +173,35 @@ class FolderSuggestions extends Component
     public function toggleRule(int $id): void
     {
         $r = FolderSuggestRule::findOrFail($id);
+        $before = self::snapshot($r);
         $r->active = ! $r->active;
         $r->save();
-        AuditLog::record('updated', 'folder_suggest_rule', $r->id, null, ['active' => [! $r->active, $r->active]], self::auditContext($r));
+        self::audit('updated', $r, $before, self::snapshot($r));
     }
 
-    /** One place up (-1) or down (1): the rules are tried in this order */
+    /**
+     * One place up (-1) or down (1): the rules are tried in this order, so it changes which folder is suggested; each
+     * rule whose place changed is in the action history (its place in the list, 1 = first; Codex review on #209)
+     */
     public function moveRule(int $id, int $by): void
     {
-        $ids = FolderSuggestRule::orderBy('position')->orderBy('id')->pluck('id')->all();
-        $at = array_search($id, $ids, true);
+        $rules = FolderSuggestRule::orderBy('position')->orderBy('id')->get()->values();
+        $at = $rules->search(fn ($r) => $r->id === $id);
         $to = $at === false ? false : $at + ($by < 0 ? -1 : 1);
-        if ($to === false || $to < 0 || $to >= count($ids)) {
+        if ($to === false || $to < 0 || $to >= $rules->count()) {
             return;
         }
-        [$ids[$at], $ids[$to]] = [$ids[$to], $ids[$at]];
-        foreach ($ids as $position => $ruleId) {
-            FolderSuggestRule::whereKey($ruleId)->update(['position' => $position + 1]);
+        $order = $rules->all();
+        [$order[$at], $order[$to]] = [$order[$to], $order[$at]];
+        foreach ($order as $n => $r) {
+            $was = $rules->search(fn ($x) => $x->id === $r->id) + 1;
+            if ($r->position !== $n + 1) {
+                $r->position = $n + 1;
+                $r->save();
+            }
+            if ($was !== $n + 1) {
+                AuditLog::record('updated', 'folder_suggest_rule', $r->id, null, ['position' => [$was, $n + 1]], self::auditContext($r));
+            }
         }
     }
 
@@ -245,11 +251,37 @@ class FolderSuggestions extends Component
         return $errors === [];
     }
 
-    /** What the action history keeps of a rule: its name, folder and conditions in words */
+    /** What the action history keeps of a rule to say which it is: its name and folder (the list's «Αφορά») */
     private static function auditContext(FolderSuggestRule $r): array
     {
-        return ['name' => $r->name, 'folder' => $r->folder, 'match' => $r->match,
-            'conditions' => implode($r->match === 'any' ? ' ή ' : ' και ', array_map([SuggestRules::class, 'describe'], (array) $r->conditions))];
+        return ['name' => $r->name, 'folder' => $r->folder];
+    }
+
+    /**
+     * A rule as the action history shows it, field by field (Codex review on #209: a created or deleted rule's
+     * conditions were only in the context, which the page and the CSV do not show)
+     *
+     * @return array<string, mixed>
+     */
+    private static function snapshot(FolderSuggestRule $r): array
+    {
+        return ['name' => $r->name, 'folder' => $r->folder, 'match' => $r->match === 'any' ? 'μία από τις συνθήκες' : 'όλες οι συνθήκες',
+            'conditions' => implode($r->match === 'any' ? ' ή ' : ' και ', array_map([SuggestRules::class, 'describe'], (array) $r->conditions)),
+            'active' => (bool) $r->active];
+    }
+
+    /** created: every field new; deleted: every field old; updated: only what changed (nothing changed: no entry) */
+    private static function audit(string $action, FolderSuggestRule $r, array $before, array $after): void
+    {
+        $changes = [];
+        foreach (array_keys($before + $after) as $field) {
+            if (($before[$field] ?? null) !== ($after[$field] ?? null)) {
+                $changes[$field] = [$before[$field] ?? null, $after[$field] ?? null];
+            }
+        }
+        if ($changes !== [] || $action !== 'updated') {
+            AuditLog::record($action, 'folder_suggest_rule', $r->id, null, $changes, self::auditContext($r));
+        }
     }
 
     public function render()
