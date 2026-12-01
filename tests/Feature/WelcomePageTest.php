@@ -73,6 +73,18 @@ class WelcomePageTest extends FeatureTestCase
         $this->actingAs($user)->get('/about')->assertDontSee('brand-logo', false);
     }
 
+    /** W02 (owner, 2026-12-01): «Πληροφορίες» on the first page opens the about page, for every visitor */
+    public function test_the_about_page_is_open_to_every_visitor(): void
+    {
+        $this->get('/')->assertSee('id="welcome-about" href="'.url('/about').'"', false);
+        $page = $this->get('/about')->assertOk();
+        $page->assertSee('Γεώργιος Θεοδώρου')->assertSee('Παναγιώτης Ζώτος')   // the original developers stay named
+            ->assertSee('href="'.url('/').'" id="about-back"', false)->assertDontSee('id="nav-user"', false);
+
+        $user = User::factory()->reader()->create();
+        $this->actingAs($user)->get('/about')->assertOk()->assertSee('id="nav-user"', false)->assertDontSee('id="about-back"', false);
+    }
+
     public function test_the_pictures_are_small(): void
     {
         foreach (['logo-48.webp' => 8, 'logo-96.webp' => 16, 'logo-144.webp' => 24, 'banner-640.webp' => 20,

@@ -45,8 +45,13 @@ test('new layout: readers get a shorter menu, and logging out works from the use
   await expect(bar.getByRole('link', { name: 'Ρυθμίσεις' })).toHaveCount(0);
 
   await Promise.all([page.waitForURL(url => !url.pathname.startsWith('/about')), bar.getByRole('button', { name: 'Έξοδος' }).click()]);
+  // logged out: a page that needs sign-in sends to the sign-in page. W02 (owner, 2026-12-01): /about is open to every
+  // visitor now, so it shows the visitor's view (no user menu, «← Είσοδος») instead of sending to /login
+  await page.goto('/home/list');
+  await expect(page).toHaveURL(/\/login/);
   await page.goto('/about');
-  await expect(page).toHaveURL(/\/login/);   // logged out
+  await expect(page.locator('#nav-user')).toHaveCount(0);
+  await expect(page.locator('#about-back')).toBeVisible();
 });
 
 test('new layout: on a narrow screen the menu folds behind a button', async ({ page }) => {

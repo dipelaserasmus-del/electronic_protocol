@@ -17,7 +17,7 @@ class RouteAccessTest extends FeatureTestCase
 
     /** Routes a visitor may open without logging in. */
     private const PUBLIC = [
-        'GET /', 'GET login', 'POST login', 'POST logout', 'GET register', 'POST register',
+        'GET /', 'GET about', 'GET login', 'POST login', 'POST logout', 'GET register', 'POST register',
         'GET password/resetForm', 'POST password/email', 'GET password/reset', 'POST password/reset',
     ];
 

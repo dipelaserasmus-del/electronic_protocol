@@ -1,8 +1,14 @@
 @extends('layouts.modern')
-{{-- N03: first page on the new layout. Same text as before; only the markup changed (Bootstrap 5). --}}
+{{-- N03: first page on the new layout. Same text as before; only the markup changed (Bootstrap 5).
+     W02 (owner, 2026-12-01): open to every visitor (linked from the first page); the original developers stay named here;
+     the text will be brought up to date with the rebuild later. --}}
 @section('title', 'Πληροφορίες')
 @section('content')
-    <div class="d-flex justify-content-end"><x-page-preferences /></div>   {{-- R3l --}}
+    {{-- W02: open to every visitor; one not signed in goes back to the sign-in page from here --}}
+    <div class="d-flex justify-content-between align-items-center">
+        <div>@guest<a href="{{ url('/') }}" id="about-back" class="btn btn-sm btn-outline-primary rounded-pill"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Είσοδος</a>@endguest</div>
+        <x-page-preferences />   {{-- R3l --}}
+    </div>
     <div class="row justify-content-center">
         <div class="col-lg-8 col-md-10">
             <h1 class="h2 text-center mb-4">Πληροφορίες</h1>
