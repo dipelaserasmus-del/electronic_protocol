@@ -23,7 +23,7 @@ class ProtocolController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            'auth',
+            new Middleware('auth', except: ['about']),   // W02 (owner, 2026-12-01): Πληροφορίες open to every visitor
             new Middleware('writer:home/list', except: ['gotonum', 'download', 'preview', 'about']),
         ];
     }

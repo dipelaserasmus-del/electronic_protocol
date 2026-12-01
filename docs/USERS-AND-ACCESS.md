@@ -1,6 +1,6 @@
 # Χρήστες, ρόλοι και πρόσβαση (users and access)
 
-Last update: 2026-12-01 11:28 (W01: the sign-in form is the first page; Z06)
+Last update: 2026-12-01 12:34 (W02: /about open to all; W01: the sign-in form is the first page; Z06)
 
 Every page except the sign-in pages needs a signed-in, **active** user. What that user may see and do depends on
 one of four **roles** (Διαχειριστής, Αναθέτων, Συγγραφέας, Αναγνώστης) and on a few settings, above all
@@ -82,7 +82,7 @@ From the code (A administrator, As assigner, W writer, R reader). «limited» = 
 2. **Web group:** `EnsureActiveUser` logs out a user whose `active` became NULL (redirect to `/login`, or 401 for
    Livewire / JSON); `TouchUserActivity` updates `sessions.last_activity` (the users page's «last seen»);
    `PurgeTrashDaily` runs the daily clean-ups after the response.
-3. **Route:** everything except `/`, `login`, `logout`, `register`, `password/*` is inside
+3. **Route:** everything except `/`, `about` (W02), `login`, `logout`, `register`, `password/*` is inside
    `Route::middleware('auth')`. Throttles: `throttle:<max>,<minutes>,<prefix>` (`register`, `reset-link`,
    `reset-password`, `stamp-place`, `suggest`, `preferences`, `notes`, `inbox-count`).
 4. **Controller** (`HasMiddleware`): `admin:home` (`UserController`, `ConfigController`), `writer:home/list`
