@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Config;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * W01 (owner, 2026-12-01): the institution's logo and banner. One setting, `showLogo` (Ρυθμίσεις → Υπηρεσία/Οργανισμός),
@@ -41,10 +42,20 @@ final class Branding
      */
     public static function own(string $kind): ?array
     {
-        $all = once(fn () => Config::whereIn('key', ['brandLogo', 'brandBanner'])->pluck('value', 'key')->all());
-        $meta = json_decode((string) ($all[$kind === 'logo' ? 'brandLogo' : 'brandBanner'] ?? ''), true);
+        $all = once(function () {
+            $rows = Config::whereIn('key', ['brandLogo', 'brandBanner'])->pluck('value', 'key')->all();
+            $own = [];
+            // the files must be there too: a database restored on a server without storage/app/brand keeps the
+            // application's own pictures instead of broken ones
+            foreach (['logo' => ['brandLogo', 'logo-48.webp'], 'banner' => ['brandBanner', 'banner-1200.webp']] as $k => [$key, $file]) {
+                $meta = json_decode((string) ($rows[$key] ?? ''), true);
+                $own[$k] = is_array($meta) && ! empty($meta['v']) && Storage::exists(self::STORE.'/'.$file) ? $meta : null;
+            }
 
-        return is_array($meta) && ! empty($meta['v']) ? $meta : null;
+            return $own;
+        });
+
+        return $all[$kind === 'logo' ? 'logo' : 'banner'];
     }
 
     /** The banner's size for the page's width / height attributes (nothing moves while it loads) */

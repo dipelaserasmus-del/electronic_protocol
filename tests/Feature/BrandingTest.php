@@ -136,6 +136,15 @@ class BrandingTest extends FeatureTestCase
             ->set('bannerUpload', $this->picture(2000, 400))->call('save', 'banner');
         $this->assertCount(7, Storage::allFiles('brand'));
 
+        // the database without the files (restored on another server): the application's own, not broken pictures
+        Storage::delete('brand/logo-48.webp');
+        \Illuminate\Support\Once::flush();
+        $this->assertNull(Branding::own('logo'));
+        $this->assertStringContainsString('/images/brand/logo-48.webp', Branding::asset('logo-48.webp'));
+        Storage::put('brand/logo-48.webp', 'x');
+        \Illuminate\Support\Once::flush();
+        $this->assertNotNull(Branding::own('logo'));
+
         $page->call('restore', 'logo');
         $this->assertNull(Branding::own('logo'));
         $this->assertNotNull(Branding::own('banner'), 'the other one stays');

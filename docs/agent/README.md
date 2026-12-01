@@ -1,6 +1,6 @@
 # Knowledge base for developers and AI agents: start here
 
-Last update: 2026-12-01 11:28 (W01: BRANDING.md; K01)
+Last update: 2026-12-01 13:58 (W03: BRANDING.md; W01; K01)
 
 How to pick up the development of this application **without reading the whole repository**: read this page, then
 only the guide of the area you work on. Everything here is kept true in the same PR as the code it describes.
@@ -32,7 +32,7 @@ batch summaries `docs/reports/BATCH-*.md`, the task log [`docs/plan/TASK-LOG.md`
 | Users, roles, sign-in, access control, security headers, printing | [USERS-AND-ACCESS.md](../USERS-AND-ACCESS.md) | `App\Policies\ProtocolPolicy`, `bootstrap/app.php`, `routes/web.php`, `App\Http\Middleware\*`, `PrintController` |
 | Folders (codes, retention, automatic assignments, glossary, merges) | [FOLDERS.md](../FOLDERS.md) | `App\Livewire\FolderAdmin`, `App\Services\Folders\*` |
 | Related numbers (Σχετικοί αριθμοί in both protocols) | [RELATED-NUMBERS.md](../RELATED-NUMBERS.md) | `App\Services\Protocols\RelatedNumbers`, `App\Support\RelatedNumbers` |
-| The first page (sign-in form under the banner), the logo top left (W01) | [BRANDING.md](../BRANDING.md) | `resources/views/welcome.blade.php`, `App\Support\Branding`, `components/brand-logo.blade.php`, `public/images/brand/` |
+| The first page (sign-in form under the banner), the logo top left (W01); the administrator's own pictures (W03) | [BRANDING.md](../BRANDING.md) | `resources/views/welcome.blade.php`, `App\Support\Branding`, `components/brand-logo.blade.php`, `public/images/brand/`, `App\Livewire\BrandingPage`, `App\Services\Branding\BrandImages` |
 | Settings (Ρυθμίσεις and the `.env` values) | [SETTINGS.md](../SETTINGS.md) | `App\Support\SettingsCatalog`, `App\Livewire\SettingsPage`, `App\Models\Config` |
 | Folder suggestions (Προτεινόμενος φάκελος; Batch 11, in progress) | [FOLDER-SUGGESTIONS.md](../FOLDER-SUGGESTIONS.md) | `App\Services\Folders\Suggestions\*`, `folders:suggest-eval` |
 | Integrity checks (Έλεγχοι πρωτοκόλλου) | [CHECKS.md](../CHECKS.md) | `App\Services\Integrity\*`, `App\Livewire\IntegrityChecks` |
