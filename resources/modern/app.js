@@ -303,6 +303,17 @@ document.addEventListener('livewire:init', () => {
     window.Livewire.on('form-refused', () => requestAnimationFrame(() => requestAnimationFrame(showFormError)));   // after the page is updated
 });
 
+// R1s (owner, 2026-12-01): an e-mail file (.eml) chosen or dropped in a new protocol filled the form in (R1r): the note
+// that says what was filled in is at the top of the form, often out of sight while the files are dropped further down
+document.addEventListener('livewire:init', () => {
+    window.Livewire.on('form-email-filled', () => requestAnimationFrame(() => requestAnimationFrame(() => {
+        const note = document.getElementById('email-filled');
+        if (!note) return;
+        const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        note.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'instant' });
+    })));
+});
+
 /*
  * R1q (owner, 2026-11-27): the protocol form starts where typing starts: the number (its own autofocus), otherwise the
  * date when it may be changed. Only when nothing has the focus yet (a click is never undone). Never Φάκελος: its list

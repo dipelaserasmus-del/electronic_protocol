@@ -1,6 +1,6 @@
 # Pitfalls
 
-Last update: 2026-11-30 13:40 (R3l)
+Last update: 2026-12-01 20:40 (R1s: CI is Chromium only; Safari's legend; testing from a worktree)
 
 What has cost time before, one item each: the symptom, then what to do. Add a line when something new bites.
 
@@ -63,6 +63,15 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
 - **The test factory** writes protocols without a folder and attachments; checks that count «pending» or «without
   attachment» see them: give test protocols a folder and an ΑΔΑ row when that matters (`IntegrityChecksTest::book()`).
 - **Tests run without Vite** (no `/build/` links in test HTML).
+- **CI and e2e run Chromium only; the owner uses Safari on a Mac.** A `<legend>` inside a flex fieldset (Bootstrap's
+  `.card`) is drawn on the top border in Safari (R1s; keep `fieldset.card { display: block }`). For layout doubts,
+  render the page with Playwright's `webkit` too (the `mcr.microsoft.com/playwright` image has it).
+- **Testing from a worktree** (`.claude/worktrees/<name>`, the main checkout busy): the app container sees it under
+  `/var/www/html/.claude/worktrees/<name>`. Copy `vendor` (a symlink makes Composer load the main checkout's `app/`) and
+  run `composer dump-autoload`; link `.env.development` (the dev stack has no `.env`); copy `node_modules`, `npm run
+  build`; serve with `php -S 127.0.0.1:8091 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`
+  from its `public/` (`artisan serve` drops APP_KEY); e2e with `--network container:ep-dev-app` and
+  `APP_URL=http://127.0.0.1:8091`. Tell the session that runs `./dev.sh test` first (one `testing` database).
 - **In-memory models are stale**: a test that changes rows behind a model must reload it (`fresh()`) before passing it
   on, as a real request would.
 

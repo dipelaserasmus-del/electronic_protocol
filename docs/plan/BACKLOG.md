@@ -260,6 +260,7 @@ by default; the user's choice counted only if it costs nothing. Guide:
 | FS03 | One suggestion under *Φάκελος* (inbox and form) above a threshold, click selects, reasons in a tooltip; a counter row per day (shown / taken / other), acceptance on the admin page | UI | P2 | M | FS02 |
 | FS04 | Rules page: conditions (subject / sender address / name / file name; contains / starts / equals / regex, checked, PCRE limits), all / any → folder; rules before learning; «Δοκιμή» on the last protocols | UI/BE | P2 | M | FS03 |
 | R1r | (owner, 2026-12-01) **An e-mail file in the new form**: a `.eml` chosen or dropped in the new protocol form fills it in as the inbox does (subject, incoming fields, Παρατηρήσεις, the e-mail's date for Τόπος έκδοσης and the receipt); its attachments become new files; only empty fields; nothing saved until Αποθήκευση; the receipt to the sender only on a click. E-mails registered from any mail program | UI/BE | P2 | S | R1c, R5c |
+| R1s | (owner, 2026-12-01, trying R1r on a Mac) **Safari headers, the e-mail note in view**: the form's `<legend>` headers (Γενικά, Διεκπεραίωση, Ανάθεση…) were drawn on the card's top border in Safari (flex fieldset ignores the legend's float): `fieldset.card` a block; after an `.eml` fills the form, the page scrolls to the note | UI | P2 | S | R1r |
 | D12 | (owner, 2026-11-30) `./dev.sh real load` (task *Real data: load…*) also runs `stamp:import local-data/stamp` when the folder is there, after the glossary; a failure is a warning | DATA | P3 | S | D10 |
 
 ---
