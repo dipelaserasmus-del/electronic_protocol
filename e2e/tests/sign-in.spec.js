@@ -1,11 +1,10 @@
-// Z01b: the sign-in pages on the new look (Bootstrap 5, the top bar with only the name); the old layout is gone.
+// Z01b: the sign-in pages on the new look (Bootstrap 5); the old layout is gone. W01: /login is the first page (banner + form).
 const { test, expect } = require('@playwright/test');
 const { evidence } = require('./helpers');
 
 test('sign in: a wrong password is shown under the field, then the right one opens the app (Z01b)', async ({ page }) => {
   await page.goto('/login');
-  await expect(page.locator('#login-card h1')).toHaveText('Είσοδος');
-  await expect(page.locator('nav.app-topbar')).toBeVisible();
+  await expect(page.locator('#login-card h2')).toHaveText('Είσοδος');   // W01: the first page's form (no top bar)
   await expect(page.locator('#nav-user')).toHaveCount(0);
   await evidence(page, 'z01b-login', { clip: { x: 0, y: 0, width: 1440, height: 640 } });
 

@@ -34,9 +34,13 @@
      aria-label="Κύριο μενού">
     <div class="container-fluid">
         {{-- R3d: the institution under the application's name (two short lines instead of one long one) --}}
+        {{-- W01: the institution's logo first, top left on every page (Ρυθμίσεις → «Λογότυπο και banner της υπηρεσίας») --}}
         <a class="navbar-brand app-brand" data-home-link href="{{ $user ? \App\Support\Navigation::landing($user) : url('/') }}">
-            <span class="d-block">{{ $brandName }}</span>
-            @if ($institution)<small class="d-block brand-institution" title="{{ $institution }}">{{ $institution }}</small>@endif
+            @if (\App\Support\Branding::showLogo())<x-brand-logo class="me-2" />@endif
+            <span class="d-block brand-text">
+                <span class="d-block">{{ $brandName }}</span>
+                @if ($institution)<small class="d-block brand-institution" title="{{ $institution }}">{{ $institution }}</small>@endif
+            </span>
         </a>
         @auth
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#app-nav"

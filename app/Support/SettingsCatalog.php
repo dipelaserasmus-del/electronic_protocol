@@ -39,6 +39,12 @@ final class SettingsCatalog
                 'titleColor' => ['label' => 'Χρώμα της πάνω μπάρας στις οθόνες της εφαρμογής', 'kind' => 'color', 'rules' => ['nullable', 'string', 'regex:/^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20})$/'],
                     'help' => 'Κενό = το μπλε της εφαρμογής.',
                     'more' => 'Π.χ. #1f4e79 ή darkgreen. Χρήσιμο για να ξεχωρίζει μια δοκιμαστική εγκατάσταση από την κανονική.'],
+                // W01 (owner, 2026-12-01): optional, on by default
+                'showLogo' => ['label' => 'Λογότυπο και banner της υπηρεσίας', 'kind' => 'bool', 'default' => '1',
+                    'help' => 'Το λογότυπο πάνω αριστερά σε κάθε σελίδα και το banner πάνω από τη φόρμα εισόδου.',
+                    'more' => 'Ανοιχτό (προεπιλογή): το λογότυπο φαίνεται πάνω αριστερά, πριν από το όνομα της εφαρμογής, σε όλες τις σελίδες, '
+                        .'και το banner της υπηρεσίας πάνω από τη φόρμα εισόδου. Κλειστό: μόνο το όνομα της εφαρμογής. Οι εικόνες είναι '
+                        .'αρχεία στον φάκελο public/images/brand (τα αλλάζει ο διαχειριστής του συστήματος).'],
             ]],
             'numbering' => ['title' => 'Αρίθμηση και έλεγχοι', 'icon' => 'hash',
                 'boxes' => ['numbering' => ['title' => 'Αρχή αρίθμησης και κενοί αριθμοί',
@@ -254,8 +260,8 @@ final class SettingsCatalog
      * and «Συντήρηση / Αντίγραφα ασφαλείας» are gone.
      */
     public const SECTIONS = [
-        'office' => [null, 'Υπηρεσία/Οργανισμός', 'building', 'Το όνομα της υπηρεσίας ή του Οργανισμού σας και ορισμός χρώματος της πάνω μπάρας.',
-            ['ipiresiasName', 'titleColor']],
+        'office' => [null, 'Υπηρεσία/Οργανισμός', 'building', 'Το όνομα της υπηρεσίας ή του Οργανισμού σας, το χρώμα της πάνω μπάρας και το λογότυπο.',
+            ['ipiresiasName', 'titleColor', 'showLogo']],
         'numbering' => ['Πρωτόκολλο', 'Αρίθμηση και έλεγχοι', 'hash', 'Το έτος των νέων πρωτοκόλλων, από ποιον αριθμό ξεκινά και πόσο πίσω ελέγχονται οι κενοί αριθμοί.',
             ['yearInUse', 'firstProtocolNum', 'gapCheckMonths']],
         'display' => ['Πρωτόκολλο', 'Λίστες και αναζήτηση', 'layout-text-window', 'Πόσες γραμμές δείχνουν η λίστα και η αναζήτηση, και κάθε πότε ανανεώνεται η λίστα.',
@@ -332,7 +338,7 @@ final class SettingsCatalog
         $stored = Config::getConfigValues();
         $values = [];
         foreach (self::all() as $key => $def) {
-            $v = $stored[$key] ?? null;
+            $v = $stored[$key] ?? ($def['default'] ?? null);   // W01: 'default' for a setting never stored
             $values[$key] = $def['kind'] === 'bool' ? ($v ? '1' : '0') : (string) $v;
         }
 
