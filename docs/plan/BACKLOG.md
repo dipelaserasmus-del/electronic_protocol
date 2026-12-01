@@ -259,6 +259,7 @@ by default; the user's choice counted only if it costs nothing. Guide:
 | FS02 | Model stored as (word, folder, count) rows; `folders:learn`; settings Off / Rules / Rules + learning, minimum confidence (70), learning on each save (off); admin page, «Εκμάθηση τώρα» (360 days / all / from–to) in the request (owner, after FS01's measurement: no background process; no percentage shown to users) | BE/UI | P2 | M | FS01 |
 | FS03 | One suggestion under *Φάκελος* (inbox and form) above a threshold, click selects, reasons in a tooltip; a counter row per day (shown / taken / other), acceptance on the admin page | UI | P2 | M | FS02 |
 | FS04 | Rules page: conditions (subject / sender address / name / file name; contains / starts / equals / regex, checked, PCRE limits), all / any → folder; rules before learning; «Δοκιμή» on the last protocols | UI/BE | P2 | M | FS03 |
+| D12 | (owner, 2026-11-30) `./dev.sh real load` (task *Real data: load…*) also runs `stamp:import local-data/stamp` when the folder is there, after the glossary; a failure is a warning | DATA | P3 | S | D10 |
 
 ---
 

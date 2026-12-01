@@ -131,6 +131,14 @@ real_cmd() {
       else
         echo "Folder glossary not applied: it moves files (Φ.43 → Φ.46), so load applies it only with local-data/server-files."
       fi
+      # D12 (owner, 2026-11-30): the official stamp kept in local-data/stamp (template.json + emblem.png), as the move to
+      # the new version loads it (DEPLOYMENT.md). A stamp that does not load leaves the rest loaded: a warning only.
+      if [ -f local-data/stamp/template.json ]; then
+        in_real php artisan stamp:import local-data/stamp --no-ansi \
+          || echo "STAMP NOT LOADED (see above). The rest is loaded; fix local-data/stamp and run: ./dev.sh real artisan stamp:import local-data/stamp" >&2
+      else
+        echo "No local-data/stamp/template.json: the stamp stays as the backup has it."
+      fi
       # safety: the e-mail page of the local copy uses the local test mailbox, never the real account
       in_real php artisan tinker --execute='\App\Models\Config::setConfigValueOf("defaultImapEmail", "default");' >/dev/null
       in_real chmod -R a+rwX storage/app

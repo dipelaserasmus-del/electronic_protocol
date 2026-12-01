@@ -243,6 +243,7 @@ tasks = [
   { id = "FS02", title = "Folder suggestions: stored model, folders:learn (360 days / all / range) on request, settings, admin status", phase = "E", batch = 11, size = "M", deps = ["FS01"], status = "done", pr = 198 },
   { id = "FS03", title = "Folder suggestions: one suggestion under Φάκελος in the inbox and the form; choices counted", phase = "E", batch = 11, size = "M", deps = ["FS02"], status = "todo" },
   { id = "FS04", title = "Folder suggestions: administrators' rules (if this then that, regular expressions), «Δοκιμή»", phase = "E", batch = 11, size = "M", deps = ["FS03"], status = "todo" },
+  { id = "D12", title = "Real data: load also loads the stamp of local-data/stamp (stamp:import)", phase = "D", batch = 11, size = "S", deps = ["D10"], status = "done", pr = 199 },
 ]
 
 [sizes]
