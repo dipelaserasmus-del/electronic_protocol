@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-01 17:06 | Batch 11 | #PR | summary [BATCH-11.md](../reports/BATCH-11.md): FS01–FS04, W01–W03, R1r, R5z, D12, Z07–Z09 |
+| 2026-12-01 17:06 | Batch 11 | #212 | summary [BATCH-11.md](../reports/BATCH-11.md): FS01–FS04, W01–W03, R1r, R5z, D12, Z07–Z09 |
 | 2026-12-01 14:54 | FS04 | #209 | folder suggestions: the administrator's rules (`folder_suggest_rules`, `SuggestRules`): conditions on subject / sender address / sender name / file name, contains / starts / equals (folded) or a regular expression (checked when saved, PCRE limits); all or any; in order before learning in both modes; on/off, order, «Δοκιμή» on the last 500 protocols; action history `folder_suggest_rule` |
 | 2026-12-01 13:58 | W03 | #208 | Διαχείριση → Λογότυπο και banner (administrators): the pictures needed (logo square ≥144, best 512; banner 3:1–8:1, ≥1200 wide, best 2000 × 400; PNG/JPG/WEBP ≤5 MB); upload checked by content, preview, WebP files made in storage/app/brand, served publicly by /brand/{file} with ?v=; restore per picture; audit log |
 | 2026-12-01 13:15 | W02 | #205 | /about open to every visitor (link on the first page, «← Είσοδος» back); `manual:build` makes the HTML manual (public/manual), not run until the owner says; the manual link «σύντομα» until built |

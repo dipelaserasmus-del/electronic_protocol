@@ -29,7 +29,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-01 17:06 | Batch 11 | #PR | summary: what it did, what is left for the owner, what is next |
+| 2026-12-01 17:06 | Batch 11 | #212 | summary: what it did, what is left for the owner, what is next |
 | 2026-12-01 14:54 | FS04 | #209 | folder suggestions: the administrator's rules (subject / sender address / name / file name; contains / starts / equals / regex with PCRE limits; all or any), before learning, «Δοκιμή» on the last 500, history |
 | 2026-12-01 13:58 | W03 | #208 | Διαχείριση → Λογότυπο και banner: what pictures are needed; upload → WebP files in storage/app/brand, served by /brand/{file}; restore ([BRANDING.md](../BRANDING.md)) |
 | 2026-12-01 13:15 | W02 | #205 | Πληροφορίες open to all; `manual:build` (HTML manual) ready, not run ([MANUAL-HTML.md](../MANUAL-HTML.md)) |
