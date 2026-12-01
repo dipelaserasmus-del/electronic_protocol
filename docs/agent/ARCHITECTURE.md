@@ -1,28 +1,30 @@
 # Architecture
 
-Last update: 2026-11-29 01:45 (K01)
+Last update: 2026-12-02 01:05 (Z11: Batch 11 and P02 added: folder suggestions, branding, the manual's HTML, the way back, counts)
 
 ## In one paragraph
 
 A Laravel 13 application (PHP 8.4/8.5, **MySQL only**) for a Greek school office's protocol registry: every incoming
 and outgoing document gets a number in a yearly book, with its files, its assignments to colleagues and its e-mail.
 It started as the upstream project `g-theodoroy/electronic_protocol` (Laravel 8, jQuery, Bootstrap 3) and was rebuilt
-module by module (Batches 1–10, PRs #1–#186) into Livewire 4 pages on Bootstrap 5, staying usable after every merge.
-Production moves from XAMPP on Windows 11 to Docker Desktop on the same PC ([DEPLOYMENT.md](../DEPLOYMENT.md)).
+module by module (Batches 1–11, PRs #1–#217) into Livewire 4 pages on Bootstrap 5, staying usable after every merge.
+The rebuild plan is complete; later work comes as small owner requests, one task and PR each. Production moves from
+XAMPP on Windows 11 to Docker Desktop (with WSL Ubuntu) on the same PC ([DEPLOYMENT.md](../DEPLOYMENT.md)); the data
+can also go back to the old version ([OLD-VERSION.md](../OLD-VERSION.md)).
 
 ## The stack
 
 | Layer | What | Where |
 |---|---|---|
-| Containers | `app` (PHP-FPM 8.5 on Ubuntu 26.04), `db` (MySQL 8.4), `nginx`; dev adds GreenMail (IMAP) and Mailpit (SMTP) | `docker-compose.yml`, `docker-compose.dev.yml`, `docker-compose.real.yml`, `Dockerfile`, `docker/` |
+| Containers | `app` (PHP-FPM 8.5 on Ubuntu 26.04), `db` (MySQL 8.4), `nginx`; dev adds GreenMail (IMAP) and Mailpit (SMTP) | `docker-compose.yml`, `docker-compose.dev.yml`, `docker-compose.real.yml`, `Dockerfile`, `docker/`; `dev.sh` (development), `ops.sh` (production: backup, restore, import-old, export-old) |
 | Routes | everything after sign-in in one `auth` group; role middleware per controller | `routes/web.php`, `bootstrap/app.php` (aliases, global `SecurityHeaders`, web-group middleware) |
 | Pages | Livewire components with Blade views on `layouts.modern`; a few plain controllers for files, JSON and print views | `app/Livewire/*`, `resources/views/livewire/*`, `app/Http/Controllers/*` |
-| Domain services | saving, numbering, access, search, mail, files, stamp, trash, checks, audit | `app/Services/**` |
+| Domain services | saving, numbering, access, search, mail, files, stamp, trash, checks, audit, folder suggestions, branding pictures, the manual's HTML, the export to the old version | `app/Services/**` (`Folders/Suggestions`, `Branding`, `Manual`, `Legacy` since Batch 11 / P02) |
 | Small helpers | dates, names, navigation, roles, preferences, settings catalogue, mail parsing | `app/Support/**` |
-| Models | `Protocol`, `Attachment` (soft deletes), `ProtocolAssignment`, `Keepvalue` (folders), `FolderAssignment`, `User`, `Role`, `Config` (settings rows), `TrashedProtocol`, `AuditEntry`, `UserNote` | `app/Models/*` |
-| Front end | Bootstrap 5 + bootstrap-icons + small modules (tags, date input, preview, notes, search, inbox), built by Vite into `public/build` (rebuilt by the container's entrypoint when sources change) | `resources/modern/*`, `vite.config.js`, `docker/app/build-assets.sh` |
+| Models | `Protocol`, `Attachment` (soft deletes), `ProtocolAssignment`, `Keepvalue` (folders), `FolderAssignment`, `FolderSuggestRule`, `User`, `Role`, `Config` (settings rows), `TrashedProtocol`, `AuditEntry`, `UserNote`; the learned folder model is plain tables (`folder_suggest_words`, `folder_suggest_folders`, `folder_suggest_days`) read by `FolderModel` / `FolderSuggestion` | `app/Models/*` |
+| Front end | Bootstrap 5 + bootstrap-icons + small modules (tags, date input, preview, notes, search, inbox, inbox count, checks table, preferences, unsaved-changes guard), built by Vite into `public/build` (rebuilt by the container's entrypoint when sources change) | `resources/modern/*`, `vite.config.js`, `docker/app/build-assets.sh` |
 | Print | self-contained views for the book, attachments list, receipt, Excel | `layouts/print.blade.php`, `printed*.blade.php`, `receipt.blade.php`, `PrintController` |
-| Commands | data moves and maintenance (import of the old server's files, metadata, glossary, stamp, trash, audit retention) | `app/Console/Commands/*`, `routes/console.php` |
+| Commands | data moves and maintenance: import of the old server's files, metadata, glossary, stamp (`stamp:import`, `stamp:old`), trash, audit retention, `migrate:adopt-legacy` / `legacy:export` (old ↔ new), `folders:learn` / `folders:suggest-eval`, `manual:build` (not run until the owner says) | `app/Console/Commands/*`, `routes/console.php` |
 
 ## How a request flows
 
@@ -61,12 +63,12 @@ Production moves from XAMPP on Windows 11 to Docker Desktop on the same PC ([DEP
 
 ## Tests and CI
 
-- PHPUnit (≈790 tests) on a real MySQL (`./dev.sh test`, fresh `testing` database); `tests/Feature/FeatureTestCase.php`
+- PHPUnit (≈800 tests) on a real MySQL (`./dev.sh test`, fresh `testing` database); `tests/Feature/FeatureTestCase.php`
   gives roles (`admin()`, `writer()` …), `setting()`, `protocolForm()`, `saveProtocol()`.
-- Playwright (≈160 browser tests) against the running dev stack (`./dev.sh e2e`; `EVIDENCE=<ID>` saves screenshots);
+- Playwright (≈190 browser tests) against the running dev stack (`./dev.sh e2e`; `EVIDENCE=<ID>` saves screenshots);
   times in Europe/Athens.
 - CI (`.github/workflows/ci.yml`): PHPUnit on PHP 8.4 and 8.5, the browser suite on the full Docker stack, image
-  builds (amd64, arm64), `composer audit` + `npm audit`, `pert.py --check` (PROGRESS.md matches tasks.toml) and a data
+  builds (amd64, arm64), `composer audit` + `npm audit`, *Way back* (`legacy:export` loads into MariaDB 10.4, P02), `pert.py --check` (PROGRESS.md matches tasks.toml) and a data
   hygiene check, `dev.sh` tests on Ubuntu and macOS (macOS optional, not a required check: owner, 2026-12-01). A route-middleware snapshot (`RouteAccessTest`) fails on any
   route change until it is regenerated (`UPDATE_ROUTE_SNAPSHOT=1`).
 - The automated reviewer (Codex) comments on each PR; findings are verified, fixed with tests and answered.
