@@ -1,6 +1,6 @@
 # Conventions
 
-Last update: 2026-11-29 01:45 (K01)
+Last update: 2026-12-02 01:06 (Z12: the close-task skill; K01)
 
 How code and documents are written in this repository, and why. The working rules (branches, PRs, evidence, the
 hard rules on real data) are in [`CLAUDE.md`](../../CLAUDE.md) and are not repeated here.
@@ -45,6 +45,9 @@ hard rules on real data) are in [`CLAUDE.md`](../../CLAUDE.md) and are not repea
   (`FeatureTestCase`).
 
 ## Documents
+
+The whole closing procedure (documents, PR, CI, review, merge) as one checklist: the `close-task` skill,
+[`.claude/skills/close-task/SKILL.md`](../../.claude/skills/close-task/SKILL.md) (Z12).
 
 - Each task: a report `docs/reports/<ID>.md` (what was asked, what was there, what changed, how it was verified,
   owner actions), and in the same PR: `tasks.toml` (status, pr), `python3 docs/plan/tools/pert.py`, HANDOFF (state +

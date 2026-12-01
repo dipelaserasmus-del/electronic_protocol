@@ -1,6 +1,6 @@
 # Knowledge base for developers and AI agents: start here
 
-Last update: 2026-12-02 01:05 (Z11: folder suggestions complete; ARCHITECTURE brought up to Batch 11 and P02; P02: OLD-VERSION.md, ops.sh; W03: BRANDING.md; W02: MANUAL-HTML.md; W01: BRANDING.md; K01)
+Last update: 2026-12-02 01:06 (Z12: the close-task skill; Z11: folder suggestions complete; ARCHITECTURE brought up to Batch 11 and P02; P02: OLD-VERSION.md, ops.sh; W03: BRANDING.md; W02: MANUAL-HTML.md; W01: BRANDING.md; K01)
 
 How to pick up the development of this application **without reading the whole repository**: read this page, then
 only the guide of the area you work on. Everything here is kept true in the same PR as the code it describes.
@@ -45,6 +45,10 @@ batch summaries `docs/reports/BATCH-*.md`, the task log [`docs/plan/TASK-LOG.md`
 | Versions and security reviews | [VERSIONS.md](../reports/VERSIONS.md), [Z03.md](../reports/Z03.md) | `composer.lock`, `package-lock.json` |
 
 ## When you change something
+
+Closing a task (report, tracker, HANDOFF, OWNER-TODO, this knowledge base, PR, CI, review, merge): follow the
+`close-task` skill, [`.claude/skills/close-task/SKILL.md`](../../.claude/skills/close-task/SKILL.md). Claude Code loads it
+by itself; other tools can read it as a checklist.
 
 - The guide of the area is updated in the same PR (its «Last update» stamp too); a new area of some size gets a guide
   in the same format (the existing ones are the model: For users / For developers and AI assistants → Where the code
