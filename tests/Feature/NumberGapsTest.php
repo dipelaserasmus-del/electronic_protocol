@@ -170,7 +170,13 @@ class NumberGapsTest extends FeatureTestCase
         $this->assertStringContainsString('Καταχώριση με αριθμό 7', $text);
         $this->assertStringContainsString('icon-plus', $html);
         // newest first: 9, 8, [7–5], 4, [3], 2, 1 — the button offers the highest number of the run
-        $order = array_map(fn ($t) => strpos($text, $t), ["8/$year", "5–7/$year ΚΕΝΑ", "4/$year", "3/$year ΚΕΝΟ", "2/$year"]);
+        // Z08: a number only where it starts (not after a digit or «/»): the protocols are dated today, and a December
+        // date (01/12/2026) holds «2/2026», which came before protocol 2's row
+        $at = function (string $t) use ($text): int {
+            $this->assertSame(1, preg_match('~(?<![\d/])'.preg_quote($t, '~').'~u', $text, $m, PREG_OFFSET_CAPTURE), "$t is on the page");
+            return $m[0][1];
+        };
+        $order = array_map($at, ["8/$year", "5–7/$year ΚΕΝΑ", "4/$year", "3/$year ΚΕΝΟ", "2/$year"]);
         $sorted = $order; sort($sorted);
         $this->assertSame($sorted, $order, 'rows in number order');
         $this->assertStringContainsString('/home?num=7', $html);
