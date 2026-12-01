@@ -137,6 +137,13 @@ test('an e-mail with attachments needs a folder: said at the field, registered o
   await expect(modal).toBeVisible();
   await expect(page.locator('#preview-title')).toHaveText(/\.pdf$/);
   await expect(page.locator('#preview-stamp')).toBeHidden();
+  // R5z (owner, 2026-12-01): instead, «Με σφραγίδα» greyed out, with a tooltip: it comes with the protocol number
+  const later = page.locator('#preview-stamp-later');
+  await expect(later).toBeVisible();
+  await expect(later.locator('input')).toBeDisabled();
+  await expect(later).toHaveAttribute('title', 'Η σφραγίδα θα είναι διαθέσιμη αφού αποδοθεί αριθμός πρωτοκόλλου.');
+  await expect(modal).toHaveCSS('opacity', '1');
+  await evidence(page, 'r5z-stamp-later', { clip: await modal.locator('.modal-header').boundingBox() });
   await modal.locator('.btn-close').click();
   await expect(modal).toBeHidden();
 
@@ -165,6 +172,7 @@ test('an e-mail with attachments needs a folder: said at the field, registered o
   await saved.locator('.inbox-saved-file', { hasText: '.pdf' }).locator('.preview-button').click();
   await expect(modal).toBeVisible();
   await expect(page.locator('#preview-stamp')).toBeVisible();
+  await expect(page.locator('#preview-stamp-later')).toBeHidden();   // R5z: the real switch now
   await expect(modal).toHaveCSS('opacity', '1');
   const head = await modal.locator('.modal-header').boundingBox();
   await evidence(page, 'r5t-preview-with-stamp', { clip: head });

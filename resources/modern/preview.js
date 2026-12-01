@@ -12,6 +12,7 @@ const read = (button) => ({
     name: button.dataset.previewName || 'αρχείο',
     stampInFile: button.dataset.previewStamp === 'in-file',   // R4f
     stampable: button.dataset.previewStampable === '1',       // R5t: «Με σφραγίδα» only where a stamp can be put
+    stampLater: button.dataset.previewStampLater === '1',     // R5z: greyed out until the e-mail has a protocol number
     place: button.dataset.previewPlace ?? '',                 // R4n: the stamp's place on this file
     placeUrl: button.dataset.previewPlaceUrl ?? '',
     opaque: button.dataset.previewOpaque === '1',             // R4p: the stamp opaque on this file
@@ -59,6 +60,7 @@ function show() {
     $('preview-note').hidden = !['word', 'sheet'].includes(item.kind);
     $('preview-stamp-note').hidden = !item.stampInFile;
     if ($('preview-stamp')) $('preview-stamp').hidden = !item.stampable;
+    if ($('preview-stamp-later')) $('preview-stamp-later').hidden = item.stampable || !item.stampLater;
     showPlace(item);
     body.dataset.kind = item.kind;
 

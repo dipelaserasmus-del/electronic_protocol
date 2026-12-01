@@ -133,6 +133,10 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
   (`test_attachment_that_cannot_be_saved_leaves_nothing_behind`, `test_missing_saved_email_is_reported_and_nothing_is_created`).
 - Every e-mail needs a folder (`test_every_email_needs_a_folder`); an error about a field the page lacks is said above
   the form (`test_a_refused_registration_says_why_above_the_buttons`).
+- Before registering, an attachment of a type that takes the stamp (`Stamp::STAMPABLE`) opens in the preview with
+  «Με σφραγίδα» greyed out and the tooltip «Η σφραγίδα θα είναι διαθέσιμη αφού αποδοθεί αριθμός πρωτοκόλλου.» (R5z);
+  after registering, the protocol's files have the real switch (R5t) (`test_stamp_is_shown_greyed_out_before_registering`,
+  `test_files_are_stamped_only_after_registering`).
 - A failed move after registering is a warning, not an error (`test_failed_move_after_registering_is_a_warning`).
 - Receipt: needs an address; `alwaysSendReceitForEmails` is enforced on the server (`test_receipt_needs_an_address_and_is_sent_to_it`,
   `test_always_receipt_is_enforced_on_the_server`); a mail server that is down never breaks saving (`MailSendingTest`).

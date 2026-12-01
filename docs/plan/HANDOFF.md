@@ -4,7 +4,7 @@ Read this first when (re)starting work, after [`CLAUDE.md`](../../CLAUDE.md); th
 [`docs/agent/README.md`](../agent/README.md) (architecture, conventions, pitfalls, the guide of each area). Update this
 file in every task's PR: the current state, the open items, a row in the [task log](TASK-LOG.md).
 
-## Current state — 2026-12-01 12:34 (W02 Πληροφορίες public, manual:build ready but not run (owner reads the manual first); W01 the first page is the sign-in form, logo top left (#202); Batches 1–10 complete; Batch 11 «Προτεινόμενος φάκελος»: FS01–FS02 done, Z07 a test fix; R3l done (#196); Z08 a date-dependent test fixed (#200); D12 the stamp in real load (#199); Z09 the macOS check optional; times are Greek time)
+## Current state — 2026-12-01 12:56 (W02 Πληροφορίες public, manual:build ready but not run (owner reads the manual first); R5z «Με σφραγίδα» greyed out in the inbox's preview before registering, with a tooltip; W01 the first page is the sign-in form, logo top left (#202); Batches 1–10 complete; Batch 11 «Προτεινόμενος φάκελος»: FS01–FS02 done, Z07 a test fix; R3l done (#196); Z08 a date-dependent test fixed (#200); D12 the stamp in real load (#199); Z09 the macOS check optional; times are Greek time)
 
 - **The plan is done.** The application is rebuilt (Livewire + Bootstrap 5 on Laravel 13, PHP 8.5, MySQL 8.4), the old
   code is gone, the security review is closed, the versions report is at the release
@@ -27,8 +27,9 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-01 12:34 | W02 | #205 | Πληροφορίες open to all; `manual:build` (HTML manual) ready, not run ([MANUAL-HTML.md](../MANUAL-HTML.md)) |
-| 2026-12-01 2026-12-01 12:01 | W01 | #202 | first page = sign-in form under the banner; optional logo top left ([BRANDING.md](../BRANDING.md)) |
+| 2026-12-01 12:56 | W02 | #205 | Πληροφορίες open to all; `manual:build` (HTML manual) ready, not run ([MANUAL-HTML.md](../MANUAL-HTML.md)) |
+| 2026-12-01 12:30 | R5z | #204 | inbox: an e-mail's attachment previewed before registering shows «Με σφραγίδα» greyed out, tooltip «… αφού αποδοθεί αριθμός πρωτοκόλλου» |
+| 2026-12-01 12:01 | W01 | #202 | first page = sign-in form under the banner; optional logo top left ([BRANDING.md](../BRANDING.md)) |
 | 2026-12-01 11:28 | Z09 | #201 | CI: `dev.sh on macos-latest` no longer a required check (owner); notes in ci.yml, PITFALLS, ARCHITECTURE |
 | 2026-12-01 10:37 | D12 | #199 | real data: load also loads the stamp (local-data/stamp) |
 | 2026-12-01 09:58 | Z08 | #200 | test: the gap rows' order no longer reads «2/2026» inside a December date (master red since 1 December) |
