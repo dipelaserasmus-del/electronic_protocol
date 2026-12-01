@@ -1,0 +1,112 @@
+#!/bin/sh
+# Runs ./ops.sh (the system operator's tool, P02) with a fake `docker` on PATH and checks what it would run and in
+# which order: a backup before every change, nothing replaced without «yes», a failed step stops before the next.
+# Usage: sh tests/shell/ops-sh.test.sh [bash binary]   (default: /bin/bash)
+set -eu
+BASH_BIN=${1:-/bin/bash}
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
+mkdir -p "$WORK/repo/storage/app/arxeio/Φ.1" "$WORK/repo/storage/app/trash" "$WORK/bin" "$WORK/old/storage/app/arxeio/Φ.1" "$WORK/backups"
+cp "$ROOT/ops.sh" "$WORK/repo/"
+echo "a pdf" > "$WORK/repo/storage/app/arxeio/Φ.1/new.pdf"
+echo "an old pdf" > "$WORK/old/storage/app/arxeio/Φ.1/old.pdf"
+echo "DB_PASSWORD=secret" > "$WORK/repo/.env"
+echo "-- old dump" > "$WORK/old/protocol.sql"
+LOG="$WORK/docker.log"
+
+cat > "$WORK/bin/docker" <<'FAKE'
+#!/bin/sh
+echo "docker $*" >> "$FAKE_LOG"
+case "$*" in
+  *"ps -q app"*) [ -n "${FAKE_DOWN:-}" ] || echo 0123abcd ;;
+  *mysqldump*) echo "CREATE TABLE x;"; [ -n "${FAKE_DUMP_BAD:-}" ] || echo "-- Dump completed on 2026-12-01" ;;
+  *"--default-character-set=utf8mb4 \"\$MYSQL_DATABASE\""*) cat > /dev/null; [ -z "${FAKE_LOAD_BAD:-}" ] || echo "ERROR 1064 at line 3" ;;
+  *"legacy:export"*)
+    for a in "$@"; do case "$a" in *.sql) printf 'SET NAMES utf8mb4;\n-- Export completed 2026-12-01\n' > "$a" ;; esac; done ;;
+esac
+exit 0
+FAKE
+chmod +x "$WORK/bin/docker"
+
+fails=0
+ops() { (cd "$WORK/repo" && env PATH="$WORK/bin:$PATH" FAKE_LOG="$LOG" OPS_BACKUP_DIR="$WORK/backups" "$BASH_BIN" ./ops.sh "$@"); }
+ok() { echo "ok   $1"; }
+fail() { echo "FAIL $1"; sed 's/^/     /' "$LOG"; fails=$((fails+1)); }
+last() { grep -n -- "$1" "$LOG" | tail -1 | cut -d: -f1; }
+first() { grep -n -- "$1" "$LOG" | head -1 | cut -d: -f1; }
+before() { a=$(last "$1"); b=$(first "$2"); [ -n "$a" ] && [ -n "$b" ] && [ "$a" -lt "$b" ]; }
+
+# help
+if ops help | grep -q "import-old"; then ok "help lists the commands"; else fail "help"; fi
+
+# backup: database (checked), files, .env, a README
+: > "$LOG"
+if out=$(ops backup 2>&1) && dir=$(ls -d "$WORK"/backups/protocol-backup-* 2>/dev/null | head -1) && [ -n "$dir" ] \
+   && gunzip -c "$dir/database.sql.gz" | grep -q "Dump completed" && tar -tzf "$dir/files.tar.gz" | grep -q "app/arxeio/Φ.1/new.pdf" \
+   && grep -q secret "$dir/env.txt" && [ -f "$dir/README.txt" ]; then ok "backup: database, files, .env"; else echo "$out"; fail "backup"; fi
+if [ "$(stat -c %a "$dir/env.txt" 2>/dev/null || stat -f %Lp "$dir/env.txt")" = 600 ]; then ok "backup: env.txt private (600)"; else fail "backup env.txt mode"; fi
+rm -rf "$WORK/backups"/*
+
+# an incomplete dump is not kept and stops
+: > "$LOG"
+if ! FAKE_DUMP_BAD=1 ops backup >/dev/null 2>&1 && [ -z "$(ls "$WORK"/backups/*/database.sql.gz 2>/dev/null)" ]; then
+  ok "backup: an incomplete dump stops, no file left"; else fail "backup with an incomplete dump"; fi
+rm -rf "$WORK/backups"/*
+
+# a .env that cannot be copied stops the backup (P02 review): a backup without it is not reported as done
+if [ "$(id -u)" != 0 ]; then
+  chmod 000 "$WORK/repo/.env"; : > "$LOG"
+  if ! ops backup >/dev/null 2>&1; then ok "backup: an unreadable .env stops it"; else fail "backup with an unreadable .env reported success"; fi
+  chmod 644 "$WORK/repo/.env"; rm -rf "$WORK/backups"/*
+fi
+
+# restore: refuses without «yes»
+ops backup >/dev/null 2>&1; bk=$(ls -d "$WORK"/backups/protocol-backup-* | head -1)
+: > "$LOG"
+if ! echo no | ops restore "$bk" >/dev/null 2>&1 && ! grep -q "DROP DATABASE" "$LOG"; then ok "restore: nothing without yes"; else fail "restore without yes"; fi
+# restore with yes: down → backup of now → database → migrate → files → up
+: > "$LOG"
+if echo yes | ops restore "$bk" >/dev/null 2>&1 && before "artisan down" "mysqldump" && before "mysqldump" "DROP DATABASE" \
+   && before "DROP DATABASE" "artisan migrate --force" && before "artisan migrate --force" "artisan up" \
+   && [ -d "$WORK"/repo/storage/app-before-restore-* ] && [ -f "$WORK/repo/storage/app/arxeio/Φ.1/new.pdf" ]; then
+  ok "restore: down, backup first, database, migrate, files (old ones kept aside), up"; else fail "restore order"; fi
+rm -rf "$WORK"/repo/storage/app-before-restore-*
+
+# import-old: arguments checked before anything runs
+: > "$LOG"
+if ! ops import-old --yes 2>&1 | grep -q "give the old database file" || grep -q "DROP DATABASE" "$LOG"; then fail "import-old without arguments"
+else ok "import-old without arguments: a message, nothing done"; fi
+if ! ops import-old "$WORK/old/protocol.sql" "$WORK/old" --yes 2>&1 | grep -q "storage/app folder" || grep -q "DROP" "$LOG"; then
+  fail "import-old with a folder without arxeio"; else ok "import-old: a folder without arxeio is refused"; fi
+# the whole way: a backup first, the old files copied (only read), the steps of the move in order, open again
+: > "$LOG"
+if ops import-old "$WORK/old/protocol.sql" "$WORK/old/storage/app" --yes >/dev/null 2>&1 \
+   && [ -f "$WORK/repo/local-data/server-files/arxeio/Φ.1/old.pdf" ] && [ -f "$WORK/old/storage/app/arxeio/Φ.1/old.pdf" ] \
+   && before "artisan down" "mysqldump" && before "mysqldump" "DROP DATABASE" && before "DROP DATABASE" "migrate:adopt-legacy" \
+   && before "migrate:adopt-legacy" "artisan migrate --force" && before "artisan migrate --force" "rm -rf storage/app/arxeio storage/app/trash" \
+   && before "rm -rf storage/app/arxeio" "attachments:import local-data/server-files --apply" \
+   && before "attachments:import" "attachments:fill-metadata" && before "attachments:fill-metadata" "folders:glossary --apply" \
+   && before "folders:glossary" "artisan up"; then
+  ok "import-old: backup → database → adopt → migrate → files → measure → glossary → up"; else fail "import-old order"; fi
+# a database that does not load stops before the files are touched
+: > "$LOG"
+if ! FAKE_LOAD_BAD=1 ops import-old "$WORK/old/protocol.sql" "$WORK/old/storage/app" --yes >/dev/null 2>&1 \
+   && ! grep -q "migrate:adopt-legacy" "$LOG" && ! grep -q "rm -rf storage/app" "$LOG" && ! grep -q "artisan up" "$LOG"; then
+  ok "import-old: a failed load stops, files untouched, application stays closed"; else fail "import-old with a failed load"; fi
+# not running: says so, does nothing
+: > "$LOG"
+if ! FAKE_DOWN=1 ops import-old "$WORK/old/protocol.sql" "$WORK/old/storage/app" --yes 2>&1 | grep -q "not running" || grep -q "DROP" "$LOG"; then
+  fail "import-old with the application stopped"; else ok "import-old: application not running → a message"; fi
+
+# export-old: closes, backs up, writes the SQL for the old version and the files; stays closed
+: > "$LOG"
+if ops export-old "$WORK/out" --yes >/dev/null 2>&1 && out=$(ls -d "$WORK"/out/for-old-version-* | head -1) \
+   && tail -n 1 "$out/protocol-for-old-version.sql" | grep -q "Export completed" && [ -f "$out/storage-app/arxeio/Φ.1/new.pdf" ] \
+   && [ -f "$out/README-for-old-version.txt" ] && before "artisan down" "mysqldump" && before "mysqldump" "legacy:export" \
+   && ! grep -q "artisan up" "$LOG"; then
+  ok "export-old: down → backup → legacy:export → files; the new version stays closed"; else fail "export-old"; fi
+if ! echo no | ops export-old "$WORK/out2" >/dev/null 2>&1 && [ ! -d "$WORK/out2" ]; then ok "export-old: nothing without yes"; else fail "export-old without yes"; fi
+
+echo "bash: $("$BASH_BIN" -c 'echo $BASH_VERSION') · $(uname -s 2>/dev/null)"
+[ "$fails" -eq 0 ] || { echo "$fails failure(s)"; exit 1; }
+echo "all ops.sh checks passed"

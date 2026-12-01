@@ -1,6 +1,6 @@
 # Moving to the new version (XAMPP → Docker on the same Windows 11 PC)
 
-Last update: 2026-11-28 22:16 (P01; review: the rehearsal reset, files emptied before the import)
+Last update: 2026-12-01 20:41 (P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
 
 The step-by-step move of the production server from the old version (XAMPP: Apache, PHP 8.1, MariaDB 10.4) to the
 new one (Docker Desktop: nginx, PHP 8.5, MySQL 8.4), on the **same Windows 11 PC**. Every step has been rehearsed by
@@ -105,6 +105,11 @@ The first start builds the image (10–20 minutes: Ubuntu, PHP, the pages' style
 
 **On the day of the move**, from here on nobody registers protocols on the old version.
 
+**In one command (P02):** after the export of §5.1, `./ops.sh import-old /mnt/c/move/protocol.sql
+"/mnt/c/xampp/htdocs/<old folder>/storage/app"` does §5.2–5.5 (a backup of the new version's present state first; it
+stops at the first step that fails). The steps by hand follow; the system operator's manual explains both
+([moving-from-the-old-version.md](manual/sysops/moving-from-the-old-version.md)).
+
 1. **Export the database** on the old server with **phpMyAdmin** (`http://localhost/phpmyadmin`): the database →
    *Export* → *Quick*, *SQL* → *Export*. (Not the old app's *Backup*: it creates empty files.) Save it as
    `C:\move\protocol.sql`.
@@ -187,9 +192,10 @@ power cut the application comes back once Windows has signed in.
 
 ## 8. Every day after: backups, updates
 
-- **Backups:** *Διαχείριση → Backup → Νέο αντίγραφο* (the database; the copies are in
-  `storage/app/arxeio/backups`). Copy them, **and the attachments** (`\\wsl$\Ubuntu\home\<user>\electronic_protocol\storage\app\arxeio`),
-  to a disk outside the PC regularly (weekly, for example). A backup on the same PC does not survive the PC.
+- **Backups:** `./ops.sh backup /mnt/e` (database, files and `.env` in one checked folder, here straight onto the
+  external disk E:), weekly for example; *Διαχείριση → Backup → Νέο αντίγραφο* in between (the database only). A
+  backup on the same PC does not survive the PC. Restore: `./ops.sh restore <folder>`
+  ([backups-and-restore.md](manual/sysops/backups-and-restore.md)).
 - **Updates of the application** (when there is a new version):
   ```bash
   cd ~/electronic_protocol
@@ -206,9 +212,10 @@ power cut the application comes back once Windows has signed in.
 
 - **Before §7** nothing has changed for the users: keep working on the old version; `docker compose down` stops the
   new one.
-- **After §7**, to go back to the old version: `docker compose down`, then *XAMPP Control Panel → Start* Apache and
-  MySQL. Protocols registered on the new version in the meantime are not in the old one: note them (number, subject)
-  before going back.
+- **After §7**, to go back to the old version **with the latest data**: `./ops.sh export-old /mnt/c/move-back`, then
+  the Windows steps it prints (load its SQL into the old database, copy its files, start XAMPP); forward again later
+  with `./ops.sh import-old` ([back-to-the-old-version.md](manual/sysops/back-to-the-old-version.md), P02). Only
+  stopping Docker and starting XAMPP again loses what was registered on the new version.
 - **The new version's database from scratch:** `docker compose down -v` (deletes only the new database, never the old
   one or any file), then §4 and §5 again.
 - `docker compose logs app` and *Αρχεία καταγραφής* show errors; an error page shows a «Κωδικός σφάλματος» to search

@@ -1,9 +1,34 @@
 # Backups and restore
 
-This page says what a backup contains, how to copy the backups and the files off the PC, and how to restore the
-database from a backup.
+This page says how to back up **all** the data (database, files, settings) with one command, how to copy it off the
+PC, and how to put it back. The steps by hand, without the tool, follow further down.
 
-## What a backup contains
+## Everything in one command: `./ops.sh backup`
+
+```bash
+cd ~/electronic_protocol
+./ops.sh backup                 # into ~/protocol-backups
+./ops.sh backup /mnt/e          # or straight onto an external disk (E:)
+```
+
+It makes one folder, `protocol-backup-<date>_<time>`, with:
+
+| File | What it holds |
+|---|---|
+| `database.sql.gz` | the whole database: protocols, users, folders, settings, assignments, history, trash list |
+| `files.tar.gz` | the whole `storage/app`: the attachments, the trash's files, the stamp, the logo and banner, the in-app backups |
+| `env.txt` | the `.env` file: the server's settings and **passwords** (readable only by you) |
+| `README.txt` | what it is, the code's version, the command that restores it |
+
+The users can keep working meanwhile. The tool checks that the database copy is complete (its last line) before it
+says *Done*; an incomplete copy is deleted and the command stops with a message.
+
+The folder holds passwords: keep the disk in a safe place.
+
+**Restore everything:** `./ops.sh restore ~/protocol-backups/protocol-backup-<date>_<time>` (see
+[Restore with one command](#restore-with-one-command)).
+
+## What the in-app backup contains
 
 A backup made in *Διαχείριση → Backup → Νέο αντίγραφο* is **the database only**:
 
@@ -70,7 +95,22 @@ zcat storage/app/arxeio/backups/laravel_back_20261129103000.sql.gz | tail -n 1
 
 The last line must start with `-- Dump completed`.
 
-## Restore the database
+## Restore with one command
+
+```bash
+cd ~/electronic_protocol
+./ops.sh restore ~/protocol-backups/protocol-backup-2026-11-29_103000
+```
+
+It asks you to type `yes`, then: closes the application («Be right back»), makes a backup of the present state
+(`~/protocol-backups/before-restore-<date>`), loads the backup's database, brings its tables to the running version
+(`migrate`), puts the backup's files in place (the present ones are moved to `storage/app-before-restore-<date>`, not
+deleted) and opens the application again. **Everything registered after the backup is lost**, except in that
+*before-restore* copy.
+
+Check: sign in, *Λίστα*, open two attachments. Then delete `storage/app-before-restore-<date>`.
+
+## Restore the database by hand
 
 Use this when the database is damaged or lost, or data must go back to an earlier day. **Everything registered after
 the backup is lost**: write it down first if you can.
@@ -140,13 +180,17 @@ The archive holds `app/…`, so it goes back into `storage/app`. Use the databas
 
 ## A whole new PC
 
-1. Install the server as in [Install a new server](install.md), steps 1–4 (not step 5: no `migrate --seed`).
-2. Restore the files (above), then the database (steps 5–9 above; steps 3–4 are not needed on an empty server).
-3. Set `APP_URL` in `.env` to the address the users type, and restart: `docker compose restart app`.
+1. Install the server as in [Install a new server](install.md), steps 1–4 (not step 5: no `migrate --seed`). For
+   `.env`, start from the backup's `env.txt` (`cp /mnt/e/protocol-backup-…/env.txt .env`) **before** step 4: the
+   database passwords are then the old ones; `key:generate` is not needed (the key is in it).
+2. Copy the backup folder into the PC (for example to `~/protocol-backups/`) and run
+   `./ops.sh restore ~/protocol-backups/protocol-backup-<date>_<time>`.
+3. Set `APP_URL` in `.env` to the address the users type, if it changed, and restart: `docker compose restart app`.
 
 ## See also
 
-- [Commands](commands.md)
+- [Command-line tools](commands.md)
+- [Back to the old version](back-to-the-old-version.md)
 - [Daily operation](daily-operation.md)
 - [Troubleshooting](troubleshooting.md)
 - [Administrator manual](../admin/index.md)

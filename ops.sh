@@ -1,0 +1,225 @@
+#!/usr/bin/env bash
+# The system operator's tool for the production server (not inside the application's pages; developers use dev.sh).
+# Run it in the Ubuntu window, in the code folder (cd ~/electronic_protocol). Manual: docs/manual/sysops/tools.md
+#
+#   ./ops.sh status                          containers, version, pending database changes, last backup, free space
+#   ./ops.sh backup [folder]                 everything: database + files + .env, in <folder>/protocol-backup-<date>
+#                                            (default ~/protocol-backups); checked before it says «done»
+#   ./ops.sh restore <backup folder>         puts a backup back (database and files); what is there now is backed up first
+#   ./ops.sh import-old <dump> <old files>   OLD → NEW: the old version's database (phpMyAdmin export: .sql, .sql.gz or
+#                                            .zip) and its storage\app folder replace the new version's data (the move,
+#                                            or the way forward again after a way back); a backup is made first
+#   ./ops.sh export-old [folder]             NEW → OLD (the way back): closes the new version, backs it up, writes the
+#                                            database for the old version (XAMPP) and copies the files, in
+#                                            <folder>/for-old-version-<date> (default local-data); prints the Windows steps
+#   ./ops.sh help
+#
+# Commands that replace data ask «yes» first; --yes (or OPS_YES=1) answers it (for scripts).
+# OPS_BACKUP_DIR: where backups go (default ~/protocol-backups). OPS_COMPOSE replaces «docker compose» (developers).
+set -euo pipefail
+# errexit also inside $(…) (bash 4.4+, as on the server); every step of a backup is checked explicitly as well
+shopt -s inherit_errexit 2>/dev/null || true
+cd "$(dirname "$0")"
+
+COMPOSE=${OPS_COMPOSE:-docker compose}
+BACKUPS=${OPS_BACKUP_DIR:-$HOME/protocol-backups}   # backups, and the ones made before each change
+compose() { $COMPOSE "$@"; }            # word splitting of $COMPOSE intended
+in_app() { compose exec -T app "$@"; }
+artisan() { in_app php artisan "$@"; }
+# a command in the db container with its own passwords ($MYSQL_ROOT_PASSWORD, $MYSQL_DATABASE never leave it)
+in_db() { compose exec -T db sh -c "$1"; }
+STAMP=$(date +%Y-%m-%d_%H%M%S)
+YES=${OPS_YES:-}
+ARGS=()
+for a in "$@"; do if [ "$a" = "--yes" ]; then YES=1; else ARGS+=("$a"); fi; done
+set -- "${ARGS[@]+"${ARGS[@]}"}"
+
+say() { printf '\n== %s\n' "$*"; }
+die() { printf '\nSTOPPED: %s\n' "$*" >&2; exit 1; }
+confirm() {   # confirm <what will happen>
+  printf '\n%s\n' "$1"
+  [ -n "$YES" ] && return 0
+  printf 'Type yes to go on: '
+  local answer; read -r answer || true
+  [ "$answer" = "yes" ] || die "nothing was changed (you did not type yes)."
+}
+abs() { case "$1" in /*) echo "$1" ;; *) echo "$PWD/$1" ;; esac; }
+running() { [ -n "$(compose ps -q app 2>/dev/null)" ]; }
+
+dump_db() {   # dump_db <file.sql.gz>: the whole database, checked
+  in_db 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --quick --no-tablespaces --routines --default-character-set=utf8mb4 "$MYSQL_DATABASE" 2>/dev/null' | gzip > "$1"
+  gunzip -c "$1" | tail -n 1 | grep -q '^-- Dump completed' || { rm -f "$1"; die "the database copy is incomplete (no «-- Dump completed» at its end)."; }
+}
+
+load_db() {   # load_db <.sql|.sql.gz|.zip>: replaces the whole database
+  local f=$1
+  in_db 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "DROP DATABASE IF EXISTS \`$MYSQL_DATABASE\`; CREATE DATABASE \`$MYSQL_DATABASE\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; GRANT ALL ON \`$MYSQL_DATABASE\`.* TO \`$MYSQL_USER\`@\`%\`;" 2>&1 | grep -v "Using a password" || true'
+  # CREATE DATABASE / USE lines are left out, so a dump made with --databases still goes into this database
+  { case "$f" in *.gz) gunzip -c "$f" ;; *.zip) unzip -p "$f" ;; *) cat "$f" ;; esac; } \
+    | sed -E '/^(CREATE DATABASE|USE) /d' \
+    | in_db 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 "$MYSQL_DATABASE" 2>&1 | grep -v "Using a password"; exit 0' > "${TMPDIR:-/tmp}/ops-load-$STAMP.log"
+  if [ -s "${TMPDIR:-/tmp}/ops-load-$STAMP.log" ]; then
+    cat "${TMPDIR:-/tmp}/ops-load-$STAMP.log" >&2
+    die "the database did not load (above). The application stays closed; fix the file, or restore the backup made before (./ops.sh restore …)."
+  fi
+  rm -f "${TMPDIR:-/tmp}/ops-load-$STAMP.log"
+}
+
+do_backup() {   # do_backup <parent folder> [name]: prints the backup folder on the last line
+  local dir; dir="$(abs "$1")/${2:-protocol-backup-$STAMP}"
+  mkdir -p "$dir" || die "cannot create the backup folder $dir."
+  echo "Database..." >&2
+  dump_db "$dir/database.sql.gz" || die "the database copy failed."
+  echo "Files (storage/app: attachments, trash, stamp, logo, the in-app backups)..." >&2
+  local rc=0; tar -czf "$dir/files.tar.gz" -C storage app || rc=$?
+  [ "$rc" -le 1 ] || die "the files could not be archived (tar exit $rc)."
+  [ "$rc" -eq 0 ] || echo "  (a file changed while it was copied: someone was working; the archive is still usable)" >&2
+  if [ -f .env ]; then   # readable only by you from the first byte (umask), checked: a backup without it is not a backup
+    (umask 077 && cp .env "$dir/env.txt") || die "the .env file could not be copied into the backup ($dir is incomplete)."
+    [ -s "$dir/env.txt" ] || die "the copy of .env in the backup is empty ($dir is incomplete)."
+  fi
+  { echo "Ηλεκτρονικό Πρωτόκολλο backup, $STAMP"
+    echo "code version: $(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
+    echo "database.sql.gz  the whole database (mysqldump)"
+    echo "files.tar.gz     storage/app (put back with: tar -xzf files.tar.gz -C storage)"
+    echo "env.txt          the .env file: passwords. Keep this folder private."
+    echo "Restore: ./ops.sh restore $dir"; } > "$dir/README.txt" || die "cannot write $dir/README.txt."
+  echo "$dir"
+}
+
+case "${1:-help}" in
+  status)
+    say "Containers"; compose ps
+    running || die "the application is not running: docker compose up -d"
+    say "Version"; echo "code: $(git log -1 --format='%h %cd' --date=short 2>/dev/null || echo unknown)"
+    artisan about --only=environment 2>/dev/null | sed -n '1,8p' || true
+    say "Database changes not applied yet"
+    artisan migrate:status 2>/dev/null | grep -i pending || echo "none"
+    say "Last backups (~/protocol-backups)"
+    ls -1dt "$BACKUPS"/protocol-backup-* 2>/dev/null | head -3 || echo "none there"
+    say "Free space"; df -h . | tail -1
+    ;;
+
+  backup)
+    say "Backup of the database, the files and .env"
+    dir=$(do_backup "${2:-$BACKUPS}" | tail -n 1)
+    du -sh "$dir"/* | sed 's/^/  /'
+    echo; echo "Done: $dir"
+    echo "Copy this folder to a disk outside the PC (it holds the passwords of .env: keep it private)."
+    ;;
+
+  restore)
+    src=${2:-}; [ -n "$src" ] && [ -f "$src/database.sql.gz" ] || die "give a backup folder that holds database.sql.gz (./ops.sh restore ~/protocol-backups/protocol-backup-…)."
+    src=$(abs "$src")
+    gunzip -t "$src/database.sql.gz" || die "$src/database.sql.gz is damaged."
+    running || die "the application is not running: docker compose up -d"
+    confirm "RESTORE $src: the database$([ -f "$src/files.tar.gz" ] && echo ' and the files') are replaced by the backup's. Everything registered after it is lost (a backup of the present state is made first)."
+    artisan down || true
+    say "1/4 Backup of the present state"
+    before=$(do_backup "$BACKUPS" "before-restore-$STAMP" | tail -n 1); echo "  $before"
+    say "2/4 The database"
+    load_db "$src/database.sql.gz"
+    artisan migrate --force
+    if [ -f "$src/files.tar.gz" ]; then
+      say "3/4 The files (the present ones are moved to storage/app-before-restore-$STAMP)"
+      mv storage/app "storage/app-before-restore-$STAMP"
+      tar -xzf "$src/files.tar.gz" -C storage
+      in_app chmod -R a+rwX storage/app
+    else
+      say "3/4 No files.tar.gz: the files stay as they are"
+    fi
+    say "4/4 Open"
+    artisan up
+    echo "Restored. Check: sign in, Λίστα, open two attachments. When all is well, delete storage/app-before-restore-$STAMP."
+    ;;
+
+  import-old)
+    dump=${2:-}; files=${3:-}
+    [ -n "$dump" ] && [ -f "$dump" ] || die "give the old database file: ./ops.sh import-old /mnt/c/move/protocol.sql \"/mnt/c/xampp/htdocs/<old folder>/storage/app\""
+    [ -n "$files" ] && [ -d "$files/arxeio" ] || die "give the old version's storage/app folder (the one with arxeio inside) as the second argument."
+    running || die "the application is not running: docker compose up -d"
+    confirm "OLD → NEW: the new version's database and files are REPLACED by the old version's ($(basename "$dump"), $files). A backup of the new version's present state is made first."
+    artisan down || true
+    say "1/7 Backup of the new version's present state"
+    before=$(do_backup "$BACKUPS" "before-import-old-$STAMP" | tail -n 1); echo "  $before"
+    # the app container sees only the code folder: the old files are copied (only read) into local-data/server-files
+    files=$(abs "$files")
+    case "$files" in
+      "$PWD"/*) rel=${files#"$PWD"/} ;;
+      *) say "2/7 Copy of the old files into local-data/server-files (the old folder is only read)"
+         rm -rf local-data/server-files; mkdir -p local-data/server-files
+         if ! cp -r "$files/." local-data/server-files/ 2> "local-data/copy-errors-$STAMP.txt"; then
+           cat "local-data/copy-errors-$STAMP.txt" >&2
+           die "some files could not be copied (above; «File name too long»: rename it on the old server). Nothing was loaded."
+         fi
+         rm -f "local-data/copy-errors-$STAMP.txt"; rel=local-data/server-files ;;
+    esac
+    say "3/7 The old database"
+    load_db "$dump"
+    say "4/7 The tables to the new version (nothing is deleted)"
+    artisan migrate:adopt-legacy
+    artisan migrate --force
+    say "5/7 The files into place, by the database"
+    in_app rm -rf storage/app/arxeio storage/app/trash
+    artisan attachments:import "$rel" --apply --no-ansi || die "not all files were copied (above). The database is loaded; the application stays closed."
+    artisan attachments:fill-metadata --no-ansi
+    artisan folders:glossary --apply --brief --no-ansi
+    in_app chmod -R a+rwX storage/app
+    say "6/7 The stamp"
+    if [ -f local-data/stamp/template.json ]; then artisan stamp:import local-data/stamp --no-ansi || echo "STAMP NOT LOADED (above): the rest is loaded." >&2
+    else echo "No local-data/stamp/template.json: the stamp stays as it is."; fi
+    artisan stamp:old --no-ansi || true
+    echo "(«PDF όπου η παλιά σφραγίδα αφαιρείται» must be 0; if not: docker compose exec app php artisan stamp:old --none-stamped)"
+    say "7/7 Open"
+    artisan up
+    echo "Done. Check in the browser (manual: Move from the old version, step 6). The new version's state before: $before"
+    ;;
+
+  export-old)
+    parent=$(abs "${2:-local-data}")
+    out="$parent/for-old-version-$STAMP"
+    running || die "the application is not running: docker compose up -d"
+    confirm "NEW → OLD: the new version is CLOSED now (nobody can register; the page says «Be right back»), backed up, and its data written for the old version into $out."
+    artisan down
+    say "1/4 Backup of the new version"
+    before=$(do_backup "$BACKUPS" "before-export-old-$STAMP" | tail -n 1); echo "  $before"
+    say "2/4 The database for the old version"
+    mkdir -p local-data
+    sqlrel="local-data/protocol-for-old-version-$STAMP.sql"
+    artisan legacy:export "$sqlrel" --no-ansi
+    mkdir -p "$out/storage-app"
+    mv "$sqlrel" "$out/protocol-for-old-version.sql"
+    tail -n 1 "$out/protocol-for-old-version.sql" | grep -q '^-- Export completed' || die "the SQL file is incomplete."
+    say "3/4 The files (storage/app/arxeio and trash)"
+    for d in arxeio trash; do [ -d "storage/app/$d" ] && cp -r "storage/app/$d" "$out/storage-app/"; done
+    # names Windows cannot hold (the new version never makes them; a file copied in by hand might)
+    bad=$(find "$out/storage-app" \( -name '*[:*?"<>|\\]*' -o -name '*.' -o -name '* ' \) 2>/dev/null | wc -l | tr -d ' ')
+    [ "$bad" = 0 ] || echo "WARNING: $bad file name(s) Windows cannot hold; list: find \"$out/storage-app\" -name '*[:*?\"<>|\\\\]*'" >&2
+    say "4/4 The steps on Windows"
+    cat > "$out/README-for-old-version.txt" <<EOF
+The way back to the old version (XAMPP), $STAMP. Manual: docs/manual/sysops/back-to-the-old-version.md
+
+1. XAMPP Control Panel: Start MySQL (not Apache yet).
+2. Keep the old version's data as it is now: phpMyAdmin (http://localhost/phpmyadmin) → the database → Export → Quick → SQL.
+3. Load this file into the old database, in a Command Prompt (cmd):
+     C:\\xampp\\mysql\\bin\\mysql.exe -u root -p --default-character-set=utf8mb4 <old database name> < protocol-for-old-version.sql
+   (no password set for root in XAMPP: leave out -p)
+4. The files: in C:\\xampp\\htdocs\\<old folder>\\storage\\app rename arxeio to arxeio-before-return and trash to
+   trash-before-return; copy this folder's storage-app\\arxeio and storage-app\\trash there.
+   If it prints an ERROR, some tables are already replaced: load the copy of step 2 back the same way and check it
+   loads without an error BEFORE starting Apache.
+5. Docker gives port 80 back (Ubuntu window): docker compose stop
+6. XAMPP Control Panel: Start Apache. Sign in, open the list and two attachments.
+The new version stays closed until: docker compose exec app php artisan up
+EOF
+    du -sh "$out"/* | sed 's/^/  /'
+    echo; echo "Ready: $out"
+    echo "From Windows: \\\\wsl\$\\Ubuntu$(echo "$out" | tr '/' '\\')"
+    echo "Next: the steps in $out/README-for-old-version.txt. The new version stays CLOSED; to open it again instead:"
+    echo "  docker compose exec app php artisan up"
+    ;;
+
+  help|-h|--help|*)
+    sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'
+    ;;
+esac

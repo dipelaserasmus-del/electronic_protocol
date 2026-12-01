@@ -66,6 +66,57 @@ jobs:
           name: junit-php${{ matrix.php }}
           path: junit-${{ matrix.php }}.xml
 
+  way-back:
+    # P02: the way back to the old version. legacy:export of the demo data must load into MariaDB 10.4 (the old
+    # server's database, XAMPP) and give the old shape: whole-number dates, the assignments as text.
+    name: Way back (export loads into MariaDB 10.4)
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env: { MYSQL_DATABASE: laravel, MYSQL_USER: laravel, MYSQL_PASSWORD: astrongpass, MYSQL_ROOT_PASSWORD: root }
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+      mariadb:
+        image: mariadb:10.4
+        env: { MARIADB_DATABASE: protocol, MARIADB_ROOT_PASSWORD: root }
+        ports: ['3307:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    env: { APP_ENV: local, DB_HOST: 127.0.0.1, DB_PORT: 3306, DB_DATABASE: laravel, DB_USERNAME: laravel, DB_PASSWORD: astrongpass }   # local: DevSeeder refuses production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, xml, zip, gd, intl, bcmath, bz2, pdo_mysql, curl
+          coverage: none
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Demo data in MySQL 8.4
+        run: |
+          cp .env.example .env && php artisan key:generate --force
+          php artisan migrate --force --seed && php artisan db:seed --force --class=DevSeeder
+      - name: legacy:export, loaded into MariaDB 10.4
+        run: |
+          php artisan legacy:export /tmp/for-old-version.sql
+          mysql -h 127.0.0.1 -P 3307 -uroot -proot --default-character-set=utf8mb4 protocol < /tmp/for-old-version.sql
+      - name: The old shape in MariaDB
+        run: |
+          q() { mysql -h 127.0.0.1 -P 3307 -uroot -proot -N protocol -e "$1"; }
+          echo "MariaDB $(q 'SELECT VERSION()')"
+          [ "$(q "SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='protocol' AND TABLE_NAME='protocols' AND COLUMN_NAME='protocoldate'")" = int ]
+          [ "$(q 'SELECT COUNT(*) FROM protocols')" -gt 0 ]
+          [ "$(q 'SELECT COUNT(*) FROM protocols WHERE protocoldate NOT BETWEEN 19000101 AND 29991231')" = 0 ]
+          [ "$(q "SELECT COUNT(*) FROM protocols WHERE diekperaiosi REGEXP '^[de][0-9]+'")" -gt 0 ]
+          [ "$(q "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='protocol' AND TABLE_NAME IN ('migrations','protocol_assignments')")" = 0 ]
+          [ "$(q "SELECT value FROM configs WHERE \`key\`='searchField1'")" = thema ]
+          echo "the old shape: ok"
+
   security-audit:
     name: Dependency security audit
     timeout-minutes: 10   # F09
@@ -176,3 +227,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check dev.sh with a fake docker (macOS uses its own /bin/bash 3.2)
         run: sh tests/shell/dev-sh.test.sh /bin/bash
+      - name: Check ops.sh (the system operator's tool, P02) with a fake docker
+        run: sh tests/shell/ops-sh.test.sh /bin/bash

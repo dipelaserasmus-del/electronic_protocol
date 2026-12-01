@@ -1,0 +1,86 @@
+# The old version and the new one: data both ways, backup, restore
+
+Last update: 2026-12-01 20:41 (P02)
+
+The system operator's tool `ops.sh` and the command `legacy:export`: moving all the data from the old version (XAMPP,
+PHP 8.1, MariaDB 10.4, upstream code `2f06ea6`) to the new one and **back**, and a backup / restore of everything. None
+of it is in the application's pages (owner, 2026-12-01: the way back must exist, for sysops only, should a bug of the
+new version stop the work).
+
+## For system operators
+
+The manual explains it: [Back to the old version](manual/sysops/back-to-the-old-version.md),
+[Move from the old version](manual/sysops/moving-from-the-old-version.md),
+[Backups and restore](manual/sysops/backups-and-restore.md), [Command-line tools](manual/sysops/commands.md).
+In short: `./ops.sh backup | restore <folder> | import-old <dump> <old storage/app> | export-old [folder] | status`.
+
+## For developers and AI assistants
+
+### Where the code is
+
+| What | Where |
+|---|---|
+| The tool (bash, production server; never dev.sh's stacks unless `OPS_COMPOSE` says so) | `ops.sh` |
+| The database in the old shape | `App\Services\Legacy\LegacyExporter`, command `legacy:export` (`App\Console\Commands\LegacyExport`) |
+| The way forward (unchanged; the first move uses it too) | `migrate:adopt-legacy` (`AdoptLegacySchema`), the migrations, `attachments:import`, `attachments:fill-metadata`, `folders:glossary`, `stamp:import` |
+| What the old code expects | the upstream code at `2f06ea6` (`git show 2f06ea6:app/Http/Controllers/ProtocolController.php`); its schema = the `2014_*`–`2019_*` migrations |
+
+### How it works
+
+**New → old** (`ops.sh export-old`): `artisan down`, a full backup, `legacy:export`, a copy of `storage/app/arxeio` and
+`trash`, a README with the Windows steps. The application stays closed. `LegacyExporter`:
+
+- reads every base table in one `START TRANSACTION WITH CONSISTENT SNAPSHOT`, `time_zone` `+00:00` (like mysqldump);
+- writes the DDL from `SHOW CREATE TABLE`, made readable for MariaDB 10.4 (`legacyDdl()`: no `/*!NNNNN … */`, no
+  `utf8mb4_0900_*`, no `DEFAULT ENCRYPTION`) and in the old shape: the `DATE_COLUMNS` as `int unsigned`,
+  `protocols.diekperaiosi` (text) after `in_paraliptis`;
+- rows (`transform()`): dates → `YYYYMMDD` integers; an empty date with a value in `legacy_invalid_dates` gets the old
+  value back (D04 in reverse); `diekperaiosi` = `Assignments::asText()` of `protocol_assignments` (`''` when none, as the
+  old form writes); a trashed attachment's `savedPath` `trash/…` → `arxeio/…` (the old code looks for the file at
+  `str_replace('arxeio','trash', savedPath)`); `configs`: the settings moved to `.env` get their old value (after
+  «Παλιά τιμή:») or the old default, the removed ones are added with the old seeder's defaults (`OLD_SETTINGS`),
+  `putStamp` = `0`;
+- leaves out `migrations` (so `migrate:adopt-legacy` works on the way forward), `protocol_assignments` (rebuilt from
+  the text) and `legacy_invalid_dates` (its values went back); `sessions`, `password_resets` etc. without rows;
+- keeps the tables only the new version has (audit_log, user_notes, trashed_protocols, folder_*): MariaDB and the old
+  code ignore them, and the way forward adopts them (their `create_*_table` migrations are recorded as run; the other
+  migrations are idempotent);
+- writes `<file>.part`, renames it when complete; last line `-- Export completed <time>`.
+
+**Old → new** (`ops.sh import-old`): `artisan down`, a backup, the old files copied into `local-data/server-files`
+(when outside the code folder), the dump loaded (`CREATE DATABASE`/`USE` lines dropped), `migrate:adopt-legacy`,
+`migrate`, `rm -rf storage/app/arxeio storage/app/trash`, `attachments:import … --apply`, `fill-metadata`,
+`folders:glossary --apply`, `stamp:import local-data/stamp` (if there), `stamp:old` (count only), `artisan up` — the same
+steps as `./dev.sh real load` and DEPLOYMENT §5.
+
+**backup**: `database.sql.gz` (mysqldump, checked for `-- Dump completed`), `files.tar.gz` (`storage/app`), `env.txt`
+(600), `README.txt`. **restore**: down, a backup of now, the database replaced, `migrate`, `storage/app` moved aside
+(`storage/app-before-restore-<time>`) and the archive unpacked, up.
+
+### The rules the code keeps (tests check them)
+
+- The live database is only read by `legacy:export`; the file is complete or not there.
+- The export loads into **MariaDB 10.4** and gives the old shape (CI job `way-back`); the old code (`2f06ea6`, PHP 8.1)
+  works on it: list, protocol, search, settings, users, folders, print, trash pages, a new protocol, a changed
+  assignment (P02 report, checked by hand with that code).
+- Round trip: new → old → (old edits) → new keeps the old version's changes (assignments added *and removed*, new
+  protocols, dates) and the new-only tables, with no pending migration (`LegacyExportTest`).
+- `ops.sh`: nothing is replaced without `yes`; every replace / close makes a backup first; a failed step stops before the
+  next (an incomplete dump is not kept; a failed load leaves files untouched and the application closed)
+  (`tests/shell/ops-sh.test.sh`).
+
+### Before changing it
+
+- **A new migration** that changes a table the old code uses (`users`, `protocols`, `attachments`, `configs`,
+  `keepvalues`, `roles`): make sure `legacy:export` still gives the old code what it reads (a renamed or dropped
+  column needs a step in `transform()` / `legacyDdl()`), and that the migration is idempotent on a database that
+  already has the change (the way forward re-runs every non-`create_*_table` migration). A new table: nothing to do,
+  unless its content is derived from an old column (then add it to `SKIP`, like `protocol_assignments`).
+- A new setting the old code reads under another meaning: `legacySetting()`.
+- `ops.sh` runs on the production server (WSL Ubuntu); keep it free of developer assumptions (no `.env.development`,
+  no `local-data/db`).
+
+### Tests
+
+`tests/Feature/LegacyExportTest.php` (DDL, round trip through the mysql client), `tests/shell/ops-sh.test.sh` (fake
+docker; CI `dev-sh` job), CI job `way-back` (MariaDB 10.4). The check with the real old code: [P02 report](reports/P02.md).
