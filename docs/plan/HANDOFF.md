@@ -27,7 +27,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-01 12:30 | R5z | #PR | inbox: an e-mail's attachment previewed before registering shows «Με σφραγίδα» greyed out, tooltip «… αφού αποδοθεί αριθμός πρωτοκόλλου» |
+| 2026-12-01 12:30 | R5z | #204 | inbox: an e-mail's attachment previewed before registering shows «Με σφραγίδα» greyed out, tooltip «… αφού αποδοθεί αριθμός πρωτοκόλλου» |
 | 2026-12-01 12:01 | W01 | #202 | first page = sign-in form under the banner; optional logo top left ([BRANDING.md](../BRANDING.md)) |
 | 2026-12-01 11:28 | Z09 | #201 | CI: `dev.sh on macos-latest` no longer a required check (owner); notes in ci.yml, PITFALLS, ARCHITECTURE |
 | 2026-12-01 10:37 | D12 | #199 | real data: load also loads the stamp (local-data/stamp) |

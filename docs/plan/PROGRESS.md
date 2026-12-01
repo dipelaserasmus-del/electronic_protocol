@@ -885,7 +885,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ⬜ | **FS03** | Folder suggestions: one suggestion under Φάκελος in the inbox and the form; choices counted | FS02 | 0.5 | 0.1 | 7.2 | 7.8 | 10.4 | 10.9 | 3.1 |  |
 | ⬜ | **FS04** | Folder suggestions: administrators' rules (if this then that, regular expressions), «Δοκιμή» | FS03 | 0.5 | 0.1 | 7.8 | 8.3 | 10.9 | 11.5 | 3.1 |  |
 | ✅ | **D12** | Real data: load also loads the stamp of local-data/stamp (stamp:import) | D10 | 0.3 | 0.1 | 6.5 | 6.8 | 10.8 | 11.1 | 4.4 | #199 |
-| ✅ | **R5z** | Inbox: an e-mail's attachment previewed before registering shows «Με σφραγίδα» greyed out, with a tooltip | R5t | 0.3 | 0.1 | 5.9 | 6.2 | 11.1 | 11.5 | 5.2 |  |
+| ✅ | **R5z** | Inbox: an e-mail's attachment previewed before registering shows «Με σφραγίδα» greyed out, with a tooltip | R5t | 0.3 | 0.1 | 5.9 | 6.2 | 11.1 | 11.5 | 5.2 | #204 |
 | ✅ | **W01** | First page = sign-in form under the banner, room for about/manual; optional logo top left on every page | D12 | 0.3 | 0.1 | 6.8 | 7.1 | 11.1 | 11.5 | 4.3 | #202 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 11.1 | 11.5 | 11.1 | #169 |
 

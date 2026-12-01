@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-01 12:30 | R5z | #PR | inbox: «Με σφραγίδα» greyed out (disabled, tooltip) in the preview of an e-mail's attachment that takes the stamp, before registering; the real switch after (R5t) |
+| 2026-12-01 12:30 | R5z | #204 | inbox: «Με σφραγίδα» greyed out (disabled, tooltip) in the preview of an e-mail's attachment that takes the stamp, before registering; the real switch after (R5t) |
 | 2026-12-01 12:01 | W01 | #202 | first page = sign-in form under the office banner (background from the banner's paper), room for Πληροφορίες / manual; logo top left on every page, setting `showLogo` (on); WebP pictures of a few KB |
 | 2026-12-01 11:28 | Z09 | #201 | CI: the macOS `dev.sh` check optional for the rest of the development (owner): removed from the required checks; a cancelled Mac job is not re-run |
 | 2026-12-01 10:37 | D12 | #199 | real data: load also loads the stamp of local-data/stamp (stamp:import), after the glossary; task renamed «… + stamp» |
