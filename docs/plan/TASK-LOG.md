@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-01 14:18 | FS04 | #PR | folder suggestions: the administrator's rules (`folder_suggest_rules`, `SuggestRules`): conditions on subject / sender address / sender name / file name, contains / starts / equals (folded) or a regular expression (checked when saved, PCRE limits); all or any; in order before learning in both modes; on/off, order, «Δοκιμή» on the last 500 protocols; action history `folder_suggest_rule` |
+| 2026-12-01 14:18 | FS04 | #209 | folder suggestions: the administrator's rules (`folder_suggest_rules`, `SuggestRules`): conditions on subject / sender address / sender name / file name, contains / starts / equals (folded) or a regular expression (checked when saved, PCRE limits); all or any; in order before learning in both modes; on/off, order, «Δοκιμή» on the last 500 protocols; action history `folder_suggest_rule` |
 | 2026-12-01 13:15 | W02 | #205 | /about open to every visitor (link on the first page, «← Είσοδος» back); `manual:build` makes the HTML manual (public/manual), not run until the owner says; the manual link «σύντομα» until built |
 | 2026-12-01 13:00 | FS03 | #203 | folder suggestions: one suggestion under Φάκελος in the inbox and the new protocol form (click selects, words in a tooltip, no percentage); shown / taken / other counted per day in the save's transaction (`folder_suggest_days`); acceptance on the admin page |
 | 2026-12-01 12:30 | R5z | #204 | inbox: «Με σφραγίδα» greyed out (disabled, tooltip) in the preview of an e-mail's attachment that takes the stamp, before registering; the real switch after (R5t) |

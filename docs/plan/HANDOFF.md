@@ -29,7 +29,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-01 14:18 | FS04 | #PR | folder suggestions: the administrator's rules (subject / sender address / name / file name; contains / starts / equals / regex with PCRE limits; all or any), before learning, «Δοκιμή» on the last 500, history |
+| 2026-12-01 14:18 | FS04 | #209 | folder suggestions: the administrator's rules (subject / sender address / name / file name; contains / starts / equals / regex with PCRE limits; all or any), before learning, «Δοκιμή» on the last 500, history |
 | 2026-12-01 13:15 | W02 | #205 | Πληροφορίες open to all; `manual:build` (HTML manual) ready, not run ([MANUAL-HTML.md](../MANUAL-HTML.md)) |
 | 2026-12-01 13:00 | FS03 | #203 | folder suggestions: one suggestion under Φάκελος in the inbox and the new protocol form (click selects, words in a tooltip, no percentage); choices counted per day; acceptance on the admin page |
 | 2026-12-01 12:30 | R5z | #204 | inbox: an e-mail's attachment previewed before registering shows «Με σφραγίδα» greyed out, tooltip «… αφού αποδοθεί αριθμός πρωτοκόλλου» |
