@@ -1,6 +1,6 @@
 # The old version and the new one: data both ways, backup, restore
 
-Last update: 2026-12-01 21:30 (P02)
+Last update: 2026-12-01 20:41 (P02)
 
 The system operator's tool `ops.sh` and the command `legacy:export`: moving all the data from the old version (XAMPP,
 PHP 8.1, MariaDB 10.4, upstream code `2f06ea6`) to the new one and **back**, and a backup / restore of everything. None

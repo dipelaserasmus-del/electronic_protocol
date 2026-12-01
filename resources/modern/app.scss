@@ -200,6 +200,11 @@ body:not(.layout-narrow) .width-steps { display: none !important; }
     .layout-narrow .form-sections.two-columns .form-zone-bottom { display: block; }
 }
 .section-head { cursor: default; }
+/* R1s (owner, 2026-12-01): a section that is a <fieldset class="card"> with its <legend> as the header. Bootstrap's card
+   makes the fieldset a flex box; Safari (WebKit) then ignores the legend's float (Bootstrap's reboot) and draws the
+   legend in the top border, which cut the card's border and corners above «Γενικά», «Διεκπεραίωση», «Ανάθεση». As a
+   block the legend floats inside the card in every browser. */
+fieldset.card { display: block; }
 .section-handle { cursor: grab; opacity: .55; }
 .section-handle:hover { opacity: 1; }
 .section-toggle { opacity: .7; text-decoration: none; }

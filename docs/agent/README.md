@@ -1,6 +1,6 @@
 # Knowledge base for developers and AI agents: start here
 
-Last update: 2026-12-01 21:30 (P02: OLD-VERSION.md, ops.sh; W03: BRANDING.md; W02: MANUAL-HTML.md; W01: BRANDING.md; K01)
+Last update: 2026-12-01 20:41 (P02: OLD-VERSION.md, ops.sh; W03: BRANDING.md; W02: MANUAL-HTML.md; W01: BRANDING.md; K01)
 
 How to pick up the development of this application **without reading the whole repository**: read this page, then
 only the guide of the area you work on. Everything here is kept true in the same PR as the code it describes.

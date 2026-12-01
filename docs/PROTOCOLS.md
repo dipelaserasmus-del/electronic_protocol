@@ -1,6 +1,6 @@
 # Πρωτόκολλα: the form, saving, numbering, access
 
-Last update: 2026-12-01 16:00 (R1r: an e-mail file fills the new form in)
+Last update: 2026-12-01 20:40 (R1s: Safari headers; the e-mail note scrolled into view)
 
 A **protocol** (`protocols` row, `App\Models\Protocol`) is one entry of the registry: a number in a numbering year
 (`protocolnum`/`etos`, unique together), the protocol date, a folder (`fakelos`), a subject (`thema`), the incoming and
@@ -117,7 +117,10 @@ and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail c
   protocol a `.eml` is only attached. One e-mail fills the form (`emailSource`): another `.eml` while it is among the
   new files is only attached, so two e-mails' date and receipt address never mix; removing it drops its date and
   address (the fields stay). A file named `.eml` that is not an e-mail is attached with a note
-  (`tests/Feature/EmailUploadFormTest.php`; e2e `email-upload.spec.js`).
+  (`tests/Feature/EmailUploadFormTest.php`; e2e `email-upload.spec.js`). The page then scrolls to the note
+  (`form-email-filled` → `resources/modern/app.js`, R1s).
+- The sections that are a `<fieldset class="card">` with a `<legend>` header stay `display: block` (`app.scss`, R1s): as a
+  flex box (Bootstrap's card) Safari draws the legend on the top border. CI runs Chromium only, which never shows it.
 
 - **One write path.** Every protocol save, from the form, the inbox and the tests (`FeatureTestCase::saveProtocol()`),
   goes through `ProtocolWriter`; the form only shows the rules, the writer applies them again.
