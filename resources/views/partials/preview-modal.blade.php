@@ -8,6 +8,14 @@
                 <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-preview-step="1" title="Επόμενο αρχείο (→)" aria-label="Επόμενο αρχείο">›</button>
                 <h2 class="modal-title h6 text-truncate mb-0 flex-grow-1 ms-2" id="preview-title"></h2>
                 <x-stamp-toggle id="preview-stamp" class="me-2 text-nowrap" />
+                {{-- R5z (owner, 2026-12-01): an e-mail's attachment before registering: the switch is there, greyed out, so that
+                     users know the stamp comes once the e-mail has a protocol number --}}
+                @php($later = 'Η σφραγίδα θα είναι διαθέσιμη αφού αποδοθεί αριθμός πρωτοκόλλου.')
+                <div class="form-check form-switch mb-0 me-2 text-nowrap stamp-toggle" id="preview-stamp-later" title="{{ $later }}" hidden>
+                    <input class="form-check-input" type="checkbox" role="switch" id="preview-stamp-later-input" disabled title="{{ $later }}" aria-describedby="preview-stamp-later-why">
+                    <label class="form-check-label small" for="preview-stamp-later-input" title="{{ $later }}">Με σφραγίδα</label>
+                    <span class="visually-hidden" id="preview-stamp-later-why">{{ $later }}</span>
+                </div>
                 {{-- R4n (owner, 2026-11-26): where the stamp goes on this file, when the usual place hides something --}}
                 <div class="btn-group btn-group-sm me-2" role="group" id="preview-place" aria-label="Θέση της σφραγίδας σε αυτό το αρχείο" hidden>
                     @foreach (\App\Services\Protocols\Stamp::PLACES as $place => $label)

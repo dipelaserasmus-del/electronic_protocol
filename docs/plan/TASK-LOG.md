@@ -1,6 +1,6 @@
 # Task log and the history of the state
 
-Last update: 2026-12-01 12:01 (W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
+Last update: 2026-12-01 12:30 (R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
 
 What was done, newest first: the task log (one row per merged PR), then the notes on the state written after each task
 and batch, as they were at the time. For the current state read [HANDOFF.md](HANDOFF.md); for the «why» of a task
@@ -9,7 +9,8 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-01 2026-12-01 12:01 | W01 | #202 | first page = sign-in form under the office banner (background from the banner's paper), room for Πληροφορίες / manual; logo top left on every page, setting `showLogo` (on); WebP pictures of a few KB |
+| 2026-12-01 12:30 | R5z | #PR | inbox: «Με σφραγίδα» greyed out (disabled, tooltip) in the preview of an e-mail's attachment that takes the stamp, before registering; the real switch after (R5t) |
+| 2026-12-01 12:01 | W01 | #202 | first page = sign-in form under the office banner (background from the banner's paper), room for Πληροφορίες / manual; logo top left on every page, setting `showLogo` (on); WebP pictures of a few KB |
 | 2026-12-01 11:28 | Z09 | #201 | CI: the macOS `dev.sh` check optional for the rest of the development (owner): removed from the required checks; a cancelled Mac job is not re-run |
 | 2026-12-01 10:37 | D12 | #199 | real data: load also loads the stamp of local-data/stamp (stamp:import), after the glossary; task renamed «… + stamp» |
 | 2026-12-01 09:58 | Z08 | #200 | test `NumberGapsTest`: a protocol number found only where it starts; a December date (01/12/2026) holds «2/2026» and broke the order check on master |

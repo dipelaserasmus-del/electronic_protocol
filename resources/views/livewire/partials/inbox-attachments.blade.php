@@ -20,9 +20,11 @@
                                @checked($f['files'][$a['key']] ?? false) aria-label="Αποθήκευση του {{ $a['name'] }}">
                     @endunless
                     <x-file-badge :name="$a['name']" :size="$a['size']" :mime="$a['mime']" />
-                    {{-- R4c: 👁 opens it here; ‹ › go through this e-mail's attachments --}}
+                    {{-- R4c: 👁 opens it here; ‹ › go through this e-mail's attachments. R5z: «Με σφραγίδα» greyed out there
+                         for a type that takes the stamp (it comes with the protocol number) --}}
                     <x-preview-button :name="$a['name']" :download="url('/viewEmailAttachment/'.$uid.'/'.$a['key'])"
-                                      :preview="url('/previewEmailAttachment/'.$uid.'/'.$a['key'])" :group="'mail-'.$uid" />
+                                      :preview="url('/previewEmailAttachment/'.$uid.'/'.$a['key'])" :group="'mail-'.$uid"
+                                      :stamp-later="in_array(strtolower(pathinfo($a['name'], PATHINFO_EXTENSION)), \App\Services\Protocols\Stamp::STAMPABLE, true)" />
                     <a href="{{ url('/viewEmailAttachment/'.$uid.'/'.$a['key']) }}" target="_blank" class="text-break">{{ $a['name'] }}</a>
                 </li>
             @endforeach

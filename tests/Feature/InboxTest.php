@@ -362,6 +362,7 @@ class InboxTest extends FeatureTestCase
         $this->assertStringContainsString('id="saved-stamp-1-input" data-stamp-toggle', $saved);
         $this->assertMatchesRegularExpression('~data-preview-kind="pdf" data-preview-src="'.preg_quote(url('/download/'.$pdf->id), '~').'".*?data-preview-group="saved-'.$p->id.'".*?data-preview-stampable="1"~s', $saved);
         $this->assertSame(\App\Models\Attachment::where('protocol_id', $p->id)->count(), substr_count($saved, 'inbox-saved-file"'), 'every file, the e-mail itself too');
+        $this->assertStringNotContainsString('data-preview-stamp-later', $saved, 'R5z: registered: the real switch');
         // the window's switch: in the page, hidden or shown by preview.js per file
         $this->assertStringContainsString('id="preview-stamp"', $this->actingAs($this->writer())->get('/inbox')->getContent());
 
@@ -810,6 +811,27 @@ class InboxTest extends FeatureTestCase
             '--b', 'Content-Type: text/plain; charset=utf-8', '', 'Καλημέρα', '--b', 'Content-Type: application/pdf',
             "Content-Disposition: attachment; filename*=UTF-8''".rawurlencode($name), 'Content-Transfer-Encoding: base64', '',
             base64_encode("%PDF-1.4\nfake\n%%EOF\n"), '--b--', '']);
+    }
+
+    /**
+     * R5z (owner, 2026-12-01): before registering, the preview window shows «Με σφραγίδα» greyed out, with a tooltip,
+     * for an attachment of a type that takes the stamp (PDF here), not for one that does not (xls)
+     */
+    public function test_stamp_is_shown_greyed_out_before_registering(): void
+    {
+        $tnef = (new \Tests\Support\TnefBuilder(1253))->messageClass('IPM.Note')->body('Σας στέλνω την αίτηση.')
+            ->attachment('AITHSH~1.PDF', "%PDF-1.4\nfake\n%%EOF\n", 'Αίτηση άδειας.pdf', 'application/pdf')
+            ->attachment('PINAKAS.XLS', 'xls bytes', 'Πίνακας μαθητών.xls')->bytes();
+        $this->mailbox->messages = [6 => $this->winmailEml($tnef)];
+        $html = Livewire::actingAs($this->writer())->test(EmailInbox::class)->html();
+
+        $this->assertMatchesRegularExpression('~data-preview-name="Αίτηση άδειας.pdf"[^>]*data-preview-stamp-later="1"~u', $html);
+        $this->assertDoesNotMatchRegularExpression('~data-preview-name="Πίνακας μαθητών.xls"[^>]*data-preview-stamp-later~u', $html);
+        $this->assertStringNotContainsString('data-preview-stampable', $html);
+
+        // the window's greyed-out switch: in the page, shown by preview.js for such a file
+        $page = $this->actingAs($this->writer())->get('/inbox')->getContent();
+        $this->assertMatchesRegularExpression('~id="preview-stamp-later-input" disabled title="Η σφραγίδα θα είναι διαθέσιμη αφού αποδοθεί αριθμός πρωτοκόλλου."~u', $page);
     }
 
     /** R5b: a winmail.dat is opened: its files are shown (type, size), registered instead of it, its text used. */
