@@ -23,7 +23,8 @@ Open it from the user menu: *Φάκελοι και αρχεία* → *Έντυπ
 ## Who sees the stamp («Με σφραγίδα»)
 
 Every user has a switch *Με σφραγίδα*: in the attachments of the protocol form, in the Inbox, and in the preview window
-of a file.
+of a file. An e-mail's attachments in the Inbox show the switch greyed out until the e-mail is registered: the
+stamp needs the protocol number (tooltip «Η σφραγίδα θα είναι διαθέσιμη αφού αποδοθεί αριθμός πρωτοκόλλου.»).
 
 - On: files open, download and print with the stamp.
 - Off: files open as they were stored.
