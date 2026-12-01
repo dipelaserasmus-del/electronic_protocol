@@ -108,3 +108,62 @@ test('a suggested folder under «Φάκελος» in the inbox and the form, cho
     await setSetting(page, 'folderSuggestMode', mode);
   }
 });
+
+// FS04: the administrator's rules: a rule on a word made up for this run (subject contains it → Φ.1.1), «Δοκιμή» on the
+// last protocols, saved; with «Μόνο από κανόνες» the form suggests its folder, the tooltip names the rule. Cleaned up.
+test('the administrator writes a rule, tries it, and the form suggests its folder (FS04)', async ({ page }) => {
+  await login(page, 'admin');
+  const letters = 'αβγδεζηθικλμνξοπρστυφχψω';
+  const word = 'κανον' + Array.from({ length: 6 }, () => letters[Math.floor(Math.random() * letters.length)]).join('');
+  await page.goto('/home');
+  await fillProtocol(page, { thema: `Αίτηση ${word}`, fakelos: 'Φ.1.1' });
+  await saveProtocol(page);
+
+  await page.goto('/folder-suggestions');
+  await page.locator('#rule-new').click();
+  await page.locator('#rule-save').click();
+  await expect(page.locator('#rule-form')).toContainText('Δώστε ένα όνομα στον κανόνα.');   // refused at its fields
+
+  await page.locator('#rule-name').fill(`Κανόνας ${word}`);
+  await page.locator('#rule-folder').click();
+  await page.locator('#rule-folder').fill('Φ.1.1');
+  await page.locator('#rule-folder').press('Enter');
+  await page.locator('#rule-value-0').fill(word);
+  // a second condition, a regular expression that does not compile: refused when saved
+  await page.locator('#rule-add-condition').click();
+  await page.locator('#rule-op-1').selectOption('regex');
+  await page.locator('#rule-value-1').fill('(άδεια');
+  await page.locator('#rule-match-any').check();
+  await page.locator('#rule-save').click();
+  await expect(page.locator('#rule-form')).toContainText('Η κανονική έκφραση δεν είναι σωστή');
+  await page.locator('#rule-value-1').fill('(άδεια|μετάθεση)');
+
+  await page.locator('#rule-try').click();
+  await expect(page.locator('#rule-tried')).toContainText('ταιριάζει με');
+  await expect(page.locator('#rule-tried')).toContainText(`Αίτηση ${word}`);
+  await evidence(page, 'fs04-rule-form', { fullPage: true, clip: await page.locator('#suggest-rules').evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { x: r.x + window.scrollX, y: r.y + window.scrollY, width: r.width, height: r.height };
+  }) });
+  await page.locator('#rule-save').click();
+  const row = page.locator('#rules-table tr', { hasText: `Κανόνας ${word}` });
+  await expect(row).toContainText('Θέμα περιέχει');
+  await expect(row).toContainText('Φ.1.1');
+
+  const mode = await setSetting(page, 'folderSuggestMode', 'rules');
+  try {
+    await page.goto('/home');
+    await fillProtocol(page, { thema: `Νέα αίτηση ${word}` });
+    const line = page.locator('#folder-suggestion');
+    await expect(line).toContainText('Πρόταση: Φ.1.1');
+    await line.locator('.folder-suggestion-take').hover();
+    await expect(page.locator('.tooltip')).toContainText(`Από τον κανόνα «Κανόνας ${word}» του διαχειριστή`);
+    await evidence(page, 'fs04-form', { clip: await page.locator('fieldset', { has: page.locator('#f-fakelos') }).boundingBox() });
+  } finally {
+    await setSetting(page, 'folderSuggestMode', mode);
+    await page.goto('/folder-suggestions');
+    page.once('dialog', (d) => d.accept());
+    await page.locator('#rules-table tr', { hasText: `Κανόνας ${word}` }).locator('.rule-delete').click();
+    await expect(page.locator('#rules-table tr', { hasText: `Κανόνας ${word}` })).toHaveCount(0);
+  }
+});

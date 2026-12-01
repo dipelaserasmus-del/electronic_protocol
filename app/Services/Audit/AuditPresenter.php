@@ -41,6 +41,7 @@ final class AuditPresenter
         'assignment' => 'Ανάθεση',
         'folder' => 'Φάκελος',
         'folder_assignment' => 'Αυτόματη ανάθεση φακέλου',
+        'folder_suggest_rule' => 'Κανόνας προτεινόμενου φακέλου',   // FS04
         'user' => 'Χρήστης',
         'setting' => 'Ρύθμιση',
     ];
@@ -64,6 +65,7 @@ final class AuditPresenter
         'attachment' => ['name' => 'Όνομα αρχείου'],
         'folder' => ['fakelos' => 'Κωδικός φακέλου', 'keep' => 'Διατήρηση (έτη)'],
         'folder_assignment' => ['type' => 'Είδος (d: διεκπεραίωση, e: ενημέρωση)'],
+        'folder_suggest_rule' => ['name' => 'Όνομα κανόνα', 'folder' => 'Φάκελος', 'match' => 'Συνθήκες (all: όλες, any: μία)', 'conditions' => 'Συνθήκες', 'position' => 'Σειρά'],
         'assignment' => ['type' => 'Είδος (d: διεκπεραίωση, e: ενημέρωση)'],
     ];
 
@@ -89,6 +91,7 @@ final class AuditPresenter
             'attachment' => $c['name'] ?? $c['ada'] ?? ('#'.$e->entity_id),
             'setting' => self::settingLabel($c['key'] ?? ''),
             'folder', 'folder_assignment' => $c['folder'] ?? $c['into'] ?? ('#'.$e->entity_id),
+            'folder_suggest_rule' => ($c['name'] ?? ('#'.$e->entity_id)).(isset($c['folder']) ? ' → '.$c['folder'] : ''),
             'user' => $c['username'] ?? self::userName($e->entity_id) ?? $c['typed'] ?? '',
             default => $e->entity_id ? '#'.$e->entity_id : '',
         };
