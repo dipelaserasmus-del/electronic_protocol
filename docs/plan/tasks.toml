@@ -234,7 +234,7 @@ tasks = [
   { id = "A10", title = "Checks: Εκκρεμότητες only by the word in the subject (no folder: «Χωρίς φάκελο»)", phase = "Z", batch = 10, size = "S", deps = ["A09"], status = "done", pr = 194 },
   { id = "Z07", title = "e2e: the section drag test waits for the reset and drags again only a drop that did not land", phase = "Z", batch = 11, size = "S", deps = ["FS01"], status = "done", pr = 197 },
   { id = "Z08", title = "Test: the gap rows' order found by the number, not inside a December date", phase = "Z", batch = 11, size = "S", deps = ["Z07"], status = "done", pr = 200 },
-  { id = "Z09", title = "CI: the macOS dev.sh check optional (owner)", phase = "Z", batch = 11, size = "S", deps = ["Z08"], status = "done", pr = 0 },
+  { id = "Z09", title = "CI: the macOS dev.sh check optional (owner)", phase = "Z", batch = 11, size = "S", deps = ["Z08"], status = "done", pr = 201 },
   # owner, 2026-11-30: the user menu planned in a designer page (artifact); the preferences to ⚙ of each page
   { id = "R3l", title = "User menu reorganised (Φάκελοι και αρχεία, Κάδος there for all); preferences under ⚙ of each page, with tooltips", phase = "Z", batch = 10, size = "S", deps = ["A10"], status = "done", pr = 196 },
 

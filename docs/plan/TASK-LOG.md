@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-01 11:28 | Z09 | #PR | CI: the macOS `dev.sh` check optional for the rest of the development (owner): removed from the required checks; a cancelled Mac job is not re-run |
+| 2026-12-01 11:28 | Z09 | #201 | CI: the macOS `dev.sh` check optional for the rest of the development (owner): removed from the required checks; a cancelled Mac job is not re-run |
 | 2026-12-01 10:37 | D12 | #199 | real data: load also loads the stamp of local-data/stamp (stamp:import), after the glossary; task renamed «… + stamp» |
 | 2026-12-01 09:58 | Z08 | #200 | test `NumberGapsTest`: a protocol number found only where it starts; a December date (01/12/2026) holds «2/2026» and broke the order check on master |
 | 2026-11-30 13:52 | R3l | #196 | user menu as the owner planned it (Φάκελοι και αρχεία: Έντυπη Σφραγίδα, Εκκαθάριση, Κάδος for all; Πληροφορίες εφαρμογής…); Προτιμήσεις under ⚙ of each page (width everywhere, home on the list, e-mail look on the inbox), tooltips |
