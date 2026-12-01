@@ -4,7 +4,7 @@ Read this first when (re)starting work, after [`CLAUDE.md`](../../CLAUDE.md); th
 [`docs/agent/README.md`](../agent/README.md) (architecture, conventions, pitfalls, the guide of each area). Update this
 file in every task's PR: the current state, the open items, a row in the [task log](TASK-LOG.md).
 
-## Current state — 2026-12-01 10:37 (Batches 1–10 complete; Batch 11 «Προτεινόμενος φάκελος»: FS01–FS02 done, Z07 a test fix; R3l done (#196); Z08 a date-dependent test fixed (#200); D12 the stamp in real load (#199); times are Greek time)
+## Current state — 2026-12-01 12:00 (Batches 1–10 complete; Batch 11 «Προτεινόμενος φάκελος»: FS01–FS03 done, Z07 a test fix; R3l done (#196); Z08 a date-dependent test fixed (#200); D12 the stamp in real load (#199); times are Greek time)
 
 - **The plan is done.** The application is rebuilt (Livewire + Bootstrap 5 on Laravel 13, PHP 8.5, MySQL 8.4), the old
   code is gone, the security review is closed, the versions report is at the release
@@ -17,8 +17,9 @@ file in every task's PR: the current state, the open items, a row in the [task l
 - **Batch 11 (owner, 2026-11-30): Προτεινόμενος φάκελος** — a folder suggested when registering, from rules and
   from learning; plan and owner's decisions in [FOLDER-SUGGESTIONS.md](../FOLDER-SUGGESTIONS.md). FS01 (model +
   `folders:suggest-eval`, run by the owner on the real copy: defaults set from it) and FS02 (stored model, *Διαχείριση →
-  Προτεινόμενος φάκελος*, settings, learning on save) done; **next: FS03** (the suggestion under *Φάκελος* in the inbox
-  and the form, choices counted).
+  Προτεινόμενος φάκελος*, settings, learning on save) and FS03 (the suggestion under *Φάκελος* in the inbox and the
+  new protocol form, choices counted per day, acceptance on the page) done; **next: FS04** (the administrator's rules,
+  regular expressions, «Δοκιμή»).
 - **Follow-ups**: Z05 and Z06 did the small ones (owner, 2026-11-30); left:
   - the owner's real copy needs `./dev.sh real artisan migrate --force` (its log showed this week's tables missing);
   - optional upgrades, each the owner's call: Guzzle 8, Vite 8, Node 24/26, removing the PDF stamp's markpdf fallback,
@@ -27,6 +28,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-12-01 12:00 | FS03 | #PR | folder suggestions: one suggestion under Φάκελος in the inbox and the new protocol form (click selects, words in a tooltip, no percentage); choices counted per day; acceptance on the admin page |
 | 2026-12-01 10:37 | D12 | #199 | real data: load also loads the stamp (local-data/stamp) |
 | 2026-12-01 09:58 | Z08 | #200 | test: the gap rows' order no longer reads «2/2026» inside a December date (master red since 1 December) |
 | 2026-11-30 13:52 | R3l | #196 | user menu as the owner planned it in a designer page; Προτιμήσεις under ⚙ of each page, with tooltips |

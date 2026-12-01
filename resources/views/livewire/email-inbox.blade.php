@@ -256,6 +256,8 @@
                                             <li class="list-group-item text-body-secondary py-1" x-show="! items.length">Κανένας φάκελος δεν ταιριάζει.</li>
                                         </ul>
                                         @if ($err($uid, 'fakelos'))<div class="invalid-feedback">{{ $err($uid, 'fakelos') }}</div>@endif
+                                        <x-folder-suggestion :suggestion="$extra[$uid]['folder'] ?? null" :model="'forms.'.$uid.'.fakelos'"
+                                                             :current="$f['fakelos'] ?? ''" :id="'folder-suggestion-'.$uid" />
                                     </div>
                                     <div class="col-md-8">
                                         <label for="f-{{ $uid }}-thema" class="form-label small fw-semibold mb-1">Θέμα</label>

@@ -7,15 +7,15 @@
 
 | | |
 |---|---|
-| Tasks done | **180 / 182** `██████████████████████████████` 99% |
-| Effort done (PERT) | **73.2 / 74.3 h** `██████████████████████████████` 99% |
-| Remaining effort, one agent in sequence | **1.1 h ± 0.2** of agent working time (calendar time depends on plan usage limits and your reviews) |
-| Remaining critical path (if work could run in parallel) | 1.1 h ± 0.2 |
+| Tasks done | **181 / 182** `██████████████████████████████` 99% |
+| Effort done (PERT) | **73.7 / 74.3 h** `██████████████████████████████` 99% |
+| Remaining effort, one agent in sequence | **0.5 h ± 0.1** of agent working time (calendar time depends on plan usage limits and your reviews) |
+| Remaining critical path (if work could run in parallel) | 0.5 h ± 0.1 |
 | In progress | — |
-| Next task | **FS03** — Folder suggestions: one suggestion under Φάκελος in the inbox and the form; choices counted |
+| Next task | **FS04** — Folder suggestions: administrators' rules (if this then that, regular expressions), «Δοκιμή» |
 | On hold | — |
 
-**Critical path (remaining):** FS03 → FS04
+**Critical path (remaining):** FS04
 
 ## Batches
 
@@ -38,7 +38,7 @@
 | 9.6 | ✅R3h ✅R3i ✅R4d ✅R4c ✅R4e ✅R4f ✅R4g ✅R4h ✅R5p ✅N05 ✅R6e | 11/11 | `██████████` |
 | 9.7 | ✅F10 ✅N06 ✅R3j ✅R4i ✅R5q ✅R2m ✅R4j ✅R5r ✅R5s ✅R4k ✅R5t ✅R2n ✅R5u ✅R6f ✅R6g ✅R6h ✅R6i ✅R1l ✅R1m ✅R1n ✅R4l ✅R2o ✅R2p ✅R6j ✅R6k ✅R2q ✅R2r ✅R6l ✅R3k ✅R1o ✅R5v ✅R2s ✅R4m ✅R5w ✅V01 ✅V01b ✅R4n ✅R4o ✅R4p ✅R5y ✅R4q ✅R2t ✅R2u ✅R1q ✅R2v ✅R1p ✅R5x ✅R6m | 48/48 | `██████████` |
 | 10 | ✅A01 ✅A03 ✅A04 ✅A05 ✅A06 ✅X01 ✅X02 ✅Z01a ✅Z01b ✅Z01c ✅Z01d ✅Z01 ✅Z02 ✅Z03 ✅R2w ✅P01 ✅Z04 ✅K01 ✅Z05 ✅Z06 ✅V02 ✅A07 ✅A08 ✅A09 ✅A10 ✅R3l | 26/26 | `██████████` |
-| 11 | ✅Z07 ✅Z08 ✅FS01 ✅FS02 ⬜FS03 ⬜FS04 ✅D12 | 5/7 | `███████░░░` |
+| 11 | ✅Z07 ✅Z08 ✅FS01 ✅FS02 ✅FS03 ⬜FS04 ✅D12 | 6/7 | `█████████░` |
 
 ## Dependency network
 
@@ -472,9 +472,9 @@ flowchart LR
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,R3l,FS01,FS02,D12 done
-  class FS03,FS04 todo
-  class FS03,FS04 critical
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,R3l,FS01,FS02,FS03,D12 done
+  class FS04 todo
+  class FS04 critical
 ```
 
 ## Timeline (one agent, execution order)
@@ -683,7 +683,7 @@ gantt
   Z08 Test  the gap rows' order found by the number, not inside a December date :done, z08, 2026-11-15 07:41, 19m
   FS01 Folder suggestions  the learning model and folders suggest-eval (accuracy, timings on the real copy) :done, fs01, 2026-11-15 08:00, 19m
   FS02 Folder suggestions  stored model, folders learn (360 days / all / range) on request, settings, admin status :done, fs02, 2026-11-15 08:19, 33m
-  FS03 Folder suggestions  one suggestion under Φάκελος in the inbox and the form; choices counted :crit, fs03, 2026-11-15 08:52, 33m
+  FS03 Folder suggestions  one suggestion under Φάκελος in the inbox and the form; choices counted :done, fs03, 2026-11-15 08:52, 33m
   FS04 Folder suggestions  administrators' rules (if this then that, regular expressions), «Δοκιμή» :crit, fs04, 2026-11-15 09:25, 33m
   D12 Real data  load also loads the stamp of local-data/stamp (stamp import) :done, d12, 2026-11-15 09:58, 19m
 ```
@@ -872,7 +872,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z08** | Test: the gap rows' order found by the number, not inside a December date | Z07 | 0.3 | 0.1 | 7.0 | 7.3 | 11.1 | 11.5 | 4.1 | #200 |
 | ✅ | **FS01** | Folder suggestions: the learning model and folders:suggest-eval (accuracy, timings on the real copy) | A10 | 0.3 | 0.1 | 6.3 | 6.7 | 9.5 | 9.8 | 3.1 | #195 |
 | ✅ | **FS02** | Folder suggestions: stored model, folders:learn (360 days / all / range) on request, settings, admin status | FS01 | 0.5 | 0.1 | 6.7 | 7.2 | 9.8 | 10.4 | 3.1 | #198 |
-| ⬜ | **FS03** | Folder suggestions: one suggestion under Φάκελος in the inbox and the form; choices counted | FS02 | 0.5 | 0.1 | 7.2 | 7.8 | 10.4 | 10.9 | 3.1 |  |
+| ✅ | **FS03** | Folder suggestions: one suggestion under Φάκελος in the inbox and the form; choices counted | FS02 | 0.5 | 0.1 | 7.2 | 7.8 | 10.4 | 10.9 | 3.1 |  |
 | ⬜ | **FS04** | Folder suggestions: administrators' rules (if this then that, regular expressions), «Δοκιμή» | FS03 | 0.5 | 0.1 | 7.8 | 8.3 | 10.9 | 11.5 | 3.1 |  |
 | ✅ | **D12** | Real data: load also loads the stamp of local-data/stamp (stamp:import) | D10 | 0.3 | 0.1 | 6.5 | 6.8 | 11.1 | 11.5 | 4.7 | #199 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 11.1 | 11.5 | 11.1 | #169 |

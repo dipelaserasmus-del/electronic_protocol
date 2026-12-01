@@ -99,14 +99,20 @@ final class ProtocolWriter
 
         $data = $this->toColumns($record) + ['user_id' => $user->id, 'etos' => $etos];
         $replaced = false;
+        // FS03: the folder suggested while registering (the inbox or the form say which), counted in the save's own
+        // transaction: taken or another folder
+        $counted = function (Protocol $protocol) use ($input, $record): Protocol {
+            \App\Services\Folders\Suggestions\FolderSuggestion::count($input['folder_suggested'] ?? null, $record['fakelos'] ?? null);
+            return $protocol;
+        };
         try {
             if ($chosen === null) {
-                $protocol = $this->numbering->create($etos, null, fn (int $num) => $this->insert($data + ['protocolnum' => $num], $assignments));
+                $protocol = $this->numbering->create($etos, null, fn (int $num) => $counted($this->insert($data + ['protocolnum' => $num], $assignments)));
             } else {
-                $protocol = $this->numbering->locked(function () use ($etos, $chosen, $data, $assignments, $v, &$replaced) {
+                $protocol = $this->numbering->locked(function () use ($etos, $chosen, $data, $assignments, $v, &$replaced, $counted) {
                     $holder = Protocol::where('etos', $etos)->where('protocolnum', $chosen)->lockForUpdate()->first();
                     if (! $holder) {
-                        return $this->insert($data + ['protocolnum' => $chosen], $assignments);
+                        return $counted($this->insert($data + ['protocolnum' => $chosen], $assignments));
                     }
                     $this->assertReplaceable($holder, $v['replace_placeholder']);
                     // the placeholder becomes the new protocol: same row, number and year; everything else replaced
@@ -115,7 +121,7 @@ final class ProtocolWriter
                     $holder->created_at = Carbon::now();
                     $holder->save();
                     $replaced = true;
-                    return $holder;
+                    return $counted($holder);
                 });
             }
         } catch (ProtocolNumberTaken|\Illuminate\Database\UniqueConstraintViolationException) {
