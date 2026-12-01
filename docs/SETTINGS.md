@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-11-30 14:05 (FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-12-01 11:28 (W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -33,6 +33,15 @@ Roles: **Διαχειριστής** (administrator), **Αναθέτων** (assig
   application's blue.
 - **Does:** colours the top bar of every page of the new layout, for everyone. Not the login page.
 - **Limits:** a name the browser does not know (e.g. `abcd`) passes the check but shows the default blue.
+
+### Λογότυπο και banner της υπηρεσίας — `showLogo`
+- **Values:** on / off. Never stored (fresh installation, and every existing installation until an administrator
+  saves it off): **on** (W01, owner 2026-12-01: optional, on by default). `SettingsCatalog` gives it `'default' => '1'`
+  so the page shows the switch on; `App\Support\Branding::showLogo()` reads it the same way.
+- **Does:** on: the logo at the top left of every page of the new layout (before the application's name) and the
+  banner above the sign-in form on the first page. Off: neither; the first page shows the application's name and
+  the institution instead of the banner. The pictures themselves: [BRANDING.md](BRANDING.md).
+- **Who:** everyone, from the next page on.
 
 ## Πρωτόκολλο → Αρίθμηση και έλεγχοι
 

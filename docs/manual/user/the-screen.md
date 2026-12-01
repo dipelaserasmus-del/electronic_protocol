@@ -9,8 +9,8 @@ notepad, the messages and the date fields.
 
 The blue bar at the top stays in view while you scroll. From left to right:
 
-- **The name of the application**, with the name of your school or office under it. Press it to go to your home
-  page.
+- **The logo of your office** (if the administrator has not turned it off) and **the name of the application**,
+  with the name of your school or office under it. Press them to go to your home page.
 - ***Νέο***: opens an empty form for a new protocol. See [Register a protocol](register-a-protocol.md). Readers do
   not have it.
 - ***Λίστα***: press the word to go to your home page (usually the list of protocols). Press the small arrow ▾ next
