@@ -24,7 +24,7 @@ They are described in the [system operator's manual](../sysops/index.md).
 
 1. Click your name at the top right of any page. The user menu opens.
 2. The menu has three groups:
-   - *Διαχείριση*: *Ρυθμίσεις*, *Χρήστες*, *Backup*, *Αρχεία καταγραφής* and *Ιστορικό ενεργειών*.
+   - *Διαχείριση*: *Ρυθμίσεις*, *Χρήστες*, *Backup*, *Αρχεία καταγραφής*, *Ιστορικό ενεργειών* and *Λογότυπο και banner*.
    - *Φάκελοι και αρχεία*: *Φάκελοι και διατήρηση*, *Προτεινόμενος φάκελος*, *Έλεγχοι πρωτοκόλλου*, *Έντυπη Σφραγίδα*,
      *Εκκαθάριση* and *Κάδος*.
    - *Εκτύπωση*: *Εκτύπωση πρωτοκόλλου* and *Εκτύπωση συνημμένων* (see the user manual).
@@ -50,6 +50,7 @@ but they cannot change it.
 11. [Inbox and e-mail](inbox-and-mail.md): the mail account of the Inbox, who registers e-mails, receipts and
     notifications.
 12. [Suggested folder](folder-suggestions.md): learn from the registered protocols which folder to suggest.
+13. [Logo and banner](branding.md): your office's logo on every page and its banner on the first page.
 
 ## The first days after installation
 

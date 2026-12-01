@@ -90,6 +90,7 @@ final class Navigation
                 ['label' => 'Backup', 'icon' => 'database-down', 'url' => url('/backups')],
                 ['label' => 'Αρχεία καταγραφής', 'icon' => 'terminal', 'url' => url('/logs')],   // R6e
                 ['label' => 'Ιστορικό ενεργειών', 'icon' => 'clock-history', 'url' => url('/history')],   // X02
+                ['label' => 'Λογότυπο και banner', 'icon' => 'image', 'url' => url('/branding')],   // W03
             ];
         }
 

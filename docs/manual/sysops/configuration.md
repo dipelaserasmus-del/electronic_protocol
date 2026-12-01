@@ -111,6 +111,10 @@ The column *Production* says what to do on the office server: **set** = you must
 | `IMAP_TIMEOUT` | `30` | check | Seconds the mail server is given to connect and for each reply. Raise it a little (for example `60`) if the server is often slow. Keep it well below 180 seconds (see [Troubleshooting](troubleshooting.md#error-502-or-504)). |
 
 The mail folders the application uses on the server are fixed: `INBOX`, `INBOX.inProtocol` and `INBOX.beenRead`.
+The application creates the last two the first time it moves an e-mail there. It does not subscribe to them. On the
+mail server of the Πανελλήνιο Σχολικό Δίκτυο (sch.gr) they are created unsubscribed, so webmail and mail programs do
+not show them until someone subscribes to them (see
+[Troubleshooting](troubleshooting.md), *Εισερχόμενα is empty or slow*).
 
 ## Keys for development only
 

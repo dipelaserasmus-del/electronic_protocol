@@ -166,6 +166,10 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
   `Inbox::SUMMARY_VERSION`.
 - **Moving e-mails:** use `MessageMover::move()` (re-selects the source; webklex's `Message::move()` expunged in the
   wrong, read-only folder, B07). Folder paths may use `.` or `/` as delimiter.
+- **Created, not subscribed.** `MessageMover::ensureFolder()` creates `inProtocol` / `beenRead` on first use, without
+  an IMAP SUBSCRIBE. On the sch.gr (Πανελλήνιο Σχολικό Δίκτυο) mail server, which most schools use, the folders then
+  exist but do not show in webmail or Thunderbird until the user subscribes (owner, 2026-12-01). The manuals say
+  so (admin *Inbox and mail*, sysops *Configuration* and *Troubleshooting*); if the app ever subscribes itself, update them.
 - **Attachments of any type and size** (20 MB+, no name, TNEF, `application/octet-stream`): never execute or trust the
   type for inline display; sizes are read from streams; names are cleaned when stored (`FileNames`, F08).
 - **The HTML view's CSP** is the only thing between a sender's HTML and the application's origin: do not add
