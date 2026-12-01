@@ -1,6 +1,6 @@
 # Task log and the history of the state
 
-Last update: 2026-12-01 16:10 (R1r; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
+Last update: 2026-12-01 16:10 (R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
 
 What was done, newest first: the task log (one row per merged PR), then the notes on the state written after each task
 and batch, as they were at the time. For the current state read [HANDOFF.md](HANDOFF.md); for the «why» of a task
@@ -10,6 +10,7 @@ its report `docs/reports/<ID>.md`.
 | Date | Task | PR | Notes |
 |---|---|---|---|
 | 2026-12-01 16:10 | R1r | #PRNUM | new protocol form: a .eml chosen or dropped fills empty fields as the inbox does (EmailUpload), its attachments become new files, the e-mail's date goes with the save; receipt to the sender only on a click |
+| 2026-12-01 14:54 | FS04 | #209 | folder suggestions: the administrator's rules (`folder_suggest_rules`, `SuggestRules`): conditions on subject / sender address / sender name / file name, contains / starts / equals (folded) or a regular expression (checked when saved, PCRE limits); all or any; in order before learning in both modes; on/off, order, «Δοκιμή» on the last 500 protocols; action history `folder_suggest_rule` |
 | 2026-12-01 13:58 | W03 | #208 | Διαχείριση → Λογότυπο και banner (administrators): the pictures needed (logo square ≥144, best 512; banner 3:1–8:1, ≥1200 wide, best 2000 × 400; PNG/JPG/WEBP ≤5 MB); upload checked by content, preview, WebP files made in storage/app/brand, served publicly by /brand/{file} with ?v=; restore per picture; audit log |
 | 2026-12-01 13:15 | W02 | #205 | /about open to every visitor (link on the first page, «← Είσοδος» back); `manual:build` makes the HTML manual (public/manual), not run until the owner says; the manual link «σύντομα» until built |
 | 2026-12-01 13:00 | FS03 | #203 | folder suggestions: one suggestion under Φάκελος in the inbox and the new protocol form (click selects, words in a tooltip, no percentage); shown / taken / other counted per day in the save's transaction (`folder_suggest_days`); acceptance on the admin page |

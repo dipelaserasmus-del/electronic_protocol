@@ -24,18 +24,35 @@ final class FolderSuggestion
     /**
      * The folder suggested for a protocol with this subject, sender (Αρχή έκδοσης) and attachments' names, or null.
      *
+     * FS04: an administrator's rule first (SuggestRules: «Μόνο από κανόνες» and «Από κανόνες και από εκμάθηση»), then
+     * learning (only the latter); a rule's folder no longer in the list: the next rule.
+     *
      * @param list<string> $fileNames
-     * @return array{fakelos: string, describe: string, because: string}|null
+     * @return array{fakelos: string, describe: string, because: string, rule: ?string}|null rule: the rule's name, or null
+     *         for a learned suggestion (`because` then lists its words)
      */
     public static function for(?string $subject, ?string $sender, array $fileNames = []): ?array
     {
+        $mode = FolderSuggester::mode();
+        if ($mode === '') {
+            return null;
+        }
+        $texts = SuggestRules::texts($subject, $sender, $fileNames);
+        foreach (SuggestRules::matching($texts) as $rule) {
+            if ($folder = self::folders()[FolderCode::key($rule->folder)] ?? null) {
+                return ['fakelos' => $folder[0], 'describe' => $folder[1], 'because' => '', 'rule' => $rule->name];
+            }
+        }
+        if ($mode !== 'learn') {
+            return null;
+        }
         $s = FolderSuggester::suggest(Features::of($subject, $sender, $fileNames));
         $folder = $s === null ? null : (self::folders()[$s['folder']] ?? null);   // a folder no longer in the list: none
         if ($folder === null) {
             return null;
         }
 
-        return ['fakelos' => $folder[0], 'describe' => $folder[1], 'because' => self::because($s['because'], $subject, $sender, $fileNames)];
+        return ['fakelos' => $folder[0], 'describe' => $folder[1], 'because' => self::because($s['because'], $subject, $sender, $fileNames), 'rule' => null];
     }
 
     /** Is the chosen folder the suggested one (the same code, as FolderCode compares codes)? */

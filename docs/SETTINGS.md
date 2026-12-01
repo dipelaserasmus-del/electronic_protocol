@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-12-01 11:28 (W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-12-01 14:16 (FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -159,9 +159,10 @@ administrator runs the learning: [FOLDER-SUGGESTIONS.md](FOLDER-SUGGESTIONS.md).
 ### Προτεινόμενος φάκελος κατά την καταχώριση — `folderSuggestMode`
 - **Values:** empty (*Ανενεργό*, fresh installation), `rules` (*Μόνο από κανόνες*), `learn` (*Από κανόνες και από
   εκμάθηση*).
-- **Does:** with `learn`, a folder learned from the protocols is suggested (FS03 shows it under *Φάκελος* in the inbox
-  and the form; FS04 adds the rules, which come first). Learning itself runs only from *Φάκελοι → Προτεινόμενος
-  φάκελος* or `php artisan folders:learn`, whatever this says.
+- **Does:** a folder is suggested under *Φάκελος* in the inbox and the new protocol form (FS03): with `rules`, only
+  from the administrator's rules (*Προτεινόμενος φάκελος → Κανόνες*, FS04); with `learn`, from the rules first, then
+  from what was learned from the protocols. Learning itself runs only from *Φάκελοι → Προτεινόμενος φάκελος* or
+  `php artisan folders:learn`, whatever this says.
 - **Who:** everyone who registers, from the next page on.
 
 ### Ελάχιστη βεβαιότητα της εκμάθησης (%) — `folderSuggestMinConfidence`

@@ -1,6 +1,6 @@
 # Ιστορικό ενεργειών (audit log)
 
-Last update: 2026-11-30 14:05 (FS02: folders_learned; X02: the page; X01: recording)
+Last update: 2026-12-01 14:16 (FS04: folder_suggest_rule; FS02: folders_learned; X02: the page; X01: recording)
 
 The application writes down **who did what and when**: every protocol, attachment, assignment, folder, user and
 setting created, changed or deleted, every sign-in, download and e-mail registration. Nothing in the log can be changed
@@ -62,7 +62,7 @@ does on its own, like the trash's daily clean-up, is recorded **without a user**
 | Writing entries, the system mode, the retention | `app/Services/Audit/AuditLog.php` (`record()`, `protocol()`, `asSystem()`, `purgeExpired()`) |
 | Changes of a model, by themselves | `app/Models/Concerns/Audited.php`, used by `Protocol`, `Attachment`, `ProtocolAssignment`, `FolderAssignment`, `Keepvalue`, `User`, `Config` |
 | Sign-ins | `app/Listeners/AuditAuthEvents.php`, registered in `AppServiceProvider` |
-| Written by hand | `Attachments\Trash::trash()` (saved quietly), `Protocols\ProtocolTrash` (trash, restore, purge: queries), `ProtocolController::download()`, `Mail\EmailRegistration::register()`, `Folders\FolderMerge::apply()` (a query for all protocols), `Folders\Suggestions\FolderSuggester::learn()` (`folders_learned`), `StampPlaceController::update()` (a file's stamp place, saved quietly: no re-hashing) |
+| Written by hand | `Attachments\Trash::trash()` (saved quietly), `Protocols\ProtocolTrash` (trash, restore, purge: queries), `ProtocolController::download()`, `Mail\EmailRegistration::register()`, `Folders\FolderMerge::apply()` (a query for all protocols), `Folders\Suggestions\FolderSuggester::learn()` (`folders_learned`), `Livewire\FolderSuggestions` (FS04: the rules, kind `folder_suggest_rule`: created / updated / deleted with every field (conditions in words), a move with each rule's old and new place), `StampPlaceController::update()` (a file's stamp place, saved quietly: no re-hashing) |
 | Retention | `config('app.audit_keep_days')` ← `AUDIT_KEEP_DAYS`; daily in `PurgeTrashDaily` (with the trash) and `php artisan audit:purge` (scheduled in `routes/console.php`) |
 | Page (X02): filters, pages, CSV; administrators (`AuditHistory::allowed`) | `app/Livewire/AuditHistory.php`, `resources/views/livewire/audit-history.blade.php`, route `/history`, menu in `Navigation::manage()`, the form's `data-action="history"` pill |
 | An entry in Greek (actions, what it is about, field labels per kind, names for ids, dates) | `app/Services/Audit/AuditPresenter.php` |

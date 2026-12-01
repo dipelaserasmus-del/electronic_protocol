@@ -243,7 +243,7 @@ tasks = [
   { id = "FS01", title = "Folder suggestions: the learning model and folders:suggest-eval (accuracy, timings on the real copy)", phase = "E", batch = 11, size = "S", deps = ["A10"], status = "done", pr = 195 },
   { id = "FS02", title = "Folder suggestions: stored model, folders:learn (360 days / all / range) on request, settings, admin status", phase = "E", batch = 11, size = "M", deps = ["FS01"], status = "done", pr = 198 },
   { id = "FS03", title = "Folder suggestions: one suggestion under Φάκελος in the inbox and the form; choices counted", phase = "E", batch = 11, size = "M", deps = ["FS02"], status = "done", pr = 203 },
-  { id = "FS04", title = "Folder suggestions: administrators' rules (if this then that, regular expressions), «Δοκιμή»", phase = "E", batch = 11, size = "M", deps = ["FS03"], status = "todo" },
+  { id = "FS04", title = "Folder suggestions: administrators' rules (if this then that, regular expressions), «Δοκιμή»", phase = "E", batch = 11, size = "M", deps = ["FS03"], status = "done", pr = 209 },
   { id = "D12", title = "Real data: load also loads the stamp of local-data/stamp (stamp:import)", phase = "D", batch = 11, size = "S", deps = ["D10"], status = "done", pr = 199 },
   # owner, 2026-12-01: the first page and the sign-in form in one (banner over the form); the office's logo top left, optional
   # owner, 2026-12-01: users should see that the stamp comes once the e-mail has a protocol number
