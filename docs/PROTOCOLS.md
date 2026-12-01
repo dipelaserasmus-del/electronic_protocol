@@ -114,7 +114,9 @@ and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail c
   e-mail's date (`emailDate`, locked) goes with the save as `email_date` only while the `.eml` is still among the new
   files: Τόπος έκδοσης is then not asked for and the receipt says when the e-mail was sent, as in the inbox. The
   receipt address is never filled in by itself (a receipt is sent on save): a button offers the sender. In a saved
-  protocol a `.eml` is only attached. A file named `.eml` that is not an e-mail is attached with a note
+  protocol a `.eml` is only attached. One e-mail fills the form (`emailSource`): another `.eml` while it is among the
+  new files is only attached, so two e-mails' date and receipt address never mix; removing it drops its date and
+  address (the fields stay). A file named `.eml` that is not an e-mail is attached with a note
   (`tests/Feature/EmailUploadFormTest.php`; e2e `email-upload.spec.js`).
 
 - **One write path.** Every protocol save, from the form, the inbox and the tests (`FeatureTestCase::saveProtocol()`),

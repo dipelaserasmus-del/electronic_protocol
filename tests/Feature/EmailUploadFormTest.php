@@ -97,6 +97,32 @@ class EmailUploadFormTest extends FeatureTestCase
         $form->assertDontSee('Στον αποστολέα του email');
     }
 
+    /** review of R1r: two e-mails never mix: the date and the receipt address are those of the e-mail that filled the form */
+    public function test_a_second_eml_is_only_attached_while_the_first_fills_the_form(): void
+    {
+        Mail::fake();
+        $form = Livewire::actingAs($this->writer())->test(ProtocolForm::class)
+            ->set('picked', [$this->eml('04-multiple-attachments.eml', 'πρώτο.eml'), $this->eml('11-outlook-winmail-dat.eml', 'δεύτερο.eml')]);
+
+        $this->assertSame('Αποστολή στοιχείων — πίνακες και σαρωμένο έγγραφο', $form->get('form.thema'));
+        $this->assertSame('kepa@example.test', $form->get('emailReplyTo'));
+        $this->assertSame('02/11/2026 12:15:00', $form->get('emailDate'));
+        $this->assertSame(['πρώτο.eml', 'Πίνακας Α.pdf', 'σάρωση_001.png', 'κατάσταση.csv', 'δεύτερο.eml'], $this->uploads($form));
+        $form->assertSee('επισυνάφθηκε χωρίς να αλλάξει η φόρμα');
+
+        // the first removed: its date and address go with it; the second, dropped again, fills only what is empty
+        $form->call('removeUpload', 0);
+        $this->assertNull($form->get('emailDate'));
+        $form->assertDontSee('Στον αποστολέα του email');
+        $form->set('picked', [$this->eml('11-outlook-winmail-dat.eml', 'τρίτο.eml')]);
+        $this->assertSame('outlook@example.test', $form->get('emailReplyTo'));
+        $this->assertSame('Αποστολή στοιχείων — πίνακες και σαρωμένο έγγραφο', $form->get('form.thema'), 'typed / filled fields stay');
+
+        // removing another file leaves the e-mail that filled the form in place
+        $form->call('removeUpload', 0);
+        $this->assertSame('outlook@example.test', $form->get('emailReplyTo'));
+    }
+
     public function test_winmail_files_are_added_instead_of_it(): void
     {
         $form = Livewire::actingAs($this->writer())->test(ProtocolForm::class)

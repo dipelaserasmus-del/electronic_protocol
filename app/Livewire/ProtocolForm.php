@@ -83,6 +83,9 @@ class ProtocolForm extends Component
     public string $emailReplyTo = '';
     #[Locked]
     public string $emailNotice = '';
+    /** review of R1r: the new file (its temporary name) whose e-mail filled the form in; date and reply address are its own */
+    #[Locked]
+    public string $emailSource = '';
 
     public function mount(?Protocol $protocol = null, bool $copy = false, ?int $prefillNum = null): void
     {
@@ -207,7 +210,7 @@ class ProtocolForm extends Component
             $input['thema'] = $guess;
         }
         // R1r: filled in from an e-mail file still among the new files: its date, as when registering from the inbox
-        if (! $this->protocolId && $this->emailDate !== null && $this->hasEmailUpload()) {
+        if (! $this->protocolId && $this->emailDate !== null && $this->emailSourceIndex() !== null) {
             $input['email_date'] = $this->emailDate;
         }
         // FS03: the folder suggested for it (as shown under «Φάκελος»), counted with the save
@@ -304,8 +307,15 @@ class ProtocolForm extends Component
             $this->uploads[] = $file;
             $this->uploadAdas[] = '';
             // R1r: an e-mail file in a new protocol fills the form in, and its attachments become new files
+            // review of R1r: one e-mail fills the form; another .eml while it is there is only attached (no mixing of two
+            // e-mails' fields, date or receipt address)
             if (! $this->protocolId && \App\Services\Mail\EmailUpload::is($file)) {
-                $refused = [...$refused, ...$this->fillFromEmail($file)];
+                if ($this->emailSourceIndex() === null) {
+                    $refused = [...$refused, ...$this->fillFromEmail($file)];
+                } else {
+                    $this->emailNotice = "Η φόρμα έχει ήδη συμπληρωθεί από άλλο email: το «{$file->getClientOriginalName()}» "
+                        .'επισυνάφθηκε χωρίς να αλλάξει η φόρμα. Για να συμπληρωθεί από αυτό, αφαιρέστε πρώτα το προηγούμενο.';
+                }
             }
         }
         $this->picked = [];
@@ -336,6 +346,7 @@ class ProtocolForm extends Component
                 $filled[] = self::LABELS[$field];
             }
         }
+        $this->emailSource = $file->getFilename();
         $this->emailDate = $mail['email_date'];
         $this->emailReplyTo = $mail['reply_to'];
 
@@ -361,15 +372,18 @@ class ProtocolForm extends Component
         return $refused;
     }
 
-    /** R1r: an e-mail file is still among the new files (its date goes with the save only then) */
-    private function hasEmailUpload(): bool
+    /** R1r: where the e-mail that filled the form is among the new files (its date goes with the save only then), or null */
+    private function emailSourceIndex(): ?int
     {
-        foreach ((array) $this->uploads as $file) {
-            if (\App\Services\Mail\EmailUpload::is($file)) {
-                return true;
+        if ($this->emailSource === '') {
+            return null;
+        }
+        foreach (array_values((array) $this->uploads) as $i => $file) {
+            if ($file->getFilename() === $this->emailSource) {
+                return $i;
             }
         }
-        return false;
+        return null;
     }
 
     /** R1r: the receipt goes to the e-mail's sender only when the user asks (a click), never by itself */
@@ -380,6 +394,11 @@ class ProtocolForm extends Component
 
     public function removeUpload(int $index): void
     {
+        // review of R1r: the e-mail that filled the form removed: its date and reply address go with it (the fields stay)
+        if ($this->emailSourceIndex() === $index) {
+            $this->emailSource = $this->emailReplyTo = $this->emailNotice = '';
+            $this->emailDate = null;
+        }
         $uploads = array_values((array) $this->uploads);
         $adas = array_values($this->uploadAdas);
         unset($uploads[$index], $adas[$index]);
