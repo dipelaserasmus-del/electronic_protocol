@@ -87,6 +87,10 @@ Receipts, assignment notices and password-reset e-mails use `MAIL_…` in `.env`
    `IMAP_VALIDATE_CERT=false`.
 5. Only e-mails of the last days are shown (*Ρυθμίσεις → Εισερχόμενα*). E-mails already registered or marked as
    read are moved to the mail folders `INBOX.inProtocol` and `INBOX.beenRead`, so they leave the inbox.
+6. The folders `inProtocol` and `beenRead` **do not show** in webmail or a mail program. On the Πανελλήνιο Σχολικό
+   Δίκτυο (sch.gr) mail server the application creates them, but nobody is subscribed to them, and mail programs list
+   only subscribed folders. The e-mails are there. Subscribe to both folders (under *Εισερχόμενα*) in webmail's folder
+   settings, or in Thunderbird with right-click on the account → *Subscribe…*.
 
 ## Uploads are refused
 
