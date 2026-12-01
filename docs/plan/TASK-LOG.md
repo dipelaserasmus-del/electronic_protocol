@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-01 09:58 | Z08 | #PR | test `NumberGapsTest`: a protocol number found only where it starts; a December date (01/12/2026) holds «2/2026» and broke the order check on master |
+| 2026-12-01 09:58 | Z08 | #200 | test `NumberGapsTest`: a protocol number found only where it starts; a December date (01/12/2026) holds «2/2026» and broke the order check on master |
 | 2026-11-30 13:52 | R3l | #196 | user menu as the owner planned it (Φάκελοι και αρχεία: Έντυπη Σφραγίδα, Εκκαθάριση, Κάδος for all; Πληροφορίες εφαρμογής…); Προτιμήσεις under ⚙ of each page (width everywhere, home on the list, e-mail look on the inbox), tooltips |
 | 2026-11-30 14:05 | FS02 | #198 | folder suggestions: stored model, «Εκμάθηση τώρα» (360 days / all / range), settings, learning on save (off), admin page |
 | 2026-11-30 13:54 | Z07 | #197 | e2e: the form's section drag test waits for the reset's answer and drags again only when a drop did not land (a 60 s time-out in a local full run) |

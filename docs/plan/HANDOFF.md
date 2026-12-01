@@ -27,7 +27,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-01 09:58 | Z08 | #PR | test: the gap rows' order no longer reads «2/2026» inside a December date (master red since 1 December) |
+| 2026-12-01 09:58 | Z08 | #200 | test: the gap rows' order no longer reads «2/2026» inside a December date (master red since 1 December) |
 | 2026-11-30 13:52 | R3l | #196 | user menu as the owner planned it in a designer page; Προτιμήσεις under ⚙ of each page, with tooltips |
 | 2026-11-30 14:05 | FS02 | #198 | folder suggestions: stored model, «Εκμάθηση τώρα», settings, learning on save (off), admin page |
 | 2026-11-30 13:54 | Z07 | #197 | e2e: the form's section drag test waits for the reset's answer and drags again only when a drop did not land (a 60 s time-out in a local full run) |
