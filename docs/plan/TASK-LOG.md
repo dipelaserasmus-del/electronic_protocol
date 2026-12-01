@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-01 13:58 | W03 | #PR | Διαχείριση → Λογότυπο και banner (administrators): the pictures needed (logo square ≥144, best 512; banner 3:1–8:1, ≥1200 wide, best 2000 × 400; PNG/JPG/WEBP ≤5 MB); upload checked by content, preview, WebP files made in storage/app/brand, served publicly by /brand/{file} with ?v=; restore per picture; audit log |
+| 2026-12-01 13:58 | W03 | #208 | Διαχείριση → Λογότυπο και banner (administrators): the pictures needed (logo square ≥144, best 512; banner 3:1–8:1, ≥1200 wide, best 2000 × 400; PNG/JPG/WEBP ≤5 MB); upload checked by content, preview, WebP files made in storage/app/brand, served publicly by /brand/{file} with ?v=; restore per picture; audit log |
 | 2026-12-01 13:15 | W02 | #205 | /about open to every visitor (link on the first page, «← Είσοδος» back); `manual:build` makes the HTML manual (public/manual), not run until the owner says; the manual link «σύντομα» until built |
 | 2026-12-01 13:00 | FS03 | #203 | folder suggestions: one suggestion under Φάκελος in the inbox and the new protocol form (click selects, words in a tooltip, no percentage); shown / taken / other counted per day in the save's transaction (`folder_suggest_days`); acceptance on the admin page |
 | 2026-12-01 12:30 | R5z | #204 | inbox: «Με σφραγίδα» greyed out (disabled, tooltip) in the preview of an e-mail's attachment that takes the stamp, before registering; the real switch after (R5t) |

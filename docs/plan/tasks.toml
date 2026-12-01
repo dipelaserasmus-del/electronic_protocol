@@ -251,7 +251,7 @@ tasks = [
   { id = "W01", title = "First page = sign-in form under the banner, room for about/manual; optional logo top left on every page", phase = "E", batch = 11, size = "S", deps = ["D12"], status = "done", pr = 202 },
   { id = "W02", title = "Πληροφορίες open to every visitor; manual:build (HTML manual), not run until the owner says", phase = "E", batch = 11, size = "S", deps = ["W01"], status = "done", pr = 205 },
   # owner, 2026-12-01 (step 136 ok): what pictures the administrator needs, and a page to upload their own
-  { id = "W03", title = "Διαχείριση → Λογότυπο και banner: what pictures are needed; the administrator uploads their own (WebP made on the server), restore", phase = "E", batch = 11, size = "M", deps = ["W01"], status = "done", pr = 0 },
+  { id = "W03", title = "Διαχείριση → Λογότυπο και banner: what pictures are needed; the administrator uploads their own (WebP made on the server), restore", phase = "E", batch = 11, size = "M", deps = ["W01"], status = "done", pr = 208 },
 ]
 
 [sizes]
