@@ -37,6 +37,18 @@
                         <strong>καμία ακόμη</strong>: πατήστε «Εκμάθηση τώρα».
                     @endif
                 </li>
+                {{-- FS03: counted when a new protocol is saved with a suggestion shown --}}
+                <li id="suggest-acceptance">Αποδοχή:
+                    @if ($ever['shown'] === 0)
+                        <strong>καμία πρόταση ακόμη</strong> σε καταχώριση.
+                    @else
+                        @foreach (['τελευταίες '.\App\Livewire\FolderSuggestions::RECENT_DAYS.' ημέρες' => $recent, 'συνολικά' => $ever] as $when => $a)
+                            {{ $when }}: <strong>{{ $a['shown'] ? round(100 * $a['taken'] / $a['shown']) : 0 }}%</strong>
+                            ({{ number_format($a['taken'], 0, ',', '.') }} από {{ number_format($a['shown'], 0, ',', '.') }} καταχωρίσεις με πρόταση πήραν τον
+                            προτεινόμενο φάκελο, {{ number_format($a['other'], 0, ',', '.') }} άλλον)@if (! $loop->last) ·@endif
+                        @endforeach
+                    @endif
+                </li>
             </ul>
             @if ($mode !== 'learn')
                 <p class="small text-body-secondary mb-0">Η εκμάθηση γίνεται και με τις προτάσεις κλειστές· οι προτάσεις της εμφανίζονται όταν

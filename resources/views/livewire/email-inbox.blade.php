@@ -256,11 +256,14 @@
                                             <li class="list-group-item text-body-secondary py-1" x-show="! items.length">Κανένας φάκελος δεν ταιριάζει.</li>
                                         </ul>
                                         @if ($err($uid, 'fakelos'))<div class="invalid-feedback">{{ $err($uid, 'fakelos') }}</div>@endif
+                                        <x-folder-suggestion :suggestion="$extra[$uid]['folder'] ?? null" :model="'forms.'.$uid.'.fakelos'"
+                                                             :current="$f['fakelos'] ?? ''" :id="'folder-suggestion-'.$uid" />
                                     </div>
                                     <div class="col-md-8">
                                         <label for="f-{{ $uid }}-thema" class="form-label small fw-semibold mb-1">Θέμα</label>
-                                        {{-- R5d: an e-mail without a subject: its attachment's name is offered (a click puts it in the field) --}}
-                                        <textarea id="f-{{ $uid }}-thema" rows="1" class="form-control @if ($err($uid, 'thema')) is-invalid @endif" wire:model="forms.{{ $uid }}.thema"
+                                        {{-- R5d: an e-mail without a subject: its attachment's name is offered (a click puts it in the field).
+                                             FS03 (Codex review on #203): sent when left, so the suggested folder follows it (as Αρχή έκδοσης) --}}
+                                        <textarea id="f-{{ $uid }}-thema" rows="1" class="form-control @if ($err($uid, 'thema')) is-invalid @endif" wire:model.live.blur="forms.{{ $uid }}.thema"
                                                   @if ($x['subjectGuess']) placeholder="{{ $x['subjectGuess'] }}" data-fill-placeholder
                                                   @elseif (($m['subject'] ?? '') === '') placeholder="Το email δεν έχει θέμα: γράψτε το θέμα" @endif>{{ $f['thema'] ?? '' }}</textarea>
                                         @if ($err($uid, 'thema'))<div class="invalid-feedback">{{ $err($uid, 'thema') }}</div>@endif
@@ -303,7 +306,7 @@
                                                 <div class="col-md-6">
                                                     <label for="f-{{ $uid }}-in_arxi_ekdosis" class="form-label small fw-semibold mb-1">Αρχή έκδοσης</label>
                                                     <input id="f-{{ $uid }}-in_arxi_ekdosis" class="form-control @if ($err($uid, 'in_arxi_ekdosis')) is-invalid @endif" autocomplete="off" list="suggest-in_arxi_ekdosis"
-                                                           wire:model="forms.{{ $uid }}.in_arxi_ekdosis" value="{{ $f['in_arxi_ekdosis'] ?? '' }}">
+                                                           wire:model.live.blur="forms.{{ $uid }}.in_arxi_ekdosis" value="{{ $f['in_arxi_ekdosis'] ?? '' }}">
                                                     @if ($err($uid, 'in_arxi_ekdosis'))<div class="invalid-feedback">{{ $err($uid, 'in_arxi_ekdosis') }}</div>@endif
                                                 </div>
                                                 <div class="col-md-5">

@@ -17,6 +17,9 @@ use Livewire\Component;
  */
 class FolderSuggestions extends Component
 {
+    /** FS03: the acceptance of the last days, on the page */
+    public const RECENT_DAYS = 30;
+
     /** 'days' (the last 360 days), 'all', 'range' */
     public string $period = 'days';
 
@@ -86,6 +89,9 @@ class FolderSuggestions extends Component
             'minConfidence' => FolderSuggester::minConfidence(),
             'onSave' => FolderSuggester::learnsOnSave(),
             'learned' => FolderSuggester::learned(),
+            // FS03: how often the suggestion was taken
+            'recent' => \App\Services\Folders\Suggestions\FolderSuggestion::acceptance(self::RECENT_DAYS),
+            'ever' => \App\Services\Folders\Suggestions\FolderSuggestion::acceptance(),
         ]);
     }
 }

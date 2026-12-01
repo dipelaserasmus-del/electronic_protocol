@@ -52,7 +52,9 @@ The form is already filled in from the e-mail:
 
 Steps:
 
-1. Choose a *Φάκελος*. **It is required**: without it the e-mail is not registered.
+1. Choose a *Φάκελος*. **It is required**: without it the e-mail is not registered. A line under the field may suggest
+   one (*💡 Πρόταση: Φ.… · …*, when the administrator has turned it on): click it to choose that folder, or choose
+   another. Hold the mouse over it to see which words of the e-mail it went by.
 2. Check the other fields and correct them if needed. *Τόπος έκδοσης* is empty: fill it in if you know it.
 3. If the e-mail is an outgoing document, open *Εξερχόμενο* and fill it in.
 4. Optional: add *Λέξεις κλειδιά* (click a suggestion under the field to add it) and check *Διατήρηση*.

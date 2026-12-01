@@ -188,6 +188,7 @@
                             <div class="form-text folder-help" id="folder-help" title="{{ $folder->describe }}">{{ $folder->describe }}</div>
                         @endif
                         @if ($e('fakelos'))<div class="invalid-feedback">{{ $e('fakelos') }}</div>@endif
+                        <x-folder-suggestion :suggestion="$folderSuggestion" model="form.fakelos" :current="$form['fakelos']" id="folder-suggestion" />
                         @if ($autoAssign)
                             <x-notice type="info" class="mt-1" id="notice-auto-assign">Με την αποθήκευση: {{ $autoAssign }}</x-notice>
                         @endif
@@ -316,7 +317,7 @@
                         <x-form.text class="col-md-6" name="in_topos_ekdosis" :value="$form['in_topos_ekdosis']" label="Τόπος έκδοσης" list="suggest-in_topos_ekdosis" :error="$e('in_topos_ekdosis')" />
                         <x-form.text class="col-md-6" name="in_paraliptis" :value="$form['in_paraliptis']" label="Παραλήπτης" list="suggest-in_paraliptis" :error="$e('in_paraliptis')" />
                     </div>
-                    <x-form.text name="in_arxi_ekdosis" :value="$form['in_arxi_ekdosis']" label="Αρχή έκδοσης" list="suggest-in_arxi_ekdosis" :error="$e('in_arxi_ekdosis')" />
+                    <x-form.text name="in_arxi_ekdosis" :value="$form['in_arxi_ekdosis']" live label="Αρχή έκδοσης" list="suggest-in_arxi_ekdosis" :error="$e('in_arxi_ekdosis')" />
                     <x-form.text name="in_perilipsi" :value="$form['in_perilipsi']" label="Περίληψη" rows="2" :error="$e('in_perilipsi')" />
                 </div>
             </fieldset>

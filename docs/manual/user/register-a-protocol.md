@@ -32,6 +32,9 @@ The form has sections. Each one has a title bar. The coloured ones are *Εισε
 - *Φάκελος*: click the field and type a folder code (for example `12`) or a word of its description. Choose with the
   mouse, or with ↑ ↓ and Enter. The description appears under the field. If the folder assigns its protocols to
   colleagues automatically, a note says *Με την αποθήκευση: …*. Leave it empty (*—*) only for a protocol on hold.
+  If the administrator has turned on the *suggested folder*, a line under the field may say *💡 Πρόταση: Φ.… · …*:
+  the folder the application expects from the subject, the sender and the files' names. Click it to choose that folder,
+  or ignore it. Hold the mouse over it to see which words it went by. It appears for new protocols only.
 - *Θέμα*: the subject. If another protocol has the same subject, a yellow note lists it, so you can check that you do
   not register the same document twice. If you leave *Θέμα* empty and attach a file, the file's name becomes the
   subject.
