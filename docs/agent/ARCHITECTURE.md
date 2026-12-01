@@ -67,6 +67,6 @@ Production moves from XAMPP on Windows 11 to Docker Desktop on the same PC ([DEP
   times in Europe/Athens.
 - CI (`.github/workflows/ci.yml`): PHPUnit on PHP 8.4 and 8.5, the browser suite on the full Docker stack, image
   builds (amd64, arm64), `composer audit` + `npm audit`, `pert.py --check` (PROGRESS.md matches tasks.toml) and a data
-  hygiene check, `dev.sh` tests on Ubuntu and macOS. A route-middleware snapshot (`RouteAccessTest`) fails on any
+  hygiene check, `dev.sh` tests on Ubuntu and macOS (macOS optional, not a required check: owner, 2026-12-01). A route-middleware snapshot (`RouteAccessTest`) fails on any
   route change until it is regenerated (`UPDATE_ROUTE_SNAPSHOT=1`).
 - The automated reviewer (Codex) comments on each PR; findings are verified, fixed with tests and answered.
