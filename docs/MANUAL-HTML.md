@@ -45,4 +45,5 @@ Markdown is followed by a new build in the same PR.
 
 - `tests/Feature/ManualBuildTest.php`: an invented little manual in a temporary folder (pages, links, anchors, a
   picture, a table, escaped HTML, rebuild, a foreign folder kept, the command), and the first page's link
-  («σύντομα» while not built, a link once built).
+  («σύντομα» while not built, a link once built) on a temporary public folder: the tests hold whether the real
+  `public/manual` is built or not. `e2e/tests/welcome.spec.js` accepts both states too.

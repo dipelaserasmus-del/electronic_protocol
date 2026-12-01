@@ -88,16 +88,23 @@ class ManualBuildTest extends FeatureTestCase
         $this->assertSame('user/sign-in.html', ManualBuilder::htmlPath('user/sign-in.md'));
         $this->assertSame('index.html', ManualBuilder::htmlPath('README.md'));
 
-        // not built (the real manual waits for the owner): «σύντομα»; built: a link that opens it
-        $this->assertFalse(Manual::isBuilt(), 'public/manual is not built yet');
-        $this->get('/')->assertSee('id="welcome-manual" aria-disabled="true"', false)->assertSee('σύντομα');
-        $index = public_path(Manual::DIR.'/index.html');
-        File::ensureDirectoryExists(dirname($index));
-        file_put_contents($index, 'test');
+        // the first page's link, in both states, on a temporary public folder: the real public/manual may be built
+        // (and committed) or not, the test holds either way (review of #205)
+        $public = dirname($this->out).'/public';
+        File::ensureDirectoryExists($public);
+        $realPublic = public_path();
+        $this->app->usePublicPath($public);
         try {
+            $this->assertFalse(Manual::isBuilt());
+            $this->assertNull(Manual::url());
+            $this->get('/')->assertSee('id="welcome-manual" aria-disabled="true"', false)->assertSee('σύντομα');
+
+            $this->artisan('manual:build', ['--source' => $this->src])->assertSuccessful();   // default target: public/manual
+            $this->assertFileExists($public.'/manual/index.html');
+            $this->assertTrue(Manual::isBuilt());
             $this->get('/')->assertSee('id="welcome-manual" href="'.asset('manual/index.html').'"', false)->assertDontSee('σύντομα');
         } finally {
-            File::deleteDirectory(public_path(Manual::DIR));
+            $this->app->usePublicPath($realPublic);
         }
     }
 }

@@ -94,7 +94,13 @@ test('W01 the logo is optional: off in Ρυθμίσεις, no logo and the appli
 // W02 (owner, 2026-12-01): «Πληροφορίες» opens the about page for every visitor; the manual stays «σύντομα» until built
 test('W02 a visitor opens Πληροφορίες from the first page and comes back', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#welcome-manual')).toContainText('σύντομα');
+  // the manual: «σύντομα» until manual:build has run, then a link to its first page (either state is fine here)
+  const manual = page.locator('#welcome-manual');
+  if (await manual.getAttribute('href')) {
+    await expect(manual).toHaveAttribute('href', /\/manual\/index\.html$/);
+  } else {
+    await expect(manual).toContainText('σύντομα');
+  }
   await evidence(page, 'w02-first-page', { fullPage: true });
   await Promise.all([page.waitForURL(/\/about$/), page.click('#welcome-about')]);
   await expect(page.locator('main h1')).toHaveText('Πληροφορίες');
