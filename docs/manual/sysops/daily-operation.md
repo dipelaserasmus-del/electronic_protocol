@@ -36,7 +36,7 @@ day** starts the daily clean-up, after the page has been sent (the user does not
 It runs only once per day, even if many users sign in at the same moment. If nobody signs in on a day, it runs on
 the next day that someone does. What it deletes is written in the history as an automatic action.
 
-You can also run the same work by hand: see [Commands](commands.md) (`attachments:purge-trash`, `audit:purge`).
+You can also run the same work by hand: see [Command-line tools](commands.md) (`attachments:purge-trash`, `audit:purge`).
 
 **Backups are not made by themselves.** See [Backups and restore](backups-and-restore.md).
 
@@ -108,6 +108,6 @@ Also keep free space on `C:` in Windows (*Settings → System → Storage*).
 ## See also
 
 - [Backups and restore](backups-and-restore.md)
-- [Commands](commands.md)
+- [Command-line tools](commands.md)
 - [Troubleshooting](troubleshooting.md)
 - [Administrator manual](../admin/index.md)

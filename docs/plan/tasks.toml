@@ -254,6 +254,8 @@ tasks = [
   { id = "W03", title = "Διαχείριση → Λογότυπο και banner: what pictures are needed; the administrator uploads their own (WebP made on the server), restore", phase = "E", batch = 11, size = "M", deps = ["W01"], status = "done", pr = 208 },
   # owner, 2026-12-01: an .eml chosen or dropped in the new protocol form fills it in as the inbox does; the user saves
   { id = "R1r", title = "Protocol form: an e-mail file (.eml) chosen or dropped in a new protocol fills the form in as the inbox does; its attachments become new files", phase = "R", batch = 11, size = "S", deps = ["R1c", "R5c"], status = "done", pr = 211 },
+  # owner, 2026-12-01: data both ways between the old and the new version (sysops only, not in the app), backup of everything; the manual answers it
+  { id = "P02", title = "ops.sh (backup, restore, import-old, export-old) and legacy:export: the way back to the old version with the latest data; manual pages", phase = "Z", batch = 12, size = "M", deps = ["P01", "Z04"], status = "done", pr = 0 },
 ]
 
 [sizes]

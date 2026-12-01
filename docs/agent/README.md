@@ -1,6 +1,6 @@
 # Knowledge base for developers and AI agents: start here
 
-Last update: 2026-12-01 14:30 (W03: BRANDING.md; W02: MANUAL-HTML.md; W01: BRANDING.md; K01)
+Last update: 2026-12-01 21:30 (P02: OLD-VERSION.md, ops.sh; W03: BRANDING.md; W02: MANUAL-HTML.md; W01: BRANDING.md; K01)
 
 How to pick up the development of this application **without reading the whole repository**: read this page, then
 only the guide of the area you work on. Everything here is kept true in the same PR as the code it describes.
@@ -39,6 +39,7 @@ batch summaries `docs/reports/BATCH-*.md`, the task log [`docs/plan/TASK-LOG.md`
 | Integrity checks (Έλεγχοι πρωτοκόλλου) | [CHECKS.md](../CHECKS.md) | `App\Services\Integrity\*`, `App\Livewire\IntegrityChecks` |
 | Audit log (Ιστορικό ενεργειών) | [AUDIT-LOG.md](../AUDIT-LOG.md) | `App\Services\Audit\*`, `App\Models\Concerns\Audited`, `App\Livewire\AuditHistory` |
 | Smaller parts without a guide | — | the notepad (`NotesController`, `resources/modern/notes.js`, `UserNote`), user preferences (`App\Support\UserPreferences`, `PreferencesController`; shown under ⚙ of each page: `components/page-preferences.blade.php`, R3l), the log viewer (`App\Livewire\LogViewer`, `App\Services\Logs\*`), the layout and menus (`layouts/modern.blade.php`, `App\Support\Navigation`) |
+| Data between the old and the new version, both ways; backup and restore of everything (`ops.sh`, sysops only) | [OLD-VERSION.md](../OLD-VERSION.md) | `ops.sh`, `App\Services\Legacy\LegacyExporter`, `legacy:export`, `migrate:adopt-legacy` |
 | Running it: development, the real-data copy, the move to production | [DEVELOPMENT.md](../DEVELOPMENT.md), [LOCAL-REAL-DATA.md](../LOCAL-REAL-DATA.md), [DEPLOYMENT.md](../DEPLOYMENT.md) | `dev.sh`, `docker-compose*.yml`, `Dockerfile`, `docker/` |
 | The manual for users, administrators and system operators | [docs/manual/](../manual/README.md) | screenshots: `e2e/tests/manual-screens.spec.js` (`MANUAL=1`) |
 | Versions and security reviews | [VERSIONS.md](../reports/VERSIONS.md), [Z03.md](../reports/Z03.md) | `composer.lock`, `package-lock.json` |

@@ -1,9 +1,75 @@
-# Commands
+# Command-line tools
 
-This page lists the commands of the application (`php artisan …`) that an operator may need, what each one does,
-and whether it changes data.
+This page lists every tool the system operator and the administrator have **outside the application's pages**,
+what each one does, and whether it changes data. All of them are typed in the **Ubuntu** window, in the code folder:
 
-## How to run a command
+```bash
+cd ~/electronic_protocol
+```
+
+| Tool | For | Example |
+|---|---|---|
+| [`./ops.sh`](#opssh-the-system-operators-tool) | whole jobs in one command: backup, restore, the moves between the old and the new version, status | `./ops.sh backup` |
+| [`php artisan …`](#the-applications-commands-php-artisan) | the application's own commands, one step each (through the `app` container) | `docker compose exec app php artisan migrate:status` |
+| [`docker compose …`](#docker-compose-the-containers) | the three containers: start, stop, logs | `docker compose ps` |
+| [`mysql`, `mysqldump`](#the-database-directly) | the database directly (inside the `db` container) | see below |
+
+`./dev.sh` is the developers' tool for their own computers. **Never run it on the server.**
+
+The administrator's tasks inside the application (users, settings, the in-app backup, the trash, logs) are in the
+[administrator manual](../admin/index.md); nothing there needs a command line.
+
+## `ops.sh`: the system operator's tool
+
+| Command | What it does | Changes data? |
+|---|---|---|
+| `./ops.sh status` | the containers, the code's version, database changes not applied yet, the last backups, free disk space | no |
+| `./ops.sh backup [folder]` | **everything**: database, files, `.env`, in `<folder>/protocol-backup-<date>_<time>` (default `~/protocol-backups`); checked | no (writes the backup) |
+| `./ops.sh restore <backup folder>` | puts a backup back: database and files; backs up the present state first | **yes** (replaces) |
+| `./ops.sh import-old <dump> <old storage/app>` | **old → new**: the old version's database (phpMyAdmin export: `.sql`, `.sql.gz` or `.zip`) and files replace the new version's; backs up first | **yes** (replaces) |
+| `./ops.sh export-old [folder]` | **new → old**: closes the new version, backs it up, writes the database for the old version and copies the files, with the Windows steps | no (closes the application) |
+| `./ops.sh help` | this list | no |
+
+- A command that replaces data asks you to type `yes`. Adding `--yes` answers it (only for scripts).
+- Every command that replaces or closes makes a backup **first**, in `~/protocol-backups` (`before-restore-…`,
+  `before-import-old-…`, `before-export-old-…`). Another folder: `OPS_BACKUP_DIR=/mnt/e ./ops.sh …`.
+- A step that fails stops the command with a message that says what was done and what to do; the next steps do not
+  run.
+
+Where each one is explained step by step:
+
+- backup and restore: [Backups and restore](backups-and-restore.md);
+- old → new, the first time: [Move from the old version](moving-from-the-old-version.md);
+- new → old and forward again: [Back to the old version](back-to-the-old-version.md).
+
+## `docker compose`: the containers
+
+| Command | What it does |
+|---|---|
+| `docker compose ps` | are `app`, `db`, `nginx` running |
+| `docker compose up -d` | start them (and create them after an update) |
+| `docker compose stop` / `docker compose start` | stop / start them, keeping everything |
+| `docker compose restart app` | restart the application (after a change of `.env`) |
+| `docker compose logs --tail 100 app` | the last lines of the application's output (`-f` to follow) |
+| `docker compose exec app php artisan …` | an application command (below) |
+
+**Never** `docker compose down -v`: `-v` deletes the database volume.
+
+## The database directly
+
+Normally not needed: `ops.sh backup` and `restore` do it. The passwords stay inside the `db` container:
+
+```bash
+# a copy of the database (the same as ops.sh backup's database.sql.gz)
+docker compose exec -T db sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --quick --no-tablespaces --default-character-set=utf8mb4 "$MYSQL_DATABASE"' | gzip > protocol-db.sql.gz
+# a MySQL console (to look only; type exit to leave)
+docker compose exec db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 "$MYSQL_DATABASE"'
+```
+
+On the old server (XAMPP) the same tools are `C:\xampp\mysql\bin\mysql.exe` and `mysqldump.exe`, or phpMyAdmin at
+`http://localhost/phpmyadmin`.
+
+## The application's commands (`php artisan`)
 
 In the Ubuntu window, in the code folder, through the `app` container:
 
@@ -46,6 +112,10 @@ Make a backup before any command marked **changes data** ([Backups and restore](
 | `folders:glossary` | only with `--apply` | once, at the move from the old version |
 | `stamp:import` | **yes**, except with `--preview` | to load the official stamp |
 | `stamp:old` | only with `--apply` or `--none-stamped` | once, at the move from the old version |
+| `legacy:export <file>` | no (writes the file) | the way back to the old version (`ops.sh export-old` runs it) |
+| `folders:learn` | **yes** (the suggestions' model) | when *Προτεινόμενος φάκελος* should learn again |
+| `folders:suggest-eval` | no | to measure the folder suggestions on this database |
+| `manual:build` | no (writes `public/manual`) | to publish this manual as web pages |
 | `attachments:purge-trash` | **yes** (deletes for good) | runs by itself daily; by hand if needed |
 | `audit:purge` | **yes** (deletes old history) | runs by itself daily; by hand if needed |
 | `down` / `up` | no (the application closes / opens) | during a restore or long work |
@@ -93,6 +163,24 @@ These commands are used once, in the order of [Move from the old version](moving
   - `--apply`: takes the old stamp out of the PDF files (the files as they were are kept in
     `storage/app/stamp-originals`). Do not use it on a server that never stamped.
 
+## The way back to the old version
+
+- **`legacy:export <file> [--force]`** — writes the whole database as one SQL file that the old version (XAMPP,
+  MariaDB 10.4) can load: the dates as the old version keeps them, the assignments as its text, the trashed files'
+  paths as it expects, the settings it needs. The tables only the new version uses are kept for a move forward again.
+  It only reads the database; the users can keep working. `<file>` is inside the code folder, for example
+  `local-data/for-old-version.sql`; it is not replaced without `--force`. Normally `./ops.sh export-old` runs it, after
+  closing the application and making a backup ([Back to the old version](back-to-the-old-version.md)).
+
+## Folder suggestions and the manual
+
+- **`folders:learn [--days=N | --all | --from=YYYY-MM-DD --to=YYYY-MM-DD]`** — *Προτεινόμενος φάκελος* learns from the
+  protocols (the last 360 days unless told otherwise) and stores what it learned. The same as *Εκμάθηση τώρα* on the
+  administrator's page.
+- **`folders:suggest-eval [--test=25] [--from=…] [--to=…]`** — how often the suggestion would have been right on this
+  database, and how long it takes. Totals only; changes nothing.
+- **`manual:build`** — makes the web pages of this manual in `public/manual` (the link in *Πληροφορίες*).
+
 ## Clean-ups
 
 Both run by themselves once a day (see [Daily operation](daily-operation.md)). Run them by hand only to see their
@@ -123,6 +211,7 @@ The same is true of the Docker command `docker compose down -v`, which deletes t
 ## See also
 
 - [Move from the old version](moving-from-the-old-version.md)
+- [Back to the old version](back-to-the-old-version.md)
 - [Updates](updates.md)
 - [Daily operation](daily-operation.md)
 - [Backups and restore](backups-and-restore.md)

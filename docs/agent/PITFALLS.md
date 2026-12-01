@@ -1,6 +1,6 @@
 # Pitfalls
 
-Last update: 2026-11-30 13:40 (R3l)
+Last update: 2026-12-01 21:30 (P02)
 
 What has cost time before, one item each: the symptom, then what to do. Add a line when something new bites.
 
@@ -74,3 +74,9 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   `stamp:old --apply` on its files.
 - **A protocol without a folder is on hold**, not an error (checks count it as pending).
 - **`APP_URL` must be the address users type** (password-reset links use it).
+- **A migration on a table the old version reads** (`protocols`, `attachments`, `users`, `configs`, `keepvalues`,
+  `roles`) must keep the way back working: `legacy:export` (see [OLD-VERSION.md](../OLD-VERSION.md)); and it must be
+  idempotent, since the way forward re-runs it on an exported database (P02).
+- **Running the old code (2f06ea6) for a check**: PHP 8.1 needs `output_buffering=4096` (as XAMPP has), else a space
+  sent before `<?php` stops every cookie and nobody can sign in. With Docker Desktop, never change `HOME` for a script
+  that calls `docker` (its context lives in `~/.docker`); `ops.sh` has `OPS_BACKUP_DIR` for that (P02).

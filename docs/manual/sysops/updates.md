@@ -3,8 +3,16 @@
 This page updates the application to a new version, applies the security updates of PHP, MySQL and nginx, and
 shows how to check which versions are running.
 
-Do updates outside office hours, and make a backup first
-(*Διαχείριση → Backup → Νέο αντίγραφο*, see [Backups and restore](backups-and-restore.md)).
+Do updates outside office hours, and make a full backup first (database, files and `.env`):
+
+```bash
+cd ~/electronic_protocol
+./ops.sh backup
+```
+
+See [Backups and restore](backups-and-restore.md). If a new version has a bug that stops the work, the way back to
+the last good state is `./ops.sh restore` with that backup; the way back to the old XAMPP version is
+[Back to the old version](back-to-the-old-version.md).
 
 ## Update the application
 
@@ -134,5 +142,5 @@ Every line must say *Ran*. A line with *Pending* means that `migrate --force` wa
 ## See also
 
 - [Backups and restore](backups-and-restore.md)
-- [Commands](commands.md)
+- [Command-line tools](commands.md)
 - [Troubleshooting](troubleshooting.md)
