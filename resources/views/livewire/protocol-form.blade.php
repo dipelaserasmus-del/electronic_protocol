@@ -29,6 +29,7 @@
             @if ($creator)
                 <small class="text-body-secondary form-head-changed">Τελευταία αλλαγή: {{ $creator->name }}, {{ $protocol->updated_at?->format('d/m/Y H:i') }}</small>
             @endif
+            <x-page-preferences />   {{-- R3l: the page's own choices (⚙), at the right end of the title line --}}
         </div>
         <div class="card-body">
             {{-- number, year, date: TAB from the number goes straight to the date (owner). R1g (owner, 2026-11-18): the number is

@@ -8,6 +8,7 @@
                 <x-pill wire:click="openImport" id="folder-import-open"><i class="bi bi-table me-1" aria-hidden="true"></i>Εισαγωγή λίστας</x-pill>
             </x-pill-actions>
         @endif
+        <x-page-preferences />   {{-- R3l: the page's own choices (⚙) --}}
     </div>
 
     @if ($isAdmin && $formOpen)

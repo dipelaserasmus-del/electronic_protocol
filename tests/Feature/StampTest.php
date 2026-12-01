@@ -274,7 +274,7 @@ class StampTest extends FeatureTestCase
     public function test_the_designer_is_for_administrators_only(): void
     {
         $admin = $this->admin();
-        $this->actingAs($admin)->get('/stamp')->assertOk()->assertSee('Σφραγίδα αρχείων')->assertSee('id="stamp-preview"', false);
+        $this->actingAs($admin)->get('/stamp')->assertOk()->assertSee('Έντυπη Σφραγίδα')->assertSee('id="stamp-preview"', false);
         $this->assertStringContainsString('href="'.url('/stamp').'"', $this->actingAs($admin)->get('/about')->getContent());
         foreach ([$this->assigner(), $this->writer(), $this->reader()] as $user) {
             $this->actingAs($user)->get('/stamp')->assertForbidden();

@@ -656,9 +656,14 @@ class InboxTest extends FeatureTestCase
         // a choice made with the inbox open draws it again
         Livewire::actingAs($a->fresh())->test(EmailInbox::class)->dispatch('envelope-changed')->assertSee('inbox-envelope-plain', false);
 
-        // the menu: the four looks, the chosen one pressed; R5u (owner, 2026-11-25): only on the inbox's page
+        // the four looks, the chosen one pressed; R5u (owner, 2026-11-25): only on the inbox's page. R3l (owner,
+        // 2026-11-30): under ⚙ right after «Ανανέωση», with a tooltip; not in the user menu
         $menu = $this->actingAs($a->fresh())->get('/inbox')->getContent();
-        $this->assertMatchesRegularExpression('~Αρχική σελίδα.*?Εμφάνιση των e-mail.*?data-value="none".*?Καμία.*?data-value="airmail".*?data-value="paper".*?data-value="plain"~s', $menu);
+        $this->assertMatchesRegularExpression('~Ανανέωση\s*</button>\s*(<!--\[if BLOCK\]><!\[endif\]-->)?<div class="dropdown page-prefs" wire:ignore>~', $menu);
+        $this->assertMatchesRegularExpression('~data-pref-tip="envelope" title="Πώς ξεχωρίζουν[^"]*".*?Εμφάνιση των e-mail.*?data-value="none".*?Καμία.*?data-value="airmail".*?data-value="paper".*?data-value="plain"~s', $menu);
+        $this->assertStringNotContainsString('data-preference="home"', $menu, 'Αρχική σελίδα: only on the list');
+        $userMenu = substr($menu, strpos($menu, 'user-menu"'));
+        $this->assertStringNotContainsString('Εμφάνιση των e-mail', substr($userMenu, 0, strpos($userMenu, '</nav>')));
         $this->assertMatchesRegularExpression('~data-preference="envelope" data-value="plain"[^>]*aria-pressed="true"~', $menu);
         $this->assertStringNotContainsString('Εμφάνιση των e-mail', $this->actingAs($this->reader())->get('/about')->getContent());
         foreach (['/about', '/home/list', '/home'] as $page) {

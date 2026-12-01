@@ -27,6 +27,7 @@
         <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" wire:click="refresh" wire:loading.attr="disabled" title="Νέα email από τον διακομιστή">
             <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Ανανέωση
         </button>
+        <x-page-preferences envelope />   {{-- R3l: the page's own choices (⚙) --}}
     </div>
 
     {{-- R5n: the first connection to the mail server, after the page is shown (EmailInbox::connect) --}}

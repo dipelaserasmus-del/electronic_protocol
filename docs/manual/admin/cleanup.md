@@ -3,7 +3,7 @@
 The page *Εκκαθάριση αρχείου* lists the attached files that have passed the retention time of their folder, and moves
 them to the trash.
 
-Open it from the user menu: *Διαχείριση* → *Εκκαθάριση*.
+Open it from the user menu: *Φάκελοι και αρχεία* → *Εκκαθάριση*.
 
 ![The page Εκκαθάριση αρχείου, with no expired file](../img/admin-cleanup.png)
 

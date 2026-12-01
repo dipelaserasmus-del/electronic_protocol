@@ -20,6 +20,7 @@
          the top bar. R2l: no «Αναζήτηση» either (the search box has it). --}}
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
         <h1 class="h4 mb-0 me-auto" id="list-title">{{ $title }}</h1>
+        <x-page-preferences home />   {{-- R3l: the page's own choices (⚙) --}}
     </div>
 
     {{-- A02/R2c: missing numbers. A short line here; the numbers themselves are rows in the list (dashed) --}}

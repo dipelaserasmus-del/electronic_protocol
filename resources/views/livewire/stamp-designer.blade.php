@@ -8,11 +8,12 @@
 @endphp
 <div class="stamp-designer">
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-        <h1 class="h4 mb-0 me-auto">Σφραγίδα αρχείων</h1>
+        <h1 class="h4 mb-0 me-auto">Έντυπη Σφραγίδα</h1>
         <x-pill-actions class="flex-grow-0">
             <x-pill wire:click="resetDefaults" data-confirm="Να γίνει επαναφορά στην αρχική σφραγίδα; Αποθηκεύεται μόνο με «Αποθήκευση».">Αρχική σφραγίδα</x-pill>
             <x-pill variant="primary" wire:click="save" id="stamp-save">Αποθήκευση</x-pill>
         </x-pill-actions>
+        <x-page-preferences />   {{-- R3l: the page's own choices (⚙) --}}
     </div>
 
     <div class="row g-3">

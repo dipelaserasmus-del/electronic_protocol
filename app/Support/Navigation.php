@@ -71,8 +71,8 @@ final class Navigation
     }
 
     /**
-     * R3g (owner, 2026-11-20): Διαχείριση, in the user menu at the top right, in groups: Εκτύπωση and Φάκελοι (every
-     * role), Διαχείριση (administrators). Printing lists every protocol, so it is hidden when the list is limited
+     * R3g (owner, 2026-11-20): Διαχείριση, in the user menu at the top right, in groups: Διαχείριση (administrators), then
+     * Φάκελοι και αρχεία and Εκτύπωση (every role; R3l: in this order). Printing lists every protocol, so it is hidden when the list is limited
      * for writers/readers (same rule as ProtocolController::limitProtocolAccessList, but for this user).
      *
      * @return array<string, list<array{label: string, icon: string, url: string}>> group title => items
@@ -81,37 +81,44 @@ final class Navigation
     {
         $role = $user->role?->role;
         $groups = [];
+        // R3l (owner, 2026-11-30, the menu designer's last change): the groups in this order: Διαχείριση (administrators),
+        // Φάκελοι και αρχεία, Εκτύπωση
+        if ($role === self::ADMIN) {
+            $groups['Διαχείριση'] = [   // owner, 2026-11-20 (was «Διαχειριστής»); R3l: this order
+                ['label' => 'Ρυθμίσεις', 'icon' => 'sliders', 'url' => url('/settings')],
+                ['label' => 'Χρήστες', 'icon' => 'people', 'url' => url('/users')],
+                ['label' => 'Backup', 'icon' => 'database-down', 'url' => url('/backups')],
+                ['label' => 'Αρχεία καταγραφής', 'icon' => 'terminal', 'url' => url('/logs')],   // R6e
+                ['label' => 'Ιστορικό ενεργειών', 'icon' => 'clock-history', 'url' => url('/history')],   // X02
+            ];
+        }
+
+        // R3l (owner, 2026-11-30, from the menu designer): «Φάκελοι και αρχεία» holds the folders and everything about the
+        // files: the checks, the stamp, Εκκαθάριση and Κάδος (Κάδος here for administrators too; they see every deleted
+        // protocol, the others only their own: ProtocolTrash::visibleTo)
+        $files = 'Φάκελοι και αρχεία';
+        $groups[$files] = [['label' => 'Φάκελοι και διατήρηση', 'icon' => 'folder2', 'url' => url('/keep')]];
+        if (\App\Livewire\FolderSuggestions::allowed($user)) {   // FS02; owner, 2026-11-30: right under «Φάκελοι και διατήρηση»
+            $groups[$files][] = ['label' => 'Προτεινόμενος φάκελος', 'icon' => 'lightbulb', 'url' => url('/folder-suggestions')];
+        }
+        if (\App\Services\Integrity\Checks::allowed($user)) {   // A01: administrators, assigners, writers
+            $groups[$files][] = ['label' => 'Έλεγχοι πρωτοκόλλου', 'icon' => 'clipboard-check', 'url' => url('/checks')];
+        }
+        if (\App\Livewire\StampDesigner::allowed($user)) {   // R4e; administrators only (R4i)
+            $groups[$files][] = ['label' => 'Έντυπη Σφραγίδα', 'icon' => 'patch-check', 'url' => url('/stamp')];
+        }
+        if ($role === self::ADMIN) {
+            $groups[$files][] = ['label' => 'Εκκαθάριση', 'icon' => 'eraser', 'url' => url('/arxeio')];
+        }
+        if (\App\Services\Protocols\ProtocolTrash::mayOpen($user)) {   // R4b administrators; R4h others: their own deleted protocols
+            $groups[$files][] = ['label' => 'Κάδος', 'icon' => 'trash3', 'url' => url('/trash')];
+        }
         if (! (in_array($role, [self::WRITER, self::READER], true) && Config::getConfigValueOf('limitProtocolAccessList'))) {
             $groups['Εκτύπωση'] = [
                 ['label' => 'Εκτύπωση πρωτοκόλλου', 'icon' => 'printer', 'url' => url('/print')],
                 ['label' => 'Εκτύπωση συνημμένων', 'icon' => 'paperclip', 'url' => url('/printAttachments')],
             ];
         }
-        $groups['Φάκελοι'] = [['label' => 'Φάκελοι και διατήρηση', 'icon' => 'folder2', 'url' => url('/keep')]];
-        if (\App\Livewire\FolderSuggestions::allowed($user)) {   // FS02; owner, 2026-11-30: right under «Φάκελοι και διατήρηση»
-            $groups['Φάκελοι'][] = ['label' => 'Προτεινόμενος φάκελος', 'icon' => 'lightbulb', 'url' => url('/folder-suggestions')];
-        }
-        if (\App\Services\Integrity\Checks::allowed($user)) {   // A01: administrators, assigners, writers
-            $groups['Φάκελοι'][] = ['label' => 'Έλεγχοι πρωτοκόλλου', 'icon' => 'clipboard-check', 'url' => url('/checks')];
-        }
-        if (\App\Livewire\StampDesigner::allowed($user)) {   // R4e; administrators only (R4i)
-            $groups['Φάκελοι'][] = ['label' => 'Σφραγίδα αρχείων', 'icon' => 'patch-check', 'url' => url('/stamp')];
-        }
-        if ($role !== self::ADMIN && \App\Services\Protocols\ProtocolTrash::mayOpen($user)) {   // R4h: their own deleted protocols
-            $groups['Φάκελοι'][] = ['label' => 'Κάδος', 'icon' => 'trash3', 'url' => url('/trash')];
-        }
-        if ($role === self::ADMIN) {
-            $groups['Διαχείριση'] = [   // owner, 2026-11-20 (was «Διαχειριστής»)
-                ['label' => 'Χρήστες', 'icon' => 'people', 'url' => url('/users')],
-                ['label' => 'Ρυθμίσεις', 'icon' => 'sliders', 'url' => url('/settings')],
-                ['label' => 'Backup', 'icon' => 'database-down', 'url' => url('/backups')],
-                ['label' => 'Εκκαθάριση', 'icon' => 'eraser', 'url' => url('/arxeio')],
-                ['label' => 'Κάδος', 'icon' => 'trash3', 'url' => url('/trash')],
-                ['label' => 'Αρχεία καταγραφής', 'icon' => 'terminal', 'url' => url('/logs')],   // R6e
-                ['label' => 'Ιστορικό ενεργειών', 'icon' => 'clock-history', 'url' => url('/history')],   // X02
-            ];
-        }
-
         return $groups;
     }
 

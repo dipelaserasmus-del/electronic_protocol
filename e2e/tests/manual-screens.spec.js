@@ -105,6 +105,10 @@ test('user: the user menu', async ({ page }) => {
   await page.goto('/home/list');
   await page.locator('nav.app-topbar #nav-user').click();
   await shot(page, 'user-menu');
+  // R3l: the page's own choices under ⚙ (the list: Πλάτος σελίδας and Αρχική σελίδα)
+  await page.keyboard.press('Escape');
+  await page.locator('#page-prefs').click();
+  await shot(page, 'user-preferences');
 });
 
 // --- the administrator ---

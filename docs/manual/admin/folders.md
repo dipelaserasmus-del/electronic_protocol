@@ -3,7 +3,7 @@
 The page *Φάκελοι και διατήρηση* holds the list of folders (Φ.) that protocols are filed in, how long the files of
 each folder are kept, and who gets each new protocol of a folder automatically.
 
-Open it from the user menu: *Φάκελοι* → *Φάκελοι και διατήρηση*. Every user can open this page and read it; only
+Open it from the user menu: *Φάκελοι και αρχεία* → *Φάκελοι και διατήρηση*. Every user can open this page and read it; only
 administrators see the buttons that change it.
 
 ![The page Φάκελοι και διατήρηση](../img/admin-folders.png)

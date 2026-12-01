@@ -1,6 +1,9 @@
 {{-- A01: «Έλεγχοι» (App\Livewire\IntegrityChecks; the rules: App\Services\Integrity\Checks). Only reads. --}}
 <div class="integrity-checks">
-    <h1 class="h4 mb-2">Έλεγχοι πρωτοκόλλου</h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <h1 class="h4 mb-0 me-auto">Έλεγχοι πρωτοκόλλου</h1>
+        <x-page-preferences />   {{-- R3l --}}
+    </div>
     <p class="text-body-secondary small mb-3">
         Τι μοιάζει λάθος στα πρωτόκολλα με ημερομηνία μέσα στην περίοδο. Δεν αλλάζει τίποτα μόνο του: ανοίξτε ένα πρωτόκολλο
         για να το διορθώσετε, ή αφήστε το αν είναι σωστό.

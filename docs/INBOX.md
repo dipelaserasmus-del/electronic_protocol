@@ -1,6 +1,6 @@
 # Εισερχόμενα (inbox and e-mail)
 
-Last update: 2026-11-29 01:30 (K01)
+Last update: 2026-11-30 13:40 (R3l)
 
 **Εισερχόμενα** (top bar → *Εισερχόμενα*, address `/inbox`) reads the organisation's mailbox over IMAP and shows its
 e-mails, a page at a time, each with a form that registers it as an incoming protocol: the e-mail itself and the
@@ -21,7 +21,7 @@ them; readers never. With *Λογαριασμός εισερχομένων* empt
 has its text and HTML (folded sections), its attachments (open, preview, tick to keep), and the form. *Φάκελος* is
 required. *Καταχώριση* registers it; *Καταχώριση και απόδειξη* also sends a receipt (the only button when the
 administrator requires a receipt for every e-mail). The look of the e-mails («φάκελος» envelope) is each user's choice
-in the user menu.
+under ⚙ right after *Ανανέωση* (R3l; `components/page-preferences.blade.php`).
 
 Step by step, with pictures: [the user manual](manual/user/register-from-email.md).
 
