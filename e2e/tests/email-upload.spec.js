@@ -58,3 +58,25 @@ test('a .eml dropped on the window fills the form in; the receipt goes to the se
   await sender.click();
   await expect(page.locator('#f-reply_to_email')).toHaveValue('outlook@example.test');
 });
+
+test('the note is brought into view after an .eml fills the form, also when the page was scrolled down (R1s)', async ({ page }) => {
+  await login(page, 'writer');
+  await page.goto('/home');
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.setInputFiles('#f-uploads', { name: 'Αποστολή στοιχείων.eml', mimeType: 'message/rfc822', buffer: fixture('04-multiple-attachments.eml') });
+  await expect(page.locator('#email-filled')).toBeInViewport();
+  await evidence(page, 'eml-note-in-view');
+});
+
+test('a section whose header is a legend keeps its border and corners, as the others (R1s, Safari)', async ({ page }) => {
+  await login(page, 'writer');
+  await page.goto('/home');
+  // Bootstrap's card made the fieldset a flex box: Safari then drew the legend in the top border (it ignores the float)
+  for (const id of ['general', 'done']) {
+    const card = page.locator(`fieldset.card:has([data-section-toggle="${id}"])`);
+    expect(await card.evaluate((el) => getComputedStyle(el).display)).toBe('block');
+    const [cardTop, headTop] = await card.evaluate((el) => [el.getBoundingClientRect().top, el.querySelector('legend').getBoundingClientRect().top]);
+    expect(headTop).toBeGreaterThan(cardTop);   // inside the border, not on it
+  }
+  await evidence(page, 'section-headers', { clip: { x: 0, y: 300, width: 1440, height: 300 } });
+});
