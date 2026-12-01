@@ -5,7 +5,8 @@ Desktop: nginx, PHP 8.5, MySQL 8.4) on the **same Windows 11 PC**, with all the 
 
 **The old installation is never changed.** It is only read (a database export, a copy of its files) and then
 stopped. If anything goes wrong, starting XAMPP again brings the old version back exactly as it was
-(see [The way back](#9-the-way-back)).
+(see [The way back](#9-the-way-back)); later, [Back to the old version](back-to-the-old-version.md) takes the new
+version's latest data back to it.
 
 Commands in code blocks are typed in the **Ubuntu** window, inside the code folder (`cd ~/electronic_protocol`),
 unless the step says *PowerShell* or *the browser*.
@@ -88,6 +89,19 @@ server.
 ## 5. The data: database and files
 
 **On the day of the move**, from here on nobody registers protocols on the old version.
+
+**In one command.** After the database export (step 5.1 below), `ops.sh` does steps 5.2–5.5 and stops at the first
+one that fails:
+
+```bash
+./ops.sh import-old /mnt/c/move/protocol.sql "/mnt/c/xampp/htdocs/<old folder>/storage/app"
+```
+
+It asks you to type `yes`, makes a backup of what the new version holds now (the rehearsal's data, in
+`~/protocol-backups`), copies the old files into `local-data/server-files` (the old folder is only read), loads the
+database, runs `migrate:adopt-legacy` and `migrate`, puts the files in place by the database, measures them, applies
+the folder list, loads the stamp of `local-data/stamp` and counts old stamps (`stamp:old`: it must say 0). Then go on
+with step 6. The steps by hand, which do the same:
 
 1. **Export the database** on the old server with **phpMyAdmin** (`http://localhost/phpmyadmin`): the database →
    *Export* → *Quick*, *SQL* → *Export*. Do not use the old application's *Backup*: it creates empty files. Save the
@@ -179,9 +193,10 @@ back once someone has signed in to Windows.
 
 - **Before step 7**, nothing has changed for the users: keep working on the old version. `docker compose down` stops
   the new one.
-- **After step 7**, to go back to the old version: `docker compose down`, then *XAMPP Control Panel → Start* Apache and
-  MySQL. Protocols registered on the new version in the meantime are not in the old one: write them down (number,
-  subject) before you go back.
+- **After step 7**, to go back to the old version **with the latest data** (also what was registered on the new
+  version): [Back to the old version](back-to-the-old-version.md) (`./ops.sh export-old`), and forward again from
+  there when the new version is fixed. Going back *without* the new data (`docker compose stop`, then *XAMPP Control
+  Panel → Start* Apache and MySQL) loses what was registered on the new version.
 - **The new version's database from scratch:** `docker compose down -v` (it deletes only the new database, never the
   old one or any file), then `docker compose up -d`, and steps 4 and 5 again.
 - `docker compose logs app` and *Διαχείριση → Αρχεία καταγραφής* show errors. An error page shows a «Κωδικός
@@ -190,5 +205,6 @@ back once someone has signed in to Windows.
 ## See also
 
 - [Install a new server](install.md)
-- [Commands](commands.md)
+- [Back to the old version](back-to-the-old-version.md)
+- [Command-line tools](commands.md)
 - [Configuration](configuration.md)

@@ -174,5 +174,5 @@ A full disk is the most common cause ([Daily operation](daily-operation.md#disk-
 
 - [Configuration](configuration.md)
 - [Daily operation](daily-operation.md)
-- [Commands](commands.md)
+- [Command-line tools](commands.md)
 - [Security](security.md)

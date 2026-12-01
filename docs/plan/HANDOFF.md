@@ -4,7 +4,7 @@ Read this first when (re)starting work, after [`CLAUDE.md`](../../CLAUDE.md); th
 [`docs/agent/README.md`](../agent/README.md) (architecture, conventions, pitfalls, the guide of each area). Update this
 file in every task's PR: the current state, the open items, a row in the [task log](TASK-LOG.md).
 
-## Current state — 2026-12-01 20:37 (Z10 the manual: dragging an e-mail onto Νέο is the writers' way; R1s Safari headers in the form, the .eml note scrolled into view; Batch 11 complete, summary BATCH-11.md; R1r a .eml chosen or dropped in a new protocol fills the form in as the inbox does; FS04 the administrator's rules: «Προτεινόμενος φάκελος» complete; W03 the administrator's own logo and banner (Διαχείριση → Λογότυπο και banner); W02 Πληροφορίες public, manual:build ready but not run (owner reads the manual first); R5z «Με σφραγίδα» greyed out in the inbox's preview before registering, with a tooltip; W01 the first page is the sign-in form, logo top left (#202); Batches 1–10 complete; Batch 11 «Προτεινόμενος φάκελος»: FS01–FS03 done (#203), Z07 a test fix; R3l done (#196); Z08 a date-dependent test fixed (#200); D12 the stamp in real load (#199); Z09 the macOS check optional; times are Greek time)
+## Current state — 2026-12-01 20:55 (Z10 the manual: dragging an e-mail onto Νέο is the writers' way; P02 the way back: `ops.sh` + `legacy:export`, data both ways between the old and the new version, backup/restore of everything, manual pages; R1s Safari headers in the form, the .eml note scrolled into view; Batch 11 complete, summary BATCH-11.md; R1r a .eml chosen or dropped in a new protocol fills the form in as the inbox does; FS04 the administrator's rules: «Προτεινόμενος φάκελος» complete; W03 the administrator's own logo and banner (Διαχείριση → Λογότυπο και banner); W02 Πληροφορίες public, manual:build ready but not run (owner reads the manual first); R5z «Με σφραγίδα» greyed out in the inbox's preview before registering, with a tooltip; W01 the first page is the sign-in form, logo top left (#202); Batches 1–10 complete; Batch 11 «Προτεινόμενος φάκελος»: FS01–FS03 done (#203), Z07 a test fix; R3l done (#196); Z08 a date-dependent test fixed (#200); D12 the stamp in real load (#199); Z09 the macOS check optional; times are Greek time)
 
 - **The plan is done.** The application is rebuilt (Livewire + Bootstrap 5 on Laravel 13, PHP 8.5, MySQL 8.4), the old
   code is gone, the security review is closed, the versions report is at the release
@@ -23,6 +23,11 @@ file in every task's PR: the current state, the open items, a row in the [task l
   (#211) done too: Batch 11 is complete, summary in [BATCH-11.md](../reports/BATCH-11.md).
 - **R1r (owner, 2026-12-01)**: a `.eml` from any mail program, chosen or dropped in a new protocol, fills the form in
   as the inbox does; the user saves ([R1r.md](../reports/R1r.md), guide [PROTOCOLS.md](../PROTOCOLS.md)).
+- **P02 (owner, 2026-12-01)**: the way back to the old version with the latest data, for sysops only: `ops.sh`
+  (`backup`, `restore`, `import-old`, `export-old`, `status`) and `legacy:export` (the database in the old shape, MariaDB
+  10.4); checked with the old code itself (`2f06ea6`, PHP 8.1) on MariaDB 10.4. Guide [OLD-VERSION.md](../OLD-VERSION.md),
+  manual [back-to-the-old-version.md](../manual/sysops/back-to-the-old-version.md), report [P02.md](../reports/P02.md).
+  A migration on a table the old code reads must keep `legacy:export` right (CI job *Way back*).
 - **Follow-ups**: Z05 and Z06 did the small ones (owner, 2026-11-30); left:
   - the owner's real copy needs `./dev.sh real artisan migrate --force` (its log showed this week's tables missing);
   - optional upgrades, each the owner's call: Guzzle 8, Vite 8, Node 24/26, removing the PDF stamp's markpdf fallback,
@@ -31,7 +36,8 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-01 20:37 | Z10 | #215 | user manual: writers (Συγγραφέας) save an e-mail by dragging it from their mail program onto a new protocol (owner); step 140 ok |
+| 2026-12-01 20:55 | Z10 | #215 | user manual: writers (Συγγραφέας) save an e-mail by dragging it from their mail program onto a new protocol (owner); step 140 ok |
+| 2026-12-01 20:41 | P02 | #213 | `ops.sh` (backup, restore, import-old, export-old) and `legacy:export`: the way back to the old version with the latest data; manual: back-to-the-old-version, Command-line tools, questions table |
 | 2026-12-01 20:40 | R1s | #214 | protocol form in Safari: fieldset.card as a block, so a legend header stays inside the card (Γενικά, Διεκπεραίωση, Ανάθεση…); after an .eml fills the form the note is scrolled into view |
 | 2026-12-01 18:38 | Batch 11 | #212 | summary: what it did, what is left for the owner, what is next |
 | 2026-12-01 16:10 | R1r | #211 | new protocol form: a .eml chosen or dropped fills empty fields as the inbox does (EmailUpload), its attachments become new files, the e-mail's date goes with the save; receipt to the sender only on a click |

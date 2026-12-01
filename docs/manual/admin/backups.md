@@ -9,8 +9,9 @@ Open it from the user menu: *Διαχείριση* → *Backup*.
 ## What a copy contains
 
 - A copy contains the **database**: the protocols, the users, the folders and the settings.
-- A copy does **not** contain the attached files. The files are kept separately on the server and are copied in
-  another way. See the [system operator's manual](../sysops/index.md).
+- A copy does **not** contain the attached files. The files are kept separately on the server. A backup of
+  **everything** (database, files, settings) is made on the server's command line with `./ops.sh backup`: see the
+  system operator's [Backups and restore](../sysops/backups-and-restore.md).
 - A copy is one compressed file. Its name has the date and the time it was made, for example
   `protocol_back_20261129103000.sql.gz`.
 
