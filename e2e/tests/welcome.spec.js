@@ -90,3 +90,17 @@ test('W01 the logo is optional: off in Ρυθμίσεις, no logo and the appli
   await page.goto('/about');
   await expect(page.locator('nav.app-topbar img.brand-logo')).toBeVisible();
 });
+
+// W02 (owner, 2026-12-01): «Πληροφορίες» opens the about page for every visitor; the manual stays «σύντομα» until built
+test('W02 a visitor opens Πληροφορίες from the first page and comes back', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#welcome-manual')).toContainText('σύντομα');
+  await evidence(page, 'w02-first-page', { fullPage: true });
+  await Promise.all([page.waitForURL(/\/about$/), page.click('#welcome-about')]);
+  await expect(page.locator('main h1')).toHaveText('Πληροφορίες');
+  await expect(page.locator('main')).toContainText('Γεώργιος Θεοδώρου');
+  await expect(page.locator('#nav-user')).toHaveCount(0);
+  await evidence(page, 'w02-about-visitor', { fullPage: true });
+  await Promise.all([page.waitForURL((url) => url.pathname === '/'), page.click('#about-back')]);
+  await expect(page.locator('#login-form')).toBeVisible();
+});

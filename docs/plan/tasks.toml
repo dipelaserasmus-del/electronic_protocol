@@ -247,6 +247,7 @@ tasks = [
   { id = "D12", title = "Real data: load also loads the stamp of local-data/stamp (stamp:import)", phase = "D", batch = 11, size = "S", deps = ["D10"], status = "done", pr = 199 },
   # owner, 2026-12-01: the first page and the sign-in form in one (banner over the form); the office's logo top left, optional
   { id = "W01", title = "First page = sign-in form under the banner, room for about/manual; optional logo top left on every page", phase = "E", batch = 11, size = "S", deps = ["D12"], status = "done", pr = 202 },
+  { id = "W02", title = "Πληροφορίες open to every visitor; manual:build (HTML manual), not run until the owner says", phase = "E", batch = 11, size = "S", deps = ["W01"], status = "done" },
 ]
 
 [sizes]
