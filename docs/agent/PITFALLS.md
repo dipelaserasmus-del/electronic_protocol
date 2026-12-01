@@ -39,6 +39,9 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
 - **A CI job can hang or never get a runner** (macOS arm64 shortage; a job shown «in progress» hours after its run
   finished). Re-run with `gh run rerun <id> --failed` once the run is complete; read the job's annotations before
   blaming a timeout; don't change branch protection without the owner.
+- **`dev.sh on macos-latest` is optional** (owner, 2026-12-01, for the rest of the development): not a required
+  check, so merge when the required ones are green; a cancelled or queued Mac job is not re-run. A Mac job that ran
+  and **failed** is still read (a bash 3.2 / BSD problem in `dev.sh`). The owner may ask for a Mac run on a PR.
 - **`gh pr merge` merges at once**: read the review comments first; the reviewer reviews the commit present when the
   PR was opened (comment `@codex review` to review later pushes).
 - **Stacked PRs**: retarget with `gh pr edit N --base master` after the lower one merges; the tracker files conflict
