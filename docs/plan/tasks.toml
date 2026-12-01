@@ -254,6 +254,8 @@ tasks = [
   { id = "W03", title = "Διαχείριση → Λογότυπο και banner: what pictures are needed; the administrator uploads their own (WebP made on the server), restore", phase = "E", batch = 11, size = "M", deps = ["W01"], status = "done", pr = 208 },
   # owner, 2026-12-01: an .eml chosen or dropped in the new protocol form fills it in as the inbox does; the user saves
   { id = "R1r", title = "Protocol form: an e-mail file (.eml) chosen or dropped in a new protocol fills the form in as the inbox does; its attachments become new files", phase = "R", batch = 11, size = "S", deps = ["R1c", "R5c"], status = "done", pr = 211 },
+  # owner, 2026-12-01 (trying R1r on a Mac): section headers broken in Safari; the e-mail note out of sight after a drop
+  { id = "R1s", title = "Protocol form: legend headers inside the card in Safari (fieldset.card a block); the .eml note scrolled into view", phase = "R", batch = 11, size = "S", deps = ["R1r"], status = "done", pr = 214 },
 ]
 
 [sizes]

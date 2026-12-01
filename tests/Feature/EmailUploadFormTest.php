@@ -123,6 +123,22 @@ class EmailUploadFormTest extends FeatureTestCase
         $this->assertSame('outlook@example.test', $form->get('emailReplyTo'));
     }
 
+    /** R1s (owner, 2026-12-01): the browser is told to bring the note at the top of the form into view */
+    public function test_the_page_is_told_to_show_the_note(): void
+    {
+        $me = $this->writer();
+        Livewire::actingAs($me)->test(ProtocolForm::class)
+            ->set('picked', [UploadedFile::fake()->createWithContent('έγγραφο.pdf', '%PDF-1.4 x')])
+            ->assertNotDispatched('form-email-filled')
+            ->set('picked', [$this->eml('04-multiple-attachments.eml')])
+            ->assertDispatched('form-email-filled');
+
+        $p = Protocol::factory()->number(1)->create(['user_id' => $me->id]);
+        Livewire::actingAs($me)->test(ProtocolForm::class, ['protocol' => $p])
+            ->set('picked', [$this->eml('04-multiple-attachments.eml')])
+            ->assertNotDispatched('form-email-filled');   // a saved protocol: only attached, no note
+    }
+
     public function test_winmail_files_are_added_instead_of_it(): void
     {
         $form = Livewire::actingAs($this->writer())->test(ProtocolForm::class)

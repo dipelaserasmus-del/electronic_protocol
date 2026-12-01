@@ -298,7 +298,8 @@ class ProtocolForm extends Component
     {
         $this->resetErrorBag('picked');
         $refused = [];
-        foreach ((array) $this->picked as $file) {
+        $picked = (array) $this->picked;
+        foreach ($picked as $file) {
             // R4a: refused at once (size, types that run code), the others are added
             if ($why = \App\Support\SafeFile::refuse($file)) {
                 $refused[] = $why;
@@ -319,6 +320,10 @@ class ProtocolForm extends Component
             }
         }
         $this->picked = [];
+        // R1s: the browser brings the e-mail's note at the top of the form into view
+        if ($this->emailNotice !== '' && ! $this->protocolId && collect((array) $picked)->contains(fn ($f) => \App\Services\Mail\EmailUpload::is($f))) {
+            $this->dispatch('form-email-filled');
+        }
         if ($refused) {
             $this->addError('picked', implode(' ', $refused));
         }
