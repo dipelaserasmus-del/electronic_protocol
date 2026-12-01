@@ -2,6 +2,7 @@
 {{-- N03: first page on the new layout. Same text as before; only the markup changed (Bootstrap 5). --}}
 @section('title', 'Πληροφορίες')
 @section('content')
+    <div class="d-flex justify-content-end"><x-page-preferences /></div>   {{-- R3l --}}
     <div class="row justify-content-center">
         <div class="col-lg-8 col-md-10">
             <h1 class="h2 text-center mb-4">Πληροφορίες</h1>

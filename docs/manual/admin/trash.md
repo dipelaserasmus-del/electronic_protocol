@@ -3,7 +3,7 @@
 The page *Κάδος* keeps the deleted protocols and the deleted attachments for some days, so that you can restore them
 or delete them for good.
 
-Open it from the user menu: *Διαχείριση* → *Κάδος*.
+Open it from the user menu: *Φάκελοι και αρχεία* → *Κάδος*.
 
 ![The page Κάδος, tab Συνημμένα](../img/admin-trash.png)
 

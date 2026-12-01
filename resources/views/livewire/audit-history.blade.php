@@ -7,6 +7,7 @@
             <x-pill wire:click="export" id="history-export" title="Όσα δείχνει το φίλτρο, όλες οι σελίδες, για Excel">
                 <i class="bi bi-filetype-csv me-1" aria-hidden="true"></i>Εξαγωγή CSV</x-pill>
         </x-pill-actions>
+        <x-page-preferences />   {{-- R3l: the page's own choices (⚙) --}}
     </div>
     <p class="text-body-secondary small mb-3">
         Ποιος έκανε τι και πότε: πρωτόκολλα, συνημμένα, αναθέσεις, φάκελοι, χρήστες, ρυθμίσεις, συνδέσεις και λήψεις αρχείων.

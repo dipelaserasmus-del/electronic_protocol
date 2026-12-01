@@ -1,4 +1,4 @@
-// R4e: the stamp designer (Διαχείριση → Σφραγίδα αρχείων): emblem, lines, colour, position; the preview follows every
+// R4e: the stamp designer (Φάκελοι και αρχεία → Έντυπη Σφραγίδα): emblem, lines, colour, position; the preview follows every
 // change; saved for the files added from then on. The stamp is put back to the default at the end (shared database).
 const path = require('path');
 const { test, expect } = require('@playwright/test');

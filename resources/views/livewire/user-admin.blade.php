@@ -5,6 +5,7 @@
         <x-pill-actions class="flex-grow-0">
             <x-pill variant="primary" wire:click="create" id="user-new"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Νέος χρήστης</x-pill>
         </x-pill-actions>
+        <x-page-preferences />   {{-- R3l: the page's own choices (⚙) --}}
     </div>
 
     @if ($formOpen)

@@ -44,15 +44,16 @@ test('each user chooses the envelope in the user menu, also «Καμία» (R5q)
   try {
     await openInbox(page);
     const choose = async (value) => {
-      await page.locator('#nav-user').click();
+      const item = page.locator(`[data-preference="envelope"][data-value="${value}"]`);
+      if (!(await item.isVisible())) await page.locator('#page-prefs').click();   // R3l: under ⚙, after «Ανανέωση»
       const saved = page.waitForResponse((r) => r.url().endsWith('/preferences') && r.request().method() === 'POST');
-      await page.locator(`[data-preference="envelope"][data-value="${value}"]`).click();
+      await item.click();
       expect((await saved).status()).toBe(200);
     };
 
-    await page.locator('#nav-user').click();
-    await expect(page.locator('.user-menu')).toContainText('Εμφάνιση των e-mail');
-    await evidence(page, 'r5q-menu', { clip: await page.locator('.user-menu').boundingBox() });
+    await page.locator('#page-prefs').click();
+    await expect(page.locator('.page-prefs-menu')).toContainText('Εμφάνιση των e-mail');
+    await evidence(page, 'r5q-menu', { clip: await page.locator('.page-prefs-menu').boundingBox() });
     await page.keyboard.press('Escape');
 
     await choose('none');   // at once, without reloading
@@ -67,12 +68,15 @@ test('each user chooses the envelope in the user menu, also «Καμία» (R5q)
     const box = await sep.boundingBox();
     await evidence(page, 'r5q-none', { clip: { x: box.x - 12, y: Math.max(0, box.y - 190), width: box.width + 24, height: 400 } });
 
-    // R5u (owner, 2026-11-25): the choice is only in the inbox's menu
+    // R5u (owner, 2026-11-25): the choice is only on the inbox's page; R3l: not under ⚙ of the list, not in the user menu
     await page.goto('/home/list');
+    await page.locator('#page-prefs').click();
+    await expect(page.locator('.page-prefs-menu')).toBeVisible();
+    await expect(page.locator('.page-prefs-menu')).not.toContainText('Εμφάνιση των e-mail');
+    await evidence(page, 'r5u-list-menu', { clip: await page.locator('.page-prefs-menu').boundingBox() });
+    await page.keyboard.press('Escape');
     await page.locator('#nav-user').click();
-    await expect(page.locator('.user-menu')).toBeVisible();
     await expect(page.locator('.user-menu')).not.toContainText('Εμφάνιση των e-mail');
-    await evidence(page, 'r5u-list-menu', { clip: await page.locator('.user-menu').boundingBox() });
     await page.keyboard.press('Escape');
     await openInbox(page);
 

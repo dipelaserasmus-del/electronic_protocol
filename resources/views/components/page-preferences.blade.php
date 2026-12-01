@@ -1,0 +1,73 @@
+{{--
+    R3l (owner, 2026-11-30): the user's own choices for the page in view, under a ⚙ at the right end of the page's title
+    row (under the top bar), no longer in the user menu. Each page shows only the choices it can use:
+    - Πλάτος σελίδας: every page (all of them are drawn in <main>, which the narrow width centres);
+    - Αρχική σελίδα: the protocol list only (<x-page-preferences home />);
+    - Εμφάνιση των e-mail: the inbox only (<x-page-preferences envelope />), right after its «Ανανέωση».
+    Each section has an ⓘ with a tooltip. The choices are saved with the account at once (resources/modern/preferences.js);
+    the menu stays open (data-bs-auto-close="outside") so the page changes in view. wire:ignore: the pages are Livewire
+    components that redraw (the list polls), which would close an open menu or undo the pressed choice.
+--}}
+@props(['home' => false, 'envelope' => false])
+@auth
+@php
+    $user = auth()->user();
+    $narrow = \App\Support\UserPreferences::get($user, 'width') === 'narrow';
+    [$widthMin, $widthMax, $widthStep] = \App\Support\UserPreferences::RANGES['narrowWidth'];
+    $url = url('/preferences');
+    $sections = [
+        'width' => 'Πόσο φαρδιές εμφανίζονται οι σελίδες: σε όλη την οθόνη ή στενές, στο κέντρο (με − / + γίνονται στενότερες ή φαρδύτερες, με ↺ ξανά όπως ήταν). Ισχύει σε όλες τις σελίδες και ακολουθεί τον λογαριασμό σας σε κάθε υπολογιστή.',
+        'home' => 'Ποια λίστα ανοίγει μετά τη σύνδεση και με το «Λίστα» ή το όνομα της εφαρμογής πάνω αριστερά. Ακολουθεί τον λογαριασμό σας σε κάθε υπολογιστή.',
+        'envelope' => 'Πώς ξεχωρίζουν μεταξύ τους τα e-mail στα Εισερχόμενα: με περίγραμμα φακέλου ή μόνο με μια γραμμή. Αφορά μόνο εσάς· όσο δεν επιλέγετε, ισχύει η αρχική επιλογή των Ρυθμίσεων.',
+    ];
+    $tip = fn (string $key, string $title) => '<span class="d-inline-flex align-items-center gap-1" tabindex="0" role="button" data-bs-toggle="tooltip" data-bs-placement="left" '
+        .'data-pref-tip="'.$key.'" title="'.e($sections[$key]).'" aria-label="'.e($title.': '.$sections[$key]).'">'.e($title)
+        .' <i class="bi bi-info-circle" aria-hidden="true"></i></span>';
+@endphp
+<div class="dropdown page-prefs" wire:ignore>
+    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill page-prefs-toggle" id="page-prefs" data-bs-toggle="dropdown"
+            data-bs-auto-close="outside" aria-expanded="false" title="Προτιμήσεις της σελίδας" aria-label="Προτιμήσεις της σελίδας">
+        <i class="bi bi-gear" aria-hidden="true"></i></button>
+    <div class="dropdown-menu dropdown-menu-end page-prefs-menu" aria-labelledby="page-prefs">
+        <h6 class="dropdown-header text-uppercase fw-bold"><i class="bi bi-person me-1" aria-hidden="true"></i>Προτιμήσεις</h6>
+
+        <h6 class="dropdown-header">{!! $tip('width', 'Πλάτος σελίδας') !!}</h6>
+        <button type="button" class="dropdown-item d-flex align-items-center" data-preference="width" data-value="full" data-url="{{ $url }}"
+                aria-pressed="{{ $narrow ? 'false' : 'true' }}"><i class="bi bi-arrows-angle-expand me-2" aria-hidden="true"></i>Όλη η οθόνη
+            <i class="bi bi-check2 ms-auto ps-3 preference-check" aria-hidden="true"></i></button>
+        <button type="button" class="dropdown-item d-flex align-items-center" data-preference="width" data-value="narrow" data-url="{{ $url }}"
+                aria-pressed="{{ $narrow ? 'true' : 'false' }}"><i class="bi bi-arrows-angle-contract me-2" aria-hidden="true"></i>Στενό, στο κέντρο
+            <i class="bi bi-check2 ms-auto ps-3 preference-check" aria-hidden="true"></i></button>
+        {{-- R3j: the narrow page narrower / wider, or back to the default; shown only while the page is narrow --}}
+        <div class="width-steps d-flex align-items-center gap-1 px-3 pb-1" role="group" aria-label="Πλάτος της στενής σελίδας"
+             data-width-steps data-url="{{ $url }}" data-min="{{ $widthMin }}" data-max="{{ $widthMax }}" data-step="{{ $widthStep }}">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-width-step="-1" title="Στενότερη" aria-label="Στενότερη σελίδα"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+            <span class="width-steps-value small text-body-secondary text-center flex-grow-1" aria-live="polite"></span>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-width-step="1" title="Φαρδύτερη" aria-label="Φαρδύτερη σελίδα"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-width-step="0" title="Επαναφορά στο αρχικό πλάτος" aria-label="Επαναφορά στο αρχικό πλάτος"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></button>
+        </div>
+
+        @if ($home)
+            {{-- R3e: the user's home page (login, the brand link, Λίστα) --}}
+            <h6 class="dropdown-header">{!! $tip('home', 'Αρχική σελίδα') !!}</h6>
+            @php $homeChoice = \App\Support\Navigation::homeChoice($user); @endphp
+            @foreach (\App\Support\UserPreferences::HOMES as $key => [$label, $icon, $path])
+                <button type="button" class="dropdown-item d-flex align-items-center" data-preference="home" data-value="{{ $key }}" data-url="{{ $url }}"
+                        data-home="{{ url($path) }}" aria-pressed="{{ $homeChoice === $key ? 'true' : 'false' }}"><i class="bi bi-{{ $icon }} me-2" aria-hidden="true"></i>{{ $label }}
+                    <i class="bi bi-check2 ms-auto ps-3 preference-check" aria-hidden="true"></i></button>
+            @endforeach
+        @endif
+
+        @if ($envelope)
+            {{-- R5q: the inbox's look, each user's own --}}
+            <h6 class="dropdown-header">{!! $tip('envelope', 'Εμφάνιση των e-mail') !!}</h6>
+            @php $envelopeChoice = \App\Support\UserPreferences::envelope($user); @endphp
+            @foreach (\App\Support\UserPreferences::ENVELOPES as $key => [$label, $icon])
+                <button type="button" class="dropdown-item d-flex align-items-center" data-preference="envelope" data-value="{{ $key }}" data-url="{{ $url }}"
+                        aria-pressed="{{ $envelopeChoice === $key ? 'true' : 'false' }}"><i class="bi bi-{{ $icon }} me-2" aria-hidden="true"></i>{{ $label }}
+                    <i class="bi bi-check2 ms-auto ps-3 preference-check" aria-hidden="true"></i></button>
+            @endforeach
+        @endif
+    </div>
+</div>
+@endauth

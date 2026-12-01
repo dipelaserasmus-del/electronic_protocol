@@ -1,8 +1,12 @@
 {{-- R6c: the settings, drawn from App\Support\SettingsCatalog. R6f (owner, 2026-11-25): as GitHub's settings: the menu of
      sections on the left (under headings), one section on the right with its title, what it is for, and its own save --}}
 <div class="settings-page row g-4">
+    {{-- R3l: the title across the page, with the page's own choices (⚙) at its right end --}}
+    <div class="col-12 d-flex flex-wrap align-items-center gap-2 mb-n3">
+        <h1 class="h4 mb-0 me-auto">Ρυθμίσεις</h1>
+        <x-page-preferences />
+    </div>
     <nav class="col-lg-3 settings-nav" aria-label="Ενότητες ρυθμίσεων">
-        <h1 class="h4 mb-3">Ρυθμίσεις</h1>
         @php $heading = false; @endphp
         @foreach ($groups as $id => $s)
             @if ($s['heading'] !== $heading)

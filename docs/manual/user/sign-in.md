@@ -14,7 +14,7 @@ This page explains how to sign in to the application, how to get a new password,
 6. Press *Είσοδος*.
 
 The application opens your home page. By default this is the list of protocols. You can choose another home page
-in the user menu: see [The screen](the-screen.md).
+under ⚙ of the list: see [The screen](the-screen.md).
 
 If the user name or the password is wrong, a message in red appears under the field. Type them again. Passwords
 are case-sensitive: check that Caps Lock is off.

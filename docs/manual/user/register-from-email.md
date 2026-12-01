@@ -96,7 +96,7 @@ Press *Αναγνωσμένο*. The e-mail leaves the inbox without a protocol a
 
 ## Choose the look of the e-mails
 
-On the *Εισερχόμενα* page, open the user menu (your name). Under *Εμφάνιση των e-mail* choose *Καμία (μόνο μια
+On the *Εισερχόμενα* page, press **⚙** after *Ανανέωση*. Under *Εμφάνιση των e-mail* choose *Καμία (μόνο μια
 γραμμή)*, *Αεροπορικός φάκελος*, *Χάρτινος φάκελος* or *Λιτός φάκελος*. The choice is yours only.
 
 ## See also

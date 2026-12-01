@@ -415,7 +415,6 @@ test('rows in alternating colours, fixed column widths, each row short until ▾
     const shown = [...document.querySelectorAll('.protocol-table thead th')].filter((th) => getComputedStyle(th).display !== 'none').length;
     return [shown, document.querySelector('.protocol-table [data-full-row]').colSpan];
   });
-  const bar = page.locator('nav.app-topbar');
   // R3j: the narrow page's own width may have been set (− / +): this test is about the default narrow width
   await page.evaluate(async () => {
     const token = document.querySelector('meta[name="csrf-token"]').content;
@@ -423,14 +422,15 @@ test('rows in alternating colours, fixed column widths, each row short until ▾
       body: JSON.stringify({ key: 'narrowWidth', value: null }) });
     document.body.style.removeProperty('--narrow-width');
   });
-  await bar.locator('#nav-user').click();
-  await bar.locator('[data-preference="width"][data-value="narrow"]').click();
+  await page.locator('#page-prefs').click();   // R3l: the page's own choices under ⚙
+  await page.locator('[data-preference="width"][data-value="narrow"]').click();
   try {
     await expect(page.locator('body')).toHaveClass(/layout-narrow/);
     await expect.poll(async () => { const [shown, span] = await shownSpan(); return shown === span && shown < 7; }).toBe(true);
   } finally {
-    await bar.locator('#nav-user').click();
-    await bar.locator('[data-preference="width"][data-value="full"]').click();
+    const full = page.locator('[data-preference="width"][data-value="full"]');
+    if (!(await full.isVisible())) await page.locator('#page-prefs').click();
+    await full.click();
     await expect(page.locator('body')).not.toHaveClass(/layout-narrow/);
   }
   await expect.poll(async () => { const [shown, span] = await shownSpan(); return shown === span; }).toBe(true);

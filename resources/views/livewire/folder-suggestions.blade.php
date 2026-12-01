@@ -1,6 +1,9 @@
 {{-- FS02: the suggested folder's learning (App\Livewire\FolderSuggestions; App\Services\Folders\Suggestions\FolderSuggester) --}}
 <div class="folder-suggestions">
-    <h1 class="h4 mb-2">Προτεινόμενος φάκελος</h1>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <h1 class="h4 mb-0 me-auto">Προτεινόμενος φάκελος</h1>
+        <x-page-preferences />   {{-- R3l --}}
+    </div>
     <p class="text-body-secondary small mb-3">
         Κατά την καταχώριση (στα Εισερχόμενα και στη φόρμα) εμφανίζεται κάτω από το πεδίο Φάκελος ένας προτεινόμενος φάκελος,
         από τους κανόνες του διαχειριστή ή από όσα έμαθε η εφαρμογή από τα υπάρχοντα πρωτόκολλα: τις λέξεις του θέματος, τα ονόματα

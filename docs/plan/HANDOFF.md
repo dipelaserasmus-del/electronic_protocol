@@ -4,7 +4,7 @@ Read this first when (re)starting work, after [`CLAUDE.md`](../../CLAUDE.md); th
 [`docs/agent/README.md`](../agent/README.md) (architecture, conventions, pitfalls, the guide of each area). Update this
 file in every task's PR: the current state, the open items, a row in the [task log](TASK-LOG.md).
 
-## Current state — 2026-11-30 16:53 (Batches 1–10 complete; Batch 11 «Προτεινόμενος φάκελος»: FS01–FS02 done, Z07 a test fix, D12 the stamp in real load (#199); times are Greek time)
+## Current state — 2026-12-01 09:41 (Batches 1–10 complete; Batch 11 «Προτεινόμενος φάκελος»: FS01–FS02 done, Z07 a test fix; R3l done (#196); D12 the stamp in real load (#199); times are Greek time)
 
 - **The plan is done.** The application is rebuilt (Livewire + Bootstrap 5 on Laravel 13, PHP 8.5, MySQL 8.4), the old
   code is gone, the security review is closed, the versions report is at the release
@@ -27,7 +27,8 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-11-30 16:53 | D12 | #199 | real data: load also loads the stamp (local-data/stamp) |
+| 2026-12-01 09:41 | D12 | #199 | real data: load also loads the stamp (local-data/stamp) |
+| 2026-11-30 13:52 | R3l | #196 | user menu as the owner planned it in a designer page; Προτιμήσεις under ⚙ of each page, with tooltips |
 | 2026-11-30 14:05 | FS02 | #198 | folder suggestions: stored model, «Εκμάθηση τώρα», settings, learning on save (off), admin page |
 | 2026-11-30 13:54 | Z07 | #197 | e2e: the form's section drag test waits for the reset's answer and drags again only when a drop did not land (a 60 s time-out in a local full run) |
 | 2026-11-30 12:05 | FS01 | #195 | folder suggestions: the learning model, `folders:suggest-eval`; Batch 11 planned |

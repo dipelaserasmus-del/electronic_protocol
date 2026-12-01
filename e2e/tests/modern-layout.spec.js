@@ -92,16 +92,15 @@ test('narrow page: − / + / ↺ set its width, saved for the user (R3j)', async
   await page.setViewportSize({ width: 1920, height: 1000 });
   await login(page, 'writer');
   await page.goto('/home/list');
-  const bar = page.locator('nav.app-topbar');
-  const steps = bar.locator('[data-width-steps]');
+  const steps = page.locator('.page-prefs [data-width-steps]');   // R3l: under ⚙ of the page
   const mainWidth = async () => (await page.locator('main').boundingBox()).width;
   const save = () => page.waitForResponse((r) => r.url().includes('/preferences') && r.request().postData().includes('narrowWidth'));
 
-  await bar.locator('#nav-user').click();
+  await page.locator('#page-prefs').click();
   await expect(steps).toBeHidden();   // only for the narrow page
-  await bar.locator('[data-preference="width"][data-value="narrow"]').click();
+  await page.locator('[data-preference="width"][data-value="narrow"]').click();
   await expect(page.locator('body')).toHaveClass(/layout-narrow/);
-  if (!(await steps.isVisible())) await bar.locator('#nav-user').click();
+  if (!(await steps.isVisible())) await page.locator('#page-prefs').click();
   await expect(steps).toBeVisible();
   const start = await mainWidth();   // the default: half of 1920
   expect(Math.abs(start - 960)).toBeLessThan(5);
@@ -131,7 +130,7 @@ test('narrow page: − / + / ↺ set its width, saved for the user (R3j)', async
   expect(Math.abs((await mainWidth()) - 800)).toBeLessThan(5);
 
   // ↺: back to the default, also after a reload
-  await bar.locator('#nav-user').click();
+  await page.locator('#page-prefs').click();
   saved = save();
   await steps.locator('[data-width-step="0"]').click();
   expect((await saved).request().postDataJSON().value).toBeNull();
@@ -139,8 +138,8 @@ test('narrow page: − / + / ↺ set its width, saved for the user (R3j)', async
   await page.reload();
   expect(Math.abs((await mainWidth()) - 960)).toBeLessThan(5);
 
-  await bar.locator('#nav-user').click();
-  await bar.locator('[data-preference="width"][data-value="full"]').click();   // as the other tests expect
+  await page.locator('#page-prefs').click();
+  await page.locator('[data-preference="width"][data-value="full"]').click();   // as the other tests expect
   await expect(page.locator('body')).not.toHaveClass(/layout-narrow/);
 });
 
@@ -148,14 +147,13 @@ test('page width: narrow and centred or the whole window, saved for the user (R3
   await page.setViewportSize({ width: 1920, height: 1000 });
   await login(page, 'writer');
   await page.goto('/home/list');
-  const bar = page.locator('nav.app-topbar');
   const mainWidth = async () => (await page.locator('main').boundingBox()).width;
   const full = await mainWidth();
   expect(full).toBeGreaterThan(1800);
 
-  await bar.locator('#nav-user').click();
+  await page.locator('#page-prefs').click();
   const saved = page.waitForResponse((r) => r.url().includes('/preferences'));
-  await bar.locator('[data-preference="width"][data-value="narrow"]').click();
+  await page.locator('[data-preference="width"][data-value="narrow"]').click();
   expect((await saved).status()).toBe(200);
   await expect(page.locator('body')).toHaveClass(/layout-narrow/);
   expect(await mainWidth()).toBeLessThan(1000);   // about half of the screen
@@ -166,28 +164,28 @@ test('page width: narrow and centred or the whole window, saved for the user (R3
   const box = await page.locator('main').boundingBox();
   expect(Math.abs(box.x - (1920 - box.x - box.width))).toBeLessThan(30);   // centred
 
-  await bar.locator('#nav-user').click();
-  await expect(bar.locator('[data-preference="width"][data-value="narrow"]')).toHaveAttribute('aria-pressed', 'true');
-  await bar.locator('[data-preference="width"][data-value="full"]').click();
+  await page.locator('#page-prefs').click();
+  await expect(page.locator('[data-preference="width"][data-value="narrow"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-preference="width"][data-value="full"]').click();
   await expect(page.locator('body')).not.toHaveClass(/layout-narrow/);
   await page.reload();
   expect(await mainWidth()).toBeGreaterThan(1800);
 });
 
-test('each user chooses their home page from the user menu; the brand and Λίστα lead there at once and after login (R3e)', async ({ page }) => {
+test('each user chooses their home page under ⚙ of the list; the brand and Λίστα lead there at once and after login (R3e, R3l)', async ({ page }) => {
   await login(page, 'reader');
-  await page.goto('/about');
+  await page.goto('/home/list');
   const bar = page.locator('nav.app-topbar');
   const choose = async (name) => {
-    await bar.locator('#nav-user').click();
-    const item = bar.locator('[data-preference=home]', { hasText: name });
+    const item = page.locator('[data-preference=home]', { hasText: name });
+    if (!(await item.isVisible())) await page.locator('#page-prefs').click();
     await Promise.all([page.waitForResponse((r) => r.url().endsWith('/preferences')), item.click()]);
     await expect(item).toHaveAttribute('aria-pressed', 'true');
-    await expect(bar.locator('[data-preference=home][aria-pressed=true]')).toHaveCount(1);
+    await expect(page.locator('[data-preference=home][aria-pressed=true]')).toHaveCount(1);
   };
   try {
     await choose('προς Ενημέρωση');
-    await evidence(page, 'r3e-home-menu', { clip: { x: 900, y: 0, width: 540, height: 520 } });
+    await evidence(page, 'r3e-home-menu', { clip: { x: 0, y: 0, width: 1440, height: 560 } });
     await page.keyboard.press('Escape');
     // at once, without reloading
     await expect(bar.locator('.app-brand')).toHaveAttribute('href', /\/home\/list\/e$/);
@@ -198,7 +196,7 @@ test('each user chooses their home page from the user menu; the brand and Λίσ
     await login(page, 'reader');
     await expect(page).toHaveURL(/\/home\/list\/e(\?filter=e)?$/);
   } finally {
-    await page.goto('/about');
+    await page.goto('/home/list');
     await choose('προς Διεκπεραίωση');   // the readers' default in the dev set-up
   }
 });
@@ -223,7 +221,7 @@ test('top bar: the menu stays open on medium screens, nothing wider than the scr
   }
 });
 
-test('Διαχείριση is in the user menu, in groups, beside the user\'s own choices (R3g)', async ({ page }) => {
+test('Διαχείριση is in the user menu, in groups; the user\'s own choices are not (R3g, R3l)', async ({ page }) => {
   await login(page, 'admin');
   await page.goto('/home/list');
   const bar = page.locator('nav.app-topbar');
@@ -231,30 +229,24 @@ test('Διαχείριση is in the user menu, in groups, beside the user\'s ow
   await bar.locator('#nav-user').click();
   const menu = bar.locator('.user-menu');
   const manage = menu.locator('.user-menu-manage');
-  const own = menu.locator('.user-menu-own');
   for (const text of ['Εκτύπωση πρωτοκόλλου', 'Φάκελοι και διατήρηση', 'Χρήστες', 'Ρυθμίσεις', 'Backup', 'Εκκαθάριση', 'Κάδος']) {
     await expect(manage.getByRole('link', { name: text })).toBeVisible();
   }
-  await expect(own).toContainText('Πλάτος σελίδας');
-  await expect(own).toContainText('Αρχική σελίδα');
+  // R3l (owner, 2026-11-30): Προτιμήσεις moved to ⚙ of each page
+  await expect(menu).not.toContainText('Πλάτος σελίδας');
+  await expect(menu).not.toContainText('Αρχική σελίδα');
+  await expect(menu.locator('[data-preference]')).toHaveCount(0);
   await expect(manage.locator('.dropdown-header', { hasText: 'Διαχειριστής' })).toHaveCount(0);
-  // two columns side by side on a wide screen, inside the window
-  const [m, o] = [await manage.boundingBox(), await own.boundingBox()];
-  expect(o.x).toBeGreaterThan(m.x + m.width - 2);
   expect((await menu.boundingBox()).x).toBeGreaterThanOrEqual(0);
   await evidence(page, 'r3g-user-menu', { clip: { x: 640, y: 0, width: 800, height: 560 } });
   await Promise.all([page.waitForURL(/\/settings$/), manage.getByRole('link', { name: 'Ρυθμίσεις' }).click()]);
 
-  // a phone: one column, in the folded menu
+  // a phone: in the folded menu
   await page.setViewportSize({ width: 390, height: 800 });
   await bar.getByRole('button', { name: 'Μενού' }).click();
   await bar.locator('#nav-user').click();
-  const [m2, o2] = [await manage.boundingBox(), await own.boundingBox()];
-  expect(o2.y).toBeGreaterThan(m2.y + m2.height - 2);
-  // Προτιμήσεις is its own section: a line above it (owner, 2026-11-20)
-  expect(await own.evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth))).toBeGreaterThan(0);
   await expect(manage.locator('.dropdown-header', { hasText: 'Διαχείριση' })).toHaveCount(1);
-  await own.scrollIntoViewIfNeeded();
+  await manage.scrollIntoViewIfNeeded();
   await evidence(page, 'r3g-user-menu-phone');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

@@ -6,6 +6,7 @@
             <x-pill :href="$advanced" id="to-advanced">Σύνθετη αναζήτηση</x-pill>
             <x-pill :href="url('/home/list')">Λίστα</x-pill>
         </x-pill-actions>
+        <x-page-preferences />   {{-- R3l: the page's own choices (⚙) --}}
     </div>
 
     @if ($ignored)
