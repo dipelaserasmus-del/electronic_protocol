@@ -8,14 +8,17 @@ use App\Models\Config;
  * W01 (owner, 2026-12-01): the institution's logo and banner. One setting, `showLogo` (Ρυθμίσεις → Υπηρεσία/Οργανισμός),
  * on unless an administrator turns it off: the logo at the top left of every page and the banner above the sign-in form.
  *
- * The pictures are files in public/images/brand/ (WebP, made small for a fast first load; see docs/BRANDING.md):
- * another institution replaces those files, or turns the setting off.
+ * The pictures are small WebP files (see docs/BRANDING.md): those that came with the application in
+ * public/images/brand/, or (W03) the administrator's own, made from an upload (Διαχείριση → Λογότυπο και banner,
+ * App\Services\Branding\BrandImages) into storage/app/brand/ and served by /brand/{file} with their version in the address.
  */
 final class Branding
 {
     public const SETTING = 'showLogo';
 
     public const DIR = 'images/brand';
+
+    public const STORE = 'brand';   // W03: on the "local" disk (storage/app/brand)
 
     /** Never stored (fresh installation, or a row without a value) counts as on. */
     public static function showLogo(): bool
@@ -27,6 +30,28 @@ final class Branding
 
     public static function asset(string $file): string
     {
-        return asset(self::DIR.'/'.$file);
+        $own = self::own(str_starts_with($file, 'logo') ? 'logo' : 'banner');
+
+        return $own ? url('/brand/'.$file).'?v='.$own['v'] : asset(self::DIR.'/'.$file);
+    }
+
+    /**
+     * W03: the administrator's own logo or banner: ['v' => version] (the banner also 'w', 'h' as drawn at 2000 px wide
+     * and 'paper', its edges' colour); null = the pictures that came with the application. Read once per request.
+     */
+    public static function own(string $kind): ?array
+    {
+        $all = once(fn () => Config::whereIn('key', ['brandLogo', 'brandBanner'])->pluck('value', 'key')->all());
+        $meta = json_decode((string) ($all[$kind === 'logo' ? 'brandLogo' : 'brandBanner'] ?? ''), true);
+
+        return is_array($meta) && ! empty($meta['v']) ? $meta : null;
+    }
+
+    /** The banner's size for the page's width / height attributes (nothing moves while it loads) */
+    public static function bannerSize(): array
+    {
+        $own = self::own('banner');
+
+        return $own ? [(int) $own['w'], (int) $own['h']] : [2000, 400];
     }
 }

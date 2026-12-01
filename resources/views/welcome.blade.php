@@ -13,7 +13,8 @@
     $showLogo = Branding::showLogo();
 @endphp
 <!DOCTYPE html>
-<html lang="el" class="welcome-page" style="--welcome-bg: url('{{ Branding::asset('background.webp') }}')">
+@php([$bannerW, $bannerH] = Branding::bannerSize())
+<html lang="el" class="welcome-page" style="--welcome-bg: url('{{ Branding::asset('background.webp') }}')@if ($paper = Branding::own('banner')['paper'] ?? null); background-color: {{ $paper }}@endif">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -34,7 +35,7 @@
             <img class="welcome-banner" id="welcome-banner"
                  src="{{ Branding::asset('banner-1200.webp') }}"
                  srcset="{{ Branding::asset('banner-640.webp') }} 640w, {{ Branding::asset('banner-1200.webp') }} 1200w, {{ Branding::asset('banner-2000.webp') }} 2000w"
-                 sizes="(min-width: 1100px) 1000px, 94vw" width="2000" height="400" fetchpriority="high" decoding="async"
+                 sizes="(min-width: 1100px) 1000px, 94vw" width="{{ $bannerW }}" height="{{ $bannerH }}" fetchpriority="high" decoding="async"
                  alt="{{ $institution ?: 'Λογότυπο της υπηρεσίας' }}">
         @else
             <div class="welcome-title" id="welcome-title">

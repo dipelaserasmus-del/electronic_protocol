@@ -197,6 +197,7 @@ final class AuditPresenter
         static $labels = null;
         $labels ??= array_map(fn ($s) => $s['label'], array_merge(...array_values(array_column(SettingsCatalog::groups(), 'settings'))));
 
-        return $labels[$key] ?? $key;
+        // W03: the administrator's own pictures (rows of their own, not on the settings page)
+        return $labels[$key] ?? ['brandLogo' => 'Λογότυπο (εικόνα)', 'brandBanner' => 'Banner (εικόνα)'][$key] ?? $key;
     }
 }

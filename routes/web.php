@@ -33,6 +33,9 @@ Route::post('register', [RegisterController::class, 'register'])->middleware('th
 // Password Reset Routes...
 // Z02: each throttle has its own prefix: without one, Laravel counts every throttled route of a user (or an address) in
 // one bucket, so e.g. typing in the search box used up the notepad's saves
+// W03: the administrator's own logo and banner, for every visitor (the first page is the sign-in page)
+Route::get('brand/{file}', \App\Http\Controllers\BrandImageController::class)
+    ->where('file', '(logo-(48|96|144)|banner-(640|1200|2000)|background)\.webp');
 Route::get('password/resetForm', [ForgotPasswordController::class, 'showLinkRequestForm']);
 Route::post('password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->middleware('throttle:5,1,reset-link');   // Z02
 Route::get('password/reset', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
@@ -62,6 +65,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/trash/{attachment}/download', [ProtocolFormController::class, 'trashDownload'])->whereNumber('attachment');
 
     Route::view('/checks', 'checks');   // A01: App\Livewire\IntegrityChecks (its mount checks the role)
+    Route::view('/branding', 'branding');   // W03: App\Livewire\BrandingPage (administrators: its boot checks the role)
     Route::view('/folder-suggestions', 'folder-suggestions');   // FS02: App\Livewire\FolderSuggestions (administrators: its boot checks the role)
     Route::view('/history', 'history');   // X02: App\Livewire\AuditHistory (administrators: its boot checks the role)
     Route::get('/find', [ProtocolFormController::class, 'search']);   // R3a (old /getFindData removed)

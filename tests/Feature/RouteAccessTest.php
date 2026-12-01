@@ -18,6 +18,7 @@ class RouteAccessTest extends FeatureTestCase
     /** Routes a visitor may open without logging in. */
     private const PUBLIC = [
         'GET /', 'GET login', 'POST login', 'POST logout', 'GET register', 'POST register',
+        'GET brand/{file}',   // W03: the administrator's own logo and banner (the first page is the sign-in page)
         'GET password/resetForm', 'POST password/email', 'GET password/reset', 'POST password/reset',
     ];
 
@@ -78,7 +79,7 @@ class RouteAccessTest extends FeatureTestCase
     public function test_the_snapshot_holds_the_view_routes_and_livewire_endpoints(): void
     {
         $routes = array_keys($this->routeMiddleware());
-        foreach (['GET checks', 'GET history', 'GET folder-suggestions', ...self::LIVEWIRE] as $route) {
+        foreach (['GET checks', 'GET history', 'GET folder-suggestions', 'GET branding', ...self::LIVEWIRE] as $route) {
             $this->assertContains($route, $routes, "$route is not checked");
         }
     }
