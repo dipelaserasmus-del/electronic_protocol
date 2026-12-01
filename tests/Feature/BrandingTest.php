@@ -68,8 +68,8 @@ class BrandingTest extends FeatureTestCase
         $this->assertStringContainsString('/images/brand/banner-1200.webp', Branding::asset('banner-1200.webp'), 'the banner is still the application\'s');
 
         // every page, and every visitor: the first page is the sign-in page
-        $this->get('/password/resetForm')->assertSee(url('/brand/logo-96.webp').'?v='.$own['v'], false);
         auth()->logout();
+        $this->get('/password/resetForm')->assertSee(url('/brand/logo-96.webp').'?v='.$own['v'], false);
         $file = $this->get('/brand/logo-144.webp?v='.$own['v'])->assertOk();
         $this->assertSame('image/webp', $file->headers->get('Content-Type'));
         $this->assertStringContainsString('immutable', $file->headers->get('Cache-Control'));
@@ -92,13 +92,13 @@ class BrandingTest extends FeatureTestCase
             $this->assertSame($size, [$info[0], $info[1]], $file);
         }
         $own = Branding::own('banner');
-        $this->assertSame('#f0e6d2', $own['paper'], 'the colour of its edges');
+        $this->assertMatchesRegularExpression('~^#f[01]e[56]d[12]$~', $own['paper'], 'the colour of its edges (240, 230, 210; JPEG ±1)');
         auth()->logout();
         $this->get('/')->assertOk()
             ->assertSee('width="2000" height="500"', false)
             ->assertSee(url('/brand/banner-2000.webp').'?v='.$own['v'].' 2000w', false)
             ->assertSee(url('/brand/background.webp').'?v='.$own['v'], false)
-            ->assertSee('background-color: #f0e6d2', false);
+            ->assertSee('background-color: '.$own['paper'], false);
     }
 
     public function test_wrong_pictures_are_refused_with_the_reason(): void
@@ -117,6 +117,12 @@ class BrandingTest extends FeatureTestCase
         $this->assertStringContainsString('δεν είναι εικόνα PNG, JPG ή WEBP', $page->html());
         $page->set('logoUpload', UploadedFile::fake()->create('logo.png', 6000, 'image/png'))->assertHasErrors('logoUpload');
         $this->assertStringContainsString('μεγαλύτερο από 5 MB', $page->html());
+
+        // a good picture after a refused one: the field is no longer marked wrong
+        $page->set('bannerUpload', $this->picture(2000, 400))->assertHasNoErrors('bannerUpload');
+        $this->assertStringNotContainsString('id="branding-banner-error"', $page->html());
+        $this->assertDoesNotMatchRegularExpression('~is-invalid[^>]*id="branding-banner-file"~', $page->html());
+        $page->call('cancel', 'banner');
 
         $page->call('save', 'logo');
         $this->assertNull(Branding::own('logo'));
@@ -137,6 +143,7 @@ class BrandingTest extends FeatureTestCase
         $this->assertCount(4, Storage::allFiles('brand'));
         $page->call('restore', 'banner');
         $this->assertSame([], Storage::allFiles('brand'));
+        auth()->logout();
         $this->get('/')->assertSee('width="2000" height="400"', false)->assertSee('/images/brand/banner-2000.webp', false);
     }
 

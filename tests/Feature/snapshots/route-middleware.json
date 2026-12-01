@@ -17,6 +17,13 @@
         "auth",
         "web"
     ],
+    "GET brand/{file}": [
+        "web"
+    ],
+    "GET branding": [
+        "auth",
+        "web"
+    ],
     "GET checks": [
         "auth",
         "web"

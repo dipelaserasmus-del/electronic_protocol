@@ -67,9 +67,10 @@
                         </div>
 
                         <label class="form-label small fw-semibold mb-1" for="branding-{{ $kind }}-file">{{ $own ? 'Αλλαγή εικόνας' : 'Δική σας εικόνα' }}</label>
-                        <input class="form-control @error($kind.'Upload') is-invalid @enderror" id="branding-{{ $kind }}-file" type="file"
+                        <input class="form-control" id="branding-{{ $kind }}-file" type="file"
                                accept="image/png,image/jpeg,image/webp" wire:model="{{ $kind }}Upload" wire:key="branding-{{ $kind }}-file-{{ $own ? 'own' : 'app' }}">
-                        @error($kind.'Upload')<div class="invalid-feedback" id="branding-{{ $kind }}-error">{{ $message }}</div>@enderror
+                        {{-- the message under the field (Livewire keeps a file field's own classes, so it is not marked red itself) --}}
+                        @error($kind.'Upload')<div class="invalid-feedback d-block" id="branding-{{ $kind }}-error">{{ $message }}</div>@enderror
                         <div wire:loading wire:target="{{ $kind }}Upload" class="small text-body-secondary mt-1">
                             <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Ανέβασμα…</div>
 
