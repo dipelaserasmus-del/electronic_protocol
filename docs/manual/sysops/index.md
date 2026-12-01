@@ -11,6 +11,7 @@ application (*Διαχείριση*: users, settings, backups, logs) are in the 
 | Question | Page |
 |---|---|
 | How do I install the new version on a new PC? | [Install a new server](install.md) |
+| Do I need Ubuntu (WSL)? Is Docker Desktop alone enough? | Both are needed: [Install → Why Ubuntu](install.md#1-docker-desktop-and-ubuntu) |
 | How do I move the data (database, files, settings) from the old version to the new one? | [Move from the old version](moving-from-the-old-version.md) (step by step, or `./ops.sh import-old` in one command) |
 | How do I go back to the old version with the latest data, if the new one has a bug that stops the work? | [Back to the old version](back-to-the-old-version.md) (`./ops.sh export-old`) |
 | And forward again when it is fixed? | [Back to the old version → Old → new](back-to-the-old-version.md#old--new-forward-again) (`./ops.sh import-old`) |

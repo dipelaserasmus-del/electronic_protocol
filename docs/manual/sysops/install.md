@@ -25,6 +25,19 @@ Time: about one hour. The first build of the image takes 10–20 minutes.
    ```
    Restart Windows if it asks. Open *Ubuntu* from the Start menu and choose a user name and a password.
 
+**Why Ubuntu, and not only Docker Desktop?** It is not one or the other: Docker Desktop runs the application's
+containers (inside WSL 2 anyway), and Ubuntu is the window where you type the commands and where the code is kept.
+Do not run the application from *PowerShell* with the code under `C:\`:
+
+- the system operator's tool `ops.sh` (backup, restore, moving the data to and from the old version) and the other
+  scripts are written for Ubuntu's terminal (bash); they do not run in *PowerShell* or *cmd*;
+- the code and the attachments (`storage\app`) are shared into the containers; from `C:\` this is much slower, on
+  every page;
+- the attachments' folders have Greek names and the application writes into them; Ubuntu's own disk handles both,
+  a `C:\` folder seen from the containers may not.
+
+You still reach the files from Windows' *File Explorer*: `\\wsl$\Ubuntu\home\<your user>\electronic_protocol`.
+
 ## 2. The code
 
 In the Ubuntu window:
