@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-01 20:40 | R1s | #PRNUM | protocol form in Safari: fieldset.card as a block, so a legend header stays inside the card (Γενικά, Διεκπεραίωση, Ανάθεση…); after an .eml fills the form the note is scrolled into view |
+| 2026-12-01 20:40 | R1s | #214 | protocol form in Safari: fieldset.card as a block, so a legend header stays inside the card (Γενικά, Διεκπεραίωση, Ανάθεση…); after an .eml fills the form the note is scrolled into view |
 | 2026-12-01 18:38 | Batch 11 | #212 | summary [BATCH-11.md](../reports/BATCH-11.md): FS01–FS04, W01–W03, R1r, R5z, D12, Z07–Z09 |
 | 2026-12-01 16:10 | R1r | #211 | new protocol form: a .eml chosen or dropped fills empty fields as the inbox does (EmailUpload), its attachments become new files, the e-mail's date goes with the save; receipt to the sender only on a click |
 | 2026-12-01 14:54 | FS04 | #209 | folder suggestions: the administrator's rules (`folder_suggest_rules`, `SuggestRules`): conditions on subject / sender address / sender name / file name, contains / starts / equals (folded) or a regular expression (checked when saved, PCRE limits); all or any; in order before learning in both modes; on/off, order, «Δοκιμή» on the last 500 protocols; action history `folder_suggest_rule` |

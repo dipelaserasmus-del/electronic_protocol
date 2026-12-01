@@ -31,7 +31,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-01 20:40 | R1s | #PRNUM | protocol form in Safari: fieldset.card as a block, so a legend header stays inside the card (Γενικά, Διεκπεραίωση, Ανάθεση…); after an .eml fills the form the note is scrolled into view |
+| 2026-12-01 20:40 | R1s | #214 | protocol form in Safari: fieldset.card as a block, so a legend header stays inside the card (Γενικά, Διεκπεραίωση, Ανάθεση…); after an .eml fills the form the note is scrolled into view |
 | 2026-12-01 18:38 | Batch 11 | #212 | summary: what it did, what is left for the owner, what is next |
 | 2026-12-01 16:10 | R1r | #211 | new protocol form: a .eml chosen or dropped fills empty fields as the inbox does (EmailUpload), its attachments become new files, the e-mail's date goes with the save; receipt to the sender only on a click |
 | 2026-12-01 14:54 | FS04 | #209 | folder suggestions: the administrator's rules (subject / sender address / name / file name; contains / starts / equals / regex with PCRE limits; all or any), before learning, «Δοκιμή» on the last 500, history |
