@@ -514,3 +514,15 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 // short windows (a 1366×768 laptop with the browser's bars): a smaller banner keeps the form and the room below in view
 @media (max-height: 820px) and (min-width: 768px) { .welcome-banner { width: min(80vw, 760px); } }
 @media (max-height: 640px) and (orientation: landscape) { .welcome-banner { width: min(70vw, 600px); } }
+
+/* W03: Διαχείριση → Λογότυπο και banner: the pictures as they are shown (the logo on the top bar's colour, in its disc;
+   the banner on the first page's paper) */
+.branding-bar {
+    display: inline-flex; align-items: center; padding: .5rem .75rem; border-radius: .5rem;
+    background: var(--bs-primary);
+    .brand-logo {
+        width: 42px; height: 42px; padding: 2px; border-radius: 50%;
+        background: radial-gradient(circle, #fff 62%, rgba(255, 255, 255, .85) 70%, rgba(255, 255, 255, 0) 71%);
+    }
+}
+.branding-banner { display: block; width: min(100%, 420px); height: auto; background: #f4e7d4; border-radius: .25rem; }

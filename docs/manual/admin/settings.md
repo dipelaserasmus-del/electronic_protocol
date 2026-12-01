@@ -23,7 +23,7 @@ Open it from the user menu: *Διαχείριση* → *Ρυθμίσεις*.
 | Setting | What it does | Default |
 |---|---|---|
 | *Όνομα υπηρεσίας / σχολείου* | The name of your school or office. It appears under the application's name at the top of every page and on the sign-in page, on printouts, in the Excel file, on receipts, in assignment e-mails and in the stamp of attached files. Required. | «Όνομα Σχολείου» |
-| *Λογότυπο και banner της υπηρεσίας* | On: the logo of your office at the top left of every page, and the office's banner above the sign-in form. Off: only the application's name (also on the sign-in page). The pictures are files on the server (`public/images/brand`): the system operator replaces them for another office. | On |
+| *Λογότυπο και banner της υπηρεσίας* | On: the logo of your office at the top left of every page, and the office's banner above the sign-in form. Off: only the application's name (also on the sign-in page). To put your own pictures: [Logo and banner](branding.md). | On |
 | *Χρώμα της πάνω μπάρας στις οθόνες της εφαρμογής* | The colour of the top bar, for everyone. Write a colour code such as `#1f4e79`, or an English colour name such as `darkgreen`. Useful to tell a test copy apart from the real one. A name that the browser does not know shows the default blue. | Empty: the application's blue |
 
 ## Πρωτόκολλο → Αρίθμηση και έλεγχοι

@@ -1,12 +1,13 @@
 # Η πρώτη σελίδα και το λογότυπο (first page, logo and banner)
 
-Last update: 2026-12-01 12:34 (W02: Πληροφορίες open to all, the manual link; W01)
+Last update: 2026-12-01 14:30 (W03: the administrator's own pictures; W02: Πληροφορίες open to all, the manual link; W01)
 
 The first page of the application **is** the sign-in page: the office's banner (logo and lettering), right under it the
 sign-in form, and at the bottom *Πληροφορίες* (the about page, open to every visitor since W02) and *Εγχειρίδιο χρήσης*
 (the manual's web pages once they are built: [MANUAL-HTML.md](MANUAL-HTML.md); «σύντομα» until then). After signing in,
 the office's logo is at the top left of every page, before the application's name. Both are optional: *Ρυθμίσεις →
-Υπηρεσία/Οργανισμός → Λογότυπο και banner της υπηρεσίας* (on by default).
+Υπηρεσία/Οργανισμός → Λογότυπο και banner της υπηρεσίας* (on by default). An administrator puts the office's own
+pictures in *Διαχείριση → Λογότυπο και banner* (W03); the page says what pictures are needed.
 
 - [For users](#for-users)
 - [For developers and AI assistants](#for-developers-and-ai-assistants)
@@ -16,6 +17,9 @@ the office's logo is at the top left of every page, before the application's nam
 - Open the application's address: the form is there at once (before W01 a picture with a link *Είσοδος* led to a
   second page). `/login` shows the same page.
 - A signed-in user who opens the address goes straight on to their home page.
+- Own pictures: *Διαχείριση → Λογότυπο και banner*: logo square, best 512 × 512 (at least 144); banner a strip
+  3:1–8:1, best 2000 × 400 (at least 1200 wide); PNG / JPG / WEBP up to 5 MB and 6000 × 6000; *Επαναφορά της
+  αρχικής* per picture. Manual: [Logo and banner](manual/admin/branding.md).
 - Manual: [Signing in and out](manual/user/sign-in.md), [The screen](manual/user/the-screen.md),
   [Settings](manual/admin/settings.md).
 
@@ -30,7 +34,11 @@ the office's logo is at the top left of every page, before the application's nam
 | The setting | `App\Support\Branding::showLogo()` (`showLogo`, never stored = on); `SettingsCatalog` (`'default' => '1'`) |
 | The logo in the top bar | `resources/views/components/brand-logo.blade.php`, used in `layouts/modern.blade.php` (also the other sign-in pages: register, forgotten / reset password) |
 | Styles | `resources/modern/app.scss`, the `W01` block (`.welcome*`, `.brand-logo`) |
-| The pictures | `public/images/brand/` |
+| The pictures | `public/images/brand/` (the application's own); W03: `storage/app/brand/` (the administrator's own) |
+| W03: the upload page `/branding` | `app/Livewire/BrandingPage.php`, `resources/views/livewire/branding-page.blade.php` (administrators: `boot()` checks the role) |
+| W03: checking and making the files | `app/Services/Branding/BrandImages.php` (`problem()`, `preview()`, `store()`, `reset()`) |
+| W03: which file a page uses | `App\Support\Branding::asset()` / `own()` / `bannerSize()`; settings rows `brandLogo`, `brandBanner` (JSON: version, the banner's size and paper colour; empty = the application's own) |
+| W03: serving them | `GET /brand/{file}` → `app/Http/Controllers/BrandImageController.php` (public, only the known names, `Cache-Control: immutable`, the version in `?v=`) |
 
 ### The pictures (and how they were made)
 
@@ -43,8 +51,11 @@ the repository):
 | `banner-640.webp`, `banner-1200.webp`, `banner-2000.webp` | ~13 / 28 / 55 KB | the first page: `srcset` + `sizes`, preloaded (`<link rel=preload imagesrcset>`, `fetchpriority=high`) |
 | `background.webp` | ~3 KB | the first page's background: the banner's paper with the logo and the letters filled in from the paper around them, blurred, stretched to 1000×600 and `cover`ed over the page |
 
-To use another office's pictures: replace these files with the same names and sizes (a 5:1 banner, a square logo
-with a transparent background), or turn the setting off. The banner is drawn with `mix-blend-mode: darken` and edges
+To use another office's pictures: *Διαχείριση → Λογότυπο και banner* (W03) makes the same files from one upload
+each, under `storage/app/brand/` (kept by backups of `storage/app` and across updates; `public/` is never written).
+The logo: centred on a transparent square, 48 / 96 / 144 px. The banner: 640 / 1200 / 2000 px wide, its own height;
+`background.webp` is a gradient from the colour of its left edge to that of its right edge (transparent parts count as
+white), and the page's colour is their average. The uploaded file is not kept. The banner is drawn with `mix-blend-mode: darken` and edges
 faded by a CSS mask, so a banner on a light background melts into the page's background.
 
 ### The rules the code keeps
@@ -55,6 +66,14 @@ faded by a CSS mask, so a banner on a light background melts into the page's bac
   `welcome.spec.js`).
 - Width and height are given on every picture: nothing moves while they load.
 - `tests/Feature/WelcomePageTest.php` keeps every picture under a size limit.
+- W03: a picture is checked by its content (`getimagesize`, then GD must decode it all: a damaged file with an intact
+  header is refused too, review of W03), not its name: PNG / JPG / WEBP only (no SVG: it could
+  carry scripts), at most 5 MB and 36 megapixels (GD's memory); refused with the reason under the field, never stored.
+- W03: `/brand/{file}` serves only the seven known names (the route's pattern); nothing else under `storage/app`.
+- W03: Livewire's temporary preview links stay off (`config/livewire.php`): the preview is a small WebP made on the
+  server, as a `data:` address.
+- W03: a change of picture is a settings row change, so the audit log records who did it.
+- W03: a settings row without its files (a database restored elsewhere) counts as none: the application's own pictures.
 
 ### Before changing it
 
@@ -66,5 +85,7 @@ faded by a CSS mask, so a banner on a light background melts into the page's bac
 ### Tests
 
 - `tests/Feature/WelcomePageTest.php`, `tests/Feature/SignInPagesTest.php`, `RouteAccessTest` (the snapshot: `GET /`
-  has `guest`).
+  has `guest`; W03: `GET brand/{file}` public).
+- W03: `tests/Feature/BrandingTest.php` (administrators only, the files and their sizes, served to everyone, refused
+  pictures with the reason, restore); `e2e/tests/branding.spec.js` (invented pictures in `e2e/fixtures/brand/`).
 - `e2e/tests/welcome.spec.js` (four screen sizes, signing in, the logo, the setting off), `e2e/tests/sign-in.spec.js`.
