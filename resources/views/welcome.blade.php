@@ -83,15 +83,18 @@
         </div>
     </main>
 
-    {{-- W01: room kept for the application's information («Πληροφορίες») and the user manual; both come later --}}
+    {{-- W01: room kept for the application's information and the user manual. W02: «Πληροφορίες» is the about page (open
+         to every visitor); the manual links to its HTML pages once they are built (manual:build), «σύντομα» until then --}}
     <footer class="welcome-footer" id="welcome-extras">
         <div class="welcome-extras">
-            <span class="welcome-extra" id="welcome-about" aria-disabled="true" title="Σύντομα διαθέσιμο">
-                Πληροφορίες <span class="badge rounded-pill">σύντομα</span>
-            </span>
-            <span class="welcome-extra" id="welcome-manual" aria-disabled="true" title="Σύντομα διαθέσιμο">
-                Εγχειρίδιο χρήσης <span class="badge rounded-pill">σύντομα</span>
-            </span>
+            <a class="welcome-extra" id="welcome-about" href="{{ url('/about') }}">Πληροφορίες</a>
+            @if ($manualUrl = \App\Support\Manual::url())
+                <a class="welcome-extra" id="welcome-manual" href="{{ $manualUrl }}" target="_blank" rel="noopener">Εγχειρίδιο χρήσης</a>
+            @else
+                <span class="welcome-extra welcome-extra-soon" id="welcome-manual" aria-disabled="true" title="Σύντομα διαθέσιμο">
+                    Εγχειρίδιο χρήσης <span class="badge rounded-pill">σύντομα</span>
+                </span>
+            @endif
         </div>
         <div class="welcome-credit">GΘ &copy; Laravel</div>
     </footer>

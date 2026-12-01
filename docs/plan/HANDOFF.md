@@ -4,7 +4,7 @@ Read this first when (re)starting work, after [`CLAUDE.md`](../../CLAUDE.md); th
 [`docs/agent/README.md`](../agent/README.md) (architecture, conventions, pitfalls, the guide of each area). Update this
 file in every task's PR: the current state, the open items, a row in the [task log](TASK-LOG.md).
 
-## Current state — 2026-12-01 13:58 (W03 the administrator's own logo and banner (Διαχείριση → Λογότυπο και banner); R5z «Με σφραγίδα» greyed out in the inbox's preview before registering, with a tooltip; W01 the first page is the sign-in form, logo top left (#202); Batches 1–10 complete; Batch 11 «Προτεινόμενος φάκελος»: FS01–FS03 done (#203), Z07 a test fix; R3l done (#196); Z08 a date-dependent test fixed (#200); D12 the stamp in real load (#199); Z09 the macOS check optional; times are Greek time)
+## Current state — 2026-12-01 14:30 (W03 the administrator's own logo and banner (Διαχείριση → Λογότυπο και banner); W02 Πληροφορίες public, manual:build ready but not run (owner reads the manual first); R5z «Με σφραγίδα» greyed out in the inbox's preview before registering, with a tooltip; W01 the first page is the sign-in form, logo top left (#202); Batches 1–10 complete; Batch 11 «Προτεινόμενος φάκελος»: FS01–FS03 done (#203), Z07 a test fix; R3l done (#196); Z08 a date-dependent test fixed (#200); D12 the stamp in real load (#199); Z09 the macOS check optional; times are Greek time)
 
 - **The plan is done.** The application is rebuilt (Livewire + Bootstrap 5 on Laravel 13, PHP 8.5, MySQL 8.4), the old
   code is gone, the security review is closed, the versions report is at the release
@@ -29,6 +29,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 | Date | Task | PR | Notes |
 |---|---|---|---|
 | 2026-12-01 13:58 | W03 | #PR | Διαχείριση → Λογότυπο και banner: what pictures are needed; upload → WebP files in storage/app/brand, served by /brand/{file}; restore ([BRANDING.md](../BRANDING.md)) |
+| 2026-12-01 13:15 | W02 | #205 | Πληροφορίες open to all; `manual:build` (HTML manual) ready, not run ([MANUAL-HTML.md](../MANUAL-HTML.md)) |
 | 2026-12-01 13:00 | FS03 | #203 | folder suggestions: one suggestion under Φάκελος in the inbox and the new protocol form (click selects, words in a tooltip, no percentage); choices counted per day; acceptance on the admin page |
 | 2026-12-01 12:30 | R5z | #204 | inbox: an e-mail's attachment previewed before registering shows «Με σφραγίδα» greyed out, tooltip «… αφού αποδοθεί αριθμός πρωτοκόλλου» |
 | 2026-12-01 12:01 | W01 | #202 | first page = sign-in form under the banner; optional logo top left ([BRANDING.md](../BRANDING.md)) |

@@ -1,9 +1,10 @@
 # Η πρώτη σελίδα και το λογότυπο (first page, logo and banner)
 
-Last update: 2026-12-01 13:58 (W03: the administrator's own pictures; W01)
+Last update: 2026-12-01 14:30 (W03: the administrator's own pictures; W02: Πληροφορίες open to all, the manual link; W01)
 
 The first page of the application **is** the sign-in page: the office's banner (logo and lettering), right under it the
-sign-in form, and at the bottom room for *Πληροφορίες* and the user manual (both «σύντομα» for now). After signing in,
+sign-in form, and at the bottom *Πληροφορίες* (the about page, open to every visitor since W02) and *Εγχειρίδιο χρήσης*
+(the manual's web pages once they are built: [MANUAL-HTML.md](MANUAL-HTML.md); «σύντομα» until then). After signing in,
 the office's logo is at the top left of every page, before the application's name. Both are optional: *Ρυθμίσεις →
 Υπηρεσία/Οργανισμός → Λογότυπο και banner της υπηρεσίας* (on by default). An administrator puts the office's own
 pictures in *Διαχείριση → Λογότυπο και banner* (W03); the page says what pictures are needed.
@@ -76,8 +77,9 @@ faded by a CSS mask, so a banner on a light background melts into the page's bac
 ### Before changing it
 
 - The manual's pictures show the top bar on almost every page: retake them (`MANUAL=1 ./dev.sh e2e manual-screens.spec.js`).
-- The «Πληροφορίες» and «Εγχειρίδιο χρήσης» places (`#welcome-about`, `#welcome-manual`) are placeholders: the
-  owner will say what goes there (the about page is now behind sign-in; the manual is in `docs/manual/`, English).
+- W02 (owner, 2026-12-01): `#welcome-about` opens `/about` (`ProtocolController::about`, no sign-in; a visitor gets a
+  «← Είσοδος» button back); its text keeps the original developers' names and will be brought up to date later.
+  `#welcome-manual` links to `public/manual/index.html` once `manual:build` has run (`App\Support\Manual::url()`).
 
 ### Tests
 

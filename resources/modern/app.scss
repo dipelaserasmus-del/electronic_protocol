@@ -502,9 +502,14 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 .welcome-extras { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.25rem; min-height: 2.25rem; align-items: center; }
 .welcome-extra {
     display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .85rem; border-radius: 2rem;
-    background: rgba(255, 255, 255, .55); border: 1px dashed rgba(91, 74, 51, .35); cursor: default;
+    background: rgba(255, 255, 255, .7); border: 1px solid rgba(91, 74, 51, .25); color: #3f5f7a; text-decoration: none;
+    transition: background-color .15s, box-shadow .15s;
+    &:hover, &:focus-visible { background: #fff; box-shadow: 0 .25rem .75rem rgba(84, 58, 20, .15); color: #1d5f8f; }
     .badge { background: rgba(180, 101, 28, .15); color: #8a4a12; font-weight: 500; }
 }
+// W02: a place still to come (the manual before manual:build): dashed, not a link
+.welcome-extra-soon { border-style: dashed; color: #5b4a33; cursor: default; background: rgba(255, 255, 255, .5);
+    &:hover { background: rgba(255, 255, 255, .5); box-shadow: none; color: #5b4a33; } }
 .welcome-credit { margin-top: .4rem; font-size: .75rem; opacity: .7; }
 // short windows (a 1366×768 laptop with the browser's bars): a smaller banner keeps the form and the room below in view
 @media (max-height: 820px) and (min-width: 768px) { .welcome-banner { width: min(80vw, 760px); } }

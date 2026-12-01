@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\Route;
 // W01 (owner, 2026-12-01): the first page is the sign-in page (no extra click on «Είσοδος»); a signed-in user goes on
 // to their landing page (the controller's «guest» middleware). /login shows the same page.
 Route::get('/', [LoginController::class, 'showLoginForm']);
+// W02 (owner, 2026-12-01): Πληροφορίες for every visitor, signed in or not (linked from the first page)
+Route::get('/about', [ProtocolController::class, 'about']);
 
 //Auth::routes();
 // Authentication Routes...
@@ -82,7 +84,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/printAttachments', [PrintController::class, 'attachmentsPage']);
     Route::match(['get', 'post'], '/printedAttachments', [PrintController::class, 'attachments']);
     Route::get('/receipt/{protocol}', [PrintController::class, 'receipt']);
-    Route::get('/about', [ProtocolController::class, 'about']);
 
     // R5c: the inbox (App\Livewire\EmailInbox); registering and "read" are actions of the page
     Route::get('/inbox', [InboxController::class, 'show']);
