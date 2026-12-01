@@ -897,7 +897,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **W01** | First page = sign-in form under the banner, room for about/manual; optional logo top left on every page | D12 | 0.3 | 0.1 | 6.8 | 7.1 | 10.6 | 10.9 | 3.8 | #202 |
 | ✅ | **W02** | Πληροφορίες open to every visitor; manual:build (HTML manual), not run until the owner says | W01 | 0.3 | 0.1 | 7.1 | 7.4 | 11.1 | 11.5 | 4.0 | #205 |
 | ✅ | **W03** | Διαχείριση → Λογότυπο και banner: what pictures are needed; the administrator uploads their own (WebP made on the server), restore | W01 | 0.5 | 0.1 | 7.1 | 7.7 | 10.9 | 11.5 | 3.8 | #208 |
-| ✅ | **R1r** | Protocol form: an e-mail file (.eml) chosen or dropped in a new protocol fills the form in as the inbox does; its attachments become new files | R1c, R5c | 0.3 | 0.1 | 4.7 | 5.0 | 11.1 | 11.5 | 6.4 |  |
+| ✅ | **R1r** | Protocol form: an e-mail file (.eml) chosen or dropped in a new protocol fills the form in as the inbox does; its attachments become new files | R1c, R5c | 0.3 | 0.1 | 4.7 | 5.0 | 11.1 | 11.5 | 6.4 | #211 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 11.1 | 11.5 | 11.1 | #169 |
 
 Whole-project critical path 🔴: F01 → F02 → N01 → N02 → N03 → N04 → R3a → R3b → R3c → R3d → R1j → R3e → R5f → R5g → R5h → R5i → R5j → R5k → R5l → R5m → R5n → R5o → R5p → R5q → R5x → R5y = 11.5 h ± 0.5
