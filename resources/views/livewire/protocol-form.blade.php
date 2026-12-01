@@ -188,6 +188,7 @@
                             <div class="form-text folder-help" id="folder-help" title="{{ $folder->describe }}">{{ $folder->describe }}</div>
                         @endif
                         @if ($e('fakelos'))<div class="invalid-feedback">{{ $e('fakelos') }}</div>@endif
+                        <x-folder-suggestion :suggestion="$folderSuggestion" model="form.fakelos" :current="$form['fakelos']" id="folder-suggestion" />
                         @if ($autoAssign)
                             <x-notice type="info" class="mt-1" id="notice-auto-assign">Με την αποθήκευση: {{ $autoAssign }}</x-notice>
                         @endif

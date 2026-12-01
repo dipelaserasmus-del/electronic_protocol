@@ -196,6 +196,8 @@ class ProtocolForm extends Component
         if (trim((string) $this->form['thema']) === '' && ($guess = $this->suggestedSubject())) {
             $input['thema'] = $guess;
         }
+        // FS03: the folder suggested for it (as shown under «Φάκελος»), counted with the save
+        $input['folder_suggested'] = $this->folderSuggestion()['fakelos'] ?? null;
         $adas = array_values($this->uploadAdas);
         $files = array_map(fn ($f, $i) => ['file' => $f, 'ada' => $adas[$i] ?? null], array_values((array) $this->uploads), array_keys(array_values((array) $this->uploads)));
         if (trim($this->newAda) !== '') {
@@ -328,6 +330,23 @@ class ProtocolForm extends Component
         $spellings = \Illuminate\Support\Facades\Cache::remember('inbox-spellings:'.$user->id, 600, fn () => \App\Support\Suggestions::spellings($user));
         return \App\Support\KeywordSuggestions::for($subject, '', $known,
             \App\Support\TagList::keywords()->tokens($this->form['keywords']), $names, $spellings);
+    }
+
+    /**
+     * FS03: the folder suggested for a new protocol, from its subject (or the one its file gives), Αρχή έκδοσης and the
+     * files being added; none while editing a saved one.
+     *
+     * @return array{fakelos: string, describe: string, because: string}|null
+     */
+    private function folderSuggestion(): ?array
+    {
+        if ($this->protocolId) {
+            return null;
+        }
+        $subject = trim((string) $this->form['thema']) !== '' ? (string) $this->form['thema'] : $this->suggestedSubject();
+
+        return \App\Services\Folders\Suggestions\FolderSuggestion::for($subject, (string) ($this->form['in_arxi_ekdosis'] ?? ''),
+            array_map(fn ($file) => (string) $file->getClientOriginalName(), array_values((array) $this->uploads)));
     }
 
     private function suggestedSubject(): ?string
@@ -516,6 +535,7 @@ class ProtocolForm extends Component
             'canEmailReceipt' => $protocol->exists && ! $isReader,
             'diavgeiaUrl' => Config::getConfigValueOf('diavgeiaUrl'),
             'suggestedSubject' => trim((string) $this->form['thema']) === '' ? $this->suggestedSubject() : null,
+            'folderSuggestion' => $access->head ? $this->folderSuggestion() : null,   // FS03
         ]);
     }
 }

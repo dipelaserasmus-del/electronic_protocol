@@ -8,8 +8,13 @@ folder as a suggestion.
 The suggestion is only a help: the user clicks it to choose that folder, or ignores it. It is **off** until an
 administrator turns it on.
 
-> The suggestion under *Φάκελος* in the Inbox and the protocol form, and the administrator's rules (if this, then that),
-> come in the next versions. This page describes the part that is ready: learning and the settings.
+Users see it under *Φάκελος* in the *Εισερχόμενα* and in the form of a new protocol: *💡 Πρόταση: Φ.12 · …*, one
+folder, without a percentage. A click chooses it; the mouse over it shows the words it went by (*θέμα: …,
+αποστολέας: …*).
+
+![A suggested folder under Φάκελος](../img/user-folder-suggestion.png)
+
+> The administrator's rules (if this, then that) come in a next version.
 
 ## Learning
 
@@ -23,6 +28,10 @@ Open it from the user menu: *Φάκελοι και αρχεία* → *Προτε
    - *Από – έως*: two dates.
 2. Click *Εκμάθηση τώρα*. Months of protocols take less than a second.
 3. *Κατάσταση* shows the last learning: when, by whom, the period, how many protocols and folders.
+
+*Αποδοχή* in *Κατάσταση* says how often users took the suggestion: of the new protocols registered with a suggestion
+shown, how many got the suggested folder and how many another one, for the last 30 days and in all. Only these
+numbers are kept, one line per day: not which protocol, user or folder.
 
 Only protocols **with a folder** are learned from. What was learned before is replaced each time. Learning does not run
 by itself: run it again from time to time (for example once a month), or turn on *Εκμάθηση σε κάθε καταχώριση* below.

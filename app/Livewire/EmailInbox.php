@@ -6,6 +6,7 @@ use App\Models\Config;
 use App\Models\Keepvalue;
 use App\Models\User;
 use App\Policies\ProtocolPolicy;
+use App\Services\Folders\Suggestions\FolderSuggestion;
 use App\Services\Mail\EmailRegistration;
 use App\Services\Mail\Inbox;
 use App\Services\Mail\Mailbox;
@@ -294,6 +295,8 @@ class EmailInbox extends Component
         }
         // R5d: an e-mail without a subject takes its attachment's name, as offered in the field
         $input['thema'] = $this->subject($uid);
+        // FS03: the folder suggested for it (as shown under «Φάκελος»), counted with the save
+        $input['folder_suggested'] = $this->folderSuggestion($uid)['fakelos'] ?? null;
         // R5d: the same document registered before (by the subject it will have)? Said next to the button; a second,
         // explicit click registers it
         if (! $confirmed && $this->similar($uid) !== [[], []]) {
@@ -530,6 +533,20 @@ class EmailInbox extends Component
             SimilarProtocols::sameIncoming(Auth::user(), $f['in_num'] ?? '', $f['in_date'] ?? '')];
     }
 
+    /**
+     * FS03: the folder suggested for this e-mail: from the subject it will have, the sender (Αρχή έκδοσης) and its
+     * attachments' names, the same words a saved protocol is learned from.
+     *
+     * @return array{fakelos: string, describe: string, because: string}|null
+     */
+    private function folderSuggestion(int $uid, ?array $summary = null): ?array
+    {
+        $summary ??= app(Inbox::class)->summary($this->mailboxId, $this->uidValidity, $uid) ?? [];
+
+        return FolderSuggestion::for($this->subject($uid), (string) ($this->forms[$uid]['in_arxi_ekdosis'] ?? ''),
+            array_map('strval', array_column($summary['attachments'] ?? [], 'name')));
+    }
+
     /** The subject the protocol will have: as typed; empty, for an e-mail without one, its attachment's name (R5d) */
     private function subject(int $uid): string
     {
@@ -594,6 +611,7 @@ class EmailInbox extends Component
                 'suggested' => KeywordSuggestions::for((string) ($m['subject'] ?? ''), (string) ($m['text'] ?? ''), $known, $tags,
                     array_column($m['attachments'] ?? [], 'name'), $spellings),
                 'subjectGuess' => ($m['subject'] ?? '') === '' ? $this->subjectGuess($uid) : null,
+                'folder' => $this->folderSuggestion($uid, $m),   // FS03
             ];
         }
 

@@ -1,7 +1,7 @@
 // FS02: Φάκελοι → «Προτεινόμενος φάκελος» (user menu, under «Φάκελοι και διατήρηση») (/folder-suggestions): the state, «Εκμάθηση τώρα» for the last 360 days,
 // every year or a range; the settings in Ρυθμίσεις. Others get 403.
 const { test, expect } = require('@playwright/test');
-const { login, evidence } = require('./helpers');
+const { login, evidence, setSetting, fillProtocol, saveProtocol, openInbox } = require('./helpers');
 
 test('the administrator learns from the protocols and sees what was learned (FS02)', async ({ page }) => {
   await login(page, 'admin');
@@ -50,4 +50,61 @@ test('only administrators open «Προτεινόμενος φάκελος» (FS
   await login(page, 'writer');
   const response = await page.goto('/folder-suggestions');
   expect(response.status()).toBe(403);
+});
+
+// FS03: the suggestion under «Φάκελος» in the inbox and the new protocol form: one folder, no percentage, a click
+// selects it, the words in a tooltip. The form: two protocols saved here with a word made up for this run, so it is
+// suggested whatever earlier runs left. The inbox: the synthetic e-mail 01 (invented; not registered, other tests read
+// it), whose words earlier runs put in random folders, so any folder may be suggested: the minimum confidence is 0 here.
+test('a suggested folder under «Φάκελος» in the inbox and the form, chosen with a click (FS03)', async ({ page }) => {
+  await login(page, 'admin');
+  const letters = 'αβγδεζηθικλμνξοπρστυφχψω';
+  const word = 'εργο' + Array.from({ length: 6 }, () => letters[Math.floor(Math.random() * letters.length)]).join('');
+  for (let i = 0; i < 2; i++) {
+    await page.goto('/home');
+    await fillProtocol(page, { thema: `Εργαστήριο ${word} ${i + 1}`, fakelos: 'Φ.1' });
+    await saveProtocol(page);
+  }
+  const mode = await setSetting(page, 'folderSuggestMode', 'learn');
+  const min = await setSetting(page, 'folderSuggestMinConfidence', '0');
+  try {
+    await page.goto('/folder-suggestions');
+    await page.locator('#suggest-period-all').check();
+    await page.locator('#suggest-learn-now').click();
+    await expect(page.locator('#suggest-done')).toContainText('Η εκμάθηση ολοκληρώθηκε');
+
+    // the new protocol form
+    await page.goto('/home');
+    await fillProtocol(page, { thema: `Εργαστήριο ${word} για το νέο έτος` });
+    const formLine = page.locator('#folder-suggestion');
+    await expect(formLine).toContainText('Πρόταση: Φ.1');
+    await expect(formLine).not.toContainText('%');
+    await formLine.locator('.folder-suggestion-take').hover();
+    await expect(page.locator('.tooltip')).toContainText(word);
+    await evidence(page, 'fs03-form', { clip: await page.locator('fieldset', { has: page.locator('#f-fakelos') }).boundingBox() });
+    await formLine.locator('.folder-suggestion-take').click();
+    await expect(page.locator('#f-fakelos')).toHaveValue(/^Φ\.1 · /);
+    await expect(formLine).toHaveCount(0);   // chosen: the line goes
+
+    // the inbox: under the e-mail's «Φάκελος»
+    let message;
+    for (const p of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      await openInbox(page, `/inbox?page=${p}`);
+      message = page.locator('article.inbox-message', { hasText: 'Πρόσκληση σε επιμορφωτική ημερίδα' });
+      if (await message.count()) break;
+    }
+    const line = message.locator('.folder-suggestion');
+    await expect(line).toContainText('Πρόταση:');
+    const code = (await line.locator('.folder-suggestion-take .fw-semibold').innerText()).trim();
+    const form = message.locator('form.inbox-form');
+    await form.scrollIntoViewIfNeeded();
+    const box = await form.boundingBox();
+    await evidence(page, 'fs03-inbox', { clip: { x: box.x, y: box.y, width: box.width, height: 160 } });
+    await line.locator('.folder-suggestion-take').click();
+    await expect(form.locator('.folder-input')).toHaveValue(new RegExp('^' + code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    await expect(line).toHaveCount(0);
+  } finally {
+    await setSetting(page, 'folderSuggestMinConfidence', min);
+    await setSetting(page, 'folderSuggestMode', mode);
+  }
 });
