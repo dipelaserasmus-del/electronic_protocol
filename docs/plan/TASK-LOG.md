@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-01 12:00 | FS03 | #PR | folder suggestions: one suggestion under Φάκελος in the inbox and the new protocol form (click selects, words in a tooltip, no percentage); shown / taken / other counted per day in the save's transaction (`folder_suggest_days`); acceptance on the admin page |
+| 2026-12-01 12:00 | FS03 | #203 | folder suggestions: one suggestion under Φάκελος in the inbox and the new protocol form (click selects, words in a tooltip, no percentage); shown / taken / other counted per day in the save's transaction (`folder_suggest_days`); acceptance on the admin page |
 | 2026-12-01 11:28 | Z09 | #201 | CI: the macOS `dev.sh` check optional for the rest of the development (owner): removed from the required checks; a cancelled Mac job is not re-run |
 | 2026-12-01 10:37 | D12 | #199 | real data: load also loads the stamp of local-data/stamp (stamp:import), after the glossary; task renamed «… + stamp» |
 | 2026-12-01 09:58 | Z08 | #200 | test `NumberGapsTest`: a protocol number found only where it starts; a December date (01/12/2026) holds «2/2026» and broke the order check on master |

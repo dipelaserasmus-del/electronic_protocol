@@ -28,7 +28,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-01 12:00 | FS03 | #PR | folder suggestions: one suggestion under Φάκελος in the inbox and the new protocol form (click selects, words in a tooltip, no percentage); choices counted per day; acceptance on the admin page |
+| 2026-12-01 12:00 | FS03 | #203 | folder suggestions: one suggestion under Φάκελος in the inbox and the new protocol form (click selects, words in a tooltip, no percentage); choices counted per day; acceptance on the admin page |
 | 2026-12-01 11:28 | Z09 | #201 | CI: `dev.sh on macos-latest` no longer a required check (owner); notes in ci.yml, PITFALLS, ARCHITECTURE |
 | 2026-12-01 10:37 | D12 | #199 | real data: load also loads the stamp (local-data/stamp) |
 | 2026-12-01 09:58 | Z08 | #200 | test: the gap rows' order no longer reads «2/2026» inside a December date (master red since 1 December) |
