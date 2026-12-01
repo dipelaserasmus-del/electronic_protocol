@@ -886,7 +886,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ⬜ | **FS04** | Folder suggestions: administrators' rules (if this then that, regular expressions), «Δοκιμή» | FS03 | 0.5 | 0.1 | 7.8 | 8.3 | 10.9 | 11.5 | 3.1 |  |
 | ✅ | **D12** | Real data: load also loads the stamp of local-data/stamp (stamp:import) | D10 | 0.3 | 0.1 | 6.5 | 6.8 | 10.5 | 10.8 | 4.0 | #199 |
 | ✅ | **W01** | First page = sign-in form under the banner, room for about/manual; optional logo top left on every page | D12 | 0.3 | 0.1 | 6.8 | 7.1 | 10.8 | 11.1 | 4.0 | #202 |
-| ✅ | **W02** | Πληροφορίες open to every visitor; manual:build (HTML manual), not run until the owner says | W01 | 0.3 | 0.1 | 7.1 | 7.4 | 11.1 | 11.5 | 4.0 |  |
+| ✅ | **W02** | Πληροφορίες open to every visitor; manual:build (HTML manual), not run until the owner says | W01 | 0.3 | 0.1 | 7.1 | 7.4 | 11.1 | 11.5 | 4.0 | #205 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 11.1 | 11.5 | 11.1 | #169 |
 
 Whole-project critical path 🔴: F01 → F02 → N01 → N02 → N03 → N04 → R3a → R3b → R3c → R3d → R1j → R3e → R5f → R5g → R5h → R5i → R5j → R5k → R5l → R5m → R5n → R5o → R5p → R5q → R5x → R5y = 11.5 h ± 0.5

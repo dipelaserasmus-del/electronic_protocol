@@ -27,7 +27,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-01 12:34 | W02 | — | Πληροφορίες open to all; `manual:build` (HTML manual) ready, not run ([MANUAL-HTML.md](../MANUAL-HTML.md)) |
+| 2026-12-01 12:34 | W02 | #205 | Πληροφορίες open to all; `manual:build` (HTML manual) ready, not run ([MANUAL-HTML.md](../MANUAL-HTML.md)) |
 | 2026-12-01 2026-12-01 12:01 | W01 | #202 | first page = sign-in form under the banner; optional logo top left ([BRANDING.md](../BRANDING.md)) |
 | 2026-12-01 11:28 | Z09 | #201 | CI: `dev.sh on macos-latest` no longer a required check (owner); notes in ci.yml, PITFALLS, ARCHITECTURE |
 | 2026-12-01 10:37 | D12 | #199 | real data: load also loads the stamp (local-data/stamp) |
