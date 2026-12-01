@@ -9,6 +9,10 @@ refused.
 
 Press *Νέο* in the top bar. The page *Νέο πρωτόκολλο* opens. Readers cannot register protocols.
 
+**An e-mail?** Drag it from your mail program onto the new form: the form fills itself in from the e-mail and its
+attachments become the protocol's files. This is the usual way for writers to save e-mails in the protocol. See
+[Register an e-mail from your own mail program](register-from-email.md#register-an-e-mail-from-your-own-mail-program).
+
 ## Number and date
 
 At the top of the form there are *Έτος*, *Αριθμός πρωτοκόλλου* and *Ημερομηνία παραλαβής*.

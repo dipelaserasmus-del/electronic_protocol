@@ -1,6 +1,6 @@
 # Task log and the history of the state
 
-Last update: 2026-12-01 20:41 (P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
+Last update: 2026-12-01 20:55 (Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
 
 What was done, newest first: the task log (one row per merged PR), then the notes on the state written after each task
 and batch, as they were at the time. For the current state read [HANDOFF.md](HANDOFF.md); for the «why» of a task
@@ -9,6 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-12-01 20:55 | Z10 | #215 | user manual: dragging an e-mail from the mail program onto a new protocol is the intended way for writers (index, register-a-protocol, register-from-email; fallback: save as .eml first); step 140 ok |
 | 2026-12-01 20:41 | P02 | #213 | `ops.sh` (backup, restore, import-old, export-old) and `legacy:export`: the way back to the old version with the latest data; manual: back-to-the-old-version, Command-line tools, questions table |
 | 2026-12-01 20:40 | R1s | #214 | protocol form in Safari: fieldset.card as a block, so a legend header stays inside the card (Γενικά, Διεκπεραίωση, Ανάθεση…); after an .eml fills the form the note is scrolled into view |
 | 2026-12-01 18:38 | Batch 11 | #212 | summary [BATCH-11.md](../reports/BATCH-11.md): FS01–FS04, W01–W03, R1r, R5z, D12, Z07–Z09 |
