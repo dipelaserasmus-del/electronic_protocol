@@ -891,7 +891,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z07** | e2e: the section drag test waits for the reset and drags again only a drop that did not land | FS01 | 0.3 | 0.1 | 6.7 | 7.0 | 10.2 | 10.5 | 3.5 | #197 |
 | ✅ | **Z08** | Test: the gap rows' order found by the number, not inside a December date | Z07 | 0.3 | 0.1 | 7.0 | 7.3 | 10.5 | 10.8 | 3.5 | #200 |
 | ✅ | **Z09** | CI: the macOS dev.sh check optional (owner) | Z08 | 0.3 | 0.1 | 7.3 | 7.7 | 10.8 | 11.1 | 3.5 | #201 |
-| ✅ | **Z10** | Manual: writers save an e-mail by dragging it from their mail program onto a new protocol (owner) | Z09 | 0.3 | 0.1 | 7.7 | 8.0 | 11.1 | 11.5 | 3.5 |  |
+| ✅ | **Z10** | Manual: writers save an e-mail by dragging it from their mail program onto a new protocol (owner) | Z09 | 0.3 | 0.1 | 7.7 | 8.0 | 11.1 | 11.5 | 3.5 | #215 |
 | ✅ | **FS01** | Folder suggestions: the learning model and folders:suggest-eval (accuracy, timings on the real copy) | A10 | 0.3 | 0.1 | 6.3 | 6.7 | 9.5 | 9.8 | 3.1 | #195 |
 | ✅ | **FS02** | Folder suggestions: stored model, folders:learn (360 days / all / range) on request, settings, admin status | FS01 | 0.5 | 0.1 | 6.7 | 7.2 | 9.8 | 10.4 | 3.1 | #198 |
 | ✅ | **FS03** | Folder suggestions: one suggestion under Φάκελος in the inbox and the form; choices counted | FS02 | 0.5 | 0.1 | 7.2 | 7.8 | 10.4 | 10.9 | 3.1 | #203 |
