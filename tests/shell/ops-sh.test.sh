@@ -53,6 +53,13 @@ if ! FAKE_DUMP_BAD=1 ops backup >/dev/null 2>&1 && [ -z "$(ls "$WORK"/backups/*/
   ok "backup: an incomplete dump stops, no file left"; else fail "backup with an incomplete dump"; fi
 rm -rf "$WORK/backups"/*
 
+# a .env that cannot be copied stops the backup (P02 review): a backup without it is not reported as done
+if [ "$(id -u)" != 0 ]; then
+  chmod 000 "$WORK/repo/.env"; : > "$LOG"
+  if ! ops backup >/dev/null 2>&1; then ok "backup: an unreadable .env stops it"; else fail "backup with an unreadable .env reported success"; fi
+  chmod 644 "$WORK/repo/.env"; rm -rf "$WORK/backups"/*
+fi
+
 # restore: refuses without «yes»
 ops backup >/dev/null 2>&1; bk=$(ls -d "$WORK"/backups/protocol-backup-* | head -1)
 : > "$LOG"

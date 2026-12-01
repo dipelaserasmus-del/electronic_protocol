@@ -17,6 +17,8 @@
 # Commands that replace data ask «yes» first; --yes (or OPS_YES=1) answers it (for scripts).
 # OPS_BACKUP_DIR: where backups go (default ~/protocol-backups). OPS_COMPOSE replaces «docker compose» (developers).
 set -euo pipefail
+# errexit also inside $(…) (bash 4.4+, as on the server); every step of a backup is checked explicitly as well
+shopt -s inherit_errexit 2>/dev/null || true
 cd "$(dirname "$0")"
 
 COMPOSE=${OPS_COMPOSE:-docker compose}
@@ -65,20 +67,23 @@ load_db() {   # load_db <.sql|.sql.gz|.zip>: replaces the whole database
 
 do_backup() {   # do_backup <parent folder> [name]: prints the backup folder on the last line
   local dir; dir="$(abs "$1")/${2:-protocol-backup-$STAMP}"
-  mkdir -p "$dir"
+  mkdir -p "$dir" || die "cannot create the backup folder $dir."
   echo "Database..." >&2
-  dump_db "$dir/database.sql.gz"
+  dump_db "$dir/database.sql.gz" || die "the database copy failed."
   echo "Files (storage/app: attachments, trash, stamp, logo, the in-app backups)..." >&2
   local rc=0; tar -czf "$dir/files.tar.gz" -C storage app || rc=$?
   [ "$rc" -le 1 ] || die "the files could not be archived (tar exit $rc)."
   [ "$rc" -eq 0 ] || echo "  (a file changed while it was copied: someone was working; the archive is still usable)" >&2
-  if [ -f .env ]; then cp .env "$dir/env.txt"; chmod 600 "$dir/env.txt"; fi
+  if [ -f .env ]; then   # readable only by you from the first byte (umask), checked: a backup without it is not a backup
+    (umask 077 && cp .env "$dir/env.txt") || die "the .env file could not be copied into the backup ($dir is incomplete)."
+    [ -s "$dir/env.txt" ] || die "the copy of .env in the backup is empty ($dir is incomplete)."
+  fi
   { echo "Ηλεκτρονικό Πρωτόκολλο backup, $STAMP"
     echo "code version: $(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
     echo "database.sql.gz  the whole database (mysqldump)"
     echo "files.tar.gz     storage/app (put back with: tar -xzf files.tar.gz -C storage)"
     echo "env.txt          the .env file: passwords. Keep this folder private."
-    echo "Restore: ./ops.sh restore $dir"; } > "$dir/README.txt"
+    echo "Restore: ./ops.sh restore $dir"; } > "$dir/README.txt" || die "cannot write $dir/README.txt."
   echo "$dir"
 }
 
@@ -201,7 +206,10 @@ The way back to the old version (XAMPP), $STAMP. Manual: docs/manual/sysops/back
    (no password set for root in XAMPP: leave out -p)
 4. The files: in C:\\xampp\\htdocs\\<old folder>\\storage\\app rename arxeio to arxeio-before-return and trash to
    trash-before-return; copy this folder's storage-app\\arxeio and storage-app\\trash there.
-5. XAMPP Control Panel: Start Apache. Sign in, open the list and two attachments.
+   If it prints an ERROR, some tables are already replaced: load the copy of step 2 back the same way and check it
+   loads without an error BEFORE starting Apache.
+5. Docker gives port 80 back (Ubuntu window): docker compose stop
+6. XAMPP Control Panel: Start Apache. Sign in, open the list and two attachments.
 The new version stays closed until: docker compose exec app php artisan up
 EOF
     du -sh "$out"/* | sed 's/^/  /'

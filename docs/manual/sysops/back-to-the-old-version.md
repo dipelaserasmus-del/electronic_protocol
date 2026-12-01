@@ -74,8 +74,10 @@ Time: about 30 minutes. From the first command on, nobody can register in the ne
    version), open two attachments, *Ρυθμίσεις*.
 10. When everything works for a few days, delete `arxeio-before-return` and `trash-before-return`.
 
-If step 5 fails, the old version has not changed: load the copy of step 4 back the same way, or simply start Apache
-again with what is there.
+**If step 5 prints an error**, the old database is already partly changed: the file replaces its tables one by one,
+so some may be new, some empty, some old. Do **not** start Apache. Load the copy of step 4 back the same way
+(`mysql.exe … < <the copy>.sql`) and check that it ends without an error; only then start Apache, with the old
+version exactly as it was before step 5. Then look for the cause (the error names the line) before trying again.
 
 ## Old → new: forward again
 
