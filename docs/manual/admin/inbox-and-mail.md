@@ -28,6 +28,15 @@ The settings below are in the user menu: *Διαχείριση* → *Ρυθμί�
 The Inbox shows the e-mails of that account's main folder (INBOX). The red number next to *Εισερχόμενα* in the top bar
 counts them.
 
+E-mails you register leave INBOX for the mail folder `INBOX.inProtocol`. E-mails marked *Αναγνωσμένο* go to
+`INBOX.beenRead`. The application creates each folder the first time it needs it.
+
+**Mailboxes of the Πανελλήνιο Σχολικό Δίκτυο (sch.gr):** the two folders are created, but you are not subscribed to
+them. Webmail and mail programs (Thunderbird, Outlook) show only the folders you are subscribed to, so the folders seem
+to be missing. The e-mails are not lost. To see them, subscribe to `inProtocol` and `beenRead` (under *Εισερχόμενα*):
+in webmail, in the settings for folders; in Thunderbird, right-click the account → *Subscribe…*. Do this once for
+each place you read the mailbox from.
+
 If you choose the empty choice (—), **nobody** has an Inbox, administrators included. The menu item *Εισερχόμενα*
 disappears. Use this if the school does not register e-mails, or while the mail account has a problem.
 
