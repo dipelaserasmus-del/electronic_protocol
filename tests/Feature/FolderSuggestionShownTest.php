@@ -100,6 +100,9 @@ class FolderSuggestionShownTest extends FeatureTestCase
 
         $html = $page->html();
         $this->assertStringContainsString('id="folder-suggestion"', $html);
+        // Codex review on #203: what it is worked out from is sent when the field is left, so it follows an edit
+        $this->assertStringContainsString('wire:model.live.blur="form.thema"', $html);
+        $this->assertStringContainsString('wire:model.live.blur="form.in_arxi_ekdosis"', $html);
         $this->assertStringContainsString('Πρόταση:', $html);
         $this->assertMatchesRegularExpression('/folder-suggestion-take[^>]*>\s*<span class="fw-semibold">Φ\.1<\/span>/u', $html);
 
@@ -147,6 +150,13 @@ class FolderSuggestionShownTest extends FeatureTestCase
         $html = $page->html();
         $this->assertStringContainsString('id="folder-suggestion-1"', $html);
         $this->assertStringContainsString("\$set('forms.1.fakelos', 'Φ.1')", html_entity_decode($html));
+        // Codex review on #203: the subject and the sender are sent when left, and the suggestion follows them
+        $this->assertStringContainsString('wire:model.live.blur="forms.1.thema"', $html);
+        $this->assertStringContainsString('wire:model.live.blur="forms.1.in_arxi_ekdosis"', $html);
+        [$subject, $sender] = [$page->get('forms.1.thema'), $page->get('forms.1.in_arxi_ekdosis')];
+        $page->set('forms.1.thema', 'Αίτηση κανονικής άδειας')->set('forms.1.in_arxi_ekdosis', 'Εκπαιδευτικός <teacher@dokimi.example.gr>');
+        $this->assertStringContainsString("\$set('forms.1.fakelos', 'Φ.1.1')", html_entity_decode($page->html()));
+        $page->set('forms.1.thema', $subject)->set('forms.1.in_arxi_ekdosis', $sender);   // the e-mail's own again
 
         $page->set('forms.1.fakelos', 'Φ.1')->call('register', 1, false)->assertHasNoErrors();
         $this->assertSame(5, Protocol::where('fakelos', 'Φ.1')->count(), 'the four learned from and the e-mail');
