@@ -21,9 +21,11 @@ for the feature you touch and update it in the same PR, e.g. [`docs/RELATED-NUMB
    update `docs/plan/tasks.toml` (status, `pr`), run `python3 docs/plan/tools/pert.py` (PROGRESS.md), update
    `HANDOFF.md` (state; a row in `docs/plan/TASK-LOG.md`) and `OWNER-TODO.md` (its try-it step, questions, owner actions, `Last update:`), so
    `master` is current after each merge.
-6. Open a PR to `master`, wait for **all CI jobs green**, read automated review comments (Codex bot): verify each,
+6. Open a PR to `master`, wait for **all required CI jobs green** (`dev.sh on macos-latest` is optional: owner,
+   2026-12-01), read automated review comments (Codex bot): verify each,
    fix real ones (with tests), reply on the thread. Then merge. The owner allowed Claude to run the **whole PR procedure
    on its own** (commit, push, review replies, merge on green CI) without asking.
+   Steps 3–6 in order, as a checklist: the **`close-task` skill** ([`.claude/skills/close-task/SKILL.md`](.claude/skills/close-task/SKILL.md)).
 7. Each batch ends with `docs/reports/BATCH-<n>.md` and an updated [`OWNER-TODO.md`](OWNER-TODO.md) (the owner's list:
    next suggested prompt, open questions, owner actions — keep it short).
 8. Date stamps in the md files for the owner and Claude (`Last update:`, `Current state —`, batch summaries, the

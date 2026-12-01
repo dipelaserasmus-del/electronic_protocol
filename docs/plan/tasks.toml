@@ -238,6 +238,8 @@ tasks = [
   { id = "Z10", title = "Manual: writers save an e-mail by dragging it from their mail program onto a new protocol (owner)", phase = "Z", batch = 11, size = "S", deps = ["Z09"], status = "done", pr = 215 },
   # owner, 2026-12-02: OWNER-TODO checked against the plan; the knowledge base reassessed
   { id = "Z11", title = "OWNER-TODO: missing owner items (upgrades, sch.gr folders, suggestions review, step 142); knowledge base reassessed", phase = "Z", batch = 11, size = "S", deps = ["Z10"], status = "done", pr = 217 },
+  # owner, 2026-12-02: the procedure of closing a task as a skill of the repository
+  { id = "Z12", title = "The close-task skill (.claude/skills): documents, PR, CI, review, merge as one checklist", phase = "Z", batch = 11, size = "S", deps = ["Z11"], status = "done", pr = 218 },
   # owner, 2026-11-30: the user menu planned in a designer page (artifact); the preferences to ⚙ of each page
   { id = "R3l", title = "User menu reorganised (Φάκελοι και αρχεία, Κάδος there for all); preferences under ⚙ of each page, with tooltips", phase = "Z", batch = 10, size = "S", deps = ["A10"], status = "done", pr = 196 },
 
