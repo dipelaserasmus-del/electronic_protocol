@@ -1,6 +1,11 @@
 # Register an e-mail
 
-This page explains how to turn an e-mail of the office mailbox into a protocol, on the page *Εισερχόμενα*.
+This page explains how to turn an e-mail into a protocol: **from your own mail program** onto a new protocol (the
+usual way for writers, *Συγγραφέας*), or from the office mailbox on the page *Εισερχόμενα*.
+
+> **Writers (*Συγγραφέας*): save an e-mail by dragging it onto a new protocol.** Open *Νέο*, drag the e-mail from your
+> mail program's list onto the form, check it, choose a *Φάκελος* and save. See
+> [Register an e-mail from your own mail program](#register-an-e-mail-from-your-own-mail-program).
 
 ![The Εισερχόμενα page](../img/user-inbox.png)
 
@@ -103,12 +108,18 @@ On the *Εισερχόμενα* page, press **⚙** after *Ανανέωση*. Un
 
 ## Register an e-mail from your own mail program
 
-You can also register an e-mail that is not in the office mailbox, or without opening *Εισερχόμενα*:
+This is **the intended way for writers (*Συγγραφέας*)** to save an e-mail in the protocol, and it works for every user
+who can register: an e-mail you received in your own mailbox becomes a protocol without passing through
+*Εισερχόμενα*.
 
-1. In your mail program, save the e-mail as a file (`.eml`): in Thunderbird *File → Save As → File*, or drag
-   the e-mail out of the list onto your desktop. Outlook's `.msg` files are not e-mails of this kind: save as `.eml`.
-2. Open a new form (*Νέο πρωτόκολλο*) and drop the `.eml` file anywhere on the window, or choose it with *επιλέξτε* in
-   *Συνημμένα*.
+1. Press *Νέο* in the top bar: the form *Νέο πρωτόκολλο* opens.
+2. In your mail program (for example Thunderbird), **drag the e-mail from its list and drop it anywhere on the form**.
+   The browser takes it as an e-mail file (`.eml`).
+   - If the e-mail does not drop (some mail programs and browsers do not hand it over), save it as a file first: in
+     Thunderbird *File → Save As → File*, or drag it onto your desktop. Then drop that `.eml` file on the form, or
+     choose it with *επιλέξτε* in *Συνημμένα*.
+   - Outlook saves e-mails as `.msg`, which is another kind of file: it is only attached, it does not fill the form.
+     Save the e-mail as `.eml` instead.
 3. The form is filled in as on *Εισερχόμενα*: *Θέμα*, the incoming fields (the time and date the e-mail was sent, the
    sender as *Αρχή έκδοσης*, you as *Παραλήπτης*, the start of the text as *Περίληψη*) and *Παρατηρήσεις* «παρελήφθη
    με email». A blue note at the top says what was filled in. Fields you had already typed in are not changed.
