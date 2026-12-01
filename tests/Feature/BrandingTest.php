@@ -115,6 +115,11 @@ class BrandingTest extends FeatureTestCase
 
         $page->set('logoUpload', UploadedFile::fake()->createWithContent('logo.png', '<svg xmlns="http://www.w3.org/2000/svg"/>'))->assertHasErrors('logoUpload');
         $this->assertStringContainsString('δεν είναι εικόνα PNG, JPG ή WEBP', $page->html());
+        // review of W03: a damaged picture whose header is intact (a 512 × 512 PNG cut after 33 bytes)
+        $png = (string) $this->picture(512, 512)->get();
+        $page->set('logoUpload', UploadedFile::fake()->createWithContent('logo.png', substr($png, 0, 33)))->assertHasErrors('logoUpload');
+        $this->assertStringContainsString('Η εικόνα δεν διαβάζεται', $page->html());
+        $this->assertNull($page->get('logoUpload'));
         $page->set('logoUpload', UploadedFile::fake()->create('logo.png', 6000, 'image/png'))->assertHasErrors('logoUpload');
         $this->assertStringContainsString('μεγαλύτερο από 5 MB', $page->html());
 

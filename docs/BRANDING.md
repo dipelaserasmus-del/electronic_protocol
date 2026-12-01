@@ -66,7 +66,8 @@ faded by a CSS mask, so a banner on a light background melts into the page's bac
   `welcome.spec.js`).
 - Width and height are given on every picture: nothing moves while they load.
 - `tests/Feature/WelcomePageTest.php` keeps every picture under a size limit.
-- W03: a picture is checked by its content (`getimagesize`), not its name: PNG / JPG / WEBP only (no SVG: it could
+- W03: a picture is checked by its content (`getimagesize`, then GD must decode it all: a damaged file with an intact
+  header is refused too, review of W03), not its name: PNG / JPG / WEBP only (no SVG: it could
   carry scripts), at most 5 MB and 36 megapixels (GD's memory); refused with the reason under the field, never stored.
 - W03: `/brand/{file}` serves only the seven known names (the route's pattern); nothing else under `storage/app`.
 - W03: Livewire's temporary preview links stay off (`config/livewire.php`): the preview is a small WebP made on the

@@ -45,6 +45,12 @@ final class BrandImages
         if ($w * $h > self::MAX_PIXELS) {
             return "Η εικόνα είναι πολύ μεγάλη ({$w} × {$h}): έως 6000 × 6000 pixels.";
         }
+        // review of W03: a damaged file whose header is intact passes getimagesize(); GD must be able to read it all
+        $img = @imagecreatefromstring((string) file_get_contents($path));
+        if (! $img) {
+            return 'Η εικόνα δεν διαβάζεται: το αρχείο είναι κατεστραμμένο ή ελλιπές. Δοκιμάστε να το αποθηκεύσετε ξανά ως PNG ή JPG.';
+        }
+        unset($img);
         if ($kind === 'logo') {
             return min($w, $h) < self::LOGO_MIN
                 ? "Το λογότυπο είναι πολύ μικρό ({$w} × {$h}): τουλάχιστον ".self::LOGO_MIN.' × '.self::LOGO_MIN.' pixels, ιδανικά 512 × 512.'
