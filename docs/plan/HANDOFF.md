@@ -19,8 +19,8 @@ file in every task's PR: the current state, the open items, a row in the [task l
   `folders:suggest-eval`, run by the owner on the real copy: defaults set from it) and FS02 (stored model, *Διαχείριση →
   Προτεινόμενος φάκελος*, settings, learning on save) and FS03 (the suggestion under *Φάκελος* in the inbox and the
   new protocol form, choices counted per day, acceptance on the page) and FS04 (the administrator's rules: conditions,
-  regular expressions with PCRE limits, order, «Δοκιμή», before learning) done: the feature is complete. W03 (#208) done
-  too: every Batch 11 task is done; its summary (`docs/reports/BATCH-11.md`) is next.
+  regular expressions with PCRE limits, order, «Δοκιμή», before learning) done: the feature is complete. W03 (#208) and R1r
+  (#211) done too: Batch 11 is complete, summary in [BATCH-11.md](../reports/BATCH-11.md).
 - **Follow-ups**: Z05 and Z06 did the small ones (owner, 2026-11-30); left:
   - the owner's real copy needs `./dev.sh real artisan migrate --force` (its log showed this week's tables missing);
   - optional upgrades, each the owner's call: Guzzle 8, Vite 8, Node 24/26, removing the PDF stamp's markpdf fallback,
@@ -29,6 +29,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-12-01 17:06 | Batch 11 | #PR | summary: what it did, what is left for the owner, what is next |
 | 2026-12-01 14:54 | FS04 | #209 | folder suggestions: the administrator's rules (subject / sender address / name / file name; contains / starts / equals / regex with PCRE limits; all or any), before learning, «Δοκιμή» on the last 500, history |
 | 2026-12-01 13:58 | W03 | #208 | Διαχείριση → Λογότυπο και banner: what pictures are needed; upload → WebP files in storage/app/brand, served by /brand/{file}; restore ([BRANDING.md](../BRANDING.md)) |
 | 2026-12-01 13:15 | W02 | #205 | Πληροφορίες open to all; `manual:build` (HTML manual) ready, not run ([MANUAL-HTML.md](../MANUAL-HTML.md)) |
