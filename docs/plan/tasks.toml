@@ -252,6 +252,8 @@ tasks = [
   { id = "W02", title = "Πληροφορίες open to every visitor; manual:build (HTML manual), not run until the owner says", phase = "E", batch = 11, size = "S", deps = ["W01"], status = "done", pr = 205 },
   # owner, 2026-12-01 (step 136 ok): what pictures the administrator needs, and a page to upload their own
   { id = "W03", title = "Διαχείριση → Λογότυπο και banner: what pictures are needed; the administrator uploads their own (WebP made on the server), restore", phase = "E", batch = 11, size = "M", deps = ["W01"], status = "done", pr = 208 },
+  # owner, 2026-12-01: an .eml chosen or dropped in the new protocol form fills it in as the inbox does; the user saves
+  { id = "R1r", title = "Protocol form: an e-mail file (.eml) chosen or dropped in a new protocol fills the form in as the inbox does; its attachments become new files", phase = "R", batch = 11, size = "S", deps = ["R1c", "R5c"], status = "done", pr = 0 },
 ]
 
 [sizes]

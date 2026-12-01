@@ -32,6 +32,12 @@
             <x-page-preferences />   {{-- R3l: the page's own choices (⚙), at the right end of the title line --}}
         </div>
         <div class="card-body">
+            @if ($emailNotice !== '' && ! $protocol->exists)
+                {{-- R1r: what an e-mail file (.eml) filled in; nothing is saved until Αποθήκευση --}}
+                <div class="alert alert-info d-flex align-items-start gap-2 py-2" role="status" id="email-filled">
+                    <i class="bi bi-envelope-paper" aria-hidden="true"></i><span>{{ $emailNotice }}</span>
+                </div>
+            @endif
             {{-- number, year, date: TAB from the number goes straight to the date (owner). R1g (owner, 2026-11-18): the number is
                  the most important piece of information, so it is large, in the middle; the year small next to it. --}}
             <div class="number-head">
@@ -478,6 +484,10 @@
                                :class="over && 'border-primary bg-primary-subtle'">
                             <span class="fs-4 d-block" aria-hidden="true">📎</span>
                             Σύρετε αρχεία οπουδήποτε στο παράθυρο ή <span class="text-primary text-decoration-underline">επιλέξτε</span>
+                            @unless ($protocol->exists)
+                                {{-- R1r --}}
+                                <span class="d-block small mt-1">Ένα email αποθηκευμένο ως .eml συμπληρώνει και τη φόρμα.</span>
+                            @endunless
                             <input id="f-uploads" type="file" multiple class="visually-hidden" wire:model="picked">
                         </label>
                         <div class="progress mt-2" role="progressbar" aria-label="Ανέβασμα αρχείων" x-show="progress !== null" x-cloak
@@ -571,7 +581,13 @@
                 <fieldset class="card shadow-sm mb-3">
                     <legend class="card-header h6 mb-0 w-100 section-head"><x-form.section-head id="receipt" :open="$open('receipt')">Απόδειξη παραλαβής</x-form.section-head></legend>
                     <div class="card-body" @unless ($open('receipt')) hidden @endunless>
-                        <x-form.text name="reply_to_email" :value="$form['reply_to_email']" type="email" label="Αποστολή απόδειξης στο email" :error="$e('reply_to_email')" />
+                        <x-form.text name="reply_to_email" :value="$form['reply_to_email']" type="email" label="Αποστολή απόδειξης στο email" :error="$e('reply_to_email')">
+                            {{-- R1r: the e-mail file's sender, only on a click (a receipt is sent on save) --}}
+                            @if ($emailReplyTo !== '' && trim($form['reply_to_email']) === '')
+                                <button type="button" class="btn btn-sm btn-link px-0" wire:click="useEmailReplyTo" id="use-email-reply-to">
+                                    Στον αποστολέα του email: {{ $emailReplyTo }}</button>
+                            @endif
+                        </x-form.text>
                     </div>
                 </fieldset>
             @endif
