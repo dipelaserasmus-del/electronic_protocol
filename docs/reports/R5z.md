@@ -36,4 +36,4 @@ users could not tell that stamping exists for them at all.
 
 ## Owner actions
 
-- Try step 137 in OWNER-TODO.
+- Try step 137 in OWNER-TODO. *(Done 2026-12-01 13:18: ok.)*
