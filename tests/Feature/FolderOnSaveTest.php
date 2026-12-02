@@ -130,9 +130,8 @@ class FolderOnSaveTest extends FeatureTestCase
     /** R1u (owner, 2026-12-02): «the bare minimum»: no new protocol without a subject, whatever the settings */
     public function test_a_new_protocol_needs_a_subject_whatever_the_settings(): void
     {
-        foreach ([[0, 0], [1, 1]] as [$checks, $allowEmpty]) {
+        foreach ([0, 1] as $checks) {
             $this->setting('protocolValidate', $checks);
-            $this->setting('allowEmptyProtocol', $allowEmpty);
             Livewire::actingAs($this->writer())->test(ProtocolForm::class)
                 ->call('save')->assertHasErrors('thema')->assertNoRedirect()
                 ->assertSee('χωρίς θέμα δεν καταχωρίζεται νέο πρωτόκολλο');
@@ -154,14 +153,37 @@ class FolderOnSaveTest extends FeatureTestCase
         }
     }
 
-    /** R1u: a saved protocol without a subject (an old reserved number) still saves under the old rules */
-    public function test_a_saved_protocol_without_a_subject_keeps_the_old_rules(): void
+    /**
+     * R1v (owner, 2026-12-02): «Επιτρέπεται πρωτόκολλο χωρίς θέμα» is gone. A saved protocol without a subject (an old
+     * reserved number) gets one at its next save while the checks are on; with them off it saves as before.
+     */
+    public function test_a_saved_protocol_without_a_subject_gets_one_while_the_checks_are_on(): void
     {
-        $this->setting('protocolValidate', 1);
-        $this->setting('allowEmptyProtocol', 1);
+        $this->assertArrayNotHasKey('allowEmptyProtocol', \App\Support\SettingsCatalog::all());
         $p = Protocol::factory()->number(4)->create(['thema' => null, 'fakelos' => null]);
-        app(ProtocolWriter::class)->update($this->admin(), $p, $this->protocolForm(['protocolnum' => 4, 'thema' => '']));
+        $this->setting('protocolValidate', 1);
+        try {
+            app(ProtocolWriter::class)->update($this->admin(), $p, $this->protocolForm(['protocolnum' => 4, 'thema' => '']));
+            $this->fail('a saved protocol without a subject is refused while the checks are on');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->assertSame('Συμπληρώστε το θέμα.', $e->errors()['thema'][0]);
+        }
+        $this->setting('protocolValidate', 0);
+        app(ProtocolWriter::class)->update($this->admin(), $p->fresh(), $this->protocolForm(['protocolnum' => 4, 'thema' => '']));
         $this->assertNull($p->fresh()->thema);
+    }
+
+    /** R1v: the migration removes the setting's row; down() puts it back, off */
+    public function test_the_migration_removes_the_settings_row(): void
+    {
+        $migration = require base_path('database/migrations/2026_12_02_000001_remove_allow_empty_protocol.php');
+        $this->setting('allowEmptyProtocol', 1);
+        $migration->up();
+        $migration->up();
+        $this->assertFalse(\App\Models\Config::where('key', 'allowEmptyProtocol')->exists());
+        $migration->down();
+        $this->assertNull(\App\Models\Config::where('key', 'allowEmptyProtocol')->value('value'));
+        $this->assertTrue(\App\Models\Config::where('key', 'allowEmptyProtocol')->exists());
     }
 
     public function test_other_errors_come_with_the_folder_warning_not_after_it(): void
