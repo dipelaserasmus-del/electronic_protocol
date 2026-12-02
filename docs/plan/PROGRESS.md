@@ -7,8 +7,8 @@
 
 | | |
 |---|---|
-| Tasks done | **200 / 200** `██████████████████████████████` 100% |
-| Effort done (PERT) | **80.6 / 80.6 h** `██████████████████████████████` 100% |
+| Tasks done | **201 / 201** `██████████████████████████████` 100% |
+| Effort done (PERT) | **80.9 / 80.9 h** `██████████████████████████████` 100% |
 | Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 0.0 h ± 0.0 |
 | In progress | — |
@@ -39,7 +39,7 @@
 | 9.7 | ✅F10 ✅N06 ✅R3j ✅R4i ✅R5q ✅R2m ✅R4j ✅R5r ✅R5s ✅R4k ✅R5t ✅R2n ✅R5u ✅R6f ✅R6g ✅R6h ✅R6i ✅R1l ✅R1m ✅R1n ✅R4l ✅R2o ✅R2p ✅R6j ✅R6k ✅R2q ✅R2r ✅R6l ✅R3k ✅R1o ✅R5v ✅R2s ✅R4m ✅R5w ✅V01 ✅V01b ✅R4n ✅R4o ✅R4p ✅R5y ✅R4q ✅R2t ✅R2u ✅R1q ✅R2v ✅R1p ✅R5x ✅R6m | 48/48 | `██████████` |
 | 10 | ✅A01 ✅A03 ✅A04 ✅A05 ✅A06 ✅X01 ✅X02 ✅Z01a ✅Z01b ✅Z01c ✅Z01d ✅Z01 ✅Z02 ✅Z03 ✅R2w ✅P01 ✅Z04 ✅K01 ✅Z05 ✅Z06 ✅V02 ✅A07 ✅A08 ✅A09 ✅A10 ✅R3l | 26/26 | `██████████` |
 | 11 | ✅R6n ✅Z07 ✅Z08 ✅Z09 ✅Z10 ✅Z11 ✅Z12 ✅Z13 ✅Z14 ✅Z15 ✅FS01 ✅FS02 ✅FS03 ✅FS04 ✅D12 ✅R5z ✅W01 ✅W02 ✅W03 ✅R1r ✅R1s | 21/21 | `██████████` |
-| 12 | ✅P02 ✅R1t ✅R1u ✅R3m | 4/4 | `██████████` |
+| 12 | ✅P02 ✅R1t ✅R1u ✅R3m ✅HD01 | 5/5 | `██████████` |
 
 ## Dependency network
 
@@ -260,6 +260,7 @@ flowchart LR
     W01["W01<br/>First page = sign-in form under the banner, room for about/manual; optional logo top left on every page"]
     W02["W02<br/>Πληροφορίες open to every visitor; manual:build (HTML manual), not run until the owner says"]
     W03["W03<br/>Διαχείριση → Λογότυπο και banner: what pictures are needed; the administrator uploads their own (WebP made on the server), restore"]
+    HD01["HD01<br/>Inbox: a seasonal touch on the envelopes (Christmas, Orthodox Easter, summer); ⚙ switch off until the next period; setting inboxSeasonal"]
   end
   F01 --> F02
   F02 --> S00
@@ -509,12 +510,14 @@ flowchart LR
   R1t --> R1u
   R3l --> R3m
   R5v --> R3m
+  R5q --> HD01
+  R3m --> HD01
   classDef done fill:#d4edda,stroke:#28a745,color:#155724
   classDef inprogress fill:#cce5ff,stroke:#004085,color:#004085
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R3m done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R3m,HD01 done
 ```
 
 ## Timeline (one agent, execution order)
@@ -745,6 +748,7 @@ gantt
   R1t Protocol form  no folder → a warning with the suggestion and «Καταχώριση χωρίς φάκελο» (not for pending/placeholder); «Διεκπεραιώθηκε την» needs a folder; suggestion follows Θέμα as typed :done, r1t, 2026-11-15 15:30, 19m
   R1u Protocol form  the folder question only for a new protocol with attachments (files or ΑΔΑ), not by the subject; a new protocol always needs Θέμα (allowEmptyProtocol only for saved ones) :done, r1u, 2026-11-15 15:49, 19m
   R3m Inbox  the order (νεότερα / παλαιότερα πρώτα) under ⚙ (Σειρά των e-mail), no longer next to the count :done, r3m, 2026-11-15 16:08, 19m
+  HD01 Inbox  a seasonal touch on the envelopes (Christmas, Orthodox Easter, summer); ⚙ switch off until the next period; setting inboxSeasonal :done, hd01, 2026-11-15 16:27, 19m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -883,7 +887,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R6l** | «Σχετικοί αριθμοί και στα δύο πρωτόκολλα» applied to existing protocols; docs/RELATED-NUMBERS.md | R6c | 0.3 | 0.1 | 4.2 | 4.5 | 11.1 | 11.5 | 7.0 | #142 |
 | ✅ | **R3k** | No «Νέο» for readers (top bar, search page, old menu) | R3d | 0.3 | 0.1 | 5.6 | 5.9 | 11.1 | 11.5 | 5.5 | #143 |
 | ✅ | **R1o** | Protocol form: the time left to change it in days, hours and minutes | R1b | 0.3 | 0.1 | 4.2 | 4.5 | 11.1 | 11.5 | 7.0 | #144 |
-| ✅ | **R5v** | Inbox: the range only at the pager; «παλαιότερα πρώτα ↑ / νεότερα πρώτα ↓» swapped by each user | R5g | 0.3 | 0.1 | 6.9 | 7.2 | 10.8 | 11.1 | 3.9 | #145 |
+| ✅ | **R5v** | Inbox: the range only at the pager; «παλαιότερα πρώτα ↑ / νεότερα πρώτα ↓» swapped by each user | R5g | 0.3 | 0.1 | 6.9 | 7.2 | 10.5 | 10.8 | 3.6 | #145 |
 | ✅ | **R2s** | Printed protocol book laid out for paper (sheet on screen, page numbers, cleaner table) | R7 | 0.3 | 0.1 | 4.7 | 5.0 | 10.8 | 11.1 | 6.1 | #146 |
 | ✅ | **R4m** | Old server never stamped: the migration marks no file when putStamp is off; stamp:old --none-stamped | R4g | 0.3 | 0.1 | 5.6 | 5.9 | 11.1 | 11.5 | 5.5 | #149 |
 | ✅ | **R5w** | Inbox: the round ↑ «back to the top» of the list | R2m | 0.3 | 0.1 | 7.9 | 8.2 | 11.1 | 11.5 | 3.3 | #150 |
@@ -926,7 +930,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **A08** | Checks table: a missing number is a row (Καταχώριση με το N); columns tinted, rows striped | A07 | 0.3 | 0.1 | 5.4 | 5.7 | 7.3 | 7.6 | 1.9 | #192 |
 | ✅ | **A09** | Checks: «Χωρίς φάκελο», a table column for every check, collapsible boxes, 10 ημέρες, a spinner | A08 | 0.3 | 0.1 | 5.7 | 6.0 | 7.6 | 7.9 | 1.9 | #193 |
 | ✅ | **A10** | Checks: Εκκρεμότητες only by the word in the subject (no folder: «Χωρίς φάκελο») | A09 | 0.3 | 0.1 | 6.0 | 6.3 | 7.9 | 8.2 | 1.9 | #194 |
-| ✅ | **R3l** | User menu reorganised (Φάκελοι και αρχεία, Κάδος there for all); preferences under ⚙ of each page, with tooltips | A10 | 0.3 | 0.1 | 6.3 | 6.7 | 10.8 | 11.1 | 4.5 | #196 |
+| ✅ | **R3l** | User menu reorganised (Φάκελοι και αρχεία, Κάδος there for all); preferences under ⚙ of each page, with tooltips | A10 | 0.3 | 0.1 | 6.3 | 6.7 | 10.5 | 10.8 | 4.2 | #196 |
 | ✅ | **R6n** | Ρυθμίσεις: sections Λογότυπο και banner and Έντυπη σφραγίδα, the suggestions page under its settings; out of the user menu | R6m, W03, FS04 | 0.3 | 0.1 | 8.3 | 8.6 | 11.1 | 11.5 | 2.8 | #226 |
 | ✅ | **Z07** | e2e: the section drag test waits for the reset and drags again only a drop that did not land | FS01 | 0.3 | 0.1 | 6.7 | 7.0 | 8.6 | 8.9 | 1.9 | #197 |
 | ✅ | **Z08** | Test: the gap rows' order found by the number, not inside a December date | Z07 | 0.3 | 0.1 | 7.0 | 7.3 | 8.9 | 9.2 | 1.9 | #200 |
@@ -951,7 +955,8 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **P02** | ops.sh (backup, restore, import-old, export-old) and legacy:export: the way back to the old version with the latest data; manual pages | P01, Z04 | 0.5 | 0.1 | 9.6 | 10.2 | 10.9 | 11.5 | 1.3 | #213 |
 | ✅ | **R1t** | Protocol form: no folder → a warning with the suggestion and «Καταχώριση χωρίς φάκελο» (not for pending/placeholder); «Διεκπεραιώθηκε την» needs a folder; suggestion follows Θέμα as typed | FS03 | 0.3 | 0.1 | 7.8 | 8.1 | 10.8 | 11.1 | 3.0 | #222 |
 | ✅ | **R1u** | Protocol form: the folder question only for a new protocol with attachments (files or ΑΔΑ), not by the subject; a new protocol always needs Θέμα (allowEmptyProtocol only for saved ones) | R1t | 0.3 | 0.1 | 8.1 | 8.4 | 11.1 | 11.5 | 3.0 | #224 |
-| ✅ | **R3m** | Inbox: the order (νεότερα / παλαιότερα πρώτα) under ⚙ (Σειρά των e-mail), no longer next to the count | R3l, R5v | 0.3 | 0.1 | 7.2 | 7.5 | 11.1 | 11.5 | 3.9 | #225 |
+| ✅ | **R3m** | Inbox: the order (νεότερα / παλαιότερα πρώτα) under ⚙ (Σειρά των e-mail), no longer next to the count | R3l, R5v | 0.3 | 0.1 | 7.2 | 7.5 | 10.8 | 11.1 | 3.6 | #225 |
+| ✅ | **HD01** | Inbox: a seasonal touch on the envelopes (Christmas, Orthodox Easter, summer); ⚙ switch off until the next period; setting inboxSeasonal | R5q, R3m | 0.3 | 0.1 | 10.8 | 11.1 | 11.1 | 11.5 | 0.3 |  |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 11.1 | 11.5 | 11.1 | #169 |
 
 Whole-project critical path 🔴: F01 → F02 → N01 → N02 → N03 → N04 → R3a → R3b → R3c → R3d → R1j → R3e → R5f → R5g → R5h → R5i → R5j → R5k → R5l → R5m → R5n → R5o → R5p → R5q → R5x → R5y = 11.5 h ± 0.5

@@ -106,6 +106,13 @@ Press *Αναγνωσμένο*. The e-mail leaves the inbox without a protocol a
 On the *Εισερχόμενα* page, press **⚙** after *Ανανέωση*. Under *Εμφάνιση των e-mail* choose *Καμία (μόνο μια
 γραμμή)*, *Αεροπορικός φάκελος*, *Χάρτινος φάκελος* or *Λιτός φάκελος*. The choice is yours only.
 
+In the holidays the envelopes change a little: a different colour in the stripes and a small drawing next to the
+number. This happens at Christmas (1 December to 15 January), at Easter (from 15 days before Orthodox Easter to Easter
+Monday) and in summer (1 June to 30 August). *Καμία (μόνο μια γραμμή)* never changes. To turn it off, press **⚙** and,
+under the holiday's name (for example *Χριστουγεννιάτικος στολισμός*), choose *Όχι, ως τις επόμενες γιορτές*. It stays
+off for you until the next holidays begin, then comes back by itself; choose *Ναι* to bring it back earlier. If an
+administrator has turned it off for everyone, the choice is not in the menu.
+
 In the same menu, under *Σειρά των e-mail*, choose *Νεότερα πρώτα* or *Παλαιότερα πρώτα*. The e-mails are listed
 again in that order, from the first page. Your choice is kept for you.
 

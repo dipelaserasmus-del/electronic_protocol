@@ -65,6 +65,10 @@ Section *Ρυθμίσεις* → *Εισερχόμενα*:
 - *Διακόσμηση των email (αρχική επιλογή) στη σελίδα των Εισερχομένων*: the starting look of each e-mail
   (*Αεροπορικός φάκελος*, *Χάρτινος φάκελος με γραμματόσημο*, *Λιτός φάκελος*, *Καμία (μόνο μια γραμμή)*). Each user can
   choose their own.
+- *Εποχικός στολισμός των φακέλων στα Εισερχόμενα*: on (the default), the envelopes change a little in the holidays
+  (Christmas 1 December – 15 January, Easter from 15 days before Orthodox Easter to Easter Monday, summer 1 June –
+  30 August); each user can turn it off for themselves until the next holidays. Off: nobody sees it, and the choice is
+  not in the users' menu.
 
 An e-mail leaves the Inbox when it is registered, or when a user marks it *Αναγνωσμένο*.
 

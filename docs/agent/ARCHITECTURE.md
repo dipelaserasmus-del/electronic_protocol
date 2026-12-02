@@ -1,6 +1,6 @@
 # Architecture
 
-Last update: 2026-12-02 13:22 (R6n: settings sections that are pages; Z15: macOS on Intel only; Z14: the Task documents workflow; Z13: the Intel macOS leg; Z11: Batch 11 and P02 added: folder suggestions, branding, the manual's HTML, the way back, counts)
+Last update: 2026-12-02 14:38 (HD01: `Season`, the envelopes' holiday drawings inlined by Vite; R6n: settings sections that are pages; Z15: macOS on Intel only; Z14: the Task documents workflow; Z13: the Intel macOS leg; Z11: Batch 11 and P02 added: folder suggestions, branding, the manual's HTML, the way back, counts)
 
 ## In one paragraph
 
@@ -20,9 +20,9 @@ can also go back to the old version ([OLD-VERSION.md](../OLD-VERSION.md)).
 | Routes | everything after sign-in in one `auth` group; role middleware per controller | `routes/web.php`, `bootstrap/app.php` (aliases, global `SecurityHeaders`, web-group middleware) |
 | Pages | Livewire components with Blade views on `layouts.modern`; a few plain controllers for files, JSON and print views | `app/Livewire/*`, `resources/views/livewire/*`, `app/Http/Controllers/*` |
 | Domain services | saving, numbering, access, search, mail, files, stamp, trash, checks, audit, folder suggestions, branding pictures, the manual's HTML, the export to the old version | `app/Services/**` (`Folders/Suggestions`, `Branding`, `Manual`, `Legacy` since Batch 11 / P02) |
-| Small helpers | dates, names, navigation, roles, preferences, settings catalogue, mail parsing | `app/Support/**` |
+| Small helpers | dates, names, navigation, roles, preferences, settings catalogue, mail parsing, holiday periods (`Season`, HD01) | `app/Support/**` |
 | Models | `Protocol`, `Attachment` (soft deletes), `ProtocolAssignment`, `Keepvalue` (folders), `FolderAssignment`, `FolderSuggestRule`, `User`, `Role`, `Config` (settings rows), `TrashedProtocol`, `AuditEntry`, `UserNote`; the learned folder model is plain tables (`folder_suggest_words`, `folder_suggest_folders`, `folder_suggest_days`) read by `FolderModel` / `FolderSuggestion` | `app/Models/*` |
-| Front end | Bootstrap 5 + bootstrap-icons + small modules (tags, date input, preview, notes, search, inbox, inbox count, checks table, preferences, unsaved-changes guard), built by Vite into `public/build` (rebuilt by the container's entrypoint when sources change) | `resources/modern/*`, `vite.config.js`, `docker/app/build-assets.sh` |
+| Front end | Bootstrap 5 + bootstrap-icons + small modules (tags, date input, preview, notes, search, inbox, inbox count, checks table, preferences, unsaved-changes guard), built by Vite into `public/build` (rebuilt by the container's entrypoint when sources change); assets are never inlined, except the inbox's holiday drawings `resources/modern/seasons/*.svg` (HD01: `assetsInlineLimit` in `vite.config.js`) | `resources/modern/*`, `vite.config.js`, `docker/app/build-assets.sh` |
 | Print | self-contained views for the book, attachments list, receipt, Excel | `layouts/print.blade.php`, `printed*.blade.php`, `receipt.blade.php`, `PrintController` |
 | Commands | data moves and maintenance: import of the old server's files, metadata, glossary, stamp (`stamp:import`, `stamp:old`), trash, audit retention, `migrate:adopt-legacy` / `legacy:export` (old ↔ new), `folders:learn` / `folders:suggest-eval`, `manual:build` (not run until the owner says) | `app/Console/Commands/*`, `routes/console.php` |
 

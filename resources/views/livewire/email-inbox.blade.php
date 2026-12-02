@@ -136,7 +136,9 @@
                          e-mail tinted and bordered green; moved to «Αναγνωσμένα»: grey --}}
                     {{-- R5p (owner, 2026-11-23): each e-mail in an envelope: the sender and the date as the address strip,
                          «N από M» kept; a gap between envelopes. R5q (owner, 2026-11-25): the user's own look; «none» = R5o's
-                         thin line with ↓ N από M ↓ between two e-mails, no envelope --}}
+                         thin line with ↓ N από M ↓ between two e-mails, no envelope
+                         HD01 (owner, 2026-12-02): in a holiday period the envelope gets season-<name> (app.scss): a colour and a
+                         small drawing; a class only, so turning it off keeps what is typed in the forms --}}
                     @if ($envelope === 'none')
                         @unless ($loop->first)
                             <div class="inbox-sep" role="separator" wire:key="sep-{{ $uid }}">
@@ -145,7 +147,7 @@
                         @endunless
                         <div class="inbox-noenvelope{{ $mark }}" wire:key="env-{{ $uid }}">
                     @else
-                    <div class="inbox-envelope inbox-envelope-{{ $envelope }}{{ $mark }}" wire:key="env-{{ $uid }}">
+                    <div class="inbox-envelope inbox-envelope-{{ $envelope }}{{ $season ? ' season-'.$season : '' }}{{ $mark }}" wire:key="env-{{ $uid }}">
                     <div class="inbox-envelope-address" aria-hidden="true">
                         <span class="inbox-envelope-n">{{ $n }} από {{ $total }}</span>
                         <span class="inbox-envelope-from text-truncate">{{ $m['from_name'] ?: ($m['from_email'] ?: '—') }}@if ($m['from_name'] && $m['from_email']) <small>&lt;{{ $m['from_email'] }}&gt;</small>@endif</span>
