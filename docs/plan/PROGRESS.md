@@ -991,7 +991,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z17a** 🔴 | Security review 2: sign-in counters per user name and per address, reset tokens per account, sessions ended on reset and not kept alive, TRUSTED_PROXIES=* refused, registration lock | Z16 | 0.5 | 0.1 | 11.5 | 12.0 | 11.5 | 12.0 | 0.0 | #236 |
 | ✅ | **Z17b** 🔴 | Security review 2: files and e-mail (Word external pictures, backups folder, blocked names, upload limits, archive bombs, e-mail parsing and size, stamp program timeout) | Z17a | 0.5 | 0.1 | 12.0 | 12.6 | 12.0 | 12.6 | 0.0 | #237 |
 | ✅ | **Z17c** 🔴 | Security review 2: access between users (related numbers, receipts, inbox and folders pages), Excel formulas, search and gap limits | Z17b | 0.5 | 0.1 | 12.6 | 13.1 | 12.6 | 13.1 | 0.0 | #238 |
-| ✅ | **Z17d** 🔴 | Security review 2: server settings (PHP workers, timeouts, nginx) and the deployment guide for access from the internet (HTTPS) | Z17c | 0.3 | 0.1 | 13.1 | 13.4 | 13.1 | 13.4 | 0.0 |  |
+| ✅ | **Z17d** 🔴 | Security review 2: server settings (PHP workers, timeouts, nginx) and the deployment guide for access from the internet (HTTPS) | Z17c | 0.3 | 0.1 | 13.1 | 13.4 | 13.1 | 13.4 | 0.0 | #239 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 13.1 | 13.4 | 13.1 | #169 |
 
 Whole-project critical path 🔴: F01 → F02 → N01 → N02 → N03 → N04 → R3a → R3b → R3c → R3d → R1j → R3e → R5f → R5g → R5h → R5i → R5j → R5k → R5l → R5m → R5n → R5o → R5p → R5q → HD01 → Z16 → Z17a → Z17b → Z17c → Z17d = 13.4 h ± 0.6
