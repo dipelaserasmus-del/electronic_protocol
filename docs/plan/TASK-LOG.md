@@ -1,6 +1,6 @@
 # Task log and the history of the state
 
-Last update: 2026-12-02 21:38 (R1w; R3m step 149 ok; R6o step 151 ok; HD01; R6o; R1v; R3m; R6n; R1u; Z15; R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
+Last update: 2026-12-02 21:55 (HD01 step 152 ok; R1w; R3m step 149 ok; R6o step 151 ok; HD01; R6o; R1v; R3m; R6n; R1u; Z15; R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
 
 What was done, newest first: the task log (one row per merged PR), then the notes on the state written after each task
 and batch, as they were at the time. For the current state read [HANDOFF.md](HANDOFF.md); for the «why» of a task
@@ -9,6 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-12-02 21:55 | HD01 step 152 | #233 | OWNER-TODO: step 152 ticked (owner: ok) |
 | 2026-12-02 18:50 | R1w | #232 | owner's question 7 b–c: `ProtocolWriter::doneNeedsFolder(folder, doneDate, stored, head)`: the done date needs a folder only when set or changed in this save and only for a user with `head`; `markDone()` no longer refuses without a folder; `DONE_NEEDS_FOLDER_LOCKED` removed; the form keeps `$storedDoneDate` (#[Locked]) for its note `#done-needs-folder`; the done date `wire:model.live.change` (bare `.change` sent nothing until the next request) ([R1w.md](../reports/R1w.md)) |
 | 2026-12-02 18:31 | R3m step 149, R6o step 151 | #231 | OWNER-TODO: steps 149 and 151 ticked (owner: ok) |
 | 2026-12-02 18:23 | HD01 | #230 | holiday touch on the inbox envelopes: `App\Support\Season` (Christmas 1/12–15/1, Orthodox Easter −15…+1, summer 1/6–30/8; id names the start year), `UserPreferences::seasonPeriod()/season()`, key `season` on/off → `seasonOff` = period id (back by itself next period); setting `inboxSeasonal` (never stored = on); class `season-<name>` on the envelope, ⚙ switch in `page-preferences`; SVGs `resources/modern/seasons/` inlined (`assetsInlineLimit` for that folder only); `InboxTest` turns the setting off (date-independent classes); `SeasonalEnvelopesTest`, `seasonal-envelopes.spec.js` |
