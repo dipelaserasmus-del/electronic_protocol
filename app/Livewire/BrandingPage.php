@@ -9,7 +9,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 
 /**
- * W03 (owner, 2026-12-01): Διαχείριση → Λογότυπο και banner (/branding, administrators). What pictures are needed
+ * W03 (owner, 2026-12-01): «Λογότυπο και banner» (administrators; R6n: a section of Ρυθμίσεις, /branding redirects there). What pictures are needed
  * (type, shape, size), the ones in use, and an upload for each: checked when chosen (with a preview), made into the
  * small WebP files on «Αποθήκευση» (BrandImages); «Επαναφορά» brings back the pictures that came with the application.
  */

@@ -18,9 +18,10 @@ The suggestion comes from your **rules** (if this, then that), or else from what
 
 ## Learning
 
-Open it from the user menu: *Φάκελοι και αρχεία* → *Προτεινόμενος φάκελος*. Only administrators see this page.
+Open *Ρυθμίσεις* from the user menu, then *Προτεινόμενος φάκελος* on the left. Only administrators see it. The
+section has the [settings](#the-settings) at the top; under them the state, *Εκμάθηση* and *Κανόνες*.
 
-![The page Προτεινόμενος φάκελος](../img/admin-folder-suggestions.png)
+![Ρυθμίσεις → Προτεινόμενος φάκελος, under the settings](../img/admin-folder-suggestions.png)
 
 1. Under *Εκμάθηση*, choose which protocols to learn from:
    - *Τελευταίες 360 ημέρες* (the usual choice);
@@ -67,7 +68,7 @@ Capitals do not count; accents **do** (`αιτηση` does not find *αίτησ�
 
 ## The settings
 
-In *Ρυθμίσεις* → *Προτεινόμενος φάκελος* (the link *Ρυθμίσεις* on the page opens it):
+At the top of *Ρυθμίσεις* → *Προτεινόμενος φάκελος*, saved with their own *Αποθήκευση*:
 
 | Setting | What it does |
 |---|---|

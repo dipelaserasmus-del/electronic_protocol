@@ -1,4 +1,4 @@
-// W03 (owner, 2026-12-01): Διαχείριση → Λογότυπο και banner: the page says what pictures are needed (type, shape,
+// W03 (owner, 2026-12-01): «Λογότυπο και banner» (R6n: Ρυθμίσεις → «Λογότυπο και banner», after Υπηρεσία/Οργανισμός): the page says what pictures are needed (type, shape,
 // size); an administrator uploads their own logo and banner (invented examples in e2e/fixtures/brand), sees them
 // before saving, and «Επαναφορά της αρχικής» brings back the application's own.
 const path = require('path');
@@ -13,7 +13,7 @@ test.describe.configure({ mode: 'serial' });
 test.afterAll(async ({ browser }) => {
   const page = await browser.newPage();
   await login(page);
-  await page.goto('/branding');
+  await page.goto('/settings?section=branding');
   for (const kind of ['logo', 'banner']) {
     const restore = page.locator(`#branding-${kind}-restore`);
     if (await restore.count()) {
@@ -28,10 +28,10 @@ test.afterAll(async ({ browser }) => {
 test('W03 the administrator uploads their own logo and banner, then restores the originals', async ({ page, browser }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await login(page);
-  // in the menu: Διαχείριση → Λογότυπο και banner
-  await page.locator('nav.app-topbar #nav-user').click();
-  await page.locator('.user-menu-manage').getByRole('link', { name: 'Λογότυπο και banner' }).click();
-  await expect(page).toHaveURL(/\/branding$/);
+  // R6n: in Ρυθμίσεις, right after Υπηρεσία/Οργανισμός
+  await page.goto('/settings');
+  await page.locator('.settings-nav-item[data-section="branding"]').click();
+  await expect(page).toHaveURL(/section=branding/);
   await expect(page.locator('#branding-logo-needs')).toContainText('512 × 512');
   await expect(page.locator('#branding-banner-needs')).toContainText('2000 × 400');
   await expect(page.locator('#branding-logo-state')).toHaveText('της εφαρμογής');

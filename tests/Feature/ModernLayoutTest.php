@@ -36,10 +36,11 @@ class ModernLayoutTest extends FeatureTestCase
 
         $groups = fn ($user) => array_map(fn ($links) => array_column($links, 'label'), Navigation::manage($user));
         // R3l (owner, 2026-11-30, from the menu designer): «Φάκελοι και αρχεία» with Εκκαθάριση and Κάδος (for
-        // administrators too); the stamp is «Έντυπη Σφραγίδα»; the groups in this order (Διαχείριση first)
+        // administrators too); the groups in this order (Διαχείριση first). R6n (owner, 2026-12-02): «Λογότυπο και banner»,
+        // «Προτεινόμενος φάκελος» and «Έντυπη Σφραγίδα» are sections of Ρυθμίσεις, no longer in the menu
         $this->assertSame([
-            'Διαχείριση' => ['Ρυθμίσεις', 'Χρήστες', 'Backup', 'Αρχεία καταγραφής', 'Ιστορικό ενεργειών', 'Λογότυπο και banner'],   // W03
-            'Φάκελοι και αρχεία' => ['Φάκελοι και διατήρηση', 'Προτεινόμενος φάκελος', 'Έλεγχοι πρωτοκόλλου', 'Έντυπη Σφραγίδα', 'Εκκαθάριση', 'Κάδος'],   // R4e; A01; FS02 (owner: under «Φάκελοι και διατήρηση»)
+            'Διαχείριση' => ['Ρυθμίσεις', 'Χρήστες', 'Backup', 'Αρχεία καταγραφής', 'Ιστορικό ενεργειών'],
+            'Φάκελοι και αρχεία' => ['Φάκελοι και διατήρηση', 'Έλεγχοι πρωτοκόλλου', 'Εκκαθάριση', 'Κάδος'],   // A01
             'Εκτύπωση' => ['Εκτύπωση πρωτοκόλλου', 'Εκτύπωση συνημμένων'],
         ], $groups($admin));
         $this->assertSame(1, substr_count(json_encode(Navigation::manage($admin), JSON_UNESCAPED_UNICODE), '"Κάδος"'), 'one Κάδος');
@@ -266,8 +267,8 @@ class ModernLayoutTest extends FeatureTestCase
     public function test_each_page_has_its_own_choices_under_the_gear(): void
     {
         $admin = $this->admin();
-        $pages = ['/home/list', '/home/list/d', '/home', '/find', '/search?q=x', '/print', '/keep', '/checks', '/stamp', '/trash',
-            '/users', '/settings', '/backups', '/arxeio', '/logs', '/history', '/folder-suggestions', '/about', '/protocol/999999/2026'];
+        $pages = ['/home/list', '/home/list/d', '/home', '/find', '/search?q=x', '/print', '/keep', '/checks', '/settings?section=stamp', '/trash',
+            '/users', '/settings', '/backups', '/arxeio', '/logs', '/history', '/settings?section=suggestions', '/settings?section=branding', '/about', '/protocol/999999/2026'];
         foreach ($pages as $page) {
             $response = $this->actingAs($admin)->get($page);
             $this->assertContains($response->status(), [200, 404], $page);   // 404: «Δεν υπάρχει» (R3h), a page too

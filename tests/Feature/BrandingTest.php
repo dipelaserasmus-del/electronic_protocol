@@ -33,16 +33,19 @@ class BrandingTest extends FeatureTestCase
         return UploadedFile::fake()->createWithContent("εικόνα.$type", (string) ob_get_clean());
     }
 
-    public function test_only_administrators_open_the_page_and_see_it_in_the_menu(): void
+    /** R6n (owner, 2026-12-02): a section of Ρυθμίσεις (after Υπηρεσία/Οργανισμός), no longer in the user menu */
+    public function test_only_administrators_open_the_page_in_the_settings(): void
     {
-        $this->actingAs($this->writer())->get('/branding')->assertForbidden();
+        $this->actingAs($this->writer())->get('/settings?section=branding')->assertRedirect('/home');
+        Livewire::actingAs($this->writer())->test(BrandingPage::class)->assertForbidden();
         $admin = $this->admin();
-        $this->actingAs($admin)->get('/branding')->assertOk()
+        $this->actingAs($admin)->get('/branding')->assertRedirect('/settings?section=branding');
+        $this->actingAs($admin)->get('/settings?section=branding')->assertOk()
             ->assertSee('Τι εικόνα χρειάζεται')->assertSee('512 × 512')->assertSee('2000 × 400')->assertSee('5 MB')
-            ->assertSee('PNG, JPG ή WEBP');
-        $labels = array_column(Navigation::manage($admin)['Διαχείριση'], 'label');
-        $this->assertContains('Λογότυπο και banner', $labels);
-        $this->assertNotContains('Λογότυπο και banner', array_merge(...array_map(fn ($g) => array_column($g, 'label'), array_values(Navigation::manage($this->writer())))));
+            ->assertSee('PNG, JPG ή WEBP')->assertDontSee('id="settings-save"', false);   // no settings of its own
+        foreach ([$admin, $this->writer()] as $user) {
+            $this->assertNotContains('Λογότυπο και banner', array_merge(...array_map(fn ($g) => array_column($g, 'label'), array_values(Navigation::manage($user)))));
+        }
     }
 
     public function test_an_uploaded_logo_is_made_into_small_webp_files_served_to_everyone(): void

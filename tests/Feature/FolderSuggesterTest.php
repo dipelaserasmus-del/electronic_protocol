@@ -152,7 +152,7 @@ class FolderSuggesterTest extends FeatureTestCase
     {
         $this->history();
         $admin = User::factory()->admin()->create(['name' => 'Διαχειριστής Δοκιμής']);
-        $this->actingAs($admin)->get('/folder-suggestions')->assertOk()->assertSee('Προτεινόμενος φάκελος')
+        $this->actingAs($admin)->get('/settings?section=suggestions')->assertOk()->assertSee('Προτεινόμενος φάκελος')
             ->assertSee('καμία ακόμη')->assertSee('Ανενεργές');
 
         Livewire::actingAs($admin)->test(FolderSuggestions::class)
@@ -165,19 +165,30 @@ class FolderSuggesterTest extends FeatureTestCase
             ->set('from', '1/10/2026')->set('to', '2/10/2026')->call('learn')->assertHasNoErrors()->assertSee('2 πρωτόκολλα, 2 φάκελοι');
     }
 
-    public function test_only_administrators_open_the_page_and_its_menu_entry(): void
+    /** R6n (owner, 2026-12-02): the page is in Ρυθμίσεις → «Προτεινόμενος φάκελος», no longer in the user menu */
+    public function test_only_administrators_open_the_page_and_it_is_not_in_the_menu(): void
     {
         $writer = User::factory()->writer()->create();
-        $this->actingAs($writer)->get('/folder-suggestions')->assertForbidden();
-        $this->actingAs($writer)->get('/checks')->assertOk()->assertDontSee('/folder-suggestions');
-        $this->actingAs(User::factory()->admin()->create())->get('/checks')->assertSee(url('/folder-suggestions'));
+        $this->actingAs($writer)->get('/settings?section=suggestions')->assertRedirect('/home');
+        Livewire::actingAs($writer)->test(FolderSuggestions::class)->assertForbidden();
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin)->get('/folder-suggestions')->assertRedirect('/settings?section=suggestions');
+        $this->actingAs($admin)->get('/checks')->assertOk()->assertDontSee('/folder-suggestions');
     }
 
-    public function test_the_settings_are_on_the_settings_page_and_checked(): void
+    /** R6n: the settings and the page in one section: the settings first, then the state, learning and rules */
+    public function test_the_settings_and_the_page_are_one_section(): void
     {
         $admin = User::factory()->admin()->create();
-        $this->actingAs($admin)->get('/settings?setting=folderSuggestMode')->assertOk()
+        $html = $this->actingAs($admin)->get('/settings?setting=folderSuggestMode')->assertOk()
             ->assertSee('Προτεινόμενος φάκελος κατά την καταχώριση')->assertSee('Ελάχιστη βεβαιότητα της εκμάθησης (%)')
-            ->assertSee('Εκμάθηση σε κάθε καταχώριση');
+            ->assertSee('Εκμάθηση σε κάθε καταχώριση')->getContent();
+        $this->assertMatchesRegularExpression('~id="set-suggestions".*?id="settings-save".*?id="set-suggestions-page".*?id="suggest-state".*?id="suggest-learn".*?id="suggest-folders"~s', $html);
+        $this->assertSame(1, substr_count($html, '<h1'), 'one title: Ρυθμίσεις');
+        $this->assertSame(1, substr_count($html, 'id="page-prefs"'), 'one ⚙');
+        // saving the settings above: the state below says them at once
+        Livewire::actingAs($admin)->test(\App\Livewire\SettingsPage::class)->call('show', 'suggestions')
+            ->set('values.folderSuggestMode', 'rules')->call('save')->assertDispatched('settings-saved');
+        Livewire::actingAs($admin)->test(FolderSuggestions::class)->dispatch('settings-saved')->assertSee('Μόνο από κανόνες');
     }
 }

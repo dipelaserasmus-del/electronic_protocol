@@ -258,10 +258,15 @@ final class SettingsCatalog
      * a time and saved on its own. section => [heading (null: the first, untitled), title, icon, what it is for, keys].
      * R6m (owner, 2026-11-27): the owner's grouping from the settings planner; «Εκτυπώσεις και Excel», «Καταχώριση e-mail»
      * and «Συντήρηση / Αντίγραφα ασφαλείας» are gone.
+     * R6n (owner, 2026-12-02): three pages of the user menu are sections here (PAGES): «Λογότυπο και banner» after
+     * «Υπηρεσία/Οργανισμός», «Έντυπη σφραγίδα» after «Συνημμένα» (no settings of their own), and the page «Προτεινόμενος
+     * φάκελος» under the settings of the same name.
      */
     public const SECTIONS = [
         'office' => [null, 'Υπηρεσία/Οργανισμός', 'building', 'Το όνομα της υπηρεσίας ή του Οργανισμού σας, το χρώμα της πάνω μπάρας και το λογότυπο.',
             ['ipiresiasName', 'titleColor', 'showLogo']],
+        'branding' => [null, 'Λογότυπο και banner', 'image', 'Οι δικές σας εικόνες: το λογότυπο πάνω αριστερά σε κάθε σελίδα και το banner της πρώτης σελίδας.',
+            []],
         'numbering' => ['Πρωτόκολλο', 'Αρίθμηση και έλεγχοι', 'hash', 'Το έτος των νέων πρωτοκόλλων, από ποιον αριθμό ξεκινά και πόσο πίσω ελέγχονται οι κενοί αριθμοί.',
             ['yearInUse', 'firstProtocolNum', 'gapCheckMonths']],
         'display' => ['Πρωτόκολλο', 'Λίστες και αναζήτηση', 'layout-text-window', 'Πόσες γραμμές δείχνουν η λίστα και η αναζήτηση, και κάθε πότε ανανεώνεται η λίστα.',
@@ -274,6 +279,8 @@ final class SettingsCatalog
             ['allowWriterUpdateProtocol', 'allowWriterUpdateProtocolTimeInMinutes', 'allowWriterChangeDate', 'limitProtocolAccessList', 'allowUserChangeKeepSelect']],
         'files' => ['Αρχεία', 'Συνημμένα', 'paperclip', 'Η σφραγίδα, η Διαύγεια, και πώς φυλάσσεται και πού φαίνεται το αρχείο του e-mail.',
             ['putStamp', 'diavgeiaUrl', 'emailFileFirst', 'saveEmailAs']],
+        'stamp' => ['Αρχεία', 'Έντυπη σφραγίδα', 'patch-check', 'Πώς φαίνεται η σφραγίδα που μπαίνει στα συνημμένα: μέγεθος, χρώμα, κείμενα και θέση στη σελίδα.',
+            []],
         'trash' => ['Αρχεία', 'Κάδος', 'trash3', 'Πόσο μένουν στον κάδο τα διαγραμμένα συνημμένα και πρωτόκολλα.',
             ['trashRetentionDays']],
         'mailbox' => ['E-mail', 'Λογαριασμός εισερχομένων', 'inbox', 'Από ποιον λογαριασμό έρχονται τα εισερχόμενα και ποιοι τα καταχωρίζουν.',
@@ -283,6 +290,12 @@ final class SettingsCatalog
         'notifications' => ['E-mail', 'Ειδοποιήσεις', 'bell', 'Τα e-mail που στέλνει η εφαρμογή: στους χρήστες για τις αναθέσεις και στον αποστολέα ως απόδειξη.',
             ['sendEmailOnDiekperaiosiChange', 'alwaysSendReceitForEmails']],
     ];
+
+    /**
+     * R6n (owner, 2026-12-02): the sections drawn by a page of their own (a Livewire component, under the section's
+     * settings if it has any); these were pages of the user menu (/branding, /stamp, /folder-suggestions now redirect here).
+     */
+    public const PAGES = ['branding' => 'branding-page', 'suggestions' => 'folder-suggestions', 'stamp' => 'stamp-designer'];
 
     /**
      * The sections in their order, each with its settings (definitions in SECTIONS' order) and the boxes they use.

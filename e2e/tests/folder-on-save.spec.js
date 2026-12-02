@@ -17,7 +17,7 @@ test('no folder: a warning with the suggestion first, saved without one only on 
   const mode = await setSetting(page, 'folderSuggestMode', 'learn');
   const min = await setSetting(page, 'folderSuggestMinConfidence', '0');
   try {
-    await page.goto('/folder-suggestions');
+    await page.goto('/settings?section=suggestions');
     await page.locator('#suggest-period-all').check();
     await page.locator('#suggest-learn-now').click();
     await expect(page.locator('#suggest-done')).toContainText('Η εκμάθηση ολοκληρώθηκε');
