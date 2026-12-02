@@ -273,6 +273,8 @@ tasks = [
   { id = "P02", title = "ops.sh (backup, restore, import-old, export-old) and legacy:export: the way back to the old version with the latest data; manual pages", phase = "Z", batch = 12, size = "M", deps = ["P01", "Z04"], status = "done", pr = 213 },
   # owner, 2026-12-02: a new protocol saved without a folder: a warning with the suggestion, the user decides; a folder is a must with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed
   { id = "R1t", title = "Protocol form: no folder → a warning with the suggestion and «Καταχώριση χωρίς φάκελο» (not for pending/placeholder); «Διεκπεραιώθηκε την» needs a folder; suggestion follows Θέμα as typed", phase = "R", batch = 12, size = "S", deps = ["FS03"], status = "done", pr = 222 },
+  # owner, 2026-12-02 (after R1t): the folder question by attachments (not by the subject); no new protocol without a subject
+  { id = "R1u", title = "Protocol form: the folder question only for a new protocol with attachments (files or ΑΔΑ), not by the subject; a new protocol always needs Θέμα (allowEmptyProtocol only for saved ones)", phase = "R", batch = 12, size = "S", deps = ["R1t"], status = "done", pr = 224 },
 ]
 
 [sizes]

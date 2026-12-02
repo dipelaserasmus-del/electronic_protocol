@@ -12,8 +12,8 @@ use Livewire\Livewire;
 
 /**
  * R1t (owner, 2026-12-02): a new protocol is normally filed in a folder. Saved without one, the form asks first (a
- * warning under «Φάκελος», next to the suggestion) and the user may keep it without a folder; a pending protocol or a
- * placeholder is not asked. With «Διεκπεραιώθηκε την» a folder is a must: no save without one, and a note says why.
+ * warning under «Φάκελος», next to the suggestion) and the user may keep it without a folder; R1u: asked only when it
+ * has attachments (files or an ΑΔΑ), and no new protocol is saved without a subject. With «Διεκπεραιώθηκε την» a folder is a must: no save without one, and a note says why.
  * The suggestion follows Θέμα as it is typed while no folder is chosen. Invented data; the seeded folder Φ.1.
  */
 class FolderOnSaveTest extends FeatureTestCase
@@ -36,13 +36,18 @@ class FolderOnSaveTest extends FeatureTestCase
         Config::setConfigValueOf(FolderSuggester::MODE, 'learn');
     }
 
+    private function file(string $name = 'Έγγραφο.pdf'): \Illuminate\Http\UploadedFile
+    {
+        return \Illuminate\Http\UploadedFile::fake()->createWithContent($name, '%PDF-1.4 x');
+    }
+
     public function test_a_new_protocol_without_a_folder_is_asked_about_once_and_may_stay_without_one(): void
     {
         $this->learned();
         $before = Protocol::count();
 
         $form = Livewire::actingAs($this->writer())->test(ProtocolForm::class)
-            ->set('form.thema', 'Πρόσκληση σε ημερίδα για το νέο έτος')
+            ->set('form.thema', 'Πρόσκληση σε ημερίδα για το νέο έτος')->set('uploads', [$this->file()])
             ->call('save')->assertHasNoErrors()->assertNoRedirect()->assertDispatched('form-refused')
             ->assertSeeHtml('id="notice-no-folder"')->assertSee('Δεν ορίσατε φάκελο.')
             ->assertSeeHtml('id="folder-suggestion"')->assertSee('δείτε την πρόταση παραπάνω')
@@ -57,7 +62,7 @@ class FolderOnSaveTest extends FeatureTestCase
     public function test_choosing_a_folder_after_the_warning_ends_it_and_saves(): void
     {
         $form = Livewire::actingAs($this->writer())->test(ProtocolForm::class)
-            ->set('form.thema', 'Χωρίς πρόταση')->call('save')
+            ->set('form.thema', 'Χωρίς πρόταση')->set('uploads', [$this->file()])->call('save')
             ->assertSeeHtml('id="notice-no-folder"')->assertDontSee('δείτε την πρόταση παραπάνω');   // no suggestion here
 
         $form->set('form.fakelos', 'Φ.1')->assertDontSeeHtml('id="notice-no-folder"')
@@ -73,7 +78,7 @@ class FolderOnSaveTest extends FeatureTestCase
         $form = Livewire::actingAs($me)->test(ProtocolForm::class);
         $this->assertMatchesRegularExpression('~data-section-toggle="general"[^>]*>\s*<i class="bi bi-chevron-down"~', $form->html());
 
-        $form->set('form.thema', 'Με κλειστά Γενικά')->call('save')->assertSeeHtml('id="notice-no-folder"');
+        $form->set('form.thema', 'Με κλειστά Γενικά')->set('uploads', [$this->file()])->call('save')->assertSeeHtml('id="notice-no-folder"');
         $this->assertMatchesRegularExpression('~data-section-toggle="general"[^>]*>\s*<i class="bi bi-chevron-up"~', $form->html());
     }
 
@@ -81,7 +86,7 @@ class FolderOnSaveTest extends FeatureTestCase
     public function test_the_leave_dialogs_destination_survives_the_question(): void
     {
         Livewire::actingAs($this->writer())->test(ProtocolForm::class)
-            ->set('form.thema', 'Πριν φύγω')->call('save', '/home/list?page=2')->assertNoRedirect()
+            ->set('form.thema', 'Πριν φύγω')->set('uploads', [$this->file()])->call('save', '/home/list?page=2')->assertNoRedirect()
             ->assertSeeHtml('id="notice-no-folder"')
             ->call('save', null, true)->assertRedirect('/home/list?page=2');
         $this->assertSame(1, Protocol::where('thema', 'Πριν φύγω')->count());
@@ -91,27 +96,79 @@ class FolderOnSaveTest extends FeatureTestCase
     public function test_the_without_folder_button_waits_for_uploads(): void
     {
         $html = Livewire::actingAs($this->writer())->test(ProtocolForm::class)
-            ->set('form.thema', 'Ανέβασμα')->call('save')->html();
+            ->set('form.thema', 'Ανέβασμα')->set('uploads', [$this->file()])->call('save')->html();
         $this->assertMatchesRegularExpression('~<button[^>]*id="save-without-folder"[^>]*>~', $html);
         preg_match('~<button[^>]*id="save-without-folder"[^>]*>~', $html, $m);
         $this->assertStringContainsString('x-bind:disabled="progress !== null"', $m[0]);
         $this->assertStringContainsString('wire:target="save,picked"', $m[0]);
     }
 
-    public function test_a_pending_protocol_or_a_placeholder_is_not_asked(): void
+    /** R1u (owner, 2026-12-02): not by the subject: without attachments (and without a done date) nothing is asked */
+    public function test_without_attachments_nothing_is_asked_whatever_the_subject(): void
     {
-        foreach (['Αίτηση - ΕΚΚΡΕΜΟΤΗΤΑ', 'εκκρεμότητα: έγγραφο που θα έρθει', ProtocolWriter::PLACEHOLDER] as $subject) {
+        foreach (['Αίτηση - ΕΚΚΡΕΜΟΤΗΤΑ', ProtocolWriter::PLACEHOLDER, 'Ένα συνηθισμένο θέμα'] as $subject) {
             Livewire::actingAs($this->writer())->test(ProtocolForm::class)
                 ->set('form.thema', $subject)->call('save')->assertHasNoErrors()->assertRedirect();
             $this->assertNull(Protocol::where('thema', $subject)->firstOrFail()->fakelos, $subject);
         }
+        // and a pending subject with a file is asked like any other
+        Livewire::actingAs($this->writer())->test(ProtocolForm::class)
+            ->set('form.thema', 'Αίτηση - ΕΚΚΡΕΜΟΤΗΤΑ με αρχείο')->set('uploads', [$this->file()])
+            ->call('save')->assertNoRedirect()->assertSeeHtml('id="notice-no-folder"');
+    }
+
+    /** R1u: an ΑΔΑ (Διαύγεια, no file) is an attachment too */
+    public function test_an_ada_counts_as_an_attachment(): void
+    {
+        Livewire::actingAs($this->writer())->test(ProtocolForm::class)
+            ->set('form.thema', 'Με ΑΔΑ')->set('newAda', 'ΨΔ12Ω-ΑΒΓ')
+            ->call('save')->assertNoRedirect()->assertSeeHtml('id="notice-no-folder"')
+            ->call('save', null, true)->assertRedirect();
+        $this->assertNull(Protocol::where('thema', 'Με ΑΔΑ')->firstOrFail()->fakelos);
+    }
+
+    /** R1u (owner, 2026-12-02): «the bare minimum»: no new protocol without a subject, whatever the settings */
+    public function test_a_new_protocol_needs_a_subject_whatever_the_settings(): void
+    {
+        foreach ([[0, 0], [1, 1]] as [$checks, $allowEmpty]) {
+            $this->setting('protocolValidate', $checks);
+            $this->setting('allowEmptyProtocol', $allowEmpty);
+            Livewire::actingAs($this->writer())->test(ProtocolForm::class)
+                ->call('save')->assertHasErrors('thema')->assertNoRedirect()
+                ->assertSee('χωρίς θέμα δεν καταχωρίζεται νέο πρωτόκολλο');
+        }
+        $this->assertSame(0, Protocol::count());
+
+        // a file's name still fills an empty subject (R1c), so that one is saved
+        Livewire::actingAs($this->writer())->test(ProtocolForm::class)
+            ->set('form.fakelos', 'Φ.1')->set('uploads', [$this->file('Βεβαίωση σπουδών.pdf')])
+            ->call('save')->assertHasNoErrors()->assertRedirect();
+        $this->assertSame(1, Protocol::count());
+
+        // the writer, for every caller
+        try {
+            app(ProtocolWriter::class)->create($this->writer(), $this->protocolForm(['thema' => '  ']));
+            $this->fail('a new protocol without a subject is refused');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->assertSame(ProtocolWriter::SUBJECT_REQUIRED, $e->errors()['thema'][0]);
+        }
+    }
+
+    /** R1u: a saved protocol without a subject (an old reserved number) still saves under the old rules */
+    public function test_a_saved_protocol_without_a_subject_keeps_the_old_rules(): void
+    {
+        $this->setting('protocolValidate', 1);
+        $this->setting('allowEmptyProtocol', 1);
+        $p = Protocol::factory()->number(4)->create(['thema' => null, 'fakelos' => null]);
+        app(ProtocolWriter::class)->update($this->admin(), $p, $this->protocolForm(['protocolnum' => 4, 'thema' => '']));
+        $this->assertNull($p->fresh()->thema);
     }
 
     public function test_other_errors_come_with_the_folder_warning_not_after_it(): void
     {
         $this->setting('protocolValidate', 1);
         Livewire::actingAs($this->writer())->test(ProtocolForm::class)
-            ->set('form.thema', 'Εισερχόμενο')->set('form.in_num', '12/3')->call('save')
+            ->set('form.thema', 'Εισερχόμενο')->set('uploads', [$this->file()])->set('form.in_num', '12/3')->call('save')
             ->assertHasErrors(['in_date'])->assertSeeHtml('id="notice-no-folder"');
         $this->assertSame(0, Protocol::count());
     }

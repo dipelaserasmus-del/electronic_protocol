@@ -60,7 +60,7 @@ protocol can be saved**, from the form or from the Inbox, until you correct the 
 | Setting | What it does | Default |
 |---|---|---|
 | *Έλεγχοι-περιορισμοί καταχώρισης* | On: every save is checked. A subject is required; the incoming and outgoing fields must be complete together; a new protocol must have the current year; administrators cannot choose the number or the year, cannot delete protocols, and change the date only with *Δικαίωμα τροποποίησης ημερομηνίας*. Off: none of these checks. An administrator can then type the number, year and date, delete a protocol, and register a missing number from the list. | On |
-| *Επιτρέπεται πρωτόκολλο χωρίς θέμα* | Only while the checks above are on. A protocol without a subject is accepted only if nothing else is filled in and it has no assignment: a reserved number. Attachments are allowed. Never applies to e-mails from the Inbox. | Off |
+| *Επιτρέπεται πρωτόκολλο χωρίς θέμα* | Only for protocols already registered without a subject: a **new** protocol always needs a subject, whatever the settings (to reserve a number, type «ΕΛΕΥΘΕΡΟ» as the subject). Only while the checks above are on; such a protocol is saved only if nothing else is filled in and it has no assignment. | Off |
 | *Σχετικοί αριθμοί και στα δύο πρωτόκολλα* | When a protocol is saved with a number such as `125/2026` in its *Σχετικοί αριθμοί*, protocol 125/2026 also gets this protocol's number in its own *Σχετικοί αριθμοί*. Write several numbers separated by commas. Nothing is written if the other protocol's field would pass 255 characters. | Off |
 
 **For older protocols.** While *Σχετικοί αριθμοί και στα δύο πρωτόκολλα* is saved on, the button *Εφαρμογή και στα

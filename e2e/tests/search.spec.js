@@ -49,7 +49,7 @@ test('folder picker: code without dots, «Χωρίς φάκελο»; the pending
   await saveProtocol(page);
   await page.goto('/home');
   await fillProtocol(page, { thema: `R3a χωρίς φάκελο ${stamp}` });
-  await saveProtocol(page, { withoutFolder: true });   // R1t: asked first; without a folder on purpose
+  await saveProtocol(page);   // R1u: no attachments, so no folder question
   await page.goto('/home');
   await fillProtocol(page, { thema: `R3a αίτηση ${stamp} - ΕΚΚΡΕΜΟΤΗΤΑ`, fakelos: 'Φ.1.1' });
   await saveProtocol(page);
