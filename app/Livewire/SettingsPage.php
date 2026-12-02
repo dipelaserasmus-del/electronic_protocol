@@ -15,6 +15,8 @@ use Livewire\Component;
  * catalog's keys are saved, each checked; a wrong value is shown at its field and nothing is saved.
  * R6f (owner, 2026-11-25): as GitHub's settings: a menu of sections on the left, one section on the right
  * (?section=…; ?setting=<key> opens the section of that setting), saved on its own.
+ * R6n (owner, 2026-12-02): «Λογότυπο και banner», «Έντυπη σφραγίδα» and the page «Προτεινόμενος φάκελος» are drawn in
+ * their sections (SettingsCatalog::PAGES, their own Livewire components, which check the role themselves).
  */
 class SettingsPage extends Component
 {
@@ -99,6 +101,7 @@ class SettingsPage extends Component
             }
         }
         $this->values = SettingsCatalog::values();
+        $this->dispatch('settings-saved');   // R6n: a section's own page (FolderSuggestions' state) shows the saved settings
         $this->dispatch('toast', message: $changed ? "Αποθηκεύτηκαν ($changed ".($changed === 1 ? 'αλλαγή' : 'αλλαγές').').' : 'Καμία αλλαγή.', type: 'success');
     }
 
@@ -137,6 +140,7 @@ class SettingsPage extends Component
         $groups = SettingsCatalog::groups();
         $section = isset($groups[$this->section]) ? $this->section : array_key_first($groups);
         return view('livewire.settings-page', ['groups' => $groups, 'current' => $section, 'g' => $groups[$section],
+            'page' => SettingsCatalog::PAGES[$section] ?? null,
             'relatedOn' => (string) Config::getConfigValueOf('saveCycleSxetiko') === '1']);
     }
 }

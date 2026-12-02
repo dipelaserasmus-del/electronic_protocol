@@ -11,6 +11,9 @@ Open it from the user menu: *Διαχείριση* → *Ρυθμίσεις*.
 
 - On the left is the list of sections, in groups: *Πρωτόκολλο*, *Αρχεία* and *E-mail*. Click a section to show it on
   the right.
+- Three sections are pages of their own: *Λογότυπο και banner* ([Logo and banner](branding.md)), *Έντυπη σφραγίδα*
+  ([The file stamp](stamp.md)) and, under its settings, *Προτεινόμενος φάκελος* ([Suggested folder](folder-suggestions.md)).
+  Each has its own buttons.
 - Each setting has a short line under it. The ⓘ next to its name gives a longer explanation.
 - *Αποθήκευση* saves only the section that you see. If a value is wrong, it is shown in red at its field and **nothing**
   of that section is saved. Correct it and save again.
@@ -25,6 +28,10 @@ Open it from the user menu: *Διαχείριση* → *Ρυθμίσεις*.
 | *Όνομα υπηρεσίας / σχολείου* | The name of your school or office. It appears under the application's name at the top of every page and on the sign-in page, on printouts, in the Excel file, on receipts, in assignment e-mails and in the stamp of attached files. Required. | «Όνομα Σχολείου» |
 | *Λογότυπο και banner της υπηρεσίας* | On: the logo of your office at the top left of every page, and the office's banner above the sign-in form. Off: only the application's name (also on the sign-in page). To put your own pictures: [Logo and banner](branding.md). | On |
 | *Χρώμα της πάνω μπάρας στις οθόνες της εφαρμογής* | The colour of the top bar, for everyone. Write a colour code such as `#1f4e79`, or an English colour name such as `darkgreen`. Useful to tell a test copy apart from the real one. A name that the browser does not know shows the default blue. | Empty: the application's blue |
+
+## Λογότυπο και banner
+
+No settings: your own logo and banner. See [Logo and banner](branding.md).
 
 ## Πρωτόκολλο → Αρίθμηση και έλεγχοι
 
@@ -81,7 +88,7 @@ recent protocols that this user may see.
 | *Ελάχιστη βεβαιότητα της εκμάθησης (%)* | A learned suggestion is shown only when the application is at least this sure. | Empty: 70 |
 | *Εκμάθηση σε κάθε καταχώριση* | Each new protocol with a folder is added at once to what was learned. | Off |
 
-How learning works, and where to run it: [Suggested folder](folder-suggestions.md).
+Under these settings, in the same section: the state, *Εκμάθηση* and *Κανόνες*. See [Suggested folder](folder-suggestions.md).
 
 ## Πρωτόκολλο → Δικαιώματα
 
@@ -104,6 +111,10 @@ and a user assigned for Διεκπεραίωση may fill in the outgoing part a
 | *Διεύθυνση Διαύγειας* | The web address in front of an ΑΔΑ. With it, an ΑΔΑ becomes a link in the list and in the protocol form. End it with `/`. Empty: no link. | `http://static.diavgeia.gov.gr/doc/` |
 | *Τα συνημμένα αρχεία EML ή HTML να εμφανίζονται πρώτα στη λίστα πρωτοκόλλων* | On the *Λίστα* only: the file of a registered e-mail is shown before the other files (on) or after them (off). | Off |
 | *Μορφή αποθήκευσης των αρχείων email* | How an e-mail registered from the Inbox is kept with its protocol: *αρχείο e-mail eml* (the message exactly as received) or *σελίδα html* (a page with its text). Only new registrations. | *αρχείο e-mail eml* |
+
+## Αρχεία → Έντυπη σφραγίδα
+
+No settings: the design of the stamp on attached files. See [The file stamp](stamp.md).
 
 ## Αρχεία → Κάδος
 

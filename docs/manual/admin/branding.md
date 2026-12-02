@@ -1,13 +1,14 @@
 # Logo and banner
 
-The page *Λογότυπο και banner* is where you put your office's own pictures in the application:
+The section *Λογότυπο και banner* of *Ρυθμίσεις* is where you put your office's own pictures in the application:
 
 - the **logo**, at the top left of every page, before the application's name;
 - the **banner**, on the first page, above the sign-in form.
 
-Open it from the user menu: *Διαχείριση* → *Λογότυπο και banner*. Only administrators see it.
+Open *Ρυθμίσεις* from the user menu, then *Λογότυπο και banner* on the left, under *Υπηρεσία/Οργανισμός*. Only
+administrators see it.
 
-![The page Λογότυπο και banner](../img/admin-branding.png)
+![Ρυθμίσεις → Λογότυπο και banner](../img/admin-branding.png)
 
 ## What pictures you need
 

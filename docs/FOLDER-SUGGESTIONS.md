@@ -19,7 +19,7 @@ the new protocol form, the choices counted) and FS04 (the administrator's rules)
 
 ## For users
 
-**Administrators:** *Φάκελοι → Προτεινόμενος φάκελος* (`/folder-suggestions`) shows whether suggestions are on and
+**Administrators:** *Ρυθμίσεις → Προτεινόμενος φάκελος* (R6n: the settings and, under them, the page; `/folder-suggestions` redirects there) shows whether suggestions are on and
 what the last learning run did; *Εκμάθηση τώρα* learns from the protocols with a folder of the **last 360 days**
 (default), **all years**, or **from – to**, replacing what was learned. The settings are in *Ρυθμίσεις → Προτεινόμενος
 φάκελος* ([SETTINGS.md](SETTINGS.md)). *Αποδοχή* on the page: of the new protocols saved with a suggestion shown, how
@@ -66,7 +66,7 @@ a copy of each run's writes until it expires.
 | The protocols learned from | `app/Services/Folders/Suggestions/TrainingSet.php` |
 | Learning, storing, suggesting, learning on save, the settings | `app/Services/Folders/Suggestions/FolderSuggester.php` |
 | The stored model | tables `folder_suggest_words` (feature, folder, n), `folder_suggest_folders` (folder, docs, words): migration `2026_11_30_000001_create_folder_suggestion_tables.php`; the last run in `configs.folderSuggestLearned` (JSON) |
-| The administrator's page | `app/Livewire/FolderSuggestions.php`, `resources/views/livewire/folder-suggestions.blade.php`, route `/folder-suggestions` (`routes/web.php`), menu entry in `App\Support\Navigation` |
+| The administrator's page | `app/Livewire/FolderSuggestions.php`, `resources/views/livewire/folder-suggestions.blade.php`, drawn under the section's settings by `SettingsPage` (`SettingsCatalog::PAGES`; R6n), `settings-saved` refreshes its state; `/folder-suggestions` redirects (`routes/web.php`) |
 | The settings | `App\Support\SettingsCatalog` (section `suggestions`: `folderSuggestMode`, `folderSuggestMinConfidence`, `folderSuggestLearnOnSave`) |
 | Learning on save | `ProtocolWriter::create` → `FolderSuggester::learnOne` |
 | The rules (FS04) | `app/Services/Folders/Suggestions/SuggestRules.php` (fields, checks, `texts`, `matches`, `matching`, `errors`, `folder`), model `App\Models\FolderSuggestRule`, table `folder_suggest_rules` (position, name, folder, match, conditions JSON, active): migration `2026_12_01_000002_create_folder_suggest_rules_table.php`; the page's *Κανόνες* in `FolderSuggestions` (`newRule`, `editRule`, `saveRule`, `deleteRule`, `toggleRule`, `moveRule`, `tryRule`); the action history: kind `folder_suggest_rule` |

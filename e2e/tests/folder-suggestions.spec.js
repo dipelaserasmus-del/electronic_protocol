@@ -1,16 +1,16 @@
-// FS02: Φάκελοι → «Προτεινόμενος φάκελος» (user menu, under «Φάκελοι και διατήρηση») (/folder-suggestions): the state, «Εκμάθηση τώρα» for the last 360 days,
-// every year or a range; the settings in Ρυθμίσεις. Others get 403.
+// FS02: «Προτεινόμενος φάκελος» (R6n: Ρυθμίσεις → «Προτεινόμενος φάκελος», under its settings; /folder-suggestions
+// redirects there): the state, «Εκμάθηση τώρα» for the last 360 days, every year or a range. Others cannot open it.
 const { test, expect } = require('@playwright/test');
 const { login, evidence, setSetting, fillProtocol, saveProtocol, openInbox } = require('./helpers');
 
 test('the administrator learns from the protocols and sees what was learned (FS02)', async ({ page }) => {
   await login(page, 'admin');
-  // from the user menu's Διαχείριση
+  // R6n: in Ρυθμίσεις, the section of the same name: its settings first, then the page
   await page.goto('/settings');
-  await page.locator('nav.app-topbar #nav-user').click();
-  await page.locator('.user-menu-manage').getByRole('link', { name: 'Προτεινόμενος φάκελος' }).click();
-  await expect(page).toHaveURL(/\/folder-suggestions$/);
-  await expect(page.locator('h1')).toHaveText('Προτεινόμενος φάκελος');
+  await page.locator('.settings-nav-item[data-section="suggestions"]').click();
+  await expect(page).toHaveURL(/section=suggestions/);
+  await expect(page.locator('h2').first()).toHaveText('Προτεινόμενος φάκελος');
+  await expect(page.locator('#set-suggestions')).toContainText('Προτεινόμενος φάκελος κατά την καταχώριση');
   await expect(page.locator('#suggest-state')).toContainText('Προτάσεις:');
 
   // every year
@@ -39,17 +39,15 @@ test('the administrator learns from the protocols and sees what was learned (FS0
   await expect(page.locator('#suggest-learn-now')).toBeEnabled();
   await evidence(page, 'fs02-learning', { fullPage: true });
 
-  // the settings' section
-  await page.locator('#suggest-state a[href*="/settings"]').click();
-  await expect(page.locator('main')).toContainText('Προτεινόμενος φάκελος κατά την καταχώριση');
+  // the settings are on the same page, above
   await expect(page.locator('main')).toContainText('Ελάχιστη βεβαιότητα της εκμάθησης (%)');
-  await evidence(page, 'fs02-settings', { fullPage: true });
 });
 
 test('only administrators open «Προτεινόμενος φάκελος» (FS02)', async ({ page }) => {
   await login(page, 'writer');
-  const response = await page.goto('/folder-suggestions');
-  expect(response.status()).toBe(403);
+  await page.goto('/folder-suggestions');
+  await expect(page).not.toHaveURL(/settings/);   // /settings sends the others home
+  await expect(page.locator('#suggest-state')).toHaveCount(0);
 });
 
 // FS03: the suggestion under «Φάκελος» in the inbox and the new protocol form: one folder, no percentage, a click
@@ -68,7 +66,7 @@ test('a suggested folder under «Φάκελος» in the inbox and the form, cho
   const mode = await setSetting(page, 'folderSuggestMode', 'learn');
   const min = await setSetting(page, 'folderSuggestMinConfidence', '0');
   try {
-    await page.goto('/folder-suggestions');
+    await page.goto('/settings?section=suggestions');
     await page.locator('#suggest-period-all').check();
     await page.locator('#suggest-learn-now').click();
     await expect(page.locator('#suggest-done')).toContainText('Η εκμάθηση ολοκληρώθηκε');
@@ -119,7 +117,7 @@ test('the administrator writes a rule, tries it, and the form suggests its folde
   await fillProtocol(page, { thema: `Αίτηση ${word}`, fakelos: 'Φ.1.1' });
   await saveProtocol(page);
 
-  await page.goto('/folder-suggestions');
+  await page.goto('/settings?section=suggestions');
   await page.locator('#rule-new').click();
   await page.locator('#rule-save').click();
   await expect(page.locator('#rule-form')).toContainText('Δώστε ένα όνομα στον κανόνα.');   // refused at its fields
@@ -161,7 +159,7 @@ test('the administrator writes a rule, tries it, and the form suggests its folde
     await evidence(page, 'fs04-form', { clip: await page.locator('fieldset', { has: page.locator('#f-fakelos') }).boundingBox() });
   } finally {
     await setSetting(page, 'folderSuggestMode', mode);
-    await page.goto('/folder-suggestions');
+    await page.goto('/settings?section=suggestions');
     page.once('dialog', (d) => d.accept());
     await page.locator('#rules-table tr', { hasText: `Κανόνας ${word}` }).locator('.rule-delete').click();
     await expect(page.locator('#rules-table tr', { hasText: `Κανόνας ${word}` })).toHaveCount(0);

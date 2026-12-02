@@ -187,8 +187,9 @@ test('settings follow the owner\'s plan (R6m)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/settings');
   const nav = page.locator('.settings-nav');
-  await expect(nav.locator('.settings-nav-item')).toHaveText(['Υπηρεσία/Οργανισμός', 'Αρίθμηση και έλεγχοι', 'Λίστες και αναζήτηση',
-    'Καταχώριση', 'Προτεινόμενος φάκελος', 'Δικαιώματα', 'Συνημμένα', 'Κάδος', 'Λογαριασμός εισερχομένων', 'Εισερχόμενα', 'Ειδοποιήσεις']);
+  // R6n (owner, 2026-12-02): «Λογότυπο και banner» and «Έντυπη σφραγίδα» from the user menu
+  await expect(nav.locator('.settings-nav-item')).toHaveText(['Υπηρεσία/Οργανισμός', 'Λογότυπο και banner', 'Αρίθμηση και έλεγχοι', 'Λίστες και αναζήτηση',
+    'Καταχώριση', 'Προτεινόμενος φάκελος', 'Δικαιώματα', 'Συνημμένα', 'Έντυπη σφραγίδα', 'Κάδος', 'Λογαριασμός εισερχομένων', 'Εισερχόμενα', 'Ειδοποιήσεις']);
   await expect(nav).not.toContainText('Συντήρηση');
   await expect(nav).not.toContainText('Εκτυπώσεις και Excel');
   await evidence(page, 'r6m-office', { clip: { x: 0, y: 0, width: 1440, height: 720 } });

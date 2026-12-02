@@ -274,12 +274,14 @@ class StampTest extends FeatureTestCase
     public function test_the_designer_is_for_administrators_only(): void
     {
         $admin = $this->admin();
-        $this->actingAs($admin)->get('/stamp')->assertOk()->assertSee('Έντυπη Σφραγίδα')->assertSee('id="stamp-preview"', false);
-        $this->assertStringContainsString('href="'.url('/stamp').'"', $this->actingAs($admin)->get('/about')->getContent());
+        // R6n (owner, 2026-12-02): Ρυθμίσεις → «Έντυπη σφραγίδα» (after Συνημμένα); /stamp leads there; not in the user menu
+        $this->actingAs($admin)->get('/stamp')->assertRedirect('/settings?section=stamp');
+        $this->actingAs($admin)->get('/settings?section=stamp')->assertOk()->assertSee('Έντυπη σφραγίδα')->assertSee('id="stamp-preview"', false)
+            ->assertSee('id="stamp-save"', false);
+        $this->assertStringNotContainsString('href="'.url('/stamp').'"', $this->actingAs($admin)->get('/about')->getContent());
         foreach ([$this->assigner(), $this->writer(), $this->reader()] as $user) {
-            $this->actingAs($user)->get('/stamp')->assertForbidden();
+            $this->actingAs($user)->get('/settings?section=stamp')->assertRedirect('/home');
             Livewire::actingAs($user)->test(StampDesigner::class)->assertForbidden();
-            $this->assertStringNotContainsString('href="'.url('/stamp').'"', $this->actingAs($user)->get('/about')->getContent(), 'not in the menu');
         }
         auth()->logout();
         $this->get('/stamp')->assertRedirect('/login');

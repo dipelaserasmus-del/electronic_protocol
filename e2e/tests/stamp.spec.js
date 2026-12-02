@@ -1,4 +1,4 @@
-// R4e: the stamp designer (Φάκελοι και αρχεία → Έντυπη Σφραγίδα): emblem, lines, colour, position; the preview follows every
+// R4e: the stamp designer (R6n: Ρυθμίσεις → «Έντυπη σφραγίδα», after Συνημμένα): emblem, lines, colour, position; the preview follows every
 // change; saved for the files added from then on. The stamp is put back to the default at the end (shared database).
 const path = require('path');
 const { test, expect } = require('@playwright/test');
@@ -8,7 +8,7 @@ const livewire = (page) => page.waitForResponse((r) => r.url().includes('/livewi
 
 test('the stamp designer: edit, live preview, save (R4e)', async ({ page }) => {
   await login(page, 'admin');   // administrators only (R4i, owner, 2026-11-25)
-  await page.goto('/stamp');
+  await page.goto('/settings?section=stamp');
   const preview = page.locator('#stamp-preview');
   const before = await preview.getAttribute('src');
 
@@ -58,7 +58,9 @@ test('the stamp designer: edit, live preview, save (R4e)', async ({ page }) => {
   for (const who of ['writer', 'reader']) {
     await page.context().clearCookies();
     await login(page, who);
-    expect((await page.goto('/stamp')).status()).toBe(403);
+    await page.goto('/stamp');
+    await expect(page).not.toHaveURL(/settings/);   // /settings sends the others home
+    await expect(page.locator('#stamp-preview')).toHaveCount(0);
     await page.goto('/home/list');
     await page.locator('#nav-user').click();
     await expect(page.locator('.user-menu a[href$="/stamp"]')).toHaveCount(0);
@@ -67,7 +69,7 @@ test('the stamp designer: edit, live preview, save (R4e)', async ({ page }) => {
   // back to the default for the other tests
   await page.context().clearCookies();
   await login(page, 'admin');
-  await page.goto('/stamp');
+  await page.goto('/settings?section=stamp');
   done = livewire(page);
   await page.locator('#st-emblem-remove').click();
   await done;

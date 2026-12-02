@@ -1,11 +1,12 @@
 # The file stamp
 
-The page *Έντυπη Σφραγίδα* is where you design the stamp that the application puts on attached files: the protocol
+The section *Έντυπη σφραγίδα* of *Ρυθμίσεις* is where you design the stamp that the application puts on attached files: the protocol
 number, the date and your office's name.
 
-Open it from the user menu: *Φάκελοι και αρχεία* → *Έντυπη Σφραγίδα*. Only administrators see this page.
+Open *Ρυθμίσεις* from the user menu, then *Έντυπη σφραγίδα* on the left, under *Συνημμένα*. Only administrators see
+it.
 
-![The page Έντυπη Σφραγίδα, with the preview on the right](../img/admin-stamp.png)
+![Ρυθμίσεις → Έντυπη σφραγίδα, with the preview on the right](../img/admin-stamp.png)
 
 ## How the stamp works
 
