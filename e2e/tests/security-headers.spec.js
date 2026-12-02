@@ -32,3 +32,15 @@ test('no page breaks the page rule (Z02)', async ({ page }) => {
   await expect.poll(() => violations.length).toBeGreaterThan(0);
   expect(violations.join('\n')).toContain('example.com');
 });
+
+// Z17d (second security review): nginx runs only index.php, never serves hidden files, and neither nginx nor PHP tells
+// its version
+test('the server runs only the entry point and tells no versions (Z17d)', async ({ request }) => {
+  for (const path of ['/x.php', '/index2.php', '/.env', '/.git/config', '/build/.source-hash']) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+  const login = await request.get('/login');
+  expect(login.status()).toBe(200);
+  expect(login.headers()['server'] ?? '').not.toMatch(/\d/);
+  expect(login.headers()['x-powered-by']).toBeUndefined();
+});

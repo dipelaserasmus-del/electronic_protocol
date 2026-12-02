@@ -294,7 +294,7 @@ tasks = [
   { id = "Z17a", title = "Security review 2: sign-in counters per user name and per address, reset tokens per account, sessions ended on reset and not kept alive, TRUSTED_PROXIES=* refused, registration lock", phase = "Z", batch = 13, size = "M", deps = ["Z16"], status = "done", pr = 236 },
   { id = "Z17b", title = "Security review 2: files and e-mail (Word external pictures, backups folder, blocked names, upload limits, archive bombs, e-mail parsing and size, stamp program timeout)", phase = "Z", batch = 13, size = "M", deps = ["Z17a"], status = "done", pr = 237 },
   { id = "Z17c", title = "Security review 2: access between users (related numbers, receipts, inbox and folders pages), Excel formulas, search and gap limits", phase = "Z", batch = 13, size = "M", deps = ["Z17b"], status = "done", pr = 238 },
-  { id = "Z17d", title = "Security review 2: server settings (PHP workers, timeouts, nginx) and the deployment guide for access from the internet (HTTPS)", phase = "Z", batch = 13, size = "S", deps = ["Z17c"], status = "todo" },
+  { id = "Z17d", title = "Security review 2: server settings (PHP workers, timeouts, nginx) and the deployment guide for access from the internet (HTTPS)", phase = "Z", batch = 13, size = "S", deps = ["Z17c"], status = "done" },
 ]
 
 [sizes]
