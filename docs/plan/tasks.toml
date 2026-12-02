@@ -245,7 +245,7 @@ tasks = [
   # owner, 2026-12-02: a skill for the manual, one for auditing all documents, and a CI check of each task's documents
   { id = "Z14", title = "Skills update-manual and docs-audit; CI check «Task documents» (report, tracker, log rows, OWNER-TODO)", phase = "Z", batch = 11, size = "S", deps = ["Z13"], status = "done", pr = 221 },
   # owner, 2026-12-02: the arm64 macOS leg, cancelled for capacity, marked every run failed
-  { id = "Z15", title = "CI: the dev.sh macOS check on an Intel Mac only (macos-15-intel); arm64 leg dropped", phase = "Z", batch = 11, size = "S", deps = ["Z14"], status = "done" },
+  { id = "Z15", title = "CI: the dev.sh macOS check on an Intel Mac only (macos-15-intel); arm64 leg dropped", phase = "Z", batch = 11, size = "S", deps = ["Z14"], status = "done", pr = 223 },
   # owner, 2026-11-30: the user menu planned in a designer page (artifact); the preferences to ⚙ of each page
   { id = "R3l", title = "User menu reorganised (Φάκελοι και αρχεία, Κάδος there for all); preferences under ⚙ of each page, with tooltips", phase = "Z", batch = 10, size = "S", deps = ["A10"], status = "done", pr = 196 },
 

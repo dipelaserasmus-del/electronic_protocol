@@ -920,7 +920,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z12** | The close-task skill (.claude/skills): documents, PR, CI, review, merge as one checklist | Z11 | 0.3 | 0.1 | 8.3 | 8.6 | 10.2 | 10.5 | 1.9 | #218 |
 | ✅ | **Z13** | ops.sh test on macOS sh (bash 3.2: VAR=x before a function stays set); Intel macOS leg in CI | Z12 | 0.3 | 0.1 | 8.6 | 8.9 | 10.5 | 10.8 | 1.9 | #220 |
 | ✅ | **Z14** | Skills update-manual and docs-audit; CI check «Task documents» (report, tracker, log rows, OWNER-TODO) | Z13 | 0.3 | 0.1 | 8.9 | 9.3 | 10.8 | 11.1 | 1.9 | #221 |
-| ✅ | **Z15** | CI: the dev.sh macOS check on an Intel Mac only (macos-15-intel); arm64 leg dropped | Z14 | 0.3 | 0.1 | 9.3 | 9.6 | 11.1 | 11.5 | 1.9 |  |
+| ✅ | **Z15** | CI: the dev.sh macOS check on an Intel Mac only (macos-15-intel); arm64 leg dropped | Z14 | 0.3 | 0.1 | 9.3 | 9.6 | 11.1 | 11.5 | 1.9 | #223 |
 | ✅ | **FS01** | Folder suggestions: the learning model and folders:suggest-eval (accuracy, timings on the real copy) | A10 | 0.3 | 0.1 | 6.3 | 6.7 | 8.2 | 8.6 | 1.9 | #195 |
 | ✅ | **FS02** | Folder suggestions: stored model, folders:learn (360 days / all / range) on request, settings, admin status | FS01 | 0.5 | 0.1 | 6.7 | 7.2 | 9.8 | 10.4 | 3.1 | #198 |
 | ✅ | **FS03** | Folder suggestions: one suggestion under Φάκελος in the inbox and the form; choices counted | FS02 | 0.5 | 0.1 | 7.2 | 7.8 | 10.4 | 10.9 | 3.1 | #203 |
