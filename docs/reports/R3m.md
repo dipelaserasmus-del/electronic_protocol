@@ -28,4 +28,4 @@ Manual: *Open the inbox* and *Choose the look of the e-mails* in `docs/manual/us
 (text only; that page has no picture of the heading row).
 
 ## Owner actions
-Try step 148 in [OWNER-TODO.md](../../OWNER-TODO.md).
+Try step 149 in [OWNER-TODO.md](../../OWNER-TODO.md).

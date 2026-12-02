@@ -7,7 +7,7 @@ sign-in form, and at the bottom *Πληροφορίες* (the about page, open t
 (the manual's web pages once they are built: [MANUAL-HTML.md](MANUAL-HTML.md); «σύντομα» until then). After signing in,
 the office's logo is at the top left of every page, before the application's name. Both are optional: *Ρυθμίσεις →
 Υπηρεσία/Οργανισμός → Λογότυπο και banner της υπηρεσίας* (on by default). An administrator puts the office's own
-pictures in *Διαχείριση → Λογότυπο και banner* (W03); the page says what pictures are needed.
+pictures in *Ρυθμίσεις → Λογότυπο και banner* (W03; R6n: a section of the settings, after *Υπηρεσία/Οργανισμός*); the page says what pictures are needed.
 
 - [For users](#for-users)
 - [For developers and AI assistants](#for-developers-and-ai-assistants)
@@ -17,7 +17,7 @@ pictures in *Διαχείριση → Λογότυπο και banner* (W03); the
 - Open the application's address: the form is there at once (before W01 a picture with a link *Είσοδος* led to a
   second page). `/login` shows the same page.
 - A signed-in user who opens the address goes straight on to their home page.
-- Own pictures: *Διαχείριση → Λογότυπο και banner*: logo square, best 512 × 512 (at least 144); banner a strip
+- Own pictures: *Ρυθμίσεις → Λογότυπο και banner*: logo square, best 512 × 512 (at least 144); banner a strip
   3:1–8:1, best 2000 × 400 (at least 1200 wide); PNG / JPG / WEBP up to 5 MB and 6000 × 6000; *Επαναφορά της
   αρχικής* per picture. Manual: [Logo and banner](manual/admin/branding.md).
 - Manual: [Signing in and out](manual/user/sign-in.md), [The screen](manual/user/the-screen.md),
@@ -35,7 +35,7 @@ pictures in *Διαχείριση → Λογότυπο και banner* (W03); the
 | The logo in the top bar | `resources/views/components/brand-logo.blade.php`, used in `layouts/modern.blade.php` (also the other sign-in pages: register, forgotten / reset password) |
 | Styles | `resources/modern/app.scss`, the `W01` block (`.welcome*`, `.brand-logo`) |
 | The pictures | `public/images/brand/` (the application's own); W03: `storage/app/brand/` (the administrator's own) |
-| W03: the upload page `/branding` | `app/Livewire/BrandingPage.php`, `resources/views/livewire/branding-page.blade.php` (administrators: `boot()` checks the role) |
+| W03: the upload page, R6n: the section `/settings?section=branding` (`/branding` redirects there) | `app/Livewire/BrandingPage.php`, `resources/views/livewire/branding-page.blade.php` (administrators: `boot()` checks the role), drawn by `SettingsPage` (`SettingsCatalog::PAGES`) |
 | W03: checking and making the files | `app/Services/Branding/BrandImages.php` (`problem()`, `preview()`, `store()`, `reset()`) |
 | W03: which file a page uses | `App\Support\Branding::asset()` / `own()` / `bannerSize()`; settings rows `brandLogo`, `brandBanner` (JSON: version, the banner's size and paper colour; empty = the application's own) |
 | W03: serving them | `GET /brand/{file}` → `app/Http/Controllers/BrandImageController.php` (public, only the known names, `Cache-Control: immutable`, the version in `?v=`) |
@@ -51,7 +51,7 @@ the repository):
 | `banner-640.webp`, `banner-1200.webp`, `banner-2000.webp` | ~13 / 28 / 55 KB | the first page: `srcset` + `sizes`, preloaded (`<link rel=preload imagesrcset>`, `fetchpriority=high`) |
 | `background.webp` | ~3 KB | the first page's background: the banner's paper with the logo and the letters filled in from the paper around them, blurred, stretched to 1000×600 and `cover`ed over the page |
 
-To use another office's pictures: *Διαχείριση → Λογότυπο και banner* (W03) makes the same files from one upload
+To use another office's pictures: *Ρυθμίσεις → Λογότυπο και banner* (W03) makes the same files from one upload
 each, under `storage/app/brand/` (kept by backups of `storage/app` and across updates; `public/` is never written).
 The logo: centred on a transparent square, 48 / 96 / 144 px. The banner: 640 / 1200 / 2000 px wide, its own height;
 `background.webp` is a gradient from the colour of its left edge to that of its right edge (transparent parts count as

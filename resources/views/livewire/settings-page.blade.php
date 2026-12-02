@@ -20,11 +20,15 @@
         @endforeach
     </nav>
 
-    <div class="col-lg-9 col-xl-7">
-        <form wire:submit="save" class="settings-section" id="set-{{ $current }}" wire:key="section-{{ $current }}">
-            <h2 class="h4 mb-1">{{ $g['title'] }}</h2>
-            <p class="text-body-secondary mb-0">{{ $g['description'] }}</p>
-            <hr class="mt-2 mb-3">
+    {{-- R6n: a section with a page of its own (SettingsCatalog::PAGES) is wider: the stamp's drawing, the pictures, the rules --}}
+    <div class="{{ $page ? 'col-lg-9' : 'col-lg-9 col-xl-7' }}" wire:key="section-{{ $current }}">
+        @php
+            // the section's title and what it is for: inside the form, or alone for a section without settings (R6n)
+            $head = '<h2 class="h4 mb-1">'.e($g['title']).'</h2><p class="text-body-secondary mb-0">'.e($g['description']).'</p><hr class="mt-2 mb-3">';
+        @endphp
+        @if ($g['settings'])
+        <form wire:submit="save" class="settings-section" id="set-{{ $current }}">
+            {!! $head !!}
             @if ($errors->any())
                 <x-notice type="error" id="settings-errors">Δεν αποθηκεύτηκε: {{ $errors->count() === 1 ? 'ένα πεδίο θέλει' : $errors->count().' πεδία θέλουν' }} διόρθωση.</x-notice>
             @endif
@@ -60,5 +64,14 @@
             <hr class="mt-1 mb-3">
             <button type="submit" class="btn btn-primary rounded-pill" id="settings-save">Αποθήκευση</button>
         </form>
+        @else
+            <div class="settings-section" id="set-{{ $current }}">{!! $head !!}</div>   {{-- R6n: a section without settings --}}
+        @endif
+        @if ($page)
+            {{-- R6n (owner, 2026-12-02): what was a page of the user menu, under the section's settings --}}
+            <div class="settings-page-part @if ($g['settings']) mt-4 pt-3 border-top @endif" id="set-{{ $current }}-page">
+                <livewire:dynamic-component :is="$page" :key="'page-'.$current" />
+            </div>
+        @endif
     </div>
 </div>

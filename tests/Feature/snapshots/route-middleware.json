@@ -19,10 +19,6 @@
     "GET brand/{file}": [
         "web"
     ],
-    "GET branding": [
-        "auth",
-        "web"
-    ],
     "GET checks": [
         "auth",
         "web"
@@ -51,10 +47,6 @@
         "web"
     ],
     "GET find": [
-        "auth",
-        "web"
-    ],
-    "GET folder-suggestions": [
         "auth",
         "web"
     ],
@@ -184,10 +176,6 @@
     ],
     "GET settings": [
         "admin:home",
-        "auth",
-        "web"
-    ],
-    "GET stamp": [
         "auth",
         "web"
     ],

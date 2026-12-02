@@ -134,7 +134,7 @@ How registration works:
 ## 8. After the installation
 
 - As the administrator, fill in *Ρυθμίσεις* (the school's name, the mailbox account, the trash) and the stamp
-  (*Έντυπη Σφραγίδα*). See the [administrator manual](../admin/index.md).
+  (*Ρυθμίσεις → Έντυπη σφραγίδα*). See the [administrator manual](../admin/index.md).
 - Make a first backup (*Διαχείριση → Backup → Νέο αντίγραφο*) and plan copies off the PC:
   [Backups and restore](backups-and-restore.md).
 - After a restart of Windows, someone must sign in to Windows: Docker Desktop starts at sign-in, and then the

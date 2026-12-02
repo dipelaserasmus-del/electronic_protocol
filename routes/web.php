@@ -67,8 +67,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/trash/{attachment}/download', [ProtocolFormController::class, 'trashDownload'])->whereNumber('attachment');
 
     Route::view('/checks', 'checks');   // A01: App\Livewire\IntegrityChecks (its mount checks the role)
-    Route::view('/branding', 'branding');   // W03: App\Livewire\BrandingPage (administrators: its boot checks the role)
-    Route::view('/folder-suggestions', 'folder-suggestions');   // FS02: App\Livewire\FolderSuggestions (administrators: its boot checks the role)
+    // R6n (owner, 2026-12-02): these pages are sections of Ρυθμίσεις now (App\Support\SettingsCatalog::PAGES); old links
+    // and bookmarks land there (/settings itself is for administrators: ConfigController)
+    Route::redirect('/branding', '/settings?section=branding');   // W03: App\Livewire\BrandingPage
+    Route::redirect('/folder-suggestions', '/settings?section=suggestions');   // FS02: App\Livewire\FolderSuggestions
+    Route::redirect('/stamp', '/settings?section=stamp');   // R4e: App\Livewire\StampDesigner
     Route::view('/history', 'history');   // X02: App\Livewire\AuditHistory (administrators: its boot checks the role)
     Route::get('/find', [ProtocolFormController::class, 'search']);   // R3a (old /getFindData removed)
     Route::get('/search', [SearchController::class, 'results']);   // R3c: results of the top-bar box
@@ -95,7 +98,6 @@ Route::middleware('auth')->group(function () {
 
     // R6c: Livewire pages; saving, creating and deleting are their actions (no more GET links that change things)
     Route::get('/settings', [ConfigController::class, 'index']);
-    Route::get('/stamp', [\App\Http\Controllers\StampController::class, 'show']);   // R4e: the stamp designer (administrators, R4i)
     Route::get('/backups', [ConfigController::class, 'backups']);
     Route::get('/logs', [ConfigController::class, 'logs']);   // R6e: log viewer (administrators)
     Route::get('/downloadBackup/{name}', [ConfigController::class, 'downloadBackup']);

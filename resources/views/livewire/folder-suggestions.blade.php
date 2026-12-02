@@ -1,9 +1,6 @@
 {{-- FS02: the suggested folder's learning (App\Livewire\FolderSuggestions; App\Services\Folders\Suggestions\FolderSuggester) --}}
+{{-- R6n (owner, 2026-12-02): drawn in Ρυθμίσεις → «Προτεινόμενος φάκελος», under its settings --}}
 <div class="folder-suggestions">
-    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-        <h1 class="h4 mb-0 me-auto">Προτεινόμενος φάκελος</h1>
-        <x-page-preferences />   {{-- R3l --}}
-    </div>
     <p class="text-body-secondary small mb-3">
         Κατά την καταχώριση (στα Εισερχόμενα και στη φόρμα) εμφανίζεται κάτω από το πεδίο Φάκελος ένας προτεινόμενος φάκελος,
         από τους κανόνες του διαχειριστή ή από όσα έμαθε η εφαρμογή από τα υπάρχοντα πρωτόκολλα: τις λέξεις του θέματος, τα ονόματα
@@ -19,7 +16,6 @@
                     @if ($mode === 'learn')
                         · ελάχιστη βεβαιότητα {{ $minConfidence }}% · εκμάθηση σε κάθε καταχώριση: {{ $onSave ? 'ναι' : 'όχι' }}
                     @endif
-                    · <a href="{{ url('/settings?setting=folderSuggestMode') }}">Ρυθμίσεις</a>
                 </li>
                 <li id="suggest-learned">Τελευταία εκμάθηση:
                     @if ($learned)
@@ -52,7 +48,7 @@
             </ul>
             @if ($mode !== 'learn')
                 <p class="small text-body-secondary mb-0">Η εκμάθηση γίνεται και με τις προτάσεις κλειστές· οι προτάσεις της εμφανίζονται όταν
-                    οι Ρυθμίσεις λένε «Από κανόνες και από εκμάθηση».</p>
+                    η ρύθμιση πιο πάνω λέει «Από κανόνες και από εκμάθηση».</p>
             @endif
         </div>
     </div>
@@ -104,7 +100,7 @@
             <p class="small text-body-secondary">Αν το θέμα, ο αποστολέας ή ένα όνομα αρχείου ταιριάζει με τις συνθήκες ενός κανόνα,
                 προτείνεται ο φάκελός του. Οι κανόνες δοκιμάζονται με τη σειρά τους, πριν από την εκμάθηση: μετρά ο πρώτος που ταιριάζει.
                 Πεζά-κεφαλαία, τόνοι και διπλά κενά δεν μετρούν (στην κανονική έκφραση μετρούν οι τόνοι).
-                @if ($mode === '')<strong>Οι προτάσεις είναι ανενεργές</strong> (Ρυθμίσεις): οι κανόνες δεν εμφανίζονται ακόμη.@endif</p>
+                @if ($mode === '')<strong>Οι προτάσεις είναι ανενεργές</strong> (ρύθμιση πιο πάνω): οι κανόνες δεν εμφανίζονται ακόμη.@endif</p>
 
             @if ($rules->isEmpty())
                 <p class="mb-0" id="rules-none">Κανένας κανόνας ακόμη.</p>
@@ -247,4 +243,6 @@
             @endif
         </div>
     </div>
+    {{-- FS04: the folders, for the rule form's folder picker (R1f); R6n: inside the component, the page is Ρυθμίσεις --}}
+    <script type="application/json" id="suggest-folders">@json(\App\Support\Suggestions::folders(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE)</script>
 </div>

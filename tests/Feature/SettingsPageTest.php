@@ -77,7 +77,7 @@ class SettingsPageTest extends FeatureTestCase
         // the menu: every section under its heading, in order; the first one open
         $html = $this->actingAs($admin)->get('/settings')->assertOk()->getContent();
         $this->assertMatchesRegularExpression('~settings-nav-item\s+active\s*"\s+aria-current="page"\s*>\s*<i class="bi bi-building"~', $html);
-        $this->assertMatchesRegularExpression('~Υπηρεσία/Οργανισμός.*?settings-nav-heading">Πρωτόκολλο</div>.*?Αρίθμηση και έλεγχοι.*?Λίστες και αναζήτηση.*?Καταχώριση.*?Δικαιώματα.*?settings-nav-heading">Αρχεία</div>.*?Συνημμένα.*?Κάδος.*?settings-nav-heading">E-mail</div>.*?Λογαριασμός εισερχομένων.*?Εισερχόμενα.*?Ειδοποιήσεις~s', $html);
+        $this->assertMatchesRegularExpression('~Υπηρεσία/Οργανισμός.*?Λογότυπο και banner.*?settings-nav-heading">Πρωτόκολλο</div>.*?Αρίθμηση και έλεγχοι.*?Λίστες και αναζήτηση.*?Καταχώριση.*?Προτεινόμενος φάκελος.*?Δικαιώματα.*?settings-nav-heading">Αρχεία</div>.*?Συνημμένα.*?Έντυπη σφραγίδα.*?Κάδος.*?settings-nav-heading">E-mail</div>.*?Λογαριασμός εισερχομένων.*?Εισερχόμενα.*?Ειδοποιήσεις~s', $html);
         $this->assertSame(count(SettingsCatalog::SECTIONS), substr_count($html, 'class="settings-nav-item'));
         // by address
         $this->actingAs($admin)->get('/settings?section=trash')->assertSee('id="s-trashRetentionDays"', false)->assertDontSee('id="s-ipiresiasName"', false);
@@ -128,10 +128,11 @@ class SettingsPageTest extends FeatureTestCase
      */
     public function test_sections_follow_the_owners_plan(): void
     {
-        // FS02 (owner, 2026-11-30): «Προτεινόμενος φάκελος» added after «Καταχώριση»
-        $this->assertSame(['office', 'numbering', 'display', 'registration', 'suggestions', 'rights', 'files', 'trash', 'mailbox', 'inbox', 'notifications'],
+        // FS02 (owner, 2026-11-30): «Προτεινόμενος φάκελος» added after «Καταχώριση»; R6n (owner, 2026-12-02): «Λογότυπο και
+        // banner» after «Υπηρεσία/Οργανισμός», «Έντυπη σφραγίδα» after «Συνημμένα»
+        $this->assertSame(['office', 'branding', 'numbering', 'display', 'registration', 'suggestions', 'rights', 'files', 'stamp', 'trash', 'mailbox', 'inbox', 'notifications'],
             array_keys(SettingsCatalog::SECTIONS));
-        $this->assertSame([null, 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Αρχεία', 'Αρχεία', 'E-mail', 'E-mail', 'E-mail'],
+        $this->assertSame([null, null, 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Αρχεία', 'Αρχεία', 'Αρχεία', 'E-mail', 'E-mail', 'E-mail'],
             array_column(SettingsCatalog::SECTIONS, 0));
         foreach (['allowUserChangeKeepSelect' => 'rights', 'saveEmailAs' => 'files', 'sendEmailOnDiekperaiosiChange' => 'notifications',
             'alwaysSendReceitForEmails' => 'notifications', 'daysToCheckEmailBack' => 'inbox', 'titleColor' => 'office', 'folderSuggestMode' => 'suggestions'] as $key => $section) {

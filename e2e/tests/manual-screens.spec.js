@@ -117,17 +117,20 @@ const ADMIN_PAGES = [
   ['admin-users', '/users'],
   ['admin-settings', '/settings'],
   ['admin-folders', '/keep'],
-  ['admin-stamp', '/stamp'],
+  ['admin-stamp', '/settings?section=stamp'],   // R6n: sections of Ρυθμίσεις
+  ['admin-branding', '/settings?section=branding'],
   ['admin-backups', '/backups'],
   ['admin-cleanup', '/arxeio'],
   ['admin-trash', '/trash'],
   // no picture of Αρχεία καταγραφής: a development computer's log may hold entries of the real-data copy
   ['admin-history', '/history'],
   ['admin-checks', '/checks'],
-  // FS02: learning of the suggested folder (after a run of «Εκμάθηση τώρα»), and its settings
-  ['admin-folder-suggestions', '/folder-suggestions', async (page) => {
+  // FS02: learning of the suggested folder (after a run of «Εκμάθηση τώρα»), and its settings; R6n: one section of
+  // Ρυθμίσεις, the settings at the top (admin-settings-suggestions), the page under them (admin-folder-suggestions)
+  ['admin-folder-suggestions', '/settings?section=suggestions', async (page) => {
     await page.locator('#suggest-learn-now').click();
     await expect(page.locator('#suggest-done')).toBeVisible();
+    await page.evaluate(() => document.querySelector('#set-suggestions-page').scrollIntoView({ block: 'start' }));
   }],
   ['admin-settings-suggestions', '/settings?setting=folderSuggestMode'],
 ];

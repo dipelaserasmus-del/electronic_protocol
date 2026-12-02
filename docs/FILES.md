@@ -38,7 +38,7 @@ database (not the files).
 | Stamp template, drawing | `app/Services/Stamp/StampTemplate.php` (setting `stampTemplate`), `app/Services/Stamp/StampRenderer.php` (GD, 600 dpi) |
 | Putting the stamp on a file (pdf, docx, odt, jpg, png) | `app/Services/Protocols/Stamp.php` (`prepare()`, `apply()`, `pdf()`, markpdf fallback); `app/Services/Stamp/Pdf/PdfStamper.php` (incremental update), `OldStampRemover.php` (R4g) |
 | Stamp place / opaque on one file (`POST /attachments/{id}/stamp-place`) | `app/Http/Controllers/StampPlaceController.php` |
-| Stamp designer `/stamp` (administrators) | `app/Livewire/StampDesigner.php`, `app/Http/Controllers/StampController.php` |
+| Stamp designer, R6n: *Ρυθμίσεις → Έντυπη σφραγίδα* (`/settings?section=stamp`; `/stamp` redirects) (administrators) | `app/Livewire/StampDesigner.php`, drawn by `SettingsPage` (`SettingsCatalog::PAGES`) |
 | Attachments' trash | `app/Services/Attachments/Trash.php` |
 | Protocols' trash (snapshot) | `app/Services/Protocols/ProtocolTrash.php`, `app/Models/TrashedProtocol.php` |
 | Trash page `/trash`, trashed file download `/trash/{id}/download` | `app/Livewire/TrashPage.php`, `ProtocolFormController::trash()` / `trashDownload()` |

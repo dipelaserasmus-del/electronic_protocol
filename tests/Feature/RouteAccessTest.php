@@ -79,7 +79,7 @@ class RouteAccessTest extends FeatureTestCase
     public function test_the_snapshot_holds_the_view_routes_and_livewire_endpoints(): void
     {
         $routes = array_keys($this->routeMiddleware());
-        foreach (['GET checks', 'GET history', 'GET folder-suggestions', 'GET branding', ...self::LIVEWIRE] as $route) {
+        foreach (['GET checks', 'GET history', ...self::LIVEWIRE] as $route) {
             $this->assertContains($route, $routes, "$route is not checked");
         }
     }

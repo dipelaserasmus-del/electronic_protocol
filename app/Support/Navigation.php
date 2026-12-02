@@ -90,23 +90,18 @@ final class Navigation
                 ['label' => 'Backup', 'icon' => 'database-down', 'url' => url('/backups')],
                 ['label' => 'Αρχεία καταγραφής', 'icon' => 'terminal', 'url' => url('/logs')],   // R6e
                 ['label' => 'Ιστορικό ενεργειών', 'icon' => 'clock-history', 'url' => url('/history')],   // X02
-                ['label' => 'Λογότυπο και banner', 'icon' => 'image', 'url' => url('/branding')],   // W03
+                // R6n (owner, 2026-12-02): «Λογότυπο και banner», «Προτεινόμενος φάκελος» and «Έντυπη Σφραγίδα» are
+                // sections of Ρυθμίσεις now (App\Support\SettingsCatalog::PAGES)
             ];
         }
 
         // R3l (owner, 2026-11-30, from the menu designer): «Φάκελοι και αρχεία» holds the folders and everything about the
-        // files: the checks, the stamp, Εκκαθάριση and Κάδος (Κάδος here for administrators too; they see every deleted
+        // files: the checks, Εκκαθάριση and Κάδος (Κάδος here for administrators too; they see every deleted
         // protocol, the others only their own: ProtocolTrash::visibleTo)
         $files = 'Φάκελοι και αρχεία';
         $groups[$files] = [['label' => 'Φάκελοι και διατήρηση', 'icon' => 'folder2', 'url' => url('/keep')]];
-        if (\App\Livewire\FolderSuggestions::allowed($user)) {   // FS02; owner, 2026-11-30: right under «Φάκελοι και διατήρηση»
-            $groups[$files][] = ['label' => 'Προτεινόμενος φάκελος', 'icon' => 'lightbulb', 'url' => url('/folder-suggestions')];
-        }
         if (\App\Services\Integrity\Checks::allowed($user)) {   // A01: administrators, assigners, writers
             $groups[$files][] = ['label' => 'Έλεγχοι πρωτοκόλλου', 'icon' => 'clipboard-check', 'url' => url('/checks')];
-        }
-        if (\App\Livewire\StampDesigner::allowed($user)) {   // R4e; administrators only (R4i)
-            $groups[$files][] = ['label' => 'Έντυπη Σφραγίδα', 'icon' => 'patch-check', 'url' => url('/stamp')];
         }
         if ($role === self::ADMIN) {
             $groups[$files][] = ['label' => 'Εκκαθάριση', 'icon' => 'eraser', 'url' => url('/arxeio')];

@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-12-02 12:56 (R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-12-02 13:22 (R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -17,6 +17,11 @@ Roles: **Διαχειριστής** (administrator), **Αναθέτων** (assig
   the ends of a value are removed.
 - Changes take effect at once (the code reads the table every time; nothing is cached), unless an entry says otherwise.
 - `?setting=<key>` in the address opens that setting's section (used by links and tests).
+- R6n (owner, 2026-12-02): some sections are pages of their own (`SettingsCatalog::PAGES`, each a Livewire component that
+  checks the role itself): *Λογότυπο και banner* (after *Υπηρεσία/Οργανισμός*, no settings; [BRANDING.md](BRANDING.md)),
+  *Έντυπη σφραγίδα* (after *Συνημμένα*, no settings; the stamp designer) and, under its three settings, the page of
+  *Προτεινόμενος φάκελος* (state, learning, rules; [FOLDER-SUGGESTIONS.md](FOLDER-SUGGESTIONS.md)). They were in the
+  user menu; `/branding`, `/stamp` and `/folder-suggestions` redirect to `/settings?section=…`.
 
 ## Υπηρεσία/Οργανισμός
 
@@ -154,7 +159,7 @@ While typing in *Τόπος έκδοσης*, *Αρχή έκδοσης*, *Παρ�
 
 ## Πρωτόκολλο → Προτεινόμενος φάκελος
 
-FS02 (owner, 2026-11-30). How the suggestion works, and the page *Φάκελοι → Προτεινόμενος φάκελος* where an
+FS02 (owner, 2026-11-30). How the suggestion works, and the page under these settings (R6n; was *Φάκελοι → Προτεινόμενος φάκελος*) where an
 administrator runs the learning: [FOLDER-SUGGESTIONS.md](FOLDER-SUGGESTIONS.md).
 
 ### Προτεινόμενος φάκελος κατά την καταχώριση — `folderSuggestMode`
@@ -162,7 +167,7 @@ administrator runs the learning: [FOLDER-SUGGESTIONS.md](FOLDER-SUGGESTIONS.md).
   εκμάθηση*).
 - **Does:** a folder is suggested under *Φάκελος* in the inbox and the new protocol form (FS03): with `rules`, only
   from the administrator's rules (*Προτεινόμενος φάκελος → Κανόνες*, FS04); with `learn`, from the rules first, then
-  from what was learned from the protocols. Learning itself runs only from *Φάκελοι → Προτεινόμενος φάκελος* or
+  from what was learned from the protocols. Learning itself runs only from the page under these settings or
   `php artisan folders:learn`, whatever this says.
 - **Who:** everyone who registers, from the next page on.
 

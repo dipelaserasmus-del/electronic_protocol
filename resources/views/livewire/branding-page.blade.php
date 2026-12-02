@@ -1,18 +1,15 @@
 {{-- W03 (owner, 2026-12-01): the administrator's own logo and banner (App\Livewire\BrandingPage; App\Services\Branding\BrandImages) --}}
 @php($B = \App\Services\Branding\BrandImages::class)
 @php($bar = (string) \App\Models\Config::getConfigValueOf('titleColor'))   {{-- the top bar's own colour, as in layouts/modern --}}
+{{-- R6n (owner, 2026-12-02): drawn in Ρυθμίσεις → «Λογότυπο και banner» (its title there) --}}
 <div class="branding-page">
-    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-        <h1 class="h4 mb-0 me-auto">Λογότυπο και banner</h1>
-        <x-page-preferences />   {{-- R3l --}}
-    </div>
     <p class="text-body-secondary small mb-3">
         Το <strong>λογότυπο</strong> φαίνεται πάνω αριστερά σε κάθε σελίδα, πριν από το όνομα της εφαρμογής· το <strong>banner</strong>
         στην πρώτη σελίδα, πάνω από τη φόρμα εισόδου. Ανεβάστε τις δικές σας εικόνες: η εφαρμογή φτιάχνει μόνη της τα μικρά αρχεία
         που χρειάζεται (WebP, λίγα KB, για γρήγορο άνοιγμα)· το αρχείο που ανεβάζετε δεν κρατιέται.
         @unless ($showLogo)
             <br><span class="text-warning-emphasis"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Αυτή τη στιγμή δεν φαίνονται:
-            <a href="{{ url('/settings?setting=showLogo') }}">Ρυθμίσεις → Λογότυπο και banner της υπηρεσίας</a>.</span>
+            <a href="{{ url('/settings?setting=showLogo') }}">Υπηρεσία/Οργανισμός → Λογότυπο και banner της υπηρεσίας</a>.</span>
         @endunless
     </p>
 

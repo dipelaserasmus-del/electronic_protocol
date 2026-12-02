@@ -10,7 +10,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 
 /**
- * R4e: the stamp designer (/stamp). Only Διαχειριστής edits the stamp (R4i, owner, 2026-11-25; R4e had Αναθέτων and
+ * R4e: the stamp designer (R6n: Ρυθμίσεις → «Έντυπη σφραγίδα»; /stamp redirects there). Only Διαχειριστής edits the stamp (R4i, owner, 2026-11-25; R4e had Αναθέτων and
  * Συγγραφέας too): emblem, lines, colour, width, position; the preview follows every change (drawn as it will be, at
  * a lower resolution) and shows where it goes on an A4 page. Saved as the setting "stampTemplate" (StampTemplate).
  */

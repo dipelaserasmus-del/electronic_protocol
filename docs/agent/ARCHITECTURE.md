@@ -1,6 +1,6 @@
 # Architecture
 
-Last update: 2026-12-02 12:08 (Z15: macOS on Intel only; Z14: the Task documents workflow; Z13: the Intel macOS leg; Z11: Batch 11 and P02 added: folder suggestions, branding, the manual's HTML, the way back, counts)
+Last update: 2026-12-02 13:22 (R6n: settings sections that are pages; Z15: macOS on Intel only; Z14: the Task documents workflow; Z13: the Intel macOS leg; Z11: Batch 11 and P02 added: folder suggestions, branding, the manual's HTML, the way back, counts)
 
 ## In one paragraph
 
@@ -53,7 +53,8 @@ can also go back to the old version ([OLD-VERSION.md](../OLD-VERSION.md)).
 - **Assignments**: table `protocol_assignments` (type `d` διεκπεραίωση / `e` ενημέρωση), mirrored in the legacy text
   column `diekperaiosi`.
 - **Settings**: rows in `configs` (key/value), described in `SettingsCatalog` (labels, validation, sections); a few
-  values live in `.env` instead (see [SETTINGS.md](../SETTINGS.md)).
+  values live in `.env` instead (see [SETTINGS.md](../SETTINGS.md)). Some sections are whole pages
+  (`SettingsCatalog::PAGES`, R6n: logo and banner, stamp designer, folder suggestions), not user-menu entries.
 - **Text**: utf8mb4 everywhere (emoji, Greek), long texts as TEXT; MySQL's `utf8mb4_general_ci` makes searches
   ignore case and accents.
 - **Files**: `storage/app/arxeio/<folder>/<num>-<Ymd>_<name>`, the trash in `storage/app/trash`, database backups in

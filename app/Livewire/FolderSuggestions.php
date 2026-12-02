@@ -11,10 +11,11 @@ use App\Services\Folders\Suggestions\SuggestRules;
 use App\Support\DateInput;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 /**
- * FS02: Φάκελοι → Προτεινόμενος φάκελος (/folder-suggestions, administrators): whether suggestions are on (the
+ * FS02: Προτεινόμενος φάκελος (administrators; R6n: drawn in Ρυθμίσεις → «Προτεινόμενος φάκελος», under its settings): whether suggestions are on (the
  * settings are in Ρυθμίσεις), what the last learning run did, and «Εκμάθηση τώρα» for the last 360 days, every year, or
  * a range. Learning runs in the request itself (owner, 2026-11-30: it takes well under a second for months of protocols).
  * FS04: the administrator's rules (add, change, delete, on/off, order, «Δοκιμή» on the last protocols), App\Services\Folders\Suggestions\SuggestRules.
@@ -283,6 +284,10 @@ class FolderSuggestions extends Component
             AuditLog::record($action, 'folder_suggest_rule', $r->id, null, $changes, self::auditContext($r));
         }
     }
+
+    /** R6n: the settings above it were saved: the state shows them (render reads them) */
+    #[On('settings-saved')]
+    public function settingsSaved(): void {}
 
     public function render()
     {

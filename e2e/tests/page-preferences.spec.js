@@ -7,7 +7,7 @@ const { login, evidence, openInbox } = require('./helpers');
 test('⚙ on every page, at the right end of the title row under the top bar (R3l)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, 'admin');
-  for (const path of ['/home/list', '/home', '/find', '/print', '/keep', '/checks', '/stamp', '/trash', '/users', '/settings', '/backups', '/arxeio', '/logs', '/history', '/folder-suggestions', '/about']) {
+  for (const path of ['/home/list', '/home', '/find', '/print', '/keep', '/checks', '/settings?section=stamp', '/trash', '/users', '/settings', '/backups', '/arxeio', '/logs', '/history', '/settings?section=suggestions', '/settings?section=branding', '/about']) {
     await page.goto(path);
     const gear = page.locator('#page-prefs');
     await expect(gear, path).toBeVisible();
@@ -92,7 +92,10 @@ test('the user menu: Φάκελοι και αρχεία with Κάδος for admi
       expect(admin).toBeLessThan(filesY);
       expect(filesY).toBeLessThan(trash);
       expect(trash).toBeLessThan(print);
-      await expect(menu.getByRole('link', { name: 'Έντυπη Σφραγίδα' })).toBeVisible();
+      // R6n: Λογότυπο και banner, Προτεινόμενος φάκελος and Έντυπη Σφραγίδα are in Ρυθμίσεις now
+      for (const gone of ['Λογότυπο και banner', 'Προτεινόμενος φάκελος', 'Έντυπη Σφραγίδα']) {
+        await expect(menu.getByRole('link', { name: gone })).toHaveCount(0);
+      }
       await evidence(page, 'r3l-user-menu-admin', { clip: { x: 840, y: 0, width: 600, height: 620 } });
     }
     await page.keyboard.press('Escape');

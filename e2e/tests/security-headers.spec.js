@@ -4,7 +4,7 @@
 const { test, expect } = require('@playwright/test');
 const { login } = require('./helpers');
 
-const PAGES = ['/home/list', '/home', '/find', '/inbox', '/checks', '/history', '/settings', '/users', '/keep', '/stamp',
+const PAGES = ['/home/list', '/home', '/find', '/inbox', '/checks', '/history', '/settings', '/users', '/keep', '/settings?section=stamp',
   '/trash', '/logs', '/print', '/backups', '/about'];
 
 test('no page breaks the page rule (Z02)', async ({ page }) => {
