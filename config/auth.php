@@ -92,6 +92,17 @@ return [
     |
     */
 
+    /*
+    | Z17a (second security review): wrong passwords are also counted per user name (from any address) and per address
+    | (for any user name) over `minutes`, besides laravel/ui's 5 a minute per user name + address. 0 turns one off.
+    */
+    'login_limits' => [
+        // a number in .env, else the default (an empty «LOGIN_MAX_PER_USER=» must not read as 0, which is «off»)
+        'per_user' => is_numeric(env('LOGIN_MAX_PER_USER')) ? (int) env('LOGIN_MAX_PER_USER') : 20,
+        'per_ip' => is_numeric(env('LOGIN_MAX_PER_IP')) ? (int) env('LOGIN_MAX_PER_IP') : 50,
+        'minutes' => is_numeric(env('LOGIN_LIMIT_MINUTES')) ? (int) env('LOGIN_LIMIT_MINUTES') : 15,
+    ],
+
     'passwords' => [
         'users' => [
             'provider' => 'users',

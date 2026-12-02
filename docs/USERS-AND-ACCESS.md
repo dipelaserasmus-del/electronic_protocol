@@ -1,6 +1,6 @@
 # Χρήστες, ρόλοι και πρόσβαση (users and access)
 
-Last update: 2026-12-01 12:34 (W02: /about open to all; W01: the sign-in form is the first page; Z06)
+Last update: 2026-12-03 00:30 (Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
 
 Every page except the sign-in pages needs a signed-in, **active** user. What that user may see and do depends on
 one of four **roles** (Διαχειριστής, Αναθέτων, Συγγραφέας, Αναγνώστης) and on a few settings, above all
@@ -106,12 +106,21 @@ From the code (A administrator, As assigner, W writer, R reader). «limited» = 
    whole for limited users (it lists every protocol).
 
 Sign-in: `LoginController` (`AuthenticatesUsers`) signs in by `username`; `credentials()` adds `active` NOT NULL;
-after 5 wrong attempts for one user name and IP the name waits a minute (laravel/ui `ThrottlesLogins`, defaults).
+after 5 wrong attempts for one user name and IP the name waits a minute (laravel/ui `ThrottlesLogins`, defaults);
+Z17a adds two counters over `auth.login_limits.minutes` (15): per user name from any address (`per_user`, 20) and per
+address for any user name (`per_ip`, 50), `.env` `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`
+(0 = off; empty = default). `LoginController::loginCounters()`; a right password clears only laravel/ui's counter; a
+refused try fires `Lockout` → `login_locked` in the audit log once per name + address and period. The address is
+`$request->ip()`: real only when nginx sees the visitors (a proxy must be in `TRUSTED_PROXIES`; `*` is ignored).
 After sign-in it goes to `/chkForUpdates`, which forwards to the home page; `RedirectAfterLogin` on `/home/list` and
 `redirectUsersTo()` send to `Navigation::landing()` (the user's choice, else `config/landing-page.php` by `role_id`).
 Logout deletes the user's `tmp` folder `u<id>`. Forgotten password: `ForgotPasswordController` gives
-`SAME_ANSWER` whether or not the e-mail has an account; `ResetPasswordController` resets by `username` + token
-(expires in 60 minutes, `config/auth.php`).
+`SAME_ANSWER` whether or not the e-mail has an account, and sends a link to **every** active account with that e-mail
+(at most 10); a token is stored per account (`User::getEmailForPasswordReset()` = `user#<id>`, Z17a: e-mails are
+not unique), the link carries `username`. `ResetPasswordController` resets by `username` + token (expires in 60
+minutes, `config/auth.php`), only an active account, ends the user's other sessions (`UserAccounts::endSessions`),
+answers an unknown user name as a wrong token, under «Όνομα χρήστη». `TouchUserActivity` touches only the current
+session's row (Z17a: all rows kept forgotten sessions alive).
 
 ### The rules the code keeps (tests check them)
 
@@ -130,6 +139,10 @@ Logout deletes the user's `tmp` folder `u<id>`. Forgotten password: `ForgotPassw
   (`Legacy/AuthTest`). A user row without a role is a reader (`test_default_role_is_reader`).
 - **Login lockout** after five wrong passwords, even the right one waits; the reset forms are limited to 5 a minute;
   one route's throttle does not use up another's (`SecurityHeadersTest`).
+- **Password guessing by scripts** (Z17a): one address trying many user names, or one name from many addresses, is
+  stopped; the real user's sign-in does not reset those counters; refused tries are audited once; `*` in
+  `TRUSTED_PROXIES` trusts nobody; a reset link works only for its account, ends other sessions, never for an inactive
+  one, and does not tell which user names exist (`SignInLimitsTest`).
 - **The reset link uses `APP_URL`**, never the request's Host; the reset form does not reveal who has an account
   (`SecurityReviewTest`).
 - **Admin pages re-check on every request** (a page left open after a demotion refuses:
@@ -184,6 +197,7 @@ Logout deletes the user's `tmp` folder `u<id>`. Forgotten password: `ForgotPassw
 - `tests/Feature/Legacy/AuthTest.php`: sign-in, registration (open / closed / throttled), default role.
 - `tests/Feature/SignInPagesTest.php`: the sign-in, register-link, forgotten and reset password pages.
 - `tests/Feature/SecurityHeadersTest.php`: headers, CSP, Secure cookie and HSTS, login lockout, throttles.
+- `tests/Feature/SignInLimitsTest.php`: Z17a (sign-in counters, reset per account, sessions, sign-out without one).
 - `tests/Feature/SecurityReviewTest.php`: Z03 findings (registrant, done rules, locked flag, demotion, reset link,
   one answer, debug and tokens).
 - `tests/Feature/UserAdminTest.php`: the users page and `UserAccounts`.

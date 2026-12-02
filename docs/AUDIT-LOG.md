@@ -1,6 +1,6 @@
 # Ιστορικό ενεργειών (audit log)
 
-Last update: 2026-12-01 14:16 (FS04: folder_suggest_rule; FS02: folders_learned; X02: the page; X01: recording)
+Last update: 2026-12-03 00:30 (Z17a: login_locked, password_reset; FS04: folder_suggest_rule; FS02: folders_learned; X02: the page; X01: recording)
 
 The application writes down **who did what and when**: every protocol, attachment, assignment, folder, user and
 setting created, changed or deleted, every sign-in, download and e-mail registration. Nothing in the log can be changed
@@ -38,7 +38,7 @@ and new value**.
 | Folders and their automatic assignments | created, changed, deleted; a **merge** of two folders as one entry (how many protocols and files moved); a **learning run** of the suggested folder (FS02: the period and totals) |
 | Users | created, changed, deleted. The **password is never written**: only that it changed (`***`) |
 | Settings (*Ρυθμίσεις*, the stamp's design) | the setting and its old → new value |
-| Sign-in | signed in, signed out, **failed sign-in** (the user name typed, never the password) |
+| Sign-in | signed in, signed out, **failed sign-in** (the user name typed, never the password), **a sign-in made to wait** because too many wrong passwords came (`login_locked`, Z17a: once per user name and address in a counting period), **a new password by e-mail** (`password_reset`, Z17a) |
 | E-mail | registered from the Inbox (with how many files), besides the protocol's own «created» entry |
 
 Not recorded: what users only **look at** (the list, a search, a preview), their own view preferences (list order,

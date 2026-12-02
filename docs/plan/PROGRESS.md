@@ -7,15 +7,15 @@
 
 | | |
 |---|---|
-| Tasks done | **205 / 205** `██████████████████████████████` 100% |
-| Effort done (PERT) | **82.2 / 82.2 h** `██████████████████████████████` 100% |
-| Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
-| Remaining critical path (if work could run in parallel) | 0.0 h ± 0.0 |
+| Tasks done | **206 / 209** `██████████████████████████████` 99% |
+| Effort done (PERT) | **82.8 / 84.2 h** `█████████████████████████████░` 98% |
+| Remaining effort, one agent in sequence | **1.4 h ± 0.2** of agent working time (calendar time depends on plan usage limits and your reviews) |
+| Remaining critical path (if work could run in parallel) | 1.4 h ± 0.2 |
 | In progress | — |
-| Next task | **—** |
+| Next task | **Z17b** — Security review 2: files and e-mail (Word external pictures, backups folder, blocked names, upload limits, archive bombs, e-mail parsing and size, stamp program timeout) |
 | On hold | — |
 
-**Critical path (remaining):** —
+**Critical path (remaining):** Z17b → Z17c → Z17d
 
 ## Batches
 
@@ -40,6 +40,7 @@
 | 10 | ✅A01 ✅A03 ✅A04 ✅A05 ✅A06 ✅X01 ✅X02 ✅Z01a ✅Z01b ✅Z01c ✅Z01d ✅Z01 ✅Z02 ✅Z03 ✅R2w ✅P01 ✅Z04 ✅K01 ✅Z05 ✅Z06 ✅V02 ✅A07 ✅A08 ✅A09 ✅A10 ✅R3l | 26/26 | `██████████` |
 | 11 | ✅R6n ✅Z07 ✅Z08 ✅Z09 ✅Z10 ✅Z11 ✅Z12 ✅Z13 ✅Z14 ✅Z15 ✅FS01 ✅FS02 ✅FS03 ✅FS04 ✅D12 ✅R5z ✅W01 ✅W02 ✅W03 ✅R1r ✅R1s | 21/21 | `██████████` |
 | 12 | ✅P02 ✅R1t ✅R1u ✅R1v ✅R1w ✅R3m ✅R6o ✅HD01 ✅Z16 | 9/9 | `██████████` |
+| 13 | ✅Z17a ⬜Z17b ⬜Z17c ⬜Z17d | 1/4 | `██░░░░░░░░` |
 
 ## Dependency network
 
@@ -255,6 +256,10 @@ flowchart LR
     R3l["R3l<br/>User menu reorganised (Φάκελοι και αρχεία, Κάδος there for all); preferences under ⚙ of each page, with tooltips"]
     P02["P02<br/>ops.sh (backup, restore, import-old, export-old) and legacy:export: the way back to the old version with the latest data; manual pages"]
     Z16["Z16<br/>Docs audit after Z11: stale menu paths in OWNER-TODO, guides' stamps, FOLDER-SUGGESTIONS state line"]
+    Z17a["Z17a<br/>Security review 2: sign-in counters per user name and per address, reset tokens per account, sessions ended on reset and not kept alive, TRUSTED_PROXIES=* refused, registration lock"]
+    Z17b["Z17b<br/>Security review 2: files and e-mail (Word external pictures, backups folder, blocked names, upload limits, archive bombs, e-mail parsing and size, stamp program timeout)"]
+    Z17c["Z17c<br/>Security review 2: access between users (related numbers, receipts, inbox and folders pages), Excel formulas, search and gap limits"]
+    Z17d["Z17d<br/>Security review 2: server settings (PHP workers, timeouts, nginx) and the deployment guide for access from the internet (HTTPS)"]
   end
   subgraph E["6 Extensions"]
     FS01["FS01<br/>Folder suggestions: the learning model and folders:suggest-eval (accuracy, timings on the real copy)"]
@@ -521,12 +526,18 @@ flowchart LR
   R3m --> HD01
   HD01 --> Z16
   R1w --> Z16
+  Z16 --> Z17a
+  Z17a --> Z17b
+  Z17b --> Z17c
+  Z17c --> Z17d
   classDef done fill:#d4edda,stroke:#28a745,color:#155724
   classDef inprogress fill:#cce5ff,stroke:#004085,color:#004085
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16 done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a done
+  class Z17b,Z17c,Z17d todo
+  class Z17b,Z17c,Z17d critical
 ```
 
 ## Timeline (one agent, execution order)
@@ -762,6 +773,11 @@ gantt
   R6o Ρυθμίσεις  the emblem's Ύψος and Αφαίρεση level with the picture; the title row and the menu stay while a long section scrolls :done, r6o, 2026-11-15 17:05, 19m
   HD01 Inbox  a seasonal touch on the envelopes (Christmas, Orthodox Easter, summer); ⚙ switch off until the next period; setting inboxSeasonal :done, hd01, 2026-11-15 17:24, 19m
   Z16 Docs audit after Z11  stale menu paths in OWNER-TODO, guides' stamps, FOLDER-SUGGESTIONS state line :done, z16, 2026-11-15 17:43, 19m
+  section Batch 13
+  Z17a Security review 2  sign-in counters per user name and per address, reset tokens per account, sessions ended on reset and not kept alive, TRUSTED_PROXIES=* refused, registration lock :done, z17a, 2026-11-15 18:02, 33m
+  Z17b Security review 2  files and e-mail (Word external pictures, backups folder, blocked names, upload limits, archive bombs, e-mail parsing and size, stamp program timeout) :crit, z17b, 2026-11-15 18:35, 33m
+  Z17c Security review 2  access between users (related numbers, receipts, inbox and folders pages), Excel formulas, search and gap limits :crit, z17c, 2026-11-15 19:08, 33m
+  Z17d Security review 2  server settings (PHP workers, timeouts, nginx) and the deployment guide for access from the internet (HTTPS) :crit, z17d, 2026-11-15 19:41, 19m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -773,207 +789,211 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **F01** 🔴 | CI on GitHub Actions | — | 0.3 | 0.1 | 0.0 | 0.3 | -0.0 | 0.3 | -0.0 | #3 |
 | ✅ | **F03** | Docker dev stack + mock mail | — | 0.5 | 0.1 | 0.0 | 0.5 | 0.9 | 1.4 | 0.9 | #2 |
 | ✅ | **F02** 🔴 | Test foundation, characterization tests | F01 | 1.1 | 0.2 | 0.3 | 1.4 | 0.3 | 1.4 | -0.0 | #4 |
-| ✅ | **S00** | Close open admin registration | F02 | 0.3 | 0.1 | 1.4 | 1.7 | 11.1 | 11.5 | 9.7 | #5 |
-| ✅ | **B03** | Keep manually typed number | F02 | 0.5 | 0.1 | 1.4 | 2.0 | 10.9 | 11.5 | 9.5 | #6 |
-| ✅ | **B08** | Atomic numbering (concurrency) | F02 | 0.5 | 0.1 | 1.4 | 2.0 | 9.5 | 10.0 | 8.1 | #7 |
-| ✅ | **S02** | Central access-control policy | F02 | 0.5 | 0.1 | 1.4 | 2.0 | 4.2 | 4.7 | 2.7 | #8 |
-| ✅ | **A02** | Missing-number reminder | B08 | 0.5 | 0.1 | 2.0 | 2.5 | 10.0 | 10.6 | 8.1 | #9 |
-| ✅ | **B09** | Fix all outgoing email (500s) | F02 | 0.3 | 0.1 | 1.4 | 1.7 | 11.1 | 11.5 | 9.7 | #14 |
+| ✅ | **S00** | Close open admin registration | F02 | 0.3 | 0.1 | 1.4 | 1.7 | 13.1 | 13.4 | 11.7 | #5 |
+| ✅ | **B03** | Keep manually typed number | F02 | 0.5 | 0.1 | 1.4 | 2.0 | 12.9 | 13.4 | 11.5 | #6 |
+| ✅ | **B08** | Atomic numbering (concurrency) | F02 | 0.5 | 0.1 | 1.4 | 2.0 | 11.5 | 12.0 | 10.0 | #7 |
+| ✅ | **S02** | Central access-control policy | F02 | 0.5 | 0.1 | 1.4 | 2.0 | 6.1 | 6.7 | 4.7 | #8 |
+| ✅ | **A02** | Missing-number reminder | B08 | 0.5 | 0.1 | 2.0 | 2.5 | 12.0 | 12.6 | 10.0 | #9 |
+| ✅ | **B09** | Fix all outgoing email (500s) | F02 | 0.3 | 0.1 | 1.4 | 1.7 | 13.1 | 13.4 | 11.7 | #14 |
 | ✅ | **F04** | Real-data loader (owner runs it) | F03 | 0.3 | 0.1 | 0.5 | 0.9 | 2.7 | 3.1 | 2.2 | #15 |
-| ✅ | **L01** | Owner's VS Code + local stack with real data | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 8.8 | 9.1 | 7.9 | #16 |
-| ✅ | **L02** | Two computers: macOS guide, RPM VS Code, switching | L01 | 0.3 | 0.1 | 1.2 | 1.5 | 11.1 | 11.5 | 9.9 | #21 |
+| ✅ | **L01** | Owner's VS Code + local stack with real data | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 10.7 | 11.1 | 9.9 | #16 |
+| ✅ | **L02** | Two computers: macOS guide, RPM VS Code, switching | L01 | 0.3 | 0.1 | 1.2 | 1.5 | 13.1 | 13.4 | 11.9 | #21 |
 | ✅ | **F05** | Playwright evidence tooling | F02, F03 | 0.5 | 0.1 | 1.4 | 2.0 | 2.0 | 2.5 | 0.5 | #17 |
-| ✅ | **F06** | nginx finds a recreated app container (no 502) | F03 | 0.3 | 0.1 | 0.5 | 0.9 | 11.1 | 11.5 | 10.6 | #23 |
-| ✅ | **F07** | real load: adopt a backup without migrations table | L01 | 0.3 | 0.1 | 1.2 | 1.5 | 11.1 | 11.5 | 9.9 | #24 |
-| ✅ | **S04** | Remove committed .env / APP_KEY | — | 0.3 | 0.1 | 0.0 | 0.3 | 11.1 | 11.5 | 11.1 | #18 |
-| ✅ | **B04** | Descriptive error pages | — | 0.3 | 0.1 | 0.0 | 0.3 | 10.6 | 10.9 | 10.6 | #19 |
-| ✅ | **B07** | Diagnose timeouts / 500s | F03, B04 | 0.5 | 0.1 | 0.5 | 1.1 | 10.9 | 11.5 | 10.4 | #20 |
-| ✅ | **B10** | Backup creates complete dumps (mysqldump errors shown) | — | 0.3 | 0.1 | 0.0 | 0.3 | 11.1 | 11.5 | 11.1 | #25 |
+| ✅ | **F06** | nginx finds a recreated app container (no 502) | F03 | 0.3 | 0.1 | 0.5 | 0.9 | 13.1 | 13.4 | 12.6 | #23 |
+| ✅ | **F07** | real load: adopt a backup without migrations table | L01 | 0.3 | 0.1 | 1.2 | 1.5 | 13.1 | 13.4 | 11.9 | #24 |
+| ✅ | **S04** | Remove committed .env / APP_KEY | — | 0.3 | 0.1 | 0.0 | 0.3 | 13.1 | 13.4 | 13.1 | #18 |
+| ✅ | **B04** | Descriptive error pages | — | 0.3 | 0.1 | 0.0 | 0.3 | 12.6 | 12.9 | 12.6 | #19 |
+| ✅ | **B07** | Diagnose timeouts / 500s | F03, B04 | 0.5 | 0.1 | 0.5 | 1.1 | 12.9 | 13.4 | 12.3 | #20 |
+| ✅ | **B10** | Backup creates complete dumps (mysqldump errors shown) | — | 0.3 | 0.1 | 0.0 | 0.3 | 13.1 | 13.4 | 13.1 | #25 |
 | ✅ | **N01** 🔴 | PHP + Composer upgrade, drop ext-imap | F01, F02, F03 | 0.5 | 0.1 | 1.4 | 2.0 | 1.4 | 2.0 | -0.0 | #27 |
 | ✅ | **N02** 🔴 | Laravel structure modernization | N01 | 0.5 | 0.1 | 2.0 | 2.5 | 2.0 | 2.5 | -0.0 | #28 |
 | ✅ | **N03** 🔴 | Vite + Bootstrap 5 + Livewire, top nav layout | N02, F05 | 0.5 | 0.1 | 2.5 | 3.1 | 2.5 | 3.1 | -0.0 | #31 |
 | ✅ | **N04** 🔴 | Shared UI components (pills, date input…) | N03 | 0.5 | 0.1 | 3.1 | 3.6 | 3.1 | 3.6 | -0.0 | #33 |
-| ✅ | **D05** | Tables → utf8mb4 | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 7.5 | 7.8 | 6.6 | #34 |
+| ✅ | **D05** | Tables → utf8mb4 | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 9.4 | 9.8 | 8.6 | #34 |
 | ✅ | **D01** | Subject/summary → TEXT | F02 | 0.3 | 0.1 | 1.4 | 1.7 | 4.2 | 4.5 | 2.7 | #35 |
-| ✅ | **R5a** | Email service, EML cache, charsets | N01 | 1.1 | 0.2 | 2.0 | 3.1 | 3.9 | 5.0 | 2.0 | #36 |
-| ✅ | **F08** | Attachment names fit 255 bytes (Linux/Docker) | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 11.1 | 11.5 | 10.3 | #37 |
+| ✅ | **R5a** | Email service, EML cache, charsets | N01 | 1.1 | 0.2 | 2.0 | 3.1 | 4.6 | 5.7 | 2.6 | #36 |
+| ✅ | **F08** | Attachment names fit 255 bytes (Linux/Docker) | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 13.1 | 13.4 | 12.2 | #37 |
 | ✅ | **D02** | Assignments table (replace d14,e10 text) | F04 | 0.5 | 0.1 | 0.9 | 1.4 | 3.1 | 3.6 | 2.2 | #38 |
-| ✅ | **D03** | Attachment size/hash/deleted_by | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 4.7 | 5.0 | 3.8 | #39 |
-| ✅ | **D04** | Integer dates → DATE columns | F04 | 0.5 | 0.1 | 0.9 | 1.4 | 10.9 | 11.5 | 10.0 | #40 |
+| ✅ | **D03** | Attachment size/hash/deleted_by | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 6.7 | 7.0 | 5.8 | #39 |
+| ✅ | **D04** | Integer dates → DATE columns | F04 | 0.5 | 0.1 | 0.9 | 1.4 | 12.9 | 13.4 | 12.0 | #40 |
 | ✅ | **R1a** | Protocol service (sanitation, copy date…) | D01, D02 | 0.5 | 0.1 | 1.7 | 2.3 | 4.5 | 5.0 | 2.7 | #42 |
 | ✅ | **R1b** | Protocol form screen | R1a, N04 | 0.5 | 0.1 | 3.6 | 4.2 | 5.0 | 5.6 | 1.4 | #43 |
-| ✅ | **R1c** | Attachments panel, drag & drop | R1b, D03 | 0.5 | 0.1 | 4.2 | 4.7 | 5.6 | 6.1 | 1.4 | #44 |
-| ✅ | **R2** | Protocol list rebuild | N04, D02 | 0.5 | 0.1 | 3.6 | 4.2 | 5.0 | 5.6 | 1.4 | #45 |
-| ✅ | **R4a** | Secure file handling | S02 | 0.3 | 0.1 | 2.0 | 2.3 | 4.7 | 5.0 | 2.7 | #46 |
-| ✅ | **R4b** | Attachment trash with retention | R4a, D03 | 0.5 | 0.1 | 2.3 | 2.8 | 5.0 | 5.6 | 2.7 | #47 |
-| ✅ | **R1e** | Form feedback: drop (Firefox), related tags, notices | R1c, R4b | 0.3 | 0.1 | 4.7 | 5.0 | 9.7 | 10.0 | 5.0 | #48 |
-| ✅ | **R2b** | List feedback: user filter, detailed view, file names | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 10.0 | 10.6 | 5.9 | #49 |
-| ✅ | **R2c** | Missing numbers as rows in the list | R2b, A02 | 0.5 | 0.1 | 4.7 | 5.3 | 10.6 | 11.1 | 5.9 | #50 |
-| ✅ | **D06** | Folder description → TEXT | D05 | 0.3 | 0.1 | 1.2 | 1.5 | 7.8 | 8.1 | 6.6 | #51 |
-| ✅ | **R1f** | Form: checked tags (related, keywords), folder filter | R1e, D06 | 0.5 | 0.1 | 5.0 | 5.6 | 10.0 | 10.6 | 5.0 | #53 |
-| ✅ | **R1g** | Form layout: number in the centre, rarely used sections lower | R1f | 0.3 | 0.1 | 5.6 | 5.9 | 10.6 | 10.9 | 5.0 | #54 |
-| ✅ | **R2d** | Missing-number rows: new look | R2c | 0.3 | 0.1 | 5.3 | 5.6 | 11.1 | 11.5 | 5.9 | #52 |
+| ✅ | **R1c** | Attachments panel, drag & drop | R1b, D03 | 0.5 | 0.1 | 4.2 | 4.7 | 7.6 | 8.1 | 3.4 | #44 |
+| ✅ | **R2** | Protocol list rebuild | N04, D02 | 0.5 | 0.1 | 3.6 | 4.2 | 5.4 | 5.9 | 1.7 | #45 |
+| ✅ | **R4a** | Secure file handling | S02 | 0.3 | 0.1 | 2.0 | 2.3 | 6.7 | 7.0 | 4.7 | #46 |
+| ✅ | **R4b** | Attachment trash with retention | R4a, D03 | 0.5 | 0.1 | 2.3 | 2.8 | 7.0 | 7.6 | 4.7 | #47 |
+| ✅ | **R1e** | Form feedback: drop (Firefox), related tags, notices | R1c, R4b | 0.3 | 0.1 | 4.7 | 5.0 | 11.7 | 12.0 | 7.0 | #48 |
+| ✅ | **R2b** | List feedback: user filter, detailed view, file names | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 12.0 | 12.6 | 7.8 | #49 |
+| ✅ | **R2c** | Missing numbers as rows in the list | R2b, A02 | 0.5 | 0.1 | 4.7 | 5.3 | 12.6 | 13.1 | 7.9 | #50 |
+| ✅ | **D06** | Folder description → TEXT | D05 | 0.3 | 0.1 | 1.2 | 1.5 | 9.8 | 10.1 | 8.6 | #51 |
+| ✅ | **R1f** | Form: checked tags (related, keywords), folder filter | R1e, D06 | 0.5 | 0.1 | 5.0 | 5.6 | 12.0 | 12.6 | 7.0 | #53 |
+| ✅ | **R1g** | Form layout: number in the centre, rarely used sections lower | R1f | 0.3 | 0.1 | 5.6 | 5.9 | 12.6 | 12.9 | 7.0 | #54 |
+| ✅ | **R2d** | Missing-number rows: new look | R2c | 0.3 | 0.1 | 5.3 | 5.6 | 13.1 | 13.4 | 7.9 | #52 |
 | ✅ | **R3a** 🔴 | Advanced search screen | N04, D02 | 0.5 | 0.1 | 3.6 | 4.2 | 3.6 | 4.2 | -0.0 | #55 |
 | ✅ | **R3b** 🔴 | Gmail-style query parser | R3a | 0.5 | 0.1 | 4.2 | 4.7 | 4.2 | 4.7 | -0.0 | #56 |
 | ✅ | **R3c** 🔴 | Global search box + results page | R3b | 0.5 | 0.1 | 4.7 | 5.3 | 4.7 | 5.3 | -0.0 | #57 |
-| ✅ | **R1h** | Folder codes: φ11 = Φ.11 only, 12 → Φ12 first, list scrolled to the match | R3c | 0.3 | 0.1 | 5.3 | 5.6 | 11.1 | 11.5 | 5.9 | #59 |
+| ✅ | **R1h** | Folder codes: φ11 = Φ.11 only, 12 → Φ12 first, list scrolled to the match | R3c | 0.3 | 0.1 | 5.3 | 5.6 | 13.1 | 13.4 | 7.9 | #59 |
 | ✅ | **R3d** 🔴 | Top bar: fewer items (Εκτύπωση, Διατήρηση under Διαχείριση), search in the box, icons, institution under the name; page width per user | R3c | 0.3 | 0.1 | 5.3 | 5.6 | 5.3 | 5.6 | -0.0 | #60 |
-| ✅ | **R1i** | Protocol page sections: collapsible, movable, one/two columns, saved per user | R1g, R3d | 0.5 | 0.1 | 5.9 | 6.5 | 10.9 | 11.5 | 5.0 | #61 |
-| ✅ | **R5c** | Inbox screen (sidebar, collapsible) | R5a, N04 | 0.5 | 0.1 | 3.6 | 4.2 | 5.0 | 5.6 | 1.4 | #62 |
-| ✅ | **R5d** | Register-from-email flow, keywords | R5c, R1a | 0.5 | 0.1 | 4.2 | 4.7 | 5.6 | 6.1 | 1.4 | #63 |
-| ✅ | **R5b** | winmail.dat (TNEF) | R5a | 1.1 | 0.2 | 3.1 | 4.2 | 5.0 | 6.1 | 2.0 | #64 |
-| ✅ | **R6a** | Users & roles screens | N04 | 0.5 | 0.1 | 3.6 | 4.2 | 5.6 | 6.1 | 2.0 | #65 |
-| ✅ | **R6b** | Folders + auto-assignment rules | N04, D02 | 0.5 | 0.1 | 3.6 | 4.2 | 5.3 | 5.8 | 1.6 | #66 |
-| ✅ | **R1d** | Apply auto-assignment on save | R1a, R6b | 0.3 | 0.1 | 4.2 | 4.5 | 5.8 | 6.1 | 1.6 | #67 |
-| ✅ | **R6c** | Settings, backups, archive screens | N04, R4b | 0.5 | 0.1 | 3.6 | 4.2 | 5.6 | 6.1 | 2.0 | #68 |
-| ✅ | **R7** | Printing & exports | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 5.6 | 6.1 | 1.4 | #69 |
-| ✅ | **F09** | Docker build: apt retries + 30 s time-outs; CI jobs with time limits | F03 | 0.3 | 0.1 | 0.5 | 0.9 | 10.8 | 11.1 | 10.3 | #99 |
+| ✅ | **R1i** | Protocol page sections: collapsible, movable, one/two columns, saved per user | R1g, R3d | 0.5 | 0.1 | 5.9 | 6.5 | 12.9 | 13.4 | 7.0 | #61 |
+| ✅ | **R5c** | Inbox screen (sidebar, collapsible) | R5a, N04 | 0.5 | 0.1 | 3.6 | 4.2 | 5.7 | 6.2 | 2.1 | #62 |
+| ✅ | **R5d** | Register-from-email flow, keywords | R5c, R1a | 0.5 | 0.1 | 4.2 | 4.7 | 7.6 | 8.1 | 3.4 | #63 |
+| ✅ | **R5b** | winmail.dat (TNEF) | R5a | 1.1 | 0.2 | 3.1 | 4.2 | 7.0 | 8.1 | 3.9 | #64 |
+| ✅ | **R6a** | Users & roles screens | N04 | 0.5 | 0.1 | 3.6 | 4.2 | 7.6 | 8.1 | 3.9 | #65 |
+| ✅ | **R6b** | Folders + auto-assignment rules | N04, D02 | 0.5 | 0.1 | 3.6 | 4.2 | 7.2 | 7.8 | 3.6 | #66 |
+| ✅ | **R1d** | Apply auto-assignment on save | R1a, R6b | 0.3 | 0.1 | 4.2 | 4.5 | 7.8 | 8.1 | 3.6 | #67 |
+| ✅ | **R6c** | Settings, backups, archive screens | N04, R4b | 0.5 | 0.1 | 3.6 | 4.2 | 7.6 | 8.1 | 3.9 | #68 |
+| ✅ | **R7** | Printing & exports | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 7.6 | 8.1 | 3.4 | #69 |
+| ✅ | **F09** | Docker build: apt retries + 30 s time-outs; CI jobs with time limits | F03 | 0.3 | 0.1 | 0.5 | 0.9 | 12.8 | 13.1 | 12.2 | #99 |
 | ✅ | **R2e** | List pager above the list too; previous / next; any page from a list | R2 | 0.3 | 0.1 | 4.2 | 4.5 | 5.9 | 6.2 | 1.7 | #71 |
-| ✅ | **R6d** | Settings: every setting explained (ⓘ), numbering settings framed together, settings without effect hidden; retention per setting in the form too; number always given on save | R6c | 0.5 | 0.1 | 4.2 | 4.7 | 9.4 | 9.9 | 5.2 | #72 |
-| ✅ | **R2f** | Dates out of order with the numbers, or in the future: flagged in the list (⚠ + explanation) and warned in the form | R2e, R1b | 0.5 | 0.1 | 4.5 | 5.0 | 10.3 | 10.8 | 5.8 | #73 |
+| ✅ | **R6d** | Settings: every setting explained (ⓘ), numbering settings framed together, settings without effect hidden; retention per setting in the form too; number always given on save | R6c | 0.5 | 0.1 | 4.2 | 4.7 | 11.4 | 11.9 | 7.2 | #72 |
+| ✅ | **R2f** | Dates out of order with the numbers, or in the future: flagged in the list (⚠ + explanation) and warned in the form | R2e, R1b | 0.5 | 0.1 | 4.5 | 5.0 | 12.2 | 12.8 | 7.8 | #73 |
 | ✅ | **R2g** | List pager on every paged screen (search, trash, users, clean-up); past the last page → the last page | R2e | 0.3 | 0.1 | 4.5 | 4.8 | 6.2 | 6.6 | 1.7 | #74 |
-| ✅ | **R2h** | List: the row actions (copy, receipt) under a ⋮ menu | R2 | 0.3 | 0.1 | 4.2 | 4.5 | 9.2 | 9.5 | 5.0 | #75 |
-| ✅ | **R5e** | Inbox: the app's date field for the incoming date; keyword suggestions from the file names too, accents from earlier subjects | R5d, N04 | 0.3 | 0.1 | 4.7 | 5.0 | 11.1 | 11.5 | 6.4 | #76 |
-| ✅ | **D07** | Folder glossary: the owner's list (full descriptions) applied by command; merge Φ.43 → Φ.46 (protocols, files, rules) | R6b, D06 | 0.3 | 0.1 | 4.2 | 4.5 | 8.1 | 8.4 | 3.9 | #77 |
-| ✅ | **D08** | Folder codes without the dot (Φ12 = Φ.12): search and merge find every spelling the protocols use | D07, R3c | 0.3 | 0.1 | 5.3 | 5.6 | 8.4 | 8.8 | 3.2 | #87 |
+| ✅ | **R2h** | List: the row actions (copy, receipt) under a ⋮ menu | R2 | 0.3 | 0.1 | 4.2 | 4.5 | 11.2 | 11.5 | 7.0 | #75 |
+| ✅ | **R5e** | Inbox: the app's date field for the incoming date; keyword suggestions from the file names too, accents from earlier subjects | R5d, N04 | 0.3 | 0.1 | 4.7 | 5.0 | 13.1 | 13.4 | 8.4 | #76 |
+| ✅ | **D07** | Folder glossary: the owner's list (full descriptions) applied by command; merge Φ.43 → Φ.46 (protocols, files, rules) | R6b, D06 | 0.3 | 0.1 | 4.2 | 4.5 | 10.1 | 10.4 | 5.9 | #77 |
+| ✅ | **D08** | Folder codes without the dot (Φ12 = Φ.12): search and merge find every spelling the protocols use | D07, R3c | 0.3 | 0.1 | 5.3 | 5.6 | 10.4 | 10.7 | 5.1 | #87 |
 | ✅ | **R1j** 🔴 | Protocol form: one Αποθήκευση floating at the bottom right; no Νέο / Λίστα in the form; copy and receipt at the far right with icons; Λίστα in the top bar is a link | R1b, R3d | 0.3 | 0.1 | 5.6 | 5.9 | 5.6 | 5.9 | -0.0 | #78 |
 | ✅ | **R3e** 🔴 | Each user chooses their home page (all / προς Διεκπεραίωση / προς Ενημέρωση); the top bar's menu stays open from 768px | R1j, R3d | 0.3 | 0.1 | 5.9 | 6.2 | 5.9 | 6.2 | -0.0 | #79 |
-| ✅ | **R2i** | List: rows in alternating colours, fixed column widths, each row short (two lines, two files) with ▾ to show all | R2h, R3e | 0.3 | 0.1 | 6.2 | 6.6 | 9.5 | 9.9 | 3.3 | #80 |
-| ✅ | **R3f** | Search: whole words or numbers («=» before a value, εισ:=120, «Ολόκληρες λέξεις» switch), in the help too | R3a, R3b | 0.3 | 0.1 | 4.7 | 5.0 | 10.6 | 10.9 | 5.9 | #81 |
-| ✅ | **R1k** | Protocol page: a red dot on Αποθήκευση while changes are unsaved; leaving asks to save, listing what changed | R1j | 0.3 | 0.1 | 5.9 | 6.2 | 10.8 | 11.1 | 4.9 | #82 |
-| ✅ | **R2j** | List: assignments as pills, ✎ Διεκπεραίωση / 👁 Ενημέρωση (also the Λίστα menu and the search results) | R2i | 0.3 | 0.1 | 6.6 | 6.9 | 9.9 | 10.2 | 3.3 | #83 |
+| ✅ | **R2i** | List: rows in alternating colours, fixed column widths, each row short (two lines, two files) with ▾ to show all | R2h, R3e | 0.3 | 0.1 | 6.2 | 6.6 | 11.5 | 11.8 | 5.3 | #80 |
+| ✅ | **R3f** | Search: whole words or numbers («=» before a value, εισ:=120, «Ολόκληρες λέξεις» switch), in the help too | R3a, R3b | 0.3 | 0.1 | 4.7 | 5.0 | 12.6 | 12.9 | 7.9 | #81 |
+| ✅ | **R1k** | Protocol page: a red dot on Αποθήκευση while changes are unsaved; leaving asks to save, listing what changed | R1j | 0.3 | 0.1 | 5.9 | 6.2 | 12.8 | 13.1 | 6.9 | #82 |
+| ✅ | **R2j** | List: assignments as pills, ✎ Διεκπεραίωση / 👁 Ενημέρωση (also the Λίστα menu and the search results) | R2i | 0.3 | 0.1 | 6.6 | 6.9 | 11.8 | 12.2 | 5.3 | #83 |
 | ✅ | **R5f** 🔴 | Top bar: a red badge next to Εισερχόμενα with the number of e-mails waiting; one count for all users, checked every minute | R5c, R3e | 0.3 | 0.1 | 6.2 | 6.6 | 6.2 | 6.6 | -0.0 | #84 |
 | ✅ | **R5g** 🔴 | Inbox: the list pager above and below the e-mails, and the page in the list on the left | R5f, R2g | 0.3 | 0.1 | 6.6 | 6.9 | 6.6 | 6.9 | -0.0 | #85 |
-| ✅ | **R3g** | Top bar: Διαχείριση moved into the user menu, grouped (Εκτύπωση, Φάκελοι, Διαχειριστής | Προτιμήσεις) | R3e | 0.3 | 0.1 | 6.2 | 6.6 | 11.1 | 11.5 | 4.9 | #86 |
-| ✅ | **R2k** | List: every row two lines (sender only, number and dates in a tooltip; one pill and one file with +N) | R2i, R2j | 0.3 | 0.1 | 6.9 | 7.2 | 10.2 | 10.5 | 3.3 | #88 |
+| ✅ | **R3g** | Top bar: Διαχείριση moved into the user menu, grouped (Εκτύπωση, Φάκελοι, Διαχειριστής | Προτιμήσεις) | R3e | 0.3 | 0.1 | 6.2 | 6.6 | 13.1 | 13.4 | 6.9 | #86 |
+| ✅ | **R2k** | List: every row two lines (sender only, number and dates in a tooltip; one pill and one file with +N) | R2i, R2j | 0.3 | 0.1 | 6.9 | 7.2 | 12.2 | 12.5 | 5.3 | #88 |
 | ✅ | **R5h** 🔴 | Inbox: going to an e-mail from the list stays on it (folder list scrolled the page; late HTML frames moved it) | R5g | 0.3 | 0.1 | 6.9 | 7.2 | 6.9 | 7.2 | -0.0 | #89 |
 | ✅ | **R5i** 🔴 | Inbox: a long Προς / Κοιν. list folded (three + «και άλλοι N»); browser tests load only invented / approved e-mails | R5h | 0.3 | 0.1 | 7.2 | 7.5 | 7.2 | 7.5 | -0.0 | #90 |
 | ✅ | **R5j** 🔴 | Inbox: files above the buttons; the e-mail (Από, Προς, Θέμα, text, HTML) tinted apart | R5i | 0.3 | 0.1 | 7.5 | 7.9 | 7.5 | 7.9 | -0.0 | #91 |
 | ✅ | **R5k** 🔴 | Inbox: registering says so until done (notice, spinners, the yellow button too); one registration at a time | R5j | 0.3 | 0.1 | 7.9 | 8.2 | 7.9 | 8.2 | -0.0 | #92 |
-| ✅ | **L03** | Real copy: optional test mailbox (local-data/test-mailbox.env → «Δοκιμαστικός λογαριασμός» in Ρυθμίσεις; optional SMTP, mail only to TEST_MAIL_ONLY_TO) | L01 | 0.3 | 0.1 | 1.2 | 1.5 | 11.1 | 11.5 | 9.9 | #94 |
+| ✅ | **L03** | Real copy: optional test mailbox (local-data/test-mailbox.env → «Δοκιμαστικός λογαριασμός» in Ρυθμίσεις; optional SMTP, mail only to TEST_MAIL_ONLY_TO) | L01 | 0.3 | 0.1 | 1.2 | 1.5 | 13.1 | 13.4 | 11.9 | #94 |
 | ✅ | **R5m** 🔴 | Inbox: page at once + «Σύνδεση με τον διακομιστή…» with seconds; failure says slow / login / other + retry; one registration per e-mail across users | R5l | 0.5 | 0.1 | 8.5 | 9.1 | 8.5 | 9.1 | 0.0 | #95 |
 | ✅ | **R5n** 🔴 | Inbox: while the mail server is slow, show the e-mails of the last check from the cache (registering still needs the server) | R5m | 0.5 | 0.1 | 9.1 | 9.6 | 9.1 | 9.6 | 0.0 | #96 |
 | ✅ | **R5o** 🔴 | Inbox: no jump when Κείμενο / HTML opens; Εξερχόμενο fields (collapsed); section colours as in the protocol form; HTML tab icon; list positions + ✓ number; lavender headers | R5n | 0.5 | 0.1 | 9.6 | 10.2 | 9.6 | 10.2 | 0.0 | #97 |
-| ✅ | **R2l** | List: remove the «Αναζήτηση» button (the search field has its own) | R2k | 0.3 | 0.1 | 7.2 | 7.5 | 10.5 | 10.8 | 3.3 | #100 |
-| ✅ | **D09** | Folder glossary: aliases — the same folder under another code on the copy is updated and keeps its code (Φ32.β, Φ29Α, Φ33.β) | D07, D08 | 0.3 | 0.1 | 5.6 | 5.9 | 8.8 | 9.1 | 3.2 | #98 |
-| ✅ | **D10** | Real data: load copies the server's files by the database (local-data/server-files → storage/app, attachments:import) and applies the folder glossary | D09, L01, D03 | 0.5 | 0.1 | 5.9 | 6.5 | 9.1 | 9.6 | 3.2 | #102 |
-| ✅ | **D11** | attachments:import: server files that are not attachments counted apart; --list says why each other file has no row | D10 | 0.3 | 0.1 | 6.5 | 6.8 | 11.1 | 11.5 | 4.7 | #103 |
+| ✅ | **R2l** | List: remove the «Αναζήτηση» button (the search field has its own) | R2k | 0.3 | 0.1 | 7.2 | 7.5 | 12.5 | 12.8 | 5.3 | #100 |
+| ✅ | **D09** | Folder glossary: aliases — the same folder under another code on the copy is updated and keeps its code (Φ32.β, Φ29Α, Φ33.β) | D07, D08 | 0.3 | 0.1 | 5.6 | 5.9 | 10.7 | 11.1 | 5.1 | #98 |
+| ✅ | **D10** | Real data: load copies the server's files by the database (local-data/server-files → storage/app, attachments:import) and applies the folder glossary | D09, L01, D03 | 0.5 | 0.1 | 5.9 | 6.5 | 11.1 | 11.6 | 5.1 | #102 |
+| ✅ | **D11** | attachments:import: server files that are not attachments counted apart; --list says why each other file has no row | D10 | 0.3 | 0.1 | 6.5 | 6.8 | 13.1 | 13.4 | 6.7 | #103 |
 | ✅ | **R5l** 🔴 | Inbox: a registered / read e-mail folds; «Εμφάνιση email» opens it, «Επόμενο email» goes on | R5k | 0.3 | 0.1 | 8.2 | 8.5 | 8.2 | 8.5 | 0.0 | #93 |
-| ✅ | **R3h** | Direct links /protocol/N and /protocol/N/YYYY; one «Δεν υπάρχει» page; «Σύνδεσμος» pill | R1b | 0.3 | 0.1 | 4.2 | 4.5 | 11.1 | 11.5 | 7.0 | #105 |
-| ✅ | **R3i** | Search: πότε: σήμερα / χθες / εβδομάδα / N μέρες / μήνας; χρήστης: (who registered); quick buttons | R3f | 0.5 | 0.1 | 5.0 | 5.6 | 10.9 | 11.5 | 5.9 | #106 |
-| ✅ | **R4d** | Rename an attachment (shown name only; extension fixed) | R1c | 0.3 | 0.1 | 4.7 | 5.0 | 11.1 | 11.5 | 6.4 | #107 |
-| ✅ | **R4c** | Preview in the app: PDF, images, text; docx / xlsx converted in the browser | R4a | 0.5 | 0.1 | 2.3 | 2.8 | 9.4 | 9.9 | 7.1 | #108 |
-| ✅ | **R4e** | Stamp designer: editable template (emblem, lines, fields), live preview; owner's official stamp loaded locally | R6c | 0.5 | 0.1 | 4.2 | 4.7 | 9.4 | 9.9 | 5.2 | #109 |
-| ✅ | **R4f** | Stamp when viewing / printing (originals kept); «Με σφραγίδα» toggle; old stamped files never stamped twice | R4c, R4e | 0.5 | 0.1 | 4.7 | 5.3 | 9.9 | 10.5 | 5.2 | #110 |
-| ✅ | **R4g** | Old stamped PDFs: can the stamp be removed? (investigation, owner-run command only if safe) | R4f | 0.3 | 0.1 | 5.3 | 5.6 | 10.8 | 11.1 | 5.6 | #111 |
-| ✅ | **R4h** | Deleted protocols to the trash; restore with the original number if free, else a new one (original number in the notes); admins restore all, writers their own | R4b | 0.5 | 0.1 | 2.8 | 3.4 | 10.6 | 11.1 | 7.7 | #112 |
+| ✅ | **R3h** | Direct links /protocol/N and /protocol/N/YYYY; one «Δεν υπάρχει» page; «Σύνδεσμος» pill | R1b | 0.3 | 0.1 | 4.2 | 4.5 | 13.1 | 13.4 | 9.0 | #105 |
+| ✅ | **R3i** | Search: πότε: σήμερα / χθες / εβδομάδα / N μέρες / μήνας; χρήστης: (who registered); quick buttons | R3f | 0.5 | 0.1 | 5.0 | 5.6 | 12.9 | 13.4 | 7.8 | #106 |
+| ✅ | **R4d** | Rename an attachment (shown name only; extension fixed) | R1c | 0.3 | 0.1 | 4.7 | 5.0 | 13.1 | 13.4 | 8.4 | #107 |
+| ✅ | **R4c** | Preview in the app: PDF, images, text; docx / xlsx converted in the browser | R4a | 0.5 | 0.1 | 2.3 | 2.8 | 11.4 | 11.9 | 9.1 | #108 |
+| ✅ | **R4e** | Stamp designer: editable template (emblem, lines, fields), live preview; owner's official stamp loaded locally | R6c | 0.5 | 0.1 | 4.2 | 4.7 | 11.4 | 11.9 | 7.2 | #109 |
+| ✅ | **R4f** | Stamp when viewing / printing (originals kept); «Με σφραγίδα» toggle; old stamped files never stamped twice | R4c, R4e | 0.5 | 0.1 | 4.7 | 5.3 | 11.9 | 12.5 | 7.2 | #110 |
+| ✅ | **R4g** | Old stamped PDFs: can the stamp be removed? (investigation, owner-run command only if safe) | R4f | 0.3 | 0.1 | 5.3 | 5.6 | 12.8 | 13.1 | 7.5 | #111 |
+| ✅ | **R4h** | Deleted protocols to the trash; restore with the original number if free, else a new one (original number in the notes); admins restore all, writers their own | R4b | 0.5 | 0.1 | 2.8 | 3.4 | 12.6 | 13.1 | 9.7 | #112 |
 | ✅ | **R5p** 🔴 | Inbox: each e-mail in an envelope (2–3 versions, owner chooses) | R5o | 0.3 | 0.1 | 10.2 | 10.5 | 10.2 | 10.5 | 0.0 | #113 |
-| ✅ | **N05** | Notepad per user on every page: sections, to-dos, markdown, autosave | N04 | 0.5 | 0.1 | 3.6 | 4.2 | 10.9 | 11.5 | 7.3 | #114 |
-| ✅ | **R6e** | Log viewer for administrators (Console-like: levels, search, pages by day) | R6c | 0.5 | 0.1 | 4.2 | 4.7 | 10.6 | 11.1 | 6.4 | #115 |
-| ✅ | **F10** | Docker image: security updates from the main archive when security.ubuntu.com fails | F09 | 0.3 | 0.1 | 0.9 | 1.2 | 11.1 | 11.5 | 10.3 | #152 |
-| ✅ | **N06** | Symfony security updates (advisories of 2026-11-25: mailer, routing, http-kernel) | N01 | 0.3 | 0.1 | 2.0 | 2.3 | 11.1 | 11.5 | 9.2 | #147 |
-| ✅ | **R3j** | Narrow page: − / + / ↺ for its width, saved per user | R3d | 0.3 | 0.1 | 5.6 | 5.9 | 11.1 | 11.5 | 5.5 | #117 |
-| ✅ | **R4i** | Stamp: designer for administrators only; «Με σφραγίδα» for every user (the setting is only the default) | R4f | 0.3 | 0.1 | 5.3 | 5.6 | 10.5 | 10.8 | 5.2 | #118 |
+| ✅ | **N05** | Notepad per user on every page: sections, to-dos, markdown, autosave | N04 | 0.5 | 0.1 | 3.6 | 4.2 | 12.9 | 13.4 | 9.3 | #114 |
+| ✅ | **R6e** | Log viewer for administrators (Console-like: levels, search, pages by day) | R6c | 0.5 | 0.1 | 4.2 | 4.7 | 12.6 | 13.1 | 8.4 | #115 |
+| ✅ | **F10** | Docker image: security updates from the main archive when security.ubuntu.com fails | F09 | 0.3 | 0.1 | 0.9 | 1.2 | 13.1 | 13.4 | 12.2 | #152 |
+| ✅ | **N06** | Symfony security updates (advisories of 2026-11-25: mailer, routing, http-kernel) | N01 | 0.3 | 0.1 | 2.0 | 2.3 | 13.1 | 13.4 | 11.2 | #147 |
+| ✅ | **R3j** | Narrow page: − / + / ↺ for its width, saved per user | R3d | 0.3 | 0.1 | 5.6 | 5.9 | 13.1 | 13.4 | 7.5 | #117 |
+| ✅ | **R4i** | Stamp: designer for administrators only; «Με σφραγίδα» for every user (the setting is only the default) | R4f | 0.3 | 0.1 | 5.3 | 5.6 | 12.5 | 12.8 | 7.2 | #118 |
 | ✅ | **R5q** 🔴 | Inbox look per user (user menu), with «Καμία» (the thin line); the setting only the default | R5p | 0.3 | 0.1 | 10.5 | 10.8 | 10.5 | 10.8 | 0.0 | #119 |
-| ✅ | **R2m** | List: «Λίστα Πρωτοκόλλων», no Νέο / Ανανέωση on the page (↻ next to Λίστα), ↑ back to the top; top bar always in view (test) | R2l | 0.3 | 0.1 | 7.5 | 7.9 | 10.8 | 11.1 | 3.3 | #120 |
-| ✅ | **R4j** | A type without preview: grey 👁, not clickable, left out of ‹ › | R4c | 0.3 | 0.1 | 2.8 | 3.2 | 11.1 | 11.5 | 8.3 | #121 |
-| ✅ | **R5r** | Inbox: a refused Καταχώριση is brought into view (field focused, reason above the buttons); no «Καταχωρίζεται…» for a quick refusal | R5k | 0.3 | 0.1 | 8.2 | 8.5 | 11.1 | 11.5 | 2.9 | #122 |
-| ✅ | **R5s** | Inbox: a folder for every e-mail (with or without attachments); setting «Ο Φάκελος χρειάζεται για κάθε e-mail» removed | R5c | 0.3 | 0.1 | 4.2 | 4.5 | 11.1 | 11.5 | 7.0 | #123 |
-| ✅ | **R4k** | Stamp: the number and date lines on opaque white (nothing under the stamp hides them) | R4e | 0.3 | 0.1 | 4.7 | 5.0 | 11.1 | 11.5 | 6.4 | #124 |
-| ✅ | **R5t** | Inbox: no «Με σφραγίδα» before registering; the registered protocol's files listed with 👁 and the stamp switch | R4f, R4i | 0.3 | 0.1 | 5.6 | 5.9 | 10.8 | 11.1 | 5.2 | #125 |
-| ✅ | **R2n** | List: a protocol without a folder flagged (⚠ Χωρίς, tinted row), as a wrong date | R2f | 0.3 | 0.1 | 5.0 | 5.4 | 10.8 | 11.1 | 5.8 | #126 |
-| ✅ | **R5u** | User menu: «Εμφάνιση των e-mail» only on the inbox page | R5q | 0.3 | 0.1 | 10.8 | 11.1 | 11.1 | 11.5 | 0.3 | #127 |
-| ✅ | **R6f** | Ρυθμίσεις as GitHub's settings: a menu of sections under headings, one section at a time, saved on its own | R6d | 0.5 | 0.1 | 4.7 | 5.3 | 9.9 | 10.5 | 5.2 | #128 |
-| ✅ | **R6g** | Φάκελοι και διατήρηση: sort by Κωδικός / Πρωτ.; a folder's code shows its protocols | R6b | 0.3 | 0.1 | 4.2 | 4.5 | 11.1 | 11.5 | 7.0 | #129 |
-| ✅ | **R6h** | Fix: a folder stored without the dot (Φ12) and in use could not be saved («the code does not change») | R6b, D08 | 0.3 | 0.1 | 5.6 | 5.9 | 11.1 | 11.5 | 5.5 | #130 |
-| ✅ | **R6i** | A folder's automatic assignment applied to its existing protocols (chosen each time: open / all / this year; no e-mails) | R1d, R6b | 0.3 | 0.1 | 4.5 | 4.8 | 11.1 | 11.5 | 6.6 | #131 |
-| ✅ | **R1l** | Protocol form: a refused Αποθήκευση brings the field with the error into view (focused) | R1j | 0.3 | 0.1 | 5.9 | 6.2 | 11.1 | 11.5 | 5.2 | #132 |
-| ✅ | **R1m** | Form: an attachment that is only an ΑΔΑ shows an ΑΔΑ pill and its code on the left (no «Μόνο ΑΔΑ») | R1c | 0.3 | 0.1 | 4.7 | 5.0 | 10.8 | 11.1 | 6.1 | #133 |
-| ✅ | **R1n** | Fix: saving a new protocol asked «leave page?» (the unsaved-changes guard woke during the save) | R1k | 0.3 | 0.1 | 6.2 | 6.6 | 11.1 | 11.5 | 4.9 | #134 |
-| ✅ | **R4l** | Deleted protocol: the notice only says «… μεταφέρθηκε στον κάδο.», «κάδο» a link to the trash | R4h | 0.3 | 0.1 | 3.4 | 3.7 | 11.1 | 11.5 | 7.7 | #135 |
-| ✅ | **R2o** | List: the no-folder flag says «Χωρίς φάκελο» in full | R2n | 0.3 | 0.1 | 5.4 | 5.7 | 11.1 | 11.5 | 5.8 | #136 |
-| ✅ | **R2p** | List: an attachment that is only an ΑΔΑ shows a pill «ΑΔΑ» and its code as the link | R1m | 0.3 | 0.1 | 5.0 | 5.4 | 11.1 | 11.5 | 6.1 | #137 |
-| ✅ | **R6j** | Log viewer: a «Σήμερα» button next to the day | R6e | 0.3 | 0.1 | 4.7 | 5.0 | 11.1 | 11.5 | 6.4 | #138 |
-| ✅ | **R6k** | Log viewer: «Εξαγωγή» of the day's entries as shown; personal data masked by default | R6e | 0.3 | 0.1 | 4.7 | 5.0 | 11.1 | 11.5 | 6.4 | #139 |
-| ✅ | **R2q** | List: the Από / Προς tooltip one line per part (sender, number, date) | R2k | 0.3 | 0.1 | 7.2 | 7.5 | 11.1 | 11.5 | 3.9 | #140 |
-| ✅ | **R2r** | List: the e-mail's own file after the attachments, shown by its date and time (setting to put it first) | R2k | 0.3 | 0.1 | 7.2 | 7.5 | 11.1 | 11.5 | 3.9 | #141 |
-| ✅ | **R6l** | «Σχετικοί αριθμοί και στα δύο πρωτόκολλα» applied to existing protocols; docs/RELATED-NUMBERS.md | R6c | 0.3 | 0.1 | 4.2 | 4.5 | 11.1 | 11.5 | 7.0 | #142 |
-| ✅ | **R3k** | No «Νέο» for readers (top bar, search page, old menu) | R3d | 0.3 | 0.1 | 5.6 | 5.9 | 11.1 | 11.5 | 5.5 | #143 |
-| ✅ | **R1o** | Protocol form: the time left to change it in days, hours and minutes | R1b | 0.3 | 0.1 | 4.2 | 4.5 | 11.1 | 11.5 | 7.0 | #144 |
+| ✅ | **R2m** | List: «Λίστα Πρωτοκόλλων», no Νέο / Ανανέωση on the page (↻ next to Λίστα), ↑ back to the top; top bar always in view (test) | R2l | 0.3 | 0.1 | 7.5 | 7.9 | 12.8 | 13.1 | 5.3 | #120 |
+| ✅ | **R4j** | A type without preview: grey 👁, not clickable, left out of ‹ › | R4c | 0.3 | 0.1 | 2.8 | 3.2 | 13.1 | 13.4 | 10.3 | #121 |
+| ✅ | **R5r** | Inbox: a refused Καταχώριση is brought into view (field focused, reason above the buttons); no «Καταχωρίζεται…» for a quick refusal | R5k | 0.3 | 0.1 | 8.2 | 8.5 | 13.1 | 13.4 | 4.9 | #122 |
+| ✅ | **R5s** | Inbox: a folder for every e-mail (with or without attachments); setting «Ο Φάκελος χρειάζεται για κάθε e-mail» removed | R5c | 0.3 | 0.1 | 4.2 | 4.5 | 13.1 | 13.4 | 9.0 | #123 |
+| ✅ | **R4k** | Stamp: the number and date lines on opaque white (nothing under the stamp hides them) | R4e | 0.3 | 0.1 | 4.7 | 5.0 | 13.1 | 13.4 | 8.4 | #124 |
+| ✅ | **R5t** | Inbox: no «Με σφραγίδα» before registering; the registered protocol's files listed with 👁 and the stamp switch | R4f, R4i | 0.3 | 0.1 | 5.6 | 5.9 | 12.8 | 13.1 | 7.2 | #125 |
+| ✅ | **R2n** | List: a protocol without a folder flagged (⚠ Χωρίς, tinted row), as a wrong date | R2f | 0.3 | 0.1 | 5.0 | 5.4 | 12.8 | 13.1 | 7.8 | #126 |
+| ✅ | **R5u** | User menu: «Εμφάνιση των e-mail» only on the inbox page | R5q | 0.3 | 0.1 | 10.8 | 11.1 | 13.1 | 13.4 | 2.3 | #127 |
+| ✅ | **R6f** | Ρυθμίσεις as GitHub's settings: a menu of sections under headings, one section at a time, saved on its own | R6d | 0.5 | 0.1 | 4.7 | 5.3 | 11.9 | 12.5 | 7.2 | #128 |
+| ✅ | **R6g** | Φάκελοι και διατήρηση: sort by Κωδικός / Πρωτ.; a folder's code shows its protocols | R6b | 0.3 | 0.1 | 4.2 | 4.5 | 13.1 | 13.4 | 9.0 | #129 |
+| ✅ | **R6h** | Fix: a folder stored without the dot (Φ12) and in use could not be saved («the code does not change») | R6b, D08 | 0.3 | 0.1 | 5.6 | 5.9 | 13.1 | 13.4 | 7.5 | #130 |
+| ✅ | **R6i** | A folder's automatic assignment applied to its existing protocols (chosen each time: open / all / this year; no e-mails) | R1d, R6b | 0.3 | 0.1 | 4.5 | 4.8 | 13.1 | 13.4 | 8.6 | #131 |
+| ✅ | **R1l** | Protocol form: a refused Αποθήκευση brings the field with the error into view (focused) | R1j | 0.3 | 0.1 | 5.9 | 6.2 | 13.1 | 13.4 | 7.2 | #132 |
+| ✅ | **R1m** | Form: an attachment that is only an ΑΔΑ shows an ΑΔΑ pill and its code on the left (no «Μόνο ΑΔΑ») | R1c | 0.3 | 0.1 | 4.7 | 5.0 | 12.8 | 13.1 | 8.1 | #133 |
+| ✅ | **R1n** | Fix: saving a new protocol asked «leave page?» (the unsaved-changes guard woke during the save) | R1k | 0.3 | 0.1 | 6.2 | 6.6 | 13.1 | 13.4 | 6.9 | #134 |
+| ✅ | **R4l** | Deleted protocol: the notice only says «… μεταφέρθηκε στον κάδο.», «κάδο» a link to the trash | R4h | 0.3 | 0.1 | 3.4 | 3.7 | 13.1 | 13.4 | 9.7 | #135 |
+| ✅ | **R2o** | List: the no-folder flag says «Χωρίς φάκελο» in full | R2n | 0.3 | 0.1 | 5.4 | 5.7 | 13.1 | 13.4 | 7.8 | #136 |
+| ✅ | **R2p** | List: an attachment that is only an ΑΔΑ shows a pill «ΑΔΑ» and its code as the link | R1m | 0.3 | 0.1 | 5.0 | 5.4 | 13.1 | 13.4 | 8.1 | #137 |
+| ✅ | **R6j** | Log viewer: a «Σήμερα» button next to the day | R6e | 0.3 | 0.1 | 4.7 | 5.0 | 13.1 | 13.4 | 8.4 | #138 |
+| ✅ | **R6k** | Log viewer: «Εξαγωγή» of the day's entries as shown; personal data masked by default | R6e | 0.3 | 0.1 | 4.7 | 5.0 | 13.1 | 13.4 | 8.4 | #139 |
+| ✅ | **R2q** | List: the Από / Προς tooltip one line per part (sender, number, date) | R2k | 0.3 | 0.1 | 7.2 | 7.5 | 13.1 | 13.4 | 5.9 | #140 |
+| ✅ | **R2r** | List: the e-mail's own file after the attachments, shown by its date and time (setting to put it first) | R2k | 0.3 | 0.1 | 7.2 | 7.5 | 13.1 | 13.4 | 5.9 | #141 |
+| ✅ | **R6l** | «Σχετικοί αριθμοί και στα δύο πρωτόκολλα» applied to existing protocols; docs/RELATED-NUMBERS.md | R6c | 0.3 | 0.1 | 4.2 | 4.5 | 13.1 | 13.4 | 9.0 | #142 |
+| ✅ | **R3k** | No «Νέο» for readers (top bar, search page, old menu) | R3d | 0.3 | 0.1 | 5.6 | 5.9 | 13.1 | 13.4 | 7.5 | #143 |
+| ✅ | **R1o** | Protocol form: the time left to change it in days, hours and minutes | R1b | 0.3 | 0.1 | 4.2 | 4.5 | 13.1 | 13.4 | 9.0 | #144 |
 | ✅ | **R5v** | Inbox: the range only at the pager; «παλαιότερα πρώτα ↑ / νεότερα πρώτα ↓» swapped by each user | R5g | 0.3 | 0.1 | 6.9 | 7.2 | 10.2 | 10.5 | 3.3 | #145 |
-| ✅ | **R2s** | Printed protocol book laid out for paper (sheet on screen, page numbers, cleaner table) | R7 | 0.3 | 0.1 | 4.7 | 5.0 | 10.8 | 11.1 | 6.1 | #146 |
-| ✅ | **R4m** | Old server never stamped: the migration marks no file when putStamp is off; stamp:old --none-stamped | R4g | 0.3 | 0.1 | 5.6 | 5.9 | 11.1 | 11.5 | 5.5 | #149 |
-| ✅ | **R5w** | Inbox: the round ↑ «back to the top» of the list | R2m | 0.3 | 0.1 | 7.9 | 8.2 | 11.1 | 11.5 | 3.3 | #150 |
-| ✅ | **V01** | Versions report: original / current / newest, flagged (docs/reports/VERSIONS.md) | — | 0.3 | 0.1 | 0.0 | 0.3 | 9.0 | 9.3 | 9.0 | #148 |
-| ✅ | **V01b** | Versions report: a description of each component (tooltips + list) and the forecast for after Batch 10 | V01 | 0.3 | 0.1 | 0.3 | 0.6 | 11.1 | 11.5 | 10.8 | #164 |
-| ✅ | **R4n** | Stamp place per file: top left / centre / right from the preview, for every user | R4f | 0.3 | 0.1 | 5.3 | 5.6 | 10.8 | 11.1 | 5.6 | #151 |
-| ✅ | **R4o** | The stamp on JPG and PNG pictures (as an A4 page; EXIF orientation; per-file place) | R4n | 0.3 | 0.1 | 5.6 | 5.9 | 11.1 | 11.5 | 5.5 | #153 |
-| ✅ | **R4p** | The stamp see-through or opaque per file (chosen in the preview, for every user) | R4n | 0.3 | 0.1 | 5.6 | 5.9 | 11.1 | 11.5 | 5.5 | #156 |
-| ✅ | **R5y** | Inbox: one spinner while registering; a registered e-mail tinted and bordered green, a read one grey; the page follows it | R5x | 0.3 | 0.1 | 11.1 | 11.5 | 11.1 | 11.5 | 0.0 | #157 |
-| ✅ | **R4q** | Preview of e-mail files (.eml); 👁 next to each file in the protocol list | R4c | 0.3 | 0.1 | 2.8 | 3.2 | 10.8 | 11.1 | 8.0 | #158 |
-| ✅ | **R2t** | The list's head (title, gaps notice, filters, pager) stays under the top bar | R2e | 0.3 | 0.1 | 4.5 | 4.8 | 10.8 | 11.1 | 6.3 | #159 |
-| ✅ | **R2u** | List: a file's 👁 before its name, its size after it (dimmed); filter tooltips; the fixed head blends with the page | R2t, R4q | 0.3 | 0.1 | 4.8 | 5.1 | 11.1 | 11.5 | 6.3 | #161 |
-| ✅ | **R1q** | Protocol form: ◀ ▶ in the title line; copy / receipt / delete stacked at the right; no «Σύνδεσμος»; TAB from field to field; new files marked «ΝΕΟ» | R1j | 0.3 | 0.1 | 5.9 | 6.2 | 11.1 | 11.5 | 5.2 | #160 |
-| ✅ | **R2v** | The receipt restyled for paper, as the protocol book | R2s | 0.3 | 0.1 | 5.0 | 5.4 | 11.1 | 11.5 | 6.1 | #163 |
-| ✅ | **R1p** | Protocol form: keywords offered from the subject (on leaving Θέμα) and the files' names | R5d | 0.3 | 0.1 | 4.7 | 5.0 | 11.1 | 11.5 | 6.4 | #154 |
-| ✅ | **R5x** | Inbox: a registered e-mail's envelope gets a green stripe on the left | R5q | 0.3 | 0.1 | 10.8 | 11.1 | 10.8 | 11.1 | 0.0 | #155 |
-| ✅ | **R6m** | Ρυθμίσεις as the owner planned them (settings planner): new grouping and texts; mysqldump path and print limit to .env | R6f | 0.3 | 0.1 | 5.3 | 5.6 | 10.5 | 10.8 | 5.2 | #162 |
-| ✅ | **A01** | Integrity-check engine + page | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 6.1 | 6.6 | 1.9 | #168 |
-| ✅ | **A03** | Rule: dates going backwards | A01 | 0.3 | 0.1 | 4.7 | 5.0 | 11.1 | 11.5 | 6.4 | #170 |
-| ✅ | **A04** | Rule: εκκρεμότητα | A01 | 0.3 | 0.1 | 4.7 | 5.0 | 11.1 | 11.5 | 6.4 | #171 |
-| ✅ | **A05** | Rule: (partial) duplicates | A01, D03 | 0.5 | 0.1 | 4.7 | 5.3 | 10.9 | 11.5 | 6.2 | #172 |
-| ✅ | **A06** | Rule: missing attachment | A01 | 0.3 | 0.1 | 4.7 | 5.0 | 6.6 | 6.9 | 1.9 | #173 |
-| ✅ | **X01** | Audit log — recording | N02 | 0.5 | 0.1 | 2.5 | 3.1 | 10.4 | 10.9 | 7.8 | #174 |
-| ✅ | **X02** | Audit log — viewing | X01 | 0.5 | 0.1 | 3.1 | 3.6 | 10.9 | 11.5 | 7.8 | #175 |
-| ✅ | **Z01a** | Legacy: remove what nothing uses (files, routes, methods) | R1c, R1d, R2, R3c, R4b, R5b, R5d, R6a, R6c, R7 | 0.3 | 0.1 | 5.3 | 5.6 | 6.1 | 6.5 | 0.9 | #176 |
-| ✅ | **Z01b** | Legacy: sign-in pages rebuilt, old layout and libraries removed | Z01a | 0.5 | 0.1 | 5.6 | 6.1 | 6.5 | 7.0 | 0.9 | #177 |
-| ✅ | **Z01c** | Legacy: tests off the old form post, its routes removed | Z01b | 0.5 | 0.1 | 6.1 | 6.7 | 7.0 | 7.6 | 0.9 | #178 |
-| ✅ | **Z01d** | Legacy: real dates (LegacyYmdDate cast removed) | Z01c | 0.5 | 0.1 | 6.7 | 7.2 | 7.6 | 8.1 | 0.9 | #179 |
-| ✅ | **Z01** | Remove legacy code (Z01a–Z01d) | Z01d | 0.3 | 0.1 | 7.2 | 7.6 | 8.1 | 8.4 | 0.9 | #179 |
-| ✅ | **Z02** | Auth hardening, security headers | Z01 | 0.3 | 0.1 | 7.6 | 7.9 | 8.4 | 8.8 | 0.9 | #180 |
-| ✅ | **Z03** | Final security review | Z02 | 0.5 | 0.1 | 7.9 | 8.4 | 8.8 | 9.3 | 0.9 | #181 |
-| ✅ | **R2w** | List: one band for missing numbers and the checks | A06 | 0.3 | 0.1 | 5.0 | 5.4 | 11.1 | 11.5 | 6.1 | #185 |
-| ✅ | **P01** | Deployment guide: XAMPP → Docker on the same PC | V02 | 0.3 | 0.1 | 8.8 | 9.1 | 9.6 | 9.9 | 0.9 | #183 |
-| ✅ | **Z04** | Manual: user, administrator, sysops (English; Greek later) | P01 | 0.5 | 0.1 | 9.1 | 9.6 | 9.9 | 10.5 | 0.9 | #186 |
-| ✅ | **K01** | Knowledge base for agents: docs/agent/, five feature guides, HANDOFF split from the task log | Z04 | 0.3 | 0.1 | 9.6 | 10.0 | 10.5 | 10.8 | 0.9 | #187 |
-| ✅ | **Z05** | The .env values LOG_LEVEL and CACHE_STORE read by the application | K01 | 0.3 | 0.1 | 10.0 | 10.3 | 10.8 | 11.1 | 0.9 | #189 |
-| ✅ | **Z06** | Access checks: Livewire endpoints and view routes in the route test, components refuse by themselves, the print page checks the list limit | Z05 | 0.3 | 0.1 | 10.3 | 10.6 | 11.1 | 11.5 | 0.9 | #190 |
-| ✅ | **V02** | Versions report updated with the release versions | Z03, V01 | 0.3 | 0.1 | 8.4 | 8.8 | 9.3 | 9.6 | 0.9 | #182 |
-| ✅ | **A07** | Checks: a table per protocol (tooltips, sorting, a new window) | A06 | 0.3 | 0.1 | 5.0 | 5.4 | 6.9 | 7.3 | 1.9 | #191 |
-| ✅ | **A08** | Checks table: a missing number is a row (Καταχώριση με το N); columns tinted, rows striped | A07 | 0.3 | 0.1 | 5.4 | 5.7 | 7.3 | 7.6 | 1.9 | #192 |
-| ✅ | **A09** | Checks: «Χωρίς φάκελο», a table column for every check, collapsible boxes, 10 ημέρες, a spinner | A08 | 0.3 | 0.1 | 5.7 | 6.0 | 7.6 | 7.9 | 1.9 | #193 |
-| ✅ | **A10** | Checks: Εκκρεμότητες only by the word in the subject (no folder: «Χωρίς φάκελο») | A09 | 0.3 | 0.1 | 6.0 | 6.3 | 7.9 | 8.2 | 1.9 | #194 |
+| ✅ | **R2s** | Printed protocol book laid out for paper (sheet on screen, page numbers, cleaner table) | R7 | 0.3 | 0.1 | 4.7 | 5.0 | 12.8 | 13.1 | 8.1 | #146 |
+| ✅ | **R4m** | Old server never stamped: the migration marks no file when putStamp is off; stamp:old --none-stamped | R4g | 0.3 | 0.1 | 5.6 | 5.9 | 13.1 | 13.4 | 7.5 | #149 |
+| ✅ | **R5w** | Inbox: the round ↑ «back to the top» of the list | R2m | 0.3 | 0.1 | 7.9 | 8.2 | 13.1 | 13.4 | 5.2 | #150 |
+| ✅ | **V01** | Versions report: original / current / newest, flagged (docs/reports/VERSIONS.md) | — | 0.3 | 0.1 | 0.0 | 0.3 | 11.0 | 11.3 | 11.0 | #148 |
+| ✅ | **V01b** | Versions report: a description of each component (tooltips + list) and the forecast for after Batch 10 | V01 | 0.3 | 0.1 | 0.3 | 0.6 | 13.1 | 13.4 | 12.8 | #164 |
+| ✅ | **R4n** | Stamp place per file: top left / centre / right from the preview, for every user | R4f | 0.3 | 0.1 | 5.3 | 5.6 | 12.8 | 13.1 | 7.5 | #151 |
+| ✅ | **R4o** | The stamp on JPG and PNG pictures (as an A4 page; EXIF orientation; per-file place) | R4n | 0.3 | 0.1 | 5.6 | 5.9 | 13.1 | 13.4 | 7.5 | #153 |
+| ✅ | **R4p** | The stamp see-through or opaque per file (chosen in the preview, for every user) | R4n | 0.3 | 0.1 | 5.6 | 5.9 | 13.1 | 13.4 | 7.5 | #156 |
+| ✅ | **R5y** | Inbox: one spinner while registering; a registered e-mail tinted and bordered green, a read one grey; the page follows it | R5x | 0.3 | 0.1 | 11.1 | 11.5 | 13.1 | 13.4 | 2.0 | #157 |
+| ✅ | **R4q** | Preview of e-mail files (.eml); 👁 next to each file in the protocol list | R4c | 0.3 | 0.1 | 2.8 | 3.2 | 12.8 | 13.1 | 10.0 | #158 |
+| ✅ | **R2t** | The list's head (title, gaps notice, filters, pager) stays under the top bar | R2e | 0.3 | 0.1 | 4.5 | 4.8 | 12.8 | 13.1 | 8.3 | #159 |
+| ✅ | **R2u** | List: a file's 👁 before its name, its size after it (dimmed); filter tooltips; the fixed head blends with the page | R2t, R4q | 0.3 | 0.1 | 4.8 | 5.1 | 13.1 | 13.4 | 8.3 | #161 |
+| ✅ | **R1q** | Protocol form: ◀ ▶ in the title line; copy / receipt / delete stacked at the right; no «Σύνδεσμος»; TAB from field to field; new files marked «ΝΕΟ» | R1j | 0.3 | 0.1 | 5.9 | 6.2 | 13.1 | 13.4 | 7.2 | #160 |
+| ✅ | **R2v** | The receipt restyled for paper, as the protocol book | R2s | 0.3 | 0.1 | 5.0 | 5.4 | 13.1 | 13.4 | 8.1 | #163 |
+| ✅ | **R1p** | Protocol form: keywords offered from the subject (on leaving Θέμα) and the files' names | R5d | 0.3 | 0.1 | 4.7 | 5.0 | 13.1 | 13.4 | 8.4 | #154 |
+| ✅ | **R5x** | Inbox: a registered e-mail's envelope gets a green stripe on the left | R5q | 0.3 | 0.1 | 10.8 | 11.1 | 12.8 | 13.1 | 2.0 | #155 |
+| ✅ | **R6m** | Ρυθμίσεις as the owner planned them (settings planner): new grouping and texts; mysqldump path and print limit to .env | R6f | 0.3 | 0.1 | 5.3 | 5.6 | 12.5 | 12.8 | 7.2 | #162 |
+| ✅ | **A01** | Integrity-check engine + page | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 6.3 | 6.8 | 2.1 | #168 |
+| ✅ | **A03** | Rule: dates going backwards | A01 | 0.3 | 0.1 | 4.7 | 5.0 | 13.1 | 13.4 | 8.4 | #170 |
+| ✅ | **A04** | Rule: εκκρεμότητα | A01 | 0.3 | 0.1 | 4.7 | 5.0 | 13.1 | 13.4 | 8.4 | #171 |
+| ✅ | **A05** | Rule: (partial) duplicates | A01, D03 | 0.5 | 0.1 | 4.7 | 5.3 | 12.9 | 13.4 | 8.2 | #172 |
+| ✅ | **A06** | Rule: missing attachment | A01 | 0.3 | 0.1 | 4.7 | 5.0 | 6.8 | 7.1 | 2.1 | #173 |
+| ✅ | **X01** | Audit log — recording | N02 | 0.5 | 0.1 | 2.5 | 3.1 | 12.3 | 12.9 | 9.8 | #174 |
+| ✅ | **X02** | Audit log — viewing | X01 | 0.5 | 0.1 | 3.1 | 3.6 | 12.9 | 13.4 | 9.8 | #175 |
+| ✅ | **Z01a** | Legacy: remove what nothing uses (files, routes, methods) | R1c, R1d, R2, R3c, R4b, R5b, R5d, R6a, R6c, R7 | 0.3 | 0.1 | 5.3 | 5.6 | 8.1 | 8.4 | 2.8 | #176 |
+| ✅ | **Z01b** | Legacy: sign-in pages rebuilt, old layout and libraries removed | Z01a | 0.5 | 0.1 | 5.6 | 6.1 | 8.4 | 9.0 | 2.8 | #177 |
+| ✅ | **Z01c** | Legacy: tests off the old form post, its routes removed | Z01b | 0.5 | 0.1 | 6.1 | 6.7 | 9.0 | 9.5 | 2.8 | #178 |
+| ✅ | **Z01d** | Legacy: real dates (LegacyYmdDate cast removed) | Z01c | 0.5 | 0.1 | 6.7 | 7.2 | 9.5 | 10.1 | 2.8 | #179 |
+| ✅ | **Z01** | Remove legacy code (Z01a–Z01d) | Z01d | 0.3 | 0.1 | 7.2 | 7.6 | 10.1 | 10.4 | 2.8 | #179 |
+| ✅ | **Z02** | Auth hardening, security headers | Z01 | 0.3 | 0.1 | 7.6 | 7.9 | 10.4 | 10.7 | 2.8 | #180 |
+| ✅ | **Z03** | Final security review | Z02 | 0.5 | 0.1 | 7.9 | 8.4 | 10.7 | 11.3 | 2.8 | #181 |
+| ✅ | **R2w** | List: one band for missing numbers and the checks | A06 | 0.3 | 0.1 | 5.0 | 5.4 | 13.1 | 13.4 | 8.1 | #185 |
+| ✅ | **P01** | Deployment guide: XAMPP → Docker on the same PC | V02 | 0.3 | 0.1 | 8.8 | 9.1 | 11.6 | 11.9 | 2.8 | #183 |
+| ✅ | **Z04** | Manual: user, administrator, sysops (English; Greek later) | P01 | 0.5 | 0.1 | 9.1 | 9.6 | 11.9 | 12.5 | 2.8 | #186 |
+| ✅ | **K01** | Knowledge base for agents: docs/agent/, five feature guides, HANDOFF split from the task log | Z04 | 0.3 | 0.1 | 9.6 | 10.0 | 12.5 | 12.8 | 2.8 | #187 |
+| ✅ | **Z05** | The .env values LOG_LEVEL and CACHE_STORE read by the application | K01 | 0.3 | 0.1 | 10.0 | 10.3 | 12.8 | 13.1 | 2.8 | #189 |
+| ✅ | **Z06** | Access checks: Livewire endpoints and view routes in the route test, components refuse by themselves, the print page checks the list limit | Z05 | 0.3 | 0.1 | 10.3 | 10.6 | 13.1 | 13.4 | 2.8 | #190 |
+| ✅ | **V02** | Versions report updated with the release versions | Z03, V01 | 0.3 | 0.1 | 8.4 | 8.8 | 11.3 | 11.6 | 2.8 | #182 |
+| ✅ | **A07** | Checks: a table per protocol (tooltips, sorting, a new window) | A06 | 0.3 | 0.1 | 5.0 | 5.4 | 7.1 | 7.5 | 2.1 | #191 |
+| ✅ | **A08** | Checks table: a missing number is a row (Καταχώριση με το N); columns tinted, rows striped | A07 | 0.3 | 0.1 | 5.4 | 5.7 | 7.5 | 7.8 | 2.1 | #192 |
+| ✅ | **A09** | Checks: «Χωρίς φάκελο», a table column for every check, collapsible boxes, 10 ημέρες, a spinner | A08 | 0.3 | 0.1 | 5.7 | 6.0 | 7.8 | 8.1 | 2.1 | #193 |
+| ✅ | **A10** | Checks: Εκκρεμότητες only by the word in the subject (no folder: «Χωρίς φάκελο») | A09 | 0.3 | 0.1 | 6.0 | 6.3 | 8.1 | 8.4 | 2.1 | #194 |
 | ✅ | **R3l** | User menu reorganised (Φάκελοι και αρχεία, Κάδος there for all); preferences under ⚙ of each page, with tooltips | A10 | 0.3 | 0.1 | 6.3 | 6.7 | 10.2 | 10.5 | 3.8 | #196 |
-| ✅ | **R6n** | Ρυθμίσεις: sections Λογότυπο και banner and Έντυπη σφραγίδα, the suggestions page under its settings; out of the user menu | R6m, W03, FS04 | 0.3 | 0.1 | 8.3 | 8.6 | 10.8 | 11.1 | 2.5 | #226 |
-| ✅ | **Z07** | e2e: the section drag test waits for the reset and drags again only a drop that did not land | FS01 | 0.3 | 0.1 | 6.7 | 7.0 | 8.6 | 8.9 | 1.9 | #197 |
-| ✅ | **Z08** | Test: the gap rows' order found by the number, not inside a December date | Z07 | 0.3 | 0.1 | 7.0 | 7.3 | 8.9 | 9.2 | 1.9 | #200 |
-| ✅ | **Z09** | CI: the macOS dev.sh check optional (owner) | Z08 | 0.3 | 0.1 | 7.3 | 7.7 | 9.2 | 9.5 | 1.9 | #201 |
-| ✅ | **Z10** | Manual: writers save an e-mail by dragging it from their mail program onto a new protocol (owner) | Z09 | 0.3 | 0.1 | 7.7 | 8.0 | 9.5 | 9.9 | 1.9 | #215 |
-| ✅ | **Z11** | OWNER-TODO: missing owner items (upgrades, sch.gr folders, suggestions review, step 142); knowledge base reassessed | Z10 | 0.3 | 0.1 | 8.0 | 8.3 | 9.9 | 10.2 | 1.9 | #217 |
-| ✅ | **Z12** | The close-task skill (.claude/skills): documents, PR, CI, review, merge as one checklist | Z11 | 0.3 | 0.1 | 8.3 | 8.6 | 10.2 | 10.5 | 1.9 | #218 |
-| ✅ | **Z13** | ops.sh test on macOS sh (bash 3.2: VAR=x before a function stays set); Intel macOS leg in CI | Z12 | 0.3 | 0.1 | 8.6 | 8.9 | 10.5 | 10.8 | 1.9 | #220 |
-| ✅ | **Z14** | Skills update-manual and docs-audit; CI check «Task documents» (report, tracker, log rows, OWNER-TODO) | Z13 | 0.3 | 0.1 | 8.9 | 9.3 | 10.8 | 11.1 | 1.9 | #221 |
-| ✅ | **Z15** | CI: the dev.sh macOS check on an Intel Mac only (macos-15-intel); arm64 leg dropped | Z14 | 0.3 | 0.1 | 9.3 | 9.6 | 11.1 | 11.5 | 1.9 | #223 |
-| ✅ | **FS01** | Folder suggestions: the learning model and folders:suggest-eval (accuracy, timings on the real copy) | A10 | 0.3 | 0.1 | 6.3 | 6.7 | 8.2 | 8.6 | 1.9 | #195 |
+| ✅ | **R6n** | Ρυθμίσεις: sections Λογότυπο και banner and Έντυπη σφραγίδα, the suggestions page under its settings; out of the user menu | R6m, W03, FS04 | 0.3 | 0.1 | 8.3 | 8.6 | 12.8 | 13.1 | 4.5 | #226 |
+| ✅ | **Z07** | e2e: the section drag test waits for the reset and drags again only a drop that did not land | FS01 | 0.3 | 0.1 | 6.7 | 7.0 | 10.5 | 10.9 | 3.9 | #197 |
+| ✅ | **Z08** | Test: the gap rows' order found by the number, not inside a December date | Z07 | 0.3 | 0.1 | 7.0 | 7.3 | 10.9 | 11.2 | 3.9 | #200 |
+| ✅ | **Z09** | CI: the macOS dev.sh check optional (owner) | Z08 | 0.3 | 0.1 | 7.3 | 7.7 | 11.2 | 11.5 | 3.9 | #201 |
+| ✅ | **Z10** | Manual: writers save an e-mail by dragging it from their mail program onto a new protocol (owner) | Z09 | 0.3 | 0.1 | 7.7 | 8.0 | 11.5 | 11.8 | 3.9 | #215 |
+| ✅ | **Z11** | OWNER-TODO: missing owner items (upgrades, sch.gr folders, suggestions review, step 142); knowledge base reassessed | Z10 | 0.3 | 0.1 | 8.0 | 8.3 | 11.8 | 12.2 | 3.9 | #217 |
+| ✅ | **Z12** | The close-task skill (.claude/skills): documents, PR, CI, review, merge as one checklist | Z11 | 0.3 | 0.1 | 8.3 | 8.6 | 12.2 | 12.5 | 3.9 | #218 |
+| ✅ | **Z13** | ops.sh test on macOS sh (bash 3.2: VAR=x before a function stays set); Intel macOS leg in CI | Z12 | 0.3 | 0.1 | 8.6 | 8.9 | 12.5 | 12.8 | 3.9 | #220 |
+| ✅ | **Z14** | Skills update-manual and docs-audit; CI check «Task documents» (report, tracker, log rows, OWNER-TODO) | Z13 | 0.3 | 0.1 | 8.9 | 9.3 | 12.8 | 13.1 | 3.9 | #221 |
+| ✅ | **Z15** | CI: the dev.sh macOS check on an Intel Mac only (macos-15-intel); arm64 leg dropped | Z14 | 0.3 | 0.1 | 9.3 | 9.6 | 13.1 | 13.4 | 3.9 | #223 |
+| ✅ | **FS01** | Folder suggestions: the learning model and folders:suggest-eval (accuracy, timings on the real copy) | A10 | 0.3 | 0.1 | 6.3 | 6.7 | 8.4 | 8.8 | 2.1 | #195 |
 | ✅ | **FS02** | Folder suggestions: stored model, folders:learn (360 days / all / range) on request, settings, admin status | FS01 | 0.5 | 0.1 | 6.7 | 7.2 | 8.8 | 9.3 | 2.1 | #198 |
 | ✅ | **FS03** | Folder suggestions: one suggestion under Φάκελος in the inbox and the form; choices counted | FS02 | 0.5 | 0.1 | 7.2 | 7.8 | 9.3 | 9.9 | 2.1 | #203 |
-| ✅ | **FS04** | Folder suggestions: administrators' rules (if this then that, regular expressions), «Δοκιμή» | FS03 | 0.5 | 0.1 | 7.8 | 8.3 | 10.3 | 10.8 | 2.5 | #209 |
-| ✅ | **D12** | Real data: load also loads the stamp of local-data/stamp (stamp:import) | D10 | 0.3 | 0.1 | 6.5 | 6.8 | 9.6 | 9.9 | 3.2 | #199 |
-| ✅ | **R5z** | Inbox: an e-mail's attachment previewed before registering shows «Με σφραγίδα» greyed out, with a tooltip | R5t | 0.3 | 0.1 | 5.9 | 6.2 | 11.1 | 11.5 | 5.2 | #204 |
-| ✅ | **W01** | First page = sign-in form under the banner, room for about/manual; optional logo top left on every page | D12 | 0.3 | 0.1 | 6.8 | 7.1 | 9.9 | 10.3 | 3.2 | #202 |
-| ✅ | **W02** | Πληροφορίες open to every visitor; manual:build (HTML manual), not run until the owner says | W01 | 0.3 | 0.1 | 7.1 | 7.4 | 11.1 | 11.5 | 4.0 | #205 |
-| ✅ | **W03** | Διαχείριση → Λογότυπο και banner: what pictures are needed; the administrator uploads their own (WebP made on the server), restore | W01 | 0.5 | 0.1 | 7.1 | 7.7 | 10.3 | 10.8 | 3.1 | #208 |
-| ✅ | **R1r** | Protocol form: an e-mail file (.eml) chosen or dropped in a new protocol fills the form in as the inbox does; its attachments become new files | R1c, R5c | 0.3 | 0.1 | 4.7 | 5.0 | 10.8 | 11.1 | 6.1 | #211 |
-| ✅ | **R1s** | Protocol form: legend headers inside the card in Safari (fieldset.card a block); the .eml note scrolled into view | R1r | 0.3 | 0.1 | 5.0 | 5.4 | 11.1 | 11.5 | 6.1 | #214 |
-| ✅ | **P02** | ops.sh (backup, restore, import-old, export-old) and legacy:export: the way back to the old version with the latest data; manual pages | P01, Z04 | 0.5 | 0.1 | 9.6 | 10.2 | 10.9 | 11.5 | 1.3 | #213 |
+| ✅ | **FS04** | Folder suggestions: administrators' rules (if this then that, regular expressions), «Δοκιμή» | FS03 | 0.5 | 0.1 | 7.8 | 8.3 | 12.2 | 12.8 | 4.5 | #209 |
+| ✅ | **D12** | Real data: load also loads the stamp of local-data/stamp (stamp:import) | D10 | 0.3 | 0.1 | 6.5 | 6.8 | 11.6 | 11.9 | 5.1 | #199 |
+| ✅ | **R5z** | Inbox: an e-mail's attachment previewed before registering shows «Με σφραγίδα» greyed out, with a tooltip | R5t | 0.3 | 0.1 | 5.9 | 6.2 | 13.1 | 13.4 | 7.2 | #204 |
+| ✅ | **W01** | First page = sign-in form under the banner, room for about/manual; optional logo top left on every page | D12 | 0.3 | 0.1 | 6.8 | 7.1 | 11.9 | 12.2 | 5.1 | #202 |
+| ✅ | **W02** | Πληροφορίες open to every visitor; manual:build (HTML manual), not run until the owner says | W01 | 0.3 | 0.1 | 7.1 | 7.4 | 13.1 | 13.4 | 6.0 | #205 |
+| ✅ | **W03** | Διαχείριση → Λογότυπο και banner: what pictures are needed; the administrator uploads their own (WebP made on the server), restore | W01 | 0.5 | 0.1 | 7.1 | 7.7 | 12.2 | 12.8 | 5.1 | #208 |
+| ✅ | **R1r** | Protocol form: an e-mail file (.eml) chosen or dropped in a new protocol fills the form in as the inbox does; its attachments become new files | R1c, R5c | 0.3 | 0.1 | 4.7 | 5.0 | 12.8 | 13.1 | 8.1 | #211 |
+| ✅ | **R1s** | Protocol form: legend headers inside the card in Safari (fieldset.card a block); the .eml note scrolled into view | R1r | 0.3 | 0.1 | 5.0 | 5.4 | 13.1 | 13.4 | 8.1 | #214 |
+| ✅ | **P02** | ops.sh (backup, restore, import-old, export-old) and legacy:export: the way back to the old version with the latest data; manual pages | P01, Z04 | 0.5 | 0.1 | 9.6 | 10.2 | 12.9 | 13.4 | 3.2 | #213 |
 | ✅ | **R1t** | Protocol form: no folder → a warning with the suggestion and «Καταχώριση χωρίς φάκελο» (not for pending/placeholder); «Διεκπεραιώθηκε την» needs a folder; suggestion follows Θέμα as typed | FS03 | 0.3 | 0.1 | 7.8 | 8.1 | 9.9 | 10.2 | 2.1 | #222 |
 | ✅ | **R1u** | Protocol form: the folder question only for a new protocol with attachments (files or ΑΔΑ), not by the subject; a new protocol always needs Θέμα (allowEmptyProtocol only for saved ones) | R1t | 0.3 | 0.1 | 8.1 | 8.4 | 10.2 | 10.5 | 2.1 | #224 |
 | ✅ | **R1v** | Settings: Επιτρέπεται πρωτόκολλο χωρίς θέμα (allowEmptyProtocol) removed; a saved protocol without a subject gets one while the checks are on | R1u | 0.3 | 0.1 | 8.4 | 8.7 | 10.5 | 10.8 | 2.1 | #228 |
 | ✅ | **R1w** | Protocol form: the done date needs a folder only when entered or changed, by who can choose it; the Διεκπεραιώθηκε button works without a folder | R1v | 0.3 | 0.1 | 8.7 | 9.1 | 10.8 | 11.1 | 2.1 | #232 |
 | ✅ | **R3m** | Inbox: the order (νεότερα / παλαιότερα πρώτα) under ⚙ (Σειρά των e-mail), no longer next to the count | R3l, R5v | 0.3 | 0.1 | 7.2 | 7.5 | 10.5 | 10.8 | 3.3 | #225 |
-| ✅ | **R6o** | Ρυθμίσεις: the emblem's Ύψος and Αφαίρεση level with the picture; the title row and the menu stay while a long section scrolls | R6n | 0.3 | 0.1 | 8.6 | 9.0 | 11.1 | 11.5 | 2.5 | #229 |
+| ✅ | **R6o** | Ρυθμίσεις: the emblem's Ύψος and Αφαίρεση level with the picture; the title row and the menu stay while a long section scrolls | R6n | 0.3 | 0.1 | 8.6 | 9.0 | 13.1 | 13.4 | 4.5 | #229 |
 | ✅ | **HD01** 🔴 | Inbox: a seasonal touch on the envelopes (Christmas, Orthodox Easter, summer); ⚙ switch off until the next period; setting inboxSeasonal | R5q, R3m | 0.3 | 0.1 | 10.8 | 11.1 | 10.8 | 11.1 | 0.0 | #230 |
 | ✅ | **Z16** 🔴 | Docs audit after Z11: stale menu paths in OWNER-TODO, guides' stamps, FOLDER-SUGGESTIONS state line | HD01, R1w | 0.3 | 0.1 | 11.1 | 11.5 | 11.1 | 11.5 | 0.0 | #234 |
-| ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 11.1 | 11.5 | 11.1 | #169 |
+| ✅ | **Z17a** 🔴 | Security review 2: sign-in counters per user name and per address, reset tokens per account, sessions ended on reset and not kept alive, TRUSTED_PROXIES=* refused, registration lock | Z16 | 0.5 | 0.1 | 11.5 | 12.0 | 11.5 | 12.0 | 0.0 | #236 |
+| ⬜ | **Z17b** 🔴 | Security review 2: files and e-mail (Word external pictures, backups folder, blocked names, upload limits, archive bombs, e-mail parsing and size, stamp program timeout) | Z17a | 0.5 | 0.1 | 12.0 | 12.6 | 12.0 | 12.6 | 0.0 |  |
+| ⬜ | **Z17c** 🔴 | Security review 2: access between users (related numbers, receipts, inbox and folders pages), Excel formulas, search and gap limits | Z17b | 0.5 | 0.1 | 12.6 | 13.1 | 12.6 | 13.1 | 0.0 |  |
+| ⬜ | **Z17d** 🔴 | Security review 2: server settings (PHP workers, timeouts, nginx) and the deployment guide for access from the internet (HTTPS) | Z17c | 0.3 | 0.1 | 13.1 | 13.4 | 13.1 | 13.4 | 0.0 |  |
+| ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 13.1 | 13.4 | 13.1 | #169 |
 
-Whole-project critical path 🔴: F01 → F02 → N01 → N02 → N03 → N04 → R3a → R3b → R3c → R3d → R1j → R3e → R5f → R5g → R5h → R5i → R5j → R5k → R5l → R5m → R5n → R5o → R5p → R5q → HD01 → Z16 = 11.5 h ± 0.5
+Whole-project critical path 🔴: F01 → F02 → N01 → N02 → N03 → N04 → R3a → R3b → R3c → R3d → R1j → R3e → R5f → R5g → R5h → R5i → R5j → R5k → R5l → R5m → R5n → R5o → R5p → R5q → HD01 → Z16 → Z17a → Z17b → Z17c → Z17d = 13.4 h ± 0.6

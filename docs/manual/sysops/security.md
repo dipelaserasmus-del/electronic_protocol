@@ -8,9 +8,17 @@ This page says what the application protects by itself, and what the operator of
 
 - After **5 wrong passwords** for one user name from one computer, that user name is locked on that computer for
   **one minute**, even with the right password.
+- Against programs that guess passwords, two more counters, each over **15 minutes**: **20 wrong passwords for one
+  user name** from any computers, and **50 wrong passwords from one computer** for any user names. When one is full,
+  sign-ins it covers wait until the 15 minutes have passed, even with the right password. The numbers are set in
+  `.env` (`LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `0` turns one off): see
+  [Configuration](configuration.md). The history (*Ιστορικό ενεργειών*) shows each such wait as *Αναμονή σύνδεσης
+  (πολλές αποτυχίες)*, once per user name and computer.
 - The password-reset forms (*Ξεχάσατε τον κωδικό;*) accept 5 requests a minute per computer. They give the same answer
-  whether or not an e-mail has an account.
-- The password-reset link is always built from `APP_URL`, never from the address in the request.
+  whether or not an e-mail has an account, and whether or not a user name exists.
+- The password-reset link is always built from `APP_URL`, never from the address in the request. Each link works
+  only for the account it was sent for (several accounts may share one e-mail: each gets its own link). A new password
+  set this way signs the user out on every other computer.
 - Inactive users (not *Ενεργός*) cannot sign in.
 - **Registration** is open only on a new installation, for the first administrator. It closes when that
   administrator exists, and stays closed while any active administrator exists.
@@ -85,10 +93,12 @@ with the certificate) in front of `nginx`. Then:
 
 1. Set `APP_URL` to the `https://…` address.
 2. The proxy must send the header `X-Forwarded-Proto: https` (most do by default).
-3. Set `TRUSTED_PROXIES` in `.env` to the proxy's address as the application sees it. The application receives the
-   requests through the `nginx` container, so the simplest value is `*` (any address): safe here because the
-   application's port should be reachable only from the proxy. Without it the application ignores the header, takes
-   the pages for plain HTTP and builds `http://` links inside `https://` pages, which browsers block.
+3. Set `TRUSTED_PROXIES` in `.env` to the proxy's address as the application sees it, or a range that holds it. To
+   find it: sign in once through the proxy with `TRUSTED_PROXIES` still empty, then look at the address of that
+   *Σύνδεση* in *Ιστορικό ενεργειών* (for example `172.18.0.1`, then `172.16.0.0/12` covers it). `*` (any address) is
+   **not accepted** any more: anyone could then name their own address and escape the sign-in counters. Without
+   `TRUSTED_PROXIES` the application ignores the header, takes the pages for plain HTTP and builds `http://` links
+   inside `https://` pages, which browsers block.
 4. With `TRUSTED_PROXIES` set, `SESSION_SECURE_COOKIE` can stay empty (the application now sees HTTPS and marks the
    cookies *Secure* by itself); `true` also works.
 5. Let the proxy answer only to that address, and let only the proxy reach the application's port.

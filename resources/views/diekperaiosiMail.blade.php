@@ -51,7 +51,7 @@
         <tr>
             <td>Σύνδεσμος:</td>
             <td><a
-                    href="{{ URL::to(env('APP_URL') . '/home/' . $protocol->id) }}">{{ URL::to(env('APP_URL') . '/home/' . $protocol->id) }}</a>
+                    href="{{ rtrim((string) config('app.url'), '/') . '/home/' . $protocol->id }}">{{ rtrim((string) config('app.url'), '/') . '/home/' . $protocol->id }}</a>
             </td>
         </tr>
     </table>

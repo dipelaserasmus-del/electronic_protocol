@@ -72,7 +72,7 @@ class ResetPasswordNotification extends Notification
             // Host header would otherwise put that site's address, with a valid token, in the user's e-mail
             $url = rtrim((string) config('app.url'), '/').route('password.reset', [
                 'token' => $this->token,
-                'email' => $notifiable->getEmailForPasswordReset(),
+                'username' => $notifiable->username,   // Z17a: the form is filled in with the account the link is for
             ], false);
         }
 

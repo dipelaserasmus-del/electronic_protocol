@@ -33,7 +33,8 @@ the application, you do not need to type your password.
 
 After 5 wrong passwords within one minute, the application stops accepting attempts for a short time. The message
 says *Πολλές προσπάθειες σύνδεσης. Παρακαλώ δοκιμάστε ξανά σε … δευτερόλεπτα.* Wait for the number of seconds
-shown, then try again.
+shown, then try again. After many wrong passwords (for example, a program trying to guess yours) the wait can be up
+to 15 minutes.
 
 If you still cannot sign in, ask for a new password (below) or ask the administrator.
 

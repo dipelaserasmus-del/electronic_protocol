@@ -78,7 +78,10 @@ The column *Production* says what to do on the office server: **set** = you must
 | `SESSION_DRIVER` | `database` in the template | keep | Where sign-ins are kept. |
 | `SESSION_LIFETIME` | `120` | check | Minutes without activity before a user is signed out. |
 | `SESSION_SECURE_COOKIE` | empty | keep empty | Empty = automatic: over HTTPS the cookies are marked *Secure*, over plain HTTP they are not. `true` forces it (see [Security](security.md)). |
-| `TRUSTED_PROXIES` | empty | only behind an HTTPS proxy | The address(es) of another server in front of this one that does HTTPS (comma-separated, ranges allowed), or `*`. Empty trusts none: the forwarded `X-Forwarded-Proto` is ignored. See [Security](security.md). |
+| `TRUSTED_PROXIES` | empty | only behind an HTTPS proxy | The address(es) of another server in front of this one that does HTTPS (comma-separated, ranges allowed). `*` is not accepted (it trusts nobody). Empty trusts none: the forwarded `X-Forwarded-Proto` is ignored. See [Security](security.md). |
+| `LOGIN_MAX_PER_USER` | `20` | keep | Wrong passwords for one user name, from any computers, before its sign-ins wait. `0` = off. |
+| `LOGIN_MAX_PER_IP` | `50` | keep | Wrong passwords from one computer, for any user names, before its sign-ins wait. `0` = off: only if every sign-in in *Ιστορικό ενεργειών* shows the same address (then one person's mistakes would make everybody wait). |
+| `LOGIN_LIMIT_MINUTES` | `15` | keep | How long the two counters above remember a wrong password. |
 | `SESSION_DOMAIN` | empty | keep empty | |
 | `CACHE_STORE` | `file` | keep | Files in `storage/framework/cache`. An older `.env` with `CACHE_DRIVER` instead still works. |
 | `QUEUE_CONNECTION` | `sync` | keep `sync` | Work is done at once. There is no background worker, so do not change it. |
