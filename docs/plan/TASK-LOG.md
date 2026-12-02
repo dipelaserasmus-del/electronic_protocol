@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-02 23:30 | M2 | (this PR) | milestone M2 in [MILESTONES.md](MILESTONES.md): 205/205 tasks, 909 PHPUnit + 188 browser tests; tag `milestone-M2-batch-12`; next Z17 (second security review) |
+| 2026-12-02 23:30 | M2 | #235 | milestone M2 in [MILESTONES.md](MILESTONES.md): 205/205 tasks, 909 PHPUnit + 188 browser tests; tag `milestone-M2-batch-12`; next Z17 (second security review) |
 | 2026-12-02 22:33 | Z16 | #234 | docs audit since Z11 (first with the `docs-audit` skill): OWNER-TODO steps 139/145 and the R3l step 133 follow R6n (pages in Ρυθμίσεις), *Already decided* R5q line corrected; BRANDING/FILES/FOLDER-SUGGESTIONS stamps name R6n, FOLDER-SUGGESTIONS state line; docs/agent README rows (SettingsCatalog::PAGES, Season); PITFALLS: no CI during an Actions outage ([Z16.md](../reports/Z16.md)) |
 | 2026-12-02 21:55 | HD01 step 152 | #233 | OWNER-TODO: step 152 ticked (owner: ok) |
 | 2026-12-02 18:50 | R1w | #232 | owner's question 7 b–c: `ProtocolWriter::doneNeedsFolder(folder, doneDate, stored, head)`: the done date needs a folder only when set or changed in this save and only for a user with `head`; `markDone()` no longer refuses without a folder; `DONE_NEEDS_FOLDER_LOCKED` removed; the form keeps `$storedDoneDate` (#[Locked]) for its note `#done-needs-folder`; the done date `wire:model.live.change` (bare `.change` sent nothing until the next request) ([R1w.md](../reports/R1w.md)) |
