@@ -531,7 +531,7 @@ final class ProtocolWriter
             $errors['fakelos'] = 'Ο φάκελος «backups» κρατά τα αντίγραφα ασφαλείας: επιλέξτε άλλον φάκελο.';
         }
         // R1u (owner, 2026-12-02): a new protocol has at least a subject, whatever the settings («the bare minimum»);
-        // a number is reserved with the subject «ΕΛΕΥΘΕΡΟ». allowEmptyProtocol now concerns saved protocols only.
+        // a number is reserved with the subject «ΕΛΕΥΘΕΡΟ». R1v: the setting allowEmptyProtocol is gone (owner, 2026-12-02).
         if ($protocol === null && trim((string) $record['thema']) === '') {
             $errors['thema'] = self::SUBJECT_REQUIRED;
         }
@@ -568,9 +568,9 @@ final class ProtocolWriter
                 $errors['etos'] = "Δεν μπορείτε να καταχωρίσετε Νέο Πρωτόκολλο στο $when έτος $etos. Αλλάξτε στις ρυθμίσεις το «Ενεργό έτος πρωτοκόλλησης» σε $currentYear (αρίθμηση από το 1) ή κενό (επόμενος αριθμός).";
             }
             $filled = fn (string $f) => ($record[$f] ?? null) !== null && $record[$f] !== '';
-            $others = array_diff(array_merge(...array_values(self::SECTIONS)), ['thema']);
-            $anything = $assignments || collect($others)->contains($filled);
-            if (! $filled('thema') && ($anything || ! Config::getConfigValueOf('allowEmptyProtocol'))) {
+            // R1v (owner, 2026-12-02): «Επιτρέπεται πρωτόκολλο χωρίς θέμα» was removed; a saved protocol without a subject
+            // gets one at its next save, as with the setting off (its default)
+            if (! $filled('thema')) {
                 $errors['thema'] ??= 'Συμπληρώστε το θέμα.';
             }
             $in = ['in_num', 'in_date', 'in_topos_ekdosis', 'in_arxi_ekdosis'];
