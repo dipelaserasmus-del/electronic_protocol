@@ -81,3 +81,31 @@ test('the stamp designer: edit, live preview, save (R4e)', async ({ page }) => {
   await page.locator('#stamp-save').click();
   await done;
 });
+
+// R6o (owner, 2026-12-02): the emblem's Ύψος and Αφαίρεση level with the picture field; on a wide screen the title
+// (Ρυθμίσεις, ⚙) and the menu of sections stay in view while the long stamp section scrolls. Nothing is saved.
+test('the emblem fields are level; the settings title and menu stay while the stamp scrolls (R6o)', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await login(page, 'admin');
+  await page.goto('/settings?section=stamp');
+  const done = livewire(page);
+  await page.setInputFiles('#st-emblem-file', path.join(__dirname, '..', 'fixtures', 'stamp', 'emblem.png'));
+  await done;
+  await expect(page.locator('#st-emblem-remove')).toBeVisible();
+  const middle = async (sel) => { const b = await page.locator(sel).boundingBox(); return b.y + b.height / 2; };
+  const file = await middle('#st-emblem-file');
+  expect(Math.abs((await middle('#st-emblem-h')) - file)).toBeLessThan(2);   // on one line with the picture field
+  expect(Math.abs((await middle('#st-emblem-remove')) - file)).toBeLessThan(2);
+  await evidence(page, 'r6o-emblem', { clip: await page.locator('#stamp-emblem').boundingBox() });
+
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+  const bar = (await page.locator('.app-topbar').boundingBox());
+  const title = await page.locator('.settings-title h1').boundingBox();
+  expect(title.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);   // under the top bar, not behind it
+  await expect(page.locator('.settings-title h1')).toBeInViewport();
+  await expect(page.locator('.settings-nav [data-section="office"]')).toBeInViewport();   // the menu's first item
+  const nav = await page.locator('.settings-nav').boundingBox();
+  expect(nav.y).toBeGreaterThanOrEqual(title.y + title.height);   // the menu under the title, not over it
+  await evidence(page, 'r6o-scrolled-to-bottom');
+});

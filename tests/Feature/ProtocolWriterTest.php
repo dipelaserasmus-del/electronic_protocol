@@ -330,12 +330,12 @@ class ProtocolWriterTest extends FeatureTestCase
         $this->assertSame(0, Protocol::count());
     }
 
-    /** R1u (owner, 2026-12-02): a new protocol needs a subject also with «Επιτρέπεται πρωτόκολλο χωρίς θέμα» on (was accepted) */
-    public function test_a_new_empty_protocol_is_refused_even_with_the_setting(): void
+    /** R1u (owner, 2026-12-02): a new protocol needs a subject, with the checks on or off (R1v: the setting that allowed it is gone) */
+    public function test_a_new_empty_protocol_is_refused(): void
     {
         $writer = $this->writer();
-        foreach ([0, 1] as $allowEmpty) {
-            $this->setting('allowEmptyProtocol', $allowEmpty);
+        foreach ([0, 1] as $checks) {
+            $this->setting('protocolValidate', $checks);
             try {
                 $this->writer_()->create($writer, $this->protocolForm(['thema' => '']));
                 $this->fail('empty protocol accepted');
