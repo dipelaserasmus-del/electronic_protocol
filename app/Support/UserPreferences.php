@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\User;
+use Carbon\CarbonInterface;
 
 /**
  * R3d: a user's own choices for the screens (owner, 2026-11-18: per user, so they follow the user to every computer),
@@ -14,6 +15,9 @@ use App\Models\User;
  *   the setting inboxEnvelope (envelope())
  * - narrowWidth (R3j): the narrow page's width in rem, set with − / + (none = the default, about half the screen)
  * - inboxOrder (R5v): the inbox's order, 'newest' or 'oldest' first; none set = the setting emailFetchOrderDesc
+ * - seasonOff (HD01): the holiday period (Season::at()'s id, e.g. 'christmas-2026') in which the user turned the seasonal
+ *   envelopes off; the next period has another id, so they come back by themselves. Set through the key 'season' ('on'
+ *   removes it, 'off' stores the current period); never set directly.
  */
 final class UserPreferences
 {
@@ -72,8 +76,40 @@ final class UserPreferences
         'e' => ['προς Ενημέρωση', 'eye', '/home/list/e'],
     ];
 
+    /** HD01: the setting with which an administrator turns the seasonal envelopes off for everyone (never stored = on) */
+    public const SEASONAL_SETTING = 'inboxSeasonal';
+
+    /**
+     * HD01 (owner, 2026-12-02): the holiday period whose switch the inbox's ⚙ shows: there is one now and the
+     * administrator has not turned the decorations off. Null: no switch.
+     *
+     * @return array{name: string, id: string}|null
+     */
+    public static function seasonPeriod(?CarbonInterface $moment = null): ?array
+    {
+        $setting = \App\Models\Config::getConfigValueOf(self::SEASONAL_SETTING);
+        if (! ($setting === null || $setting === '' || (bool) $setting)) {
+            return null;
+        }
+        return Season::at($moment);
+    }
+
+    /** HD01: the season the user's envelopes are decorated for now ('christmas', 'easter', 'summer'), or null */
+    public static function season(?User $user, ?CarbonInterface $moment = null): ?string
+    {
+        $period = self::seasonPeriod($moment);
+        if ($period === null || ($user?->preferences['seasonOff'] ?? null) === $period['id']) {
+            return null;
+        }
+        return $period['name'];
+    }
+
     public static function get(?User $user, string $key): mixed
     {
+        if ($key === 'season') {   // HD01: on / off for the period now
+            $period = self::seasonPeriod();
+            return $period !== null && ($user?->preferences['seasonOff'] ?? null) === $period['id'] ? 'off' : 'on';
+        }
         $value = $user?->preferences[$key] ?? null;
         return self::valid($key, $value) ? $value : (self::DEFAULTS[$key] ?? null);
     }
@@ -153,6 +189,19 @@ final class UserPreferences
     /** Saves one choice; false (nothing saved) for an unknown key or value. */
     public static function set(User $user, string $key, mixed $value): bool
     {
+        if ($key === 'season') {   // HD01: off until the next holiday period; on again at once
+            $period = self::seasonPeriod();
+            if (! in_array($value, ['on', 'off'], true) || $period === null) {
+                return false;
+            }
+            $prefs = $user->preferences ?? [];
+            unset($prefs['seasonOff']);
+            if ($value === 'off') {
+                $prefs['seasonOff'] = $period['id'];
+            }
+            $user->forceFill(['preferences' => $prefs])->save();
+            return true;
+        }
         if ($value === null && (isset(self::RANGES[$key]) || in_array($key, self::CLEARABLE, true))) {   // R3j: «Επαναφορά»; R5q: back to the setting
             $prefs = $user->preferences ?? [];
             unset($prefs[$key]);

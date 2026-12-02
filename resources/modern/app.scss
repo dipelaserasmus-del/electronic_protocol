@@ -251,6 +251,40 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 .inbox-envelope-plain::before { content: ""; display: block; height: 6px; margin: 0 -.5rem .1rem;
     background: repeating-linear-gradient(90deg, #c8102e 0 18px, transparent 18px 26px, #0b3d91 26px 44px, transparent 44px 52px); border-radius: .6rem .6rem 0 0; }
 .inbox-envelope-plain .inbox-envelope-n { color: var(--bs-secondary-color); }
+// HD01 (owner, 2026-12-02): holiday periods (App\Support\Season) add season-<name> to the envelope: one colour of the
+// stripes / line changes and a small drawing comes before «N από M»; the paper envelope gets a seal on its flap. The same
+// shapes as above. The drawings (seasons/*.svg) are small, so Vite puts them inside this file: no extra downloads.
+// the drawing before «N από M» and before the switch's name in the ⚙ menu (one rule each, so each drawing is in here once)
+.season-pic, [class*="season-"] > .inbox-envelope-address .inbox-envelope-n::before { display: inline-block; width: 1.2em; height: 1.2em;
+    vertical-align: -.22em; background: center / contain no-repeat; }
+[class*="season-"] > .inbox-envelope-address .inbox-envelope-n::before { content: ""; margin-right: .3rem; }
+.season-pic-christmas, .season-christmas > .inbox-envelope-address .inbox-envelope-n::before { background-image: url('./seasons/snowman.svg'); }
+.season-pic-easter, .season-easter > .inbox-envelope-address .inbox-envelope-n::before { background-image: url('./seasons/eggs.svg');
+    width: 1.35em; height: 1.35em; vertical-align: -.3em; }
+.season-pic-summer, .season-summer > .inbox-envelope-address .inbox-envelope-n::before { background-image: url('./seasons/beach.svg'); }
+.season-christmas.inbox-envelope-paper > .inbox-envelope-address .inbox-envelope-n::before { background-image: url('./seasons/tree.svg'); }
+[class*="season-"].inbox-envelope-paper > .inbox-envelope-address { padding-right: 6.75rem; }   // the stamp is wider with its drawing
+// the seal on the paper envelope's flap: a reindeer whose red nose is the wax seal (Christmas), a cracked red egg (Easter)
+.season-christmas.inbox-envelope-paper::after, .season-easter.inbox-envelope-paper::after { content: ""; position: absolute; pointer-events: none;
+    background: center / contain no-repeat; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+.season-christmas.inbox-envelope-paper::after { top: .15rem; left: calc(50% - .9rem); width: 1.8rem; height: 1.7rem; background-image: url('./seasons/reindeer.svg'); }
+.season-easter.inbox-envelope-paper::after { top: .55rem; left: calc(50% - .5rem); width: 1rem; height: 1.33rem; background-image: url('./seasons/egg-seal.svg'); }
+// Christmas: the blue becomes fir green
+.season-christmas.inbox-envelope-airmail { background: repeating-linear-gradient(-45deg, #c8102e 0 12px, #fff 12px 20px, #1e6b3a 20px 32px, #fff 32px 40px); }
+.season-christmas.inbox-envelope-airmail .inbox-envelope-n { color: #1e6b3a; }
+.season-christmas.inbox-envelope-paper .inbox-envelope-n { border-color: #1e6b3a; color: #b0102a; }
+.season-christmas.inbox-envelope-plain::before { background: repeating-linear-gradient(90deg, #c8102e 0 18px, transparent 18px 26px, #1e6b3a 26px 44px, transparent 44px 52px); }
+// Easter: the blue becomes lilac («πασχαλιά»)
+.season-easter.inbox-envelope-airmail { background: repeating-linear-gradient(-45deg, #c8102e 0 12px, #fff 12px 20px, #8a5cb8 20px 32px, #fff 32px 40px); }
+.season-easter.inbox-envelope-airmail .inbox-envelope-n { color: #6f42a1; }
+.season-easter.inbox-envelope-paper .inbox-envelope-n { border-color: #8a5cb8; }
+.season-easter.inbox-envelope-plain::before { background: repeating-linear-gradient(90deg, #c8102e 0 18px, transparent 18px 26px, #8a5cb8 26px 44px, transparent 44px 52px); }
+// summer: Aegean blue and sun orange; the plain one's line a row of waves
+.season-summer.inbox-envelope-airmail { background: repeating-linear-gradient(-45deg, #f28c28 0 12px, #fff 12px 20px, #0096c7 20px 32px, #fff 32px 40px); }
+.season-summer.inbox-envelope-airmail .inbox-envelope-n { color: #0077a3; }
+.season-summer.inbox-envelope-paper { background: #f7efdc; }
+.season-summer.inbox-envelope-paper .inbox-envelope-n { border-color: #0096c7; color: #0077a3; }
+.season-summer.inbox-envelope-plain::before { height: 8px; background: radial-gradient(circle at 8px 0, transparent 6px, #0096c7 6.5px) 0 0 / 16px 8px repeat-x; }
 // R5x / R5y (owner, 2026-11-27): a registered e-mail: the whole e-mail tinted green, a green border round it, and round
 // its envelope (each look keeps its own pattern inside); moved to «Αναγνωσμένα»: the same in grey. Bootstrap's theme
 // colours, so a dark theme gets its own shades.

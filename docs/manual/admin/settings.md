@@ -135,6 +135,7 @@ The three e-mail sections are explained, with the tasks they serve, in [Inbox an
 | *Εισερχόμενα* | *Αριθμός emails που να εμφανίζονται ανά σελίδα*: from 1 to 200. | 5 |
 | *Εισερχόμενα* | *Ταξινόμηση email στα Εισερχόμενα*: *Νεότερα πρώτα* or *Παλαιότερα πρώτα*. | *Παλαιότερα πρώτα* |
 | *Εισερχόμενα* | *Διακόσμηση των email (αρχική επιλογή) στη σελίδα των Εισερχομένων* | *Αεροπορικός φάκελος* |
+| *Εισερχόμενα* | *Εποχικός στολισμός των φακέλων στα Εισερχόμενα*: a small change to the envelopes at Christmas, Easter and in summer; each user can turn it off for themselves. | On |
 | *Ειδοποιήσεις* | *Αποστολή email σε όποιον ανατίθεται πρωτόκολλο* | Off |
 | *Ειδοποιήσεις* | *Αποστολή απόδειξης για κάθε e-mail που καταχωρίζεται* | Off |
 

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- HD01: summer, next to «N από M»: a beach umbrella on the sand, the sun -->
+  <path d="M0 16V14.2Q8 11.6 16 14.2V16Z" fill="#f2c46b"/>
+  <line x1="8.6" y1="6" x2="10.2" y2="14" stroke="#7a5a32" stroke-width=".9" stroke-linecap="round"/>
+  <g transform="rotate(-14 8 7)">
+    <path d="M1.5 7.5A6.5 6 0 0 1 14.5 7.5Z" fill="#e63946"/>
+    <path d="M8 1.5 5.6 7.5H10.4Z" fill="#fff"/>
+    <path d="M8 1.5Q3.5 3.2 1.5 7.5H3Q4.4 3.8 8 1.5Z" fill="#fff"/>
+    <path d="M8 1.5Q12.5 3.2 14.5 7.5H13Q11.6 3.8 8 1.5Z" fill="#fff"/>
+  </g>
+  <circle cx="14" cy="2.2" r="1.6" fill="#f2a500"/>
+</svg>

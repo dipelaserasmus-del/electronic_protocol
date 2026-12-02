@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-12-02 14:41 (R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-12-02 18:23 (HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -302,6 +302,13 @@ administrator runs the learning: [FOLDER-SUGGESTIONS.md](FOLDER-SUGGESTIONS.md).
 - **Values:** Αεροπορικός · Χάρτινος με γραμματόσημο · Λιτός · Καμία. Unset = Αεροπορικός.
 - **Does:** the default look; each user's choice in their menu (on the Inbox page) wins, and can be cleared back to
   this default.
+
+### Εποχικός στολισμός των φακέλων στα Εισερχόμενα — `inboxSeasonal`
+- **Values:** on / off. Never stored (fresh installation) = **on** (`UserPreferences::seasonPeriod()`).
+- **Does:** in the holiday periods (`App\Support\Season`: Christmas 1/12–15/1, Orthodox Easter −15 days to Easter
+  Monday, summer 1/6–30/8, Greek time) the three envelope looks get a small seasonal touch and the Inbox's ⚙ gets a
+  switch; each user's «Όχι» lasts until the next period (`seasonOff` in `users.preferences`). Off: nobody sees it and
+  there is no switch; the users' «Όχι» stays stored, harmlessly. «Καμία» never changes. (HD01, see [INBOX.md](INBOX.md).)
 
 ## E-mail → Ειδοποιήσεις
 
