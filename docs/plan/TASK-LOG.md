@@ -9,6 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-12-02 14:38 | R6n step 148 | #227 | OWNER-TODO: step 148 ticked (owner: ok) |
 | 2026-12-02 13:35 | R3m | #225 | inbox order moved under ⚙: `x-page-preferences envelope` section «Σειρά των e-mail» (`UserPreferences::INBOX_ORDERS`, key `inboxOrder`), `preferences.js` dispatches `inbox-order-changed` → `EmailInbox::orderChanged()` (page 1); `#inbox-order` and `toggleOrder()` removed; `#inbox-count` keeps `data-total` ([R3m.md](../reports/R3m.md)) |
 | 2026-12-02 13:22 | R6n | #226 | Ρυθμίσεις: sections `branding` (after office) and `stamp` (after files) without keys; `SettingsCatalog::PAGES` section → Livewire component drawn under the settings (`dynamic-component`), FolderSuggestions under its settings (refreshed by `settings-saved`); the three entries out of `Navigation::manage`; `/branding`, `/stamp`, `/folder-suggestions` redirect to `/settings?section=…`; StampController and wrapper views removed ([R6n.md](../reports/R6n.md)) |
 | 2026-12-02 13:14 | R1u | #224 | the folder question by attachments: `ProtocolWriter::asksForFolder(folder, hasAttachments, doneDate)` (files, e-mail content or ΑΔΑ; the subject no longer counts); a new protocol needs a subject from every caller (`SUBJECT_REQUIRED`), `allowEmptyProtocol` only for saved ones; the typing suggestion of R1t checked in Chromium and WebKit (works; an old open page keeps blur) ([R1u.md](../reports/R1u.md)) |
