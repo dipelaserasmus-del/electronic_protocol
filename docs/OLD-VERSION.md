@@ -1,6 +1,6 @@
 # The old version and the new one: data both ways, backup, restore
 
-Last update: 2026-12-02 09:23 (P02; the rehearsal on a developer's PC)
+Last update: 2026-12-02 12:08 (Z15: the CI job way-back required; P02; the rehearsal on a developer's PC)
 
 The system operator's tool `ops.sh` and the command `legacy:export`: moving all the data from the old version (XAMPP,
 PHP 8.1, MariaDB 10.4, upstream code `2f06ea6`) to the new one and **back**, and a backup / restore of everything. None
@@ -83,4 +83,4 @@ steps as `./dev.sh real load` and DEPLOYMENT §5.
 ### Tests
 
 `tests/Feature/LegacyExportTest.php` (DDL, round trip through the mysql client), `tests/shell/ops-sh.test.sh` (fake
-docker; CI `dev-sh` job), CI job `way-back` (MariaDB 10.4). The check with the real old code: [P02 report](reports/P02.md).
+docker; CI `dev-sh` job), CI job `way-back` (MariaDB 10.4; a required check of `master` since Z15, owner 2026-12-02). The check with the real old code: [P02 report](reports/P02.md).

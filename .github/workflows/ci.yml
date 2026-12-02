@@ -218,12 +218,14 @@ jobs:
     # ... capacity constraints"), not this one. Z09 (owner, 2026-12-01): the macOS leg is optional, not a required
     # check of master; a cancelled one is not re-run unless the owner asks. Z13: an Intel leg (macos-15-intel) as well,
     # from another pool: on 2026-12-02 the arm64 one found no runner three times while the Intel one ran at once.
+    # Z15 (owner, 2026-12-02): the arm64 leg (macos-latest) dropped; its cancellations marked every run failed. The
+    # Intel leg has the same bash 3.2 and BSD tools. When GitHub retires the Intel runners, put macos-latest back.
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        # Z13: an Intel leg too (same bash 3.2 and BSD tools): the arm64 pool is often out of capacity
-        os: [ubuntu-latest, macos-latest, macos-15-intel]
+        # Z13/Z15: macOS on Intel only (same bash 3.2 and BSD tools); the arm64 pool is often out of capacity
+        os: [ubuntu-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
