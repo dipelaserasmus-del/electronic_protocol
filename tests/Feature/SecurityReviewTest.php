@@ -22,13 +22,13 @@ class SecurityReviewTest extends FeatureTestCase
         $this->setting('allowWriterUpdateProtocol', 1);   // own entries only
         $this->setting('limitProtocolAccessList', 1);
         [$creator, $handler] = [$this->writer(), $this->writer()];
-        $p = Protocol::factory()->number(1)->assignedTo($handler)->create(['user_id' => $creator->id, 'thema' => 'Αρχικό']);
+        $p = Protocol::factory()->number(1)->assignedTo($handler)->create(['user_id' => $creator->id, 'thema' => 'Αρχικό', 'fakelos' => 'Φ.1']);
 
         $this->saveProtocol($handler, ['protocolnum' => 1, 'etos' => $p->etos, 'protocoldate' => $p->protocoldate->format('d/m/Y'),
             'thema' => 'Αρχικό', 'out_date' => now()->format('d/m/Y'), 'out_to' => 'Δήμος', 'out_perilipsi' => 'Απάντηση',
             'diekp_date' => now()->format('d/m/Y')], $p);
         $this->assertSame($creator->id, (int) $p->fresh()->user_id, 'a save by the handler');
-        $other = Protocol::factory()->number(2)->assignedTo($handler)->create(['user_id' => $creator->id]);
+        $other = Protocol::factory()->number(2)->assignedTo($handler)->create(['user_id' => $creator->id, 'fakelos' => 'Φ.1']);
         app(ProtocolWriter::class)->markDone($handler, $other, now()->format('d/m/Y'));
         $this->assertSame($creator->id, (int) $other->fresh()->user_id, '«Διεκπεραιώθηκε»');
 

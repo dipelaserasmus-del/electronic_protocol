@@ -38,7 +38,13 @@ The form has sections. Each one has a title bar. The coloured ones are *Εισε
   colleagues automatically, a note says *Με την αποθήκευση: …*. Leave it empty (*—*) only for a protocol on hold.
   If the administrator has turned on the *suggested folder*, a line under the field may say *💡 Πρόταση: Φ.… · …*:
   the folder the application expects from the subject, the sender and the files' names. Click it to choose that folder,
-  or ignore it. Hold the mouse over it to see which words it went by. It appears for new protocols only.
+  or ignore it. Hold the mouse over it to see which words it went by. It appears for new protocols only, and it
+  changes as you type *Θέμα*.
+- **Saving without a folder.** A new protocol normally goes into a folder. If you press *Αποθήκευση* with *Φάκελος*
+  empty, nothing is saved yet: a yellow note *Δεν ορίσατε φάκελο.* appears under the field, next to the suggestion.
+  Choose a folder and save again, or press *Καταχώριση χωρίς φάκελο* to keep the protocol on hold without one (the list
+  shows it with ⚠ until it gets a folder). You are not asked when the subject has the word «εκκρεμότητα» or is
+  «ΕΛΕΥΘΕΡΟ».
 - *Θέμα*: the subject. If another protocol has the same subject, a yellow note lists it, so you can check that you do
   not register the same document twice. If you leave *Θέμα* empty and attach a file, the file's name becomes the
   subject.
@@ -56,7 +62,10 @@ lists it.
 
 **Εξερχόμενο** (a document you send): *Απευθύνεται σε*, *Ημ/νία εξερχομένου*, *Περίληψη*.
 
-**Διεκπεραίωση**: *Διεκπεραιώθηκε την*, the date the protocol was handled. See [Assignments](assignments.md).
+**Διεκπεραίωση**: *Διεκπεραιώθηκε την*, the date the protocol was handled. See [Assignments](assignments.md). A
+handled protocol must have a folder: with a date here and *Φάκελος* empty, a note under the date says so, and
+*Αποθήκευση* (and the *Διεκπεραιώθηκε* button) refuses until a folder is chosen or the date is cleared. If you may not
+change the folder, ask the person who registered the protocol or an administrator to set it.
 
 **Συνημμένα**: the files. See [Attachments](attachments.md).
 

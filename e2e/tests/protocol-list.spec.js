@@ -592,7 +592,7 @@ test('a protocol without a folder is flagged in the list (R2n)', async ({ page }
   const stamp = Date.now();
   await page.goto('/home');
   await fillProtocol(page, { thema: `R2n χωρίς φάκελο ${stamp}` });   // «— Χωρίς φάκελο» (on hold)
-  await saveProtocol(page);
+  await saveProtocol(page, { withoutFolder: true });   // R1t: asked first; without a folder on purpose
   await page.goto('/home/list');
   const row = page.locator('.protocol-row', { hasText: `R2n χωρίς φάκελο ${stamp}` });
   await expect(row).toHaveClass(/folder-flagged/);

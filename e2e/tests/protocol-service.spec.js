@@ -20,7 +20,7 @@ test.afterEach(async ({ page }) => {
 test('special characters are stored and shown exactly as typed (R1a)', async ({ page }) => {
   const subject = `R1a -- Ν' Αθηνών "εισαγωγικά" ; 50% _x_ \\ <b>όχι έντονα</b> & 📎 ${Date.now()}`;
   await page.goto('/home');
-  await fillProtocol(page, { thema: subject });
+  await fillProtocol(page, { thema: subject, fakelos: 'first' });
   await saveProtocol(page);
 
   await expect(page.locator('#f-thema')).toHaveValue(subject);
@@ -43,7 +43,7 @@ test('number held by ΕΛΕΥΘΕΡΟ: confirm, then the new protocol takes its 
 
   // a new protocol with that number: the form says so at once, and asks before saving
   await page.goto('/home');
-  await fillProtocol(page, { protocolnum: num, thema: subject });
+  await fillProtocol(page, { protocolnum: num, thema: subject, fakelos: 'first' });
   await expect(page.locator('#number-status')).toContainText('Κρατημένος ως «ΕΛΕΥΘΕΡΟ»');
   await saveProtocol(page, { expectSaved: false });
   await expect(page.locator('#protocol-form')).toContainText('Επιβεβαιώστε ότι το νέο πρωτόκολλο παίρνει τη θέση του.');

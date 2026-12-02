@@ -270,7 +270,7 @@ test('the checks page: a quick range runs at once, the boxes open and close, «�
   await page.goto('/home');
   const thema = `A09 χωρίς φάκελο ${Date.now()}`;
   await fillProtocol(page, { thema });   // no folder: on hold until its content arrives
-  await saveProtocol(page);
+  await saveProtocol(page, { withoutFolder: true });   // R1t: asked first
   const id = page.url().match(/\/home\/(\d+)$/)[1];
 
   await page.goto('/checks');

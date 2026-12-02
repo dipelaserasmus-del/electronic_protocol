@@ -93,8 +93,13 @@ async function search(page, fields, { open = true } = {}) {
 }
 
 /** Save the protocol form and wait for the saved protocol's page (or for the form to show its messages). */
-async function saveProtocol(page, { expectSaved = true } = {}) {
+async function saveProtocol(page, { expectSaved = true, withoutFolder = false } = {}) {
   await page.locator('#protocol-form button[type=submit]').first().click();
+  // R1t: a new protocol without a folder is asked about first; the test keeps it without one on purpose
+  if (withoutFolder) {
+    await Promise.all([page.waitForURL(/\/home\/\d+$/), page.locator('#save-without-folder').click()]);
+    return;
+  }
   if (expectSaved) await page.waitForURL(/\/home\/\d+$/);
   else await page.waitForResponse((r) => r.url().includes('/livewire') && r.request().method() === 'POST');
 }

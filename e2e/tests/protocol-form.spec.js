@@ -40,7 +40,7 @@ test.describe('administrator with registration checks off', () => {
     await page.locator('[data-date-input]:has(#f-protocoldate) [data-date-action=next]').click();
     const next = `10/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
     await expect(page.locator('#f-protocoldate')).toHaveValue(next);
-    await fillProtocol(page, { thema: `R1b ημερομηνία ${Date.now()}` });
+    await fillProtocol(page, { thema: `R1b ημερομηνία ${Date.now()}`, fakelos: 'first' });
     await saveProtocol(page);
     await expect(page.locator('#f-protocoldate')).toHaveValue(next);
   });
@@ -55,7 +55,7 @@ test('same subject: a notice with links, saving is not blocked (R1b)', async ({ 
   const first = page.url();
 
   await page.goto('/home');
-  await fillProtocol(page, { thema: subject });
+  await fillProtocol(page, { thema: subject, fakelos: 'first' });
   const note = page.locator('#notice-thema');
   await expect(note).toContainText('Υπάρχει ήδη πρωτόκολλο με το ίδιο θέμα');
   await expect(note.locator('a')).toHaveAttribute('href', first);

@@ -25,7 +25,7 @@ test.describe('@smoke', () => {
     await login(page, 'writer');
     await page.goto('/home');
     const subject = `E2E θέμα ${Date.now()}`;
-    await fillProtocol(page, { thema: subject, reply_to_email: 'sender@example.test' });
+    await fillProtocol(page, { thema: subject, fakelos: 'first', reply_to_email: 'sender@example.test' });
     await saveProtocol(page);
     await expect(page.locator('#f-thema')).toHaveValue(subject);
     expect(await notice(page)).toContain('απόδειξη παραλαβής σε sender@example.test');

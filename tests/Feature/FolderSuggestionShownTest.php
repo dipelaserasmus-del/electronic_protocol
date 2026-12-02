@@ -100,8 +100,9 @@ class FolderSuggestionShownTest extends FeatureTestCase
 
         $html = $page->html();
         $this->assertStringContainsString('id="folder-suggestion"', $html);
-        // Codex review on #203: what it is worked out from is sent when the field is left, so it follows an edit
-        $this->assertStringContainsString('wire:model.live.blur="form.thema"', $html);
+        // Codex review on #203: what it is worked out from is sent when the field is left, so it follows an edit; R1t
+        // (owner, 2026-12-02): Θέμα of a new protocol even as it is typed
+        $this->assertStringContainsString('wire:model.live.debounce.600ms="form.thema"', $html);
         $this->assertStringContainsString('wire:model.live.blur="form.in_arxi_ekdosis"', $html);
         $this->assertStringContainsString('Πρόταση:', $html);
         $this->assertMatchesRegularExpression('/folder-suggestion-take[^>]*>\s*<span class="fw-semibold">Φ\.1<\/span>/u', $html);

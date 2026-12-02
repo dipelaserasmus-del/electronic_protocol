@@ -19,7 +19,7 @@ class AccessControlTest extends FeatureTestCase
         $this->setting('limitProtocolAccessList', 1);
         $this->writer = $this->writer();
         $this->foreign = Protocol::factory()->number(1)->create(['thema' => 'Ξένο απόρρητο θέμα']);
-        $this->mine = Protocol::factory()->number(2)->assignedTo($this->writer)->create(['thema' => 'Δικό μου θέμα']);
+        $this->mine = Protocol::factory()->number(2)->assignedTo($this->writer)->create(['thema' => 'Δικό μου θέμα', 'fakelos' => 'Φ.1']);   // R1t: completed needs a folder
     }
 
     public function test_copy_as_new_no_longer_bypasses_the_limit(): void
