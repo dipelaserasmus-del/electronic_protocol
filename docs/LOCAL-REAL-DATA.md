@@ -142,6 +142,41 @@ To keep the copy you already have (no new load) after `git pull`, apply only the
 example the stamp buttons say «… δεν αποθηκεύτηκε». The app's error log is in the container, one file a day; the newest one's end:
 `docker exec ep-real-app sh -c 'tail -n 50 "$(ls -t storage/logs/*.log | head -1)"'`.
 
+## Rehearsing `ops.sh` on this computer (port 8090)
+
+To try the system operator's tool (`./ops.sh import-old`, `backup`, `export-old`: [Back to the old
+version](manual/sysops/back-to-the-old-version.md)) with your real data before the move, use a **separate folder**
+that runs exactly as the office server will. Not the 8081 copy: `ops.sh` works on the code folder's `storage/app`
+and `.env`, while the 8081 copy keeps its files in `local-data/storage/app` and its settings in `.env.real`, and
+`import-old` empties `local-data/server-files` first. The separate folder has its own containers and database, so
+8080 and 8081 are not touched.
+
+```bash
+# 1. A separate copy of the code
+git clone ~/electronic_protocol ~/ep-rehearsal
+cd ~/ep-rehearsal
+cp .env.example .env
+nano .env        # APP_PORT=8090, APP_URL=http://localhost:8090, two DB passwords (the mail lines can stay empty)
+
+# 2. Start it (system operator's manual, Install §4)
+docker compose up -d --build
+docker compose exec -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
+docker compose exec app php artisan key:generate --force
+docker compose exec app chmod -R a+rwX storage bootstrap/cache public/tmp
+
+# 3. The rehearsal
+./ops.sh import-old ~/electronic_protocol/local-data/db/<the dump>.sql ~/electronic_protocol/local-data/server-files
+./ops.sh backup          # into ~/protocol-backups
+./ops.sh export-old      # closes the copy; open it again with: docker compose exec app php artisan up
+./ops.sh status
+```
+
+`import-old` only reads the two paths of your main folder (the dump may also be `.sql.gz` or `.zip`); it copies the
+files into `~/ep-rehearsal/local-data/server-files`. Check at http://localhost:8090 with your real users. To try
+`export-old` the whole way, load its SQL into an **empty** MariaDB database, never into the old server's.
+Afterwards, in `~/ep-rehearsal`: `docker compose down -v`, then delete the folder (and the backups you made in
+`~/protocol-backups`).
+
 ## AI tools in VS Code
 If you use AI extensions in VS Code (Copilot, Claude, …), do not let them read `local-data/`: anything they
 read is sent to their provider.
