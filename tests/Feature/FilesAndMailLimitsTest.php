@@ -207,6 +207,14 @@ class FilesAndMailLimitsTest extends FeatureTestCase
         $this->assertSame('του 2026, νέο', Storage::get($own->savedPath));
         $this->assertSame('arxeio/Φ.1/5-20260102_a (2).pdf', $own->savedPath);
         $this->assertSame('του 2025', Storage::get('arxeio/Φ.1/5-20260102_a.pdf'));
+
+        // review of Z17b: two files «a.pdf» in one save both kept, also while another protocol owns the plain name
+        $this->saveProtocol($this->admin(), ['protocolnum' => 5, 'etos' => 2026, 'protocoldate' => '02/01/2026', 'fakelos' => 'Φ.1',
+            'thema' => 'Δεύτερο', 'att1' => UploadedFile::fake()->createWithContent('a.pdf', 'πρώτο'),
+            'att2' => UploadedFile::fake()->createWithContent('a.pdf', 'δεύτερο')], $second->fresh());
+        $contents = Attachment::where('protocol_id', $second->id)->get()->map(fn ($a) => Storage::get($a->savedPath))->sort()->values()->all();
+        $this->assertSame(['δεύτερο', 'πρώτο'], $contents, 'both files of the save, each in its own row');
+        $this->assertSame('του 2025', Storage::get('arxeio/Φ.1/5-20260102_a.pdf'));
     }
 
     /** Thousands of parameters in one header were joined in a loop over the whole header for each: minutes */
