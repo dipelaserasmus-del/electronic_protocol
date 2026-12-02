@@ -116,7 +116,7 @@ After sign-in it goes to `/chkForUpdates`, which forwards to the home page; `Red
 `redirectUsersTo()` send to `Navigation::landing()` (the user's choice, else `config/landing-page.php` by `role_id`).
 Logout deletes the user's `tmp` folder `u<id>`. Forgotten password: `ForgotPasswordController` gives
 `SAME_ANSWER` whether or not the e-mail has an account, and sends a link to **every** active account with that e-mail
-(at most 10); a token is stored per account (`User::getEmailForPasswordReset()` = `user:<username>`, Z17a: e-mails are
+(at most 10); a token is stored per account (`User::getEmailForPasswordReset()` = `user#<id>`, Z17a: e-mails are
 not unique), the link carries `username`. `ResetPasswordController` resets by `username` + token (expires in 60
 minutes, `config/auth.php`), only an active account, ends the user's other sessions (`UserAccounts::endSessions`),
 answers an unknown user name as a wrong token, under «Όνομα χρήστη». `TouchUserActivity` touches only the current

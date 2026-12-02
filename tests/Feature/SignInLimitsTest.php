@@ -60,6 +60,31 @@ class SignInLimitsTest extends FeatureTestCase
         $this->assertGuest();
     }
 
+    /** Review of Z17a: a typed name equal to a counter's prefix gave laravel/ui's key the per-address key's value */
+    public function test_a_typed_name_cannot_share_a_counter_with_the_address(): void
+    {
+        config(['auth.login_limits.per_ip' => 3]);
+        $victim = $this->account();
+        for ($i = 0; $i < 3; $i++) {
+            $this->wrong('login-ip');   // before the fix: one shared counter, forgotten after a minute
+            $this->travel(61)->seconds();   // laravel/ui's one-minute counter runs out each time
+        }
+
+        $this->right($victim)->assertSessionHasErrors('username');   // 3 wrong from one address in 15 minutes: full
+        $this->assertGuest();
+    }
+
+    /** Review of Z17a: the token's key must fit password_resets.email (255) for the longest user name allowed */
+    public function test_a_reset_works_for_the_longest_user_name(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+        $user = User::factory()->writer()->create(['username' => str_repeat('u', 255), 'email' => 'long@example.test']);
+
+        $this->post('/password/email', ['email' => 'long@example.test'])->assertRedirect();
+
+        \Illuminate\Support\Facades\Notification::assertSentTo($user, ResetPasswordNotification::class);
+    }
+
     public function test_the_real_user_s_sign_in_does_not_reset_the_counters_of_a_script(): void
     {
         config(['auth.login_limits.per_user' => 3]);
