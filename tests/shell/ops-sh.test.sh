@@ -61,7 +61,9 @@ if [ "$(id -u)" != 0 ]; then
 fi
 
 # restore: refuses without «yes»
-ops backup >/dev/null 2>&1; bk=$(ls -d "$WORK"/backups/protocol-backup-* | head -1)
+# (Z13) a failure here is reported with ops.sh's own message, not a silent stop of the whole script under set -e
+if ! out=$(ops backup 2>&1); then echo "$out" | sed 's/^/     /'; fail "backup before the restore checks"; fi
+bk=$(ls -d "$WORK"/backups/protocol-backup-* 2>/dev/null | head -1)
 : > "$LOG"
 if ! echo no | ops restore "$bk" >/dev/null 2>&1 && ! grep -q "DROP DATABASE" "$LOG"; then ok "restore: nothing without yes"; else fail "restore without yes"; fi
 # restore with yes: down → backup of now → database → migrate → files → up

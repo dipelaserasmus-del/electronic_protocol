@@ -228,4 +228,4 @@ jobs:
       - name: Check dev.sh with a fake docker (macOS uses its own /bin/bash 3.2)
         run: sh tests/shell/dev-sh.test.sh /bin/bash
       - name: Check ops.sh (the system operator's tool, P02) with a fake docker
-        run: sh -x tests/shell/ops-sh.test.sh /bin/bash 2>&1 | tail -60; exit ${PIPESTATUS[0]}
+        run: sh tests/shell/ops-sh.test.sh /bin/bash
