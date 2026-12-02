@@ -1,6 +1,6 @@
 # Ιστορικό ενεργειών (audit log)
 
-Last update: 2026-12-03 00:30 (Z17a: login_locked, password_reset; FS04: folder_suggest_rule; FS02: folders_learned; X02: the page; X01: recording)
+Last update: 2026-12-03 00:50 (Z17c: the CSV keeps formulas as text; Z17a: login_locked, password_reset; FS04: folder_suggest_rule; FS02: folders_learned; X02: the page; X01: recording)
 
 The application writes down **who did what and when**: every protocol, attachment, assignment, folder, user and
 setting created, changed or deleted, every sign-in, download and e-mail registration. Nothing in the log can be changed
@@ -76,6 +76,8 @@ field; a deleted one: `[value, null]`), `context` (what helps to read it: `ref` 
 `key`, `automatic`), `user_id` + `username`, `ip`, `created_at`.
 
 ### The rules the code keeps (tests check them)
+- **The CSV keeps formulas as text:** a cell starting with `= + - @`, a tab or CR gets a leading `'`
+  (`AuditHistory::csvText()`, Z17c: a typed name or subject would run in Excel) (`AccessAndLimitsTest`).
 - **Append-only:** the application never updates or deletes an entry; only `purgeExpired()` removes old ones, with a
   query, and only when `AUDIT_KEEP_DAYS` > 0.
 - **Never a secret:** `User::auditMasked()` = password (`***`); a failed sign-in keeps only the typed user name.

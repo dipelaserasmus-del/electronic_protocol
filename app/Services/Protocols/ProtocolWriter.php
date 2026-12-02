@@ -514,6 +514,11 @@ final class ProtocolWriter
         if ($num !== null && $num < 1 && ! isset($errors['protocolnum'])) {
             $errors['protocolnum'] = 'Ο Αρ. Πρωτοκόλλου πρέπει να είναι θετικός ακέραιος.';
         }
+        // Z17c (second security review): a typo like 99999999 made the next numbers follow it and the gap check list
+        // every number before it (memory: the list failed for everybody)
+        if ($num !== null && $num > self::MAX_NUMBER && ! isset($errors['protocolnum'])) {
+            $errors['protocolnum'] = 'Ο Αρ. Πρωτοκόλλου είναι έως '.number_format(self::MAX_NUMBER, 0, ',', '.').'.';
+        }
         foreach (self::SHORT as $f) {
             if (mb_strlen((string) $record[$f]) > 255) {
                 $errors[$f] = 'Έως 255 χαρακτήρες.';
@@ -661,7 +666,7 @@ final class ProtocolWriter
         $this->storeAttachments($result, $attachments, $v);
 
         if (Config::getConfigValueOf('saveCycleSxetiko') && $protocol->sxetiko) {
-            (new RelatedNumbers)->linkOnSave($protocol);   // docs/RELATED-NUMBERS.md
+            (new RelatedNumbers)->linkOnSave($protocol, $by);   // docs/RELATED-NUMBERS.md
         }
 
         if (Config::getConfigValueOf('sendEmailOnDiekperaiosiChange')) {
@@ -804,6 +809,13 @@ final class ProtocolWriter
         if (\App\Policies\ProtocolPolicy::role($user) === \App\Policies\ProtocolPolicy::READER || \Illuminate\Support\Facades\Gate::forUser($user)->denies('view', $protocol)) {
             throw new \Illuminate\Auth\Access\AuthorizationException('Δεν επιτρέπεται η αποστολή απόδειξης.');
         }
+        // Z17c (second security review): at most RECEIPTS_PER_HOUR an hour per user: it mails any address through the
+        // school's server. (Who may send stays as R1b: anyone but a reader who may see the protocol; the note it adds
+        // to Παρατηρήσεις is a fixed record line, «<date> απόδειξη παραλαβής σε <address>», not the user's text.)
+        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts('receipt:'.$user->id, self::RECEIPTS_PER_HOUR)) {
+            throw new \Illuminate\Auth\Access\AuthorizationException('Πολλές αποδείξεις σε λίγο χρόνο. Δοκιμάστε ξανά αργότερα.');
+        }
+        \Illuminate\Support\Facades\RateLimiter::hit('receipt:'.$user->id, 3600);
         $to = TextInput::clean($to);
         if ($to === null || ! filter_var($to, FILTER_VALIDATE_EMAIL)) {
             throw ValidationException::withMessages(['receipt_email' => 'Μη έγκυρη διεύθυνση email.']);
@@ -812,6 +824,10 @@ final class ProtocolWriter
         $this->sendReceipt($result, $to);
         return $result;
     }
+
+    public const RECEIPTS_PER_HOUR = 30;
+
+    public const MAX_NUMBER = 999999;
 
     /** "Απόδειξη παραλαβής" to the sender's e-mail, noted in Παρατηρήσεις (legacy rule). */
     private function sendReceipt(SaveResult $result, ?string $to, ?string $emaildate = null): void

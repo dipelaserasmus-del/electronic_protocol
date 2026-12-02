@@ -7,15 +7,15 @@
 
 | | |
 |---|---|
-| Tasks done | **207 / 209** `██████████████████████████████` 99% |
-| Effort done (PERT) | **83.3 / 84.2 h** `██████████████████████████████` 99% |
-| Remaining effort, one agent in sequence | **0.9 h ± 0.1** of agent working time (calendar time depends on plan usage limits and your reviews) |
-| Remaining critical path (if work could run in parallel) | 0.9 h ± 0.1 |
+| Tasks done | **208 / 209** `██████████████████████████████` 100% |
+| Effort done (PERT) | **83.9 / 84.2 h** `██████████████████████████████` 100% |
+| Remaining effort, one agent in sequence | **0.3 h ± 0.1** of agent working time (calendar time depends on plan usage limits and your reviews) |
+| Remaining critical path (if work could run in parallel) | 0.3 h ± 0.1 |
 | In progress | — |
-| Next task | **Z17c** — Security review 2: access between users (related numbers, receipts, inbox and folders pages), Excel formulas, search and gap limits |
+| Next task | **Z17d** — Security review 2: server settings (PHP workers, timeouts, nginx) and the deployment guide for access from the internet (HTTPS) |
 | On hold | — |
 
-**Critical path (remaining):** Z17c → Z17d
+**Critical path (remaining):** Z17d
 
 ## Batches
 
@@ -40,7 +40,7 @@
 | 10 | ✅A01 ✅A03 ✅A04 ✅A05 ✅A06 ✅X01 ✅X02 ✅Z01a ✅Z01b ✅Z01c ✅Z01d ✅Z01 ✅Z02 ✅Z03 ✅R2w ✅P01 ✅Z04 ✅K01 ✅Z05 ✅Z06 ✅V02 ✅A07 ✅A08 ✅A09 ✅A10 ✅R3l | 26/26 | `██████████` |
 | 11 | ✅R6n ✅Z07 ✅Z08 ✅Z09 ✅Z10 ✅Z11 ✅Z12 ✅Z13 ✅Z14 ✅Z15 ✅FS01 ✅FS02 ✅FS03 ✅FS04 ✅D12 ✅R5z ✅W01 ✅W02 ✅W03 ✅R1r ✅R1s | 21/21 | `██████████` |
 | 12 | ✅P02 ✅R1t ✅R1u ✅R1v ✅R1w ✅R3m ✅R6o ✅HD01 ✅Z16 | 9/9 | `██████████` |
-| 13 | ✅Z17a ✅Z17b ⬜Z17c ⬜Z17d | 2/4 | `█████░░░░░` |
+| 13 | ✅Z17a ✅Z17b ✅Z17c ⬜Z17d | 3/4 | `████████░░` |
 
 ## Dependency network
 
@@ -535,9 +535,9 @@ flowchart LR
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b done
-  class Z17c,Z17d todo
-  class Z17c,Z17d critical
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c done
+  class Z17d todo
+  class Z17d critical
 ```
 
 ## Timeline (one agent, execution order)
@@ -776,7 +776,7 @@ gantt
   section Batch 13
   Z17a Security review 2  sign-in counters per user name and per address, reset tokens per account, sessions ended on reset and not kept alive, TRUSTED_PROXIES=* refused, registration lock :done, z17a, 2026-11-15 18:02, 33m
   Z17b Security review 2  files and e-mail (Word external pictures, backups folder, blocked names, upload limits, archive bombs, e-mail parsing and size, stamp program timeout) :done, z17b, 2026-11-15 18:35, 33m
-  Z17c Security review 2  access between users (related numbers, receipts, inbox and folders pages), Excel formulas, search and gap limits :crit, z17c, 2026-11-15 19:08, 33m
+  Z17c Security review 2  access between users (related numbers, receipts, inbox and folders pages), Excel formulas, search and gap limits :done, z17c, 2026-11-15 19:08, 33m
   Z17d Security review 2  server settings (PHP workers, timeouts, nginx) and the deployment guide for access from the internet (HTTPS) :crit, z17d, 2026-11-15 19:41, 19m
 ```
 
@@ -992,7 +992,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z16** 🔴 | Docs audit after Z11: stale menu paths in OWNER-TODO, guides' stamps, FOLDER-SUGGESTIONS state line | HD01, R1w | 0.3 | 0.1 | 11.1 | 11.5 | 11.1 | 11.5 | 0.0 | #234 |
 | ✅ | **Z17a** 🔴 | Security review 2: sign-in counters per user name and per address, reset tokens per account, sessions ended on reset and not kept alive, TRUSTED_PROXIES=* refused, registration lock | Z16 | 0.5 | 0.1 | 11.5 | 12.0 | 11.5 | 12.0 | 0.0 | #236 |
 | ✅ | **Z17b** 🔴 | Security review 2: files and e-mail (Word external pictures, backups folder, blocked names, upload limits, archive bombs, e-mail parsing and size, stamp program timeout) | Z17a | 0.5 | 0.1 | 12.0 | 12.6 | 12.0 | 12.6 | 0.0 | #237 |
-| ⬜ | **Z17c** 🔴 | Security review 2: access between users (related numbers, receipts, inbox and folders pages), Excel formulas, search and gap limits | Z17b | 0.5 | 0.1 | 12.6 | 13.1 | 12.6 | 13.1 | 0.0 |  |
+| ✅ | **Z17c** 🔴 | Security review 2: access between users (related numbers, receipts, inbox and folders pages), Excel formulas, search and gap limits | Z17b | 0.5 | 0.1 | 12.6 | 13.1 | 12.6 | 13.1 | 0.0 |  |
 | ⬜ | **Z17d** 🔴 | Security review 2: server settings (PHP workers, timeouts, nginx) and the deployment guide for access from the internet (HTTPS) | Z17c | 0.3 | 0.1 | 13.1 | 13.4 | 13.1 | 13.4 | 0.0 |  |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 13.1 | 13.4 | 13.1 | #169 |
 

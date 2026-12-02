@@ -20,6 +20,33 @@ class NumberGaps
     public const DEFAULT_MONTHS = 6;
 
     /**
+     * Z17c (second security review): a run of missing numbers longer than this is a mistyped number (99999999 instead
+     * of 99), not lost protocols: it is not listed. Listing it took every number before it (range(): gigabytes, the
+     * list failed for everybody). Numbers above ProtocolWriter::MAX_NUMBER cannot be saved any more.
+     */
+    public const MAX_RUN = 10000;
+
+    /**
+     * The numbers missing from $lower up to the last of $numbers (ascending, all ≥ $lower), runs over MAX_RUN left out.
+     *
+     * @param  list<int>  $numbers
+     * @return list<int>
+     */
+    private static function missingBetween(int $lower, array $numbers): array
+    {
+        $missing = [];
+        $expected = $lower;
+        foreach ($numbers as $n) {
+            if ($n > $expected && $n - $expected <= self::MAX_RUN) {
+                array_push($missing, ...range($expected, $n - 1));
+            }
+            $expected = max($expected, $n + 1);
+        }
+
+        return $missing;
+    }
+
+    /**
      * @return array<int, int[]>  year => missing numbers (ascending); years without gaps are omitted
      */
     public function find(?Carbon $today = null): array
@@ -47,7 +74,7 @@ class NumberGaps
             if ($lower >= $upper) {
                 continue;   // start number at/after the last entry: nothing between existing numbers
             }
-            $missing = array_values(array_diff(range($lower, $upper), $numbers));
+            $missing = self::missingBetween($lower, array_values(array_filter($numbers, fn (int $n) => $n >= $lower)));
             if ($missing) {
                 $result[$year] = $missing;
             }
@@ -83,7 +110,9 @@ class NumberGaps
                 $num = (int) $num;
                 if ($prev !== null && $num > $prev + 1 && ($inRange($dates[$prev]) || $inRange($date))) {
                     $low = $year === $today->year ? max($prev + 1, $start) : $prev + 1;
-                    array_push($missing, ...($low < $num ? range($low, $num - 1) : []));
+                    if ($low < $num && $num - $low <= self::MAX_RUN) {   // Z17c: a longer run is a typed number, not gaps
+                        array_push($missing, ...range($low, $num - 1));
+                    }
                 }
                 $prev = $num;
             }

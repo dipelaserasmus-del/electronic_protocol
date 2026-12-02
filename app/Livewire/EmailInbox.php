@@ -105,6 +105,15 @@ class EmailInbox extends Component
     #[Locked]
     public array $done = [];
 
+    /**
+     * Z17c (second security review): every request, not only mount() and the actions: a page left open after the
+     * user lost the inbox (removed from allowedEmailUsers, made a reader) still re-rendered the e-mails' summaries
+     */
+    public function boot(): void
+    {
+        $this->allowed();
+    }
+
     public function mount(): void
     {
         $this->allowed();

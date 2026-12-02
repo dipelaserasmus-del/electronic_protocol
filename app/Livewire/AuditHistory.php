@@ -95,16 +95,25 @@ class AuditHistory extends Component
             fputcsv($out, ['Ημερομηνία', 'Ώρα', 'Χρήστης', 'IP', 'Ενέργεια', 'Αφορά', 'Πρωτόκολλο (id)', 'Αλλαγές', 'Σημειώσεις'], ';', '"', '');
             $query->chunk(500, function ($entries) use ($out) {
                 foreach ($entries as $e) {
-                    fputcsv($out, [
+                    fputcsv($out, array_map(self::csvText(...), [
                         $e->created_at->format('d/m/Y'), $e->created_at->format('H:i:s'), (string) $e->username, (string) $e->ip,
                         AuditPresenter::action($e->action), AuditPresenter::subject($e), (string) $e->protocol_id,
                         implode("\n", array_map(fn ($c) => "{$c[0]}: {$c[1]} → {$c[2]}", AuditPresenter::changes($e, short: false))),
                         AuditPresenter::notes($e),
-                    ], ';', '"', '');
+                    ]), ';', '"', '');
                 }
             });
             fclose($out);
         }, $name, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * Z17c (second security review): a cell that starts with = + - @ (or a tab / CR) is a formula to Excel: a typed name
+     * or subject like «=HYPERLINK(…)» would run when the administrator opens the file. A leading «'» keeps it text.
+     */
+    public static function csvText(string $value): string
+    {
+        return preg_match('/^[=+\-@\t\r]/', $value) ? "'".$value : $value;
     }
 
     /** The filtered entries, newest first (dates and numbers that are not valid are left out of the filter) */
