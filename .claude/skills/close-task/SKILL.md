@@ -83,7 +83,7 @@ Run each git / gh step as **its own command**: no `&&`, `;` or pipes around `git
 
 - First `gh pr checks <N>` until it lists the jobs (right after a push it says «no checks reported»), then
   `gh pr checks <N> --watch --required --interval 30` in the background.
-- All **required** jobs green, *Task documents* included. the macOS legs (`dev.sh on macos-latest`, `macos-15-intel`) are optional (owner, 2026-12-01): don't wait for it or
+- All **required** jobs green, *Task documents* included. The macOS leg (`dev.sh on macos-15-intel`) is optional (owner, 2026-12-01): don't wait for it or
   re-run it; read it only if it ran and failed.
 - A red job: read its log (`gh run view <run> --log-failed`; while other jobs still run:
   `gh api --allow-escape-sequences repos/dipelaserasmus-del/electronic_protocol/actions/jobs/<job>/logs`), fix the cause with a test. Never weaken or skip a test.
