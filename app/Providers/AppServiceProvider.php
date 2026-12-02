@@ -37,6 +37,9 @@ class AppServiceProvider extends ServiceProvider
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, [\App\Listeners\AuditAuthEvents::class, 'login']);
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Logout::class, [\App\Listeners\AuditAuthEvents::class, 'logout']);
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Failed::class, [\App\Listeners\AuditAuthEvents::class, 'failed']);
+        // Z17a: refused sign-ins (too many wrong passwords) and passwords reset by e-mail
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Lockout::class, [\App\Listeners\AuditAuthEvents::class, 'lockout']);
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\PasswordReset::class, [\App\Listeners\AuditAuthEvents::class, 'passwordReset']);
 
         error_reporting(E_ALL ^ E_NOTICE);
         try {

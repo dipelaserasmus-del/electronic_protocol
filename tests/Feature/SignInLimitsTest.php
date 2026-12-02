@@ -1,0 +1,233 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AuditEntry;
+use App\Models\User;
+use App\Notifications\ResetPasswordNotification;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
+
+/**
+ * Z17a (second security review): sign-in by scripts (password spraying, one name from many addresses), the reset of
+ * a password by e-mail (accounts sharing an e-mail, other sessions), sessions kept alive, sign-out without a session.
+ */
+class SignInLimitsTest extends FeatureTestCase
+{
+    private function wrong(string $username, string $ip = '10.0.0.1'): \Illuminate\Testing\TestResponse
+    {
+        return $this->withServerVariables(['REMOTE_ADDR' => $ip])->from('/login')
+            ->post('/login', ['username' => $username, 'password' => 'λάθος-κωδικός']);
+    }
+
+    private function right(User $user, string $ip = '10.0.0.1'): \Illuminate\Testing\TestResponse
+    {
+        return $this->withServerVariables(['REMOTE_ADDR' => $ip])->from('/login')
+            ->post('/login', ['username' => $user->username, 'password' => 'σωστός-κωδικός']);
+    }
+
+    private function account(): User
+    {
+        return User::factory()->writer()->create(['password' => bcrypt('σωστός-κωδικός')]);
+    }
+
+    public function test_one_address_trying_many_user_names_is_stopped(): void
+    {
+        config(['auth.login_limits.per_ip' => 4]);
+        $victim = $this->account();
+        foreach (['anna', 'babis', 'giorgos', 'dimitra'] as $name) {
+            $this->wrong($name)->assertSessionHasErrors('username');   // one wrong password each: laravel/ui's counter never fills
+        }
+
+        $this->right($victim)->assertSessionHasErrors('username');
+        $this->assertGuest();
+        $this->assertStringContainsString('δευτερόλεπτα', session('errors')->first('username'));
+
+        $this->right($victim, '10.0.0.2')->assertRedirect();   // another address is not affected
+        $this->assertAuthenticatedAs($victim);
+    }
+
+    public function test_one_user_name_tried_from_many_addresses_is_stopped(): void
+    {
+        config(['auth.login_limits.per_user' => 4]);
+        $victim = $this->account();
+        foreach (['10.0.0.1', '10.0.0.2', '10.0.0.3', '10.0.0.4'] as $ip) {
+            $this->wrong(strtoupper($victim->username), $ip);   // the letter case does not give a new counter
+        }
+
+        $this->right($victim, '10.0.0.9')->assertSessionHasErrors('username');
+        $this->assertGuest();
+    }
+
+    public function test_the_real_user_s_sign_in_does_not_reset_the_counters_of_a_script(): void
+    {
+        config(['auth.login_limits.per_user' => 3]);
+        $victim = $this->account();
+        $this->wrong($victim->username, '10.0.0.1');
+        $this->wrong($victim->username, '10.0.0.2');
+        $this->right($victim, '10.0.0.3')->assertRedirect();   // 2 of 3: the user still signs in
+        $this->assertAuthenticatedAs($victim);
+        auth()->logout();
+
+        $this->wrong($victim->username, '10.0.0.4');
+        $this->right($victim, '10.0.0.3')->assertSessionHasErrors('username');
+        $this->assertGuest();
+    }
+
+    public function test_a_counter_set_to_zero_is_off(): void
+    {
+        config(['auth.login_limits.per_ip' => 0, 'auth.login_limits.per_user' => 0]);
+        $victim = $this->account();
+        for ($i = 0; $i < 30; $i++) {
+            $this->wrong("user$i");
+        }
+        $this->right($victim)->assertRedirect();
+        $this->assertAuthenticatedAs($victim);
+    }
+
+    /** The templates leave the keys empty: empty is the default, not 0 (off) */
+    public function test_empty_values_in_the_env_keep_the_defaults_and_zero_turns_off(): void
+    {
+        foreach (['' => 20, '0' => 0, '7' => 7] as $env => $expected) {
+            putenv("LOGIN_MAX_PER_USER=$env");
+            $_ENV['LOGIN_MAX_PER_USER'] = $_SERVER['LOGIN_MAX_PER_USER'] = (string) $env;
+            try {
+                $this->refreshApplication();
+                $this->assertSame($expected, config('auth.login_limits.per_user'), "«{$env}»");
+            } finally {
+                putenv('LOGIN_MAX_PER_USER');
+                unset($_ENV['LOGIN_MAX_PER_USER'], $_SERVER['LOGIN_MAX_PER_USER']);
+            }
+        }
+        $this->refreshApplication();
+    }
+
+    public function test_a_refused_sign_in_is_in_the_audit_log_once_per_period(): void
+    {
+        config(['auth.login_limits.per_ip' => 2]);
+        $victim = $this->account();
+        $this->wrong('x1');
+        $this->wrong('x2');
+        $this->right($victim);
+        $this->right($victim);
+
+        $locked = AuditEntry::where('action', 'login_locked')->get();
+        $this->assertCount(1, $locked, 'one entry, not one per refused try');
+        $this->assertSame($victim->id, (int) $locked->first()->entity_id);
+    }
+
+    public function test_a_star_in_trusted_proxies_trusts_nobody(): void
+    {
+        foreach (['*', ' * ', '0.0.0.0/0'] as $env) {
+            putenv("TRUSTED_PROXIES=$env");
+            $_ENV['TRUSTED_PROXIES'] = $_SERVER['TRUSTED_PROXIES'] = $env;
+            try {
+                $this->refreshApplication();
+                $property = new \ReflectionProperty(\Illuminate\Http\Middleware\TrustProxies::class, 'alwaysTrustProxies');
+                $this->assertNull($property->getValue(), $env);
+            } finally {
+                putenv('TRUSTED_PROXIES');
+                unset($_ENV['TRUSTED_PROXIES'], $_SERVER['TRUSTED_PROXIES']);
+                \Illuminate\Http\Middleware\TrustProxies::flushState();
+            }
+        }
+        $this->refreshApplication();
+    }
+
+    /** Two accounts with one office e-mail: each gets its own link, and one's link cannot reset the other */
+    public function test_a_reset_link_works_only_for_the_account_it_was_sent_for(): void
+    {
+        Notification::fake();
+        $clerk = User::factory()->writer()->create(['email' => 'office@example.test']);
+        $admin = User::factory()->admin()->create(['email' => 'office@example.test', 'password' => bcrypt('του-διαχειριστή')]);
+        User::factory()->writer()->create(['email' => 'office@example.test', 'active' => null]);   // inactive: no link
+
+        $this->post('/password/email', ['email' => 'office@example.test'])->assertRedirect();
+
+        $tokens = [];
+        Notification::assertSentToTimes($clerk, ResetPasswordNotification::class, 1);
+        Notification::assertSentToTimes($admin, ResetPasswordNotification::class, 1);
+        Notification::assertCount(2);
+        Notification::assertSentTo($clerk, ResetPasswordNotification::class, function ($n) use (&$tokens, $clerk) {
+            $tokens['clerk'] = $n->token;
+            $this->assertStringContainsString('username='.$clerk->username, $n->toMail($clerk)->actionUrl);
+
+            return true;
+        });
+
+        $stolen = $this->from('/password/reset')->post('/password/reset', ['token' => $tokens['clerk'], 'username' => $admin->username,
+            'password' => 'νέος-κωδικός-1', 'password_confirmation' => 'νέος-κωδικός-1']);
+        $stolen->assertSessionHasErrors(['username' => trans(Password::INVALID_TOKEN)]);
+        $this->assertGuest();
+        $this->assertTrue(password_verify('του-διαχειριστή', $admin->fresh()->password), 'the administrator keeps the password');
+    }
+
+    public function test_a_reset_ends_the_other_sessions_and_is_in_the_audit_log(): void
+    {
+        $user = User::factory()->writer()->create(['email' => 'me@example.test']);
+        DB::table('sessions')->insert(['id' => 'elsewhere', 'user_id' => $user->id, 'payload' => '', 'last_activity' => time()]);
+        $token = Password::broker()->createToken($user);
+
+        $this->post('/password/reset', ['token' => $token, 'username' => $user->username,
+            'password' => 'νέος-κωδικός-1', 'password_confirmation' => 'νέος-κωδικός-1'])->assertRedirect();
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertFalse(DB::table('sessions')->where('id', 'elsewhere')->exists(), 'the session on the other computer ended');
+        // exists, not a count: FeatureTestCase::setUp() boots AppServiceProvider again, so in tests each listener runs twice
+        $this->assertTrue(AuditEntry::where('action', 'password_reset')->where('entity_id', $user->id)->exists());
+    }
+
+    public function test_the_reset_form_does_not_tell_which_user_names_exist(): void
+    {
+        $user = User::factory()->writer()->create();
+        $fields = ['token' => 'wrong', 'password' => 'νέος-κωδικός-1', 'password_confirmation' => 'νέος-κωδικός-1'];
+
+        $known = $this->from('/password/reset')->post('/password/reset', $fields + ['username' => $user->username]);
+        $unknown = $this->from('/password/reset')->post('/password/reset', $fields + ['username' => 'nobody-here']);
+
+        $known->assertSessionHasErrors(['username' => trans(Password::INVALID_TOKEN)]);
+        $unknown->assertSessionHasErrors(['username' => trans(Password::INVALID_TOKEN)]);
+    }
+
+    public function test_an_inactive_account_gets_no_new_password(): void
+    {
+        $user = User::factory()->writer()->create(['active' => null]);
+        $token = Password::broker()->createToken($user);
+
+        $this->from('/password/reset')->post('/password/reset', ['token' => $token, 'username' => $user->username,
+            'password' => 'νέος-κωδικός-1', 'password_confirmation' => 'νέος-κωδικός-1'])->assertSessionHasErrors('username');
+        $this->assertGuest();
+    }
+
+    /** The masthead and footer of the reset e-mail name this site even when the request named another */
+    public function test_the_reset_e_mail_names_only_this_site(): void
+    {
+        config(['app.url' => 'http://protocol.school.test']);
+        $user = User::factory()->writer()->create();
+        $this->app->instance('request', \Illuminate\Http\Request::create('http://evil.example/password/email', 'POST'));
+        app('url')->setRequest(app('request'));
+        $this->assertSame('http://evil.example', url('/'), 'the request names another site');
+        $html = (string) (new ResetPasswordNotification('t'))->toMail($user)->render();
+
+        $this->assertStringContainsString('http://protocol.school.test', $html);
+        $this->assertStringNotContainsString('evil.example', $html);
+    }
+
+    /** A session left open on another computer is not kept alive by the user's work elsewhere */
+    public function test_a_request_keeps_only_its_own_session_alive(): void
+    {
+        $user = $this->writer();
+        $old = time() - 3 * 3600;
+        DB::table('sessions')->insert(['id' => 'forgotten', 'user_id' => $user->id, 'payload' => '', 'last_activity' => $old]);
+
+        $this->actingAs($user)->get('/home/list')->assertOk();
+
+        $this->assertSame($old, (int) DB::table('sessions')->where('id', 'forgotten')->value('last_activity'));
+    }
+
+    public function test_signing_out_without_a_session_is_not_an_error(): void
+    {
+        $this->post('/logout')->assertRedirect();
+    }
+}

@@ -287,6 +287,14 @@ tasks = [
   { id = "HD01", title = "Inbox: a seasonal touch on the envelopes (Christmas, Orthodox Easter, summer); ⚙ switch off until the next period; setting inboxSeasonal", phase = "E", batch = 12, size = "S", deps = ["R5q", "R3m"], status = "done", pr = 230 },
   # owner, 2026-12-02: «run the docs-audit» (the first one with the Z14 skill; the last by hand was Z11)
   { id = "Z16", title = "Docs audit after Z11: stale menu paths in OWNER-TODO, guides' stamps, FOLDER-SUGGESTIONS state line", phase = "Z", batch = 12, size = "S", deps = ["HD01", "R1w"], status = "done", pr = 234 },
+
+  # ---------------- Batch 13: second security review (owner, 2026-12-02, after milestone M2) ----------------
+  # owner: «multiple users logged in (or trying to log in), files from the internet, potentially dangerous; none of the
+  # users' actions may break the system or leak data; is there a mechanism against scripts guessing credentials?»
+  { id = "Z17a", title = "Security review 2: sign-in counters per user name and per address, reset tokens per account, sessions ended on reset and not kept alive, TRUSTED_PROXIES=* refused, registration lock", phase = "Z", batch = 13, size = "M", deps = ["Z16"], status = "done" },
+  { id = "Z17b", title = "Security review 2: files and e-mail (Word external pictures, backups folder, blocked names, upload limits, archive bombs, e-mail parsing and size, stamp program timeout)", phase = "Z", batch = 13, size = "M", deps = ["Z17a"], status = "todo" },
+  { id = "Z17c", title = "Security review 2: access between users (related numbers, receipts, inbox and folders pages), Excel formulas, search and gap limits", phase = "Z", batch = 13, size = "M", deps = ["Z17b"], status = "todo" },
+  { id = "Z17d", title = "Security review 2: server settings (PHP workers, timeouts, nginx) and the deployment guide for access from the internet (HTTPS)", phase = "Z", batch = 13, size = "S", deps = ["Z17c"], status = "todo" },
 ]
 
 [sizes]

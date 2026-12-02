@@ -22,6 +22,8 @@ final class AuditPresenter
         'login' => 'Σύνδεση',
         'logout' => 'Αποσύνδεση',
         'login_failed' => 'Αποτυχημένη σύνδεση',
+        'login_locked' => 'Αναμονή σύνδεσης (πολλές αποτυχίες)',   // Z17a
+        'password_reset' => 'Νέος κωδικός (ανάκτηση)',   // Z17a
         'downloaded' => 'Λήψη αρχείου',
         'email_registered' => 'Καταχώριση e-mail',
         'folders_merged' => 'Συγχώνευση φακέλων',
@@ -31,7 +33,7 @@ final class AuditPresenter
     /** Bootstrap colour of each action's badge */
     public const COLOURS = [
         'created' => 'success', 'updated' => 'primary', 'trashed' => 'warning', 'restored' => 'info', 'purged' => 'danger',
-        'deleted' => 'danger', 'login' => 'secondary', 'logout' => 'secondary', 'login_failed' => 'danger',
+        'deleted' => 'danger', 'login' => 'secondary', 'logout' => 'secondary', 'login_failed' => 'danger', 'login_locked' => 'danger', 'password_reset' => 'warning',
         'downloaded' => 'light', 'email_registered' => 'success', 'folders_merged' => 'primary', 'folders_learned' => 'info',
     ];
 
@@ -98,7 +100,7 @@ final class AuditPresenter
         if ($e->action === 'folders_merged') {
             $what = ($c['from'] ?? '?').' → '.($c['into'] ?? '?');
         }
-        if ($e->action === 'login_failed' && $e->entity_id === null) {
+        if (in_array($e->action, ['login_failed', 'login_locked'], true) && $e->entity_id === null) {
             $what = $c['typed'] ?? '';
         }
 

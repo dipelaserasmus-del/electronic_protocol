@@ -85,7 +85,7 @@ class SecurityHeadersTest extends FeatureTestCase
         };
         $this->assertNull($read(), 'empty by default: no proxy trusted');
 
-        foreach (['*' => '*', '10.0.0.1, 172.16.0.0/12' => ['10.0.0.1', '172.16.0.0/12']] as $env => $expected) {
+        foreach (['*' => null, '10.0.0.1, 172.16.0.0/12' => ['10.0.0.1', '172.16.0.0/12']] as $env => $expected) {   // Z17a: «*» trusts none
             putenv("TRUSTED_PROXIES=$env");
             $_ENV['TRUSTED_PROXIES'] = $_SERVER['TRUSTED_PROXIES'] = $env;
             try {

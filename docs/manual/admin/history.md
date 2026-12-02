@@ -46,7 +46,7 @@ Nobody can change or delete entries from the application.
    - *Χρήστης*: one user, *Όλοι*, or «— κανένας (αυτόματα, αποτυχημένες συνδέσεις)» for the automatic actions and the
      failed sign-ins.
    - *Ενέργεια*: for example *Δημιουργία*, *Αλλαγή*, *Στον κάδο*, *Επαναφορά*, *Οριστική διαγραφή*, *Διαγραφή*,
-     *Σύνδεση*, *Αποσύνδεση*, *Αποτυχημένη σύνδεση*, *Λήψη αρχείου*, *Καταχώριση e-mail*, *Συγχώνευση φακέλων*.
+     *Σύνδεση*, *Αποσύνδεση*, *Αποτυχημένη σύνδεση*, *Αναμονή σύνδεσης (πολλές αποτυχίες)*, *Νέος κωδικός (ανάκτηση)*, *Λήψη αρχείου*, *Καταχώριση e-mail*, *Συγχώνευση φακέλων*.
    - *Ημ/νία από* and *Ημ/νία έως*.
    - *Πρωτόκολλο*: a protocol number with its year, for example `125/2026`.
 2. Click *Αναζήτηση*.
@@ -77,7 +77,9 @@ it without a reason.
 
 - **Who changed this protocol?** Open the protocol and click *Ιστορικό*.
 - **Who deleted a protocol?** Filter *Ενέργεια* = *Στον κάδο*, and the dates.
-- **Did someone try to sign in with a wrong password?** Filter *Ενέργεια* = *Αποτυχημένη σύνδεση*.
+- **Did someone try to sign in with a wrong password?** Filter *Ενέργεια* = *Αποτυχημένη σύνδεση*. *Αναμονή σύνδεσης
+  (πολλές αποτυχίες)* means one of the counters against password guessing was full (see the system operator's
+  manual, *Security*).
 - **Who changed a setting?** Filter *Ενέργεια* = *Αλλαγή* and look for «Ρύθμιση» in *Αφορά*.
 - **Who downloaded a file?** Filter *Ενέργεια* = *Λήψη αρχείου* and the protocol.
 

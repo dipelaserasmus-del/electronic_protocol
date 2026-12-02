@@ -1,6 +1,6 @@
 # Pitfalls
 
-Last update: 2026-12-02 22:33 (Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
+Last update: 2026-12-03 00:30 (Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
 
 What has cost time before, one item each: the symptom, then what to do. Add a line when something new bites.
 
@@ -53,6 +53,10 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   mechanically (keep both lines).
 
 ## Tests
+- **Event listeners run twice in feature tests (Z17a):** `FeatureTestCase::setUp()` calls `AppServiceProvider::boot()`
+  again (to share settings with views on the fresh database), so every `Event::listen` there is registered twice: an
+  audit entry written by a listener (login, logout, `password_reset`) appears twice. Assert that it exists, not a count
+  of 1; the running application registers each once (`php artisan event:list`).
 - **The inbox's envelopes depend on the date (HD01):** in the holidays (1/12–15/1, Orthodox Easter −15…+1, 1/6–30/8)
   each envelope gets `season-<name>` and the inbox's ⚙ a switch, so a test comparing exact envelope classes passes on
   some days only: turn `inboxSeasonal` off (as `InboxTest::setUp()`) or fix the date (`Carbon::setTestNow`, as

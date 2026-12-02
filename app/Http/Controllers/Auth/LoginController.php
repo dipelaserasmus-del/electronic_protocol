@@ -10,6 +10,8 @@ use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller implements HasMiddleware
 {
@@ -58,6 +60,72 @@ class LoginController extends Controller implements HasMiddleware
         return $request->only($this->username(), 'password') + ['active' => fn ($query) => $query->whereNotNull('active')];
     }
 
+    /**
+     * Z17a (second security review): laravel/ui counts wrong passwords per «user name + address» only (5, then a
+     * minute's wait), so a script could try one password on every user name from one address (password spraying), or
+     * one user name from many addresses, without limit. Two more counters, each kept for `auth.login_limits.minutes`:
+     * per user name from any address and per address for any user name. Only wrong passwords count; a wait refuses
+     * the right password too (otherwise the answer would tell the script when it found it). 0 turns a counter off
+     * (an installation that sees every visitor at one address: DEPLOYMENT.md).
+     *
+     * @return array<string, int> key => maximum, laravel/ui's «user name + address» counter first
+     */
+    private function loginCounters(Request $request): array
+    {
+        $name = Str::transliterate(Str::lower(trim((string) $request->input($this->username()))));
+        $limits = (array) config('auth.login_limits', []);
+
+        return array_filter([
+            $this->throttleKey($request) => $this->maxAttempts(),
+            'login-user|'.$name => (int) ($limits['per_user'] ?? 0),
+            'login-ip|'.$request->ip() => (int) ($limits['per_ip'] ?? 0),
+        ], fn (int $max) => $max > 0);
+    }
+
+    protected function hasTooManyLoginAttempts(Request $request)
+    {
+        foreach ($this->loginCounters($request) as $key => $max) {
+            if ($this->limiter()->tooManyAttempts($key, $max)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    protected function incrementLoginAttempts(Request $request)
+    {
+        $long = 60 * max(1, (int) config('auth.login_limits.minutes', 15));
+        $first = $this->throttleKey($request);
+        foreach (array_keys($this->loginCounters($request)) as $key) {
+            $this->limiter()->hit($key, $key === $first ? $this->decayMinutes() * 60 : $long);
+        }
+    }
+
+    /** The longest wait of the counters that are full (the message says how long) */
+    protected function sendLockoutResponse(Request $request)
+    {
+        $seconds = 0;
+        foreach ($this->loginCounters($request) as $key => $max) {
+            if ($this->limiter()->tooManyAttempts($key, $max)) {
+                $seconds = max($seconds, $this->limiter()->availableIn($key));
+            }
+        }
+
+        throw ValidationException::withMessages([
+            $this->username() => [trans('auth.throttle', ['seconds' => $seconds, 'minutes' => ceil($seconds / 60)])],
+        ])->status(429);
+    }
+
+    /**
+     * A right password clears only the «user name + address» counter (as before): the other two run out by
+     * themselves, so the real user's sign-in does not give a script spread over many addresses a fresh start.
+     */
+    protected function clearLoginAttempts(Request $request)
+    {
+        $this->limiter()->clear($this->throttleKey($request));
+    }
+
     public function showLoginForm()
     {
         $allowregister = \App\Support\Registration::isOpen();
@@ -75,8 +143,10 @@ class LoginController extends Controller implements HasMiddleware
      */
     public function logout(Request $request)
     {
-
-        Storage::disk('tmp')->deleteDirectory('u' . Auth()->user()->id);
+        // Z17a: a sign-out without a signed-in user (session expired, a second tab) ended in a 500 on the missing user
+        if ($id = Auth()->id()) {
+            Storage::disk('tmp')->deleteDirectory('u' . $id);
+        }
 
         $this->guard()->logout();
 

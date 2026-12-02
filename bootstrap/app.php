@@ -25,9 +25,13 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [EnsureActiveUser::class, TouchUserActivity::class, PurgeTrashDaily::class]);   // R6a: EnsureActiveUser
         $middleware->prepend(\App\Http\Middleware\SecurityHeaders::class);   // Z02: every response; before the session starts
         // review of Z04: HTTPS done by another server in front (a reverse proxy) is seen only when that server is
-        // trusted: TRUSTED_PROXIES in .env, «*» or addresses / ranges separated by commas; empty (default) trusts none
-        if (($proxies = trim((string) env('TRUSTED_PROXIES', ''))) !== '') {
-            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        // trusted: TRUSTED_PROXIES in .env, addresses / ranges separated by commas; empty (default) trusts none.
+        // Z17a (second security review): «*» is no longer accepted (trusts none): it trusted every sender, so anyone could
+        // name their own address in X-Forwarded-For and start the sign-in limits afresh with each try
+        $proxies = array_values(array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES', ''))),
+            fn (string $p) => $p !== '' && $p !== '*' && ! str_contains($p, '0.0.0.0/0') && $p !== '::/0'));
+        if ($proxies !== []) {
+            $middleware->trustProxies(at: $proxies);
         }
         $middleware->alias([
             'admin' => MustBeAdmin::class,

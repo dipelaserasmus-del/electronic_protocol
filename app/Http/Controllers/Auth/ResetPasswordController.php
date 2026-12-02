@@ -22,7 +22,9 @@ class ResetPasswordController extends Controller implements HasMiddleware
     |
     */
 
-    use ResetsPasswords;
+    use ResetsPasswords {
+        resetPassword as traitResetPassword;
+    }
 
     /**
      * Where to redirect users after resetting their password.
@@ -57,6 +59,7 @@ class ResetPasswordController extends Controller implements HasMiddleware
         ];
     }
 
+    /** Z17a: only an active account gets a new password (an inactive one could not sign in with it anyway) */
     protected function credentials(Request $request)
     {
         return $request->only(
@@ -64,7 +67,32 @@ class ResetPasswordController extends Controller implements HasMiddleware
             'password',
             'password_confirmation',
             'token'
-        );
+        ) + ['active' => fn ($query) => $query->whereNotNull('active')];
+    }
+
+    /**
+     * Z17a (second security review): a new password ends the user's other sessions, as a change on the users page
+     * does (UserAccounts::save): someone who suspects that another person is signed in as them resets the password,
+     * and that other session must not live on.
+     */
+    protected function resetPassword($user, $password)
+    {
+        \App\Services\Users\UserAccounts::endSessions($user);
+        $this->traitResetPassword($user, $password);
+    }
+
+    /**
+     * Z17a: one answer for an unknown user name and a wrong or expired token (the user name message told a script
+     * which names exist), shown under «Όνομα χρήστη» (laravel/ui put it under an «email» field this form does not
+     * have, so nothing was shown).
+     */
+    protected function sendResetFailedResponse(Request $request, $response)
+    {
+        $message = $response === \Illuminate\Support\Facades\Password::INVALID_USER ? trans(\Illuminate\Support\Facades\Password::INVALID_TOKEN) : trans($response);
+
+        return redirect()->back()
+            ->withInput($request->only('username'))
+            ->withErrors(['username' => $message]);
     }
 
 

@@ -130,7 +130,12 @@ docker compose restart app
 ## Sign-in problems
 
 - **«Πολλές προσπάθειες σύνδεσης…»**: after 5 wrong passwords, that user name is locked on that computer for one
-  minute, even with the right password. Wait one minute.
+  minute, even with the right password. Wait one minute. If the message names more seconds (up to 15 minutes), one of
+  the counters against password-guessing programs is full: 20 wrong passwords for this user name from any computers,
+  or 50 from this computer (see [Security](security.md)). *Ιστορικό ενεργειών* shows *Αναμονή σύνδεσης (πολλές
+  αποτυχίες)* and *Αποτυχημένη σύνδεση* with the addresses: many addresses or user names you do not know are a program
+  trying passwords. If every sign-in shows the **same** address, the server does not see the users' computers (see
+  [Security](security.md)).
 - **The user cannot sign in at all**: in *Διαχείριση → Χρήστες* the user must be *Ενεργός*. An administrator can also
   set a new password there.
 - **«Ξεχάσατε τον κωδικό;»** sends an e-mail with a link. The link is built from `APP_URL`: if it points to a wrong

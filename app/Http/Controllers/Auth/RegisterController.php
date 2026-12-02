@@ -74,9 +74,20 @@ class RegisterController extends Controller implements HasMiddleware
     /** Refuse registration once an administrator exists (security fix S00). */
     public function register(Request $request)
     {
-        abort_unless(Registration::isOpen(), 403, 'Η εγγραφή νέων χρηστών είναι κλειστή. Νέους χρήστες δημιουργεί ο Διαχειριστής.');
+        $closed = 'Η εγγραφή νέων χρηστών είναι κλειστή. Νέους χρήστες δημιουργεί ο Διαχειριστής.';
+        abort_unless(Registration::isOpen(), 403, $closed);
 
-        return $this->traitRegister($request);
+        // Z17a (second security review): one registration at a time, the check made again inside, so two sent at the
+        // same moment cannot both become administrator (the first one closes registration)
+        $lock = \Illuminate\Support\Facades\Cache::lock('registration', 30);
+        abort_unless($lock->block(10), 429);
+        try {
+            abort_unless(Registration::isOpen(), 403, $closed);
+
+            return $this->traitRegister($request);
+        } finally {
+            $lock->release();
+        }
     }
 
     /** The only self-registered user is the first administrator; registration then closes. */

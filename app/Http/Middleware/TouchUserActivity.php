@@ -15,9 +15,12 @@ class TouchUserActivity
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Αν ο χρήστης είναι συνδεδεμένος, ανανέωσε το session timestamp του
-        if (Auth::check()) {
-            DB::table('sessions')
+        // Αν ο χρήστης είναι συνδεδεμένος, ανανέωσε το session timestamp του.
+        // Z17a (second security review): only this session's row. Touching every row of the user kept a session left
+        // open on another computer (or a stolen cookie) alive for ever while the user worked elsewhere.
+        if (Auth::check() && $request->hasSession()) {
+            DB::table(config('session.table') ?: 'sessions')
+                ->where('id', $request->session()->getId())
                 ->where('user_id', Auth::id())
                 ->update(['last_activity' => time()]);
         }
