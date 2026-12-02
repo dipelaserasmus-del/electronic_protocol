@@ -272,7 +272,7 @@ tasks = [
   # owner, 2026-12-02: a new protocol saved without a folder: a warning with the suggestion, the user decides; a folder is a must with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed
   { id = "R1t", title = "Protocol form: no folder → a warning with the suggestion and «Καταχώριση χωρίς φάκελο» (not for pending/placeholder); «Διεκπεραιώθηκε την» needs a folder; suggestion follows Θέμα as typed", phase = "R", batch = 12, size = "S", deps = ["FS03"], status = "done", pr = 222 },
 # owner, 2026-12-02: «place the νεότερα/παλαιότερα πρώτα setting under the gear button»
-  { id = "R3m", title = "Inbox: the order (νεότερα / παλαιότερα πρώτα) under ⚙ (Σειρά των e-mail), no longer next to the count", phase = "R", batch = 12, size = "S", deps = ["R3l", "R5v"], status = "done" },
+  { id = "R3m", title = "Inbox: the order (νεότερα / παλαιότερα πρώτα) under ⚙ (Σειρά των e-mail), no longer next to the count", phase = "R", batch = 12, size = "S", deps = ["R3l", "R5v"], status = "done", pr = 225 },
 ]
 
 [sizes]
