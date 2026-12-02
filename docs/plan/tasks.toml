@@ -283,6 +283,8 @@ tasks = [
   { id = "R3m", title = "Inbox: the order (νεότερα / παλαιότερα πρώτα) under ⚙ (Σειρά των e-mail), no longer next to the count", phase = "R", batch = 12, size = "S", deps = ["R3l", "R5v"], status = "done", pr = 225 },
   # owner, 2026-12-02 (on 8081): the emblem's Ύψος misplaced; keep the left side of Ρυθμίσεις from scrolling (the title disappeared)
   { id = "R6o", title = "Ρυθμίσεις: the emblem's Ύψος and Αφαίρεση level with the picture; the title row and the menu stay while a long section scrolls", phase = "R", batch = 12, size = "S", deps = ["R6n"], status = "done", pr = 229 },
+  # owner, 2026-12-02: «just for fun»: the envelopes changed a little at Christmas, Easter and in summer; off per user until the next period; on unless an administrator turns it off
+  { id = "HD01", title = "Inbox: a seasonal touch on the envelopes (Christmas, Orthodox Easter, summer); ⚙ switch off until the next period; setting inboxSeasonal", phase = "E", batch = 12, size = "S", deps = ["R5q", "R3m"], status = "done", pr = 230 },
 ]
 
 [sizes]

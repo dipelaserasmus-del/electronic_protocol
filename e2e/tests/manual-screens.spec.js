@@ -4,7 +4,7 @@
 const { test, expect } = require('@playwright/test');
 const path = require('path');
 const fs = require('fs');
-const { login, openInbox } = require('./helpers');
+const { login, openInbox, setSetting } = require('./helpers');
 
 test.skip(!process.env.MANUAL, 'only with MANUAL=1 (the manual\'s screenshots)');
 
@@ -60,8 +60,14 @@ test('user: a protocol and its attachments', async ({ page }) => {
 
 test('user: the inbox', async ({ page }) => {
   await login(page, 'admin');
-  await openInbox(page);
-  await shot(page, 'user-inbox');
+  // HD01: the manual shows the envelopes as they are all year, not a holiday's touch
+  const previousSeasonal = await setSetting(page, 'inboxSeasonal', '0');
+  try {
+    await openInbox(page);
+    await shot(page, 'user-inbox');
+  } finally {
+    await setSetting(page, 'inboxSeasonal', previousSeasonal ?? '1');
+  }
 });
 
 test('user: search', async ({ page }) => {

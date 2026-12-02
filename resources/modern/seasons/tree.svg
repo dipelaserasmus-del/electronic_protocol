@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- HD01: Christmas, on the paper envelope's stamp -->
+  <path d="M8 .8 11.6 5.6H9.9L13 9.6H10.9L14.2 13.6H1.8L5.1 9.6H3L6.1 5.6H4.4Z" fill="#1e6b3a"/>
+  <rect x="7" y="13.6" width="2" height="2" fill="#6b4423"/>
+  <circle cx="8" cy="1.2" r=".9" fill="#e0a82e"/>
+</svg>
