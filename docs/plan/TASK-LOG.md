@@ -1,6 +1,6 @@
 # Task log and the history of the state
 
-Last update: 2026-12-02 11:51 (R1t; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
+Last update: 2026-12-02 11:51 (R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
 
 What was done, newest first: the task log (one row per merged PR), then the notes on the state written after each task
 and batch, as they were at the time. For the current state read [HANDOFF.md](HANDOFF.md); for the «why» of a task
@@ -10,6 +10,7 @@ its report `docs/reports/<ID>.md`.
 | Date | Task | PR | Notes |
 |---|---|---|---|
 | 2026-12-02 11:51 | R1t | #222 | protocol form: a new protocol without a folder → `FolderNotChosen` after validation (`create(…, askFolder)`), warning `#notice-no-folder` under Φάκελος with the suggestion and «Καταχώριση χωρίς φάκελο» (`save(null, true)`); not for «εκκρεμότητα» / «ΕΛΕΥΘΕΡΟ»; `diekp_date` needs a folder (validate, markDone); Θέμα `.live.debounce.600ms` in a new protocol so the suggestion follows it; e2e helper `saveProtocol({ withoutFolder })` ([R1t.md](../reports/R1t.md)) |
+| 2026-12-02 11:49 | Z14 | #221 | skills `update-manual` (pages, affected pictures, links; called by close-task) and `docs-audit` (all documents vs plan and code, at batch end); CI *Task documents* (`task-docs.yml`, `check-task-docs.py` + tests): a task PR with code needs report, tracker done+pr, log and HANDOFF rows, OWNER-TODO; label `skip-docs-check` ([Z14.md](../reports/Z14.md)) |
 | 2026-12-02 09:55 | Z13 | #220 | macOS check red since P02: `ops-sh.test.sh` set `FAKE_DUMP_BAD=1 ops …` (function) and bash 3.2 POSIX sh kept it, so later backups failed; fake settings in subshells, the restore checks' backup checked; CI `dev.sh` also on `macos-15-intel` (arm64 pool without capacity) ([Z13.md](../reports/Z13.md)) |
 | 2026-12-02 09:23 | P02 | — | the rehearsal of `ops.sh` with the real data on the owner's computer: a separate clone on port 8090, not the 8081 copy (LOCAL-REAL-DATA.md); reminder in OWNER-TODO |
 | 2026-12-02 01:06 | Z12 | #218 | `.claude/skills/close-task/SKILL.md`: closing a task as one checklist (verify, documents, self-check, PR, CI, review, merge), pointing to CLAUDE.md / CONVENTIONS / PITFALLS; linked from CLAUDE.md and docs/agent ([Z12.md](../reports/Z12.md)) |

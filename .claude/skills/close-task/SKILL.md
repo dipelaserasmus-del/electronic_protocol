@@ -25,7 +25,8 @@ them in order, so nothing is left for «a docs PR at the end» (the owner forbid
 - Anything the owner sees: a browser test in `e2e/tests/`, evidence with
   `EVIDENCE=<ID> ./dev.sh e2e <spec> -g "<test>"` (screenshots to `docs/reports/img/<ID>/`). Never take inbox
   screenshots another way (the dev inbox may hold private e-mails); look at each picture before committing it.
-- A screen that the manual shows changed: retake the manual's pictures (`MANUAL=1`) and fix its page in `docs/manual/`.
+- The manual: follow the `update-manual` skill for anything a user, administrator or system operator sees or does
+  (pages, the affected pictures only, links); the report says «Manual: …» or «Manual: no change».
 
 ## 2. Documents, all in this PR
 
@@ -57,10 +58,14 @@ them in order, so nothing is left for «a docs PR at the end» (the owner forbid
    command, front-end module or CI job → `ARCHITECTURE.md`; a lesson that cost time → one line in `PITFALLS.md`;
    a new way of writing code → `CONVENTIONS.md`. Update each page's `Last update:`.
 8. **Batch end** (when the owner's batch is complete): `docs/reports/BATCH-<n>.md` (what it did, what is left for the
-   owner to verify, what is next) and OWNER-TODO's «Your next message» pointing to it.
+   owner to verify, what is next) and OWNER-TODO's «Your next message» pointing to it; then a `docs-audit` (its own
+   small task) for what slipped between the batch's tasks.
 
-Self-check: `grep -l "<ID>" docs/reports/<ID>.md docs/plan/tasks.toml docs/plan/TASK-LOG.md docs/plan/HANDOFF.md
-OWNER-TODO.md` lists all five (OWNER-TODO only when there is an owner-facing change; say so in the report if not).
+Self-check, the same as CI's *Task documents* check (Z14), which a PR cannot merge without:
+`python3 docs/plan/tools/check-task-docs.py --branch "$(git branch --show-current)" --pr <N>` (before the PR exists,
+leave out `--pr`; the tracker's `pr` is then still missing). A code PR needs the report, `tasks.toml` (status done,
+`pr`), new rows for `<ID>` in the task log and HANDOFF, and OWNER-TODO (at least `Last update:`); a documents-only PR
+OWNER-TODO or the task log. A real exception: the label `skip-docs-check`, with the reason in the PR.
 
 ## 3. Commit, push, PR
 
@@ -78,7 +83,7 @@ Run each git / gh step as **its own command**: no `&&`, `;` or pipes around `git
 
 - First `gh pr checks <N>` until it lists the jobs (right after a push it says «no checks reported»), then
   `gh pr checks <N> --watch --required --interval 30` in the background.
-- All **required** jobs green. the macOS legs (`dev.sh on macos-latest`, `macos-15-intel`) are optional (owner, 2026-12-01): don't wait for it or
+- All **required** jobs green, *Task documents* included. the macOS legs (`dev.sh on macos-latest`, `macos-15-intel`) are optional (owner, 2026-12-01): don't wait for it or
   re-run it; read it only if it ran and failed.
 - A red job: read its log (`gh run view <run> --log-failed`; while other jobs still run:
   `gh api --allow-escape-sequences repos/dipelaserasmus-del/electronic_protocol/actions/jobs/<job>/logs`), fix the cause with a test. Never weaken or skip a test.
