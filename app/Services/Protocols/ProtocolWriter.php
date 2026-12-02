@@ -51,6 +51,8 @@ final class ProtocolWriter
     public const DONE_NEEDS_FOLDER = 'Το πρωτόκολλο δεν μπορεί να αποθηκευτεί χωρίς φάκελο, γιατί έχει ημερομηνία στο «Διεκπεραιώθηκε την»: '
         . 'ένα διεκπεραιωμένο πρωτόκολλο αρχειοθετείται στον φάκελό του (εκεί βρίσκεται και εκεί πηγαίνουν τα συνημμένα του). '
         . 'Επιλέξτε φάκελο ή σβήστε την ημερομηνία διεκπεραίωσης.';
+    /** R1u: a new protocol without a subject */
+    public const SUBJECT_REQUIRED = 'Συμπληρώστε το θέμα: χωρίς θέμα δεν καταχωρίζεται νέο πρωτόκολλο. Για να κρατήσετε αριθμό, γράψτε «ΕΛΕΥΘΕΡΟ».';
     public const DONE_NEEDS_FOLDER_SHORT = 'Χρειάζεται φάκελος (Γενικά → Φάκελος) για να καταχωριστεί η διεκπεραίωση.';
     /** R1t: the same, for someone who may not change the folder (the protocol's Γενικά are locked for them) */
     public const DONE_NEEDS_FOLDER_LOCKED = 'Το πρωτόκολλο δεν έχει φάκελο, και χωρίς φάκελο δεν καταχωρίζεται η διεκπεραίωση: '
@@ -112,7 +114,7 @@ final class ProtocolWriter
 
         $raw = $this->rawNumberErrors($input, $access->number, $manual);
         $this->validate($v, $record, $assignments, $assignments, $access, null, $etos, $manual ? $posted : null, $raw, $attachments);
-        if ($askFolder && $access->head && self::asksForFolder($record['fakelos'], $record['thema'], $record['diekp_date'])) {
+        if ($askFolder && $access->head && self::asksForFolder($record['fakelos'], self::addsAttachments($attachments), $record['diekp_date'])) {
             throw new FolderNotChosen();
         }
         // R1d: the folder's automatic assignments, whoever registers (after the checks: they are not the user's doing)
@@ -401,19 +403,25 @@ final class ProtocolWriter
     }
 
     /**
-     * R1t (owner, 2026-12-02): a protocol is normally filed in a folder. Without one it waits: pending (the word
-     * «εκκρεμότητα» in its subject, as the checks and the search read it) or an «ΕΛΕΥΘΕΡΟ» placeholder (owner,
-     * 2026-11-18): then nothing is asked. With «Διεκπεραιώθηκε την» a folder is a must (validate()), not a question.
+     * R1t (owner, 2026-12-02): a protocol is normally filed in a folder. R1u (owner, 2026-12-02): the question is asked
+     * when the new protocol has attachments (files, or an ΑΔΑ): they are what is filed (arxeio/<folder>/). Without
+     * attachments and without «Διεκπεραιώθηκε την» it may wait without a folder, whatever its subject (a pending one,
+     * an «ΕΛΕΥΘΕΡΟ» placeholder). With «Διεκπεραιώθηκε την» a folder is a must (validate()), not a question.
      */
-    public static function asksForFolder(?string $folder, ?string $subject, ?string $doneDate): bool
+    public static function asksForFolder(?string $folder, bool $hasAttachments, ?string $doneDate): bool
     {
-        if (trim((string) $folder) !== '' || trim((string) $doneDate) !== '') {
-            return false;
-        }
-        $subject = (string) $subject;
+        return $hasAttachments && trim((string) $folder) === '' && trim((string) $doneDate) === '';
+    }
 
-        return ! str_contains(\App\Support\TagList::fold($subject), \App\Services\Search\ProtocolSearch::PENDING_WORD)
-            && ! self::isPlaceholder(new Protocol(['thema' => $subject]));
+    /** R1u: the attachment rows of a save that add something (a file, an e-mail's content or an ΑΔΑ) */
+    private static function addsAttachments(array $attachments): bool
+    {
+        foreach ($attachments as $row) {
+            if (($row['file'] ?? null) || ($row['content'] ?? null) !== null || TextInput::clean($row['ada'] ?? null) !== null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static function isPlaceholder(Protocol $p): bool
@@ -522,6 +530,11 @@ final class ProtocolWriter
         if ($record['fakelos'] !== null && strtolower(trim(explode('/', $record['fakelos'])[0])) === basename(\App\Services\DatabaseBackup::DIR)) {
             $errors['fakelos'] = 'Ο φάκελος «backups» κρατά τα αντίγραφα ασφαλείας: επιλέξτε άλλον φάκελο.';
         }
+        // R1u (owner, 2026-12-02): a new protocol has at least a subject, whatever the settings («the bare minimum»);
+        // a number is reserved with the subject «ΕΛΕΥΘΕΡΟ». allowEmptyProtocol now concerns saved protocols only.
+        if ($protocol === null && trim((string) $record['thema']) === '') {
+            $errors['thema'] = self::SUBJECT_REQUIRED;
+        }
         // R1t: completed means filed: no «Διεκπεραιώθηκε την» without a folder (the stored date counts too: an old protocol
         // completed without one gets its folder at its next save)
         if ($record['diekp_date'] !== null && $record['diekp_date'] !== self::INVALID && trim((string) $record['fakelos']) === '') {
@@ -558,7 +571,7 @@ final class ProtocolWriter
             $others = array_diff(array_merge(...array_values(self::SECTIONS)), ['thema']);
             $anything = $assignments || collect($others)->contains($filled);
             if (! $filled('thema') && ($anything || ! Config::getConfigValueOf('allowEmptyProtocol'))) {
-                $errors['thema'] = 'Συμπληρώστε το θέμα.';
+                $errors['thema'] ??= 'Συμπληρώστε το θέμα.';
             }
             $in = ['in_num', 'in_date', 'in_topos_ekdosis', 'in_arxi_ekdosis'];
             $need = [
