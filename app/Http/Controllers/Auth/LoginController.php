@@ -75,10 +75,12 @@ class LoginController extends Controller implements HasMiddleware
         $name = Str::transliterate(Str::lower(trim((string) $request->input($this->username()))));
         $limits = (array) config('auth.login_limits', []);
 
+        // review of Z17a: hashed, so the keys never contain «|»: laravel/ui's key is «<typed name>|<address>», and a
+        // typed name «login-ip» made it equal to the per-address key (one counter, reset every minute)
         return array_filter([
             $this->throttleKey($request) => $this->maxAttempts(),
-            'login-user|'.$name => (int) ($limits['per_user'] ?? 0),
-            'login-ip|'.$request->ip() => (int) ($limits['per_ip'] ?? 0),
+            'login-user:'.sha1($name) => (int) ($limits['per_user'] ?? 0),
+            'login-ip:'.sha1((string) $request->ip()) => (int) ($limits['per_ip'] ?? 0),
         ], fn (int $max) => $max > 0);
     }
 

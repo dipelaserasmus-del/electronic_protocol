@@ -116,11 +116,12 @@ class User extends Authenticatable
      * Z17a (second security review): the key a reset token is stored under. Laravel uses the e-mail, but here e-mails
      * are not unique (an office mailbox shared by several accounts) and the reset form asks for the user name: a token
      * sent for one account then changed the password of any other account with the same e-mail, an administrator's
-     * too. Keyed by the user name, a token works only for the account it was sent for.
+     * too. Keyed by the account, a token works only for the account it was sent for. Review of Z17a: by the id, not the
+     * user name (up to 255 characters: with a prefix it no longer fitted password_resets.email, VARCHAR(255)).
      */
     public function getEmailForPasswordReset()
     {
-        return 'user:'.$this->username;
+        return 'user#'.$this->getKey();
     }
 
     /**
