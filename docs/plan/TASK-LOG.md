@@ -1,6 +1,6 @@
 # Task log and the history of the state
 
-Last update: 2026-12-02 22:33 (Z16; HD01 step 152 ok; R1w; R3m step 149 ok; R6o step 151 ok; HD01; R6o; R1v; R3m; R6n; R1u; Z15; R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
+Last update: 2026-12-02 23:30 (M2 milestone; Z16; HD01 step 152 ok; R1w; R3m step 149 ok; R6o step 151 ok; HD01; R6o; R1v; R3m; R6n; R1u; Z15; R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
 
 What was done, newest first: the task log (one row per merged PR), then the notes on the state written after each task
 and batch, as they were at the time. For the current state read [HANDOFF.md](HANDOFF.md); for the «why» of a task
@@ -9,6 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-12-02 23:30 | M2 | (this PR) | milestone M2 in [MILESTONES.md](MILESTONES.md): 205/205 tasks, 909 PHPUnit + 188 browser tests; tag `milestone-M2-batch-12`; next Z17 (second security review) |
 | 2026-12-02 22:33 | Z16 | #234 | docs audit since Z11 (first with the `docs-audit` skill): OWNER-TODO steps 139/145 and the R3l step 133 follow R6n (pages in Ρυθμίσεις), *Already decided* R5q line corrected; BRANDING/FILES/FOLDER-SUGGESTIONS stamps name R6n, FOLDER-SUGGESTIONS state line; docs/agent README rows (SettingsCatalog::PAGES, Season); PITFALLS: no CI during an Actions outage ([Z16.md](../reports/Z16.md)) |
 | 2026-12-02 21:55 | HD01 step 152 | #233 | OWNER-TODO: step 152 ticked (owner: ok) |
 | 2026-12-02 18:50 | R1w | #232 | owner's question 7 b–c: `ProtocolWriter::doneNeedsFolder(folder, doneDate, stored, head)`: the done date needs a folder only when set or changed in this save and only for a user with `head`; `markDone()` no longer refuses without a folder; `DONE_NEEDS_FOLDER_LOCKED` removed; the form keeps `$storedDoneDate` (#[Locked]) for its note `#done-needs-folder`; the done date `wire:model.live.change` (bare `.change` sent nothing until the next request) ([R1w.md](../reports/R1w.md)) |

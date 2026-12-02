@@ -30,3 +30,23 @@ Where the project stands:
   (end-user manual, details from the owner). B03d stayed pinned until the owner could reproduce it (closed after M1, 2026-11-28: not seen again).
 - The old code (jQuery / Bootstrap 3 / Vue 2 pages) is still in the tree until Z01; production still runs the old
   version and is untouched until the migration.
+
+## M2 — The plan complete, before the second security review (2026-12-02 23:30)
+Tag: `milestone-M2-batch-12` (on `master` after PR #234 and this milestone's PR), pushed from the owner's computer.
+
+Where the project stands:
+- **205 of 205 tasks done** (Batches 1–12; PRs #2–#234). The old code is gone (Z01); every screen is Livewire +
+  Bootstrap 5. Since M1: integrity checks (A01–A10), the audit log (X01–X02), auth hardening and the first security
+  review (Z02, Z03, 11 findings fixed), the deployment guide (P01) and the way back to the old version (`ops.sh`, P02),
+  the manual (Z04, 40 pages), the knowledge base for agents (K01, `docs/agent/`), Batch 11 «Προτεινόμενος φάκελος»
+  (FS01–FS04), the first page and branding (W01–W03), the skills `close-task`, `update-manual`, `docs-audit` and the
+  CI check *Task documents* (Z12, Z14), and the owner's Batch 12 refinements (R1t–R1w, R3m, R6n, R6o, HD01).
+- **Platform:** Laravel 13, Livewire 4, PHP 8.5 (8.4 also tested), MySQL 8.4; `composer audit` / `npm audit` clean at
+  V02 (`docs/reports/VERSIONS.md`).
+- **Tests:** 909 PHPUnit tests (7201 assertions) on MySQL, 188 Playwright browser tests in 45 specs; CI runs both,
+  plus `dev.sh` on Linux (and, optional, macOS Intel), the *Way back* job and *Task documents*.
+- **Feature guides:** 14 (`docs/agent/README.md` lists them).
+- **Next:** a second, deeper security review (Z17): sign-in by scripts, files from the internet, users who must not
+  see each other's data, inputs that could break the system for everyone. Then the owner's rehearsal of the move
+  (port 8090) and the move itself (`docs/DEPLOYMENT.md`).
+- Production still runs the old version and is untouched until the migration.
