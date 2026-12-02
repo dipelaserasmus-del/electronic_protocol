@@ -198,10 +198,10 @@
                         @if ($e('fakelos'))<div class="invalid-feedback">{{ $e('fakelos') }}</div>@endif
                         <x-folder-suggestion :suggestion="$folderSuggestion" model="form.fakelos" :current="$form['fakelos']" id="folder-suggestion" />
                         @if ($noFolderWarning)
-                            {{-- R1t (owner, 2026-12-02): a new protocol is normally filed in a folder; without one it waits (pending) --}}
+                            {{-- R1t (owner, 2026-12-02): a new protocol is normally filed in a folder; R1u: asked when it has attachments --}}
                             <x-notice type="warning" class="mt-1" id="notice-no-folder" data-refused>
-                                <div><strong>Δεν ορίσατε φάκελο.</strong> Κανονικά κάθε πρωτόκολλο καταχωρίζεται σε φάκελο: εκεί βρίσκεται
-                                    και εκεί αποθηκεύονται τα συνημμένα του@if ($folderSuggestion) (δείτε την πρόταση παραπάνω)@endif.
+                                <div><strong>Δεν ορίσατε φάκελο.</strong> Το πρωτόκολλο έχει συνημμένα: κανονικά καταχωρίζεται σε φάκελο, όπου
+                                    βρίσκεται και όπου αποθηκεύονται τα συνημμένα του@if ($folderSuggestion) (δείτε την πρόταση παραπάνω)@endif.
                                     Χωρίς φάκελο το πρωτόκολλο μένει σε αναμονή και φαίνεται με ⚠ στη λίστα, μέχρι να οριστεί.</div>
                                 {{-- Codex review on #222: waits for an upload in progress, as «Αποθήκευση» does --}}
                                 <button type="button" class="btn btn-sm btn-outline-secondary mt-1" wire:click="save(null, true)" id="save-without-folder"

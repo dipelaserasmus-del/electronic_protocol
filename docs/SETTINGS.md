@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-12-01 14:16 (FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-12-02 12:56 (R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -118,8 +118,9 @@ and the first number of the last *N* months, and runs to the year's last number.
 
 ### Επιτρέπεται πρωτόκολλο χωρίς θέμα — `allowEmptyProtocol`
 - **Values:** on / off. Fresh installation: off.
-- **Does:** only while *Έλεγχοι-περιορισμοί* are on (off: a subject is never required anyway). A protocol without a
-  subject is accepted only if **nothing else** is filled (folder, related numbers, keywords, notes, incoming, outgoing,
+- **Does:** R1u (owner, 2026-12-02): a **new** protocol always needs a subject, whatever this setting (a number is
+  reserved with the subject «ΕΛΕΥΘΕΡΟ»); the setting concerns saving a protocol already registered without one. Only
+  while *Έλεγχοι-περιορισμοί* are on. A saved protocol without a subject is accepted only if **nothing else** is filled (folder, related numbers, keywords, notes, incoming, outgoing,
   done date) and it has no assignment: a reserved number. Attachments are allowed.
 - **Inbox:** never applies (a registered e-mail always has notes, so it needs a subject).
 - **Related rule (independent of this setting):** a protocol without a subject can be completed by every writer and

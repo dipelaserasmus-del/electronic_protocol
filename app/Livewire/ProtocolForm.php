@@ -63,7 +63,7 @@ class ProtocolForm extends Component
     public bool $replacePlaceholder = false;
     /**
      * R1t (owner, 2026-12-02): a new protocol saved without a folder is stopped once: a warning under «Φάκελος» (next to
-     * the suggestion); the user chooses a folder or «Καταχώριση χωρίς φάκελο». Not for a pending one or a placeholder.
+     * the suggestion); the user chooses a folder or «Καταχώριση χωρίς φάκελο». R1u: only when it has attachments.
      */
     public bool $noFolderWarned = false;
     /** Codex review on #222: where the leave dialog's «Αποθήκευση» was going (save($then)), kept for the answer */
@@ -478,12 +478,12 @@ class ProtocolForm extends Component
             array_map(fn ($file) => (string) $file->getClientOriginalName(), array_values((array) $this->uploads)));
     }
 
-    /** R1t: a new protocol, without a folder, that normally has one (ProtocolWriter::asksForFolder()) */
+    /** R1t/R1u: a new protocol with attachments (new files or an ΑΔΑ) and no folder (ProtocolWriter::asksForFolder()) */
     private function asksForFolder(): bool
     {
-        $subject = trim((string) $this->form['thema']) !== '' ? (string) $this->form['thema'] : $this->suggestedSubject();
+        $attachments = count((array) $this->uploads) > 0 || trim($this->newAda) !== '';
 
-        return ! $this->protocolId && ProtocolWriter::asksForFolder($this->form['fakelos'], $subject, $this->form['diekp_date']);
+        return ! $this->protocolId && ProtocolWriter::asksForFolder($this->form['fakelos'], $attachments, $this->form['diekp_date']);
     }
 
     private function suggestedSubject(): ?string
