@@ -40,6 +40,11 @@ both».
   for one); with `protocol-form`, `assignments`, `checks` and `protocol-list`: 49 passed. One list test (R2m) failed
   once under load and passed alone.
 
+- Asked alongside (owner, 2026-12-02): is a regular user's change of folder audited? Yes, and now a test says so.
+  `AuditLogTest::test_a_writer_changing_the_folder_in_the_form_is_recorded`: a writer changes *Φάκελος* in the form, and
+  *Ιστορικό ενεργειών* gets an «updated» entry for the protocol (`fakelos` old → new, with the writer and the time).
+  Each file moved to the new folder gets an entry of its own (`savedPath` old → new).
+
 Screenshot (`EVIDENCE=R1w`): an older completed protocol saved again without a folder:
 ![](img/R1w/r1w-old-completed-saved.png)
 

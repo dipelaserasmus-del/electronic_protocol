@@ -60,6 +60,33 @@ class AuditLogTest extends FeatureTestCase
         $this->assertSame($count, AuditEntry::count(), 'nothing changed (only the time stamp): no entry');
     }
 
+    /** owner, 2026-12-02: a regular user (a writer) changing a protocol's folder in the form is in the audit log */
+    public function test_a_writer_changing_the_folder_in_the_form_is_recorded(): void
+    {
+        Storage::fake();
+        Carbon::setTestNow('2026-12-02 10:00:00');
+        $this->setting('allowWriterUpdateProtocol', 1);
+        $writer = $this->writer();
+        \Livewire\Livewire::actingAs($writer)->test(\App\Livewire\ProtocolForm::class)
+            ->set('form.thema', 'Αίτηση')->set('form.fakelos', 'Φ.1')
+            ->set('uploads', [\Illuminate\Http\UploadedFile::fake()->create('αίτηση.pdf', 10, 'application/pdf')])
+            ->call('save')->assertHasNoErrors();
+        $p = Protocol::firstOrFail();
+
+        \Livewire\Livewire::actingAs($writer)->test(\App\Livewire\ProtocolForm::class, ['protocol' => $p])
+            ->set('form.fakelos', 'Φ.2')->call('save')->assertHasNoErrors();
+        $this->assertSame('Φ.2', $p->fresh()->fakelos);
+
+        $entry = AuditEntry::where('action', 'updated')->where('entity_type', 'protocol')->where('entity_id', $p->id)->orderByDesc('id')->firstOrFail();
+        $this->assertSame(['Φ.1', 'Φ.2'], $entry->changes['fakelos']);
+        $this->assertSame([$writer->id, $writer->username, $p->id], [$entry->user_id, $entry->username, $entry->protocol_id]);
+        // the file follows the protocol to the new folder: that is recorded too, against the same protocol
+        $moved = AuditEntry::where('entity_type', 'attachment')->where('action', 'updated')->where('protocol_id', $p->id)->get();
+        $this->assertCount(1, $moved);
+        $this->assertSame(['arxeio/Φ.1/1-20261202_αίτηση.pdf', 'arxeio/Φ.2/1-20261202_αίτηση.pdf'], $moved[0]->changes['savedPath']);
+        $this->assertSame($writer->id, $moved[0]->user_id);
+    }
+
     public function test_an_attachment_to_the_trash_back_and_deleted_for_good(): void
     {
         Storage::fake();
