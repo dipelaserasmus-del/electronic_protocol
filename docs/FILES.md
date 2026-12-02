@@ -1,6 +1,6 @@
 # Συνημμένα και αρχεία (attachments and files)
 
-Last update: 2026-12-02 22:33 (Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
+Last update: 2026-12-03 00:14 (Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
 
 Every protocol can carry files (and ΑΔΑ rows without a file). The file is stored **as it came**, under
 `storage/app/arxeio/<folder>/`, and the database row (`attachments`) points to it. The stamp is put on a **copy** when a
@@ -128,13 +128,26 @@ attachments are **not** in it: they are copied by hand (DEPLOYMENT.md §8).
   stored types become `application/octet-stream`; always `nosniff`, `private, no-store`, and `sandbox` CSP except
   pdf/raster images (`SafeFileTest`, `secure-files.spec.js`).
 - Uploads over `max_kb`, with a blocked extension anywhere in the name, or sniffed as a program/HTML/SVG are refused
-  and nothing is saved (`SafeFileTest`).
+  and nothing is saved (`SafeFileTest`); spaces and dots at the end of the name do not hide the extension, and the list
+  has the Windows types that run code or open disk images (`chm`, `iso`, `vhd`, `mht`…, Z17b).
+- Uploading (Livewire's `upload-file` endpoint, `config/livewire.php`) needs a signed-in user, 20 a minute
+  (`throttle:20,1,livewire-upload`); `ProtocolForm::_startUpload()` refuses readers (Z17b, `FilesAndMailLimitsTest`).
+- Word, Excel and OpenDocument files whose parts unpack to more than `attachments.unpacked_max_mb` (150) or have more
+  than 10,000 parts are not previewed (a notice) or stamped (left as they are): `PackedFile::tooLarge()`; a PDF stream
+  unpacks to at most `PdfReader::$maxDecoded` (64 MB); the old stamp program (`markpdf`) runs at most 30 s and 1 GB
+  (`prlimit`) (Z17b).
+- A new file never replaces **another** protocol's file that has the same stored name (5/2025 and 5/2026 of one date
+  in one folder): it gets «name (2).ext» (Z17b).
 - The preview page has CSP `sandbox; default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:`;
   document text is escaped; e-mail HTML loses scripts, frames, `meta`/`base`/`link`, `cid:` pictures become `data:`;
-  a docx with an «External» picture is shown without pictures and not stamped (`PreviewTest`).
+  a docx with an «External» picture is shown without pictures and not stamped (`PreviewTest`); since Z17b
+  `OfficeImages::hasExternal()` takes the External ids of **every** `.rels` file at any depth and the picture
+  references of every part (PhpWord reads a main part named in `_rels/.rels` with `document.xml.rels`, and headers in
+  sub-folders), `FilesAndMailLimitsTest`.
 - A stored name fits 255 bytes and `savedPath` 255 characters, keeps its extension, never cuts a character
   (`FileNamesTest`, `TrashTest::test_same_long_name_twice_still_fits`).
-- A folder cannot leave `arxeio/` (`..`, leading `/`, `\`, NUL) and cannot be `backups`
+- A folder cannot leave `arxeio/` (`..`, leading `/`, `\`, NUL) and cannot be `backups`, also written `./backups`
+  or `.//backups` (compared after `.` and empty segments are dropped, as the disk does: Z17b)
   (`ProtocolWriterTest::test_folder_can_not_lead_out_of_the_archive`, `SecurityReviewTest::test_the_backups_folder_is_not_a_protocol_folder`).
 - Trashing never overwrites a file in `trash/`; purging never deletes a file a live row points to; rows trashed
   before R4b are looked for in `trash/` only (`TrashTest`).

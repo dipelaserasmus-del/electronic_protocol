@@ -44,11 +44,15 @@ opened. The only outside link is the original author's donation button on the pa
 
 ### Files
 
-- Program and script files (`.exe`, `.bat`, `.js`, `.php`, `.html`, `.svg` and similar) are refused as attachments,
-  also when hidden behind a second extension or renamed.
+- Program and script files (`.exe`, `.bat`, `.js`, `.php`, `.html`, `.svg`, `.chm`, `.iso` and similar) are refused
+  as attachments, also when hidden behind a second extension, a space or dot at the end, or renamed.
 - Attachment files are kept outside the web server's folder. They are given only after a check that the user may see
   that protocol, and they are never shown as a web page.
 - Word files that link to other files or to web addresses are previewed without those pictures.
+- A file that is small but unpacks to a huge size (an «archive bomb») is not previewed or stamped; the old stamp
+  program gets at most 30 seconds. Only signed-in users who may write upload files, at most 20 a minute.
+- An e-mail larger than 48 MB is not downloaded into the inbox: it shows its sender and subject with a note to open it
+  in webmail. The inbox downloads large e-mails a few at a time, so they cannot stop it for everybody.
 
 ### The history of actions
 
