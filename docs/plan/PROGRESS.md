@@ -920,7 +920,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **A09** | Checks: «Χωρίς φάκελο», a table column for every check, collapsible boxes, 10 ημέρες, a spinner | A08 | 0.3 | 0.1 | 5.7 | 6.0 | 7.6 | 7.9 | 1.9 | #193 |
 | ✅ | **A10** | Checks: Εκκρεμότητες only by the word in the subject (no folder: «Χωρίς φάκελο») | A09 | 0.3 | 0.1 | 6.0 | 6.3 | 7.9 | 8.2 | 1.9 | #194 |
 | ✅ | **R3l** | User menu reorganised (Φάκελοι και αρχεία, Κάδος there for all); preferences under ⚙ of each page, with tooltips | A10 | 0.3 | 0.1 | 6.3 | 6.7 | 11.1 | 11.5 | 4.8 | #196 |
-| ✅ | **R6n** | Ρυθμίσεις: sections Λογότυπο και banner and Έντυπη σφραγίδα, the suggestions page under its settings; out of the user menu | R6m, W03, FS04 | 0.3 | 0.1 | 8.3 | 8.6 | 11.1 | 11.5 | 2.8 |  |
+| ✅ | **R6n** | Ρυθμίσεις: sections Λογότυπο και banner and Έντυπη σφραγίδα, the suggestions page under its settings; out of the user menu | R6m, W03, FS04 | 0.3 | 0.1 | 8.3 | 8.6 | 11.1 | 11.5 | 2.8 | #226 |
 | ✅ | **Z07** | e2e: the section drag test waits for the reset and drags again only a drop that did not land | FS01 | 0.3 | 0.1 | 6.7 | 7.0 | 8.6 | 8.9 | 1.9 | #197 |
 | ✅ | **Z08** | Test: the gap rows' order found by the number, not inside a December date | Z07 | 0.3 | 0.1 | 7.0 | 7.3 | 8.9 | 9.2 | 1.9 | #200 |
 | ✅ | **Z09** | CI: the macOS dev.sh check optional (owner) | Z08 | 0.3 | 0.1 | 7.3 | 7.7 | 9.2 | 9.5 | 1.9 | #201 |
