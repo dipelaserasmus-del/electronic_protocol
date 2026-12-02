@@ -715,7 +715,12 @@ final class ProtocolWriter
                 // 5/2026 of one date in one folder share it. Replacing applies to this protocol's own file only, never
                 // to another protocol's (it was overwritten on the disk, its row pointing at this one's content)
                 elseif (Attachment::withTrashed()->where('savedPath', "$dir/$storeAs")->where('protocol_id', '!=', $protocol->id)->exists()) {
-                    $storeAs = basename(FileNames::available("$dir/$storeAs"));
+                    // review of Z17b: this protocol's own earlier «name (N).ext» of the same file is replaced, as R4f
+                    // replaces a file uploaded again (not a new «(N+1)» and a second row)
+                    $info = pathinfo($storeAs);
+                    $own = Attachment::where('protocol_id', $protocol->id)->where('name', $name)
+                        ->where('savedPath', 'like', addcslashes("$dir/{$info['filename']} (", '%_\\').'%')->value('savedPath');
+                    $storeAs = $own !== null ? basename($own) : basename(FileNames::available("$dir/$storeAs"));
                 }
                 try {
                     $path = $file
