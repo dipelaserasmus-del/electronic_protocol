@@ -49,7 +49,7 @@ final class UserPreferences
         return self::valid('envelope', $setting) ? $setting : 'airmail';
     }
 
-    /** R5v (owner, 2026-11-26): the inbox newest first? The user's own choice (↑ / ↓ next to the order), else the setting */
+    /** R5v (owner, 2026-11-26): the inbox newest first? The user's own choice (under ⚙, R3m), else the setting */
     public static function inboxNewestFirst(?User $user): bool
     {
         $own = $user?->preferences['inboxOrder'] ?? null;
@@ -58,6 +58,12 @@ final class UserPreferences
         }
         return (bool) \App\Models\Config::getConfigValueOf('emailFetchOrderDesc');
     }
+
+    /** R3m (owner, 2026-12-02): the inbox's orders under ⚙ (key => [label, icon]) */
+    public const INBOX_ORDERS = [
+        'newest' => ['Νεότερα πρώτα', 'sort-down'],
+        'oldest' => ['Παλαιότερα πρώτα', 'sort-up'],
+    ];
 
     /** R3e (owner, 2026-11-20): the home pages a user can choose (key => [label, icon, address]) */
     public const HOMES = [

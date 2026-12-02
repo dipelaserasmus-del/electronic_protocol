@@ -52,10 +52,10 @@ class InboxTest extends FeatureTestCase
     }
 
     /**
-     * R5v (owner, 2026-11-26): «11–20 από 55» only at the pager, not again at the top; the order next to it swaps with a
-     * click (↑ oldest first, ↓ newest first), back to the first page, and stays that user's choice.
+     * R5v (owner, 2026-11-26): «11–20 από 55» only at the pager, not again at the top; the order is each user's choice,
+     * back to the first page. R3m (owner, 2026-12-02): chosen under ⚙ (no longer a link next to the count).
      */
-    public function test_each_user_swaps_the_order_and_the_range_is_shown_once(): void
+    public function test_each_user_chooses_the_order_under_the_gear_and_the_range_is_shown_once(): void
     {
         $user = $this->writer();
         $html = $this->actingAs($user)->get('/inbox?page=2')->assertOk()->getContent();
@@ -63,17 +63,20 @@ class InboxTest extends FeatureTestCase
         $top = substr($top, 0, strpos($top, '</span>'));
         $this->assertStringNotContainsString('από 8', $top, 'the range is at the pager only');
         $this->assertStringContainsString('data-total="8"', $top);
-        $this->assertMatchesRegularExpression('~παλαιότερα πρώτα\s*<i class="bi bi-arrow-up"~u', $top);
+        $this->assertStringNotContainsString('id="inbox-order"', $html, 'the order is no longer next to the count');
+        $menu = substr($html, strpos($html, 'id="page-prefs"'));
+        $this->assertMatchesRegularExpression('~data-preference="inboxOrder" data-value="oldest"[^>]*aria-pressed="true"~', $menu);
+        $this->assertMatchesRegularExpression('~data-preference="inboxOrder" data-value="newest"[^>]*aria-pressed="false"~', $menu);
+        $this->assertStringContainsString('Σειρά των e-mail', $menu);
         $this->assertStringContainsString('Εμφάνιση 4–6 από 8', $html, 'the range at the pager');
 
-        $page = Livewire::actingAs($user)->test(EmailInbox::class)->call('gotoPage', 2)->assertSet('uids', [4, 5, 6])
-            ->call('toggleOrder')
-            ->assertSet('page', 1)->assertSet('uids', [8, 7, 6])
-            ->assertSeeHtml('data-order="newest"')->assertSee('Αλλαγή σε παλαιότερα πρώτα');
+        $page = Livewire::actingAs($user)->test(EmailInbox::class)->call('gotoPage', 2)->assertSet('uids', [4, 5, 6]);
+        $this->actingAs($user)->postJson('/preferences', ['key' => 'inboxOrder', 'value' => 'newest'])->assertOk();
+        $page->dispatch('inbox-order-changed')->assertSet('page', 1)->assertSet('uids', [8, 7, 6]);
         $this->assertSame('newest', $user->fresh()->preferences['inboxOrder']);
-        $this->assertMatchesRegularExpression('~νεότερα πρώτα\s*<i class="bi bi-arrow-down"~u', $this->actingAs($user->fresh())->get('/inbox')->getContent());
-        $page->call('toggleOrder')->assertSet('uids', [1, 2, 3]);   // and back
-        $this->assertSame('oldest', $user->fresh()->preferences['inboxOrder']);
+        $this->assertMatchesRegularExpression('~data-value="newest"[^>]*aria-pressed="true"~', $this->actingAs($user->fresh())->get('/inbox')->getContent());
+        $this->actingAs($user)->postJson('/preferences', ['key' => 'inboxOrder', 'value' => 'oldest'])->assertOk();
+        $page->dispatch('inbox-order-changed')->assertSet('uids', [1, 2, 3]);   // and back
         Livewire::actingAs($this->writer())->test(EmailInbox::class)->assertSet('uids', [1, 2, 3]);   // another user: the setting
         $this->setting('emailFetchOrderDesc', 1);
         Livewire::actingAs($user->fresh())->test(EmailInbox::class)->assertSet('uids', [1, 2, 3]);   // the own choice wins

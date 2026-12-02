@@ -607,32 +607,35 @@ test('opening Κείμενο / HTML keeps the clicked e-mail in place; form sect
   }
 });
 
-// R5v (owner, 2026-11-26): the range («11–20 από 55») only at the pager; the order swaps with a click, arrow and all
-test('the inbox order swaps with a click; the range is shown once (R5v)', async ({ page }) => {
+// R5v (owner, 2026-11-26): the range («11–20 από 55») only at the pager; each user's order.
+// R3m (owner, 2026-12-02): the order is chosen under ⚙ («Σειρά των e-mail»), no longer next to the count
+test('the inbox order is chosen under the gear; the range is shown once (R3m)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, 'writer');
   await openInbox(page, '/inbox');
-  const top = page.locator('#inbox-count');
-  await expect(top).not.toContainText(/από \d+/);
-  const order = page.locator('#inbox-order');
-  const before = await order.getAttribute('data-order');
+  await expect(page.locator('#inbox-count')).not.toContainText(/από \d+/);
+  await expect(page.locator('#inbox-order')).toHaveCount(0);
+  const choice = (v) => page.locator(`[data-preference="inboxOrder"][data-value="${v}"]`);
+  await page.locator('#page-prefs').click();
+  await expect(page.locator('.page-prefs-menu')).toContainText('Σειρά των e-mail');
+  const before = (await choice('newest').getAttribute('aria-pressed')) === 'true' ? 'newest' : 'oldest';
   const other = before === 'oldest' ? 'newest' : 'oldest';
-  await expect(order).toContainText(before === 'oldest' ? 'παλαιότερα πρώτα' : 'νεότερα πρώτα');
-  await expect(order.locator(`i.bi-arrow-${before === 'oldest' ? 'up' : 'down'}`)).toHaveCount(1);
-  const head = { x: 0, y: 40, width: 1440, height: 110 };
-  await evidence(page, `r5v-order-${before}`, { clip: head });
+  const firstUid = () => page.locator('[id^="msg-"]').first().getAttribute('id');
+  const firstBefore = await firstUid();
+  await evidence(page, `r3m-order-menu-${before}`, { clip: { x: 640, y: 40, width: 800, height: 620 } });
 
-  await order.click();
-  await expect(order).toHaveAttribute('data-order', other);
-  await expect(order).toContainText(other === 'oldest' ? 'παλαιότερα πρώτα' : 'νεότερα πρώτα');
-  await expect(order.locator(`i.bi-arrow-${other === 'oldest' ? 'up' : 'down'}`)).toHaveCount(1);
-  await evidence(page, `r5v-order-${other}`, { clip: head });
+  await choice(other).click();
+  await expect(choice(other)).toHaveAttribute('aria-pressed', 'true');
+  await expect(choice(before)).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(firstUid).not.toBe(firstBefore);   // the list in the other order
   await page.reload();
   await inboxReady(page);
-  await expect(page.locator('#inbox-order')).toHaveAttribute('data-order', other);   // kept for this user
+  await expect(choice(other)).toHaveAttribute('aria-pressed', 'true');   // kept for this user
 
-  await page.locator('#inbox-order').click();   // back as it was
-  await expect(page.locator('#inbox-order')).toHaveAttribute('data-order', before);
+  await page.locator('#page-prefs').click();
+  await choice(before).click();   // back as it was
+  await expect(choice(before)).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(firstUid).toBe(firstBefore);
 });
 
 // R5w (owner, 2026-11-26): the round ↑ «back to the top» (R2m, the list) on the inbox page too, covering nothing

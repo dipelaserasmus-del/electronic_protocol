@@ -1,6 +1,6 @@
 # Task log and the history of the state
 
-Last update: 2026-12-02 13:22 (R6n; R1u; Z15; R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
+Last update: 2026-12-02 13:35 (R3m; R6n; R1u; Z15; R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
 
 What was done, newest first: the task log (one row per merged PR), then the notes on the state written after each task
 and batch, as they were at the time. For the current state read [HANDOFF.md](HANDOFF.md); for the «why» of a task
@@ -9,6 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-12-02 13:35 | R3m | #225 | inbox order moved under ⚙: `x-page-preferences envelope` section «Σειρά των e-mail» (`UserPreferences::INBOX_ORDERS`, key `inboxOrder`), `preferences.js` dispatches `inbox-order-changed` → `EmailInbox::orderChanged()` (page 1); `#inbox-order` and `toggleOrder()` removed; `#inbox-count` keeps `data-total` ([R3m.md](../reports/R3m.md)) |
 | 2026-12-02 13:22 | R6n | #226 | Ρυθμίσεις: sections `branding` (after office) and `stamp` (after files) without keys; `SettingsCatalog::PAGES` section → Livewire component drawn under the settings (`dynamic-component`), FolderSuggestions under its settings (refreshed by `settings-saved`); the three entries out of `Navigation::manage`; `/branding`, `/stamp`, `/folder-suggestions` redirect to `/settings?section=…`; StampController and wrapper views removed ([R6n.md](../reports/R6n.md)) |
 | 2026-12-02 13:14 | R1u | #224 | the folder question by attachments: `ProtocolWriter::asksForFolder(folder, hasAttachments, doneDate)` (files, e-mail content or ΑΔΑ; the subject no longer counts); a new protocol needs a subject from every caller (`SUBJECT_REQUIRED`), `allowEmptyProtocol` only for saved ones; the typing suggestion of R1t checked in Chromium and WebKit (works; an old open page keeps blur) ([R1u.md](../reports/R1u.md)) |
 | 2026-12-02 12:08 | Z15 | #223 | CI `dev.sh` matrix: ubuntu-latest + macos-15-intel; macos-latest (arm64) dropped, its capacity cancellations marked every run failed; put it back when the Intel runners are retired ([Z15.md](../reports/Z15.md)) |

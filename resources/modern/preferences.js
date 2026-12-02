@@ -26,6 +26,8 @@ const apply = {
     home: (value, btn) => document.querySelectorAll('[data-home-link]').forEach(a => { a.href = btn.dataset.home; }),
     // R5q: an open inbox is drawn again with the chosen look
     envelope: () => window.Livewire?.dispatch('envelope-changed'),
+    // R3m: an open inbox is listed again in the chosen order, from the first page
+    inboxOrder: () => window.Livewire?.dispatch('inbox-order-changed'),
 };
 
 document.addEventListener('click', async e => {
