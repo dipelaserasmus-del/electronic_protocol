@@ -29,3 +29,6 @@ yarn-error.log
 
 # Claude Code personal settings (per computer)
 /.claude/settings.local.json
+
+# Python bytecode (docs/plan/tools, Z14)
+__pycache__/
