@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-02 18:31 | R6o step 151 | #? | OWNER-TODO: step 151 ticked (owner: ok) |
+| 2026-12-02 18:31 | R6o step 151 | #231 | OWNER-TODO: step 151 ticked (owner: ok) |
 | 2026-12-02 14:41 | R6o | #229 | stamp designer emblem row `align-items-start` + an empty label above «Αφαίρεση»; settings page: `.settings-title` sticky under the top bar (lg+, `--settings-title-height`, tertiary background), `.settings-nav` sticky under it with its own max-height/overflow; manual pictures admin-stamp/settings/branding/(settings-)folder-suggestions retaken ([R6o.md](../reports/R6o.md)) |
 | 2026-12-02 14:35 | R1v | #228 | `allowEmptyProtocol` removed (owner, question 7e): out of `SettingsCatalog` (section registration: 4 keys), `DatabaseSeeder`, `ProtocolWriter::validate()` (with `protocolValidate` an empty subject is always refused, also for a saved protocol); migration `2026_12_02_000001_remove_allow_empty_protocol` deletes the row (down: back, null); ΑΔΑ as attachment confirmed (7d) ([R1v.md](../reports/R1v.md)) |
 | 2026-12-02 14:38 | R6n step 148 | #227 | OWNER-TODO: step 148 ticked (owner: ok) |
