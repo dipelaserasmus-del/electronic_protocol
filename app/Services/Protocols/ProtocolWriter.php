@@ -721,6 +721,10 @@ final class ProtocolWriter
                     $own = Attachment::where('protocol_id', $protocol->id)->where('name', $name)
                         ->where('savedPath', 'like', addcslashes("$dir/{$info['filename']} (", '%_\\').'%')->value('savedPath');
                     $storeAs = $own !== null ? basename($own) : basename(FileNames::available("$dir/$storeAs"));
+                    // review of Z17b: that name may be one this save has just written (two files «a.pdf» in one save)
+                    if (isset($stored["$dir/$storeAs"])) {
+                        $storeAs = basename(FileNames::available("$dir/$storeAs"));
+                    }
                 }
                 try {
                     $path = $file
