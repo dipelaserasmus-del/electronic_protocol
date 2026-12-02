@@ -1,6 +1,6 @@
 # Pitfalls
 
-Last update: 2026-12-02 18:50 (R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
+Last update: 2026-12-02 22:33 (Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
 
 What has cost time before, one item each: the symptom, then what to do. Add a line when something new bites.
 
@@ -36,6 +36,9 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   merge commit (`git commit-tree <rebased>^{tree} -p origin/<branch> -p <rebased>`).
 - **A rebased push may start no CI run** for the PR; `gh workflow run` does not count for the PR. Close and reopen
   the PR (with a comment) to start one.
+- **No CI at all, even after close/reopen**: check https://www.githubstatus.com (component *Actions*) before
+  pushing empty commits; during an outage (2026-12-02, R6o's step PR) runs stay queued. Wait until *Actions* is
+  operational, then close/reopen the PR once.
 - **A CI job can hang or never get a runner** (macOS arm64 shortage; a job shown «in progress» hours after its run
   finished). Re-run with `gh run rerun <id> --failed` once the run is complete; read the job's annotations before
   blaming a timeout; don't change branch protection without the owner.

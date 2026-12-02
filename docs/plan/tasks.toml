@@ -285,6 +285,8 @@ tasks = [
   { id = "R6o", title = "Ρυθμίσεις: the emblem's Ύψος and Αφαίρεση level with the picture; the title row and the menu stay while a long section scrolls", phase = "R", batch = 12, size = "S", deps = ["R6n"], status = "done", pr = 229 },
   # owner, 2026-12-02: «just for fun»: the envelopes changed a little at Christmas, Easter and in summer; off per user until the next period; on unless an administrator turns it off
   { id = "HD01", title = "Inbox: a seasonal touch on the envelopes (Christmas, Orthodox Easter, summer); ⚙ switch off until the next period; setting inboxSeasonal", phase = "E", batch = 12, size = "S", deps = ["R5q", "R3m"], status = "done", pr = 230 },
+  # owner, 2026-12-02: «run the docs-audit» (the first one with the Z14 skill; the last by hand was Z11)
+  { id = "Z16", title = "Docs audit after Z11: stale menu paths in OWNER-TODO, guides' stamps, FOLDER-SUGGESTIONS state line", phase = "Z", batch = 12, size = "S", deps = ["HD01", "R1w"], status = "done", pr = 234 },
 ]
 
 [sizes]

@@ -1,6 +1,6 @@
 # Προτεινόμενος φάκελος (folder suggestions)
 
-Last update: 2026-12-02 11:51 (R1t: the form's Θέμα sent as typed; a save without a folder shows the suggestion with a warning; FS04; FS03)
+Last update: 2026-12-02 22:33 (Z16: the state line's menu path; R6n: the page is a section of Ρυθμίσεις; R1t: the form's Θέμα sent as typed; a save without a folder shows the suggestion with a warning; FS04; FS03)
 
 When an e-mail is registered from the inbox, or a protocol is entered in the form, the application suggests a folder
 under *Φάκελος*: «Πρόταση: Φ.12 — …». A click selects it; ignoring it changes nothing. The suggestion comes from the
@@ -9,8 +9,8 @@ administrator's **rules** (if this, then that: words or a regular expression in 
 attachments' names, the sender). Optional: the administrator turns it on, and learning runs only when an administrator
 asks for it.
 
-**State (2026-12-01):** FS01 (the model, `folders:suggest-eval`), FS02 (the stored model, *Φάκελοι και αρχεία →
-Προτεινόμενος φάκελος*, the settings, learning on each save) and FS03 (the suggestion under *Φάκελος* in the inbox and
+**State (2026-12-02):** FS01 (the model, `folders:suggest-eval`), FS02 (the stored model, *Ρυθμίσεις → Προτεινόμενος
+φάκελος* since R6n, the settings, learning on each save) and FS03 (the suggestion under *Φάκελος* in the inbox and
 the new protocol form, the choices counted) and FS04 (the administrator's rules) done: Batch 11 complete.
 
 - [For users](#for-users): the administrator's page and settings.
