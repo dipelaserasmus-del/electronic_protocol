@@ -25,9 +25,10 @@ for the feature you touch and update it in the same PR, e.g. [`docs/RELATED-NUMB
    2026-12-01), read automated review comments (Codex bot): verify each,
    fix real ones (with tests), reply on the thread. Then merge. The owner allowed Claude to run the **whole PR procedure
    on its own** (commit, push, review replies, merge on green CI) without asking.
-   Steps 3–6 in order, as a checklist: the **`close-task` skill** ([`.claude/skills/close-task/SKILL.md`](.claude/skills/close-task/SKILL.md)).
+   Steps 3–6 in order, as a checklist: the **`close-task` skill** ([`.claude/skills/close-task/SKILL.md`](.claude/skills/close-task/SKILL.md));
+   the manual with **`update-manual`**; CI's *Task documents* check refuses a task's PR without its documents (Z14).
 7. Each batch ends with `docs/reports/BATCH-<n>.md` and an updated [`OWNER-TODO.md`](OWNER-TODO.md) (the owner's list:
-   next suggested prompt, open questions, owner actions — keep it short).
+   next suggested prompt, open questions, owner actions — keep it short), then a **`docs-audit`**.
 8. Date stamps in the md files for the owner and Claude (`Last update:`, `Current state —`, batch summaries, the
    HANDOFF task log) include the time, Greek time: `2026-11-16 14:26` (owner, 2026-11-16).
 9. No changes on the **production server** until the migration to the new version (owner, 2026-11-16): no rules,

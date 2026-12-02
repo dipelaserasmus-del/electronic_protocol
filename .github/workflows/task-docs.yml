@@ -1,0 +1,39 @@
+name: Task documents
+
+# Z14 (owner, 2026-12-02): a task's PR carries its report, tracker line, task-log and HANDOFF rows and the OWNER-TODO
+# update (CLAUDE.md step 5, the close-task skill). Its own workflow, so that marking a draft ready or changing the
+# label skip-docs-check re-runs only this, not the whole CI.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+
+concurrency:
+  group: task-docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  task-docs:
+    name: Task documents (report, tracker, logs, OWNER-TODO)
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the diff against the base branch
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: The checker's own tests
+        run: python3 -m unittest discover -s docs/plan/tools -p 'test_*.py' -v
+      - name: This PR's documents
+        env:
+          BRANCH: ${{ github.head_ref }}
+          BASE: origin/${{ github.base_ref }}
+          PR: ${{ github.event.pull_request.number }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+          SKIP: ${{ contains(github.event.pull_request.labels.*.name, 'skip-docs-check') }}
+        run: |
+          set -- --branch "$BRANCH" --base "$BASE" --pr "$PR"
+          [ "$DRAFT" = true ] && set -- "$@" --draft
+          [ "$SKIP" = true ] && set -- "$@" --skip
+          python3 docs/plan/tools/check-task-docs.py "$@"
