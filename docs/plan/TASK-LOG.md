@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-02 11:49 | Z14 | #PR | skills `update-manual` (pages, affected pictures, links; called by close-task) and `docs-audit` (all documents vs plan and code, at batch end); CI *Task documents* (`task-docs.yml`, `check-task-docs.py` + tests): a task PR with code needs report, tracker done+pr, log and HANDOFF rows, OWNER-TODO; label `skip-docs-check` ([Z14.md](../reports/Z14.md)) |
+| 2026-12-02 11:49 | Z14 | #221 | skills `update-manual` (pages, affected pictures, links; called by close-task) and `docs-audit` (all documents vs plan and code, at batch end); CI *Task documents* (`task-docs.yml`, `check-task-docs.py` + tests): a task PR with code needs report, tracker done+pr, log and HANDOFF rows, OWNER-TODO; label `skip-docs-check` ([Z14.md](../reports/Z14.md)) |
 | 2026-12-02 09:55 | Z13 | #220 | macOS check red since P02: `ops-sh.test.sh` set `FAKE_DUMP_BAD=1 ops …` (function) and bash 3.2 POSIX sh kept it, so later backups failed; fake settings in subshells, the restore checks' backup checked; CI `dev.sh` also on `macos-15-intel` (arm64 pool without capacity) ([Z13.md](../reports/Z13.md)) |
 | 2026-12-02 09:23 | P02 | — | the rehearsal of `ops.sh` with the real data on the owner's computer: a separate clone on port 8090, not the 8081 copy (LOCAL-REAL-DATA.md); reminder in OWNER-TODO |
 | 2026-12-02 01:06 | Z12 | #218 | `.claude/skills/close-task/SKILL.md`: closing a task as one checklist (verify, documents, self-check, PR, CI, review, merge), pointing to CLAUDE.md / CONVENTIONS / PITFALLS; linked from CLAUDE.md and docs/agent ([Z12.md](../reports/Z12.md)) |

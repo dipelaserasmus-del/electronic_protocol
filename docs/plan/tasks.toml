@@ -243,7 +243,7 @@ tasks = [
   # owner, 2026-12-02: the macOS check of ops.sh failing since P02; verified on a Mac
   { id = "Z13", title = "ops.sh test on macOS sh (bash 3.2: VAR=x before a function stays set); Intel macOS leg in CI", phase = "Z", batch = 11, size = "S", deps = ["Z12"], status = "done", pr = 220 },
   # owner, 2026-12-02: a skill for the manual, one for auditing all documents, and a CI check of each task's documents
-  { id = "Z14", title = "Skills update-manual and docs-audit; CI check «Task documents» (report, tracker, log rows, OWNER-TODO)", phase = "Z", batch = 11, size = "S", deps = ["Z13"], status = "done" },
+  { id = "Z14", title = "Skills update-manual and docs-audit; CI check «Task documents» (report, tracker, log rows, OWNER-TODO)", phase = "Z", batch = 11, size = "S", deps = ["Z13"], status = "done", pr = 221 },
   # owner, 2026-11-30: the user menu planned in a designer page (artifact); the preferences to ⚙ of each page
   { id = "R3l", title = "User menu reorganised (Φάκελοι και αρχεία, Κάδος there for all); preferences under ⚙ of each page, with tooltips", phase = "Z", batch = 10, size = "S", deps = ["A10"], status = "done", pr = 196 },
 
