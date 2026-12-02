@@ -43,7 +43,8 @@
 
             <div class="card shadow-sm mb-3" id="stamp-emblem">
                 <div class="card-header fw-semibold">Έμβλημα <small class="fw-normal text-body-secondary">· στο πάνω μέρος, στο κέντρο</small></div>
-                <div class="card-body row g-2 align-items-end">
+                {{-- R6o (owner, 2026-12-02): the fields aligned at the top (the hint under the picture made Ύψος sit lower) --}}
+                <div class="card-body row g-2 align-items-start">
                     <div class="col-sm-6">
                         <label class="form-label small fw-semibold mb-1" for="st-emblem-file">{{ $hasEmblem ? 'Αλλαγή εικόνας' : 'Εικόνα' }}</label>
                         <input class="form-control @error('emblemUpload') is-invalid @enderror" id="st-emblem-file" type="file" accept="image/png,image/jpeg,image/webp" wire:model="emblemUpload">
@@ -56,6 +57,7 @@
                     </div>
                     <div class="col-sm-3">
                         @if ($hasEmblem)
+                            <span class="form-label small fw-semibold mb-1 d-none d-sm-inline-block" aria-hidden="true">&nbsp;</span>
                             <button type="button" class="btn btn-outline-danger rounded-pill w-100" wire:click="removeEmblem" id="st-emblem-remove">Αφαίρεση</button>
                         @endif
                     </div>
