@@ -1,6 +1,6 @@
 # Task log and the history of the state
 
-Last update: 2026-12-02 12:08 (Z15; R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
+Last update: 2026-12-02 13:35 (R3m; Z15; R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
 
 What was done, newest first: the task log (one row per merged PR), then the notes on the state written after each task
 and batch, as they were at the time. For the current state read [HANDOFF.md](HANDOFF.md); for the «why» of a task
@@ -9,6 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-12-02 13:35 | R3m | #? | inbox order moved under ⚙: `x-page-preferences envelope` section «Σειρά των e-mail» (`UserPreferences::INBOX_ORDERS`, key `inboxOrder`), `preferences.js` dispatches `inbox-order-changed` → `EmailInbox::orderChanged()` (page 1); `#inbox-order` and `toggleOrder()` removed; `#inbox-count` keeps `data-total` ([R3m.md](../reports/R3m.md)) |
 | 2026-12-02 12:08 | Z15 | #223 | CI `dev.sh` matrix: ubuntu-latest + macos-15-intel; macos-latest (arm64) dropped, its capacity cancellations marked every run failed; put it back when the Intel runners are retired ([Z15.md](../reports/Z15.md)) |
 | 2026-12-02 11:51 | R1t | #222 | protocol form: a new protocol without a folder → `FolderNotChosen` after validation (`create(…, askFolder)`), warning `#notice-no-folder` under Φάκελος with the suggestion and «Καταχώριση χωρίς φάκελο» (`save(null, true)`); not for «εκκρεμότητα» / «ΕΛΕΥΘΕΡΟ»; `diekp_date` needs a folder (validate, markDone); Θέμα `.live.debounce.600ms` in a new protocol so the suggestion follows it; e2e helper `saveProtocol({ withoutFolder })` ([R1t.md](../reports/R1t.md)) |
 | 2026-12-02 11:49 | Z14 | #221 | skills `update-manual` (pages, affected pictures, links; called by close-task) and `docs-audit` (all documents vs plan and code, at batch end); CI *Task documents* (`task-docs.yml`, `check-task-docs.py` + tests): a task PR with code needs report, tracker done+pr, log and HANDOFF rows, OWNER-TODO; label `skip-docs-check` ([Z14.md](../reports/Z14.md)) |

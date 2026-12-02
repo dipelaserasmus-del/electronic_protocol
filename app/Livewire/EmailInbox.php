@@ -176,14 +176,14 @@ class EmailInbox extends Component
     }
 
     /**
-     * R5v (owner, 2026-11-26): «παλαιότερα πρώτα ↑» / «νεότερα πρώτα ↓» swapped by the user, kept as their own choice
-     * (the setting emailFetchOrderDesc is the default); back to the first page
+     * R5v (owner, 2026-11-26): «νεότερα / παλαιότερα πρώτα», each user's own choice (the setting emailFetchOrderDesc is
+     * the default). R3m (owner, 2026-12-02): chosen under ⚙ (resources/modern/preferences.js saves it, then this event):
+     * the list again from the first page
      */
-    public function toggleOrder(): void
+    #[On('inbox-order-changed')]
+    public function orderChanged(): void
     {
         $this->allowed();
-        $user = auth()->user();
-        \App\Support\UserPreferences::set($user, 'inboxOrder', \App\Support\UserPreferences::inboxNewestFirst($user) ? 'oldest' : 'newest');
         $this->gotoPage(1);
     }
 

@@ -21,9 +21,9 @@ it. The red number next to it shows how many e-mails wait in the mailbox.
 
 At the top right:
 
-- *παλαιότερα πρώτα ↑* or *νεότερα πρώτα ↓*: press it to change the order. Your choice is kept for you.
 - *Τελευταία ανανέωση*: when the e-mails were last read from the server.
 - *Ανανέωση*: read the new e-mails now.
+- **⚙**: your choices for this page, among them the order (see below).
 
 ## Find an e-mail
 
@@ -101,10 +101,13 @@ file.
 Press *Αναγνωσμένο*. The e-mail leaves the inbox without a protocol and turns grey: *Μεταφέρθηκε στα αναγνωσμένα,
 χωρίς πρωτόκολλο.*
 
-## Choose the look of the e-mails
+## Choose the look and the order of the e-mails
 
 On the *Εισερχόμενα* page, press **⚙** after *Ανανέωση*. Under *Εμφάνιση των e-mail* choose *Καμία (μόνο μια
 γραμμή)*, *Αεροπορικός φάκελος*, *Χάρτινος φάκελος* or *Λιτός φάκελος*. The choice is yours only.
+
+In the same menu, under *Σειρά των e-mail*, choose *Νεότερα πρώτα* or *Παλαιότερα πρώτα*. The e-mails are listed
+again in that order, from the first page. Your choice is kept for you.
 
 ## Register an e-mail from your own mail program
 

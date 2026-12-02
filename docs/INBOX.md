@@ -1,6 +1,6 @@
 # Εισερχόμενα (inbox and e-mail)
 
-Last update: 2026-11-30 13:40 (R3l)
+Last update: 2026-12-02 13:35 (R3m; R3l)
 
 **Εισερχόμενα** (top bar → *Εισερχόμενα*, address `/inbox`) reads the organisation's mailbox over IMAP and shows its
 e-mails, a page at a time, each with a form that registers it as an incoming protocol: the e-mail itself and the
@@ -56,7 +56,7 @@ Step by step, with pictures: [the user manual](manual/user/register-from-email.m
 
 Settings read (see [SETTINGS.md](SETTINGS.md)): `defaultImapEmail` (the account; empty = no inbox), `allowedEmailUsers`,
 `daysToCheckEmailBack` (`InboxCount::since()`), `emailNumFetch` (per page, at least 1), `emailFetchOrderDesc` (starting
-order; `UserPreferences::inboxNewestFirst()`), `inboxEnvelope` (default look; `UserPreferences::envelope()`),
+order; `UserPreferences::inboxNewestFirst()`; each user changes it under ⚙ «Σειρά των e-mail», R3m), `inboxEnvelope` (default look; `UserPreferences::envelope()`),
 `saveEmailAs` (`eml` or empty = `.html`), `emailFileFirst` (`EmailFile::firstSetting()`, the list only),
 `alwaysSendReceitForEmails`, also `allowUserChangeKeepSelect` and `yearInUse`.
 
