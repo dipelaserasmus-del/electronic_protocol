@@ -275,6 +275,8 @@ tasks = [
   { id = "R1t", title = "Protocol form: no folder → a warning with the suggestion and «Καταχώριση χωρίς φάκελο» (not for pending/placeholder); «Διεκπεραιώθηκε την» needs a folder; suggestion follows Θέμα as typed", phase = "R", batch = 12, size = "S", deps = ["FS03"], status = "done", pr = 222 },
   # owner, 2026-12-02 (after R1t): the folder question by attachments (not by the subject); no new protocol without a subject
   { id = "R1u", title = "Protocol form: the folder question only for a new protocol with attachments (files or ΑΔΑ), not by the subject; a new protocol always needs Θέμα (allowEmptyProtocol only for saved ones)", phase = "R", batch = 12, size = "S", deps = ["R1t"], status = "done", pr = 224 },
+  # owner, 2026-12-02 (OWNER-TODO question 7 d, e): «ΑΔΑ counts; remove the allowEmptyProtocol setting»
+  { id = "R1v", title = "Settings: Επιτρέπεται πρωτόκολλο χωρίς θέμα (allowEmptyProtocol) removed; a saved protocol without a subject gets one while the checks are on", phase = "R", batch = 12, size = "S", deps = ["R1u"], status = "done", pr = 228 },
   # owner, 2026-12-02: «place the νεότερα/παλαιότερα πρώτα setting under the gear button»
   { id = "R3m", title = "Inbox: the order (νεότερα / παλαιότερα πρώτα) under ⚙ (Σειρά των e-mail), no longer next to the count", phase = "R", batch = 12, size = "S", deps = ["R3l", "R5v"], status = "done", pr = 225 },
 ]

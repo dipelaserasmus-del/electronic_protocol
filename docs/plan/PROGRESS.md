@@ -7,8 +7,8 @@
 
 | | |
 |---|---|
-| Tasks done | **200 / 200** `██████████████████████████████` 100% |
-| Effort done (PERT) | **80.6 / 80.6 h** `██████████████████████████████` 100% |
+| Tasks done | **201 / 201** `██████████████████████████████` 100% |
+| Effort done (PERT) | **80.9 / 80.9 h** `██████████████████████████████` 100% |
 | Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 0.0 h ± 0.0 |
 | In progress | — |
@@ -39,7 +39,7 @@
 | 9.7 | ✅F10 ✅N06 ✅R3j ✅R4i ✅R5q ✅R2m ✅R4j ✅R5r ✅R5s ✅R4k ✅R5t ✅R2n ✅R5u ✅R6f ✅R6g ✅R6h ✅R6i ✅R1l ✅R1m ✅R1n ✅R4l ✅R2o ✅R2p ✅R6j ✅R6k ✅R2q ✅R2r ✅R6l ✅R3k ✅R1o ✅R5v ✅R2s ✅R4m ✅R5w ✅V01 ✅V01b ✅R4n ✅R4o ✅R4p ✅R5y ✅R4q ✅R2t ✅R2u ✅R1q ✅R2v ✅R1p ✅R5x ✅R6m | 48/48 | `██████████` |
 | 10 | ✅A01 ✅A03 ✅A04 ✅A05 ✅A06 ✅X01 ✅X02 ✅Z01a ✅Z01b ✅Z01c ✅Z01d ✅Z01 ✅Z02 ✅Z03 ✅R2w ✅P01 ✅Z04 ✅K01 ✅Z05 ✅Z06 ✅V02 ✅A07 ✅A08 ✅A09 ✅A10 ✅R3l | 26/26 | `██████████` |
 | 11 | ✅R6n ✅Z07 ✅Z08 ✅Z09 ✅Z10 ✅Z11 ✅Z12 ✅Z13 ✅Z14 ✅Z15 ✅FS01 ✅FS02 ✅FS03 ✅FS04 ✅D12 ✅R5z ✅W01 ✅W02 ✅W03 ✅R1r ✅R1s | 21/21 | `██████████` |
-| 12 | ✅P02 ✅R1t ✅R1u ✅R3m | 4/4 | `██████████` |
+| 12 | ✅P02 ✅R1t ✅R1u ✅R1v ✅R3m | 5/5 | `██████████` |
 
 ## Dependency network
 
@@ -212,6 +212,7 @@ flowchart LR
     R1s["R1s<br/>Protocol form: legend headers inside the card in Safari (fieldset.card a block); the .eml note scrolled into view"]
     R1t["R1t<br/>Protocol form: no folder → a warning with the suggestion and «Καταχώριση χωρίς φάκελο» (not for pending/placeholder); «Διεκπεραιώθηκε την» needs a folder; suggestion follows Θέμα as typed"]
     R1u["R1u<br/>Protocol form: the folder question only for a new protocol with attachments (files or ΑΔΑ), not by the subject; a new protocol always needs Θέμα (allowEmptyProtocol only for saved ones)"]
+    R1v["R1v<br/>Settings: Επιτρέπεται πρωτόκολλο χωρίς θέμα (allowEmptyProtocol) removed; a saved protocol without a subject gets one while the checks are on"]
     R3m["R3m<br/>Inbox: the order (νεότερα / παλαιότερα πρώτα) under ⚙ (Σειρά των e-mail), no longer next to the count"]
   end
   subgraph Z["5 Finish"]
@@ -507,6 +508,7 @@ flowchart LR
   Z04 --> P02
   FS03 --> R1t
   R1t --> R1u
+  R1u --> R1v
   R3l --> R3m
   R5v --> R3m
   classDef done fill:#d4edda,stroke:#28a745,color:#155724
@@ -514,7 +516,7 @@ flowchart LR
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R3m done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R3m done
 ```
 
 ## Timeline (one agent, execution order)
@@ -744,7 +746,8 @@ gantt
   P02 ops.sh (backup, restore, import-old, export-old) and legacy export  the way back to the old version with the latest data; manual pages :done, p02, 2026-11-15 14:57, 33m
   R1t Protocol form  no folder → a warning with the suggestion and «Καταχώριση χωρίς φάκελο» (not for pending/placeholder); «Διεκπεραιώθηκε την» needs a folder; suggestion follows Θέμα as typed :done, r1t, 2026-11-15 15:30, 19m
   R1u Protocol form  the folder question only for a new protocol with attachments (files or ΑΔΑ), not by the subject; a new protocol always needs Θέμα (allowEmptyProtocol only for saved ones) :done, r1u, 2026-11-15 15:49, 19m
-  R3m Inbox  the order (νεότερα / παλαιότερα πρώτα) under ⚙ (Σειρά των e-mail), no longer next to the count :done, r3m, 2026-11-15 16:08, 19m
+  R1v Settings  Επιτρέπεται πρωτόκολλο χωρίς θέμα (allowEmptyProtocol) removed; a saved protocol without a subject gets one while the checks are on :done, r1v, 2026-11-15 16:08, 19m
+  R3m Inbox  the order (νεότερα / παλαιότερα πρώτα) under ⚙ (Σειρά των e-mail), no longer next to the count :done, r3m, 2026-11-15 16:27, 19m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -938,8 +941,8 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z14** | Skills update-manual and docs-audit; CI check «Task documents» (report, tracker, log rows, OWNER-TODO) | Z13 | 0.3 | 0.1 | 8.9 | 9.3 | 10.8 | 11.1 | 1.9 | #221 |
 | ✅ | **Z15** | CI: the dev.sh macOS check on an Intel Mac only (macos-15-intel); arm64 leg dropped | Z14 | 0.3 | 0.1 | 9.3 | 9.6 | 11.1 | 11.5 | 1.9 | #223 |
 | ✅ | **FS01** | Folder suggestions: the learning model and folders:suggest-eval (accuracy, timings on the real copy) | A10 | 0.3 | 0.1 | 6.3 | 6.7 | 8.2 | 8.6 | 1.9 | #195 |
-| ✅ | **FS02** | Folder suggestions: stored model, folders:learn (360 days / all / range) on request, settings, admin status | FS01 | 0.5 | 0.1 | 6.7 | 7.2 | 9.5 | 10.0 | 2.8 | #198 |
-| ✅ | **FS03** | Folder suggestions: one suggestion under Φάκελος in the inbox and the form; choices counted | FS02 | 0.5 | 0.1 | 7.2 | 7.8 | 10.0 | 10.6 | 2.8 | #203 |
+| ✅ | **FS02** | Folder suggestions: stored model, folders:learn (360 days / all / range) on request, settings, admin status | FS01 | 0.5 | 0.1 | 6.7 | 7.2 | 9.4 | 9.9 | 2.7 | #198 |
+| ✅ | **FS03** | Folder suggestions: one suggestion under Φάκελος in the inbox and the form; choices counted | FS02 | 0.5 | 0.1 | 7.2 | 7.8 | 9.9 | 10.5 | 2.7 | #203 |
 | ✅ | **FS04** | Folder suggestions: administrators' rules (if this then that, regular expressions), «Δοκιμή» | FS03 | 0.5 | 0.1 | 7.8 | 8.3 | 10.6 | 11.1 | 2.8 | #209 |
 | ✅ | **D12** | Real data: load also loads the stamp of local-data/stamp (stamp:import) | D10 | 0.3 | 0.1 | 6.5 | 6.8 | 9.9 | 10.3 | 3.5 | #199 |
 | ✅ | **R5z** | Inbox: an e-mail's attachment previewed before registering shows «Με σφραγίδα» greyed out, with a tooltip | R5t | 0.3 | 0.1 | 5.9 | 6.2 | 11.1 | 11.5 | 5.2 | #204 |
@@ -949,8 +952,9 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R1r** | Protocol form: an e-mail file (.eml) chosen or dropped in a new protocol fills the form in as the inbox does; its attachments become new files | R1c, R5c | 0.3 | 0.1 | 4.7 | 5.0 | 10.8 | 11.1 | 6.1 | #211 |
 | ✅ | **R1s** | Protocol form: legend headers inside the card in Safari (fieldset.card a block); the .eml note scrolled into view | R1r | 0.3 | 0.1 | 5.0 | 5.4 | 11.1 | 11.5 | 6.1 | #214 |
 | ✅ | **P02** | ops.sh (backup, restore, import-old, export-old) and legacy:export: the way back to the old version with the latest data; manual pages | P01, Z04 | 0.5 | 0.1 | 9.6 | 10.2 | 10.9 | 11.5 | 1.3 | #213 |
-| ✅ | **R1t** | Protocol form: no folder → a warning with the suggestion and «Καταχώριση χωρίς φάκελο» (not for pending/placeholder); «Διεκπεραιώθηκε την» needs a folder; suggestion follows Θέμα as typed | FS03 | 0.3 | 0.1 | 7.8 | 8.1 | 10.8 | 11.1 | 3.0 | #222 |
-| ✅ | **R1u** | Protocol form: the folder question only for a new protocol with attachments (files or ΑΔΑ), not by the subject; a new protocol always needs Θέμα (allowEmptyProtocol only for saved ones) | R1t | 0.3 | 0.1 | 8.1 | 8.4 | 11.1 | 11.5 | 3.0 | #224 |
+| ✅ | **R1t** | Protocol form: no folder → a warning with the suggestion and «Καταχώριση χωρίς φάκελο» (not for pending/placeholder); «Διεκπεραιώθηκε την» needs a folder; suggestion follows Θέμα as typed | FS03 | 0.3 | 0.1 | 7.8 | 8.1 | 10.5 | 10.8 | 2.7 | #222 |
+| ✅ | **R1u** | Protocol form: the folder question only for a new protocol with attachments (files or ΑΔΑ), not by the subject; a new protocol always needs Θέμα (allowEmptyProtocol only for saved ones) | R1t | 0.3 | 0.1 | 8.1 | 8.4 | 10.8 | 11.1 | 2.7 | #224 |
+| ✅ | **R1v** | Settings: Επιτρέπεται πρωτόκολλο χωρίς θέμα (allowEmptyProtocol) removed; a saved protocol without a subject gets one while the checks are on | R1u | 0.3 | 0.1 | 8.4 | 8.7 | 11.1 | 11.5 | 2.7 | #228 |
 | ✅ | **R3m** | Inbox: the order (νεότερα / παλαιότερα πρώτα) under ⚙ (Σειρά των e-mail), no longer next to the count | R3l, R5v | 0.3 | 0.1 | 7.2 | 7.5 | 11.1 | 11.5 | 3.9 | #225 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 11.1 | 11.5 | 11.1 | #169 |
 

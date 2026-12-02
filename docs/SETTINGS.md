@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-12-02 13:22 (R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-12-02 14:35 (R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -110,7 +110,7 @@ and the first number of the last *N* months, and runs to the year's last number.
 - **Values:** on / off. Fresh installation: on.
 - **Always checked (on or off):** valid dates, field lengths, a protocol date, a year 1000–9999, a number ≥ 1.
 - **On — every save, new or edited, from the form or the Inbox:**
-  - *Θέμα* is required (unless *Επιτρέπεται πρωτόκολλο χωρίς θέμα* applies).
+  - *Θέμα* is required (a new protocol needs it even with the checks off, R1u).
   - Incoming: if any of number / date / place / issuing authority is filled, date, place and authority are required,
     and so is the recipient (for an e-mail the place is not required).
   - Outgoing: date and «σε ποιον» go together, also when the summary is filled.
@@ -121,15 +121,12 @@ and the first number of the last *N* months, and runs to the year's last number.
 - **Off:** none of the above. An administrator types number, year and date, deletes from the form, and registers a
   missing number from the list's «ΚΕΝΟ» rows.
 
-### Επιτρέπεται πρωτόκολλο χωρίς θέμα — `allowEmptyProtocol`
-- **Values:** on / off. Fresh installation: off.
-- **Does:** R1u (owner, 2026-12-02): a **new** protocol always needs a subject, whatever this setting (a number is
-  reserved with the subject «ΕΛΕΥΘΕΡΟ»); the setting concerns saving a protocol already registered without one. Only
-  while *Έλεγχοι-περιορισμοί* are on. A saved protocol without a subject is accepted only if **nothing else** is filled (folder, related numbers, keywords, notes, incoming, outgoing,
-  done date) and it has no assignment: a reserved number. Attachments are allowed.
-- **Inbox:** never applies (a registered e-mail always has notes, so it needs a subject).
-- **Related rule (independent of this setting):** a protocol without a subject can be completed by every writer and
-  assigner who can see it.
+### ~~Επιτρέπεται πρωτόκολλο χωρίς θέμα — `allowEmptyProtocol`~~ (removed, R1v)
+- Removed by the owner (2026-12-02); the migration `2026_12_02_000001_remove_allow_empty_protocol` deletes its row.
+  A **new** protocol always needs a subject (R1u; a number is reserved with the subject «ΕΛΕΥΘΕΡΟ»). A protocol saved
+  earlier without one must get a subject at its next save while *Έλεγχοι-περιορισμοί* are on (as with the setting off,
+  its default); with them off it saves as before.
+- **Related rule (unchanged):** a protocol without a subject can be completed by every writer and assigner who can see it.
 
 ### Σχετικοί αριθμοί και στα δύο πρωτόκολλα — `saveCycleSxetiko`
 - **Values:** on / off. Fresh installation: off.
