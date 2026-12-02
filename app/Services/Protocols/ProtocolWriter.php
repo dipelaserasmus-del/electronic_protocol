@@ -43,6 +43,20 @@ final class ProtocolWriter
     public const LISTS = ['keywords', 'sxetiko'];
     public const DATES = ['protocoldate', 'in_date', 'out_date', 'diekp_eos', 'diekp_date'];
 
+    /**
+     * R1t (owner, 2026-12-02): a protocol with «Διεκπεραιώθηκε την» has a folder. Without one it may wait (pending, a
+     * placeholder), but a completed protocol is filed: its folder is where it is found and where its files go
+     * (arxeio/<folder>/). Shown under «Φάκελος»; DONE_NEEDS_FOLDER_SHORT under the date.
+     */
+    public const DONE_NEEDS_FOLDER = 'Το πρωτόκολλο δεν μπορεί να αποθηκευτεί χωρίς φάκελο, γιατί έχει ημερομηνία στο «Διεκπεραιώθηκε την»: '
+        . 'ένα διεκπεραιωμένο πρωτόκολλο αρχειοθετείται στον φάκελό του (εκεί βρίσκεται και εκεί πηγαίνουν τα συνημμένα του). '
+        . 'Επιλέξτε φάκελο ή σβήστε την ημερομηνία διεκπεραίωσης.';
+    public const DONE_NEEDS_FOLDER_SHORT = 'Χρειάζεται φάκελος (Γενικά → Φάκελος) για να καταχωριστεί η διεκπεραίωση.';
+    /** R1t: the same, for someone who may not change the folder (the protocol's Γενικά are locked for them) */
+    public const DONE_NEEDS_FOLDER_LOCKED = 'Το πρωτόκολλο δεν έχει φάκελο, και χωρίς φάκελο δεν καταχωρίζεται η διεκπεραίωση: '
+        . 'ένα διεκπεραιωμένο πρωτόκολλο αρχειοθετείται στον φάκελό του. Ζητήστε από όποιον μπορεί να αλλάξει το πρωτόκολλο '
+        . '(τον συντάκτη ή έναν διαχειριστή) να ορίσει φάκελο.';
+
     /** Fields of each part of the form (see ProtocolAccess) */
     public const SECTIONS = [
         'head' => ['fakelos', 'thema', 'sxetiko', 'keywords', 'paratiriseis'],
@@ -70,7 +84,11 @@ final class ProtocolWriter
      * @throws ValidationException
      * @throws AttachmentsNotSaved
      */
-    public function create(User $user, array $input, array $attachments = [], bool $allOrNothing = false): SaveResult
+    /**
+     * @param bool $askFolder R1t: the form's first save: a new protocol that normally has a folder and has none is not
+     *        saved; FolderNotChosen is thrown once everything else is valid (the user then chooses, see asksForFolder())
+     */
+    public function create(User $user, array $input, array $attachments = [], bool $allOrNothing = false, bool $askFolder = false): SaveResult
     {
         $access = ProtocolAccess::for($user, new Protocol());
         // readers may not register protocols (review of R1b: the form's save could be called directly; the old POST
@@ -94,6 +112,9 @@ final class ProtocolWriter
 
         $raw = $this->rawNumberErrors($input, $access->number, $manual);
         $this->validate($v, $record, $assignments, $assignments, $access, null, $etos, $manual ? $posted : null, $raw, $attachments);
+        if ($askFolder && $access->head && self::asksForFolder($record['fakelos'], $record['thema'], $record['diekp_date'])) {
+            throw new FolderNotChosen();
+        }
         // R1d: the folder's automatic assignments, whoever registers (after the checks: they are not the user's doing)
         [$assignments, $auto] = FolderRules::merge($assignments, FolderRules::for($record['fakelos'] ?? null));
 
@@ -264,6 +285,10 @@ final class ProtocolWriter
         if (! $day) {
             throw ValidationException::withMessages(['diekp_date' => 'Η ημερομηνία δεν είναι έγκυρη (ηη/μμ/εεεε).']);
         }
+        // R1t: completed means filed (as on a save): the button refuses a protocol without a folder
+        if (trim((string) $protocol->fakelos) === '') {
+            throw ValidationException::withMessages(['diekp_date' => self::DONE_NEEDS_FOLDER_LOCKED]);
+        }
         $note = Carbon::now()->format('d/m/Y H:i:s') . ' διεκπεραιώθηκε από ' . $user->name;
         $protocol->forceFill([
             'diekp_date' => CarbonImmutable::createFromFormat('!' . DateInput::FORMAT, $day)->format('Y-m-d'),
@@ -375,6 +400,22 @@ final class ProtocolWriter
         return $extension !== '' ? $extension : pathinfo((string) $attachment->savedPath, PATHINFO_EXTENSION);
     }
 
+    /**
+     * R1t (owner, 2026-12-02): a protocol is normally filed in a folder. Without one it waits: pending (the word
+     * «εκκρεμότητα» in its subject, as the checks and the search read it) or an «ΕΛΕΥΘΕΡΟ» placeholder (owner,
+     * 2026-11-18): then nothing is asked. With «Διεκπεραιώθηκε την» a folder is a must (validate()), not a question.
+     */
+    public static function asksForFolder(?string $folder, ?string $subject, ?string $doneDate): bool
+    {
+        if (trim((string) $folder) !== '' || trim((string) $doneDate) !== '') {
+            return false;
+        }
+        $subject = (string) $subject;
+
+        return ! str_contains(\App\Support\TagList::fold($subject), \App\Services\Search\ProtocolSearch::PENDING_WORD)
+            && ! self::isPlaceholder(new Protocol(['thema' => $subject]));
+    }
+
     public static function isPlaceholder(Protocol $p): bool
     {
         $t = mb_strtoupper(trim((string) $p->thema, " \t\n.!-*"));
@@ -480,6 +521,12 @@ final class ProtocolWriter
         // there would show in the administrator's Backup list (and could be taken for a copy, or deleted from there)
         if ($record['fakelos'] !== null && strtolower(trim(explode('/', $record['fakelos'])[0])) === basename(\App\Services\DatabaseBackup::DIR)) {
             $errors['fakelos'] = 'Ο φάκελος «backups» κρατά τα αντίγραφα ασφαλείας: επιλέξτε άλλον φάκελο.';
+        }
+        // R1t: completed means filed: no «Διεκπεραιώθηκε την» without a folder (the stored date counts too: an old protocol
+        // completed without one gets its folder at its next save)
+        if ($record['diekp_date'] !== null && $record['diekp_date'] !== self::INVALID && trim((string) $record['fakelos']) === '') {
+            $errors['fakelos'] ??= $access->head ? self::DONE_NEEDS_FOLDER : self::DONE_NEEDS_FOLDER_LOCKED;
+            $errors['diekp_date'] ??= self::DONE_NEEDS_FOLDER_SHORT;
         }
         if ($v['reply_to_email'] !== null && ! filter_var($v['reply_to_email'], FILTER_VALIDATE_EMAIL)) {
             $errors['reply_to_email'] = 'Μη έγκυρη διεύθυνση email.';
