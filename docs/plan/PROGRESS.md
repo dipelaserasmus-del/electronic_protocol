@@ -7,8 +7,8 @@
 
 | | |
 |---|---|
-| Tasks done | **197 / 197** `██████████████████████████████` 100% |
-| Effort done (PERT) | **79.6 / 79.6 h** `██████████████████████████████` 100% |
+| Tasks done | **198 / 198** `██████████████████████████████` 100% |
+| Effort done (PERT) | **79.9 / 79.9 h** `██████████████████████████████` 100% |
 | Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 0.0 h ± 0.0 |
 | In progress | — |
@@ -38,7 +38,7 @@
 | 9.6 | ✅R3h ✅R3i ✅R4d ✅R4c ✅R4e ✅R4f ✅R4g ✅R4h ✅R5p ✅N05 ✅R6e | 11/11 | `██████████` |
 | 9.7 | ✅F10 ✅N06 ✅R3j ✅R4i ✅R5q ✅R2m ✅R4j ✅R5r ✅R5s ✅R4k ✅R5t ✅R2n ✅R5u ✅R6f ✅R6g ✅R6h ✅R6i ✅R1l ✅R1m ✅R1n ✅R4l ✅R2o ✅R2p ✅R6j ✅R6k ✅R2q ✅R2r ✅R6l ✅R3k ✅R1o ✅R5v ✅R2s ✅R4m ✅R5w ✅V01 ✅V01b ✅R4n ✅R4o ✅R4p ✅R5y ✅R4q ✅R2t ✅R2u ✅R1q ✅R2v ✅R1p ✅R5x ✅R6m | 48/48 | `██████████` |
 | 10 | ✅A01 ✅A03 ✅A04 ✅A05 ✅A06 ✅X01 ✅X02 ✅Z01a ✅Z01b ✅Z01c ✅Z01d ✅Z01 ✅Z02 ✅Z03 ✅R2w ✅P01 ✅Z04 ✅K01 ✅Z05 ✅Z06 ✅V02 ✅A07 ✅A08 ✅A09 ✅A10 ✅R3l | 26/26 | `██████████` |
-| 11 | ✅Z07 ✅Z08 ✅Z09 ✅Z10 ✅Z11 ✅Z12 ✅Z13 ✅Z14 ✅FS01 ✅FS02 ✅FS03 ✅FS04 ✅D12 ✅R5z ✅W01 ✅W02 ✅W03 ✅R1r ✅R1s | 19/19 | `██████████` |
+| 11 | ✅Z07 ✅Z08 ✅Z09 ✅Z10 ✅Z11 ✅Z12 ✅Z13 ✅Z14 ✅Z15 ✅FS01 ✅FS02 ✅FS03 ✅FS04 ✅D12 ✅R5z ✅W01 ✅W02 ✅W03 ✅R1r ✅R1s | 20/20 | `██████████` |
 | 12 | ✅P02 ✅R1t ✅R1u | 3/3 | `██████████` |
 
 ## Dependency network
@@ -246,6 +246,7 @@ flowchart LR
     Z12["Z12<br/>The close-task skill (.claude/skills): documents, PR, CI, review, merge as one checklist"]
     Z13["Z13<br/>ops.sh test on macOS sh (bash 3.2: VAR=x before a function stays set); Intel macOS leg in CI"]
     Z14["Z14<br/>Skills update-manual and docs-audit; CI check «Task documents» (report, tracker, log rows, OWNER-TODO)"]
+    Z15["Z15<br/>CI: the dev.sh macOS check on an Intel Mac only (macos-15-intel); arm64 leg dropped"]
     R3l["R3l<br/>User menu reorganised (Φάκελοι και αρχεία, Κάδος there for all); preferences under ⚙ of each page, with tooltips"]
     P02["P02<br/>ops.sh (backup, restore, import-old, export-old) and legacy:export: the way back to the old version with the latest data; manual pages"]
   end
@@ -483,6 +484,7 @@ flowchart LR
   Z11 --> Z12
   Z12 --> Z13
   Z13 --> Z14
+  Z14 --> Z15
   A10 --> R3l
   A10 --> FS01
   FS01 --> FS02
@@ -505,7 +507,7 @@ flowchart LR
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u done
 ```
 
 ## Timeline (one agent, execution order)
@@ -718,21 +720,22 @@ gantt
   Z12 The close-task skill (.claude/skills)  documents, PR, CI, review, merge as one checklist :done, z12, 2026-11-15 08:57, 19m
   Z13 ops.sh test on macOS sh (bash 3.2  VAR=x before a function stays set); Intel macOS leg in CI :done, z13, 2026-11-15 09:16, 19m
   Z14 Skills update-manual and docs-audit; CI check «Task documents» (report, tracker, log rows, OWNER-TODO) :done, z14, 2026-11-15 09:35, 19m
-  FS01 Folder suggestions  the learning model and folders suggest-eval (accuracy, timings on the real copy) :done, fs01, 2026-11-15 09:54, 19m
-  FS02 Folder suggestions  stored model, folders learn (360 days / all / range) on request, settings, admin status :done, fs02, 2026-11-15 10:13, 33m
-  FS03 Folder suggestions  one suggestion under Φάκελος in the inbox and the form; choices counted :done, fs03, 2026-11-15 10:46, 33m
-  FS04 Folder suggestions  administrators' rules (if this then that, regular expressions), «Δοκιμή» :done, fs04, 2026-11-15 11:19, 33m
-  D12 Real data  load also loads the stamp of local-data/stamp (stamp import) :done, d12, 2026-11-15 11:52, 19m
-  R5z Inbox  an e-mail's attachment previewed before registering shows «Με σφραγίδα» greyed out, with a tooltip :done, r5z, 2026-11-15 12:11, 19m
-  W01 First page = sign-in form under the banner, room for about/manual; optional logo top left on every page :done, w01, 2026-11-15 12:30, 19m
-  W02 Πληροφορίες open to every visitor; manual build (HTML manual), not run until the owner says :done, w02, 2026-11-15 12:49, 19m
-  W03 Διαχείριση → Λογότυπο και banner  what pictures are needed; the administrator uploads their own (WebP made on the server), restore :done, w03, 2026-11-15 13:08, 33m
-  R1r Protocol form  an e-mail file (.eml) chosen or dropped in a new protocol fills the form in as the inbox does; its attachments become new files :done, r1r, 2026-11-15 13:41, 19m
-  R1s Protocol form  legend headers inside the card in Safari (fieldset.card a block); the .eml note scrolled into view :done, r1s, 2026-11-15 14:00, 19m
+  Z15 CI  the dev.sh macOS check on an Intel Mac only (macos-15-intel); arm64 leg dropped :done, z15, 2026-11-15 09:54, 19m
+  FS01 Folder suggestions  the learning model and folders suggest-eval (accuracy, timings on the real copy) :done, fs01, 2026-11-15 10:13, 19m
+  FS02 Folder suggestions  stored model, folders learn (360 days / all / range) on request, settings, admin status :done, fs02, 2026-11-15 10:32, 33m
+  FS03 Folder suggestions  one suggestion under Φάκελος in the inbox and the form; choices counted :done, fs03, 2026-11-15 11:05, 33m
+  FS04 Folder suggestions  administrators' rules (if this then that, regular expressions), «Δοκιμή» :done, fs04, 2026-11-15 11:38, 33m
+  D12 Real data  load also loads the stamp of local-data/stamp (stamp import) :done, d12, 2026-11-15 12:11, 19m
+  R5z Inbox  an e-mail's attachment previewed before registering shows «Με σφραγίδα» greyed out, with a tooltip :done, r5z, 2026-11-15 12:30, 19m
+  W01 First page = sign-in form under the banner, room for about/manual; optional logo top left on every page :done, w01, 2026-11-15 12:49, 19m
+  W02 Πληροφορίες open to every visitor; manual build (HTML manual), not run until the owner says :done, w02, 2026-11-15 13:08, 19m
+  W03 Διαχείριση → Λογότυπο και banner  what pictures are needed; the administrator uploads their own (WebP made on the server), restore :done, w03, 2026-11-15 13:27, 33m
+  R1r Protocol form  an e-mail file (.eml) chosen or dropped in a new protocol fills the form in as the inbox does; its attachments become new files :done, r1r, 2026-11-15 14:00, 19m
+  R1s Protocol form  legend headers inside the card in Safari (fieldset.card a block); the .eml note scrolled into view :done, r1s, 2026-11-15 14:19, 19m
   section Batch 12
-  P02 ops.sh (backup, restore, import-old, export-old) and legacy export  the way back to the old version with the latest data; manual pages :done, p02, 2026-11-15 14:19, 33m
-  R1t Protocol form  no folder → a warning with the suggestion and «Καταχώριση χωρίς φάκελο» (not for pending/placeholder); «Διεκπεραιώθηκε την» needs a folder; suggestion follows Θέμα as typed :done, r1t, 2026-11-15 14:52, 19m
-  R1u Protocol form  the folder question only for a new protocol with attachments (files or ΑΔΑ), not by the subject; a new protocol always needs Θέμα (allowEmptyProtocol only for saved ones) :done, r1u, 2026-11-15 15:11, 19m
+  P02 ops.sh (backup, restore, import-old, export-old) and legacy export  the way back to the old version with the latest data; manual pages :done, p02, 2026-11-15 14:38, 33m
+  R1t Protocol form  no folder → a warning with the suggestion and «Καταχώριση χωρίς φάκελο» (not for pending/placeholder); «Διεκπεραιώθηκε την» needs a folder; suggestion follows Θέμα as typed :done, r1t, 2026-11-15 15:11, 19m
+  R1u Protocol form  the folder question only for a new protocol with attachments (files or ΑΔΑ), not by the subject; a new protocol always needs Θέμα (allowEmptyProtocol only for saved ones) :done, r1u, 2026-11-15 15:30, 19m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -889,11 +892,11 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R1p** | Protocol form: keywords offered from the subject (on leaving Θέμα) and the files' names | R5d | 0.3 | 0.1 | 4.7 | 5.0 | 11.1 | 11.5 | 6.4 | #154 |
 | ✅ | **R5x** 🔴 | Inbox: a registered e-mail's envelope gets a green stripe on the left | R5q | 0.3 | 0.1 | 10.8 | 11.1 | 10.8 | 11.1 | 0.0 | #155 |
 | ✅ | **R6m** | Ρυθμίσεις as the owner planned them (settings planner): new grouping and texts; mysqldump path and print limit to .env | R6f | 0.3 | 0.1 | 5.3 | 5.6 | 11.1 | 11.5 | 5.9 | #162 |
-| ✅ | **A01** | Integrity-check engine + page | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 6.4 | 6.9 | 2.2 | #168 |
+| ✅ | **A01** | Integrity-check engine + page | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 6.1 | 6.6 | 1.9 | #168 |
 | ✅ | **A03** | Rule: dates going backwards | A01 | 0.3 | 0.1 | 4.7 | 5.0 | 11.1 | 11.5 | 6.4 | #170 |
 | ✅ | **A04** | Rule: εκκρεμότητα | A01 | 0.3 | 0.1 | 4.7 | 5.0 | 11.1 | 11.5 | 6.4 | #171 |
 | ✅ | **A05** | Rule: (partial) duplicates | A01, D03 | 0.5 | 0.1 | 4.7 | 5.3 | 10.9 | 11.5 | 6.2 | #172 |
-| ✅ | **A06** | Rule: missing attachment | A01 | 0.3 | 0.1 | 4.7 | 5.0 | 6.9 | 7.3 | 2.2 | #173 |
+| ✅ | **A06** | Rule: missing attachment | A01 | 0.3 | 0.1 | 4.7 | 5.0 | 6.6 | 6.9 | 1.9 | #173 |
 | ✅ | **X01** | Audit log — recording | N02 | 0.5 | 0.1 | 2.5 | 3.1 | 10.4 | 10.9 | 7.8 | #174 |
 | ✅ | **X02** | Audit log — viewing | X01 | 0.5 | 0.1 | 3.1 | 3.6 | 10.9 | 11.5 | 7.8 | #175 |
 | ✅ | **Z01a** | Legacy: remove what nothing uses (files, routes, methods) | R1c, R1d, R2, R3c, R4b, R5b, R5d, R6a, R6c, R7 | 0.3 | 0.1 | 5.3 | 5.6 | 6.1 | 6.5 | 0.9 | #176 |
@@ -910,20 +913,21 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z05** | The .env values LOG_LEVEL and CACHE_STORE read by the application | K01 | 0.3 | 0.1 | 10.0 | 10.3 | 10.8 | 11.1 | 0.9 | #189 |
 | ✅ | **Z06** | Access checks: Livewire endpoints and view routes in the route test, components refuse by themselves, the print page checks the list limit | Z05 | 0.3 | 0.1 | 10.3 | 10.6 | 11.1 | 11.5 | 0.9 | #190 |
 | ✅ | **V02** | Versions report updated with the release versions | Z03, V01 | 0.3 | 0.1 | 8.4 | 8.8 | 9.3 | 9.6 | 0.9 | #182 |
-| ✅ | **A07** | Checks: a table per protocol (tooltips, sorting, a new window) | A06 | 0.3 | 0.1 | 5.0 | 5.4 | 7.3 | 7.6 | 2.2 | #191 |
-| ✅ | **A08** | Checks table: a missing number is a row (Καταχώριση με το N); columns tinted, rows striped | A07 | 0.3 | 0.1 | 5.4 | 5.7 | 7.6 | 7.9 | 2.2 | #192 |
-| ✅ | **A09** | Checks: «Χωρίς φάκελο», a table column for every check, collapsible boxes, 10 ημέρες, a spinner | A08 | 0.3 | 0.1 | 5.7 | 6.0 | 7.9 | 8.2 | 2.2 | #193 |
-| ✅ | **A10** | Checks: Εκκρεμότητες only by the word in the subject (no folder: «Χωρίς φάκελο») | A09 | 0.3 | 0.1 | 6.0 | 6.3 | 8.2 | 8.6 | 2.2 | #194 |
+| ✅ | **A07** | Checks: a table per protocol (tooltips, sorting, a new window) | A06 | 0.3 | 0.1 | 5.0 | 5.4 | 6.9 | 7.3 | 1.9 | #191 |
+| ✅ | **A08** | Checks table: a missing number is a row (Καταχώριση με το N); columns tinted, rows striped | A07 | 0.3 | 0.1 | 5.4 | 5.7 | 7.3 | 7.6 | 1.9 | #192 |
+| ✅ | **A09** | Checks: «Χωρίς φάκελο», a table column for every check, collapsible boxes, 10 ημέρες, a spinner | A08 | 0.3 | 0.1 | 5.7 | 6.0 | 7.6 | 7.9 | 1.9 | #193 |
+| ✅ | **A10** | Checks: Εκκρεμότητες only by the word in the subject (no folder: «Χωρίς φάκελο») | A09 | 0.3 | 0.1 | 6.0 | 6.3 | 7.9 | 8.2 | 1.9 | #194 |
 | ✅ | **R3l** | User menu reorganised (Φάκελοι και αρχεία, Κάδος there for all); preferences under ⚙ of each page, with tooltips | A10 | 0.3 | 0.1 | 6.3 | 6.7 | 11.1 | 11.5 | 4.8 | #196 |
-| ✅ | **Z07** | e2e: the section drag test waits for the reset and drags again only a drop that did not land | FS01 | 0.3 | 0.1 | 6.7 | 7.0 | 8.9 | 9.2 | 2.2 | #197 |
-| ✅ | **Z08** | Test: the gap rows' order found by the number, not inside a December date | Z07 | 0.3 | 0.1 | 7.0 | 7.3 | 9.2 | 9.5 | 2.2 | #200 |
-| ✅ | **Z09** | CI: the macOS dev.sh check optional (owner) | Z08 | 0.3 | 0.1 | 7.3 | 7.7 | 9.5 | 9.9 | 2.2 | #201 |
-| ✅ | **Z10** | Manual: writers save an e-mail by dragging it from their mail program onto a new protocol (owner) | Z09 | 0.3 | 0.1 | 7.7 | 8.0 | 9.9 | 10.2 | 2.2 | #215 |
-| ✅ | **Z11** | OWNER-TODO: missing owner items (upgrades, sch.gr folders, suggestions review, step 142); knowledge base reassessed | Z10 | 0.3 | 0.1 | 8.0 | 8.3 | 10.2 | 10.5 | 2.2 | #217 |
-| ✅ | **Z12** | The close-task skill (.claude/skills): documents, PR, CI, review, merge as one checklist | Z11 | 0.3 | 0.1 | 8.3 | 8.6 | 10.5 | 10.8 | 2.2 | #218 |
-| ✅ | **Z13** | ops.sh test on macOS sh (bash 3.2: VAR=x before a function stays set); Intel macOS leg in CI | Z12 | 0.3 | 0.1 | 8.6 | 8.9 | 10.8 | 11.1 | 2.2 | #220 |
-| ✅ | **Z14** | Skills update-manual and docs-audit; CI check «Task documents» (report, tracker, log rows, OWNER-TODO) | Z13 | 0.3 | 0.1 | 8.9 | 9.3 | 11.1 | 11.5 | 2.2 | #221 |
-| ✅ | **FS01** | Folder suggestions: the learning model and folders:suggest-eval (accuracy, timings on the real copy) | A10 | 0.3 | 0.1 | 6.3 | 6.7 | 8.6 | 8.9 | 2.2 | #195 |
+| ✅ | **Z07** | e2e: the section drag test waits for the reset and drags again only a drop that did not land | FS01 | 0.3 | 0.1 | 6.7 | 7.0 | 8.6 | 8.9 | 1.9 | #197 |
+| ✅ | **Z08** | Test: the gap rows' order found by the number, not inside a December date | Z07 | 0.3 | 0.1 | 7.0 | 7.3 | 8.9 | 9.2 | 1.9 | #200 |
+| ✅ | **Z09** | CI: the macOS dev.sh check optional (owner) | Z08 | 0.3 | 0.1 | 7.3 | 7.7 | 9.2 | 9.5 | 1.9 | #201 |
+| ✅ | **Z10** | Manual: writers save an e-mail by dragging it from their mail program onto a new protocol (owner) | Z09 | 0.3 | 0.1 | 7.7 | 8.0 | 9.5 | 9.9 | 1.9 | #215 |
+| ✅ | **Z11** | OWNER-TODO: missing owner items (upgrades, sch.gr folders, suggestions review, step 142); knowledge base reassessed | Z10 | 0.3 | 0.1 | 8.0 | 8.3 | 9.9 | 10.2 | 1.9 | #217 |
+| ✅ | **Z12** | The close-task skill (.claude/skills): documents, PR, CI, review, merge as one checklist | Z11 | 0.3 | 0.1 | 8.3 | 8.6 | 10.2 | 10.5 | 1.9 | #218 |
+| ✅ | **Z13** | ops.sh test on macOS sh (bash 3.2: VAR=x before a function stays set); Intel macOS leg in CI | Z12 | 0.3 | 0.1 | 8.6 | 8.9 | 10.5 | 10.8 | 1.9 | #220 |
+| ✅ | **Z14** | Skills update-manual and docs-audit; CI check «Task documents» (report, tracker, log rows, OWNER-TODO) | Z13 | 0.3 | 0.1 | 8.9 | 9.3 | 10.8 | 11.1 | 1.9 | #221 |
+| ✅ | **Z15** | CI: the dev.sh macOS check on an Intel Mac only (macos-15-intel); arm64 leg dropped | Z14 | 0.3 | 0.1 | 9.3 | 9.6 | 11.1 | 11.5 | 1.9 | #223 |
+| ✅ | **FS01** | Folder suggestions: the learning model and folders:suggest-eval (accuracy, timings on the real copy) | A10 | 0.3 | 0.1 | 6.3 | 6.7 | 8.2 | 8.6 | 1.9 | #195 |
 | ✅ | **FS02** | Folder suggestions: stored model, folders:learn (360 days / all / range) on request, settings, admin status | FS01 | 0.5 | 0.1 | 6.7 | 7.2 | 9.7 | 10.3 | 3.0 | #198 |
 | ✅ | **FS03** | Folder suggestions: one suggestion under Φάκελος in the inbox and the form; choices counted | FS02 | 0.5 | 0.1 | 7.2 | 7.8 | 10.3 | 10.8 | 3.0 | #203 |
 | ✅ | **FS04** | Folder suggestions: administrators' rules (if this then that, regular expressions), «Δοκιμή» | FS03 | 0.5 | 0.1 | 7.8 | 8.3 | 10.9 | 11.5 | 3.1 | #209 |
