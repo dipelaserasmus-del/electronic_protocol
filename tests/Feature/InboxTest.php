@@ -21,6 +21,9 @@ class InboxTest extends FeatureTestCase
         $this->setting('defaultImapEmail', 'default');
         $this->setting('emailNumFetch', 3);
         $this->setting('emailFetchOrderDesc', 0);
+        // HD01: these tests read the envelopes' exact classes on any day; the holiday touch (season-<name>), which
+        // depends on the date, has its own tests with fixed dates (SeasonalEnvelopesTest)
+        $this->setting('inboxSeasonal', '0');
         $this->mailbox = FakeMailbox::install($this->app);
         // R5m: the inbox page is deferred (placeholder first); these tests are about the loaded page (InboxLoadingTest: the wait)
         config(['imap.deferred_inbox' => false]);

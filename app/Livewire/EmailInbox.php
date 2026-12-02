@@ -622,6 +622,8 @@ class EmailInbox extends Component
             'newestFirst' => \App\Support\UserPreferences::inboxNewestFirst(auth()->user()),
             // R5p: the envelope's look; R5q (owner, 2026-11-25): each user's own, the setting the default; «none» = a line
             'envelope' => \App\Support\UserPreferences::envelope($user),
+            // HD01 (owner, 2026-12-02): a holiday period's small touch on the envelopes ('christmas'…), null = none
+            'season' => \App\Support\UserPreferences::season($user),
             'lastPage' => max(1, (int) ceil($this->total / max(1, $this->perPage))),
             // R5g: for the list pager above and below the e-mails
             'paginator' => new \Illuminate\Pagination\LengthAwarePaginator(array_fill(0, count($this->uids), null), $this->total, max(1, $this->perPage), $this->page),

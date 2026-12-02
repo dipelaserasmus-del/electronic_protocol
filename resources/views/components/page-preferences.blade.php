@@ -3,7 +3,7 @@
     row (under the top bar), no longer in the user menu. Each page shows only the choices it can use:
     - Πλάτος σελίδας: every page (all of them are drawn in <main>, which the narrow width centres);
     - Αρχική σελίδα: the protocol list only (<x-page-preferences home />);
-    - Εμφάνιση των e-mail and Σειρά των e-mail (R3m): the inbox only (<x-page-preferences envelope />), right after its «Ανανέωση».
+    - Εμφάνιση των e-mail, the holiday switch (HD01) and Σειρά των e-mail (R3m): the inbox only (<x-page-preferences envelope />), right after its «Ανανέωση».
     Each section has an ⓘ with a tooltip. The choices are saved with the account at once (resources/modern/preferences.js);
     the menu stays open (data-bs-auto-close="outside") so the page changes in view. wire:ignore: the pages are Livewire
     components that redraw (the list polls), which would close an open menu or undo the pressed choice.
@@ -19,6 +19,7 @@
         'width' => 'Πόσο φαρδιές εμφανίζονται οι σελίδες: σε όλη την οθόνη ή στενές, στο κέντρο (με − / + γίνονται στενότερες ή φαρδύτερες, με ↺ ξανά όπως ήταν). Ισχύει σε όλες τις σελίδες και ακολουθεί τον λογαριασμό σας σε κάθε υπολογιστή.',
         'home' => 'Ποια λίστα ανοίγει μετά τη σύνδεση και με το «Λίστα» ή το όνομα της εφαρμογής πάνω αριστερά. Ακολουθεί τον λογαριασμό σας σε κάθε υπολογιστή.',
         'envelope' => 'Πώς ξεχωρίζουν μεταξύ τους τα e-mail στα Εισερχόμενα: με περίγραμμα φακέλου ή μόνο με μια γραμμή. Αφορά μόνο εσάς· όσο δεν επιλέγετε, ισχύει η αρχική επιλογή των Ρυθμίσεων.',
+        'season' => 'Στις γιορτές (Χριστούγεννα, Πάσχα, καλοκαίρι) οι φάκελοι των e-mail αλλάζουν λίγο: ένα χρώμα και ένα μικρό σχέδιο. Με «Όχι» μένουν όπως πάντα ως την επόμενη περίοδο γιορτών. Αφορά μόνο εσάς.',
         'inboxOrder' => 'Με ποια σειρά εμφανίζονται τα e-mail στα Εισερχόμενα: πρώτα τα πιο πρόσφατα ή πρώτα τα παλαιότερα. Αφορά μόνο εσάς· όσο δεν επιλέγετε, ισχύει η αρχική επιλογή των Ρυθμίσεων.',
     ];
     $tip = fn (string $key, string $title) => '<span class="d-inline-flex align-items-center gap-1" tabindex="0" role="button" data-bs-toggle="tooltip" data-bs-placement="left" '
@@ -68,6 +69,19 @@
                         aria-pressed="{{ $envelopeChoice === $key ? 'true' : 'false' }}"><i class="bi bi-{{ $icon }} me-2" aria-hidden="true"></i>{{ $label }}
                     <i class="bi bi-check2 ms-auto ps-3 preference-check" aria-hidden="true"></i></button>
             @endforeach
+
+            {{-- HD01 (owner, 2026-12-02): a holiday period's touch on the envelopes: only while there is one and the
+                 administrator allows it (inboxSeasonal); «Όχι» lasts until the next period --}}
+            @php $seasonPeriod = \App\Support\UserPreferences::seasonPeriod(); @endphp
+            @if ($seasonPeriod)
+                @php $seasonOn = \App\Support\UserPreferences::get($user, 'season') === 'on'; @endphp
+                <h6 class="dropdown-header"><span class="season-pic season-pic-{{ $seasonPeriod['name'] }} me-1" aria-hidden="true"></span>{!! $tip('season', \App\Support\Season::LABELS[$seasonPeriod['name']]) !!}</h6>
+                @foreach (['on' => ['Ναι', 'stars'], 'off' => ['Όχι, ως τις επόμενες γιορτές', 'slash-circle']] as $key => [$label, $icon])
+                    <button type="button" class="dropdown-item d-flex align-items-center" data-preference="season" data-value="{{ $key }}" data-url="{{ $url }}"
+                            aria-pressed="{{ ($key === 'on') === $seasonOn ? 'true' : 'false' }}"><i class="bi bi-{{ $icon }} me-2" aria-hidden="true"></i>{{ $label }}
+                        <i class="bi bi-check2 ms-auto ps-3 preference-check" aria-hidden="true"></i></button>
+                @endforeach
+            @endif
 
             {{-- R3m (owner, 2026-12-02): the inbox's order (R5v), here instead of next to the count; back to the first page --}}
             <h6 class="dropdown-header">{!! $tip('inboxOrder', 'Σειρά των e-mail') !!}</h6>

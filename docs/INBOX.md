@@ -1,6 +1,6 @@
 # Εισερχόμενα (inbox and e-mail)
 
-Last update: 2026-12-02 13:35 (R3m; R3l)
+Last update: 2026-12-02 14:38 (HD01; R3m; R3l)
 
 **Εισερχόμενα** (top bar → *Εισερχόμενα*, address `/inbox`) reads the organisation's mailbox over IMAP and shows its
 e-mails, a page at a time, each with a form that registers it as an incoming protocol: the e-mail itself and the
@@ -21,7 +21,9 @@ them; readers never. With *Λογαριασμός εισερχομένων* empt
 has its text and HTML (folded sections), its attachments (open, preview, tick to keep), and the form. *Φάκελος* is
 required. *Καταχώριση* registers it; *Καταχώριση και απόδειξη* also sends a receipt (the only button when the
 administrator requires a receipt for every e-mail). The look of the e-mails («φάκελος» envelope) is each user's choice
-under ⚙ right after *Ανανέωση* (R3l; `components/page-preferences.blade.php`).
+under ⚙ right after *Ανανέωση* (R3l; `components/page-preferences.blade.php`). In the holidays (Christmas 1/12–15/1,
+Orthodox Easter −15 days to Easter Monday, summer 1/6–30/8) the envelopes get a small seasonal touch, which each user
+turns off under ⚙ until the next period and an administrator turns off for everyone (HD01).
 
 Step by step, with pictures: [the user manual](manual/user/register-from-email.md).
 
@@ -37,6 +39,7 @@ Step by step, with pictures: [the user manual](manual/user/register-from-email.m
 | Who may open it (route middleware, top bar, every Livewire call) | `app/Support/InboxAccess.php`; middleware `App\Http\Middleware\ProtocolEmail` (alias `email`); menu `Navigation` |
 | A mailbox folder (interface), the IMAP one, opening it (bound in the container) | `app/Services/Mail/Mailbox.php`, `ImapMailbox.php`, `MailboxConnector.php` |
 | A page of e-mails: UIDs, download once, summaries, the shared snapshot | `app/Services/Mail/Inbox.php`, `InboxPage.php`, `InboxMessage.php` |
+| Holiday touch on the envelopes (HD01): the periods and Orthodox Easter; on / off per user and the setting; the drawings | `app/Support/Season.php`; `UserPreferences::seasonPeriod()`, `season()`, key `season` → stored `seasonOff`; `resources/modern/app.scss` (`season-*`), `resources/modern/seasons/*.svg` (inlined by `vite.config.js`) |
 | Raw e-mails on disk (`storage/app/mail-cache/<mailbox>/<UIDVALIDITY>/<UID>.eml`) | `app/Services/Mail/MailCache.php` |
 | One registration / move per e-mail across users | `app/Services/Mail/InboxClaims.php` |
 | The badge's count (one per minute for everybody) | `app/Services/Mail/InboxCount.php` |
@@ -56,7 +59,7 @@ Step by step, with pictures: [the user manual](manual/user/register-from-email.m
 
 Settings read (see [SETTINGS.md](SETTINGS.md)): `defaultImapEmail` (the account; empty = no inbox), `allowedEmailUsers`,
 `daysToCheckEmailBack` (`InboxCount::since()`), `emailNumFetch` (per page, at least 1), `emailFetchOrderDesc` (starting
-order; `UserPreferences::inboxNewestFirst()`; each user changes it under ⚙ «Σειρά των e-mail», R3m), `inboxEnvelope` (default look; `UserPreferences::envelope()`),
+order; `UserPreferences::inboxNewestFirst()`; each user changes it under ⚙ «Σειρά των e-mail», R3m), `inboxEnvelope` (default look; `UserPreferences::envelope()`), `inboxSeasonal` (HD01: holiday touch; never stored = on),
 `saveEmailAs` (`eml` or empty = `.html`), `emailFileFirst` (`EmailFile::firstSetting()`, the list only),
 `alwaysSendReceitForEmails`, also `allowUserChangeKeepSelect` and `yearInUse`.
 
@@ -181,6 +184,12 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
 - **Never connect tests to a real mailbox.** PHPUnit uses `FakeMailbox::install($this->app)`; the real-data copy talks
   to GreenMail, and its outgoing mail goes to Mailpit or through `TestMailRedirect`.
 - **Outgoing mail** must stay non-fatal: a protocol is saved before any e-mail is sent (`ProtocolWriter::afterCommit()`).
+- **The holiday touch (HD01)** is a class on the envelope (`season-<name>`), never a different markup: turning it off
+  redraws the page from the cache (`envelope-changed`) and keeps what is typed in the forms. A period's id names the
+  year it *starts* (`christmas-2026` lasts into January 2027), so «Όχι» holds across the new year and the next period
+  comes back by itself. Tests that compare the envelopes' classes either turn `inboxSeasonal` off (`InboxTest`) or fix
+  the date (`SeasonalEnvelopesTest`); the ⚙ menu is part of the inbox component, so «season-» appears there too.
+  New drawings go in `resources/modern/seasons/` (inlined into the stylesheet, no extra download).
 - Fields added to the inbox form: add them to `EmailInbox::FIELDS` (else errors go above the form), to the input list
   in `registerChecked()` and to `EmailRegistration::defaults()`.
 
@@ -189,9 +198,11 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
 - `tests/Feature/InboxLoadingTest.php`: the deferred page, snapshot, failure kinds.
 - `tests/Feature/EmailRegistrationTest.php`: `EmailRegistration::register()` (decoding, long values, emoji, all or nothing).
 - `tests/Feature/Legacy/MailSendingTest.php`: receipts and assignment mails, mail server down.
+- `tests/Feature/SeasonalEnvelopesTest.php` (HD01): the periods' first and last days, Orthodox Easter 2024–2031, Greek
+  time, the class per look, «Καμία» unchanged, off until the next period (across the new year), the ⚙ switch, the setting.
 - `tests/Feature/TestMailboxAccountTest.php`: the `test` account and `TestMailRedirect` (L03).
 - `tests/Unit/ImapHeaderDecoderTest.php`, `EncodedWordsTest.php`, `MailParserTest.php`, `TnefTest.php`.
 - Helpers: `tests/Support/FakeMailbox.php` (messages by UID, `validity`, `fetches`, `moves`, `refuseMoves`,
   `unreachable`, `failWith`), `tests/Support/TnefBuilder.php`; fixtures `tests/fixtures/emails/synthetic/*.eml`.
 - e2e (`./dev.sh e2e`, mock mailbox reloaded `--no-private`): `e2e/tests/inbox.spec.js`, `email-registration.spec.js`,
-  `inbox-envelopes.spec.js`.
+  `inbox-envelopes.spec.js`, `seasonal-envelopes.spec.js` (HD01: the period of the day it runs, or none).
