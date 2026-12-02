@@ -232,11 +232,11 @@ final class Stamp
     {
         // Z03: a picture linked «External»ly would be read from the server's disk or the web into the copy: such a
         // document is not stamped (it stays as it is; pictures inside the file are fine)
-        if ($ext !== 'odt' && \App\Support\OfficeImages::hasExternal($path)) {
+        // Z17b: an archive bomb would end the request (memory): left as it is (checked first: review of Z17b)
+        if (\App\Support\PackedFile::tooLarge($path)) {
             return null;
         }
-        // Z17b: an archive bomb would end the request (memory): left as it is
-        if (\App\Support\PackedFile::tooLarge($path)) {
+        if ($ext !== 'odt' && \App\Support\OfficeImages::hasExternal($path)) {
             return null;
         }
         $t = $this->template;
