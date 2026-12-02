@@ -72,4 +72,6 @@ can also go back to the old version ([OLD-VERSION.md](../OLD-VERSION.md)).
   carries its documents, `check-task-docs.py`, Z14) and a data
   hygiene check, `dev.sh` / `ops.sh` tests on Ubuntu and macOS on Intel (`macos-15-intel`; macOS optional, not a required check: owner, 2026-12-01). A route-middleware snapshot (`RouteAccessTest`) fails on any
   route change until it is regenerated (`UPDATE_ROUTE_SNAPSHOT=1`).
+- Required checks of `master` (branch protection, owner 2026-12-02): every job above except the macOS leg; *Task
+  documents* (Z14) and *Way back* (Z15) added. Changing the list is the owner's decision.
 - The automated reviewer (Codex) comments on each PR; findings are verified, fixed with tests and answered.
