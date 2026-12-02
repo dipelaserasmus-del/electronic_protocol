@@ -65,6 +65,39 @@ class FolderOnSaveTest extends FeatureTestCase
         $this->assertSame('Φ.1', Protocol::where('thema', 'Χωρίς πρόταση')->value('fakelos'));
     }
 
+    /** Codex review on #222: «Γενικά» collapsed by the user opens with the warning, as it does for an error */
+    public function test_the_warning_opens_a_collapsed_general_section(): void
+    {
+        $me = $this->writer();
+        \App\Support\UserPreferences::setFormLayout($me, ['collapsed' => ['general']] + \App\Support\UserPreferences::FORM_DEFAULT);
+        $form = Livewire::actingAs($me)->test(ProtocolForm::class);
+        $this->assertMatchesRegularExpression('~data-section-toggle="general"[^>]*>\s*<i class="bi bi-chevron-down"~', $form->html());
+
+        $form->set('form.thema', 'Με κλειστά Γενικά')->call('save')->assertSeeHtml('id="notice-no-folder"');
+        $this->assertMatchesRegularExpression('~data-section-toggle="general"[^>]*>\s*<i class="bi bi-chevron-up"~', $form->html());
+    }
+
+    /** Codex review on #222: «Αποθήκευση» of the leave dialog (save($then)) still goes where the user was going after the question */
+    public function test_the_leave_dialogs_destination_survives_the_question(): void
+    {
+        Livewire::actingAs($this->writer())->test(ProtocolForm::class)
+            ->set('form.thema', 'Πριν φύγω')->call('save', '/home/list?page=2')->assertNoRedirect()
+            ->assertSeeHtml('id="notice-no-folder"')
+            ->call('save', null, true)->assertRedirect('/home/list?page=2');
+        $this->assertSame(1, Protocol::where('thema', 'Πριν φύγω')->count());
+    }
+
+    /** Codex review on #222: «Καταχώριση χωρίς φάκελο» waits for an upload in progress, as «Αποθήκευση» does */
+    public function test_the_without_folder_button_waits_for_uploads(): void
+    {
+        $html = Livewire::actingAs($this->writer())->test(ProtocolForm::class)
+            ->set('form.thema', 'Ανέβασμα')->call('save')->html();
+        $this->assertMatchesRegularExpression('~<button[^>]*id="save-without-folder"[^>]*>~', $html);
+        preg_match('~<button[^>]*id="save-without-folder"[^>]*>~', $html, $m);
+        $this->assertStringContainsString('x-bind:disabled="progress !== null"', $m[0]);
+        $this->assertStringContainsString('wire:target="save,picked"', $m[0]);
+    }
+
     public function test_a_pending_protocol_or_a_placeholder_is_not_asked(): void
     {
         foreach (['Αίτηση - ΕΚΚΡΕΜΟΤΗΤΑ', 'εκκρεμότητα: έγγραφο που θα έρθει', ProtocolWriter::PLACEHOLDER] as $subject) {

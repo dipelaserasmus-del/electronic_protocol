@@ -119,7 +119,8 @@ and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail c
   folder, no done date, the subject neither pending, i.e. `ProtocolSearch::PENDING_WORD`, nor a placeholder) throws
   `FolderNotChosen` and nothing is saved; the form shows `#notice-no-folder` (marked `data-refused`, brought into view
   by `showFormError()`) with *Καταχώριση χωρίς φάκελο* = `save(null, true)`. With other errors the warning shows with
-  them. Other callers (the inbox, which refuses no folder itself, R5s) are not asked. In a new protocol Θέμα is
+  them. The warning opens a collapsed *Γενικά*; its button waits for an upload in progress, and the leave dialog's
+  destination (`save($then)`) is kept for the answer (`$thenAfterFolder`; Codex review on #222). Other callers (the inbox, which refuses no folder itself, R5s) are not asked. In a new protocol Θέμα is
   `wire:model.live.debounce.600ms` (`x-form.text live="typing"`), so the suggestion follows it as typed.
 - An e-mail file (`.eml`, by its extension) added to a **new** protocol (also a copy as new) fills in only the fields
   that are empty and that the user may change (`EmailUpload::FIELDS`: Θέμα, Παρατηρήσεις «παρελήφθη με email», and the

@@ -8,7 +8,9 @@
         'incoming' => ['in_num', 'in_date', 'in_topos_ekdosis', 'in_paraliptis', 'in_arxi_ekdosis', 'in_perilipsi'],
         'done' => ['diekp_date'], 'outgoing' => ['out_to', 'out_date', 'out_perilipsi'], 'attachments' => ['picked', 'uploads', 'ada', 'keep'],
         'assign' => ['diekperaiosi', 'diekp_eos'], 'receipt' => ['receipt_email', 'reply_to_email']];
+    // Codex review on #222: also «Γενικά» with the folder warning (R1t), which is not an error
     $open = fn (string $id) => ! in_array($id, $layout['collapsed'], true)
+        || ($id === 'general' && $noFolderWarning)
         || collect($sectionFields[$id] ?? [])->contains(fn ($f) => $errors->has($f) || $errors->has($f.'.*'));
 @endphp
 {{-- progress: upload in progress (0–100) or null; the save buttons wait for it (review of R1c) --}}
@@ -201,7 +203,9 @@
                                 <div><strong>Δεν ορίσατε φάκελο.</strong> Κανονικά κάθε πρωτόκολλο καταχωρίζεται σε φάκελο: εκεί βρίσκεται
                                     και εκεί αποθηκεύονται τα συνημμένα του@if ($folderSuggestion) (δείτε την πρόταση παραπάνω)@endif.
                                     Χωρίς φάκελο το πρωτόκολλο μένει σε αναμονή και φαίνεται με ⚠ στη λίστα, μέχρι να οριστεί.</div>
-                                <button type="button" class="btn btn-sm btn-outline-secondary mt-1" wire:click="save(null, true)" id="save-without-folder">
+                                {{-- Codex review on #222: waits for an upload in progress, as «Αποθήκευση» does --}}
+                                <button type="button" class="btn btn-sm btn-outline-secondary mt-1" wire:click="save(null, true)" id="save-without-folder"
+                                        wire:loading.attr="disabled" wire:target="save,picked" x-bind:disabled="progress !== null">
                                     Καταχώριση χωρίς φάκελο</button>
                             </x-notice>
                         @endif

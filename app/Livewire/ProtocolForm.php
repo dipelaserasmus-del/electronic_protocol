@@ -66,6 +66,9 @@ class ProtocolForm extends Component
      * the suggestion); the user chooses a folder or «Καταχώριση χωρίς φάκελο». Not for a pending one or a placeholder.
      */
     public bool $noFolderWarned = false;
+    /** Codex review on #222: where the leave dialog's «Αποθήκευση» was going (save($then)), kept for the answer */
+    #[Locked]
+    public ?string $thenAfterFolder = null;
     /** R1g: the user changed the number or year (or came from a missing-number row): only then "✔ Ελεύθερος" is said. */
     public bool $numberTouched = false;
 
@@ -208,6 +211,9 @@ class ProtocolForm extends Component
     public function save(?string $then = null, bool $withoutFolder = false)
     {
         $writer = app(ProtocolWriter::class);   // not injected: Livewire would fill it with the browser's argument
+        if ($withoutFolder && $then === null) {
+            $then = $this->thenAfterFolder;   // the answer to the folder question goes where the first save was going
+        }
         $input = $this->form + [
             'diekperaiosi' => array_merge(array_map(fn ($id) => "d$id", $this->handle), array_map(fn ($id) => "e$id", $this->inform)),
             'replace_placeholder' => $this->replacePlaceholder,
@@ -240,12 +246,14 @@ class ProtocolForm extends Component
             // into view (the field can be far from the floating «Αποθήκευση»; resources/modern/app.js)
             $this->setErrorBag(new \Illuminate\Support\MessageBag($e->errors()));
             $this->noFolderWarned = ! $withoutFolder;   // R1t: the folder warning with the errors, not after them
+            $this->thenAfterFolder = $then;
             $this->dispatch('form-refused');
             return null;
         } catch (\App\Services\Protocols\FolderNotChosen) {
             // R1t: nothing else wrong, but no folder: the warning under «Φάκελος», brought into view as an error is
             $this->resetErrorBag();
             $this->noFolderWarned = true;
+            $this->thenAfterFolder = $then;
             $this->dispatch('form-refused');
             return null;
         }

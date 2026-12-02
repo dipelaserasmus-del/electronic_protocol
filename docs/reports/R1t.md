@@ -59,6 +59,17 @@ Screenshots (`EVIDENCE=R1t`):
 - A handled protocol without a folder, refused, with the reason:
   ![](img/R1t/r1t-done-needs-folder.png)
 
+## Review (Codex on #222)
+
+Three findings, all real, each fixed with a test in `FolderOnSaveTest`:
+
+- *Καταχώριση χωρίς φάκελο* did not wait for a file still uploading (the *Αποθήκευση* button does): it could save
+  without that file. It now waits the same way.
+- With *Γενικά* collapsed, the warning stayed hidden and saving seemed to do nothing: the section now opens with the
+  warning, as it does for an error.
+- *Αποθήκευση* in the «changes not saved» dialog goes on to the link the user chose; after the folder question it went
+  to the protocol instead. The destination is now kept for the answer (`$thenAfterFolder`).
+
 ## Owner actions
 
 - Try it: OWNER-TODO step 146.
