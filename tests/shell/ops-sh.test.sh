@@ -49,7 +49,9 @@ rm -rf "$WORK/backups"/*
 
 # an incomplete dump is not kept and stops
 : > "$LOG"
-if ! FAKE_DUMP_BAD=1 ops backup >/dev/null 2>&1 && [ -z "$(ls "$WORK"/backups/*/database.sql.gz 2>/dev/null)" ]; then
+# (Z13) VAR=x before a shell function: macOS's sh (bash 3.2, POSIX mode) keeps VAR set after the call, so every
+# fake setting runs in a subshell ( … ) of its own, or all later steps would see it
+if ! (FAKE_DUMP_BAD=1 ops backup >/dev/null 2>&1) && [ -z "$(ls "$WORK"/backups/*/database.sql.gz 2>/dev/null)" ]; then
   ok "backup: an incomplete dump stops, no file left"; else fail "backup with an incomplete dump"; fi
 rm -rf "$WORK/backups"/*
 
@@ -61,7 +63,9 @@ if [ "$(id -u)" != 0 ]; then
 fi
 
 # restore: refuses without «yes»
-ops backup >/dev/null 2>&1; bk=$(ls -d "$WORK"/backups/protocol-backup-* | head -1)
+# (Z13) a failure here is reported with ops.sh's own message, not a silent stop of the whole script under set -e
+if ! out=$(ops backup 2>&1); then echo "$out" | sed 's/^/     /'; fail "backup before the restore checks"; fi
+bk=$(ls -d "$WORK"/backups/protocol-backup-* 2>/dev/null | head -1)
 : > "$LOG"
 if ! echo no | ops restore "$bk" >/dev/null 2>&1 && ! grep -q "DROP DATABASE" "$LOG"; then ok "restore: nothing without yes"; else fail "restore without yes"; fi
 # restore with yes: down → backup of now → database → migrate → files → up
@@ -90,12 +94,12 @@ if ops import-old "$WORK/old/protocol.sql" "$WORK/old/storage/app" --yes >/dev/n
   ok "import-old: backup → database → adopt → migrate → files → measure → glossary → up"; else fail "import-old order"; fi
 # a database that does not load stops before the files are touched
 : > "$LOG"
-if ! FAKE_LOAD_BAD=1 ops import-old "$WORK/old/protocol.sql" "$WORK/old/storage/app" --yes >/dev/null 2>&1 \
+if ! (FAKE_LOAD_BAD=1 ops import-old "$WORK/old/protocol.sql" "$WORK/old/storage/app" --yes >/dev/null 2>&1) \
    && ! grep -q "migrate:adopt-legacy" "$LOG" && ! grep -q "rm -rf storage/app" "$LOG" && ! grep -q "artisan up" "$LOG"; then
   ok "import-old: a failed load stops, files untouched, application stays closed"; else fail "import-old with a failed load"; fi
 # not running: says so, does nothing
 : > "$LOG"
-if ! FAKE_DOWN=1 ops import-old "$WORK/old/protocol.sql" "$WORK/old/storage/app" --yes 2>&1 | grep -q "not running" || grep -q "DROP" "$LOG"; then
+if ! (FAKE_DOWN=1 ops import-old "$WORK/old/protocol.sql" "$WORK/old/storage/app" --yes 2>&1) | grep -q "not running" || grep -q "DROP" "$LOG"; then
   fail "import-old with the application stopped"; else ok "import-old: application not running → a message"; fi
 
 # export-old: closes, backs up, writes the SQL for the old version and the files; stays closed
