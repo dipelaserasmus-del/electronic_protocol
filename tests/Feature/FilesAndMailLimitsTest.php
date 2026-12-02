@@ -118,6 +118,21 @@ class FilesAndMailLimitsTest extends FeatureTestCase
         $this->assertTrue(OfficeImages::hasExternal($path = $this->tempFile($crafted)));
         unlink($path);
 
+        // review of Z17b: a part is found by its content, not its name (PhpWord reads a header named «header1.png»)
+        $png = $this->rezip($this->docx('x'), [
+            'word/header1.png' => '<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
+                .'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'.self::PICT.'</w:hdr>',
+            'word/_rels/header1.png.rels' => '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                .$this->external('/var/www/html/storage/app/arxeio/x.png').'</Relationships>',
+        ]);
+        $this->assertTrue(OfficeImages::hasExternal($path = $this->tempFile($png)), 'a header named .png');
+        unlink($path);
+
+        // review of Z17b: a relationship part too large to read counts as unsafe (it is never unpacked here)
+        $huge = $this->rezip($this->docx('x'), ['word/_rels/unused/nested.xml.rels' => '<'.str_repeat(' ', 33 * 1024 * 1024).'>']);
+        $this->assertTrue(OfficeImages::hasExternal($path = $this->tempFile($huge)));
+        unlink($path);
+
         $plain = $this->tempFile($this->docx('Απλό έγγραφο'));
         $this->assertFalse(OfficeImages::hasExternal($plain), 'an ordinary document is not affected');
         unlink($plain);
