@@ -1,6 +1,6 @@
 # Pitfalls
 
-Last update: 2026-12-02 11:51 (R1t: a new protocol without a folder is asked about first; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
+Last update: 2026-12-02 11:51 (R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
 
 What has cost time before, one item each: the symptom, then what to do. Add a line when something new bites.
 
@@ -39,7 +39,7 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
 - **A CI job can hang or never get a runner** (macOS arm64 shortage; a job shown «in progress» hours after its run
   finished). Re-run with `gh run rerun <id> --failed` once the run is complete; read the job's annotations before
   blaming a timeout; don't change branch protection without the owner.
-- **`dev.sh on macos-latest` is optional** (owner, 2026-12-01, for the rest of the development): not a required
+- **The macOS legs (`dev.sh on macos-latest` arm64, `macos-15-intel` since Z13) are optional** (owner, 2026-12-01, for the rest of the development): not a required
   check, so merge when the required ones are green; a cancelled or queued Mac job is not re-run. A Mac job that ran
   and **failed** is still read (a bash 3.2 / BSD problem in `dev.sh`). The owner may ask for a Mac run on a PR.
 - **`gh pr checks <N> --watch` right after `gh pr create`** exits at once with «no checks reported» (the run is not
@@ -54,6 +54,13 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   does not care about the folder chooses one (`fakelos: 'first'` / `->set('form.fakelos', 'Φ.1')`); one that wants none
   says so (`saveProtocol(page, { withoutFolder: true })`, `->call('save', null, true)`). A protocol with
   `diekp_date` needs a folder in every test (factory: `'fakelos' => 'Φ.1'`).
+
+- **`VAR=x some_function` leaks on macOS** (Z13): macOS's `/bin/sh` is bash 3.2 in POSIX mode and keeps `VAR` set
+  after a shell function returns (bash 5 does not), so a shell test's fake setting reached every later step and only
+  the Mac failed. Put it in a subshell: `(FAKE_X=1 ops …)`. A test step that can fail is checked (`if ! …`) and
+  prints why, never left to `set -e` to stop the script silently.
+- **A macOS job cancelled after 15 min with no runner** is GitHub's arm64 capacity (its annotation says so), not our
+  `timeout-minutes`; the Intel leg (`macos-15-intel`) usually gets a runner at once (Z13).
 
 - **One database for all browser tests**: they share the demo database and run one at a time; a test must not depend
   on rows other tests leave (unique subjects with `Date.now()`, look things up by id).
