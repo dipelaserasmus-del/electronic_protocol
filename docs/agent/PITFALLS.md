@@ -1,6 +1,6 @@
 # Pitfalls
 
-Last update: 2026-12-02 12:58 (R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
+Last update: 2026-12-02 18:50 (R1w: `wire:model.change` sends nothing by itself; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
 
 What has cost time before, one item each: the symptom, then what to do. Add a line when something new bites.
 
@@ -87,6 +87,10 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   build`; serve with `php -S 127.0.0.1:8091 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`
   from its `public/` (`artisan serve` drops APP_KEY); e2e with `--network container:ep-dev-app` and
   `APP_URL=http://127.0.0.1:8091`. Tell the session that runs `./dev.sh test` first (one `testing` database).
+- **`wire:model.change` / `.blur` send nothing by themselves** (Livewire 4): the value waits for the next request, so
+  anything the page shows from it (a note, a suggestion) lags until another field is sent. Use `.live.change` /
+  `.live.blur` when the page must react. Livewire tests do not see this (`->set()` always makes a request); a browser
+  test does (R1w).
 - **In-memory models are stale**: a test that changes rows behind a model must reload it (`fresh()`) before passing it
   on, as a real request would.
 

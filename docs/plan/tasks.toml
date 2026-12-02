@@ -277,6 +277,8 @@ tasks = [
   { id = "R1u", title = "Protocol form: the folder question only for a new protocol with attachments (files or ΑΔΑ), not by the subject; a new protocol always needs Θέμα (allowEmptyProtocol only for saved ones)", phase = "R", batch = 12, size = "S", deps = ["R1t"], status = "done", pr = 224 },
   # owner, 2026-12-02 (OWNER-TODO question 7 d, e): «ΑΔΑ counts; remove the allowEmptyProtocol setting»
   { id = "R1v", title = "Settings: Επιτρέπεται πρωτόκολλο χωρίς θέμα (allowEmptyProtocol) removed; a saved protocol without a subject gets one while the checks are on", phase = "R", batch = 12, size = "S", deps = ["R1u"], status = "done", pr = 228 },
+  # owner, 2026-12-02 (OWNER-TODO question 7 b, c): «i choose the alternatives for both»
+  { id = "R1w", title = "Protocol form: the done date needs a folder only when entered or changed, by who can choose it; the Διεκπεραιώθηκε button works without a folder", phase = "R", batch = 12, size = "S", deps = ["R1v"], status = "done" },
   # owner, 2026-12-02: «place the νεότερα/παλαιότερα πρώτα setting under the gear button»
   { id = "R3m", title = "Inbox: the order (νεότερα / παλαιότερα πρώτα) under ⚙ (Σειρά των e-mail), no longer next to the count", phase = "R", batch = 12, size = "S", deps = ["R3l", "R5v"], status = "done", pr = 225 },
   # owner, 2026-12-02 (on 8081): the emblem's Ύψος misplaced; keep the left side of Ρυθμίσεις from scrolling (the title disappeared)

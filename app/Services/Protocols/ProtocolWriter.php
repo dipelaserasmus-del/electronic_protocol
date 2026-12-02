@@ -54,10 +54,18 @@ final class ProtocolWriter
     /** R1u: a new protocol without a subject */
     public const SUBJECT_REQUIRED = 'Συμπληρώστε το θέμα: χωρίς θέμα δεν καταχωρίζεται νέο πρωτόκολλο. Για να κρατήσετε αριθμό, γράψτε «ΕΛΕΥΘΕΡΟ».';
     public const DONE_NEEDS_FOLDER_SHORT = 'Χρειάζεται φάκελος (Γενικά → Φάκελος) για να καταχωριστεί η διεκπεραίωση.';
-    /** R1t: the same, for someone who may not change the folder (the protocol's Γενικά are locked for them) */
-    public const DONE_NEEDS_FOLDER_LOCKED = 'Το πρωτόκολλο δεν έχει φάκελο, και χωρίς φάκελο δεν καταχωρίζεται η διεκπεραίωση: '
-        . 'ένα διεκπεραιωμένο πρωτόκολλο αρχειοθετείται στον φάκελό του. Ζητήστε από όποιον μπορεί να αλλάξει το πρωτόκολλο '
-        . '(τον συντάκτη ή έναν διαχειριστή) να ορίσει φάκελο.';
+
+    /**
+     * R1t / R1w: a done date needs a folder when it is set or changed now ($stored: the saved one, d/m/Y) by a user who
+     * can choose the folder ($head)
+     */
+    public static function doneNeedsFolder(?string $folder, ?string $doneDate, ?string $stored, bool $head): bool
+    {
+        $doneDate = trim((string) $doneDate);
+
+        return $head && $doneDate !== '' && $doneDate !== self::INVALID && trim((string) $folder) === ''
+            && $doneDate !== trim((string) $stored);
+    }
 
     /** Fields of each part of the form (see ProtocolAccess) */
     public const SECTIONS = [
@@ -287,10 +295,8 @@ final class ProtocolWriter
         if (! $day) {
             throw ValidationException::withMessages(['diekp_date' => 'Η ημερομηνία δεν είναι έγκυρη (ηη/μμ/εεεε).']);
         }
-        // R1t: completed means filed (as on a save): the button refuses a protocol without a folder
-        if (trim((string) $protocol->fakelos) === '') {
-            throw ValidationException::withMessages(['diekp_date' => self::DONE_NEEDS_FOLDER_LOCKED]);
-        }
+        // R1w (owner, 2026-12-02, question 7c): the button marks a protocol done also without a folder: its users cannot
+        // choose one; the list flags it (⚠) until someone who can edit the protocol files it
         $note = Carbon::now()->format('d/m/Y H:i:s') . ' διεκπεραιώθηκε από ' . $user->name;
         $protocol->forceFill([
             'diekp_date' => CarbonImmutable::createFromFormat('!' . DateInput::FORMAT, $day)->format('Y-m-d'),
@@ -535,10 +541,11 @@ final class ProtocolWriter
         if ($protocol === null && trim((string) $record['thema']) === '') {
             $errors['thema'] = self::SUBJECT_REQUIRED;
         }
-        // R1t: completed means filed: no «Διεκπεραιώθηκε την» without a folder (the stored date counts too: an old protocol
-        // completed without one gets its folder at its next save)
-        if ($record['diekp_date'] !== null && $record['diekp_date'] !== self::INVALID && trim((string) $record['fakelos']) === '') {
-            $errors['fakelos'] ??= $access->head ? self::DONE_NEEDS_FOLDER : self::DONE_NEEDS_FOLDER_LOCKED;
+        // R1t: completed means filed: no «Διεκπεραιώθηκε την» without a folder. R1w (owner, 2026-12-02, question 7 b–c):
+        // only when the date is set or changed in this save (an old protocol completed without a folder saves as it is),
+        // and only for a user who can choose the folder (as the «Διεκπεραιώθηκε» button)
+        if (self::doneNeedsFolder($record['fakelos'], $record['diekp_date'], $protocol?->dateOf('diekp_date')?->format(DateInput::FORMAT), $access->head)) {
+            $errors['fakelos'] ??= self::DONE_NEEDS_FOLDER;
             $errors['diekp_date'] ??= self::DONE_NEEDS_FOLDER_SHORT;
         }
         if ($v['reply_to_email'] !== null && ! filter_var($v['reply_to_email'], FILTER_VALIDATE_EMAIL)) {

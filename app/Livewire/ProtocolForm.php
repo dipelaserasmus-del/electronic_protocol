@@ -95,6 +95,10 @@ class ProtocolForm extends Component
     #[Locked]
     public string $emailSource = '';
 
+    /** R1w: the saved «Διεκπεραιώθηκε την» (d/m/Y): only a new or changed one needs a folder */
+    #[Locked]
+    public string $storedDoneDate = '';
+
     public function mount(?Protocol $protocol = null, bool $copy = false, ?int $prefillNum = null): void
     {
         $protocol ??= new Protocol();
@@ -119,6 +123,7 @@ class ProtocolForm extends Component
 
         if ($protocol->exists && ! $copy) {
             $this->protocolId = $protocol->id;
+            $this->storedDoneDate = $this->form['diekp_date'];
             return;
         }
         // new, or a copy: number and year are given on save; the copy keeps its date when the user may set it (R1a)
@@ -675,7 +680,8 @@ class ProtocolForm extends Component
             'folderSuggestion' => $access->head ? $this->folderSuggestion() : null,   // FS03
             // R1t: the warning stays while the folder is empty; a folder chosen (or a completion date typed) ends it
             'noFolderWarning' => $this->noFolderWarned && $access->head && $this->asksForFolder(),
-            'doneNeedsFolder' => trim((string) $this->form['diekp_date']) !== '' && trim((string) $this->form['fakelos']) === '',
+            'doneNeedsFolder' => ProtocolWriter::doneNeedsFolder($this->form['fakelos'], DateInput::expand((string) $this->form['diekp_date']) ?? $this->form['diekp_date'],
+                $this->storedDoneDate, $access->head),
         ]);
     }
 }

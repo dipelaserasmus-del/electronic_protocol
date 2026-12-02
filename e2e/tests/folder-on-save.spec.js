@@ -91,6 +91,36 @@ test('a completed protocol is not saved without a folder, and the page says why 
   await expect(page.locator('#f-diekp_date')).toHaveValue('02/12/2026');
 });
 
+test('a completed protocol saved again unchanged keeps saving without a folder (R1w)', async ({ page }) => {
+  // owner, 2026-12-02 (question 7b): only a done date entered or changed needs the folder
+  await login(page, 'admin');
+  await page.goto('/home');
+  await fillProtocol(page, { thema: 'Παλιό διεκπεραιωμένο (R1w)', fakelos: 'first', diekp_date: '01/12/2026' });
+  await saveProtocol(page);
+  // as an old one, completed before the rule: «— Χωρίς φάκελο»
+  await page.locator('#f-fakelos').click();
+  const cleared = page.waitForResponse((r) => r.url().includes('/livewire') && r.request().method() === 'POST');
+  await page.locator('#folder-list li[role=option]').nth(0).click();
+  await cleared;
+  await expect(page.locator('#done-needs-folder')).toHaveCount(0);
+  await saveProtocol(page);
+  // the URL was already /home/N: wait for the reloaded page (and its Livewire) before typing again
+  await expect(page.locator('main > .alert')).toContainText('Οι αλλαγές αποθηκεύτηκαν');
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('#f-fakelos')).toHaveValue('');
+  await expect(page.locator('#f-diekp_date')).toHaveValue('01/12/2026');
+  await evidence(page, 'r1w-old-completed-saved', { fullPage: true });
+
+  // a changed date is a new completion: the folder is needed
+  const changed = page.waitForResponse((r) => r.url().includes('/livewire') && r.request().method() === 'POST');
+  await fillProtocol(page, { diekp_date: '02/12/2026' });   // typed, then Tab: sent at once (R1w: .live.change)
+  await changed;
+  await expect(page.locator('#f-diekp_date')).toHaveValue('02/12/2026');
+  await expect(page.locator('#done-needs-folder')).toContainText('Χρειάζεται φάκελος');
+  await saveProtocol(page, { expectSaved: false });
+  await expect(page.locator('#f-fakelos')).toHaveClass(/is-invalid/);
+});
+
 test('a new protocol is never saved without a subject (R1u)', async ({ page }) => {
   await login(page, 'writer');
   await page.goto('/home');
