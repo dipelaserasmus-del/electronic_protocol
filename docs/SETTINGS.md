@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-12-02 14:35 (R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-12-02 14:41 (R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -22,6 +22,9 @@ Roles: **Διαχειριστής** (administrator), **Αναθέτων** (assig
   *Έντυπη σφραγίδα* (after *Συνημμένα*, no settings; the stamp designer) and, under its three settings, the page of
   *Προτεινόμενος φάκελος* (state, learning, rules; [FOLDER-SUGGESTIONS.md](FOLDER-SUGGESTIONS.md)). They were in the
   user menu; `/branding`, `/stamp` and `/folder-suggestions` redirect to `/settings?section=…`.
+- R6o (owner, 2026-12-02): on wide screens the title row (`.settings-title`: *Ρυθμίσεις*, ⚙) is sticky under the top bar
+  and the menu (`.settings-nav`) sticky under it (`resources/modern/app.scss`, `--settings-title-height`); a long section
+  (the stamp) scrolls beneath the title row. A taller title row needs that variable changed with it.
 
 ## Υπηρεσία/Οργανισμός
 

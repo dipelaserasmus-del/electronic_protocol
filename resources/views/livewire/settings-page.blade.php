@@ -1,8 +1,9 @@
 {{-- R6c: the settings, drawn from App\Support\SettingsCatalog. R6f (owner, 2026-11-25): as GitHub's settings: the menu of
      sections on the left (under headings), one section on the right with its title, what it is for, and its own save --}}
 <div class="settings-page row g-4">
-    {{-- R3l: the title across the page, with the page's own choices (⚙) at its right end --}}
-    <div class="col-12 d-flex flex-wrap align-items-center gap-2 mb-n3">
+    {{-- R3l: the title across the page, with the page's own choices (⚙) at its right end. R6o (owner, 2026-12-02): on wide
+         screens the title stays under the top bar and the menu under it, while a long section (the stamp) scrolls --}}
+    <div class="col-12 d-flex flex-wrap align-items-center gap-2 mb-n3 settings-title">
         <h1 class="h4 mb-0 me-auto">Ρυθμίσεις</h1>
         <x-page-preferences />
     </div>

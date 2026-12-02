@@ -435,7 +435,13 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 // R6f (owner, 2026-11-25): Ρυθμίσεις as GitHub's settings: a menu of sections (under small headings) and one section
 .settings-nav { font-size: .925rem; }
 @include media-breakpoint-up(lg) {
-    .settings-nav { position: sticky; top: calc(var(--app-topbar-height, 3.2rem) + 1rem); align-self: flex-start; }
+    // R6o (owner, 2026-12-02): the title row (Ρυθμίσεις, ⚙) stays too, and the menu right under it; its own background
+    // hides the section scrolling beneath it
+    .settings-page { --settings-title-height: 3.5rem; }
+    .settings-title { position: sticky; top: var(--app-topbar-height, 3.2rem); z-index: 5; min-height: var(--settings-title-height);
+        background: var(--bs-tertiary-bg); }   // the body is bg-body-tertiary
+    .settings-nav { position: sticky; top: calc(var(--app-topbar-height, 3.2rem) + var(--settings-title-height) + .5rem); align-self: flex-start;
+        max-height: calc(100vh - var(--app-topbar-height, 3.2rem) - var(--settings-title-height) - 1rem); overflow-y: auto; }
 }
 .settings-nav-heading { padding: .5rem .75rem .25rem; font-size: .75rem; font-weight: 600; color: var(--bs-secondary-color); }
 .settings-nav-item { position: relative; display: flex; align-items: center; gap: .6rem; padding: .35rem .75rem; margin-bottom: 1px;
