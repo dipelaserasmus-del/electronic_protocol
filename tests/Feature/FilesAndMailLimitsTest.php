@@ -128,6 +128,22 @@ class FilesAndMailLimitsTest extends FeatureTestCase
         $this->assertTrue(OfficeImages::hasExternal($path = $this->tempFile($png)), 'a header named .png');
         unlink($path);
 
+        // review of Z17b: relationships after a long run of white space, or in UTF-16, are still read
+        $rels = '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            .$this->external('http://10.0.0.5/internal.png').'</Relationships>';
+        $header = '<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
+            .'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'.self::PICT.'</w:hdr>';
+        foreach (['white space' => str_repeat(' ', 600).str_replace('<?xml version="1.0"?>', '', $rels), 'UTF-16' => "\xFF\xFE".mb_convert_encoding(str_replace('version="1.0"', 'version="1.0" encoding="UTF-16"', $rels), 'UTF-16LE', 'UTF-8')] as $case => $xml) {
+            $doc = $this->rezip($this->docx('x'), ['word/h.xml' => $header, 'word/_rels/h.xml.rels' => $xml]);
+            $this->assertTrue(OfficeImages::hasExternal($path = $this->tempFile($doc)), $case);
+            unlink($path);
+        }
+
+        // a large photo is not a reason to refuse an ordinary document
+        $photo = $this->rezip($this->docx('x'), ['word/media/image1.png' => "\x89PNG\r\n\x1A\n".str_repeat("\0", 33 * 1024 * 1024)]);
+        $this->assertFalse(OfficeImages::hasExternal($path = $this->tempFile($photo)));
+        unlink($path);
+
         // review of Z17b: a relationship part too large to read counts as unsafe (it is never unpacked here)
         $huge = $this->rezip($this->docx('x'), ['word/_rels/unused/nested.xml.rels' => '<'.str_repeat(' ', 33 * 1024 * 1024).'>']);
         $this->assertTrue(OfficeImages::hasExternal($path = $this->tempFile($huge)));

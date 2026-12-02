@@ -31,17 +31,18 @@ final class OfficeImages
             // ordinary external hyperlink that happens to equal a picture's id in another part also counts: such a
             // document is only previewed without pictures and not stamped.)
             // Review of Z17b: every part is a candidate whatever its name (PhpWord reads a part by its relationship's
-            // target, so a header may be named «header1.png»); a part is read only when it starts like XML («<»),
-            // and nothing over PART_MAX is read at all (relationships included): such a document counts as unsafe.
+            // target, so a header may be named «header1.png»), and every part up to PART_MAX is read (relationships
+            // included). A larger one is skipped only when it starts with a known picture / archive signature, which
+            // XML never does (any other large part, XML in UTF-16 or behind white space too, counts as unsafe).
             $external = [];
             $parts = [];
             for ($i = 0; $i < $zip->numFiles; $i++) {
                 $name = (string) $zip->getNameIndex($i);
                 $rels = (bool) preg_match('~(^|/)_rels/.+\.rels$~i', $name);
-                if (! self::startsLikeXml($zip, $i)) {
-                    continue;   // a picture, a font, binary data: no relationship, no picture element inside
-                }
                 if ((int) ($zip->statIndex($i)['size'] ?? 0) > self::PART_MAX) {
+                    if (self::knownBinary($zip, $i)) {
+                        continue;   // a large photo: no relationship, no picture element inside
+                    }
                     return true;   // too large to read here: PhpWord might still read it
                 }
                 if ($rels) {
@@ -65,17 +66,24 @@ final class OfficeImages
         return false;
     }
 
-    /** The part's first bytes, past a byte-order mark and white space, are «<» (read from a stream: nothing is unpacked whole) */
-    private static function startsLikeXml(\ZipArchive $zip, int $i): bool
+    /** The part starts with the signature of a picture, an archive or a PDF (read from a stream: nothing is unpacked whole) */
+    private static function knownBinary(\ZipArchive $zip, int $i): bool
     {
         $stream = $zip->getStreamIndex($i);
         if ($stream === false) {
-            return true;   // cannot tell: read it (and its size is checked)
+            return false;
         }
-        $head = (string) fread($stream, 512);
+        $head = (string) fread($stream, 64);
         fclose($stream);
+        foreach (["\x89PNG", "\xFF\xD8\xFF", 'GIF8', "II*\x00", "MM\x00*", "PK\x03\x04", '%PDF', 'RIFF', "\xD7\xCD\xC6\x9A"] as $magic) {
+            if (str_starts_with($head, $magic)) {
+                return true;
+            }
+        }
 
-        return str_starts_with(ltrim(preg_replace('/^\xEF\xBB\xBF/', '', $head) ?? $head), '<');
+        return (str_starts_with($head, "\x01\x00\x00\x00") && substr($head, 40, 4) === ' EMF')
+            || str_starts_with($head, "\xD0\xCF\x11\xE0")   // an embedded OLE object (word/embeddings/*.bin)
+            || substr($head, 4, 4) === 'ftyp';   // a video
     }
 
     /** Parts larger than this are not read to look for pictures (the document is then treated as unsafe) */
