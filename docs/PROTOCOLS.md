@@ -1,6 +1,6 @@
 # Πρωτόκολλα: the form, saving, numbering, access
 
-Last update: 2026-12-02 14:35 (R1v: allowEmptyProtocol removed; R1u: the folder question only with attachments; a new protocol needs a subject; R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
+Last update: 2026-12-02 18:50 (R1w: a folder only for a new or changed done date, by who can choose it; the button without a folder; R1v: allowEmptyProtocol removed; R1u: the folder question only with attachments; a new protocol needs a subject; R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
 
 A **protocol** (`protocols` row, `App\Models\Protocol`) is one entry of the registry: a number in a numbering year
 (`protocolnum`/`etos`, unique together), the protocol date, a folder (`fakelos`), a subject (`thema`), the incoming and
@@ -118,8 +118,10 @@ and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail c
 ### The rules the code keeps (tests check them)
 - **The folder on save** (R1t, owner 2026-12-02; `tests/Feature/FolderOnSaveTest.php`, e2e `folder-on-save.spec.js`):
   `validate()` refuses a new protocol with an empty subject (`SUBJECT_REQUIRED`, whatever `protocolValidate` /
-  R1u; the setting `allowEmptyProtocol` was removed, R1v) and `diekp_date` (posted or stored) with an empty folder, errors at `fakelos` (`DONE_NEEDS_FOLDER`,
-  or `DONE_NEEDS_FOLDER_LOCKED` for a user without `head`) and `diekp_date`; `markDone()` refuses the same. Only the
+  R1u; the setting `allowEmptyProtocol` was removed, R1v) and a `diekp_date` set or changed in this save with an empty folder, by a user with `head`
+  (`doneNeedsFolder()`; R1w, owner's question 7 b–c: a stored date saved again unchanged passes, and so does a user who
+  cannot choose the folder), errors at `fakelos` (`DONE_NEEDS_FOLDER`) and `diekp_date`; `markDone()` (the button) records
+  the date also without a folder (R1w). Only the
   form passes `askFolder`: after every other check passed, a new protocol for which `asksForFolder()` is true (no
   folder, no done date, and attachments: a file, an e-mail's content or an ΑΔΑ; R1u, the subject no longer counts) throws
   `FolderNotChosen` and nothing is saved; the form shows `#notice-no-folder` (marked `data-refused`, brought into view

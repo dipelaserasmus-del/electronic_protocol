@@ -63,9 +63,10 @@ lists it.
 **Εξερχόμενο** (a document you send): *Απευθύνεται σε*, *Ημ/νία εξερχομένου*, *Περίληψη*.
 
 **Διεκπεραίωση**: *Διεκπεραιώθηκε την*, the date the protocol was handled. See [Assignments](assignments.md). A
-handled protocol must have a folder: with a date here and *Φάκελος* empty, a note under the date says so, and
-*Αποθήκευση* (and the *Διεκπεραιώθηκε* button) refuses until a folder is chosen or the date is cleared. If you may not
-change the folder, ask the person who registered the protocol or an administrator to set it.
+handled protocol must have a folder: when you enter or change the date here with *Φάκελος* empty, a note under the
+date says so, and *Αποθήκευση* refuses until a folder is chosen or the date is cleared. An older protocol that was
+already handled without a folder saves as it is. The *Διεκπεραιώθηκε* button, for those who cannot change the folder,
+records the date also without one; the list then shows the protocol with ⚠ until someone sets its folder.
 
 **Συνημμένα**: the files. See [Attachments](attachments.md).
 

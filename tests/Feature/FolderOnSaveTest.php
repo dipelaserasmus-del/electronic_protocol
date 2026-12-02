@@ -213,20 +213,20 @@ class FolderOnSaveTest extends FeatureTestCase
         $this->assertSame('2026-12-02', Protocol::where('thema', 'Διεκπεραιωμένο')->firstOrFail()->diekp_date->toDateString());
     }
 
-    public function test_a_saved_protocol_without_a_folder_takes_no_completion_date(): void
+    public function test_a_saved_protocol_without_a_folder_takes_no_new_completion_date(): void
     {
         $p = Protocol::factory()->number(1)->create(['fakelos' => null, 'thema' => 'Χωρίς φάκελο']);
 
-        // an edit: the done date needs the folder; the warning about a new protocol is not shown
+        // an edit that adds the done date: it needs the folder; the warning about a new protocol is not shown
         Livewire::actingAs($this->admin())->test(ProtocolForm::class, ['protocol' => $p])
-            ->set('form.diekp_date', '02/12/2026')->call('save')
+            ->set('form.diekp_date', '02/12/2026')->assertSeeHtml('id="done-needs-folder"')->call('save')
             ->assertHasErrors(['fakelos', 'diekp_date'])->assertDontSeeHtml('id="notice-no-folder"');
         $this->assertNull($p->fresh()->diekp_date);
 
-        // the writer, whoever calls it (another screen, an older completed one saved again)
+        // the writer, whoever calls it
         try {
             app(ProtocolWriter::class)->update($this->admin(), $p, $this->protocolForm(['protocolnum' => 1, 'thema' => 'Χωρίς φάκελο', 'diekp_date' => '02/12/2026']));
-            $this->fail('a completion date without a folder is refused');
+            $this->fail('a new completion date without a folder is refused');
         } catch (\Illuminate\Validation\ValidationException $e) {
             $this->assertSame(ProtocolWriter::DONE_NEEDS_FOLDER, $e->errors()['fakelos'][0]);
         }
@@ -236,15 +236,42 @@ class FolderOnSaveTest extends FeatureTestCase
         $this->assertSame('Ακόμη χωρίς φάκελο', $p->fresh()->thema);
     }
 
-    public function test_the_completion_button_refuses_a_protocol_without_a_folder(): void
+    /** R1w (owner, 2026-12-02, question 7b): an old protocol completed without a folder saves as it is; a changed date asks */
+    public function test_an_old_completed_protocol_without_a_folder_saves_as_it_is(): void
+    {
+        $p = Protocol::factory()->number(1)->create(['fakelos' => null, 'thema' => 'Παλιό', 'diekp_date' => '2025-03-10']);
+
+        $form = Livewire::actingAs($this->admin())->test(ProtocolForm::class, ['protocol' => $p])
+            ->assertDontSeeHtml('id="done-needs-folder"')
+            ->set('form.thema', 'Παλιό, διορθωμένο')->call('save')->assertHasNoErrors();
+        $this->assertSame('Παλιό, διορθωμένο', $p->fresh()->thema);
+        $this->assertNull($p->fresh()->fakelos);
+        app(ProtocolWriter::class)->update($this->admin(), $p->fresh(), $this->protocolForm(['protocolnum' => 1, 'thema' => 'Ξανά', 'diekp_date' => '10/03/2025']));
+        $this->assertSame('Ξανά', $p->fresh()->thema);
+
+        // a changed date is a new completion: it needs the folder
+        Livewire::actingAs($this->admin())->test(ProtocolForm::class, ['protocol' => $p->fresh()])
+            ->set('form.diekp_date', '11/03/2025')->assertSeeHtml('id="done-needs-folder"')
+            ->call('save')->assertHasErrors(['fakelos', 'diekp_date']);
+        $this->assertSame('2025-03-10', $p->fresh()->diekp_date->toDateString());
+    }
+
+    /** R1w (owner, 2026-12-02, question 7c): the «Διεκπεραιώθηκε» button marks a protocol done also without a folder */
+    public function test_the_completion_button_works_without_a_folder(): void
     {
         $reader = $this->reader();
         $p = Protocol::factory()->number(1)->assignedTo($reader)->create(['fakelos' => null]);
 
         Livewire::actingAs($reader)->test(ProtocolForm::class, ['protocol' => $p])
-            ->call('markDone')->assertHasErrors('diekp_date')->assertNoRedirect()
-            ->assertSee('Ζητήστε από όποιον μπορεί να αλλάξει το πρωτόκολλο');
-        $this->assertNull($p->fresh()->diekp_date);
+            ->call('markDone')->assertHasNoErrors()->assertRedirect();
+        $this->assertNotNull($p->fresh()->diekp_date);
+        $this->assertNull($p->fresh()->fakelos);
+
+        // the same for whoever cannot choose the folder in the form (its Γενικά locked)
+        $this->assertFalse(ProtocolWriter::doneNeedsFolder(null, '02/12/2026', null, false));
+        $this->assertTrue(ProtocolWriter::doneNeedsFolder(null, '02/12/2026', null, true));
+        $this->assertFalse(ProtocolWriter::doneNeedsFolder('Φ.1', '02/12/2026', null, true));
+        $this->assertFalse(ProtocolWriter::doneNeedsFolder(null, '02/12/2026', '02/12/2026', true));
     }
 
     public function test_the_inbox_path_is_not_asked(): void

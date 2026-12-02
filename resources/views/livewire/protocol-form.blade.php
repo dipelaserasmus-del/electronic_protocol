@@ -351,8 +351,9 @@
                     <div class="row g-2 align-items-end">
                         <div class="col-md-7 mb-2">
                             <x-date-input name="diekp_date" label="Διεκπεραιώθηκε την" :value="$form['diekp_date']" id="f-diekp_date"
-                                          wire:model.change="form.diekp_date" :readonly="! $access->doneDate" help="" />
-                            {{-- its error is shown by x-date-input itself (R1t: the line repeated here showed it twice) --}}
+                                          wire:model.live.change="form.diekp_date" :readonly="! $access->doneDate" help="" />
+                            {{-- its error is shown by x-date-input itself (R1t: the line repeated here showed it twice); R1w: .live, so
+                                 the note below follows the date at once (a bare .change waited for the next request) --}}
                             @if (! $e('diekp_date') && $doneNeedsFolder && $access->doneDate)
                                 {{-- R1t: said before saving, so the refusal is no surprise --}}
                                 <div class="form-text text-warning-emphasis" id="done-needs-folder">{{ \App\Services\Protocols\ProtocolWriter::DONE_NEEDS_FOLDER_SHORT }}</div>
