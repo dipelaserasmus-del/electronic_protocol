@@ -1,6 +1,6 @@
 # The old version and the new one: data both ways, backup, restore
 
-Last update: 2026-12-01 20:41 (P02)
+Last update: 2026-12-02 09:23 (P02; the rehearsal on a developer's PC)
 
 The system operator's tool `ops.sh` and the command `legacy:export`: moving all the data from the old version (XAMPP,
 PHP 8.1, MariaDB 10.4, upstream code `2f06ea6`) to the new one and **back**, and a backup / restore of everything. None
@@ -20,7 +20,7 @@ In short: `./ops.sh backup | restore <folder> | import-old <dump> <old storage/a
 
 | What | Where |
 |---|---|
-| The tool (bash, production server; never dev.sh's stacks unless `OPS_COMPOSE` says so) | `ops.sh` |
+| The tool (bash, production server; never dev.sh's stacks unless `OPS_COMPOSE` says so, and never dev.sh's real-data copy: its files and `.env` are elsewhere; to rehearse on a developer's PC use a separate clone, [LOCAL-REAL-DATA.md](LOCAL-REAL-DATA.md#rehearsing-opssh-on-this-computer-port-8090)) | `ops.sh` |
 | The database in the old shape | `App\Services\Legacy\LegacyExporter`, command `legacy:export` (`App\Console\Commands\LegacyExport`) |
 | The way forward (unchanged; the first move uses it too) | `migrate:adopt-legacy` (`AdoptLegacySchema`), the migrations, `attachments:import`, `attachments:fill-metadata`, `folders:glossary`, `stamp:import` |
 | What the old code expects | the upstream code at `2f06ea6` (`git show 2f06ea6:app/Http/Controllers/ProtocolController.php`); its schema = the `2014_*`–`2019_*` migrations |
