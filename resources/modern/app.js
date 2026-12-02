@@ -288,11 +288,11 @@ document.addEventListener('click', (e) => {
 
 // R1l (owner, 2026-11-25): the protocol form's «Αποθήκευση» refused (e.g. no Φάκελος for a protocol with files): the
 // first field marked wrong is brought into view with the cursor in it, as in the inbox (R5r); without one in view, the
-// first error message on the page
+// first error message on the page (R1t: or a warning marked data-refused, e.g. a new protocol without a folder)
 function showFormError() {
     const visible = (el) => el.offsetParent !== null;
     const field = [...document.querySelectorAll('main .is-invalid')].find(visible);
-    const target = field ?? [...document.querySelectorAll('main .invalid-feedback, main .alert-danger, main .text-danger')].find(visible);
+    const target = field ?? [...document.querySelectorAll('main .invalid-feedback, main .alert-danger, main .text-danger, main [data-refused]')].find(visible);
     if (!target) return;
     const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     target.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'instant' });

@@ -1,6 +1,6 @@
 # Προτεινόμενος φάκελος (folder suggestions)
 
-Last update: 2026-12-01 14:16 (FS04; FS03)
+Last update: 2026-12-02 11:51 (R1t: the form's Θέμα sent as typed; a save without a folder shows the suggestion with a warning; FS04; FS03)
 
 When an e-mail is registered from the inbox, or a protocol is entered in the form, the application suggests a folder
 under *Φάκελος*: «Πρόταση: Φ.12 — …». A click selects it; ignoring it changes nothing. The suggestion comes from the
@@ -121,7 +121,8 @@ a copy of each run's writes until it expires.
    Inbox: from the subject the protocol will have (typed, or the attachment's name for an e-mail without one), the
    form's *Αρχή έκδοσης* and the e-mail's attachments; form: *Θέμα* (or the file's guess), *Αρχή έκδοσης* and the files
    being added, for a new protocol only. *Θέμα* and *Αρχή έκδοσης* are sent when the field is left (`.live.blur`, both
-   places; Codex review on #203), so the line follows an edit and the save counts the suggestion that was on the page. `<x-folder-suggestion>` draws the line unless the field already has that folder
+   places; Codex review on #203); the new protocol form's *Θέμα* also as it is typed (`.live.debounce.600ms`, R1t,
+   owner 2026-12-02: the suggestion follows the subject until a folder is chosen), so the line follows an edit and the save counts the suggestion that was on the page. `<x-folder-suggestion>` draws the line unless the field already has that folder
    (`FolderSuggestion::taken`: the same code as FolderCode compares it); a click is `$set` of the field, so the folder's
    retention follows it as with the picker.
 9. **Counted** (owner: only if it costs nothing): the inbox and the form send the suggestion again with the save

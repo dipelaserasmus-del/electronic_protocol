@@ -1,6 +1,6 @@
 # Pitfalls
 
-Last update: 2026-12-02 01:05 (Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
+Last update: 2026-12-02 11:51 (R1t: a new protocol without a folder is asked about first; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
 
 What has cost time before, one item each: the symptom, then what to do. Add a line when something new bites.
 
@@ -50,6 +50,10 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   mechanically (keep both lines).
 
 ## Tests
+- **A new protocol saved from the form without a folder is not saved at once (R1t):** the form asks first. A test that
+  does not care about the folder chooses one (`fakelos: 'first'` / `->set('form.fakelos', 'Φ.1')`); one that wants none
+  says so (`saveProtocol(page, { withoutFolder: true })`, `->call('save', null, true)`). A protocol with
+  `diekp_date` needs a folder in every test (factory: `'fakelos' => 'Φ.1'`).
 
 - **One database for all browser tests**: they share the demo database and run one at a time; a test must not depend
   on rows other tests leave (unique subjects with `Date.now()`, look things up by id).

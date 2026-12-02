@@ -195,11 +195,23 @@
                         @endif
                         @if ($e('fakelos'))<div class="invalid-feedback">{{ $e('fakelos') }}</div>@endif
                         <x-folder-suggestion :suggestion="$folderSuggestion" model="form.fakelos" :current="$form['fakelos']" id="folder-suggestion" />
+                        @if ($noFolderWarning)
+                            {{-- R1t (owner, 2026-12-02): a new protocol is normally filed in a folder; without one it waits (pending) --}}
+                            <x-notice type="warning" class="mt-1" id="notice-no-folder" data-refused>
+                                <div><strong>Δεν ορίσατε φάκελο.</strong> Κανονικά κάθε πρωτόκολλο καταχωρίζεται σε φάκελο: εκεί βρίσκεται
+                                    και εκεί αποθηκεύονται τα συνημμένα του@if ($folderSuggestion) (δείτε την πρόταση παραπάνω)@endif.
+                                    Χωρίς φάκελο το πρωτόκολλο μένει σε αναμονή και φαίνεται με ⚠ στη λίστα, μέχρι να οριστεί.</div>
+                                <button type="button" class="btn btn-sm btn-outline-secondary mt-1" wire:click="save(null, true)" id="save-without-folder">
+                                    Καταχώριση χωρίς φάκελο</button>
+                            </x-notice>
+                        @endif
                         @if ($autoAssign)
                             <x-notice type="info" class="mt-1" id="notice-auto-assign">Με την αποθήκευση: {{ $autoAssign }}</x-notice>
                         @endif
                     </div>
-                    <x-form.text name="thema" :value="$form['thema']" live label="Θέμα" rows="2" :error="$e('thema')" :placeholder="$suggestedSubject">
+                    {{-- R1t (owner, 2026-12-02): in a new protocol the subject is sent as it is typed, so the folder suggestion under
+                         «Φάκελος» follows it until a folder is chosen --}}
+                    <x-form.text name="thema" :value="$form['thema']" :live="$protocol->exists ? true : 'typing'" label="Θέμα" rows="2" :error="$e('thema')" :placeholder="$suggestedSubject">
                         @if ($suggestedSubject)
                             <div class="form-text" id="subject-from-file">Αν μείνει κενό, θέμα θα γίνει το όνομα του αρχείου. Κάντε κλικ στο πεδίο για να το αλλάξετε.</div>
                         @endif
@@ -336,7 +348,11 @@
                         <div class="col-md-7 mb-2">
                             <x-date-input name="diekp_date" label="Διεκπεραιώθηκε την" :value="$form['diekp_date']" id="f-diekp_date"
                                           wire:model.change="form.diekp_date" :readonly="! $access->doneDate" help="" />
-                            @if ($e('diekp_date'))<div class="text-danger small">{{ $e('diekp_date') }}</div>@endif
+                            {{-- its error is shown by x-date-input itself (R1t: the line repeated here showed it twice) --}}
+                            @if (! $e('diekp_date') && $doneNeedsFolder && $access->doneDate)
+                                {{-- R1t: said before saving, so the refusal is no surprise --}}
+                                <div class="form-text text-warning-emphasis" id="done-needs-folder">{{ \App\Services\Protocols\ProtocolWriter::DONE_NEEDS_FOLDER_SHORT }}</div>
+                            @endif
                         </div>
                         @if ($form['diekp_eos'] !== '')
                             <div class="col-md-5 mb-2 small text-body-secondary" id="done-deadline">Προθεσμία: {{ $form['diekp_eos'] }}</div>

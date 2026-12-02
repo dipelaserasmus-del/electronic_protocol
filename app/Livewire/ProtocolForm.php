@@ -61,6 +61,11 @@ class ProtocolForm extends Component
     public array $inform = [];
 
     public bool $replacePlaceholder = false;
+    /**
+     * R1t (owner, 2026-12-02): a new protocol saved without a folder is stopped once: a warning under «Φάκελος» (next to
+     * the suggestion); the user chooses a folder or «Καταχώριση χωρίς φάκελο». Not for a pending one or a placeholder.
+     */
+    public bool $noFolderWarned = false;
     /** R1g: the user changed the number or year (or came from a missing-number row): only then "✔ Ελεύθερος" is said. */
     public bool $numberTouched = false;
 
@@ -196,8 +201,11 @@ class ProtocolForm extends Component
         return \App\Support\TagList::for($this->tagField($field), (int) ($this->form['etos'] ?: $this->activeYear()));
     }
 
-    /** @param ?string $then R1k: after the save, go there (a page of this application) instead of the protocol */
-    public function save(?string $then = null)
+    /**
+     * @param ?string $then R1k: after the save, go there (a page of this application) instead of the protocol
+     * @param bool $withoutFolder R1t: the user saw the warning and keeps the new protocol without a folder
+     */
+    public function save(?string $then = null, bool $withoutFolder = false)
     {
         $writer = app(ProtocolWriter::class);   // not injected: Livewire would fill it with the browser's argument
         $input = $this->form + [
@@ -223,7 +231,7 @@ class ProtocolForm extends Component
         try {
             $result = $this->protocolId
                 ? $writer->update(Auth::user(), $this->protocol(), $input, $files)
-                : $writer->create(Auth::user(), $input, $files);
+                : $writer->create(Auth::user(), $input, $files, askFolder: ! $withoutFolder);
         } catch (AuthorizationException $e) {
             $this->dispatch('toast', message: $e->getMessage(), type: 'error');
             return null;
@@ -231,6 +239,13 @@ class ProtocolForm extends Component
             // R1l (owner, 2026-11-25): refused: the errors at their fields as before, and the browser brings the first one
             // into view (the field can be far from the floating «Αποθήκευση»; resources/modern/app.js)
             $this->setErrorBag(new \Illuminate\Support\MessageBag($e->errors()));
+            $this->noFolderWarned = ! $withoutFolder;   // R1t: the folder warning with the errors, not after them
+            $this->dispatch('form-refused');
+            return null;
+        } catch (\App\Services\Protocols\FolderNotChosen) {
+            // R1t: nothing else wrong, but no folder: the warning under «Φάκελος», brought into view as an error is
+            $this->resetErrorBag();
+            $this->noFolderWarned = true;
             $this->dispatch('form-refused');
             return null;
         }
@@ -455,6 +470,14 @@ class ProtocolForm extends Component
             array_map(fn ($file) => (string) $file->getClientOriginalName(), array_values((array) $this->uploads)));
     }
 
+    /** R1t: a new protocol, without a folder, that normally has one (ProtocolWriter::asksForFolder()) */
+    private function asksForFolder(): bool
+    {
+        $subject = trim((string) $this->form['thema']) !== '' ? (string) $this->form['thema'] : $this->suggestedSubject();
+
+        return ! $this->protocolId && ProtocolWriter::asksForFolder($this->form['fakelos'], $subject, $this->form['diekp_date']);
+    }
+
     private function suggestedSubject(): ?string
     {
         foreach ((array) $this->uploads as $file) {
@@ -642,6 +665,9 @@ class ProtocolForm extends Component
             'diavgeiaUrl' => Config::getConfigValueOf('diavgeiaUrl'),
             'suggestedSubject' => trim((string) $this->form['thema']) === '' ? $this->suggestedSubject() : null,
             'folderSuggestion' => $access->head ? $this->folderSuggestion() : null,   // FS03
+            // R1t: the warning stays while the folder is empty; a folder chosen (or a completion date typed) ends it
+            'noFolderWarning' => $this->noFolderWarned && $access->head && $this->asksForFolder(),
+            'doneNeedsFolder' => trim((string) $this->form['diekp_date']) !== '' && trim((string) $this->form['fakelos']) === '',
         ]);
     }
 }

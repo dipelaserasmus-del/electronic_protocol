@@ -1,6 +1,6 @@
 # Πρωτόκολλα: the form, saving, numbering, access
 
-Last update: 2026-12-01 20:40 (R1s: Safari headers; the e-mail note scrolled into view)
+Last update: 2026-12-02 11:51 (R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
 
 A **protocol** (`protocols` row, `App\Models\Protocol`) is one entry of the registry: a number in a numbering year
 (`protocolnum`/`etos`, unique together), the protocol date, a folder (`fakelos`), a subject (`thema`), the incoming and
@@ -22,6 +22,10 @@ automatic assignments and receipts. The list (`/home/list`), search, trash, chec
 - **Warnings that do not block**: a subject or incoming number + date already registered, a protocol date out of order
   with the numbers around it or after today.
 - **Ανάθεση**, *Διεκπεραιώθηκε*, receipt by e-mail, attachments (drop anywhere on the window).
+- **The folder on save** (R1t, owner 2026-12-02): a new protocol saved without a folder is not saved at once: a warning
+  under *Φάκελος*, next to the suggestion, and *Καταχώριση χωρίς φάκελο* to keep it on hold without one. Not asked when
+  it is pending (the word «εκκρεμότητα» in its subject) or an «ΕΛΕΥΘΕΡΟ» placeholder. A protocol with *Διεκπεραιώθηκε
+  την* is never saved without a folder (also on edit and with the *Διεκπεραιώθηκε* button); a note says why.
 - **An e-mail file (`.eml`) in a new protocol** (R1r, owner 2026-12-01): an e-mail saved from any mail program, chosen or
   dropped in *Συνημμένα*, fills the form in as the inbox does and its attachments become new files; the user checks the
   form, changes what they want and saves. Lets an office register e-mails from its own mail program.
@@ -36,6 +40,7 @@ automatic assignments and receipts. The list (`/home/list`), search, trash, chec
 |---|---|
 | The only write path: `create()`, `update()`, `markDone()`, `assign()`, `delete()`, `removeAttachment()`, `renameAttachment()`, `emailReceipt()` (private `sendReceipt()`), `clean()`, `isPlaceholder()`, `PLACEHOLDER`, `SECTIONS`, `DATES` | `app/Services/Protocols/ProtocolWriter.php` |
 | What a save did (`messages`, `warnings`, `attachmentsAdded`, `replacedPlaceholder`) | `app/Services/Protocols/SaveResult.php` |
+| R1t: the folder on save: `ProtocolWriter::asksForFolder()`, `create(…, askFolder: true)` throws `FolderNotChosen`; `DONE_NEEDS_FOLDER*` messages; the form's `$noFolderWarned`, `save($then, $withoutFolder)` | `app/Services/Protocols/FolderNotChosen.php`, `ProtocolWriter`, `ProtocolForm` |
 | All-or-nothing failure of an e-mail registration | `app/Services/Protocols/AttachmentsNotSaved.php` (caller `App\Services\Mail\EmailRegistration`) |
 | Numbers: `next()`, `isManual()`, `userMayChooseNumber()`, `create()`, `locked()`, `LOCK` | `app/Services/ProtocolNumbering.php`, exception `app/Services/ProtocolNumberTaken.php` |
 | Which parts a user may change, time limit (`for()`, `canSave`, `head`/`in`/`out`/`doneDate`, `number`, `date`, `canAssign`, `canDelete`, `secondsLeft`) | `app/Services/Protocols/ProtocolAccess.php` |
@@ -107,6 +112,15 @@ The e-mail inbox registers through `create(..., allOrNothing: true)`: if a file 
 and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail can be registered again (R5c).
 
 ### The rules the code keeps (tests check them)
+- **The folder on save** (R1t, owner 2026-12-02; `tests/Feature/FolderOnSaveTest.php`, e2e `folder-on-save.spec.js`):
+  `validate()` refuses `diekp_date` (posted or stored) with an empty folder, errors at `fakelos` (`DONE_NEEDS_FOLDER`,
+  or `DONE_NEEDS_FOLDER_LOCKED` for a user without `head`) and `diekp_date`; `markDone()` refuses the same. Only the
+  form passes `askFolder`: after every other check passed, a new protocol for which `asksForFolder()` is true (no
+  folder, no done date, the subject neither pending, i.e. `ProtocolSearch::PENDING_WORD`, nor a placeholder) throws
+  `FolderNotChosen` and nothing is saved; the form shows `#notice-no-folder` (marked `data-refused`, brought into view
+  by `showFormError()`) with *Καταχώριση χωρίς φάκελο* = `save(null, true)`. With other errors the warning shows with
+  them. Other callers (the inbox, which refuses no folder itself, R5s) are not asked. In a new protocol Θέμα is
+  `wire:model.live.debounce.600ms` (`x-form.text live="typing"`), so the suggestion follows it as typed.
 - An e-mail file (`.eml`, by its extension) added to a **new** protocol (also a copy as new) fills in only the fields
   that are empty and that the user may change (`EmailUpload::FIELDS`: Θέμα, Παρατηρήσεις «παρελήφθη με email», and the
   incoming fields as the inbox fills them); nothing is saved until *Αποθήκευση*. The `.eml` stays as a new file, and

@@ -48,7 +48,7 @@ class EmailUploadFormTest extends FeatureTestCase
         $this->assertSame(0, Protocol::count(), 'only filled in: nothing is saved until Αποθήκευση');
 
         // saved as it is: no Τόπος έκδοσης asked for (an e-mail has none, as in the inbox), the e-mail and its files kept
-        $form->call('save')->assertHasNoErrors();
+        $form->set('form.fakelos', 'Φ.1')->call('save')->assertHasNoErrors();
         $p = Protocol::firstOrFail();
         $this->assertSame('Αποστολή στοιχείων — πίνακες και σαρωμένο έγγραφο', $p->thema);
         $this->assertSame('ΚΕΠΕΑ Δοκιμής <kepa@example.test>', $p->in_arxi_ekdosis);
@@ -68,7 +68,7 @@ class EmailUploadFormTest extends FeatureTestCase
         $this->assertSame('02/11/2026', $form->get('form.in_date'));
         $form->assertDontSee('συμπληρώθηκαν: Θέμα');
 
-        $form->set('form.in_arxi_ekdosis', 'ΚΕΠΕΑ')->call('removeUpload', 3)->call('save')->assertHasNoErrors();
+        $form->set('form.in_arxi_ekdosis', 'ΚΕΠΕΑ')->call('removeUpload', 3)->set('form.fakelos', 'Φ.1')->call('save')->assertHasNoErrors();
         $p = Protocol::firstOrFail();
         $this->assertSame(['Δικό μου θέμα', 'ΚΕΠΕΑ'], [$p->thema, $p->in_arxi_ekdosis]);
         $this->assertSame(3, $p->attachments()->count(), 'the e-mail and the two attachments kept');
@@ -172,7 +172,7 @@ class EmailUploadFormTest extends FeatureTestCase
             ."--b\r\nContent-Type: text/plain\r\nContent-Disposition: attachment; filename=\"image001.txt\"\r\n\r\nsecond\r\n--b--\r\n";
         Livewire::actingAs($this->writer())->test(ProtocolForm::class)
             ->set('picked', [UploadedFile::fake()->createWithContent('m.eml', $raw)])
-            ->call('save')->assertHasNoErrors();
+            ->set('form.fakelos', 'Φ.1')->call('save')->assertHasNoErrors();
 
         $files = Protocol::firstOrFail()->attachments()->where('name', 'image001.txt')->orderBy('id')->get();
         $this->assertCount(2, $files);
@@ -187,7 +187,7 @@ class EmailUploadFormTest extends FeatureTestCase
             ->set('form.thema', 'Δύο ίδια ονόματα')
             ->set('picked', [UploadedFile::fake()->createWithContent('έγγραφο.pdf', '%PDF-1.4 ένα'),
                 UploadedFile::fake()->createWithContent('έγγραφο.pdf', '%PDF-1.4 δύο')])
-            ->call('save')->assertHasNoErrors();
+            ->set('form.fakelos', 'Φ.1')->call('save')->assertHasNoErrors();
 
         $files = Protocol::firstOrFail()->attachments()->orderBy('id')->get();
         $this->assertSame(['%PDF-1.4 ένα', '%PDF-1.4 δύο'], $files->map(fn ($f) => Storage::get($f->savedPath))->all());

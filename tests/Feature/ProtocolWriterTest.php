@@ -99,7 +99,7 @@ class ProtocolWriterTest extends FeatureTestCase
         $this->setting('protocolValidate', 0);   // number and date stay locked for writers anyway
         [$creator, $handler] = [$this->writer(), $this->writer()];
         $p = Protocol::factory()->number(7)->assignedTo($handler)->create([
-            'user_id' => $creator->id, 'thema' => 'Αρχικό', 'in_num' => '12/3', 'protocoldate' => 20260105,
+            'user_id' => $creator->id, 'thema' => 'Αρχικό', 'in_num' => '12/3', 'protocoldate' => 20260105, 'fakelos' => 'Φ.1',
         ]);
 
         // the handler may change only the outgoing part and the done date; number and date never
@@ -156,7 +156,7 @@ class ProtocolWriterTest extends FeatureTestCase
         Protocol::factory()->number(5)->placeholder()->create();
 
         \Livewire\Livewire::actingAs($admin)->test(\App\Livewire\ProtocolForm::class)   // R1b form
-            ->set('form.protocolnum', '5')->set('form.thema', 'Νέο')
+            ->set('form.protocolnum', '5')->set('form.thema', 'Νέο')->set('form.fakelos', 'Φ.1')
             ->assertSee('Κρατημένος ως «ΕΛΕΥΘΕΡΟ»')->assertSee('id="f-replace"', false)
             ->call('save')->assertHasErrors(['protocolnum', 'replace_placeholder'])
             ->assertSet('form.thema', 'Νέο')

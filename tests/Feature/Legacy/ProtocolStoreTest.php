@@ -136,9 +136,9 @@ class ProtocolStoreTest extends FeatureTestCase
 
         \Livewire\Livewire::actingAs($admin)->test(\App\Livewire\ProtocolForm::class)
             ->assertSee('placeholder="42"', false)
-            ->set('form.protocolnum', '50')->set('form.thema', 'Επιλεγμένος')->call('save')->assertHasNoErrors();
+            ->set('form.protocolnum', '50')->set('form.thema', 'Επιλεγμένος')->set('form.fakelos', 'Φ.1')->call('save')->assertHasNoErrors();
         \Livewire\Livewire::actingAs($admin)->test(\App\Livewire\ProtocolForm::class)
-            ->set('form.thema', 'Επόμενος')->call('save')->assertHasNoErrors();
+            ->set('form.thema', 'Επόμενος')->set('form.fakelos', 'Φ.1')->call('save')->assertHasNoErrors();
 
         $this->assertSame([41, 50, 51], Protocol::orderBy('protocolnum')->pluck('protocolnum')->all());
         $this->assertSame('Επιλεγμένος', Protocol::where('protocolnum', 50)->value('thema'));

@@ -306,7 +306,7 @@ class ProtocolFormTest extends FeatureTestCase
         $hidden = Protocol::factory()->number(2)->create(['thema' => 'Ίδιο θέμα']);
 
         Livewire::actingAs($writer)->test(ProtocolForm::class)
-            ->set('form.thema', 'Ίδιο θέμα')
+            ->set('form.thema', 'Ίδιο θέμα')->set('form.fakelos', 'Φ.1')
             ->assertSee('Υπάρχει ήδη πρωτόκολλο με το ίδιο θέμα')
             ->assertSee('/home/' . $mine->id, false)
             ->assertDontSee('/home/' . $hidden->id . '"', false)   // only protocols the user may see
@@ -402,7 +402,7 @@ class ProtocolFormTest extends FeatureTestCase
     public function test_reader_assigned_for_handling_marks_it_done(): void
     {
         $reader = $this->reader();
-        $p = Protocol::factory()->number(1)->assignedTo($reader)->create();
+        $p = Protocol::factory()->number(1)->assignedTo($reader)->create(['fakelos' => 'Φ.1']);
 
         Livewire::actingAs($reader)->test(ProtocolForm::class, ['protocol' => $p])
             ->assertSee('Διεκπεραιώθηκε')->call('markDone')->assertRedirect();
@@ -415,7 +415,7 @@ class ProtocolFormTest extends FeatureTestCase
     public function test_copy_keeps_the_content_but_not_the_number(): void
     {
         $handler = $this->writer();
-        $p = Protocol::factory()->number(3)->incoming()->assignedTo($handler)->create(['thema' => 'Προς αντιγραφή']);
+        $p = Protocol::factory()->number(3)->incoming()->assignedTo($handler)->create(['thema' => 'Προς αντιγραφή', 'fakelos' => 'Φ.1']);
 
         Livewire::actingAs($this->assigner())->test(ProtocolForm::class, ['protocol' => $p, 'copy' => true])
             ->assertSee('Αντιγραφή ως νέο πρωτόκολλο')
@@ -584,7 +584,7 @@ class ProtocolFormTest extends FeatureTestCase
         $last = $base->copy()->addDays(4);
 
         // new: before the last protocol's date → warning; the last one's date → none; tomorrow → after today
-        $form = Livewire::actingAs($this->writer())->test(ProtocolForm::class)->set('form.thema', 'Νέο');
+        $form = Livewire::actingAs($this->writer())->test(ProtocolForm::class)->set('form.thema', 'Νέο')->set('form.fakelos', 'Φ.1');
         $form->set('form.protocoldate', $last->copy()->subDay()->format('d/m/Y'))
             ->assertSeeHtml('id="date-warning"')->assertSee('ο προηγούμενος (30) έχει '.$last->format('d/m/Y'));
         $form->set('form.protocoldate', $last->format('d/m/Y'))->assertDontSeeHtml('id="date-warning"');

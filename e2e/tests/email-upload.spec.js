@@ -27,7 +27,7 @@ test('a chosen .eml fills the new form in, adds its attachments, and the form is
   // the user changes a field, then saves
   await page.locator('#f-in_num').fill('Φ.12/345');
   await page.locator('#f-in_num').blur();
-  await saveProtocol(page);
+  await saveProtocol(page, { withoutFolder: true });   // R1t: asked first (the e-mail gives no folder)
   await expect(page.locator('#f-in_num')).toHaveValue('Φ.12/345');
   await expect(page.locator('#attachments')).toContainText('Πίνακας Α.pdf');
   await expect(page.locator('#attachments')).toContainText('Αποστολή στοιχείων.eml');
