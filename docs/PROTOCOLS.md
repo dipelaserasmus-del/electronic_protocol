@@ -1,6 +1,6 @@
 # Πρωτόκολλα: the form, saving, numbering, access
 
-Last update: 2026-12-02 11:51 (R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
+Last update: 2026-12-02 12:58 (R1u: the folder question only with attachments; a new protocol needs a subject; R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
 
 A **protocol** (`protocols` row, `App\Models\Protocol`) is one entry of the registry: a number in a numbering year
 (`protocolnum`/`etos`, unique together), the protocol date, a folder (`fakelos`), a subject (`thema`), the incoming and
@@ -22,10 +22,14 @@ automatic assignments and receipts. The list (`/home/list`), search, trash, chec
 - **Warnings that do not block**: a subject or incoming number + date already registered, a protocol date out of order
   with the numbers around it or after today.
 - **Ανάθεση**, *Διεκπεραιώθηκε*, receipt by e-mail, attachments (drop anywhere on the window).
-- **The folder on save** (R1t, owner 2026-12-02): a new protocol saved without a folder is not saved at once: a warning
-  under *Φάκελος*, next to the suggestion, and *Καταχώριση χωρίς φάκελο* to keep it on hold without one. Not asked when
-  it is pending (the word «εκκρεμότητα» in its subject) or an «ΕΛΕΥΘΕΡΟ» placeholder. A protocol with *Διεκπεραιώθηκε
-  την* is never saved without a folder (also on edit and with the *Διεκπεραιώθηκε* button); a note says why.
+- **The folder on save** (R1t, R1u, owner 2026-12-02): a new protocol **with attachments** (files or an ΑΔΑ) saved
+  without a folder is not saved at once: a warning under *Φάκελος*, next to the suggestion, and *Καταχώριση χωρίς
+  φάκελο* to keep it on hold without one. Without attachments it is saved as it is, whatever its subject. A protocol
+  with *Διεκπεραιώθηκε την* is never saved without a folder (also on edit and with the *Διεκπεραιώθηκε* button); a
+  note says why.
+- **A subject, always** (R1u, owner 2026-12-02): a new protocol is never saved without *Θέμα* («the bare minimum»),
+  whatever the settings; a number is reserved with the subject «ΕΛΕΥΘΕΡΟ». An empty subject still takes the first new
+  file's name (R1c).
 - **An e-mail file (`.eml`) in a new protocol** (R1r, owner 2026-12-01): an e-mail saved from any mail program, chosen or
   dropped in *Συνημμένα*, fills the form in as the inbox does and its attachments become new files; the user checks the
   form, changes what they want and saves. Lets an office register e-mails from its own mail program.
@@ -113,10 +117,11 @@ and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail c
 
 ### The rules the code keeps (tests check them)
 - **The folder on save** (R1t, owner 2026-12-02; `tests/Feature/FolderOnSaveTest.php`, e2e `folder-on-save.spec.js`):
-  `validate()` refuses `diekp_date` (posted or stored) with an empty folder, errors at `fakelos` (`DONE_NEEDS_FOLDER`,
+  `validate()` refuses a new protocol with an empty subject (`SUBJECT_REQUIRED`, whatever `protocolValidate` /
+  `allowEmptyProtocol`, which now concerns saved protocols only; R1u) and `diekp_date` (posted or stored) with an empty folder, errors at `fakelos` (`DONE_NEEDS_FOLDER`,
   or `DONE_NEEDS_FOLDER_LOCKED` for a user without `head`) and `diekp_date`; `markDone()` refuses the same. Only the
   form passes `askFolder`: after every other check passed, a new protocol for which `asksForFolder()` is true (no
-  folder, no done date, the subject neither pending, i.e. `ProtocolSearch::PENDING_WORD`, nor a placeholder) throws
+  folder, no done date, and attachments: a file, an e-mail's content or an ΑΔΑ; R1u, the subject no longer counts) throws
   `FolderNotChosen` and nothing is saved; the form shows `#notice-no-folder` (marked `data-refused`, brought into view
   by `showFormError()`) with *Καταχώριση χωρίς φάκελο* = `save(null, true)`. With other errors the warning shows with
   them. The warning opens a collapsed *Γενικά*; its button waits for an upload in progress, and the leave dialog's
