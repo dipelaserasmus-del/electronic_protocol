@@ -533,7 +533,10 @@ final class ProtocolWriter
         }
         // Z03 (security review): arxeio/backups holds the database copies (DatabaseBackup::DIR): a protocol's files
         // there would show in the administrator's Backup list (and could be taken for a copy, or deleted from there)
-        if ($record['fakelos'] !== null && strtolower(trim(explode('/', $record['fakelos'])[0])) === basename(\App\Services\DatabaseBackup::DIR)) {
+        // Z17b (second security review): compared after the path is normalized as the disk does it («./backups»,
+        // «.//backups» are arxeio/backups too)
+        $segments = array_values(array_filter(array_map('trim', explode('/', (string) $record['fakelos'])), fn (string $s) => $s !== '' && $s !== '.'));
+        if ($record['fakelos'] !== null && strtolower($segments[0] ?? '') === basename(\App\Services\DatabaseBackup::DIR)) {
             $errors['fakelos'] = 'Ο φάκελος «backups» κρατά τα αντίγραφα ασφαλείας: επιλέξτε άλλον φάκελο.';
         }
         // R1u (owner, 2026-12-02): a new protocol has at least a subject, whatever the settings («the bare minimum»);
@@ -706,6 +709,12 @@ final class ProtocolWriter
                 // files) are both kept: the second becomes «name (2).ext». A file uploaded in a later save still replaces
                 // the one stored under its name (R4f), as before.
                 if (isset($stored["$dir/$storeAs"])) {
+                    $storeAs = basename(FileNames::available("$dir/$storeAs"));
+                }
+                // Z17b (second security review): the name starts with the number and the date, not the year: 5/2025 and
+                // 5/2026 of one date in one folder share it. Replacing applies to this protocol's own file only, never
+                // to another protocol's (it was overwritten on the disk, its row pointing at this one's content)
+                elseif (Attachment::withTrashed()->where('savedPath', "$dir/$storeAs")->where('protocol_id', '!=', $protocol->id)->exists()) {
                     $storeAs = basename(FileNames::available("$dir/$storeAs"));
                 }
                 try {

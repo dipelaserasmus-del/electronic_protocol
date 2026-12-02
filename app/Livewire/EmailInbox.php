@@ -260,6 +260,11 @@ class EmailInbox extends Component
             $this->addError("forms.$uid.form", 'Το email δεν είναι πια διαθέσιμο (καταχωρίστηκε ή μετακινήθηκε από άλλον χρήστη;). Πατήστε «Ανανέωση».');
             return;
         }
+        // Z17b: an e-mail too large to download is only its headers here (ImapMailbox::tooLarge): never registered as it
+        if (str_starts_with($raw, \App\Services\Mail\ImapMailbox::TOO_LARGE_HEADER.':')) {
+            $this->addError("forms.$uid.form", 'Το e-mail είναι πολύ μεγάλο για καταχώριση από εδώ. Ανοίξτε το στο webmail και καταχωρίστε τα συνημμένα του από τη φόρμα «Νέο».');
+            return;
+        }
         $form = $this->forms[$uid] ?? [];
         $user = Auth::user();
         $access = ProtocolAccess::for($user, new \App\Models\Protocol());

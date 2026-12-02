@@ -31,7 +31,20 @@ use Livewire\WithFileUploads;
  */
 class ProtocolForm extends Component
 {
-    use WithFileUploads;
+    use WithFileUploads {
+        _startUpload as private traitStartUpload;
+    }
+
+    /**
+     * Z17b (second security review): readers never save a protocol, so they do not upload either (the upload endpoint
+     * took their files into the temporary folder all the same, 64 MB each).
+     */
+    public function _startUpload($name, $fileInfo, $isMultiple)
+    {
+        abort_if(\App\Policies\ProtocolPolicy::role(Auth::user()) === \App\Policies\ProtocolPolicy::READER, 403);
+
+        return $this->traitStartUpload($name, $fileInfo, $isMultiple);
+    }
 
     public const FIELDS = ['etos', 'protocolnum', 'protocoldate', 'fakelos', 'thema', 'in_num', 'in_date', 'in_topos_ekdosis',
         'in_arxi_ekdosis', 'in_paraliptis', 'in_perilipsi', 'diekp_eos', 'diekp_date', 'sxetiko', 'out_to', 'out_date',

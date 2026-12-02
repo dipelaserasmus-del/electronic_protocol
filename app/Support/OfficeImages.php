@@ -23,19 +23,33 @@ final class OfficeImages
             return false;   // not a docx: PhpWord refuses it anyway
         }
         try {
+            // Z17b (second security review): pairing each «X/_rels/Y.rels» with the part «X/Y» missed what PhpWord
+            // does: it reads the main part named in _rels/.rels (any name) with the relationships of
+            // word/_rels/document.xml.rels, and a header in a sub-folder with word/_rels/sub/h.xml.rels (which the
+            // old pattern never matched). So: the External ids of every .rels file at any depth, the picture
+            // references of every other part; any id in both and the document is treated as unsafe. (An id of an
+            // ordinary external hyperlink that happens to equal a picture's id in another part also counts: such a
+            // document is only previewed without pictures and not stamped.)
+            $external = [];
+            $parts = [];
             for ($i = 0; $i < $zip->numFiles; $i++) {
-                $rels = (string) $zip->getNameIndex($i);
-                // word/_rels/document.xml.rels belongs to word/document.xml (any part, any letter case)
-                if (! preg_match('~^(.*?)_rels/([^/]+)\.rels$~i', $rels, $m)) {
-                    continue;
+                $name = (string) $zip->getNameIndex($i);
+                if (preg_match('~(^|/)_rels/.+\.rels$~i', $name)) {
+                    $external = array_merge($external, self::externalIds((string) $zip->getFromIndex($i)));
+                } elseif (! preg_match('~\.(png|jpe?g|gif|bmp|tiff?|emf|wmf|svg|bin|ttf|odttf|fntdata)$~i', $name)) {
+                    $parts[] = $i;
                 }
-                $external = self::externalIds((string) $zip->getFromIndex($i));
-                if ($external === []) {
-                    continue;
+            }
+            if ($external === []) {
+                return false;
+            }
+            foreach ($parts as $i) {
+                $stat = $zip->statIndex($i);
+                if (($stat['size'] ?? 0) > self::PART_MAX) {
+                    return true;   // too large to read here: PhpWord might still read it
                 }
-                $part = $zip->getFromName($m[1].$m[2]);
-                if ($part === false || array_intersect(self::pictureReferences($part), $external) !== []) {
-                    return true;   // a part we cannot read is treated as unsafe: PhpWord might still read it
+                if (array_intersect(self::pictureReferences((string) $zip->getFromIndex($i)), $external) !== []) {
+                    return true;
                 }
             }
         } finally {
@@ -44,6 +58,9 @@ final class OfficeImages
 
         return false;
     }
+
+    /** Parts larger than this are not read to look for pictures (the document is then treated as unsafe) */
+    private const PART_MAX = 32 * 1024 * 1024;
 
     /** @return list<string> the Ids of the relationships whose (decoded) TargetMode is External */
     private static function externalIds(string $xml): array

@@ -12,7 +12,9 @@ return [
         'disk' => env('LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK'),
         'rules' => ['required', 'file', 'max:'.(int) env('ATTACHMENT_MAX_KB', 65536)],   // same as config/attachments.php
         'directory' => null,
-        'middleware' => null,
+        // Z17b (second security review): Livewire's default is «throttle:60,1» for anyone: a signed-in user only, 20 a
+        // minute with its own counter (64 MB each, kept up to 24 hours: the disk was easy to fill)
+        'middleware' => ['auth', 'throttle:20,1,livewire-upload'],
         'preview_mimes' => [],   // no temporary public preview links for uploaded documents
         'max_upload_time' => 15,
         'cleanup' => true,

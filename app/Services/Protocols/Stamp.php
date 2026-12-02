@@ -131,6 +131,10 @@ final class Stamp
         }
     }
 
+    public const MARKPDF_SECONDS = 30;
+
+    public const MARKPDF_MEMORY = 1024 * 1024 * 1024;
+
     /** the old tool: the stamp on an A4-wide transparent canvas, scaled by the tool to the page's width */
     private function markpdf(string $pdf, float $w, float $h): ?string
     {
@@ -153,8 +157,18 @@ final class Stamp
             return null;
         }
         $cmd = [$bin, $in, $png, $out, '-w', '-y', (str_contains($t->corner, 'bottom') ? '-' : '') . $y, '-o', '1'];
-        exec(implode(' ', array_map('escapeshellarg', $cmd)) . ' 2>&1', $output, $code);
-        return $code === 0 && is_file($out) && filesize($out) > 0 ? file_get_contents($out) : null;
+        // Z17b (second security review): a PDF the new stamper refuses comes here; a crafted one could keep the
+        // program busy or growing for ever (PHP's own time limit does not count a program it waits for): at most
+        // MARKPDF_SECONDS and MARKPDF_MEMORY, then the file is served without the stamp
+        if (is_executable('/usr/bin/prlimit')) {
+            $cmd = ['/usr/bin/prlimit', '--as='.self::MARKPDF_MEMORY, '--', ...$cmd];
+        }
+        try {
+            $result = \Illuminate\Support\Facades\Process::timeout(self::MARKPDF_SECONDS)->run($cmd);
+        } catch (\Illuminate\Process\Exceptions\ProcessTimedOutException) {
+            return null;
+        }
+        return $result->successful() && is_file($out) && filesize($out) > 0 ? file_get_contents($out) : null;
     }
 
     /**
@@ -219,6 +233,10 @@ final class Stamp
         // Z03: a picture linked «External»ly would be read from the server's disk or the web into the copy: such a
         // document is not stamped (it stays as it is; pictures inside the file are fine)
         if ($ext !== 'odt' && \App\Support\OfficeImages::hasExternal($path)) {
+            return null;
+        }
+        // Z17b: an archive bomb would end the request (memory): left as it is
+        if (\App\Support\PackedFile::tooLarge($path)) {
             return null;
         }
         $t = $this->template;

@@ -77,7 +77,9 @@ class InboxController extends Controller implements HasMiddleware
         $html = ($mail = $this->mail($uid)) ? MailContent::html($mail) : null;
         abort_if($html === null, 404);
         // the content is UTF-8 now: replace the charset the e-mail declared
-        $html = preg_replace('/charset=[\s\S]+?"/', 'charset=utf-8"', $html);
+        // Z17b: a bounded pattern (the lazy «[\s\S]+?"» scanned to the end for every «charset=» without a quote), and
+        // the HTML as it was if the replacement fails (it returned null: an empty frame)
+        $html = preg_replace('~charset\s*=\s*(["\']?)[\w.:-]*\1~i', 'charset=$1utf-8$1', $html) ?? $html;
 
         return response($html)
             ->header('Content-Type', 'text/html; charset=utf-8')
