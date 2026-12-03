@@ -1,6 +1,6 @@
 # Σχετικοί αριθμοί in both protocols
 
-Last update: 2026-11-26 09:26 (R6l; the form's display helper named in R1o)
+Last update: 2026-12-03 00:50 (Z17c: on save only into protocols the saver may see; R6l; the form's display helper named in R1o)
 
 A protocol's **Σχετικοί αριθμοί** (column `protocols.sxetiko`, at most 255 characters) list the other protocols it
 relates to, e.g. `125/2026, 40/2025`. The setting **Σχετικοί αριθμοί και στα δύο πρωτόκολλα** (key
@@ -79,6 +79,9 @@ What it does: **if protocol A names protocol B in its Σχετικοί, B gets A
 
 ### The rules the code keeps (tests check them)
 
+- **On save (`saveCycleSxetiko`) only into protocols the one who saves may see** (Z17c, second security review:
+  `linkOnSave($protocol, $by)` skips a protocol `Gate::forUser($by)->denies('view')`; with «Περιορισμός λίστας» a
+  writer could write into every protocol of the book) (`AccessAndLimitsTest`).
 `RelatedNumbers::linkOnSave(Protocol $p)` (on save, the old application's rule):
 
 - Splits `$p->sxetiko` on commas. For each `N/YYYY` that is an existing protocol other than `$p`, it writes into

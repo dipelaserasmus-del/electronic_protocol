@@ -40,7 +40,7 @@ final class RelatedNumbers
      * Setting saveCycleSxetiko (legacy rule, kept as it was): each related protocol "N/YYYY" also gets this one and
      * the others written in this protocol's Σχετικοί. Not written if the other's field would pass 255 characters.
      */
-    public function linkOnSave(Protocol $protocol): void
+    public function linkOnSave(Protocol $protocol, ?\App\Models\User $by = null): void
     {
         $self = "{$protocol->protocolnum}/{$protocol->etos}";
         $related = array_map('trim', explode(',', (string) $protocol->sxetiko));
@@ -50,6 +50,11 @@ final class RelatedNumbers
             }
             $other = Protocol::where('protocolnum', (int) $m[1])->where('etos', (int) $m[2])->first();
             if (! $other || $other->id === $protocol->id) {
+                continue;
+            }
+            // Z17c (second security review): only into protocols the one who saves may see. With «Περιορισμός λίστας»
+            // a writer listing «1/2026, 2/2026, …» wrote into every protocol of the book, which they may not open
+            if ($by !== null && \Illuminate\Support\Facades\Gate::forUser($by)->denies('view', $other)) {
                 continue;
             }
             $old = $other->sxetiko ? array_map('trim', explode(',', $other->sxetiko)) : [];

@@ -1,6 +1,6 @@
 # Έλεγχοι πρωτοκόλλου (integrity checks)
 
-Last update: 2026-11-30 12:02 (A10: Εκκρεμότητες only by the word in the subject; A09: «Χωρίς φάκελο», a column for every check, boxes that open and close, 10 ημέρες, a spinner; A08: a missing number is a row of the table, columns tinted, rows striped; A07: the table per protocol; R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
+Last update: 2026-12-03 00:50 (Z17c: a run of more than 10,000 missing numbers is a typo, not listed; A10: Εκκρεμότητες only by the word in the subject; A09: «Χωρίς φάκελο», a column for every check, boxes that open and close, 10 ημέρες, a spinner; A08: a missing number is a row of the table, columns tinted, rows striped; A07: the table per protocol; R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
 
 **Έλεγχοι πρωτοκόλλου** (user menu → *Έλεγχοι πρωτοκόλλου*, address `/checks`) shows what looks wrong in the protocol
 book for a range of protocol dates, by default the **last 30 days**. It only reads: nothing is changed on its own. Each
@@ -85,6 +85,9 @@ looks at the range you choose.
 5. Tests in `IntegrityChecksTest` (or the rule's own test), a row in the table above, a step in `OWNER-TODO.md`.
 
 ### The rules the code keeps (tests check them)
+- **A run of more than `NumberGaps::MAX_RUN` (10,000) missing numbers is not listed** (Z17c: a typed 99999999 made
+  `range()` list every number before it and the list failed for everybody), in `find()` and `between()`
+  (`AccessAndLimitsTest::test_a_huge_number_is_refused_and_gaps_ignore_runs_that_are_typos`).
 - Rules only read. A finding never changes data; correcting is done in the protocol form.
 - `Checks::allowed()`: administrators, assigners, writers; the page's `mount()` and `render()` refuse others (403).
 - A finding with a `protocolId` is shown only if `Gate::allows('view', $protocol)` when the list is limited

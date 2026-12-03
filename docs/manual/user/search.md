@@ -20,6 +20,7 @@ Escape closes the suggestions.
 - A word can be part of a longer word: `μεταθ` finds «μετάθεση».
 - With several words, a protocol must contain all of them, in any field.
 - Put a phrase in quotes: `"άδεια μητρότητας"`.
+- At most 12 words are used in one search (the page lists the rest under *Δεν χρησιμοποιήθηκαν*).
 - A number such as `125` or `125/2026` finds that protocol number, and also protocols that contain it in a field.
   Use `αρ:125` for the protocol number only.
 - Without a year, every year is searched.

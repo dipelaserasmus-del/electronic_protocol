@@ -517,6 +517,8 @@ class ProtocolForm extends Component
     public function deleteProtocol(ProtocolWriter $writer)
     {
         $protocol = $this->protocol();
+        // Z17c: the button's own rule (number unlocked: protocolValidate off), not only the policy (it was callable)
+        abort_unless(ProtocolAccess::for(Auth::user(), $protocol)->canDelete, 403);
         $label = "{$protocol->protocolnum}/{$protocol->etos}";
         $writer->delete(Auth::user(), $protocol);
         // R4h: to the trash. R4l (owner, 2026-11-25): only that, with «κάδο» a link to the trash's protocols

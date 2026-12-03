@@ -29,16 +29,18 @@
         </tr>
     </thead>
     <tbody>
+        {{-- Z17c (second security review): every cell text (data-type="s"): a subject from an e-mail starting with «=» became a
+             working formula in Excel (=HYPERLINK(…) sending other rows out); as text it stays as written --}}
         @foreach ($protocols as $p)
             <tr>
-                <td><strong>{{ $p->protocolnum }}</strong>@if ($range->year === null)/{{ $p->etos }}@endif<br>{{ $d($p, 'protocoldate') }}</td>
-                <td>{{ $p->in_num }}@if ($p->in_num && $p->in_date)/@endif{{ $d($p, 'in_date') }}@if ($p->in_topos_ekdosis)<br>✧{{ $p->in_topos_ekdosis }}@endif @if ($p->in_arxi_ekdosis)<br>✦{{ $p->in_arxi_ekdosis }}@endif</td>
-                <td>{{ $p->thema }}@if ($p->in_perilipsi)<br>✧{{ $p->in_perilipsi }}@endif</td>
-                <td>{{ $p->in_paraliptis }}</td>
-                <td>{{ $d($p, 'out_date') }}@if ($p->out_to)<br>✧{{ $p->out_to }}@endif</td>
-                <td>{{ $p->out_perilipsi }}</td>
-                <td>{{ $handlers[$p->id] ?? '' }}@if ($p->diekp_date)<br>✧{{ $d($p, 'diekp_date') }}@endif</td>
-                <td>{{ $p->fakelos }}@if ($p->sxetiko)<br>✧{{ $p->sxetiko }}@endif @if ($p->paratiriseis)<br>✦{{ $p->paratiriseis }}@endif</td>
+                <td data-type="s"><strong>{{ $p->protocolnum }}</strong>@if ($range->year === null)/{{ $p->etos }}@endif<br>{{ $d($p, 'protocoldate') }}</td>
+                <td data-type="s">{{ $p->in_num }}@if ($p->in_num && $p->in_date)/@endif{{ $d($p, 'in_date') }}@if ($p->in_topos_ekdosis)<br>✧{{ $p->in_topos_ekdosis }}@endif @if ($p->in_arxi_ekdosis)<br>✦{{ $p->in_arxi_ekdosis }}@endif</td>
+                <td data-type="s">{{ $p->thema }}@if ($p->in_perilipsi)<br>✧{{ $p->in_perilipsi }}@endif</td>
+                <td data-type="s">{{ $p->in_paraliptis }}</td>
+                <td data-type="s">{{ $d($p, 'out_date') }}@if ($p->out_to)<br>✧{{ $p->out_to }}@endif</td>
+                <td data-type="s">{{ $p->out_perilipsi }}</td>
+                <td data-type="s">{{ $handlers[$p->id] ?? '' }}@if ($p->diekp_date)<br>✧{{ $d($p, 'diekp_date') }}@endif</td>
+                <td data-type="s">{{ $p->fakelos }}@if ($p->sxetiko)<br>✧{{ $p->sxetiko }}@endif @if ($p->paratiriseis)<br>✦{{ $p->paratiriseis }}@endif</td>
             </tr>
         @endforeach
     </tbody>

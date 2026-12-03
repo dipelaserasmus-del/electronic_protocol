@@ -1,6 +1,6 @@
 # Εισερχόμενα (inbox and e-mail)
 
-Last update: 2026-12-03 00:14 (Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
+Last update: 2026-12-03 00:50 (Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
 
 **Εισερχόμενα** (top bar → *Εισερχόμενα*, address `/inbox`) reads the organisation's mailbox over IMAP and shows its
 e-mails, a page at a time, each with a form that registers it as an incoming protocol: the e-mail itself and the
@@ -123,7 +123,8 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
 ### The rules the code keeps (tests check them)
 - Access: `InboxAccess::allows()` = an account set, and administrator, or `allowedEmailUsers` empty, or the username
   in it (whole names, any case); readers never. The route middleware and `EmailInbox::allowed()` (every Livewire call)
-  both check it (`test_only_writers_with_inbox_access`).
+  both check it (`test_only_writers_with_inbox_access`); since Z17c in `boot()`, so a page left open after the
+  user lost the inbox is refused at its next request, also a re-render (`AccessAndLimitsTest`).
 - An e-mail is downloaded once per UIDVALIDITY; the cache keeps only what is still in the folder, never deletes `.part`
   files or UIDs newer than the list (`test_messages_are_downloaded_once_then_read_from_the_cache`,
   `test_cache_keeps_only_what_is_still_in_the_inbox_and_follows_uidvalidity`,
