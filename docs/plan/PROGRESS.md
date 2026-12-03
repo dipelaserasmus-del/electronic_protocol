@@ -1027,7 +1027,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R4s** | Trash: writers and assigners see, download and restore the files they removed (restore while they may edit the protocol); the message links to the trash | R4h | 0.3 | 0.1 | 3.4 | 3.7 | 13.4 | 13.8 | 10.1 | #243 |
 | ✅ | **R3n** | Advanced search (/find): title «Σύνθετη αναζήτηση πρωτοκόλλων», no «Λίστα» / «Νέο» pills in its title row | R3l | 0.3 | 0.1 | 6.7 | 7.0 | 13.4 | 13.8 | 6.8 | #245 |
 | ✅ | **V03** | Upgrades: Node 26, Vite 8, Guzzle 8, Playwright 1.65, GitHub Actions, newest patches; CI on PHP 8.6; markpdf kept only as the fail-over | V02 | 0.5 | 0.1 | 8.8 | 9.3 | 13.2 | 13.8 | 4.4 | #241 |
-| ✅ | **S05** | Sign-in, passwords and registration without laravel/ui (Laravel's Auth, RateLimiter, password broker); package removed | Z17a | 0.3 | 0.1 | 12.0 | 12.3 | 13.4 | 13.8 | 1.4 |  |
+| ✅ | **S05** | Sign-in, passwords and registration without laravel/ui (Laravel's Auth, RateLimiter, password broker); package removed | Z17a | 0.3 | 0.1 | 12.0 | 12.3 | 13.4 | 13.8 | 1.4 | #253 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 13.4 | 13.8 | 13.4 | #169 |
 | ⏸️ | **R4r** | Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong) | R4c | 0.5 | 0.1 | 2.8 | 3.4 | 13.2 | 13.8 | 10.4 |  |
 
