@@ -269,6 +269,41 @@ by default; the user's choice counted only if it costs nothing. Guide:
 | HD01 | (owner, 2026-12-02, «just for fun») **A seasonal touch on the envelopes**: at Christmas (1/12–15/1), Orthodox Easter (−15 days to Easter Monday) and in summer (1/6–30/8) the three envelope looks change one colour and get a small drawing (snowman, two eggs, a beach umbrella; on the paper envelope a reindeer whose red nose is the wax seal, or a cracked red egg); «Καμία» never changes. Each user turns it off under ⚙ until the next period; an administrator turns it off for everyone (*Εποχικός στολισμός…*, on by default). Guide: [INBOX.md](../INBOX.md) | UI | P3 | S | R5q, R3m |
 | D12 | (owner, 2026-11-30) `./dev.sh real load` (task *Real data: load…*) also runs `stamp:import local-data/stamp` when the folder is there, after the glossary; a failure is a warning | DATA | P3 | S | D10 |
 
+### Later — not in the current development cycle
+Recorded for future consideration; `status = "on-hold"` in the tracker, so it stays out of the plan's totals and
+batches until the owner schedules it.
+
+**R4r — Word / Excel preview as a PDF** (owner, 2026-12-03, answering question 5). The preview is used to decide
+**whether to print** a file, so what counts is real pages: page count, page breaks, orientation, headers and footers
+(and the stamp in its true place in the Word header). Today's R4c preview (PhpWord / PhpSpreadsheet → HTML) has none of
+that for Word; spreadsheets are acceptable. Recommendation:
+
+- **A separate converter service**, called on demand: its own container in the same `docker compose`, on an internal
+  network only (no internet, so linked pictures and links fetch nothing), memory / CPU / time limits, macros off. The
+  app sends the stored file over HTTP and gets a PDF back, caches it (key: file hash + stamp settings, like
+  `StampedCopy`) and shows it in the existing PDF viewer; printing from it gives exactly what was shown. Behind a
+  small interface (`convert(file) → pdf`), so the engine can be changed without touching the app. Office parsers have
+  a long history of security holes: a crafted file reaching the converter stays inside it.
+- **Engine: Gotenberg first** (a ready HTTP service around LibreOffice and Chromium; simplest, smallest), with fonts
+  of the same metrics as Office's (Carlito, Caladea, Liberation, DejaVu; Microsoft's own fonts cannot be shipped).
+  Compare it with **OnlyOffice's converter** (AGPL community edition, often closer on MS files, heavier, ~2–3 GB) on a
+  dozen synthetic documents, judged by page count and page breaks; keep the one that gets them right more often.
+- **Fallback**: on an error or time-out, today's HTML preview, so the preview never gets worse.
+- **Scope**: docx / odt (and then old .doc, .rtf for free); xlsx / ods may stay HTML or become PDF (wide sheets split
+  by their print settings): decide on the comparison. Same access checks and size limit as now.
+- **Rejected**: PhpWord → PDF (same poor layout as its HTML); rendering in the browser (docx-preview / SheetJS:
+  approximate, needs scripts on untrusted files inside the sandbox); Microsoft 365 / Google viewers (the documents
+  would leave the server); commercial converters (Aspose, Apryse …: licence cost); Collabora / OnlyOffice as editors
+  (too heavy for a preview).
+- **Costs**: one more container to run and update (1–3 GB), 1–5 s on the first view of a file, a CI job with the
+  converter, tests by page count and text (`pdftotext`) on synthetic files, e2e screenshots; the deployment guide
+  (the new service at the migration only, nothing on today's server), FILES.md, the manual's attachments page.
+- No free converter matches what Word prints 100%: on a long document the page count may now and then differ by one.
+
+| ID | Task | Cat | Pri | Size | Depends |
+|----|------|-----|-----|------|---------|
+| R4r | **Word / Excel preview as a PDF** (owner, 2026-12-03; later, not this cycle): a separate converter service on an internal network (Gotenberg first, OnlyOffice compared), PDF cached and shown in the PDF viewer, HTML preview as the fallback; recommendation above | Feature | P3 | M | R4c |
+
 ---
 
 ## Execution order
@@ -340,7 +375,7 @@ X01 can be moved earlier at any time (it is generic and doesn't depend on module
 | [New] Gap banner with start-number setting | A02 |
 | [New] Audit log | X01, X02 |
 | Direct link to a protocol number (/protocol/N[/YYYY]) | R3h |
-| Preview files in the app | R4c |
+| Preview files in the app | R4c; as a PDF later: R4r (on hold) |
 | Rename attachments | R4d |
 | Stamp on by default, print with / without, editable official stamp | R4e, R4f, R4g |
 | Envelopes between e-mails | R5p |
