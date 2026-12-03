@@ -24,8 +24,10 @@ If dropping files does not work in your browser, use *επιλέξτε*.
 In a new form, an e-mail saved as a file (`.eml`) also fills the form in, and its attachments are added as new files.
 See [Register an e-mail from your own mail program](register-from-email.md#register-an-e-mail-from-your-own-mail-program).
 
-The text under the box shows the largest size allowed per file. Files that run code (for example `.exe`, `.bat`,
-`.js`, `.html`) are not accepted.
+The text under the box shows the largest size allowed per file (64 MB). A larger file is not sent: a red line under the
+box names it, *Το «…» είναι μεγαλύτερο από 64 MB και δεν ανέβηκε.* Several files chosen or dropped together go up one
+after the other; the bar shows the progress of all of them. Files that run code (for example `.exe`, `.bat`, `.js`,
+`.html`) are not accepted.
 
 ## A Διαύγεια code without a file
 
