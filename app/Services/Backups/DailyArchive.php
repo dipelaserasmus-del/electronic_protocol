@@ -141,7 +141,9 @@ final class DailyArchive
                     + ['protocolnum' => $t->protocolnum, 'etos' => $t->etos, 'thema' => $t->thema, 'fakelos' => $t->fakelos]);
                 // review of R6p: its files too (in the attachments' trash until it is emptied), so a protocol registered
                 // and deleted between two backups is not lost with them
-                $trashed = $t->attachments()->get();
+                // review of R6p: also its files removed on their own in the period, before the protocol went
+                $trashed = $t->attachments()->get()->merge(Attachment::onlyTrashed()->where('protocol_id', $t->protocol_id)
+                    ->whereNotIn('id', $t->data['attachments'] ?? [])->where('deleted_at', '>', $start)->where('deleted_at', '<=', $to)->get());
                 $files = $this->addFiles($zip, $trashed, (int) $t->etos, (int) $t->protocolnum, $stats, $entries);
                 // review of R6p: its assignments and ΑΔΑ from the snapshot and its trashed files, not blanks
                 $fake->setRelation('attachments', $trashed);

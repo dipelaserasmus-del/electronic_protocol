@@ -72,6 +72,8 @@ class CheckPeriodTest extends FeatureTestCase
 
     public function test_the_list_and_the_page_use_the_setting(): void
     {
+        // the clock stopped at noon: a run that crossed midnight compared the page's «today» with yesterday's (CI, R6p)
+        $this->travelTo(CarbonImmutable::today()->setTime(12, 0));
         $today = CarbonImmutable::today();
         $year = $today->year;
         // a date out of order 50 days ago: outside the old fixed 30 days, inside the default 6 months

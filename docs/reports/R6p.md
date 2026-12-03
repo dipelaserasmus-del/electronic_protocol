@@ -133,6 +133,11 @@ Screenshots (`docs/reports/img/R6p/`):
     «(αφαιρέθηκε, στον κάδο)» in the CSV (`test_a_file_removed_on_its_own_before_the_backup_is_kept`).
   - **`MYSQLDUMP_PATH` ignored by the daily backup** (P2): the container now makes every `DatabaseBackup` with it,
     the page's button too (`test_the_database_copy_uses_mysqldump_path`).
+- Fifth review (confirmed): a file removed on its own **and then its protocol deleted** before the backup was still in
+  no archive (the protocol's snapshot lists only the files trashed with it). Files of a deleted protocol removed in the
+  period are copied too (`test_a_file_removed_on_its_own_before_the_backup_is_kept`, second half).
+- CI on PHP 8.4 failed once in A13's `CheckPeriodTest` (not this task's code): the job crossed midnight, Greek time,
+  during the test, so the page's «today» was a day after the test's. The test now stops the clock at noon.
 
 ## Owner actions
 

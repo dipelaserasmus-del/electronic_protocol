@@ -161,9 +161,16 @@ class DailyBackupTest extends FeatureTestCase
         $this->actingAs($writer);
         app(\App\Services\Attachments\Trash::class)->trash($a, $writer);
 
+        // review of R6p: also when the protocol is deleted afterwards, before the backup
+        $other = $this->protocol(['protocolnum' => 4, 'etos' => 2026]);
+        $b = $this->attach($other, 'πρώτα.pdf', 'ΠΡΩΤΑ ΑΦΑΙΡΕΘΗΚΕ');
+        app(\App\Services\Attachments\Trash::class)->trash($b, $writer);
+        app(ProtocolTrash::class)->trash($writer, $other);
+
         [$run] = $this->runAt(self::DAY.' 20:00');
 
-        $this->assertSame([1, 0], [$run->attachments, $run->missing_files]);
+        $this->assertSame('ΠΡΩΤΑ ΑΦΑΙΡΕΘΗΚΕ', $this->open($run)['zip']->getFromName('synimmena/2026/4/4-πρώτα.pdf'));
+        $this->assertSame([2, 0], [$run->attachments, $run->missing_files]);
         ['zip' => $zip, 'rows' => $rows] = $this->open($run);
         $this->assertSame('ΑΦΑΙΡΕΘΗΚΕ', $zip->getFromName('synimmena/2026/3/3-λάθος.pdf'));
         $this->assertStringContainsString('3-λάθος.pdf (αφαιρέθηκε, στον κάδο)', $rows[0]['Συνημμένα (στο αρχείο zip)']);
