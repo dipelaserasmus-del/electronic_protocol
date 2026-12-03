@@ -50,7 +50,7 @@ test('every setting explains itself in its ⓘ; the numbering settings are frame
   await info.hover();
   const popover = page.locator('.popover.setting-popover');
   await expect(popover).toBeVisible();
-  await expect(popover).toContainText('Έλεγχος κενών αριθμών και ασυνεχειών για τους τελευταίους Ν μήνες');   // R6m
+  await expect(popover).toContainText('Έλεγχος κενών αριθμών και ασυνεχειών για το τελευταίο διάστημα');   // R6m; A13: with a unit
   await expect(popover).toContainText('Αριθμό για ξεκίνημα');
   await page.waitForFunction(() => getComputedStyle(document.querySelector('.popover.setting-popover')).opacity === '1');   // faded in
   await evidence(page, 'r6d-numbering-box', { clip: await box.evaluate((el) => {

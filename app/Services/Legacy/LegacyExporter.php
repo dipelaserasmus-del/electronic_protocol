@@ -17,7 +17,7 @@ use RuntimeException;
  *    those of protocols in the new trash are kept (the old code lists them in its trash, without a protocol);
  *  - configs: the settings the new version removed or moved to .env come back (the old value, else the old default);
  *    putStamp is 0 (the old version stamped into the file itself; the new one keeps the files clean, R4f).
- *    A13: gapCheckMonths in whole months when the checks' period is in days or weeks (gapCheckUnit).
+ *    A13: gapCheckMonths in whole months when the checks' period is in days or weeks, gapCheckUnit = months.
  *
  * Everything else is written as it is, also the tables only the new version uses (history, notes, folder
  * suggestions, the protocol trash): the old version does not read them, and a later move forward again
@@ -302,11 +302,15 @@ final class LegacyExporter
         if ($key === 'putStamp') {
             return '0';
         }
-        // A13: the old version reads gapCheckMonths as months; a period in days or weeks goes back in whole months
+        // A13: the old version reads gapCheckMonths as months; a period in days or weeks goes back in whole months, and
+        // the unit with it (review of A13: after the way forward again, «3» with «weeks» would be 3 weeks, not 3 months)
         if ($key === 'gapCheckMonths' && ctype_digit((string) $value)) {
             $unit = (string) DB::table('configs')->where('key', 'gapCheckUnit')->value('value');
 
             return (string) \App\Services\Integrity\CheckPeriod::asMonths((int) $value, $unit);
+        }
+        if ($key === 'gapCheckUnit') {
+            return 'months';
         }
         $text = (string) $value;
         if (array_key_exists($key, self::OLD_SETTINGS) && str_starts_with($text, self::MOVED_NOTE)) {

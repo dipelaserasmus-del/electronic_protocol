@@ -120,6 +120,7 @@ class LegacyExportTest extends TestCase
         $this->assertSame('thema', DB::table('configs')->where('key', 'searchField1')->value('value'), 'removed setting back');
         $this->assertSame('0', DB::table('configs')->where('key', 'putStamp')->value('value'));
         $this->assertSame('3', DB::table('configs')->where('key', 'gapCheckMonths')->value('value'), 'A13: 10 weeks read as months by the old version: 3');
+        $this->assertSame('months', DB::table('configs')->where('key', 'gapCheckUnit')->value('value'), 'review of A13: the unit goes with it');
 
         // ---- the old version works: a change of assignment, a new protocol, both in its own form ----
         DB::table('protocols')->where('id', $a)->update(['diekperaiosi' => 'd'.$u1]);
