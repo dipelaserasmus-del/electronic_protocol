@@ -25,7 +25,7 @@ Batch 10's [summary](docs/reports/BATCH-10.md) still holds for the move.
 
 9. **New, Batch 13 (the second security review you asked for): [its summary](docs/reports/BATCH-13.md)** answers your
    question about scripts guessing passwords and lists what changed; all findings in [Z17a.md](docs/reports/Z17a.md);
-   step 154. questions 7 and 8 answered
+   step 154. Questions 7 and 8 answered
    (office only; receipts as now).
 
 Steps 1–117 are optional, at your pace. Send answers by number at any time; each fix is a small task with its own PR.
