@@ -51,7 +51,8 @@
              the boxes closed. --}}
         @if ($table)
             @php
-                $tableRules = array_map(fn ($k) => $results[$k]['rule'], array_combine(\App\Services\Integrity\Checks::TABLE, \App\Services\Integrity\Checks::TABLE));
+                $tableKeys = array_values(array_intersect(\App\Services\Integrity\Checks::TABLE, array_keys($results)));   // A11: no gaps column for writers
+                $tableRules = array_map(fn ($k) => $results[$k]['rule'], array_combine($tableKeys, $tableKeys));
                 $tip = 'x-data="checksTip"';   // resources/modern/checks-table.js
             @endphp
             <section class="card shadow-sm mb-3" id="checks-table" wire:key="checks-table">

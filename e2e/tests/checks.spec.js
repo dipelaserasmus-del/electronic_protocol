@@ -276,7 +276,7 @@ test('the checks page: a quick range runs at once, the boxes open and close, «�
   await page.goto('/checks');
   const table = page.locator('#checks-table');
   await expect(page.locator('#checks-table-body')).toHaveClass(/\bshow\b/);   // the table open on load
-  for (const key of ['gaps', 'dates', 'duplicates', 'attachments', 'pending', 'nofolder']) {
+  for (const key of ['dates', 'duplicates', 'attachments', 'pending', 'nofolder']) {   // A11: writers have no gaps box
     await expect(page.locator(`#check-${key}-body`)).not.toHaveClass(/\bshow\b/);   // every box closed
   }
 
@@ -316,4 +316,42 @@ test('the checks page: a quick range runs at once, the boxes open and close, «�
   await expect(page.locator('#checks-table-body')).toHaveClass(/\bshow\b/);
   await page.mouse.move(0, 0);
   await evidence(page, 'a09-checks', { fullPage: true });
+});
+
+test('writers see neither the missing numbers nor others\' protocols in the checks (A11)', async ({ page }) => {
+  // the demo data has missing numbers this year (A02): the administrator's list and page show them
+  await login(page, 'admin');
+  await page.goto('/home/list');
+  await expect(page.locator('#numberGaps')).toBeVisible();
+
+  await page.context().clearCookies();
+  await login(page, 'writer');
+  await page.goto('/home');
+  const thema = `A11 χωρίς φάκελο ${Date.now()}`;
+  await fillProtocol(page, { thema });   // the writer's own protocol: «Χωρίς φάκελο», theirs to correct
+  await saveProtocol(page);
+  const id = page.url().match(/\/home\/(\d+)$/)[1];
+
+  await page.goto('/home/list');
+  await expect(page.locator('h1')).toBeVisible();
+  await expect(page.locator('#numberGaps')).toHaveCount(0);   // no «Κενά στην αρίθμηση» band
+  await expect(page.locator('.gap-row')).toHaveCount(0);
+  await expect(page.locator('#checks-notice')).toContainText(/\d+ ευρήμα/);   // the other checks' line instead
+  await evidence(page, 'a11-writer-list', { clip: { x: 0, y: 0, width: 1280, height: 260 } });
+
+  await page.locator('#checks-notice a.alert-link').click();
+  await expect(page).toHaveURL(/\/checks/);
+  await expect(page.locator('#check-gaps')).toHaveCount(0);
+  await expect(page.locator('#checks-table thead th')).not.toContainText(['Κενά στην αρίθμηση']);
+  await expect(page.locator('#checks-table tr.checks-row[data-gap]')).toHaveCount(0);
+  await expect(page.locator(`#checks-table tr.checks-row[data-id="${id}"]`)).toHaveCount(1);
+  // every protocol in the table is one the writer may change: its form opens with «Αποθήκευση»
+  const ids = await page.locator('#checks-table tr.checks-row[data-id]').evaluateAll((rows) => rows.map((r) => r.dataset.id));
+  const others = ids.filter((x) => x !== id).slice(0, 3);
+  await page.mouse.move(0, 0);
+  await evidence(page, 'a11-writer-checks', { fullPage: true });
+  for (const other of others) {
+    await page.goto(`/home/${other}`);
+    await expect(page.locator('#form-save')).toBeVisible();   // shown only when ProtocolAccess::canSave
+  }
 });

@@ -5,6 +5,7 @@ namespace App\Services\Integrity;
 use App\Models\Protocol;
 use App\Models\User;
 use App\Policies\ProtocolPolicy;
+use App\Services\Protocols\ProtocolAccess;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Gate;
 
@@ -13,9 +14,10 @@ use Illuminate\Support\Facades\Gate;
  * them all over a date range (the last DEFAULT_DAYS days unless the user picks another), the list's head shows how
  * many findings the last DEFAULT_DAYS days have (rules with inList()).
  *
- * Who: administrators, assigners and writers (the users who register protocols and see the gaps notice, A02).
- * A finding about one protocol is shown only to users who may see that protocol (with «Περιορισμός λίστας» a
- * writer sees only their own); a missing number is shown to all of them, as A02's notice does.
+ * Who: administrators, assigners and writers (the users who register protocols).
+ * A11 (owner, 2026-12-03): a writer sees only findings about protocols they may change (as the form decides) and
+ * no missing numbers: they cannot register a protocol with a past number, so the gaps are not theirs to act on (the
+ * list's gaps notice is not shown to them either, seesGaps()). Administrators and assigners see every finding.
  */
 final class Checks
 {
@@ -48,6 +50,18 @@ final class Checks
         return $user !== null && in_array(ProtocolPolicy::role($user), [ProtocolPolicy::ADMIN, ProtocolPolicy::ASSIGNER, ProtocolPolicy::WRITER], true);
     }
 
+    /** A11: missing numbers (the gaps rule here, the list's gaps notice and «ΚΕΝΟ» rows): administrators and assigners */
+    public static function seesGaps(?User $user): bool
+    {
+        return $user !== null && in_array(ProtocolPolicy::role($user), [ProtocolPolicy::ADMIN, ProtocolPolicy::ASSIGNER], true);
+    }
+
+    /** A11: the rules $user is shown: without the gaps rule for those who do not see gaps */
+    private function rulesFor(User $user): array
+    {
+        return array_values(array_filter($this->rules(), fn (Rule $rule) => $rule->key() !== 'gaps' || self::seesGaps($user)));
+    }
+
     /** @return list<Rule> */
     public function rules(): array
     {
@@ -70,7 +84,7 @@ final class Checks
     public function run(User $user, CarbonImmutable $from, CarbonImmutable $to): array
     {
         $out = [];
-        foreach ($this->rules() as $rule) {
+        foreach ($this->rulesFor($user) as $rule) {
             $out[$rule->key()] = ['rule' => $rule, 'findings' => $this->visible($user, $rule->findings($from, $to, $user))];
         }
 
@@ -109,7 +123,7 @@ final class Checks
     {
         [$from, $to] = self::defaultRange($today);
         $n = 0;
-        foreach ($this->rules() as $rule) {
+        foreach ($this->rulesFor($user) as $rule) {
             if ($rule->inList()) {
                 $n += count($this->visible($user, $rule->findings($from, $to, $user)));
             }
@@ -124,12 +138,17 @@ final class Checks
      */
     private function visible(User $user, array $findings): array
     {
-        if (! ProtocolPolicy::isLimited($user)) {
+        // A11: a writer, only the protocols they may change now, as the form decides (the policy, with «Περιορισμός
+        // λίστας», then ProtocolAccess: allowWriterUpdateProtocol and its time limit). Administrators and assigners
+        // see every protocol; readers do not open the checks.
+        if (ProtocolPolicy::role($user) !== ProtocolPolicy::WRITER) {
             return $findings;
         }
         $ids = array_values(array_unique(array_filter(array_map(fn (Finding $f) => $f->protocolId, $findings))));
-        $seen = Protocol::whereIn('id', $ids)->get()->filter(fn ($p) => Gate::forUser($user)->allows('view', $p))->pluck('id')->flip();
+        $mayChange = Protocol::whereIn('id', $ids)->get()
+            ->filter(fn (Protocol $p) => Gate::forUser($user)->allows('update', $p) && ProtocolAccess::for($user, $p)->canSave)
+            ->pluck('id')->flip();
 
-        return array_values(array_filter($findings, fn (Finding $f) => $f->protocolId === null || $seen->has($f->protocolId)));
+        return array_values(array_filter($findings, fn (Finding $f) => $f->protocolId === null || $mayChange->has($f->protocolId)));
     }
 }

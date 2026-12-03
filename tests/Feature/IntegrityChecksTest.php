@@ -143,7 +143,7 @@ class IntegrityChecksTest extends FeatureTestCase
         $this->assertSame(['nofolder' => ['Δεν έχει φάκελο.']], $rows[3]['marks']);
     }
 
-    public function test_a_limited_writer_s_table_has_the_missing_numbers_not_others_protocols(): void
+    public function test_a_limited_writer_s_table_has_neither_the_missing_numbers_nor_others_protocols(): void
     {
         $this->travelTo(Carbon::parse('2026-11-28 10:00'));
         $writer = $this->writer();
@@ -156,7 +156,9 @@ class IntegrityChecksTest extends FeatureTestCase
         $this->setting('limitProtocolAccessList', 1);
         [$from, $to] = [CarbonImmutable::parse('2026-11-01'), CarbonImmutable::parse('2026-11-28')];
 
-        $this->assertSame(['4/2026'], array_column(Checks::byProtocol(app(Checks::class)->run($writer, $from, $to)), 'ref'), 'the gap is shown to all');
+        $this->assertSame([], array_column(Checks::byProtocol(app(Checks::class)->run($writer, $from, $to)), 'ref'), 'A11: no gaps for writers');
+        $this->assertArrayNotHasKey('gaps', app(Checks::class)->run($writer, $from, $to));
+        $this->assertSame(['2/2026', '4/2026'], array_column(Checks::byProtocol(app(Checks::class)->run($this->assigner(), $from, $to)), 'ref'), 'assigners: the gap and others\' protocols');
         $this->assertSame(['2/2026', '4/2026'], array_column(Checks::byProtocol(app(Checks::class)->run($this->admin(), $from, $to)), 'ref'));
     }
 
@@ -579,21 +581,64 @@ class IntegrityChecksTest extends FeatureTestCase
         $this->get('/checks')->assertRedirect();
     }
 
-    public function test_findings_about_protocols_a_limited_user_may_not_see_are_left_out(): void
+    public function test_administrators_and_assigners_see_every_finding(): void
     {
-        $writer = $this->writer();
-        $own = Protocol::factory()->create(['user_id' => $writer->id]);
+        $assigner = $this->assigner();
+        $own = Protocol::factory()->create(['user_id' => $assigner->id]);
         $other = Protocol::factory()->create(['user_id' => $this->writer()->id]);
         FakeRule::$found = [Finding::about($own, 'ένα'), Finding::about($other, 'άλλο'), new Finding('κενό', '5/2026')];
         $checks = new Checks([FakeRule::class]);
         [$from, $to] = Checks::defaultRange();
 
-        $this->assertCount(3, $checks->run($writer, $from, $to)['fake']['findings'], 'without «Περιορισμός λίστας»: all');
-        $this->setting('limitProtocolAccessList', 1);
-        $seen = $checks->run($writer, $from, $to)['fake']['findings'];
-        $this->assertSame(['ένα', 'κενό'], array_map(fn (Finding $f) => $f->message, $seen));
+        $this->setting('limitProtocolAccessList', 1);   // limits writers and readers only
+        $this->assertCount(3, $checks->run($assigner, $from, $to)['fake']['findings']);
         $this->assertCount(3, $checks->run($this->admin(), $from, $to)['fake']['findings']);
+    }
+
+    /** A11 (owner, 2026-12-03): a writer is shown only the protocols they may change, as the form decides */
+    public function test_a_writer_sees_only_findings_about_protocols_they_may_change(): void
+    {
+        $this->travelTo(Carbon::parse('2026-11-28 10:00'));
+        $writer = $this->writer();
+        $own = Protocol::factory()->create(['user_id' => $writer->id]);
+        $other = Protocol::factory()->create(['user_id' => $this->writer()->id]);
+        $noSubject = Protocol::factory()->create(['user_id' => $this->writer()->id, 'thema' => '']);
+        FakeRule::$found = [Finding::about($own, 'ένα'), Finding::about($other, 'άλλο'), Finding::about($noSubject, 'χωρίς θέμα')];
+        $checks = new Checks([FakeRule::class]);
+        [$from, $to] = Checks::defaultRange();
+        $seen = fn () => array_map(fn (Finding $f) => $f->message, $checks->run($writer, $from, $to)['fake']['findings']);
+
+        $this->setting('allowWriterUpdateProtocol', 1);   // own entries (and those without a subject)
+        $this->assertSame(['ένα', 'χωρίς θέμα'], $seen(), 'not another writer\'s protocol, though the list shows it');
         $this->assertSame(2, $checks->listCount($writer));
+        $this->setting('allowWriterUpdateProtocol', 2);
+        $this->assertSame(['ένα', 'άλλο', 'χωρίς θέμα'], $seen());
+        $this->setting('allowWriterUpdateProtocol', 0);
+        $this->assertSame(['χωρίς θέμα'], $seen());
+
+        // the form's time limit: past it, the writer's own protocol is no longer theirs to correct
+        $this->setting('allowWriterUpdateProtocol', 1);
+        $this->setting('allowWriterUpdateProtocolTimeInMinutes', 60);
+        $this->travel(2)->hours();
+        $this->assertSame(['χωρίς θέμα'], $seen());
+        $this->assertCount(3, $checks->run($this->assigner(), $from, $to)['fake']['findings'], 'assigners: all');
+    }
+
+    /** A11: the writer's page has no «Κενά στην αρίθμηση» box nor column, the assigner's has */
+    public function test_the_writer_s_page_has_no_missing_numbers(): void
+    {
+        $this->travelTo(Carbon::parse('2026-11-28 10:00'));
+        $writer = $this->writer();
+        foreach ([1 => '20261103', 2 => '20261120', 4 => '20261105'] as $n => $ymd) {
+            $this->complete(Protocol::factory()->number($n, 2026)->onDate($ymd)->create(['user_id' => $writer->id, 'fakelos' => 'Φ.1']));
+        }
+        $this->setting('allowWriterUpdateProtocol', 2);
+
+        $html = Livewire::actingAs($writer)->test(IntegrityChecks::class)->html();
+        $this->assertStringNotContainsString('Κενά στην αρίθμηση', $html);
+        $this->assertStringNotContainsString('data-gap=', $html);
+        $this->assertStringContainsString('2/2026', $html, 'the writer\'s own date out of order is still there');
+        $this->assertStringContainsString('Κενά στην αρίθμηση', Livewire::actingAs($this->assigner())->test(IntegrityChecks::class)->html());
     }
 
     public function test_the_list_shows_a_line_when_checks_find_something(): void
