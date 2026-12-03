@@ -38,7 +38,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
   (#254, two-step sign-in, off by default); R4r recorded on hold (Word / Excel preview as PDF, later). Summary
   [BATCH-13.md](../reports/BATCH-13.md); Z18 the docs audit at its end. Owner's answers (2026-12-03): office network
   only (question 7), receipts as now (question 8).
-- **Next:** the owner's open steps (154, 155, 158–164); then the rehearsal on port 8090 and the move
+- **Next:** the owner's open steps (154, 155, 158, 160–163; 159 and 164 ok); then the rehearsal on port 8090 and the move
   ([DEPLOYMENT.md](../DEPLOYMENT.md)), when the owner chooses.
 - **Follow-ups**: Z05 and Z06 did the small ones (owner, 2026-11-30); left:
   - the owner's real copy needs `./dev.sh real artisan migrate --force` (its log showed this week's tables missing);
