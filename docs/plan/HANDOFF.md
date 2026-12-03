@@ -47,7 +47,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 ### Recent tasks (all in the [task log](TASK-LOG.md))
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-03 15:28 | Z18 | — | docs audit after Z16, end of Batch 13 ([Z18.md](../reports/Z18.md)) |
+| 2026-12-03 15:28 | Z18 | #252 | docs audit after Z16, end of Batch 13 ([Z18.md](../reports/Z18.md)) |
 | 2026-12-03 15:05 | Z17e | #242 | owner 2026-12-03: protocol form `send(files)` in the attachments card's x-data (batches of ≤ 64 MB and ≤ 20 files per `$wire.uploadMultiple('picked', b)` after `newSelection()`, over `max_kb` refused in the browser, `#upload-too-large`), input `x-on:change` instead of `wire:model`; `lang/el/validation.php` `uploaded` + attributes picked/uploads/logoUpload/bannerUpload/emblemUpload; nginx `client_max_body_size 66m`, `post_max_size=66M`; audit `password_reset_requested` (per account sent, or typed e-mail) and `password_reset_failed`, deduped by `AuditAuthEvents::once()`; e2e Z17e test ([Z17e.md](../reports/Z17e.md)) |
 | 2026-12-03 14:40 | R1x | #250 | `ProtocolForm::sendReceipt()` appends the stored note to `form.paratiriseis` and dispatches `saved-note` (`unsaved.js` adds it to its start values); before, the stale field was saved back over the note ([R1x.md](../reports/R1x.md)) |
 | 2026-12-03 14:22 | A12 | #247 | `/checks`: pills «Όλα» / «Δικά μου» (`IntegrityChecks::$filter`, `#[Url]`); `Checks::run(..., $mine)` keeps findings about `Protocol::ownOrAssigned` protocols and skips the gaps rule; summary «στα δικά σας πρωτόκολλα» ([A12.md](../reports/A12.md)) |

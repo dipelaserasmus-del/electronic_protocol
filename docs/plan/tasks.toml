@@ -298,7 +298,7 @@ tasks = [
   # owner, 2026-12-03: «are password-reset requests logged? what happens if a file exceeds the upload size?» → «yes, do Z17e»
   { id = "Z17e", title = "Files over 64 MB named in Greek and not sent, several files uploaded in batches of at most 64 MB and 20, nginx/PHP 66 MB; reset-link requests and failed resets in Ιστορικό ενεργειών", phase = "Z", batch = 13, size = "S", deps = ["Z17d"], status = "done", pr = 242 },
   # end of Batch 13: the docs-audit skill (owner's workflow, step 7)
-  { id = "Z18", title = "Docs audit after Z16 (Batch 13): BATCH-13 and HANDOFF with all its tasks, OWNER-TODO's next message, manual pages for Z17a/Z17e/R4s/A11, pitfalls, architecture, guides' stamps", phase = "Z", batch = 13, size = "S", deps = ["Z17e", "R4s", "R3n", "A11", "A12", "R1x"], status = "done" },
+  { id = "Z18", title = "Docs audit after Z16 (Batch 13): BATCH-13 and HANDOFF with all its tasks, OWNER-TODO's next message, manual pages for Z17a/Z17e/R4s/A11, pitfalls, architecture, guides' stamps", phase = "Z", batch = 13, size = "S", deps = ["Z17e", "R4s", "R3n", "A11", "A12", "R1x"], status = "done", pr = 252 },
 
   # owner, 2026-12-03: a writer removes a file, the message says «μεταφέρθηκε στον κάδο», but the writer cannot see it there
   # owner, 2026-12-03: writers do not need the gaps notice (they cannot register a past number); first limited to the protocols they may change, then the owner: they see all (and ask an administrator)
