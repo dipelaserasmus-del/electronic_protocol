@@ -316,7 +316,7 @@ tasks = [
 
   # owner, 2026-12-03: «add option 1 for laravel/ui as a task»: the sign-in and password controllers on Laravel's own
   # Auth, RateLimiter and password broker, the package removed; the 2FA (S06) is built on it
-  { id = "S05", title = "Sign-in, passwords and registration without laravel/ui (Laravel's Auth, RateLimiter, password broker); package removed", phase = "Z", batch = 13, size = "S", deps = ["Z17a"], status = "done" },
+  { id = "S05", title = "Sign-in, passwords and registration without laravel/ui (Laravel's Auth, RateLimiter, password broker); package removed", phase = "Z", batch = 13, size = "S", deps = ["Z17a"], status = "done", pr = 253 },
 
   # owner, 2026-12-03: «a 2FA mechanism with 6 digit numerical numbers generated in an app like Authy, disabled by
   # default»; the owner's answers: the administrator requires it per user, a lost phone = the administrator's reset
