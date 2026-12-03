@@ -1,6 +1,6 @@
 # Συνημμένα και αρχεία (attachments and files)
 
-Last update: 2026-12-03 10:54 (R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
+Last update: 2026-12-03 12:14 (R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
 
 Every protocol can carry files (and ΑΔΑ rows without a file). The file is stored **as it came**, under
 `storage/app/arxeio/<folder>/`, and the database row (`attachments`) points to it. The stamp is put on a **copy** when a
@@ -16,7 +16,8 @@ database (not the files).
 
 - Attaching, previewing, downloading, renaming and deleting files: [user manual, attachments](manual/user/attachments.md).
 - The stamp (designer, «Με σφραγίδα» or the originals, its place on one file): [admin manual, stamp](manual/admin/stamp.md).
-- The trash (files and protocols, restore, retention) and *Εκκαθάριση*: [admin manual, trash](manual/admin/trash.md).
+- The trash (files and protocols, restore, retention) and *Εκκαθάριση*: [admin manual, trash](manual/admin/trash.md);
+  what writers see there: [user manual, trash](manual/user/trash.md).
 - Database copies (*Backup*) and copying the attachments off the PC: [admin manual, backups](manual/admin/backups.md);
   the daily routine is also in [DEPLOYMENT.md §8](DEPLOYMENT.md#8-every-day-after-backups-updates).
 - Settings named below (`putStamp`, `trashRetentionDays`, `allowUserChangeKeepSelect`): [SETTINGS.md](SETTINGS.md).
@@ -106,6 +107,12 @@ assignments and the ids of the attachments trashed with it into `trashed_protoco
 of the year in use dated today, a note in *Παρατηρήσεις*; files that cannot come back stay in the trash with
 `deleted_at` = now.
 
+**Who sees the files' trash (R4s).** `Trash::visibleTo()`: administrators every trashed file; writers and assigners
+only the ones with `deleted_by` = themselves (the form's notice «μεταφέρθηκε στον κάδο» links to `/trash?tab=files`);
+readers none. `Trash::maySee()` guards the download, `Trash::mayRestore()` the restore (administrators any; the others
+while they may still edit the protocol: `ProtocolAccess::canSave` and the `update` gate, the rule of deleting it).
+Purge and *Άδειασμα κάδου*: administrators only.
+
 **Daily purge.** No cron in the stack: `PurgeTrashDaily::terminate()` (after the response, signed-in requests only)
 claims today in config `trashLastPurge` with one UPDATE, then runs `ProtocolTrash::purgeExpired()`,
 `Trash::purgeExpired()` and `AuditLog::purgeExpired()`. `trashRetentionDays` empty = 30, 0 = never; files trashed
@@ -155,7 +162,9 @@ attachments are **not** in it: they are copied by hand (DEPLOYMENT.md §8).
   user whose request ran it (`AuditLogTest`).
 - Restoring a protocol: original number if free, else a new one; who may restore: administrators any, writers and
   assigners only their own (`ProtocolTrashTest`).
-- Download and preview follow the protocol's view rule; stamp place: anyone who may view; trash, *Εκκαθάριση*,
+- Trashed files: writers and assigners see, download and restore only those they deleted, restore only while they may
+  edit the protocol, never purge (`TrashTest::test_writers_see_and_restore_the_files_they_deleted`).
+- Download and preview follow the protocol's view rule; stamp place: anyone who may view; purging the trash, *Εκκαθάριση*,
   backups, stamp designer: administrators, checked in `boot()` on every request (`SecurityReviewTest`).
 - A failed or incomplete dump, or a full disk while compressing, reports an error and leaves no file (`BackupTest`).
 

@@ -17,8 +17,9 @@ Nothing is lost at once: the trash keeps everything for a number of days.
 
 Press your name at the top right, then *Κάδος*. The page *Κάδος* opens on the tab *Πρωτόκολλα*.
 
-- Writers and assigners see only the deleted protocols that **they** registered.
-- Administrators see all of them, and also the tab *Συνημμένα* with the removed files.
+- Writers and assigners see, in the tab *Πρωτόκολλα*, only the deleted protocols that **they** registered, and in the
+  tab *Συνημμένα* only the files that **they** removed.
+- Administrators see all of them.
 - Readers do not have the trash.
 
 The blue note at the top says how many days the protocols stay, for example *Μένουν 30 ημέρες και μετά διαγράφονται
@@ -43,8 +44,17 @@ A message at the top offers a link to open the restored protocol.
 
 ## Restore a removed file
 
-Only an administrator can bring back a removed file (tab *Συνημμένα* of the trash). Ask the administrator, and say
-the protocol number and the name of the file.
+When you remove a file, the message *Το «…» μεταφέρθηκε στον κάδο.* has a link *Άνοιγμα κάδου*: it opens the tab
+*Συνημμένα*, where you find the file.
+
+![A writer's trash, tab Συνημμένα](../img/user-trash-files.png)
+
+1. Find the file in the tab *Συνημμένα*. You can open it by clicking its name.
+2. Press *Επαναφορά*. The file goes back to its protocol, and the message has a link to open the protocol.
+
+*Επαναφορά* appears only while you may still edit that protocol. Otherwise, or for a file someone else removed, ask
+the administrator, and say the protocol number and the name of the file. Only an administrator can delete a file for
+good.
 
 ## How long things stay
 

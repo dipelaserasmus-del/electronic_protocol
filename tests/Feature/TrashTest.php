@@ -160,12 +160,14 @@ class TrashTest extends FeatureTestCase
         $this->trash()->trash($gone, null, '99/2025 · Παλιό σβησμένο');
         DB::table('attachments')->where('id', $gone->id)->update(['protocol_id' => 999999]);
 
-        // R4h: writers open the trash, but only its «Πρωτόκολλα» (their own); never the files
-        $this->actingAs($writer)->get('/trash')->assertOk()->assertDontSee('ε.pdf')->assertDontSee('id="trash-tab-files"', false);
-        $this->actingAs($writer)->get('/trash?tab=files')->assertOk()->assertDontSee('ε.pdf');
+        // R4h: writers open the trash; R4s: its files only those they deleted (test below), never another's
+        $other = $this->writer();
+        $this->actingAs($other)->get('/trash')->assertOk()->assertDontSee('ε.pdf')->assertSee('id="trash-tab-files"', false);
+        $this->actingAs($other)->get('/trash?tab=files')->assertOk()->assertDontSee('ε.pdf')->assertDontSee('ζ.pdf');
         $this->actingAs($this->reader())->get('/trash')->assertForbidden();
-        Livewire::actingAs($writer)->test(TrashPage::class)->call('restore', $a->id)->assertForbidden();
-        $this->actingAs($writer)->get("/trash/{$a->id}/download")->assertForbidden();
+        $this->actingAs($this->reader())->get("/trash/{$a->id}/download")->assertForbidden();
+        Livewire::actingAs($other)->test(TrashPage::class)->call('restore', $a->id)->assertForbidden();
+        $this->actingAs($other)->get("/trash/{$a->id}/download")->assertForbidden();
 
         $admin = $this->admin();
         $this->actingAs($admin)->get('/trash')->assertOk()
@@ -185,6 +187,53 @@ class TrashTest extends FeatureTestCase
         $this->trash()->trash(Attachment::find($a->id));
         Livewire::actingAs($admin)->test(TrashPage::class)->call('purgeAll')->assertSee('Ο κάδος είναι άδειος.');
         $this->assertSame(0, Attachment::onlyTrashed()->count());
+    }
+
+    /**
+     * R4s: a writer who deletes an attachment is told «μεταφέρθηκε στον κάδο» and finds it there: the trash's
+     * «Συνημμένα» shows writers and assigners the files they deleted; they download and restore them (while they may
+     * still edit the protocol), never purge. Before R4s that tab was for administrators only.
+     */
+    public function test_writers_see_and_restore_the_files_they_deleted(): void
+    {
+        $writer = $this->writer();
+        $p = Protocol::factory()->number(7)->create(['user_id' => $writer->id, 'thema' => '']);   // open to writers
+        $mine = $this->file($p, 'δικό-μου.pdf');
+        $notMine = $this->file($p, 'άλλου.pdf');
+        $this->trash()->trash($notMine, $this->admin());
+
+        Livewire::actingAs($writer)->test(\App\Livewire\ProtocolForm::class, ['protocol' => $p])
+            ->call('removeAttachment', $mine->id)
+            ->assertDispatched('toast', type: 'success', url: url('/trash?tab=files'), label: 'Άνοιγμα κάδου');
+        $this->assertTrue(Attachment::withTrashed()->find($mine->id)->trashed());
+
+        $this->actingAs($writer)->get('/trash?tab=files')->assertOk()
+            ->assertSee('δικό-μου.pdf')->assertDontSee('άλλου.pdf')->assertSee('Εμφανίζονται μόνο όσα διαγράψατε εσείς.')
+            ->assertSee('data-action="restore-file"', false)
+            ->assertDontSee('data-action="purge-file"', false)->assertDontSee('Άδειασμα κάδου');
+        $this->assertSame('%PDF', $this->actingAs($writer)->get("/trash/{$mine->id}/download")->assertOk()->streamedContent());
+        $this->actingAs($writer)->get("/trash/{$notMine->id}/download")->assertForbidden();
+        Livewire::actingAs($writer)->test(TrashPage::class)->call('purge', $mine->id)->assertForbidden();
+        Livewire::actingAs($writer)->test(TrashPage::class)->call('purgeAll')->assertForbidden();
+        Livewire::actingAs($writer)->test(TrashPage::class)->call('restore', $notMine->id)->assertForbidden();
+        $this->assertSame(2, Attachment::onlyTrashed()->count());
+
+        Livewire::actingAs($writer)->test(TrashPage::class, ['tab' => 'files'])
+            ->call('restore', $mine->id)->assertDispatched('toast', type: 'success', url: url('/home/' . $p->id));
+        $this->assertFalse(Attachment::find($mine->id)->trashed());
+
+        // no longer allowed to edit the protocol: still seen, no longer restored
+        app(ProtocolWriter::class)->removeAttachment($writer, Attachment::find($mine->id));
+        $p->forceFill(['thema' => 'Κλειστό θέμα'])->saveQuietly();
+        $this->setting('allowWriterUpdateProtocol', 0);
+        $this->actingAs($writer)->get('/trash?tab=files')->assertOk()
+            ->assertSee('δικό-μου.pdf')->assertDontSee('data-action="restore-file"', false);
+        Livewire::actingAs($writer)->test(TrashPage::class)->call('restore', $mine->id)->assertForbidden();
+        $this->assertTrue(Attachment::withTrashed()->find($mine->id)->trashed());
+
+        // an assigner likewise sees only their own; administrators see all
+        $this->actingAs($this->assigner())->get('/trash?tab=files')->assertOk()->assertDontSee('δικό-μου.pdf');
+        $this->actingAs($this->admin())->get('/trash?tab=files')->assertOk()->assertSee('δικό-μου.pdf')->assertSee('άλλου.pdf');
     }
 
     public function test_retention_setting_is_validated(): void

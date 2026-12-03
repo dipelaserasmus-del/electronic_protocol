@@ -314,7 +314,9 @@ class ProtocolForm extends Component
         $attachment = Attachment::where('protocol_id', $this->protocolId)->findOrFail($attachmentId);
         try {
             $writer->removeAttachment(Auth::user(), $attachment);
-            $this->dispatch('toast', message: "Το «{$attachment->name}» μεταφέρθηκε στον κάδο.", type: 'success');
+            // R4s: the notice opens the trash's files, where the one who deleted it finds it
+            $this->dispatch('toast', message: "Το «{$attachment->name}» μεταφέρθηκε στον κάδο.", type: 'success',
+                url: url('/trash?tab=files'), label: 'Άνοιγμα κάδου');
         } catch (AuthorizationException $e) {
             $this->dispatch('toast', message: $e->getMessage(), type: 'error');
         }

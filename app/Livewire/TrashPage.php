@@ -14,7 +14,9 @@ use Livewire\WithPagination;
  * R4b: "Κάδος" (administrators): the attachments moved to the trash, with the protocol they belonged to, who deleted
  * them and when, and when they will be deleted for good. Restore (to a protocol that still exists) or delete now.
  * R4h: a tab «Πρωτόκολλα» with the deleted protocols (App\Services\Protocols\ProtocolTrash). Συγγραφέας and
- * Αναθέτων open the trash too, but see only that tab and only the protocols they registered (they may restore them).
+ * Αναθέτων open the trash too, and see only the protocols they registered (they may restore them).
+ * R4s: and in «Συνημμένα» the files they deleted themselves (Trash::visibleTo()); they restore them while they may still
+ * edit the protocol (Trash::mayRestore()). Deleting for good stays with administrators.
  */
 class TrashPage extends Component
 {
@@ -23,7 +25,7 @@ class TrashPage extends Component
 
     protected string $paginationTheme = 'bootstrap';
 
-    /** R4h: 'protocols' or 'files' (administrators only) */
+    /** R4h: 'protocols' or 'files' (R4s: for everyone who opens the trash, each sees their own files) */
     #[\Livewire\Attributes\Url]
     public string $tab = '';
 
@@ -34,7 +36,7 @@ class TrashPage extends Component
     public function mount(): void
     {
         abort_unless(ProtocolTrash::mayOpen(auth()->user()), 403);
-        if (! $this->admin() || ! in_array($this->tab, ['protocols', 'files'], true)) {
+        if (! in_array($this->tab, ['protocols', 'files'], true)) {
             $this->tab = $this->admin() && $this->tab === '' ? 'files' : 'protocols';
         }
     }
@@ -46,7 +48,7 @@ class TrashPage extends Component
 
     public function show(string $tab): void
     {
-        $this->tab = $this->admin() && $tab === 'files' ? 'files' : 'protocols';
+        $this->tab = $tab === 'files' ? 'files' : 'protocols';
         $this->resetPage();
     }
 
@@ -89,8 +91,8 @@ class TrashPage extends Component
 
     public function restore(int $id, Trash $trash): void
     {
-        abort_unless(auth()->user()?->role?->role === 'Διαχειριστής', 403);
         $a = Attachment::onlyTrashed()->findOrFail($id);
+        abort_unless(Trash::mayRestore(auth()->user(), $a), 403);   // R4s: writers their own, while they may edit it
         if (! $trash->restore($a)) {
             $this->dispatch('toast', message: 'Το πρωτόκολλο δεν υπάρχει πια: δεν γίνεται επαναφορά.', type: 'error');
             return;
@@ -126,9 +128,10 @@ class TrashPage extends Component
     public function render(Trash $trash, ProtocolTrash $protocols)
     {
         $user = auth()->user();
-        if (! $this->admin()) {
+        if ($this->tab !== 'files') {
             $this->tab = 'protocols';   // review of R4h: on every request (the property can be set from the browser)
         }
+        $files = fn () => Trash::visibleTo($user);   // R4s: what each user sees of the files, on every request
         $visible = ProtocolTrash::visibleTo($user);
         if (($q = trim($this->search)) !== '') {
             $visible->where(fn ($w) => ctype_digit($q) ? $w->where('protocolnum', (int) $q) : $w->where('thema', 'like', \App\Services\Search\ProtocolSearch::like($q)));
@@ -137,7 +140,7 @@ class TrashPage extends Component
             return view('livewire.trash-page', [
                 'protocols' => $this->pageOf($visible->orderByDesc('deleted_at')->orderByDesc('id'), 50),
                 'protocolTotal' => ProtocolTrash::visibleTo($user)->count(),
-                'fileTotal' => $this->admin() ? Attachment::onlyTrashed()->count() : 0,
+                'fileTotal' => $files()->count(),
                 'days' => $trash->retentionDays(),
                 'protocolTrash' => $protocols,
                 'names' => User::pluck('name', 'id'),
@@ -146,11 +149,11 @@ class TrashPage extends Component
         }
         return view('livewire.trash-page', [
             'protocolTotal' => ProtocolTrash::visibleTo($user)->count(),
-            'fileTotal' => Attachment::onlyTrashed()->count(),
-            'isAdmin' => true,
-            'items' => $this->pageOf(Attachment::onlyTrashed()->with('protocol')->orderByDesc('deleted_at')->orderByDesc('id'), 50),
-            'total' => Attachment::onlyTrashed()->count(),
-            'totalSize' => (int) Attachment::onlyTrashed()->sum('size'),
+            'fileTotal' => $files()->count(),
+            'isAdmin' => $this->admin(),
+            'items' => $this->pageOf($files()->with('protocol')->orderByDesc('deleted_at')->orderByDesc('id'), 50),
+            'total' => $files()->count(),
+            'totalSize' => (int) $files()->sum('size'),
             'days' => $trash->retentionDays(),
             'trash' => $trash,
             'names' => User::pluck('name', 'id'),
