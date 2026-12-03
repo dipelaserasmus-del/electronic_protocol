@@ -84,7 +84,7 @@ and the first number of the last *N* months, and runs to the year's last number.
 
 ### Έλεγχος κενών αριθμών και ασυνεχειών για το τελευταίο διάστημα — `gapCheckMonths` + `gapCheckUnit`
 - **Values:** a number and, beside it, its unit (`gapCheckUnit`: ημέρες / εβδομάδες / μήνες, stored `days` / `weeks` /
-  `months`); at most 730 days, 104 weeks or 24 months. Empty number = 6; no unit saved = months (what the setting
+  `months`); at most 730 days, 104 weeks or 24 months. Empty number = 6 months, whatever the unit; no unit saved = months (what the setting
   meant before A13, owner 2026-12-03). The number keeps the old key, which the old version reads as months: the way
   back (`legacy:export`) writes a period in days or weeks as whole months, rounded up.
 - **Does (A13):** the period of every check, ending today: the missing numbers below, the list's *Έλεγχοι: N ευρήματα

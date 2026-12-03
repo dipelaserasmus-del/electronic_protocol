@@ -34,8 +34,11 @@ final class CheckPeriod
         $unit = (string) Config::getConfigValueOf('gapCheckUnit');
         $unit = isset(self::UNITS[$unit]) ? $unit : self::DEFAULT_UNIT;
         $amount = (int) Config::getConfigValueOf('gapCheckMonths');
+        if ($amount <= 0) {
+            return new self(self::DEFAULT_AMOUNT, self::DEFAULT_UNIT);   // review of A13: empty = 6 months, whatever the unit
+        }
 
-        return new self($amount > 0 ? min($amount, self::MAX[$unit]) : self::DEFAULT_AMOUNT, $unit);
+        return new self(min($amount, self::MAX[$unit]), $unit);
     }
 
     /** The first day of the period that ends $today */

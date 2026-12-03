@@ -49,6 +49,10 @@ class CheckPeriodTest extends FeatureTestCase
         $this->assertEquals(new CheckPeriod(3, 'weeks'), CheckPeriod::current());
         $this->setting('gapCheckUnit', 'years');
         $this->assertEquals(new CheckPeriod(3, 'months'), CheckPeriod::current(), 'an unknown unit: months');
+        $this->setting('gapCheckMonths', '');
+        $this->setting('gapCheckUnit', 'days');
+        $this->assertEquals(new CheckPeriod(6, 'months'), CheckPeriod::current(), 'review of A13: an empty number is 6 months, not 6 days');
+        $this->setting('gapCheckUnit', 'months');
         $this->setting('gapCheckMonths', 99);
         $this->assertEquals(new CheckPeriod(24, 'months'), CheckPeriod::current(), 'at most about two years');
     }
