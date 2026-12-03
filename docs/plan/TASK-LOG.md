@@ -1,6 +1,6 @@
 # Task log and the history of the state
 
-Last update: 2026-12-03 13:53 (R7a; A11; R3n; R4s; R4r; Z17d; Batch 13 summary; Z17c; Z17b; Z17a; M2 milestone; Z16; HD01 step 152 ok; R1w; R3m step 149 ok; R6o step 151 ok; HD01; R6o; R1v; R3m; R6n; R1u; Z15; R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
+Last update: 2026-12-03 13:53 (R7a; R3n step 156 ok; A11; R3n; R4s; R4r; Z17d; Batch 13 summary; Z17c; Z17b; Z17a; M2 milestone; Z16; HD01 step 152 ok; R1w; R3m step 149 ok; R6o step 151 ok; HD01; R6o; R1v; R3m; R6n; R1u; Z15; R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
 
 What was done, newest first: the task log (one row per merged PR), then the notes on the state written after each task
 and batch, as they were at the time. For the current state read [HANDOFF.md](HANDOFF.md); for the «why» of a task
@@ -10,6 +10,7 @@ its report `docs/reports/<ID>.md`.
 | Date | Task | PR | Notes |
 |---|---|---|---|
 | 2026-12-03 13:53 | R7a | #248 | the receipt e-mail as the printable receipt: `ReceiptMail::build()` + `emails/receipt.blade.php` (one view; `receiptProtocol` / `receiptEmail` removed), `in_paraliptis` under *Ο/Η παραλαβών/ούσα*, the stamp (`StampTemplate` at 300 dpi) as inline `cid:stamp.png` when `stampIsSetUp()` (saved template or `putStamp`), else the empty box; `OutgoingMail::sendHtml(..., $inline)`; `ReceiptMailTest`, e2e `receipt-email.spec.js`, manual picture `user-receipt-email` |
+| 2026-12-03 13:42 | R3n step 156 | #246 | OWNER-TODO: step 156 ticked (owner: ok) |
 | 2026-12-03 13:16 | A11 | #244 | writers no longer see the gaps: `Checks::seesGaps()` (admin, assigner) gates `NumberGaps::find()` in the list and the gaps rule on `/checks` (`rulesFor()`; the view's table only the `TABLE` keys present); the other findings unchanged for writers (`view`, owner: they see protocols they may not change and ask an administrator) ([A11.md](../reports/A11.md)) |
 | 2026-12-03 12:56 | R3n | #245 | advanced search `/find` (`livewire/search-page.blade.php`): title «Σύνθετη αναζήτηση πρωτοκόλλων», the *Λίστα* / *Νέο* `x-pill-actions` removed (the top bar has both), ⚙ kept; `SearchTest`, e2e `search.spec.js` (R3n); manual `user/search.md` + `user-search.png` ([R3n.md](../reports/R3n.md)) |
 | 2026-12-03 12:16 | R4s | #243 | the trash's *Συνημμένα* for writers and assigners, only the files they removed (`Trash::visibleTo()` by `deleted_by`); `Trash::maySee()` guards `/trash/{id}/download`, `Trash::mayRestore()` the restore (admin any; others while `ProtocolAccess::canSave` + `update` gate); purge stays admin; the form's toast links `/trash?tab=files` ([R4s.md](../reports/R4s.md)) |
