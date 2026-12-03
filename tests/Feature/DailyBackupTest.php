@@ -176,6 +176,29 @@ class DailyBackupTest extends FeatureTestCase
         $this->assertStringContainsString('3-λάθος.pdf (αφαιρέθηκε, στον κάδο)', $rows[0]['Συνημμένα (στο αρχείο zip)']);
     }
 
+    /** review of R6p: a file removed on day 1, its protocol deleted on day 2, both days caught up later: in day 1's */
+    public function test_a_removed_file_is_kept_when_its_protocol_goes_on_a_later_missed_day(): void
+    {
+        $writer = $this->writer();
+        $this->setting('dailyBackupSince', '2026-12-01 08:00:00');
+        $this->assertCount(2, $this->runAt('2026-12-02 20:00'), 'good ones up to the evening before (1st and 2nd)');
+        $this->travelTo(CarbonImmutable::parse(self::DAY.' 10:00'));
+        $p = $this->protocol(['protocolnum' => 5, 'etos' => 2026, 'thema' => 'Θα φύγει αύριο']);
+        $a = $this->attach($p, 'πρώτη μέρα.pdf', 'ΤΗΣ ΠΡΩΤΗΣ ΜΕΡΑΣ');
+        app(\App\Services\Attachments\Trash::class)->trash($a, $writer);
+        $this->travelTo(CarbonImmutable::parse('2026-12-04 10:00'));
+        app(ProtocolTrash::class)->trash($writer, $p);
+
+        $runs = $this->runAt('2026-12-05 08:00');   // the server was off on both evenings
+
+        $this->assertSame(['2026-12-03', '2026-12-04'], array_map(fn ($r) => $r->day->format('Y-m-d'), $runs));
+        ['zip' => $zip, 'rows' => $rows] = $this->open($runs[0]);
+        $this->assertSame('ΤΗΣ ΠΡΩΤΗΣ ΜΕΡΑΣ', $zip->getFromName('synimmena/2026/5/5-πρώτη μέρα.pdf'));
+        $this->assertSame([['Αφαιρέθηκαν συνημμένα (στον κάδο)', '5', 'Θα φύγει αύριο']],
+            array_map(fn ($r) => [$r['Κατάσταση'], $r['Αρ. πρωτοκόλλου'], $r['Θέμα']], $rows));
+        $this->assertSame(1, $runs[0]->attachments);
+    }
+
     /** review of R6p: the daily backup's database copy runs MYSQLDUMP_PATH, as «Νέο αντίγραφο» does */
     public function test_the_database_copy_uses_mysqldump_path(): void
     {
@@ -421,6 +444,26 @@ class DailyBackupTest extends FeatureTestCase
         $this->assertNull($first->fresh()->archive, 'older than 2 days');
         $this->assertFileDoesNotExist($first->directory.'/'.$first->archive);
         $this->assertSame(4, DailyBackup::count(), 'the rows stay, as the days\' record');
+    }
+
+    /** review of R6p: a folder that is not there when old archives are removed keeps them listed, for later */
+    public function test_old_archives_on_an_unplugged_disk_stay_listed(): void
+    {
+        $this->setting('dailyBackupKeepDays', '1');
+        $dir = sys_get_temp_dir().'/r6p-usb-'.bin2hex(random_bytes(3));
+        $this->setting('dailyBackupDir', $dir);
+        [$first] = $this->runAt(self::DAY.' 20:00');
+        rename($dir, $dir.'-away');   // unplugged
+        $this->setting('dailyBackupDir', '');
+        $this->runAt('2026-12-04 20:00');
+        $this->runAt('2026-12-05 20:00');
+        $this->assertSame('imerisio-2026-12-03_2000.zip', $first->fresh()->archive, 'kept while the disk is away');
+
+        rename($dir.'-away', $dir);   // back
+        $this->runAt('2026-12-06 20:00');
+        $this->assertNull($first->fresh()->archive);
+        $this->assertFileDoesNotExist($dir.'/imerisio-2026-12-03_2000.zip');
+        @rmdir($dir);
     }
 
     public function test_a_backup_not_made_shows_a_warning(): void

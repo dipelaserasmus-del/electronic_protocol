@@ -273,8 +273,14 @@ final class DailyBackups
         $removed = 0;
         DailyBackup::whereNotNull('archive')->where('day', '<', $now->startOfDay()->subDays($days))->get()
             ->each(function (DailyBackup $run) use (&$removed) {
-                if ($path = $run->archivePath()) {
-                    @unlink($path);
+                // review of R6p: a folder that is not there now (disk unplugged) or a file that cannot be deleted keeps
+                // its row's name: tried again after the next backup, still downloadable meanwhile
+                if (! is_dir((string) $run->directory)) {
+                    return;
+                }
+                $path = $run->archivePath();
+                if ($path !== null && ! @unlink($path)) {
+                    return;
                 }
                 $run->update(['archive' => null]);
                 $removed++;

@@ -136,6 +136,14 @@ Screenshots (`docs/reports/img/R6p/`):
 - Fifth review (confirmed): a file removed on its own **and then its protocol deleted** before the backup was still in
   no archive (the protocol's snapshot lists only the files trashed with it). Files of a deleted protocol removed in the
   period are copied too (`test_a_file_removed_on_its_own_before_the_backup_is_kept`, second half).
+- Sixth review (both confirmed, each with a test that fails without the fix):
+  - **A file removed on one missed day, its protocol deleted on the next, both caught up later**: in no archive. Now
+    every file removed in the period that no protocol row took gets a row of its own («Αφαιρέθηκαν συνημμένα (στον
+    κάδο)», its protocol's number and subject) and is copied
+    (`test_a_removed_file_is_kept_when_its_protocol_goes_on_a_later_missed_day`).
+  - **Old archives on an unplugged disk were forgotten**: removing old archives while the chosen disk was away cleared
+    their names for good. Now a row keeps its name until its file is really deleted (folder there, delete succeeded)
+    and it is tried again after the next backup (`test_old_archives_on_an_unplugged_disk_stay_listed`).
 - CI on PHP 8.4 failed once in A13's `CheckPeriodTest` (not this task's code): the job crossed midnight, Greek time,
   during the test, so the page's «today» was a day after the test's. The test now stops the clock at noon.
 

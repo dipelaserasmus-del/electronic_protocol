@@ -102,6 +102,7 @@ final class DailyArchive
         $partial = rtrim($dir, '/').'/.'.$name.'.partial';
         $csv = tempnam(storage_path('app'), 'dailycsv');
         $this->used = [];
+        $this->added = [];
         $dump = null;
         $zip = new ZipArchive;
         try {
@@ -153,6 +154,21 @@ final class DailyArchive
                 $row[array_search(':user', array_values(self::COLUMNS), true)] = (string) ($names[$t->user_id] ?? '');
                 fputcsv($out, array_map(AuditHistory::csvText(...), $row), ';', '"', '');
             }
+            // review of R6p: files removed in the period that no row above took: their protocol was deleted after the
+            // period (a catch-up of several days), so it is in no period's list; a row of their own
+            $left = Attachment::onlyTrashed()->where('deleted_at', '>', $start)->where('deleted_at', '<=', $to)
+                ->whereNotIn('id', array_keys($this->added))->orderBy('id')->get()->groupBy('protocol_id');
+            foreach ($left as $protocolId => $group) {
+                $owner = Protocol::find($protocolId) ?? TrashedProtocol::where('protocol_id', $protocolId)->orderByDesc('id')->first();
+                $files = $this->addFiles($zip, $group, (int) ($owner->etos ?? 0), (int) ($owner->protocolnum ?? 0), $stats, $entries);
+                $row = array_fill_keys(array_keys(self::COLUMNS), '');
+                $row['Κατάσταση'] = 'Αφαιρέθηκαν συνημμένα (στον κάδο)';
+                $row['Αρ. πρωτοκόλλου'] = (string) ($owner->protocolnum ?? '');
+                $row['Έτος'] = (string) ($owner->etos ?? '');
+                $row['Θέμα'] = (string) ($owner->thema ?? '');
+                $row['Συνημμένα (στο αρχείο zip)'] = implode("\n", $files);
+                fputcsv($out, array_map(AuditHistory::csvText(...), array_values($row)), ';', '"', '');
+            }
             fclose($out);
             $zip->addFile($csv, 'protokolla-'.$day->format('Y-m-d').'.csv');
             $entries++;
@@ -200,6 +216,7 @@ final class DailyArchive
     {
         $files = [];
         foreach ($attachments as $a) {
+            $this->added[$a->id] = true;
             $stored = $a->savedPath ? $a->storedFilePath() : null;
             if ($a->savedPath && $stored === null) {
                 $stats['missing_files']++;
@@ -226,6 +243,9 @@ final class DailyArchive
 
     /** @var array<string, true> the entries of the archive being written */
     private array $used = [];
+
+    /** @var array<int, true> the attachments already taken into the archive being written */
+    private array $added = [];
 
     /**
      * Review of R6p: an entry name not used yet in this archive («name (2).ext» …): two files can share one (a deleted

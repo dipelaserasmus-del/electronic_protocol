@@ -64,7 +64,8 @@ or trashed in it; deleted ones from `trashed_protocols.deleted_at` (their snapsh
 in the window, else *Αλλαγή*.
 
 Files removed on their own in the period (`attachments.deleted_at` in the window, still in the trash) are copied too,
-marked «(αφαιρέθηκε, στον κάδο)» in the CSV (review of R6p).
+marked «(αφαιρέθηκε, στον κάδο)» in the CSV; any removed in the period that no protocol row took (its protocol deleted
+after the period) get a row of their own, «Αφαιρέθηκαν συνημμένα (στον κάδο)» (review of R6p).
 
 **The archive.** `imerisio-<Y-m-d>_<Hi>.zip` (`-2`, `-3` for a second one of the same minute), written as
 `.<name>.partial` and renamed only after `close()` succeeded and the file reopens with `ZipArchive::CHECKCONS` holding
@@ -93,7 +94,7 @@ failed, misses files or fell back and nobody clicked «Το είδα» (`alert_s
 
 **Retention.** After each scheduled run, archives of days older than `dailyBackupKeepDays` (empty 90, 0 = for ever)
 are deleted wherever they were written (by the row's own path, never a folder scan); the row stays with
-`archive = null`.
+`archive = null`. A folder not there (disk unplugged) or a failed delete keeps the name, tried again next time.
 
 ### The rules the code keeps (tests check them)
 
