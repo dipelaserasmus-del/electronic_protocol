@@ -298,7 +298,7 @@ tasks = [
 
   # owner, 2026-12-03: a writer removes a file, the message says «μεταφέρθηκε στον κάδο», but the writer cannot see it there
   # owner, 2026-12-03: writers do not need the gaps notice (they cannot register a past number); on Έλεγχοι only the protocols they may change
-  { id = "A11", title = "Writers: no missing numbers (list band, ΚΕΝΟ rows, the checks); on Έλεγχοι only the protocols they may change", phase = "Z", batch = 13, size = "S", deps = ["A10"], status = "done" },
+  { id = "A11", title = "Writers: no missing numbers (list band, ΚΕΝΟ rows, the checks); on Έλεγχοι only the protocols they may change", phase = "Z", batch = 13, size = "S", deps = ["A10"], status = "done", pr = 244 },
   { id = "R4s", title = "Trash: writers and assigners see, download and restore the files they removed (restore while they may edit the protocol); the message links to the trash", phase = "R", batch = 13, size = "S", deps = ["R4h"], status = "done", pr = 243 },
 
   # ---------------- Later: not in the current development cycle ----------------
