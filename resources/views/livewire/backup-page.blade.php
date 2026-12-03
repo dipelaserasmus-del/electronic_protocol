@@ -4,7 +4,7 @@
 <div class="backup-page">
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
         <h1 class="h4 mb-0 me-auto">Αντίγραφα ασφαλείας</h1>
-        <x-page-preferences />   {{-- R3l: the page's own choices (⚙) --}}
+        <x-page-preferences backups />   {{-- R3l: the page's own choices (⚙); R6p: the backup e-mails to me --}}
     </div>
 
     {{-- R6p: the daily backups --}}

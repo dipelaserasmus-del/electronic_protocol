@@ -93,3 +93,28 @@ test('daily backup: settings section, a backup now with the day\'s protocol and 
     await setSetting(page, 'dailyBackup', previous);
   }
 });
+
+// owner, 2026-12-03: each administrator turns the daily backup's e-mails off for themselves, under ⚙ of the page (on by default)
+test('daily backup: an administrator turns the e-mails off for themselves (R6p)', async ({ page }) => {
+  await login(page, 'admin');
+  await page.goto('/backups');
+  await page.locator('#page-prefs').click();
+  const on = page.locator('[data-preference="backupMail"][data-value="on"]');
+  const off = page.locator('[data-preference="backupMail"][data-value="off"]');
+  await expect(on).toHaveAttribute('aria-pressed', 'true');
+  try {
+    const saved = page.waitForResponse((r) => r.url().endsWith('/preferences') && r.request().method() === 'POST');
+    await off.click();
+    expect((await saved).status()).toBe(200);
+    await expect(off).toHaveAttribute('aria-pressed', 'true');
+    await evidence(page, 'r6p-mail-preference');
+    await page.reload();
+    await page.locator('#page-prefs').click();
+    await expect(off).toHaveAttribute('aria-pressed', 'true');
+  } finally {
+    const back = page.waitForResponse((r) => r.url().endsWith('/preferences') && r.request().method() === 'POST');
+    await on.click();
+    await back;
+  }
+  await expect(on).toHaveAttribute('aria-pressed', 'true');
+});

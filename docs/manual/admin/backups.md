@@ -67,6 +67,11 @@ Click *Λήψη* to download an archive, *Διαγραφή* to delete it. Archiv
 - After every daily backup each active administrator gets an **e-mail** with the day, the result and the numbers of the
   list. When something failed, the subject starts with *ΣΦΑΛΜΑ*. In the settings you can choose e-mails *Μόνο για
   σφάλματα*. The e-mail goes to the address of each administrator in [Users](users.md).
+- **Your own choice:** an administrator who does not want these e-mails clicks **⚙** on this page →
+  *E-mail για τα αντίγραφα ασφαλείας* → *Όχι*. It is on for every administrator until they turn it off, and it
+  changes nothing for the others. You still see a failure as a message in the application.
+- The system operator can get the same e-mails without an account in the application (`BACKUP_NOTIFY_EMAILS`, see
+  [Configuration](../sysops/configuration.md)).
 - When a backup **failed**, administrators also see a red message at the top of every page, until someone clicks
   *Το είδα* or a later backup succeeds.
 - A yellow message *Δεν έγινε το αντίγραφο ασφαλείας …* means that no backup was made at all two hours after its time:

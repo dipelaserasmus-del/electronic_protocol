@@ -34,7 +34,7 @@ Everything (database, files, `.env`) from the command line is `./ops.sh backup` 
 | When a backup is due, the runs, retries, retention, the banner | `app/Services/Backups/DailyBackups.php` |
 | The archive (which protocols, the CSV, the files, the database, the check) | `app/Services/Backups/DailyArchive.php` |
 | The folder: default, the administrator's, its checks | `app/Services/Backups/BackupDestination.php` |
-| The e-mail to the administrators | `app/Services/Backups/BackupNotifier.php`, `resources/views/emails/daily-backup.blade.php` |
+| The e-mail to the administrators | `app/Services/Backups/BackupNotifier.php`, `resources/views/emails/daily-backup.blade.php`; each administrator's choice: `UserPreferences` `backupMail`, ⚙ (`components/page-preferences.blade.php`); the system operator: `BACKUP_NOTIFY_EMAILS` (`config/backups.php`) |
 | One row per run | `app/Models/DailyBackup.php`, table `daily_backups` (migration `2026_12_03_000002`) |
 | Command | `backups:daily [--now]` (`app/Console/Commands/DailyBackupCommand.php`); scheduled every minute in `routes/console.php` |
 | The scheduler | service `scheduler` in `docker-compose.yml` (same image, `user: www-data`, `php artisan schedule:work`); `ep-dev-scheduler` / `ep-real-scheduler` in the dev / real overrides |
@@ -77,7 +77,10 @@ default folder (`fell_back`, the reason in `error`) and the administrators are t
 `OFFSITE_BACKUP_DIR` (`.env`) mounted at `/mnt/offsite` in `app` and `scheduler`.
 
 **Telling the administrators.** `BackupNotifier::send()`: one e-mail per run of the scheduler (a catch-up of several
-days is one e-mail) to every active administrator, by the `intra-mail` mailer; «ΣΦΑΛΜΑ» in the subject when a run failed
+days is one e-mail) to every active administrator whose preference `backupMail` (`UserPreferences`, under ⚙ of
+`/backups` only for administrators: `<x-page-preferences backups />`) is not `off` (owner, 2026-12-03: on by default),
+plus the addresses of `BACKUP_NOTIFY_EMAILS` (`config/backups.php`; the system operator, no account), once each, by the
+`intra-mail` mailer; «ΣΦΑΛΜΑ» in the subject when a run failed
 or fell back; `dailyBackupNotify = errors` skips the good ones. `DailyBackups::alert()` (the banner): the last run
 failed or fell back and nobody clicked «Το είδα» (`alert_seen_at`), else a warning when no run exists for a time
 `OVERDUE_MINUTES` (120) past and after `dailyBackupSince` (the scheduler is not running).
@@ -88,6 +91,8 @@ are deleted wherever they were written (by the row's own path, never a folder sc
 
 ### The rules the code keeps (tests check them)
 
+- The e-mails: administrators who turned them off and wrong `BACKUP_NOTIFY_EMAILS` addresses are left out, an address
+  once (`…each_administrator_chooses_and_the_system_operator_is_added_by_env`).
 - Off by default; nothing runs while off (`DailyBackupTest::test_off_by_default_nothing_runs`).
 - Every registered, changed or deleted protocol of the window is in the archive with every field and all its files;
   untouched ones are not; formulas stay text (`…every_field_and_their_files`).

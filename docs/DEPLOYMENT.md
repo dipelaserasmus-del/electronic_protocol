@@ -203,7 +203,8 @@ power cut the application comes back once Windows has signed in.
 
 - **The daily backup** (R6p): choose a folder outside the PC (external disk, NAS, cloud-sync folder), put it in `.env`
   as `OFFSITE_BACKUP_DIR=/mnt/<drive>/protocol-backups`, `docker compose up -d`; then the administrator turns on
-  *Ρυθμίσεις → Αντίγραφα ασφαλείας* with the folder `/mnt/offsite`, and gets an e-mail after each backup
+  *Ρυθμίσεις → Αντίγραφα ασφαλείας* with the folder `/mnt/offsite`, and gets an e-mail after each backup (the system
+  operator too, with `BACKUP_NOTIFY_EMAILS=<address>` in `.env`)
   ([backups-and-restore.md](manual/sysops/backups-and-restore.md#the-daily-backup-in-the-application)).
 - **Backups:** `./ops.sh backup /mnt/e` (database, files and `.env` in one checked folder, here straight onto the
   external disk E:), weekly for example; *Διαχείριση → Αντίγραφα ασφαλείας → Νέο αντίγραφο* before changes (the

@@ -51,7 +51,8 @@ signed-in request of the day.
   good backup. If the chosen folder is unavailable, the archive is written to the application's folder and the
   administrators are told.
 - **Notification:** one e-mail per run to every active administrator, with the figures of the list; «ΣΦΑΛΜΑ» in the
-  subject on an error. On an error, a red message on every page for the administrators until *Το είδα* or a later
+  subject on an error. Owner's follow-up (2026-12-03): each administrator turns these e-mails off for themselves under
+  **⚙** of *Αντίγραφα ασφαλείας* (*E-mail για τα αντίγραφα ασφαλείας* → *Όχι*); on for every administrator until then. On an error, a red message on every page for the administrators until *Το είδα* or a later
   good backup. A yellow message if no backup was made two hours after its time (the scheduler is not running).
 
 **For the system operator**
@@ -59,6 +60,8 @@ signed-in request of the day.
 - A fourth container, **`scheduler`** (the same image, as `www-data`, `php artisan schedule:work`), starts with
   `docker compose up -d`. It also runs the nightly clean-ups now; the first-request clean-up stays as a second way in.
   During `ops.sh restore` / `export-old` the application is in maintenance mode, and the scheduler does nothing then.
+- **`BACKUP_NOTIFY_EMAILS`** in `.env` (owner's follow-up): the system operator's address gets the same e-mails
+  without an account in the application.
 - **`OFFSITE_BACKUP_DIR`** in `.env`: a folder outside the PC (e.g. `/mnt/d/protocol-backups`), seen by the
   application as `/mnt/offsite`. `backups:daily --now` makes one by hand.
 
@@ -77,7 +80,8 @@ install, commands, troubleshooting (*The daily backup was not made, or failed*),
 
 ## How it was verified
 
-- **PHPUnit** `tests/Feature/DailyBackupTest.php` (18 tests, with time travel): off by default; the first backup is the
+- **PHPUnit** `tests/Feature/DailyBackupTest.php` (19 tests, with time travel): each administrator's choice and
+  `BACKUP_NOTIFY_EMAILS` (the one who turned it off gets nothing, an address once, a wrong address left out); off by default; the first backup is the
   first time after it is turned on; nothing before the time; the archive holds the new, the changed (also old protocols
   changed today) and the deleted, every field, every file, not the untouched ones, formulas kept as text; the e-mail to
   active administrators only, «Μόνο για σφάλματα»; later changes go to the next day; two missed days made when the
@@ -89,7 +93,7 @@ install, commands, troubleshooting (*The daily backup was not made, or failed*),
   `ModernLayoutTest`, `RouteAccessTest` (snapshot: the two new routes are `admin`). Full suite green.
 - **Browser** `e2e/tests/daily-backup.spec.js`: the menu's new name; the settings section, a Windows path refused;
   turned on; a protocol with a file; *Αντίγραφο τώρα*; the row; the zip downloaded (CSV and file inside); a path in
-  the address refused; the e-mail read back from Mailpit; delete. Also `backup.spec.js`, `settings.spec.js`,
+  the address refused; the e-mail read back from Mailpit; delete. A second test: ⚙ → *Όχι*, kept after a reload. Also `backup.spec.js`, `settings.spec.js`,
   `settings-pages.spec.js`, `page-preferences.spec.js`, `security-headers.spec.js`, `modern-layout.spec.js` (R3g).
 - **In the dev stack**: the `scheduler` container (as `www-data`) logs `backups:daily` every minute; a backup by hand
   made a 4 MB archive of the demo day.
@@ -99,11 +103,13 @@ Screenshots (`docs/reports/img/R6p/`):
 ![Settings section](img/R6p/r6p-settings.png)
 ![The page after «Αντίγραφο τώρα»](img/R6p/r6p-backups-page.png)
 ![The e-mail to the administrators](img/R6p/r6p-email.png)
+![Each administrator's choice under ⚙](img/R6p/r6p-mail-preference.png)
 
 ## Owner actions
 
 - Try it on 8080 (OWNER-TODO step below): turn it on, *Αντίγραφο τώρα*, open the zip and the CSV in Excel, see the
   e-mail in Mailpit (http://localhost:8025).
 - At the move ([DEPLOYMENT.md](../DEPLOYMENT.md)): choose the folder off the PC for `OFFSITE_BACKUP_DIR` (an external
-  disk, a NAS or a cloud-sync folder), then turn the daily backup on with `/mnt/offsite`. Nothing changes on today's
+  disk, a NAS or a cloud-sync folder), then turn the daily backup on with `/mnt/offsite`; put the system operator's
+  address in `BACKUP_NOTIFY_EMAILS`. Nothing changes on today's
   server.

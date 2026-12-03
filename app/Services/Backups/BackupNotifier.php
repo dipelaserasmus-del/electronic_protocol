@@ -8,11 +8,14 @@ use App\Models\Role;
 use App\Models\User;
 use App\Services\OutgoingMail;
 use App\Support\Roles;
+use App\Support\UserPreferences;
 use Illuminate\Support\Facades\Log;
 
 /**
  * R6p: one e-mail to every active administrator for each run of the scheduler (a catch-up of several days is one
  * e-mail), «ΣΦΑΛΜΑ» in the subject when any day failed. Setting dailyBackupNotify: «all» (default) or «errors» only.
+ * Owner, 2026-12-03: each administrator may turn them off for themselves (⚙ of the backups page, preference backupMail,
+ * on by default); BACKUP_NOTIFY_EMAILS in .env adds addresses without an account (the system operator).
  * Failures also show as a banner in the app (DailyBackups::alert()), so a mail server that is down hides nothing.
  */
 final class BackupNotifier
@@ -48,12 +51,18 @@ final class BackupNotifier
         return $sent;
     }
 
-    /** @return list<string> the e-mail addresses of the active administrators */
+    /**
+     * @return list<string> the active administrators who have not turned the e-mails off, and the addresses of
+     *                      BACKUP_NOTIFY_EMAILS (config backups.notify_emails)
+     */
     public static function recipients(): array
     {
         $role = Role::where('role', Roles::ADMIN)->value('id');
+        $admins = User::where('role_id', $role)->whereNotNull('active')->whereNotNull('email')->where('email', '!=', '')->get()
+            ->filter(fn (User $u) => UserPreferences::get($u, 'backupMail') !== 'off')->pluck('email');
+        $extra = collect(preg_split('/[\s,;]+/', (string) config('backups.notify_emails'), -1, PREG_SPLIT_NO_EMPTY))
+            ->filter(fn ($e) => filter_var($e, FILTER_VALIDATE_EMAIL));
 
-        return User::where('role_id', $role)->whereNotNull('active')->whereNotNull('email')->where('email', '!=', '')
-            ->pluck('email')->unique()->values()->all();
+        return $admins->merge($extra)->map(fn ($e) => trim($e))->unique(fn ($e) => mb_strtolower($e))->values()->all();
     }
 }

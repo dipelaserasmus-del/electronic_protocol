@@ -317,8 +317,9 @@ R6p (owner, 2026-12-03). How it works: [BACKUPS.md](BACKUPS.md).
 
 ### Ειδοποίηση των Διαχειριστών με e-mail — `dailyBackupNotify`
 - **Values:** «Για κάθε αντίγραφο» (`all`, default) / «Μόνο για σφάλματα» (`errors`).
-- **Does:** one e-mail per run to every active administrator (`intra-mail` mailer); failures always, and also as a
-  banner in the app.
+- **Does:** one e-mail per run to every active administrator (`intra-mail` mailer) whose preference `backupMail` is not
+  `off` (owner, 2026-12-03: each chooses under ⚙ of the backups page, on by default), and to `BACKUP_NOTIFY_EMAILS`;
+  failures always, and also as a banner in the app.
 
 ## E-mail → Λογαριασμός εισερχομένων
 
@@ -389,6 +390,7 @@ R6p (owner, 2026-12-03). How it works: [BACKUPS.md](BACKUPS.md).
 | `TRUSTED_PROXIES` | — (new, review of Z04) | empty = none | another server in front that does HTTPS: its address(es) or ranges, so the application sees HTTPS (links, Secure cookies); `*` not accepted (Z17a) |
 | `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES` | — (new, Z17a) | 20, 50, 15 | wrong passwords per user name (any address) and per address (any user name) over the minutes, before sign-ins wait; 0 = off |
 | `OFFSITE_BACKUP_DIR` | — (new, R6p) | empty = `storage/offsite` | read by `docker-compose.yml`, not the app: the host folder mounted at `/mnt/offsite` in `app` and `scheduler`, for `dailyBackupDir` |
+| `BACKUP_NOTIFY_EMAILS` | — (new, R6p) | empty | addresses (commas) that get the daily backup's e-mails without an account, e.g. the system operator (`config/backups.php`) |
 | `APP_TIMEZONE` | the hidden key `timeZone` (never on the new page) | Europe/Athens | the application's time zone: every date it shows and fills in, also the Inbox's and the e-mail's HTML copy |
 
 Their `configs` rows (and `timeZone`'s) now read «Δεν χρησιμοποιείται πια: ορίζεται στο .env ως … (δείτε το

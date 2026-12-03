@@ -18,15 +18,17 @@ use Carbon\CarbonInterface;
  * - seasonOff (HD01): the holiday period (Season::at()'s id, e.g. 'christmas-2026') in which the user turned the seasonal
  *   envelopes off; the next period has another id, so they come back by themselves. Set through the key 'season' ('on'
  *   removes it, 'off' stores the current period); never set directly.
+ * - backupMail (R6p, owner 2026-12-03): administrators only: 'on' (default) / 'off', the daily backup's e-mails to them
  */
 final class UserPreferences
 {
-    public const DEFAULTS = ['width' => 'full', 'stamped' => 'yes'];
+    public const DEFAULTS = ['width' => 'full', 'stamped' => 'yes', 'backupMail' => 'on'];
 
     /** allowed values per key */
     public const VALUES = ['width' => ['full', 'narrow'], 'home' => ['all', 'd', 'e'], 'stamped' => ['yes', 'no'],   // R4f: files with the stamp or the original
         'envelope' => ['none', 'airmail', 'paper', 'plain'],   // R5q
-        'inboxOrder' => ['newest', 'oldest']];   // R5v
+        'inboxOrder' => ['newest', 'oldest'],   // R5v
+        'backupMail' => ['on', 'off']];   // R6p
 
     /** R3j (owner, 2026-11-25): numeric choices: [min, max, step]; null clears the choice (back to the default) */
     public const RANGES = ['narrowWidth' => [40, 160, 5]];

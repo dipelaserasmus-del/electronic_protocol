@@ -139,7 +139,7 @@ See [The trash](trash.md).
 | *Μαζί και ολόκληρη η βάση δεδομένων* | Each archive also holds a copy of the whole database. | Off |
 | *Φάκελος για τα αντίγραφα* | Where the archives go, as the server sees it (e.g. `/mnt/offsite`: ask the system operator). Checked when you save. If it is not available at the time, the archive goes to the application's folder and you are told. | Empty: the application's folder |
 | *Διατήρηση των ημερήσιων αντιγράφων για Ν ημέρες* | Older archives are deleted (also from your folder). 0: kept for ever. | Empty: 90 |
-| *Ειδοποίηση των Διαχειριστών με e-mail* | *Για κάθε αντίγραφο* or *Μόνο για σφάλματα*. To the e-mail address of every active administrator. | *Για κάθε αντίγραφο* |
+| *Ειδοποίηση των Διαχειριστών με e-mail* | *Για κάθε αντίγραφο* or *Μόνο για σφάλματα*. To the e-mail address of every active administrator who has not turned them off (⚙ of *Αντίγραφα ασφαλείας*), and of `BACKUP_NOTIFY_EMAILS` (the system operator). | *Για κάθε αντίγραφο* |
 
 ![The section Αντίγραφα ασφαλείας of Ρυθμίσεις](../img/admin-settings-backups.png)
 

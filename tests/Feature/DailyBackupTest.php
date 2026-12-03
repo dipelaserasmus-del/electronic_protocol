@@ -169,6 +169,28 @@ class DailyBackupTest extends FeatureTestCase
         $this->assertCount(1, $this->sentMails('intra-mail'), '«Μόνο για σφάλματα»: no e-mail for a good one');
     }
 
+    /** owner, 2026-12-03: each administrator turns the e-mails off for themselves (on by default); the system operator by .env */
+    public function test_each_administrator_chooses_and_the_system_operator_is_added_by_env(): void
+    {
+        $wants = $this->admin();
+        $notMe = $this->admin();
+        $this->assertSame('on', \App\Support\UserPreferences::get($notMe, 'backupMail'), 'on unless they turn it off');
+        $this->actingAs($notMe)->postJson('/preferences', ['key' => 'backupMail', 'value' => 'off'])->assertOk();
+        config(['backups.notify_emails' => 'sysops@example.test, not-an-address; '.strtoupper($wants->email)]);
+
+        $this->protocol();
+        $this->runAt(self::DAY.' 20:00');
+
+        $to = array_map(fn ($a) => $a->getAddress(), $this->sentMails('intra-mail')->map(fn ($m) => $m->getOriginalMessage()->getTo()[0])->all());
+        sort($to);
+        $expected = [$wants->email, 'sysops@example.test'];
+        sort($expected);
+        $this->assertSame($expected, $to, 'not the one who turned it off; the address once; a wrong address left out');
+
+        Livewire::actingAs($notMe)->test(BackupPage::class)->assertSeeHtml('data-preference="backupMail"');
+        $this->actingAs($this->writer())->get('/home/list')->assertDontSee('data-preference="backupMail"', false);
+    }
+
     public function test_what_comes_after_the_time_goes_into_the_next_days_backup(): void
     {
         $this->protocol(['protocolnum' => 1]);

@@ -62,6 +62,11 @@ disk, network folder or cloud-sync folder:
 If the folder is unavailable at backup time (disk unplugged, NAS off), the archive is written to the application's
 folder instead and the administrators are told by e-mail and on the screen.
 
+**The e-mails to you.** The administrators get an e-mail after each backup (each can turn them off for themselves).
+To get them too, without an account, put your address in `.env`: `BACKUP_NOTIFY_EMAILS=you@example.gr` (several:
+separated by commas), then `docker compose restart app scheduler`. A subject with *ΣΦΑΛΜΑ* needs a look
+([Troubleshooting](troubleshooting.md#the-daily-backup-was-not-made-or-failed)).
+
 **Run one by hand:** `docker compose exec -u www-data app php artisan backups:daily --now`.
 
 **Restore from daily backups.** Each archive is an ordinary `.zip`:
