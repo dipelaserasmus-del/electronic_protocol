@@ -1,6 +1,6 @@
 # Έλεγχοι πρωτοκόλλου (integrity checks)
 
-Last update: 2026-12-03 12:39 (A11: writers see only protocols they may change, no missing numbers; Z17c: a run of more than 10,000 missing numbers is a typo, not listed; A10: Εκκρεμότητες only by the word in the subject; A09: «Χωρίς φάκελο», a column for every check, boxes that open and close, 10 ημέρες, a spinner; A08: a missing number is a row of the table, columns tinted, rows striped; A07: the table per protocol; R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
+Last update: 2026-12-03 12:39 (A11: no missing numbers for writers, who still see every protocol they may open; Z17c: a run of more than 10,000 missing numbers is a typo, not listed; A10: Εκκρεμότητες only by the word in the subject; A09: «Χωρίς φάκελο», a column for every check, boxes that open and close, 10 ημέρες, a spinner; A08: a missing number is a row of the table, columns tinted, rows striped; A07: the table per protocol; R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
 
 **Έλεγχοι πρωτοκόλλου** (user menu → *Έλεγχοι πρωτοκόλλου*, address `/checks`) shows what looks wrong in the protocol
 book for a range of protocol dates, by default the **last 30 days**. It only reads: nothing is changed on its own. Each
@@ -13,9 +13,10 @@ finding links to its protocol, where it is corrected, or left as it is if it is 
 ## For users
 
 **Who:** administrators, assigners (Αναθέτων) and writers (Συγγραφέας): the users who register protocols. Readers do not
-have it. A writer (A11, owner 2026-12-03) sees only findings about protocols they may change, as the form decides
-(`allowWriterUpdateProtocol`, its time limit, and with *Περιορισμός λίστας* only those they may open), and no missing
-numbers: only an administrator can register a past number. Administrators and assigners see every finding.
+have it. With *Περιορισμός λίστας* on, a writer sees only findings about protocols they may open (their own and those
+assigned to them); a writer also sees protocols they may not change, and asks an administrator (owner, 2026-12-03).
+No missing numbers for writers (A11, owner 2026-12-03): only an administrator can register a past number.
+Administrators and assigners see every finding.
 
 **The range:** *Ημ/νία από* / *Ημ/νία έως* (typed like every date: `9`, `9/4`, `09/04/2026`), *Έλεγχος* runs it.
 *10 ημέρες*, *30 ημέρες* and *Φέτος* set the range and run the checks in one click (no *Έλεγχος* needed); a
@@ -92,9 +93,9 @@ looks at the range you choose.
 - Rules only read. A finding never changes data; correcting is done in the protocol form.
 - `Checks::allowed()`: administrators, assigners, writers; the page's `mount()` and `render()` refuse others (403).
 - A11: `Checks::seesGaps()` (administrators, assigners) decides whether the gaps rule runs at all (`rulesFor()`: the
-  page has no gaps box nor column for others, the list no gaps band nor «ΚΕΝΟ» rows). For a writer, a finding with a
-  `protocolId` is shown only if `Gate::allows('update', $protocol)` and `ProtocolAccess::for()->canSave` (the form's
-  rules, time limit included); administrators and assigners see all. The view's table takes only the `TABLE` keys
+  page has no gaps box nor column for others, the list no gaps band nor «ΚΕΝΟ» rows). A finding with a `protocolId` is
+  shown only if `Gate::allows('view', $protocol)` when the list is limited (`ProtocolPolicy::isLimited`), not by the
+  right to change it (owner, 2026-12-03: writers ask an administrator). The view's table takes only the `TABLE` keys
   present in the results.
 - The list's line counts only `inList()` rules over `Checks::defaultRange()`; the gaps are not counted twice.
 - `Checks::byProtocol()` (A07, A08): rows only from the `TABLE` rules' findings, one per protocol id, ordered by year

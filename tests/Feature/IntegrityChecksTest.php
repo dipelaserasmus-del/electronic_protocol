@@ -595,33 +595,23 @@ class IntegrityChecksTest extends FeatureTestCase
         $this->assertCount(3, $checks->run($this->admin(), $from, $to)['fake']['findings']);
     }
 
-    /** A11 (owner, 2026-12-03): a writer is shown only the protocols they may change, as the form decides */
-    public function test_a_writer_sees_only_findings_about_protocols_they_may_change(): void
+    /** A11 (owner, 2026-12-03): a writer sees every problematic protocol they may open, also those they may not change */
+    public function test_a_writer_sees_findings_about_protocols_they_may_not_change(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-28 10:00'));
         $writer = $this->writer();
         $own = Protocol::factory()->create(['user_id' => $writer->id]);
         $other = Protocol::factory()->create(['user_id' => $this->writer()->id]);
-        $noSubject = Protocol::factory()->create(['user_id' => $this->writer()->id, 'thema' => '']);
-        FakeRule::$found = [Finding::about($own, 'ένα'), Finding::about($other, 'άλλο'), Finding::about($noSubject, 'χωρίς θέμα')];
+        FakeRule::$found = [Finding::about($own, 'ένα'), Finding::about($other, 'άλλο'), new Finding('κενό', '5/2026')];
         $checks = new Checks([FakeRule::class]);
         [$from, $to] = Checks::defaultRange();
         $seen = fn () => array_map(fn (Finding $f) => $f->message, $checks->run($writer, $from, $to)['fake']['findings']);
 
-        $this->setting('allowWriterUpdateProtocol', 1);   // own entries (and those without a subject)
-        $this->assertSame(['ένα', 'χωρίς θέμα'], $seen(), 'not another writer\'s protocol, though the list shows it');
+        $this->setting('allowWriterUpdateProtocol', 0);   // may change none of them: still shown
+        $this->assertSame(['ένα', 'άλλο', 'κενό'], $seen());
+        $this->assertSame(3, $checks->listCount($writer));
+        $this->setting('limitProtocolAccessList', 1);   // may open only their own
+        $this->assertSame(['ένα', 'κενό'], $seen());
         $this->assertSame(2, $checks->listCount($writer));
-        $this->setting('allowWriterUpdateProtocol', 2);
-        $this->assertSame(['ένα', 'άλλο', 'χωρίς θέμα'], $seen());
-        $this->setting('allowWriterUpdateProtocol', 0);
-        $this->assertSame(['χωρίς θέμα'], $seen());
-
-        // the form's time limit: past it, the writer's own protocol is no longer theirs to correct
-        $this->setting('allowWriterUpdateProtocol', 1);
-        $this->setting('allowWriterUpdateProtocolTimeInMinutes', 60);
-        $this->travel(2)->hours();
-        $this->assertSame(['χωρίς θέμα'], $seen());
-        $this->assertCount(3, $checks->run($this->assigner(), $from, $to)['fake']['findings'], 'assigners: all');
     }
 
     /** A11: the writer's page has no «Κενά στην αρίθμηση» box nor column, the assigner's has */

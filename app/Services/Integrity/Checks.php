@@ -5,7 +5,6 @@ namespace App\Services\Integrity;
 use App\Models\Protocol;
 use App\Models\User;
 use App\Policies\ProtocolPolicy;
-use App\Services\Protocols\ProtocolAccess;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Gate;
 
@@ -15,9 +14,11 @@ use Illuminate\Support\Facades\Gate;
  * many findings the last DEFAULT_DAYS days have (rules with inList()).
  *
  * Who: administrators, assigners and writers (the users who register protocols).
- * A11 (owner, 2026-12-03): a writer sees only findings about protocols they may change (as the form decides) and
- * no missing numbers: they cannot register a protocol with a past number, so the gaps are not theirs to act on (the
- * list's gaps notice is not shown to them either, seesGaps()). Administrators and assigners see every finding.
+ * A finding about one protocol is shown only to users who may see that protocol (with «Περιορισμός λίστας» a
+ * writer sees only their own and those assigned to them); a writer also sees protocols they may not change, and asks
+ * an administrator to correct them (owner, 2026-12-03).
+ * A11 (owner, 2026-12-03): no missing numbers for writers: they cannot register a protocol with a past number (the
+ * list's gaps notice is not shown to them either, seesGaps()).
  */
 final class Checks
 {
@@ -138,17 +139,14 @@ final class Checks
      */
     private function visible(User $user, array $findings): array
     {
-        // A11: a writer, only the protocols they may change now, as the form decides (the policy, with «Περιορισμός
-        // λίστας», then ProtocolAccess: allowWriterUpdateProtocol and its time limit). Administrators and assigners
-        // see every protocol; readers do not open the checks.
-        if (ProtocolPolicy::role($user) !== ProtocolPolicy::WRITER) {
+        // A11 (owner, 2026-12-03): a writer sees every problematic protocol they may open, also those they may not
+        // change (they ask an administrator to correct it); only «Περιορισμός λίστας» limits it
+        if (! ProtocolPolicy::isLimited($user)) {
             return $findings;
         }
         $ids = array_values(array_unique(array_filter(array_map(fn (Finding $f) => $f->protocolId, $findings))));
-        $mayChange = Protocol::whereIn('id', $ids)->get()
-            ->filter(fn (Protocol $p) => Gate::forUser($user)->allows('update', $p) && ProtocolAccess::for($user, $p)->canSave)
-            ->pluck('id')->flip();
+        $seen = Protocol::whereIn('id', $ids)->get()->filter(fn ($p) => Gate::forUser($user)->allows('view', $p))->pluck('id')->flip();
 
-        return array_values(array_filter($findings, fn (Finding $f) => $f->protocolId === null || $mayChange->has($f->protocolId)));
+        return array_values(array_filter($findings, fn (Finding $f) => $f->protocolId === null || $seen->has($f->protocolId)));
     }
 }
