@@ -298,7 +298,7 @@ tasks = [
 
   # owner, 2026-12-03 (question 6): «keep markpdf as a backup mechanism … bring everything else to current versions»;
   # PHP 8.6 in the image and MySQL 9.7 declined (owner), CI checks PHP 8.6
-  { id = "V03", title = "Upgrades: Node 26, Vite 8, Guzzle 8, Playwright 1.65, GitHub Actions, newest patches; CI on PHP 8.6; markpdf kept only as the fail-over", phase = "Z", batch = 13, size = "M", deps = ["V02"], status = "done" },
+  { id = "V03", title = "Upgrades: Node 26, Vite 8, Guzzle 8, Playwright 1.65, GitHub Actions, newest patches; CI on PHP 8.6; markpdf kept only as the fail-over", phase = "Z", batch = 13, size = "M", deps = ["V02"], status = "done", pr = 241 },
 
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
