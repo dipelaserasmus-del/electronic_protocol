@@ -295,6 +295,8 @@ tasks = [
   { id = "Z17b", title = "Security review 2: files and e-mail (Word external pictures, backups folder, blocked names, upload limits, archive bombs, e-mail parsing and size, stamp program timeout)", phase = "Z", batch = 13, size = "M", deps = ["Z17a"], status = "done", pr = 237 },
   { id = "Z17c", title = "Security review 2: access between users (related numbers, receipts, inbox and folders pages), Excel formulas, search and gap limits", phase = "Z", batch = 13, size = "M", deps = ["Z17b"], status = "done", pr = 238 },
   { id = "Z17d", title = "Security review 2: server settings (PHP workers, timeouts, nginx) and the deployment guide for access from the internet (HTTPS)", phase = "Z", batch = 13, size = "S", deps = ["Z17c"], status = "done", pr = 239 },
+  # owner, 2026-12-03: «are password-reset requests logged? what happens if a file exceeds the upload size?» → «yes, do Z17e»
+  { id = "Z17e", title = "Files over 64 MB named in Greek and not sent, several files uploaded one by one, nginx/PHP 66 MB; reset-link requests and failed resets in Ιστορικό ενεργειών", phase = "Z", batch = 13, size = "S", deps = ["Z17d"], status = "done" },
 
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what

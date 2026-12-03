@@ -818,6 +818,8 @@ test('a file over the limit is named, files under it go up one by one (Z17e)', a
   await page.setInputFiles('#f-uploads', [make('Z17e-μεγάλο.pdf', 70)]);
   await expect(page.locator('#upload-too-large')).toContainText('Το «Z17e-μεγάλο.pdf» είναι μεγαλύτερο από 64 MB και δεν ανέβηκε.');
   await expect(page.locator('#attachments')).not.toContainText('Z17e-μεγάλο.pdf (νέο');
+  await page.locator('#attachments').scrollIntoViewIfNeeded();
+  await evidence(page, 'z17e-too-large');
 
   await page.setInputFiles('#f-uploads', [make('Z17e-α.pdf', 40), make('Z17e-β.pdf', 40)]);
   await expect(page.locator('#attachments')).toContainText('Z17e-α.pdf', { timeout: 120000 });

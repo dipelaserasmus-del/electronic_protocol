@@ -46,7 +46,7 @@ Nobody can change or delete entries from the application.
    - *Χρήστης*: one user, *Όλοι*, or «— κανένας (αυτόματα, αποτυχημένες συνδέσεις)» for the automatic actions and the
      failed sign-ins.
    - *Ενέργεια*: for example *Δημιουργία*, *Αλλαγή*, *Στον κάδο*, *Επαναφορά*, *Οριστική διαγραφή*, *Διαγραφή*,
-     *Σύνδεση*, *Αποσύνδεση*, *Αποτυχημένη σύνδεση*, *Αναμονή σύνδεσης (πολλές αποτυχίες)*, *Νέος κωδικός (ανάκτηση)*, *Λήψη αρχείου*, *Καταχώριση e-mail*, *Συγχώνευση φακέλων*.
+     *Σύνδεση*, *Αποσύνδεση*, *Αποτυχημένη σύνδεση*, *Αναμονή σύνδεσης (πολλές αποτυχίες)*, *Αίτηση συνδέσμου νέου κωδικού*, *Αποτυχία νέου κωδικού*, *Νέος κωδικός (ανάκτηση)*, *Λήψη αρχείου*, *Καταχώριση e-mail*, *Συγχώνευση φακέλων*.
    - *Ημ/νία από* and *Ημ/νία έως*.
    - *Πρωτόκολλο*: a protocol number with its year, for example `125/2026`.
 2. Click *Αναζήτηση*.
@@ -80,6 +80,9 @@ it without a reason.
 - **Did someone try to sign in with a wrong password?** Filter *Ενέργεια* = *Αποτυχημένη σύνδεση*. *Αναμονή σύνδεσης
   (πολλές αποτυχίες)* means one of the counters against password guessing was full (see the system operator's
   manual, *Security*).
+- **Did someone ask for a new password?** *Αίτηση συνδέσμου νέου κωδικού* (the account, or the e-mail typed when no
+  account has it), *Αποτυχία νέου κωδικού* (a wrong or expired link, an unknown user name), *Νέος κωδικός (ανάκτηση)*
+  (done). Each is written once per account and computer in 15 minutes.
 - **Who changed a setting?** Filter *Ενέργεια* = *Αλλαγή* and look for «Ρύθμιση» in *Αφορά*.
 - **Who downloaded a file?** Filter *Ενέργεια* = *Λήψη αρχείου* and the protocol.
 
