@@ -54,9 +54,9 @@ class ForgotPasswordController extends Controller implements HasMiddleware
             }
         }
         // Z17e: an e-mail without an active account too (someone trying addresses), once per address and computer in 15 minutes
-        $typed = mb_substr(trim((string) $request->input('email')), 0, 100);
+        $typed = trim((string) $request->input('email'));   // the whole address counts the period, the history shows 100
         if ($users->isEmpty() && \App\Listeners\AuditAuthEvents::once('reset-request', $typed, (string) $request->ip())) {
-            \App\Services\Audit\AuditLog::record('password_reset_requested', 'user', null, context: ['typed' => $typed], asSignedIn: false);
+            \App\Services\Audit\AuditLog::record('password_reset_requested', 'user', null, context: ['typed' => mb_substr($typed, 0, 100)], asSignedIn: false);
         }
 
         return $this->sendResetLinkResponse($request, \Illuminate\Support\Facades\Password::RESET_LINK_SENT);

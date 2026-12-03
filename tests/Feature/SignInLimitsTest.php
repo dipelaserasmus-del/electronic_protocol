@@ -285,6 +285,32 @@ class SignInLimitsTest extends FeatureTestCase
         $this->assertSame(1, $failed->filter(fn ($e) => ($e->context['typed'] ?? null) === 'nobody-here')->count());
     }
 
+    /**
+     * Z17e review: a user name may be 255 characters long; the history shows only its first 100, but the account (and
+     * the once-per-period check) uses the whole name, so a long name is not lost nor given to another account whose
+     * name is its first 100 characters
+     */
+    public function test_long_user_names_are_not_cut_before_finding_the_account(): void
+    {
+        config(['auth.login_limits.per_ip' => 2]);
+        $long = User::factory()->writer()->create(['username' => str_repeat('u', 255), 'password' => bcrypt('σωστός-κωδικός')]);
+        $prefix = User::factory()->writer()->create(['username' => str_repeat('u', 100)]);
+        $fields = ['token' => 'wrong', 'password' => 'νέος-κωδικός-1', 'password_confirmation' => 'νέος-κωδικός-1'];
+
+        $this->from('/password/reset')->post('/password/reset', $fields + ['username' => $long->username]);
+        $this->from('/password/reset')->post('/password/reset', $fields + ['username' => $prefix->username]);
+        $failed = AuditEntry::where('action', 'password_reset_failed')->get();
+        $this->assertSame(1, $failed->where('entity_id', $long->id)->count(), 'the long name is its own account');
+        $this->assertSame(1, $failed->where('entity_id', $prefix->id)->count(), 'not merged with the long one');
+        $this->assertSame(100, mb_strlen($failed->firstWhere('entity_id', $long->id)->context['typed']));
+
+        $this->wrong('x1');
+        $this->wrong('x2');
+        $this->right($long);
+        $locked = AuditEntry::where('action', 'login_locked')->get();
+        $this->assertSame([$long->id], $locked->pluck('entity_id')->map(fn ($id) => (int) $id)->unique()->values()->all());
+    }
+
     /** Z17e: an upload refused by the server (too large for nginx) is said in Greek, naming «αρχείο» */
     public function test_a_failed_upload_is_said_in_greek(): void
     {

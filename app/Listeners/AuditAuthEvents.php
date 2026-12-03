@@ -43,13 +43,19 @@ final class AuditAuthEvents
      */
     public function lockout(Lockout $event): void
     {
-        $typed = mb_substr(trim((string) $event->request->input('username')), 0, 100);
+        // (Z17e review: the whole name finds the account and counts the period; only what the history shows is cut)
+        $typed = trim((string) $event->request->input('username'));
         $ip = (string) $event->request->ip();
         if (! self::once('lockout', $typed, $ip)) {
             return;
         }
-        $user = $typed === '' ? null : User::where('username', $typed)->first();
-        AuditLog::record('login_locked', 'user', $user?->id, context: ['typed' => $typed], asSignedIn: false);
+        AuditLog::record('login_locked', 'user', self::account($typed)?->id, context: ['typed' => mb_substr($typed, 0, 100)], asSignedIn: false);
+    }
+
+    /** Z17e review: the account a typed user name is (none for an empty name or one longer than any user name can be) */
+    public static function account(string $typed): ?User
+    {
+        return $typed === '' || mb_strlen($typed) > 255 ? null : User::where('username', $typed)->first();
     }
 
     /** Z17a: a password changed through «Ξέχασα τον κωδικό» (the user's other sessions are ended: ResetPasswordController) */
