@@ -94,7 +94,7 @@ return [
 
     /*
     | Z17a (second security review): wrong passwords are also counted per user name (from any address) and per address
-    | (for any user name) over `minutes`, besides laravel/ui's 5 a minute per user name + address. 0 turns one off.
+    | (for any user name) over `minutes`, besides the 5 a minute per user name + address (LoginController::MAX_ATTEMPTS). 0 turns one off.
     */
     'login_limits' => [
         // a number in .env, else the default (an empty «LOGIN_MAX_PER_USER=» must not read as 0, which is «off»)

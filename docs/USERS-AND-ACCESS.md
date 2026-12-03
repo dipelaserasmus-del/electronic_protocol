@@ -1,6 +1,6 @@
 # Χρήστες, ρόλοι και πρόσβαση (users and access)
 
-Last update: 2026-12-03 00:50 (Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
+Last update: 2026-12-03 14:15 (S05: sign-in and passwords without laravel/ui; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
 
 Every page except the sign-in pages needs a signed-in, **active** user. What that user may see and do depends on
 one of four **roles** (Διαχειριστής, Αναθέτων, Συγγραφέας, Αναγνώστης) and on a few settings, above all
@@ -38,7 +38,7 @@ closes after that.
 | Middleware aliases `admin`, `writer`, `email`, `limitList`, `redirectAfterLogin`; global `SecurityHeaders`; web group `EnsureActiveUser`, `TouchUserActivity`, `PurgeTrashDaily`; `redirectUsersTo()` | `bootstrap/app.php`, `app/Http/Middleware/*.php` |
 | Routes: public sign-in routes, then one `auth` group; throttles with their own prefix | `routes/web.php` |
 | Per-controller guards (`HasMiddleware::middleware()`) | `app/Http/Controllers/*.php` |
-| Sign-in, register, forgotten / reset password (laravel/ui traits) | `app/Http/Controllers/Auth/*.php`, `resources/views/auth/*`; the sign-in form is the first page (`/` and `/login`, `resources/views/welcome.blade.php`, W01: [BRANDING.md](BRANDING.md)) |
+| Sign-in, register, forgotten / reset password (Laravel's Auth, RateLimiter and password broker; laravel/ui removed in S05) | `app/Http/Controllers/Auth/*.php`, `resources/views/auth/*`; the sign-in form is the first page (`/` and `/login`, `resources/views/welcome.blade.php`, W01: [BRANDING.md](BRANDING.md)) |
 | Reset e-mail (link from `APP_URL`) | `app/Notifications/ResetPasswordNotification.php` |
 | Registration open only until an active administrator exists | `app/Support/Registration.php` (`isOpen()`, `close()`, marker `storage/conf/.denyregister`) |
 | Users page; account rules | `app/Livewire/UserAdmin.php`, `resources/views/livewire/user-admin.blade.php`; `app/Services/Users/UserAccounts.php` |
@@ -105,11 +105,12 @@ From the code (A administrator, As assigner, W writer, R reader). «limited» = 
    `Checks` and `DateOrder::message()` hide findings / neighbours the viewer may not see. Printing is refused as a
    whole for limited users (it lists every protocol).
 
-Sign-in: `LoginController` (`AuthenticatesUsers`) signs in by `username`; `credentials()` adds `active` NOT NULL;
-after 5 wrong attempts for one user name and IP the name waits a minute (laravel/ui `ThrottlesLogins`, defaults);
+Sign-in: `LoginController::login()` signs in by `username` with `Auth::attempt()`; `credentials()` adds `active` NOT NULL;
+after 5 wrong attempts for one user name and IP the name waits a minute (`MAX_ATTEMPTS`, `DECAY_MINUTES`: laravel/ui's
+numbers and key, kept when S05 removed the package);
 Z17a adds two counters over `auth.login_limits.minutes` (15): per user name from any address (`per_user`, 20) and per
 address for any user name (`per_ip`, 50), `.env` `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`
-(0 = off; empty = default). `LoginController::loginCounters()`; a right password clears only laravel/ui's counter; a
+(0 = off; empty = default). `LoginController::loginCounters()`; a right password clears only the «user name + address» counter; a
 refused try fires `Lockout` → `login_locked` in the audit log once per name + address and period. The address is
 `$request->ip()`: real only when nginx sees the visitors (a proxy must be in `TRUSTED_PROXIES`; `*` is ignored).
 After sign-in it goes to `/chkForUpdates`, which forwards to the home page; `RedirectAfterLogin` on `/home/list` and

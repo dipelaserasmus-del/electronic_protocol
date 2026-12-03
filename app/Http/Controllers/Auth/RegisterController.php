@@ -9,33 +9,19 @@ use App\Models\User;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Foundation\Auth\RegistersUsers;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Support\Facades\Auth;
 use App\Support\Registration;
 use Illuminate\Http\Request;
 
+/**
+ * The first administrator's registration (open only until an administrator exists: S00, Registration).
+ * S05 (owner, 2026-12-03): without laravel/ui's RegistersUsers trait.
+ */
 class RegisterController extends Controller implements HasMiddleware
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Register Controller
-    |--------------------------------------------------------------------------
-    |
-    | This controller handles the registration of new users as well as their
-    | validation and creation. By default this controller uses a trait to
-    | provide this functionality without requiring any additional code.
-    |
-    */
-
-    use RegistersUsers {
-        register as traitRegister;
-    }
-
-    /**
-     * Where to redirect users after registration.
-     *
-     * @var string
-     */
-    protected $redirectTo = '/home/list';
+    /** Where the first administrator goes after registering */
+    public const HOME = '/home/list';
 
     /** Who may use this controller (was the constructor's \$this->middleware(), N02). */
     public static function middleware(): array
@@ -84,7 +70,12 @@ class RegisterController extends Controller implements HasMiddleware
         try {
             abort_unless(Registration::isOpen(), 403, $closed);
 
-            return $this->traitRegister($request);
+            // S05: was laravel/ui's RegistersUsers::register(), the same steps
+            $this->validator($request->all())->validate();
+            event(new Registered($user = $this->create($request->all())));
+            Auth::guard()->login($user);
+
+            return redirect(self::HOME);
         } finally {
             $lock->release();
         }
