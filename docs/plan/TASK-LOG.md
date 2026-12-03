@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-03 13:42 | R3n step 156 | #PR | OWNER-TODO: step 156 ticked (owner: ok) |
+| 2026-12-03 13:42 | R3n step 156 | #246 | OWNER-TODO: step 156 ticked (owner: ok) |
 | 2026-12-03 13:16 | A11 | #244 | writers no longer see the gaps: `Checks::seesGaps()` (admin, assigner) gates `NumberGaps::find()` in the list and the gaps rule on `/checks` (`rulesFor()`; the view's table only the `TABLE` keys present); the other findings unchanged for writers (`view`, owner: they see protocols they may not change and ask an administrator) ([A11.md](../reports/A11.md)) |
 | 2026-12-03 12:56 | R3n | #245 | advanced search `/find` (`livewire/search-page.blade.php`): title «Σύνθετη αναζήτηση πρωτοκόλλων», the *Λίστα* / *Νέο* `x-pill-actions` removed (the top bar has both), ⚙ kept; `SearchTest`, e2e `search.spec.js` (R3n); manual `user/search.md` + `user-search.png` ([R3n.md](../reports/R3n.md)) |
 | 2026-12-03 12:16 | R4s | #243 | the trash's *Συνημμένα* for writers and assigners, only the files they removed (`Trash::visibleTo()` by `deleted_by`); `Trash::maySee()` guards `/trash/{id}/download`, `Trash::mayRestore()` the restore (admin any; others while `ProtocolAccess::canSave` + `update` gate); purge stays admin; the form's toast links `/trash?tab=files` ([R4s.md](../reports/R4s.md)) |
