@@ -45,8 +45,7 @@ final class AuditAuthEvents
     {
         $typed = mb_substr(trim((string) $event->request->input('username')), 0, 100);
         $ip = (string) $event->request->ip();
-        $minutes = max(1, (int) config('auth.login_limits.minutes', 15));
-        if (! Cache::add('audit-lockout|'.sha1(mb_strtolower($typed).'|'.$ip), 1, $minutes * 60)) {
+        if (! self::once('lockout', $typed, $ip)) {
             return;
         }
         $user = $typed === '' ? null : User::where('username', $typed)->first();
@@ -58,5 +57,16 @@ final class AuditAuthEvents
     {
         $user = $event->user instanceof User ? $event->user : null;
         AuditLog::record('password_reset', 'user', $user?->id, user: $user, asSignedIn: false);
+    }
+
+    /**
+     * Z17e: true the first time in a counting period (auth.login_limits.minutes) for this kind, typed name and
+     * address: an entry that a script could repeat is written once per period, not once per try.
+     */
+    public static function once(string $kind, string $typed, string $ip): bool
+    {
+        $minutes = max(1, (int) config('auth.login_limits.minutes', 15));
+
+        return Cache::add("audit-{$kind}|".sha1(mb_strtolower($typed).'|'.$ip), 1, $minutes * 60);
     }
 }

@@ -89,6 +89,13 @@ class ResetPasswordController extends Controller implements HasMiddleware
     protected function sendResetFailedResponse(Request $request, $response)
     {
         $message = $response === \Illuminate\Support\Facades\Password::INVALID_USER ? trans(\Illuminate\Support\Facades\Password::INVALID_TOKEN) : trans($response);
+        // Z17e: a refused new password (wrong or expired link, unknown user name) is in Ιστορικό ενεργειών, once per
+        // user name and computer in 15 minutes (the form takes 5 a minute; a script from many computers would fill it)
+        $typed = mb_substr(trim((string) $request->input('username')), 0, 100);
+        if (\App\Listeners\AuditAuthEvents::once('reset-failed', $typed, (string) $request->ip())) {
+            $user = $typed === '' ? null : \App\Models\User::where('username', $typed)->first();
+            \App\Services\Audit\AuditLog::record('password_reset_failed', 'user', $user?->id, context: ['typed' => $typed], asSignedIn: false);
+        }
 
         return redirect()->back()
             ->withInput($request->only('username'))

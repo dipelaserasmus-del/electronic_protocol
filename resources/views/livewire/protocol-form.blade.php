@@ -389,7 +389,19 @@
                      {{-- R1e: Firefox on Linux (Wayland) may announce dragged files only as application/x-moz-file or
                           text/uri-list, or with no types until the drop; anything dragged in from outside the page counts,
                           and the drop uploads only when it really carries files --}}
-                     x-data="{ over: false, depth: 0, inside: false,
+                     {{-- Z17e: files go up one at a time (several together could pass nginx's limit as one request, and all
+                          were refused); one over the limit is named here and not sent --}}
+                     x-data="{ over: false, depth: 0, inside: false, tooLarge: [], maxBytes: {{ (int) config('attachments.max_kb', 65536) * 1024 }},
+                               async send(files) {
+                                   this.tooLarge = files.filter(f => f.size > this.maxBytes).map(f => f.name);
+                                   const ok = files.filter(f => f.size <= this.maxBytes);
+                                   for (const [i, f] of ok.entries()) {
+                                       this.progress = Math.round(i * 100 / ok.length);
+                                       await new Promise(done => this.$wire.uploadMultiple('picked', [f], done, done,
+                                           (p) => this.progress = Math.round((i * 100 + p.detail.progress) / ok.length)));
+                                   }
+                                   this.progress = null;
+                               },
                                hasFiles(e) {
                                    if (this.inside) return false;
                                    const t = [...(e.dataTransfer?.types || [])];
@@ -406,14 +418,11 @@
                                    this.depth = 0; this.over = false;
                                    const files = [...(e.dataTransfer?.files || [])];
                                    if (! files.length) return;
-                                   this.progress = 0;
-                                   this.$wire.uploadMultiple('picked', files, () => this.progress = null, () => this.progress = null, (p) => this.progress = p.detail.progress);
+                                   this.send(files);
                                } }"
                      x-on:dragstart.window="inside = true" x-on:dragend.window="inside = false"
                      x-on:dragenter.window="enter($event)" x-on:dragover.window="hover($event)"
                      x-on:dragleave.window="leave($event)" x-on:drop.window="drop($event)"
-                     x-on:livewire-upload-start="progress = 0" x-on:livewire-upload-progress="progress = $event.detail.progress"
-                     x-on:livewire-upload-finish="progress = null" x-on:livewire-upload-error="progress = null"
                 @endif>
                 <h2 class="card-header h6 mb-0 section-head" id="attachments-title">
                     <x-form.section-head id="attachments" :open="$open('attachments')">Συνημμένα
@@ -509,11 +518,14 @@
                                 {{-- R1r --}}
                                 <span class="d-block small mt-1">Ένα email αποθηκευμένο ως .eml συμπληρώνει και τη φόρμα.</span>
                             @endunless
-                            <input id="f-uploads" type="file" multiple class="visually-hidden" wire:model="picked">
+                            <input id="f-uploads" type="file" multiple class="visually-hidden" x-on:change="send([...$event.target.files]); $event.target.value = ''">
                         </label>
                         <div class="progress mt-2" role="progressbar" aria-label="Ανέβασμα αρχείων" x-show="progress !== null" x-cloak
                              :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100">
                             <div class="progress-bar" :style="'width: ' + progress + '%'" x-text="progress + '%'"></div>
+                        </div>
+                        <div class="text-danger small" id="upload-too-large" x-show="tooLarge.length" x-cloak>
+                            <template x-for="name in tooLarge" :key="name"><div x-text="'Το «' + name + '» είναι μεγαλύτερο από {{ \App\Support\FileBadge::size(config('attachments.max_kb') * 1024) }} και δεν ανέβηκε.'"></div></template>
                         </div>
                         @error('picked')<div class="text-danger small" id="upload-refused">{{ $message }}</div>@enderror
                         @error('picked.*')<div class="text-danger small">{{ $message }}</div>@enderror

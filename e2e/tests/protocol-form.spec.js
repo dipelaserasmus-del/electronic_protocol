@@ -806,3 +806,23 @@ test('the form\'s buttons, its TAB order and new files marked «ΝΕΟ» (R1q)',
     await setSetting(page, 'protocolValidate', previous);
   }
 });
+
+// Z17e (owner, 2026-12-03): a file over the 64 MB limit is named in Greek and not sent; files chosen together go up
+// one at a time, so two of 40 MB are both kept (before: one request over nginx's limit, both refused in English)
+test('a file over the limit is named, files under it go up one by one (Z17e)', async ({ page }) => {
+  test.setTimeout(180000);
+  const fs = require('fs'); const os = require('os'); const path = require('path');
+  const make = (name, mb) => { const p = path.join(os.tmpdir(), name); fs.writeFileSync(p, Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(mb * 1024 * 1024, 32)])); return p; };
+  await login(page, 'writer');
+  await page.goto('/home');
+  await page.setInputFiles('#f-uploads', [make('Z17e-μεγάλο.pdf', 70)]);
+  await expect(page.locator('#upload-too-large')).toContainText('Το «Z17e-μεγάλο.pdf» είναι μεγαλύτερο από 64 MB και δεν ανέβηκε.');
+  await expect(page.locator('#attachments')).not.toContainText('Z17e-μεγάλο.pdf (νέο');
+
+  await page.setInputFiles('#f-uploads', [make('Z17e-α.pdf', 40), make('Z17e-β.pdf', 40)]);
+  await expect(page.locator('#attachments')).toContainText('Z17e-α.pdf', { timeout: 120000 });
+  await expect(page.locator('#attachments')).toContainText('Z17e-β.pdf', { timeout: 120000 });
+  await expect(page.locator('#upload-too-large')).toBeHidden();
+  await expect(page.locator('#upload-refused')).toHaveCount(0);
+  await evidence(page, 'z17e-upload-limits', { fullPage: true });
+});

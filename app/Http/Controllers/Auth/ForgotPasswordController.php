@@ -48,7 +48,15 @@ class ForgotPasswordController extends Controller implements HasMiddleware
         $this->validateEmail($request);
         $users = \App\Models\User::where('email', (string) $request->input('email'))->whereNotNull('active')->limit(10)->get();
         foreach ($users as $user) {
-            $this->broker()->sendResetLink(['username' => $user->username]);
+            // Z17e: each link sent is in Ιστορικό ενεργειών (the broker sends at most one a minute per account)
+            if ($this->broker()->sendResetLink(['username' => $user->username]) === \Illuminate\Support\Facades\Password::RESET_LINK_SENT) {
+                \App\Services\Audit\AuditLog::record('password_reset_requested', 'user', $user->id, asSignedIn: false);   // anyone may ask: the account is what it is about, not who asked
+            }
+        }
+        // Z17e: an e-mail without an active account too (someone trying addresses), once per address and computer in 15 minutes
+        $typed = mb_substr(trim((string) $request->input('email')), 0, 100);
+        if ($users->isEmpty() && \App\Listeners\AuditAuthEvents::once('reset-request', $typed, (string) $request->ip())) {
+            \App\Services\Audit\AuditLog::record('password_reset_requested', 'user', null, context: ['typed' => $typed], asSignedIn: false);
         }
 
         return $this->sendResetLinkResponse($request, \Illuminate\Support\Facades\Password::RESET_LINK_SENT);

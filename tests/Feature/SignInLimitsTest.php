@@ -255,4 +255,39 @@ class SignInLimitsTest extends FeatureTestCase
     {
         $this->post('/logout')->assertRedirect();
     }
+
+    /** Z17e: asking for a reset link is in the history: per account a link went to, and an unknown e-mail once */
+    public function test_reset_link_requests_are_in_the_audit_log(): void
+    {
+        Notification::fake();
+        $user = User::factory()->writer()->create(['email' => 'me@example.test']);
+
+        $this->post('/password/email', ['email' => 'me@example.test']);
+        $this->post('/password/email', ['email' => 'nobody@example.test']);
+        $this->post('/password/email', ['email' => 'nobody@example.test']);   // once per address and computer
+
+        $requested = AuditEntry::where('action', 'password_reset_requested')->get();
+        $this->assertTrue($requested->contains(fn ($e) => (int) $e->entity_id === $user->id && $e->user_id === null), 'the account, nobody as the doer');
+        $this->assertSame(1, $requested->filter(fn ($e) => ($e->context['typed'] ?? null) === 'nobody@example.test')->count());
+    }
+
+    /** Z17e: a refused new password (wrong link, unknown user name) is in the history, once per name and computer */
+    public function test_failed_resets_are_in_the_audit_log(): void
+    {
+        $user = User::factory()->writer()->create();
+        $fields = ['token' => 'wrong', 'password' => 'νέος-κωδικός-1', 'password_confirmation' => 'νέος-κωδικός-1'];
+        $this->from('/password/reset')->post('/password/reset', $fields + ['username' => $user->username]);
+        $this->from('/password/reset')->post('/password/reset', $fields + ['username' => $user->username]);
+        $this->from('/password/reset')->post('/password/reset', $fields + ['username' => 'nobody-here']);
+
+        $failed = AuditEntry::where('action', 'password_reset_failed')->get();
+        $this->assertSame(1, $failed->where('entity_id', $user->id)->count());
+        $this->assertSame(1, $failed->filter(fn ($e) => ($e->context['typed'] ?? null) === 'nobody-here')->count());
+    }
+
+    /** Z17e: an upload refused by the server (too large for nginx) is said in Greek, naming «αρχείο» */
+    public function test_a_failed_upload_is_said_in_greek(): void
+    {
+        $this->assertStringStartsWith('Το αρχείο δεν ανέβηκε', trans('validation.uploaded', ['attribute' => trans('validation.attributes.picked')]));
+    }
 }
