@@ -1,6 +1,6 @@
 # Ιστορικό ενεργειών (audit log)
 
-Last update: 2026-12-03 12:03 (Z17e: reset requests and failed resets; Z17c: the CSV keeps formulas as text; Z17a: login_locked, password_reset; FS04: folder_suggest_rule; FS02: folders_learned; X02: the page; X01: recording)
+Last update: 2026-12-03 15:32 (S06: the two-step sign-in's entries; Z17e: reset requests and failed resets; Z17c: the CSV keeps formulas as text; Z17a: login_locked, password_reset; FS04: folder_suggest_rule; FS02: folders_learned; X02: the page; X01: recording)
 
 The application writes down **who did what and when**: every protocol, attachment, assignment, folder, user and
 setting created, changed or deleted, every sign-in, download and e-mail registration. Nothing in the log can be changed
@@ -38,7 +38,7 @@ and new value**.
 | Folders and their automatic assignments | created, changed, deleted; a **merge** of two folders as one entry (how many protocols and files moved); a **learning run** of the suggested folder (FS02: the period and totals) |
 | Users | created, changed, deleted. The **password is never written**: only that it changed (`***`) |
 | Settings (*Ρυθμίσεις*, the stamp's design) | the setting and its old → new value |
-| Sign-in | signed in, signed out, **failed sign-in** (the user name typed, never the password), **a sign-in made to wait** because too many wrong passwords came (`login_locked`, Z17a: once per user name and address in a counting period), **a new password by e-mail** (`password_reset`, Z17a), **a reset link asked for** (`password_reset_requested`: the account, or the e-mail typed when none has it) and **a refused new password** (`password_reset_failed`, wrong or expired link, unknown user name), each once per name and address in 15 minutes (`AuditAuthEvents::once()`, Z17e) |
+| Sign-in | signed in, signed out, **failed sign-in** (the user name typed, never the password), **a sign-in made to wait** because too many wrong passwords came (`login_locked`, Z17a: once per user name and address in a counting period), **a new password by e-mail** (`password_reset`, Z17a), **a reset link asked for** (`password_reset_requested`: the account, or the e-mail typed when none has it) and **a refused new password** (`password_reset_failed`, wrong or expired link, unknown user name), each once per name and address in 15 minutes (`AuditAuthEvents::once()`, Z17e); two-step sign-in (S06): **a wrong code** (`two_factor_failed`), **codes made to wait** (`two_factor_locked`, once per user and period), set up (`two_factor_enabled`), turned off by the user (`two_factor_disabled`), **reset** by an administrator or `users:reset-2fa` (`two_factor_reset`); the key itself is never written |
 | E-mail | registered from the Inbox (with how many files), besides the protocol's own «created» entry |
 
 Not recorded: what users only **look at** (the list, a search, a preview), their own view preferences (list order,

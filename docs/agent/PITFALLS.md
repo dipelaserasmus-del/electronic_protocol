@@ -1,6 +1,7 @@
 # Pitfalls
 
 Last update: 2026-12-03 11:40 (V03: markpdf kept only as the fail-over, its pin; Node from the official image; Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
+Last update: 2026-12-03 14:38 (S06: worktree caches and own app container; 2FA codes in tests; 2FA keys depend on APP_KEY; Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
 
 What has cost time before, one item each: the symptom, then what to do. Add a line when something new bites.
 
@@ -98,12 +99,25 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   build`; serve with `php -S 127.0.0.1:8091 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`
   from its `public/` (`artisan serve` drops APP_KEY); e2e with `--network container:ep-dev-app` and
   `APP_URL=http://127.0.0.1:8091`. Tell the session that runs `./dev.sh test` first (one `testing` database).
+  S05/S06 (2026-12-03), what worked without touching the shared stack: PHPUnit with `docker exec -w <worktree>
+  -e DB_DATABASE=testing_<id> -e APP_PACKAGES_CACHE=/tmp/ep-<id>-packages.php` (and `APP_SERVICES/CONFIG/ROUTES/
+  EVENTS_CACHE`): `ep-dev-app` keeps its caches in `/tmp/ep-dev-*.php`, shared with the main checkout, so a package
+  added or removed in the worktree is not seen (or a removed provider is still loaded) without your own; the browser
+  tests against your own container (`docker run -d --network electronic-protocol-dev_app-network -p 8091:8091 -v
+  <worktree>:/var/www/html -e APP_ENV=development -e DB_DATABASE=ep_<id> -e APP_URL=http://localhost:8091
+  --entrypoint php electronic-protocol-app artisan serve --host 0.0.0.0 --port 8091`, then `migrate --seed` +
+  `DevSeeder` in it) with `APP_URL=http://localhost:8091 EVIDENCE=<ID> ./dev.sh e2e <spec>`. Remove both after merge.
 - **`wire:model.change` / `.blur` send nothing by themselves** (Livewire 4): the value waits for the next request, so
   anything the page shows from it (a note, a suggestion) lags until another field is sent. Use `.live.change` /
   `.live.blur` when the page must react. Livewire tests do not see this (`->set()` always makes a request); a browser
   test does (R1w).
 - **In-memory models are stale**: a test that changes rows behind a model must reload it (`fresh()`) before passing it
   on, as a real request would.
+
+- **2FA codes in tests (S06):** the TOTP library reads the real clock, not Carbon's: `travel()` does not give a new
+  code. A second code in one test is the next step's (`TwoFactorTest::codeAt(1)`, accepted within ±1 step). The
+  «remembered computer» cookie does use Carbon (`now()`), so its 5 days can be travelled. The test client encrypts
+  the cookies it sends: give it the decrypted value of a response cookie (`TwoFactorTest::trustCookie()`).
 
 ## Production facts (owner's decisions)
 
@@ -114,6 +128,8 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   not remove it in a clean-up and do not use it for anything else. Its commit is **pinned** (`da116bc` in
   `composer.json`): the fork's newer commits stamp differently (first page only, position, new binaries), so moving
   the pin is its own task with a look at stamped PDFs. Only `markpdf_linux-amd64` is used (arm64: no fail-over).
+- **The 2FA keys depend on `APP_KEY`** (S06): stored encrypted with it; a new key makes them unreadable (the user
+  cannot give a code, nothing breaks): `users:reset-2fa --all`. Keep `APP_KEY` (it is in `.env`, in `ops.sh backup`).
 - **The old server never stamped files**: after `migrate`, `php artisan stamp:old` must count 0; never run
   `stamp:old --apply` on its files.
 - **A protocol without a folder is on hold**, not an error (checks count it as pending).

@@ -5,6 +5,10 @@
 --}}
 @php
     $user = auth()->user();
+    // S06: a user who still owes the 2FA code sees the page as signed out (no menu, no notepad)
+    if ($user && \App\Services\Auth\TwoFactor::pending(request(), $user)) {
+        $user = null;
+    }
     $brandName = config('app.name', 'Ηλ. Πρωτόκολλο');
     $institution = \App\Models\Config::getConfigValueOf('ipiresiasName');
     // the colour comes from Ρυθμίσεις: used only if it is a CSS colour (hex or a name), never pasted unchecked
@@ -27,7 +31,7 @@
     @vite(['resources/modern/app.scss', 'resources/modern/app.js'])
     @livewireStyles
 </head>
-<body class="bg-body-tertiary @if ($narrow) layout-narrow @endif @auth has-notepad @endauth"@if ($narrowWidth) style="--narrow-width: {{ (int) $narrowWidth }}rem"@endif>
+<body class="bg-body-tertiary @if ($narrow) layout-narrow @endif @if ($user) has-notepad @endif"@if ($narrowWidth) style="--narrow-width: {{ (int) $narrowWidth }}rem"@endif>
 {{-- R3e (owner, 2026-11-20): the menu stays open from 768px up (it folded under 992px); see app.scss --}}
 <nav class="navbar navbar-expand-md navbar-dark bg-primary app-topbar sticky-top shadow-sm"
      @if ($topbarColor) style="background-color: {{ $topbarColor }} !important" @endif
@@ -42,7 +46,7 @@
                 @if ($institution)<small class="d-block brand-institution" title="{{ $institution }}">{{ $institution }}</small>@endif
             </span>
         </a>
-        @auth
+        @if ($user)
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#app-nav"
                     aria-controls="app-nav" aria-expanded="false" aria-label="Μενού">
                 <span class="navbar-toggler-icon"></span>
@@ -128,6 +132,9 @@
                             </div>
                             <hr class="dropdown-divider">
                             <div class="d-flex flex-wrap user-menu-end">
+                                @if (\App\Services\Auth\TwoFactor::enabled())   {{-- S06 --}}
+                                    <a class="dropdown-item w-100" href="{{ route('two-factor.settings') }}" id="user-menu-two-factor"><i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Έλεγχος δύο βημάτων…</a>
+                                @endif
                                 <a class="dropdown-item w-auto flex-grow-1" href="{{ url('/about') }}"><i class="bi bi-info-circle me-2" aria-hidden="true"></i>Πληροφορίες εφαρμογής…</a>
                                 <form method="POST" action="{{ url('/logout') }}" class="flex-grow-1">
                                     @csrf
@@ -138,7 +145,7 @@
                     </li>
                 </ul>
             </div>
-        @endauth
+        @endif
     </div>
 </nav>
 
@@ -166,7 +173,7 @@
 {{-- N04 toasts: window.appToast(message, type, link), session('toast') = [message, type], Livewire dispatch('toast').
      R1e: top centre under the top bar (bottom right covered the save button); a click closes them --}}
 @include('partials.preview-modal')   {{-- R4c --}}
-@auth @include('partials.notepad') @endauth   {{-- N05 --}}
+@if ($user) @include('partials.notepad') @endif   {{-- N05 --}}
 <div id="app-toasts" class="toast-container position-fixed start-50 translate-middle-x p-3">
     @if (is_array(session('toast')))
         <div hidden data-toast-message="{{ session('toast')[0] ?? '' }}" data-toast-type="{{ session('toast')[1] ?? 'success' }}"></div>

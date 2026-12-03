@@ -20,10 +20,14 @@ class User extends Authenticatable
         return ['username' => $this->username];
     }
 
-    /** remember_token changes on every login / logout; preferences are the user's own view (list order, inbox look) */
+    /**
+     * remember_token changes on every login / logout; preferences are the user's own view (list order, inbox look).
+     * S06: the 2FA key never goes to the log (not even masked: its change is the «two_factor_*» entry), nor the step
+     * of the last code (it changes on every sign-in).
+     */
     protected function auditIgnored(): array
     {
-        return ['remember_token', 'preferences'];
+        return ['remember_token', 'preferences', 'two_factor_secret', 'two_factor_last_step'];
     }
 
     protected function auditMasked(): array
@@ -50,8 +54,15 @@ class User extends Authenticatable
      * @var array
      */
     protected $hidden = [
-        'password', 'remember_token',
+        'password', 'remember_token', 'two_factor_secret', 'two_factor_last_step',
     ];
+
+    /** S06: the user has set up a code app and confirmed it with a first code */
+    public function hasTwoFactor(): bool
+    {
+        // the stored (encrypted) value: no decryption here, so a key made with another APP_KEY never breaks a page
+        return $this->getRawOriginal('two_factor_secret') !== null && $this->two_factor_confirmed_at !== null;
+    }
 
     public function role(){
         return $this->belongsTo('App\Models\Role');
@@ -132,6 +143,10 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'preferences' => 'array',   // R3d: App\Support\UserPreferences
+        'two_factor_secret' => 'encrypted',   // S06: the code app's key, encrypted with APP_KEY
+        'two_factor_confirmed_at' => 'datetime',
+        'two_factor_required' => 'boolean',
+        'two_factor_last_step' => 'integer',
     ];
 
     /**

@@ -22,7 +22,9 @@ final class AuditLog
 
     /** The actions, as the log stores them (X02 shows them in Greek) */
     public const ACTIONS = ['created', 'updated', 'trashed', 'restored', 'purged', 'deleted',
-        'login', 'logout', 'login_failed', 'login_locked', 'password_reset', 'password_reset_requested', 'password_reset_failed', 'downloaded', 'email_registered', 'folders_merged', 'folders_learned'];
+        'login', 'logout', 'login_failed', 'login_locked', 'password_reset', 'password_reset_requested', 'password_reset_failed',
+        'two_factor_failed', 'two_factor_locked', 'two_factor_enabled', 'two_factor_disabled', 'two_factor_reset',   // S06
+        'downloaded', 'email_registered', 'folders_merged', 'folders_learned'];
 
     /**
      * @param  array<string, array{0: mixed, 1: mixed}>|null  $changes  field => [old, new]
