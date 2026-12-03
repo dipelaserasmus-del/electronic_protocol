@@ -348,3 +348,36 @@ test('writers do not see the missing numbers (A11)', async ({ page }) => {
   await page.mouse.move(0, 0);
   await evidence(page, 'a11-writer-checks', { fullPage: true });
 });
+
+test('the checks page: «Όλα» and «Δικά μου», as in the list (A12)', async ({ page }) => {
+  await login(page, 'writer');
+  await page.goto('/home');
+  const thema = `A12 χωρίς φάκελο ${Date.now()}`;
+  await fillProtocol(page, { thema });   // the writer's own protocol with a finding: «Χωρίς φάκελο»
+  await saveProtocol(page);
+  const id = page.url().match(/\/home\/(\d+)$/)[1];
+
+  await page.goto('/checks');
+  const filters = page.locator('#checks-filters');
+  await expect(filters.locator('button')).toHaveText(['Όλα', 'Δικά μου']);
+  await expect(filters.locator('[data-filter="all"]')).toHaveAttribute('aria-pressed', 'true');
+  const rows = page.locator('#checks-table tr.checks-row');
+  const all = await rows.count();
+  await expect(page.locator(`#checks-table tr.checks-row[data-id="${id}"]`)).toHaveCount(1);
+
+  await filters.locator('[data-filter="m"]').click();
+  await expect(filters.locator('[data-filter="m"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/filter=m/);
+  await expect(page.locator('#checks-summary')).toContainText('στα δικά σας πρωτόκολλα');
+  await expect(page.locator(`#checks-table tr.checks-row[data-id="${id}"]`)).toHaveCount(1);
+  expect(await rows.count()).toBeLessThan(all);   // the demo data's other protocols are not the writer's
+  await page.mouse.move(0, 0);
+  await evidence(page, 'a12-checks-mine', { fullPage: true });
+
+  // the address keeps the choice
+  await page.reload();
+  await expect(filters.locator('[data-filter="m"]')).toHaveAttribute('aria-pressed', 'true');
+  await filters.locator('[data-filter="all"]').click();
+  await expect(page.locator('#checks-summary')).not.toContainText('δικά σας');
+  expect(await rows.count()).toBe(all);
+});
