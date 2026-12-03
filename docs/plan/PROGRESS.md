@@ -999,7 +999,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z17b** 🔴 | Security review 2: files and e-mail (Word external pictures, backups folder, blocked names, upload limits, archive bombs, e-mail parsing and size, stamp program timeout) | Z17a | 0.5 | 0.1 | 12.0 | 12.6 | 12.0 | 12.6 | 0.0 | #237 |
 | ✅ | **Z17c** 🔴 | Security review 2: access between users (related numbers, receipts, inbox and folders pages), Excel formulas, search and gap limits | Z17b | 0.5 | 0.1 | 12.6 | 13.1 | 12.6 | 13.1 | 0.0 | #238 |
 | ✅ | **Z17d** 🔴 | Security review 2: server settings (PHP workers, timeouts, nginx) and the deployment guide for access from the internet (HTTPS) | Z17c | 0.3 | 0.1 | 13.1 | 13.4 | 13.1 | 13.4 | 0.0 | #239 |
-| ✅ | **Z17e** 🔴 | Files over 64 MB named in Greek and not sent, several files uploaded one by one, nginx/PHP 66 MB; reset-link requests and failed resets in Ιστορικό ενεργειών | Z17d | 0.3 | 0.1 | 13.4 | 13.8 | 13.4 | 13.8 | 0.0 |  |
+| ✅ | **Z17e** 🔴 | Files over 64 MB named in Greek and not sent, several files uploaded one by one, nginx/PHP 66 MB; reset-link requests and failed resets in Ιστορικό ενεργειών | Z17d | 0.3 | 0.1 | 13.4 | 13.8 | 13.4 | 13.8 | 0.0 | #242 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 13.4 | 13.8 | 13.4 | #169 |
 | ⏸️ | **R4r** | Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong) | R4c | 0.5 | 0.1 | 2.8 | 3.4 | 13.2 | 13.8 | 10.4 |  |
 
