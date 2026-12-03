@@ -1,6 +1,6 @@
 # Moving to the new version (XAMPP → Docker on the same Windows 11 PC)
 
-Last update: 2026-12-03 01:20 (Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
+Last update: 2026-12-03 14:38 (S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
 
 The step-by-step move of the production server from the old version (XAMPP: Apache, PHP 8.1, MariaDB 10.4) to the
 new one (Docker Desktop: nginx, PHP 8.5, MySQL 8.4), on the **same Windows 11 PC**. Every step has been rehearsed by
@@ -87,7 +87,9 @@ nano .env        # or open it from Windows with Notepad: \\wsl$\Ubuntu\home\<use
 | `TRUSTED_PROXIES` | leave empty; only if another server in front of this one does HTTPS: its address or range (the application then sees the HTTPS; see the system operator's manual, *Security*). `*` is not accepted (Z17a) |
 | `MYSQLDUMP_PATH`, `PRINT_MAX_ROWS` | leave as in the template |
 
-`APP_KEY` stays empty here: §4 creates a new one (the old key is not needed: owner, S04).
+`APP_KEY` stays empty here: §4 creates a new one (the old key is not needed: owner, S04). From then on keep it (it is
+in `.env`, which `./ops.sh backup` copies): the users' phone codes (*Έλεγχος δύο βημάτων*, S06) are stored encrypted
+with it, so a new key later means `php artisan users:reset-2fa --all` and everyone sets them up again.
 
 ## 4. Start the new version
 

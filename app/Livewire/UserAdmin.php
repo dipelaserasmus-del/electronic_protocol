@@ -63,7 +63,7 @@ class UserAdmin extends Component
 
     private function resetForm(): void
     {
-        $this->form = ['name' => '', 'username' => '', 'email' => '', 'role_id' => '', 'active' => true, 'password' => '', 'password_confirmation' => ''];
+        $this->form = ['name' => '', 'username' => '', 'email' => '', 'role_id' => '', 'active' => true, 'two_factor_required' => false, 'password' => '', 'password_confirmation' => ''];
         $this->editing = null;
         $this->resetErrorBag();
     }
@@ -83,7 +83,8 @@ class UserAdmin extends Component
         $this->editing = $u->id;
         $this->form = [
             'name' => (string) $u->name, 'username' => (string) $u->username, 'email' => (string) $u->email,
-            'role_id' => (string) $u->role_id, 'active' => (bool) $u->active, 'password' => '', 'password_confirmation' => '',
+            'role_id' => (string) $u->role_id, 'active' => (bool) $u->active,
+            'two_factor_required' => (bool) $u->two_factor_required, 'password' => '', 'password_confirmation' => '',
         ];
         $this->formOpen = true;
     }
@@ -109,6 +110,15 @@ class UserAdmin extends Component
         $this->dispatch('toast', message: $user ? "Ο χρήστης «{$saved->name}» ενημερώθηκε." : "Ο χρήστης «{$saved->name}» προστέθηκε.", type: 'success');
         $this->resetForm();
         $this->formOpen = false;
+    }
+
+    /** S06: the user lost or changed the phone: the 2FA key goes (set up again at the next sign-in if required) */
+    public function resetTwoFactor(int $id, UserAccounts $accounts): void
+    {
+        self::authorizeAdmin();
+        $u = User::findOrFail($id);
+        $accounts->resetTwoFactor($u, auth()->user());
+        $this->dispatch('toast', message: "Ο έλεγχος δύο βημάτων του «{$u->name}» επαναφέρθηκε.", type: 'success');
     }
 
     public function delete(int $id, UserAccounts $accounts): void

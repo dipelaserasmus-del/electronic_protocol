@@ -22,7 +22,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         // logged-in user opens /login → their home page (R3e: their choice, or the role's)
         $middleware->redirectUsersTo(fn () => auth()->user() ? \App\Support\Navigation::landing(auth()->user()) : Home::LIST);
-        $middleware->web(append: [EnsureActiveUser::class, TouchUserActivity::class, PurgeTrashDaily::class]);   // R6a: EnsureActiveUser
+        // R6a: EnsureActiveUser; S06: TwoFactorGate right after it (an inactive user is signed out first)
+        $middleware->web(append: [EnsureActiveUser::class, \App\Http\Middleware\TwoFactorGate::class, TouchUserActivity::class, PurgeTrashDaily::class]);
         $middleware->prepend(\App\Http\Middleware\SecurityHeaders::class);   // Z02: every response; before the session starts
         // review of Z04: HTTPS done by another server in front (a reverse proxy) is seen only when that server is
         // trusted: TRUSTED_PROXIES in .env, addresses / ranges separated by commas; empty (default) trusts none.

@@ -312,6 +312,19 @@ tasks = [
   # owner, 2026-12-03 (on 8081): «remove the Λίστα and Νέο buttons from this page (/find) as they are not needed there»; the title «Σύνθεση αναζήτηση πρωτοκόλλων»
   { id = "R3n", title = "Advanced search (/find): title «Σύνθετη αναζήτηση πρωτοκόλλων», no «Λίστα» / «Νέο» pills in its title row", phase = "R", batch = 13, size = "S", deps = ["R3l"], status = "done", pr = 245 },
 
+  # owner, 2026-12-03 (question 6): «keep markpdf as a backup mechanism … bring everything else to current versions»;
+  # PHP 8.6 in the image and MySQL 9.7 declined (owner), CI checks PHP 8.6
+  { id = "V03", title = "Upgrades: Node 26, Vite 8, Guzzle 8, Playwright 1.65, GitHub Actions, newest patches; CI on PHP 8.6; markpdf kept only as the fail-over", phase = "Z", batch = 13, size = "M", deps = ["V02"], status = "done", pr = 241 },
+
+  # owner, 2026-12-03: «add option 1 for laravel/ui as a task»: the sign-in and password controllers on Laravel's own
+  # Auth, RateLimiter and password broker, the package removed; the 2FA (S06) is built on it
+  { id = "S05", title = "Sign-in, passwords and registration without laravel/ui (Laravel's Auth, RateLimiter, password broker); package removed", phase = "Z", batch = 13, size = "S", deps = ["Z17a"], status = "done", pr = 253 },
+
+  # owner, 2026-12-03: «a 2FA mechanism with 6 digit numerical numbers generated in an app like Authy, disabled by
+  # default»; the owner's answers: the administrator requires it per user, a lost phone = the administrator's reset
+  # (no recovery codes), a computer remembered for 5 days
+  { id = "S06", title = "Two-step sign-in: TOTP code from a phone app, off by default; required per user by the administrator; reset; 5-day remembered computer", phase = "Z", batch = 13, size = "M", deps = ["S05"], status = "done", pr = 254 },
+
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
   # counts; recorded for later, not this cycle. Recommendation in BACKLOG.md, Phase 6, «Later».

@@ -223,7 +223,7 @@ case "${1:-help}" in
       fi
       docker run --rm "$net" -u "$(id -u):$(id -g)" -e HOME=/tmp -e EVIDENCE -e MANUAL -e APP_URL="$url" \
         -v "$PWD:/work:z" -w /work/e2e \
-        mcr.microsoft.com/playwright:v1.63.0-noble sh -c 'npm install --no-audit --no-fund >/dev/null && npx playwright test "$@"' -- "$@"
+        mcr.microsoft.com/playwright:v1.65.2-noble sh -c 'npm install --no-audit --no-fund >/dev/null && npx playwright test "$@"' -- "$@"
     fi
     ;;
   doctor)

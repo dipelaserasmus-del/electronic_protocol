@@ -6,6 +6,10 @@
     "GET about": [
         "web"
     ],
+    "GET account/two-factor": [
+        "auth",
+        "web"
+    ],
     "GET arxeio": [
         "admin:home",
         "auth",
@@ -187,6 +191,14 @@
         "auth",
         "web"
     ],
+    "GET two-factor": [
+        "auth",
+        "web"
+    ],
+    "GET two-factor/setup": [
+        "auth",
+        "web"
+    ],
     "GET users": [
         "admin:home",
         "auth",
@@ -214,6 +226,10 @@
         "email",
         "web",
         "writer:home/list"
+    ],
+    "POST account/two-factor/disable": [
+        "auth",
+        "web"
     ],
     "POST attachments/{attachment}/stamp-place": [
         "auth",
@@ -259,6 +275,14 @@
     "POST register": [
         "guest",
         "throttle:5,1,register",
+        "web"
+    ],
+    "POST two-factor": [
+        "auth",
+        "web"
+    ],
+    "POST two-factor/setup": [
+        "auth",
         "web"
     ]
 }

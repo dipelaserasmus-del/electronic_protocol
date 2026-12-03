@@ -44,7 +44,9 @@ the administrator manual):
 - *Εκτύπωση*: *Εκτύπωση πρωτοκόλλου* and *Εκτύπωση συνημμένων*. See [Printing](printing.md). If the administrator
   limits the list for writers and readers, these do not appear for them.
 
-**At the bottom**: *Πληροφορίες εφαρμογής…* (information about the application) and *Έξοδος* (sign out).
+**At the bottom**: *Έλεγχος δύο βημάτων…* (a code from your phone at sign-in, only when the administrator has turned it
+on: see [Signing in and out](sign-in.md#a-code-from-your-phone-έλεγχος-δύο-βημάτων)), *Πληροφορίες εφαρμογής…*
+(information about the application) and *Έξοδος* (sign out).
 
 ## Your preferences (⚙)
 
