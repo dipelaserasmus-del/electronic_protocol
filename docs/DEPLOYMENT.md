@@ -1,6 +1,6 @@
 # Moving to the new version (XAMPP → Docker on the same Windows 11 PC)
 
-Last update: 2026-12-01 20:41 (P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
+Last update: 2026-12-03 01:20 (Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
 
 The step-by-step move of the production server from the old version (XAMPP: Apache, PHP 8.1, MariaDB 10.4) to the
 new one (Docker Desktop: nginx, PHP 8.5, MySQL 8.4), on the **same Windows 11 PC**. Every step has been rehearsed by
@@ -183,7 +183,14 @@ In the browser, at `APP_URL`, as an administrator:
    rules → New rule → Port → TCP 80 → Allow*, for *Private* networks.
 4. Tell the users: the same address (or the new one), the same user names and passwords; the sign-in page looks new.
    Passwords set on the old version keep working.
-5. The two gaps of the old server ([BLOCK-REGISTRATION.md](BLOCK-REGISTRATION.md),
+5. **Addresses (Z17a):** sign in from two different PCs, then *Διαχείριση → Ιστορικό ενεργειών*, *Σύνδεση*: the two
+   entries must show two different addresses. If both show the same one (for example `172.18.0.1`), the application
+   does not see the PCs: set `LOGIN_MAX_PER_IP=0` in `.env` and `docker compose restart app`, so one person's wrong
+   passwords do not make everybody wait (the counter per user name still guards against guessing).
+6. **Only on the office network** (the firewall rule above is *Private*). If staff must reach it from outside, read
+   the system operator's manual, *Security → Reaching it from outside the office*, first: a VPN, or HTTPS through a
+   proxy; never port 80 forwarded from the router.
+7. The two gaps of the old server ([BLOCK-REGISTRATION.md](BLOCK-REGISTRATION.md),
    [BLOCK-PUBLIC-EMAIL-COPIES.md](BLOCK-PUBLIC-EMAIL-COPIES.md)) are closed by the new version itself; if you applied
    those Apache rules, they go with XAMPP.
 

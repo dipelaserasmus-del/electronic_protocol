@@ -178,9 +178,11 @@ final class FolderCatalog
     }
 
     /** @return array<string, int> code => protocols */
-    public function protocolCounts(): array
+    public function protocolCounts(?\App\Models\User $viewer = null): array
     {
+        // Z17c: with «Περιορισμός λίστας» a writer or reader counts only the protocols they may see
         return Protocol::query()->whereNotNull('fakelos')->where('fakelos', '!=', '')
+            ->when($viewer !== null && \App\Policies\ProtocolPolicy::isLimited($viewer), fn ($q) => $q->ownOrAssigned($viewer->id))
             ->groupBy('fakelos')->selectRaw('fakelos, COUNT(*) AS n')->pluck('n', 'fakelos')
             ->mapWithKeys(fn ($n, $code) => [mb_strtolower((string) $code) => (int) $n])->all();
     }

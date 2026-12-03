@@ -101,6 +101,9 @@ final class MailParser
             $params[strtolower($name)][(int) $index] = [$extended === '*', trim($value, '"'), $name];
         }
 
+        // Z17b (second security review): the sections are removed in one pass, not one pass per parameter: a header
+        // with thousands of parameters took minutes (an e-mail that made the inbox fail on every visit)
+        $joined = [];
         foreach ($params as $key => $sections) {
             ksort($sections);
             if (! isset($sections[0])) {
@@ -117,11 +120,14 @@ final class MailParser
             foreach ($sections as [$extended, $value]) {
                 $encoded .= $extended ? $value : rawurlencode($value);
             }
-            // remove the sections of this parameter, add the joined one
-            $field = preg_replace_callback($pattern, fn (array $m) => strtolower($m[1]) === $key ? '' : $m[0], $field);
-            $field = rtrim($field, " \t;\r\n").";\r\n ".$name.'*='.$prefix.$encoded;
+            $joined[$key] = $name.'*='.$prefix.$encoded;
         }
+        if ($joined === []) {
+            return $field;
+        }
+        // remove the sections of the joined parameters, add each joined one
+        $field = (string) preg_replace_callback($pattern, fn (array $m) => isset($joined[strtolower($m[1])]) ? '' : $m[0], $field);
 
-        return $field;
+        return rtrim($field, " \t;\r\n").";\r\n ".implode(";\r\n ", $joined);
     }
 }

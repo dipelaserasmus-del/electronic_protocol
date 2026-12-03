@@ -1,6 +1,6 @@
 # Architecture
 
-Last update: 2026-12-03 11:40 (V03: Node 26 from the official image, a PHP 8.6 leg in CI; HD01: `Season`, the envelopes' holiday drawings inlined by Vite; R6n: settings sections that are pages; Z15: macOS on Intel only; Z14: the Task documents workflow; Z13: the Intel macOS leg; Z11: Batch 11 and P02 added: folder suggestions, branding, the manual's HTML, the way back, counts)
+Last update: 2026-12-03 14:16 (V03: Node 26 from the official image, a PHP 8.6 leg in CI; Z17: PHP workers and nginx's rules, PackedFile, the inbox's download by size; HD01: `Season`, the envelopes' holiday drawings inlined by Vite; R6n: settings sections that are pages; Z15: macOS on Intel only; Z14: the Task documents workflow; Z13: the Intel macOS leg; Z11: Batch 11 and P02 added: folder suggestions, branding, the manual's HTML, the way back, counts)
 
 ## In one paragraph
 
@@ -16,7 +16,7 @@ can also go back to the old version ([OLD-VERSION.md](../OLD-VERSION.md)).
 
 | Layer | What | Where |
 |---|---|---|
-| Containers | `app` (PHP-FPM 8.5 on Ubuntu 26.04; Node 26 LTS copied from the official `node` image for the Vite build only, `NODE_VERSION`, V03), `db` (MySQL 8.4), `nginx`; dev adds GreenMail (IMAP) and Mailpit (SMTP) | `docker-compose.yml`, `docker-compose.dev.yml`, `docker-compose.real.yml`, `Dockerfile`, `docker/`; `dev.sh` (development), `ops.sh` (production: backup, restore, import-old, export-old) |
+| Containers | `app` (PHP-FPM 8.5 on Ubuntu 26.04; 12 workers, 200 s per request, Z17d; Node 26 LTS copied from the official `node` image for the Vite build only, `NODE_VERSION`, V03), `db` (MySQL 8.4), `nginx` (PHP only for `index.php`, no hidden files, no version: Z17d); dev adds GreenMail (IMAP) and Mailpit (SMTP) | `docker-compose.yml`, `docker-compose.dev.yml`, `docker-compose.real.yml`, `Dockerfile`, `docker/`; `dev.sh` (development), `ops.sh` (production: backup, restore, import-old, export-old) |
 | Routes | everything after sign-in in one `auth` group; role middleware per controller | `routes/web.php`, `bootstrap/app.php` (aliases, global `SecurityHeaders`, web-group middleware) |
 | Pages | Livewire components with Blade views on `layouts.modern`; a few plain controllers for files, JSON and print views | `app/Livewire/*`, `resources/views/livewire/*`, `app/Http/Controllers/*` |
 | Domain services | saving, numbering, access, search, mail, files, stamp, trash, checks, audit, folder suggestions, branding pictures, the manual's HTML, the export to the old version | `app/Services/**` (`Folders/Suggestions`, `Branding`, `Manual`, `Legacy` since Batch 11 / P02) |
@@ -42,7 +42,8 @@ can also go back to the old version ([OLD-VERSION.md](../OLD-VERSION.md)).
 5. Model events: the `Audited` trait writes the audit log for model changes; writes that bypass models
    (`DB::table`, mass `update()`, `saveQuietly`) record by hand where a user did them.
 6. Files never come from the request path: downloads read the path from the database after the access check
-   (`SafeFile`); the stamp is put on a cached copy, never on the stored file.
+   (`SafeFile`); the stamp is put on a cached copy, never on the stored file. Word / Excel / OpenDocument files are
+   checked before they are opened (`PackedFile::tooLarge()`, `OfficeImages::hasExternal()`, Z17b).
 
 ## Data
 

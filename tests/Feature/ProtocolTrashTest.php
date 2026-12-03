@@ -136,7 +136,7 @@ class ProtocolTrashTest extends FeatureTestCase
 
         // the page: a writer sees only their own, restores it; cannot purge
         Livewire::actingAs($writer)->test(TrashPage::class)
-            ->assertSet('tab', 'protocols')->assertSee('40/')->assertDontSee('41/')->assertDontSee('id="trash-tab-files"', false)
+            ->assertSet('tab', 'protocols')->assertSee('40/')->assertDontSee('41/')->assertSee('id="trash-tab-files"', false)   // R4s
             ->assertDontSeeHtml('data-action="purge-protocol"')
             ->call('purgeProtocol', $mine->id)->assertForbidden();
         Livewire::actingAs($writer)->test(TrashPage::class)
@@ -211,13 +211,13 @@ class ProtocolTrashTest extends FeatureTestCase
         $this->assertStringNotContainsString('example.org', $html);
     }
 
-    /** review of R4h: the files tab on every request; a file that does not come back is said and kept */
+    /** review of R4h: the files tab on every request (R4s: only the files they deleted); a file that does not come back is said and kept */
     public function test_the_files_tab_is_checked_on_every_request_and_failed_files_are_said(): void
     {
         $writer = $this->writer();
         $t = $this->toTrash($this->protocol(80, ['user_id' => $writer->id]));
         $page = Livewire::actingAs($writer)->test(TrashPage::class)->set('tab', 'files');
-        $page->assertSet('tab', 'protocols')->assertDontSee('αρχείο-80.pdf')->assertDontSeeHtml('class="trash-row"');
+        $page->assertSet('tab', 'files')->assertDontSee('αρχείο-80.pdf')->assertDontSeeHtml('class="trash-row"');   // deleted by an administrator
 
         // its file's place in the trash is gone: the protocol comes back, the file is said to be missing and kept
         $file = Attachment::onlyTrashed()->where('protocol_id', $t->protocol_id)->first();

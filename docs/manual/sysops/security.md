@@ -44,11 +44,15 @@ opened. The only outside link is the original author's donation button on the pa
 
 ### Files
 
-- Program and script files (`.exe`, `.bat`, `.js`, `.php`, `.html`, `.svg` and similar) are refused as attachments,
-  also when hidden behind a second extension or renamed.
+- Program and script files (`.exe`, `.bat`, `.js`, `.php`, `.html`, `.svg`, `.chm`, `.iso` and similar) are refused
+  as attachments, also when hidden behind a second extension, a space or dot at the end, or renamed.
 - Attachment files are kept outside the web server's folder. They are given only after a check that the user may see
   that protocol, and they are never shown as a web page.
 - Word files that link to other files or to web addresses are previewed without those pictures.
+- A file that is small but unpacks to a huge size (an «archive bomb») is not previewed or stamped; the old stamp
+  program gets at most 30 seconds. Only signed-in users who may write upload files, at most 20 a minute.
+- An e-mail larger than 48 MB is not downloaded into the inbox: it shows its sender and subject with a note to open it
+  in webmail. The inbox downloads large e-mails a few at a time, so they cannot stop it for everybody.
 
 ### The history of actions
 
@@ -85,6 +89,31 @@ After a change: `docker compose restart app`.
   only to the operator.
 - Give the application's administrator role only to people who need it. Set users that leave as not *Ενεργός* in
   *Διαχείριση → Χρήστες*.
+
+### Reaching it from outside the office (only if the owner decides so)
+
+The application is built for the office network. If staff must sign in from home (Z17d):
+
+1. **Best: a VPN**, not an open port. The office router's VPN, or a VPN program on the server PC (for example
+   WireGuard or Tailscale), lets the staff's computers join the office network; the application stays unreachable
+   for everyone else, and nothing below is needed.
+2. **Otherwise, HTTPS first, never plain HTTP over the internet.** Over HTTP every password and every page travels
+   readable. Put a reverse proxy with a certificate in front of `nginx` (see *HTTPS* above; Caddy for Windows gets a
+   free certificate by itself for a domain name that points to the office), and forward from the router **only port
+   443, to the proxy**. Then `APP_URL=https://…`, `TRUSTED_PROXIES` = the proxy's address (not `*`), and the firewall
+   rule for `APP_PORT` stays *Private* only.
+3. **Check the addresses** (see below): sign in from two computers; *Ιστορικό ενεργειών* must show two different
+   addresses. If every sign-in shows the same one, the counters per computer cannot tell visitors apart: set
+   `LOGIN_MAX_PER_IP=0` until it is fixed (the counter per user name still works).
+4. Strong passwords for everyone (at least 8 characters already; longer for administrators), and look at
+   *Ιστορικό ενεργειών* → *Αποτυχημένη σύνδεση* / *Αναμονή σύνδεσης* now and then.
+
+### The server's own limits
+
+PHP runs 12 workers at a time; a request that takes more than 200 seconds is stopped (nginx waits 180). nginx runs
+only the application's `index.php`, never another `.php` file, never serves hidden files (`.env`, `.git`), and does not
+tell its version; PHP does not either (Z17d). These are part of the image and the shipped nginx configuration: nothing
+to set.
 
 ### HTTPS (optional)
 

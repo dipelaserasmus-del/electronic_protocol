@@ -4,7 +4,7 @@
 const { test, expect } = require('@playwright/test');
 const path = require('path');
 const fs = require('fs');
-const { login, openInbox, setSetting } = require('./helpers');
+const { login, openInbox, setSetting, fillProtocol, saveProtocol } = require('./helpers');
 
 test.skip(!process.env.MANUAL, 'only with MANUAL=1 (the manual\'s screenshots)');
 
@@ -104,6 +104,17 @@ test('user: the checks and the trash', async ({ page }) => {
   await shot(page, 'user-checks');
   await page.goto('/trash');
   await shot(page, 'user-trash');
+  // R4s: a file the writer removed, in the tab «Συνημμένα»
+  await page.goto('/home');
+  await fillProtocol(page, { thema: 'Αίτηση βεβαίωσης σπουδών', fakelos: 'first' });
+  await page.setInputFiles('#f-uploads', { name: 'Αίτηση.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n') });
+  await expect(page.locator('#attachments .upload-row')).toHaveCount(1);
+  await saveProtocol(page);
+  await page.locator('#attachments .attachment-row', { hasText: 'Αίτηση.pdf' }).locator('button[title="Στον κάδο"]').click();
+  await page.locator('#app-confirm [data-confirm-yes]').click();
+  await page.locator('#app-toasts .toast a', { hasText: 'Άνοιγμα κάδου' }).click();
+  await expect(page.locator('.trash-row', { hasText: 'Αίτηση.pdf' })).toBeVisible();
+  await shot(page, 'user-trash-files');
 });
 
 test('user: the user menu', async ({ page }) => {

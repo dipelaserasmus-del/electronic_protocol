@@ -492,7 +492,7 @@ class InboxTest extends FeatureTestCase
         $writer = $this->writer();
         $page = Livewire::actingAs($writer)->test(EmailInbox::class);
         $this->setting('allowedEmailUsers', 'someone-else');
-        $page->set('forms.1.fakelos', 'Φ.1')->call('register', 1, false)->assertForbidden();
+        $page->set('forms.1.fakelos', 'Φ.1')->assertForbidden();   // Z17c: every request checks, not only «Καταχώριση»
         $this->actingAs($writer)->get('/inbox')->assertRedirect();
         auth()->logout();
         $this->get('/inbox')->assertRedirect('/login');

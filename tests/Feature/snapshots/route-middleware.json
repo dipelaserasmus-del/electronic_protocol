@@ -225,7 +225,8 @@
         "web"
     ],
     "POST livewire-*/upload-file": [
-        "throttle:60,1",
+        "auth",
+        "throttle:20,1,livewire-upload",
         "web"
     ],
     "POST login": [

@@ -53,6 +53,12 @@ class FolderAdmin extends Component
     /** @var list<array>|null rows of FolderCatalog::parseImport, shown before importing */
     public ?array $preview = null;
 
+    /** Z17c: every request needs a signed-in user (a kept snapshot of the page was answered without one) */
+    public function boot(): void
+    {
+        abort_unless(\Illuminate\Support\Facades\Auth::check(), 403);
+    }
+
     public function mount(?int $keepvalue = null): void
     {
         $this->resetForm();
@@ -218,7 +224,7 @@ class FolderAdmin extends Component
             $folders = $folders->filter(fn ($f) => FolderCode::startsWith($q, $f->fakelos)
                 || str_contains(TagList::fold($f->describe.' '.$f->remarks.' '.$f->keep_alt), $folded))->values();
         }
-        $counts = $catalog->protocolCounts();
+        $counts = $catalog->protocolCounts(\Illuminate\Support\Facades\Auth::user());
         // R6g: by Πρωτ. (ties by code), or by code (the folders' own order, or reversed)
         $desc = $this->dir === 'desc';
         if ($this->sort === 'count') {

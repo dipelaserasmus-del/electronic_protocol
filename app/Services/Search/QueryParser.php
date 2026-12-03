@@ -85,13 +85,30 @@ final class QueryParser
     /** the text set the year (έτος:…, also έτος:όλα, or αρ:N/YYYY) */
     public bool $yearGiven = false;
 
+    /**
+     * Z17c (second security review): at most MAX_TEXT characters and MAX_WORDS search words: each word adds about 16
+     * conditions and a search in the attachments, so a «search» of thousands of words (a link anyone could send) kept
+     * PHP and MySQL busy; five at once stopped the application for everybody. What is over is listed as not used.
+     */
+    public const MAX_TEXT = 500;
+
+    public const MAX_WORDS = 12;
+
     public function parse(string $text, ?CarbonImmutable $today = null): SearchCriteria
     {
         $this->ignored = [];
         $this->yearGiven = false;
         $c = new SearchCriteria();
+        if (mb_strlen($text) > self::MAX_TEXT) {
+            $text = mb_substr($text, 0, self::MAX_TEXT);
+            $this->ignored[] = 'ό,τι μετά τους '.self::MAX_TEXT.' χαρακτήρες';
+        }
         foreach (self::tokens($text) as [$op, $value, $raw]) {
             $target = $op === null ? null : (self::OPERATORS[TagList::fold($op)] ?? null);
+            if ($target === null && count($c->words) >= self::MAX_WORDS) {
+                $over = ($over ?? 0) + 1;
+                continue;
+            }
             if ($target === null) {
                 $c->words[] = $raw;
                 continue;
@@ -105,6 +122,9 @@ final class QueryParser
             }
         }
         $c->words = array_values(array_filter($c->words, fn ($w) => $w !== ''));
+        if (isset($over)) {
+            $this->ignored[] = "{$over} ακόμη λέξεις (έως ".self::MAX_WORDS.')';
+        }
         return $c;
     }
 

@@ -32,6 +32,8 @@ final class Preview
     public const MAX_MAIL_BYTES = 41943040;
 
     public const MAX_ROWS = 500;
+
+    public const UNPACKED_TOO_LARGE = 'Το αρχείο είναι πολύ μεγάλο όταν ανοίξει (συμπιεσμένο περιεχόμενο) για προεπισκόπηση. Κατεβάστε το για να το δείτε.';
     public const MAX_COLS = 50;
 
     /** text files: only the start is shown */
@@ -217,6 +219,9 @@ final class Preview
     /** Word (docx) or OpenDocument text (odt) → HTML (PhpWord) */
     private static function word(string $path, string $ext): string
     {
+        if (\App\Support\PackedFile::tooLarge($path)) {   // Z17b: an archive bomb would end the request (memory)
+            return self::notice(self::UNPACKED_TOO_LARGE);
+        }
         $reader = \PhpOffice\PhpWord\IOFactory::createReader($ext === 'odt' ? 'ODText' : 'Word2007');
         // Z03: a picture linked «External»ly would be read from the server's disk or the web: no pictures then
         if ($ext !== 'odt' && \App\Support\OfficeImages::hasExternal($path)) {
@@ -236,6 +241,9 @@ final class Preview
     /** A spreadsheet → HTML tables, one per sheet (PhpSpreadsheet), limited to MAX_ROWS × MAX_COLS, values as stored */
     private static function sheet(string $path, string $ext): string
     {
+        if (\App\Support\PackedFile::tooLarge($path)) {   // Z17b
+            return self::notice(self::UNPACKED_TOO_LARGE);
+        }
         $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader(match ($ext) {
             'xls' => 'Xls', 'ods' => 'Ods', default => 'Xlsx',
         });

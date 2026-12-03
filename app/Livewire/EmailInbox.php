@@ -105,6 +105,15 @@ class EmailInbox extends Component
     #[Locked]
     public array $done = [];
 
+    /**
+     * Z17c (second security review): every request, not only mount() and the actions: a page left open after the
+     * user lost the inbox (removed from allowedEmailUsers, made a reader) still re-rendered the e-mails' summaries
+     */
+    public function boot(): void
+    {
+        $this->allowed();
+    }
+
     public function mount(): void
     {
         $this->allowed();
@@ -258,6 +267,11 @@ class EmailInbox extends Component
         $raw = app(Inbox::class)->raw($this->mailboxId, $this->uidValidity, $uid);
         if ($raw === null) {
             $this->addError("forms.$uid.form", 'Το email δεν είναι πια διαθέσιμο (καταχωρίστηκε ή μετακινήθηκε από άλλον χρήστη;). Πατήστε «Ανανέωση».');
+            return;
+        }
+        // Z17b: an e-mail too large to download is only its headers here (ImapMailbox::tooLarge): never registered as it
+        if (str_starts_with($raw, \App\Services\Mail\ImapMailbox::TOO_LARGE_HEADER.':')) {
+            $this->addError("forms.$uid.form", 'Το e-mail είναι πολύ μεγάλο για καταχώριση από εδώ. Ανοίξτε το στο webmail και καταχωρίστε τα συνημμένα του από τη φόρμα «Νέο».');
             return;
         }
         $form = $this->forms[$uid] ?? [];

@@ -46,9 +46,20 @@ RUN packages="ca-certificates curl unzip git tzdata \
  && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # PHP-FPM: listen on TCP 9000 for the nginx container, log to stderr, keep env vars.
+# Z17d (second security review): Ubuntu's pool has 5 workers: five slow requests (an inbox waiting for the mail
+# server, an Excel file) made everybody else wait or get 502/504. 12 workers (most requests use 20–60 MB of the 256 MB
+# limit), each request cut off after 200 s (nginx waits 180 s), a worker renewed after 500 requests.
 RUN sed -i -e 's|^listen = .*|listen = 9000|' \
            -e 's|^;clear_env = no|clear_env = no|' \
+           -e 's|^pm.max_children = .*|pm.max_children = 12|' \
+           -e 's|^pm.start_servers = .*|pm.start_servers = 3|' \
+           -e 's|^pm.min_spare_servers = .*|pm.min_spare_servers = 2|' \
+           -e 's|^pm.max_spare_servers = .*|pm.max_spare_servers = 5|' \
+           -e 's|^;pm.max_requests = .*|pm.max_requests = 500|' \
+           -e 's|^;request_terminate_timeout = .*|request_terminate_timeout = 200s|' \
            /etc/php/${PHP_VERSION}/fpm/pool.d/www.conf \
+ && grep -q '^pm.max_children = 12' /etc/php/${PHP_VERSION}/fpm/pool.d/www.conf \
+ && grep -q '^request_terminate_timeout = 200s' /etc/php/${PHP_VERSION}/fpm/pool.d/www.conf \
  && sed -i -e 's|^error_log = .*|error_log = /proc/self/fd/2|' /etc/php/${PHP_VERSION}/fpm/php-fpm.conf \
  && ln -s /usr/sbin/php-fpm${PHP_VERSION} /usr/local/sbin/php-fpm \
  && mkdir -p /run/php

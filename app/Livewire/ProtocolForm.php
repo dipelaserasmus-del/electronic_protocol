@@ -31,7 +31,20 @@ use Livewire\WithFileUploads;
  */
 class ProtocolForm extends Component
 {
-    use WithFileUploads;
+    use WithFileUploads {
+        _startUpload as private traitStartUpload;
+    }
+
+    /**
+     * Z17b (second security review): readers never save a protocol, so they do not upload either (the upload endpoint
+     * took their files into the temporary folder all the same, 64 MB each).
+     */
+    public function _startUpload($name, $fileInfo, $isMultiple)
+    {
+        abort_if(\App\Policies\ProtocolPolicy::role(Auth::user()) === \App\Policies\ProtocolPolicy::READER, 403);
+
+        return $this->traitStartUpload($name, $fileInfo, $isMultiple);
+    }
 
     public const FIELDS = ['etos', 'protocolnum', 'protocoldate', 'fakelos', 'thema', 'in_num', 'in_date', 'in_topos_ekdosis',
         'in_arxi_ekdosis', 'in_paraliptis', 'in_perilipsi', 'diekp_eos', 'diekp_date', 'sxetiko', 'out_to', 'out_date',
@@ -301,7 +314,9 @@ class ProtocolForm extends Component
         $attachment = Attachment::where('protocol_id', $this->protocolId)->findOrFail($attachmentId);
         try {
             $writer->removeAttachment(Auth::user(), $attachment);
-            $this->dispatch('toast', message: "Το «{$attachment->name}» μεταφέρθηκε στον κάδο.", type: 'success');
+            // R4s: the notice opens the trash's files, where the one who deleted it finds it
+            $this->dispatch('toast', message: "Το «{$attachment->name}» μεταφέρθηκε στον κάδο.", type: 'success',
+                url: url('/trash?tab=files'), label: 'Άνοιγμα κάδου');
         } catch (AuthorizationException $e) {
             $this->dispatch('toast', message: $e->getMessage(), type: 'error');
         }
@@ -504,6 +519,8 @@ class ProtocolForm extends Component
     public function deleteProtocol(ProtocolWriter $writer)
     {
         $protocol = $this->protocol();
+        // Z17c: the button's own rule (number unlocked: protocolValidate off), not only the policy (it was callable)
+        abort_unless(ProtocolAccess::for(Auth::user(), $protocol)->canDelete, 403);
         $label = "{$protocol->protocolnum}/{$protocol->etos}";
         $writer->delete(Auth::user(), $protocol);
         // R4h: to the trash. R4l (owner, 2026-11-25): only that, with «κάδο» a link to the trash's protocols

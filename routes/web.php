@@ -63,7 +63,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/preview/{attachment}', [ProtocolController::class, 'preview'])->whereNumber('attachment');   // R4c
     Route::post('/attachments/{attachment}/stamp-place', [\App\Http\Controllers\StampPlaceController::class, 'update'])
         ->whereNumber('attachment')->middleware('throttle:60,1,stamp-place');   // R4n: the stamp's place on one file
-    Route::get('/trash', [ProtocolFormController::class, 'trash']);   // R4b (administrators)
+    Route::get('/trash', [ProtocolFormController::class, 'trash']);   // R4b, R4h (writers, assigners: their own)
     Route::get('/trash/{attachment}/download', [ProtocolFormController::class, 'trashDownload'])->whereNumber('attachment');
 
     Route::view('/checks', 'checks');   // A01: App\Livewire\IntegrityChecks (its mount checks the role)

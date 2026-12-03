@@ -199,7 +199,8 @@ final class ProtocolSearch
     /** D08: the list's codes and the protocols' spellings */
     private static function allCodes(): array
     {
-        return array_values(array_unique(array_merge(Keepvalue::pluck('fakelos')->map(fn ($c) => (string) $c)->all(), self::protocolCodes())));
+        // Z17c: once per request, not once per search word (two scans of the folders for each)
+        return once(fn () => array_values(array_unique(array_merge(Keepvalue::pluck('fakelos')->map(fn ($c) => (string) $c)->all(), self::protocolCodes()))));
     }
 
     /** R3c: the folder's code when the text names exactly one folder ("φ.1.1" → "Φ.1.1"); otherwise the text */

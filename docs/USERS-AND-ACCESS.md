@@ -1,6 +1,6 @@
 # Χρήστες, ρόλοι και πρόσβαση (users and access)
 
-Last update: 2026-12-03 00:30 (Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
+Last update: 2026-12-03 00:50 (Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
 
 Every page except the sign-in pages needs a signed-in, **active** user. What that user may see and do depends on
 one of four **roles** (Διαχειριστής, Αναθέτων, Συγγραφέας, Αναγνώστης) and on a few settings, above all
@@ -124,6 +124,11 @@ session's row (Z17a: all rows kept forgotten sessions alive).
 
 ### The rules the code keeps (tests check them)
 
+- Z17c (second security review): «Σχετικοί αριθμοί» on save write only into protocols the saver may see; the inbox
+  checks access in `boot()`; the folders page (`FolderAdmin::boot()`) needs a signed-in user and shows limited users
+  counts of their own protocols only (`FolderCatalog::protocolCounts($viewer)`); the Excel file's cells are text
+  (`data-type="s"` in `printedXls.blade.php`: a subject `=HYPERLINK(…)` from an e-mail was a working formula)
+  (`AccessAndLimitsTest`).
 - **Every non-public route needs `auth`**, and each route's middleware list equals the snapshot
   (`RouteAccessTest`); a guest is redirected to `/login`.
 - **Inactive users cannot sign in, and are logged out on their next request**; deactivating a user or changing their
@@ -168,8 +173,9 @@ session's row (Z17a: all rows kept forgotten sessions alive).
   Regenerate with `UPDATE_ROUTE_SNAPSHOT=1 ./dev.sh test` and read the JSON diff: a lost `auth`, `admin:*`,
   `writer:*` or `limitList` is a hole. New public routes go in `RouteAccessTest::PUBLIC`. The snapshot covers the
   routes of `App\` controllers, the `/` closure, `Route::view` routes and Livewire's endpoints (Z06; their hashed
-  prefix written `livewire-*`). The endpoints have no login middleware by design: `update` needs Livewire's headers,
-  upload and preview a signed address, and each component checks the user itself (`LivewireAccessTest`).
+  prefix written `livewire-*`). `update` and preview have no login middleware by design: `update` needs Livewire's headers,
+  preview a signed address, and each component checks the user itself (`LivewireAccessTest`); `upload-file` has
+  `auth` and its own throttle since Z17b (`config/livewire.php`).
 - **Throttle prefixes:** give every new `throttle:` its own third argument; without one, all throttled routes of a
   user share one counter (`test_one_route_s_limit_does_not_use_up_another_s`).
 - **Livewire:** check the role in `boot()` (or in every action), not only in `mount()`: actions arrive at

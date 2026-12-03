@@ -1,6 +1,6 @@
 # Λίστα πρωτοκόλλων και αναζήτηση (protocol list and search)
 
-Last update: 2026-11-29 01:30 (K01)
+Last update: 2026-12-03 13:16 (A11: the gaps band and «ΚΕΝΟ» rows not for writers; R3n: the advanced search page titled «Σύνθετη αναζήτηση πρωτοκόλλων», no Λίστα / Νέο pills; Z17c: at most 500 characters and 12 words a search; folder codes read once a request; K01)
 
 The **protocol list** (`/home/list`, the landing page) shows the protocol book a page at a time, newest first, with
 filters (all / mine / registered by / to handle / to inform / handled), a user selector for administrators and
@@ -60,7 +60,7 @@ they registered or that are assigned to them.
    `''` (with a chosen user: `ownOrAssigned`), `m` `ownOrAssigned`, `a` `user_id`, `d` assigned `d` and
    `diekp_date` null, `e` assigned `e`, `f` assigned `d` and `diekp_date` set.
 3. `pageOf($query, showRowsInPage ?: 25)`.
-4. Around it, `render()` computes: `NumberGaps::find()` (only for administrators, assigners and writers, not readers),
+4. Around it, `render()` computes: `NumberGaps::find()` (only for administrators and assigners, `Checks::seesGaps()`; A11: not writers nor readers),
    `DateOrder::flags()` for the `etos` of the page's rows, `Checks::listCount($user)` (same roles), `userGroups()`
    (selector: users with open `d` assignments first, with their count), `gapRows()`, the poll interval
    (`60 × minutesRefreshInterval` seconds; 0 = no `wire:poll`), `canCreate`
@@ -121,6 +121,9 @@ latest `rowsToSearchGiaSimplirosi` protocols, `rowsToShowGiaSimplirosi` values e
 `isLimited()` through `ownOrAssigned`.
 
 ### The rules the code keeps (tests check them)
+- **A search uses at most `QueryParser::MAX_TEXT` (500) characters and `MAX_WORDS` (12) words**; the rest is listed
+  under «Δεν χρησιμοποιήθηκαν» (Z17c: thousands of words, by a link, kept PHP and MySQL busy); `ProtocolSearch::allCodes()`
+  runs once per request (`once()`) (`AccessAndLimitsTest::test_a_search_uses_at_most_a_few_words`).
 - *Περιορισμός λίστας*: `isLimited()` is true only with `limitProtocolAccessList` on and role writer or reader. Then
   the list (every filter), `/search`, `/search/suggest`, `/find`, the registrar filter and `Suggestions::*` return only
   `ownOrAssigned` protocols. The ⚠ explanation names a neighbour only if the viewer may see it. Missing numbers are not

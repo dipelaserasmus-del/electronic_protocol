@@ -10,6 +10,9 @@ namespace App\Services\Stamp\Pdf;
  */
 final class PdfReader
 {
+    /** Z17b: the most bytes one stream may unpack to (a page's content is far less); tests lower it */
+    public static int $maxDecoded = 64 * 1024 * 1024;
+
     /** @var array<int, array{0: int, 1: int, 2: int}> object => [type 1|2, offset|stream, generation|index] */
     private array $xref = [];
 
@@ -271,9 +274,11 @@ final class PdfReader
             if ($name !== 'FlateDecode') {
                 throw new PdfException("filter $name");
             }
-            $out = @gzuncompress($data);
+            // Z17b (second security review): at most MAX_DECODED per stream (a small stream of zeros unpacked to
+            // gigabytes ended the request: memory)
+            $out = @gzuncompress($data, self::$maxDecoded);
             if ($out === false) {
-                $out = @gzinflate(substr($data, 2));
+                $out = @gzinflate(substr($data, 2), self::$maxDecoded);
             }
             if ($out === false) {
                 throw new PdfException('bad flate data');

@@ -48,6 +48,17 @@ class SearchTest extends FeatureTestCase
         $this->actingAs($reader)->get('/find?s=1&year=&t[thema]=ινο')->assertSeeTextInOrder(['Φετινό', 'Περσινό']);
     }
 
+    /** Owner, 2026-12-03: the title says «Σύνθετη αναζήτηση»; no «Λίστα» / «Νέο» pills there (the top menu has both) */
+    public function test_the_advanced_search_title_row_has_no_list_or_new_pills(): void
+    {
+        $html = $this->actingAs($this->admin())->get('/find')->assertOk()
+            ->assertSee('<h1 class="h4 mb-0 me-auto">Σύνθετη αναζήτηση πρωτοκόλλων</h1>', false)->getContent();
+        $row = substr($html, strpos($html, 'class="search-page"'));
+        $row = substr($row, 0, strpos($row, 'id="search-form"'));
+        $this->assertStringNotContainsString('pill-actions', $row);
+        $this->assertStringNotContainsString('>Νέο<', $row);
+    }
+
     public function test_text_fields_match_part_of_the_text_without_case_or_accents(): void
     {
         Protocol::factory()->number(1)->create(['thema' => 'ΕΚΔΡΟΜΉ ΣΤΟ ΜΟΥΣΕΊΟ', 'in_num' => 'Φ.20/12345/Δ1']);

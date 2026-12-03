@@ -292,9 +292,17 @@ tasks = [
   # owner: «multiple users logged in (or trying to log in), files from the internet, potentially dangerous; none of the
   # users' actions may break the system or leak data; is there a mechanism against scripts guessing credentials?»
   { id = "Z17a", title = "Security review 2: sign-in counters per user name and per address, reset tokens per account, sessions ended on reset and not kept alive, TRUSTED_PROXIES=* refused, registration lock", phase = "Z", batch = 13, size = "M", deps = ["Z16"], status = "done", pr = 236 },
-  { id = "Z17b", title = "Security review 2: files and e-mail (Word external pictures, backups folder, blocked names, upload limits, archive bombs, e-mail parsing and size, stamp program timeout)", phase = "Z", batch = 13, size = "M", deps = ["Z17a"], status = "todo" },
-  { id = "Z17c", title = "Security review 2: access between users (related numbers, receipts, inbox and folders pages), Excel formulas, search and gap limits", phase = "Z", batch = 13, size = "M", deps = ["Z17b"], status = "todo" },
-  { id = "Z17d", title = "Security review 2: server settings (PHP workers, timeouts, nginx) and the deployment guide for access from the internet (HTTPS)", phase = "Z", batch = 13, size = "S", deps = ["Z17c"], status = "todo" },
+  { id = "Z17b", title = "Security review 2: files and e-mail (Word external pictures, backups folder, blocked names, upload limits, archive bombs, e-mail parsing and size, stamp program timeout)", phase = "Z", batch = 13, size = "M", deps = ["Z17a"], status = "done", pr = 237 },
+  { id = "Z17c", title = "Security review 2: access between users (related numbers, receipts, inbox and folders pages), Excel formulas, search and gap limits", phase = "Z", batch = 13, size = "M", deps = ["Z17b"], status = "done", pr = 238 },
+  { id = "Z17d", title = "Security review 2: server settings (PHP workers, timeouts, nginx) and the deployment guide for access from the internet (HTTPS)", phase = "Z", batch = 13, size = "S", deps = ["Z17c"], status = "done", pr = 239 },
+
+  # owner, 2026-12-03: a writer removes a file, the message says «μεταφέρθηκε στον κάδο», but the writer cannot see it there
+  # owner, 2026-12-03: writers do not need the gaps notice (they cannot register a past number); first limited to the protocols they may change, then the owner: they see all (and ask an administrator)
+  { id = "A11", title = "Writers: no missing numbers (list band, ΚΕΝΟ rows, the checks); they still see every problematic protocol they may open", phase = "Z", batch = 13, size = "S", deps = ["A10"], status = "done", pr = 244 },
+  { id = "R4s", title = "Trash: writers and assigners see, download and restore the files they removed (restore while they may edit the protocol); the message links to the trash", phase = "R", batch = 13, size = "S", deps = ["R4h"], status = "done", pr = 243 },
+
+  # owner, 2026-12-03 (on 8081): «remove the Λίστα and Νέο buttons from this page (/find) as they are not needed there»; the title «Σύνθεση αναζήτηση πρωτοκόλλων»
+  { id = "R3n", title = "Advanced search (/find): title «Σύνθετη αναζήτηση πρωτοκόλλων», no «Λίστα» / «Νέο» pills in its title row", phase = "R", batch = 13, size = "S", deps = ["R3l"], status = "done", pr = 245 },
 
   # owner, 2026-12-03 (question 6): «keep markpdf as a backup mechanism … bring everything else to current versions»;
   # PHP 8.6 in the image and MySQL 9.7 declined (owner), CI checks PHP 8.6

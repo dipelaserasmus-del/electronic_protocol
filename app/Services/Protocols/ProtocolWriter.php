@@ -514,6 +514,11 @@ final class ProtocolWriter
         if ($num !== null && $num < 1 && ! isset($errors['protocolnum'])) {
             $errors['protocolnum'] = 'Ο Αρ. Πρωτοκόλλου πρέπει να είναι θετικός ακέραιος.';
         }
+        // Z17c (second security review): a typo like 99999999 made the next numbers follow it and the gap check list
+        // every number before it (memory: the list failed for everybody)
+        if ($num !== null && $num > self::MAX_NUMBER && ! isset($errors['protocolnum'])) {
+            $errors['protocolnum'] = 'Ο Αρ. Πρωτοκόλλου είναι έως '.number_format(self::MAX_NUMBER, 0, ',', '.').'.';
+        }
         foreach (self::SHORT as $f) {
             if (mb_strlen((string) $record[$f]) > 255) {
                 $errors[$f] = 'Έως 255 χαρακτήρες.';
@@ -533,7 +538,10 @@ final class ProtocolWriter
         }
         // Z03 (security review): arxeio/backups holds the database copies (DatabaseBackup::DIR): a protocol's files
         // there would show in the administrator's Backup list (and could be taken for a copy, or deleted from there)
-        if ($record['fakelos'] !== null && strtolower(trim(explode('/', $record['fakelos'])[0])) === basename(\App\Services\DatabaseBackup::DIR)) {
+        // Z17b (second security review): compared after the path is normalized as the disk does it («./backups»,
+        // «.//backups» are arxeio/backups too)
+        $segments = array_values(array_filter(array_map('trim', explode('/', (string) $record['fakelos'])), fn (string $s) => $s !== '' && $s !== '.'));
+        if ($record['fakelos'] !== null && strtolower($segments[0] ?? '') === basename(\App\Services\DatabaseBackup::DIR)) {
             $errors['fakelos'] = 'Ο φάκελος «backups» κρατά τα αντίγραφα ασφαλείας: επιλέξτε άλλον φάκελο.';
         }
         // R1u (owner, 2026-12-02): a new protocol has at least a subject, whatever the settings («the bare minimum»);
@@ -658,7 +666,7 @@ final class ProtocolWriter
         $this->storeAttachments($result, $attachments, $v);
 
         if (Config::getConfigValueOf('saveCycleSxetiko') && $protocol->sxetiko) {
-            (new RelatedNumbers)->linkOnSave($protocol);   // docs/RELATED-NUMBERS.md
+            (new RelatedNumbers)->linkOnSave($protocol, $by);   // docs/RELATED-NUMBERS.md
         }
 
         if (Config::getConfigValueOf('sendEmailOnDiekperaiosiChange')) {
@@ -707,6 +715,21 @@ final class ProtocolWriter
                 // the one stored under its name (R4f), as before.
                 if (isset($stored["$dir/$storeAs"])) {
                     $storeAs = basename(FileNames::available("$dir/$storeAs"));
+                }
+                // Z17b (second security review): the name starts with the number and the date, not the year: 5/2025 and
+                // 5/2026 of one date in one folder share it. Replacing applies to this protocol's own file only, never
+                // to another protocol's (it was overwritten on the disk, its row pointing at this one's content)
+                elseif (Attachment::withTrashed()->where('savedPath', "$dir/$storeAs")->where('protocol_id', '!=', $protocol->id)->exists()) {
+                    // review of Z17b: this protocol's own earlier «name (N).ext» of the same file is replaced, as R4f
+                    // replaces a file uploaded again (not a new «(N+1)» and a second row)
+                    $info = pathinfo($storeAs);
+                    $own = Attachment::where('protocol_id', $protocol->id)->where('name', $name)->pluck('savedPath')
+                        ->first(fn ($p) => str_starts_with((string) $p, "$dir/{$info['filename']} ("));
+                    $storeAs = $own !== null ? basename($own) : basename(FileNames::available("$dir/$storeAs"));
+                    // review of Z17b: that name may be one this save has just written (two files «a.pdf» in one save)
+                    if (isset($stored["$dir/$storeAs"])) {
+                        $storeAs = basename(FileNames::available("$dir/$storeAs"));
+                    }
                 }
                 try {
                     $path = $file
@@ -795,6 +818,13 @@ final class ProtocolWriter
         if (\App\Policies\ProtocolPolicy::role($user) === \App\Policies\ProtocolPolicy::READER || \Illuminate\Support\Facades\Gate::forUser($user)->denies('view', $protocol)) {
             throw new \Illuminate\Auth\Access\AuthorizationException('Δεν επιτρέπεται η αποστολή απόδειξης.');
         }
+        // Z17c (second security review): at most RECEIPTS_PER_HOUR an hour per user: it mails any address through the
+        // school's server. (Who may send stays as R1b: anyone but a reader who may see the protocol; the note it adds
+        // to Παρατηρήσεις is a fixed record line, «<date> απόδειξη παραλαβής σε <address>», not the user's text.)
+        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts('receipt:'.$user->id, self::RECEIPTS_PER_HOUR)) {
+            throw new \Illuminate\Auth\Access\AuthorizationException('Πολλές αποδείξεις σε λίγο χρόνο. Δοκιμάστε ξανά αργότερα.');
+        }
+        \Illuminate\Support\Facades\RateLimiter::hit('receipt:'.$user->id, 3600);
         $to = TextInput::clean($to);
         if ($to === null || ! filter_var($to, FILTER_VALIDATE_EMAIL)) {
             throw ValidationException::withMessages(['receipt_email' => 'Μη έγκυρη διεύθυνση email.']);
@@ -803,6 +833,10 @@ final class ProtocolWriter
         $this->sendReceipt($result, $to);
         return $result;
     }
+
+    public const RECEIPTS_PER_HOUR = 30;
+
+    public const MAX_NUMBER = 999999;
 
     /** "Απόδειξη παραλαβής" to the sender's e-mail, noted in Παρατηρήσεις (legacy rule). */
     private function sendReceipt(SaveResult $result, ?string $to, ?string $emaildate = null): void

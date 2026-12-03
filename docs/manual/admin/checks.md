@@ -11,9 +11,11 @@ Open it from the user menu: *Φάκελοι και αρχεία* → *Έλεγχ
 ## Who sees the checks
 
 - Administrators, assigners (*Αναθέτων*) and writers (*Συγγραφέας*) have this page. Readers do not.
-- With the setting *Περιορισμός λίστας* on, a writer sees only findings about protocols that the writer may open.
-  Missing numbers are shown to everyone who has the page, as in the list.
-- As an administrator, you see every finding.
+- A writer sees the findings about every protocol the writer may open, also those the writer may not change: the
+  writer asks an administrator to correct them. With the setting *Περιορισμός λίστας* on, only the writer's own
+  protocols and those assigned to the writer.
+- A writer does not see missing numbers (here nor in the list): only an administrator can register a past number.
+- Administrators and assigners see every finding.
 
 The table *Ανά πρωτόκολλο* at the top gathers what every check found: a row per protocol with a finding, and a row per missing number, with *Καταχώριση με το N* when you may choose the number.
 Tooltips on the headings and on each ✓; it sorts by any column, and opens a protocol in a new window. The boxes of every check follow it.

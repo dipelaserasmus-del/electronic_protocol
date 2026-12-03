@@ -100,8 +100,20 @@ class NumberGapsTest extends FeatureTestCase
         $year = now()->year;
         $this->book($year, [1, 2, 4], now()->format('md'));
 
-        $this->actingAs($this->writer())->get('/home/list')
+        $this->actingAs($this->assigner())->get('/home/list')
             ->assertOk()->assertSee('Κενά στην αρίθμηση')->assertSee("έτος $year");
+    }
+
+    /** A11 (owner, 2026-12-03): writers cannot register a past number, so the gaps are not theirs to see */
+    public function test_writers_do_not_see_the_gaps(): void
+    {
+        $year = now()->year;
+        $this->book($year, [1, 2, 4], now()->format('md'));
+
+        $this->actingAs($this->writer())->get('/home/list')
+            ->assertOk()->assertDontSee('Κενά στην αρίθμηση')->assertDontSee('id="numberGaps"', false);
+        $html = \Livewire\Livewire::actingAs($this->writer())->test(\App\Livewire\ProtocolList::class)->call('sortBy', 'protocolnum')->html();
+        $this->assertStringNotContainsString('class="gap-row"', $html);
     }
 
     public function test_banner_is_hidden_without_gaps_and_for_readers(): void
@@ -192,10 +204,12 @@ class NumberGapsTest extends FeatureTestCase
         $this->assertStringNotContainsString('class="gap-row"', $other);
         $this->assertStringContainsString('Επιλέξτε «Όλα»', $other);
 
-        // a writer sees the rows but can't choose the number: no button
+        // an assigner sees the rows but can't choose the number: no button (A11: writers see no rows)
+        $assigner = \Livewire\Livewire::actingAs($this->assigner())->test(\App\Livewire\ProtocolList::class)->html();
+        $this->assertSame(2, substr_count($assigner, 'class="gap-row"'));
+        $this->assertStringNotContainsString('/home?num=', $assigner);
         $writer = \Livewire\Livewire::actingAs($this->writer())->test(\App\Livewire\ProtocolList::class)->html();
-        $this->assertSame(2, substr_count($writer, 'class="gap-row"'));
-        $this->assertStringNotContainsString('/home?num=', $writer);
+        $this->assertStringNotContainsString('class="gap-row"', $writer);
     }
 
     /** R2c: the gap check starts at "Αρ.Πρωτοκόλλου για ξεκίνημα"; the old separate setting moves there. */

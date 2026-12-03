@@ -7,6 +7,10 @@ use App\Models\Config;
 use App\Models\Protocol;
 use App\Models\User;
 use Carbon\Carbon;
+use App\Policies\ProtocolPolicy;
+use App\Services\Protocols\ProtocolAccess;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -21,6 +25,44 @@ use Illuminate\Support\Facades\Storage;
 final class Trash
 {
     public const DEFAULT_DAYS = 30;
+
+    /**
+     * R4s: the trashed files this user sees. Administrators all; writers and assigners only the ones they deleted
+     * themselves (they were told «μεταφέρθηκε στον κάδο» and must find it there); everyone else none.
+     */
+    public static function visibleTo(?User $user): Builder
+    {
+        $q = Attachment::onlyTrashed();
+        $role = $user ? ProtocolPolicy::role($user) : null;
+        if ($role === ProtocolPolicy::ADMIN) {
+            return $q;
+        }
+        return in_array($role, [ProtocolPolicy::WRITER, ProtocolPolicy::ASSIGNER], true)
+            ? $q->where('deleted_by', $user->id)
+            : $q->whereRaw('1 = 0');
+    }
+
+    /** R4s: may see (and download) this trashed file */
+    public static function maySee(?User $user, Attachment $a): bool
+    {
+        return $a->trashed() && self::visibleTo($user)->whereKey($a->id)->exists();
+    }
+
+    /**
+     * R4s: may put it back. Administrators any; writers and assigners the files they deleted, while they may still
+     * edit its protocol (the same rule as deleting it, ProtocolWriter::removeAttachment()).
+     */
+    public static function mayRestore(?User $user, Attachment $a): bool
+    {
+        if (! $user || ! self::maySee($user, $a)) {
+            return false;
+        }
+        if (ProtocolPolicy::role($user) === ProtocolPolicy::ADMIN) {
+            return true;
+        }
+        $protocol = $a->protocol;
+        return $protocol !== null && ProtocolAccess::for($user, $protocol)->canSave && Gate::forUser($user)->allows('update', $protocol);
+    }
 
     public function retentionDays(): int
     {
