@@ -1,6 +1,6 @@
 # Συνημμένα και αρχεία (attachments and files)
 
-Last update: 2026-12-03 10:54 (R4r: the PDF preview planned for later, on hold; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
+Last update: 2026-12-03 11:40 (V03: markpdf kept only as the PDF stamp's fail-over; R4r: the PDF preview planned for later, on hold; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
 
 Every protocol can carry files (and ΑΔΑ rows without a file). The file is stored **as it came**, under
 `storage/app/arxeio/<folder>/`, and the database row (`attachments`) points to it. The stamp is put on a **copy** when a
@@ -93,7 +93,8 @@ file (not stamped) for the converted kinds; PDFs and images are previewed throug
 **The stamp copy.** `copy()` returns `stamped/<id>-<key>.<ext>` if present; otherwise, under
 `Cache::lock('stamped-copy-<id>')`, it forgets older copies, copies the stored file to a `.part` name, runs
 `Stamp::prepare()/placeAt()/opaque()/apply()` and moves it into place. `apply()`: PDF → `PdfStamper` (incremental,
-`%EP-STAMP`); unreadable PDF → markpdf (`vendor/yasapurnama/document-watermark/bin/markpdf_linux-amd64`); encrypted →
+`%EP-STAMP`); unreadable PDF → markpdf (`vendor/yasapurnama/document-watermark/bin/markpdf_linux-amd64`; **kept on purpose, only as
+this fail-over**, commit pinned: owner, 2026-12-03, V03, see PITFALLS «Production facts»); encrypted →
 unchanged; jpg/png → drawn with GD (A4-sized, EXIF applied, ≤ `MAX_PIXELS`); docx/odt → image in the first header
 (docx with external pictures: unchanged). Any failure leaves the copy as the original.
 

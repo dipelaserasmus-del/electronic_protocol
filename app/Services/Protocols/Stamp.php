@@ -16,6 +16,11 @@ use Illuminate\Support\Facades\Storage;
  * PDFs: App\Services\Stamp\Pdf\PdfStamper (an incremental update: first page or every page, the corner of the page as
  * shown). A PDF it cannot read falls back to the old tool (markpdf), with the stamp drawn on a canvas as wide as an A4
  * page so that it still has its size (that tool can only stamp every page). Encrypted PDFs are left as they are.
+ * V03 (owner, 2026-12-03): markpdf (package yasapurnama/document-watermark) is KEPT ON PURPOSE, only as this fail-over
+ * for the rare PDF the new stamper cannot read. Do not remove it, and do not route other files through it. Its commit is
+ * pinned in composer.json (da116bc): the fork's newer commits change how it stamps (first page only, position, new
+ * binaries), so moving the pin is a task of its own with a look at the stamped result. The binary used is
+ * markpdf_linux-amd64: on an arm64 machine the fail-over does nothing and such a PDF is served without the stamp.
  * docx / odt: the image in the first section's header, sized in points.
  * R4o (owner, 2026-11-26): jpg / png: the stamp drawn onto the picture (GD), as if the picture were an A4 page (upright
  * or turned), a photo's EXIF orientation applied first; very large pictures are left as they are.

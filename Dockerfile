@@ -1,5 +1,10 @@
 # Application image: Ubuntu 26.04 LTS + distribution PHP (security updates from Ubuntu until 2031).
 # The PHP version is a build argument so it can be changed in one place (see task N01).
+# V03: Node.js (build only: Vite compiles public/build) comes from the official image of the current LTS line, not from
+# Ubuntu (26.04 ships Node 22, end of life 2027-04-30). Change the line in one place: NODE_VERSION.
+ARG NODE_VERSION=26
+FROM node:${NODE_VERSION}-trixie-slim AS node
+
 FROM ubuntu:26.04
 
 ARG PHP_VERSION=8.5
@@ -15,7 +20,8 @@ RUN printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\nAcquire::https:
 # ext-imap is intentionally NOT installed: it was removed from PHP core in 8.4, depends on the
 # unmaintained c-client library, and webklex/php-imap talks IMAP over native sockets.
 # mysql-client provides mysqldump for Ρυθμίσεις → Backup (B10).
-# nodejs/npm (Ubuntu's own packages) build the frontend with Vite (N03); no Node needed on the host.
+# Node.js and npm build the frontend with Vite (N03; copied from the node image below, V03; it needs libatomic1 and
+# libstdc++6); no Node on the host.
 # F10: some security.ubuntu.com servers answered 404 for hours for a security update the index already listed
 # (libtiff6, 2026-11-26), and every other build failed. If the install fails, the security updates are taken from the
 # image's main archive instead (the first URIs of ubuntu.sources: archive.ubuntu.com, for amd64 and arm64 alike on
@@ -28,7 +34,7 @@ RUN packages="ca-certificates curl unzip git tzdata \
       php${PHP_VERSION}-bz2 php${PHP_VERSION}-curl \
       composer \
       mysql-client \
-      nodejs npm" \
+      libatomic1 libstdc++6" \
  && sources=/etc/apt/sources.list.d/ubuntu.sources \
  && apt-get update \
  && if ! apt-get install -y --no-install-recommends $packages; then \
@@ -49,6 +55,13 @@ RUN sed -i -e 's|^listen = .*|listen = 9000|' \
 
 COPY docker/php/local.ini /etc/php/${PHP_VERSION}/fpm/conf.d/99-laravel.ini
 COPY docker/php/local.ini /etc/php/${PHP_VERSION}/cli/conf.d/99-laravel.ini
+
+# Node.js + npm from the official image (V03): the binary and npm's own folder; npm / npx as the image links them
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+ && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
+ && node --version && npm --version
 
 WORKDIR /var/www/html
 COPY docker/app/build-assets.sh /usr/local/bin/build-assets

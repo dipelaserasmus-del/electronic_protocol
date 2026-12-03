@@ -1,6 +1,6 @@
 # Pitfalls
 
-Last update: 2026-12-03 00:30 (Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
+Last update: 2026-12-03 11:40 (V03: markpdf kept only as the fail-over, its pin; Node from the official image; Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
 
 What has cost time before, one item each: the symptom, then what to do. Add a line when something new bites.
 
@@ -109,6 +109,11 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
 
 - **No changes on the production (XAMPP) server before the move**: no rules, scripts or checks there; such steps go
   into [DEPLOYMENT.md](../DEPLOYMENT.md).
+- **markpdf stays, only as the PDF stamp's fail-over** (owner, 2026-12-03, V03): `yasapurnama/document-watermark`
+  (its `markpdf` binary) is kept on purpose for the rare PDF that `PdfStamper` cannot read (`Stamp::markpdf()`). Do
+  not remove it in a clean-up and do not use it for anything else. Its commit is **pinned** (`da116bc` in
+  `composer.json`): the fork's newer commits stamp differently (first page only, position, new binaries), so moving
+  the pin is its own task with a look at stamped PDFs. Only `markpdf_linux-amd64` is used (arm64: no fail-over).
 - **The old server never stamped files**: after `migrate`, `php artisan stamp:old` must count 0; never run
   `stamp:old --apply` on its files.
 - **A protocol without a folder is on hold**, not an error (checks count it as pending).
