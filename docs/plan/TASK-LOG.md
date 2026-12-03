@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-03 21:13 | question 1 | #PR | OWNER-TODO: question 1 (`??` in an e-mail) closed by the owner: not met again; moved to *Already decided* |
+| 2026-12-03 21:13 | question 1 | #258 | OWNER-TODO: question 1 (`??` in an e-mail) closed by the owner: not met again; moved to *Already decided* |
 | 2026-12-03 20:47 | A13 | #251 | one period for every check: `App\Services\Integrity\CheckPeriod` (`gapCheckMonths` + new `gapCheckUnit` days/weeks/months, max 730/104/24, empty 6 months); `NumberGaps::find()`, `Checks::defaultRange()` / `listCount()` (was `DEFAULT_DAYS = 30`), the list's texts (`phrase()`), the checks page button (`label()`); settings: an int with `unit` draws its `inline` select beside it, `SettingsPage::save()` checks the max per unit; `LegacyExporter` sends days/weeks back as whole months; `IntegrityChecksTest` pinned to 30 days, `LegacyExportTest` removes its period rows (DDL commits); e2e `check-period.spec.js` ([A13.md](../reports/A13.md)) |
 | 2026-12-03 20:29 | R1x step 159 | #257 | OWNER-TODO: step 159 ticked (owner: ok) |
 | 2026-12-03 20:27 | R7a step 164 | #257 | OWNER-TODO: step 164 ticked (owner: ok) |
