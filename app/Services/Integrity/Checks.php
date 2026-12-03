@@ -77,15 +77,20 @@ final class Checks
     }
 
     /**
-     * Every rule's findings that $user may see.
+     * Every rule's findings that $user may see; A12 $mine: only about protocols $user registered or is assigned
+     * («Δικά μου», as the list's filter: Protocol::ownOrAssigned), so no missing numbers either.
      *
      * @return array<string, array{rule: Rule, findings: list<Finding>}> by rule key, in RULES order
      */
-    public function run(User $user, CarbonImmutable $from, CarbonImmutable $to): array
+    public function run(User $user, CarbonImmutable $from, CarbonImmutable $to, bool $mine = false): array
     {
         $out = [];
         foreach ($this->rulesFor($user) as $rule) {
-            $out[$rule->key()] = ['rule' => $rule, 'findings' => $this->visible($user, $rule->findings($from, $to, $user))];
+            if ($mine && $rule->key() === 'gaps') {
+                continue;   // A12: missing numbers are no one's; the box would only say «κανένα»
+            }
+            $found = $this->visible($user, $rule->findings($from, $to, $user));
+            $out[$rule->key()] = ['rule' => $rule, 'findings' => $mine ? $this->mine($user, $found) : $found];
         }
 
         return $out;
@@ -130,6 +135,20 @@ final class Checks
         }
 
         return $n;
+    }
+
+    /**
+     * A12: the findings about protocols $user registered or is assigned to (no missing numbers: they are no one's)
+     *
+     * @param  list<Finding>  $findings
+     * @return list<Finding>
+     */
+    private function mine(User $user, array $findings): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map(fn (Finding $f) => $f->protocolId, $findings))));
+        $own = $ids ? Protocol::whereIn('id', $ids)->ownOrAssigned($user->id)->pluck('id')->flip() : collect();
+
+        return array_values(array_filter($findings, fn (Finding $f) => $f->protocolId !== null && $own->has($f->protocolId)));
     }
 
     /**

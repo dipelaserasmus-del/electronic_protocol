@@ -1,6 +1,6 @@
 # Έλεγχοι πρωτοκόλλου (integrity checks)
 
-Last update: 2026-12-03 14:14 (A13: the period of the checks is the setting of the missing numbers, in days, weeks or months (was 30 days); A11: no missing numbers for writers, who still see every protocol they may open; Z17c: a run of more than 10,000 missing numbers is a typo, not listed; A10: Εκκρεμότητες only by the word in the subject; A09: «Χωρίς φάκελο», a column for every check, boxes that open and close, 10 ημέρες, a spinner; A08: a missing number is a row of the table, columns tinted, rows striped; A07: the table per protocol; R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
+Last update: 2026-12-03 14:42 (A13: the period of the checks is the setting of the missing numbers, in days, weeks or months (was 30 days); A12: «Όλα» / «Δικά μου» on the page; A11: no missing numbers for writers, who still see every protocol they may open; Z17c: a run of more than 10,000 missing numbers is a typo, not listed; A10: Εκκρεμότητες only by the word in the subject; A09: «Χωρίς φάκελο», a column for every check, boxes that open and close, 10 ημέρες, a spinner; A08: a missing number is a row of the table, columns tinted, rows striped; A07: the table per protocol; R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
 
 **Έλεγχοι πρωτοκόλλου** (user menu → *Έλεγχοι πρωτοκόλλου*, address `/checks`) shows what looks wrong in the protocol
 book for a range of protocol dates, by default the **checks' period** (A13: the setting *Έλεγχος κενών αριθμών και
@@ -23,6 +23,10 @@ Administrators and assigners see every finding.
 *10 ημέρες*, the checks' period (e.g. *6 μήνες*, A13) and *Φέτος* set the range and run the checks in one click (no *Έλεγχος* needed); a
 spinner (*Έλεγχος σε εξέλιξη…*) shows while a run is on its way. At most three years at a time. The range is in the address, so a
 check can be bookmarked.
+
+**Όλα / Δικά μου (A12, owner 2026-12-03):** pills under the range, as the list's: *Δικά μου* keeps the findings
+about protocols the user registered or is assigned to (`Protocol::ownOrAssigned`, the list's `m` filter), without the
+gaps box (missing numbers are no one's); the summary ends *στα δικά σας πρωτόκολλα*. In the address (`?filter=m`).
 
 **The table *Ανά πρωτόκολλο*** (A07, owner 2026-11-30), above the checks' boxes: one row per protocol that a check
 found something about (A09: a column for every check), with its number,
@@ -102,6 +106,8 @@ looks at the range you choose.
   right to change it (owner, 2026-12-03: writers ask an administrator). The view's table takes only the `TABLE` keys
   present in the results.
 - The list's line counts only `inList()` rules over `Checks::defaultRange()`; the gaps are not counted twice.
+- A12: `Checks::run(..., $mine)` applies `mine()` after `visible()` (one `whereIn` + `ownOrAssigned` query per rule)
+  and skips the gaps rule; `IntegrityChecks::$filter` ('' / 'm', `#[Url]`, anything else falls back to '').
 - `Checks::byProtocol()` (A07, A08): rows only from the `TABLE` rules' findings, one per protocol id, ordered by year
   and number; a gap's finding has no protocol, so it is a row of its own (`id` null, `gap` = the run, sorted by its
   first number and by the date of a protocol next to it), shown to those who see the gaps' box.

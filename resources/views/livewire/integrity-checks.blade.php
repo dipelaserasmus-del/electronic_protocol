@@ -23,20 +23,29 @@
                 <button type="button" class="btn btn-outline-secondary" wire:click="range('short')" id="checks-short" wire:loading.attr="disabled" wire:target="check,range">{{ \App\Services\Integrity\Checks::SHORT_DAYS }} ημέρες</button>
                 <button type="button" class="btn btn-outline-secondary" wire:click="range('days')" id="checks-days" wire:loading.attr="disabled" wire:target="check,range">{{ \App\Services\Integrity\CheckPeriod::current()->label() }}</button>
                 <button type="button" class="btn btn-outline-secondary" wire:click="range('year')" id="checks-year" wire:loading.attr="disabled" wire:target="check,range">Φέτος</button>
-                <span wire:loading.flex wire:target="check,range" class="align-items-center gap-2 text-body-secondary small" id="checks-loading" role="status">
+                <span wire:loading.flex wire:target="check,range,setFilter" class="align-items-center gap-2 text-body-secondary small" id="checks-loading" role="status">
                     <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>Έλεγχος σε εξέλιξη…
                 </span>
             </div>
         </div>
     </form>
 
-    <div wire:loading.class="opacity-50" wire:target="check,range" id="checks-results">
+    {{-- A12 (owner, 2026-12-03): «Όλα» / «Δικά μου», as the list's filter pills; they run the checks at once --}}
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2" role="group" aria-label="Φίλτρα" id="checks-filters">
+        @foreach (\App\Livewire\IntegrityChecks::FILTERS as $key => $label)
+            <button type="button" wire:click="setFilter('{{ $key }}')" data-filter="{{ $key === '' ? 'all' : $key }}"
+                    class="btn btn-sm rounded-pill {{ $filter === $key ? 'btn-primary' : 'btn-outline-primary' }}" title="{{ \App\Livewire\IntegrityChecks::FILTER_HELP[$key] }}"
+                    @if ($filter === $key) aria-pressed="true" @endif>{{ $label }}</button>
+        @endforeach
+    </div>
+
+    <div wire:loading.class="opacity-50" wire:target="check,range,setFilter" id="checks-results">
     @if ($results !== null)
         @if ($total === 0)
-            <x-notice type="success" id="checks-summary">Κανένα πρόβλημα από {{ $from }} έως {{ $to }}.</x-notice>
+            <x-notice type="success" id="checks-summary">Κανένα πρόβλημα από {{ $from }} έως {{ $to }}@if ($filter === 'm') στα δικά σας πρωτόκολλα@endif.</x-notice>
         @else
             <x-notice type="warning" id="checks-summary">
-                {{ $total }} {{ $total === 1 ? 'εύρημα' : 'ευρήματα' }} από {{ $from }} έως {{ $to }}.
+                {{ $total }} {{ $total === 1 ? 'εύρημα' : 'ευρήματα' }} από {{ $from }} έως {{ $to }}@if ($filter === 'm') στα δικά σας πρωτόκολλα@endif.
             </x-notice>
         @endif
 

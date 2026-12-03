@@ -20,6 +20,9 @@ see only findings about the protocols they may open.
 3. To check another period, set *Ημ/νία από* and *Ημ/νία έως* and press *Έλεγχος*. The buttons *10 ημέρες*,
    that period (for example *6 μήνες*) and *Φέτος* set the period and check it at once: no need to press *Έλεγχος* after them. At most
    three years at a time. While the checks run, *Έλεγχος σε εξέλιξη…* shows next to the buttons.
+4. Under the dates, *Όλα* shows the findings of every protocol you may see; *Δικά μου* only those of the protocols you
+   registered or that are assigned to you, as *Δικά μου* in the list. With *Δικά μου* there is no *Κενά στην
+   αρίθμηση* (a missing number belongs to no one) and the note at the top ends with *στα δικά σας πρωτόκολλα*.
 
 A note at the top says how many findings there are. Below it, the table *Ανά πρωτόκολλο* lists each protocol that a
 check found something about, with a ✓ in the column of each check, and each missing number in a row of its own

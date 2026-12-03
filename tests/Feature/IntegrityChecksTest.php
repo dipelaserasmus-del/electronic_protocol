@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Livewire\IntegrityChecks;
 use App\Livewire\ProtocolList;
 use App\Models\Protocol;
+use App\Models\ProtocolAssignment;
 use App\Models\User;
 use App\Services\Integrity\Checks;
 use App\Services\Integrity\Finding;
@@ -573,6 +574,45 @@ class IntegrityChecksTest extends FeatureTestCase
             ->call('range', 'days')->assertSet('from', $today->subDays(29)->format('d/m/Y'))
             ->call('range', 'short')->assertSet('from', $today->subDays(9)->format('d/m/Y'))->assertSet('to', $today->format('d/m/Y'))
             ->assertSee($today->subDays(9)->format('d/m/Y'));   // A09: a quick range runs the checks at once
+    }
+
+    /** A12 (owner, 2026-12-03): «Δικά μου» keeps the findings about protocols the user registered or is assigned to */
+    public function test_mine_keeps_the_protocols_the_user_registered_or_is_assigned_to(): void
+    {
+        $writer = $this->writer();
+        $own = Protocol::factory()->create(['user_id' => $writer->id]);
+        $assigned = Protocol::factory()->create(['user_id' => $this->admin()->id]);
+        ProtocolAssignment::create(['protocol_id' => $assigned->id, 'user_id' => $writer->id, 'type' => 'e']);
+        $other = Protocol::factory()->create(['user_id' => $this->admin()->id]);
+        FakeRule::$found = [Finding::about($own, 'δικό'), Finding::about($assigned, 'ανατεθειμένο'), Finding::about($other, 'άλλο'), new Finding('κενό', '5/2026')];
+        $checks = new Checks([FakeRule::class]);
+        [$from, $to] = Checks::defaultRange();
+        $messages = fn (bool $mine) => array_map(fn (Finding $f) => $f->message, $checks->run($writer, $from, $to, $mine)['fake']['findings']);
+
+        $this->assertSame(['δικό', 'ανατεθειμένο', 'άλλο', 'κενό'], $messages(false));
+        $this->assertSame(['δικό', 'ανατεθειμένο'], $messages(true), 'no others\' protocols, no finding without a protocol');
+    }
+
+    public function test_the_page_s_mine_filter(): void
+    {
+        $this->travelTo(Carbon::parse('2026-11-28 10:00'));
+        $admin = $this->admin();
+        $at = fn (int $n, string $ymd, User $u) => $this->complete(Protocol::factory()->number($n, 2026)->onDate($ymd)->create(['user_id' => $u->id, 'fakelos' => 'Φ.1']));
+        $at(1, '20261103', $this->writer());
+        $at(2, '20261120', $this->writer());   // out of order, another user's
+        $at(4, '20261105', $admin);   // a gap before it
+
+        $page = Livewire::actingAs($admin)->test(IntegrityChecks::class)->set('from', '01/11/2026')->call('check')
+            ->assertSeeHtml('data-filter="all"')->assertSeeHtml('data-filter="m"')
+            ->assertSee('Κενά στην αρίθμηση')->assertSeeHtml('data-id="'.Protocol::where('protocolnum', 2)->value('id').'"');
+        $page->call('setFilter', 'm')->assertSet('filter', 'm')
+            ->assertDontSee('Κενά στην αρίθμηση')->assertDontSeeHtml('data-id="'.Protocol::where('protocolnum', 2)->value('id').'"')
+            ->assertSee('στα δικά σας πρωτόκολλα');
+        $page->call('setFilter', 'x')->assertSet('filter', '');
+
+        // in the address, so a check with «Δικά μου» can be bookmarked; a hand-typed other value is «Όλα»
+        Livewire::withQueryParams(['filter' => 'm'])->actingAs($admin)->test(IntegrityChecks::class)->assertSet('filter', 'm');
+        Livewire::withQueryParams(['filter' => 'zz'])->actingAs($admin)->test(IntegrityChecks::class)->assertSet('filter', '');
     }
 
     public function test_who_may_open_the_checks(): void
