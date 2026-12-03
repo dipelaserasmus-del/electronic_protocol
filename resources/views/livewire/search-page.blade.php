@@ -9,11 +9,7 @@
 @endphp
 <div class="search-page">
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-        <h1 class="h4 mb-0 me-auto">Αναζήτηση πρωτοκόλλων</h1>
-        <x-pill-actions class="flex-grow-0">
-            <x-pill :href="url('/home/list')">Λίστα</x-pill>
-            @can('create', \App\Models\Protocol::class)<x-pill :href="url('/home')" variant="primary">Νέο</x-pill>@endcan
-        </x-pill-actions>
+        <h1 class="h4 mb-0 me-auto">Σύνθετη αναζήτηση πρωτοκόλλων</h1>
         <x-page-preferences />   {{-- R3l: the page's own choices (⚙) --}}
     </div>
 

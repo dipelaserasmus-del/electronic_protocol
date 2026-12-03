@@ -299,6 +299,9 @@ tasks = [
   # owner, 2026-12-03: a writer removes a file, the message says «μεταφέρθηκε στον κάδο», but the writer cannot see it there
   { id = "R4s", title = "Trash: writers and assigners see, download and restore the files they removed (restore while they may edit the protocol); the message links to the trash", phase = "R", batch = 13, size = "S", deps = ["R4h"], status = "done", pr = 243 },
 
+  # owner, 2026-12-03 (on 8081): «remove the Λίστα and Νέο buttons from this page (/find) as they are not needed there»; the title «Σύνθεση αναζήτηση πρωτοκόλλων»
+  { id = "R3n", title = "Advanced search (/find): title «Σύνθετη αναζήτηση πρωτοκόλλων», no «Λίστα» / «Νέο» pills in its title row", phase = "R", batch = 13, size = "S", deps = ["R3l"], status = "done" },
+
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
   # counts; recorded for later, not this cycle. Recommendation in BACKLOG.md, Phase 6, «Later».
