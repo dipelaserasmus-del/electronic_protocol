@@ -1,12 +1,21 @@
 # Pitfalls
 
-Last update: 2026-12-03 11:40 (V03: markpdf kept only as the fail-over, its pin; Node from the official image; Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
-Last update: 2026-12-03 14:38 (S06: worktree caches and own app container; 2FA codes in tests; 2FA keys depend on APP_KEY; Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
+Last update: 2026-12-03 16:29 (Z18: PHP drops files past 20 a request, nginx/PHP headroom over the file limit, the upload throttle counts requests, empty env values read as 0, parallel sessions' OWNER-TODO step numbers, old assets in browser tests; V03: markpdf kept only as the fail-over, its pin; Node from the official image; S06: worktree caches and own app container; 2FA codes in tests; 2FA keys depend on APP_KEY; Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
 
 What has cost time before, one item each: the symptom, then what to do. Add a line when something new bites.
 
 ## Environment (the owner's Fedora PC, Docker Desktop)
 
+- **More than 20 files in one upload: the rest vanish (Z17e).** PHP's `max_file_uploads=20` drops every file past the
+  20th of one request, without an error. The protocol form's `send(files)` sends batches of at most 20 files and
+  `max_kb`; keep any new multi-file upload under that too.
+- **A file of exactly the limit is refused (Z17e).** nginx's `client_max_body_size` and PHP's `post_max_size` count the
+  whole request, packaging included: they need headroom over the largest file (66m / 66M for 64 MB). Change
+  `config/attachments.php`, `docker/php/local.ini` and `docker/nginx/conf.d/app.conf` together.
+- **The upload throttle counts requests (Z17b, Z17e).** Livewire's upload endpoint has `throttle:20,1,livewire-upload`:
+  one request per file uses it up after 20 small files; batch them.
+- **An empty `.env` value turns a limit off (Z17a).** `LOGIN_MAX_PER_IP=` reads as `''`, and `(int) ''` is 0, which
+  means «off». Read numbers as `is_numeric(env('X')) ? (int) env('X') : default` (`config/auth.php`).
 - **Edited files stay old inside the container.** Docker Desktop's file sharing can keep a file that was replaced
   with a new inode (`sed -i`, `cp` + `mv`) stale in `ep-dev-app`, so tests run old code. Prefer in-place edits; after
   `sed -i`, compare `md5sum < file` on the host with `docker exec ep-dev-app sh -c "md5sum < /var/www/html/<file>"`,
@@ -52,6 +61,10 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   PR was opened (comment `@codex review` to review later pushes).
 - **Stacked PRs**: retarget with `gh pr edit N --base master` after the lower one merges; the tracker files conflict
   mechanically (keep both lines).
+- **Parallel sessions take the same OWNER-TODO step number (Z17e: 155 → 158 → 159 → 160).** Whoever merges later
+  renumbers: after merging `master`, give your step the next free number and fix it in the report, the summary line and
+  the batch summary; `grep -oE '\*\*[0-9]+\.\*\*' OWNER-TODO.md | sort | uniq -d` finds duplicates. When several
+  green PRs wait, agree an order with the other sessions (each merge makes the others conflict and re-run CI).
 
 ## Tests
 - **Event listeners run twice in feature tests (Z17a):** `FeatureTestCase::setUp()` calls `AppServiceProvider::boot()`
@@ -89,6 +102,8 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   history test chose «login», the clear's reply reset it).
 - **The test factory** writes protocols without a folder and attachments; checks that count «pending» or «without
   attachment» see them: give test protocols a folder and an ΑΔΑ row when that matters (`IntegrityChecksTest::book()`).
+- **Browser tests use the built assets (Z17b).** `./dev.sh e2e` runs against `public/build`: after pulling front-end
+  changes run `./dev.sh assets` first, or layout tests fail on old CSS / JS (an R6o test did).
 - **Tests run without Vite** (no `/build/` links in test HTML).
 - **CI and e2e run Chromium only; the owner uses Safari on a Mac.** A `<legend>` inside a flex fieldset (Bootstrap's
   `.card`) is drawn on the top border in Safari (R1s; keep `fieldset.card { display: block }`). For layout doubts,

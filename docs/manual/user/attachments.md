@@ -26,7 +26,8 @@ See [Register an e-mail from your own mail program](register-from-email.md#regis
 
 The text under the box shows the largest size allowed per file (64 MB). A larger file is not sent: a red line under the
 box names it, *Το «…» είναι μεγαλύτερο από 64 MB και δεν ανέβηκε.* Several files chosen or dropped together go up one
-after the other; the bar shows the progress of all of them. Files that run code (for example `.exe`, `.bat`, `.js`,
+after the other; the bar shows the progress of all of them. If a file still does not go up (a broken connection), the
+message is *Το αρχείο δεν ανέβηκε: ίσως είναι πολύ μεγάλο ή διακόπηκε η σύνδεση. Δοκιμάστε ξανά.* Files that run code (for example `.exe`, `.bat`, `.js`,
 `.html`) are not accepted.
 
 ## A Διαύγεια code without a file

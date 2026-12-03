@@ -72,13 +72,16 @@ If you still cannot sign in, ask for a new password (below) or ask the administr
 2. The page *Νέος κωδικός* opens. In *E-mail*, type the e-mail address of your account.
 3. Press *Αποστολή συνδέσμου*.
 4. Open the e-mail that you receive and press the link in it.
-5. The page *Νέος κωδικός* opens again, with three fields:
-   - *Όνομα χρήστη*: your user name.
+5. The page *Νέος κωδικός* opens again, with your user name already in *Όνομα χρήστη*, and two more fields:
    - *Νέος κωδικός*: your new password.
    - *Ο κωδικός ξανά*: the same new password again.
 6. Press *Αλλαγή κωδικού*. You can now sign in with the new password.
 
-If no e-mail arrives, your account may have no e-mail address, or a different one. Ask the administrator.
+A new password signs you out on every other computer where you were signed in. If several accounts share the e-mail
+address, each gets its own link, which changes only that account's password.
+
+If no e-mail arrives, your account may have no e-mail address, or a different one, or it is not active (inactive
+accounts get no link). Ask the administrator.
 
 ## Your account is not active
 

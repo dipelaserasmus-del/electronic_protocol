@@ -95,6 +95,9 @@ Then open **http://localhost:8081** and log in with your usual production userna
 | `./dev.sh real load [file]` | (re)load the newest backup, or the given file, with the files from `server-files/` and the folder glossary |
 | `./dev.sh real down` | stop it |
 | `./dev.sh real wipe` | delete the copy's database (your files in `local-data/` are kept) |
+| `./dev.sh real logs` | follow the copy's container logs |
+| `./dev.sh real artisan …` | run an artisan command in the copy (e.g. `migrate --force` after an *Update*) |
+| `./dev.sh real check-names` | count attachment files whose names are over Linux's 255 bytes (F08; Greek letters take 2 bytes each) |
 
 ## A temporary test mailbox (optional)
 To try the inbox with real e-mails as they arrive, connect a mailbox made **only for testing** (never the

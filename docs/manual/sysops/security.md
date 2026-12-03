@@ -50,7 +50,8 @@ opened. The only outside link is the original author's donation button on the pa
   that protocol, and they are never shown as a web page.
 - Word files that link to other files or to web addresses are previewed without those pictures.
 - A file that is small but unpacks to a huge size (an «archive bomb») is not previewed or stamped; the old stamp
-  program gets at most 30 seconds. Only signed-in users who may write upload files, at most 20 a minute.
+  program gets at most 30 seconds. Only signed-in users who may write upload files, at most 20 uploads a minute (one upload carries up to 20 files
+  and 64 MB together).
 - An e-mail larger than 48 MB is not downloaded into the inbox: it shows its sender and subject with a note to open it
   in webmail. The inbox downloads large e-mails a few at a time, so they cannot stop it for everybody.
 

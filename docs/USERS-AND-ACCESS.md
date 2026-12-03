@@ -1,6 +1,6 @@
 # Χρήστες, ρόλοι και πρόσβαση (users and access)
 
-Last update: 2026-12-03 15:32 (S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
+Last update: 2026-12-03 16:29 (Z18 audit: the role table for R4s (files in the trash) and A11 / A12 (the checks); Z17b: uploads need a signed-in non-reader, their own throttle; S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
 
 Every page except the sign-in pages needs a signed-in, **active** user. What that user may see and do depends on
 one of four **roles** (Διαχειριστής, Αναθέτων, Συγγραφέας, Αναγνώστης) and on a few settings, above all
@@ -68,12 +68,12 @@ From the code (A administrator, As assigner, W writer, R reader). «limited» = 
 | Choose number and year | if `protocolValidate` off | no | no | no | `ProtocolNumbering::userMayChooseNumber()` |
 | Change the protocol date | as the number, or with `allowWriterChangeDate` | with `allowWriterChangeDate` | as As | no | `ProtocolAccess::writerMayChangeDate()` |
 | Delete a protocol (to the trash) | yes (button only with the number unlocked) | no | no | no | `ProtocolPolicy::delete`, `ProtocolAccess::$canDelete` |
-| Trash (`/trash`) | all; restore, empty for good | own deleted protocols, restore | as As | no | `ProtocolTrash::mayOpen()`, `visibleTo()`, `mayRestore()`, `mayPurge()` |
+| Trash (`/trash`) | all; restore, empty for good | own deleted protocols, and the files they removed (see, download, restore; R4s) | as As | no | `ProtocolTrash::mayOpen()`, `visibleTo()`, `mayRestore()`, `mayPurge()`; files: `Attachments\Trash::visibleTo()`, `maySee()`, `mayRestore()` |
 | Inbox, register e-mail | yes if an IMAP account is set | if also in `allowedEmailUsers` (empty: everyone) | as As | no | `writer` + `email` middleware, `InboxAccess::allows()`, `EmailInbox::allowed()` |
 | Print the book, Excel export | yes | yes | not when limited | not when limited | `limitList` middleware, `Navigation::manage()` |
 | Print attachments | yes | yes | not when limited | no | `limitList` + `writer` middleware, `PrintPage::$mayPrintAttachments` |
 | Receipt (`/receipt/{protocol}`) | yes | yes | if it may view it | no | `writer` middleware + `Gate::denies('view')` |
-| Έλεγχοι πρωτοκόλλου (`/checks`) | yes | yes | yes (limited: findings filtered) | no | `Checks::allowed()`, see [CHECKS.md](CHECKS.md) |
+| Έλεγχοι πρωτοκόλλου (`/checks`) | yes | yes | yes, without *Κενά στην αρίθμηση* (A11); findings filtered when limited | no | `Checks::allowed()`, `Checks::seesGaps()`; *Όλα* / *Δικά μου* for all (A12); see [CHECKS.md](CHECKS.md) |
 | Folders page (`/keep`) | view and change | view | view | view | `FolderAdmin::authorizeAdmin()` on every change |
 | Users, Settings, Backup, Εκκαθάριση, Αρχεία καταγραφής, Ιστορικό ενεργειών, Σφραγίδα αρχείων | yes | no | no | no | `admin:home` middleware and/or the page's `boot()` |
 

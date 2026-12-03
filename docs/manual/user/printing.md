@@ -63,6 +63,9 @@ Each receipt sent is noted in the protocol's *Παρατηρήσεις*, for exa
 name@example.gr*, after what the field already holds. On a saved protocol the note appears in the field as soon as
 *Στάλθηκε η απόδειξη* shows; it is already saved, so leaving the page does not ask about it.
 
+One user sends at most 30 receipts an hour; after that the message *Πολλές αποδείξεις σε λίγο χρόνο. Δοκιμάστε ξανά
+αργότερα.* appears.
+
 ## Print a file with the stamp
 
 To print an attached file with the office stamp, open it with 👁, turn on *Με σφραγίδα* and print it, or download it
