@@ -32,8 +32,8 @@ file in every task's PR: the current state, the open items, a row in the [task l
   the code; the table of all findings and where each is fixed is in [Z17a.md](../reports/Z17a.md). Z17a (sign-in and
   sessions) Z17b (files and e-mail, [Z17b.md](../reports/Z17b.md)) and Z17c (access between users, Excel formulas, search
   limits, [Z17c.md](../reports/Z17c.md)) and Z17d (PHP workers, timeouts, nginx; access from outside the office,
-  [Z17d.md](../reports/Z17d.md)) done: summary [BATCH-13.md](../reports/BATCH-13.md). Owner question 7: office
-  only, or also from outside? Question 8: receipts to Reply-To or From?
+  [Z17d.md](../reports/Z17d.md)) done: summary [BATCH-13.md](../reports/BATCH-13.md). Owner's answers (2026-12-03):
+  office network only (question 7), receipts as now (question 8).
 - **Follow-ups**: Z05 and Z06 did the small ones (owner, 2026-11-30); left:
   - the owner's real copy needs `./dev.sh real artisan migrate --force` (its log showed this week's tables missing);
   - optional upgrades, each the owner's call: Guzzle 8, Vite 8, Node 24/26, removing the PDF stamp's markpdf fallback,

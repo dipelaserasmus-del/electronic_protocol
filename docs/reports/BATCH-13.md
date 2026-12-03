@@ -27,11 +27,9 @@ at least 8 characters.
 | Z17d | The server: 12 PHP workers instead of 5 (five slow requests no longer stop everybody), 200 s per request; nginx runs only the application and serves no hidden files; no versions shown; the manual says how to reach it from outside the office safely | [#239](https://github.com/dipelaserasmus-del/electronic_protocol/pull/239) | [Z17d](Z17d.md) |
 
 ## What is left for you
-1. **Question 7** (OWNER-TODO): office only, or also from outside? Outside: a VPN is the recommended way; a public
-   address needs HTTPS first.
-2. **Question 8**: receipts for e-mails to the *Reply-To* address (as now) or always to the sender's *From*?
-3. **Step 154**: the wrong-password waits, and what *Ιστορικό ενεργειών* shows.
-4. **After the move**: the address check (DEPLOYMENT.md §7 step 5).
+1. Questions 7 and 8 answered (2026-12-03): the office network only; receipts as now.
+2. **Step 154**: the wrong-password waits, and what *Ιστορικό ενεργειών* shows.
+3. **After the move**: the address check (DEPLOYMENT.md §7 step 5).
 
 ## What is next
 The rehearsal of the move on port 8090 and the move itself ([DEPLOYMENT.md](../DEPLOYMENT.md)), when it suits you.
