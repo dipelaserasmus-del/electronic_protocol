@@ -23,9 +23,9 @@ final class BackupDestination
     /** The administrator's folder, or null for the app's own */
     public static function chosen(): ?string
     {
-        $dir = trim((string) Config::getConfigValueOf('dailyBackupDir'));
+        $dir = self::normalize((string) Config::getConfigValueOf('dailyBackupDir'));
 
-        return $dir === '' ? null : rtrim($dir, '/');
+        return $dir === '' ? null : $dir;
     }
 
     public static function current(): string
@@ -40,7 +40,7 @@ final class BackupDestination
      */
     public static function problem(string $dir): ?string
     {
-        $dir = rtrim(trim($dir), '/');
+        $dir = trim($dir);
         if (preg_match('~^[A-Za-z]:[\\\\/]|^\\\\\\\\~', $dir)) {
             return 'Γράψτε τη διαδρομή όπως τη βλέπει ο διακομιστής της εφαρμογής, όχι των Windows: π.χ. /mnt/offsite '
                 .'(ο φάκελος OFFSITE_BACKUP_DIR του .env, δείτε τον οδηγό εγκατάστασης).';
@@ -48,15 +48,18 @@ final class BackupDestination
         if (! str_starts_with($dir, '/') || $dir === '') {
             return 'Γράψτε πλήρη διαδρομή φακέλου, που αρχίζει με «/» (π.χ. /mnt/offsite).';
         }
+        $dir = self::normalize($dir);
         if (preg_match('~(^|/)\.\.?(/|$)~', $dir) || str_contains($dir, "\0")) {
             return 'Η διαδρομή δεν μπορεί να περιέχει «.» ή «..».';
         }
-        $public = rtrim(public_path(), '/');
-        if ($dir === $public || str_starts_with($dir.'/', $public.'/')) {
+        // review of R6p: compared as the disk resolves them (doubled «/», links), not as typed: a folder under public/
+        // would be served by nginx to anyone
+        $real = self::resolved($dir);
+        if (self::inside($real, public_path())) {
             return 'Όχι μέσα στον φάκελο public: τα αντίγραφα θα μπορούσε να τα κατεβάσει οποιοσδήποτε.';
         }
-        $arxeio = rtrim(Storage::disk('local')->path('arxeio'), '/');
-        if (str_starts_with($dir.'/', $arxeio.'/') && ! str_starts_with($dir.'/', $arxeio.'/backups/')) {
+        $arxeio = Storage::disk('local')->path('arxeio');
+        if (self::inside($real, $arxeio) && ! self::inside($real, $arxeio.'/backups')) {
             return 'Όχι μέσα στους φακέλους των συνημμένων (arxeio).';
         }
         if (! is_dir($dir) && ! @mkdir($dir, 0775, true) && ! is_dir($dir)) {
@@ -71,5 +74,34 @@ final class BackupDestination
         @unlink($probe);
 
         return null;
+    }
+
+    /** Doubled «/» collapsed, no «/» at the end */
+    public static function normalize(string $dir): string
+    {
+        $dir = preg_replace('~/+~', '/', trim($dir)) ?? '';
+
+        return $dir === '/' ? $dir : rtrim($dir, '/');
+    }
+
+    /** The path with its existing part resolved by the disk (links followed); the part not made yet appended as typed */
+    private static function resolved(string $dir): string
+    {
+        $dir = self::normalize($dir);
+        $rest = '';
+        while ($dir !== '/' && $dir !== '' && ! file_exists($dir)) {
+            $rest = '/'.basename($dir).$rest;
+            $dir = dirname($dir);
+        }
+        $real = realpath($dir === '' ? '/' : $dir);
+
+        return rtrim($real === false ? $dir : $real, '/').$rest;
+    }
+
+    private static function inside(string $path, string $base): bool
+    {
+        $base = self::resolved($base);
+
+        return $path === $base || str_starts_with($path.'/', $base.'/');
     }
 }

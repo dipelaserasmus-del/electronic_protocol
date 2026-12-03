@@ -132,6 +132,24 @@ class DailyBackupTest extends FeatureTestCase
         $this->assertStringContainsString('λείπουν 1 συνημμένα', $alert['message']);
     }
 
+    /** review of R6p: a deleted protocol's number given again the same day, files of the same name: both kept */
+    public function test_two_files_of_the_same_name_and_number_are_both_kept(): void
+    {
+        $admin = $this->admin();
+        $first = $this->protocol(['protocolnum' => 9, 'etos' => 2026]);
+        $this->attach($first, 'ίδιο.pdf', 'ΠΡΩΤΟ');
+        app(ProtocolTrash::class)->trash($admin, $first);
+        $second = $this->protocol(['protocolnum' => 9, 'etos' => 2026]);
+        Storage::put('arxeio/Φ.2/9-ίδιο.pdf', 'ΔΕΥΤΕΡΟ');
+        Attachment::create(['protocol_id' => $second->id, 'name' => 'ίδιο.pdf', 'savedPath' => 'arxeio/Φ.2/9-ίδιο.pdf']);
+
+        [$run] = $this->runAt(self::DAY.' 20:00');
+
+        $this->assertSame([DailyBackup::OK, 2], [$run->status, $run->attachments]);
+        $zip = $this->open($run)['zip'];
+        $this->assertSame(['ΔΕΥΤΕΡΟ', 'ΠΡΩΤΟ'], [$zip->getFromName('synimmena/2026/9/9-ίδιο.pdf'), $zip->getFromName('synimmena/2026/9/9-ίδιο (2).pdf')]);
+    }
+
     public function test_nothing_before_the_time(): void
     {
         DailyBackup::create(['day' => '2026-12-02', 'kind' => 'scheduled', 'status' => 'ok', 'window_to' => '2026-12-02 20:00:00', 'started_at' => '2026-12-02 20:00:00']);
@@ -146,7 +164,8 @@ class DailyBackupTest extends FeatureTestCase
         $changed = $this->protocol(['protocolnum' => 6, 'etos' => 2026, 'thema' => 'Παλιό']);
         $deleted = $this->protocol(['protocolnum' => 7, 'etos' => 2026, 'thema' => 'Θα διαγραφεί']);
         $this->attach($untouched, 'παλιό.pdf', 'ΠΑΛΙΟ');
-        $this->attach($deleted, 'διαγραμμένο.pdf', 'ΣΤΟΝ ΚΑΔΟ');
+        $this->attach($deleted, 'διαγραμμένο.pdf', 'ΣΤΟΝ ΚΑΔΟ')->update(['ada' => 'ΑΔΑ-ΔΟΚΙΜΗ-7']);
+        \App\Models\ProtocolAssignment::create(['protocol_id' => $deleted->id, 'user_id' => $admin->id, 'type' => 'd']);
 
         $this->travelTo(CarbonImmutable::parse(self::DAY.' 11:00'));
         $new = $this->protocol(['protocolnum' => 41, 'etos' => 2026, 'thema' => '=HYPERLINK("x")', 'in_num' => 'Φ.12/3', 'in_date' => '2026-12-01',
@@ -171,6 +190,8 @@ class DailyBackupTest extends FeatureTestCase
         // review of R6p: a deleted protocol's files come along, from the trash
         $this->assertSame('ΣΤΟΝ ΚΑΔΟ', $zip->getFromName('synimmena/2026/7/7-διαγραμμένο.pdf'));
         $this->assertSame('synimmena/2026/7/7-διαγραμμένο.pdf', $rows[2]['Συνημμένα (στο αρχείο zip)']);
+        // review of R6p: its assignments and ΑΔΑ from the trash's snapshot, not blanks
+        $this->assertSame([$admin->name, 'ΑΔΑ-ΔΟΚΙΜΗ-7'], [$rows[2]['Διεκπεραίωση (χρήστες)'], $rows[2]['ΑΔΑ']]);
         $this->assertSame("'=HYPERLINK(\"x\")", $rows[0]['Θέμα'], 'Z17c: a formula stays text in Excel');
         $this->assertSame(['Φ.12/3', '01/12/2026', 'Δήμος Δοκιμής', 'δοκιμή', "δύο\nγραμμές", $admin->name],
             [$rows[0]['Αρ. εισερχομένου'], $rows[0]['Ημ/νία εισερχομένου'], $rows[0]['Αρχή έκδοσης'], $rows[0]['Λέξεις κλειδιά'],
@@ -420,8 +441,11 @@ class DailyBackupTest extends FeatureTestCase
         Config::where('key', 'dailyBackup')->update(['value' => '0']);
         Config::where('key', 'dailyBackupSince')->delete();
         $page = Livewire::actingAs($admin)->test(SettingsPage::class, ['section' => 'backups']);
+        // review of R6p: a doubled «/» or a link into public/ is still public/
+        @symlink(public_path(), $link = sys_get_temp_dir().'/r6p-public-link-'.bin2hex(random_bytes(3)));
         foreach (['C:\\Backups' => 'όχι των Windows', 'backups' => 'πλήρη διαδρομή', '/srv/../etc' => '«..»',
-            public_path('x') => 'public', '/proc/no-such' => 'δεν μπορεί'] as $dir => $why) {
+            public_path('x') => 'public', str_replace('/public', '//public', public_path('x')) => 'public', $link.'/x' => 'public',
+            '/proc/no-such' => 'δεν μπορεί'] as $dir => $why) {
             $page->set('values.dailyBackupDir', $dir)->call('save')->assertHasErrors('values.dailyBackupDir');
             $this->assertStringContainsString($why, $page->errors()->first('values.dailyBackupDir'), $dir);
         }
@@ -433,6 +457,7 @@ class DailyBackupTest extends FeatureTestCase
         $this->assertSame(self::DAY.' 09:00:00', Config::getConfigValueOf('dailyBackupSince'));
         $page->set('values.dailyBackupTime', '03:00')->call('save')->assertHasErrors('values.dailyBackupTime');
         @rmdir($dir);
+        @unlink($link);
     }
 
     public function test_the_scheduler_checks_every_minute_but_not_during_maintenance(): void

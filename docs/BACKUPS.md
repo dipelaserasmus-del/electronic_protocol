@@ -59,20 +59,22 @@ failed day's changes go into the next good run, and a manual run during the day 
 
 **Which protocols.** `DailyArchive::protocolsOf()`: `created_at` or `updated_at` in the window, or an `audit_log` row
 with `protocol_id` in it (changes saved without touching `updated_at`, assignments), or an attachment created, changed
-or trashed in it; deleted ones from `trashed_protocols.deleted_at` (their snapshot's fields, and their files from the attachments' trash,
+or trashed in it; deleted ones from `trashed_protocols.deleted_at` (their snapshot's fields and assignments, and their files and ΑΔΑ from the attachments' trash,
 `TrashedProtocol::attachments()`: review of R6p). *Νέο* when `created_at` is
 in the window, else *Αλλαγή*.
 
 **The archive.** `imerisio-<Y-m-d>_<Hi>.zip` (`-2`, `-3` for a second one of the same minute), written as
 `.<name>.partial` and renamed only after `close()` succeeded and the file reopens with `ZipArchive::CHECKCONS` holding
 every entry. `protokolla-<day>.csv`: UTF-8 with BOM, `;`, every field of `DailyArchive::COLUMNS`, cells through
-`AuditHistory::csvText()` (Z17c: no formulas). Files: `synimmena/<year>/<number>/<stored name>`, already-compressed
+`AuditHistory::csvText()` (Z17c: no formulas). Files: `synimmena/<year>/<number>/<stored name>` (made unique in the archive, «name (2).ext»: a deleted protocol's
+number may be given again the same day), already-compressed
 types stored, the others deflated; a row whose file is missing is counted (`missing_files`) and named in the CSV. The
 database (setting on): `DatabaseBackup::create()`, added stored under `vasi-dedomenon/`, then removed from the database
 copies' folder.
 
 **The folder.** `dailyBackupDir` (else `storage/app/arxeio/backups/daily`). `BackupDestination::problem()` refuses
-Windows paths, relative paths, `.`/`..`, `public/`, the attachments' folders, and a folder it cannot create or write a
+Windows paths, relative paths, `.`/`..`, `public/`, the attachments' folders (compared as the disk resolves the path:
+doubled «/» collapsed, links followed; review of R6p), and a folder it cannot create or write a
 test file in; run when the setting is saved and before each run. If the chosen folder fails, the archive goes to the
 default folder (`fell_back`, the reason in `error`) and the administrators are told. In Docker the folder is
 `OFFSITE_BACKUP_DIR` (`.env`) mounted at `/mnt/offsite` in `app` and `scheduler`.

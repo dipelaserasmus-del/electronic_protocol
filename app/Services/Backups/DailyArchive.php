@@ -101,6 +101,7 @@ final class DailyArchive
         $target = rtrim($dir, '/').'/'.$name;
         $partial = rtrim($dir, '/').'/.'.$name.'.partial';
         $csv = tempnam(storage_path('app'), 'dailycsv');
+        $this->used = [];
         $dump = null;
         $zip = new ZipArchive;
         try {
@@ -133,7 +134,12 @@ final class DailyArchive
                     + ['protocolnum' => $t->protocolnum, 'etos' => $t->etos, 'thema' => $t->thema, 'fakelos' => $t->fakelos]);
                 // review of R6p: its files too (in the attachments' trash until it is emptied), so a protocol registered
                 // and deleted between two backups is not lost with them
-                $files = $this->addFiles($zip, $t->attachments()->get(), (int) $t->etos, (int) $t->protocolnum, $stats, $entries);
+                $trashed = $t->attachments()->get();
+                $files = $this->addFiles($zip, $trashed, (int) $t->etos, (int) $t->protocolnum, $stats, $entries);
+                // review of R6p: its assignments and ΑΔΑ from the snapshot and its trashed files, not blanks
+                $fake->setRelation('attachments', $trashed);
+                $fake->setRelation('assignments', collect($t->data['assignments'] ?? [])
+                    ->map(fn ($r) => (new \App\Models\ProtocolAssignment)->forceFill(['user_id' => $r['user_id'] ?? null, 'type' => $r['type'] ?? null])));
                 $row = $this->row($fake, 'Διαγράφηκε '.$t->deleted_at?->format('d/m/Y H:i').' (στον κάδο)', $names, $files);
                 $row[array_search(':user', array_values(self::COLUMNS), true)] = (string) ($names[$t->user_id] ?? '');
                 fputcsv($out, array_map(AuditHistory::csvText(...), $row), ';', '"', '');
@@ -194,7 +200,7 @@ final class DailyArchive
             if ($stored === null) {
                 continue;   // an ΑΔΑ without a file
             }
-            $inZip = 'synimmena/'.$etos.'/'.$num.'/'.basename($stored);
+            $inZip = $this->unique('synimmena/'.$etos.'/'.$num.'/'.basename($stored));
             $full = Storage::path($stored);
             if (! $zip->addFile($full, $inZip)) {
                 throw new RuntimeException('Δεν προστέθηκε το συνημμένο '.$a->name.' του πρωτοκόλλου '.$num.'/'.$etos.'.');
@@ -209,6 +215,26 @@ final class DailyArchive
         return $files;
     }
 
+    /** @var array<string, true> the entries of the archive being written */
+    private array $used = [];
+
+    /**
+     * Review of R6p: an entry name not used yet in this archive («name (2).ext» …): two files can share one (a deleted
+     * protocol's number given again the same day); ZipArchive would replace the first and the check refuse the archive.
+     */
+    private function unique(string $name): string
+    {
+        $candidate = $name;
+        $dot = strrpos(basename($name), '.');
+        for ($i = 2; isset($this->used[mb_strtolower($candidate)]); $i++) {
+            $candidate = $dot === false ? "$name ($i)"
+                : substr($name, 0, strlen($name) - strlen(basename($name)) + $dot)." ($i)".substr(basename($name), $dot);
+        }
+        $this->used[mb_strtolower($candidate)] = true;
+
+        return $candidate;
+    }
+
     /** @param list<string> $files */
     private function row(Protocol $p, string $state, $names, array $files): array
     {
@@ -219,7 +245,7 @@ final class DailyArchive
                 ':handlers' => $this->assigned($p, 'd', $names),
                 ':informed' => $this->assigned($p, 'e', $names),
                 ':user' => (string) ($names[$p->user_id] ?? ''),
-                ':ada' => $p->exists ? $p->attachments->pluck('ada')->filter()->implode(', ') : '',
+                ':ada' => $p->relationLoaded('attachments') ? $p->attachments->pluck('ada')->filter()->implode(', ') : '',
                 ':files' => implode("\n", $files),
                 'created_at', 'updated_at' => $p->{$field}?->format('d/m/Y H:i:s') ?? '',
                 default => in_array($field, self::DATES, true) ? ($this->date($p->getAttributes()[$field] ?? null)) : (string) ($p->getAttributes()[$field] ?? ''),
@@ -231,7 +257,7 @@ final class DailyArchive
 
     private function assigned(Protocol $p, string $type, $names): string
     {
-        if (! $p->exists) {
+        if (! $p->relationLoaded('assignments')) {
             return '';
         }
 

@@ -119,6 +119,14 @@ Screenshots (`docs/reports/img/R6p/`):
   deleted before the evening's backup had its row in the CSV but no files, so once the trash was emptied they were in
   no backup. Its files are now copied from the trash (`TrashedProtocol::attachments()`), the CSV lists them
   (`test_the_archive_holds_…`: the deleted protocol's file is in the zip).
+- Third review (all confirmed, each with a test that fails without the fix):
+  - **Two files with one name in the zip** (P2): a deleted protocol's number given again the same day, files of the
+    same name: ZipArchive replaced the first and the check refused the whole backup, every retry too. Entry names are
+    now unique («name (2).pdf») (`test_two_files_of_the_same_name_and_number_are_both_kept`).
+  - **A deleted protocol's assignments and ΑΔΑ were blank** (P2): now taken from the trash's snapshot and its files.
+  - **A folder under public/ written another way** (P2, security): `/var/www/html//public/x` or a link into `public/`
+    passed the check, and nginx would serve the archives to anyone. The folder is now compared as the disk resolves it
+    (doubled «/» collapsed, links followed), when saved and before each backup.
 
 ## Owner actions
 
