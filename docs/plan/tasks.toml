@@ -297,7 +297,7 @@ tasks = [
   { id = "Z17d", title = "Security review 2: server settings (PHP workers, timeouts, nginx) and the deployment guide for access from the internet (HTTPS)", phase = "Z", batch = 13, size = "S", deps = ["Z17c"], status = "done", pr = 239 },
 
   # owner, 2026-12-03: a writer removes a file, the message says «μεταφέρθηκε στον κάδο», but the writer cannot see it there
-  { id = "R4s", title = "Trash: writers and assigners see, download and restore the files they removed (restore while they may edit the protocol); the message links to the trash", phase = "R", batch = 13, size = "S", deps = ["R4h"], status = "done" },
+  { id = "R4s", title = "Trash: writers and assigners see, download and restore the files they removed (restore while they may edit the protocol); the message links to the trash", phase = "R", batch = 13, size = "S", deps = ["R4h"], status = "done", pr = 243 },
 
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
