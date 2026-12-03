@@ -1,6 +1,6 @@
 # Εισερχόμενα (inbox and e-mail)
 
-Last update: 2026-12-02 14:38 (HD01; R3m; R3l)
+Last update: 2026-12-03 00:14 (Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
 
 **Εισερχόμενα** (top bar → *Εισερχόμενα*, address `/inbox`) reads the organisation's mailbox over IMAP and shows its
 e-mails, a page at a time, each with a form that registers it as an incoming protocol: the e-mail itself and the
@@ -74,10 +74,16 @@ order; `UserPreferences::inboxNewestFirst()`; each user changes it under ⚙ «�
    `ImapMailbox`, which creates the folder if missing).
 3. `Inbox::page()`: `uidValidity()` (EXAMINE), `uidsSince(InboxCount::since())` (one UID SEARCH SINCE), the page's
    slice by arrival (UID), then `load()` under a per-mailbox cache lock (`MailCache::lockName()`, wait 60 s): only the
-   UIDs not in `MailCache` are fetched, in one `fetchRaw()` (header + body; this marks them seen on the server), then
+   UIDs not in `MailCache` are fetched by `fetchRaw()` (header + body; this marks them seen on the server); since Z17b a
+   generator: `RFC822.SIZE` first, then groups of at most `ImapMailbox::CHUNK_BYTES` (25 MB), each stored before the next
+   is downloaded; one over `TOO_LARGE` (48 MB) is not downloaded: `ImapMailbox::tooLarge()` keeps its headers, a
+   `X-Protocol-Too-Large` header and a note, and `EmailInbox` refuses to register it; then
    `MailCache::keepOnly()` drops what left the folder and older UIDVALIDITYs. Within the page, e-mails sort by Date.
 4. Summaries: `Inbox::summary()` = `MailContent::summary(MailParser::parse($raw))`, cached 7 days under
-   `SUMMARY_VERSION` (bump it when the summary's shape changes). Renders read only these.
+   `SUMMARY_VERSION` (bump it when the summary's shape changes). Renders read only these. An e-mail that cannot be
+   parsed is cached with the subject «(Το e-mail δεν μπορεί να διαβαστεί…)» (Z17b: it was parsed again, and failed, on
+   every visit). `MailParser::joinContinuations()` joins RFC 2231 sections in one pass (Z17b: one pass per parameter
+   took minutes for thousands of parameters).
 5. After success: `rememberSnapshot()`, `InboxCount::put($total)`, event `inbox-count` for the badge, `show()` builds
    each form with `EmailRegistration::defaults()` (a form already typed in keeps its text) and puts
    `session('inbox')` = mailbox + UIDVALIDITY: the attachment / HTML routes serve only messages of that session's

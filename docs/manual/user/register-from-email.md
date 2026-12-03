@@ -86,6 +86,8 @@ file.
   and asks *Να καταχωριστεί ούτως ή άλλως;*. Check the listed protocol. If it is a different document, press
   *Ναι, καταχώριση*.
 - If a colleague registers the same e-mail at the same time, the page says so. The e-mail is never registered twice.
+- An e-mail larger than 48 MB shows only its sender and subject, with the note *Το e-mail είναι πολύ μεγάλο…*. It cannot
+  be registered from the inbox: open it in webmail, save its attachments, and register them with *Νέο*.
 
 ## After registering
 

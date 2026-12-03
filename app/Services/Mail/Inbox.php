@@ -126,7 +126,15 @@ final class Inbox
         if ($raw === null) {
             return null;
         }
-        $summary = MailContent::summary(MailParser::parse($raw));
+        try {
+            $summary = MailContent::summary(MailParser::parse($raw));
+        } catch (\Throwable $e) {
+            // Z17b: an e-mail that cannot be read is cached as such, not read again (and failing) on every visit
+            report($e);
+            $summary = ['from_name' => null, 'from_email' => null, 'to' => [], 'cc' => [], 'reply_to' => null, 'date' => null,
+                'subject' => '(Το e-mail δεν μπορεί να διαβαστεί: ανοίξτε το στο webmail)', 'text' => '', 'has_html' => false,
+                'attachments' => [], 'winmail' => null];
+        }
         Cache::put($key, $summary, now()->addDays(7));
 
         return $summary;

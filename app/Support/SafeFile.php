@@ -67,7 +67,9 @@ final class SafeFile
             return "Το «{$name}» είναι μεγαλύτερο από " . FileBadge::size($maxKb * 1024) . '.';
         }
         $blocked = config('attachments.blocked_extensions', []);
-        $parts = array_map('strtolower', array_slice(explode('.', $name), 1));   // every extension: "a.pdf.exe"
+        // Z17b: without the spaces and dots at the end, which the stored name loses (FileNames::clean) and Windows ignores:
+        // «x.js » was not «js» here but is stored and opened as x.js
+        $parts = array_map('strtolower', array_map('trim', array_slice(explode('.', rtrim($name, " .\t\u{00A0}")), 1)));   // every extension: "a.pdf.exe"
         // the content too: a program or a web page renamed to .pdf
         $sniffed = (string) (new \finfo(FILEINFO_MIME_TYPE))->file((string) $file->getRealPath());
         if (array_intersect($parts, $blocked) || preg_match('~^(application/x-(dosexec|msdownload|executable|sharedlib|mach-binary|elf|pie-executable|msi|ms-installer|ms-shortcut)|application/vnd\.microsoft\.portable-executable|text/html|image/svg)~', $sniffed)) {

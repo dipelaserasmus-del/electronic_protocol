@@ -74,7 +74,7 @@ final class FakeMailbox implements Mailbox
         return $uids;
     }
 
-    public function fetchRaw(array $uids): array
+    public function fetchRaw(array $uids): iterable
     {
         $this->fetches[] = $uids;
 

@@ -168,8 +168,9 @@ session's row (Z17a: all rows kept forgotten sessions alive).
   Regenerate with `UPDATE_ROUTE_SNAPSHOT=1 ./dev.sh test` and read the JSON diff: a lost `auth`, `admin:*`,
   `writer:*` or `limitList` is a hole. New public routes go in `RouteAccessTest::PUBLIC`. The snapshot covers the
   routes of `App\` controllers, the `/` closure, `Route::view` routes and Livewire's endpoints (Z06; their hashed
-  prefix written `livewire-*`). The endpoints have no login middleware by design: `update` needs Livewire's headers,
-  upload and preview a signed address, and each component checks the user itself (`LivewireAccessTest`).
+  prefix written `livewire-*`). `update` and preview have no login middleware by design: `update` needs Livewire's headers,
+  preview a signed address, and each component checks the user itself (`LivewireAccessTest`); `upload-file` has
+  `auth` and its own throttle since Z17b (`config/livewire.php`).
 - **Throttle prefixes:** give every new `throttle:` its own third argument; without one, all throttled routes of a
   user share one counter (`test_one_route_s_limit_does_not_use_up_another_s`).
 - **Livewire:** check the role in `boot()` (or in every action), not only in `mount()`: actions arrive at

@@ -533,7 +533,10 @@ final class ProtocolWriter
         }
         // Z03 (security review): arxeio/backups holds the database copies (DatabaseBackup::DIR): a protocol's files
         // there would show in the administrator's Backup list (and could be taken for a copy, or deleted from there)
-        if ($record['fakelos'] !== null && strtolower(trim(explode('/', $record['fakelos'])[0])) === basename(\App\Services\DatabaseBackup::DIR)) {
+        // Z17b (second security review): compared after the path is normalized as the disk does it («./backups»,
+        // «.//backups» are arxeio/backups too)
+        $segments = array_values(array_filter(array_map('trim', explode('/', (string) $record['fakelos'])), fn (string $s) => $s !== '' && $s !== '.'));
+        if ($record['fakelos'] !== null && strtolower($segments[0] ?? '') === basename(\App\Services\DatabaseBackup::DIR)) {
             $errors['fakelos'] = 'Ο φάκελος «backups» κρατά τα αντίγραφα ασφαλείας: επιλέξτε άλλον φάκελο.';
         }
         // R1u (owner, 2026-12-02): a new protocol has at least a subject, whatever the settings («the bare minimum»);
@@ -707,6 +710,21 @@ final class ProtocolWriter
                 // the one stored under its name (R4f), as before.
                 if (isset($stored["$dir/$storeAs"])) {
                     $storeAs = basename(FileNames::available("$dir/$storeAs"));
+                }
+                // Z17b (second security review): the name starts with the number and the date, not the year: 5/2025 and
+                // 5/2026 of one date in one folder share it. Replacing applies to this protocol's own file only, never
+                // to another protocol's (it was overwritten on the disk, its row pointing at this one's content)
+                elseif (Attachment::withTrashed()->where('savedPath', "$dir/$storeAs")->where('protocol_id', '!=', $protocol->id)->exists()) {
+                    // review of Z17b: this protocol's own earlier «name (N).ext» of the same file is replaced, as R4f
+                    // replaces a file uploaded again (not a new «(N+1)» and a second row)
+                    $info = pathinfo($storeAs);
+                    $own = Attachment::where('protocol_id', $protocol->id)->where('name', $name)->pluck('savedPath')
+                        ->first(fn ($p) => str_starts_with((string) $p, "$dir/{$info['filename']} ("));
+                    $storeAs = $own !== null ? basename($own) : basename(FileNames::available("$dir/$storeAs"));
+                    // review of Z17b: that name may be one this save has just written (two files «a.pdf» in one save)
+                    if (isset($stored["$dir/$storeAs"])) {
+                        $storeAs = basename(FileNames::available("$dir/$storeAs"));
+                    }
                 }
                 try {
                     $path = $file

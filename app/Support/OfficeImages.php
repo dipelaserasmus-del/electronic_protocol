@@ -23,19 +23,36 @@ final class OfficeImages
             return false;   // not a docx: PhpWord refuses it anyway
         }
         try {
+            // Z17b (second security review): pairing each «X/_rels/Y.rels» with the part «X/Y» missed what PhpWord
+            // does: it reads the main part named in _rels/.rels (any name) with the relationships of
+            // word/_rels/document.xml.rels, and a header in a sub-folder with word/_rels/sub/h.xml.rels (which the
+            // old pattern never matched). So: the External ids of every .rels file at any depth, the picture
+            // references of every other part; any id in both and the document is treated as unsafe. (An id of an
+            // ordinary external hyperlink that happens to equal a picture's id in another part also counts: such a
+            // document is only previewed without pictures and not stamped.)
+            // Review of Z17b: every part is a candidate whatever its name (PhpWord reads a part by its relationship's
+            // target, so a header may be named «header1.png»), and every part up to PART_MAX is read (relationships
+            // included). A larger one is skipped only when it starts with a known picture / archive signature, which
+            // XML never does (any other large part, XML in UTF-16 or behind white space too, counts as unsafe).
+            $external = [];
+            $parts = [];
             for ($i = 0; $i < $zip->numFiles; $i++) {
-                $rels = (string) $zip->getNameIndex($i);
-                // word/_rels/document.xml.rels belongs to word/document.xml (any part, any letter case)
-                if (! preg_match('~^(.*?)_rels/([^/]+)\.rels$~i', $rels, $m)) {
-                    continue;
+                if ((int) ($zip->statIndex($i)['size'] ?? 0) > self::PART_MAX) {
+                    if (self::knownBinary($zip, $i)) {
+                        continue;   // a large photo: no relationship, no picture element inside
+                    }
+                    return true;   // too large to read here: PhpWord might still read it
                 }
-                $external = self::externalIds((string) $zip->getFromIndex($i));
-                if ($external === []) {
-                    continue;
-                }
-                $part = $zip->getFromName($m[1].$m[2]);
-                if ($part === false || array_intersect(self::pictureReferences($part), $external) !== []) {
-                    return true;   // a part we cannot read is treated as unsafe: PhpWord might still read it
+                // review of Z17b: both from every part, whatever its name (a header may be named «x.xml.rels»)
+                $external = array_merge($external, self::externalIds((string) $zip->getFromIndex($i)));
+                $parts[] = $i;
+            }
+            if ($external === []) {
+                return false;
+            }
+            foreach ($parts as $i) {
+                if (array_intersect(self::pictureReferences((string) $zip->getFromIndex($i)), $external) !== []) {
+                    return true;
                 }
             }
         } finally {
@@ -44,6 +61,30 @@ final class OfficeImages
 
         return false;
     }
+
+    /** The part starts with the signature of a picture, an archive or a PDF (read from a stream: nothing is unpacked whole) */
+    private static function knownBinary(\ZipArchive $zip, int $i): bool
+    {
+        $stream = $zip->getStreamIndex($i);
+        if ($stream === false) {
+            return false;
+        }
+        $head = (string) fread($stream, 64);
+        fclose($stream);
+        foreach (["\x89PNG", "\xFF\xD8\xFF", 'GIF8', "II*\x00", "MM\x00*", "PK\x03\x04", '%PDF', 'RIFF', "\xD7\xCD\xC6\x9A"] as $magic) {
+            if (str_starts_with($head, $magic)) {
+                return true;
+            }
+        }
+
+        return (str_starts_with($head, "\x01\x00\x00\x00") && substr($head, 40, 4) === ' EMF')
+            || str_starts_with($head, "\xD0\xCF\x11\xE0");   // an embedded OLE object (word/embeddings/*.bin)
+        // review of Z17b: only signatures at the very start, none of which can begin XML (that starts with «<», white
+        // space or a byte-order mark); a video's «ftyp» at byte 4 was dropped: «<!--ftyp…» is valid XML
+    }
+
+    /** Parts larger than this are not read to look for pictures (the document is then treated as unsafe) */
+    private const PART_MAX = 32 * 1024 * 1024;
 
     /** @return list<string> the Ids of the relationships whose (decoded) TargetMode is External */
     private static function externalIds(string $xml): array
