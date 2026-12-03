@@ -718,8 +718,8 @@ final class ProtocolWriter
                     // review of Z17b: this protocol's own earlier «name (N).ext» of the same file is replaced, as R4f
                     // replaces a file uploaded again (not a new «(N+1)» and a second row)
                     $info = pathinfo($storeAs);
-                    $own = Attachment::where('protocol_id', $protocol->id)->where('name', $name)
-                        ->where('savedPath', 'like', addcslashes("$dir/{$info['filename']} (", '%_\\').'%')->value('savedPath');
+                    $own = Attachment::where('protocol_id', $protocol->id)->where('name', $name)->pluck('savedPath')
+                        ->first(fn ($p) => str_starts_with((string) $p, "$dir/{$info['filename']} ("));
                     $storeAs = $own !== null ? basename($own) : basename(FileNames::available("$dir/$storeAs"));
                     // review of Z17b: that name may be one this save has just written (two files «a.pdf» in one save)
                     if (isset($stored["$dir/$storeAs"])) {

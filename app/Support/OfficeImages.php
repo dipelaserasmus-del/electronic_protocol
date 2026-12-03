@@ -37,19 +37,15 @@ final class OfficeImages
             $external = [];
             $parts = [];
             for ($i = 0; $i < $zip->numFiles; $i++) {
-                $name = (string) $zip->getNameIndex($i);
-                $rels = (bool) preg_match('~(^|/)_rels/.+\.rels$~i', $name);
                 if ((int) ($zip->statIndex($i)['size'] ?? 0) > self::PART_MAX) {
                     if (self::knownBinary($zip, $i)) {
                         continue;   // a large photo: no relationship, no picture element inside
                     }
                     return true;   // too large to read here: PhpWord might still read it
                 }
-                if ($rels) {
-                    $external = array_merge($external, self::externalIds((string) $zip->getFromIndex($i)));
-                } else {
-                    $parts[] = $i;
-                }
+                // review of Z17b: both from every part, whatever its name (a header may be named «x.xml.rels»)
+                $external = array_merge($external, self::externalIds((string) $zip->getFromIndex($i)));
+                $parts[] = $i;
             }
             if ($external === []) {
                 return false;
