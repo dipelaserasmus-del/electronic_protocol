@@ -47,14 +47,14 @@ Everything (database, files, `.env`) from the command line is `./ops.sh backup` 
 
 **Timing.** `schedule:work` runs `backups:daily` every minute (not in maintenance mode: `ops.sh` restores with the app
 down). `DailyBackups::due()` lists the backup times to make: each day's `dailyBackupTime` after the last good run's
-`window_to`, oldest first, at most `MAX_CATCH_UP` (31); before the first good run only the latest; never a time before
+`window_to` (before the first good run: after `dailyBackupSince`), oldest first, at most `MAX_CATCH_UP` (31); never a time before
 `dailyBackupSince` (written when the setting is turned on, so turning it on in the morning does not make yesterday's
 at once). A time with `MAX_TRIES` (3) failures is left; one that failed less than `RETRY_MINUTES` (30) ago waits.
 A cache lock (`daily-backup`) keeps one run at a time; a row still `running` after `STALE_MINUTES` is marked failed
 (the server was switched off while writing).
 
-**The window.** A run covers `(window_from, window_to]`: from the last good run's `window_to` (null = the start of the
-day) to the day's backup time (a manual run: to now). So what is registered after the time goes into the next day, a
+**The window.** A run covers `(window_from, window_to]`: from the last good run's `window_to` (before the first good run: the start of the day it
+was turned on, `DailyBackups::nextFrom()`, so a failed or missed first day is not lost; review of R6p) to the day's backup time (a manual run: to now). So what is registered after the time goes into the next day, a
 failed day's changes go into the next good run, and a manual run during the day leaves the rest to the evening's.
 
 **Which protocols.** `DailyArchive::protocolsOf()`: `created_at` or `updated_at` in the window, or an `audit_log` row
@@ -80,9 +80,9 @@ default folder (`fell_back`, the reason in `error`) and the administrators are t
 days is one e-mail) to every active administrator whose preference `backupMail` (`UserPreferences`, under ⚙ of
 `/backups` only for administrators: `<x-page-preferences backups />`) is not `off` (owner, 2026-12-03: on by default),
 plus the addresses of `BACKUP_NOTIFY_EMAILS` (`config/backups.php`; the system operator, no account), once each, by the
-`intra-mail` mailer; «ΣΦΑΛΜΑ» in the subject when a run failed
-or fell back; `dailyBackupNotify = errors` skips the good ones. `DailyBackups::alert()` (the banner): the last run
-failed or fell back and nobody clicked «Το είδα» (`alert_seen_at`), else a warning when no run exists for a time
+`intra-mail` mailer; «ΣΦΑΛΜΑ» in the subject when a run failed,
+fell back or misses files (review of R6p); `dailyBackupNotify = errors` skips the good ones. `DailyBackups::alert()` (the banner): the last run
+failed, misses files or fell back and nobody clicked «Το είδα» (`alert_seen_at`), else a warning when no run exists for a time
 `OVERDUE_MINUTES` (120) past and after `dailyBackupSince` (the scheduler is not running).
 
 **Retention.** After each scheduled run, archives of days older than `dailyBackupKeepDays` (empty 90, 0 = for ever)
@@ -96,7 +96,8 @@ are deleted wherever they were written (by the row's own path, never a folder sc
 - Off by default; nothing runs while off (`DailyBackupTest::test_off_by_default_nothing_runs`).
 - Every registered, changed or deleted protocol of the window is in the archive with every field and all its files;
   untouched ones are not; formulas stay text (`…every_field_and_their_files`).
-- Nothing between two backups is lost: after the time, missed days, failed days, manual runs
+- Nothing between two backups is lost: after the time, missed days, failed days, manual runs, also before the first
+  good backup (`…missed_before_the_first_good_backup…`, `…told_retried…`); missing files are told (`…missing_files_are_told`);
   (`…goes_into_the_next_days_backup`, `…made_when_it_is_on_again`, `…failed_days_changes_are_not_lost`,
   `…makes_one_now`).
 - A failure: retried after 30 minutes, at most 3 times; e-mail with ΣΦΑΛΜΑ; red banner until «Το είδα» or a good run;

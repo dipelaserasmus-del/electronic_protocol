@@ -105,6 +105,17 @@ Screenshots (`docs/reports/img/R6p/`):
 ![The e-mail to the administrators](img/R6p/r6p-email.png)
 ![Each administrator's choice under ⚙](img/R6p/r6p-mail-preference.png)
 
+## Review findings (Codex, PR #259)
+
+- **Before the first good backup, earlier days could be left out** (P1, confirmed): with the first day failed three
+  times, or the server off for the first days, the first good backup covered only its own day. Now, until a backup
+  succeeds, every time since the setting was turned on is made and the window starts at the start of that day
+  (`DailyBackups::nextFrom()`); tests `test_days_missed_before_the_first_good_backup_are_made_too` and the failure test
+  (the failed first day's protocol is in the next good archive).
+- **Missing files did not count as a problem** (P2, confirmed): an archive without some files was a plain success, so
+  «Μόνο για σφάλματα» sent nothing and no banner showed. Now it sends the e-mail with «ΣΦΑΛΜΑ» and shows a yellow
+  banner with the number of missing files (`test_missing_files_are_told`).
+
 ## Owner actions
 
 - Try it on 8080 (OWNER-TODO step below): turn it on, *Αντίγραφο τώρα*, open the zip and the CSV in Excel, see the

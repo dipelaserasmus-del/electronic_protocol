@@ -86,6 +86,23 @@ final class DailyBackups
         return $now->greaterThanOrEqualTo($today) ? $today : self::scheduledAt($now->subDay());
     }
 
+    /** When the daily backup was turned on (dailyBackupSince), or null */
+    public static function since(): ?CarbonImmutable
+    {
+        $since = Config::getConfigValueOf('dailyBackupSince');
+
+        return $since ? CarbonImmutable::parse($since) : null;
+    }
+
+    /**
+     * Where the next run starts: the last good run's end; before the first good one, the start of the day it was turned
+     * on (review of R6p: a first day that failed or was missed is not left out); null: the start of the run's own day.
+     */
+    public static function nextFrom(): ?CarbonImmutable
+    {
+        return self::lastCutoff() ?? self::since()?->startOfDay();
+    }
+
     /** Where the last good run ended (the next one starts there), or null before the first */
     public static function lastCutoff(): ?CarbonImmutable
     {
@@ -95,8 +112,9 @@ final class DailyBackups
     }
 
     /**
-     * The backup times due now, oldest first: every day's time since the last good run, at most MAX_CATCH_UP; before
-     * the first run only the latest, if it is after the setting was turned on. A time that failed MAX_TRIES times is left (its changes go into the next one);
+     * The backup times due now, oldest first: every day's time since the last good run (before the first good run:
+     * since the setting was turned on), at most MAX_CATCH_UP; never a time before it was turned on. A time that failed
+     * MAX_TRIES times is left (its changes go into the next one);
      * a time that failed less than RETRY_MINUTES ago waits.
      *
      * @return list<CarbonImmutable>
@@ -104,7 +122,8 @@ final class DailyBackups
     public function due(CarbonImmutable $now): array
     {
         $latest = self::latestDue($now);
-        $last = self::lastCutoff();
+        // review of R6p: before the first good run, every time since it was turned on (days missed or failed then too)
+        $last = self::lastCutoff() ?? self::since();
         $times = [];
         if ($last === null) {
             $times[] = $latest;
@@ -115,8 +134,7 @@ final class DailyBackups
         }
 
         // the first one is the first time after the setting was turned on (not yesterday's, made at once)
-        $since = Config::getConfigValueOf('dailyBackupSince');
-        $since = $since ? CarbonImmutable::parse($since) : null;
+        $since = self::since();
 
         return array_values(array_filter($times, function (CarbonImmutable $t) use ($now, $since) {
             if ($since !== null && $t->lessThan($since)) {
@@ -190,7 +208,7 @@ final class DailyBackups
 
     private function run(CarbonImmutable $to, string $kind, ?int $userId): DailyBackup
     {
-        $from = self::lastCutoff();
+        $from = self::nextFrom();
         if ($from !== null && $from->greaterThanOrEqualTo($to)) {
             $from = null;   // a manual run after the day's time: only this day's
         }
@@ -281,6 +299,12 @@ final class DailyBackups
         if ($last && $last->status === DailyBackup::FAILED && $last->alert_seen_at === null) {
             return ['type' => 'danger', 'id' => $last->id,
                 'message' => 'Το αντίγραφο ασφαλείας της '.$last->day->format('d/m/Y').' απέτυχε: '.strtok((string) $last->error, "\n")];
+        }
+        if ($last && $last->status === DailyBackup::OK && $last->missing_files > 0 && $last->alert_seen_at === null) {
+            // review of R6p: an archive without some of its files is not a complete backup
+            return ['type' => 'warning', 'id' => $last->id,
+                'message' => 'Στο αντίγραφο ασφαλείας της '.$last->day->format('d/m/Y').' λείπουν '.$last->missing_files
+                    .' συνημμένα: δεν βρέθηκαν στον δίσκο του διακομιστή (τα ονόματά τους είναι στο αρχείο CSV).'];
         }
         if ($last && $last->status === DailyBackup::OK && $last->fell_back && $last->alert_seen_at === null) {
             return ['type' => 'warning', 'id' => $last->id,

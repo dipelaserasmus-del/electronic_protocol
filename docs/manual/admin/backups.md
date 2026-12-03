@@ -74,6 +74,9 @@ Click *Λήψη* to download an archive, *Διαγραφή* to delete it. Archiv
   [Configuration](../sysops/configuration.md)).
 - When a backup **failed**, administrators also see a red message at the top of every page, until someone clicks
   *Το είδα* or a later backup succeeds.
+- A yellow message *Στο αντίγραφο ασφαλείας … λείπουν N συνημμένα* means that some files of the day's protocols were
+  not on the server's disk, so they are not in the archive (an e-mail with *ΣΦΑΛΜΑ* says the same). Their names are in
+  the CSV; look for the files and tell the system operator.
 - A yellow message *Δεν έγινε το αντίγραφο ασφαλείας …* means that no backup was made at all two hours after its time:
   the part of the server that runs it is not working. Tell the system operator
   ([Troubleshooting](../sysops/troubleshooting.md)).

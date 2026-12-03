@@ -28,7 +28,7 @@ final class BackupNotifier
         if ($runs === []) {
             return 0;
         }
-        $failed = array_filter($runs, fn (DailyBackup $r) => $r->status !== DailyBackup::OK || $r->fell_back);
+        $failed = array_filter($runs, fn (DailyBackup $r) => $r->status !== DailyBackup::OK || $r->fell_back || $r->missing_files > 0);   // review: missing files too
         if ($failed === [] && (string) Config::getConfigValueOf('dailyBackupNotify') === 'errors') {
             return 0;
         }

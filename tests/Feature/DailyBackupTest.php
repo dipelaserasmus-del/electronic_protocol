@@ -101,6 +101,37 @@ class DailyBackupTest extends FeatureTestCase
         $this->assertCount(1, $this->runAt('2026-12-04 20:00'));
     }
 
+    /** review of R6p: the server off from the first evening on: the missed first days are made, nothing left out */
+    public function test_days_missed_before_the_first_good_backup_are_made_too(): void
+    {
+        $this->protocol(['protocolnum' => 1]);   // 09:00 of the day it was turned on (08:00)
+        $this->travelTo(CarbonImmutable::parse('2026-12-04 10:00'));
+        $this->protocol(['protocolnum' => 2]);
+
+        $runs = $this->runAt('2026-12-05 08:00');
+
+        $this->assertSame(['2026-12-03', '2026-12-04'], array_map(fn ($r) => $r->day->format('Y-m-d'), $runs));
+        $this->assertSame(['1'], array_column($this->open($runs[0])['rows'], 'Αρ. πρωτοκόλλου'));
+        $this->assertSame(['2'], array_column($this->open($runs[1])['rows'], 'Αρ. πρωτοκόλλου'));
+    }
+
+    /** review of R6p: files missing from the disk make the backup incomplete: e-mail (also «only errors») and banner */
+    public function test_missing_files_are_told(): void
+    {
+        $this->admin();
+        $this->setting('dailyBackupNotify', 'errors');
+        $p = $this->protocol(['protocolnum' => 1]);
+        Attachment::create(['protocol_id' => $p->id, 'name' => 'χαμένο.pdf', 'savedPath' => 'arxeio/Φ.1/χαμένο.pdf']);
+
+        [$run] = $this->runAt(self::DAY.' 20:00');
+
+        $this->assertSame([DailyBackup::OK, 1], [$run->status, $run->missing_files]);
+        $this->assertStringContainsString('ΣΦΑΛΜΑ', $this->sentMails('intra-mail')->last()->getOriginalMessage()->getSubject());
+        $alert = DailyBackups::alert();
+        $this->assertSame(['warning', $run->id], [$alert['type'], $alert['id']]);
+        $this->assertStringContainsString('λείπουν 1 συνημμένα', $alert['message']);
+    }
+
     public function test_nothing_before_the_time(): void
     {
         DailyBackup::create(['day' => '2026-12-02', 'kind' => 'scheduled', 'status' => 'ok', 'window_to' => '2026-12-02 20:00:00', 'started_at' => '2026-12-02 20:00:00']);
@@ -250,7 +281,9 @@ class DailyBackupTest extends FeatureTestCase
         $this->protocol(['protocolnum' => 2]);
         [$good] = $this->runAt('2026-12-04 20:00');
         $this->assertSame(DailyBackup::OK, $good->status);
-        $this->assertNull($good->window_from, 'no good run before: from the start of the day …');
+        // review of R6p: no good run before: from the start of the day it was turned on, so the failed first day is in it
+        $this->assertSame(self::DAY.' 00:00', $good->window_from->format('Y-m-d H:i'));
+        $this->assertSame(['1', '2'], array_column($this->open($good)['rows'], 'Αρ. πρωτοκόλλου'));
         $this->assertNull(DailyBackups::alert(), 'a later good backup clears the banner');
     }
 
