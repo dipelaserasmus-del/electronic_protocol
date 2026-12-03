@@ -21,6 +21,12 @@ it.
 - Files saved by the old version of the application already have a stamp inside them. They are shown as they are,
   with the note «Η σφραγίδα είναι μέσα στο αρχείο», and do not get a second stamp.
 
+## The stamp on receipt e-mails
+
+A receipt sent by e-mail shows the stamp, with the protocol's number and date, in its *Σφραγίδα* box, once the stamp
+is set up: you have saved a design here, or *Ηλεκτρονική-έντυπη σφραγίδα στα συνημμένα* is on. Until then the box
+stays empty. See [Printing](../user/printing.md#send-the-receipt-by-e-mail).
+
 ## Who sees the stamp («Με σφραγίδα»)
 
 Every user has a switch *Με σφραγίδα*: in the attachments of the protocol form, in the Inbox, and in the preview window

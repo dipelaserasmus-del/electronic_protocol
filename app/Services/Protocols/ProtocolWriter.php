@@ -845,11 +845,10 @@ final class ProtocolWriter
             return;
         }
         $protocol = $result->protocol;
-        $protocoldate = $protocol->dateOf('protocoldate')?->format('d/m/Y');
-        // an e-mail registered from the inbox gets the e-mail form of the receipt (as before R5c)
-        $html = view($emaildate === null ? 'receiptProtocol' : 'receiptEmail', compact('protocol', 'protocoldate', 'emaildate'))->render();
-        $subject = $emaildate === null ? 'Καταχώριση στο Ηλεκτρονικό Πρωτόκολλο.' : 'Καταχώριση email στο Ηλεκτρονικό Πρωτόκολλο.';
-        if ($this->outgoing->sendHtml($to, $subject, $html)) {
+        // R7a: laid out as the printable receipt, with the stamp; an e-mail registered from the inbox gets its own
+        // heading and lead (as before R5c)
+        $mail = ReceiptMail::build($protocol, $emaildate, \Illuminate\Support\Facades\Auth::user()?->name);
+        if ($this->outgoing->sendHtml($to, $mail['subject'], $mail['html'], null, $mail['inline'])) {
             $note = Carbon::now()->format('d/m/Y H:i:s') . " απόδειξη παραλαβής σε $to";
             $protocol->paratiriseis = ($protocol->paratiriseis ? $protocol->paratiriseis . ', ' : '') . $note;
             $protocol->save();

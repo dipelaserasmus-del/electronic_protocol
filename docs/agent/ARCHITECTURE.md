@@ -1,6 +1,6 @@
 # Architecture
 
-Last update: 2026-12-03 01:20 (Z17: PHP workers and nginx's rules, PackedFile, the inbox's download by size; HD01: `Season`, the envelopes' holiday drawings inlined by Vite; R6n: settings sections that are pages; Z15: macOS on Intel only; Z14: the Task documents workflow; Z13: the Intel macOS leg; Z11: Batch 11 and P02 added: folder suggestions, branding, the manual's HTML, the way back, counts)
+Last update: 2026-12-03 13:53 (R7a: `ReceiptMail`, inline pictures in `OutgoingMail`; Z17: PHP workers and nginx's rules, PackedFile, the inbox's download by size; HD01: `Season`, the envelopes' holiday drawings inlined by Vite; R6n: settings sections that are pages; Z15: macOS on Intel only; Z14: the Task documents workflow; Z13: the Intel macOS leg; Z11: Batch 11 and P02 added: folder suggestions, branding, the manual's HTML, the way back, counts)
 
 ## In one paragraph
 
@@ -38,7 +38,8 @@ can also go back to the old version ([OLD-VERSION.md](../OLD-VERSION.md)).
 4. Reading protocols: `ProtocolPolicy` (`view`, `isLimited()` for «Περιορισμός λίστας» → `scopeOwnOrAssigned`).
    Writing protocols: **only** through `ProtocolWriter` (create / update / markDone / assign / attachments / receipt),
    which asks `ProtocolAccess` what this user may change, takes the number under a lock (`ProtocolNumbering`),
-   validates, saves, then sends mail and the receipt after the commit.
+   validates, saves, then sends mail and the receipt after the commit. All mail goes through `OutgoingMail` (never
+   throws; inline pictures as `cid:`); the receipt's HTML and stamp come from `ReceiptMail` (R7a).
 5. Model events: the `Audited` trait writes the audit log for model changes; writes that bypass models
    (`DB::table`, mass `update()`, `saveQuietly`) record by hand where a user did them.
 6. Files never come from the request path: downloads read the path from the database after the access check

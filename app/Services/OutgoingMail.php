@@ -19,13 +19,17 @@ class OutgoingMail
 
     /**
      * @param string|null $mailer  null = default mailer; 'intra-mail' = mailer for internal notifications
+     * @param array<string, array{data: string, mime: string}> $inline  R7a: pictures the HTML shows as `cid:<name>`
      */
-    public function sendHtml(string $to, string $subject, string $html, ?string $mailer = null): bool
+    public function sendHtml(string $to, string $subject, string $html, ?string $mailer = null, array $inline = []): bool
     {
         $this->lastError = null;
         try {
-            Mail::mailer($mailer)->html($html, function ($message) use ($to, $subject) {
+            Mail::mailer($mailer)->html($html, function ($message) use ($to, $subject, $inline) {
                 $message->to($to)->subject($subject);
+                foreach ($inline as $name => $part) {
+                    $message->embedData($part['data'], $name, $part['mime']);
+                }
                 if ($from = config('mail.from.address')) {
                     $message->from($from, config('mail.from.name'));
                 }

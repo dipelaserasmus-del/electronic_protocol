@@ -304,6 +304,9 @@ tasks = [
   # owner, 2026-12-03 (on 8081): «remove the Λίστα and Νέο buttons from this page (/find) as they are not needed there»; the title «Σύνθεση αναζήτηση πρωτοκόλλων»
   { id = "R3n", title = "Advanced search (/find): title «Σύνθετη αναζήτηση πρωτοκόλλων», no «Λίστα» / «Νέο» pills in its title row", phase = "R", batch = 13, size = "S", deps = ["R3l"], status = "done", pr = 245 },
 
+  # owner, 2026-12-03: the receipt e-mail as the printable receipt (/receipt): the stamp with number and date in place of «Σφραγίδα» (empty without a stamp), «Παρελήφθη από» under «Ο/Η παραλαβών», «make the e-mail look beautiful»
+  { id = "R7a", title = "Receipt e-mail laid out as the printable receipt: the stamp (number, date) as an inline picture, the receiver, one view for both receipts", phase = "R", batch = 13, size = "S", deps = ["R7", "R4e"], status = "done" },
+
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
   # counts; recorded for later, not this cycle. Recommendation in BACKLOG.md, Phase 6, «Later».
