@@ -145,6 +145,11 @@ class FilesAndMailLimitsTest extends FeatureTestCase
         $this->assertTrue(OfficeImages::hasExternal($path = $this->tempFile($tricky)));
         unlink($path);
 
+        // review of Z17b: a header named like relationships («header1.xml.rels») is read for pictures too
+        $named = $this->rezip($this->docx('x'), ['word/_rels/header1.xml.rels' => $header, 'word/_rels/_rels/header1.xml.rels.rels' => $rels]);
+        $this->assertTrue(OfficeImages::hasExternal($path = $this->tempFile($named)));
+        unlink($path);
+
         // a large photo is not a reason to refuse an ordinary document
         $photo = $this->rezip($this->docx('x'), ['word/media/image1.png' => "\x89PNG\r\n\x1A\n".str_repeat("\0", 33 * 1024 * 1024)]);
         $this->assertFalse(OfficeImages::hasExternal($path = $this->tempFile($photo)));
