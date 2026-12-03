@@ -48,7 +48,7 @@ database (not the files).
 | Folder merge moves files | `app/Services/Folders/FolderMerge.php` (run by `folders:glossary --apply`) |
 | Commands | `attachments:import` (`ImportServerFiles` → `App\Services\Attachments\ServerFiles`), `attachments:fill-metadata`, `attachments:purge-trash`, `stamp:import`, `stamp:old`, `folders:glossary` (`app/Console/Commands/`) |
 | Size limits (64 MB) | `config/attachments.php` `max_kb`, `config/livewire.php` upload rule, `docker/php/local.ini` (`post_max_size=66M`), `docker/nginx/conf.d/app.conf` `client_max_body_size 66m` (Z17e: 2 MB for the request's packaging) |
-| Sending files (Z17e) | `protocol-form.blade.php`, the attachments card's `x-data`: `send(files)` uploads one file per request (`$wire.uploadMultiple('picked', [f])`, `updatedPicked()` appends), refuses in the browser one over `max_kb` (`#upload-too-large`); Livewire's own upload error in Greek (`lang/el/validation.php` `uploaded`, attribute `picked` = «αρχείο») |
+| Sending files (Z17e) | `protocol-form.blade.php`, the attachments card's `x-data`: `send(files)` uploads in batches of at most `max_kb` and 20 files (PHP `max_file_uploads`) after `newSelection()` (refusals of all batches kept), `updatedPicked()` appends, refuses in the browser one over `max_kb` (`#upload-too-large`); Livewire's own upload error in Greek (`lang/el/validation.php` `uploaded`, attribute `picked` = «αρχείο») |
 
 ### Storage layout
 

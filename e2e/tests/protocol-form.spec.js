@@ -827,4 +827,14 @@ test('a file over the limit is named, files under it go up one by one (Z17e)', a
   await expect(page.locator('#upload-too-large')).toBeHidden();
   await expect(page.locator('#upload-refused')).toHaveCount(0);
   await evidence(page, 'z17e-upload-limits', { fullPage: true });
+
+  // review of Z17e: a refused file and an allowed one in one selection: the refusal stays, the allowed one is added;
+  // 25 small files share requests (the upload throttle counts requests): every one is added
+  await page.setInputFiles('#f-uploads', [{ name: 'Z17e-οδηγίες.vbs', mimeType: 'text/plain', buffer: Buffer.from('x') },
+    { name: 'Z17e-γ.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 γ\n') }]);
+  await expect(page.locator('#attachments')).toContainText('Z17e-γ.pdf');
+  await expect(page.locator('#upload-refused')).toContainText('Z17e-οδηγίες.vbs');
+  await page.setInputFiles('#f-uploads', Array.from({ length: 25 }, (_, i) => ({ name: `Z17e-μικρό-${i + 1}.pdf`, mimeType: 'application/pdf', buffer: Buffer.from(`%PDF-1.4 ${i}\n`) })));
+  await expect(page.locator('#attachments')).toContainText('Z17e-μικρό-25.pdf', { timeout: 60000 });
+  await expect(page.locator('#attachments .badge.rounded-pill').first()).toHaveText('28');
 });

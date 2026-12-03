@@ -395,10 +395,25 @@
                                async send(files) {
                                    this.tooLarge = files.filter(f => f.size > this.maxBytes).map(f => f.name);
                                    const ok = files.filter(f => f.size <= this.maxBytes);
-                                   for (const [i, f] of ok.entries()) {
-                                       this.progress = Math.round(i * 100 / ok.length);
-                                       await new Promise(done => this.$wire.uploadMultiple('picked', [f], done, done,
-                                           (p) => this.progress = Math.round((i * 100 + p.detail.progress) / ok.length)));
+                                   if (! ok.length) return;
+                                   {{-- review of Z17e: batches of at most the limit together and at most 20 files (PHP's
+                                        max_file_uploads: more were dropped silently); small files share a request (the upload
+                                        throttle counts requests); refusals of every batch kept (newSelection) --}}
+                                   const batches = []; let batch = [], size = 0;
+                                   for (const f of ok) {
+                                       if (batch.length && (size + f.size > this.maxBytes || batch.length >= 20)) { batches.push(batch); batch = []; size = 0; }
+                                       batch.push(f); size += f.size;
+                                   }
+                                   batches.push(batch);
+                                   const total = ok.reduce((n, f) => n + f.size, 0) || 1;
+                                   let sent = 0;
+                                   this.progress = 0;
+                                   await this.$wire.newSelection();
+                                   for (const b of batches) {
+                                       const bytes = b.reduce((n, f) => n + f.size, 0);
+                                       await new Promise(done => this.$wire.uploadMultiple('picked', b, done, done,
+                                           (p) => this.progress = Math.round((sent + bytes * p.detail.progress / 100) * 100 / total)));
+                                       sent += bytes;
                                    }
                                    this.progress = null;
                                },
@@ -527,7 +542,7 @@
                         <div class="text-danger small" id="upload-too-large" x-show="tooLarge.length" x-cloak>
                             <template x-for="name in tooLarge" :key="name"><div x-text="'Το «' + name + '» είναι μεγαλύτερο από {{ \App\Support\FileBadge::size(config('attachments.max_kb') * 1024) }} και δεν ανέβηκε.'"></div></template>
                         </div>
-                        @error('picked')<div class="text-danger small" id="upload-refused">{{ $message }}</div>@enderror
+                        @if ($errors->has('picked'))<div class="text-danger small" id="upload-refused">{!! implode('<br>', array_map('e', $errors->get('picked'))) !!}</div>@endif
                         @error('picked.*')<div class="text-danger small">{{ $message }}</div>@enderror
                         @if ($e('uploads'))<div class="text-danger small">{{ $e('uploads') }}</div>@endif
                         <div class="form-text">Έως {{ \App\Support\FileBadge::size(config('attachments.max_kb') * 1024) }} ανά αρχείο. Δεν επιτρέπονται αρχεία που εκτελούν κώδικα (π.χ. .exe, .bat, .js, .html).</div>
