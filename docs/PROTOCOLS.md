@@ -118,7 +118,7 @@ and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail c
 ### The rules the code keeps (tests check them)
 - **The receipt e-mail** (R7a, owner 2026-12-03; `ReceiptMailTest`, e2e `receipt-email.spec.js`):
   `App\Services\Protocols\ReceiptMail::build()` renders `emails/receipt.blade.php` for both receipts (a protocol's;
-  an inbox e-mail's with `$emaildate`), laid out as `/receipt` (`receipt.blade.php`): keep the two in step. Mail-safe
+  an inbox e-mail's with `$emaildate`), laid out as `/receipt` (`receipt.blade.php`): keep the two in step, except that the printed receipt never gets the stamp or the receiver (owner, 2026-12-03: name, signature and the official stamp by hand). Mail-safe
   HTML only (tables, inline styles). *Ο/Η παραλαβών/ούσα* shows `in_paraliptis`. The stamp is `StampTemplate::current()`
   drawn at 300 dpi with `valuesFor()` and sent as an inline part `stamp.png` (`OutgoingMail::sendHtml(..., $inline)`,
   HTML `cid:stamp.png`; never `data:`, mail programs block it), only when `ReceiptMail::stampIsSetUp()` (a saved

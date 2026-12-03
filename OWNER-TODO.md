@@ -604,6 +604,9 @@ Open *Εισερχόμενα*.
    files).
 
 ## Already decided (no action)
+- The printed receipt (2026-12-03, R7a): **no stamp and no receiver printed on it**. The person receiving writes their
+  name and signs it by hand, and stamps it with the office's official stamp; only the receipt *e-mail* carries the
+  stamp and the receiver.
 - Preview of Word / Excel files (2026-12-03, question 5, R4r): the preview is for deciding whether to print, so it
   should show real pages: later (not in this development cycle) a separate converter service will make a PDF of each
   Word / Excel file; today's preview stays until then. The plan is in [BACKLOG.md](docs/plan/BACKLOG.md) («Later»).

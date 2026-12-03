@@ -33,6 +33,9 @@ date, the sender, and a borderless table of up to 17 fields with abbreviations (
 - Manual: [user/printing.md](../manual/user/printing.md) (what the e-mail shows), [admin/stamp.md](../manual/admin/stamp.md)
   (the stamp on receipt e-mails); new picture `user-receipt-email`.
 
+- The printed receipt (`/receipt/{id}`) is unchanged on purpose (owner, 2026-12-03): no stamp and no receiver on
+  it; the person receiving writes their name, signs and stamps it with the official stamp by hand.
+
 ## How it was verified
 
 - PHPUnit `ReceiptMailTest`: the receiver above *Ο/Η παραλαβών/ούσα*; with the stamp in use one inline PNG and its
