@@ -68,7 +68,7 @@ The column *Production* says what to do on the office server: **set** = you must
 |---|---|---|---|
 | `AUDIT_KEEP_DAYS` | empty (= 0) | check | Days that *Ιστορικό ενεργειών* keeps entries. Older entries are removed once a day. Empty or `0` keeps everything. Example: `1825` = five years. |
 | `PRINT_MAX_ROWS` | `5000` | keep | The most protocols in one printout or Excel file. The printout says when more were left out. |
-| `ATTACHMENT_MAX_KB` | `65536` (64 MB) | keep | The largest attachment, in KB. Not in the template. PHP and nginx also stop at 64 MB: see [Troubleshooting](troubleshooting.md#uploads-are-refused). |
+| `ATTACHMENT_MAX_KB` | `65536` (64 MB) | keep | The largest attachment, in KB. Not in the template. PHP and nginx accept 66 MB per request (64 MB per file plus the request's own packaging): see [Troubleshooting](troubleshooting.md#uploads-are-refused). |
 | `ATTACHMENT_PREVIEW_MAX_KB` | `10240` (10 MB) | keep | The largest Word, spreadsheet or text file that is converted for the preview. Larger ones are only downloaded. |
 
 ## Sessions, cache and background work

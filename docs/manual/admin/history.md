@@ -22,7 +22,7 @@ new value**.
 | Folders and their automatic assignments | created, changed, deleted; a merge of two folders as one entry; a learning run of the [suggested folder](folder-suggestions.md) |
 | Users | created, changed, deleted. **Passwords are never recorded**: the entry only says that the password changed (`***`). |
 | Settings (*Ρυθμίσεις* and the stamp's design) | the setting, its old and its new value |
-| Sign-in | signed in, signed out, failed sign-in (the username typed, never the password) |
+| Sign-in | signed in, signed out, failed sign-in (the username typed, never the password), a wait after many failures, a request for a new-password link, a failed and a completed password reset |
 | E-mail | registered from the Inbox, with how many files |
 
 Not recorded: what users only **look at** (the list, a search, a preview) and their own view preferences. Actions
