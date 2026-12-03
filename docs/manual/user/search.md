@@ -66,7 +66,7 @@ Click a row to open the protocol.
 
 ![The advanced search](../img/user-search.png)
 
-Press the sliders button at the right of the search box. The page *Αναζήτηση πρωτοκόλλων* opens.
+Press the sliders button at the right of the search box. The page *Σύνθετη αναζήτηση πρωτοκόλλων* opens.
 
 - **Αριθμός και ημερομηνία**: *Αριθμός πρωτοκόλλου* (`125` or `120-130`), *Έτος* (empty: all years), *Ημ/νία από*,
   *Ημ/νία έως*. The buttons *Σήμερα*, *Χθες*, *Εβδομάδα*, *7 μέρες*, *30 μέρες*, *Μήνας*, *Φέτος*, *Πέρσι* fill in the

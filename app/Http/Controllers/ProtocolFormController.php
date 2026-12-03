@@ -66,11 +66,11 @@ class ProtocolFormController extends Controller
         return view('trash');
     }
 
-    /** R4b: a file in the trash (administrators), with the same safe headers as any attachment (R4a) */
+    /** R4b: a file in the trash, with the same safe headers as any attachment (R4a). R4s: whoever sees it in the trash */
     public function trashDownload(int $attachment)
     {
-        abort_unless(Auth::user()->role?->role === 'Διαχειριστής', 403);
         $a = \App\Models\Attachment::onlyTrashed()->findOrFail($attachment);
+        abort_unless(\App\Services\Attachments\Trash::maySee(Auth::user(), $a), 403);
         $path = app(\App\Services\Attachments\Trash::class)->fileInTrash($a);   // only what is in trash/
         abort_if($path === null, 404);
         return \App\Support\SafeFile::download(\Illuminate\Support\Facades\Storage::path($path), $a->name ?: basename($path), $a->mimeType);

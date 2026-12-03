@@ -17,8 +17,8 @@ Nothing is deleted at once. The page has two tabs, *Πρωτόκολλα* and *�
 items it holds.
 
 Writers and assigners also have a *Κάδος* in their menu, but they see only the protocols that they registered
-themselves, and only the *Πρωτόκολλα* tab. They can restore these protocols but cannot delete them for good. Only
-administrators see the *Συνημμένα* tab.
+themselves, and in the *Συνημμένα* tab only the files that they removed themselves. They can restore these protocols,
+and these files while they may still edit the protocol, but they cannot delete anything for good.
 
 ## How long things stay
 

@@ -13,9 +13,12 @@ use Illuminate\Support\Facades\Gate;
  * them all over a date range (the last DEFAULT_DAYS days unless the user picks another), the list's head shows how
  * many findings the last DEFAULT_DAYS days have (rules with inList()).
  *
- * Who: administrators, assigners and writers (the users who register protocols and see the gaps notice, A02).
+ * Who: administrators, assigners and writers (the users who register protocols).
  * A finding about one protocol is shown only to users who may see that protocol (with «Περιορισμός λίστας» a
- * writer sees only their own); a missing number is shown to all of them, as A02's notice does.
+ * writer sees only their own and those assigned to them); a writer also sees protocols they may not change, and asks
+ * an administrator to correct them (owner, 2026-12-03).
+ * A11 (owner, 2026-12-03): no missing numbers for writers: they cannot register a protocol with a past number (the
+ * list's gaps notice is not shown to them either, seesGaps()).
  */
 final class Checks
 {
@@ -48,6 +51,18 @@ final class Checks
         return $user !== null && in_array(ProtocolPolicy::role($user), [ProtocolPolicy::ADMIN, ProtocolPolicy::ASSIGNER, ProtocolPolicy::WRITER], true);
     }
 
+    /** A11: missing numbers (the gaps rule here, the list's gaps notice and «ΚΕΝΟ» rows): administrators and assigners */
+    public static function seesGaps(?User $user): bool
+    {
+        return $user !== null && in_array(ProtocolPolicy::role($user), [ProtocolPolicy::ADMIN, ProtocolPolicy::ASSIGNER], true);
+    }
+
+    /** A11: the rules $user is shown: without the gaps rule for those who do not see gaps */
+    private function rulesFor(User $user): array
+    {
+        return array_values(array_filter($this->rules(), fn (Rule $rule) => $rule->key() !== 'gaps' || self::seesGaps($user)));
+    }
+
     /** @return list<Rule> */
     public function rules(): array
     {
@@ -70,7 +85,7 @@ final class Checks
     public function run(User $user, CarbonImmutable $from, CarbonImmutable $to): array
     {
         $out = [];
-        foreach ($this->rules() as $rule) {
+        foreach ($this->rulesFor($user) as $rule) {
             $out[$rule->key()] = ['rule' => $rule, 'findings' => $this->visible($user, $rule->findings($from, $to, $user))];
         }
 
@@ -109,7 +124,7 @@ final class Checks
     {
         [$from, $to] = self::defaultRange($today);
         $n = 0;
-        foreach ($this->rules() as $rule) {
+        foreach ($this->rulesFor($user) as $rule) {
             if ($rule->inList()) {
                 $n += count($this->visible($user, $rule->findings($from, $to, $user)));
             }
@@ -124,6 +139,8 @@ final class Checks
      */
     private function visible(User $user, array $findings): array
     {
+        // A11 (owner, 2026-12-03): a writer sees every problematic protocol they may open, also those they may not
+        // change (they ask an administrator to correct it); only «Περιορισμός λίστας» limits it
         if (! ProtocolPolicy::isLimited($user)) {
             return $findings;
         }

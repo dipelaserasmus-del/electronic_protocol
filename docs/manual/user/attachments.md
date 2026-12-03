@@ -79,7 +79,8 @@ The file is renamed at once; you do not need to save the protocol.
 
 1. Press the red ✕ at the right of the file.
 2. The question *Να μεταφερθεί στον κάδο το «…»;* appears. Press *Ναι*.
-3. The file goes to the trash at once. Only an administrator can bring it back. See [The trash](trash.md).
+3. The file goes to the trash at once. The message has a link *Άνοιγμα κάδου*: there you can bring the file back,
+   while you may still edit the protocol. See [The trash](trash.md).
 
 ## See also
 - [Register a protocol](register-a-protocol.md)

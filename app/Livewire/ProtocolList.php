@@ -247,8 +247,8 @@ class ProtocolList extends Component
     public function render()
     {
         $user = Auth::user();
-        $role = ProtocolPolicy::role($user);
-        $seesGaps = in_array($role, [ProtocolPolicy::ADMIN, ProtocolPolicy::ASSIGNER, ProtocolPolicy::WRITER], true);
+        // A11 (owner, 2026-12-03): writers no longer see the gaps (they cannot register a past number)
+        $seesGaps = \App\Services\Integrity\Checks::seesGaps($user);
 
         $gaps = $seesGaps ? app(NumberGaps::class)->find() : [];
 
@@ -268,7 +268,7 @@ class ProtocolList extends Component
             'names' => User::pluck('name', 'id'),
             'numberGaps' => $gaps,
             // A01: findings of the last 30 days' checks (rules shown in the list; the gaps have their notice above)
-            'checksCount' => $seesGaps ? app(\App\Services\Integrity\Checks::class)->listCount($user) : 0,
+            'checksCount' => \App\Services\Integrity\Checks::allowed($user) ? app(\App\Services\Integrity\Checks::class)->listCount($user) : 0,
             'gapMonths' => (int) (Config::getConfigValueOf('gapCheckMonths') ?: NumberGaps::DEFAULT_MONTHS),
             'canCreate' => app(ProtocolNumbering::class)->userMayChooseNumber($user),
             'formYear' => (int) (Config::getConfigValueOf('yearInUse') ?: Carbon::now()->year),

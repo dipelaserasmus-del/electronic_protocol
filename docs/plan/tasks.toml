@@ -296,7 +296,15 @@ tasks = [
   { id = "Z17c", title = "Security review 2: access between users (related numbers, receipts, inbox and folders pages), Excel formulas, search and gap limits", phase = "Z", batch = 13, size = "M", deps = ["Z17b"], status = "done", pr = 238 },
   { id = "Z17d", title = "Security review 2: server settings (PHP workers, timeouts, nginx) and the deployment guide for access from the internet (HTTPS)", phase = "Z", batch = 13, size = "S", deps = ["Z17c"], status = "done", pr = 239 },
   # owner, 2026-12-03: «are password-reset requests logged? what happens if a file exceeds the upload size?» → «yes, do Z17e»
-  { id = "Z17e", title = "Files over 64 MB named in Greek and not sent, several files uploaded one by one, nginx/PHP 66 MB; reset-link requests and failed resets in Ιστορικό ενεργειών", phase = "Z", batch = 13, size = "S", deps = ["Z17d"], status = "done", pr = 242 },
+  { id = "Z17e", title = "Files over 64 MB named in Greek and not sent, several files uploaded in batches of at most 64 MB and 20, nginx/PHP 66 MB; reset-link requests and failed resets in Ιστορικό ενεργειών", phase = "Z", batch = 13, size = "S", deps = ["Z17d"], status = "done", pr = 242 },
+
+  # owner, 2026-12-03: a writer removes a file, the message says «μεταφέρθηκε στον κάδο», but the writer cannot see it there
+  # owner, 2026-12-03: writers do not need the gaps notice (they cannot register a past number); first limited to the protocols they may change, then the owner: they see all (and ask an administrator)
+  { id = "A11", title = "Writers: no missing numbers (list band, ΚΕΝΟ rows, the checks); they still see every problematic protocol they may open", phase = "Z", batch = 13, size = "S", deps = ["A10"], status = "done", pr = 244 },
+  { id = "R4s", title = "Trash: writers and assigners see, download and restore the files they removed (restore while they may edit the protocol); the message links to the trash", phase = "R", batch = 13, size = "S", deps = ["R4h"], status = "done", pr = 243 },
+
+  # owner, 2026-12-03 (on 8081): «remove the Λίστα and Νέο buttons from this page (/find) as they are not needed there»; the title «Σύνθεση αναζήτηση πρωτοκόλλων»
+  { id = "R3n", title = "Advanced search (/find): title «Σύνθετη αναζήτηση πρωτοκόλλων», no «Λίστα» / «Νέο» pills in its title row", phase = "R", batch = 13, size = "S", deps = ["R3l"], status = "done", pr = 245 },
 
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
