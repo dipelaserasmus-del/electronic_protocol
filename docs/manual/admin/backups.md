@@ -21,7 +21,8 @@ to). Inside it:
   daily backup, with **all its fields** (number, date, folder, subject, the incoming and outgoing fields, the
   assignments, the remarks, who registered it, the ΑΔΑ) and the list of its files. Excel opens it directly. The column
   *Κατάσταση* says *Νέο*, *Αλλαγή* or *Διαγράφηκε*.
-- `synimmena/<year>/<number>/`: the attached files of those protocols, all of them, not only the new ones.
+- `synimmena/<year>/<number>/`: the attached files of those protocols, all of them, not only the new ones (also of a
+  protocol deleted that day: its files are taken from the trash).
 - `vasi-dedomenon/…sql.gz`: a copy of the **whole database**, only if the setting
   *Μαζί και ολόκληρη η βάση δεδομένων* is on.
 

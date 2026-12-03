@@ -115,6 +115,10 @@ Screenshots (`docs/reports/img/R6p/`):
 - **Missing files did not count as a problem** (P2, confirmed): an archive without some files was a plain success, so
   «Μόνο για σφάλματα» sent nothing and no banner showed. Now it sends the e-mail with «ΣΦΑΛΜΑ» and shows a yellow
   banner with the number of missing files (`test_missing_files_are_told`).
+- **A deleted protocol's files were not copied** (P2, second review, confirmed): a protocol registered with files and
+  deleted before the evening's backup had its row in the CSV but no files, so once the trash was emptied they were in
+  no backup. Its files are now copied from the trash (`TrashedProtocol::attachments()`), the CSV lists them
+  (`test_the_archive_holds_…`: the deleted protocol's file is in the zip).
 
 ## Owner actions
 

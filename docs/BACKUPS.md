@@ -59,7 +59,8 @@ failed day's changes go into the next good run, and a manual run during the day 
 
 **Which protocols.** `DailyArchive::protocolsOf()`: `created_at` or `updated_at` in the window, or an `audit_log` row
 with `protocol_id` in it (changes saved without touching `updated_at`, assignments), or an attachment created, changed
-or trashed in it; deleted ones from `trashed_protocols.deleted_at` (their snapshot's fields). *Νέο* when `created_at` is
+or trashed in it; deleted ones from `trashed_protocols.deleted_at` (their snapshot's fields, and their files from the attachments' trash,
+`TrashedProtocol::attachments()`: review of R6p). *Νέο* when `created_at` is
 in the window, else *Αλλαγή*.
 
 **The archive.** `imerisio-<Y-m-d>_<Hi>.zip` (`-2`, `-3` for a second one of the same minute), written as

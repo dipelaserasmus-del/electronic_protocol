@@ -146,6 +146,7 @@ class DailyBackupTest extends FeatureTestCase
         $changed = $this->protocol(['protocolnum' => 6, 'etos' => 2026, 'thema' => 'Παλιό']);
         $deleted = $this->protocol(['protocolnum' => 7, 'etos' => 2026, 'thema' => 'Θα διαγραφεί']);
         $this->attach($untouched, 'παλιό.pdf', 'ΠΑΛΙΟ');
+        $this->attach($deleted, 'διαγραμμένο.pdf', 'ΣΤΟΝ ΚΑΔΟ');
 
         $this->travelTo(CarbonImmutable::parse(self::DAY.' 11:00'));
         $new = $this->protocol(['protocolnum' => 41, 'etos' => 2026, 'thema' => '=HYPERLINK("x")', 'in_num' => 'Φ.12/3', 'in_date' => '2026-12-01',
@@ -157,7 +158,7 @@ class DailyBackupTest extends FeatureTestCase
 
         [$run] = $this->runAt(self::DAY.' 20:00');
 
-        $this->assertSame([DailyBackup::OK, 'scheduled', 1, 1, 1, 2, 0], [$run->status, $run->kind, $run->protocols_new,
+        $this->assertSame([DailyBackup::OK, 'scheduled', 1, 1, 1, 3, 0], [$run->status, $run->kind, $run->protocols_new,
             $run->protocols_changed, $run->protocols_deleted, $run->attachments, $run->missing_files]);
         $this->assertSame('imerisio-2026-12-03_2000.zip', $run->archive);
         $this->assertSame(BackupDestination::defaultPath(), $run->directory, 'no folder chosen: the app\'s own');
@@ -167,6 +168,9 @@ class DailyBackupTest extends FeatureTestCase
         $this->assertSame(['Νέο', 'Αλλαγή'], [$rows[0]['Κατάσταση'], $rows[1]['Κατάσταση']]);
         $this->assertStringStartsWith('Διαγράφηκε 03/12/2026 11:00', $rows[2]['Κατάσταση']);
         $this->assertSame('Θα διαγραφεί', $rows[2]['Θέμα']);
+        // review of R6p: a deleted protocol's files come along, from the trash
+        $this->assertSame('ΣΤΟΝ ΚΑΔΟ', $zip->getFromName('synimmena/2026/7/7-διαγραμμένο.pdf'));
+        $this->assertSame('synimmena/2026/7/7-διαγραμμένο.pdf', $rows[2]['Συνημμένα (στο αρχείο zip)']);
         $this->assertSame("'=HYPERLINK(\"x\")", $rows[0]['Θέμα'], 'Z17c: a formula stays text in Excel');
         $this->assertSame(['Φ.12/3', '01/12/2026', 'Δήμος Δοκιμής', 'δοκιμή', "δύο\nγραμμές", $admin->name],
             [$rows[0]['Αρ. εισερχομένου'], $rows[0]['Ημ/νία εισερχομένου'], $rows[0]['Αρχή έκδοσης'], $rows[0]['Λέξεις κλειδιά'],

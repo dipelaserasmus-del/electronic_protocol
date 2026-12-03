@@ -122,28 +122,7 @@ final class DailyArchive
                 foreach ($protocols as $p) {
                     $new = $p->created_at !== null && $p->created_at->greaterThan($start);
                     $stats[$new ? 'protocols_new' : 'protocols_changed']++;
-                    $files = [];
-                    foreach ($p->attachments as $a) {
-                        $stored = $a->savedPath ? $a->storedFilePath() : null;
-                        if ($a->savedPath && $stored === null) {
-                            $stats['missing_files']++;
-                            $files[] = $a->name.' (ΛΕΙΠΕΙ το αρχείο στον διακομιστή)';
-                            continue;
-                        }
-                        if ($stored === null) {
-                            continue;   // an ΑΔΑ without a file
-                        }
-                        $inZip = 'synimmena/'.$p->etos.'/'.$p->protocolnum.'/'.basename($stored);
-                        $full = Storage::path($stored);
-                        if (! $zip->addFile($full, $inZip)) {
-                            throw new RuntimeException('Δεν προστέθηκε το συνημμένο '.$a->name.' του πρωτοκόλλου '.$p->protocolnum.'/'.$p->etos.'.');
-                        }
-                        $this->compression($zip, $inZip);
-                        $entries++;
-                        $stats['attachments']++;
-                        $stats['attachments_bytes'] += (int) @filesize($full);
-                        $files[] = $inZip;
-                    }
+                    $files = $this->addFiles($zip, $p->attachments, (int) $p->etos, (int) $p->protocolnum, $stats, $entries);
                     fputcsv($out, array_map(AuditHistory::csvText(...), $this->row($p, $new ? 'Νέο' : 'Αλλαγή', $names, $files)), ';', '"', '');
                 }
             }
@@ -152,7 +131,10 @@ final class DailyArchive
                 $fake = new Protocol;
                 $fake->forceFill(array_intersect_key($data, array_flip(array_filter(self::COLUMNS, fn ($c) => $c[0] !== ':')))
                     + ['protocolnum' => $t->protocolnum, 'etos' => $t->etos, 'thema' => $t->thema, 'fakelos' => $t->fakelos]);
-                $row = $this->row($fake, 'Διαγράφηκε '.$t->deleted_at?->format('d/m/Y H:i').' (στον κάδο)', $names, []);
+                // review of R6p: its files too (in the attachments' trash until it is emptied), so a protocol registered
+                // and deleted between two backups is not lost with them
+                $files = $this->addFiles($zip, $t->attachments()->get(), (int) $t->etos, (int) $t->protocolnum, $stats, $entries);
+                $row = $this->row($fake, 'Διαγράφηκε '.$t->deleted_at?->format('d/m/Y H:i').' (στον κάδο)', $names, $files);
                 $row[array_search(':user', array_values(self::COLUMNS), true)] = (string) ($names[$t->user_id] ?? '');
                 fputcsv($out, array_map(AuditHistory::csvText(...), $row), ';', '"', '');
             }
@@ -190,6 +172,41 @@ final class DailyArchive
                 @unlink($dump);   // it is inside the archive; not left in the list of database copies
             }
         }
+    }
+
+    /**
+     * Copies the files of one protocol into synimmena/<year>/<number>/, counting them; a row whose file is gone is
+     * counted as missing. Returns the CSV's list (paths in the zip, missing ones by name).
+     *
+     * @param  iterable<Attachment>  $attachments
+     * @return list<string>
+     */
+    private function addFiles(ZipArchive $zip, iterable $attachments, int $etos, int $num, array &$stats, int &$entries): array
+    {
+        $files = [];
+        foreach ($attachments as $a) {
+            $stored = $a->savedPath ? $a->storedFilePath() : null;
+            if ($a->savedPath && $stored === null) {
+                $stats['missing_files']++;
+                $files[] = $a->name.' (ΛΕΙΠΕΙ το αρχείο στον διακομιστή)';
+                continue;
+            }
+            if ($stored === null) {
+                continue;   // an ΑΔΑ without a file
+            }
+            $inZip = 'synimmena/'.$etos.'/'.$num.'/'.basename($stored);
+            $full = Storage::path($stored);
+            if (! $zip->addFile($full, $inZip)) {
+                throw new RuntimeException('Δεν προστέθηκε το συνημμένο '.$a->name.' του πρωτοκόλλου '.$num.'/'.$etos.'.');
+            }
+            $this->compression($zip, $inZip);
+            $entries++;
+            $stats['attachments']++;
+            $stats['attachments_bytes'] += (int) @filesize($full);
+            $files[] = $inZip;
+        }
+
+        return $files;
     }
 
     /** @param list<string> $files */
