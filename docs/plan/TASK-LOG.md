@@ -1,6 +1,6 @@
 # Task log and the history of the state
 
-Last update: 2026-12-03 14:02 (A11 step 157 ok; R3n step 156 ok; A11; R3n; R4s; R4r; Z17d; Batch 13 summary; Z17c; Z17b; Z17a; M2 milestone; Z16; HD01 step 152 ok; R1w; R3m step 149 ok; R6o step 151 ok; HD01; R6o; R1v; R3m; R6n; R1u; Z15; R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
+Last update: 2026-12-03 14:20 (A13; A11 step 157 ok; R3n step 156 ok; A11; R3n; R4s; R4r; Z17d; Batch 13 summary; Z17c; Z17b; Z17a; M2 milestone; Z16; HD01 step 152 ok; R1w; R3m step 149 ok; R6o step 151 ok; HD01; R6o; R1v; R3m; R6n; R1u; Z15; R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
 
 What was done, newest first: the task log (one row per merged PR), then the notes on the state written after each task
 and batch, as they were at the time. For the current state read [HANDOFF.md](HANDOFF.md); for the «why» of a task
@@ -9,6 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-12-03 14:20 | A13 | #PR | one period for every check: `App\Services\Integrity\CheckPeriod` (`gapCheckMonths` + new `gapCheckUnit` days/weeks/months, max 730/104/24, empty 6 months); `NumberGaps::find()`, `Checks::defaultRange()` / `listCount()` (was `DEFAULT_DAYS = 30`), the list's texts (`phrase()`), the checks page button (`label()`); settings: an int with `unit` draws its `inline` select beside it, `SettingsPage::save()` checks the max per unit; `LegacyExporter` sends days/weeks back as whole months; `IntegrityChecksTest` pinned to 30 days, `LegacyExportTest` removes its period rows (DDL commits); e2e `check-period.spec.js` ([A13.md](../reports/A13.md)) |
 | 2026-12-03 14:02 | A11 step 157 | #249 | OWNER-TODO: step 157 ticked (owner: ok) |
 | 2026-12-03 13:42 | R3n step 156 | #246 | OWNER-TODO: step 156 ticked (owner: ok) |
 | 2026-12-03 13:16 | A11 | #244 | writers no longer see the gaps: `Checks::seesGaps()` (admin, assigner) gates `NumberGaps::find()` in the list and the gaps rule on `/checks` (`rulesFor()`; the view's table only the `TABLE` keys present); the other findings unchanged for writers (`view`, owner: they see protocols they may not change and ask an administrator) ([A11.md](../reports/A11.md)) |

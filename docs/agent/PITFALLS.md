@@ -1,6 +1,6 @@
 # Pitfalls
 
-Last update: 2026-12-03 00:30 (Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
+Last update: 2026-12-03 14:20 (A13: `LegacyExportTest` keeps its rows: remove the settings it writes; Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
 
 What has cost time before, one item each: the symptom, then what to do. Add a line when something new bites.
 
@@ -53,6 +53,9 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   mechanically (keep both lines).
 
 ## Tests
+- **`LegacyExportTest` is not rolled back (A13):** it drops and reloads the tables (DDL commits), so every row it writes
+  stays for the tests after it unless its `tearDown()` deletes it. A setting written there (`gapCheckUnit = weeks`)
+  made `NumberGapsTest` fail only in the full run. Add each key it writes to the deletes in `tearDown()`.
 - **Event listeners run twice in feature tests (Z17a):** `FeatureTestCase::setUp()` calls `AppServiceProvider::boot()`
   again (to share settings with views on the fresh database), so every `Event::listen` there is registered twice: an
   audit entry written by a listener (login, logout, `password_reset`) appears twice. Assert that it exists, not a count

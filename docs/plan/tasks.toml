@@ -304,6 +304,9 @@ tasks = [
   # owner, 2026-12-03 (on 8081): «remove the Λίστα and Νέο buttons from this page (/find) as they are not needed there»; the title «Σύνθεση αναζήτηση πρωτοκόλλων»
   { id = "R3n", title = "Advanced search (/find): title «Σύνθετη αναζήτηση πρωτοκόλλων», no «Λίστα» / «Νέο» pills in its title row", phase = "R", batch = 13, size = "S", deps = ["R3l"], status = "done", pr = 245 },
 
+  # owner, 2026-12-03: «use the Έλεγχος κενών αριθμών … για τους τελευταίους Ν μήνες setting for this check too [the list's N ευρήματα τις τελευταίες 30 ημέρες]; replace the Μήνες with a selectable period between Days, Weeks, Months»
+  { id = "A13", title = "One period for every check (gaps, the list's Έλεγχοι line, the checks page's default): the gaps setting with a unit, ημέρες / εβδομάδες / μήνες (gapCheckUnit)", phase = "Z", batch = 13, size = "S", deps = ["A11"], status = "done" },
+
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
   # counts; recorded for later, not this cycle. Recommendation in BACKLOG.md, Phase 6, «Later».
