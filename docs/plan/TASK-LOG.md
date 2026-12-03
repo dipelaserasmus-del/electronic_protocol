@@ -1,6 +1,6 @@
 # Task log and the history of the state
 
-Last update: 2026-12-03 14:22 (A12; A11 step 157 ok; R3n step 156 ok; A11; R3n; R4s; R4r; Z17d; Batch 13 summary; Z17c; Z17b; Z17a; M2 milestone; Z16; HD01 step 152 ok; R1w; R3m step 149 ok; R6o step 151 ok; HD01; R6o; R1v; R3m; R6n; R1u; Z15; R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
+Last update: 2026-12-03 14:40 (R1x; A12; A11 step 157 ok; R3n step 156 ok; A11; R3n; R4s; R4r; Z17d; Batch 13 summary; Z17c; Z17b; Z17a; M2 milestone; Z16; HD01 step 152 ok; R1w; R3m step 149 ok; R6o step 151 ok; HD01; R6o; R1v; R3m; R6n; R1u; Z15; R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
 
 What was done, newest first: the task log (one row per merged PR), then the notes on the state written after each task
 and batch, as they were at the time. For the current state read [HANDOFF.md](HANDOFF.md); for the «why» of a task
@@ -9,6 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-12-03 14:40 | R1x | #250 | `ProtocolForm::sendReceipt()` appends the stored note to `form.paratiriseis` and dispatches `saved-note` (`unsaved.js` adds it to its start values); before, the stale field was saved back over the note ([R1x.md](../reports/R1x.md)) |
 | 2026-12-03 14:22 | A12 | #247 | `/checks`: pills «Όλα» / «Δικά μου» (`IntegrityChecks::$filter`, `#[Url]`); `Checks::run(..., $mine)` keeps findings about `Protocol::ownOrAssigned` protocols and skips the gaps rule; summary «στα δικά σας πρωτόκολλα» ([A12.md](../reports/A12.md)) |
 | 2026-12-03 14:02 | A11 step 157 | #249 | OWNER-TODO: step 157 ticked (owner: ok) |
 | 2026-12-03 13:42 | R3n step 156 | #246 | OWNER-TODO: step 156 ticked (owner: ok) |

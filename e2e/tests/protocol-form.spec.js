@@ -806,3 +806,35 @@ test('the form\'s buttons, its TAB order and new files marked «ΝΕΟ» (R1q)',
     await setSetting(page, 'protocolValidate', previous);
   }
 });
+
+test('a receipt by e-mail is noted in Παρατηρήσεις at once, and a save keeps it (R1x)', async ({ page }) => {
+  const subject = `R1x απόδειξη ${Date.now()}`;
+  await login(page, 'admin');
+  await page.goto('/home');
+  await fillProtocol(page, { fakelos: 'first', thema: subject, paratiriseis: 'Παλιά σημείωση' });
+  await saveProtocol(page);
+  const url = page.url();
+
+  if (!(await page.locator('#f-receipt').isVisible())) await page.locator('#receipt-title button').click();
+  await page.locator('#f-receipt').fill('receiver@example.test');
+  await page.locator('#f-receipt').locator('xpath=..').getByRole('button', { name: 'Αποστολή' }).click();
+  await expect(page.locator('.toast', { hasText: 'Στάλθηκε η απόδειξη' })).toBeVisible();
+  const notes = page.locator('#f-paratiriseis');
+  await expect(notes).toHaveValue(/^Παλιά σημείωση, \d\d\/\d\d\/\d{4} \d\d:\d\d:\d\d απόδειξη παραλαβής σε receiver@example\.test$/);
+  const noted = await notes.inputValue();
+  // already saved: no red dot, and the top bar's links leave without a question
+  await expect(page.locator('#form-save .unsaved-dot')).toBeHidden();
+  await notes.scrollIntoViewIfNeeded();
+  await evidence(page, 'r1x-receipt-noted');
+  await Promise.all([page.waitForURL(/\/home$/), page.locator('nav.app-topbar').getByRole('link', { name: 'Νέο', exact: true }).click()]);
+  await expect(page.locator('#unsaved-dialog')).toBeHidden();
+  await page.goto(url);
+
+  // a save afterwards keeps the note (it used to write the old text back)
+  await page.locator('#f-thema').fill(`${subject} διορθωμένο`);
+  await saveProtocol(page);
+  await expect(page.locator('main > .alert', { hasText: 'Οι αλλαγές αποθηκεύτηκαν' })).toBeVisible();
+  await page.goto(url);
+  await expect(page.locator('#f-paratiriseis')).toHaveValue(noted);
+  await expect(page.locator('#f-thema')).toHaveValue(`${subject} διορθωμένο`);
+});
