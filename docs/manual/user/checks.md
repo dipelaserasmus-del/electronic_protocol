@@ -9,7 +9,8 @@ registered twice, protocols without a file, pending protocols, and protocols wit
 each protocol and correct it, or leave it as it is if it is right.
 
 Administrators, assigners and writers have this page. Readers do not. If the administrator limits the list, writers
-see only findings about the protocols they may open.
+see only findings about the protocols they may open. A writer sees every protocol with a finding, also those the writer
+may not change: ask an administrator to correct those.
 
 ## Run the checks
 
@@ -19,6 +20,9 @@ see only findings about the protocols they may open.
 3. To check another period, set *Ημ/νία από* and *Ημ/νία έως* and press *Έλεγχος*. The buttons *10 ημέρες*,
    *30 ημέρες* and *Φέτος* set the period and check it at once: no need to press *Έλεγχος* after them. At most
    three years at a time. While the checks run, *Έλεγχος σε εξέλιξη…* shows next to the buttons.
+4. Under the dates, *Όλα* shows the findings of every protocol you may see; *Δικά μου* only those of the protocols you
+   registered or that are assigned to you, as *Δικά μου* in the list. With *Δικά μου* there is no *Κενά στην
+   αρίθμηση* (a missing number belongs to no one) and the note at the top ends with *στα δικά σας πρωτόκολλα*.
 
 A note at the top says how many findings there are. Below it, the table *Ανά πρωτόκολλο* lists each protocol that a
 check found something about, with a ✓ in the column of each check, and each missing number in a row of its own
@@ -37,9 +41,6 @@ to open the protocol.
 
 Numbers missing between the protocols of the period, for example 87 and 89 exist but 88 does not. Each line names
 the protocols on either side, with their dates. Administrators and assigners see this check; writers do not.
-
-A writer sees every protocol with a finding, also those the writer may not change: ask an administrator to correct
-those.
 
 A missing number usually means that a protocol was deleted, or that a number was typed by hand. Ask the
 administrator if a number must be filled. Administrators who may choose the number see *Καταχώριση με το …*, which
@@ -84,7 +85,7 @@ the folder. Like *Εκκρεμότητες*, this is a reminder and the yellow b
 
 ## The yellow band in the list
 
-The list of protocols shows a yellow band when there are missing numbers, or findings in the last 30 days. The
+The list of protocols shows a yellow band when there are missing numbers (administrators and assigners only), or findings in the last 30 days. The
 findings of *Εκκρεμότητες* and *Χωρίς φάκελο* are not counted there. See [The list of protocols](the-list.md).
 
 ## See also

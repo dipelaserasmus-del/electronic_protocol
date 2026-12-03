@@ -1,6 +1,6 @@
 # Συνημμένα και αρχεία (attachments and files)
 
-Last update: 2026-12-03 12:14 (R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
+Last update: 2026-12-03 15:29 (V03: markpdf kept only as the PDF stamp's fail-over; Z17e: files go up in batches of at most 64 MB and 20 files, a file over the limit named in Greek, nginx/PHP 2 MB headroom; R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
 
 Every protocol can carry files (and ΑΔΑ rows without a file). The file is stored **as it came**, under
 `storage/app/arxeio/<folder>/`, and the database row (`attachments`) points to it. The stamp is put on a **copy** when a
@@ -48,7 +48,8 @@ database (not the files).
 | Database copies `/backups`, `/downloadBackup/{name}` | `app/Services/DatabaseBackup.php`, `app/Livewire/BackupPage.php`, `ConfigController::downloadBackup()` |
 | Folder merge moves files | `app/Services/Folders/FolderMerge.php` (run by `folders:glossary --apply`) |
 | Commands | `attachments:import` (`ImportServerFiles` → `App\Services\Attachments\ServerFiles`), `attachments:fill-metadata`, `attachments:purge-trash`, `stamp:import`, `stamp:old`, `folders:glossary` (`app/Console/Commands/`) |
-| Size limits (64 MB) | `config/attachments.php` `max_kb`, `config/livewire.php` upload rule, `docker/php/local.ini`, `docker/nginx/conf.d/app.conf` `client_max_body_size 64m` |
+| Size limits (64 MB) | `config/attachments.php` `max_kb`, `config/livewire.php` upload rule, `docker/php/local.ini` (`post_max_size=66M`), `docker/nginx/conf.d/app.conf` `client_max_body_size 66m` (Z17e: 2 MB for the request's packaging) |
+| Sending files (Z17e) | `protocol-form.blade.php`, the attachments card's `x-data`: `send(files)` uploads in batches of at most `max_kb` and 20 files (PHP `max_file_uploads`) after `newSelection()` (refusals of all batches kept), `updatedPicked()` appends, refuses in the browser one over `max_kb` (`#upload-too-large`); Livewire's own upload error in Greek (`lang/el/validation.php` `uploaded`, attribute `picked` = «αρχείο») |
 
 ### Storage layout
 
@@ -94,7 +95,8 @@ file (not stamped) for the converted kinds; PDFs and images are previewed throug
 **The stamp copy.** `copy()` returns `stamped/<id>-<key>.<ext>` if present; otherwise, under
 `Cache::lock('stamped-copy-<id>')`, it forgets older copies, copies the stored file to a `.part` name, runs
 `Stamp::prepare()/placeAt()/opaque()/apply()` and moves it into place. `apply()`: PDF → `PdfStamper` (incremental,
-`%EP-STAMP`); unreadable PDF → markpdf (`vendor/yasapurnama/document-watermark/bin/markpdf_linux-amd64`); encrypted →
+`%EP-STAMP`); unreadable PDF → markpdf (`vendor/yasapurnama/document-watermark/bin/markpdf_linux-amd64`; **kept on purpose, only as
+this fail-over**, commit pinned: owner, 2026-12-03, V03, see PITFALLS «Production facts»); encrypted →
 unchanged; jpg/png → drawn with GD (A4-sized, EXIF applied, ≤ `MAX_PIXELS`); docx/odt → image in the first header
 (docx with external pictures: unchanged). Any failure leaves the copy as the original.
 

@@ -22,12 +22,30 @@ class IntegrityChecks extends Component
     #[Url]
     public string $to = '';
 
+    /** A12: '' all protocols, 'm' «Δικά μου» (registered by the user or assigned to them, as the list's filter) */
+    #[Url]
+    public string $filter = '';
+
+    public const FILTERS = ['' => 'Όλα', 'm' => 'Δικά μου'];
+
+    public const FILTER_HELP = [
+        '' => 'Τα ευρήματα όλων των πρωτοκόλλων που μπορείτε να δείτε.',
+        'm' => 'Μόνο όσα καταχωρίσατε εσείς ή σας έχουν ανατεθεί (για διεκπεραίωση ή για ενημέρωση), όπως στη λίστα.',
+    ];
+
     public function mount(): void
     {
         abort_unless(Checks::allowed(auth()->user()), 403);
+        $this->setFilter($this->filter);   // a hand-typed ?filter= other than the two
         [$from, $to] = Checks::defaultRange();
         $this->from = $this->from !== '' ? $this->from : $from->format(DateInput::FORMAT);
         $this->to = $this->to !== '' ? $this->to : $to->format(DateInput::FORMAT);
+    }
+
+    /** A12: «Όλα» / «Δικά μου»; render() runs the checks again */
+    public function setFilter(string $filter): void
+    {
+        $this->filter = array_key_exists($filter, self::FILTERS) ? $filter : '';
     }
 
     /** Quick ranges: 'short' (the last 10 days, A09), 'days' (the default 30 days), 'year' (1 January to today) */
@@ -83,7 +101,7 @@ class IntegrityChecks extends Component
         $user = auth()->user();
         abort_unless(Checks::allowed($user), 403);
         [$from, $to] = $this->typedRange();
-        $results = $from && $to ? $checks->run($user, $from, $to) : null;
+        $results = $from && $to ? $checks->run($user, $from, $to, $this->filter === 'm') : null;
 
         return view('livewire.integrity-checks', [
             'results' => $results,

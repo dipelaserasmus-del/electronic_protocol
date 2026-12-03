@@ -29,6 +29,34 @@ the application, you do not need to type your password.
 - Tick it only on your own office computer.
 - Do not tick it on a shared or public computer.
 
+## A code from your phone (Έλεγχος δύο βημάτων)
+
+The administrator can ask for a second step at sign-in: after your password, a 6-digit code from an app on your phone
+(Authy, Google Authenticator or Microsoft Authenticator). Then nobody can enter your account with your password
+alone. It is off unless the administrator turns it on; when it is on, you can also choose it for yourself.
+
+**Set it up (once).** If the administrator requires it, the page *Ρύθμιση ελέγχου δύο βημάτων* opens right after
+your password. Otherwise open it yourself: your name at the top right → *Έλεγχος δύο βημάτων…* → *Ενεργοποίηση…*.
+
+1. Install one of the apps on your phone.
+2. In the app, choose to add an account and scan the QR code on the page. If the phone cannot scan it, type the key
+   written under the code instead.
+3. Type the 6-digit code that the app shows, then press *Ενεργοποίηση*.
+
+**Every sign-in.** After your password the page *Έλεγχος δύο βημάτων* asks for the code. Open the app, type the code
+that it shows now and press *Είσοδος*. A code changes every 30 seconds and works only once; if it is refused, wait for
+the next one.
+
+- Tick *Να μη ζητηθεί ξανά σε αυτόν τον υπολογιστή για 5 ημέρες* on your own office computer: for 5 days only the
+  password is asked there. Never on a shared computer.
+- After 5 wrong codes in a minute you wait a little, as with passwords.
+
+**Turn it off.** On *Έλεγχος δύο βημάτων…*, type the current code under *Απενεργοποίηση* and press it. If the
+administrator requires it for you, it cannot be turned off.
+
+**You lost or changed your phone.** Ask the administrator to reset it. At your next sign-in you set it up again with
+the new phone.
+
 ## Too many wrong passwords
 
 After 5 wrong passwords within one minute, the application stops accepting attempts for a short time. The message
@@ -44,13 +72,16 @@ If you still cannot sign in, ask for a new password (below) or ask the administr
 2. The page *Νέος κωδικός* opens. In *E-mail*, type the e-mail address of your account.
 3. Press *Αποστολή συνδέσμου*.
 4. Open the e-mail that you receive and press the link in it.
-5. The page *Νέος κωδικός* opens again, with three fields:
-   - *Όνομα χρήστη*: your user name.
+5. The page *Νέος κωδικός* opens again, with your user name already in *Όνομα χρήστη*, and two more fields:
    - *Νέος κωδικός*: your new password.
    - *Ο κωδικός ξανά*: the same new password again.
 6. Press *Αλλαγή κωδικού*. You can now sign in with the new password.
 
-If no e-mail arrives, your account may have no e-mail address, or a different one. Ask the administrator.
+A new password signs you out on every other computer where you were signed in. If several accounts share the e-mail
+address, each gets its own link, which changes only that account's password.
+
+If no e-mail arrives, your account may have no e-mail address, or a different one, or it is not active (inactive
+accounts get no link). Ask the administrator.
 
 ## Your account is not active
 

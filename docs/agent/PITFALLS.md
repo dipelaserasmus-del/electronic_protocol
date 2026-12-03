@@ -1,11 +1,21 @@
 # Pitfalls
 
-Last update: 2026-12-03 00:30 (Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
+Last update: 2026-12-03 16:29 (Z18: PHP drops files past 20 a request, nginx/PHP headroom over the file limit, the upload throttle counts requests, empty env values read as 0, parallel sessions' OWNER-TODO step numbers, old assets in browser tests; V03: markpdf kept only as the fail-over, its pin; Node from the official image; S06: worktree caches and own app container; 2FA codes in tests; 2FA keys depend on APP_KEY; Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
 
 What has cost time before, one item each: the symptom, then what to do. Add a line when something new bites.
 
 ## Environment (the owner's Fedora PC, Docker Desktop)
 
+- **More than 20 files in one upload: the rest vanish (Z17e).** PHP's `max_file_uploads=20` drops every file past the
+  20th of one request, without an error. The protocol form's `send(files)` sends batches of at most 20 files and
+  `max_kb`; keep any new multi-file upload under that too.
+- **A file of exactly the limit is refused (Z17e).** nginx's `client_max_body_size` and PHP's `post_max_size` count the
+  whole request, packaging included: they need headroom over the largest file (66m / 66M for 64 MB). Change
+  `config/attachments.php`, `docker/php/local.ini` and `docker/nginx/conf.d/app.conf` together.
+- **The upload throttle counts requests (Z17b, Z17e).** Livewire's upload endpoint has `throttle:20,1,livewire-upload`:
+  one request per file uses it up after 20 small files; batch them.
+- **An empty `.env` value turns a limit off (Z17a).** `LOGIN_MAX_PER_IP=` reads as `''`, and `(int) ''` is 0, which
+  means «off». Read numbers as `is_numeric(env('X')) ? (int) env('X') : default` (`config/auth.php`).
 - **Edited files stay old inside the container.** Docker Desktop's file sharing can keep a file that was replaced
   with a new inode (`sed -i`, `cp` + `mv`) stale in `ep-dev-app`, so tests run old code. Prefer in-place edits; after
   `sed -i`, compare `md5sum < file` on the host with `docker exec ep-dev-app sh -c "md5sum < /var/www/html/<file>"`,
@@ -51,6 +61,10 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   PR was opened (comment `@codex review` to review later pushes).
 - **Stacked PRs**: retarget with `gh pr edit N --base master` after the lower one merges; the tracker files conflict
   mechanically (keep both lines).
+- **Parallel sessions take the same OWNER-TODO step number (Z17e: 155 → 158 → 159 → 160).** Whoever merges later
+  renumbers: after merging `master`, give your step the next free number and fix it in the report, the summary line and
+  the batch summary; `grep -oE '\*\*[0-9]+\.\*\*' OWNER-TODO.md | sort | uniq -d` finds duplicates. When several
+  green PRs wait, agree an order with the other sessions (each merge makes the others conflict and re-run CI).
 
 ## Tests
 - **Event listeners run twice in feature tests (Z17a):** `FeatureTestCase::setUp()` calls `AppServiceProvider::boot()`
@@ -88,6 +102,8 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   history test chose «login», the clear's reply reset it).
 - **The test factory** writes protocols without a folder and attachments; checks that count «pending» or «without
   attachment» see them: give test protocols a folder and an ΑΔΑ row when that matters (`IntegrityChecksTest::book()`).
+- **Browser tests use the built assets (Z17b).** `./dev.sh e2e` runs against `public/build`: after pulling front-end
+  changes run `./dev.sh assets` first, or layout tests fail on old CSS / JS (an R6o test did).
 - **Tests run without Vite** (no `/build/` links in test HTML).
 - **CI and e2e run Chromium only; the owner uses Safari on a Mac.** A `<legend>` inside a flex fieldset (Bootstrap's
   `.card`) is drawn on the top border in Safari (R1s; keep `fieldset.card { display: block }`). For layout doubts,
@@ -98,6 +114,14 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   build`; serve with `php -S 127.0.0.1:8091 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php`
   from its `public/` (`artisan serve` drops APP_KEY); e2e with `--network container:ep-dev-app` and
   `APP_URL=http://127.0.0.1:8091`. Tell the session that runs `./dev.sh test` first (one `testing` database).
+  S05/S06 (2026-12-03), what worked without touching the shared stack: PHPUnit with `docker exec -w <worktree>
+  -e DB_DATABASE=testing_<id> -e APP_PACKAGES_CACHE=/tmp/ep-<id>-packages.php` (and `APP_SERVICES/CONFIG/ROUTES/
+  EVENTS_CACHE`): `ep-dev-app` keeps its caches in `/tmp/ep-dev-*.php`, shared with the main checkout, so a package
+  added or removed in the worktree is not seen (or a removed provider is still loaded) without your own; the browser
+  tests against your own container (`docker run -d --network electronic-protocol-dev_app-network -p 8091:8091 -v
+  <worktree>:/var/www/html -e APP_ENV=development -e DB_DATABASE=ep_<id> -e APP_URL=http://localhost:8091
+  --entrypoint php electronic-protocol-app artisan serve --host 0.0.0.0 --port 8091`, then `migrate --seed` +
+  `DevSeeder` in it) with `APP_URL=http://localhost:8091 EVIDENCE=<ID> ./dev.sh e2e <spec>`. Remove both after merge.
 - **`wire:model.change` / `.blur` send nothing by themselves** (Livewire 4): the value waits for the next request, so
   anything the page shows from it (a note, a suggestion) lags until another field is sent. Use `.live.change` /
   `.live.blur` when the page must react. Livewire tests do not see this (`->set()` always makes a request); a browser
@@ -105,10 +129,22 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
 - **In-memory models are stale**: a test that changes rows behind a model must reload it (`fresh()`) before passing it
   on, as a real request would.
 
+- **2FA codes in tests (S06):** the TOTP library reads the real clock, not Carbon's: `travel()` does not give a new
+  code. A second code in one test is the next step's (`TwoFactorTest::codeAt(1)`, accepted within ±1 step). The
+  «remembered computer» cookie does use Carbon (`now()`), so its 5 days can be travelled. The test client encrypts
+  the cookies it sends: give it the decrypted value of a response cookie (`TwoFactorTest::trustCookie()`).
+
 ## Production facts (owner's decisions)
 
 - **No changes on the production (XAMPP) server before the move**: no rules, scripts or checks there; such steps go
   into [DEPLOYMENT.md](../DEPLOYMENT.md).
+- **markpdf stays, only as the PDF stamp's fail-over** (owner, 2026-12-03, V03): `yasapurnama/document-watermark`
+  (its `markpdf` binary) is kept on purpose for the rare PDF that `PdfStamper` cannot read (`Stamp::markpdf()`). Do
+  not remove it in a clean-up and do not use it for anything else. Its commit is **pinned** (`da116bc` in
+  `composer.json`): the fork's newer commits stamp differently (first page only, position, new binaries), so moving
+  the pin is its own task with a look at stamped PDFs. Only `markpdf_linux-amd64` is used (arm64: no fail-over).
+- **The 2FA keys depend on `APP_KEY`** (S06): stored encrypted with it; a new key makes them unreadable (the user
+  cannot give a code, nothing breaks): `users:reset-2fa --all`. Keep `APP_KEY` (it is in `.env`, in `ops.sh backup`).
 - **The old server never stamped files**: after `migrate`, `php artisan stamp:old` must count 0; never run
   `stamp:old --apply` on its files.
 - **A protocol without a folder is on hold**, not an error (checks count it as pending).

@@ -37,7 +37,7 @@ class SignInLimitsTest extends FeatureTestCase
         config(['auth.login_limits.per_ip' => 4]);
         $victim = $this->account();
         foreach (['anna', 'babis', 'giorgos', 'dimitra'] as $name) {
-            $this->wrong($name)->assertSessionHasErrors('username');   // one wrong password each: laravel/ui's counter never fills
+            $this->wrong($name)->assertSessionHasErrors('username');   // one wrong password each: the «user name + address» counter never fills
         }
 
         $this->right($victim)->assertSessionHasErrors('username');
@@ -60,14 +60,14 @@ class SignInLimitsTest extends FeatureTestCase
         $this->assertGuest();
     }
 
-    /** Review of Z17a: a typed name equal to a counter's prefix gave laravel/ui's key the per-address key's value */
+    /** Review of Z17a: a typed name equal to a counter's prefix gave the «user name + address» key the per-address key's value */
     public function test_a_typed_name_cannot_share_a_counter_with_the_address(): void
     {
         config(['auth.login_limits.per_ip' => 3]);
         $victim = $this->account();
         for ($i = 0; $i < 3; $i++) {
             $this->wrong('login-ip');   // before the fix: one shared counter, forgotten after a minute
-            $this->travel(61)->seconds();   // laravel/ui's one-minute counter runs out each time
+            $this->travel(61)->seconds();   // the one-minute «user name + address» counter runs out each time
         }
 
         $this->right($victim)->assertSessionHasErrors('username');   // 3 wrong from one address in 15 minutes: full
@@ -254,5 +254,66 @@ class SignInLimitsTest extends FeatureTestCase
     public function test_signing_out_without_a_session_is_not_an_error(): void
     {
         $this->post('/logout')->assertRedirect();
+    }
+
+    /** Z17e: asking for a reset link is in the history: per account a link went to, and an unknown e-mail once */
+    public function test_reset_link_requests_are_in_the_audit_log(): void
+    {
+        Notification::fake();
+        $user = User::factory()->writer()->create(['email' => 'me@example.test']);
+
+        $this->post('/password/email', ['email' => 'me@example.test']);
+        $this->post('/password/email', ['email' => 'nobody@example.test']);
+        $this->post('/password/email', ['email' => 'nobody@example.test']);   // once per address and computer
+
+        $requested = AuditEntry::where('action', 'password_reset_requested')->get();
+        $this->assertTrue($requested->contains(fn ($e) => (int) $e->entity_id === $user->id && $e->user_id === null), 'the account, nobody as the doer');
+        $this->assertSame(1, $requested->filter(fn ($e) => ($e->context['typed'] ?? null) === 'nobody@example.test')->count());
+    }
+
+    /** Z17e: a refused new password (wrong link, unknown user name) is in the history, once per name and computer */
+    public function test_failed_resets_are_in_the_audit_log(): void
+    {
+        $user = User::factory()->writer()->create();
+        $fields = ['token' => 'wrong', 'password' => 'νέος-κωδικός-1', 'password_confirmation' => 'νέος-κωδικός-1'];
+        $this->from('/password/reset')->post('/password/reset', $fields + ['username' => $user->username]);
+        $this->from('/password/reset')->post('/password/reset', $fields + ['username' => $user->username]);
+        $this->from('/password/reset')->post('/password/reset', $fields + ['username' => 'nobody-here']);
+
+        $failed = AuditEntry::where('action', 'password_reset_failed')->get();
+        $this->assertSame(1, $failed->where('entity_id', $user->id)->count());
+        $this->assertSame(1, $failed->filter(fn ($e) => ($e->context['typed'] ?? null) === 'nobody-here')->count());
+    }
+
+    /**
+     * Z17e review: a user name may be 255 characters long; the history shows only its first 100, but the account (and
+     * the once-per-period check) uses the whole name, so a long name is not lost nor given to another account whose
+     * name is its first 100 characters
+     */
+    public function test_long_user_names_are_not_cut_before_finding_the_account(): void
+    {
+        config(['auth.login_limits.per_ip' => 2]);
+        $long = User::factory()->writer()->create(['username' => str_repeat('u', 255), 'password' => bcrypt('σωστός-κωδικός')]);
+        $prefix = User::factory()->writer()->create(['username' => str_repeat('u', 100)]);
+        $fields = ['token' => 'wrong', 'password' => 'νέος-κωδικός-1', 'password_confirmation' => 'νέος-κωδικός-1'];
+
+        $this->from('/password/reset')->post('/password/reset', $fields + ['username' => $long->username]);
+        $this->from('/password/reset')->post('/password/reset', $fields + ['username' => $prefix->username]);
+        $failed = AuditEntry::where('action', 'password_reset_failed')->get();
+        $this->assertSame(1, $failed->where('entity_id', $long->id)->count(), 'the long name is its own account');
+        $this->assertSame(1, $failed->where('entity_id', $prefix->id)->count(), 'not merged with the long one');
+        $this->assertSame(100, mb_strlen($failed->firstWhere('entity_id', $long->id)->context['typed']));
+
+        $this->wrong('x1');
+        $this->wrong('x2');
+        $this->right($long);
+        $locked = AuditEntry::where('action', 'login_locked')->get();
+        $this->assertSame([$long->id], $locked->pluck('entity_id')->map(fn ($id) => (int) $id)->unique()->values()->all());
+    }
+
+    /** Z17e: an upload refused by the server (too large for nginx) is said in Greek, naming «αρχείο» */
+    public function test_a_failed_upload_is_said_in_greek(): void
+    {
+        $this->assertStringStartsWith('Το αρχείο δεν ανέβηκε', trans('validation.uploaded', ['attribute' => trans('validation.attributes.picked')]));
     }
 }

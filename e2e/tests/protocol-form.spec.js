@@ -806,3 +806,67 @@ test('the form\'s buttons, its TAB order and new files marked «ΝΕΟ» (R1q)',
     await setSetting(page, 'protocolValidate', previous);
   }
 });
+
+// Z17e (owner, 2026-12-03): a file over the 64 MB limit is named in Greek and not sent; files chosen together go up
+// one at a time, so two of 40 MB are both kept (before: one request over nginx's limit, both refused in English)
+test('a file over the limit is named, files under it go up one by one (Z17e)', async ({ page }) => {
+  test.setTimeout(180000);
+  const fs = require('fs'); const os = require('os'); const path = require('path');
+  const make = (name, mb) => { const p = path.join(os.tmpdir(), name); fs.writeFileSync(p, Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(mb * 1024 * 1024, 32)])); return p; };
+  await login(page, 'writer');
+  await page.goto('/home');
+  await page.setInputFiles('#f-uploads', [make('Z17e-μεγάλο.pdf', 70)]);
+  await expect(page.locator('#upload-too-large')).toContainText('Το «Z17e-μεγάλο.pdf» είναι μεγαλύτερο από 64 MB και δεν ανέβηκε.');
+  await expect(page.locator('#attachments')).not.toContainText('Z17e-μεγάλο.pdf (νέο');
+  await page.locator('#attachments').scrollIntoViewIfNeeded();
+  await evidence(page, 'z17e-too-large');
+
+  await page.setInputFiles('#f-uploads', [make('Z17e-α.pdf', 40), make('Z17e-β.pdf', 40)]);
+  await expect(page.locator('#attachments')).toContainText('Z17e-α.pdf', { timeout: 120000 });
+  await expect(page.locator('#attachments')).toContainText('Z17e-β.pdf', { timeout: 120000 });
+  await expect(page.locator('#upload-too-large')).toBeHidden();
+  await expect(page.locator('#upload-refused')).toHaveCount(0);
+  await evidence(page, 'z17e-upload-limits', { fullPage: true });
+
+  // review of Z17e: a refused file and an allowed one in one selection: the refusal stays, the allowed one is added;
+  // 25 small files share requests (the upload throttle counts requests): every one is added
+  await page.setInputFiles('#f-uploads', [{ name: 'Z17e-οδηγίες.vbs', mimeType: 'text/plain', buffer: Buffer.from('x') },
+    { name: 'Z17e-γ.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 γ\n') }]);
+  await expect(page.locator('#attachments')).toContainText('Z17e-γ.pdf');
+  await expect(page.locator('#upload-refused')).toContainText('Z17e-οδηγίες.vbs');
+  await page.setInputFiles('#f-uploads', Array.from({ length: 25 }, (_, i) => ({ name: `Z17e-μικρό-${i + 1}.pdf`, mimeType: 'application/pdf', buffer: Buffer.from(`%PDF-1.4 ${i}\n`) })));
+  await expect(page.locator('#attachments')).toContainText('Z17e-μικρό-25.pdf', { timeout: 60000 });
+  await expect(page.locator('#attachments .badge.rounded-pill').first()).toHaveText('28');
+});
+
+test('a receipt by e-mail is noted in Παρατηρήσεις at once, and a save keeps it (R1x)', async ({ page }) => {
+  const subject = `R1x απόδειξη ${Date.now()}`;
+  await login(page, 'admin');
+  await page.goto('/home');
+  await fillProtocol(page, { fakelos: 'first', thema: subject, paratiriseis: 'Παλιά σημείωση' });
+  await saveProtocol(page);
+  const url = page.url();
+
+  if (!(await page.locator('#f-receipt').isVisible())) await page.locator('#receipt-title button').click();
+  await page.locator('#f-receipt').fill('receiver@example.test');
+  await page.locator('#f-receipt').locator('xpath=..').getByRole('button', { name: 'Αποστολή' }).click();
+  await expect(page.locator('.toast', { hasText: 'Στάλθηκε η απόδειξη' })).toBeVisible();
+  const notes = page.locator('#f-paratiriseis');
+  await expect(notes).toHaveValue(/^Παλιά σημείωση, \d\d\/\d\d\/\d{4} \d\d:\d\d:\d\d απόδειξη παραλαβής σε receiver@example\.test$/);
+  const noted = await notes.inputValue();
+  // already saved: no red dot, and the top bar's links leave without a question
+  await expect(page.locator('#form-save .unsaved-dot')).toBeHidden();
+  await notes.scrollIntoViewIfNeeded();
+  await evidence(page, 'r1x-receipt-noted');
+  await Promise.all([page.waitForURL(/\/home$/), page.locator('nav.app-topbar').getByRole('link', { name: 'Νέο', exact: true }).click()]);
+  await expect(page.locator('#unsaved-dialog')).toBeHidden();
+  await page.goto(url);
+
+  // a save afterwards keeps the note (it used to write the old text back)
+  await page.locator('#f-thema').fill(`${subject} διορθωμένο`);
+  await saveProtocol(page);
+  await expect(page.locator('main > .alert', { hasText: 'Οι αλλαγές αποθηκεύτηκαν' })).toBeVisible();
+  await page.goto(url);
+  await expect(page.locator('#f-paratiriseis')).toHaveValue(noted);
+  await expect(page.locator('#f-thema')).toHaveValue(`${subject} διορθωμένο`);
+});

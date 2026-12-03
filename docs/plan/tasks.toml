@@ -295,14 +295,35 @@ tasks = [
   { id = "Z17b", title = "Security review 2: files and e-mail (Word external pictures, backups folder, blocked names, upload limits, archive bombs, e-mail parsing and size, stamp program timeout)", phase = "Z", batch = 13, size = "M", deps = ["Z17a"], status = "done", pr = 237 },
   { id = "Z17c", title = "Security review 2: access between users (related numbers, receipts, inbox and folders pages), Excel formulas, search and gap limits", phase = "Z", batch = 13, size = "M", deps = ["Z17b"], status = "done", pr = 238 },
   { id = "Z17d", title = "Security review 2: server settings (PHP workers, timeouts, nginx) and the deployment guide for access from the internet (HTTPS)", phase = "Z", batch = 13, size = "S", deps = ["Z17c"], status = "done", pr = 239 },
+  # owner, 2026-12-03: «are password-reset requests logged? what happens if a file exceeds the upload size?» → «yes, do Z17e»
+  { id = "Z17e", title = "Files over 64 MB named in Greek and not sent, several files uploaded in batches of at most 64 MB and 20, nginx/PHP 66 MB; reset-link requests and failed resets in Ιστορικό ενεργειών", phase = "Z", batch = 13, size = "S", deps = ["Z17d"], status = "done", pr = 242 },
+  # end of Batch 13: the docs-audit skill (owner's workflow, step 7)
+  { id = "Z18", title = "Docs audit after Z16 (Batch 13): BATCH-13 and HANDOFF with all its tasks, OWNER-TODO's next message, manual pages for Z17a/Z17e/R4s/A11, pitfalls, architecture, guides' stamps", phase = "Z", batch = 13, size = "S", deps = ["Z17e", "R4s", "R3n", "A11", "A12", "R1x"], status = "done", pr = 252 },
 
   # owner, 2026-12-03: a writer removes a file, the message says «μεταφέρθηκε στον κάδο», but the writer cannot see it there
   # owner, 2026-12-03: writers do not need the gaps notice (they cannot register a past number); first limited to the protocols they may change, then the owner: they see all (and ask an administrator)
   { id = "A11", title = "Writers: no missing numbers (list band, ΚΕΝΟ rows, the checks); they still see every problematic protocol they may open", phase = "Z", batch = 13, size = "S", deps = ["A10"], status = "done", pr = 244 },
+  # owner, 2026-12-03: a filter on the checks page between all protocols and «Δικά μου», as in the list
+  { id = "A12", title = "Checks: «Όλα» / «Δικά μου» pills (own or assigned protocols, as the list's filter)", phase = "Z", batch = 13, size = "S", deps = ["A11"], status = "done", pr = 247 },
+  # owner, 2026-12-03: the receipt e-mail is sent but nothing shows in Παρατηρήσεις, as the help text says
+  { id = "R1x", title = "Form: the receipt note shows in Παρατηρήσεις at once and a later save keeps it (was overwritten)", phase = "R", batch = 13, size = "S", deps = ["R1w"], status = "done", pr = 250 },
   { id = "R4s", title = "Trash: writers and assigners see, download and restore the files they removed (restore while they may edit the protocol); the message links to the trash", phase = "R", batch = 13, size = "S", deps = ["R4h"], status = "done", pr = 243 },
 
   # owner, 2026-12-03 (on 8081): «remove the Λίστα and Νέο buttons from this page (/find) as they are not needed there»; the title «Σύνθεση αναζήτηση πρωτοκόλλων»
   { id = "R3n", title = "Advanced search (/find): title «Σύνθετη αναζήτηση πρωτοκόλλων», no «Λίστα» / «Νέο» pills in its title row", phase = "R", batch = 13, size = "S", deps = ["R3l"], status = "done", pr = 245 },
+
+  # owner, 2026-12-03 (question 6): «keep markpdf as a backup mechanism … bring everything else to current versions»;
+  # PHP 8.6 in the image and MySQL 9.7 declined (owner), CI checks PHP 8.6
+  { id = "V03", title = "Upgrades: Node 26, Vite 8, Guzzle 8, Playwright 1.65, GitHub Actions, newest patches; CI on PHP 8.6; markpdf kept only as the fail-over", phase = "Z", batch = 13, size = "M", deps = ["V02"], status = "done", pr = 241 },
+
+  # owner, 2026-12-03: «add option 1 for laravel/ui as a task»: the sign-in and password controllers on Laravel's own
+  # Auth, RateLimiter and password broker, the package removed; the 2FA (S06) is built on it
+  { id = "S05", title = "Sign-in, passwords and registration without laravel/ui (Laravel's Auth, RateLimiter, password broker); package removed", phase = "Z", batch = 13, size = "S", deps = ["Z17a"], status = "done", pr = 253 },
+
+  # owner, 2026-12-03: «a 2FA mechanism with 6 digit numerical numbers generated in an app like Authy, disabled by
+  # default»; the owner's answers: the administrator requires it per user, a lost phone = the administrator's reset
+  # (no recovery codes), a computer remembered for 5 days
+  { id = "S06", title = "Two-step sign-in: TOTP code from a phone app, off by default; required per user by the administrator; reset; 5-day remembered computer", phase = "Z", batch = 13, size = "M", deps = ["S05"], status = "done", pr = 254 },
 
   # owner, 2026-12-03: the receipt e-mail as the printable receipt (/receipt): the stamp with number and date in place of «Σφραγίδα» (empty without a stamp), «Παρελήφθη από» under «Ο/Η παραλαβών», «make the e-mail look beautiful»
   { id = "R7a", title = "Receipt e-mail laid out as the printable receipt: the stamp (number, date) as an inline picture, the receiver, one view for both receipts", phase = "R", batch = 13, size = "S", deps = ["R7", "R4e"], status = "done", pr = 248 },

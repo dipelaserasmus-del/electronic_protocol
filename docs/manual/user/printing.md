@@ -59,7 +59,12 @@ document.
   *Αποστολή*. The message *Στάλθηκε η απόδειξη* appears.
 - **An e-mail from the inbox**: press *Καταχώριση και απόδειξη*. See [Register an e-mail](register-from-email.md).
 
-Each receipt sent is noted in the protocol's *Παρατηρήσεις*.
+Each receipt sent is noted in the protocol's *Παρατηρήσεις*, for example *03/12/2026 14:26:34 απόδειξη παραλαβής σε
+name@example.gr*, after what the field already holds. On a saved protocol the note appears in the field as soon as
+*Στάλθηκε η απόδειξη* shows; it is already saved, so leaving the page does not ask about it.
+
+One user sends at most 30 receipts an hour; after that the message *Πολλές αποδείξεις σε λίγο χρόνο. Δοκιμάστε ξανά
+αργότερα.* appears.
 
 The e-mail looks like the printed receipt: your office's name, the protocol number and date in large type, the
 details of the document, and at the bottom:

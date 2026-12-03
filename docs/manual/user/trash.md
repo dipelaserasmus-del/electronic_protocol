@@ -18,7 +18,7 @@ Nothing is lost at once: the trash keeps everything for a number of days.
 Press your name at the top right, then *Κάδος*. The page *Κάδος* opens on the tab *Πρωτόκολλα*.
 
 - Writers and assigners see, in the tab *Πρωτόκολλα*, only the deleted protocols that **they** registered, and in the
-  tab *Συνημμένα* only the files that **they** removed.
+  tab *Συνημμένα* only the files that **they** removed. A blue note there says so: *Εμφανίζονται μόνο όσα διαγράψατε εσείς.*
 - Administrators see all of them.
 - Readers do not have the trash.
 

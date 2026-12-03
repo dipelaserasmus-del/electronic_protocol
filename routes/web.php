@@ -46,6 +46,14 @@ Route::post('password/reset', [ResetPasswordController::class, 'reset'])->name('
 
 // Everything below needs a logged-in user; each controller adds its role checks (HasMiddleware).
 Route::middleware('auth')->group(function () {
+    // S06: two-step sign-in (TwoFactorGate lets a user who owes the code reach only the first four)
+    Route::get('two-factor', [\App\Http\Controllers\Auth\TwoFactorController::class, 'challenge'])->name('two-factor.challenge');
+    Route::post('two-factor', [\App\Http\Controllers\Auth\TwoFactorController::class, 'verify'])->name('two-factor.verify');
+    Route::get('two-factor/setup', [\App\Http\Controllers\Auth\TwoFactorController::class, 'setup'])->name('two-factor.setup');
+    Route::post('two-factor/setup', [\App\Http\Controllers\Auth\TwoFactorController::class, 'confirm'])->name('two-factor.confirm');
+    Route::get('account/two-factor', [\App\Http\Controllers\Auth\TwoFactorController::class, 'settings'])->name('two-factor.settings');
+    Route::post('account/two-factor/disable', [\App\Http\Controllers\Auth\TwoFactorController::class, 'disable'])->name('two-factor.disable');
+
     Route::get('users', [UserController::class, 'index']);   // R6a: App\Livewire\UserAdmin (save/delete are its actions)
     Route::get('users/{user}', [UserController::class, 'index'])->whereNumber('user');
 

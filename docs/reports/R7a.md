@@ -52,5 +52,5 @@ date, the sender, and a borderless table of up to 17 fields with abbreviations (
 
 ## Owner actions
 
-- Step 158: *Update*, then send a receipt from your real copy (8081) to the test mailbox and look at it in your mail
+- Step 164: *Update*, then send a receipt from your real copy (8081) to the test mailbox and look at it in your mail
   program.

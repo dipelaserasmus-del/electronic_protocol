@@ -2,36 +2,30 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Http\Controllers\Controller;
+use App\Listeners\AuditAuthEvents;
+use App\Services\Audit\AuditLog;
+use App\Services\Users\UserAccounts;
+use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Foundation\Auth\ResetsPasswords;
-use Illuminate\Http\Request;
-
+/**
+ * The link of the e-mail: a new password for the account.
+ *
+ * S05 (owner, 2026-12-03): on Laravel's password broker directly, without laravel/ui's ResetsPasswords trait; the
+ * behaviour is the same (the new password signs the user in and opens the list).
+ */
 class ResetPasswordController extends Controller implements HasMiddleware
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Password Reset Controller
-    |--------------------------------------------------------------------------
-    |
-    | This controller is responsible for handling password reset requests
-    | and uses a simple trait to include this behavior. You're free to
-    | explore this trait and override any methods you wish to tweak.
-    |
-    */
-
-    use ResetsPasswords {
-        resetPassword as traitResetPassword;
-    }
-
-    /**
-     * Where to redirect users after resetting their password.
-     *
-     * @var string
-     */
-    protected $redirectTo = '/home/list';
+    /** Where the user goes after the new password */
+    public const HOME = '/home/list';
 
     /** Who may use this controller (was the constructor's \$this->middleware(), N02). */
     public static function middleware(): array
@@ -41,33 +35,49 @@ class ResetPasswordController extends Controller implements HasMiddleware
         ];
     }
 
-    // εχω κάνει override τις functions από το trait ResetsPasswords
-    public function showResetForm(Request $request, $token = null)
+    public function showResetForm(Request $request)
     {
-
         return view('auth.passwords.reset')->with(
             ['token' => $request->token, 'username' => $request->username]
         );
     }
 
-    protected function rules()
+    public function reset(Request $request)
     {
-        return [
+        $request->validate([
             'token' => 'required',
             'username' => 'required',
             'password' => 'required|confirmed|min:8',
-        ];
-    }
+        ]);
 
-    /** Z17a: only an active account gets a new password (an inactive one could not sign in with it anyway) */
-    protected function credentials(Request $request)
-    {
-        return $request->only(
-            'username',
-            'password',
-            'password_confirmation',
-            'token'
-        ) + ['active' => fn ($query) => $query->whereNotNull('active')];
+        // Z17a: only an active account gets a new password (an inactive one could not sign in with it anyway)
+        $credentials = $request->only('username', 'password', 'password_confirmation', 'token')
+            + ['active' => fn ($query) => $query->whereNotNull('active')];
+
+        $response = Password::broker()->reset($credentials, fn ($user, $password) => $this->resetPassword($user, $password));
+
+        if ($response === Password::PASSWORD_RESET) {
+            return $request->wantsJson()
+                ? new JsonResponse(['message' => trans($response)], 200)
+                : redirect(self::HOME)->with('status', trans($response));
+        }
+
+        // Z17a: one answer for an unknown user name and a wrong or expired token (the user name message told a script
+        // which names exist), shown under «Όνομα χρήστη»
+        $message = trans($response === Password::INVALID_USER ? Password::INVALID_TOKEN : $response);
+        // Z17e: a refused new password (wrong or expired link, unknown user name) is in Ιστορικό ενεργειών, once per
+        // user name and computer in 15 minutes (the form takes 5 a minute; a script from many computers would fill it)
+        // (review: the whole name finds the account and counts the period, names are up to 255 characters; only what
+        // the history shows is cut to 100)
+        $typed = trim((string) $request->input('username'));
+        if (AuditAuthEvents::once('reset-failed', $typed, (string) $request->ip())) {
+            $user = AuditAuthEvents::account($typed);
+            AuditLog::record('password_reset_failed', 'user', $user?->id, context: ['typed' => mb_substr($typed, 0, 100)], asSignedIn: false);
+        }
+
+        return redirect()->back()
+            ->withInput($request->only('username'))
+            ->withErrors(['username' => $message]);
     }
 
     /**
@@ -75,25 +85,16 @@ class ResetPasswordController extends Controller implements HasMiddleware
      * does (UserAccounts::save): someone who suspects that another person is signed in as them resets the password,
      * and that other session must not live on.
      */
-    protected function resetPassword($user, $password)
+    private function resetPassword($user, string $password): void
     {
-        \App\Services\Users\UserAccounts::endSessions($user);
-        $this->traitResetPassword($user, $password);
+        UserAccounts::endSessions($user);
+
+        $user->password = Hash::make($password);
+        $user->setRememberToken(Str::random(60));
+        $user->save();
+
+        event(new PasswordReset($user));
+
+        Auth::guard()->login($user);
     }
-
-    /**
-     * Z17a: one answer for an unknown user name and a wrong or expired token (the user name message told a script
-     * which names exist), shown under «Όνομα χρήστη» (laravel/ui put it under an «email» field this form does not
-     * have, so nothing was shown).
-     */
-    protected function sendResetFailedResponse(Request $request, $response)
-    {
-        $message = $response === \Illuminate\Support\Facades\Password::INVALID_USER ? trans(\Illuminate\Support\Facades\Password::INVALID_TOKEN) : trans($response);
-
-        return redirect()->back()
-            ->withInput($request->only('username'))
-            ->withErrors(['username' => $message]);
-    }
-
-
 }

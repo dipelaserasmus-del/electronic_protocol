@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-12-02 18:23 (HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-12-03 16:29 (Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -50,6 +50,18 @@ Roles: **Διαχειριστής** (administrator), **Αναθέτων** (assig
   banner above the sign-in form on the first page. Off: neither; the first page shows the application's name and
   the institution instead of the banner. The pictures themselves: [BRANDING.md](BRANDING.md).
 - **Who:** everyone, from the next page on.
+
+## Ασφάλεια σύνδεσης
+
+### Έλεγχος δύο βημάτων (κωδικός από εφαρμογή στο κινητό) — `twoFactor`
+- **Values:** on / off. Never stored = **off** (S06, owner 2026-12-03).
+- **Does:** on: `TwoFactorGate` asks, after the password, for a 6-digit code from an authenticator app (TOTP) of
+  every user who has set one up or for whom an administrator ticked *Έλεγχος δύο βημάτων υποχρεωτικός* on *Χρήστες*
+  (`users.two_factor_required`); the user menu gets *Έλεγχος δύο βημάτων…* (set up / turn off). Off: nobody is asked,
+  the menu item and `/account/two-factor` are gone (404); the keys users set up and the per-user switches are kept.
+- **Limits:** a computer can be remembered for 5 days (`TwoFactor::TRUST_DAYS`); wrong codes wait as wrong passwords
+  do; the keys are encrypted with `APP_KEY` (a new key: `users:reset-2fa --all`).
+- Details: [USERS-AND-ACCESS.md](USERS-AND-ACCESS.md) («How a request is guarded»).
 
 ## Πρωτόκολλο → Αρίθμηση και έλεγχοι
 

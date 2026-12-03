@@ -24,6 +24,13 @@ final class AuditPresenter
         'login_failed' => 'Αποτυχημένη σύνδεση',
         'login_locked' => 'Αναμονή σύνδεσης (πολλές αποτυχίες)',   // Z17a
         'password_reset' => 'Νέος κωδικός (ανάκτηση)',   // Z17a
+        'password_reset_requested' => 'Αίτηση συνδέσμου νέου κωδικού',   // Z17e
+        'password_reset_failed' => 'Αποτυχία νέου κωδικού',   // Z17e
+        'two_factor_failed' => 'Λάθος κωδικός δύο βημάτων',   // S06
+        'two_factor_locked' => 'Αναμονή κωδικού δύο βημάτων (πολλές αποτυχίες)',
+        'two_factor_enabled' => 'Ενεργοποίηση ελέγχου δύο βημάτων',
+        'two_factor_disabled' => 'Απενεργοποίηση ελέγχου δύο βημάτων',
+        'two_factor_reset' => 'Επαναφορά ελέγχου δύο βημάτων (Διαχειριστής)',
         'downloaded' => 'Λήψη αρχείου',
         'email_registered' => 'Καταχώριση e-mail',
         'folders_merged' => 'Συγχώνευση φακέλων',
@@ -33,7 +40,8 @@ final class AuditPresenter
     /** Bootstrap colour of each action's badge */
     public const COLOURS = [
         'created' => 'success', 'updated' => 'primary', 'trashed' => 'warning', 'restored' => 'info', 'purged' => 'danger',
-        'deleted' => 'danger', 'login' => 'secondary', 'logout' => 'secondary', 'login_failed' => 'danger', 'login_locked' => 'danger', 'password_reset' => 'warning',
+        'deleted' => 'danger', 'login' => 'secondary', 'logout' => 'secondary', 'login_failed' => 'danger', 'login_locked' => 'danger', 'password_reset' => 'warning', 'password_reset_requested' => 'secondary', 'password_reset_failed' => 'danger',
+        'two_factor_failed' => 'danger', 'two_factor_locked' => 'danger', 'two_factor_enabled' => 'success', 'two_factor_disabled' => 'warning', 'two_factor_reset' => 'warning',   // S06
         'downloaded' => 'light', 'email_registered' => 'success', 'folders_merged' => 'primary', 'folders_learned' => 'info',
     ];
 
@@ -63,7 +71,7 @@ final class AuditPresenter
 
     /** Labels that depend on what the entry is about (a user's «name» is not an attachment's) */
     private const TYPE_FIELDS = [
-        'user' => ['name' => 'Ονοματεπώνυμο', 'email' => 'E-mail'],
+        'user' => ['name' => 'Ονοματεπώνυμο', 'email' => 'E-mail', 'two_factor_required' => 'Έλεγχος δύο βημάτων υποχρεωτικός'],   // S06
         'attachment' => ['name' => 'Όνομα αρχείου'],
         'folder' => ['fakelos' => 'Κωδικός φακέλου', 'keep' => 'Διατήρηση (έτη)'],
         'folder_assignment' => ['type' => 'Είδος (d: διεκπεραίωση, e: ενημέρωση)'],
@@ -100,7 +108,7 @@ final class AuditPresenter
         if ($e->action === 'folders_merged') {
             $what = ($c['from'] ?? '?').' → '.($c['into'] ?? '?');
         }
-        if (in_array($e->action, ['login_failed', 'login_locked'], true) && $e->entity_id === null) {
+        if (in_array($e->action, ['login_failed', 'login_locked', 'password_reset_requested', 'password_reset_failed'], true) && $e->entity_id === null) {
             $what = $c['typed'] ?? '';
         }
 
@@ -157,7 +165,7 @@ final class AuditPresenter
 
         return match ($field) {
             'user_id', 'deleted_by' => self::userName((int) $v) ?? '#'.$v,
-            'active', 'stamp_opaque', 'stamp_in_file' => (bool) $v,   // stored as 1 / 0: ναι / όχι
+            'active', 'stamp_opaque', 'stamp_in_file', 'two_factor_required' => (bool) $v,   // stored as 1 / 0: ναι / όχι
             'role_id' => self::lookup('roles', fn () => \App\Models\Role::pluck('role', 'id')->all())[(int) $v] ?? '#'.$v,
             default => $v,
         };
