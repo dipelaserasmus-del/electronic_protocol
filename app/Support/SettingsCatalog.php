@@ -8,7 +8,8 @@ use App\Models\Config;
  * R6c: every setting of "Ρυθμίσεις" in one place: its group, label, help, kind and validation. The page
  * (App\Livewire\SettingsPage) is drawn from this list and saves only these keys (the old page saved whatever was posted).
  *
- * Kinds: text, int, bool (stored "1" / "0"), select (options value => label), color, url.
+ * Kinds: text, int, bool (stored "1" / "0"), select (options value => label), color, url. A13: an int with 'unit' => <key>
+ * has that select beside it (the select's own definition says 'inline': it is not drawn on its own).
  * Settings the rebuilt pages no longer read are not shown (searchField1–3, showUserInfo,
  * allowListValuesMatchingInput: see the migration 2026_11_19_000002; wideListProtocol was read only by the old
  * layout, removed in Z01b). R6d (owner, 2026-11-19) also hides updatesAutoCheck (nothing checks for updates since B07),
@@ -49,7 +50,7 @@ final class SettingsCatalog
             'numbering' => ['title' => 'Αρίθμηση και έλεγχοι', 'icon' => 'hash',
                 'boxes' => ['numbering' => ['title' => 'Αρχή αρίθμησης και κενοί αριθμοί',
                     'help' => 'Οι δύο ρυθμίσεις ισχύουν μαζί: ο έλεγχος κενών ξεκινά από τον μεγαλύτερο από τους δύο αριθμούς, '
-                        .'τον «Αριθμό για ξεκίνημα» (μόνο για το τρέχον έτος) και τον πρώτο αριθμό των τελευταίων μηνών, '
+                        .'τον «Αριθμό για ξεκίνημα» (μόνο για το τρέχον έτος) και τον πρώτο αριθμό του διαστήματος των ελέγχων, '
                         .'και φτάνει μέχρι τον τελευταίο αριθμό του έτους.']],
                 'settings' => [
                 'yearInUse' => ['label' => 'Ενεργό έτος πρωτοκόλλησης', 'kind' => 'int', 'rules' => ['nullable', 'integer', 'digits:4'],
@@ -64,14 +65,24 @@ final class SettingsCatalog
                         .'(κενό ή 0 σημαίνει πως η αρίθμηση ξεκινάει από το 1).',
                     'more' => 'Δύο χρήσεις. 1) Όταν δεν υπάρχει κανένα πρωτόκολλο σε κανένα έτος, το πρώτο παίρνει αυτόν τον αριθμό (ένα νέο έτος ξεκινά πάντα από το 1). 2) Στο τρέχον έτος, '
                         .'αριθμοί πριν από αυτόν δεν αναφέρονται ως κενοί (αφορά τον μηχανισμό ελέγχου ασυνεχειών), π.χ. όταν η αρίθμηση της '
-                        .'χρονιάς συνεχίζει από άλλο βιβλίο. Παράδειγμα: με 1500, και πρώτο αριθμό των τελευταίων μηνών το 1200, ελέγχονται '
+                        .'χρονιάς συνεχίζει από άλλο βιβλίο. Παράδειγμα: με 1500, και πρώτο αριθμό του διαστήματος των ελέγχων το 1200, ελέγχονται '
                         .'οι αριθμοί από το 1500. Με 800, ελέγχονται από το 1200: εδώ δεν αλλάζει τίποτα. Τα προηγούμενα έτη δεν επηρεάζονται.'],
-                'gapCheckMonths' => ['label' => 'Έλεγχος κενών αριθμών και ασυνεχειών για τους τελευταίους Ν μήνες', 'kind' => 'int', 'rules' => ['nullable', 'integer', 'min:1', 'max:24'], 'box' => 'numbering',
-                    'help' => 'Ο μηχανισμός ελέγχου ασυνεχειών περιορίζει τους ελέγχους του στους τελευταίους Ν μήνες (κενό = 6 μήνες).',
-                    'more' => 'Ο έλεγχος ξεκινά από τον πρώτο αριθμό με ημερομηνία μέσα σε αυτούς τους μήνες (ή από τον «Αριθμό για '
+                // A13 (owner, 2026-12-03): the period of every check (the list's «Έλεγχοι» line and the page's default range too,
+                // were 30 days), in days, weeks or months; the number keeps its old key (the way back reads it as months)
+                'gapCheckMonths' => ['label' => 'Έλεγχος κενών αριθμών και ασυνεχειών για το τελευταίο διάστημα', 'kind' => 'int', 'unit' => 'gapCheckUnit',
+                    'rules' => ['nullable', 'integer', 'min:1', 'max:'.\App\Services\Integrity\CheckPeriod::MAX['days']], 'box' => 'numbering',
+                    'help' => 'Πόσο πίσω κοιτούν οι έλεγχοι: οι κενοί αριθμοί και τα «ευρήματα» της λίστας, και η σελίδα «Έλεγχοι» '
+                        .'όταν ανοίγει (κενό = 6 μήνες).',
+                    'more' => 'Ένας αριθμός και η μονάδα του: ημέρες, εβδομάδες ή μήνες (έως 730 ημέρες, 104 εβδομάδες ή 24 μήνες). '
+                        .'Το διάστημα τελειώνει σήμερα. Ο έλεγχος κενών ξεκινά από τον πρώτο αριθμό με ημερομηνία μέσα σε αυτό το διάστημα (ή από τον «Αριθμό για '
                         .'ξεκίνημα», αν είναι μεγαλύτερος) και φτάνει στον τελευταίο αριθμό του έτους. Αν το διάστημα πιάνει και την '
-                        .'προηγούμενη χρονιά, ελέγχεται κι εκείνη. Τα αποτελέσματα των ελέγχων εμφανίζονται στην οθόνη για χρήστες με ρόλο '
-                        .'Διαχειριστή, Αναθέτοντα και Συγγραφέα, ως πράσινες γραμμές «ΚΕΝΟ» στη λίστα.'],
+                        .'προηγούμενη χρονιά, ελέγχεται κι εκείνη. Οι κενοί αριθμοί εμφανίζονται στη λίστα για χρήστες με ρόλο '
+                        .'Διαχειριστή και Αναθέτοντα, ως πράσινες γραμμές «ΚΕΝΟ». Οι υπόλοιποι έλεγχοι (ημερομηνίες εκτός σειράς, διπλότυπα, '
+                        .'χωρίς συνημμένο κ.λπ.) μετρούν τα ευρήματα του ίδιου διαστήματος στη γραμμή «Έλεγχοι» πάνω από τη λίστα, και η σελίδα '
+                        .'«Έλεγχοι» ανοίγει με αυτό το διάστημα (εκεί μπορείτε να διαλέξετε και άλλο).'],
+                'gapCheckUnit' => ['label' => 'Μονάδα του διαστήματος των ελέγχων', 'kind' => 'select', 'inline' => true, 'default' => 'months', 'box' => 'numbering',
+                    'options' => array_map(fn (array $u) => $u[0], \App\Services\Integrity\CheckPeriod::UNITS),
+                    'rules' => ['required', 'in:'.implode(',', array_keys(\App\Services\Integrity\CheckPeriod::UNITS))]],
             ]],
             'display' => ['title' => 'Λίστες και αναζήτηση', 'icon' => 'layout-text-window', 'settings' => [
                 'minutesRefreshInterval' => ['label' => 'Αυτόματη ανανέωση της λίστας πρωτοκόλλων ανά Ν λεπτά', 'kind' => 'int', 'rules' => ['required', 'numeric', 'min:0', 'max:1440'],
@@ -269,7 +280,7 @@ final class SettingsCatalog
         'branding' => [null, 'Λογότυπο και banner', 'image', 'Οι δικές σας εικόνες: το λογότυπο πάνω αριστερά σε κάθε σελίδα και το banner της πρώτης σελίδας.',
             []],
         'numbering' => ['Πρωτόκολλο', 'Αρίθμηση και έλεγχοι', 'hash', 'Το έτος των νέων πρωτοκόλλων, από ποιον αριθμό ξεκινά και πόσο πίσω ελέγχονται οι κενοί αριθμοί.',
-            ['yearInUse', 'firstProtocolNum', 'gapCheckMonths']],
+            ['yearInUse', 'firstProtocolNum', 'gapCheckMonths', 'gapCheckUnit']],
         'display' => ['Πρωτόκολλο', 'Λίστες και αναζήτηση', 'layout-text-window', 'Πόσες γραμμές δείχνουν η λίστα και η αναζήτηση, και κάθε πότε ανανεώνεται η λίστα.',
             ['minutesRefreshInterval', 'showRowsInPage', 'maxRowsInFindPage']],
         'registration' => ['Πρωτόκολλο', 'Καταχώριση', 'journal-check', 'Τι ελέγχεται και τι επιτρέπεται όταν αποθηκεύεται ένα πρωτόκολλο, και τι προτείνεται στα πεδία.',

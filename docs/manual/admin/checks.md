@@ -25,10 +25,11 @@ protocol and correct it, or you leave it as it is if it is right.
 
 ## Choose the period
 
-1. The page opens with the last 30 days.
+1. The page opens with the period set in *Ρυθμίσεις → Αρίθμηση και έλεγχοι* (*Έλεγχος κενών αριθμών και ασυνεχειών
+   για το τελευταίο διάστημα*; 6 months unless you change it).
 2. Change *Ημ/νία από* and *Ημ/νία έως* if you want another period, and click *Έλεγχος*. The period can be at most
    three years.
-3. Or click *10 ημέρες*, *30 ημέρες* or *Φέτος*: they set the period and run the checks at once (no *Έλεγχος*
+3. Or click *10 ημέρες*, the button of that period (for example *6 μήνες*) or *Φέτος*: they set the period and run the checks at once (no *Έλεγχος*
    needed). *Έλεγχος σε εξέλιξη…* shows while they run.
 
 A yellow note says how many findings there are. Each check has its own box, closed when the page opens, with its
@@ -79,10 +80,13 @@ Protocols without a folder (not the «ΕΛΕΥΘΕΡΟ» placeholder), waiting f
 
 The *Λίστα* shows one yellow band:
 
-- with missing numbers: *Κενά στην αρίθμηση* (for the months set in *Έλεγχος κενών αριθμών και ασυνεχειών για τους
-  τελευταίους Ν μήνες*), and on its right how many findings the other checks have in the last 30 days, with the link
+- with missing numbers: *Κενά στην αρίθμηση*, and on its right how many findings the other checks have, with the link
   *Έλεγχοι*;
 - without missing numbers: *Έλεγχοι:* with the number of findings and the link *Προβολή*, only when there are findings.
+
+Both look at the period of *Έλεγχος κενών αριθμών και ασυνεχειών για το τελευταίο διάστημα* in *Ρυθμίσεις →
+Αρίθμηση και έλεγχοι*: a number of days, weeks or months (6 months unless you change it). The band says it, for
+example *3 ευρήματα τους τελευταίους 6 μήνες*.
 
 Missing numbers also appear in the list as green «ΚΕΝΟ» rows, when the list shows *Όλα*, sorted by number.
 

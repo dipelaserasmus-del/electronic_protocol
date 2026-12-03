@@ -24,6 +24,14 @@ use Livewire\Livewire;
 /** A01: the integrity-check engine, the «Έλεγχοι» page and the list's line. */
 class IntegrityChecksTest extends FeatureTestCase
 {
+    /** These tests were written for the fixed 30 days; since A13 that is the setting (CheckPeriodTest: the default, the units) */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->setting('gapCheckMonths', 30);
+        $this->setting('gapCheckUnit', 'days');
+    }
+
     private function book(int $year, array $numbers, string $mmdd): void
     {
         foreach ($numbers as $n) {

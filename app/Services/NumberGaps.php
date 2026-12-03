@@ -10,15 +10,14 @@ use Carbon\Carbon;
  * A02: finds protocol numbers that are missing (e.g. 999 and 1001 exist, 1000 does not).
  *
  * Scope (settings, page "Ρυθμίσεις"):
- *  - gapCheckMonths      look only at protocols dated in the last N months (default 6)
+ *  - gapCheckMonths      look only at protocols dated in the last N months (default 6); A13: N days, weeks or months
+ *                        (gapCheckUnit), the same period as the other checks: App\Services\Integrity\CheckPeriod
  *  - firstProtocolNum    "Αρ.Πρωτοκόλλου για ξεκίνημα": numbers below it in the current year are not checked
  *                        (R2c, owner 2026-11-17; was the separate setting gapCheckFromNumber)
  * Numbering restarts every year, so each year in the window is checked separately.
  */
 class NumberGaps
 {
-    public const DEFAULT_MONTHS = 6;
-
     /**
      * Z17c (second security review): a run of missing numbers longer than this is a mistyped number (99999999 instead
      * of 99), not lost protocols: it is not listed. Listing it took every number before it (range(): gigabytes, the
@@ -52,9 +51,8 @@ class NumberGaps
     public function find(?Carbon $today = null): array
     {
         $today ??= Carbon::now();
-        $months = (int) (Config::getConfigValueOf('gapCheckMonths') ?: self::DEFAULT_MONTHS);
         $from = (int) Config::getConfigValueOf('firstProtocolNum');
-        $windowStart = (int) $today->copy()->subMonthsNoOverflow($months)->format('Ymd');
+        $windowStart = (int) \App\Services\Integrity\CheckPeriod::current()->start($today)->format('Ymd');   // A13
 
         $result = [];
         for ($year = (int) substr((string) $windowStart, 0, 4); $year <= $today->year; $year++) {

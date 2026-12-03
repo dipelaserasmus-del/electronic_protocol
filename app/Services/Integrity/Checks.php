@@ -10,8 +10,9 @@ use Illuminate\Support\Facades\Gate;
 
 /**
  * A01: the integrity checks of the protocol book («Έλεγχοι», /checks). Each rule is a class in RULES; the page runs
- * them all over a date range (the last DEFAULT_DAYS days unless the user picks another), the list's head shows how
- * many findings the last DEFAULT_DAYS days have (rules with inList()).
+ * them all over a date range (the checks' period unless the user picks another), the list's head shows how many
+ * findings that period has (rules with inList()). A13 (owner, 2026-12-03): the period is the setting of the missing
+ * numbers' check (CheckPeriod: N days, weeks or months; was a fixed 30 days).
  *
  * Who: administrators, assigners and writers (the users who register protocols).
  * A finding about one protocol is shown only to users who may see that protocol (with «Περιορισμός λίστας» a
@@ -22,8 +23,6 @@ use Illuminate\Support\Facades\Gate;
  */
 final class Checks
 {
-    public const DEFAULT_DAYS = 30;
-
     /** Longest range the page checks at once (some rules read every protocol of the range) */
     public const MAX_DAYS = 3 * 366;
 
@@ -69,12 +68,12 @@ final class Checks
         return array_map(fn (string $class) => app($class), $this->classes);
     }
 
-    /** [from, to] of the default range: the last DEFAULT_DAYS days (or $days), today included */
-    public static function defaultRange(?CarbonImmutable $today = null, int $days = self::DEFAULT_DAYS): array
+    /** [from, to] of the default range: the checks' period (A13, CheckPeriod), or the last $days days; today included */
+    public static function defaultRange(?CarbonImmutable $today = null, ?int $days = null): array
     {
         $today ??= CarbonImmutable::today();
 
-        return [$today->subDays($days - 1), $today];
+        return $days === null ? CheckPeriod::current()->range($today) : [$today->subDays($days - 1), $today];
     }
 
     /**
@@ -119,7 +118,7 @@ final class Checks
         return $rows;
     }
 
-    /** How many findings of the inList() rules the last DEFAULT_DAYS days have (the list's «Έλεγχοι» line) */
+    /** How many findings of the inList() rules the checks' period has (the list's «Έλεγχοι» line) */
     public function listCount(User $user, ?CarbonImmutable $today = null): int
     {
         [$from, $to] = self::defaultRange($today);

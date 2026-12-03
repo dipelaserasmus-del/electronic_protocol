@@ -35,22 +35,22 @@
             <small class="text-body-secondary">
                 {{-- R2w (owner, 2026-11-28): no «Φαίνονται στη λίστα σε πράσινες γραμμές «ΚΕΝΟ»» (the rows say it) --}}
                 @unless ($gapRows) Επιλέξτε «Όλα», ταξινόμηση κατά αριθμό, για να τα δείτε στη λίστα. @endunless
-                (έλεγχος {{ $gapFrom > 1 ? 'από τον αριθμό '.$gapFrom.', ' : '' }}τελευταίων {{ $gapMonths }} μηνών)
+                (έλεγχος {{ $gapFrom > 1 ? 'από τον αριθμό '.$gapFrom.', ' : '' }}για {{ $checkPeriod->phrase() }})
             </small>
             {{-- R2w (owner, 2026-11-28): one band: the other checks' count, small, left of the link (was a second band) --}}
             <span class="ms-auto d-flex align-items-baseline gap-2">
                 @if ($checksCount > 0)
-                    <small class="text-body-secondary" id="checks-count">{{ $checksCount }} {{ $checksCount === 1 ? 'εύρημα' : 'ευρήματα' }} τις τελευταίες {{ \App\Services\Integrity\Checks::DEFAULT_DAYS }} ημέρες</small>
+                    <small class="text-body-secondary" id="checks-count">{{ $checksCount }} {{ $checksCount === 1 ? 'εύρημα' : 'ευρήματα' }} {{ $checkPeriod->phrase() }}</small>
                 @endif
                 <a href="{{ url('/checks') }}" class="alert-link small">Έλεγχοι</a>
             </span>
         </div>
     @endif
-    {{-- A01: the other checks of the last 30 days, one line with a link to the page; R2w: only when there is no gaps band --}}
+    {{-- A01: the other checks of the checks' period (A13), one line with a link to the page; R2w: only when there is no gaps band --}}
     @if ($checksCount > 0 && empty($numberGaps))
         <div class="alert alert-warning py-2 d-flex flex-wrap align-items-center gap-2" id="checks-notice" role="alert">
             <strong>Έλεγχοι:</strong>
-            <span>{{ $checksCount }} {{ $checksCount === 1 ? 'εύρημα' : 'ευρήματα' }} τις τελευταίες {{ \App\Services\Integrity\Checks::DEFAULT_DAYS }} ημέρες.</span>
+            <span>{{ $checksCount }} {{ $checksCount === 1 ? 'εύρημα' : 'ευρήματα' }} {{ $checkPeriod->phrase() }}.</span>
             <a href="{{ url('/checks') }}" class="alert-link">Προβολή</a>
         </div>
     @endif

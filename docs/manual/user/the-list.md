@@ -67,7 +67,8 @@ A yellow band may appear above the filters:
 
 - *Κενά στην αρίθμηση*: protocol numbers are missing (for example 87 and 89 exist, 88 does not). The band lists them.
   Administrators and assigners see it; writers do not (they see only *Έλεγχοι: N ευρήματα*).
-- At its right, in small type, how many findings the protocol checks have in the last 30 days, and the link
+- At its right, in small type, how many findings the protocol checks have in their period (for example *τους
+  τελευταίους 6 μήνες*), and the link
   *Έλεγχοι*. Without missing numbers, the band reads *Έλεγχοι: N ευρήματα* with the link *Προβολή*.
 
 See [Protocol checks](checks.md).

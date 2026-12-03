@@ -1,6 +1,6 @@
 # Λίστα πρωτοκόλλων και αναζήτηση (protocol list and search)
 
-Last update: 2026-12-03 13:16 (A11: the gaps band and «ΚΕΝΟ» rows not for writers; R3n: the advanced search page titled «Σύνθετη αναζήτηση πρωτοκόλλων», no Λίστα / Νέο pills; Z17c: at most 500 characters and 12 words a search; folder codes read once a request; K01)
+Last update: 2026-12-03 14:14 (A13: the checks' period, `gapCheckUnit`; A11: the gaps band and «ΚΕΝΟ» rows not for writers; R3n: the advanced search page titled «Σύνθετη αναζήτηση πρωτοκόλλων», no Λίστα / Νέο pills; Z17c: at most 500 characters and 12 words a search; folder codes read once a request; K01)
 
 The **protocol list** (`/home/list`, the landing page) shows the protocol book a page at a time, newest first, with
 filters (all / mine / registered by / to handle / to inform / handled), a user selector for administrators and
@@ -44,7 +44,7 @@ they registered or that are assigned to them.
 | Text → criteria → query | `app/Services/Search/QueryParser.php`, `SearchCriteria.php`, `ProtocolSearch.php` |
 | Marking matches (escaped) | `app/Support/Highlight.php` (`html()`) |
 | Values offered while typing in the form and the inbox (not the search) | `app/Support/Suggestions.php` (`for()`, `keywords()`, `spellings()`, `folders()`), `app/Support/KeywordSuggestions.php` (`for()`) |
-| Settings | `showRowsInPage`, `maxRowsInFindPage`, `minutesRefreshInterval`, `gapCheckMonths`, `firstProtocolNum`, `yearInUse`, `limitProtocolAccessList` (`App\Support\SettingsCatalog`) |
+| Settings | `showRowsInPage`, `maxRowsInFindPage`, `minutesRefreshInterval`, `gapCheckMonths` + `gapCheckUnit` (A13), `firstProtocolNum`, `yearInUse`, `limitProtocolAccessList` (`App\Support\SettingsCatalog`) |
 
 ### How it works
 
@@ -154,8 +154,8 @@ latest `rowsToSearchGiaSimplirosi` protocols, `rowsToShowGiaSimplirosi` values e
 
 ### Before changing it
 - **Performance:** `ProtocolList::render()` runs on every load, click and auto-refresh poll for every open list.
-  It runs `NumberGaps::find()` (all numbers of each year in the `gapCheckMonths` window), `DateOrder::flags()` (all
-  dates of each numbering year on the page), `Checks::listCount()` (30 days of rules) and `userGroups()`. Anything
+  It runs `NumberGaps::find()` (all numbers of each year in the checks' period, `CheckPeriod`, A13), `DateOrder::flags()` (all
+  dates of each numbering year on the page), `Checks::listCount()` (the checks' period of rules, 6 months by default since A13) and `userGroups()`. Anything
   added there multiplies by users × polls; measure on a book-sized dataset and keep it per year or per range.
 - **The sort whitelist:** `orderBy($this->field)` is safe only because `normalise()` limits `field` to `SORTS` (and
   `sort` to asc/desc). A new sortable column goes in `SORTS` and gets a header in the view; never sort by a raw value.

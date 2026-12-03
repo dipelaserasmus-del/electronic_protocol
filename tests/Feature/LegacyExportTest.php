@@ -46,6 +46,7 @@ class LegacyExportTest extends TestCase
             DB::table('legacy_invalid_dates')->delete();
         }
         DB::table('configs')->where('key', 'timeZone')->delete();
+        DB::table('configs')->whereIn('key', ['gapCheckMonths', 'gapCheckUnit'])->delete();   // A13: the next tests' period
         DB::table('configs')->whereIn('key', ['searchField1', 'searchField2', 'searchField3', 'showUserInfo', 'allowListValuesMatchingInput'])->delete();
         @unlink($this->file);
         parent::tearDown();
@@ -83,6 +84,8 @@ class LegacyExportTest extends TestCase
             'savedPath' => 'trash/Φ.2/P02-of-a-trashed-protocol.pdf', 'deleted_at' => now()]);
         DB::table('configs')->updateOrInsert(['key' => 'timeZone'], ['value' => 'Δεν χρησιμοποιείται πια: ορίζεται στο .env ως APP_TIMEZONE (δείτε το .env.example). Παλιά τιμή: Europe/Nicosia']);
         DB::table('configs')->updateOrInsert(['key' => 'putStamp'], ['value' => '1']);
+        DB::table('configs')->updateOrInsert(['key' => 'gapCheckMonths'], ['value' => '10']);   // A13: 10 weeks
+        DB::table('configs')->updateOrInsert(['key' => 'gapCheckUnit'], ['value' => 'weeks']);
         DB::table('audit_log')->insert(['action' => 'p02-test', 'protocol_id' => $a]);
 
         $this->artisan('legacy:export', ['file' => $this->file])->assertSuccessful();
@@ -116,6 +119,7 @@ class LegacyExportTest extends TestCase
         $this->assertSame('Europe/Nicosia', DB::table('configs')->where('key', 'timeZone')->value('value'));
         $this->assertSame('thema', DB::table('configs')->where('key', 'searchField1')->value('value'), 'removed setting back');
         $this->assertSame('0', DB::table('configs')->where('key', 'putStamp')->value('value'));
+        $this->assertSame('3', DB::table('configs')->where('key', 'gapCheckMonths')->value('value'), 'A13: 10 weeks read as months by the old version: 3');
 
         // ---- the old version works: a change of assignment, a new protocol, both in its own form ----
         DB::table('protocols')->where('id', $a)->update(['diekperaiosi' => 'd'.$u1]);

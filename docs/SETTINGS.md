@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-12-02 18:23 (HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-12-03 14:14 (A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -82,12 +82,17 @@ and the first number of the last *N* months, and runs to the year's last number.
   not checked at all.
 - The list's gap notice says «έλεγχος από τον αριθμό X» when X > 1.
 
-### Έλεγχος κενών αριθμών και ασυνεχειών για τους τελευταίους Ν μήνες — `gapCheckMonths`
-- **Values:** empty or 1–24; empty = 6.
-- **Does:** each year touched by the last *N* months is checked separately (a year with fewer than two protocols is
+### Έλεγχος κενών αριθμών και ασυνεχειών για το τελευταίο διάστημα — `gapCheckMonths` + `gapCheckUnit`
+- **Values:** a number and, beside it, its unit (`gapCheckUnit`: ημέρες / εβδομάδες / μήνες, stored `days` / `weeks` /
+  `months`); at most 730 days, 104 weeks or 24 months. Empty number = 6; no unit saved = months (what the setting
+  meant before A13, owner 2026-12-03). The number keeps the old key, which the old version reads as months: the way
+  back (`legacy:export`) writes a period in days or weeks as whole months, rounded up.
+- **Does (A13):** the period of every check, ending today: the missing numbers below, the list's *Έλεγχοι: N ευρήματα
+  …* line (was always 30 days) and the period *Έλεγχοι* opens with (and its quick button, e.g. *6 μήνες*).
+- **Missing numbers:** each year touched by the period is checked separately (a year with fewer than two protocols is
   skipped), from the first number dated inside the window (or *Αριθμός για ξεκίνημα*, if larger) to the year's highest
   number. Missing numbers appear on the *Λίστα* as a yellow «Κενά στην αρίθμηση» notice and as green «ΚΕΝΟ» rows.
-- **Who:** administrators, assigners and writers; not readers.
+- **Who:** administrators and assigners see the missing numbers (writers not, A11); the *Έλεγχοι* line also writers.
 - **Limits:** the green rows show only with the «Όλα» view, sorted by number; otherwise the notice asks for «Όλα».
   Recomputed on every refresh of the list.
 
