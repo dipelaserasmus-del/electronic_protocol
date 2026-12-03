@@ -208,3 +208,13 @@ test('review of R2k: search results show every file and assignee (only the list 
   await expect(row.locator('.assignee-more')).toBeHidden();
   await expect(row).toContainText('R2k-εύρεση-3.pdf', { useInnerText: true });
 });
+
+test('the title row: «Σύνθετη αναζήτηση πρωτοκόλλων», no «Λίστα» / «Νέο» pills, ⚙ kept (R3n)', async ({ page }) => {
+  await login(page, 'admin');
+  await page.goto('/find');
+  const row = page.locator('.search-page > div').first();
+  await expect(row.locator('h1')).toHaveText('Σύνθετη αναζήτηση πρωτοκόλλων');
+  await expect(row.locator('.pill-actions, a:has-text("Λίστα"), a:has-text("Νέο")')).toHaveCount(0);
+  await expect(row.locator('#page-prefs')).toBeVisible();
+  await evidence(page, 'find-title-row', { clip: { x: 0, y: 0, width: 1440, height: 420 } });
+});
