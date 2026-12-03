@@ -43,14 +43,19 @@ final class AuditAuthEvents
      */
     public function lockout(Lockout $event): void
     {
-        $typed = mb_substr(trim((string) $event->request->input('username')), 0, 100);
+        // (Z17e review: the whole name finds the account and counts the period; only what the history shows is cut)
+        $typed = trim((string) $event->request->input('username'));
         $ip = (string) $event->request->ip();
-        $minutes = max(1, (int) config('auth.login_limits.minutes', 15));
-        if (! Cache::add('audit-lockout|'.sha1(mb_strtolower($typed).'|'.$ip), 1, $minutes * 60)) {
+        if (! self::once('lockout', $typed, $ip)) {
             return;
         }
-        $user = $typed === '' ? null : User::where('username', $typed)->first();
-        AuditLog::record('login_locked', 'user', $user?->id, context: ['typed' => $typed], asSignedIn: false);
+        AuditLog::record('login_locked', 'user', self::account($typed)?->id, context: ['typed' => mb_substr($typed, 0, 100)], asSignedIn: false);
+    }
+
+    /** Z17e review: the account a typed user name is (none for an empty name or one longer than any user name can be) */
+    public static function account(string $typed): ?User
+    {
+        return $typed === '' || mb_strlen($typed) > 255 ? null : User::where('username', $typed)->first();
     }
 
     /** Z17a: a password changed through «Ξέχασα τον κωδικό» (the user's other sessions are ended: ResetPasswordController) */
@@ -58,5 +63,16 @@ final class AuditAuthEvents
     {
         $user = $event->user instanceof User ? $event->user : null;
         AuditLog::record('password_reset', 'user', $user?->id, user: $user, asSignedIn: false);
+    }
+
+    /**
+     * Z17e: true the first time in a counting period (auth.login_limits.minutes) for this kind, typed name and
+     * address: an entry that a script could repeat is written once per period, not once per try.
+     */
+    public static function once(string $kind, string $typed, string $ip): bool
+    {
+        $minutes = max(1, (int) config('auth.login_limits.minutes', 15));
+
+        return Cache::add("audit-{$kind}|".sha1(mb_strtolower($typed).'|'.$ip), 1, $minutes * 60);
     }
 }

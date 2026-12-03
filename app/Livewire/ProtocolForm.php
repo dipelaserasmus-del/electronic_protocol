@@ -291,6 +291,14 @@ class ProtocolForm extends Component
             return;
         }
         $this->receiptEmail = '';
+        // R1x (owner, 2026-12-03): the note the writer stored in Παρατηρήσεις shows in the field at once, appended to
+        // what the field holds (text typed and not yet saved stays); before, the field kept its old text and a later
+        // save wrote it back over the note
+        if ($note = $result->messages[0] ?? null) {
+            $current = $this->form['paratiriseis'];
+            $this->form['paratiriseis'] = ($current !== '' ? $current . ', ' : '') . $note;
+            $this->dispatch('saved-note', field: 'paratiriseis', note: $note);   // already saved: not an unsaved change
+        }
         $this->dispatch('toast', message: 'Στάλθηκε η απόδειξη: ' . ($result->messages[0] ?? ''), type: 'success');
     }
 
@@ -337,9 +345,24 @@ class ProtocolForm extends Component
         }
     }
 
-    public function updatedPicked(): void
+    /**
+     * Z17e review: the browser sends a selection in several requests (batches of at most the per-file limit); the
+     * refusals of all of them are shown together, so they are cleared once, here, when a selection starts.
+     */
+    #[\Livewire\Attributes\Locked]
+    public bool $pickedBatches = false;
+
+    public function newSelection(): void
     {
         $this->resetErrorBag('picked');
+        $this->pickedBatches = true;
+    }
+
+    public function updatedPicked(): void
+    {
+        if (! $this->pickedBatches) {
+            $this->resetErrorBag('picked');
+        }
         $refused = [];
         $picked = (array) $this->picked;
         foreach ($picked as $file) {
