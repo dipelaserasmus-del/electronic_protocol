@@ -90,6 +90,31 @@ After a change: `docker compose restart app`.
 - Give the application's administrator role only to people who need it. Set users that leave as not *Ενεργός* in
   *Διαχείριση → Χρήστες*.
 
+### Reaching it from outside the office (only if the owner decides so)
+
+The application is built for the office network. If staff must sign in from home (Z17d):
+
+1. **Best: a VPN**, not an open port. The office router's VPN, or a VPN program on the server PC (for example
+   WireGuard or Tailscale), lets the staff's computers join the office network; the application stays unreachable
+   for everyone else, and nothing below is needed.
+2. **Otherwise, HTTPS first, never plain HTTP over the internet.** Over HTTP every password and every page travels
+   readable. Put a reverse proxy with a certificate in front of `nginx` (see *HTTPS* above; Caddy for Windows gets a
+   free certificate by itself for a domain name that points to the office), and forward from the router **only port
+   443, to the proxy**. Then `APP_URL=https://…`, `TRUSTED_PROXIES` = the proxy's address (not `*`), and the firewall
+   rule for `APP_PORT` stays *Private* only.
+3. **Check the addresses** (see below): sign in from two computers; *Ιστορικό ενεργειών* must show two different
+   addresses. If every sign-in shows the same one, the counters per computer cannot tell visitors apart: set
+   `LOGIN_MAX_PER_IP=0` until it is fixed (the counter per user name still works).
+4. Strong passwords for everyone (at least 8 characters already; longer for administrators), and look at
+   *Ιστορικό ενεργειών* → *Αποτυχημένη σύνδεση* / *Αναμονή σύνδεσης* now and then.
+
+### The server's own limits
+
+PHP runs 12 workers at a time; a request that takes more than 200 seconds is stopped (nginx waits 180). nginx runs
+only the application's `index.php`, never another `.php` file, never serves hidden files (`.env`, `.git`), and does not
+tell its version; PHP does not either (Z17d). These are part of the image and the shipped nginx configuration: nothing
+to set.
+
 ### HTTPS (optional)
 
 On the office network the application usually runs over plain HTTP. To use HTTPS, put a reverse proxy (a web server
