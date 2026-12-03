@@ -43,6 +43,7 @@ final class UserAccounts
             'email' => trim((string) ($data['email'] ?? '')),
             'role_id' => $data['role_id'] ?? null,
             'active' => (bool) ($data['active'] ?? false),
+            'two_factor_required' => (bool) ($data['two_factor_required'] ?? false),   // S06
             'password' => (string) ($data['password'] ?? ''),
             'password_confirmation' => (string) ($data['password_confirmation'] ?? ''),
         ];
@@ -88,6 +89,7 @@ final class UserAccounts
             $user->email = $data['email'];
             $user->role_id = $roleId;
             $user->active = $data['active'] ? 1 : null;   // the column's meaning since 2016: 1 or NULL
+            $user->two_factor_required = $data['two_factor_required'];   // S06: asked at the next sign-in (set-up first)
             $passwordChanged = $data['password'] !== '';
             if ($passwordChanged) {
                 $user->password = Hash::make($data['password']);
@@ -105,6 +107,17 @@ final class UserAccounts
     }
 
     /** @throws ValidationException (key: delete) */
+    /**
+     * S06 (owner, 2026-12-03): a user who lost or changed the phone: the key is removed, so the next sign-in asks for
+     * a new set-up when 2FA is required, or none when it was the user's own choice; computers remembered for 5 days
+     * stop being remembered (their fingerprint was the old key). In the audit log as «two_factor_reset».
+     */
+    public function resetTwoFactor(User $user, User $actor): void
+    {
+        $user->forceFill(['two_factor_secret' => null, 'two_factor_confirmed_at' => null, 'two_factor_last_step' => null])->saveQuietly();
+        \App\Services\Audit\AuditLog::record('two_factor_reset', 'user', $user->id, context: ['username' => $user->username], user: $actor);
+    }
+
     public function delete(User $user, User $actor): void
     {
         if ($reason = $this->cannotDelete($user, $actor)) {

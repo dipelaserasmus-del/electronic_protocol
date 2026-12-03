@@ -1,6 +1,6 @@
 # Task log and the history of the state
 
-Last update: 2026-12-03 14:17 (S05; R3n step 156 ok; A11; R3n; R4s; R4r; Z17d; Batch 13 summary; Z17c; Z17b; Z17a; M2 milestone; Z16; HD01 step 152 ok; R1w; R3m step 149 ok; R6o step 151 ok; HD01; R6o; R1v; R3m; R6n; R1u; Z15; R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
+Last update: 2026-12-03 14:39 (S06; S05; R3n step 156 ok; A11; R3n; R4s; R4r; Z17d; Batch 13 summary; Z17c; Z17b; Z17a; M2 milestone; Z16; HD01 step 152 ok; R1w; R3m step 149 ok; R6o step 151 ok; HD01; R6o; R1v; R3m; R6n; R1u; Z15; R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
 
 What was done, newest first: the task log (one row per merged PR), then the notes on the state written after each task
 and batch, as they were at the time. For the current state read [HANDOFF.md](HANDOFF.md); for the «why» of a task
@@ -9,6 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-12-03 14:39 | S06 | #PR | 2FA (owner): setting `twoFactor` (off; section «Ασφάλεια σύνδεσης»), `Auth\TwoFactor` (TOTP google2fa, ±1 step, replay by `two_factor_last_step`, 5/min + 20/15 min, 5-day HMAC cookie), `TwoFactorGate` in the web group after EnsureActiveUser (every way in), `TwoFactorController` (challenge / setup / own page), Χρήστες: required per user + reset, `users:reset-2fa [--all]`, key `encrypted` (new APP_KEY → unreadable, never a 500), audit `two_factor_*`; `TwoFactorTest` (26), e2e `two-factor.spec.js` |
 | 2026-12-03 14:17 | S05 | #PR | laravel/ui removed (owner's option 1): `LoginController::login()` on `Auth::attempt()` + `RateLimiter` (same «name\|address» key, `MAX_ATTEMPTS` 5 / `DECAY_MINUTES` 1, Z17a counters, `Lockout`, session regenerate, `password_confirmed_at`, intended or `HOME`), reset / forgot on `Password::broker()`, registration's 3 steps inline; `SignInWithoutLaravelUiTest` (10) |
 | 2026-12-03 13:42 | R3n step 156 | #246 | OWNER-TODO: step 156 ticked (owner: ok) |
 | 2026-12-03 13:16 | A11 | #244 | writers no longer see the gaps: `Checks::seesGaps()` (admin, assigner) gates `NumberGaps::find()` in the list and the gaps rule on `/checks` (`rulesFor()`; the view's table only the `TABLE` keys present); the other findings unchanged for writers (`view`, owner: they see protocols they may not change and ask an administrator) ([A11.md](../reports/A11.md)) |

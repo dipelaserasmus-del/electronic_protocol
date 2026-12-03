@@ -41,6 +41,22 @@
                     <label class="form-check-label" for="f-active">Ενεργός: συνδέεται και εμφανίζεται στις αναθέσεις</label>
                     @error('form.active')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
+                {{-- S06: two-step sign-in per user --}}
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="f-two-factor-required" wire:model="form.two_factor_required">
+                    <label class="form-check-label" for="f-two-factor-required">Έλεγχος δύο βημάτων υποχρεωτικός: κωδικός από εφαρμογή στο κινητό σε κάθε είσοδο</label>
+                    <div class="form-text">
+                        @unless (\App\Services\Auth\TwoFactor::enabled())Ισχύει όταν ανοίξει η ρύθμιση «Έλεγχος δύο βημάτων» (Ρυθμίσεις → Ασφάλεια σύνδεσης). @endunless
+                        Στην επόμενη είσοδο ο χρήστης τον ρυθμίζει με το κινητό του, αν δεν το έχει κάνει ήδη.
+                    </div>
+                </div>
+                @if ($editingUser?->hasTwoFactor())
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2 small" id="two-factor-status">
+                        <span><i class="bi bi-shield-check text-success" aria-hidden="true"></i> Ρυθμισμένος από {{ $editingUser->two_factor_confirmed_at?->timezone(config('app.timezone'))->format('d/m/Y H:i') }}.</span>
+                        <button type="button" class="btn btn-sm btn-outline-warning rounded-pill" id="two-factor-reset" wire:click="resetTwoFactor({{ $editingUser->id }})"
+                                data-confirm="Να επαναφερθεί ο έλεγχος δύο βημάτων του «{{ $editingUser->name }}»; Ο κωδικός του κινητού του δεν θα ισχύει πια.">Επαναφορά (χάθηκε το κινητό)</button>
+                    </div>
+                @endif
                 @if ($editingUser && ! $form['active'] && $editingUser->active)
                     <x-notice type="warning">Με την αποθήκευση ο χρήστης αποσυνδέεται και δεν μπορεί να συνδεθεί ξανά.</x-notice>
                 @endif
@@ -94,6 +110,7 @@
                             {{ $u->name }}
                             @if ($u->id === $me)<span class="badge text-bg-light border ms-1">εσείς</span>@endif
                             @if (! $u->active)<span class="badge text-bg-secondary ms-1">ανενεργός</span>@endif
+                            @if ($u->hasTwoFactor())<span class="badge text-bg-light border ms-1" title="Έλεγχος δύο βημάτων ρυθμισμένος"><i class="bi bi-shield-check" aria-hidden="true"></i> 2FA</span>@elseif ($u->two_factor_required)<span class="badge text-bg-light border ms-1" title="Έλεγχος δύο βημάτων υποχρεωτικός, όχι ακόμη ρυθμισμένος"><i class="bi bi-shield-exclamation" aria-hidden="true"></i> 2FA</span>@endif
                         </td>
                         <td class="text-break">{{ $u->username }}</td>
                         <td class="d-none d-lg-table-cell text-break small">{{ $u->email }}</td>
