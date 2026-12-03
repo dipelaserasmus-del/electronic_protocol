@@ -1,0 +1,249 @@
+<?php
+
+namespace App\Services\Backups;
+
+use App\Livewire\AuditHistory;
+use App\Models\Attachment;
+use App\Models\Protocol;
+use App\Models\TrashedProtocol;
+use App\Models\User;
+use App\Services\DatabaseBackup;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
+use ZipArchive;
+
+/**
+ * R6p: one daily archive (zip): «protokolla-<day>.csv» with every field of the protocols registered, changed or deleted
+ * in the period (from, to], their attachments under «synimmena/<year>/<number>/», and, if asked, the whole database
+ * («vasi-dedomenon/…sql.gz», B10's DatabaseBackup). Written as a hidden «.partial» file and renamed when complete and
+ * checked, so a half-written archive never looks like a backup.
+ */
+final class DailyArchive
+{
+    public const NAME_PATTERN = '/^imerisio-\d{4}-\d{2}-\d{2}_\d{4}(-\d+)?\.zip$/';
+
+    /** Already compressed: stored as they are (zipping them again costs time and gains nothing) */
+    private const STORED = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'zip', 'gz', '7z', 'rar', 'docx', 'xlsx', 'pptx', 'odt', 'ods', 'odp', 'mp3', 'mp4'];
+
+    /** The CSV's columns: label => protocol field (or one of the computed columns below) */
+    public const COLUMNS = [
+        'Κατάσταση' => ':state',
+        'Αρ. πρωτοκόλλου' => 'protocolnum',
+        'Έτος' => 'etos',
+        'Ημ/νία πρωτοκόλλου' => 'protocoldate',
+        'Φάκελος' => 'fakelos',
+        'Θέμα' => 'thema',
+        'Αρ. εισερχομένου' => 'in_num',
+        'Ημ/νία εισερχομένου' => 'in_date',
+        'Τόπος έκδοσης' => 'in_topos_ekdosis',
+        'Αρχή έκδοσης' => 'in_arxi_ekdosis',
+        'Παραλήπτης' => 'in_paraliptis',
+        'Περίληψη εισερχομένου' => 'in_perilipsi',
+        'Διεκπεραίωση έως' => 'diekp_eos',
+        'Ημ/νία εξερχομένου' => 'out_date',
+        'Απευθύνεται' => 'out_to',
+        'Περίληψη εξερχομένου' => 'out_perilipsi',
+        'Διεκπεραιώθηκε την' => 'diekp_date',
+        'Σχετικοί αριθμοί' => 'sxetiko',
+        'Λέξεις κλειδιά' => 'keywords',
+        'Παρατηρήσεις' => 'paratiriseis',
+        'Διεκπεραίωση (χρήστες)' => ':handlers',
+        'Ενημέρωση (χρήστες)' => ':informed',
+        'Καταχωρίστηκε από' => ':user',
+        'Καταχωρίστηκε' => 'created_at',
+        'Τελευταία αλλαγή' => 'updated_at',
+        'ΑΔΑ' => ':ada',
+        'Συνημμένα (στο αρχείο zip)' => ':files',
+    ];
+
+    private const DATES = ['protocoldate', 'in_date', 'diekp_eos', 'out_date', 'diekp_date'];
+
+    public function __construct(private DatabaseBackup $database) {}
+
+    /**
+     * The protocols of the period: registered or changed (their own times, the audit log, their attachments' times)
+     * and deleted (the protocols' trash). $from null: from the start of $to's day.
+     *
+     * @return array{ids: list<int>, deleted: \Illuminate\Support\Collection<int, TrashedProtocol>}
+     */
+    public static function protocolsOf(?CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $from ??= $to->startOfDay()->subSecond();
+        $in = fn ($q, string $column) => $q->where($column, '>', $from)->where($column, '<=', $to);
+        $ids = Protocol::query()->where(fn ($q) => $q->where(fn ($q) => $in($q, 'created_at'))->orWhere(fn ($q) => $in($q, 'updated_at')))->pluck('id')
+            ->merge(DB::table('audit_log')->whereNotNull('protocol_id')->where(fn ($q) => $in($q, 'created_at'))->distinct()->pluck('protocol_id'))
+            ->merge(Attachment::withTrashed()->where(fn ($q) => $q->where(fn ($q) => $in($q, 'created_at'))
+                ->orWhere(fn ($q) => $in($q, 'updated_at'))->orWhere(fn ($q) => $in($q, 'deleted_at')))->pluck('protocol_id'))
+            ->map(fn ($id) => (int) $id)->unique()->sort()->values();
+        $deleted = TrashedProtocol::query()->where(fn ($q) => $in($q, 'deleted_at'))->orderBy('etos')->orderBy('protocolnum')->get();
+        // a protocol deleted in the period is listed as deleted (its row is gone from protocols anyway)
+        $ids = Protocol::query()->whereIn('id', $ids)->pluck('id')->map(fn ($id) => (int) $id)->all();
+
+        return ['ids' => $ids, 'deleted' => $deleted];
+    }
+
+    /**
+     * Writes the archive into $dir as $name. Returns the counts for the list; throws with a Greek message on any
+     * failure (nothing is left behind).
+     *
+     * @return array{protocols_new: int, protocols_changed: int, protocols_deleted: int, attachments: int, attachments_bytes: int, missing_files: int, size: int}
+     */
+    public function write(string $dir, string $name, CarbonImmutable $day, ?CarbonImmutable $from, CarbonImmutable $to, bool $withDatabase): array
+    {
+        if (! class_exists(ZipArchive::class)) {
+            throw new RuntimeException('Λείπει η επέκταση zip της PHP.');
+        }
+        if (! is_dir($dir) && ! @mkdir($dir, 0775, true) && ! is_dir($dir)) {
+            throw new RuntimeException("Ο φάκελος $dir δεν υπάρχει και δεν μπορεί να δημιουργηθεί.");
+        }
+        $target = rtrim($dir, '/').'/'.$name;
+        $partial = rtrim($dir, '/').'/.'.$name.'.partial';
+        $csv = tempnam(storage_path('app'), 'dailycsv');
+        $dump = null;
+        $zip = new ZipArchive;
+        try {
+            @unlink($partial);
+            if ($zip->open($partial, ZipArchive::CREATE | ZipArchive::EXCL) !== true) {
+                throw new RuntimeException("Δεν ήταν δυνατή η δημιουργία του αρχείου στον φάκελο $dir (δικαιώματα;).");
+            }
+            ['ids' => $ids, 'deleted' => $deleted] = self::protocolsOf($from, $to);
+            $stats = ['protocols_new' => 0, 'protocols_changed' => 0, 'protocols_deleted' => $deleted->count(),
+                'attachments' => 0, 'attachments_bytes' => 0, 'missing_files' => 0];
+            $entries = 0;
+            $out = fopen($csv, 'w');
+            fwrite($out, "\xEF\xBB\xBF");   // Excel reads UTF-8 with the BOM; «;» as the Greek Excel expects
+            fputcsv($out, array_keys(self::COLUMNS), ';', '"', '');
+            $names = User::pluck('name', 'id');
+            $start = $from ?? $to->startOfDay()->subSecond();
+            foreach (array_chunk($ids, 200) as $chunk) {
+                $protocols = Protocol::with(['attachments', 'assignments'])->whereIn('id', $chunk)->orderBy('etos')->orderBy('protocolnum')->get();
+                foreach ($protocols as $p) {
+                    $new = $p->created_at !== null && $p->created_at->greaterThan($start);
+                    $stats[$new ? 'protocols_new' : 'protocols_changed']++;
+                    $files = [];
+                    foreach ($p->attachments as $a) {
+                        $stored = $a->savedPath ? $a->storedFilePath() : null;
+                        if ($a->savedPath && $stored === null) {
+                            $stats['missing_files']++;
+                            $files[] = $a->name.' (ΛΕΙΠΕΙ το αρχείο στον διακομιστή)';
+                            continue;
+                        }
+                        if ($stored === null) {
+                            continue;   // an ΑΔΑ without a file
+                        }
+                        $inZip = 'synimmena/'.$p->etos.'/'.$p->protocolnum.'/'.basename($stored);
+                        $full = Storage::path($stored);
+                        if (! $zip->addFile($full, $inZip)) {
+                            throw new RuntimeException('Δεν προστέθηκε το συνημμένο '.$a->name.' του πρωτοκόλλου '.$p->protocolnum.'/'.$p->etos.'.');
+                        }
+                        $this->compression($zip, $inZip);
+                        $entries++;
+                        $stats['attachments']++;
+                        $stats['attachments_bytes'] += (int) @filesize($full);
+                        $files[] = $inZip;
+                    }
+                    fputcsv($out, array_map(AuditHistory::csvText(...), $this->row($p, $new ? 'Νέο' : 'Αλλαγή', $names, $files)), ';', '"', '');
+                }
+            }
+            foreach ($deleted as $t) {
+                $data = (array) ($t->data['protocol'] ?? $t->data ?? []);
+                $fake = new Protocol;
+                $fake->forceFill(array_intersect_key($data, array_flip(array_filter(self::COLUMNS, fn ($c) => $c[0] !== ':')))
+                    + ['protocolnum' => $t->protocolnum, 'etos' => $t->etos, 'thema' => $t->thema, 'fakelos' => $t->fakelos]);
+                $row = $this->row($fake, 'Διαγράφηκε '.$t->deleted_at?->format('d/m/Y H:i').' (στον κάδο)', $names, []);
+                $row[array_search(':user', array_values(self::COLUMNS), true)] = (string) ($names[$t->user_id] ?? '');
+                fputcsv($out, array_map(AuditHistory::csvText(...), $row), ';', '"', '');
+            }
+            fclose($out);
+            $zip->addFile($csv, 'protokolla-'.$day->format('Y-m-d').'.csv');
+            $entries++;
+
+            if ($withDatabase) {
+                $dumpName = $this->database->create();
+                $dump = Storage::disk('local')->path(DatabaseBackup::DIR.'/'.$dumpName);
+                $zip->addFile($dump, 'vasi-dedomenon/'.$dumpName);
+                $zip->setCompressionName('vasi-dedomenon/'.$dumpName, ZipArchive::CM_STORE);
+                $entries++;
+            }
+            if (! $zip->close()) {
+                throw new RuntimeException('Το αρχείο zip δεν ολοκληρώθηκε: '.$zip->getStatusString().' (γεμάτος δίσκος;).');
+            }
+            $this->verify($partial, $entries);
+            if (! @rename($partial, $target)) {
+                throw new RuntimeException("Δεν ήταν δυνατή η μετονομασία του αρχείου στον φάκελο $dir.");
+            }
+            @chmod($target, 0664);
+
+            return $stats + ['size' => (int) filesize($target)];
+        } catch (\Throwable $e) {
+            try {
+                @$zip->close();
+            } catch (\Throwable) {
+            }
+            @unlink($partial);
+            throw $e instanceof RuntimeException ? $e : new RuntimeException($e->getMessage(), 0, $e);
+        } finally {
+            @unlink($csv);
+            if ($dump) {
+                @unlink($dump);   // it is inside the archive; not left in the list of database copies
+            }
+        }
+    }
+
+    /** @param list<string> $files */
+    private function row(Protocol $p, string $state, $names, array $files): array
+    {
+        $row = [];
+        foreach (self::COLUMNS as $field) {
+            $row[] = match ($field) {
+                ':state' => $state,
+                ':handlers' => $this->assigned($p, 'd', $names),
+                ':informed' => $this->assigned($p, 'e', $names),
+                ':user' => (string) ($names[$p->user_id] ?? ''),
+                ':ada' => $p->exists ? $p->attachments->pluck('ada')->filter()->implode(', ') : '',
+                ':files' => implode("\n", $files),
+                'created_at', 'updated_at' => $p->{$field}?->format('d/m/Y H:i:s') ?? '',
+                default => in_array($field, self::DATES, true) ? ($this->date($p->getAttributes()[$field] ?? null)) : (string) ($p->getAttributes()[$field] ?? ''),
+            };
+        }
+
+        return $row;
+    }
+
+    private function assigned(Protocol $p, string $type, $names): string
+    {
+        if (! $p->exists) {
+            return '';
+        }
+
+        return $p->assignments->where('type', $type)->map(fn ($a) => $names[$a->user_id] ?? '#'.$a->user_id)->implode(', ');
+    }
+
+    private function date(mixed $raw): string
+    {
+        return is_string($raw) && preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $raw, $m) ? "$m[3]/$m[2]/$m[1]" : (string) $raw;
+    }
+
+    private function compression(ZipArchive $zip, string $inZip): void
+    {
+        if (in_array(strtolower(pathinfo($inZip, PATHINFO_EXTENSION)), self::STORED, true)) {
+            $zip->setCompressionName($inZip, ZipArchive::CM_STORE);
+        }
+    }
+
+    /** The finished file opens as a consistent zip with every entry it should have */
+    private function verify(string $file, int $entries): void
+    {
+        $check = new ZipArchive;
+        if ($check->open($file, ZipArchive::CHECKCONS) !== true) {
+            throw new RuntimeException('Το αρχείο zip που γράφτηκε δεν διαβάζεται σωστά (γεμάτος ή χαλασμένος δίσκος;).');
+        }
+        $count = $check->numFiles;
+        $check->close();
+        if ($count !== $entries) {
+            throw new RuntimeException("Το αρχείο zip έχει $count αντί για $entries αρχεία.");
+        }
+    }
+}

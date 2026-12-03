@@ -11,9 +11,37 @@ services:
     volumes:
       # :z = SELinux label (Fedora/RHEL); ignored on systems without SELinux
       - ./:/var/www/html:z
+      # R6p: the daily backups' own folder outside the server (USB disk, NAS share, cloud-sync folder), chosen in .env;
+      # the administrator writes /mnt/offsite in Ρυθμίσεις → Αντίγραφα ασφαλείας. No :z (a network share cannot be relabelled)
+      - ${OFFSITE_BACKUP_DIR:-./storage/offsite}:/mnt/offsite
     depends_on:
       db:
         condition: service_healthy
+    networks:
+      - app-network
+
+  # R6p: the scheduled jobs (`schedule:work`, routes/console.php): the daily backup (checked every minute, made at its
+  # time or as soon as the server is on again) and the nightly clean-ups. Same image and folders as app; as www-data,
+  # like the web pages, so each can delete what the other wrote.
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: electronic-protocol-app
+    container_name: scheduler
+    restart: unless-stopped
+    user: www-data
+    command: ["php", "artisan", "schedule:work"]
+    environment:
+      ASSETS_AUTO_BUILD: "0"   # the app container builds the pages' styles
+    volumes:
+      - ./:/var/www/html:z
+      - ${OFFSITE_BACKUP_DIR:-./storage/offsite}:/mnt/offsite
+    depends_on:
+      db:
+        condition: service_healthy
+      app:
+        condition: service_started
     networks:
       - app-network
 

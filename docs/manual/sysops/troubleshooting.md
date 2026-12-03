@@ -13,7 +13,7 @@ docker compose ps
 
 1. **Is Docker Desktop running?** Its whale icon must be in the Windows taskbar. If `docker compose ps` says it
    cannot connect, start Docker Desktop and wait a minute.
-2. **Are the containers running?** `docker compose ps` must show `app`, `db` and `nginx` as *running*. If not:
+2. **Are the containers running?** `docker compose ps` must show `app`, `db`, `nginx` and `scheduler` as *running*. If not:
    ```bash
    docker compose up -d
    docker compose logs --tail 50 nginx
@@ -164,6 +164,19 @@ docker compose restart app
   ```
   The containers use the time of WSL. If it is behind the Windows clock (it can happen after the PC sleeps), run
   `wsl --shutdown` in *PowerShell*, then start Docker Desktop again. The containers start again by themselves.
+
+## The daily backup was not made, or failed
+
+The administrators get an e-mail with *ΣΦΑΛΜΑ*, or see a message on every page:
+
+- *Δεν έγινε το αντίγραφο ασφαλείας …* (yellow): nothing ran. `docker compose ps scheduler` must say *running*; if
+  not, `docker compose up -d`. `docker compose logs --tail 20 scheduler` shows a line for `backups:daily` every minute.
+- *… δεν γράφτηκε στον φάκελο που ορίσατε* (yellow): the folder of `OFFSITE_BACKUP_DIR` was not available (disk
+  unplugged, NAS off, no permission). The archive is in `storage/app/arxeio/backups/daily`. Connect the disk, then
+  `ls -ld <folder>` (the containers write as `www-data`: `chmod a+rwx <folder>` if needed).
+- *… απέτυχε: …* (red): the reason follows; the details are in [Log files](../admin/logs.md) at that time. A full disk is
+  the most common cause ([Daily operation](daily-operation.md#disk-space)). It is tried again after half an hour, three
+  times; what was not saved goes into the next good backup.
 
 ## The database does not start
 

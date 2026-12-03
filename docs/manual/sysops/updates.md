@@ -23,13 +23,15 @@ cd ~/electronic_protocol
 git pull
 docker compose exec -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
 docker compose exec app php artisan migrate --force
-docker compose restart app
+docker compose up -d
+docker compose restart app scheduler
 ```
 
 - `git pull` brings the new code.
 - `composer install` brings the PHP libraries of the new version.
 - `migrate --force` changes the database tables for the new version. It never deletes protocols.
-- `restart app` makes PHP read the new code and settings.
+- `up -d` starts a container that the new version added (for example `scheduler`); it changes nothing otherwise.
+- `restart app scheduler` makes PHP read the new code and settings, also for the timed jobs.
 
 **The pages' styles and scripts are rebuilt by themselves** when the `app` container starts, if their sources
 changed. The first start after such an update takes a minute or two longer. To follow it:

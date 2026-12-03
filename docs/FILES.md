@@ -1,12 +1,12 @@
 # Συνημμένα και αρχεία (attachments and files)
 
-Last update: 2026-12-03 15:29 (V03: markpdf kept only as the PDF stamp's fail-over; Z17e: files go up in batches of at most 64 MB and 20 files, a file over the limit named in Greek, nginx/PHP 2 MB headroom; R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
+Last update: 2026-12-03 21:57 (R6p: the daily backup with the files, guide BACKUPS.md; *Backup* is *Αντίγραφα ασφαλείας*; V03: markpdf kept only as the PDF stamp's fail-over; Z17e: files go up in batches of at most 64 MB and 20 files, a file over the limit named in Greek, nginx/PHP 2 MB headroom; R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
 
 Every protocol can carry files (and ΑΔΑ rows without a file). The file is stored **as it came**, under
 `storage/app/arxeio/<folder>/`, and the database row (`attachments`) points to it. The stamp is put on a **copy** when a
 file is viewed, downloaded or printed; deleting moves files (and whole protocols) to a **trash** that empties itself
-after the retention days; *Εκκαθάριση* moves files whose keeping time has passed to that trash; *Backup* copies the
-database (not the files).
+after the retention days; *Εκκαθάριση* moves files whose keeping time has passed to that trash; *Αντίγραφα ασφαλείας* copies the
+database, and the daily backup (R6p) each day's protocols with their files: [BACKUPS.md](BACKUPS.md).
 
 - [For users](#for-users)
 - [For developers and AI assistants](#for-developers-and-ai-assistants): where the code is, the storage layout, how it
@@ -18,7 +18,8 @@ database (not the files).
 - The stamp (designer, «Με σφραγίδα» or the originals, its place on one file): [admin manual, stamp](manual/admin/stamp.md).
 - The trash (files and protocols, restore, retention) and *Εκκαθάριση*: [admin manual, trash](manual/admin/trash.md);
   what writers see there: [user manual, trash](manual/user/trash.md).
-- Database copies (*Backup*) and copying the attachments off the PC: [admin manual, backups](manual/admin/backups.md);
+- Database copies and the daily backup (*Αντίγραφα ασφαλείας*) and copying the attachments off the PC:
+  [admin manual, backups](manual/admin/backups.md), guide [BACKUPS.md](BACKUPS.md);
   the daily routine is also in [DEPLOYMENT.md §8](DEPLOYMENT.md#8-every-day-after-backups-updates).
 - Settings named below (`putStamp`, `trashRetentionDays`, `allowUserChangeKeepSelect`): [SETTINGS.md](SETTINGS.md).
 
@@ -46,6 +47,7 @@ database (not the files).
 | *Εκκαθάριση* `/arxeio` (expired files → trash), print list `/expired` | `app/Livewire/ArchivePage.php`, `app/Services/Attachments/Expired.php`, `ConfigController::arxeio()` / `expired()` |
 | Daily clean-up | `app/Http/Middleware/PurgeTrashDaily.php` (web group, `bootstrap/app.php`), `routes/console.php` schedule |
 | Database copies `/backups`, `/downloadBackup/{name}` | `app/Services/DatabaseBackup.php`, `app/Livewire/BackupPage.php`, `ConfigController::downloadBackup()` |
+| The daily backup (R6p) | `app/Services/Backups/*`, `backups:daily`, the `scheduler` container: [BACKUPS.md](BACKUPS.md) |
 | Folder merge moves files | `app/Services/Folders/FolderMerge.php` (run by `folders:glossary --apply`) |
 | Commands | `attachments:import` (`ImportServerFiles` → `App\Services\Attachments\ServerFiles`), `attachments:fill-metadata`, `attachments:purge-trash`, `stamp:import`, `stamp:old`, `folders:glossary` (`app/Console/Commands/`) |
 | Size limits (64 MB) | `config/attachments.php` `max_kb`, `config/livewire.php` upload rule, `docker/php/local.ini` (`post_max_size=66M`), `docker/nginx/conf.d/app.conf` `client_max_body_size 66m` (Z17e: 2 MB for the request's packaging) |
@@ -65,6 +67,7 @@ Default disk `local` = `storage/app` (`config/filesystems.php`). In the Docker s
 | `stamp/emblem.png` | The stamp's emblem (`StampTemplate::EMBLEM`), not public. |
 | `stamp-originals/<path>` | PDFs as they were before `stamp:old --apply` took the old stamp out. |
 | `arxeio/backups/<db>_back_<YmdHis>.sql.gz` | Database copies (`DatabaseBackup::DIR`). A protocol may not use the folder `backups`. |
+| `arxeio/backups/daily/imerisio-<Y-m-d>_<Hi>.zip` | Daily backups when no folder is chosen (`BackupDestination::DEFAULT_DIR`, R6p). |
 
 The `tmp` disk (`public/tmp`) is only the old inbox's per-user copies, deleted on logout (`LoginController::logout()`) and when the inbox opens; nothing new
 is written there. The row: `attachments.savedPath` (path on the default disk, VARCHAR 255), `name` (shown, renamed
@@ -115,7 +118,8 @@ readers none. `Trash::maySee()` guards the download, `Trash::mayRestore()` the r
 while they may still edit the protocol: `ProtocolAccess::canSave` and the `update` gate, the rule of deleting it).
 Purge and *Άδειασμα κάδου*: administrators only.
 
-**Daily purge.** No cron in the stack: `PurgeTrashDaily::terminate()` (after the response, signed-in requests only)
+**Daily purge.** Two ways in: the `scheduler` container (R6p) runs `attachments:purge-trash` and `audit:purge` at
+midnight, and `PurgeTrashDaily::terminate()` (after the response, signed-in requests only)
 claims today in config `trashLastPurge` with one UPDATE, then runs `ProtocolTrash::purgeExpired()`,
 `Trash::purgeExpired()` and `AuditLog::purgeExpired()`. `trashRetentionDays` empty = 30, 0 = never; files trashed
 before R4b count from `trashRetentionStart`. Same work: `attachments:purge-trash` (scheduled daily in
@@ -124,7 +128,8 @@ before R4b count from `trashRetentionStart`. Same work: `attachments:purge-trash
 **Backup.** `DatabaseBackup::create()` runs `mysqldump` (or `mariadb-dump`; `MYSQLDUMP_PATH` only if its basename is
 one of them) without a shell, password in a 0600 options file, checks `-- Dump completed`, gzips and verifies the
 size, else throws and leaves no file. Only names matching `NAME_PATTERN` are listed, downloaded or deleted. The
-attachments are **not** in it: they are copied by hand (DEPLOYMENT.md §8).
+attachments are **not** in it; the daily backup (R6p, [BACKUPS.md](BACKUPS.md)) holds each day's files, and
+`./ops.sh backup` all of them.
 
 ### The rules the code keeps (tests check them)
 

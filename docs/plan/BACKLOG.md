@@ -269,6 +269,12 @@ by default; the user's choice counted only if it costs nothing. Guide:
 | HD01 | (owner, 2026-12-02, «just for fun») **A seasonal touch on the envelopes**: at Christmas (1/12–15/1), Orthodox Easter (−15 days to Easter Monday) and in summer (1/6–30/8) the three envelope looks change one colour and get a small drawing (snowman, two eggs, a beach umbrella; on the paper envelope a reindeer whose red nose is the wax seal, or a cracked red egg); «Καμία» never changes. Each user turns it off under ⚙ until the next period; an administrator turns it off for everyone (*Εποχικός στολισμός…*, on by default). Guide: [INBOX.md](../INBOX.md) | UI | P3 | S | R5q, R3m |
 | D12 | (owner, 2026-11-30) `./dev.sh real load` (task *Real data: load…*) also runs `stamp:import local-data/stamp` when the folder is there, after the glossary; a failure is a warning | DATA | P3 | S | D10 |
 
+### Batch 14 — owner's requests after Batch 13 (2026-12-03)
+
+| ID | Task | Cat | Pri | Size | Depends |
+|----|------|-----|-----|------|---------|
+| R6p | (owner, 2026-12-03) **Daily backup**: optional (off by default), every day at a chosen time (default 20:00, after the office closes; 12:00–23:30) a compressed archive (`.zip`) with a CSV of every field of the protocols registered, changed or deleted since the previous one, their attachments, and optionally the whole database; to a folder the administrator chooses (off the server: `OFFSITE_BACKUP_DIR` → `/mnt/offsite`), else the app's own; nothing lost between backups (later changes, days the server was off: made when it is on again, failed days: retried, then in the next good one); a list per day with figures next to the database copies on `/backups`; an e-mail to every administrator for each backup («ΣΦΑΛΜΑ» on errors, or errors only) and a banner on errors; a new section in Ρυθμίσεις; *Backup* renamed *Αντίγραφα ασφαλείας*; a `scheduler` container (owner's answers: changed and new protocols; a server folder; e-mail + banner; the container). Guide: [BACKUPS.md](../BACKUPS.md) | Feature | P2 | M | R6c |
+
 ### Later — not in the current development cycle
 Recorded for future consideration; `status = "on-hold"` in the tracker, so it stays out of the plan's totals and
 batches until the owner schedules it.
@@ -384,6 +390,7 @@ X01 can be moved earlier at any time (it is generic and doesn't depend on module
 | Laravel logs in the app (Console-like) | R6e |
 | Deleted protocols to the trash; restore (original or new number, original in the notes) | R4h |
 | An .eml dropped in the new protocol form fills it in like the inbox (submit from any mail program) | R1r |
+| Daily backup of the day's protocols with their files (CSV, zip), to a folder off the server, e-mails, catch-up after power-off | R6p |
 
 ## Q&A log
 - **Q-1** (B03): number/date at top can be edited, but save resets date to today and number to next free; user re-enters both.

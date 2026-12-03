@@ -333,6 +333,14 @@ tasks = [
   # owner, 2026-12-03: «use the Έλεγχος κενών αριθμών … για τους τελευταίους Ν μήνες setting for this check too [the list's N ευρήματα τις τελευταίες 30 ημέρες]; replace the Μήνες with a selectable period between Days, Weeks, Months»
   { id = "A13", title = "One period for every check (gaps, the list's Έλεγχοι line, the checks page's default): the gaps setting with a unit, ημέρες / εβδομάδες / μήνες (gapCheckUnit)", phase = "Z", batch = 13, size = "S", deps = ["A11"], status = "done", pr = 251 },
 
+  # ---------------- Batch 14: owner's requests after Batch 13 ----------------
+  # owner, 2026-12-03: «an optional backup mechanism that creates a CSV file that serves as a daily log showing the full
+  # contents of all protocols on that day along with their attachments … compressed archives … the administrator can select
+  # their own destination … include the database … notify the admin for each backup … the server may not always be on
+  # power … rename Backup(s) to Αντίγραφα ασφαλείας»; answers: new and changed protocols, a server folder, e-mail + banner,
+  # a scheduler container
+  { id = "R6p", title = "Daily backup: zip with a CSV of the day's protocols and their files (and the database), at a chosen time, to a folder off the server; catch-up after power-off, retries, e-mails and a banner; scheduler container; «Αντίγραφα ασφαλείας»", phase = "R", batch = 14, size = "M", deps = ["R6c"], status = "done" },
+
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
   # counts; recorded for later, not this cycle. Recommendation in BACKLOG.md, Phase 6, «Later».

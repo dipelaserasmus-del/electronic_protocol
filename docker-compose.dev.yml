@@ -16,6 +16,18 @@ services:
       APP_PACKAGES_CACHE: /tmp/ep-dev-packages.php
       APP_EVENTS_CACHE: /tmp/ep-dev-events.php
 
+  # R6p: the scheduled jobs, with the app's settings
+  scheduler:
+    container_name: ep-dev-scheduler
+    environment:
+      APP_ENV: development
+      ASSETS_AUTO_BUILD: "0"
+      APP_CONFIG_CACHE: /tmp/ep-dev-config.php
+      APP_ROUTES_CACHE: /tmp/ep-dev-routes.php
+      APP_SERVICES_CACHE: /tmp/ep-dev-services.php
+      APP_PACKAGES_CACHE: /tmp/ep-dev-packages.php
+      APP_EVENTS_CACHE: /tmp/ep-dev-events.php
+
   nginx:
     container_name: ep-dev-nginx
 

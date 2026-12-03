@@ -28,9 +28,54 @@ The folder holds passwords: keep the disk in a safe place.
 **Restore everything:** `./ops.sh restore ~/protocol-backups/protocol-backup-<date>_<time>` (see
 [Restore with one command](#restore-with-one-command)).
 
-## What the in-app backup contains
+## The daily backup (in the application)
 
-A backup made in *Διαχείριση → Backup → Νέο αντίγραφο* is **the database only**:
+When an administrator turns on *Ρυθμίσεις → Αντίγραφα ασφαλείας → Ημερήσιο αντίγραφο ασφαλείας*, the application makes
+one `.zip` a day, at the chosen time (default 20:00): a CSV with every field of the protocols registered, changed or
+deleted since the previous one, their attached files, and, if chosen, the whole database. The administrator's side is in
+[Backups](../admin/backups.md#daily-backups).
+
+**What runs it.** The container `scheduler` (the same image as `app`, as the user `www-data`) runs Laravel's
+scheduler, which checks every minute whether a backup is due. If the PC was off at the time, the missed days are made
+as soon as it is on again. Check that it runs:
+
+```bash
+docker compose ps scheduler            # State: running
+docker compose logs --tail 20 scheduler   # a line «Running ['artisan' backups:daily]» every minute
+```
+
+If it is not running, the administrators see the yellow message *Δεν έγινε το αντίγραφο ασφαλείας …* two hours after
+the time. `docker compose up -d` starts it.
+
+**A folder off the PC.** By default the archives stay in `storage/app/arxeio/backups/daily`. To write them to another
+disk, network folder or cloud-sync folder:
+
+1. In Ubuntu, find the folder as Ubuntu sees it: `D:\protocol-backups` is `/mnt/d/protocol-backups`; a OneDrive folder
+   is `/mnt/c/Users/<user>/OneDrive/protocol-backups`. A network share (NAS) must first be mounted in Ubuntu (or mapped
+   to a drive letter in Windows, then `/mnt/<letter>`).
+2. Put it in `.env`: `OFFSITE_BACKUP_DIR=/mnt/d/protocol-backups`, then `docker compose up -d` (the `app` and
+   `scheduler` containers see it as `/mnt/offsite`).
+3. Tell the administrator to write `/mnt/offsite` in *Φάκελος για τα αντίγραφα* and save: the application checks that
+   it can write there. If it cannot, give the folder write permission for everyone (`chmod a+rwx <folder>`) or check
+   that the disk is connected.
+
+If the folder is unavailable at backup time (disk unplugged, NAS off), the archive is written to the application's
+folder instead and the administrators are told by e-mail and on the screen.
+
+**Run one by hand:** `docker compose exec -u www-data app php artisan backups:daily --now`.
+
+**Restore from daily backups.** Each archive is an ordinary `.zip`:
+
+- a lost attachment: open the archive of a day when its protocol changed, `synimmena/<year>/<number>/`;
+- what a protocol said on a day: `protokolla-<day>.csv` in Excel;
+- the whole database: an archive with `vasi-dedomenon/…sql.gz` (setting *Μαζί και ολόκληρη η βάση δεδομένων*) is
+  restored as in [Restore the database by hand](#restore-the-database-by-hand); the files of every day are in
+  the archives of those days, so with the database inside, the latest archive plus the files of the earlier ones give
+  everything back.
+
+## What the in-app database copy contains
+
+A copy made in *Διαχείριση → Αντίγραφα ασφαλείας → Νέο αντίγραφο* is **the database only**:
 
 - every protocol, user, folder, setting, assignment, the trash's list and the history (*Ιστορικό ενεργειών*);
 - one compressed SQL file, `<database>_back_<date><time>.sql.gz`, for example `laravel_back_20261129103000.sql.gz`;
@@ -46,12 +91,13 @@ A backup does **not** contain:
 - the stamp's picture (`storage/app/stamp`);
 - the `.env` file (passwords, mail accounts).
 
-Backups are made **only when someone presses the button**. Nothing makes them by itself. The administrator's side
-(the page, downloading, deleting) is in the [administrator manual](../admin/index.md).
+These copies are made **only when someone presses the button**; the daily backup above is the one made by itself.
+The administrator's side (the page, downloading, deleting) is in the [administrator manual](../admin/backups.md).
 
 ## How often
 
-- A database backup: every working day, or at least every week.
+- The daily backup: on, with its folder on another disk (it then runs by itself; check its e-mails).
+- A database backup: before every update; without the daily backup, every working day, or at least every week.
 - A copy **off the PC** of the backups and of the files: every week, on a disk that is kept outside the PC (or two
   disks, used in turn). A backup on the same PC does not survive the PC.
 - A copy of `.env` in a safe place, once, and again after every change.
@@ -162,7 +208,7 @@ All commands are typed in the Ubuntu window. Replace the file name with yours.
    - you can sign in (users and passwords are those of the backup's day);
    - *Λίστα*: the newest protocol is the last one of the backup's day; open two or three attachments;
    - *Έλεγχοι πρωτοκόλλου*: nothing unexpected;
-   - make a new backup (*Διαχείριση → Backup → Νέο αντίγραφο*).
+   - make a new backup (*Διαχείριση → Αντίγραφα ασφαλείας → Νέο αντίγραφο*).
 
 Files attached after the backup's day stay on the disk, but no protocol points to them any more.
 

@@ -1,0 +1,109 @@
+# R6p — Daily backup of each day's protocols with their files
+
+Date: 2026-12-03 22:15 (Greek time). Asked by the owner on 2026-12-03.
+
+## What was asked
+
+An optional backup that runs by itself every day, after the last user has left. It should keep a daily record against a
+hardware or software failure:
+
+- a **CSV** with the full contents of the day's protocols, **with their attachments**, in a **compressed archive**;
+- the archives accessible to the administrators, with a **list per day** and some basic figures, next to the existing
+  page at `/backups`;
+- a **destination the administrator chooses** (off-site), else a folder inside the application;
+- an option to include the **database**;
+- the administrators **notified for each backup**, especially for an error;
+- the server **may be off** at the time: make up for it afterwards;
+- a comfortable time, chosen in the settings; a **new section in Ρυθμίσεις**;
+- *Backup* renamed *Αντίγραφα ασφαλείας*.
+
+The owner's answers to four questions: the CSV holds protocols **registered or changed** that day (and deleted ones);
+the destination is **a folder the server can see** (USB disk, NAS share, cloud-sync folder); notification by
+**e-mail and a message in the app**; a **`scheduler` container** runs it, so it runs at its time even when nobody uses
+the application.
+
+## What was there
+
+Only *Διαχείριση → Backup*: a database copy (`.sql.gz`) made when an administrator clicked *Νέο αντίγραφο*, kept on
+the server, without the files. Nothing in the Docker stack ran on a timer: the daily clean-ups ran on the first
+signed-in request of the day.
+
+## What changed
+
+**For the administrator**
+
+- *Ρυθμίσεις* has a new section **Αντίγραφα ασφαλείας** (under *Αρχεία*, after *Κάδος*):
+  *Ημερήσιο αντίγραφο ασφαλείας* (off by default), *Ώρα του ημερήσιου αντιγράφου* (default **20:00**, every half
+  hour from 12:00 to 23:30), *Μαζί και ολόκληρη η βάση δεδομένων*, *Φάκελος για τα αντίγραφα* (checked when saved:
+  a Windows path, a relative path, `..`, the public folder or a folder the application cannot write to is refused
+  with the reason), *Διατήρηση … για Ν ημέρες* (default 90, 0 = for ever), *Ειδοποίηση … με e-mail* (every backup /
+  errors only).
+- The page is now **Αντίγραφα ασφαλείας** (menu and title). On top, **Ημερήσια αντίγραφα**: a status line (on/off,
+  time, next backup, folder), *Αντίγραφο τώρα*, and a row per backup with the day and the time it covers up to,
+  *χειροκίνητο* / *καθυστερημένο*, the result, protocols new / changed / deleted, files (count, size, missing ones),
+  the archive (*+ βάση*), size, *Λήψη* and *Διαγραφή*. Below, the database copies as before.
+- Each archive `imerisio-<day>_<time>.zip` holds `protokolla-<day>.csv` (opens in Excel: every field, the state
+  *Νέο* / *Αλλαγή* / *Διαγράφηκε*, assignments, who registered it, the ΑΔΑ, the list of its files),
+  `synimmena/<year>/<number>/…` (all files of those protocols) and, if chosen, `vasi-dedomenon/…sql.gz`.
+- **Nothing is lost between backups.** Each backup covers the changes since the previous good one. What is registered
+  after the time goes into the next day's. If the server was off at the time, each missed day is made as soon as it is
+  on again (*καθυστερημένο*). A failure is retried after 30 minutes, up to 3 times; its changes then go into the next
+  good backup. If the chosen folder is unavailable, the archive is written to the application's folder and the
+  administrators are told.
+- **Notification:** one e-mail per run to every active administrator, with the figures of the list; «ΣΦΑΛΜΑ» in the
+  subject on an error. On an error, a red message on every page for the administrators until *Το είδα* or a later
+  good backup. A yellow message if no backup was made two hours after its time (the scheduler is not running).
+
+**For the system operator**
+
+- A fourth container, **`scheduler`** (the same image, as `www-data`, `php artisan schedule:work`), starts with
+  `docker compose up -d`. It also runs the nightly clean-ups now; the first-request clean-up stays as a second way in.
+  During `ops.sh restore` / `export-old` the application is in maintenance mode, and the scheduler does nothing then.
+- **`OFFSITE_BACKUP_DIR`** in `.env`: a folder outside the PC (e.g. `/mnt/d/protocol-backups`), seen by the
+  application as `/mnt/offsite`. `backups:daily --now` makes one by hand.
+
+**Code:** `App\Services\Backups\DailyBackups` (timing, window, retries, retention, banner), `DailyArchive` (protocols
+of the window, CSV, files, database, check of the zip), `BackupDestination`, `BackupNotifier`; model and table
+`daily_backups`; command `backups:daily`; settings in `SettingsCatalog`; `BackupPage`, two routes
+(`/downloadDailyBackup/{id}`, `POST /dailyBackupSeen/{id}`, administrators only); the banner partial;
+`docker-compose*.yml`. Guide: [BACKUPS.md](../BACKUPS.md).
+
+**Manual:** admin [backups](../manual/admin/backups.md) (rewritten), [settings](../manual/admin/settings.md#backups),
+index and users (the menu's name); sysops [backups and restore](../manual/sysops/backups-and-restore.md) (the daily
+backup, the folder off the PC, restoring from the archives), configuration (`OFFSITE_BACKUP_DIR`), daily operation,
+install, commands, troubleshooting (*The daily backup was not made, or failed*), index, moving from the old version;
+[DEPLOYMENT.md](../DEPLOYMENT.md) (four containers). Pictures retaken: `admin-backups`, `admin-menu`,
+`admin-settings`; new `admin-settings-backups`.
+
+## How it was verified
+
+- **PHPUnit** `tests/Feature/DailyBackupTest.php` (18 tests, with time travel): off by default; the first backup is the
+  first time after it is turned on; nothing before the time; the archive holds the new, the changed (also old protocols
+  changed today) and the deleted, every field, every file, not the untouched ones, formulas kept as text; the e-mail to
+  active administrators only, «Μόνο για σφάλματα»; later changes go to the next day; two missed days made when the
+  server is on again, one e-mail for both; a failure: e-mail, banner, retry after 30 minutes, at most 3, cleared by a
+  good one; a failed day's changes in the retry; the chosen folder, and the fallback when it is gone; the database
+  inside and not left in the copies' list; retention; the «not made» warning; the banner for administrators only, «Το
+  είδα»; the page's *Αντίγραφο τώρα*, download, delete, writers refused; the settings' folder checks and the time's
+  range; the schedule every minute and not in maintenance mode; the menu's name. Updated: `SettingsPageTest`,
+  `ModernLayoutTest`, `RouteAccessTest` (snapshot: the two new routes are `admin`). Full suite green.
+- **Browser** `e2e/tests/daily-backup.spec.js`: the menu's new name; the settings section, a Windows path refused;
+  turned on; a protocol with a file; *Αντίγραφο τώρα*; the row; the zip downloaded (CSV and file inside); a path in
+  the address refused; the e-mail read back from Mailpit; delete. Also `backup.spec.js`, `settings.spec.js`,
+  `settings-pages.spec.js`, `page-preferences.spec.js`, `security-headers.spec.js`, `modern-layout.spec.js` (R3g).
+- **In the dev stack**: the `scheduler` container (as `www-data`) logs `backups:daily` every minute; a backup by hand
+  made a 4 MB archive of the demo day.
+
+Screenshots (`docs/reports/img/R6p/`):
+
+![Settings section](img/R6p/r6p-settings.png)
+![The page after «Αντίγραφο τώρα»](img/R6p/r6p-backups-page.png)
+![The e-mail to the administrators](img/R6p/r6p-email.png)
+
+## Owner actions
+
+- Try it on 8080 (OWNER-TODO step below): turn it on, *Αντίγραφο τώρα*, open the zip and the CSV in Excel, see the
+  e-mail in Mailpit (http://localhost:8025).
+- At the move ([DEPLOYMENT.md](../DEPLOYMENT.md)): choose the folder off the PC for `OFFSITE_BACKUP_DIR` (an external
+  disk, a NAS or a cloud-sync folder), then turn the daily backup on with `/mnt/offsite`. Nothing changes on today's
+  server.

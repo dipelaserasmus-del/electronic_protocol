@@ -129,6 +129,22 @@ No settings: the design of the stamp on attached files. See [The file stamp](sta
 
 See [The trash](trash.md).
 
+<a id="backups"></a>
+## Αρχεία → Αντίγραφα ασφαλείας
+
+| Setting | What it does | Default |
+|---|---|---|
+| *Ημερήσιο αντίγραφο ασφαλείας* | Every day one `.zip` with the protocols registered, changed or deleted since the previous one (a CSV with all their fields) and their attached files. | Off |
+| *Ώρα του ημερήσιου αντιγράφου* | When it is made, every half hour from 12:00 to 23:30. What is registered later goes into the next day's backup. If the server is off at that time, the backup is made when it is on again. | 20:00 |
+| *Μαζί και ολόκληρη η βάση δεδομένων* | Each archive also holds a copy of the whole database. | Off |
+| *Φάκελος για τα αντίγραφα* | Where the archives go, as the server sees it (e.g. `/mnt/offsite`: ask the system operator). Checked when you save. If it is not available at the time, the archive goes to the application's folder and you are told. | Empty: the application's folder |
+| *Διατήρηση των ημερήσιων αντιγράφων για Ν ημέρες* | Older archives are deleted (also from your folder). 0: kept for ever. | Empty: 90 |
+| *Ειδοποίηση των Διαχειριστών με e-mail* | *Για κάθε αντίγραφο* or *Μόνο για σφάλματα*. To the e-mail address of every active administrator. | *Για κάθε αντίγραφο* |
+
+![The section Αντίγραφα ασφαλείας of Ρυθμίσεις](../img/admin-settings-backups.png)
+
+See [Backups](backups.md#daily-backups).
+
 ## E-mail
 
 The three e-mail sections are explained, with the tasks they serve, in [Inbox and e-mail](inbox-and-mail.md).
