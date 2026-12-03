@@ -299,6 +299,8 @@ tasks = [
   # owner, 2026-12-03: a writer removes a file, the message says «μεταφέρθηκε στον κάδο», but the writer cannot see it there
   # owner, 2026-12-03: writers do not need the gaps notice (they cannot register a past number); first limited to the protocols they may change, then the owner: they see all (and ask an administrator)
   { id = "A11", title = "Writers: no missing numbers (list band, ΚΕΝΟ rows, the checks); they still see every problematic protocol they may open", phase = "Z", batch = 13, size = "S", deps = ["A10"], status = "done", pr = 244 },
+  # owner, 2026-12-03: a filter on the checks page between all protocols and «Δικά μου», as in the list
+  { id = "A12", title = "Checks: «Όλα» / «Δικά μου» pills (own or assigned protocols, as the list's filter)", phase = "Z", batch = 13, size = "S", deps = ["A11"], status = "done", pr = 247 },
   # owner, 2026-12-03: the receipt e-mail is sent but nothing shows in Παρατηρήσεις, as the help text says
   { id = "R1x", title = "Form: the receipt note shows in Παρατηρήσεις at once and a later save keeps it (was overwritten)", phase = "R", batch = 13, size = "S", deps = ["R1w"], status = "done", pr = 250 },
   { id = "R4s", title = "Trash: writers and assigners see, download and restore the files they removed (restore while they may edit the protocol); the message links to the trash", phase = "R", batch = 13, size = "S", deps = ["R4h"], status = "done", pr = 243 },
