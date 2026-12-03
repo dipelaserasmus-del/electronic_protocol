@@ -1,43 +1,30 @@
 # Your to-do list
 
-Kept up to date by Claude after every task. Most important first. Last update: 2026-12-03 18:35 (R7a the receipt e-mail looks like the printed receipt, with your stamp and the receiver, step 164; Z18 the docs checked at the end of Batch 13: the summary lists all its tasks, your next message starts with it, a line for e-mails over 48 MB; S06 the code from a phone app at sign-in, off until you turn it on, step 163; S05 sign-in and passwords on Laravel's own code, laravel/ui removed, step 162; V03 your answer to question 6: everything at current versions except PHP 8.5 and MySQL 8.4, markpdf kept as the backup for the rare PDF, step 161; Z17e your two questions: a file over 64 MB is now named in Greek and not sent, several files go up in batches of at most 64 MB and 20 files (two of 40 MB together were both refused), asking for a new-password link and a failed attempt are in Ιστορικό ενεργειών, step 160; R1x the receipt's note appears in *Παρατηρήσεις* at once and a save no longer wipes it, step 159; step 157 ok: A11 checked by you; step 156 ok: R3n checked by you; A12 *Έλεγχοι* has *Όλα* / *Δικά μου* as the list, step 158; step 157 ok: A11 checked by you; step 156 ok: R3n checked by you; A11 a writer no longer sees *Κενά στην αρίθμηση*, in the list nor on *Έλεγχοι*, step 157; R3n the advanced search page is called *Σύνθετη αναζήτηση πρωτοκόλλων* and has no *Λίστα* / *Νέο* buttons, step 156; R4s a writer who removes a file now finds it in *Κάδος → Συνημμένα* and can bring it back, step 155; R4r your answer to question 5 recorded: Word / Excel previewed as a PDF by a separate converter service, later, not in this cycle; questions 7 and 8 answered: office network only, receipts as now; Batch 13 done, the second security review: [summary](docs/reports/BATCH-13.md); Z17d the server runs 12 requests at a time instead of 5, nginx runs only the application, the manual says how to reach it safely from outside the office; Z17c part 3: a limited writer can no longer write related numbers into others' protocols, the Excel file keeps a subject like «=…» as text, searches and receipts have limits, a page left open loses the inbox at once; question 8; Z17b part 2, files and e-mail: a crafted Word file can no longer bring in another protocol's scan, one hostile e-mail can no longer stop the inbox, e-mails over 48 MB are shown but registered from webmail, more dangerous file types refused, readers cannot upload: nothing to try; Z17a second security review, part 1: programs guessing passwords are stopped (20 tries per user name, 50 per computer, in 15 minutes), a reset link works only for its own account and signs you out elsewhere, forgotten sessions end; step 154, question 7, a check after the move; milestone M2: the state today recorded in docs/plan/MILESTONES.md, tag `milestone-M2-batch-12`, nothing to try; a second security review follows; Z16 documents checked after the last tasks: steps 139 and 145 show where *Λογότυπο και banner* and *Προτεινόμενος φάκελος* are now, in *Ρυθμίσεις*; nothing to try; step 152 ok: HD01 checked by you; steps 149 and 151 ok: R3m and R6o checked by you; R1w your answer to question 7 b–c: an old protocol completed without a folder saves as it is, and the *Διεκπεραιώθηκε* button works without a folder, step 153; HD01 a holiday touch on the inbox's envelopes, on now for Christmas, off under ⚙ until the next holidays, step 152; R6o the stamp's *Ύψος* in line, and *Ρυθμίσεις* with its menu stay in place while you scroll, step 151; R1v your answer to question 7 d–e: *Επιτρέπεται πρωτόκολλο χωρίς θέμα* removed from *Ρυθμίσεις*, an ΑΔΑ still counts as an attachment, step 150; step 148 ok: R6n checked by you; R3m the inbox order is now under ⚙, step 149; R6n *Λογότυπο και banner*, *Προτεινόμενος φάκελος* and *Έντυπη Σφραγίδα* are in *Ρυθμίσεις* now, no longer in your user menu, step 148; R1u your answer to Z15 the Mac check runs on an Intel Mac only, so runs no longer show failed when GitHub has no Apple-silicon Mac: nothing to try; R1t a new protocol saved without a folder: a warning with the suggestion, you choose; «Διεκπεραιώθηκε την» needs a folder; the suggestion follows Θέμα as you type, step 146, question 7; Z14 the manual and all documents kept up to date by two more skills, and CI refuses a task without its documents: nothing to try; Z13 the Mac check of ops.sh fixed: the test, not ops.sh, was wrong on macOS; a reminder, item 7 of *Your next message*: rehearse `./ops.sh` with your real data in a separate folder on port 8090, the steps in LOCAL-REAL-DATA.md; Z12 a checklist for closing each task, so this list stays complete: nothing to try; Z11 what was missing from this list: step 142 in *Your next message*, step 144 your mailbox folders on sch.gr, step 145 the suggestions after some weeks, question 6 the optional upgrades, the knowledge base under *Already decided*; the system operator's manual says why Ubuntu (WSL) is needed next to Docker Desktop, as you decided; Z10 the user manual: writers save an e-mail by dragging it from their mail program onto a new protocol; step 140 ok; P02 the way back to the old version with your latest data, and one-command backups: `ops.sh`, the manual answers your questions, step 143; R1s the form's section headers fixed for Safari, and the page scrolls to the e-mail's note after a drop, step 142; Batch 11 summary: what it did, what is left for you, what is next; R1r an e-mail file (.eml) dropped in a new protocol fills the form in, as the inbox does, step 141; FS04 Προτεινόμενος φάκελος: your own rules, with «Δοκιμή», try step 140; W03 your own logo and banner: Διαχείριση → Λογότυπο και banner, with what pictures it needs, step 139; W02 Πληροφορίες for every visitor, the manual link ready for when you say «build the manual», step 138; step 136 ok; step 135 ok: FS03 checked by you; step 137 ok: R5z checked by you; FS03 Προτεινόμενος φάκελος: the suggestion under Φάκελος in the inbox and the form, try step 135; R5z in the inbox, «Με σφραγίδα» greyed out in a file's preview before registering, with your tooltip, step 137; W01 the first page is the sign-in form under your banner, your logo top left on every page, step 136; Z09 the macOS check optional, as you asked: merges no longer wait for a Mac; D12 the real-data load also loads your stamp, step 134; Z08 a test that failed from 1 December fixed, nothing to try; R3l the menu you planned: groups Διαχείριση, Φάκελοι και αρχεία (Κάδος for everybody), Εκτύπωση; Προτιμήσεις under ⚙ of each page, with tooltips; FS02 Προτεινόμενος φάκελος: the page for learning and the settings, try step 132; Z07 a browser test of the form made sturdier, nothing to try; FS01 Προτεινόμενος φάκελος: the learning part and its measurement, `folders:suggest-eval`, run it on your real copy; A10 Έλεγχοι: Εκκρεμότητες only by the word in the subject, question 6 answered; A09 Έλεγχοι: «Χωρίς φάκελο», a column for every check, boxes that open and close, 10 ημέρες, a spinner; A08 Έλεγχοι: a missing number in a row of its own with «Καταχώριση με το N», columns tinted, rows striped; A07 Έλεγχοι: a table per protocol, sortable, tooltips, a new window; Z06 access checks widened; the print page checks the list limit itself; Z05 the .env's LOG_LEVEL and CACHE_STORE now work; Batch 10 summary: what is left for you and what is next; the old task branches deleted; K01 a knowledge base for whoever continues the development: docs/agent/; Z04 the manual, the plan complete; R2w one yellow band in the list; P01 the guide for the move: docs/DEPLOYMENT.md; V02 the versions report shows the release; Z03 final security review: 11 findings fixed; Z02 sign-in limits, secure cookies, security headers; Z01d real dates inside the app, the old code removal complete; Z01c the old form's save and autocomplete removed; Z01b the sign-in pages in the new look, the old layout gone; Z01a old code nothing used removed, Z01 in four parts; X02 Ιστορικό ενεργειών: who changed what, per protocol too; X01 the log of who changed what is recorded, shown with X02; A06 Έλεγχοι: without an attachment, the checks complete; A05 Έλεγχοι: possible duplicates; A04 Έλεγχοι: pending protocols; A03 Έλεγχοι: dates out of order; B03d date reset closed: you have not met it again; A01 Έλεγχοι πρωτοκόλλου: the last 30 days' checks, missing numbers with their neighbours; milestone M1: the state before Batch 10 recorded, tag `milestone-M1-batch-9.7`; Batch 10 started; Batch 9.7 done: summary written; R2v receipt for paper; R6m Ρυθμίσεις as you planned them, every setting checked (docs/SETTINGS.md); V01b versions report: what each component does, what Batch 10 should change; R1q form: buttons, TAB order, «ΝΕΟ» files; R2u list: 👁 first, head blends in; R2t list head fixed; R4q e-mail files previewed; 👁 in the list; R5y inbox: saved e-mail tinted and followed; R4p stamp see-through or opaque per file; R1p keyword suggestions in the form; R4o stamp on pictures; R4n stamp place per file; R5x inbox: a registered e-mail marked green; F10 image: apt fallback; V01 versions report: old, current and newest versions, flagged; R5w inbox: back to the top; R4m old server never stamped; N06 Symfony security updates; R2s printed book for paper; R5v inbox order per user, range once; R1o time left in days, hours, minutes; R3k no «Νέο» for readers; R6l related numbers to existing protocols; R2r e-mail file last, by its date; R2q Από / Προς tooltip on lines; R6k logs: export, masked by default; R6j logs: Σήμερα; R2p ΑΔΑ pill in the list; R2o «Χωρίς φάκελο» in full; R4l shorter trash notice; R1n fix: «leave page?» when saving; R1m ΑΔΑ-only attachment row; R1l the form shows a refused save; R6i folder rules to existing protocols; R6h fix: saving folder Φ12; R6g folders: sort, a code shows its protocols; R6f Ρυθμίσεις as GitHub's, approved; R5u the inbox look only in the inbox's menu; R2n no folder flagged in the list; R5t stamp the files after registering; R4k the stamp's number and date on white; R5s a folder for every e-mail; R5r a refused Καταχώριση is seen; R4j grey 👁 where there is no preview; R2m list header, ↻ in the top bar, ↑ to the top; R5q inbox look per user, with «Καμία»; R4i the stamp for everyone, designer for administrators; R3j − / + for the narrow page; Batch 9.6 done: direct links, search by when / who, rename, preview, stamp, protocol trash, envelopes, notepad, logs; Batch 9.5 summary written; before: D07–D11 your folder list and real copy, the inbox, the list). Times are Greek time.
+Kept up to date by Claude after every task. Most important first. Last update: 2026-12-03 19:39 (Z19 this list refreshed: steps 1–117 marked skipped, as you asked; *Your next message* shorter and grouped by batch, nine steps with renamed labels or moved menu items corrected, step 101 marked as replaced by 149; R7a the receipt e-mail looks like the printed receipt, with your stamp and the receiver, step 164; Z18 the docs checked at the end of Batch 13: the summary lists all its tasks, your next message starts with it, a line for e-mails over 48 MB; S06 the code from a phone app at sign-in, off until you turn it on, step 163; S05 sign-in and passwords on Laravel's own code, laravel/ui removed, step 162; V03 your answer to question 6: everything at current versions except PHP 8.5 and MySQL 8.4, markpdf kept as the backup for the rare PDF, step 161; Z17e your two questions: a file over 64 MB is now named in Greek and not sent, several files go up in batches of at most 64 MB and 20 files (two of 40 MB together were both refused), asking for a new-password link and a failed attempt are in Ιστορικό ενεργειών, step 160; R1x the receipt's note appears in *Παρατηρήσεις* at once and a save no longer wipes it, step 159; step 157 ok: A11 checked by you; step 156 ok: R3n checked by you; A12 *Έλεγχοι* has *Όλα* / *Δικά μου* as the list, step 158; step 157 ok: A11 checked by you; step 156 ok: R3n checked by you; A11 a writer no longer sees *Κενά στην αρίθμηση*, in the list nor on *Έλεγχοι*, step 157; R3n the advanced search page is called *Σύνθετη αναζήτηση πρωτοκόλλων* and has no *Λίστα* / *Νέο* buttons, step 156; R4s a writer who removes a file now finds it in *Κάδος → Συνημμένα* and can bring it back, step 155; R4r your answer to question 5 recorded: Word / Excel previewed as a PDF by a separate converter service, later, not in this cycle; questions 7 and 8 answered: office network only, receipts as now; Batch 13 done, the second security review: [summary](docs/reports/BATCH-13.md); Z17d the server runs 12 requests at a time instead of 5, nginx runs only the application, the manual says how to reach it safely from outside the office; Z17c part 3: a limited writer can no longer write related numbers into others' protocols, the Excel file keeps a subject like «=…» as text, searches and receipts have limits, a page left open loses the inbox at once; question 8; Z17b part 2, files and e-mail: a crafted Word file can no longer bring in another protocol's scan, one hostile e-mail can no longer stop the inbox, e-mails over 48 MB are shown but registered from webmail, more dangerous file types refused, readers cannot upload: nothing to try; Z17a second security review, part 1: programs guessing passwords are stopped (20 tries per user name, 50 per computer, in 15 minutes), a reset link works only for its own account and signs you out elsewhere, forgotten sessions end; step 154, question 7, a check after the move; milestone M2: the state today recorded in docs/plan/MILESTONES.md, tag `milestone-M2-batch-12`, nothing to try; a second security review follows; Z16 documents checked after the last tasks: steps 139 and 145 show where *Λογότυπο και banner* and *Προτεινόμενος φάκελος* are now, in *Ρυθμίσεις*; nothing to try; step 152 ok: HD01 checked by you; steps 149 and 151 ok: R3m and R6o checked by you; R1w your answer to question 7 b–c: an old protocol completed without a folder saves as it is, and the *Διεκπεραιώθηκε* button works without a folder, step 153; HD01 a holiday touch on the inbox's envelopes, on now for Christmas, off under ⚙ until the next holidays, step 152; R6o the stamp's *Ύψος* in line, and *Ρυθμίσεις* with its menu stay in place while you scroll, step 151; R1v your answer to question 7 d–e: *Επιτρέπεται πρωτόκολλο χωρίς θέμα* removed from *Ρυθμίσεις*, an ΑΔΑ still counts as an attachment, step 150; step 148 ok: R6n checked by you; R3m the inbox order is now under ⚙, step 149; R6n *Λογότυπο και banner*, *Προτεινόμενος φάκελος* and *Έντυπη Σφραγίδα* are in *Ρυθμίσεις* now, no longer in your user menu, step 148; R1u your answer to Z15 the Mac check runs on an Intel Mac only, so runs no longer show failed when GitHub has no Apple-silicon Mac: nothing to try; R1t a new protocol saved without a folder: a warning with the suggestion, you choose; «Διεκπεραιώθηκε την» needs a folder; the suggestion follows Θέμα as you type, step 146, question 7; Z14 the manual and all documents kept up to date by two more skills, and CI refuses a task without its documents: nothing to try; Z13 the Mac check of ops.sh fixed: the test, not ops.sh, was wrong on macOS; a reminder, item 7 of *Your next message*: rehearse `./ops.sh` with your real data in a separate folder on port 8090, the steps in LOCAL-REAL-DATA.md; Z12 a checklist for closing each task, so this list stays complete: nothing to try; Z11 what was missing from this list: step 142 in *Your next message*, step 144 your mailbox folders on sch.gr, step 145 the suggestions after some weeks, question 6 the optional upgrades, the knowledge base under *Already decided*; the system operator's manual says why Ubuntu (WSL) is needed next to Docker Desktop, as you decided; Z10 the user manual: writers save an e-mail by dragging it from their mail program onto a new protocol; step 140 ok; P02 the way back to the old version with your latest data, and one-command backups: `ops.sh`, the manual answers your questions, step 143; R1s the form's section headers fixed for Safari, and the page scrolls to the e-mail's note after a drop, step 142; Batch 11 summary: what it did, what is left for you, what is next; R1r an e-mail file (.eml) dropped in a new protocol fills the form in, as the inbox does, step 141; FS04 Προτεινόμενος φάκελος: your own rules, with «Δοκιμή», try step 140; W03 your own logo and banner: Διαχείριση → Λογότυπο και banner, with what pictures it needs, step 139; W02 Πληροφορίες for every visitor, the manual link ready for when you say «build the manual», step 138; step 136 ok; step 135 ok: FS03 checked by you; step 137 ok: R5z checked by you; FS03 Προτεινόμενος φάκελος: the suggestion under Φάκελος in the inbox and the form, try step 135; R5z in the inbox, «Με σφραγίδα» greyed out in a file's preview before registering, with your tooltip, step 137; W01 the first page is the sign-in form under your banner, your logo top left on every page, step 136; Z09 the macOS check optional, as you asked: merges no longer wait for a Mac; D12 the real-data load also loads your stamp, step 134; Z08 a test that failed from 1 December fixed, nothing to try; R3l the menu you planned: groups Διαχείριση, Φάκελοι και αρχεία (Κάδος for everybody), Εκτύπωση; Προτιμήσεις under ⚙ of each page, with tooltips; FS02 Προτεινόμενος φάκελος: the page for learning and the settings, try step 132; Z07 a browser test of the form made sturdier, nothing to try; FS01 Προτεινόμενος φάκελος: the learning part and its measurement, `folders:suggest-eval`, run it on your real copy; A10 Έλεγχοι: Εκκρεμότητες only by the word in the subject, question 6 answered; A09 Έλεγχοι: «Χωρίς φάκελο», a column for every check, boxes that open and close, 10 ημέρες, a spinner; A08 Έλεγχοι: a missing number in a row of its own with «Καταχώριση με το N», columns tinted, rows striped; A07 Έλεγχοι: a table per protocol, sortable, tooltips, a new window; Z06 access checks widened; the print page checks the list limit itself; Z05 the .env's LOG_LEVEL and CACHE_STORE now work; Batch 10 summary: what is left for you and what is next; the old task branches deleted; K01 a knowledge base for whoever continues the development: docs/agent/; Z04 the manual, the plan complete; R2w one yellow band in the list; P01 the guide for the move: docs/DEPLOYMENT.md; V02 the versions report shows the release; Z03 final security review: 11 findings fixed; Z02 sign-in limits, secure cookies, security headers; Z01d real dates inside the app, the old code removal complete; Z01c the old form's save and autocomplete removed; Z01b the sign-in pages in the new look, the old layout gone; Z01a old code nothing used removed, Z01 in four parts; X02 Ιστορικό ενεργειών: who changed what, per protocol too; X01 the log of who changed what is recorded, shown with X02; A06 Έλεγχοι: without an attachment, the checks complete; A05 Έλεγχοι: possible duplicates; A04 Έλεγχοι: pending protocols; A03 Έλεγχοι: dates out of order; B03d date reset closed: you have not met it again; A01 Έλεγχοι πρωτοκόλλου: the last 30 days' checks, missing numbers with their neighbours; milestone M1: the state before Batch 10 recorded, tag `milestone-M1-batch-9.7`; Batch 10 started; Batch 9.7 done: summary written; R2v receipt for paper; R6m Ρυθμίσεις as you planned them, every setting checked (docs/SETTINGS.md); V01b versions report: what each component does, what Batch 10 should change; R1q form: buttons, TAB order, «ΝΕΟ» files; R2u list: 👁 first, head blends in; R2t list head fixed; R4q e-mail files previewed; 👁 in the list; R5y inbox: saved e-mail tinted and followed; R4p stamp see-through or opaque per file; R1p keyword suggestions in the form; R4o stamp on pictures; R4n stamp place per file; R5x inbox: a registered e-mail marked green; F10 image: apt fallback; V01 versions report: old, current and newest versions, flagged; R5w inbox: back to the top; R4m old server never stamped; N06 Symfony security updates; R2s printed book for paper; R5v inbox order per user, range once; R1o time left in days, hours, minutes; R3k no «Νέο» for readers; R6l related numbers to existing protocols; R2r e-mail file last, by its date; R2q Από / Προς tooltip on lines; R6k logs: export, masked by default; R6j logs: Σήμερα; R2p ΑΔΑ pill in the list; R2o «Χωρίς φάκελο» in full; R4l shorter trash notice; R1n fix: «leave page?» when saving; R1m ΑΔΑ-only attachment row; R1l the form shows a refused save; R6i folder rules to existing protocols; R6h fix: saving folder Φ12; R6g folders: sort, a code shows its protocols; R6f Ρυθμίσεις as GitHub's, approved; R5u the inbox look only in the inbox's menu; R2n no folder flagged in the list; R5t stamp the files after registering; R4k the stamp's number and date on white; R5s a folder for every e-mail; R5r a refused Καταχώριση is seen; R4j grey 👁 where there is no preview; R2m list header, ↻ in the top bar, ↑ to the top; R5q inbox look per user, with «Καμία»; R4i the stamp for everyone, designer for administrators; R3j − / + for the narrow page; Batch 9.6 done: direct links, search by when / who, rename, preview, stamp, protocol trash, envelopes, notepad, logs; Batch 9.5 summary written; before: D07–D11 your folder list and real copy, the inbox, the list). Times are Greek time.
 
 ## ▶ Your next message
-**Batch 13 is done** (the second security review you asked for, and your requests of the same days):
-**[its summary](docs/reports/BATCH-13.md)** lists what it did, what is left for you to check and what comes next (item 9
-onwards below). Older, still valid: [Batch 11](docs/reports/BATCH-11.md) (items 1–2) and
+**Batch 13 is done** (the second security review, and your requests of the same days): **[its summary](docs/reports/BATCH-13.md)**
+says what it did and what is left for you. Older, still valid: [Batch 11](docs/reports/BATCH-11.md) and
 [Batch 10](docs/reports/BATCH-10.md) (for the move).
 
-1. **First, on your real copy (8081):** *Update*, then `./dev.sh real artisan migrate --force` (four new tables).
-2. **This batch's steps:** 141 (an `.eml` on *Νέο*), 142 (the form in Safari), 139 (logo and banner), 138
-   (*Πληροφορίες* signed out), 134 (the stamp in the real-data load), 133 and 130; 144 (your mailbox's folders on
-   sch.gr) once, 145 in a few weeks.
-3. **Still open from Batch 10:** steps 120–129 (the checks, the history) and **the manual** (step 126); then I
-   translate it into Greek, once.
-4. **Before the move:** read [DEPLOYMENT.md](docs/DEPLOYMENT.md), check *Χρήστες* (question 2), rehearse on port 8090
-   when it suits you.
-5. **New, V03 (your answer to question 6):** the libraries and build tools at current versions, step 161.
-6. **New, P02:** the way back to the old version with your latest data, and backups of everything in one command
-   (`./ops.sh`): read the manual pages in step 143.
-7. **Reminder, in the coming days:** rehearse `./ops.sh` with your real data on this computer, in a separate folder on
-   port 8090 (not the 8081 copy): [the steps](docs/LOCAL-REAL-DATA.md#rehearsing-opssh-on-this-computer-port-8090).
-8. **New, R1t, R1u, R1v and R1w:** the folder on save, step 147 (it replaces 146); the setting you removed, step 150;
-   your choices b and c, step 153 (question 7 is closed).
+1. **First, on your real copy (8081):** *Update*, then `./dev.sh real artisan migrate --force` (the new tables since
+   your last update).
+2. **Newest (Batch 13), most useful first:** 164 (the receipt e-mail with your stamp, R7a), 163 (a code from a phone
+   app at sign-in, off until you turn it on, S06), 159 (the receipt's note in *Παρατηρήσεις*, R1x), 158 (*Όλα* /
+   *Δικά μου* on *Έλεγχοι*, A12), 155 (a writer's removed file in the trash, R4s), 154 and 160 (password guessing
+   stopped, big files, Z17a/Z17e), 161 and 162 (current libraries, sign-in on Laravel's own code: nothing should look
+   different, V03/S05).
+3. **The folder on save (Batch 12):** 147, 150, 153.
+4. **Batch 11:** 141 (an `.eml` on *Νέο*), 142 (the form in Safari), 139 (logo and banner), 138 (*Πληροφορίες* signed
+   out), 134 (the stamp in the real-data load), 133 and 130; 144 (your mailbox's folders on sch.gr) once, 145 in a few
+   weeks.
+5. **Batch 10:** 120–129 (the checks, the history) and **the manual** (126); then I translate it into Greek, once.
+6. **Before the move:** read [DEPLOYMENT.md](docs/DEPLOYMENT.md), check *Χρήστες* (question 2), read the manual pages
+   of step 143 (`./ops.sh`: backups and the way back), and rehearse `./ops.sh` with your real data on this computer in
+   a separate folder on port 8090, not the 8081 copy ([the steps](docs/LOCAL-REAL-DATA.md#rehearsing-opssh-on-this-computer-port-8090)).
 
-9. **New, Batch 13 (the second security review you asked for): [its summary](docs/reports/BATCH-13.md)** answers your
-   question about scripts guessing passwords and lists what changed; all findings in [Z17a.md](docs/reports/Z17a.md);
-   step 154 and, after it, step 160 (Z17e: big files, new-password history). Questions 7 and 8 answered
-   (office only; receipts as now).
-10. **New, R4s (the trash you reported):** a writer now finds the file they removed in the trash, step 155.
-11. **New, A12 (what you asked):** *Έλεγχοι* has *Όλα* / *Δικά μου*, as the list, step 158.
-12. **New, R1x (what you reported):** the receipt's note shows in *Παρατηρήσεις* at once and a save keeps it, step 159.
-13. **New, S05 (option 1 for laravel/ui):** sign-in and passwords on Laravel's own code, nothing changes for you, step 162.
-14. **New, S06 (what you asked):** a 6-digit code from a phone app at sign-in (Authy and the like), off until you
-    turn it on; you require it per user and reset it for a lost phone, step 163.
-15. **New, R7a (your request):** the receipt e-mail looks like the printed receipt, with your stamp (number and date)
-    and the receiver, step 164.
-
-Steps 1–117 are optional, at your pace. Send answers by number at any time; each fix is a small task with its own PR.
+Steps 1–117 are skipped (your choice, 2026-12-03); the steps named above are the ones left. Send answers by number at
+any time; each fix is a small task with its own PR.
 
 ## Try it, batch by batch (optional)
 Before you start: *Update: get latest version from GitHub*, then *Demo: start*. Open http://localhost:8080 and log in
@@ -49,203 +36,202 @@ as `admin` (password `password`) unless a step says otherwise.
 - Screenshots are welcome **from the demo (8080) only**, never from your real copy (8081).
 
 ### Batch 3: the new layout
-- [ ] **1.** Your name (top right) → *Περί…*: the page has the new layout, with the menu at the top.
-- [ ] **2.** Open http://localhost:8080/dev/ui: the date field, buttons and dialogs that every new page uses.
+- [x] **1.** *(Skipped 2026-12-03: owner.)* Your name (top right) → *Πληροφορίες εφαρμογής…*: the page has the new layout, with the menu at the top.
+- [x] **2.** *(Skipped 2026-12-03: owner.)* Open http://localhost:8080/dev/ui: the date field, buttons and dialogs that every new page uses.
 
 ### Batch 4: the inbox's speed, Greek names
-- [ ] **3.** Open *Εισερχόμενα*, then open it again: the second time is much faster.
-- [ ] **4.** Senders' names in Greek show without `??`. E-mails with emoji or a very long subject register.
+- [x] **3.** *(Skipped 2026-12-03: owner.)* Open *Εισερχόμενα*, then open it again: the second time is much faster.
+- [x] **4.** *(Skipped 2026-12-03: owner.)* Senders' names in Greek show without `??`. E-mails with emoji or a very long subject register.
 
 *(Batch 5 has nothing to try: you sent its numbers on 2026-11-16.)*
 
 ### Batch 6: the protocol form, the list, the trash
-- [ ] **5.** *Νέο*: type a number that already exists, then a free one: it says *Ελεύθερος*. Press TAB to reach the
+- [x] **5.** *(Skipped 2026-12-03: owner.)* *Νέο*: type a number that already exists, then a free one: it says *Ελεύθερος*. Press TAB to reach the
   date and type `9`: it becomes the 9th of this month.
-- [ ] **6.** Drag a PDF onto the window, leave *Θέμα* empty and save: the subject is taken from the file's name. (On
+- [x] **6.** *(Skipped 2026-12-03: owner.)* Drag a PDF onto the window, leave *Θέμα* empty and save: the subject is taken from the file's name. (On
   Fedora use *επιλέξτε* instead of dragging: see question 3.)
-- [ ] **7.** *Λίστα*: try the filter pills, click a column title (it sorts), switch on *Αναλυτικά* and reload the page:
+- [x] **7.** *(Skipped 2026-12-03: owner.)* *Λίστα*: try the filter pills, click a column title (it sorts), switch on *Αναλυτικά* and reload the page:
   your choice stays.
-- [ ] **8.** Delete that PDF from the protocol, then *Διαχείριση → Κάδος* → *Επαναφορά*: it is back on the protocol.
+- [x] **8.** *(Skipped 2026-12-03: owner.)* Delete that PDF from the protocol, then *Φάκελοι και αρχεία → Κάδος* → *Επαναφορά*: it is back on the protocol.
 
 ### Batches 6.5 and 6.6: tags, folders, missing numbers
-- [ ] **9.** *Σχετικοί αριθμοί*: type `1` and Enter (green ✔: it exists), then `999999,` (orange ⚠: not found). Click a
+- [x] **9.** *(Skipped 2026-12-03: owner.)* *Σχετικοί αριθμοί*: type `1` and Enter (green ✔: it exists), then `999999,` (orange ⚠: not found). Click a
   tag's text to change it.
-- [ ] **10.** *Λέξεις κλειδιά*: type part of a word without accents; choose with ↓ and Enter.
-- [ ] **11.** *Φάκελος*: click it and type a word of a description (e.g. `εκδρομ`).
-- [ ] **12.** *Λίστα*: a *ΚΕΝΟ* row stands for a missing number (the demo has some).
+- [x] **10.** *(Skipped 2026-12-03: owner.)* *Λέξεις κλειδιά*: type part of a word without accents; choose with ↓ and Enter.
+- [x] **11.** *(Skipped 2026-12-03: owner.)* *Φάκελος*: click it and type a word of a description (e.g. `εκδρομ`).
+- [x] **12.** *(Skipped 2026-12-03: owner.)* *Λίστα*: a *ΚΕΝΟ* row stands for a missing number (the demo has some).
 
 ### Batch 7: search
-- [ ] **13.** Press `/` on any page and type a word of a subject without accents (e.g. `εκδρομη`): matching protocols
+- [x] **13.** *(Skipped 2026-12-03: owner.)* Press `/` on any page and type a word of a subject without accents (e.g. `εκδρομη`): matching protocols
   appear. ↓ and Enter open one; Enter alone opens the results page.
-- [ ] **14.** Type `φακ` in the box: it offers `φάκελος:`. Try `φάκελος:κανένας`, then `είναι:εκκρεμές`.
-- [ ] **15.** On the results page, *Σύνθετη αναζήτηση* opens the full search screen with the same search.
-- [ ] **16.** *Αναζήτηση* → *Έλεγχος εκκρεμοτήτων* for a past month: it lists protocols without a folder or with
+- [x] **14.** *(Skipped 2026-12-03: owner.)* Type `φακ` in the box: it offers `φάκελος:`. Try `φάκελος:κανένας`, then `είναι:εκκρεμές`.
+- [x] **15.** *(Skipped 2026-12-03: owner.)* On the results page, *Σύνθετη αναζήτηση* opens the full search screen with the same search.
+- [x] **16.** *(Skipped 2026-12-03: owner.)* *Αναζήτηση* → *Έλεγχος εκκρεμοτήτων* for a past month: it lists protocols without a folder or with
   ΕΚΚΡΕΜΟΤΗΤΑ in the subject; with none, it says so in green. Worth trying on your real copy (8081) too.
 
 ### Batch 7.5: folder codes, the top bar, your own layout
-- [ ] **17.** *Νέο* → *Φάκελος*: type `12` (Φ.12 comes first), then `φ11` (only Φ.11, never Φ.1.1).
-- [ ] **18.** The top bar has four items with icons, and the organisation's name under your name. *Διαχείριση* holds
+- [x] **17.** *(Skipped 2026-12-03: owner.)* *Νέο* → *Φάκελος*: type `12` (Φ.12 comes first), then `φ11` (only Φ.11, never Φ.1.1).
+- [x] **18.** *(Skipped 2026-12-03: owner.)* The top bar has four items with icons, and the organisation's name under your name. *Διαχείριση* holds
   *Εκτύπωση* and *Διατήρηση*. The second button in the search box (sliders) opens *Σύνθετη αναζήτηση*.
-- [ ] **19.** Your name → *Πλάτος σελίδας* → *Στενό, στο κέντρο*, then back to *Όλη η οθόνη*.
-- [ ] **20.** *Νέο*: drag a section by ⠿ (left of its title) into the other column; ▴ collapses it. Try *Μία στήλη*,
+- [x] **19.** *(Skipped 2026-12-03: owner.)* Your name → *Πλάτος σελίδας* → *Στενό, στο κέντρο*, then back to *Όλη η οθόνη*.
+- [x] **20.** *(Skipped 2026-12-03: owner.)* *Νέο*: drag a section by ⠿ (left of its title) into the other column; ▴ collapses it. Try *Μία στήλη*,
   then *Επαναφορά διάταξης*. Log in on another computer: your layout is there too.
 
 ### Batch 8: the inbox
 Open *Εισερχόμενα*.
-- [ ] **21.** The list on the left: click the last e-mail and the page goes to it. Close *Κείμενο* in one e-mail: it
+- [x] **21.** *(Skipped 2026-12-03: owner.)* The list on the left: click the last e-mail and the page goes to it. Close *Κείμενο* in one e-mail: it
   closes in all of them, and stays closed after a reload.
-- [ ] **22.** An e-mail with a PDF: press *Καταχώριση* without a *Φάκελος*, and the reason appears under *Φάκελος*.
+- [x] **22.** *(Skipped 2026-12-03: owner.)* An e-mail with a PDF: press *Καταχώριση* without a *Φάκελος*, and the reason appears under *Φάκελος*.
   Choose one and press again: *«Καταχωρίστηκε με αριθμό …»* appears in the e-mail's place, with a link.
-- [ ] **23.** *Λέξεις κλειδιά*: click a suggestion under the field (*+ …*): it becomes a tag.
-- [ ] **24.** Give an e-mail the subject of one you just registered and press *Καταχώριση*: it first asks *«Να
+- [x] **23.** *(Skipped 2026-12-03: owner.)* *Λέξεις κλειδιά*: click a suggestion under the field (*+ …*): it becomes a tag.
+- [x] **24.** *(Skipped 2026-12-03: owner.)* Give an e-mail the subject of one you just registered and press *Καταχώριση*: it first asks *«Να
   καταχωριστεί ούτως ή άλλως;»*.
-- [ ] **25.** The e-mail *«Αίτηση μετακίνησης (Outlook winmail)»* shows its text and two files instead of
+- [x] **25.** *(Skipped 2026-12-03: owner.)* The e-mail *«Αίτηση μετακίνησης (Outlook winmail)»* shows its text and two files instead of
   `winmail.dat`.
 
 ### Batch 9: users, folders, settings, printing
-- [ ] **26.** *Διαχείριση → Χρήστες*: untick *Ενεργός* for `reader` and save. In another browser, `reader` cannot log
+- [x] **26.** *(Skipped 2026-12-03: owner.)* *Διαχείριση → Χρήστες*: untick *Ενεργός* for `reader` and save. In another browser, `reader` cannot log
   in. Tick it again.
-- [ ] **27.** *Διαχείριση → Φάκελοι και διατήρηση → Εισαγωγή λίστας*: copy a few rows of your folder spreadsheet
+- [x] **27.** *(Skipped 2026-12-03: owner.)* *Φάκελοι και αρχεία → Φάκελοι και διατήρηση → Εισαγωγή λίστας*: copy a few rows of your folder spreadsheet
   (code, description, Διατήρηση, remarks), paste them and press *Έλεγχος*. Nothing is saved until *Εισαγωγή*.
-- [ ] **28.** Open a folder (*Επεξεργασία*), tick a user under *Αυτόματη ανάθεση → για Διεκπεραίωση* and save. Log in
+- [x] **28.** *(Skipped 2026-12-03: owner.)* Open a folder (*Επεξεργασία*), tick a user under *Αυτόματη ανάθεση → για Διεκπεραίωση* and save. Log in
   as `writer` and make a protocol in that folder: under *Φάκελος* it says who will get it.
-- [ ] **29.** *Ρυθμίσεις*: read the explanations, then type `abc` in *Γραμμές ανά σελίδα* and save: it is refused at
+- [x] **29.** *(Skipped 2026-12-03: owner.)* *Ρυθμίσεις*: read the explanations, then type `abc` in *Αριθμός πρωτοκόλλων που εμφανίζονται ανά σελίδα* and save: it is refused at
   the field.
-- [ ] **30.** *Εκτύπωση πρωτοκόλλου*: choose one month (dates) and press *Εκτύπωση*. Compare with an old printout.
+- [x] **30.** *(Skipped 2026-12-03: owner.)* *Εκτύπωση πρωτοκόλλου*: choose one month (dates) and press *Εκτύπωση*. Compare with an old printout.
 
 ### Batch 9.5: your notes after Batch 9 ([summary](docs/reports/BATCH-9.5.md))
-- [ ] **31.** *Λίστα*: the pager is above the list as well as below it. Try *Επόμενη ›* and *‹ Προηγούμενη*, and choose
+- [x] **31.** *(Skipped 2026-12-03: owner.)* *Λίστα*: the pager is above the list as well as below it. Try *Επόμενη ›* and *‹ Προηγούμενη*, and choose
   a page from *Σελίδα [ ▾ ] από …*: both pagers go to that page. Reload: you stay on it. (On a phone: the buttons and
   the page list only.)
-- [ ] **32.** *Ρυθμίσεις*: move the mouse over (or tap) an **ⓘ** next to a setting: its fuller explanation appears.
+- [x] **32.** *(Skipped 2026-12-03: owner.)* *Ρυθμίσεις*: move the mouse over (or tap) an **ⓘ** next to a setting: its fuller explanation appears.
   *Αριθμός πρωτοκόλλου για ξεκίνημα* and *Έλεγχος κενών αριθμών* are now in one frame that says how they combine.
   *Έλεγχος για νέα έκδοση*, *Βήμα των κουμπιών Προηγούμενο / Επόμενο* and *Ασφαλής νέος αριθμός* are gone (they did
   nothing).
-- [ ] **33.** Untick *Ελεύθερη επιλογή χρόνου διατήρησης* and save. *Νέο*: choose a folder; *Διατήρηση* takes the
+- [x] **33.** *(Skipped 2026-12-03: owner.)* Untick *Ελεύθερη επιλογή χρόνου διατήρησης* and save. *Νέο*: choose a folder; *Διατήρηση* takes the
   folder's and cannot be changed. Tick it again: it can.
-- [ ] **34.** *Ρυθμίσεις → Ο Συγγραφέας αλλάζει την ημερομηνία πρωτοκόλλου*: on. *Νέο*: type a date some days
+- [x] **34.** *(Skipped 2026-12-03: owner.)* *Ρυθμίσεις → Δικαιώματα → Δικαίωμα τροποποίησης ημερομηνίας πρωτοκόλλων*: on. *Νέο*: type a date some days
   before today. Under the date: ⚠ *«Η ημερομηνία δεν ταιριάζει με τη σειρά των αριθμών …»*. Save anyway: it is saved.
   In *Λίστα* its row is coloured, with ⚠ next to the date; the mouse over ⚠ explains why. Correct the date: the warning
   goes. A date after today is flagged the same way.
-- [ ] **35.** The same pager as *Λίστα* (above and below, ‹ ›, *Σελίδα [ ▾ ]*) on the search results (the box and
+- [x] **35.** *(Skipped 2026-12-03: owner.)* The same pager as *Λίστα* (above and below, ‹ ›, *Σελίδα [ ▾ ]*) on the search results (the box and
   *Σύνθετη αναζήτηση*), *Κάδος*, *Χρήστες* and *Εκκαθάριση*, wherever there is more than one page. Choosing a page
   from the lower pager brings the upper one into view.
-- [ ] **36.** *Λίστα*: at the end of each row, **⋮** instead of the *Αντιγραφή* / *Απόδειξη* buttons. Click it: the menu
+- [x] **36.** *(Skipped 2026-12-03: owner.)* *Λίστα*: at the end of each row, **⋮** instead of the *Αντιγραφή* / *Απόδειξη* buttons. Click it: the menu
   has *Αντιγραφή ως νέο* and *Απόδειξη* (opens in a new tab). The other columns have more room.
-- [ ] **37.** *Εισερχόμενα*: in *Ημ/νία εισερχ.* type `9` and TAB: 09/this month. ◀ ▶, *Σήμερα* and 📅 work as on
+- [x] **37.** *(Skipped 2026-12-03: owner.)* *Εισερχόμενα*: in *Ημ/νία εισερχ.* type `9` and TAB: 09/this month. ◀ ▶, *Σήμερα* and 📅 work as on
   *Νέο*. Under *Λέξεις κλειδιά*, the suggestions now include words of the attachments' names (e.g. *κατάσταση* from
   *κατάσταση.csv*), and a name in capitals gets its accents when earlier subjects have the word.
-- [ ] **39.** Open a protocol: one **Αποθήκευση** stays at the bottom right of the screen while you scroll; it saves
+- [x] **39.** *(Skipped 2026-12-03: owner.)* Open a protocol: one **Αποθήκευση** stays at the bottom right of the screen while you scroll; it saves
   as before. *Νέο* and *Λίστα* are no longer under the number (they are in the top bar). *Αντιγραφή ως νέο* and
   *Απόδειξη* are at the far right of that row, with icons. In the top bar, click the word *Λίστα*: you are back in the
   list; its **▾** opens the other lists, as before. As a *reader*: no *Αντιγραφή ως νέο*, in the protocol or in the
   list's ⋮ menu.
-- [ ] **40.** Click your name at the top right: under *Αρχική σελίδα* choose *Όλα τα πρωτόκολλα*, *προς Διεκπεραίωση*
+- [x] **40.** *(Skipped 2026-12-03: owner.)* Click your name at the top right: under *Αρχική σελίδα* choose *Όλα τα πρωτόκολλα*, *προς Διεκπεραίωση*
   or *προς Ενημέρωση*. The application's name and *Λίστα* now lead there; log out and in: you start there too.
   Another user keeps their own. Make the window narrower (down to a tablet's width): *Νέο*, *Λίστα*, *Εισερχόμενα*,
   *Διαχείριση* and the search box stay visible; your name moves into the tooltip of the person icon.
-- [ ] **41.** *Λίστα*: the rows alternate white and light blue; the columns keep the same widths from page to page.
+- [x] **41.** *(Skipped 2026-12-03: owner.)* *Λίστα*: the rows alternate white and light blue; the columns keep the same widths from page to page.
   A long subject shows two lines ending in …; a protocol with more than two files shows two and *+N ακόμη*. Click
   **▾** at the end of a row: that row opens in full (all the files, the details of *Αναλυτικά*); again: it closes.
   *Αναλυτικά* opens every row.
-- [ ] **42.** *Σύνθετη αναζήτηση*: in *Αρ. εισερχομένου* type a number that appears inside longer ones too (e.g.
+- [x] **42.** *(Skipped 2026-12-03: owner.)* *Σύνθετη αναζήτηση*: in *Αρ. εισερχομένου* type a number that appears inside longer ones too (e.g.
   `120`). Without the switch: also 234120, 1205 … Turn on **Ολόκληρες λέξεις** and search again: only 120 (and e.g.
   120/3, Φ.2/120/Δ1). Same without the switch: `=120` in the field, or `εισ:=120` in the search box at the top. It works
   for words too (`θέμα:=άδεια` finds «Άδεια», not «αδειούχος»). The help under the results says it.
-- [ ] **43.** Open a protocol and change something (e.g. the subject): a **red dot** appears on *Αποθήκευση*; undo the
+- [x] **43.** *(Skipped 2026-12-03: owner.)* Open a protocol and change something (e.g. the subject): a **red dot** appears on *Αποθήκευση*; undo the
   change: it goes. With a change, click *Νέο*, *Λίστα* or *Επόμενο ▶*: a window lists what changed (before / now) and
   asks: *Ακύρωση* (stay), *Χωρίς αποθήκευση* (go, nothing saved) or *Αποθήκευση* (save, then go). Closing or
   reloading the tab asks too (the browser's own question, without the list).
-- [ ] **44.** *Λίστα*, column *Ανάθεση*: each assigned user is a pill: blue with ✎ for *Διεκπεραίωση*, white with 👁
+- [x] **44.** *(Skipped 2026-12-03: owner.)* *Λίστα*, column *Ανάθεση*: each assigned user is a pill: blue with ✎ for *Διεκπεραίωση*, white with 👁
   for *Ενημέρωση* (the mouse over it says which). The *Λίστα* menu's *προς Διεκπεραίωση* / *προς Ενημέρωση* have the
   same icons.
-- [ ] **45.** With e-mails in the inbox, the top bar shows a red number next to *Εισερχόμενα* (all of them, read or
+- [x] **45.** *(Skipped 2026-12-03: owner.)* With e-mails in the inbox, the top bar shows a red number next to *Εισερχόμενα* (all of them, read or
   not), on every page. Two users at once (two browsers): one registers or marks e-mails as read until the inbox is
   empty; the other's number goes down and disappears within a minute (at once when they come back to the tab).
-- [ ] **46.** *Εισερχόμενα* with more e-mails than *Email ανά σελίδα*: the same pager as *Λίστα* above the e-mails
+- [x] **46.** *(Skipped 2026-12-03: owner.)* *Εισερχόμενα* with more e-mails than *Αριθμός emails που να εμφανίζονται ανά σελίδα* (*Ρυθμίσεις*): the same pager as *Λίστα* above the e-mails
   (and below the last one), with *Σελίδα [ ▾ ] από …*; the list on the left says *Σελίδα 1 από 4 · 1–5 από 16* with
   ‹ › to the other pages.
-- [ ] **47.** The top bar has *Νέο*, *Λίστα*, *Εισερχόμενα*; *Διαχείριση* is now in the menu under your name (top
+- [x] **47.** *(Skipped 2026-12-03: owner.)* The top bar has *Νέο*, *Λίστα*, *Εισερχόμενα*; *Διαχείριση* is now in the menu under your name (top
   right): on the left *Διαχείριση* (*Εκτύπωση*, *Φάκελοι*, and for administrators *Διαχείριση*: Χρήστες, Ρυθμίσεις,
   Backup, Εκκαθάριση, Κάδος), on the right your *Προτιμήσεις* (page width, home page); *Περί…* and *Έξοδος* below.
-- [ ] **48.** *Λίστα*: every row has the same height (two lines). *Από / Προς* shows the sender only: the mouse over
+- [x] **48.** *(Skipped 2026-12-03: owner.)* *Λίστα*: every row has the same height (two lines). *Από / Προς* shows the sender only: the mouse over
   it shows the whole name, *Αρ. εισερχομένου* and the date. *Ανάθεση* shows the first person and *+N*, *Συνημμένα* the
   first file and *+N*. ▾ (or *+N* on the files) opens the row with everything.
-- [ ] **49.** *Εισερχόμενα*: click e-mails in the list on the left, several times, also ones with HTML text: the page
+- [x] **49.** *(Skipped 2026-12-03: owner.)* *Εισερχόμενα*: click e-mails in the list on the left, several times, also ones with HTML text: the page
   scrolls to each and stays there (no jump back), and the folder's list does not open by itself.
-- [ ] **50.** *Εισερχόμενα*: an e-mail sent to many (e.g. all the schools) shows three addresses in *Προς* and *και
+- [x] **50.** *(Skipped 2026-12-03: owner.)* *Εισερχόμενα*: an e-mail sent to many (e.g. all the schools) shows three addresses in *Προς* and *και
   άλλοι N ▾*; click it for all of them, *λιγότεροι ▴* to fold them again.
-- [ ] **51.** *Εισερχόμενα*: *Συνημμένα* is right above *Καταχώριση*; the e-mail below (Από, Προς, Θέμα, text, HTML)
+- [x] **51.** *(Skipped 2026-12-03: owner.)* *Εισερχόμενα*: *Συνημμένα* is right above *Καταχώριση*; the e-mail below (Από, Προς, Θέμα, text, HTML)
   has a light blue background and a blue edge, set apart from the form.
-- [ ] **52.** *Εισερχόμενα*: press *Καταχώριση* (or the yellow *Ναι, καταχώριση*): at once a blue *«Καταχωρίζεται…»*
+- [x] **52.** *(Skipped 2026-12-03: owner.)* *Εισερχόμενα*: press *Καταχώριση* (or the yellow *Ναι, καταχώριση*): at once a blue *«Καταχωρίζεται…»*
   appears above the buttons and the button turns; meanwhile the buttons of every e-mail are greyed out; when it is
   done the e-mail says *«Καταχωρίστηκε με αριθμό …»*.
-- [ ] **53.** After *Καταχώριση* or *Αναγνωσμένο*, the e-mail folds to its result line. *Εμφάνιση email ▾* opens it
+- [x] **53.** *(Skipped 2026-12-03: owner.)* After *Καταχώριση* or *Αναγνωσμένο*, the e-mail folds to its result line. *Εμφάνιση email ▾* opens it
   again (*Απόκρυψη ▴* folds it); *Επόμενο email ↓* goes to the next e-mail still waiting on the page.
 
 ### Your test mailbox (L03, 2026-11-23)
-- [ ] **54.** Real copy with a test mailbox: run `./dev.sh real up`, fill in `local-data/test-mailbox.env` (the
+- [x] **54.** *(Skipped 2026-12-03: owner.)* Real copy with a test mailbox: run `./dev.sh real up`, fill in `local-data/test-mailbox.env` (the
   mailbox made for testing, never the production one), run `./dev.sh real up` again, then on http://localhost:8081
   *Ρυθμίσεις → E-mail → Λογαριασμός εισερχομένων* → *Δοκιμαστικός λογαριασμός (…)* → *Αποθήκευση*. *Εισερχόμενα*
   shows its e-mails. Optional: fill in `TEST_SMTP_HOST` / `TEST_SMTP_PORT` too; a receipt or assignment notice
   then arrives in the test mailbox with *«[ΔΟΚΙΜΗ] προς: …»* (never at the real recipient). Steps: [docs/LOCAL-REAL-DATA.md](docs/LOCAL-REAL-DATA.md#a-temporary-test-mailbox-optional).
 
 ### The inbox on a slow mail server (R5m, 2026-11-23)
-- [ ] **55.** Open *Εισερχόμενα*: the page appears at once with *«Σύνδεση με τον διακομιστή email… Παρακαλώ
+- [x] **55.** *(Skipped 2026-12-03: owner.)* Open *Εισερχόμενα*: the page appears at once with *«Σύνδεση με τον διακομιστή email… Παρακαλώ
   περιμένετε…»* and a seconds counter. If the server gives up, the same banner turns yellow with a plain message and
   *Δοκιμή ξανά* (no dark popup). Next to *Ανανέωση*: *Τελευταία ανανέωση: ΩΡΑ*. Best seen on your real copy (8081) early
   in the morning (after `git pull`, the copy's nginx needs `./dev.sh real down && ./dev.sh real up`).
-- [ ] **56.** Two users, the same e-mail: open *Εισερχόμενα* as two users (two browsers), press *Καταχώριση* on the
+- [x] **56.** *(Skipped 2026-12-03: owner.)* Two users, the same e-mail: open *Εισερχόμενα* as two users (two browsers), press *Καταχώριση* on the
   same e-mail in both: the second says it was already registered, by whom and with which number; no second protocol.
 
-- [ ] **57.** Open *Εισερχόμενα* once, then again: the second time the e-mails are there at once, with *«Μέχρι τότε
+- [x] **57.** *(Skipped 2026-12-03: owner.)* Open *Εισερχόμενα* once, then again: the second time the e-mails are there at once, with *«Μέχρι τότε
   βλέπετε τα email της τελευταίας ανανέωσης (ΩΡΑ)»* under *Παρακαλώ περιμένετε…*; then the fresh list replaces them. If
   the server fails, the e-mails stay, marked as possibly not current.
 
-- [ ] **58.** *Εισερχόμενα*: on the third e-mail of a page press *Κείμενο* (and *Εμφάνιση HTML*): the e-mail stays where
+- [x] **58.** *(Skipped 2026-12-03: owner.)* *Εισερχόμενα*: on the third e-mail of a page press *Κείμενο* (and *Εμφάνιση HTML*): the e-mail stays where
   it was. The ↗ next to *Εμφάνιση HTML* opens it in a new tab.
-- [ ] **59.** The form: green *Εισερχόμενο*, blue *Εξερχόμενο* (folded; open it for an outgoing document), the e-mail
+- [x] **59.** *(Skipped 2026-12-03: owner.)* The form: green *Εισερχόμενο*, blue *Εξερχόμενο* (folded; open it for an outgoing document), the e-mail
   below in light purple, each header lavender. The list on the left: *«N από M»* on each e-mail; after *Καταχώριση*,
   *✓ number* under its time. Between two e-mails: a thin line with *«↓ N από M ↓»*.
 
-- [ ] **60.** *Λίστα*: the header has *Νέο* and *Ανανέωση* only; search from the box at the top (its sliders button
+- [x] **60.** *(Skipped 2026-12-03: owner.)* *Λίστα*: the header has *Νέο* and *Ανανέωση* only; search from the box at the top (its sliders button
   opens *Σύνθετη αναζήτηση*).
 
 ### Batch 9.6: your requests of 2026-11-23 and 2026-11-24 ([summary](docs/reports/BATCH-9.6.md))
-- [ ] **63.** Open a protocol and press *Σύνδεσμος* (right, next to *Απόδειξη*): it says *Αντιγράφηκε*. Paste the link
-  in a new tab (e.g. `http://localhost:8080/protocol/1`): the protocol opens. `…/protocol/1/2025` opens no. 1 of 2025;
+- [x] **63.** *(Skipped 2026-12-03: owner.)* A protocol has its own address: type it in a new tab (e.g. `http://localhost:8080/protocol/1`): the protocol opens. `…/protocol/1/2025` opens no. 1 of 2025;
   a number that does not exist says *Δεν υπάρχει* (the same as for a protocol you may not see).
-- [ ] **64.** In the search box at the top: `πότε:σήμερα`, `πότε:χθες`, `πότε:εβδομάδα` (since Monday), `πότε:7μέρες`,
+- [x] **64.** *(Skipped 2026-12-03: owner.)* In the search box at the top: `πότε:σήμερα`, `πότε:χθες`, `πότε:εβδομάδα` (since Monday), `πότε:7μέρες`,
   `πότε:μήνας`, `πότε:πέρσι`; `χρήστης:` + part of a name = registered by that user (e.g.
   `πότε:7μέρες χρήστης:Συγγραφέας`). On *Σύνθετη αναζήτηση*: the buttons under the dates (*Σήμερα … Πέρσι*) and
   *Καταχωρίστηκε από*.
-- [ ] **65.** In a protocol's *Συνημμένα*, the ✎ next to a file's name: type a new name (the `.pdf` stays) and press
+- [x] **65.** *(Skipped 2026-12-03: owner.)* In a protocol's *Συνημμένα*, the ✎ next to a file's name: type a new name (the `.pdf` stays) and press
   *Enter*; *Escape* leaves it. The file opens / downloads under the new name, and `συνημμένο:` finds it.
-- [ ] **66.** In a protocol's *Συνημμένα*, the 👁 next to a file: it opens in a large window; ‹ › (or ← →) go to the
+- [x] **66.** *(Skipped 2026-12-03: owner.)* In a protocol's *Συνημμένα*, the 👁 next to a file: it opens in a large window; ‹ › (or ← →) go to the
   protocol's other files; PDF, pictures, text, Word and Excel / LibreOffice files are shown, others offer *Λήψη*. In
   *Εισερχόμενα* the same for an e-mail's attachments.
-- [ ] **67.** *Διαχείριση → Σφραγίδα αρχείων* (administrators only, R4i): change lines, colour, width, the
+- [x] **67.** *(Skipped 2026-12-03: owner.)* *Διαχείριση → Ρυθμίσεις → Έντυπη σφραγίδα* (administrators only, R4i; moved there by R6n): change lines, colour, width, the
   emblem, the corner; the preview follows. On your real copy you can load your official stamp:
   `./dev.sh real artisan stamp:import local-data/stamp --preview` (look at `local-data/stamp/preview.png`), then without
   `--preview`; fine-tune it on the page. Since D12 every *Real data: load…* loads it again from `local-data/stamp`.
-- [ ] **68.** Add a PDF to a protocol; in *Συνημμένα* turn *Με σφραγίδα* on and open it with 👁 or download it: it
+- [x] **68.** *(Skipped 2026-12-03: owner.)* Add a PDF to a protocol; in *Συνημμένα* turn *Με σφραγίδα* on and open it with 👁 or download it: it
   has the stamp, top right of the first page. Turn *Με σφραγίδα* off (in *Συνημμένα* or in the preview window): the
   file as you uploaded it. Older files say *η σφραγίδα είναι μέσα στο αρχείο*.
 - [x] **69.** Optional, real copy: `./dev.sh real artisan stamp:old` and tell me the numbers it prints (no names).
   Done 2026-11-26: 0 with the old stamp, 5336 PDFs without, 183 left as they are, 164 Word, 2 missing; the old server
   never stamped (R4m).
-- [ ] **70.** With *Έλεγχοι καταχώρισης* off, *Διαγραφή* on a test protocol: it goes to *Κάδος → Πρωτόκολλα* and its
+- [x] **70.** *(Skipped 2026-12-03: owner.)* With *Έλεγχοι καταχώρισης* off, *Διαγραφή* on a test protocol: it goes to *Κάδος → Πρωτόκολλα* and its
   number is free. *Επαναφορά*: back with its number (or a new one, with a note in *Παρατηρήσεις*, if the number was
   given meanwhile). As Συγγραφέας you see only your own deleted protocols.
-- [ ] **71.** *Εισερχόμενα*: each e-mail in an envelope. Each user chooses the look: your name → *Εμφάνιση των e-mail*
+- [x] **71.** *(Skipped 2026-12-03: owner.)* *Εισερχόμενα*: each e-mail in an envelope. Each user chooses the look: your name → *Εμφάνιση των e-mail*
   (step 76).
-- [ ] **72.** *Σημειώσεις* on the right edge of any page: write `# Σήμερα`, `- [ ] κάτι`, `**έντονα**`; *Προβολή*
+- [x] **72.** *(Skipped 2026-12-03: owner.)* *Σημειώσεις* on the right edge of any page: write `# Σήμερα`, `- [ ] κάτι`, `**έντονα**`; *Προβολή*
   shows them formatted, a to-do ticks with a click; it saves by itself and stays private to you.
-- [ ] **73.** *Διαχείριση → Αρχεία καταγραφής*: the application's log a day at a time, levels, search, a click shows
+- [x] **73.** *(Skipped 2026-12-03: owner.)* *Διαχείριση → Αρχεία καταγραφής*: the application's log a day at a time, levels, search, a click shows
   the details.
 
 ### Why a server file has no attachment (D11, 2026-11-24)
-- [ ] **62.** Optional, on your machine only (it prints file names: do not send them):
+- [x] **62.** *(Skipped 2026-12-03: owner.)* Optional, on your machine only (it prints file names: do not send them):
   ```
   ./dev.sh real artisan attachments:import local-data/server-files --list
   ```
@@ -257,75 +243,74 @@ Open *Εισερχόμενα*.
   that are not in the trash and have no file** (*Not on the server* in the same list).
 
 ### Your requests of 2026-11-25 (R3j, R4i, R5q, R2m, R4j, R5r, R5s, R4k, R5t, R2n, R5u)
-- [ ] **74.** Your name → *Στενό, στο κέντρο*: under it **− 50% + ↺**. Press **+** or **−** a few times: the page gets
+- [x] **74.** *(Skipped 2026-12-03: owner.)* Your name → *Στενό, στο κέντρο*: under it **− 50% + ↺**. Press **+** or **−** a few times: the page gets
   wider or narrower at once, behind the open menu. Reload the page, or log in on another computer: the width stays.
   **↺** brings back the usual width.
-- [ ] **75.** Log in as `writer`: *Σφραγίδα αρχείων* is no longer in the menu (only administrators). Open a protocol
-  with a PDF: *Με σφραγίδα* is in *Συνημμένα* and in the 👁 window, whatever *Ρυθμίσεις → Σφραγίδα στα συνημμένα
-  (αρχική επιλογή)* says; that setting only decides it for users who have not chosen yet.
-- [ ] **76.** *Εισερχόμενα* open; your name → *Εμφάνιση των e-mail* (only in the inbox's menu, R5u): choose *Καμία (μόνο μια γραμμή)*: the envelopes go
+- [x] **75.** *(Skipped 2026-12-03: owner.)* Log in as `writer`: *Έντυπη σφραγίδα* is not in the menu (only administrators, in *Ρυθμίσεις*). Open a protocol
+  with a PDF: *Με σφραγίδα* is in *Συνημμένα* and in the 👁 window, whatever *Ρυθμίσεις → Ηλεκτρονική-έντυπη σφραγίδα στα συνημμένα (αρχική επιλογή)* says; that setting only decides it for users who have not chosen yet.
+- [x] **76.** *(Skipped 2026-12-03: owner.)* *Εισερχόμενα* open; your name → *Εμφάνιση των e-mail* (only in the inbox's menu, R5u): choose *Καμία (μόνο μια γραμμή)*: the envelopes go
   and a thin line with «↓ 2 από N ↓» separates the e-mails, at once. Try the other three; log in as another user: they
   keep their own (or the one in *Ρυθμίσεις*, if they have not chosen).
-- [ ] **77.** *Λίστα*: the title is *Λίστα Πρωτοκόλλων* (with the filter, e.g. *· προς Διεκπεραίωση*); no *Νέο* and
+- [x] **77.** *(Skipped 2026-12-03: owner.)* *Λίστα*: the title is *Λίστα Πρωτοκόλλων* (with the filter, e.g. *· προς Διεκπεραίωση*); no *Νέο* and
   *Ανανέωση* on the page. *Νέο* is in the top bar, which stays at the top while you scroll, on every page; ↻ right after
   *Λίστα ▾* refreshes the list. Scroll down: the small round ↑ at the bottom right brings you back to the top.
-- [ ] **78.** A protocol with a file that has no preview (e.g. a `.zip` or an old `.doc`): its 👁 is grey and does
+- [x] **78.** *(Skipped 2026-12-03: owner.)* A protocol with a file that has no preview (e.g. a `.zip` or an old `.doc`): its 👁 is grey and does
   nothing (the mouse over it says why); ‹ › in the preview window skip it. PDF, Word (docx), Excel (xlsx), txt and
   pictures keep their 👁.
-- [ ] **79.** *Εισερχόμενα*, an e-mail with a PDF: leave *Φάκελος* empty, scroll down to the files and press
+- [x] **79.** *(Skipped 2026-12-03: owner.)* *Εισερχόμενα*, an e-mail with a PDF: leave *Φάκελος* empty, scroll down to the files and press
   *Καταχώριση*. The page goes up to *Φάκελος* (the cursor in it, the reason under it), and above the buttons it says
   *Δεν καταχωρίστηκε.* with *Μετάβαση στο πεδίο*. No «Καταχωρίζεται…» flashes before it.
-- [ ] **80.** *Εισερχόμενα*: an e-mail **without** attachments (or remove every ✓): *Καταχώριση* without *Φάκελος* is
+- [x] **80.** *(Skipped 2026-12-03: owner.)* *Εισερχόμενα*: an e-mail **without** attachments (or remove every ✓): *Καταχώριση* without *Φάκελος* is
   refused (*Για να καταχωρίσετε ένα email επιλέξτε Φάκελο.*). The inbox's folder list no longer has *— Χωρίς φάκελο*.
   Protocol 11334/2026 (saved before, without a folder) you can open and give it a folder.
-- [ ] **81.** Open (👁, *Με σφραγίδα*) a PDF whose top right corner has text or a logo: the number and date lines of
+- [x] **81.** *(Skipped 2026-12-03: owner.)* Open (👁, *Με σφραγίδα*) a PDF whose top right corner has text or a logo: the number and date lines of
   the stamp are on white and always readable; the other lines (e.g. the office's name) let what is under them show.
-  *Σφραγίδα αρχείων* shows it on its sample page too.
-- [ ] **82.** *Εισερχόμενα*, an e-mail with a PDF: its 👁 opens the window **without** *Με σφραγίδα* (no number yet).
+  *Ρυθμίσεις → Έντυπη σφραγίδα* shows it on its sample page too.
+- [x] **82.** *(Skipped 2026-12-03: owner.)* *Εισερχόμενα*, an e-mail with a PDF: its 👁 opens the window **without** *Με σφραγίδα* (no number yet).
   Register it: under *Καταχωρίστηκε με αριθμό …* the protocol's files are listed, each with 👁, and *Με σφραγίδα*: the
   PDF opens (and prints) with the stamp.
-- [ ] **83.** *Λίστα*: a protocol without a folder (e.g. 11334/2026 on your copy) shows ⚠ *Χωρίς* in *Φάκελος*, and its
+- [x] **83.** *(Skipped 2026-12-03: owner.)* *Λίστα*: a protocol without a folder (e.g. 11334/2026 on your copy) shows ⚠ *Χωρίς* in *Φάκελος*, and its
   row is tinted like a wrong date; the mouse over ⚠ says what to do. Give it a folder: the flag goes.
-- [ ] **84.** *Διαχείριση → Ρυθμίσεις*: the menu on the left, one section at a time; change something and press that
+- [x] **84.** *(Skipped 2026-12-03: owner.)* *Διαχείριση → Ρυθμίσεις*: the menu on the left, one section at a time; change something and press that
   section's *Αποθήκευση*.
-- [ ] **85.** *Φάκελοι και διατήρηση*: press *Πρωτ.* (most used first, again: the other way) and *Κωδικός*. Click a
+- [x] **85.** *(Skipped 2026-12-03: owner.)* *Φάκελοι και διατήρηση*: press *Πρωτ.* (most used first, again: the other way) and *Κωδικός*. Click a
   folder's code: its protocols, as the top bar's search shows them.
-- [ ] **86.** On your real copy, *Φάκελοι και διατήρηση* → *Επεξεργασία* on Φ12 (the folder you tried): choose a user
+- [x] **86.** *(Skipped 2026-12-03: owner.)* On your real copy, *Φάκελοι και διατήρηση* → *Επεξεργασία* on Φ12 (the folder you tried): choose a user
   for Διεκπεραίωση and *Αποθήκευση*: it saves; the code stays «Φ12».
-- [ ] **87.** *Φάκελοι και διατήρηση* → *Επεξεργασία* on Φ12 (it has your rule for Διεκπεραίωση) → *Εφαρμογή και στα 606
+- [x] **87.** *(Skipped 2026-12-03: owner.)* *Φάκελοι και διατήρηση* → *Επεξεργασία* on Φ12 (it has your rule for Διεκπεραίωση) → *Εφαρμογή και στα 606
   υπάρχοντα πρωτόκολλα…*: choose *Όσα δεν έχουν διεκπεραιωθεί*, *Όλα* or *Του ενεργού έτους* (each says how many change)
   → *Εφαρμογή*. No e-mails are sent; the user sees them in *προς Διεκπεραίωση*.
-- [ ] **88.** Open a protocol with a file, choose *— Χωρίς φάκελο*, scroll down and press *Αποθήκευση*: the page goes up
+- [x] **88.** *(Skipped 2026-12-03: owner.)* Open a protocol with a file, choose *— Χωρίς φάκελο*, scroll down and press *Αποθήκευση*: the page goes up
   to *Φάκελος* (red, the reason under it, the list open to choose one).
-- [ ] **89.** A protocol with an ΑΔΑ and no file (*ΑΔΑ (Διαύγεια, χωρίς αρχείο)*): in *Συνημμένα* the pill says *ΑΔΑ* and the code is on the left, a link to Διαύγεια; no «Μόνο ΑΔΑ».
-- [ ] **90.** *Νέο*: type a *Θέμα* and press *Αποθήκευση* at once (without leaving the field): it goes to the saved protocol, no «leave page?».
-- [ ] **91.** Delete a test protocol (*Διαγραφή*): the green notice only says *Το πρωτόκολλο N/YYYY μεταφέρθηκε στον κάδο.*, and *κάδο* opens *Κάδος → Πρωτόκολλα*.
-- [ ] **92.** *Λίστα*: a protocol without a folder says ⚠ *Χωρίς φάκελο* (in full).
-- [ ] **93.** *Λίστα*: a protocol with an ΑΔΑ and no file shows in *Συνημμένα* the pill *ΑΔΑ* and its code, a link to Διαύγεια.
-- [ ] **94.** *Διαχείριση → Αρχεία καταγραφής*: choose another day, then *Σήμερα* (next to the day): back to today.
-- [ ] **95.** *Αρχεία καταγραφής* → *Εξαγωγή*: a text file of the day's entries as shown (levels, search); e-mail addresses and subjects are masked unless you turn off *Απόκρυψη προσωπικών στοιχείων* (then a warning says why to keep the file safe).
-- [ ] **96.** *Λίστα*: the mouse over a sender (Από / Προς): the tooltip has one line each for the sender, *Αρ. εισερχομένου* and *Ημ/νία*.
-- [ ] **97.** *Λίστα*: a protocol from the inbox: its real files first, the e-mail last as *12/11/2026 · 10:36:26* (the file's name on hover). *Ρυθμίσεις → Συνημμένα → Το αρχείο του e-mail πρώτο*: as before, for everyone.
-- [ ] **98.** *Ρυθμίσεις → Καταχώριση*: with *Σχετικοί αριθμοί και στα δύο πρωτόκολλα* on, *Εφαρμογή και στα υπάρχοντα πρωτόκολλα…* says how many change; *Εφαρμογή σε N* writes them (take a backup first on real data). How it works: [docs/RELATED-NUMBERS.md](docs/RELATED-NUMBERS.md).
-- [ ] **99.** Log in as a reader (*Αναγνώστης*): no *Νέο* in the top bar or on *Αναζήτηση*.
-- [ ] **100.** As a writer with a time limit (*Ρυθμίσεις → Δικαιώματα*), open your own recent protocol: *για ακόμη 4 μέρες, 2 ώρες, 56 λεπτά* instead of minutes.
-- [ ] **101.** *Εισερχόμενα*: the heading shows *παλαιότερα πρώτα ↑* (no *11–20 από 55*, that is at the pager); click it: *νεότερα πρώτα ↓*, first page; it stays so for you only.
-- [ ] **102.** *Εκτύπωση → Πρωτόκολλο → Άνοιγμα*: a sheet on screen; *Εκτύπωση* (or save as PDF): A4 landscape with *Σελίδα N από M* at the foot (Chrome / Edge).
-- [ ] **103.** On your real copy, once: `./dev.sh real artisan stamp:old --none-stamped`. Then the PDF from before shows the stamp with *Με σφραγίδα* on (and no *η σφραγίδα είναι μέσα στο αρχείο*).
-- [ ] **104.** *Εισερχόμενα*: scroll down; the round ↑ at the bottom right takes you back to the top.
-- [ ] **105.** Read [docs/reports/VERSIONS.md](docs/reports/VERSIONS.md): what the app ran on before, what it runs on now and the newest versions (🔴 end of life or serious open vulnerabilities, 🟠 outdated, 🟡 behind on patches). I update it again after Batch 10 (V02). **V02 (2026-11-28):** updated to the release: no red rows left in the current column.
-- [ ] **106.** Open a protocol's PDF with 👁 (*Με σφραγίδα* on): ↖ ↑ ↗ next to the switch move the stamp on that file to the top left, centre or right; *Λήψη* gives it there too, for everyone. On your real copy run `./dev.sh real artisan migrate --force` first (the new column; without it: «Η θέση της σφραγίδας δεν αποθηκεύτηκε»).
-- [ ] **107.** Add a scanned page as JPG to a protocol: 👁 and *Λήψη* show it with the stamp (*Με σφραγίδα* on); ↖ ↑ ↗ move it.
-- [ ] **108.** *Νέο*: write *Θέμα* and press Tab, then add a file: under *Λέξεις κλειδιά* the suggestions from both; a click adds one.
-- [ ] **109.** *Εισερχόμενα*: register an e-mail (or press *Καταχώριση* on one): its envelope gets a **green stripe down the left**; the new e-mails and those moved to *Αναγνωσμένο* have none. Same in every look of your menu (also *Καμία*). (Since R5y the whole e-mail is tinted and bordered green instead of the stripe: step 111.)
-- [ ] **110.** Open a protocol's PDF or picture with 👁 (*Με σφραγίδα* on): next to ↖ ↑ ↗, the two new buttons make the stamp on that file see-through (the number and date still on white) or opaque (all of it on white); *Λήψη* gives it so too, for everyone. On your real copy run `./dev.sh real artisan migrate --force` first.
-- [ ] **111.** *Εισερχόμενα*: register an e-mail with the buttons at the bottom of the screen: one spinner (in the blue notice), the buttons greyed; when it is saved the page moves to the e-mail's top, now tinted green with a green border (also round its envelope). *Αναγνωσμένο* does the same in grey.
-- [ ] **112.** *Λίστα*: next to a protocol's file there is now 👁; ‹ › go through that protocol's files. Open a protocol registered from an e-mail: its *.eml* file opens with 👁 as an e-mail (Από, Προς, Θέμα, then the message).
-- [ ] **113.** *Λίστα*: scroll down: the title, the gaps notice, the filters and the page buttons stay under the top bar, the column titles right under them (on a small or low window they scroll away as before).
-- [ ] **114.** Open a protocol: ◀ Προηγούμενο / Επόμενο ▶ in the title line; Αντιγραφή ως νέο, Απόδειξη, Διαγραφή one under the other at the right; no Σύνδεσμος. *Νέο*: TAB goes Έτος → number → date → Φάκελος → Θέμα …; add a file: a yellow «ΝΕΟ» line.
-- [ ] **115.** *Λίστα*: a file's line reads type, 👁, name, then the size, dimmed; hover *Δικά μου* / *Καταχωρίσεις* for what they show; scrolled, the fixed head has the same grey as the page.
-- [ ] **116.** *Ρυθμίσεις*: the menu and texts are as you planned them in the «Σχεδιαστής ρυθμίσεων» (no *Εκτυπώσεις και Excel*, *Καταχώριση e-mail*, *Συντήρηση*); the texts I corrected to match the code are listed in [R6m](docs/reports/R6m.md). *Διαχείριση → Backup* works without the old setting. On your real copy run `./dev.sh real artisan migrate --force`: in the `configs` table, `mysqldumpPath` and `maxRowsInXlsExport` (and `timeZone`) now say they moved to `.env`; *Καταχώριση* has the two «Προτάσεις» values. Every setting is explained in [docs/SETTINGS.md](docs/SETTINGS.md).
-- [ ] **117.** Open a protocol → *Απόδειξη*: the number and the date large in a box, the details below, a place to sign and stamp; *Εκτύπωση* gives the sheet alone.
+- [x] **89.** *(Skipped 2026-12-03: owner.)* A protocol with an ΑΔΑ and no file (*ΑΔΑ (Διαύγεια, χωρίς αρχείο)*): in *Συνημμένα* the pill says *ΑΔΑ* and the code is on the left, a link to Διαύγεια; no «Μόνο ΑΔΑ».
+- [x] **90.** *(Skipped 2026-12-03: owner.)* *Νέο*: type a *Θέμα* and press *Αποθήκευση* at once (without leaving the field): it goes to the saved protocol, no «leave page?».
+- [x] **91.** *(Skipped 2026-12-03: owner.)* Delete a test protocol (*Διαγραφή*): the green notice only says *Το πρωτόκολλο N/YYYY μεταφέρθηκε στον κάδο.*, and *κάδο* opens *Κάδος → Πρωτόκολλα*.
+- [x] **92.** *(Skipped 2026-12-03: owner.)* *Λίστα*: a protocol without a folder says ⚠ *Χωρίς φάκελο* (in full).
+- [x] **93.** *(Skipped 2026-12-03: owner.)* *Λίστα*: a protocol with an ΑΔΑ and no file shows in *Συνημμένα* the pill *ΑΔΑ* and its code, a link to Διαύγεια.
+- [x] **94.** *(Skipped 2026-12-03: owner.)* *Διαχείριση → Αρχεία καταγραφής*: choose another day, then *Σήμερα* (next to the day): back to today.
+- [x] **95.** *(Skipped 2026-12-03: owner.)* *Αρχεία καταγραφής* → *Εξαγωγή*: a text file of the day's entries as shown (levels, search); e-mail addresses and subjects are masked unless you turn off *Απόκρυψη προσωπικών στοιχείων* (then a warning says why to keep the file safe).
+- [x] **96.** *(Skipped 2026-12-03: owner.)* *Λίστα*: the mouse over a sender (Από / Προς): the tooltip has one line each for the sender, *Αρ. εισερχομένου* and *Ημ/νία*.
+- [x] **97.** *(Skipped 2026-12-03: owner.)* *Λίστα*: a protocol from the inbox: its real files first, the e-mail last as *12/11/2026 · 10:36:26* (the file's name on hover). *Ρυθμίσεις → Συνημμένα → Το αρχείο του e-mail πρώτο*: as before, for everyone.
+- [x] **98.** *(Skipped 2026-12-03: owner.)* *Ρυθμίσεις → Καταχώριση*: with *Σχετικοί αριθμοί και στα δύο πρωτόκολλα* on, *Εφαρμογή και στα υπάρχοντα πρωτόκολλα…* says how many change; *Εφαρμογή σε N* writes them (take a backup first on real data). How it works: [docs/RELATED-NUMBERS.md](docs/RELATED-NUMBERS.md).
+- [x] **99.** *(Skipped 2026-12-03: owner.)* Log in as a reader (*Αναγνώστης*): no *Νέο* in the top bar or on *Αναζήτηση*.
+- [x] **100.** *(Skipped 2026-12-03: owner.)* As a writer with a time limit (*Ρυθμίσεις → Δικαιώματα*), open your own recent protocol: *για ακόμη 4 μέρες, 2 ώρες, 56 λεπτά* instead of minutes.
+- [x] **101.** *(Skipped 2026-12-03: owner.)* *Εισερχόμενα*: the heading shows *παλαιότερα πρώτα ↑* (no *11–20 από 55*, that is at the pager); click it: *νεότερα πρώτα ↓*, first page; it stays so for you only. *(Changed by R3m, 2026-12-02: the order is chosen under ⚙; step 149, done.)*
+- [x] **102.** *(Skipped 2026-12-03: owner.)* *Εκτύπωση → Πρωτόκολλο → Άνοιγμα*: a sheet on screen; *Εκτύπωση* (or save as PDF): A4 landscape with *Σελίδα N από M* at the foot (Chrome / Edge).
+- [x] **103.** *(Skipped 2026-12-03: owner.)* On your real copy, once: `./dev.sh real artisan stamp:old --none-stamped`. Then the PDF from before shows the stamp with *Με σφραγίδα* on (and no *η σφραγίδα είναι μέσα στο αρχείο*).
+- [x] **104.** *(Skipped 2026-12-03: owner.)* *Εισερχόμενα*: scroll down; the round ↑ at the bottom right takes you back to the top.
+- [x] **105.** *(Skipped 2026-12-03: owner.)* Read [docs/reports/VERSIONS.md](docs/reports/VERSIONS.md): what the app ran on before, what it runs on now and the newest versions (🔴 end of life or serious open vulnerabilities, 🟠 outdated, 🟡 behind on patches). I update it again after Batch 10 (V02). **V02 (2026-11-28):** updated to the release: no red rows left in the current column.
+- [x] **106.** *(Skipped 2026-12-03: owner.)* Open a protocol's PDF with 👁 (*Με σφραγίδα* on): ↖ ↑ ↗ next to the switch move the stamp on that file to the top left, centre or right; *Λήψη* gives it there too, for everyone. On your real copy run `./dev.sh real artisan migrate --force` first (the new column; without it: «Η θέση της σφραγίδας δεν αποθηκεύτηκε»).
+- [x] **107.** *(Skipped 2026-12-03: owner.)* Add a scanned page as JPG to a protocol: 👁 and *Λήψη* show it with the stamp (*Με σφραγίδα* on); ↖ ↑ ↗ move it.
+- [x] **108.** *(Skipped 2026-12-03: owner.)* *Νέο*: write *Θέμα* and press Tab, then add a file: under *Λέξεις κλειδιά* the suggestions from both; a click adds one.
+- [x] **109.** *(Skipped 2026-12-03: owner.)* *Εισερχόμενα*: register an e-mail (or press *Καταχώριση* on one): its envelope gets a **green stripe down the left**; the new e-mails and those moved to *Αναγνωσμένο* have none. Same in every look of your menu (also *Καμία*). (Since R5y the whole e-mail is tinted and bordered green instead of the stripe: step 111.)
+- [x] **110.** *(Skipped 2026-12-03: owner.)* Open a protocol's PDF or picture with 👁 (*Με σφραγίδα* on): next to ↖ ↑ ↗, the two new buttons make the stamp on that file see-through (the number and date still on white) or opaque (all of it on white); *Λήψη* gives it so too, for everyone. On your real copy run `./dev.sh real artisan migrate --force` first.
+- [x] **111.** *(Skipped 2026-12-03: owner.)* *Εισερχόμενα*: register an e-mail with the buttons at the bottom of the screen: one spinner (in the blue notice), the buttons greyed; when it is saved the page moves to the e-mail's top, now tinted green with a green border (also round its envelope). *Αναγνωσμένο* does the same in grey.
+- [x] **112.** *(Skipped 2026-12-03: owner.)* *Λίστα*: next to a protocol's file there is now 👁; ‹ › go through that protocol's files. Open a protocol registered from an e-mail: its *.eml* file opens with 👁 as an e-mail (Από, Προς, Θέμα, then the message).
+- [x] **113.** *(Skipped 2026-12-03: owner.)* *Λίστα*: scroll down: the title, the gaps notice, the filters and the page buttons stay under the top bar, the column titles right under them (on a small or low window they scroll away as before).
+- [x] **114.** *(Skipped 2026-12-03: owner.)* Open a protocol: ◀ Προηγούμενο / Επόμενο ▶ in the title line; Αντιγραφή ως νέο, Απόδειξη, Διαγραφή one under the other at the right; no Σύνδεσμος. *Νέο*: TAB goes Έτος → number → date → Φάκελος → Θέμα …; add a file: a yellow «ΝΕΟ» line.
+- [x] **115.** *(Skipped 2026-12-03: owner.)* *Λίστα*: a file's line reads type, 👁, name, then the size, dimmed; hover *Δικά μου* / *Καταχωρίσεις* for what they show; scrolled, the fixed head has the same grey as the page.
+- [x] **116.** *(Skipped 2026-12-03: owner.)* *Ρυθμίσεις*: the menu and texts are as you planned them in the «Σχεδιαστής ρυθμίσεων» (no *Εκτυπώσεις και Excel*, *Καταχώριση e-mail*, *Συντήρηση*); the texts I corrected to match the code are listed in [R6m](docs/reports/R6m.md). *Διαχείριση → Backup* works without the old setting. On your real copy run `./dev.sh real artisan migrate --force`: in the `configs` table, `mysqldumpPath` and `maxRowsInXlsExport` (and `timeZone`) now say they moved to `.env`; *Καταχώριση* has the two «Προτάσεις» values. Every setting is explained in [docs/SETTINGS.md](docs/SETTINGS.md).
+- [x] **117.** *(Skipped 2026-12-03: owner.)* Open a protocol → *Απόδειξη*: the number and the date large in a box, the details below, a place to sign and stamp; *Εκτύπωση* gives the sheet alone.
 
 ### Batch 10: checks, a log of changes, clean-up
 - [ ] **118.** Your name → *Έλεγχοι πρωτοκόλλου*: the last 30 days' checks; *Φέτος* checks this year. *Κενά στην
