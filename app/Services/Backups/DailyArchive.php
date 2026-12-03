@@ -120,10 +120,17 @@ final class DailyArchive
             $start = $from ?? $to->startOfDay()->subSecond();
             foreach (array_chunk($ids, 200) as $chunk) {
                 $protocols = Protocol::with(['attachments', 'assignments'])->whereIn('id', $chunk)->orderBy('etos')->orderBy('protocolnum')->get();
+                // review of R6p: files removed on their own in the period (in the trash until it is emptied) come too,
+                // or a file uploaded and removed between two backups would be in none
+                $removed = Attachment::onlyTrashed()->whereIn('protocol_id', $chunk)
+                    ->where('deleted_at', '>', $start)->where('deleted_at', '<=', $to)->get()->groupBy('protocol_id');
                 foreach ($protocols as $p) {
                     $new = $p->created_at !== null && $p->created_at->greaterThan($start);
                     $stats[$new ? 'protocols_new' : 'protocols_changed']++;
                     $files = $this->addFiles($zip, $p->attachments, (int) $p->etos, (int) $p->protocolnum, $stats, $entries);
+                    foreach ($this->addFiles($zip, $removed->get($p->id, collect()), (int) $p->etos, (int) $p->protocolnum, $stats, $entries) as $f) {
+                        $files[] = $f.' (αφαιρέθηκε, στον κάδο)';
+                    }
                     fputcsv($out, array_map(AuditHistory::csvText(...), $this->row($p, $new ? 'Νέο' : 'Αλλαγή', $names, $files)), ';', '"', '');
                 }
             }

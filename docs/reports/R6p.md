@@ -127,6 +127,12 @@ Screenshots (`docs/reports/img/R6p/`):
   - **A folder under public/ written another way** (P2, security): `/var/www/html//public/x` or a link into `public/`
     passed the check, and nginx would serve the archives to anyone. The folder is now compared as the disk resolves it
     (doubled «/» collapsed, links followed), when saved and before each backup.
+- Fourth review (both confirmed, each with a test that fails without the fix):
+  - **A file removed on its own before the backup** (P2): uploaded and moved to the trash between two backups, its
+    protocol still there, it was in no archive. Files removed in the period now come from the trash, marked
+    «(αφαιρέθηκε, στον κάδο)» in the CSV (`test_a_file_removed_on_its_own_before_the_backup_is_kept`).
+  - **`MYSQLDUMP_PATH` ignored by the daily backup** (P2): the container now makes every `DatabaseBackup` with it,
+    the page's button too (`test_the_database_copy_uses_mysqldump_path`).
 
 ## Owner actions
 

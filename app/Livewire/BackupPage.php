@@ -41,7 +41,7 @@ class BackupPage extends Component
     {
         self::authorizeAdmin();
         try {
-            $name = (new DatabaseBackup(config('database.mysqldump_path')))->create();
+            $name = app(DatabaseBackup::class)->create();   // R6p review: MYSQLDUMP_PATH through the container's binding
             $this->dispatch('toast', message: "Δημιουργήθηκε το αντίγραφο $name.", type: 'success');
         } catch (\RuntimeException $e) {
             Log::error('Backup failed: '.$e->getMessage());

@@ -63,13 +63,16 @@ or trashed in it; deleted ones from `trashed_protocols.deleted_at` (their snapsh
 `TrashedProtocol::attachments()`: review of R6p). *Νέο* when `created_at` is
 in the window, else *Αλλαγή*.
 
+Files removed on their own in the period (`attachments.deleted_at` in the window, still in the trash) are copied too,
+marked «(αφαιρέθηκε, στον κάδο)» in the CSV (review of R6p).
+
 **The archive.** `imerisio-<Y-m-d>_<Hi>.zip` (`-2`, `-3` for a second one of the same minute), written as
 `.<name>.partial` and renamed only after `close()` succeeded and the file reopens with `ZipArchive::CHECKCONS` holding
 every entry. `protokolla-<day>.csv`: UTF-8 with BOM, `;`, every field of `DailyArchive::COLUMNS`, cells through
 `AuditHistory::csvText()` (Z17c: no formulas). Files: `synimmena/<year>/<number>/<stored name>` (made unique in the archive, «name (2).ext»: a deleted protocol's
 number may be given again the same day), already-compressed
 types stored, the others deflated; a row whose file is missing is counted (`missing_files`) and named in the CSV. The
-database (setting on): `DatabaseBackup::create()`, added stored under `vasi-dedomenon/`, then removed from the database
+database (setting on): `DatabaseBackup::create()` (made by the container with `MYSQLDUMP_PATH`, `AppServiceProvider`), added stored under `vasi-dedomenon/`, then removed from the database
 copies' folder.
 
 **The folder.** `dailyBackupDir` (else `storage/app/arxeio/backups/daily`). `BackupDestination::problem()` refuses

@@ -150,6 +150,40 @@ class DailyBackupTest extends FeatureTestCase
         $this->assertSame(['ΔΕΥΤΕΡΟ', 'ΠΡΩΤΟ'], [$zip->getFromName('synimmena/2026/9/9-ίδιο.pdf'), $zip->getFromName('synimmena/2026/9/9-ίδιο (2).pdf')]);
     }
 
+    /** review of R6p: a file uploaded and removed on its own between two backups is in the archive (from the trash) */
+    public function test_a_file_removed_on_its_own_before_the_backup_is_kept(): void
+    {
+        $writer = $this->writer();
+        $this->travelTo(CarbonImmutable::parse('2026-11-20 10:00'));
+        $p = $this->protocol(['protocolnum' => 3, 'etos' => 2026]);
+        $this->travelTo(CarbonImmutable::parse(self::DAY.' 10:00'));
+        $a = $this->attach($p, 'λάθος.pdf', 'ΑΦΑΙΡΕΘΗΚΕ');
+        $this->actingAs($writer);
+        app(\App\Services\Attachments\Trash::class)->trash($a, $writer);
+
+        [$run] = $this->runAt(self::DAY.' 20:00');
+
+        $this->assertSame([1, 0], [$run->attachments, $run->missing_files]);
+        ['zip' => $zip, 'rows' => $rows] = $this->open($run);
+        $this->assertSame('ΑΦΑΙΡΕΘΗΚΕ', $zip->getFromName('synimmena/2026/3/3-λάθος.pdf'));
+        $this->assertStringContainsString('3-λάθος.pdf (αφαιρέθηκε, στον κάδο)', $rows[0]['Συνημμένα (στο αρχείο zip)']);
+    }
+
+    /** review of R6p: the daily backup's database copy runs MYSQLDUMP_PATH, as «Νέο αντίγραφο» does */
+    public function test_the_database_copy_uses_mysqldump_path(): void
+    {
+        $dir = sys_get_temp_dir().'/r6p-bin-'.bin2hex(random_bytes(3));
+        mkdir($dir);
+        symlink('/usr/bin/mysqldump', $dir.'/mysqldump');
+        config(['database.mysqldump_path' => $dir.'/mysqldump']);
+        try {
+            $this->assertSame($dir.'/mysqldump', app(DatabaseBackup::class)->binary());
+        } finally {
+            @unlink($dir.'/mysqldump');
+            @rmdir($dir);
+        }
+    }
+
     public function test_nothing_before_the_time(): void
     {
         DailyBackup::create(['day' => '2026-12-02', 'kind' => 'scheduled', 'status' => 'ok', 'window_to' => '2026-12-02 20:00:00', 'started_at' => '2026-12-02 20:00:00']);
