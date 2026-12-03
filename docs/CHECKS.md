@@ -1,9 +1,10 @@
 # Έλεγχοι πρωτοκόλλου (integrity checks)
 
-Last update: 2026-12-03 13:47 (A12: «Όλα» / «Δικά μου» on the page; A11: no missing numbers for writers, who still see every protocol they may open; Z17c: a run of more than 10,000 missing numbers is a typo, not listed; A10: Εκκρεμότητες only by the word in the subject; A09: «Χωρίς φάκελο», a column for every check, boxes that open and close, 10 ημέρες, a spinner; A08: a missing number is a row of the table, columns tinted, rows striped; A07: the table per protocol; R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
+Last update: 2026-12-03 14:42 (A13: the period of the checks is the setting of the missing numbers, in days, weeks or months (was 30 days); A12: «Όλα» / «Δικά μου» on the page; A11: no missing numbers for writers, who still see every protocol they may open; Z17c: a run of more than 10,000 missing numbers is a typo, not listed; A10: Εκκρεμότητες only by the word in the subject; A09: «Χωρίς φάκελο», a column for every check, boxes that open and close, 10 ημέρες, a spinner; A08: a missing number is a row of the table, columns tinted, rows striped; A07: the table per protocol; R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
 
 **Έλεγχοι πρωτοκόλλου** (user menu → *Έλεγχοι πρωτοκόλλου*, address `/checks`) shows what looks wrong in the protocol
-book for a range of protocol dates, by default the **last 30 days**. It only reads: nothing is changed on its own. Each
+book for a range of protocol dates, by default the **checks' period** (A13: the setting *Έλεγχος κενών αριθμών και
+ασυνεχειών για το τελευταίο διάστημα*, N days, weeks or months; empty = 6 months; was a fixed 30 days). It only reads: nothing is changed on its own. Each
 finding links to its protocol, where it is corrected, or left as it is if it is right.
 
 - [For users](#for-users): who sees it, what each check means.
@@ -19,7 +20,7 @@ No missing numbers for writers (A11, owner 2026-12-03): only an administrator ca
 Administrators and assigners see every finding.
 
 **The range:** *Ημ/νία από* / *Ημ/νία έως* (typed like every date: `9`, `9/4`, `09/04/2026`), *Έλεγχος* runs it.
-*10 ημέρες*, *30 ημέρες* and *Φέτος* set the range and run the checks in one click (no *Έλεγχος* needed); a
+*10 ημέρες*, the checks' period (e.g. *6 μήνες*, A13) and *Φέτος* set the range and run the checks in one click (no *Έλεγχος* needed); a
 spinner (*Έλεγχος σε εξέλιξη…*) shows while a run is on its way. At most three years at a time. The range is in the address, so a
 check can be bookmarked.
 
@@ -41,7 +42,8 @@ found something.
 a click on a heading opens or closes it, and what you opened stays open when the checks run again.
 
 **In the list:** one yellow band (R2w, owner 2026-11-28). With missing numbers it is *Κενά στην αρίθμηση*, and at its
-right, in small type, how many findings the other checks have in the last 30 days, then the link *Έλεγχοι*. Without
+right, in small type, how many findings the other checks have in the checks' period («τους τελευταίους 6 μήνες»,
+A13), then the link *Έλεγχοι*. Without
 missing numbers, a band *Έλεγχοι: N ευρήματα* with *Προβολή* appears only when the other checks find something.
 
 ### The checks
@@ -55,7 +57,9 @@ missing numbers, a band *Έλεγχοι: N ευρήματα* with *Προβολ�
 | **Εκκρεμότητες** | The pending protocols of the range: the word *εκκρεμότητα* in the subject (any case or accents, also *ΕΚΚΡΕΜΟΤΗΤΕΣ*). Only the subject (your decision of 2026-11-30, A10): a protocol without a folder is the next check, not counted twice. The search's *Έλεγχος εκκρεμοτήτων* still finds both. A reminder, not a mistake, so the list's *Έλεγχοι* line does not count it. | A04, A10 |
 | **Χωρίς φάκελο** | Protocols of the range without a folder, except the «ΕΛΕΥΘΕΡΟ» placeholder. On hold until their content arrives (your decision of 2026-11-18), so the list's *Έλεγχοι* line does not count them. | A09 |
 
-The list's own gap notice (A02) looks at the last *N months* of the setting *Έλεγχος κενών: τελευταίοι μήνες*; the page
+The list's own gap notice (A02) and its *Έλεγχοι* line look at the same period (A13, owner 2026-12-03): the setting
+*Έλεγχος κενών αριθμών και ασυνεχειών για το τελευταίο διάστημα* in *Ρυθμίσεις → Αρίθμηση και έλεγχοι*, a number and
+its unit (ημέρες / εβδομάδες / μήνες), at most 730 days, 104 weeks or 24 months. The page opens with that period and
 looks at the range you choose.
 
 ## For developers and AI assistants
@@ -133,7 +137,12 @@ looks at the range you choose.
   viewer may see it («με άλλο πρωτόκολλο» otherwise).
 
 ### Before changing it
-- The list runs `Checks::listCount()` on every load and auto-refresh: an `inList()` rule must be cheap for 30 days.
+- The list runs `Checks::listCount()` on every load and auto-refresh: an `inList()` rule must be cheap for the checks'
+  period, up to two years (`CheckPeriod::MAX`; the default is 6 months, was 30 days before A13).
+- The period is `App\Services\Integrity\CheckPeriod::current()` (A13): `gapCheckMonths` (the number; the old version's
+  key, `LegacyExporter` sends it back in whole months) and `gapCheckUnit` (`days` / `weeks` / `months`, empty = months).
+  `NumberGaps::find()`, `Checks::defaultRange()` / `listCount()`, the list's texts (`phrase()`) and the page's button
+  (`label()`) all read it; the period ends today and includes it.
   `DateOrderRule` reads the dates of the whole numbering year (one query of three columns per year), as the list's ⚠
   does.
 - `DuplicateRule` looks for the other protocol only in the numbering years of the range and the year before

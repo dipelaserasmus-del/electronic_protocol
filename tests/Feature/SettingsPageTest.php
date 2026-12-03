@@ -188,7 +188,9 @@ class SettingsPageTest extends FeatureTestCase
     /** R6d: every setting has its line and its explanation (ⓘ); the two numbering settings are framed together. */
     public function test_every_setting_has_help_and_an_explanation(): void
     {
-        foreach (SettingsCatalog::all() as $key => $def) {
+        $inline = array_filter(SettingsCatalog::all(), fn ($def) => ! empty($def['inline']));
+        $this->assertSame(['gapCheckUnit'], array_keys($inline));   // A13: drawn beside gapCheckMonths, explained by its ⓘ
+        foreach (array_diff_key(SettingsCatalog::all(), $inline) as $key => $def) {
             $this->assertNotEmpty($def['help'] ?? null, "$key: help");
             // R6m (owner, 2026-11-27): the ⓘ is the owner's text; it may be shorter than the line (showRowsInPage), but never missing
             $this->assertNotEmpty($def['more'] ?? null, "$key: an explanation");
@@ -199,7 +201,7 @@ class SettingsPageTest extends FeatureTestCase
         foreach (array_keys(SettingsCatalog::SECTIONS) as $id) {
             $count += substr_count($page->call('show', $id)->html(), 'class="btn btn-link p-0 ms-1 lh-1 align-baseline text-body-secondary setting-more"');
         }
-        $this->assertSame(count(SettingsCatalog::all()), $count);
+        $this->assertSame(count(SettingsCatalog::all()) - count($inline), $count);
         $html = $page->call('show', 'numbering')->html();
         $this->assertStringContainsString('data-bs-content="'.e(SettingsCatalog::all()['gapCheckMonths']['more']).'"', $html);
 
@@ -207,6 +209,7 @@ class SettingsPageTest extends FeatureTestCase
         $box = substr($box, 0, strpos($box, '</fieldset>'));
         $this->assertStringContainsString('id="s-firstProtocolNum"', $box);
         $this->assertStringContainsString('id="s-gapCheckMonths"', $box);
+        $this->assertMatchesRegularExpression('~id="s-gapCheckMonths".*?<select id="s-gapCheckUnit"[^>]*>.*?<option value="days">ημέρες</option>.*?<option value="weeks">εβδομάδες</option>.*?<option value="months">μήνες</option>.*?</select>~s', $box);
         $this->assertStringContainsString('ο έλεγχος κενών ξεκινά από τον μεγαλύτερο', $box);
         $this->assertStringNotContainsString('id="s-yearInUse"', $box);
 

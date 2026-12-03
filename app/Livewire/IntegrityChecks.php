@@ -10,8 +10,8 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
- * A01: «Έλεγχοι» (/checks): every rule of App\Services\Integrity\Checks over a date range of protocol dates, the last
- * 30 days unless the user picks another (in the address, so a check can be bookmarked). Only reads: each finding links
+ * A01: «Έλεγχοι» (/checks): every rule of App\Services\Integrity\Checks over a date range of protocol dates, the
+ * checks' period (A13: the setting, CheckPeriod; was 30 days) unless the user picks another (in the address, so a check can be bookmarked). Only reads: each finding links
  * to its protocol, where the user corrects what needs correcting.
  */
 class IntegrityChecks extends Component
@@ -48,7 +48,7 @@ class IntegrityChecks extends Component
         $this->filter = array_key_exists($filter, self::FILTERS) ? $filter : '';
     }
 
-    /** Quick ranges: 'short' (the last 10 days, A09), 'days' (the default 30 days), 'year' (1 January to today) */
+    /** Quick ranges: 'short' (the last 10 days, A09), 'days' (the checks' period, A13), 'year' (1 January to today) */
     public function range(string $which): void
     {
         $today = CarbonImmutable::today();

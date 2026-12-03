@@ -21,7 +21,7 @@
             <div class="col-lg-6 d-flex flex-wrap align-items-center gap-2">
                 <button type="submit" class="btn btn-primary" id="checks-run" wire:loading.attr="disabled" wire:target="check,range"><i class="bi bi-clipboard-check me-1" aria-hidden="true"></i>Έλεγχος</button>
                 <button type="button" class="btn btn-outline-secondary" wire:click="range('short')" id="checks-short" wire:loading.attr="disabled" wire:target="check,range">{{ \App\Services\Integrity\Checks::SHORT_DAYS }} ημέρες</button>
-                <button type="button" class="btn btn-outline-secondary" wire:click="range('days')" id="checks-days" wire:loading.attr="disabled" wire:target="check,range">{{ \App\Services\Integrity\Checks::DEFAULT_DAYS }} ημέρες</button>
+                <button type="button" class="btn btn-outline-secondary" wire:click="range('days')" id="checks-days" wire:loading.attr="disabled" wire:target="check,range">{{ \App\Services\Integrity\CheckPeriod::current()->label() }}</button>
                 <button type="button" class="btn btn-outline-secondary" wire:click="range('year')" id="checks-year" wire:loading.attr="disabled" wire:target="check,range">Φέτος</button>
                 <span wire:loading.flex wire:target="check,range,setFilter" class="align-items-center gap-2 text-body-secondary small" id="checks-loading" role="status">
                     <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>Έλεγχος σε εξέλιξη…

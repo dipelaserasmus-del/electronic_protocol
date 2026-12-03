@@ -37,6 +37,9 @@
                 // R6d: settings that work together ('box') are drawn in one frame
                 $segments = [];
                 foreach ($g['settings'] as $key => $def) {
+                    if (! empty($def['inline'])) {
+                        continue;   // A13: drawn beside the setting whose 'unit' it is
+                    }
                     $box = $def['box'] ?? null;
                     if ($box !== null && $segments && end($segments)['box'] === $box) {
                         $segments[array_key_last($segments)]['settings'][$key] = $def;

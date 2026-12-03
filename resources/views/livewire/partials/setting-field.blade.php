@@ -40,6 +40,23 @@
                        x-on:change="$wire.set('values.{{ $key }}', $event.target.value)">
                 @if ($err)<div class="invalid-feedback">{{ $err }}</div>@endif
             </div>
+        @elseif (isset($def['unit']))
+            {{-- A13: a number and its unit (another setting, a select: e.g. 6 | μήνες) --}}
+            @php
+                $unitKey = $def['unit'];
+                $unitDef = \App\Support\SettingsCatalog::all()[$unitKey];
+                $unitErr = $errors->first('values.'.$unitKey);
+            @endphp
+            <div class="input-group setting-with-unit" style="max-width: 22rem">
+                <input id="{{ $fid }}" type="text" class="form-control @if ($err) is-invalid @endif"
+                       wire:model="values.{{ $key }}" autocomplete="off" inputmode="numeric">
+                <select id="s-{{ $unitKey }}" class="form-select @if ($unitErr) is-invalid @endif" wire:model="values.{{ $unitKey }}" aria-label="{{ $unitDef['label'] }}">
+                    @foreach ($unitDef['options'] as $v => $label)
+                        <option value="{{ $v }}">{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+            @if ($unitErr)<div class="invalid-feedback d-block">{{ $unitErr }}</div>@endif
         @else
             <input id="{{ $fid }}" type="{{ $def['kind'] === 'url' ? 'url' : 'text' }}" class="form-control @if ($err) is-invalid @endif"
                    wire:model="values.{{ $key }}" autocomplete="off" @if ($def['kind'] === 'int') inputmode="decimal" @endif>

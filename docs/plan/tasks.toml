@@ -330,6 +330,9 @@ tasks = [
   # owner, 2026-12-03: the receipt e-mail as the printable receipt (/receipt): the stamp with number and date in place of «Σφραγίδα» (empty without a stamp), «Παρελήφθη από» under «Ο/Η παραλαβών», «make the e-mail look beautiful»
   { id = "R7a", title = "Receipt e-mail laid out as the printable receipt: the stamp (number, date) as an inline picture, the receiver, one view for both receipts", phase = "R", batch = 13, size = "S", deps = ["R7", "R4e"], status = "done", pr = 248 },
 
+  # owner, 2026-12-03: «use the Έλεγχος κενών αριθμών … για τους τελευταίους Ν μήνες setting for this check too [the list's N ευρήματα τις τελευταίες 30 ημέρες]; replace the Μήνες with a selectable period between Days, Weeks, Months»
+  { id = "A13", title = "One period for every check (gaps, the list's Έλεγχοι line, the checks page's default): the gaps setting with a unit, ημέρες / εβδομάδες / μήνες (gapCheckUnit)", phase = "Z", batch = 13, size = "S", deps = ["A11"], status = "done", pr = 251 },
+
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
   # counts; recorded for later, not this cycle. Recommendation in BACKLOG.md, Phase 6, «Later».

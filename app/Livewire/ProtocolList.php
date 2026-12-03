@@ -267,9 +267,9 @@ class ProtocolList extends Component
             'userGroups' => $this->canSeeOthers() ? $this->userGroups() : [],
             'names' => User::pluck('name', 'id'),
             'numberGaps' => $gaps,
-            // A01: findings of the last 30 days' checks (rules shown in the list; the gaps have their notice above)
+            // A01: findings of the checks' period (rules shown in the list; the gaps have their notice above); A13: the setting
             'checksCount' => \App\Services\Integrity\Checks::allowed($user) ? app(\App\Services\Integrity\Checks::class)->listCount($user) : 0,
-            'gapMonths' => (int) (Config::getConfigValueOf('gapCheckMonths') ?: NumberGaps::DEFAULT_MONTHS),
+            'checkPeriod' => \App\Services\Integrity\CheckPeriod::current(),   // A13: «τους τελευταίους 6 μήνες»
             'canCreate' => app(ProtocolNumbering::class)->userMayChooseNumber($user),
             'formYear' => (int) (Config::getConfigValueOf('yearInUse') ?: Carbon::now()->year),
             'refreshSeconds' => (int) round(60 * (float) Config::getConfigValueOf('minutesRefreshInterval')),

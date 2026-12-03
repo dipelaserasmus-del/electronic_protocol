@@ -16,9 +16,10 @@ may not change: ask an administrator to correct those.
 
 1. Press your name at the top right, then *Έλεγχοι πρωτοκόλλου*. You can also press *Έλεγχοι* in the yellow band of
    the list.
-2. The page checks the last 30 days.
+2. The page checks the period the administrator has set (6 months unless changed; the button next to *10 ημέρες*
+   shows it).
 3. To check another period, set *Ημ/νία από* and *Ημ/νία έως* and press *Έλεγχος*. The buttons *10 ημέρες*,
-   *30 ημέρες* and *Φέτος* set the period and check it at once: no need to press *Έλεγχος* after them. At most
+   that period (for example *6 μήνες*) and *Φέτος* set the period and check it at once: no need to press *Έλεγχος* after them. At most
    three years at a time. While the checks run, *Έλεγχος σε εξέλιξη…* shows next to the buttons.
 4. Under the dates, *Όλα* shows the findings of every protocol you may see; *Δικά μου* only those of the protocols you
    registered or that are assigned to you, as *Δικά μου* in the list. With *Δικά μου* there is no *Κενά στην
@@ -85,7 +86,8 @@ the folder. Like *Εκκρεμότητες*, this is a reminder and the yellow b
 
 ## The yellow band in the list
 
-The list of protocols shows a yellow band when there are missing numbers (administrators and assigners only), or findings in the last 30 days. The
+The list of protocols shows a yellow band when there are missing numbers (administrators and assigners only), or findings in the period of the checks (it says
+which, for example *τους τελευταίους 6 μήνες*). The
 findings of *Εκκρεμότητες* and *Χωρίς φάκελο* are not counted there. See [The list of protocols](the-list.md).
 
 ## See also

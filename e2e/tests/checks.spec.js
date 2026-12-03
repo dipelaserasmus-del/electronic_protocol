@@ -19,7 +19,7 @@ test('the checks page: a date range, the gaps with their neighbours (A01)', asyn
   await expect(page.locator('h1')).toHaveText('Έλεγχοι πρωτοκόλλου');
   await expect(page.locator('#checks-summary')).toBeVisible();
 
-  // the last 30 days by default; «Φέτος» checks from 1 January
+  // the checks' period by default (A13: the setting, 6 months); «Φέτος» checks from 1 January
   const year = new Date().getFullYear();
   await page.locator('#checks-year').click();
   await expect(page.locator('#checks-from')).toHaveValue(`01/01/${year}`);
