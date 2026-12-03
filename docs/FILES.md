@@ -1,6 +1,6 @@
 # Συνημμένα και αρχεία (attachments and files)
 
-Last update: 2026-12-02 22:33 (Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
+Last update: 2026-12-03 10:54 (R4r: the PDF preview planned for later, on hold; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
 
 Every protocol can carry files (and ΑΔΑ rows without a file). The file is stored **as it came**, under
 `storage/app/arxeio/<folder>/`, and the database row (`attachments`) points to it. The stamp is put on a **copy** when a
@@ -159,6 +159,8 @@ attachments are **not** in it: they are copied by hand (DEPLOYMENT.md §8).
 - Raising the 64 MB limit means `config/attachments.php`, `config/livewire.php`, `docker/php/local.ini` and nginx together.
 - A new previewed type: add to `Preview::CONVERTED`, keep the CSP and the sandboxed frame; a new inline type: add to
   `attachments.inline` only if it cannot run script.
+- Planned for later (R4r, on hold, owner 2026-12-03): Word / Excel previewed as a PDF made by a separate converter
+  service, today's HTML as the fallback; the recommendation is in [BACKLOG.md](plan/BACKLOG.md) («Later»).
 - Downloads, trash, restore, purge, rename and stamp-place changes write the audit log (docs/AUDIT-LOG.md); code that
   saves quietly (`saveQuietly()`) records by hand.
 
