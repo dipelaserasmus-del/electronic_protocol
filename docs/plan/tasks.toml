@@ -325,6 +325,9 @@ tasks = [
   # (no recovery codes), a computer remembered for 5 days
   { id = "S06", title = "Two-step sign-in: TOTP code from a phone app, off by default; required per user by the administrator; reset; 5-day remembered computer", phase = "Z", batch = 13, size = "M", deps = ["S05"], status = "done", pr = 254 },
 
+  # owner, 2026-12-03: the receipt e-mail as the printable receipt (/receipt): the stamp with number and date in place of «Σφραγίδα» (empty without a stamp), «Παρελήφθη από» under «Ο/Η παραλαβών», «make the e-mail look beautiful»
+  { id = "R7a", title = "Receipt e-mail laid out as the printable receipt: the stamp (number, date) as an inline picture, the receiver, one view for both receipts", phase = "R", batch = 13, size = "S", deps = ["R7", "R4e"], status = "done", pr = 248 },
+
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
   # counts; recorded for later, not this cycle. Recommendation in BACKLOG.md, Phase 6, «Later».

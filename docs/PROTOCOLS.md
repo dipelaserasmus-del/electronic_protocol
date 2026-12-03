@@ -1,6 +1,6 @@
 # Πρωτόκολλα: the form, saving, numbering, access
 
-Last update: 2026-12-03 15:27 (Z17b, Z17e, stamped by the Z18 audit: the form's files (readers cannot upload, another protocol's file never replaced, uploads in batches): see FILES.md; R1x: the receipt note shows in Παρατηρήσεις at once and survives a save; Z17c: a chosen number at most 999,999; receipts 30 an hour per user; delete follows the button; R1w: a folder only for a new or changed done date, by who can choose it; the button without a folder; R1v: allowEmptyProtocol removed; R1u: the folder question only with attachments; a new protocol needs a subject; R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
+Last update: 2026-12-03 18:35 (R7a: the receipt e-mail laid out as the printable receipt, the stamp inside it, the receiver; Z17b, Z17e, stamped by the Z18 audit: the form's files (readers cannot upload, another protocol's file never replaced, uploads in batches): see FILES.md; R1x: the receipt note shows in Παρατηρήσεις at once and survives a save; Z17c: a chosen number at most 999,999; receipts 30 an hour per user; delete follows the button; R1w: a folder only for a new or changed done date, by who can choose it; the button without a folder; R1v: allowEmptyProtocol removed; R1u: the folder question only with attachments; a new protocol needs a subject; R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
 
 A **protocol** (`protocols` row, `App\Models\Protocol`) is one entry of the registry: a number in a numbering year
 (`protocolnum`/`etos`, unique together), the protocol date, a folder (`fakelos`), a subject (`thema`), the incoming and
@@ -103,7 +103,7 @@ A save from the form (`ProtocolForm::save()`):
    `afterSave()` stores attachments (in `arxeio/<folder>/`, named `<num>-<Ymd>_` + the file's name, `FileNames::fit()`; retention from the folder unless
    `allowUserChangeKeepSelect`), links related numbers (`saveCycleSxetiko`), and with `sendEmailOnDiekperaiosiChange`
    e-mails **only the assignees this save added** (`AssignmentMail::send()`). `create()` then sends the receipt to
-   `reply_to_email` if given (`sendReceipt()`, noted in Παρατηρήσεις).
+   `reply_to_email` if given (`sendReceipt()`, noted in Παρατηρήσεις; the e-mail is `ReceiptMail`, see below).
 10. The form flashes the headline plus `messages`/`warnings` and redirects to `/home/{id}` (or to `$then`, only a path
     of this site: `ProtocolForm::sameSite()`).
 
@@ -116,6 +116,13 @@ The e-mail inbox registers through `create(..., allOrNothing: true)`: if a file 
 and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail can be registered again (R5c).
 
 ### The rules the code keeps (tests check them)
+- **The receipt e-mail** (R7a, owner 2026-12-03; `ReceiptMailTest`, e2e `receipt-email.spec.js`):
+  `App\Services\Protocols\ReceiptMail::build()` renders `emails/receipt.blade.php` for both receipts (a protocol's;
+  an inbox e-mail's with `$emaildate`), laid out as `/receipt` (`receipt.blade.php`): keep the two in step, except that the printed receipt never gets the stamp or the receiver (owner, 2026-12-03: name, signature and the official stamp by hand). Mail-safe
+  HTML only (tables, inline styles). *Ο/Η παραλαβών/ούσα* shows `in_paraliptis`. The stamp is `StampTemplate::current()`
+  drawn at 300 dpi with `valuesFor()` and sent as an inline part `stamp.png` (`OutgoingMail::sendHtml(..., $inline)`,
+  HTML `cid:stamp.png`; never `data:`, mail programs block it), only when `ReceiptMail::stampIsSetUp()` (a saved
+  `stampTemplate` or `putStamp` on); otherwise the empty box. A stamp that fails to draw is reported and left out.
 - Z17c (second security review): a chosen number is at most `ProtocolWriter::MAX_NUMBER` (999,999); «Αποστολή
   απόδειξης» at most `RECEIPTS_PER_HOUR` (30) an hour per user (`RateLimiter`, key `receipt:<id>`); `deleteProtocol`
   checks `ProtocolAccess::$canDelete` (number unlocked) as the button does (`AccessAndLimitsTest`).
@@ -240,6 +247,7 @@ and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail c
 | `tests/Feature/ProtocolWriterTest.php` | cleaning, locked parts, time limit, placeholder, files (store, move, fail), assignments and their e-mails, lengths, checks on/off |
 | `tests/Feature/EmailUploadFormTest.php` | an e-mail file filling in the new form (R1r) |
 | `tests/Feature/ProtocolFormTest.php` | the Livewire form: number status, layout and sections, tags, notices, date warning, copy, upload, trash, delete, receipt, readers |
+| `tests/Feature/ReceiptMailTest.php` | the receipt e-mail: receiver, inline stamp or empty box (R7a) |
 | `tests/Feature/ProtocolNumberingTest.php` | next number, lock, concurrent insert retry, taken manual number |
 | `tests/Feature/AccessControlTest.php` | the policy, «Περιορισμός λίστας», assign/complete gates, prints and receipts |
 | `tests/Feature/AssignmentsTest.php` | `protocol_assignments` kept in step by the form, `assign()`, the legacy text form, list filters |

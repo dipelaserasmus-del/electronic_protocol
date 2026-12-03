@@ -1,6 +1,6 @@
 # Εισερχόμενα (inbox and e-mail)
 
-Last update: 2026-12-03 00:50 (Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
+Last update: 2026-12-03 13:53 (R7a: the receipt is `ReceiptMail` / `emails/receipt`; Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
 
 **Εισερχόμενα** (top bar → *Εισερχόμενα*, address `/inbox`) reads the organisation's mailbox over IMAP and shows its
 e-mails, a page at a time, each with a form that registers it as an incoming protocol: the e-mail itself and the
@@ -51,7 +51,7 @@ Step by step, with pictures: [the user manual](manual/user/register-from-email.m
 | IMAP header decoding without ext-imap (Greek legacy charsets) | `app/Support/Imap/HeaderDecoder.php` (set in `config/imap.php` → `decoding.decoder.header`) |
 | Why the server failed (slow / login / other) | `app/Support/Mail/MailboxFailure.php` |
 | The stored e-mail file in the list (`email_YYYYMMDD_HHMMSS.eml` or `.html`, label, order) | `app/Support/EmailFile.php` |
-| Receipt and all outgoing mail | `ProtocolWriter::sendReceipt()` (views `receiptEmail` / `receiptProtocol`), `app/Services/OutgoingMail.php`; assignment notices `App\Services\Protocols\AssignmentMail` (mailer `intra-mail`) |
+| Receipt and all outgoing mail | `ProtocolWriter::sendReceipt()` (`ReceiptMail`, view `emails/receipt`, R7a), `app/Services/OutgoingMail.php`; assignment notices `App\Services\Protocols\AssignmentMail` (mailer `intra-mail`) |
 | Stored copy as a page (`saveEmailAs` empty) | `resources/views/viewEmail.blade.php` |
 | Local real-data copy: test mailbox and SMTP redirect (L03) | `config/imap.php` account `test` (`TEST_IMAP_*`), `app/Support/Mail/TestMailRedirect.php` |
 | IMAP account | `config/imap.php` ← `IMAP_HOST`, `IMAP_PORT`, `IMAP_ENCRYPTION` (`tls` on a port other than 993 = STARTTLS), `IMAP_VALIDATE_CERT`, `IMAP_USERNAME`, `IMAP_PASSWORD`, `IMAP_DEFAULT_ACCOUNT`, `IMAP_PROTOCOL`, `IMAP_TIMEOUT` (default 30); `imap.deferred_inbox` |

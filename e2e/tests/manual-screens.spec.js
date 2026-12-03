@@ -90,6 +90,35 @@ test('user: printing and the receipt', async ({ page, context }) => {
   await receipt.screenshot({ path: path.join(DIR, 'user-receipt.png') });
 });
 
+// R7a: the receipt e-mail, as the dev stack's Mailpit (port 8025) shows it, with the stamp
+test('user: the receipt e-mail', async ({ page, baseURL, request }) => {
+  const to = `manual-receipt-${Date.now()}@example.test`;
+  await login(page, 'admin');
+  const previous = await setSetting(page, 'putStamp', '1');
+  try {
+    await openProtocolWithFile(page);
+    if (await page.locator('#f-receipt').isHidden()) await page.locator('#receipt-title .section-toggle').click();
+    await page.locator('#f-receipt').fill(to);
+    await page.getByRole('button', { name: 'Αποστολή', exact: true }).click();
+    await expect(page.locator('#app-toasts .toast').filter({ hasText: 'απόδειξη παραλαβής' }).first()).toBeVisible();
+    const box = new URL(baseURL);
+    box.port = '8025';
+    let id;
+    await expect.poll(async () => {
+      id = (await (await request.get(`${box.origin}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`)).json()).messages?.[0]?.ID;
+      return id;
+    }).toBeTruthy();
+    const mail = await page.context().newPage();
+    await mail.setViewportSize({ width: 760, height: 900 });
+    await mail.goto(`${box.origin}/view/${id}.html`);
+    await expect.poll(() => mail.locator('img[alt^="Σφραγίδα:"]').evaluate((el) => el.complete && el.naturalWidth)).toBeGreaterThan(100);
+    await mail.screenshot({ path: path.join(DIR, 'user-receipt-email.png'), fullPage: true });
+    await mail.close();
+  } finally {
+    await setSetting(page, 'putStamp', previous);
+  }
+});
+
 test('user: the notepad', async ({ page }) => {
   await login(page, 'writer');
   await page.goto('/home/list');
