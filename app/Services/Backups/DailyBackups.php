@@ -278,8 +278,7 @@ final class DailyBackups
                 if (! is_dir((string) $run->directory)) {
                     return;
                 }
-                $path = $run->archivePath();
-                if ($path !== null && ! @unlink($path)) {
+                if (! $run->deleteArchive()) {
                     return;
                 }
                 $run->update(['archive' => null]);

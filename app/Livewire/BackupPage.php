@@ -68,8 +68,10 @@ class BackupPage extends Component
     {
         self::authorizeAdmin();
         $run = DailyBackup::findOrFail($id);
-        if ($path = $run->archivePath()) {
-            @unlink($path);
+        // review of R6p: the row forgets the file only when it is really gone (a read-only disk keeps it listed)
+        if (! $run->deleteArchive()) {
+            $this->dispatch('toast', message: 'Το αρχείο δεν διαγράφηκε: ο φάκελος '.$run->directory.' δεν επιτρέπει διαγραφή.', type: 'error');
+            return;
         }
         $run->update(['archive' => null]);
         $this->dispatch('toast', message: 'Διαγράφηκε το αρχείο του αντιγράφου.', type: 'success');

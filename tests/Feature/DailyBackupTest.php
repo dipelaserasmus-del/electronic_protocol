@@ -466,6 +466,23 @@ class DailyBackupTest extends FeatureTestCase
         @rmdir($dir);
     }
 
+    /** review of R6p: «Διαγραφή» that cannot delete the file keeps it listed and says so */
+    public function test_a_file_that_cannot_be_deleted_stays_listed(): void
+    {
+        $admin = $this->admin();
+        [$run] = $this->runAt(self::DAY.' 20:00');
+        $path = $run->archivePath();
+        rename($path, $path.'.tmp');
+        mkdir($path);   // a folder in the file's place: unlink() fails, as on a read-only disk
+        try {
+            Livewire::actingAs($admin)->test(BackupPage::class)->call('deleteDaily', $run->id)->assertDispatched('toast', type: 'error');
+            $this->assertSame($run->archive, $run->fresh()->archive);
+        } finally {
+            rmdir($path);
+            rename($path.'.tmp', $path);
+        }
+    }
+
     public function test_a_backup_not_made_shows_a_warning(): void
     {
         $this->travelTo(CarbonImmutable::parse(self::DAY.' 21:00'));
@@ -529,6 +546,7 @@ class DailyBackupTest extends FeatureTestCase
         @symlink(public_path(), $link = sys_get_temp_dir().'/r6p-public-link-'.bin2hex(random_bytes(3)));
         foreach (['C:\\Backups' => 'όχι των Windows', 'backups' => 'πλήρη διαδρομή', '/srv/../etc' => '«..»',
             public_path('x') => 'public', str_replace('/public', '//public', public_path('x')) => 'public', $link.'/x' => 'public',
+            storage_path('app/public/backups') => 'public',   // review: served through public/storage
             '/proc/no-such' => 'δεν μπορεί'] as $dir => $why) {
             $page->set('values.dailyBackupDir', $dir)->call('save')->assertHasErrors('values.dailyBackupDir');
             $this->assertStringContainsString($why, $page->errors()->first('values.dailyBackupDir'), $dir);

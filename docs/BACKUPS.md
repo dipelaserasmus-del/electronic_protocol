@@ -77,7 +77,7 @@ database (setting on): `DatabaseBackup::create()` (made by the container with `M
 copies' folder.
 
 **The folder.** `dailyBackupDir` (else `storage/app/arxeio/backups/daily`). `BackupDestination::problem()` refuses
-Windows paths, relative paths, `.`/`..`, `public/`, the attachments' folders (compared as the disk resolves the path:
+Windows paths, relative paths, `.`/`..`, `public/` and whatever it links to (`public/storage` → the public disk), the attachments' folders (compared as the disk resolves the path:
 doubled «/» collapsed, links followed; review of R6p), and a folder it cannot create or write a
 test file in; run when the setting is saved and before each run. If the chosen folder fails, the archive goes to the
 default folder (`fell_back`, the reason in `error`) and the administrators are told. In Docker the folder is

@@ -55,7 +55,7 @@ final class BackupDestination
         // review of R6p: compared as the disk resolves them (doubled «/», links), not as typed: a folder under public/
         // would be served by nginx to anyone
         $real = self::resolved($dir);
-        if (self::inside($real, public_path())) {
+        if (self::inside($real, public_path()) || self::publiclyLinked($real)) {
             return 'Όχι μέσα στον φάκελο public: τα αντίγραφα θα μπορούσε να τα κατεβάσει οποιοσδήποτε.';
         }
         $arxeio = Storage::disk('local')->path('arxeio');
@@ -96,6 +96,30 @@ final class BackupDestination
         $real = realpath($dir === '' ? '/' : $dir);
 
         return rtrim($real === false ? $dir : $real, '/').$rest;
+    }
+
+    /**
+     * Review of R6p: inside a folder that public/ links to (Laravel's public/storage → storage/app/public, or any other
+     * link there): nginx serves it too. The public disk's root counts even before `storage:link` is run.
+     */
+    private static function publiclyLinked(string $real): bool
+    {
+        $targets = [storage_path('app/public'), (string) config('filesystems.disks.public.root')];
+        foreach (array_keys((array) config('filesystems.links', [])) as $link) {
+            $targets[] = (string) $link;
+        }
+        foreach ((array) glob(rtrim(public_path(), '/').'/{,.}*', GLOB_BRACE) as $entry) {
+            if (is_link($entry)) {
+                $targets[] = $entry;
+            }
+        }
+        foreach (array_filter($targets) as $target) {
+            if (self::inside($real, $target)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function inside(string $path, string $base): bool

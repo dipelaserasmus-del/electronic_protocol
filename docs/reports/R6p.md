@@ -144,6 +144,13 @@ Screenshots (`docs/reports/img/R6p/`):
   - **Old archives on an unplugged disk were forgotten**: removing old archives while the chosen disk was away cleared
     their names for good. Now a row keeps its name until its file is really deleted (folder there, delete succeeded)
     and it is tried again after the next backup (`test_old_archives_on_an_unplugged_disk_stay_listed`).
+- Seventh review (both confirmed, each with a test that fails without the fix):
+  - **A folder served through `public/storage`** (security): `storage/app/public/…` (Laravel's public disk, linked from
+    `public/storage`) passed the check. The folder may not be inside the public disk or anything `public/` links to
+    (`test_the_settings_check_the_folder…`).
+  - **«Διαγραφή» that could not delete the file** (read-only disk) still forgot it and said it was deleted. Now the row
+    keeps it and the page says why (`test_a_file_that_cannot_be_deleted_stays_listed`); the nightly clean-up uses the
+    same rule (`DailyBackup::deleteArchive()`).
 - CI on PHP 8.4 failed once in A13's `CheckPeriodTest` (not this task's code): the job crossed midnight, Greek time,
   during the test, so the page's «today» was a day after the test's. The test now stops the clock at noon.
 

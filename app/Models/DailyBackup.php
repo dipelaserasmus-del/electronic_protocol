@@ -42,6 +42,21 @@ class DailyBackup extends Model
         return is_file($path) ? $path : null;
     }
 
+    /**
+     * Review of R6p: deletes the archive; true when nothing is left under its name (deleted now, or gone before).
+     * False when something is still there and cannot be removed (read-only disk): the row must keep its name.
+     */
+    public function deleteArchive(): bool
+    {
+        if (! $this->archive || ! $this->directory) {
+            return true;
+        }
+        $path = rtrim($this->directory, '/').'/'.$this->archive;
+        clearstatcache(true, $path);
+
+        return ! file_exists($path) || (@unlink($path) && ! file_exists($path));
+    }
+
     public function protocolsTotal(): int
     {
         return $this->protocols_new + $this->protocols_changed + $this->protocols_deleted;
