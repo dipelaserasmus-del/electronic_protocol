@@ -139,6 +139,12 @@ class FilesAndMailLimitsTest extends FeatureTestCase
             unlink($path);
         }
 
+        // review of Z17b: a large header that begins «<!--ftyp» (a video's signature at byte 4) is still XML: unsafe
+        $tricky = $this->rezip($this->docx('x'), ['word/h.xml' => '<!--ftyp-->'.str_repeat(' ', 33 * 1024 * 1024).$header,
+            'word/_rels/h.xml.rels' => $rels]);
+        $this->assertTrue(OfficeImages::hasExternal($path = $this->tempFile($tricky)));
+        unlink($path);
+
         // a large photo is not a reason to refuse an ordinary document
         $photo = $this->rezip($this->docx('x'), ['word/media/image1.png' => "\x89PNG\r\n\x1A\n".str_repeat("\0", 33 * 1024 * 1024)]);
         $this->assertFalse(OfficeImages::hasExternal($path = $this->tempFile($photo)));

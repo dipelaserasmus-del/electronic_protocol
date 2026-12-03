@@ -82,8 +82,9 @@ final class OfficeImages
         }
 
         return (str_starts_with($head, "\x01\x00\x00\x00") && substr($head, 40, 4) === ' EMF')
-            || str_starts_with($head, "\xD0\xCF\x11\xE0")   // an embedded OLE object (word/embeddings/*.bin)
-            || substr($head, 4, 4) === 'ftyp';   // a video
+            || str_starts_with($head, "\xD0\xCF\x11\xE0");   // an embedded OLE object (word/embeddings/*.bin)
+        // review of Z17b: only signatures at the very start, none of which can begin XML (that starts with «<», white
+        // space or a byte-order mark); a video's «ftyp» at byte 4 was dropped: «<!--ftyp…» is valid XML
     }
 
     /** Parts larger than this are not read to look for pictures (the document is then treated as unsafe) */
