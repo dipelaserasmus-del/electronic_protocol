@@ -1031,7 +1031,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R3n** | Advanced search (/find): title «Σύνθετη αναζήτηση πρωτοκόλλων», no «Λίστα» / «Νέο» pills in its title row | R3l | 0.3 | 0.1 | 6.7 | 7.0 | 13.4 | 13.8 | 6.8 | #245 |
 | ✅ | **V03** | Upgrades: Node 26, Vite 8, Guzzle 8, Playwright 1.65, GitHub Actions, newest patches; CI on PHP 8.6; markpdf kept only as the fail-over | V02 | 0.5 | 0.1 | 8.8 | 9.3 | 13.2 | 13.8 | 4.4 | #241 |
 | ✅ | **S05** | Sign-in, passwords and registration without laravel/ui (Laravel's Auth, RateLimiter, password broker); package removed | Z17a | 0.3 | 0.1 | 12.0 | 12.3 | 12.9 | 13.2 | 0.9 | #253 |
-| ✅ | **S06** | Two-step sign-in: TOTP code from a phone app, off by default; required per user by the administrator; reset; 5-day remembered computer | S05 | 0.5 | 0.1 | 12.3 | 12.9 | 13.2 | 13.8 | 0.9 |  |
+| ✅ | **S06** | Two-step sign-in: TOTP code from a phone app, off by default; required per user by the administrator; reset; 5-day remembered computer | S05 | 0.5 | 0.1 | 12.3 | 12.9 | 13.2 | 13.8 | 0.9 | #254 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 13.4 | 13.8 | 13.4 | #169 |
 | ⏸️ | **R4r** | Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong) | R4c | 0.5 | 0.1 | 2.8 | 3.4 | 13.2 | 13.8 | 10.4 |  |
 
