@@ -345,9 +345,24 @@ class ProtocolForm extends Component
         }
     }
 
-    public function updatedPicked(): void
+    /**
+     * Z17e review: the browser sends a selection in several requests (batches of at most the per-file limit); the
+     * refusals of all of them are shown together, so they are cleared once, here, when a selection starts.
+     */
+    #[\Livewire\Attributes\Locked]
+    public bool $pickedBatches = false;
+
+    public function newSelection(): void
     {
         $this->resetErrorBag('picked');
+        $this->pickedBatches = true;
+    }
+
+    public function updatedPicked(): void
+    {
+        if (! $this->pickedBatches) {
+            $this->resetErrorBag('picked');
+        }
         $refused = [];
         $picked = (array) $this->picked;
         foreach ($picked as $file) {

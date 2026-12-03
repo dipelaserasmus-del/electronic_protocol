@@ -37,6 +37,18 @@ class AttachmentsPanelTest extends FeatureTestCase
             ->assertCount('uploads', 2)->assertDontSee('Β.pdf');
     }
 
+    /** Z17e review: a selection sent in several batches shows the refusals of every batch together */
+    public function test_refusals_of_every_batch_of_a_selection_stay_shown(): void
+    {
+        $page = Livewire::actingAs($this->writer())->test(ProtocolForm::class)
+            ->call('newSelection')
+            ->set('picked', [UploadedFile::fake()->createWithContent('οδηγίες.vbs', 'x')])
+            ->set('picked', [$this->pdf('Α.pdf')]);
+        $page->assertCount('uploads', 1)->assertHasErrors('picked')->assertSee('οδηγίες.vbs');
+
+        $page->call('newSelection')->assertHasNoErrors('picked');   // the next selection starts clean
+    }
+
     public function test_each_new_file_keeps_its_own_ada(): void
     {
         Livewire::actingAs($this->writer())->test(ProtocolForm::class)
