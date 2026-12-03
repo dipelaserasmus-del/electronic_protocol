@@ -167,11 +167,17 @@ class DailyBackupTest extends FeatureTestCase
         app(\App\Services\Attachments\Trash::class)->trash($b, $writer);
         app(ProtocolTrash::class)->trash($writer, $other);
 
+        // review of R6p: an ΑΔΑ-only row (no file) removed on its own keeps its ΑΔΑ in the CSV
+        $adaOnly = Attachment::create(['protocol_id' => $p->id, 'ada' => 'ΑΔΑ-ΜΟΝΟ-3']);
+        $this->actingAs($writer);
+        app(\App\Services\Attachments\Trash::class)->trash($adaOnly, $writer);
+
         [$run] = $this->runAt(self::DAY.' 20:00');
 
-        $this->assertSame('ΠΡΩΤΑ ΑΦΑΙΡΕΘΗΚΕ', $this->open($run)['zip']->getFromName('synimmena/2026/4/4-πρώτα.pdf'));
-        $this->assertSame([2, 0], [$run->attachments, $run->missing_files]);
         ['zip' => $zip, 'rows' => $rows] = $this->open($run);
+        $this->assertSame('ΑΔΑ-ΜΟΝΟ-3 (αφαιρέθηκε)', $rows[0]['ΑΔΑ']);
+        $this->assertSame('ΠΡΩΤΑ ΑΦΑΙΡΕΘΗΚΕ', $zip->getFromName('synimmena/2026/4/4-πρώτα.pdf'));
+        $this->assertSame([2, 0], [$run->attachments, $run->missing_files]);
         $this->assertSame('ΑΦΑΙΡΕΘΗΚΕ', $zip->getFromName('synimmena/2026/3/3-λάθος.pdf'));
         $this->assertStringContainsString('3-λάθος.pdf (αφαιρέθηκε, στον κάδο)', $rows[0]['Συνημμένα (στο αρχείο zip)']);
     }

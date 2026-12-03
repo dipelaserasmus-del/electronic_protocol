@@ -129,10 +129,14 @@ final class DailyArchive
                     $new = $p->created_at !== null && $p->created_at->greaterThan($start);
                     $stats[$new ? 'protocols_new' : 'protocols_changed']++;
                     $files = $this->addFiles($zip, $p->attachments, (int) $p->etos, (int) $p->protocolnum, $stats, $entries);
-                    foreach ($this->addFiles($zip, $removed->get($p->id, collect()), (int) $p->etos, (int) $p->protocolnum, $stats, $entries) as $f) {
+                    $gone = $removed->get($p->id, collect());
+                    foreach ($this->addFiles($zip, $gone, (int) $p->etos, (int) $p->protocolnum, $stats, $entries) as $f) {
                         $files[] = $f.' (αφαιρέθηκε, στον κάδο)';
                     }
-                    fputcsv($out, array_map(AuditHistory::csvText(...), $this->row($p, $new ? 'Νέο' : 'Αλλαγή', $names, $files)), ';', '"', '');
+                    $row = $this->row($p, $new ? 'Νέο' : 'Αλλαγή', $names, $files);
+                    // review of R6p: the ΑΔΑ of rows removed in the period too (also ΑΔΑ-only rows, which have no file)
+                    $row[self::column('ΑΔΑ')] = $this->withRemovedAda($row[self::column('ΑΔΑ')], $gone);
+                    fputcsv($out, array_map(AuditHistory::csvText(...), $row), ';', '"', '');
                 }
             }
             foreach ($deleted as $t) {
@@ -167,6 +171,7 @@ final class DailyArchive
                 $row['Έτος'] = (string) ($owner->etos ?? '');
                 $row['Θέμα'] = (string) ($owner->thema ?? '');
                 $row['Συνημμένα (στο αρχείο zip)'] = implode("\n", $files);
+                $row['ΑΔΑ'] = $this->withRemovedAda('', $group);
                 fputcsv($out, array_map(AuditHistory::csvText(...), array_values($row)), ';', '"', '');
             }
             fclose($out);
@@ -262,6 +267,19 @@ final class DailyArchive
         $this->used[mb_strtolower($candidate)] = true;
 
         return $candidate;
+    }
+
+    private static function column(string $label): int
+    {
+        return (int) array_search($label, array_keys(self::COLUMNS), true);
+    }
+
+    /** $ada plus the ΑΔΑ of $removed, each marked «(αφαιρέθηκε)» */
+    private function withRemovedAda(string $ada, iterable $removed): string
+    {
+        $more = collect($removed)->pluck('ada')->filter()->map(fn ($x) => $x.' (αφαιρέθηκε)');
+
+        return collect([$ada])->filter()->merge($more)->implode(', ');
     }
 
     /** @param list<string> $files */

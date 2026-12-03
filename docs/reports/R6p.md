@@ -151,6 +151,9 @@ Screenshots (`docs/reports/img/R6p/`):
   - **«Διαγραφή» that could not delete the file** (read-only disk) still forgot it and said it was deleted. Now the row
     keeps it and the page says why (`test_a_file_that_cannot_be_deleted_stays_listed`); the nightly clean-up uses the
     same rule (`DailyBackup::deleteArchive()`).
+- Eighth review (confirmed): the **ΑΔΑ of a row removed on its own** in the period (also an ΑΔΑ-only row, which has
+  no file) was not in the CSV. It is now in the *ΑΔΑ* column, marked «(αφαιρέθηκε)»
+  (`test_a_file_removed_on_its_own_before_the_backup_is_kept`).
 - CI on PHP 8.4 failed once in A13's `CheckPeriodTest` (not this task's code): the job crossed midnight, Greek time,
   during the test, so the page's «today» was a day after the test's. The test now stops the clock at noon.
 
