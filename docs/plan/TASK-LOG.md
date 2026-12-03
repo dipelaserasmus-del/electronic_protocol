@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-03 14:32 | R1x | #PR | `ProtocolForm::sendReceipt()` appends the stored note to `form.paratiriseis` and dispatches `saved-note` (`unsaved.js` adds it to its start values); before, the stale field was saved back over the note ([R1x.md](../reports/R1x.md)) |
+| 2026-12-03 14:32 | R1x | #250 | `ProtocolForm::sendReceipt()` appends the stored note to `form.paratiriseis` and dispatches `saved-note` (`unsaved.js` adds it to its start values); before, the stale field was saved back over the note ([R1x.md](../reports/R1x.md)) |
 | 2026-12-03 14:02 | A11 step 157 | #249 | OWNER-TODO: step 157 ticked (owner: ok) |
 | 2026-12-03 13:42 | R3n step 156 | #246 | OWNER-TODO: step 156 ticked (owner: ok) |
 | 2026-12-03 13:16 | A11 | #244 | writers no longer see the gaps: `Checks::seesGaps()` (admin, assigner) gates `NumberGaps::find()` in the list and the gaps rule on `/checks` (`rulesFor()`; the view's table only the `TABLE` keys present); the other findings unchanged for writers (`view`, owner: they see protocols they may not change and ask an administrator) ([A11.md](../reports/A11.md)) |
