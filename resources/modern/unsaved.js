@@ -18,6 +18,15 @@ function unsavedChanges({ labels = {}, users = {}, enabled = true } = {}) {
             if (!enabled || !document.getElementById('unsaved-dialog')) return;
             this.form = this.$el;   // $el is the element asking (e.g. the dot), not the form
             this.start = this.state();
+            // R1x: a note the server saved itself (the receipt's in Παρατηρήσεις) is added to the saved values too, so it
+            // does not count as a change of the user's
+            window.addEventListener('saved-note', (e) => {
+                const { field, note } = e.detail ?? {};
+                if (!field || !note || !this.start?.form) return;
+                const before = this.start.form[field] ?? '';
+                this.start.form[field] = (before !== '' ? before + ', ' : '') + note;
+                this.tick++;
+            });
             const again = () => { this.tick++; };
             this.$el.addEventListener('input', again, true);
             this.$el.addEventListener('tag-pending', again);

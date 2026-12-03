@@ -1,6 +1,8 @@
 # V01 / V02 — Versions of the platform, frameworks and libraries
 
-Last update: 2026-11-28 16:50 (Greek time). **V02: the versions of the release**, after Batch 10 (Z01 old code removed,
+Last update: 2026-12-03 11:40 (Greek time). **V03 (2026-12-03): everything brought to the current versions** except
+the server's PHP 8.5 and MySQL 8.4 (both supported for years; owner's choice), see [below](#v03-2026-12-03-the-upgrades-the-owner-asked-for).
+**V02: the versions of the release**, after Batch 10 (Z01 old code removed,
 Z02 headers, Z03 security review and patch updates). V01 was written on 2026-11-27.
 
 What the app ran on before the rebuild, what it runs on now (the release), and what is the newest version available.
@@ -46,17 +48,17 @@ Laravel 13 upgrade of 2026-11-10; that upgrade never reached the production serv
 | [PHP extensions](#c-php-extensions "Optional parts of PHP the app needs: the MySQL driver (pdo_mysql), text in Greek and other alphabets (mbstring, intl), ZIP and Office files (zip, xml), images and the stamp (gd), compressed files (bz2), and web requests (curl). They come with PHP and have the same version.") | pdo_mysql, mbstring, zip, exif, pcntl, gd, bz2, imap | pdo_mysql, sqlite3, mbstring, xml, zip, gd, intl, bcmath, bz2, curl | — | 🟢 | Ubuntu packages, same version as PHP. |
 | [Database](#c-database "Where every protocol, user, folder, setting and assignment is stored. The old production server uses MariaDB (a MySQL offshoot shipped with XAMPP). The new stack uses MySQL 8.4, a long-term-support release; the owner's data is moved into it at deployment.") | 🔴 Production **MariaDB 10.4.32**; upstream Docker **MySQL 8.0** | **MySQL 8.4.13** LTS (`mysql:8.4`, newest 8.4.x at pull; CI the same) | 8.4.13 (LTS); **9.7.4** (newest LTS, 2026-10-20); 26.10 (innovation) | 🔴 original / 🟢 current | MariaDB 10.4: end of life 2024-06-18. MySQL 8.0: end of life 2026-04. MySQL 8.4: premier support until 2029-04, extended until 2032-04. 9.7 LTS is a later option (needs a test run). |
 | [Web server](#c-web-server "The program that receives the browser's requests and hands them to PHP. Production runs Apache with PHP built in (XAMPP). The new stack uses nginx in front of PHP-FPM, PHP's own process manager.") | 🔴 Production **Apache 2.4.58** (XAMPP 8.1.25 bundle); upstream Docker `nginx:latest` | `nginx:stable` (**1.30.6** at the last pull) + PHP-FPM | nginx **1.30.6** stable / 1.31.8 mainline; Apache 2.4.70 | 🔴 original / 🟢 current | Apache 2.4.58 misses the security fixes of 2.4.59–2.4.70 (several high ones, e.g. HTTP/2 and mod_rewrite). `stable` is a moving tag: `docker compose pull` gets the patches. |
-| [Node.js (build only)](#c-node-js-build-only "A JavaScript runtime used only while building the image: it compiles the styles and scripts of the new pages into the files the browser downloads. Nothing runs on Node.js when the app is in use.") | Laravel Mix 4 (webpack 4); version not recorded | Image: Ubuntu's **Node 22.22**; CI: Node 22 | **Node 26** (Active LTS since 2026-10-28); 24 (maintenance LTS) | 🟡 | Node 22 is in maintenance, end of life 2027-04-30. Used only to build the CSS/JS; nothing runs on Node in production. |
-| [npm (build only)](#c-npm-build-only "Node's package installer. During the image build it installs the browser libraries listed in package-lock.json (Bootstrap, Vite and so on) at exactly the recorded versions.") | — | Ubuntu's npm 9.2 | npm 10 / 11 (with Node 24 / 26) | 🟠 | Old, but only installs from `package-lock.json` at build time. |
-| [Mail test servers (dev only)](#c-mail-test-servers-dev-only "Pretend mail servers for development and the browser tests. GreenMail plays the inbox the app reads; Mailpit catches the e-mails the app sends, so no real message leaves the test setup. They are not part of production.") | — | GreenMail `2.1.3`; Mailpit `latest` | GreenMail 2.1.8 | 🟡 | Not part of production. |
+| [Node.js (build only)](#c-node-js-build-only "A JavaScript runtime used only while building the image: it compiles the styles and scripts of the new pages into the files the browser downloads. Nothing runs on Node.js when the app is in use.") | Laravel Mix 4 (webpack 4); version not recorded | Image: **Node 26.14** from the official `node:26` image (V03); CI: Node 26 | 26.14 (Active LTS since 2026-10-28) | 🟢 | Used only to build the CSS/JS; nothing runs on Node in production. Ubuntu 26.04's own Node 22 (end of life 2027-04-30) is no longer installed (V03). |
+| [npm (build only)](#c-npm-build-only "Node's package installer. During the image build it installs the browser libraries listed in package-lock.json (Bootstrap, Vite and so on) at exactly the recorded versions.") | — | npm 11.21 (with Node 26, V03) | 11.21 | 🟢 | Only installs from `package-lock.json` at build time. |
+| [Mail test servers (dev only)](#c-mail-test-servers-dev-only "Pretend mail servers for development and the browser tests. GreenMail plays the inbox the app reads; Mailpit catches the e-mails the app sends, so no real message leaves the test setup. They are not part of production.") | — | GreenMail `2.1.16`; Mailpit `latest` | GreenMail 2.1.16 | 🟢 | Not part of production. |
 
 ## 2. PHP framework and libraries (`composer.json`)
 
 | Package | Original | Current | Newest available | Status | Notes |
 |---|---|---|---|---|---|
-| [laravel/framework](#c-laravel-framework "The framework the application is built on. It handles web addresses (routes), log-in and sessions, the database layer, e-mail, scheduled jobs, validation and security protections such as CSRF tokens. Most of the app's code is written on top of it.") | 🔴 8.83.27 | **13.44.1** | 13.44.1 (2026-11-24) | 🔴 original / 🟢 current | Laravel 8: 7 advisories (1 critical, 2 high), security fixes ended 2023-01-24. Laravel 13: bug fixes until Q3 2027, security until 2028-03-17; Laravel 14 expected Q1 2027. |
+| [laravel/framework](#c-laravel-framework "The framework the application is built on. It handles web addresses (routes), log-in and sessions, the database layer, e-mail, scheduled jobs, validation and security protections such as CSRF tokens. Most of the app's code is written on top of it.") | 🔴 8.83.27 | **13.45.0** | 13.45.0 | 🔴 original / 🟢 current | Laravel 8: 7 advisories (1 critical, 2 high), security fixes ended 2023-01-24. Laravel 13: bug fixes until Q3 2027, security until 2028-03-17; Laravel 14 expected Q1 2027. |
 | [symfony/* (Laravel's base)](#c-symfony-laravel-s-base "A set of components Laravel is built from: reading HTTP requests and writing responses, the router, sending e-mail (mailer), MIME types, console commands, translations. Their security fixes reach the app through Laravel.") | 🔴 5.4.23 | **8.2.0** (V02; 8.1.12 since N06) | 8.2.0 | 🔴 original / 🟢 current | Original: 17 advisories across http-foundation, http-kernel, mime, process, routing. CVE-2026-133743 (http-kernel), CVE-2026-133751 / -133755 (mailer, STARTTLS man-in-the-middle), CVE-2026-133746 / -133754 (routing, URLs to another host), published 2026-11-25, were closed by 8.1.12 (N06, PR #147). |
-| [livewire/livewire (+ Alpine)](#c-livewire-livewire-alpine-js "Makes the rebuilt pages interactive without a separate JavaScript application: forms, the list, the inbox and the settings update in place when you click or type, while the logic stays in PHP. It brings Alpine.js, a small library for behaviour inside the page.") | — | **4.4.10** | 4.4.10 (2026-11-24) | 🟢 | New pages (N03). |
+| [livewire/livewire (+ Alpine)](#c-livewire-livewire-alpine-js "Makes the rebuilt pages interactive without a separate JavaScript application: forms, the list, the inbox and the settings update in place when you click or type, while the logic stays in PHP. It brings Alpine.js, a small library for behaviour inside the page.") | — | **4.4.11** | 4.4.11 | 🟢 | New pages (N03). |
 | [laravel/ui](#c-laravel-ui "Laravel's older ready-made log-in, registration and password-reset screens. Its screens were replaced by the new layout (Z01b); its code checked the sign-in and sent the password-reset e-mail until S05 (2026-12-03) moved that into the app's own controllers and removed the package.") | 3.4.6 | **removed** (S05) | 4.6.3 | 🟢 | No longer needed: the sign-in and password controllers use Laravel's own Auth, RateLimiter and password broker (S05, 2026-12-03). |
 | [laravel/tinker](#c-laravel-tinker "An interactive console for running PHP commands against the app (php artisan tinker). Used for maintenance and investigation, never by the web pages.") | 2.8.1 | **3.2.0** | 3.2.0 | 🟢 | Console only. |
 | [maatwebsite/excel](#c-maatwebsite-excel "Exports to Excel: the protocol book and the lists saved as .xlsx files. It sits on top of PhpSpreadsheet.") | 🔴 3.1.48 | **4.0.7** | 4.0.7 | 🔴 original / 🟢 current | Original: 1 high advisory. |
@@ -64,12 +66,12 @@ Laravel 13 upgrade of 2026-11-10; that upgrade never reached the production serv
 | [phpoffice/phpword](#c-phpoffice-phpword "Reads and writes Word documents. The app uses it to put the protocol stamp into .docx attachments and to show the in-app preview of Word files.") | 0.18.3 | 1.4.0 | 1.4.0 | 🟢 | Word stamp and preview (R4c, R4e). Z03: a picture linked outside the file is never loaded (`App\Support\OfficeImages`). |
 | [webklex/laravel-imap + php-imap](#c-webklex-laravel-imap-php-imap "Connects to the mailbox over IMAP for the Εισερχόμενα page: lists the e-mails, reads their text and attachments, and marks them as read, so they can be registered as protocols.") | 🔴 2.4.0 / 2.7.2 | 6.2.0 | 6.2.0 (2025-04-25) | 🔴 original / 🟢 current | Original: 1 critical advisory each. Upstream releases are slow (last 2025-04); watch it. |
 | [zbateson/mail-mime-parser](#c-zbateson-mail-mime-parser "Takes a raw e-mail apart: sender, subject, text in any encoding (Greek included), and each attachment. Used when inbox e-mails are shown and registered.") | 🔴 2.4.0 | 4.0.9 | 4.0.9 | 🔴 original / 🟢 current | Original: 2 high advisories. |
-| [yasapurnama/document-watermark](#c-yasapurnama-document-watermark "The original app's tool for putting the stamp on PDF files (through the markpdf program). Since R4e the app has its own PDF stamper; this library is kept only as a fallback for PDFs the new stamper cannot read.") | 1.0.1 | `dev-main` of the fork `g-theodoroy/document-watermark` (da116bc, 2026-11-10) | upstream 1.0.1 (2022) | 🟠 | Unmaintained upstream; since R4e it is only the fallback (markpdf) for PDFs the app's own stamper cannot read. Candidate for removal. |
-| [guzzlehttp/guzzle (via Laravel)](#c-guzzlehttp-guzzle-via-laravel "An HTTP client: lets PHP code call other web services. Laravel uses it for outgoing web requests; the app itself makes few or none.") | — (only `guzzlehttp/psr7` 2.5.0 🔴) | 7.16.1 | **8.6.0** | 🟠 | Laravel 13 accepts 7.8+ or 8; no advisory for 7.16.1. Original `guzzlehttp/psr7` 2.5.0: 4 medium advisories. |
-| [league/commonmark (via Laravel)](#c-league-commonmark-via-laravel "Turns Markdown text into HTML. Laravel uses it for its own formatted messages, for example in e-mails written in Markdown.") | 🔴 2.4.0 | **2.10.10** | 2.10.10 | 🔴 original / 🟢 current | Original: 15 advisories (9 high). |
+| [yasapurnama/document-watermark](#c-yasapurnama-document-watermark "The original app's tool for putting the stamp on PDF files (through the markpdf program). Since R4e the app has its own PDF stamper; this library is kept only as a fallback for PDFs the new stamper cannot read.") | 1.0.1 | `dev-main` of the fork `g-theodoroy/document-watermark` (da116bc, 2026-11-10) | upstream 1.0.1 (2022) | 🟠 | Unmaintained upstream. **Kept on purpose, only as the fail-over** (markpdf) for the rare PDF the app's own stamper cannot read (owner, 2026-12-03, V03): not a candidate for removal. The pin stays at da116bc: the fork's newer commit (2538f18) changes how it stamps (first page only, position, new binaries); moving it is a task of its own. |
+| [guzzlehttp/guzzle (via Laravel)](#c-guzzlehttp-guzzle-via-laravel "An HTTP client: lets PHP code call other web services. Laravel uses it for outgoing web requests; the app itself makes few or none.") | — (only `guzzlehttp/psr7` 2.5.0 🔴) | **8.6.2** (V03; with psr7 3.6, promises 3.2) | 8.6.2 | 🟢 | Required directly since V03 so that Laravel takes version 8. The app makes no HTTP calls of its own. Original `guzzlehttp/psr7` 2.5.0: 4 medium advisories. |
+| [league/commonmark (via Laravel)](#c-league-commonmark-via-laravel "Turns Markdown text into HTML. Laravel uses it for its own formatted messages, for example in e-mails written in Markdown.") | 🔴 2.4.0 | **2.10.11** | 2.10.11 | 🔴 original / 🟢 current | Original: 15 advisories (9 high). |
 | [league/flysystem (via Laravel)](#c-league-flysystem-via-laravel "The file-storage layer behind Laravel's Storage: it saves, moves, reads and deletes the attachment files in the archive and the trash.") | 🔴 1.1.10 | 3.36.0 | 3.36.0 | 🔴 original / 🟢 current | Flysystem 1 is unmaintained; 1 low advisory. |
 | [monolog/monolog](#c-monolog-monolog "Writes the application log (storage/logs): errors, warnings and notices, which the Αρχεία καταγραφής page shows.") | 2.9.1 | **3.13.0** | 3.13.0 | 🟢 | |
-| [nesbot/carbon](#c-nesbot-carbon "Date and time handling: protocol dates, «σήμερα / χθες / εβδομάδα» searches, retention days for the trash, and dates shown in Greek.") | 🔴 2.66.0 | 3.15.1 | 3.15.1 | 🔴 original / 🟢 current | Original: 1 medium advisory. |
+| [nesbot/carbon](#c-nesbot-carbon "Date and time handling: protocol dates, «σήμερα / χθες / εβδομάδα» searches, retention days for the trash, and dates shown in Greek.") | 🔴 2.66.0 | 3.15.2 | 3.15.2 | 🔴 original / 🟢 current | Original: 1 medium advisory. |
 | [psy/psysh](#c-psy-psysh "The interactive shell inside laravel/tinker. Console only.") | 🔴 0.11.18 | 0.12.24 | 0.12.24 | 🟢 | Original: 1 medium advisory. |
 
 **Removed since the original** (not needed or abandoned): `fideloper/proxy` (built into Laravel), `fruitcake/laravel-cors`
@@ -86,8 +88,8 @@ Laravel 13 upgrade of 2026-11-10; that upgrade never reached the production serv
 | [Bootstrap](#c-bootstrap "The look of the pages: layout grid, buttons, forms, menus, dialogs and tooltips. The new pages use Bootstrap 5; the old ones used Bootstrap 3.") | 🔴 3.3.7 (served) / ^4 in package.json | 5.3.9 | 5.3.9 | 🟢 | Bootstrap 3 and 4 are end of life. |
 | [Bootstrap Icons](#c-bootstrap-icons "The small icons on buttons and menus (trash can, paper clip, eye for the preview and so on).") | — | 1.13.2 | 1.13.2 | 🟢 | |
 | [@popperjs/core](#c-popperjs-core "Positions pop-ups next to the element they belong to: Bootstrap's drop-down menus, tooltips and popovers use it.") | popper.js 1.x | 2.11.8 | 2.11.8 | 🟢 | The version Bootstrap 5 needs. |
-| [Vite](#c-vite "The build tool: it bundles and minifies the new pages' scripts and styles at image build time. It is not shipped to the browser and not used while the app runs.") | Laravel Mix 4 (webpack 4) | 7.3.8 | **8.4.0** | 🟠 | Build tool only; no advisory for 7.3.8. |
-| [laravel-vite-plugin](#c-laravel-vite-plugin "Connects Vite to Laravel, so pages load the right built files (with their version hashes) and development reloads them automatically.") | — | 2.1.0 | **3.2.1** | 🟠 | Goes with Vite 8. |
+| [Vite](#c-vite "The build tool: it bundles and minifies the new pages' scripts and styles at image build time. It is not shipped to the browser and not used while the app runs.") | Laravel Mix 4 (webpack 4) | **8.4.1** (V03) | 8.4.1 | 🟢 | Build tool only; the built files have the same entries and inlined drawings as with Vite 7. |
+| [laravel-vite-plugin](#c-laravel-vite-plugin "Connects Vite to Laravel, so pages load the right built files (with their version hashes) and development reloads them automatically.") | — | **3.2.1** (V03) | 3.2.1 | 🟢 | Goes with Vite 8. |
 | [sass](#c-sass "Compiles the stylesheets written in SCSS (variables, nesting) into ordinary CSS during the build.") | 1.x | 1.108.2 | 1.108.2 | 🟢 | |
 
 ### Old pages (`public/js`, `public/css`, `layouts/app.blade.php`): all removed in Z01 (2026-11-28)
@@ -115,8 +117,8 @@ Only the **login, registration and password-reset pages** still use the old layo
 | [beyondcode/laravel-query-detector](#c-beyondcode-laravel-query-detector "Warns during development when a page runs the same database query again and again (the 'N+1' problem), which makes long lists slow.") | 1.7.0 | 2.3.0 | 2.3.0 | 🟢 | |
 | [fakerphp/faker](#c-fakerphp-faker "Generates invented test data (names, subjects, dates), so the tests and the demo never need real protocols.") | 1.22.0 | 1.24.1 | 1.24.1 | 🟢 | |
 | [mockery/mockery](#c-mockery-mockery "Lets tests replace a real service (for example the mail server) with a stand-in whose answers the test controls.") | 1.5.1 | 1.6.15 | 1.6.15 | 🟢 | |
-| [Playwright (e2e/)](#c-playwright-e2e "Drives a real browser through the running app (log in, register a protocol, use the inbox) and saves screenshots as evidence for each task.") | — | 1.63.0 | 1.65.1 | 🟡 | |
-| [GitHub Actions (checkout, cache, setup-node, setup-python, upload-artifact)](#c-github-actions "The steps GitHub runs on every pull request: check out the code, cache packages, set up PHP / Node / Python, upload test results.") | — | `@v4` / `@v5` | newer major versions (Node 24 runtime) | 🟡 | Work today; update when GitHub stops the Node 20 runtime. |
+| [Playwright (e2e/)](#c-playwright-e2e "Drives a real browser through the running app (log in, register a protocol, use the inbox) and saves screenshots as evidence for each task.") | — | 1.65.2 (V03) | 1.65.2 | 🟢 |  |
+| [GitHub Actions (checkout, cache, setup-node, setup-python, upload-artifact)](#c-github-actions "The steps GitHub runs on every pull request: check out the code, cache packages, set up PHP / Node / Python, upload test results.") | — | checkout, setup-node, setup-python, upload-artifact `@v7`, cache `@v6`; setup-php `@v2` (V03) | the same | 🟢 | Node 24 runtime. |
 
 ## What to do (after V02)
 
@@ -125,9 +127,29 @@ Only the **login, registration and password-reset pages** still use the old layo
    the Docker stack replaces all of it; until then keep it reachable only from the internal network.
 2. **At the move:** build the image fresh (`docker compose build --pull`) and pull `mysql:8.4` / `nginx:stable`, so
    the newest Ubuntu PHP fixes and the newest 8.4.x / 1.30.x come with it; afterwards, the same every few months.
-3. Optional, each needs the owner: Guzzle 8, Vite 8 + laravel-vite-plugin 3, Node 24/26 in the image and CI, newer
-   GitHub Actions, removing `document-watermark` (the PDF stamp's fallback), MySQL 9.7 LTS later; PHP 8.6 and
-   Laravel 14 (expected Q1 2027) once the packages support them: each a task of its own.
+3. **Done in V03 (owner, 2026-12-03):** Guzzle 8, Vite 8 + laravel-vite-plugin 3, Node 26 in the image and CI,
+   Playwright 1.65, newer GitHub Actions, GreenMail 2.1.16, every package's newest patch. Kept: `document-watermark`
+   (markpdf), only as the PDF stamp's fail-over, at its pinned commit. Not now (owner): PHP 8.6 in the image (CI
+   checks the code on it) and MySQL 9.7; Laravel 14 when it is released (expected Q1 2027), as a task of its own.
+
+## V03 (2026-12-03): the upgrades the owner asked for
+
+The owner's answer to question 6: «keep markpdf as a backup mechanism for those rare cases … and bring everything
+else to current versions». PHP 8.6 and MySQL 9.7 were offered and declined (PHP 8.5 and MySQL 8.4 LTS stay supported
+for years); CI runs the tests on PHP 8.6 too, so the code is ready when the image moves.
+
+| Component | Before | After |
+|---|---|---|
+| Node.js (image, CI) | Ubuntu's 22.22, npm 9.2 | **26.14** from the official image, npm 11.21 |
+| Vite, laravel-vite-plugin | 7.3.8, 2.1.0 | **8.4.1, 3.2.1** |
+| Guzzle (psr7, promises) | 7.16.1 (2.13, 2.6) | **8.6.2** (3.6, 3.2) |
+| Laravel, Livewire, commonmark, Carbon … | 13.44.1, 4.4.10 … | 13.45.0, 4.4.11 … (newest patches) |
+| Playwright, GreenMail | 1.63.0, 2.1.3 | 1.65.2, 2.1.16 |
+| GitHub Actions | `@v4` / `@v5` | `@v7` (cache `@v6`) |
+| CI PHP legs | 8.4, 8.5 | 8.4, 8.5, **8.6** |
+| document-watermark (markpdf) | fallback, «candidate for removal» | **kept as the fail-over**, pin unchanged |
+
+Details and how it was checked: [V03.md](V03.md).
 
 ## After Batch 10 (V02, 2026-11-28): the forecast of V01 and what happened
 
