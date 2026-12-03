@@ -120,6 +120,23 @@ final class TwoFactor
         return is_int($step) ? $step : null;
     }
 
+    /**
+     * Review of S06: takes the accepted code's step in one conditional update, so two requests sending the same code at
+     * the same moment cannot both pass (both read the old step before either saved it), and an older step never
+     * overwrites a newer one. False: another request took this step (or a newer one) first: the code counts as used.
+     */
+    public static function consumeStep(User $user, int $step): bool
+    {
+        $taken = User::whereKey($user->id)
+            ->where(fn ($q) => $q->whereNull('two_factor_last_step')->orWhere('two_factor_last_step', '<', $step))
+            ->toBase()->update(['two_factor_last_step' => $step]);
+        if ($taken === 1) {
+            $user->forceFill(['two_factor_last_step' => $step])->syncOriginalAttribute('two_factor_last_step');
+        }
+
+        return $taken === 1;
+    }
+
     /** The current code of a key (tests, and the e2e set-up through the page's own key) */
     public static function currentCode(string $secret): string
     {

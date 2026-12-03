@@ -48,7 +48,7 @@ class TwoFactorController extends Controller
         }
 
         $step = $this->checkCode($request, $user, (string) TwoFactor::secretOf($user), $user->two_factor_last_step);
-        $user->forceFill(['two_factor_last_step' => $step])->saveQuietly();
+        $this->consume($user, $step);
         TwoFactor::markPassed($request, $user);
         if ($request->boolean('remember_device')) {
             TwoFactor::trust($request, $user);
@@ -95,11 +95,16 @@ class TwoFactorController extends Controller
         $required = TwoFactor::needsSetup($user);
 
         $step = $this->checkCode($request, $user, $secret, null);
-        $user->forceFill([
-            'two_factor_secret' => $secret,
+        // review of S06: one conditional update, so a second set-up sent at the same moment cannot replace the key
+        $saved = User::whereKey($user->id)->whereNull('two_factor_confirmed_at')->toBase()->update([
+            'two_factor_secret' => \Illuminate\Support\Facades\Crypt::encryptString($secret),
             'two_factor_confirmed_at' => Carbon::now(),
             'two_factor_last_step' => $step,
-        ])->saveQuietly();
+        ]);
+        if ($saved !== 1) {
+            return redirect()->route('two-factor.settings');
+        }
+        $user->refresh();
         AuditLog::record('two_factor_enabled', 'user', $user->id, context: ['username' => $user->username], user: $user);
         TwoFactor::markPassed($request, $user);
 
@@ -129,7 +134,8 @@ class TwoFactorController extends Controller
             throw ValidationException::withMessages(['code' => 'Ο Διαχειριστής έχει ορίσει τον έλεγχο δύο βημάτων υποχρεωτικό για τον λογαριασμό σας.']);
         }
 
-        $this->checkCode($request, $user, (string) TwoFactor::secretOf($user), $user->two_factor_last_step);
+        $step = $this->checkCode($request, $user, (string) TwoFactor::secretOf($user), $user->two_factor_last_step);
+        $this->consume($user, $step);
         $user->forceFill(['two_factor_secret' => null, 'two_factor_confirmed_at' => null, 'two_factor_last_step' => null])->saveQuietly();
         AuditLog::record('two_factor_disabled', 'user', $user->id, context: ['username' => $user->username], user: $user);
 
@@ -170,6 +176,14 @@ class TwoFactorController extends Controller
         TwoFactor::clearFailures($user);
 
         return $step;
+    }
+
+    /** The accepted code's step, taken atomically; another request took it first = the code was already used */
+    private function consume(User $user, int $step): void
+    {
+        if (! TwoFactor::consumeStep($user, $step)) {
+            throw ValidationException::withMessages(['code' => 'Ο κωδικός δεν είναι σωστός ή έχει ήδη χρησιμοποιηθεί. Γράψτε τον τρέχοντα κωδικό της εφαρμογής.']);
+        }
     }
 
     /** One «two_factor_locked» entry per user and period (as login_locked, Z17a) */

@@ -436,4 +436,46 @@ class TwoFactorTest extends FeatureTestCase
         $this->signIn($without);
         $this->get('/home/list')->assertOk();
     }
+
+    // ---- review of S06: two requests at the same moment ----------------------------------------------------------
+
+    public function test_a_step_is_taken_once_even_by_a_request_that_read_the_user_before(): void
+    {
+        $user = $this->withTwoFactor(['two_factor_last_step' => 100]);
+        $stale = User::find($user->id);   // a second request, loaded before the first one saved
+
+        $this->assertTrue(TwoFactor::consumeStep($user, 101));
+        $this->assertFalse(TwoFactor::consumeStep($stale, 101), 'the same code in the other request');
+        $this->assertFalse(TwoFactor::consumeStep($stale, 100), 'an older step never overwrites a newer one');
+        $this->assertSame(101, $user->fresh()->two_factor_last_step);
+        $this->assertTrue(TwoFactor::consumeStep($stale, 102));
+    }
+
+    public function test_the_code_page_refuses_a_code_another_request_just_took(): void
+    {
+        $this->on();
+        $user = $this->withTwoFactor();
+        $this->signIn($user);
+        $g = new \PragmaRX\Google2FA\Google2FA();
+        // the other request took the current step between this one's check and its save
+        DB::table('users')->where('id', $user->id)->update(['two_factor_last_step' => $g->getTimestamp() + 1]);
+
+        $this->post('/two-factor', ['code' => TwoFactor::currentCode(self::SECRET)])->assertSessionHasErrors('code');
+        $this->get('/home/list')->assertRedirect(route('two-factor.challenge'));
+    }
+
+    public function test_a_second_set_up_sent_at_the_same_moment_does_not_replace_the_key(): void
+    {
+        $this->on();
+        $user = $this->writer();
+        $this->signIn($user);
+        $this->get('/two-factor/setup');
+        $secret = session(TwoFactor::PENDING);
+        // another request of the same user confirmed another key first
+        // (a copy of the row, so the signed-in user this request holds still has none, as a simultaneous request would)
+        User::find($user->id)->forceFill(['two_factor_secret' => 'KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU', 'two_factor_confirmed_at' => Carbon::now()])->saveQuietly();
+
+        $this->post('/two-factor/setup', ['code' => TwoFactor::currentCode($secret)])->assertRedirect(route('two-factor.settings'));
+        $this->assertSame('KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU', $user->fresh()->two_factor_secret);
+    }
 }
