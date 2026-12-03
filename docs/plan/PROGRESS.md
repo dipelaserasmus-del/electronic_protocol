@@ -1009,7 +1009,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z17c** 🔴 | Security review 2: access between users (related numbers, receipts, inbox and folders pages), Excel formulas, search and gap limits | Z17b | 0.5 | 0.1 | 12.6 | 13.1 | 12.6 | 13.1 | 0.0 | #238 |
 | ✅ | **Z17d** 🔴 | Security review 2: server settings (PHP workers, timeouts, nginx) and the deployment guide for access from the internet (HTTPS) | Z17c | 0.3 | 0.1 | 13.1 | 13.4 | 13.1 | 13.4 | 0.0 | #239 |
 | ✅ | **A11** | Writers: no missing numbers (list band, ΚΕΝΟ rows, the checks); they still see every problematic protocol they may open | A10 | 0.3 | 0.1 | 6.3 | 6.7 | 12.8 | 13.1 | 6.5 | #244 |
-| ✅ | **A12** | Checks: «Όλα» / «Δικά μου» pills (own or assigned protocols, as the list's filter) | A11 | 0.3 | 0.1 | 6.7 | 7.0 | 13.1 | 13.4 | 6.5 |  |
+| ✅ | **A12** | Checks: «Όλα» / «Δικά μου» pills (own or assigned protocols, as the list's filter) | A11 | 0.3 | 0.1 | 6.7 | 7.0 | 13.1 | 13.4 | 6.5 | #247 |
 | ✅ | **R4s** | Trash: writers and assigners see, download and restore the files they removed (restore while they may edit the protocol); the message links to the trash | R4h | 0.3 | 0.1 | 3.4 | 3.7 | 13.1 | 13.4 | 9.7 | #243 |
 | ✅ | **R3n** | Advanced search (/find): title «Σύνθετη αναζήτηση πρωτοκόλλων», no «Λίστα» / «Νέο» pills in its title row | R3l | 0.3 | 0.1 | 6.7 | 7.0 | 13.1 | 13.4 | 6.5 | #245 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 13.1 | 13.4 | 13.1 | #169 |
