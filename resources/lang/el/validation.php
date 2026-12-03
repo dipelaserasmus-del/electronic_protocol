@@ -81,7 +81,7 @@ return [
     'string'               => 'Το πεδίο :attribute πρέπει να είναι αλφαριθμητικό.',
     'timezone'             => 'Το πεδίο :attribute πρέπει να είναι μία έγκυρη ζώνη ώρας.',
     'unique'               => 'Το πεδίο :attribute έχει ήδη εκχωρηθεί.',
-    'uploaded'             => 'The :attribute failed to upload.',
+    'uploaded'             => 'Το :attribute δεν ανέβηκε: ίσως είναι πολύ μεγάλο ή διακόπηκε η σύνδεση. Δοκιμάστε ξανά.',   // Z17e
     'url'                  => 'Το πεδίο :attribute δεν είναι έγκυρη διεύθυνση URL.',
 
     /*
@@ -113,7 +113,12 @@ return [
     */
 
     'attributes' => [
-        //
+        // Z17e: the attachments' upload fields (Livewire names them in its messages)
+        'picked' => 'αρχείο',
+        'uploads' => 'αρχείο',
+        'logoUpload' => 'αρχείο',
+        'bannerUpload' => 'αρχείο',
+        'emblemUpload' => 'αρχείο',
     ],
 
 ];

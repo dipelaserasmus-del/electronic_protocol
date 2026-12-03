@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Listeners\AuditAuthEvents;
+use App\Services\Audit\AuditLog;
 use App\Services\Users\UserAccounts;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
@@ -63,6 +65,15 @@ class ResetPasswordController extends Controller implements HasMiddleware
         // Z17a: one answer for an unknown user name and a wrong or expired token (the user name message told a script
         // which names exist), shown under «Όνομα χρήστη»
         $message = trans($response === Password::INVALID_USER ? Password::INVALID_TOKEN : $response);
+        // Z17e: a refused new password (wrong or expired link, unknown user name) is in Ιστορικό ενεργειών, once per
+        // user name and computer in 15 minutes (the form takes 5 a minute; a script from many computers would fill it)
+        // (review: the whole name finds the account and counts the period, names are up to 255 characters; only what
+        // the history shows is cut to 100)
+        $typed = trim((string) $request->input('username'));
+        if (AuditAuthEvents::once('reset-failed', $typed, (string) $request->ip())) {
+            $user = AuditAuthEvents::account($typed);
+            AuditLog::record('password_reset_failed', 'user', $user?->id, context: ['typed' => mb_substr($typed, 0, 100)], asSignedIn: false);
+        }
 
         return redirect()->back()
             ->withInput($request->only('username'))
