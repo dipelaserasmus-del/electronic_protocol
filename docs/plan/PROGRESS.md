@@ -1015,7 +1015,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **A12** | Checks: «Όλα» / «Δικά μου» pills (own or assigned protocols, as the list's filter) | A11 | 0.3 | 0.1 | 6.7 | 7.0 | 13.1 | 13.4 | 6.5 | #247 |
 | ✅ | **R4s** | Trash: writers and assigners see, download and restore the files they removed (restore while they may edit the protocol); the message links to the trash | R4h | 0.3 | 0.1 | 3.4 | 3.7 | 13.1 | 13.4 | 9.7 | #243 |
 | ✅ | **R3n** | Advanced search (/find): title «Σύνθετη αναζήτηση πρωτοκόλλων», no «Λίστα» / «Νέο» pills in its title row | R3l | 0.3 | 0.1 | 6.7 | 7.0 | 13.1 | 13.4 | 6.5 | #245 |
-| ✅ | **A13** | One period for every check (gaps, the list's Έλεγχοι line, the checks page's default): the gaps setting with a unit, ημέρες / εβδομάδες / μήνες (gapCheckUnit) | A11 | 0.3 | 0.1 | 6.7 | 7.0 | 13.1 | 13.4 | 6.5 |  |
+| ✅ | **A13** | One period for every check (gaps, the list's Έλεγχοι line, the checks page's default): the gaps setting with a unit, ημέρες / εβδομάδες / μήνες (gapCheckUnit) | A11 | 0.3 | 0.1 | 6.7 | 7.0 | 13.1 | 13.4 | 6.5 | #251 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 13.1 | 13.4 | 13.1 | #169 |
 | ⏸️ | **R4r** | Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong) | R4c | 0.5 | 0.1 | 2.8 | 3.4 | 12.9 | 13.4 | 10.0 |  |
 
