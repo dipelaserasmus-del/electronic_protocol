@@ -339,7 +339,7 @@ tasks = [
   # their own destination … include the database … notify the admin for each backup … the server may not always be on
   # power … rename Backup(s) to Αντίγραφα ασφαλείας»; answers: new and changed protocols, a server folder, e-mail + banner,
   # a scheduler container
-  { id = "R6p", title = "Daily backup: zip with a CSV of the day's protocols and their files (and the database), at a chosen time, to a folder off the server; catch-up after power-off, retries, e-mails and a banner; scheduler container; «Αντίγραφα ασφαλείας»", phase = "R", batch = 14, size = "M", deps = ["R6c"], status = "done" },
+  { id = "R6p", title = "Daily backup: zip with a CSV of the day's protocols and their files (and the database), at a chosen time, to a folder off the server; catch-up after power-off, retries, e-mails and a banner; scheduler container; «Αντίγραφα ασφαλείας»", phase = "R", batch = 14, size = "M", deps = ["R6c"], status = "done", pr = 259 },
 
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
