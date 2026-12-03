@@ -2,7 +2,7 @@
 <div class="trash-page">
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
         <h1 class="h4 mb-0 me-auto">Κάδος</h1>
-        @if ($tab === 'files' && $total > 0)
+        @if ($tab === 'files' && $isAdmin && $total > 0)
             <x-pill-actions class="flex-grow-0">
                 <x-pill variant="danger" wire:click="purgeAll" data-confirm="Να διαγραφούν οριστικά όλα τα {{ $total }} αρχεία του κάδου;">Άδειασμα κάδου</x-pill>
             </x-pill-actions>
@@ -15,13 +15,12 @@
                     aria-selected="{{ $tab === 'protocols' ? 'true' : 'false' }}" wire:click="show('protocols')">Πρωτόκολλα
                 <span class="badge rounded-pill text-bg-secondary">{{ $protocolTotal }}</span></button>
         </li>
-        @if ($isAdmin)
-            <li class="nav-item" role="presentation">
-                <button type="button" class="nav-link @if ($tab === 'files') active @endif" role="tab" id="trash-tab-files"
-                        aria-selected="{{ $tab === 'files' ? 'true' : 'false' }}" wire:click="show('files')">Συνημμένα
-                    <span class="badge rounded-pill text-bg-secondary">{{ $fileTotal }}</span></button>
-            </li>
-        @endif
+        {{-- R4s: for everyone who opens the trash; writers and assigners see the files they deleted --}}
+        <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link @if ($tab === 'files') active @endif" role="tab" id="trash-tab-files"
+                    aria-selected="{{ $tab === 'files' ? 'true' : 'false' }}" wire:click="show('files')">Συνημμένα
+                <span class="badge rounded-pill text-bg-secondary">{{ $fileTotal }}</span></button>
+        </li>
     </ul>
 
     @if ($tab === 'protocols')
@@ -89,7 +88,11 @@
         @else
             Τα αρχεία μένουν στον κάδο μέχρι να τον αδειάσετε.
         @endif
-        Η διάρκεια αλλάζει στις <a href="{{ url('/settings') }}">Ρυθμίσεις</a>.
+        @if ($isAdmin)
+            Η διάρκεια αλλάζει στις <a href="{{ url('/settings') }}">Ρυθμίσεις</a>.
+        @else
+            Εμφανίζονται μόνο όσα διαγράψατε εσείς.
+        @endif
     </x-notice>
 
     {{-- R2g: the pager above the list too --}}
@@ -132,11 +135,15 @@
                         </td>
                         <td class="small d-none d-md-table-cell">{{ $until ? $until->format('d/m/Y') : 'χειροκίνητα' }}</td>
                         <td class="text-end text-nowrap">
-                            @if ($a->protocol)
-                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" wire:click="restore({{ $a->id }})">Επαναφορά</button>
+                            @if ($a->protocol && \App\Services\Attachments\Trash::mayRestore(auth()->user(), $a))
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" wire:click="restore({{ $a->id }})"
+                                        data-action="restore-file">Επαναφορά</button>
                             @endif
-                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" wire:click="purge({{ $a->id }})"
-                                    data-confirm="Να διαγραφεί οριστικά το «{{ $a->name ?: $a->ada }}»;">Οριστική διαγραφή</button>
+                            @if ($isAdmin)
+                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" wire:click="purge({{ $a->id }})"
+                                        data-action="purge-file"
+                                        data-confirm="Να διαγραφεί οριστικά το «{{ $a->name ?: $a->ada }}»;">Οριστική διαγραφή</button>
+                            @endif
                         </td>
                     </tr>
                 @empty
