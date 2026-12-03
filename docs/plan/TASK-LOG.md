@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-03 20:27 | R7a step 164 | #? | OWNER-TODO: step 164 ticked (owner: ok) |
+| 2026-12-03 20:27 | R7a step 164 | #257 | OWNER-TODO: step 164 ticked (owner: ok) |
 | 2026-12-03 19:39 | Z19 | #256 | OWNER-TODO: steps 1–117 marked skipped (owner); *Your next message* from 15 items to 6, grouped by batch (no open step dropped; 146 left out, replaced by 147); every italic label of the open steps checked against the code: steps 1, 8, 27, 29, 34, 46, 63, 67, 75, 81 corrected (renamed settings, R3l/R6n menu moves, the removed *Σύνδεσμος* button), step 101 marked replaced by 149 |
 | 2026-12-03 19:04 | R7a HANDOFF | #255 | HANDOFF «Next»: the owner's open steps include 164 (R7a) |
 | 2026-12-03 18:35 | R7a | #248 | the receipt e-mail as the printable receipt: `ReceiptMail::build()` + `emails/receipt.blade.php` (one view; `receiptProtocol` / `receiptEmail` removed), `in_paraliptis` under *Ο/Η παραλαβών/ούσα*, the stamp (`StampTemplate` at 300 dpi) as inline `cid:stamp.png` when `stampIsSetUp()` (saved template or `putStamp`), else the empty box; `OutgoingMail::sendHtml(..., $inline)`; `ReceiptMailTest`, e2e `receipt-email.spec.js`, manual picture `user-receipt-email` |
