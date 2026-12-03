@@ -1012,7 +1012,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **A11** | Writers: no missing numbers (list band, ΚΕΝΟ rows, the checks); they still see every problematic protocol they may open | A10 | 0.3 | 0.1 | 6.3 | 6.7 | 13.1 | 13.4 | 6.8 | #244 |
 | ✅ | **R4s** | Trash: writers and assigners see, download and restore the files they removed (restore while they may edit the protocol); the message links to the trash | R4h | 0.3 | 0.1 | 3.4 | 3.7 | 13.1 | 13.4 | 9.7 | #243 |
 | ✅ | **R3n** | Advanced search (/find): title «Σύνθετη αναζήτηση πρωτοκόλλων», no «Λίστα» / «Νέο» pills in its title row | R3l | 0.3 | 0.1 | 6.7 | 7.0 | 13.1 | 13.4 | 6.5 | #245 |
-| ✅ | **R7a** | Receipt e-mail laid out as the printable receipt: the stamp (number, date) as an inline picture, the receiver, one view for both receipts | R7, R4e | 0.3 | 0.1 | 4.7 | 5.0 | 13.1 | 13.4 | 8.4 |  |
+| ✅ | **R7a** | Receipt e-mail laid out as the printable receipt: the stamp (number, date) as an inline picture, the receiver, one view for both receipts | R7, R4e | 0.3 | 0.1 | 4.7 | 5.0 | 13.1 | 13.4 | 8.4 | #248 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 13.1 | 13.4 | 13.1 | #169 |
 | ⏸️ | **R4r** | Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong) | R4c | 0.5 | 0.1 | 2.8 | 3.4 | 12.9 | 13.4 | 10.0 |  |
 
