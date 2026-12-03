@@ -1,6 +1,6 @@
 # Χρήστες, ρόλοι και πρόσβαση (users and access)
 
-Last update: 2026-12-03 12:03 (Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
+Last update: 2026-12-03 16:29 (Z18 audit: the role table for R4s (files in the trash) and A11 / A12 (the checks); Z17b: uploads need a signed-in non-reader, their own throttle; S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
 
 Every page except the sign-in pages needs a signed-in, **active** user. What that user may see and do depends on
 one of four **roles** (Διαχειριστής, Αναθέτων, Συγγραφέας, Αναγνώστης) and on a few settings, above all
@@ -15,7 +15,7 @@ closes after that.
 
 ## For users
 
-- Signing in, a forgotten password: [manual/user/sign-in.md](manual/user/sign-in.md).
+- Signing in, a forgotten password, the code from the phone (2FA): [manual/user/sign-in.md](manual/user/sign-in.md).
 - Printing the protocol book, the attachments, a receipt, Excel: [manual/user/printing.md](manual/user/printing.md).
 - Adding, changing, deactivating users, what each role may do: [manual/admin/users.md](manual/admin/users.md).
 - Closing self-registration on an old installation: [BLOCK-REGISTRATION.md](BLOCK-REGISTRATION.md).
@@ -38,7 +38,8 @@ closes after that.
 | Middleware aliases `admin`, `writer`, `email`, `limitList`, `redirectAfterLogin`; global `SecurityHeaders`; web group `EnsureActiveUser`, `TouchUserActivity`, `PurgeTrashDaily`; `redirectUsersTo()` | `bootstrap/app.php`, `app/Http/Middleware/*.php` |
 | Routes: public sign-in routes, then one `auth` group; throttles with their own prefix | `routes/web.php` |
 | Per-controller guards (`HasMiddleware::middleware()`) | `app/Http/Controllers/*.php` |
-| Sign-in, register, forgotten / reset password (laravel/ui traits) | `app/Http/Controllers/Auth/*.php`, `resources/views/auth/*`; the sign-in form is the first page (`/` and `/login`, `resources/views/welcome.blade.php`, W01: [BRANDING.md](BRANDING.md)) |
+| Sign-in, register, forgotten / reset password (Laravel's Auth, RateLimiter and password broker; laravel/ui removed in S05) | `app/Http/Controllers/Auth/*.php`, `resources/views/auth/*`; the sign-in form is the first page (`/` and `/login`, `resources/views/welcome.blade.php`, W01: [BRANDING.md](BRANDING.md)) |
+| Two-step sign-in (S06): the rules (setting, who, codes, counters, the 5-day cookie), the gate, the pages, the server command | `app/Services/Auth/TwoFactor.php`, `app/Http/Middleware/TwoFactorGate.php`, `app/Http/Controllers/Auth/TwoFactorController.php`, `resources/views/auth/two-factor/*`, `app/Console/Commands/ResetTwoFactor.php` (`users:reset-2fa`); columns `users.two_factor_*` |
 | Reset e-mail (link from `APP_URL`) | `app/Notifications/ResetPasswordNotification.php` |
 | Registration open only until an active administrator exists | `app/Support/Registration.php` (`isOpen()`, `close()`, marker `storage/conf/.denyregister`) |
 | Users page; account rules | `app/Livewire/UserAdmin.php`, `resources/views/livewire/user-admin.blade.php`; `app/Services/Users/UserAccounts.php` |
@@ -67,12 +68,12 @@ From the code (A administrator, As assigner, W writer, R reader). «limited» = 
 | Choose number and year | if `protocolValidate` off | no | no | no | `ProtocolNumbering::userMayChooseNumber()` |
 | Change the protocol date | as the number, or with `allowWriterChangeDate` | with `allowWriterChangeDate` | as As | no | `ProtocolAccess::writerMayChangeDate()` |
 | Delete a protocol (to the trash) | yes (button only with the number unlocked) | no | no | no | `ProtocolPolicy::delete`, `ProtocolAccess::$canDelete` |
-| Trash (`/trash`) | all; restore, empty for good | own deleted protocols, restore | as As | no | `ProtocolTrash::mayOpen()`, `visibleTo()`, `mayRestore()`, `mayPurge()` |
+| Trash (`/trash`) | all; restore, empty for good | own deleted protocols, and the files they removed (see, download, restore; R4s) | as As | no | `ProtocolTrash::mayOpen()`, `visibleTo()`, `mayRestore()`, `mayPurge()`; files: `Attachments\Trash::visibleTo()`, `maySee()`, `mayRestore()` |
 | Inbox, register e-mail | yes if an IMAP account is set | if also in `allowedEmailUsers` (empty: everyone) | as As | no | `writer` + `email` middleware, `InboxAccess::allows()`, `EmailInbox::allowed()` |
 | Print the book, Excel export | yes | yes | not when limited | not when limited | `limitList` middleware, `Navigation::manage()` |
 | Print attachments | yes | yes | not when limited | no | `limitList` + `writer` middleware, `PrintPage::$mayPrintAttachments` |
 | Receipt (`/receipt/{protocol}`) | yes | yes | if it may view it | no | `writer` middleware + `Gate::denies('view')` |
-| Έλεγχοι πρωτοκόλλου (`/checks`) | yes | yes | yes (limited: findings filtered) | no | `Checks::allowed()`, see [CHECKS.md](CHECKS.md) |
+| Έλεγχοι πρωτοκόλλου (`/checks`) | yes | yes | yes, without *Κενά στην αρίθμηση* (A11); findings filtered when limited | no | `Checks::allowed()`, `Checks::seesGaps()`; *Όλα* / *Δικά μου* for all (A12); see [CHECKS.md](CHECKS.md) |
 | Folders page (`/keep`) | view and change | view | view | view | `FolderAdmin::authorizeAdmin()` on every change |
 | Users, Settings, Backup, Εκκαθάριση, Αρχεία καταγραφής, Ιστορικό ενεργειών, Σφραγίδα αρχείων | yes | no | no | no | `admin:home` middleware and/or the page's `boot()` |
 
@@ -81,7 +82,14 @@ From the code (A administrator, As assigner, W writer, R reader). «limited» = 
 1. **Global:** `SecurityHeaders` (prepended: before the session starts, so it can mark the cookie Secure).
 2. **Web group:** `EnsureActiveUser` logs out a user whose `active` became NULL (redirect to `/login`, or 401 for
    Livewire / JSON); `TouchUserActivity` updates `sessions.last_activity` (the users page's «last seen»);
-   `PurgeTrashDaily` runs the daily clean-ups after the response.
+   `PurgeTrashDaily` runs the daily clean-ups after the response. `TwoFactorGate` (S06, right after
+   `EnsureActiveUser`): a signed-in user to whom 2FA applies (`TwoFactor::applies()`: setting `twoFactor` on, and the
+   user has a confirmed key or `two_factor_required`) reaches only `two-factor.*`, `logout` and the public pages until
+   this session holds `two_factor.passed` = the user's id (set by an accepted code, with a new session id) or the
+   browser's encrypted cookie `ep_2fa_trusted` has an unexpired entry for the user whose HMAC matches the stored key;
+   else a redirect to `/two-factor` (or `/two-factor/setup` when required and not set up), 401 for Livewire / JSON.
+   Because the gate is in the web group, every way into a session needs the code: the form, the remember cookie, the
+   password-reset link (which signs in), Livewire; `layouts.modern` shows a user who owes the code as signed out.
 3. **Route:** everything except `/`, `about` (W02), `login`, `logout`, `register`, `password/*` is inside
    `Route::middleware('auth')`. Throttles: `throttle:<max>,<minutes>,<prefix>` (`register`, `reset-link`,
    `reset-password`, `stamp-place`, `suggest`, `preferences`, `notes`, `inbox-count`).
@@ -105,11 +113,12 @@ From the code (A administrator, As assigner, W writer, R reader). «limited» = 
    `Checks` and `DateOrder::message()` hide findings / neighbours the viewer may not see. Printing is refused as a
    whole for limited users (it lists every protocol).
 
-Sign-in: `LoginController` (`AuthenticatesUsers`) signs in by `username`; `credentials()` adds `active` NOT NULL;
-after 5 wrong attempts for one user name and IP the name waits a minute (laravel/ui `ThrottlesLogins`, defaults);
+Sign-in: `LoginController::login()` signs in by `username` with `Auth::attempt()`; `credentials()` adds `active` NOT NULL;
+after 5 wrong attempts for one user name and IP the name waits a minute (`MAX_ATTEMPTS`, `DECAY_MINUTES`: laravel/ui's
+numbers and key, kept when S05 removed the package);
 Z17a adds two counters over `auth.login_limits.minutes` (15): per user name from any address (`per_user`, 20) and per
 address for any user name (`per_ip`, 50), `.env` `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`
-(0 = off; empty = default). `LoginController::loginCounters()`; a right password clears only laravel/ui's counter; a
+(0 = off; empty = default). `LoginController::loginCounters()`; a right password clears only the «user name + address» counter; a
 refused try fires `Lockout` → `login_locked` in the audit log once per name + address and period. The address is
 `$request->ip()`: real only when nginx sees the visitors (a proxy must be in `TRUSTED_PROXIES`; `*` is ignored).
 After sign-in it goes to `/chkForUpdates`, which forwards to the home page; `RedirectAfterLogin` on `/home/list` and
@@ -167,6 +176,14 @@ session's row (Z17a: all rows kept forgotten sessions alive).
 - **Printing:** at most `PrintRange::limit()` rows, and the printout says when the range had more; invalid range
   values are listed, not guessed (`PrintTest::test_the_limit_is_said_not_hidden`, `test_range_rules`).
 - **Error pages:** a reference code for everyone, technical details only for administrators (`ErrorPagesTest`).
+- **Two-step sign-in (S06, owner 2026-12-03):** off by default; when on, required per user by an administrator
+  (*Χρήστες*), optional for the others; TOTP (RFC 6238, 6 digits, 30 s, SHA-1, ±1 step); a code is accepted once
+  (`two_factor_last_step`, `verifyKeyNewer`); wrong codes 5 a minute and 20 in 15 minutes per user, the right one waits
+  too, each wrong one and one wait per period in the audit log; the key is stored encrypted with `APP_KEY` (cast
+  `encrypted`), hidden from arrays and never in the audit log (`auditIgnored`); a key that cannot be decrypted (a new
+  `APP_KEY`) never breaks a page, it only cannot give a code (`TwoFactor::secretOf()`), `users:reset-2fa --all`; a
+  lost phone = the administrator's reset or `users:reset-2fa <username>`; a computer remembered for 5 days, forgotten
+  when the key changes (`TwoFactorTest`, `e2e/tests/two-factor.spec.js`).
 
 ### Before changing it
 
@@ -208,6 +225,8 @@ session's row (Z17a: all rows kept forgotten sessions alive).
 - `tests/Feature/SecurityReviewTest.php`: Z03 findings (registrant, done rules, locked flag, demotion, reset link,
   one answer, debug and tokens).
 - `tests/Feature/UserAdminTest.php`: the users page and `UserAccounts`.
+- `tests/Feature/TwoFactorTest.php`: S06 (off by default, the gate on every way in, codes, replay, counters, the
+  remembered computer, set-up, the own page, the administrator's switch and reset, the command, a new `APP_KEY`).
 - `tests/Feature/ModernLayoutTest.php`: menus per role, home page choice.
 - `tests/Feature/PrintTest.php`, `tests/Feature/ErrorPagesTest.php`.
 - Browser: `e2e/tests/users.spec.js`, `sign-in.spec.js`, `security-headers.spec.js`, `printing.spec.js`.

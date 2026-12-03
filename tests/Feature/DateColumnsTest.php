@@ -40,16 +40,14 @@ class DateColumnsTest extends FeatureTestCase
         $p->in_date = '03/01/2026';
     }
 
-    /** Z01d: the receipts read the dates as dates (they formatted the integer Ymd with createFromFormat before) */
+    /** Z01d: the receipts read the dates as dates (they formatted the integer Ymd with createFromFormat before); R7a: one view */
     public function test_the_receipts_show_the_dates(): void
     {
-        $p = Protocol::factory()->number(1)->incoming()->create(['protocoldate' => '2026-01-05', 'in_date' => '2026-01-03',
-            'out_date' => '2026-01-07', 'diekp_date' => '2026-01-08']);
-        $this->actingAs($this->writer());   // the receipt names who sends it
-        foreach (['receiptProtocol', 'receiptEmail'] as $view) {
-            $html = view($view, ['protocol' => $p, 'protocoldate' => '05/01/2026', 'emaildate' => '04/01/2026 10:00:00'])->render();
-            foreach (['05/01/2026', '03/01/2026', '07/01/2026', '08/01/2026'] as $date) {
-                $this->assertStringContainsString($date, $html, "$view: $date");
+        $p = Protocol::factory()->number(1)->incoming()->create(['protocoldate' => '2026-01-05', 'in_date' => '2026-01-03', 'in_num' => '77']);
+        foreach ([null, '04/01/2026 10:00:00'] as $emaildate) {
+            $html = \App\Services\Protocols\ReceiptMail::build($p, $emaildate)['html'];
+            foreach (['05/01/2026', '77 / 03/01/2026'] as $date) {
+                $this->assertStringContainsString($date, $html, ($emaildate ?? 'protocol').": $date");
             }
         }
     }

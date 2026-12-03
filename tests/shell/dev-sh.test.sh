@@ -111,6 +111,18 @@ rm -f "$WORK/repo/local-data/db/"*
 if (cd "$WORK/repo" && PATH="$WORK/bin:$PATH" FAKE_LOG="$LOG" "$BASH_BIN" ./dev.sh real load 2>&1) | grep -q "No dump found"; then
   echo "ok   real load without a dump says so"; else echo "FAIL real load without a dump"; fails=$((fails+1)); fi
 
+# V03: the cloud sandbox pre-loads every image from a mirror (docker/dev/cloud-setup.sh); a version changed in a compose
+# file or the Dockerfile but not in that list breaks ./dev.sh cloud-up
+cloud=" $(sed -n 's/^for img in \(.*\); do$/\1/p' "$ROOT/docker/dev/cloud-setup.sh" | head -n 1) "
+node_v=$(sed -n 's/^ARG NODE_VERSION=//p' "$ROOT/Dockerfile")
+for img in $(sed -n 's/^ *image: *//p' "$ROOT/docker-compose.yml" "$ROOT/docker-compose.dev.yml" | grep -v '^electronic-protocol') \
+           $(sed -n 's/^FROM \([^ ]*\).*/\1/p' "$ROOT/Dockerfile" | sed "s/\${NODE_VERSION}/$node_v/"); do
+  case "$cloud" in
+    *" $img "*|*" library/$img "*) echo "ok   cloud-setup pre-loads $img" ;;
+    *) echo "FAIL cloud-setup.sh does not pre-load $img (used by a compose file or the Dockerfile)"; fails=$((fails+1)) ;;
+  esac
+done
+
 echo "bash: $("$BASH_BIN" -c 'echo $BASH_VERSION') · $(uname -s 2>/dev/null)"
 [ "$fails" -eq 0 ] || { echo "$fails failure(s)"; exit 1; }
 echo "all dev.sh checks passed"

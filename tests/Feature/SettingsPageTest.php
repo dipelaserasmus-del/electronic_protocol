@@ -129,13 +129,14 @@ class SettingsPageTest extends FeatureTestCase
     public function test_sections_follow_the_owners_plan(): void
     {
         // FS02 (owner, 2026-11-30): «Προτεινόμενος φάκελος» added after «Καταχώριση»; R6n (owner, 2026-12-02): «Λογότυπο και
-        // banner» after «Υπηρεσία/Οργανισμός», «Έντυπη σφραγίδα» after «Συνημμένα»
-        $this->assertSame(['office', 'branding', 'numbering', 'display', 'registration', 'suggestions', 'rights', 'files', 'stamp', 'trash', 'mailbox', 'inbox', 'notifications'],
+        // banner» after «Υπηρεσία/Οργανισμός», «Έντυπη σφραγίδα» after «Συνημμένα»; S06 (owner, 2026-12-03): «Ασφάλεια
+        // σύνδεσης» (the two-step sign-in) after them, untitled as they are
+        $this->assertSame(['office', 'branding', 'security', 'numbering', 'display', 'registration', 'suggestions', 'rights', 'files', 'stamp', 'trash', 'mailbox', 'inbox', 'notifications'],
             array_keys(SettingsCatalog::SECTIONS));
-        $this->assertSame([null, null, 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Αρχεία', 'Αρχεία', 'Αρχεία', 'E-mail', 'E-mail', 'E-mail'],
+        $this->assertSame([null, null, null, 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Αρχεία', 'Αρχεία', 'Αρχεία', 'E-mail', 'E-mail', 'E-mail'],
             array_column(SettingsCatalog::SECTIONS, 0));
         foreach (['allowUserChangeKeepSelect' => 'rights', 'saveEmailAs' => 'files', 'sendEmailOnDiekperaiosiChange' => 'notifications',
-            'alwaysSendReceitForEmails' => 'notifications', 'daysToCheckEmailBack' => 'inbox', 'titleColor' => 'office', 'folderSuggestMode' => 'suggestions'] as $key => $section) {
+            'alwaysSendReceitForEmails' => 'notifications', 'daysToCheckEmailBack' => 'inbox', 'titleColor' => 'office', 'folderSuggestMode' => 'suggestions', 'twoFactor' => 'security'] as $key => $section) {
             $this->assertSame($section, SettingsCatalog::sectionOf($key), $key);
         }
         $this->assertSame(['minutesRefreshInterval', 'showRowsInPage', 'maxRowsInFindPage'], SettingsCatalog::SECTIONS['display'][4]);

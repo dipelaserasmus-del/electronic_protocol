@@ -34,7 +34,7 @@ The column *Production* says what to do on the office server: **set** = you must
 |---|---|---|---|
 | `APP_NAME` | `Ηλ. Πρωτόκολλο` | keep | The name in the browser's title and in e-mails. The session cookie's name is made from it: changing it signs everyone out. |
 | `APP_ENV` | `production` | keep | Must be `production` on the server. |
-| `APP_KEY` | empty | set | The secret key for sessions and cookies. Made by `php artisan key:generate --force`. A new key only signs everyone out; no data depends on it. |
+| `APP_KEY` | empty | set | The secret key for sessions and cookies. Made by `php artisan key:generate --force`. A new key signs everyone out, and the users' phone codes (*Έλεγχος δύο βημάτων*), stored encrypted with it, must be set up again: run `users:reset-2fa --all` ([Command-line tools](commands.md#users)). No other data depends on it. |
 | `APP_DEBUG` | `false` | keep `false` | `true` shows full technical details of every error to everyone. Never `true` on the server. |
 | `APP_URL` | `http://localhost` | **set** | **The address the users type**, for example `http://192.168.1.10`. The links in password-reset e-mails are built from it. |
 | `APP_PORT` | `80` | check | The port of the PC where `nginx` answers. Read by `docker-compose.yml`, not by the application. |
@@ -68,7 +68,7 @@ The column *Production* says what to do on the office server: **set** = you must
 |---|---|---|---|
 | `AUDIT_KEEP_DAYS` | empty (= 0) | check | Days that *Ιστορικό ενεργειών* keeps entries. Older entries are removed once a day. Empty or `0` keeps everything. Example: `1825` = five years. |
 | `PRINT_MAX_ROWS` | `5000` | keep | The most protocols in one printout or Excel file. The printout says when more were left out. |
-| `ATTACHMENT_MAX_KB` | `65536` (64 MB) | keep | The largest attachment, in KB. Not in the template. PHP and nginx also stop at 64 MB: see [Troubleshooting](troubleshooting.md#uploads-are-refused). |
+| `ATTACHMENT_MAX_KB` | `65536` (64 MB) | keep | The largest attachment, in KB. Not in the template. PHP and nginx accept 66 MB per request (64 MB per file plus the request's own packaging): see [Troubleshooting](troubleshooting.md#uploads-are-refused). |
 | `ATTACHMENT_PREVIEW_MAX_KB` | `10240` (10 MB) | keep | The largest Word, spreadsheet or text file that is converted for the preview. Larger ones are only downloaded. |
 
 ## Sessions, cache and background work

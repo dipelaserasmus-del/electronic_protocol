@@ -33,6 +33,12 @@ Open it from the user menu: *Διαχείριση* → *Ρυθμίσεις*.
 
 No settings: your own logo and banner. See [Logo and banner](branding.md).
 
+## Ασφάλεια σύνδεσης
+
+| Setting | What it does | Default |
+|---|---|---|
+| *Έλεγχος δύο βημάτων (κωδικός από εφαρμογή στο κινητό)* | On: after the password, a 6-digit code from an app on the phone (Authy, Google or Microsoft Authenticator) is asked of every user who has set it up, or for whom you required it on [Users](users.md#a-code-from-the-phone-έλεγχος-δύο-βημάτων). Every user may set it up from the user menu (*Έλεγχος δύο βημάτων…*). A computer can be remembered for 5 days. Off: no code is asked of anyone; what users set up is kept for when you turn it on again. | Off |
+
 ## Πρωτόκολλο → Αρίθμηση και έλεγχοι
 
 | Setting | What it does | Default |

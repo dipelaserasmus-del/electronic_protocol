@@ -188,7 +188,8 @@ test('settings follow the owner\'s plan (R6m)', async ({ page }) => {
   await page.goto('/settings');
   const nav = page.locator('.settings-nav');
   // R6n (owner, 2026-12-02): «Λογότυπο και banner» and «Έντυπη σφραγίδα» from the user menu
-  await expect(nav.locator('.settings-nav-item')).toHaveText(['Υπηρεσία/Οργανισμός', 'Λογότυπο και banner', 'Αρίθμηση και έλεγχοι', 'Λίστες και αναζήτηση',
+  // S06 (owner, 2026-12-03): «Ασφάλεια σύνδεσης» (two-step sign-in) after «Λογότυπο και banner»
+  await expect(nav.locator('.settings-nav-item')).toHaveText(['Υπηρεσία/Οργανισμός', 'Λογότυπο και banner', 'Ασφάλεια σύνδεσης', 'Αρίθμηση και έλεγχοι', 'Λίστες και αναζήτηση',
     'Καταχώριση', 'Προτεινόμενος φάκελος', 'Δικαιώματα', 'Συνημμένα', 'Έντυπη σφραγίδα', 'Κάδος', 'Λογαριασμός εισερχομένων', 'Εισερχόμενα', 'Ειδοποιήσεις']);
   await expect(nav).not.toContainText('Συντήρηση');
   await expect(nav).not.toContainText('Εκτυπώσεις και Excel');

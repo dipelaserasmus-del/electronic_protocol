@@ -73,6 +73,27 @@ What happens:
 
 To give access again, tick *Ενεργός* and save.
 
+## A code from the phone (Έλεγχος δύο βημάτων)
+
+When *Ρυθμίσεις → Ασφάλεια σύνδεσης → Έλεγχος δύο βημάτων* is on (see [Settings](settings.md#ασφάλεια-σύνδεσης)),
+users sign in with their password and a 6-digit code from an app on their phone. How users set it up and use it:
+[Signing in and out](../user/sign-in.md#a-code-from-your-phone-έλεγχος-δύο-βημάτων).
+
+**Require it for a user.** Click *Επεξεργασία*, tick *Έλεγχος δύο βημάτων υποχρεωτικός: κωδικός από εφαρμογή στο
+κινητό σε κάθε είσοδο* and save. At the next sign-in, after the password, the user is asked to set it up and cannot
+use the application before. The user cannot turn it off. Other users may turn it on for themselves.
+
+In the list, a *2FA* badge next to the name shows who has it set up (a shield with an exclamation mark: required but
+not set up yet).
+
+**A lost or changed phone.** Click *Επεξεργασία*; under the box, *Ρυθμισμένος από …* shows when it was set up. Click
+*Επαναφορά (χάθηκε το κινητό)* and confirm. The code of the old phone stops working at once, and computers that were
+remembered for 5 days are asked again. If it is required, the user sets it up again at the next sign-in; if it was the
+user's own choice, the user signs in with the password only until turning it on again.
+
+If you are the only administrator and you lost your phone, the system operator resets it on the server
+([Command-line tools](../sysops/commands.md#users)). Keep a second administrator.
+
 ## Delete a user
 
 Click *Διαγραφή* in the user's row and confirm. You can delete only a user who never registered a protocol and has no
@@ -94,7 +115,8 @@ user who is not signed in on any computer. On a narrow screen this column is hid
   administrator. From then on, nobody can register alone: new users are created only on this page.
 
 Every change on this page is recorded in [Action history](history.md). Passwords are never recorded: the history only
-says that the password changed.
+says that the password changed. Wrong codes from the phone, and every set-up, switch-off and reset of the code, are
+recorded too.
 
 ## See also
 

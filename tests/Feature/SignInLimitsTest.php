@@ -37,7 +37,7 @@ class SignInLimitsTest extends FeatureTestCase
         config(['auth.login_limits.per_ip' => 4]);
         $victim = $this->account();
         foreach (['anna', 'babis', 'giorgos', 'dimitra'] as $name) {
-            $this->wrong($name)->assertSessionHasErrors('username');   // one wrong password each: laravel/ui's counter never fills
+            $this->wrong($name)->assertSessionHasErrors('username');   // one wrong password each: the «user name + address» counter never fills
         }
 
         $this->right($victim)->assertSessionHasErrors('username');
@@ -60,14 +60,14 @@ class SignInLimitsTest extends FeatureTestCase
         $this->assertGuest();
     }
 
-    /** Review of Z17a: a typed name equal to a counter's prefix gave laravel/ui's key the per-address key's value */
+    /** Review of Z17a: a typed name equal to a counter's prefix gave the «user name + address» key the per-address key's value */
     public function test_a_typed_name_cannot_share_a_counter_with_the_address(): void
     {
         config(['auth.login_limits.per_ip' => 3]);
         $victim = $this->account();
         for ($i = 0; $i < 3; $i++) {
             $this->wrong('login-ip');   // before the fix: one shared counter, forgotten after a minute
-            $this->travel(61)->seconds();   // laravel/ui's one-minute counter runs out each time
+            $this->travel(61)->seconds();   // the one-minute «user name + address» counter runs out each time
         }
 
         $this->right($victim)->assertSessionHasErrors('username');   // 3 wrong from one address in 15 minutes: full

@@ -103,7 +103,9 @@ request's own packaging: Z17e):
 | `docker/nginx/conf.d/app.conf` | `client_max_body_size 66m;` | `docker compose restart nginx` |
 | `.env` | `ATTACHMENT_MAX_KB=65536` | `docker compose restart app` |
 
-- An error **413 Request Entity Too Large** comes from `nginx`: the file is over its limit.
+- The form does not send a file over the limit. If nginx still refuses a request (413), the form shows *Το αρχείο δεν
+  ανέβηκε: ίσως είναι πολύ μεγάλο ή διακόπηκε η σύνδεση. Δοκιμάστε ξανά.*; a raw *413 Request Entity Too Large* page
+  means nginx's limit is below the application's.
 - A Greek message next to the file comes from the application: the file is too large, or of a type that is never
   accepted (programs and scripts such as `.exe`, `.bat`, `.js`, `.php`, `.html`, `.svg`). This is on purpose.
 - Changing the first two files makes `git pull` refuse later (see [Updates](updates.md)). Prefer to keep 64 MB.

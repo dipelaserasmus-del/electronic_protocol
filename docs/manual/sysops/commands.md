@@ -118,6 +118,7 @@ Make a backup before any command marked **changes data** ([Backups and restore](
 | `manual:build` | no (writes `public/manual`) | to publish this manual as web pages |
 | `attachments:purge-trash` | **yes** (deletes for good) | runs by itself daily; by hand if needed |
 | `audit:purge` | **yes** (deletes old history) | runs by itself daily; by hand if needed |
+| `users:reset-2fa <username>` / `--all` | **yes** (removes the phone code) | a locked-out administrator lost the phone; everyone, after a new `APP_KEY` |
 | `down` / `up` | no (the application closes / opens) | during a restore or long work |
 | `config:clear` | no | only if someone ran `config:cache` |
 
@@ -136,7 +137,8 @@ Make a backup before any command marked **changes data** ([Backups and restore](
 - **`migrate:adopt-legacy`** — for the old version's database, which was made without the list of applied changes.
   It marks the existing tables as already created, so that `migrate` adds only what is new. It does nothing on a
   database that already has that list, or on an empty one.
-- **`key:generate --force`** — writes a new `APP_KEY` into `.env`. Everyone is signed out; no data is lost.
+- **`key:generate --force`** — writes a new `APP_KEY` into `.env`. Everyone is signed out; no data is lost, but the
+  phone codes (*Έλεγχος δύο βημάτων*) must be set up again: run `users:reset-2fa --all` afterwards.
 
 ## Moving from the old version
 
@@ -190,6 +192,18 @@ result at once.
   longer than *Ρυθμίσεις → Κάδος* allows. With 0 days it deletes nothing.
 - **`audit:purge`** — removes the history entries older than `AUDIT_KEEP_DAYS`. With an empty value or 0 it removes
   nothing.
+
+## Users
+
+- **`users:reset-2fa <username>`** — removes the phone code (*Έλεγχος δύο βημάτων*) of one user, for example the only
+  administrator who lost the phone and cannot sign in. Administrators reset other users on *Χρήστες*. If the code is
+  required for that user, the next sign-in sets it up again.
+- **`users:reset-2fa --all`** — the same for every user. Needed after a new `APP_KEY`: the codes' keys are stored
+  encrypted with it, so the old ones can no longer be read.
+
+```bash
+docker compose exec app php artisan users:reset-2fa admin
+```
 
 ## Maintenance
 
