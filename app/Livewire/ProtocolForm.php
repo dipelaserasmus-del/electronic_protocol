@@ -291,6 +291,14 @@ class ProtocolForm extends Component
             return;
         }
         $this->receiptEmail = '';
+        // R1x (owner, 2026-12-03): the note the writer stored in Παρατηρήσεις shows in the field at once, appended to
+        // what the field holds (text typed and not yet saved stays); before, the field kept its old text and a later
+        // save wrote it back over the note
+        if ($note = $result->messages[0] ?? null) {
+            $current = $this->form['paratiriseis'];
+            $this->form['paratiriseis'] = ($current !== '' ? $current . ', ' : '') . $note;
+            $this->dispatch('saved-note', field: 'paratiriseis', note: $note);   // already saved: not an unsaved change
+        }
         $this->dispatch('toast', message: 'Στάλθηκε η απόδειξη: ' . ($result->messages[0] ?? ''), type: 'success');
     }
 

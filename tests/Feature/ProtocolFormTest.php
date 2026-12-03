@@ -637,4 +637,25 @@ class ProtocolFormTest extends FeatureTestCase
         $this->assertStringContainsString('απόδειξη παραλαβής σε sender@example.test', $p->fresh()->paratiriseis);
         Livewire::actingAs($this->reader())->test(ProtocolForm::class, ['protocol' => $p])->assertDontSee('id="f-receipt"', false);
     }
+
+    /**
+     * R1x (owner, 2026-12-03): «σημειώνεται στις Παρατηρήσεις»: the note shows in the form's Παρατηρήσεις at once, and
+     * a save made afterwards keeps it (it used to overwrite it with the text the form had before the receipt).
+     */
+    public function test_the_receipt_note_shows_in_the_form_and_survives_a_save(): void
+    {
+        $writer = $this->writer();
+        $p = Protocol::factory()->number(4)->create(['user_id' => $writer->id, 'paratiriseis' => 'Παλιά σημείωση']);
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-03 14:30:05'));
+
+        $form = Livewire::actingAs($writer)->test(ProtocolForm::class, ['protocol' => $p])
+            ->set('receiptEmail', 'sender@example.test')->call('sendReceipt')->assertHasNoErrors();
+        $note = 'Παλιά σημείωση, 03/12/2026 14:30:05 απόδειξη παραλαβής σε sender@example.test';
+        $form->assertSet('form.paratiriseis', $note);
+        $this->assertSame($note, $p->fresh()->paratiriseis);
+
+        $form->set('form.thema', 'Άλλο θέμα')->call('save')->assertHasNoErrors();
+        $this->assertSame($note, $p->fresh()->paratiriseis, 'a save after the receipt keeps the note');
+        $this->assertSame('Άλλο θέμα', $p->fresh()->thema);
+    }
 }

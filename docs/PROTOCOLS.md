@@ -1,6 +1,6 @@
 # Πρωτόκολλα: the form, saving, numbering, access
 
-Last update: 2026-12-03 00:50 (Z17c: a chosen number at most 999,999; receipts 30 an hour per user; delete follows the button; R1w: a folder only for a new or changed done date, by who can choose it; the button without a folder; R1v: allowEmptyProtocol removed; R1u: the folder question only with attachments; a new protocol needs a subject; R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
+Last update: 2026-12-03 14:32 (R1x: the receipt note shows in Παρατηρήσεις at once and survives a save; Z17c: a chosen number at most 999,999; receipts 30 an hour per user; delete follows the button; R1w: a folder only for a new or changed done date, by who can choose it; the button without a folder; R1v: allowEmptyProtocol removed; R1u: the folder question only with attachments; a new protocol needs a subject; R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
 
 A **protocol** (`protocols` row, `App\Models\Protocol`) is one entry of the registry: a number in a numbering year
 (`protocolnum`/`etos`, unique together), the protocol date, a folder (`fakelos`), a subject (`thema`), the incoming and
@@ -119,6 +119,11 @@ and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail c
 - Z17c (second security review): a chosen number is at most `ProtocolWriter::MAX_NUMBER` (999,999); «Αποστολή
   απόδειξης» at most `RECEIPTS_PER_HOUR` (30) an hour per user (`RateLimiter`, key `receipt:<id>`); `deleteProtocol`
   checks `ProtocolAccess::$canDelete` (number unlocked) as the button does (`AccessAndLimitsTest`).
+- R1x (owner, 2026-12-03): a receipt sent from a saved protocol (`ProtocolForm::sendReceipt()`) appends the same note
+  `ProtocolWriter::sendReceipt()` stored («d/m/Y H:i:s απόδειξη παραλαβής σε <address>») to the form's
+  `paratiriseis` (after any unsaved text), and dispatches `saved-note` so `resources/modern/unsaved.js` adds it to its
+  saved values (no red dot, no question). Before, the field kept its old text and a later save wrote it back over the
+  note (`ProtocolFormTest::test_the_receipt_note_shows_in_the_form_and_survives_a_save`, e2e R1x).
 - **The folder on save** (R1t, owner 2026-12-02; `tests/Feature/FolderOnSaveTest.php`, e2e `folder-on-save.spec.js`):
   `validate()` refuses a new protocol with an empty subject (`SUBJECT_REQUIRED`, whatever `protocolValidate` /
   R1u; the setting `allowEmptyProtocol` was removed, R1v) and a `diekp_date` set or changed in this save with an empty folder, by a user with `head`

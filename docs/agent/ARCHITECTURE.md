@@ -1,6 +1,6 @@
 # Architecture
 
-Last update: 2026-12-03 14:38 (S06: `TwoFactor`, `TwoFactorGate`, `users:reset-2fa`; Z17: PHP workers and nginx's rules, PackedFile, the inbox's download by size; HD01: `Season`, the envelopes' holiday drawings inlined by Vite; R6n: settings sections that are pages; Z15: macOS on Intel only; Z14: the Task documents workflow; Z13: the Intel macOS leg; Z11: Batch 11 and P02 added: folder suggestions, branding, the manual's HTML, the way back, counts)
+Last update: 2026-12-03 15:25 (S06: `TwoFactor`, `TwoFactorGate`, `users:reset-2fa`; V03: Node 26 from the official image, a PHP 8.6 leg in CI; Z17: PHP workers and nginx's rules, PackedFile, the inbox's download by size; HD01: `Season`, the envelopes' holiday drawings inlined by Vite; R6n: settings sections that are pages; Z15: macOS on Intel only; Z14: the Task documents workflow; Z13: the Intel macOS leg; Z11: Batch 11 and P02 added: folder suggestions, branding, the manual's HTML, the way back, counts)
 
 ## In one paragraph
 
@@ -16,7 +16,7 @@ can also go back to the old version ([OLD-VERSION.md](../OLD-VERSION.md)).
 
 | Layer | What | Where |
 |---|---|---|
-| Containers | `app` (PHP-FPM 8.5 on Ubuntu 26.04; 12 workers, 200 s per request, Z17d), `db` (MySQL 8.4), `nginx` (PHP only for `index.php`, no hidden files, no version: Z17d); dev adds GreenMail (IMAP) and Mailpit (SMTP) | `docker-compose.yml`, `docker-compose.dev.yml`, `docker-compose.real.yml`, `Dockerfile`, `docker/`; `dev.sh` (development), `ops.sh` (production: backup, restore, import-old, export-old) |
+| Containers | `app` (PHP-FPM 8.5 on Ubuntu 26.04; 12 workers, 200 s per request, Z17d; Node 26 LTS copied from the official `node` image for the Vite build only, `NODE_VERSION`, V03), `db` (MySQL 8.4), `nginx` (PHP only for `index.php`, no hidden files, no version: Z17d); dev adds GreenMail (IMAP) and Mailpit (SMTP) | `docker-compose.yml`, `docker-compose.dev.yml`, `docker-compose.real.yml`, `Dockerfile`, `docker/`; `dev.sh` (development), `ops.sh` (production: backup, restore, import-old, export-old) |
 | Routes | everything after sign-in in one `auth` group; role middleware per controller | `routes/web.php`, `bootstrap/app.php` (aliases, global `SecurityHeaders`, web-group middleware) |
 | Pages | Livewire components with Blade views on `layouts.modern`; a few plain controllers for files, JSON and print views | `app/Livewire/*`, `resources/views/livewire/*`, `app/Http/Controllers/*` |
 | Domain services | saving, numbering, access, search, mail, files, stamp, trash, checks, audit, two-step sign-in (`Auth\TwoFactor`, S06), folder suggestions, branding pictures, the manual's HTML, the export to the old version | `app/Services/**` (`Folders/Suggestions`, `Branding`, `Manual`, `Legacy` since Batch 11 / P02) |
@@ -70,7 +70,7 @@ can also go back to the old version ([OLD-VERSION.md](../OLD-VERSION.md)).
   gives roles (`admin()`, `writer()` …), `setting()`, `protocolForm()`, `saveProtocol()`.
 - Playwright (≈190 browser tests) against the running dev stack (`./dev.sh e2e`; `EVIDENCE=<ID>` saves screenshots);
   times in Europe/Athens.
-- CI (`.github/workflows/ci.yml`): PHPUnit on PHP 8.4 and 8.5, the browser suite on the full Docker stack, image
+- CI (`.github/workflows/ci.yml`): PHPUnit on PHP 8.4, 8.5 and 8.6 (8.6: readiness for the next PHP, not a required check; V03), the browser suite on the full Docker stack, image
   builds (amd64, arm64), `composer audit` + `npm audit`, *Way back* (`legacy:export` loads into MariaDB 10.4, P02), `pert.py --check` (PROGRESS.md matches tasks.toml), *Task documents* (its own workflow `task-docs.yml`: a task's PR
   carries its documents, `check-task-docs.py`, Z14) and a data
   hygiene check, `dev.sh` / `ops.sh` tests on Ubuntu and macOS on Intel (`macos-15-intel`; macOS optional, not a required check: owner, 2026-12-01). A route-middleware snapshot (`RouteAccessTest`) fails on any
