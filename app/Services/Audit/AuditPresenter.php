@@ -24,6 +24,8 @@ final class AuditPresenter
         'login_failed' => 'Αποτυχημένη σύνδεση',
         'login_locked' => 'Αναμονή σύνδεσης (πολλές αποτυχίες)',   // Z17a
         'password_reset' => 'Νέος κωδικός (ανάκτηση)',   // Z17a
+        'password_reset_requested' => 'Αίτηση συνδέσμου νέου κωδικού',   // Z17e
+        'password_reset_failed' => 'Αποτυχία νέου κωδικού',   // Z17e
         'two_factor_failed' => 'Λάθος κωδικός δύο βημάτων',   // S06
         'two_factor_locked' => 'Αναμονή κωδικού δύο βημάτων (πολλές αποτυχίες)',
         'two_factor_enabled' => 'Ενεργοποίηση ελέγχου δύο βημάτων',
@@ -38,7 +40,7 @@ final class AuditPresenter
     /** Bootstrap colour of each action's badge */
     public const COLOURS = [
         'created' => 'success', 'updated' => 'primary', 'trashed' => 'warning', 'restored' => 'info', 'purged' => 'danger',
-        'deleted' => 'danger', 'login' => 'secondary', 'logout' => 'secondary', 'login_failed' => 'danger', 'login_locked' => 'danger', 'password_reset' => 'warning',
+        'deleted' => 'danger', 'login' => 'secondary', 'logout' => 'secondary', 'login_failed' => 'danger', 'login_locked' => 'danger', 'password_reset' => 'warning', 'password_reset_requested' => 'secondary', 'password_reset_failed' => 'danger',
         'two_factor_failed' => 'danger', 'two_factor_locked' => 'danger', 'two_factor_enabled' => 'success', 'two_factor_disabled' => 'warning', 'two_factor_reset' => 'warning',   // S06
         'downloaded' => 'light', 'email_registered' => 'success', 'folders_merged' => 'primary', 'folders_learned' => 'info',
     ];
@@ -106,7 +108,7 @@ final class AuditPresenter
         if ($e->action === 'folders_merged') {
             $what = ($c['from'] ?? '?').' → '.($c['into'] ?? '?');
         }
-        if (in_array($e->action, ['login_failed', 'login_locked'], true) && $e->entity_id === null) {
+        if (in_array($e->action, ['login_failed', 'login_locked', 'password_reset_requested', 'password_reset_failed'], true) && $e->entity_id === null) {
             $what = $c['typed'] ?? '';
         }
 

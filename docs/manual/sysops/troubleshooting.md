@@ -94,12 +94,13 @@ Receipts, assignment notices and password-reset e-mails use `MAIL_…` in `.env`
 
 ## Uploads are refused
 
-The largest file is **64 MB**, set in three places that must agree:
+The largest file is **64 MB**, set in three places that must agree (nginx and `post_max_size` 2 MB more, for the
+request's own packaging: Z17e):
 
 | Where | Line | After a change |
 |---|---|---|
-| `docker/php/local.ini` | `upload_max_filesize=64M`, `post_max_size=64M` | `docker compose up -d --build` (the file is copied into the image) |
-| `docker/nginx/conf.d/app.conf` | `client_max_body_size 64m;` | `docker compose restart nginx` |
+| `docker/php/local.ini` | `upload_max_filesize=64M`, `post_max_size=66M` | `docker compose up -d --build` (the file is copied into the image) |
+| `docker/nginx/conf.d/app.conf` | `client_max_body_size 66m;` | `docker compose restart nginx` |
 | `.env` | `ATTACHMENT_MAX_KB=65536` | `docker compose restart app` |
 
 - An error **413 Request Entity Too Large** comes from `nginx`: the file is over its limit.

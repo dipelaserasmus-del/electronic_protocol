@@ -1,6 +1,6 @@
 # Χρήστες, ρόλοι και πρόσβαση (users and access)
 
-Last update: 2026-12-03 14:38 (S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
+Last update: 2026-12-03 15:32 (S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
 
 Every page except the sign-in pages needs a signed-in, **active** user. What that user may see and do depends on
 one of four **roles** (Διαχειριστής, Αναθέτων, Συγγραφέας, Αναγνώστης) and on a few settings, above all
@@ -156,7 +156,8 @@ session's row (Z17a: all rows kept forgotten sessions alive).
 - **Password guessing by scripts** (Z17a): one address trying many user names, or one name from many addresses, is
   stopped; the real user's sign-in does not reset those counters; refused tries are audited once; `*` in
   `TRUSTED_PROXIES` trusts nobody; a reset link works only for its account, ends other sessions, never for an inactive
-  one, and does not tell which user names exist (`SignInLimitsTest`).
+  one, and does not tell which user names exist; since Z17e asking for a link and a refused reset are audited too,
+  once per name and address in 15 minutes (`SignInLimitsTest`).
 - **The reset link uses `APP_URL`**, never the request's Host; the reset form does not reveal who has an account
   (`SecurityReviewTest`).
 - **Admin pages re-check on every request** (a page left open after a demotion refuses:
@@ -220,7 +221,7 @@ session's row (Z17a: all rows kept forgotten sessions alive).
 - `tests/Feature/Legacy/AuthTest.php`: sign-in, registration (open / closed / throttled), default role.
 - `tests/Feature/SignInPagesTest.php`: the sign-in, register-link, forgotten and reset password pages.
 - `tests/Feature/SecurityHeadersTest.php`: headers, CSP, Secure cookie and HSTS, login lockout, throttles.
-- `tests/Feature/SignInLimitsTest.php`: Z17a (sign-in counters, reset per account, sessions, sign-out without one).
+- `tests/Feature/SignInLimitsTest.php`: Z17a (sign-in counters, reset per account, sessions, sign-out without one); Z17e (reset requests and failures audited).
 - `tests/Feature/SecurityReviewTest.php`: Z03 findings (registrant, done rules, locked flag, demotion, reset link,
   one answer, debug and tokens).
 - `tests/Feature/UserAdminTest.php`: the users page and `UserAccounts`.
