@@ -19,6 +19,7 @@ application (*Διαχείριση*: users, settings, backups, logs) are in the 
 | How do I back up all the data, and copy it off the PC? | [Backups and restore](backups-and-restore.md) (`./ops.sh backup`) |
 | What do the application's full backups hold, and where are they? | [Backups and restore → The full backup](backups-and-restore.md#the-full-backup-in-the-application) (not `.env`) |
 | How do I put a backup back? | [Backups and restore → Restore with one command](backups-and-restore.md#restore-with-one-command) (`./ops.sh restore`) |
+| What does `./ops.sh` do, command by command, and what do its messages mean? | [The `ops.sh` tool](ops-sh.md) |
 | Which command-line tools are there, and how are they used? | [Command-line tools](commands.md) |
 | How do I install a new version of the application? | [Updates](updates.md) |
 | Something does not work. | [Troubleshooting](troubleshooting.md) |
@@ -92,7 +93,8 @@ docker compose ps
 8. [Daily operation](daily-operation.md): what runs by itself, the logs, disk space, the history's retention.
 9. [Troubleshooting](troubleshooting.md): the page does not open, errors 502 / 504, e-mail, uploads, sign-in.
 10. [Command-line tools](commands.md): `ops.sh` (backup, restore, the moves both ways), the `artisan` commands, `docker compose`, the database; which of them change data.
-11. [Security](security.md): what the application does by itself and what the operator must do.
+11. [The `ops.sh` tool](ops-sh.md): every command step by step, with examples, the settings, everyday situations and what its messages mean.
+12. [Security](security.md): what the application does by itself and what the operator must do.
 
 ## See also
 

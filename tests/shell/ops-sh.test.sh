@@ -42,6 +42,9 @@ before() { a=$(last "$1"); b=$(first "$2"); [ -n "$a" ] && [ -n "$b" ] && [ "$a"
 
 # help
 if ops help | grep -q "import-old"; then ok "help lists the commands"; else fail "help"; fi
+# P04: --help with examples; a mistyped command fails (it used to print the help and «succeed»)
+if ops --help | grep -q "Examples:" && ops -h | grep -q "restore-full plires-"; then ok "--help / -h: the commands and examples"; else fail "--help"; fi
+if ! ops bakup >/dev/null 2>&1 && ops bakup 2>&1 | grep -q "unknown command «bakup»"; then ok "a mistyped command fails and says so"; else fail "mistyped command"; fi
 
 # status (P03): on WSL, where Ubuntu's disk is and every Windows drive's real free space
 mkdir -p "$WORK/drives/c" "$WORK/drives/e"
