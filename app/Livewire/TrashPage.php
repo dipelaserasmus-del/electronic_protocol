@@ -37,8 +37,21 @@ class TrashPage extends Component
     {
         abort_unless(ProtocolTrash::mayOpen(auth()->user()), 403);
         if (! in_array($this->tab, ['protocols', 'files'], true)) {
-            $this->tab = $this->admin() && $this->tab === '' ? 'files' : 'protocols';
+            $this->tab = $this->tab === '' ? $this->firstTab() : 'protocols';
         }
+    }
+
+    /**
+     * R4t (owner, 2026-12-04): the tab the trash opens on without ?tab=: administrators «Συνημμένα», the others
+     * «Πρωτόκολλα»; but when that one is empty and the other is not, the other.
+     */
+    private function firstTab(): string
+    {
+        $user = auth()->user();
+        $preferred = $this->admin() ? 'files' : 'protocols';
+        $count = fn (string $tab) => $tab === 'files' ? Trash::visibleTo($user)->count() : ProtocolTrash::visibleTo($user)->count();
+        $other = $preferred === 'files' ? 'protocols' : 'files';
+        return $count($preferred) === 0 && $count($other) > 0 ? $other : $preferred;
     }
 
     private function admin(): bool

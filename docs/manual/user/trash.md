@@ -15,7 +15,8 @@ Nothing is lost at once: the trash keeps everything for a number of days.
 
 ## Open the trash
 
-Press your name at the top right, then *Κάδος*. The page *Κάδος* opens on the tab *Πρωτόκολλα*.
+Press your name at the top right, then *Κάδος*. The page *Κάδος* opens on the tab *Πρωτόκολλα*, or on *Συνημμένα* when you have no deleted protocols there but
+have removed files.
 
 - Writers and assigners see, in the tab *Πρωτόκολλα*, only the deleted protocols that **they** registered, and in the
   tab *Συνημμένα* only the files that **they** removed. A blue note there says so: *Εμφανίζονται μόνο όσα διαγράψατε εσείς.*
