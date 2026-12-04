@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Cache;
  *   remember() — written right after a registration / "read" succeeded
  *
  * Keys are per mailbox, UIDVALIDITY and UID (a UID means the same message only within one UIDVALIDITY).
+ * R6s: and per generation: a restore of a full backup raises it (forgetAll()), so a claim naming a protocol the
+ * restore removed no longer blocks registering that e-mail again (the claims live in the cache, not in the database).
  */
 final class InboxClaims
 {
@@ -31,7 +33,7 @@ final class InboxClaims
     /** @return array<string, mixed>|null the state the page shows for a done e-mail, plus 'user' (who did it) */
     public function done(string $mailboxId, string $uidValidity, int $uid): ?array
     {
-        $state = Cache::get('inbox-claim:'.$this->key($mailboxId, $uidValidity, $uid));
+        $state = Cache::get('inbox-claim:'.self::generation().':'.$this->key($mailboxId, $uidValidity, $uid));
 
         return is_array($state) ? $state : null;
     }
@@ -39,7 +41,26 @@ final class InboxClaims
     /** @param array<string, mixed> $state */
     public function remember(string $mailboxId, string $uidValidity, int $uid, array $state): void
     {
-        Cache::put('inbox-claim:'.$this->key($mailboxId, $uidValidity, $uid), $state, now()->addDays(self::KEEP_DAYS));
+        Cache::put('inbox-claim:'.self::generation().':'.$this->key($mailboxId, $uidValidity, $uid), $state, now()->addDays(self::KEEP_DAYS));
+    }
+
+    /** R6s: every claim forgotten at once (after a restore replaced the database); the old ones expire by themselves */
+    public static function forgetAll(): void
+    {
+        Cache::forever(self::generationKey(), self::generation() + 1);
+    }
+
+    private static function generation(): int
+    {
+        return (int) Cache::get(self::generationKey(), 0);
+    }
+
+    /** Per database (as SchedulerHeartbeat::key()): the demo and the real copy share the cache folder */
+    private static function generationKey(): string
+    {
+        $c = config('database.connections.'.config('database.default'));
+
+        return 'inbox-claims-generation:'.($c['host'] ?? '').'/'.($c['database'] ?? '');
     }
 
     private function key(string $mailboxId, string $uidValidity, int $uid): string

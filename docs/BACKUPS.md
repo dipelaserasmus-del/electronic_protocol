@@ -1,6 +1,6 @@
 # Αντίγραφα ασφαλείας (backups)
 
-Last update: 2026-12-04 14:06 (R6t: cancel a full backup or a check; the scheduler's heartbeat and the warning when it does not run; R6r: scheduled full backups at 21:00, tiers 7 / 4 / 12 / yearly for ever, the year archive, the report and the space on the page; R6q: the full backup with the shared file store; the database-only copies and the daily backup's database option removed)
+Last update: 2026-12-04 15:47 (R6s: restore a full backup from the page, through the scheduler, a safety backup first, put back on a failure; ops.sh restore-full; R6t: cancel a full backup or a check; the scheduler's heartbeat and the warning when it does not run; R6r: scheduled full backups at 21:00, tiers 7 / 4 / 12 / yearly for ever, the year archive, the report and the space on the page; R6q: the full backup with the shared file store; the database-only copies and the daily backup's database option removed)
 
 Two kinds of backup, on one page (*Διαχείριση → Αντίγραφα ασφαλείας*, `/backups`, administrators):
 
@@ -11,7 +11,8 @@ Two kinds of backup, on one page (*Διαχείριση → Αντίγραφα �
   checked, deleted. **`.env` is not in it** (owner): the page says so. **Scheduled** (R6r, off by default): every day
   at 21:00, kept by tiers (the newest of each of the last 7 days, 4 weeks, 12 months, and of every year for ever), with
   an optional **year archive** (one self-contained zip per closed protocol year) and a report of the tiers and the
-  space the backups take on the page. Restore from the app: R6s.
+  space the backups take on the page. **Restore from the page** (R6s): checked first, the application closed, a
+  safety backup, the database and the files as at the backup, put back on a failure; `./ops.sh restore-full` the same.
 - **The daily backup** (R6p, owner 2026-12-03; off by default): every day at a chosen time a `.zip` with the protocols
   registered, changed or deleted since the previous one (a CSV of every field) and their attached files, to read and
   print; written to the administrator's folder (off the server) or the app's own; the administrators told by e-mail
@@ -46,6 +47,7 @@ Everything (database, files, `.env`) from the command line is `./ops.sh backup` 
 | The app's version in the manifest (commit, last migration) | `app/Support/AppVersion.php` |
 | Scheduled full backups: when due, the tiers (`tiersOf()`, `prune()`), the report, the space, the «not made» banner | `app/Services/Backups/ScheduledFullBackups.php` |
 | The year archive (`etos-<year>.zip`) | `app/Services/Backups/YearArchives.php`, model `YearArchive`, table `year_archives` (migration `2026_12_04_000002`); e-mail `BackupNotifier::sendYear()`, `emails/year-archive.blade.php`; download `/downloadYearArchive/{id}`, «Το είδα» `POST /yearArchiveSeen/{id}` |
+| Restore a full backup: asked for, done by the scheduler, put back on a failure, the banner | `app/Services/Backups/FullRestores.php`, model `FullRestore`, table `full_restores` (migration `2026_12_04_000006`); loading a dump `DatabaseBackup::load()`; e-mail `BackupNotifier::sendRestore()`, `emails/full-restore.blade.php`; «Το είδα» `POST /fullRestoreSeen/{id}`; command `backups:restore [name] [--list] [--recover=<folder>]` (`FullRestoreCommand`), `./ops.sh restore-full [name]` |
 | Command of the full backup | `backups:full [--now] [--list]` (`app/Console/Commands/FullBackupCommand.php`); every minute, in the background, in `routes/console.php` |
 | The database dump (the full backup's) | `app/Services/DatabaseBackup.php` (`dump($target)`: mysqldump, checked, gzip checked; `MYSQLDUMP_PATH` through `AppServiceProvider`) |
 | When a daily backup is due, the runs, retries, retention, the banner | `app/Services/Backups/DailyBackups.php` |
@@ -108,7 +110,7 @@ recorded under its `trashed_from` path. An extra old path on a restore is harmle
 before it is copied (`FileVanished`: it no longer exists) is left out; one that is there but cannot be read fails the
 backup. The database's temporary files are in `storage/framework`, not in `storage/app`.
 
-**Each file once.** A file whose path, size and modification time are those of the last good backup in the same store,
+**Each file once.** A file whose path, size and modification time are those of the last good backup in the same store, and whose modification time is older than that backup's listing (`listed_at` in the manifest, the real clock; review of R6s: mtimes are whole seconds),
 and whose stored copy is there, is not read again (its hash is taken from that manifest); any other is copied into the
 store while it is hashed (`FileStore::put()`: a temporary name, renamed to its hash when complete; when that content
 is already stored, the fresh copy still replaces it, so a stored copy damaged without a change of size is repaired). `new_files` / `new_bytes` count what this backup added; `store_bytes` is the whole
@@ -189,6 +191,60 @@ daily archives, total. Free space is the administrators' (owner, 2026-12-04: no 
 **Told.** E-mails as R6q for each scheduled backup; `sendYear()` for a year archive; `ScheduledFullBackups::alert()`
 (after the daily and full ones): a failed year archive (until «Το είδα»), or no scheduled backup asked for
 `OVERDUE_MINUTES` (120) after its time (the scheduler is not running).
+
+### How it works: restoring a full backup (R6s)
+
+**Asked for.** *Επαναφορά* on a good backup's row (not one whose check failed, none while another restore waits or
+runs) opens `#restore-confirm`: what is lost, that the application closes for everyone, that everyone signs in again.
+`FullRestores::request()` needs the administrator's **password** (`Hash::check`) and the backup's **date typed**
+(`dateOf()`, `d/m/Y`); it adds a `queued` row to `full_restores` (one at a time, in a transaction). A waiting restore
+can be cancelled (`cancel()`, only while `queued`). The banner (`FullRestores::alert()`, first in the chain) tells the
+administrators that the application will close.
+
+**Done by the scheduler.** `backups:full` (every minute) calls `FullRestores::work()` before the scheduled backups: it
+takes the daily backups' lock and the full backups' lock (`FullBackups::exclusively()`), claims the row with a
+conditional `queued → running` update, and `perform()`s it in that process:
+
+1. `check()`: the manifest readable; **not a newer version** (the manifest's `last_migration` must not sort after
+   ours, `AppVersion::lastMigration()`); the database file and **every stored file re-hashed** against the manifest.
+   A failure here changes nothing (status `failed`, «Δεν έγινε καμία αλλαγή»).
+2. `artisan down` (the scheduler then skips every task; web requests get the 503 page).
+3. A **safety backup** of the present state: `FullBackups::makeLocked('before-restore')` (the caller holds the lock).
+   If it fails, `up`, nothing changed. Then `secure()` re-hashes **all of it** (review of R6s: a file reused unread
+   from an earlier backup may point to a stored copy damaged without changing its size, and the restore may remove
+   the good file): a damaged copy is made again from the live file (unchanged: the application is closed); one that
+   cannot be made good stops here, nothing changed. The e-mail's recipients and office name (`BackupNotifier::audience()`)
+   were read at the start, before any table could be dropped.
+4. `keep()`: the backups' own records (`KEPT_TABLES`: `full_backups`, `full_restores`, `daily_backups`,
+   `year_archives`) and settings (`KEPT_SETTINGS`: `dailyBackup*`, `fullBackup*`, `fullKeep*`, `yearArchive`) as they
+   are now, taken **once, before any load** (a roll-back puts back the same). `apply()`: `DatabaseBackup::load()`
+   (every table dropped, the dump streamed into the `mysql` client), `migrate --force` to this version, the kept rows
+   and settings put back, `sessions` emptied and every `remember_token` cleared (everyone signs in again, also with «Να με θυμάσαι»; review of R6s). The inbox's «already registered» marks (`InboxClaims`, in the cache) are forgotten (`forgetAll()`: a generation in their keys, per database), so an e-mail whose protocol the restore removed can be registered again.
+5. `restoreFiles()`: each manifest file copied from the store unless the live one already has its hash (a temporary
+   name, re-hashed, renamed; its mtime left as now, not the backup's — review of R6s: an older one would let the next
+   backup take it for the safety backup's version, unread); every file of `listFiles()` the manifest does not have removed; `stamped/`
+   emptied (stamped copies are named by attachment id, which may now be another file's).
+6. `artisan up`; status `ok`; e-mail (`sendRestore()`, always, also on success); the banner until «Το είδα».
+
+**On a failure after step 3:** the safety backup is applied the same way (with the same kept records; nothing in the
+roll-back needs a table of the half-replaced database: the progress line is best-effort, the safety backup's version is
+not checked, the result is recorded if possible and always e-mailed; review of R6s), `up`, status
+`rolled_back` with the reason. If that fails too, the application **stays closed** (its data may be half-replaced),
+status `failed`, the message gives `./ops.sh restore-full --recover <the safety backup's folder>`. A row still
+`running` when no lock is held was cut off (server off): `failed`, with advice to check the application.
+
+**The emergency restore** (review of R6s: the database may have no table left): `backups:restore --recover=<folder>`
+(`FullRestores::recover()`) reads nothing from the database first. The manifest is read from the folder, the store is
+`dirname(folder, 2)`, and every file and the dump are re-hashed. Under the same two locks it runs `down`, `load()`,
+`migrate`, then `signEveryoneOut()` and `restoreFiles()`, then `up`. There is no safety backup and nothing is kept: the backup's own records are loaded. Its own
+row, still `running` and without a name in its dump, is completed from the manifest, and a restore left `running`/`queued` is
+marked `failed` («…από τον υπεύθυνο του διακομιστή…»). Full backups made after it stay in their folders, not listed. `php artisan` boots with no table
+(the provider's read is guarded).
+
+**The system operator.** `./ops.sh restore-full` lists the good full backups (`backups:restore --list`); with a name,
+after «yes», runs `backups:restore <name>` as `www-data` (`FullRestores::performNow()`: the same steps and the same two
+locks, in that process; if a backup or check holds them, the request is cancelled, not left for the scheduler). If the application does not start at all, the by-hand restore of the sysops manual (the manifest read with a
+short script) remains.
 
 ### How it works: the daily backup (R6p)
 
@@ -279,6 +335,16 @@ Scheduled full backups (`ScheduledFullBackupTest`):
 - The report and the space (`…reports_the_tiers_and_the_space`); the «not made» warning (`…not_made_shows_a_warning`);
   the settings, yearly for ever by default (`…settings_and_when_it_was_turned_on`).
 
+Restore (`FullRestoreTest`, without RefreshDatabase: a restore drops and loads tables):
+- The database and the files as at the backup, a file it did not have removed, the stamped copies emptied, the
+  backups' records and settings kept, the safety backup holding the state before, open again, sessions ended
+  (`…database_and_the_files_go_back…`).
+- Only with the password and the date, one at a time, not a backup whose check failed (`…password_and_the_date`).
+- A damaged backup or one of a newer version refused before anything changes (`…damaged_backup…`, `…newer_version…`).
+- A failure while replacing puts the state before back (`…puts_the_state_before_back`).
+- The page: confirm, cancel, banner, administrators only (`…confirms_cancels_and_tells`); the command and a restore
+  cut off (`…system_operator_and_a_restore_cut_off`). `tests/shell/ops-sh.test.sh`: `restore-full`.
+
 Daily backup (`DailyBackupTest`):
 
 - The e-mails: administrators who turned them off and wrong `BACKUP_NOTIFY_EMAILS` addresses are left out, an address
@@ -304,6 +370,9 @@ Daily backup (`DailyBackupTest`):
 - Full backup: nothing but `FileStore::collect()` removes a store file, and only under the lock with every manifest of
   the store read; a new kind of file under `storage/app` that must not be backed up goes into `FullBackups::EXCLUDED`
   (and ops.sh's `--exclude` if it is large). A change to the manifest raises `FORMAT` (R6s and AR01 read it).
+- Restore: `DatabaseBackup::load()` drops every table of the application's connection before loading; a check that
+  loads a backup elsewhere (R6v's test restore) must use a scratch database and connection. A new table that belongs
+  to the backups themselves goes into `FullRestores::KEPT_TABLES`, a new backup setting must match `KEPT_SETTINGS`.
 - The window logic is what guarantees nothing is lost: a change to `due()` or `run()` must keep `window_from` = the
   last good `window_to`.
 - Timestamps are compared in the app's time zone (`APP_TIMEZONE`, the DB stores local times).
@@ -315,7 +384,7 @@ Daily backup (`DailyBackupTest`):
 
 ### Tests
 
-- PHPUnit: `tests/Feature/ScheduledFullBackupTest.php`, `tests/Feature/FullBackupTest.php`, `DailyBackupTest.php` (time travel with `travelTo()`), `BackupTest.php`,
+- PHPUnit: `tests/Feature/FullRestoreTest.php`, `tests/Feature/ScheduledFullBackupTest.php`, `tests/Feature/FullBackupTest.php`, `DailyBackupTest.php` (time travel with `travelTo()`), `BackupTest.php`,
   `SettingsPageTest.php`, `RouteAccessTest.php`; `tests/shell/ops-sh.test.sh` (the store out of ops.sh's archive, the
   backups kept on restore).
 - Browser: `e2e/tests/backup.spec.js` (the full backup made by the scheduler, its database downloaded, checked,

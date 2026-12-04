@@ -194,6 +194,20 @@ The administrators get an e-mail with *ΣΦΑΛΜΑ*, or see a message on every 
 - *Έλεγχος* found missing or damaged files (red): that backup is not safe to restore. Make a new full backup, and check
   the disk of the backups' folder.
 
+## A restore failed, or the application stayed closed
+
+- *Σε αναμονή* for more than two minutes: the `scheduler` is not running (as above); the administrator can cancel it.
+- *Σφάλμα* with «Δεν έγινε καμία αλλαγή»: the backup was refused before anything changed (a damaged file, a backup of a
+  newer version, a full disk for the safety backup). The application is as before.
+- *Επέστρεψε όπως ήταν*: something failed while the data was being replaced, and the state before was put back. The
+  reason follows; the application is open.
+- The application **stays closed** («be right back») and the message says the roll-back failed too: the data may be
+  half-replaced. Run the command the message gives: `./ops.sh restore-full --recover <folder>` (the safety backup's
+  folder; it needs no table of the database). It reopens the application when done. Only if that is impossible: `docker compose exec app php
+  artisan up` opens it as it is; then restore by hand ([Backups and restore](backups-and-restore.md)).
+- A restore *Διακόπηκε* (the server was switched off during it): check the application; if anything is wrong, restore
+  the *πριν από επαναφορά* backup.
+
 ## The database does not start
 
 `db` stays *starting* or *unhealthy*, and the application shows errors:

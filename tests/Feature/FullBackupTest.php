@@ -422,6 +422,22 @@ class FullBackupTest extends FeatureTestCase
         $this->assertTrue($store->has(hash('sha256', 'precious'), 8));
     }
 
+    /** review of R6s: a file rewritten in the second it was listed (same size, same mtime) is read again, not trusted */
+    public function test_a_file_not_older_than_the_listing_is_read_again(): void
+    {
+        $p = Protocol::factory()->create();
+        $path = 'arxeio/Φ.1/1-a.pdf';
+        $this->attach($p, $path, 'aaaa');
+        $when = time() + 100;   // not older than any listing of this test: as a file written in the listing's second
+        touch(Storage::path($path), $when);
+        $this->make();
+
+        Storage::put($path, 'bbbb');   // same size
+        touch(Storage::path($path), $when);   // same mtime
+        $second = $this->make();
+        $this->assertSame(hash('sha256', 'bbbb'), $this->files($second)[$path]['sha256'], 'the new content, not the old one by its size and time');
+    }
+
     public function test_the_command_and_the_schedule(): void
     {
         Protocol::factory()->create();

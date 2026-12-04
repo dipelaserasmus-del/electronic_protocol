@@ -117,6 +117,40 @@
             </div>
         </div>
     @endif
+    {{-- R6s: the restore being confirmed --}}
+    @if ($restoring)
+        <div class="card border-danger shadow-sm mb-3" id="restore-confirm">
+            <div class="card-body">
+                <h3 class="h6 text-danger"><i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Επαναφορά του αντιγράφου της
+                    {{ ($restoring->finished_at ?? $restoring->requested_at)->format('d/m/Y H:i') }}</h3>
+                <ul class="small mb-3">
+                    <li>Η βάση δεδομένων και τα αρχεία γίνονται <strong>όπως ήταν τη στιγμή του αντιγράφου</strong>: ό,τι καταχωρίστηκε ή άλλαξε
+                        μετά <strong>χάνεται από την εφαρμογή</strong> (κρατιέται σε ένα αντίγραφο «πριν από επαναφορά» που γίνεται πρώτα).</li>
+                    <li>Η εφαρμογή <strong>κλείνει για όλους</strong> για λίγα λεπτά (ανάλογα με τα αρχεία) και όλοι συνδέονται ξανά μετά,
+                        με τους χρήστες και τους κωδικούς της στιγμής του αντιγράφου.</li>
+                    <li>Τα αντίγραφα ασφαλείας και οι ρυθμίσεις τους μένουν όπως είναι τώρα. Αν κάτι αποτύχει, η εφαρμογή γυρίζει όπως ήταν.</li>
+                </ul>
+                <div class="row g-2 align-items-start">
+                    <div class="col-sm-5">
+                        <label class="form-label small mb-1" for="restore-password">Ο κωδικός σας</label>
+                        <input type="password" id="restore-password" class="form-control @error('restorePassword') is-invalid @enderror"
+                               wire:model="restorePassword" autocomplete="current-password">
+                        @error('restorePassword')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label small mb-1" for="restore-date">Γράψτε την ημερομηνία του αντιγράφου: <strong>{{ \App\Services\Backups\FullRestores::dateOf($restoring) }}</strong></label>
+                        <input type="text" id="restore-date" class="form-control @error('restoreDate') is-invalid @enderror"
+                               wire:model="restoreDate" autocomplete="off" inputmode="numeric">
+                        @error('restoreDate')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="col-sm-3 d-flex gap-2 align-items-end" style="padding-top: 1.6rem">
+                        <button type="button" class="btn btn-danger rounded-pill" id="restore-go" wire:click="requestRestore">Επαναφορά</button>
+                        <button type="button" class="btn btn-outline-secondary rounded-pill" wire:click="closeRestore">Άκυρο</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
     <div class="card shadow-sm mb-4">
         <div class="table-responsive">
         <table class="table table-sm align-middle mb-0" id="full-table">
@@ -195,6 +229,11 @@
                                 @endif
                                 <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" wire:click="verifyFull({{ $b->id }})"
                                         title="Ξαναδιαβάζει κάθε αρχείο και το συγκρίνει με το αποτύπωμά του">Έλεγχος</button>
+                                @if ($b->databasePath() && $b->verify_status !== \App\Models\FullBackup::FAILED && ! $restoreBusy)
+                                    {{-- R6s --}}
+                                    <button type="button" class="btn btn-sm btn-outline-warning rounded-pill full-restore" wire:click="askRestore({{ $b->id }})"
+                                            title="Η εφαρμογή γίνεται όπως ήταν τη στιγμή αυτού του αντιγράφου">Επαναφορά</button>
+                                @endif
                             @endif
                             @if ($b->busy())
                                 {{-- R6t: a backup or a check waiting or running --}}
@@ -214,6 +253,46 @@
         </table>
         </div>
     </div>
+
+    {{-- R6s: the restores --}}
+    @if ($restores->isNotEmpty())
+        <h3 class="h6 mt-3"><i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Επαναφορές</h3>
+        <div class="card shadow-sm mb-4">
+            <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0" id="restores-table">
+                <thead class="table-light">
+                    <tr><th scope="col">Ζητήθηκε</th><th scope="col">Αντίγραφο</th><th scope="col">Αποτέλεσμα</th>
+                        <th scope="col" class="text-end"><span class="visually-hidden">Ενέργειες</span></th></tr>
+                </thead>
+                <tbody>
+                    @foreach ($restores as $r)
+                        <tr wire:key="r-{{ $r->id }}" class="restore-row" data-status="{{ $r->status }}">
+                            <td class="small text-nowrap">{{ $r->requested_at->format('d/m/Y H:i') }}
+                                @if ($r->requester)<div class="text-body-secondary">{{ $r->requester->name }}</div>@endif</td>
+                            <td class="small text-break">{{ $r->backup_name }}</td>
+                            <td class="small">
+                                @switch ($r->status)
+                                    @case (\App\Models\FullRestore::QUEUED)<span class="badge text-bg-secondary">Σε αναμονή</span> <span class="text-body-secondary">ξεκινά μέσα σε ένα λεπτό</span>@break
+                                    @case (\App\Models\FullRestore::RUNNING)<span class="badge text-bg-info">Σε εξέλιξη</span> {{ $r->progress }}@break
+                                    @case (\App\Models\FullRestore::OK)<span class="badge text-bg-success">Ολοκληρώθηκε</span>@break
+                                    @case (\App\Models\FullRestore::ROLLED_BACK)<span class="badge text-bg-warning">Επέστρεψε όπως ήταν</span><div class="text-danger text-break">{{ $r->error }}</div>@break
+                                    @case (\App\Models\FullRestore::CANCELLED)<span class="badge text-bg-light border">Ακυρώθηκε</span>@break
+                                    @default<span class="badge text-bg-danger">Σφάλμα</span><div class="text-danger text-break">{{ $r->error }}</div>
+                                @endswitch
+                            </td>
+                            <td class="text-end text-nowrap">
+                                @if ($r->status === \App\Models\FullRestore::QUEUED)
+                                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill restore-cancel" wire:click="cancelRestore({{ $r->id }})"
+                                            data-confirm="Να ακυρωθεί η επαναφορά;">Ακύρωση</button>
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+            </div>
+        </div>
+    @endif
 
     {{-- R6r: the year archives --}}
     @if ($yearsOn || $years->isNotEmpty())

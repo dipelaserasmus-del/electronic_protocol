@@ -73,7 +73,29 @@ docker compose exec -u www-data app php artisan backups:full --now
 docker compose exec app php artisan backups:full --list
 ```
 
-**Restore from a full backup.** Restoring from the page comes with a later version. Until then, by hand:
+**Restore from a full backup.** An administrator restores from the page
+([Backups → Restore](../admin/backups.md#restore)); you, from the command line, the same way:
+
+```bash
+./ops.sh restore-full                              # the full backups that can be restored, newest first
+./ops.sh restore-full plires-2026-12-04_210000     # asks «yes», then restores it
+```
+
+It checks every file of the backup first and refuses one made by a newer version of the application; closes the
+application; makes a safety backup of now (*before-restore*); puts back the database and the files; keeps the
+backups' own records and settings; ends every session; opens the application. If anything fails, it puts the safety
+backup back and opens the application. If even that fails, the application stays closed (the database may be
+half-replaced) and the message gives the command to run, with the safety backup's folder:
+
+```bash
+./ops.sh restore-full --recover /var/www/html/storage/app/arxeio/backups/plires/antigrafa/plires-2026-12-04_153012
+```
+
+This emergency restore reads nothing from the database first: it checks the backup in that folder, loads it, puts
+its files back and opens the application, with no safety backup of the broken state. Full backups made after it stay
+in their folder but are no longer listed on the page.
+
+**When the application does not start at all** (so `artisan` cannot run), restore by hand:
 
 1. The database: `vasi.sql.gz` of the backup, as in [Restore the database by hand](#restore-the-database-by-hand)
    (use its path in steps 2 and 6).
