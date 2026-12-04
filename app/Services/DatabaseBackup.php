@@ -79,10 +79,11 @@ class DatabaseBackup
      * R6s: replaces the whole database with a dump (.sql.gz) made by dump(): every table is dropped, then the dump is
      * streamed into the mysql client (no shell; the password in a private options file, as for the dump). Throws on any
      * failure; the caller (FullRestores) puts the safety backup back then.
+     * R6v: $connection loads it elsewhere (the test restore's scratch database), never the default one.
      */
-    public function load(string $source): void
+    public function load(string $source, ?string $connection = null): void
     {
-        $connection = config('database.default');
+        $connection ??= config('database.default');
         $db = config("database.connections.$connection");
         if (($db['driver'] ?? null) !== 'mysql' && ($db['driver'] ?? null) !== 'mariadb') {
             throw new RuntimeException('Η επαναφορά υποστηρίζεται μόνο για βάση MySQL/MariaDB.');

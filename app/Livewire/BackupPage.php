@@ -7,6 +7,8 @@ use App\Services\Backups\BackupDestination;
 use App\Services\Backups\DailyBackups;
 use App\Models\FullBackup;
 use App\Models\FullRestore;
+use App\Models\RestoreTest;
+use App\Services\Backups\RestoreTests;
 use App\Services\Backups\FullRestores;
 use App\Models\YearArchive;
 use App\Services\Backups\FullBackups;
@@ -30,6 +32,8 @@ use Livewire\Component;
  * archives (download GET /downloadYearArchive/{id}, delete).
  * R6t (owner, 2026-12-04): «Ακύρωση» of a full backup or a check waiting or running; a warning when the scheduler has not
  * run for a few minutes (SchedulerHeartbeat), so a backup asked for never waits without a word.
+ * R6v (owner, 2026-12-04): the test restores: the next monthly one, «Δοκιμαστική επαναφορά τώρα», their results, a row in
+ * the report of the tiers.
  */
 class BackupPage extends Component
 {
@@ -95,6 +99,23 @@ class BackupPage extends Component
         self::authorizeAdmin();
         $ok = app(FullRestores::class)->cancel(FullRestore::findOrFail($id));
         $this->dispatch('toast', message: $ok ? 'Ακυρώθηκε η επαναφορά.' : 'Η επαναφορά έχει ήδη ξεκινήσει.', type: $ok ? 'success' : 'warning');
+    }
+
+    /** R6v: «Δοκιμαστική επαναφορά τώρα»: the scheduler does it within a minute; the application does not change */
+    public function requestTest(): void
+    {
+        self::authorizeAdmin();
+        $ok = app(RestoreTests::class)->request(auth()->id()) !== null;
+        $this->dispatch('toast', message: $ok ? 'Η δοκιμαστική επαναφορά ξεκινά μέσα σε ένα λεπτό· η εφαρμογή δεν αλλάζει.'
+            : 'Μια δοκιμαστική επαναφορά περιμένει ή γίνεται ήδη.', type: $ok ? 'success' : 'warning');
+    }
+
+    /** R6v: a test waiting or running cancelled (a running one at its next step) */
+    public function cancelTest(int $id): void
+    {
+        self::authorizeAdmin();
+        $ok = app(RestoreTests::class)->cancel(RestoreTest::findOrFail($id));
+        $this->dispatch('toast', message: $ok ? 'Ακυρώθηκε η δοκιμαστική επαναφορά.' : 'Δεν γίνεται τίποτα για να ακυρωθεί.', type: $ok ? 'success' : 'warning');
     }
 
     public function requestFull(): void
@@ -175,9 +196,14 @@ class BackupPage extends Component
 
         $full = FullBackup::with('canceller')->orderByDesc('id')->limit(120)->get();
         $restores = FullRestore::with('requester')->orderByDesc('id')->limit(20)->get();
+        $tests = RestoreTest::with('requester')->orderByDesc('id')->limit(12)->get();
 
         return view('livewire.backup-page', ['full' => $full, 'fullRoot' => BackupDestination::fullRoot(),
-            'fullBusy' => $full->contains(fn (FullBackup $b) => $b->busy()) || $restores->contains(fn (FullRestore $r) => $r->busy()),
+            'fullBusy' => $full->contains(fn (FullBackup $b) => $b->busy()) || $restores->contains(fn (FullRestore $r) => $r->busy())
+                || $tests->contains(fn (RestoreTest $t) => $t->busy()),
+            'tests' => $tests, 'testBusy' => $tests->contains(fn (RestoreTest $t) => $t->busy()), 'testOn' => RestoreTests::enabled(),
+            'testNext' => RestoreTests::nextLabel($now), 'testTime' => RestoreTests::time(),
+            'testReport' => RestoreTests::enabled() || $tests->isNotEmpty() ? RestoreTests::report($now) : [],
             'restores' => $restores, 'restoring' => $this->restoreId ? $full->firstWhere('id', $this->restoreId) : null,
             'restoreBusy' => $restores->contains(fn (FullRestore $r) => $r->busy()),
             'schedulerAlive' => SchedulerHeartbeat::alive(), 'schedulerLast' => SchedulerHeartbeat::last(),

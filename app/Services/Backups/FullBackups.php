@@ -387,7 +387,9 @@ final class FullBackups
                 'env_included' => false,
                 'database' => ['file' => self::DATABASE, 'sha256' => hash_file('sha256', $dbPath), 'size' => filesize($dbPath)],
                 'scope' => ['years' => $protocolYears, 'detached_years' => []],
+                // R6v: users and protocols per year too, for the test restore's comparison
                 'counts' => ['protocols' => DB::table('protocols')->count(), 'attachments' => DB::table('attachments')->count(),
+                    'users' => DB::table('users')->count(), 'protocols_per_year' => self::protocolsPerYear(DB::connection()),
                     'files' => $stats['files'], 'bytes' => $stats['files_bytes']],
                 'store' => FileStore::DIR,
                 'files' => $entries,
@@ -615,6 +617,21 @@ final class FullBackups
         $listedAt = (int) ($manifest['listed_at'] ?? (isset($manifest['created_at']) ? strtotime($manifest['created_at']) - 3600 : 0));
 
         return [$files, $listedAt];
+    }
+
+    /**
+     * R6v: protocols per year of $db (the live database for the manifest, the scratch one for the test restore)
+     *
+     * @return array<string, int> year => protocols (string keys: the same in the manifest's JSON and here)
+     */
+    public static function protocolsPerYear(\Illuminate\Database\ConnectionInterface $db): array
+    {
+        $counts = [];
+        foreach ($db->table('protocols')->selectRaw('etos, count(*) as n')->groupBy('etos')->orderBy('etos')->get() as $row) {
+            $counts[(string) (int) $row->etos] = (int) $row->n;
+        }
+
+        return $counts;
     }
 
     /** @return array<string, int> a protocol's file => the protocol's year */

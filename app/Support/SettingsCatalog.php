@@ -286,6 +286,22 @@ final class SettingsCatalog
                     'more' => 'Γίνεται μία φορά, μετά το πρώτο προγραμματισμένο πλήρες αντίγραφο αφού το έτος σε χρήση περάσει στο '
                         .'επόμενο, στον υποφάκελο plires/etisia του φακέλου των αντιγράφων. Για φύλαξη σε δίσκο χωριστά· δεν '
                         .'διαγράφεται από μόνο του. Χρειάζεται το προγραμματισμένο πλήρες αντίγραφο.'],
+                // R6v (owner, 2026-12-04): the monthly test restore
+                'restoreTest' => ['label' => 'Μηνιαία δοκιμαστική επαναφορά', 'kind' => 'bool', 'default' => '0',
+                    'help' => 'Την πρώτη Κυριακή κάθε μήνα το νεότερο πλήρες αντίγραφο φορτώνεται σε χωριστή βάση δοκιμής και ελέγχεται. '
+                        .\App\Services\Backups\RestoreTests::nextLabel(),
+                    'more' => 'Ένα αντίγραφο είναι σίγουρα καλό μόνο όταν έχει επαναφερθεί. Η δοκιμή ελέγχει κάθε αρχείο του αντιγράφου, '
+                        .'φορτώνει τη βάση δεδομένων του σε μια χωριστή βάση (όχι στην εφαρμογή: οι χρήστες δεν επηρεάζονται), την ενημερώνει '
+                        .'στην τρέχουσα έκδοση και συγκρίνει πρωτόκολλα, συνημμένα και χρήστες με όσα κατέγραψε το αντίγραφο· μετά τη '
+                        .'διαγράφει. Οι Διαχειριστές ειδοποιούνται με e-mail '.\App\Services\Backups\RestoreTests::NOTICE_DAYS.' μέρες πριν, γιατί ο '
+                        .'διακομιστής πρέπει να είναι ανοιχτός· αν ήταν κλειστός, η δοκιμή γίνεται την ίδια ώρα την επόμενη μέρα που θα είναι '
+                        .'ανοιχτός. Το αποτέλεσμα φαίνεται στη σελίδα Αντίγραφα ασφαλείας και έρχεται με e-mail. Χρειάζεται μία φορά '
+                        .'η εντολή ./ops.sh restore-test από τον υπεύθυνο του διακομιστή.'],
+                'restoreTestTime' => ['label' => 'Ώρα της δοκιμαστικής επαναφοράς', 'kind' => 'select', 'default' => \App\Services\Backups\RestoreTests::DEFAULT_TIME,
+                    'options' => \App\Services\Backups\DailyBackups::times(),
+                    'rules' => ['required', 'in:'.implode(',', array_keys(\App\Services\Backups\DailyBackups::times()))],
+                    'help' => 'Προεπιλογή 23:00, μετά το προγραμματισμένο πλήρες αντίγραφο των 21:00, ώστε να δοκιμάζεται εκείνο.',
+                    'more' => 'Αν τότε γίνεται ακόμη ένα αντίγραφο, η δοκιμή περιμένει να τελειώσει.'],
                 'dailyBackupNotify' => ['label' => 'Ειδοποίηση των Διαχειριστών με e-mail', 'kind' => 'select', 'default' => 'all',
                     'options' => ['all' => 'Για κάθε αντίγραφο', 'errors' => 'Μόνο για σφάλματα'], 'rules' => ['required', 'in:all,errors'],
                     'help' => 'Στη διεύθυνση e-mail κάθε ενεργού Διαχειριστή (Χρήστες) που δεν το έχει κλείσει για τον εαυτό του.',
@@ -398,7 +414,7 @@ final class SettingsCatalog
         // R6p (owner, 2026-12-03)
         'backups' => ['Αρχεία', 'Αντίγραφα ασφαλείας', 'database-down', 'Πότε γίνονται το ημερήσιο και το πλήρες αντίγραφο, πόσα πλήρη κρατιούνται, πού γράφονται και ποιος ειδοποιείται.',
             ['dailyBackup', 'dailyBackupTime', 'dailyBackupDir', 'dailyBackupKeepDays', 'fullBackup', 'fullBackupTime',
-                'fullKeepDaily', 'fullKeepWeekly', 'fullKeepMonthly', 'fullKeepYearly', 'yearArchive', 'dailyBackupNotify']],
+                'fullKeepDaily', 'fullKeepWeekly', 'fullKeepMonthly', 'fullKeepYearly', 'yearArchive', 'restoreTest', 'restoreTestTime', 'dailyBackupNotify']],
         'mailbox' => ['E-mail', 'Λογαριασμός εισερχομένων', 'inbox', 'Από ποιον λογαριασμό έρχονται τα εισερχόμενα και ποιοι τα καταχωρίζουν.',
             ['defaultImapEmail', 'allowedEmailUsers']],
         'inbox' => ['E-mail', 'Εισερχόμενα', 'envelope', 'Πόσο πίσω φαίνονται τα e-mail, πόσα ανά σελίδα, με ποια σειρά και πώς ξεχωρίζουν.',

@@ -67,6 +67,14 @@ class ConfigController extends Controller implements HasMiddleware
         return back();
     }
 
+    /** R6v: «Το είδα» on the banner of a failed test restore */
+    public function restoreTestSeen(int $id)
+    {
+        \App\Models\RestoreTest::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
+
+        return back();
+    }
+
     /** R6r: «Το είδα» on the banner of a failed year archive */
     public function yearArchiveSeen(int $id)
     {
