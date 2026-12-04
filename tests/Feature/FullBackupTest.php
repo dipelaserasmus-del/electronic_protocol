@@ -399,6 +399,28 @@ class FullBackupTest extends FeatureTestCase
         $this->assertSame(FullBackup::OK, $intact->fresh()->verify_status);
     }
 
+    /** review of R6q (P1): backups that cannot be listed or read never make the clean-up remove every stored file */
+    public function test_backups_that_cannot_be_listed_keep_the_store(): void
+    {
+        $p = Protocol::factory()->create();
+        $this->attach($p, 'arxeio/Φ.1/1-a.pdf', 'precious');
+        $first = $this->make();
+        $second = $this->make();
+        $store = new FileStore($first->directory);
+
+        // a backup folder gone from view (moved, not readable): the database still counts it
+        rename($first->folder(), $first->directory.'/hidden-'.$first->name);
+        $this->assertNull($this->backups()->collect($first->directory), 'fewer manifests than backups');
+        $this->assertTrue($store->has(hash('sha256', 'precious'), 8));
+
+        // the folder of the backups itself cannot be listed
+        rename($first->directory.'/hidden-'.$first->name, $first->folder());
+        File::moveDirectory($first->directory.'/antigrafa', $first->directory.'/antigrafa-moved');
+        file_put_contents($first->directory.'/antigrafa', 'not a folder');
+        $this->assertNull($this->backups()->collect($first->directory));
+        $this->assertTrue($store->has(hash('sha256', 'precious'), 8));
+    }
+
     public function test_the_command_and_the_schedule(): void
     {
         Protocol::factory()->create();

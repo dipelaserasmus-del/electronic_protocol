@@ -109,8 +109,9 @@ from the disk again instead of reusing it; a manifest that is wrong about a good
 A check that throws is recorded as failed and told; the checks after it still run.
 
 **Deleted.** `FullBackups::delete()` (under the lock: never while a backup that may need the same files is written):
-the backup's folder, the row, then `collect()`: the store's files no manifest in that store lists. A manifest that
-cannot be read stops the clean-up (its files would look unneeded).
+the backup's folder, the row, then `collect()`: the store's files no manifest in that store lists. It stops, removing
+nothing, when the `antigrafa` folder cannot be listed, a manifest cannot be read, or fewer manifests are read than good
+backups the database knows in that store (their files would look unneeded; review of R6q).
 
 **Told.** `BackupNotifier::sendFull()`: the same recipients and the same `dailyBackupNotify` (all / errors) as the daily
 backup; «ΣΦΑΛΜΑ» in the subject on a failure or a damaged check. `FullBackups::alert()` (after the daily one's): the last

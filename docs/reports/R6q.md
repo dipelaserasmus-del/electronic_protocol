@@ -113,6 +113,10 @@ migrations and the seeder, whose plain insert then failed. The same could stop a
    a stored copy whose own content no longer matches its fingerprint is removed
    (`…wrong_size_in_a_manifest_does_not_remove_a_shared_copy`).
 
+7. *Backups that could not be listed made the clean-up remove every stored file* (fourth review, real): the clean-up
+   now stops when the backups' folder cannot be listed or fewer manifests are read than the database's good backups
+   (`…backups_that_cannot_be_listed_keep_the_store`).
+
 ## Owner actions
 
 - Try step 171 in [OWNER-TODO](../../OWNER-TODO.md).

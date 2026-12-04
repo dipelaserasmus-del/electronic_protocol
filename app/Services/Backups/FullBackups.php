@@ -166,20 +166,38 @@ final class FullBackups
      */
     public function collect(string $root): ?array
     {
+        $dir = $root.'/'.self::DIR;
+        // review of R6q: a folder that cannot be listed (permissions) must not look like «no backups», or every stored
+        // file would be removed
+        $names = @scandir($dir);
+        if ($names === false) {
+            Log::warning('Full backup: the backups folder cannot be listed, the store is not cleaned', ['folder' => $dir]);
+
+            return null;
+        }
         $keep = [];
-        foreach (glob($root.'/'.self::DIR.'/*', GLOB_ONLYDIR) ?: [] as $folder) {
-            if (! preg_match(self::NAME_PATTERN, basename($folder))) {
+        $read = 0;
+        foreach ($names as $name) {
+            if (! preg_match(self::NAME_PATTERN, $name) || ! is_dir($dir.'/'.$name)) {
                 continue;
             }
-            $manifest = self::readManifest($folder);
+            $manifest = self::readManifest($dir.'/'.$name);
             if ($manifest === null) {
-                Log::warning('Full backup: a manifest cannot be read, the store is not cleaned', ['folder' => $folder]);
+                Log::warning('Full backup: a manifest cannot be read, the store is not cleaned', ['folder' => $dir.'/'.$name]);
 
                 return null;
             }
+            $read++;
             foreach ($manifest['files'] as $f) {
                 $keep[$f['sha256']] = true;
             }
+        }
+        // every good backup the database knows in this store must have been read
+        $known = FullBackup::where('status', FullBackup::OK)->where('directory', $root)->whereNotNull('name')->count();
+        if ($read < $known) {
+            Log::warning('Full backup: fewer manifests than backups, the store is not cleaned', ['read' => $read, 'known' => $known]);
+
+            return null;
         }
 
         return (new FileStore($root))->collect($keep);
