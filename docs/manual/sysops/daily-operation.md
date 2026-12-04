@@ -79,8 +79,10 @@ change it: `docker compose restart app`.
 
 ## Disk space
 
-Everything is on the PC's `C:` disk: Ubuntu's disk (the code and the files) and Docker's disk (the images and the
-database) are files there that grow as needed.
+The data is in two virtual disks, each one file on a Windows drive: Ubuntu's (the code and the files) and Docker's (the
+images and the database). Both are on `C:` unless Ubuntu's was moved to a larger drive
+([Keep the data on another drive](data-on-another-drive.md)); `./ops.sh status` says where Ubuntu's is and shows every
+drive's free space.
 
 Look from time to time:
 
@@ -97,9 +99,10 @@ To free space:
 
 - Delete old backups in *Διαχείριση → Αντίγραφα ασφαλείας*, after they have been copied off the PC; the daily ones go
   by themselves after the days set in *Ρυθμίσεις → Αντίγραφα ασφαλείας*, the scheduled full ones by their tiers.
-- Space freed inside Ubuntu does not go back to C: by itself: Ubuntu's virtual disk (`ext4.vhdx`) only grows. To give
-  it back, compact it ([Microsoft's steps](https://learn.microsoft.com/en-us/windows/wsl/disk-space)), with the
-  application stopped. Keeping the backups on another drive (`OFFSITE_BACKUP_DIR`) avoids most of this.
+- Space freed inside Ubuntu does not go back to the Windows drive by itself: a virtual disk only grows. After a large
+  clean-up, compact it with the script `tools\windows\compact-wsl-disks.ps1`, the application stopped
+  ([how](data-on-another-drive.md#free-space-and-getting-it-back)). Keeping the backups on another drive
+  (`OFFSITE_BACKUP_DIR`) avoids most of this.
 - Empty the trash, or shorten *Ρυθμίσεις → Κάδος* (see the [administrator manual](../admin/index.md)).
 - Use `LOG_CHANNEL=daily` so that old logs go away.
 - Remove old images after updates: `docker image prune -f`. Remove the build cache: `docker builder prune -f`.
