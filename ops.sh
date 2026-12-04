@@ -112,7 +112,8 @@ case "${1:-help}" in
     # not a drive's real space: say where that file is, and every Windows drive's real free space
     base=$(wsl_disk_folder)
     if [ -n "$base" ]; then
-      echo "Ubuntu's disk (code, attachments, in-app backups): $base\\ext4.vhdx"
+      # printf with the path as an argument: «\e» of E:\WSL must not become an escape character
+      printf '%s%s%s\n' "Ubuntu's disk (code, attachments, in-app backups): " "$base" '\ext4.vhdx'
       echo "  (keep the data on another drive: docs/manual/sysops/data-on-another-drive.md)"
     fi
     drives=$(ls -d "$WIN_DRIVES"/[a-z] 2>/dev/null || true)
