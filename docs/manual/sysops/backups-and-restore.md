@@ -73,7 +73,21 @@ docker compose exec -u www-data app php artisan backups:full --now
 docker compose exec app php artisan backups:full --list
 ```
 
-**Restore from a full backup.** Restoring from the page comes with a later version. Until then, by hand:
+**Restore from a full backup.** An administrator restores from the page
+([Backups → Restore](../admin/backups.md#restore)); you, from the command line, the same way:
+
+```bash
+./ops.sh restore-full                              # the full backups that can be restored, newest first
+./ops.sh restore-full plires-2026-12-04_210000     # asks «yes», then restores it
+```
+
+It checks every file of the backup first and refuses one made by a newer version of the application; closes the
+application; makes a safety backup of now (*before-restore*); puts back the database and the files; keeps the
+backups' own records and settings; ends every session; opens the application. If anything fails, it puts the safety
+backup back and opens the application. If even that fails, the application stays closed and the message names the
+safety backup: run `./ops.sh restore-full <that name>`.
+
+**When the application does not start at all** (so `artisan` cannot run), restore by hand:
 
 1. The database: `vasi.sql.gz` of the backup, as in [Restore the database by hand](#restore-the-database-by-hand)
    (use its path in steps 2 and 6).

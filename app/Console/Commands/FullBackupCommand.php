@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\FullBackup;
 use App\Services\Backups\FullBackups;
+use App\Services\Backups\FullRestores;
 use App\Services\Backups\ScheduledFullBackups;
 use Illuminate\Console\Command;
 
@@ -19,7 +20,7 @@ class FullBackupCommand extends Command
 
     protected $description = 'Πλήρη αντίγραφα ασφαλείας (βάση και όλα τα αρχεία): όσα ζητήθηκαν από τη σελίδα, και οι έλεγχοί τους';
 
-    public function handle(FullBackups $backups, ScheduledFullBackups $scheduled): int
+    public function handle(FullBackups $backups, ScheduledFullBackups $scheduled, FullRestores $restores): int
     {
         if ($this->option('list')) {
             $last = FullBackup::orderByDesc('id')->limit(5)->get();
@@ -41,6 +42,12 @@ class FullBackupCommand extends Command
             }
             $done = [$made];
         } else {
+            // R6s: a restore asked for on the page comes first (it closes the application while it runs)
+            if (($restore = $restores->work()) !== null) {
+                $restore->status === \App\Models\FullRestore::OK
+                    ? $this->info('Επαναφορά: ολοκληρώθηκε ('.$restore->backup_name.')')
+                    : $this->error('Επαναφορά: '.$restore->status.': '.$restore->error);
+            }
             $done = $scheduled->run();
         }
         $failed = false;

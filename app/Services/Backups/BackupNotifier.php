@@ -5,6 +5,7 @@ namespace App\Services\Backups;
 use App\Models\Config;
 use App\Models\DailyBackup;
 use App\Models\FullBackup;
+use App\Models\FullRestore;
 use App\Models\YearArchive;
 use App\Models\Role;
 use App\Models\User;
@@ -72,6 +73,20 @@ final class BackupNotifier
         $subject = ($failed ? 'ΣΦΑΛΜΑ στο αρχείο του έτους ' : 'Αρχείο του έτους ').$archive->year.($failed ? '' : ': ολοκληρώθηκε')
             .($office !== '' ? ' — '.$office : '');
         $html = view('emails.year-archive', ['a' => $archive, 'failed' => $failed, 'office' => $office])->render();
+
+        return $this->deliver($subject, $html);
+    }
+
+    /** R6s: one e-mail for every restore that ended: done, failed, or put back as it was (never only on errors) */
+    public function sendRestore(FullRestore $restore): int
+    {
+        if (! in_array($restore->status, [FullRestore::OK, FullRestore::FAILED, FullRestore::ROLLED_BACK], true)) {
+            return 0;
+        }
+        $office = (string) Config::getConfigValueOf('ipiresiasName');
+        $subject = ($restore->status === FullRestore::OK ? 'Επαναφορά αντιγράφου ασφαλείας: ολοκληρώθηκε' : 'ΣΦΑΛΜΑ στην επαναφορά αντιγράφου ασφαλείας')
+            .($office !== '' ? ' — '.$office : '');
+        $html = view('emails.full-restore', ['r' => $restore, 'office' => $office])->render();
 
         return $this->deliver($subject, $html);
     }

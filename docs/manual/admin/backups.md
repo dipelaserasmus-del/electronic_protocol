@@ -227,10 +227,40 @@ Copies kept only on the server are lost together with it if its disk breaks or i
 
 ## Restore
 
-You cannot restore from this page yet. Restoring replaces the whole database and the files, so everything registered
-after the backup was made is lost. For now only the system operator restores. See
-[Backups and restore](../sysops/backups-and-restore.md). The CSV of a daily backup can also be read on its own, in
-Excel, to find what a protocol said on a given day.
+A full backup can be restored from this page: the whole application becomes as it was at the moment of that backup.
+Use it after a serious mistake or damage, not to recover one file (for one file, use *Κάδος*, or ask the system
+operator to take it out of a backup).
+
+**Before you start:** everything registered or changed **after** the backup leaves the application (it is kept in a
+safety backup, below). The application **closes for everyone** for some minutes, and afterwards everyone signs in
+again, with the users and passwords of the backup's moment. Tell the users first, and choose a time when nobody works.
+
+1. In the row of the full backup, click *Επαναφορά*. (It is not offered for a backup whose *Έλεγχος* found problems.)
+2. A red box says what will happen. Type **your password** and **the backup's date** as shown (e.g. `04/12/2026`), then
+   click *Επαναφορά*. *Άκυρο* closes the box.
+3. Under the list, *Επαναφορές* shows it *Σε αναμονή*; a yellow message on every page tells the administrators that the
+   application will close. Until it starts (within a minute) you can still click *Ακύρωση* there.
+4. The application closes; the users see a «be right back» page. In order, the part of the server that makes backups:
+   - checks every file of the backup against its fingerprint, and refuses a backup made by a newer version of the
+     application (nothing changes then);
+   - makes a backup of the present state, *πριν από επαναφορά* in the list;
+   - puts back the database and the files of the backup;
+   - opens the application again.
+5. Sign in again. The row in *Επαναφορές* says *Ολοκληρώθηκε*, a green message says the same, and the administrators
+   get an e-mail. Check a few protocols and their attachments.
+
+The list of backups, the year archives and the backups' settings stay as they are now: restoring an old backup does
+not make the application forget the newer backups.
+
+**If something fails** while the data is being replaced, the application goes back to how it was just before the
+restore (from the *πριν από επαναφορά* backup) and opens again: the row says *Επέστρεψε όπως ήταν*, with the reason.
+In the rare case that this fails too, the application stays closed and the message says which backup the system
+operator restores (`./ops.sh restore-full …`).
+
+**Changed your mind afterwards?** Restore the *πριν από επαναφορά* backup the same way: it holds the state just
+before.
+
+The CSV of a daily backup can also be read on its own, in Excel, to find what a protocol said on a given day.
 
 ## See also
 

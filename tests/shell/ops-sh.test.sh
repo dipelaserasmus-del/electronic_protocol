@@ -100,6 +100,18 @@ if [ -f "$WORK/repo/storage/app/arxeio/backups/plires/arxeia/ab/abcd" ] && [ -f 
   ok "restore: the in-app backups stay where they are (R6q)"; else fail "restore lost the in-app backups"; fi
 rm -rf "$WORK"/repo/storage/app-before-restore-*
 
+# restore-full (R6s): without a name the list; with one, «yes» first, then backups:restore as www-data
+: > "$LOG"
+if ops restore-full >/dev/null 2>&1 && grep -q -- "-u www-data app php artisan backups:restore --list" "$LOG"; then
+  ok "restore-full: without a name, the list"; else fail "restore-full list"; fi
+: > "$LOG"
+if ! echo no | ops restore-full plires-2026-12-04_210000 >/dev/null 2>&1 && ! grep -q "backups:restore plires" "$LOG"; then
+  ok "restore-full: nothing without yes"; else fail "restore-full without yes"; fi
+: > "$LOG"
+if echo yes | ops restore-full plires-2026-12-04_210000 >/dev/null 2>&1 \
+   && grep -q -- "-u www-data app php artisan backups:restore plires-2026-12-04_210000" "$LOG"; then
+  ok "restore-full: the named backup restored as www-data"; else fail "restore-full"; fi
+
 # import-old: arguments checked before anything runs
 : > "$LOG"
 if ! ops import-old --yes 2>&1 | grep -q "give the old database file" || grep -q "DROP DATABASE" "$LOG"; then fail "import-old without arguments"

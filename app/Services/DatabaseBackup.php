@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
@@ -72,6 +73,81 @@ class DatabaseBackup
             @unlink($options);
             @unlink($sql);
         }
+    }
+
+    /**
+     * R6s: replaces the whole database with a dump (.sql.gz) made by dump(): every table is dropped, then the dump is
+     * streamed into the mysql client (no shell; the password in a private options file, as for the dump). Throws on any
+     * failure; the caller (FullRestores) puts the safety backup back then.
+     */
+    public function load(string $source): void
+    {
+        $connection = config('database.default');
+        $db = config("database.connections.$connection");
+        if (($db['driver'] ?? null) !== 'mysql' && ($db['driver'] ?? null) !== 'mariadb') {
+            throw new RuntimeException('Η επαναφορά υποστηρίζεται μόνο για βάση MySQL/MariaDB.');
+        }
+        $in = @gzopen($source, 'rb');
+        if ($in === false) {
+            throw new RuntimeException('Δεν διαβάζεται το αρχείο της βάσης '.basename($source).'.');
+        }
+        $client = $this->client();
+        $options = tempnam(storage_path('framework'), 'loadcnf');
+        try {
+            chmod($options, 0600);
+            file_put_contents($options, "[client]\n".
+                'user="'.$this->quote($db['username'])."\"\n".
+                'password="'.$this->quote((string) $db['password'])."\"\n");
+
+            // tables only this version has (newer than the dump) must not survive with today's rows
+            $conn = DB::connection($connection);
+            $conn->statement('SET FOREIGN_KEY_CHECKS=0');
+            foreach ($conn->select("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'") as $row) {
+                $conn->statement('DROP TABLE `'.str_replace('`', '``', array_values((array) $row)[0]).'`');
+            }
+            $conn->statement('SET FOREIGN_KEY_CHECKS=1');
+
+            $process = new Process([$client, '--defaults-extra-file='.$options, ...$this->hostArgs($db),
+                '--default-character-set=utf8mb4', $db['database']], null, null, null, 3600);
+            $process->setInput((function () use ($in) {
+                while (! gzeof($in)) {
+                    $chunk = gzread($in, 1 << 20);
+                    if ($chunk === false) {
+                        throw new RuntimeException('Το αρχείο της βάσης είναι κατεστραμμένο.');
+                    }
+                    yield $chunk;
+                }
+            })());
+            $process->run();
+            if (! $process->isSuccessful()) {
+                throw new RuntimeException('Η φόρτωση της βάσης απέτυχε: '.$this->firstLine($process->getErrorOutput()));
+            }
+            $conn->reconnect();
+        } finally {
+            gzclose($in);
+            @unlink($options);
+        }
+    }
+
+    /** The mysql client: next to MYSQLDUMP_PATH if that is set, else mysql / mariadb on PATH */
+    private function client(): string
+    {
+        $configured = trim((string) $this->configuredBinary);
+        if ($configured !== '' && $this->isDumpBinary($configured)) {
+            $dir = dirname(str_replace('\\', '/', $configured));
+            foreach (['mysql', 'mariadb', 'mysql.exe'] as $name) {
+                if (is_file($dir.'/'.$name) && is_executable($dir.'/'.$name)) {
+                    return $dir.'/'.$name;
+                }
+            }
+        }
+        $finder = new ExecutableFinder;
+        foreach (['mysql', 'mariadb'] as $candidate) {
+            if ($found = $finder->find($candidate)) {
+                return $found;
+            }
+        }
+        throw new RuntimeException('Δεν βρέθηκε το πρόγραμμα mysql για τη φόρτωση της βάσης.');
     }
 
     /** The configured mysqldump if valid, otherwise mysqldump / mariadb-dump found on PATH. */

@@ -1,0 +1,369 @@
+<?php
+
+namespace App\Services\Backups;
+
+use App\Models\Config;
+use App\Models\FullBackup;
+use App\Models\FullRestore;
+use App\Models\User;
+use App\Services\DatabaseBackup;
+use App\Support\AppVersion;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
+use RuntimeException;
+
+/**
+ * R6s (owner, 2026-12-04): restore a full backup from the backups page.
+ *
+ * An administrator asks for it (password and the backup's date typed again); the scheduler's `backups:full` does it in
+ * one process, holding the backups' lock (no backup, check or daily backup meanwhile):
+ *   1. the backup is checked before anything changes: every file and the database against the manifest's SHA-256,
+ *      and not made by a newer version of the application (its last migration is not newer than ours);
+ *   2. the application is closed for everyone (`artisan down`);
+ *   3. a safety backup of the present state (kind «before-restore»);
+ *   4. the database replaced by the backup's (every table dropped, the dump loaded), `migrate` to this version, the
+ *      backups' own records and settings put back as they were now, every session ended (everyone signs in again);
+ *   5. storage/app made to match the manifest: each file from the store unless already identical, files the backup does
+ *      not have removed (the safety backup holds them), the stamped copies emptied;
+ *   6. the application opened again.
+ * A failure after step 2 puts the safety backup back the same way and opens the application (status rolled_back); if
+ * that fails too, the application stays closed and the administrators are told what to run (status failed).
+ *
+ * The backups' records are kept as they are now, so restoring an old backup does not make the application forget the
+ * newer backups (or this restore).
+ */
+final class FullRestores
+{
+    /** The backups' own records: kept as they are now across a restore */
+    public const KEPT_TABLES = ['full_backups', 'full_restores', 'daily_backups', 'year_archives'];
+
+    /** The backups' settings: kept as they are now (the backups' folder, schedules, tiers) */
+    public const KEPT_SETTINGS = '/^(dailyBackup|fullBackup|fullKeep|yearArchive)/';
+
+    public function __construct(private FullBackups $backups, private DatabaseBackup $database, private BackupNotifier $notifier) {}
+
+    /**
+     * «Επαναφορά»: asked for by an administrator who gives their password and types the backup's date.
+     *
+     * @return string|null why it was not asked for
+     */
+    public function request(FullBackup $backup, User $user, string $password, string $typedDate): ?string
+    {
+        if (! Hash::check($password, (string) $user->password)) {
+            return 'Λάθος κωδικός.';
+        }
+        if (trim($typedDate) !== self::dateOf($backup)) {
+            return 'Γράψτε την ημερομηνία του αντιγράφου ακριβώς: '.self::dateOf($backup).'.';
+        }
+        if ($backup->status !== FullBackup::OK || $backup->busy() || $backup->databasePath() === null) {
+            return 'Αυτό το αντίγραφο δεν μπορεί να επαναφερθεί τώρα.';
+        }
+        if ($backup->verify_status === FullBackup::FAILED) {
+            return 'Ο έλεγχος αυτού του αντιγράφου βρήκε προβλήματα: δεν επαναφέρεται.';
+        }
+
+        return DB::transaction(function () use ($backup, $user) {
+            if (FullRestore::whereIn('status', [FullRestore::QUEUED, FullRestore::RUNNING])->lockForUpdate()->exists()) {
+                return 'Μια επαναφορά περιμένει ή γίνεται ήδη.';
+            }
+            FullRestore::create(['full_backup_id' => $backup->id, 'backup_name' => $backup->name, 'status' => FullRestore::QUEUED,
+                'requested_at' => CarbonImmutable::now(), 'user_id' => $user->id]);
+
+            return null;
+        });
+    }
+
+    /** The date to type: the backup's own, as the page shows it */
+    public static function dateOf(FullBackup $backup): string
+    {
+        return ($backup->finished_at ?? $backup->requested_at)->format('d/m/Y');
+    }
+
+    /** A waiting restore cancelled (a running one cannot be: the application is closed and changing) */
+    public function cancel(FullRestore $restore): bool
+    {
+        return FullRestore::whereKey($restore->id)->where('status', FullRestore::QUEUED)
+            ->update(['status' => FullRestore::CANCELLED, 'finished_at' => CarbonImmutable::now()]) > 0;
+    }
+
+    /**
+     * The scheduler's call (every minute, before the backups): the restore asked for, if any.
+     *
+     * @return FullRestore|null the restore done (or failed), null when none waits or the lock is taken
+     */
+    public function work(): ?FullRestore
+    {
+        if (! FullRestore::where('status', FullRestore::QUEUED)->exists()) {
+            $this->closeStale();
+
+            return null;
+        }
+        $daily = Cache::lock('daily-backup', 3 * 3600);   // no daily backup reading the database meanwhile
+        if (! $daily->get()) {
+            return null;
+        }
+        try {
+            return $this->backups->exclusively(function () {
+                $next = FullRestore::where('status', FullRestore::QUEUED)->orderBy('id')->first();
+                // claimed only if still waiting (it may have been cancelled since it was read)
+                if ($next === null || FullRestore::whereKey($next->id)->where('status', FullRestore::QUEUED)
+                    ->update(['status' => FullRestore::RUNNING, 'started_at' => CarbonImmutable::now()]) === 0) {
+                    return null;
+                }
+
+                return $this->perform($next->fresh());
+            });
+        } finally {
+            $daily->release();
+        }
+    }
+
+    /** A restore that waits for the scheduler can also be done here at once (ops.sh restore-full, tests) */
+    public function performNow(FullBackup $backup, ?int $userId = null): FullRestore
+    {
+        $restore = FullRestore::create(['full_backup_id' => $backup->id, 'backup_name' => $backup->name, 'status' => FullRestore::QUEUED,
+            'requested_at' => CarbonImmutable::now(), 'user_id' => $userId]);
+        $done = $this->backups->exclusively(function () use ($restore) {
+            FullRestore::whereKey($restore->id)->update(['status' => FullRestore::RUNNING, 'started_at' => CarbonImmutable::now()]);
+
+            return $this->perform($restore->fresh());
+        });
+        if ($done === null) {
+            $restore->update(['status' => FullRestore::QUEUED]);
+            throw new RuntimeException('Γίνεται ένα αντίγραφο ή ένας έλεγχος· δοκιμάστε όταν τελειώσει (ή αφήστε τον scheduler να κάνει την επαναφορά).');
+        }
+
+        return $done;
+    }
+
+    private function perform(FullRestore $restore): FullRestore
+    {
+        $backup = FullBackup::find($restore->full_backup_id);
+        // 1. checked before anything changes
+        try {
+            $manifest = $this->check($restore, $backup);
+        } catch (\Throwable $e) {
+            return $this->finish($restore, FullRestore::FAILED, 'Δεν έγινε καμία αλλαγή: '.$e->getMessage());
+        }
+
+        // 2. closed for everyone
+        $this->step($restore, 'Κλείσιμο της εφαρμογής…');
+        Artisan::call('down', ['--retry' => 60, '--refresh' => 30]);
+        $safety = null;
+        $kept = null;
+        try {
+            // 3. the present state kept
+            $this->step($restore, 'Αντίγραφο της τωρινής κατάστασης…');
+            $safety = $this->backups->makeLocked('before-restore', $restore->user_id);
+            FullRestore::whereKey($restore->id)->update(['safety_backup_id' => $safety->id]);
+            if ($safety->status !== FullBackup::OK) {
+                throw new RuntimeException('το αντίγραφο της τωρινής κατάστασης απέτυχε: '.strtok((string) $safety->error, "\n"));
+            }
+            // the backups' records and settings as they are now: taken once, put back after this load and after a roll-back's
+            $kept = $this->keep();
+            // 4 – 5
+            $this->apply($restore, $backup, $manifest, $kept);
+        } catch (\Throwable $e) {
+            Log::error('Restore failed', ['restore' => $restore->id, 'error' => $e->getMessage()]);
+            if ($safety === null || $safety->status !== FullBackup::OK) {
+                // nothing was changed yet: the database and the files are as they were
+                Artisan::call('up');
+
+                return $this->finish($restore, FullRestore::FAILED, 'Δεν έγινε καμία αλλαγή: '.$e->getMessage());
+            }
+            try {
+                $this->step($restore, 'Επαναφορά της προηγούμενης κατάστασης…');
+                $this->apply($restore, $safety, $this->check($restore, $safety, verify: false), $kept ?? $this->keep());
+                Artisan::call('up');
+
+                return $this->finish($restore, FullRestore::ROLLED_BACK, 'Η επαναφορά απέτυχε και η εφαρμογή γύρισε όπως ήταν πριν: '.$e->getMessage());
+            } catch (\Throwable $back) {
+                Log::critical('Restore and roll-back failed', ['restore' => $restore->id, 'error' => $back->getMessage()]);
+
+                // the application stays closed: its data may be half-replaced
+                return $this->finish($restore, FullRestore::FAILED, 'Η επαναφορά απέτυχε ('.$e->getMessage().') και η επιστροφή στην '
+                    .'προηγούμενη κατάσταση επίσης ('.$back->getMessage().'). Η εφαρμογή έμεινε κλειστή. Ο υπεύθυνος του διακομιστή: '
+                    .'./ops.sh restore-full '.$safety->name);
+            }
+        }
+        // 6. open again
+        Artisan::call('up');
+
+        return $this->finish($restore, FullRestore::OK, null);
+    }
+
+    /**
+     * The backup read and checked: the manifest, every file and the database against their SHA-256, the version.
+     *
+     * @return array the manifest
+     */
+    private function check(FullRestore $restore, ?FullBackup $backup, bool $verify = true): array
+    {
+        if ($backup === null || $backup->status !== FullBackup::OK || ($folder = $backup->folder()) === null) {
+            throw new RuntimeException('το αντίγραφο δεν υπάρχει πια.');
+        }
+        $manifest = FullBackups::readManifest($folder);
+        if ($manifest === null) {
+            throw new RuntimeException('το manifest.json του αντιγράφου λείπει ή δεν διαβάζεται.');
+        }
+        $ours = AppVersion::lastMigration();
+        $theirs = $manifest['last_migration'] ?? null;
+        if (is_string($theirs) && is_string($ours) && strcmp($theirs, $ours) > 0) {
+            throw new RuntimeException('το αντίγραφο φτιάχτηκε από νεότερη έκδοση της εφαρμογής ('.$theirs.'): ενημερώστε πρώτα την εφαρμογή.');
+        }
+        if (! $verify) {
+            return $manifest;
+        }
+        $this->step($restore, 'Έλεγχος του αντιγράφου…');
+        $db = $folder.'/'.$manifest['database']['file'];
+        if (! is_file($db) || hash_file('sha256', $db) !== $manifest['database']['sha256']) {
+            throw new RuntimeException('η βάση δεδομένων του αντιγράφου λείπει ή έχει αλλοιωθεί.');
+        }
+        $store = new FileStore((string) $backup->directory);
+        $checked = [];
+        foreach ($manifest['files'] as $f) {
+            if (! ($checked[$f['sha256']] ??= $store->intact($f['sha256'], (int) $f['size']))) {
+                throw new RuntimeException('το αρχείο '.$f['path'].' του αντιγράφου λείπει ή έχει αλλοιωθεί.');
+            }
+        }
+
+        return $manifest;
+    }
+
+    /**
+     * The backups' records and settings as they are now (before any load: review of the roll-back, a snapshot taken
+     * after a failed load would be the old backup's and lose this restore's own row and the newer backups).
+     *
+     * @return array{tables: array<string, list<array>>, settings: list<array>}
+     */
+    private function keep(): array
+    {
+        $tables = [];
+        foreach (self::KEPT_TABLES as $table) {
+            $tables[$table] = Schema::hasTable($table) ? DB::table($table)->get()->map(fn ($r) => (array) $r)->all() : [];
+        }
+        $settings = DB::table('configs')->get()->filter(fn ($r) => preg_match(self::KEPT_SETTINGS, (string) $r->key))
+            ->map(fn ($r) => (array) $r)->values()->all();
+
+        return ['tables' => $tables, 'settings' => $settings];
+    }
+
+    /** The database and the files of $backup put in place (steps 4 and 5), the records and settings of $kept put back */
+    private function apply(FullRestore $restore, FullBackup $backup, array $manifest, array $kept): void
+    {
+        $this->step($restore, 'Η βάση δεδομένων…');
+        $this->database->load($backup->folder().'/'.$manifest['database']['file']);
+        Artisan::call('migrate', ['--force' => true]);
+
+        foreach ($kept['tables'] as $table => $rows) {
+            DB::table($table)->delete();
+            foreach (array_chunk($rows, 200) as $chunk) {
+                DB::table($table)->insert($chunk);
+            }
+        }
+        foreach ($kept['settings'] as $row) {
+            DB::table('configs')->updateOrInsert(['key' => $row['key']], array_diff_key($row, ['id' => true]));
+        }
+        if (Schema::hasTable('sessions')) {
+            DB::table('sessions')->delete();   // everyone signs in again (the restored users and passwords)
+        }
+
+        $this->step($restore, 'Τα αρχεία…');
+        $this->restoreFiles($backup, $manifest);
+    }
+
+    /** storage/app made to match the manifest (the backups' folders, stamped copies and uploads in flight left out) */
+    private function restoreFiles(FullBackup $backup, array $manifest): void
+    {
+        $base = FullBackups::storageRoot();
+        $store = new FileStore((string) $backup->directory);
+        $wanted = [];
+        foreach ($manifest['files'] as $f) {
+            $wanted[$f['path']] = true;
+            $target = $base.'/'.$f['path'];
+            if (is_file($target) && filesize($target) === (int) $f['size'] && hash_file('sha256', $target) === $f['sha256']) {
+                continue;
+            }
+            if (! is_dir(dirname($target)) && ! @mkdir(dirname($target), 0775, true) && ! is_dir(dirname($target))) {
+                throw new RuntimeException('δεν δημιουργείται ο φάκελος '.dirname($f['path']).'.');
+            }
+            $tmp = $target.'.restore-'.bin2hex(random_bytes(4));
+            if (! @copy($store->path($f['sha256']), $tmp) || hash_file('sha256', $tmp) !== $f['sha256'] || ! @rename($tmp, $target)) {
+                @unlink($tmp);
+                throw new RuntimeException('δεν γράφτηκε το αρχείο '.$f['path'].'.');
+            }
+            if (isset($f['mtime'])) {
+                @touch($target, (int) $f['mtime']);
+            }
+        }
+        foreach (array_keys(FullBackups::listFiles()) as $rel) {
+            if (! isset($wanted[$rel]) && ! @unlink($base.'/'.$rel) && is_file($base.'/'.$rel)) {
+                throw new RuntimeException('δεν διαγράφηκε το αρχείο '.$rel.'.');
+            }
+        }
+        // stamped copies are named by the attachment's id: after a restore an id may be another file's
+        File::cleanDirectory($base.'/'.'stamped');
+    }
+
+    private function step(FullRestore $restore, string $text): void
+    {
+        FullRestore::whereKey($restore->id)->update(['progress' => $text]);
+    }
+
+    private function finish(FullRestore $restore, string $status, ?string $error): FullRestore
+    {
+        // by query: the table was just replaced, the model in memory may be older than the row
+        FullRestore::whereKey($restore->id)->update(['status' => $status, 'finished_at' => CarbonImmutable::now(),
+            'progress' => null, 'error' => $error === null ? null : mb_substr($error, 0, 2000)]);
+        $restore = FullRestore::find($restore->id) ?? $restore;
+        $this->notifier->sendRestore($restore);
+
+        return $restore;
+    }
+
+    /** Holding no lock, nothing runs: a restore still «running» was cut off (the server switched off) */
+    private function closeStale(): void
+    {
+        if (! FullRestore::where('status', FullRestore::RUNNING)->exists()) {
+            return;
+        }
+        $this->backups->exclusively(function () {
+            FullRestore::where('status', FullRestore::RUNNING)->update(['status' => FullRestore::FAILED, 'finished_at' => CarbonImmutable::now(),
+                'progress' => null, 'error' => 'Διακόπηκε πριν ολοκληρωθεί (π.χ. κλείσιμο του διακομιστή). Ελέγξτε την εφαρμογή· '
+                    .'το αντίγραφο της προηγούμενης κατάστασης είναι στη λίστα («πριν από επαναφορά»).']);
+        });
+    }
+
+    /**
+     * The banner for administrators: a restore waiting, or one that ended and nobody clicked «Το είδα».
+     *
+     * @return array{type: string, message: string, id: ?int, kind: string}|null
+     */
+    public static function alert(): ?array
+    {
+        $r = FullRestore::orderByDesc('id')->first();
+        if ($r === null) {
+            return null;
+        }
+        if ($r->status === FullRestore::QUEUED) {
+            return ['type' => 'warning', 'id' => null, 'kind' => 'restore',
+                'message' => 'Ζητήθηκε επαναφορά του αντιγράφου της '.($r->backup ? self::dateOf($r->backup) : $r->backup_name)
+                    .': μέσα σε ένα λεπτό η εφαρμογή κλείνει για όλους για λίγα λεπτά.'];
+        }
+        if ($r->alert_seen_at !== null || ! in_array($r->status, [FullRestore::OK, FullRestore::FAILED, FullRestore::ROLLED_BACK], true)) {
+            return null;
+        }
+
+        return match ($r->status) {
+            FullRestore::OK => ['type' => 'success', 'id' => $r->id, 'kind' => 'restore',
+                'message' => 'Έγινε επαναφορά του αντιγράφου '.$r->backup_name.'. Ελέγξτε τα πρωτόκολλα και τα συνημμένα.'],
+            default => ['type' => 'danger', 'id' => $r->id, 'kind' => 'restore', 'message' => strtok((string) $r->error, "\n")],
+        };
+    }
+}

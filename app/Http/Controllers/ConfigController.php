@@ -59,6 +59,14 @@ class ConfigController extends Controller implements HasMiddleware
         return response()->download($path, $archive->file, ['Content-Type' => 'application/zip']);
     }
 
+    /** R6s: «Το είδα» on the banner of a restore that ended */
+    public function fullRestoreSeen(int $id)
+    {
+        \App\Models\FullRestore::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
+
+        return back();
+    }
+
     /** R6r: «Το είδα» on the banner of a failed year archive */
     public function yearArchiveSeen(int $id)
     {

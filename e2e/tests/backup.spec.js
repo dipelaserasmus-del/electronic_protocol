@@ -124,3 +124,49 @@ test('the page says when the scheduler is not running (R6t)', async ({ page }) =
   await row.getByRole('button', { name: 'Διαγραφή' }).click();
   await page.locator('#app-confirm [data-confirm-yes]').click();
 });
+
+// R6s (owner, 2026-12-04): restore a full backup from the page: confirmed with the password and the backup's date,
+// done by the scheduler with the application closed, everyone signs in again, the restore listed as done
+test('full backup restore: confirmed on the page, done by the scheduler (R6s)', async ({ page }) => {
+  test.setTimeout(600000);
+  await login(page, 'admin');
+  await page.goto('/backups');
+  // a full backup made now, so the restore takes back no change of the tests before
+  const before = await page.locator('.full-row').count();
+  await page.locator('#full-run').click();
+  await expect(page.locator('.full-row')).toHaveCount(before + 1);
+  await expect(page.locator('.full-row').first()).toHaveAttribute('data-status', 'ok', { timeout: 240000 });
+  const row = page.locator('.full-row').first();
+  await row.locator('.full-restore').click();
+  const card = page.locator('#restore-confirm');
+  await expect(card).toContainText('χάνεται από την εφαρμογή');
+  const date = (await card.locator('label[for="restore-date"] strong').innerText()).trim();
+  await page.locator('#restore-password').fill('wrong');
+  await page.locator('#restore-date').fill(date);
+  await page.locator('#restore-go').click();
+  await expect(card.locator('.invalid-feedback')).toContainText('Λάθος κωδικός');
+  await evidence(page, 'r6s-confirm');
+  await page.locator('#restore-password').fill('password');
+  await page.locator('#restore-go').click();
+  await expect(page.locator('#app-toasts .toast', { hasText: 'Η επαναφορά ξεκινά' })).toBeVisible();
+  await expect(page.locator('.restore-row').first()).toHaveAttribute('data-status', 'queued');
+  await page.reload();   // the banner is in the layout: it changes on the next page
+  await expect(page.locator('#daily-backup-alert')).toContainText('Ζητήθηκε επαναφορά');
+  await evidence(page, 'r6s-queued');
+
+  // the scheduler closes the application (within a minute), restores, opens it; the sessions end. Plain requests tell
+  // closed (503) from open; the tab is left alone meanwhile (the 503 page reloads itself)
+  let closed = false;
+  await expect.poll(async () => {
+    const status = (await page.request.get('/login')).status();
+    if (status === 503) closed = true;
+    return closed && status === 200;
+  }, { timeout: 300000, intervals: [2000] }).toBe(true);
+  await page.context().clearCookies();
+  await login(page, 'admin');
+  await page.goto('/backups');
+  await expect(page.locator('.restore-row').first()).toHaveAttribute('data-status', 'ok', { timeout: 60000 });
+  await expect(page.locator('#daily-backup-alert')).toContainText('Έγινε επαναφορά');
+  await expect(page.locator('.full-row').filter({ hasText: 'πριν από επαναφορά' }).first()).toHaveAttribute('data-status', 'ok');
+  await evidence(page, 'r6s-done', { fullPage: true });
+});

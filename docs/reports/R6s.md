@@ -1,0 +1,68 @@
+# R6s — Restore a full backup from the backups page
+
+Date: 2026-12-04 15:47 · Asked by the owner (2026-12-04)
+
+## What was asked
+
+«Give the admin the ability to create and restore backups inside the app — if it is safe for the integrity of the
+data.» R6q made the full backups and R6r scheduled them; this task restores one, and keeps `./ops.sh` able to do the
+same (the conversion for the old version stays in `ops.sh` only, as decided). Coordinated with R6t (cancel a backup,
+the scheduler's heartbeat), merged just before: a restore is claimed and cleaned the same way.
+
+## What changed
+
+**On the page** (*Αντίγραφα ασφαλείας*):
+
+- *Επαναφορά* on each good full backup (not one whose *Έλεγχος* found problems, none while another restore waits).
+- A red confirmation box: what is lost (everything registered after the backup leaves the application, kept in a
+  safety backup), that the application closes for everyone and everyone signs in again. The administrator types
+  **their password** and **the backup's date**; *Άκυρο* closes it.
+- *Επαναφορές* under the list: *Σε αναμονή* (with *Ακύρωση* until it starts), *Σε εξέλιξη* with its step,
+  *Ολοκληρώθηκε*, *Επέστρεψε όπως ήταν*, *Σφάλμα*. A message on every page for the administrators (waiting, done,
+  failed) and an e-mail when it ends.
+
+**How it is done** (the scheduler, within a minute, in one process holding the backups' locks):
+
+1. The backup is **checked before anything changes**: every file and the database re-hashed against the manifest, and
+   a backup made by a **newer version** of the application refused. A failure here changes nothing.
+2. The application is **closed** for everyone (`artisan down`).
+3. A **safety backup** of the present state (*πριν από επαναφορά* in the list).
+4. The **database** replaced (every table dropped, the backup's loaded), brought to this version (`migrate`); the
+   backups' own records and settings put back as they were now (restoring an old backup does not forget the newer
+   ones); every session ended.
+5. The **files** made to match the backup: each one from the store unless already identical, the ones the backup does
+   not have removed, the stamped copies emptied.
+6. The application **opened** again.
+
+If anything fails after step 3, the safety backup is put back the same way and the application opens (*Επέστρεψε
+όπως ήταν*). If that fails too, the application stays closed and the message names the backup for the system operator.
+
+**For the system operator:** `./ops.sh restore-full` lists the full backups; `./ops.sh restore-full <name>` restores
+one the same way, after «yes» (command `backups:restore`). The by-hand restore stays in the manual for when the
+application does not start at all.
+
+Inside: `FullRestores`, model `FullRestore` / table `full_restores`, `DatabaseBackup::load()`, `FullBackups::makeLocked()`,
+`backups:full` does a waiting restore first. Guide: [BACKUPS.md](../BACKUPS.md).
+
+Manual: admin [backups → Restore](../manual/admin/backups.md#restore); sysops
+[backups-and-restore](../manual/sysops/backups-and-restore.md), [commands](../manual/sysops/commands.md),
+[troubleshooting](../manual/sysops/troubleshooting.md).
+
+## How it was verified
+
+- PHPUnit `FullRestoreTest` (7 tests, on a real database without transactions, since a restore drops and loads
+  tables): the database and the files go back, a file the backup did not have is removed, stamped copies emptied, the
+  backups' records and settings kept, the safety backup holds the state before, open again, sessions ended, the e-mail;
+  only with the password and the date, one at a time, not a damaged-check backup; a damaged backup and one of a newer
+  version refused with nothing changed; **a failure in the middle puts the state before back** (this test found a real
+  bug while writing: the roll-back first lost this restore's own record); the page (confirm, wrong password, cancel,
+  banner, writers refused); the command and a restore cut off. `tests/shell/ops-sh.test.sh`: `restore-full` (list,
+  nothing without yes, as `www-data`).
+- Browser (`EVIDENCE=R6s`, own app and scheduler containers): a full backup restored from the page through the
+  scheduler: the confirmation box with a wrong password refused, then queued, the banner, the application closed and
+  reopened, signed in again, *Ολοκληρώθηκε*, the safety backup listed.
+
+## Owner actions
+
+- Try step 178 in [OWNER-TODO](../../OWNER-TODO.md) on the demo (not on your real copy).
+- Before using it for real: tell the users, choose a time when nobody works.

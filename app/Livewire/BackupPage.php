@@ -6,6 +6,8 @@ use App\Models\DailyBackup;
 use App\Services\Backups\BackupDestination;
 use App\Services\Backups\DailyBackups;
 use App\Models\FullBackup;
+use App\Models\FullRestore;
+use App\Services\Backups\FullRestores;
 use App\Models\YearArchive;
 use App\Services\Backups\FullBackups;
 use App\Services\Backups\ScheduledFullBackups;
@@ -48,6 +50,53 @@ class BackupPage extends Component
     }
 
     /** R6q: «Πλήρες αντίγραφο τώρα»: asked for; the scheduler container makes it within a minute */
+    /** R6s: the restore being confirmed (the card above the list), and what the administrator typed */
+    public ?int $restoreId = null;
+
+    public string $restorePassword = '';
+
+    public string $restoreDate = '';
+
+    /** R6s: «Επαναφορά» on a row: the confirmation card */
+    public function askRestore(int $id): void
+    {
+        self::authorizeAdmin();
+        $this->restoreId = FullBackup::where('status', FullBackup::OK)->findOrFail($id)->id;
+        $this->restorePassword = $this->restoreDate = '';
+        $this->resetErrorBag();
+    }
+
+    public function closeRestore(): void
+    {
+        $this->restoreId = null;
+        $this->restorePassword = $this->restoreDate = '';
+        $this->resetErrorBag();
+    }
+
+    /** R6s: confirmed with the password and the backup's date: asked for; the scheduler does it within a minute */
+    public function requestRestore(): void
+    {
+        self::authorizeAdmin();
+        $backup = FullBackup::findOrFail((int) $this->restoreId);
+        $problem = app(FullRestores::class)->request($backup, auth()->user(), $this->restorePassword, $this->restoreDate);
+        $this->restorePassword = '';
+        if ($problem !== null) {
+            $this->addError(str_contains($problem, 'κωδικός') ? 'restorePassword' : 'restoreDate', $problem);
+
+            return;
+        }
+        $this->closeRestore();
+        $this->dispatch('toast', message: 'Η επαναφορά ξεκινά μέσα σε ένα λεπτό· η εφαρμογή θα κλείσει για όλους για λίγα λεπτά.', type: 'warning');
+    }
+
+    /** R6s: a restore that still waits can be cancelled */
+    public function cancelRestore(int $id): void
+    {
+        self::authorizeAdmin();
+        $ok = app(FullRestores::class)->cancel(FullRestore::findOrFail($id));
+        $this->dispatch('toast', message: $ok ? 'Ακυρώθηκε η επαναφορά.' : 'Η επαναφορά έχει ήδη ξεκινήσει.', type: $ok ? 'success' : 'warning');
+    }
+
     public function requestFull(): void
     {
         self::authorizeAdmin();
@@ -125,9 +174,12 @@ class BackupPage extends Component
         $next = DailyBackups::scheduledAt($now);
 
         $full = FullBackup::with('canceller')->orderByDesc('id')->limit(120)->get();
+        $restores = FullRestore::with('requester')->orderByDesc('id')->limit(20)->get();
 
         return view('livewire.backup-page', ['full' => $full, 'fullRoot' => BackupDestination::fullRoot(),
-            'fullBusy' => $full->contains(fn (FullBackup $b) => $b->busy()),
+            'fullBusy' => $full->contains(fn (FullBackup $b) => $b->busy()) || $restores->contains(fn (FullRestore $r) => $r->busy()),
+            'restores' => $restores, 'restoring' => $this->restoreId ? $full->firstWhere('id', $this->restoreId) : null,
+            'restoreBusy' => $restores->contains(fn (FullRestore $r) => $r->busy()),
             'schedulerAlive' => SchedulerHeartbeat::alive(), 'schedulerLast' => SchedulerHeartbeat::last(),
             'scheduledOn' => ScheduledFullBackups::enabled(), 'scheduledTime' => ScheduledFullBackups::time(),
             'tiers' => ScheduledFullBackups::tiersOf(ScheduledFullBackups::kept()),

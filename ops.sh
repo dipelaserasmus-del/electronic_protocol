@@ -6,6 +6,8 @@
 #   ./ops.sh backup [folder]                 everything: database + files + .env, in <folder>/protocol-backup-<date>
 #                                            (default ~/protocol-backups); checked before it says «done»
 #   ./ops.sh restore <backup folder>         puts a backup back (database and files); what is there now is backed up first
+#   ./ops.sh restore-full [name]             puts an in-app full backup back (plires-…, as on the backups page): checked
+#                                            first, a safety backup, put back on a failure; without a name: the list
 #   ./ops.sh import-old <dump> <old files>   OLD → NEW: the old version's database (phpMyAdmin export: .sql, .sql.gz or
 #                                            .zip) and its storage\app folder replace the new version's data (the move,
 #                                            or the way forward again after a way back); a backup is made first
@@ -26,6 +28,8 @@ BACKUPS=${OPS_BACKUP_DIR:-$HOME/protocol-backups}   # backups, and the ones made
 compose() { $COMPOSE "$@"; }            # word splitting of $COMPOSE intended
 in_app() { compose exec -T app "$@"; }
 artisan() { in_app php artisan "$@"; }
+# R6s: as www-data, like the web pages and the scheduler (the files it writes stay theirs to delete)
+artisan_www() { compose exec -T -u www-data app php artisan "$@"; }
 # a command in the db container with its own passwords ($MYSQL_ROOT_PASSWORD, $MYSQL_DATABASE never leave it)
 in_db() { compose exec -T db sh -c "$1"; }
 STAMP=$(date +%Y-%m-%d_%H%M%S)
@@ -164,6 +168,20 @@ case "${1:-help}" in
     echo "Restored. Check: sign in, Λίστα, open two attachments. When all is well, delete storage/app-before-restore-$STAMP."
     ;;
 
+  restore-full)
+    name=${2:-}
+    running || die "the application is not running: docker compose up -d"
+    if [ -z "$name" ]; then
+      say "Full backups that can be restored (newest first)"
+      artisan_www backups:restore --list --no-ansi
+      echo; echo "Then: ./ops.sh restore-full <name>"
+      exit 0
+    fi
+    confirm "RESTORE the full backup $name: the database and the files become as they were then; what was registered after it leaves the application (a safety backup of now is made first, and put back if anything fails). Everyone signs in again."
+    artisan_www backups:restore "$name" --no-ansi || die "the restore did not finish (above). If the application stayed closed, the message says which safety backup to restore."
+    echo "Restored. Check: sign in, Λίστα, open two attachments."
+    ;;
+
   import-old)
     dump=${2:-}; files=${3:-}
     [ -n "$dump" ] && [ -f "$dump" ] || die "give the old database file: ./ops.sh import-old /mnt/c/move/protocol.sql \"/mnt/c/xampp/htdocs/<old folder>/storage/app\""
@@ -252,6 +270,7 @@ EOF
     ;;
 
   help|-h|--help|*)
-    sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'
+    # the header comment, whatever its length (R6s: it grew)
+    awk 'NR > 1 { if (!/^#/) exit; print }' "$0" | sed 's/^# \{0,1\}//'
     ;;
 esac

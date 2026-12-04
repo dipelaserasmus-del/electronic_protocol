@@ -190,6 +190,19 @@ final class FullBackups
         }
     }
 
+    /**
+     * R6s: a full backup made at once by a caller that already holds the lock (the safety backup before a restore):
+     * no request row waits for work(), which would find the lock taken.
+     */
+    public function makeLocked(string $kind, ?int $userId = null): FullBackup
+    {
+        $now = CarbonImmutable::now();
+        $backup = FullBackup::create(['kind' => $kind, 'status' => FullBackup::RUNNING, 'requested_at' => $now,
+            'started_at' => $now, 'user_id' => $userId]);
+
+        return $this->make($backup)->fresh();
+    }
+
     /** Asked for and made at once, in this process (`backups:full --now`, ops.sh, tests) */
     public function makeNow(?int $userId = null, string $kind = 'manual'): ?FullBackup
     {

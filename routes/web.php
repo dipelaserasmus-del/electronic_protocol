@@ -112,6 +112,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/fullBackupSeen/{id}', [ConfigController::class, 'fullBackupSeen'])->whereNumber('id');   // R6q
     Route::get('/downloadYearArchive/{id}', [ConfigController::class, 'downloadYearArchive'])->whereNumber('id');   // R6r
     Route::post('/yearArchiveSeen/{id}', [ConfigController::class, 'yearArchiveSeen'])->whereNumber('id');   // R6r
+    Route::post('/fullRestoreSeen/{id}', [ConfigController::class, 'fullRestoreSeen'])->whereNumber('id');   // R6s
     Route::get('/downloadDailyBackup/{id}', [ConfigController::class, 'downloadDailyBackup'])->whereNumber('id');   // R6p
     Route::post('/dailyBackupSeen/{id}', [ConfigController::class, 'dailyBackupSeen'])->whereNumber('id');   // R6p
     Route::get('/arxeio', [ConfigController::class, 'arxeio']);
