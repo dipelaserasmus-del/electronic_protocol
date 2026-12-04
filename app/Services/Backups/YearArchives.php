@@ -99,8 +99,11 @@ final class YearArchives
             $zip->setCompressionName('vasi.sql.gz', ZipArchive::CM_STORE);
             foreach ($files as $f) {
                 $source = $store->path($f['sha256']);
-                if (! $store->has($f['sha256'], (int) $f['size'])) {
-                    throw new RuntimeException('Λείπει από τα αντίγραφα το αρχείο '.$f['path'].'.');
+                // review of R6r: the content itself, not only its size: a damaged copy would be archived for ever
+                if (! $store->intact($f['sha256'], (int) $f['size'])) {
+                    $store->discardIfDamaged($f['sha256']);   // the next full backup copies it from the disk again
+
+                    throw new RuntimeException('Το αρχείο '.$f['path'].' λείπει ή έχει αλλοιωθεί στα αντίγραφα· θα ξαναδοκιμαστεί μετά το επόμενο αντίγραφο.');
                 }
                 $entry = 'arxeia/'.$f['path'];
                 $zip->addFile($source, $entry);

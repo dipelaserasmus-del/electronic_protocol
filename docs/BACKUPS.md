@@ -138,19 +138,23 @@ asks for one (`FullBackups::request(null, 'scheduled' | 'catch-up')`) when the l
 after `fullBackupSince` and no scheduled backup was asked for since it (queued, running or good); a failure waits
 `RETRY_MINUTES` (30), at most `MAX_TRIES` (3). A server off at the time makes **one** as soon as it is on (a
 `catch-up`: each full backup holds everything, missed days need no backup of their own). Then `FullBackups::work()`
-makes it. A scheduled backup is «for» the time `coveredAt()` = `latestDue(requested_at)`.
+makes it. A scheduled backup is «for» the time `coveredAt()`: `covered_at`, stored when it is asked for (review of
+R6r: recalculated from the setting, a later `fullBackupTime` moved old backups to the day before, a 1 January one to
+the year before, and the tiers could delete the real year-end backup).
 
 **Tiers.** `tiersOf()`: per tier (`TIERS`: daily `Y-m-d`, weekly ISO `o-W`, monthly `Y-m`, yearly `Y`) the newest good
 scheduled backup of each of the last N periods **that have one** (`fullKeepDaily` 7, `fullKeepWeekly` 4,
 `fullKeepMonthly` 12, `fullKeepYearly` empty = for ever; owner, 2026-12-04). Counting periods that have a backup means
 days the server was off do not push older backups out. After a good scheduled backup, `prune()` deletes the scheduled
-ones no tier marks (`FullBackups::delete(…, collect: false)`), then cleans each store once and updates the last row's
+ones no tier marks (`FullBackups::delete(…, collect: false, locked: true)`), then cleans each store once, all inside
+`FullBackups::exclusively()` (the backups' lock: a `backups:full --now` being written is never cleaned under; review of R6r) and updates the last row's
 `store_bytes`. Manual and `before-restore` backups are never pruned. Each row shows its tiers (`full-tier`).
 
 **Year archive** (`yearArchive`, off by default): after a good scheduled backup, `YearArchives::makeDue()` makes one zip
 per year of the backup's `scope.years` that is **closed** (below the year in use: `yearInUse`, else the calendar year)
 and has no good archive yet: `<fullRoot>/etisia/etos-<year>.zip` with `vasi.sql.gz` (that backup's database: users,
-folders, history), `arxeia/<path>` (the files whose manifest `year` is that year, taken from the store) and
+folders, history), `arxeia/<path>` (the files whose manifest `year` is that year, taken from the store, each re-hashed
+first: a damaged copy fails the archive and is discarded, so the next backup copies it again; review of R6r) and
 `manifest.json` (format 1, `kind: year-archive`, counts, every file's sha256); written as `.partial`, checked with
 `CHECKCONS` and its entry count, its sha256 stored. Made once: deleting it on the page keeps the row (`file = null`),
 so it is not made again. A failure is a row `failed`, an e-mail and a banner, and is tried after the next scheduled

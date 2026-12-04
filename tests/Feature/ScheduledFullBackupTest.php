@@ -170,6 +170,64 @@ class ScheduledFullBackupTest extends FeatureTestCase
         $this->assertNull($archive->fresh()->file);
     }
 
+    /** review of R6r: pruning cleans the store only holding the lock a backup being written holds */
+    public function test_pruning_waits_for_a_backup_being_written(): void
+    {
+        foreach (['fullKeepDaily', 'fullKeepWeekly', 'fullKeepMonthly', 'fullKeepYearly'] as $key) {
+            $this->setting($key, '1');
+        }
+        $old = $this->row('2026-11-01 21:00');
+        $this->row('2026-12-03 21:00');   // the one the tiers keep
+
+        $lock = \Illuminate\Support\Facades\Cache::lock('full-backup', 60);
+        $lock->get();   // a `backups:full --now` writing meanwhile
+        try {
+            $this->assertSame(0, $this->scheduled()->prune());
+            $this->assertNotNull(FullBackup::find($old->id), 'nothing deleted, nothing cleaned while a backup is written');
+        } finally {
+            $lock->release();
+        }
+        $this->assertSame(1, $this->scheduled()->prune());
+        $this->assertNull(FullBackup::find($old->id));
+    }
+
+    /** review of R6r: a later backup time does not move old backups to another day (or year) */
+    public function test_changing_the_time_keeps_each_backups_period(): void
+    {
+        $this->setting('fullBackupSince', '2025-12-30 09:00:00');
+        Protocol::factory()->create();
+        [$dec31] = $this->minuteAt('2025-12-31 21:00');
+        [$jan1] = $this->minuteAt('2026-01-01 21:00');
+        $this->setting('fullBackupTime', '22:00');
+
+        $this->assertSame('2026-01-01', ScheduledFullBackups::coveredAt($jan1->fresh())->format('Y-m-d'));
+        $marks = ScheduledFullBackups::tiersOf(ScheduledFullBackups::kept(), ['daily' => 7, 'weekly' => 4, 'monthly' => 12, 'yearly' => null]);
+        $this->assertContains('yearly', $marks[$dec31->id], 'still the year-end backup of 2025');
+        $this->assertContains('yearly', $marks[$jan1->id]);
+    }
+
+    /** review of R6r: a stored copy damaged without a change of size is not archived for ever */
+    public function test_a_damaged_stored_copy_is_not_put_in_a_year_archive(): void
+    {
+        $this->setting('yearInUse', '2026');
+        $p = Protocol::factory()->create(['etos' => 2025]);
+        Storage::put('arxeio/Φ.1/1-a.pdf', 'good bytes');
+        Attachment::create(['protocol_id' => $p->id, 'name' => 'a.pdf', 'savedPath' => 'arxeio/Φ.1/1-a.pdf', 'mimeType' => 'application/pdf']);
+        [$b] = $this->minuteAt('2026-12-04 21:00');   // the year archive is off: the backup only
+        $store = new \App\Services\Backups\FileStore($b->directory);
+        file_put_contents($store->path(hash('sha256', 'good bytes')), 'bad  bytes');   // same size
+
+        $this->setting('yearArchive', '1');
+        [$archive] = app(YearArchives::class)->makeDue($b);
+        $this->assertSame(YearArchive::FAILED, $archive->status);
+        $this->assertStringContainsString('αλλοιωθεί', $archive->error);
+        $this->assertFileDoesNotExist($store->path(hash('sha256', 'good bytes')), 'removed, so the next backup copies it again');
+        $this->assertFileDoesNotExist($archive->directory.'/etos-2025.zip');
+
+        [$next] = $this->minuteAt('2026-12-05 21:00');   // copied again from the disk, then archived
+        $this->assertSame(YearArchive::OK, YearArchive::where('year', 2025)->where('status', YearArchive::OK)->sole()->status);
+    }
+
     public function test_the_year_in_use_decides_when_a_year_is_closed(): void
     {
         $this->setting('yearArchive', '1');

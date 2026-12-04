@@ -70,6 +70,17 @@ space), [settings](../manual/admin/settings.md); sysops [backups-and-restore](..
   ![The settings](img/R6r/r6r-settings.png)
   ![The report and the space on the page](img/R6r/r6r-report.png)
 
+## Review findings (automated review) and fixes
+
+1. *Pruning cleaned the store without the backups' lock* (real): a `backups:full --now` started meanwhile could lose
+   files it was writing. Pruning now runs entirely under the lock (`…pruning_waits_for_a_backup_being_written`).
+2. *Changing the backup time moved old backups to another period* (real): each scheduled backup now keeps the time it
+   was made for (`covered_at`), so a later *Ώρα* no longer turns the 1 January backup into last year's and deletes the
+   real year-end one (`…changing_the_time_keeps_each_backups_period`).
+3. *A damaged stored copy could go into a year archive for ever* (real): every file is checked against its
+   fingerprint first; a damaged one fails the archive, is removed, and the next backup copies it again
+   (`…damaged_stored_copy_is_not_put_in_a_year_archive`).
+
 ## Owner actions
 
 - Try step 173 in [OWNER-TODO](../../OWNER-TODO.md).

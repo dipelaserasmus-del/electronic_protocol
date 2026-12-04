@@ -94,10 +94,14 @@ final class ScheduledFullBackups
         return $now->greaterThanOrEqualTo($today) ? $today : self::scheduledAt($now->subDay());
     }
 
-    /** The backup time a scheduled backup was made for (a late one: the time it made up for) */
+    /**
+     * The backup time a scheduled backup was made for (a late one: the time it made up for). Kept when it is asked for
+     * (review of R6r: recalculated from the setting, a later time moved old backups to the day before); older rows
+     * without it fall back to the time setting.
+     */
     public static function coveredAt(FullBackup $b): CarbonImmutable
     {
-        return self::latestDue($b->requested_at);
+        return $b->covered_at ?? self::latestDue($b->requested_at);
     }
 
     /** The kind of the backup to ask for now («scheduled», or «catch-up» when made up for a time long past), or null */
@@ -137,7 +141,7 @@ final class ScheduledFullBackups
     {
         $now ??= CarbonImmutable::now();
         if (($kind = $this->due($now)) !== null) {
-            $this->backups->request(null, $kind);
+            $this->backups->request(null, $kind, self::latestDue($now));
         }
         $done = $this->backups->work();
         $good = collect($done)->first(fn (FullBackup $b) => $b->status === FullBackup::OK && in_array($b->kind, self::SCHEDULED, true)
@@ -193,24 +197,27 @@ final class ScheduledFullBackups
      */
     public function prune(): int
     {
-        $backups = self::kept();
-        $marks = self::tiersOf($backups);
-        $deleted = 0;
-        $roots = [];
-        foreach ($backups as $b) {
-            if (! isset($marks[$b->id]) && $this->backups->delete($b, collect: false) === null) {
-                $deleted++;
-                $roots[(string) $b->directory] = true;
+        // review of R6r: all of it under the backups' lock, so the store is never cleaned while a backup is written
+        return (int) $this->backups->exclusively(function () {
+            $backups = self::kept();
+            $marks = self::tiersOf($backups);
+            $deleted = 0;
+            $roots = [];
+            foreach ($backups as $b) {
+                if (! isset($marks[$b->id]) && $this->backups->delete($b, collect: false, locked: true) === null) {
+                    $deleted++;
+                    $roots[(string) $b->directory] = true;
+                }
             }
-        }
-        foreach (array_keys($roots) as $root) {
-            if ($root !== '' && is_dir($root) && $this->backups->collect($root) !== null) {
-                FullBackup::where('status', FullBackup::OK)->where('directory', $root)->orderByDesc('id')->first()
-                    ?->update(['store_bytes' => (new FileStore($root))->bytes()]);
+            foreach (array_keys($roots) as $root) {
+                if ($root !== '' && is_dir($root) && $this->backups->collect($root) !== null) {
+                    FullBackup::where('status', FullBackup::OK)->where('directory', $root)->orderByDesc('id')->first()
+                        ?->update(['store_bytes' => (new FileStore($root))->bytes()]);
+                }
             }
-        }
 
-        return $deleted;
+            return $deleted;
+        });
     }
 
     /**

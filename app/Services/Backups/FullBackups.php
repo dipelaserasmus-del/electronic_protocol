@@ -54,15 +54,15 @@ final class FullBackups
     public function __construct(private DatabaseBackup $database, private BackupNotifier $notifier) {}
 
     /** «Πλήρες αντίγραφο τώρα»: asked for; the scheduler makes it within a minute. Null when one is already waiting or running */
-    public function request(?int $userId, string $kind = 'manual'): ?FullBackup
+    public function request(?int $userId, string $kind = 'manual', ?CarbonImmutable $coveredAt = null): ?FullBackup
     {
-        return DB::transaction(function () use ($userId, $kind) {
+        return DB::transaction(function () use ($userId, $kind, $coveredAt) {
             if (FullBackup::whereIn('status', [FullBackup::QUEUED, FullBackup::RUNNING])->lockForUpdate()->exists()) {
                 return null;
             }
 
             return FullBackup::create(['kind' => $kind, 'status' => FullBackup::QUEUED, 'requested_at' => CarbonImmutable::now(),
-                'user_id' => $userId]);
+                'covered_at' => $coveredAt, 'user_id' => $userId]);
         });
     }
 
@@ -130,13 +130,14 @@ final class FullBackups
      *
      * @return string|null why it was not deleted
      */
-    public function delete(FullBackup $backup, bool $collect = true): ?string
+    public function delete(FullBackup $backup, bool $collect = true, bool $locked = false): ?string
     {
         if ($backup->busy()) {
             return 'Το αντίγραφο είναι σε εξέλιξη.';
         }
-        $lock = Cache::lock(self::LOCK, self::LOCK_SECONDS);
-        if (! $lock->get()) {
+        // $locked: the caller holds the lock (exclusively(): the tiers delete several and clean once, under one lock)
+        $lock = $locked ? null : Cache::lock(self::LOCK, self::LOCK_SECONDS);
+        if ($lock !== null && ! $lock->get()) {
             return 'Γίνεται ένα αντίγραφο ή ένας έλεγχος· δοκιμάστε όταν τελειώσει.';
         }
         try {
@@ -154,6 +155,23 @@ final class FullBackups
             }
 
             return null;
+        } finally {
+            $lock?->release();
+        }
+    }
+
+    /**
+     * Review of R6r: $work runs holding the lock no backup or check runs without, so a clean-up of the store never meets
+     * a backup being written. Null (and $work not run) when the lock is held.
+     */
+    public function exclusively(callable $work): mixed
+    {
+        $lock = Cache::lock(self::LOCK, self::LOCK_SECONDS);
+        if (! $lock->get()) {
+            return null;
+        }
+        try {
+            return $work();
         } finally {
             $lock->release();
         }
