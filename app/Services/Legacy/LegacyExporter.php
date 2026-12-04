@@ -18,6 +18,7 @@ use RuntimeException;
  *  - configs: the settings the new version removed or moved to .env come back (the old value, else the old default);
  *    putStamp is 0 (the old version stamped into the file itself; the new one keeps the files clean, R4f).
  *    A13: gapCheckMonths in whole months when the checks' period is in days or weeks, gapCheckUnit = months.
+ *    R1z: allowWriterUpdateProtocolTimeInMinutes in minutes when the edit time limit is in hours or days, its unit = minutes.
  *
  * Everything else is written as it is, also the tables only the new version uses (history, notes, folder
  * suggestions, the protocol trash): the old version does not read them, and a later move forward again
@@ -311,6 +312,15 @@ final class LegacyExporter
         }
         if ($key === 'gapCheckUnit') {
             return 'months';
+        }
+        // R1z: the old version reads the edit time limit as minutes; hours or days go back as minutes, the unit with it
+        if ($key === 'allowWriterUpdateProtocolTimeInMinutes' && ctype_digit((string) $value)) {
+            $unit = (string) DB::table('configs')->where('key', 'allowWriterUpdateProtocolTimeUnit')->value('value');
+
+            return (string) \App\Services\Protocols\EditTimeLimit::toMinutes((int) $value, $unit);
+        }
+        if ($key === 'allowWriterUpdateProtocolTimeUnit') {
+            return 'minutes';
         }
         $text = (string) $value;
         if (array_key_exists($key, self::OLD_SETTINGS) && str_starts_with($text, self::MOVED_NOTE)) {

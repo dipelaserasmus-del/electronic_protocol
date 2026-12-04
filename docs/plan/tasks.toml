@@ -345,6 +345,8 @@ tasks = [
   # power … rename Backup(s) to Αντίγραφα ασφαλείας»; answers: new and changed protocols, a server folder, e-mail + banner,
   # a scheduler container
   { id = "R6p", title = "Daily backup: zip with a CSV of the day's protocols and their files (and the database), at a chosen time, to a folder off the server; catch-up after power-off, retries, e-mails and a banner; scheduler container; «Αντίγραφα ασφαλείας»", phase = "R", batch = 14, size = "M", deps = ["R6c"], status = "done", pr = 259 },
+  # owner, 2026-12-04: «apply the same logic from Έλεγχος κενών αριθμών … into Χρονικό όριο που επιτρέπεται η τροποποίηση πρωτοκόλλου (λεπτά)»
+  { id = "R1z", title = "The edit time limit in λεπτά / ώρες / ημέρες, as the checks' period (allowWriterUpdateProtocolTimeUnit)", phase = "Z", batch = 14, size = "S", deps = ["A13"], status = "done", pr = 264 },
 
   # owner, 2026-12-04: «evolve this mechanism into a full-fledged backup solution … create and restore a full backup of
   # the system containing everything … remove the old functionality that allows only DB backups … do not include the .env
