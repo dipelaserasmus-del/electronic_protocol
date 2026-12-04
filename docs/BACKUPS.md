@@ -142,7 +142,8 @@ makes it. A scheduled backup is «for» the time `coveredAt()`: `covered_at`, st
 R6r: recalculated from the setting, a later `fullBackupTime` moved old backups to the day before, a 1 January one to
 the year before, and the tiers could delete the real year-end backup).
 
-**Tiers.** `tiersOf()`: per tier (`TIERS`: daily `Y-m-d`, weekly ISO `o-W`, monthly `Y-m`, yearly `Y`) the newest good
+**Tiers.** `kept()`: the good scheduled backups, not one whose check failed (it never wins a period over a good one,
+and is not pruned: it stays listed until an administrator deletes it; review of R6r). `tiersOf()`: per tier (`TIERS`: daily `Y-m-d`, weekly ISO `o-W`, monthly `Y-m`, yearly `Y`) the newest good
 scheduled backup of each of the last N periods **that have one** (`fullKeepDaily` 7, `fullKeepWeekly` 4,
 `fullKeepMonthly` 12, `fullKeepYearly` empty = for ever; owner, 2026-12-04). Counting periods that have a backup means
 days the server was off do not push older backups out. After a good scheduled backup, `prune()` deletes the scheduled
@@ -164,7 +165,8 @@ backup. The unit AR01 will import.
 period, newest first: `ok` ✓ (a good scheduled backup kept for it; its time and check in the tooltip), `damaged` (its
 check failed), `missing` ✗ (the period is over and none is kept), `pending` (its last backup time is still ahead),
 `before` (over before `fullBackupSince`); plus a row of the year archives. `#years-table` (download, delete).
-`#backup-space` (`space()`): full backups (the store after the last one + every backup's database), year archives,
+`#backup-space` (`space()`): full backups (per folder that still holds them, the store's size after its last backup,
+plus every backup's database: a changed folder setting does not hide the old ones; review of R6r), year archives,
 daily archives, total. Free space is the administrators' (owner, 2026-12-04: no automatic check).
 
 **Told.** E-mails as R6q for each scheduled backup; `sendYear()` for a year archive; `ScheduledFullBackups::alert()`

@@ -81,6 +81,12 @@ space), [settings](../manual/admin/settings.md); sysops [backups-and-restore](..
    fingerprint first; a damaged one fails the archive, is removed, and the next backup copies it again
    (`…damaged_stored_copy_is_not_put_in_a_year_archive`).
 
+4. *A backup whose check failed could win its period* (second review, real): the tiers choose only among backups
+   without a failed check, so the good backup of the day before is not pruned in favour of a damaged one; the damaged
+   one stays listed (⚠ in the report) for an administrator to delete (`…damaged_backup_does_not_win_a_tier`).
+5. *The space summary forgot full backups in an earlier folder* (second review, real): it adds up every folder that
+   still holds full backups, each store once (`…space_counts_every_folder`).
+
 ## Owner actions
 
 - Try step 173 in [OWNER-TODO](../../OWNER-TODO.md).

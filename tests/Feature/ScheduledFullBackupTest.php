@@ -228,6 +228,41 @@ class ScheduledFullBackupTest extends FeatureTestCase
         $this->assertSame(YearArchive::OK, YearArchive::where('year', 2025)->where('status', YearArchive::OK)->sole()->status);
     }
 
+    /** review of R6r: a backup whose check failed never wins a period, and is not pruned by the tiers */
+    public function test_a_damaged_backup_does_not_win_a_tier(): void
+    {
+        foreach (['fullKeepDaily', 'fullKeepWeekly', 'fullKeepMonthly', 'fullKeepYearly'] as $key) {
+            $this->setting($key, '1');
+        }
+        $good = $this->row('2026-12-30 21:00');
+        $damaged = $this->row('2026-12-31 21:00');
+        $damaged->update(['verify_status' => FullBackup::FAILED]);
+
+        $marks = ScheduledFullBackups::tiersOf(ScheduledFullBackups::kept());
+        $this->assertSame(['daily', 'weekly', 'monthly', 'yearly'], $marks[$good->id], 'the good one is December\'s and the year\'s');
+        $this->assertArrayNotHasKey($damaged->id, $marks);
+        $this->scheduled()->prune();
+        $this->assertNotNull(FullBackup::find($good->id));
+        $this->assertNotNull(FullBackup::find($damaged->id), 'left for an administrator to delete');
+        $this->setting('fullKeepDaily', '7');   // the report shows the days the daily tier keeps
+        $daily = collect(ScheduledFullBackups::report(CarbonImmutable::parse('2027-01-01 10:00'))['daily'])->pluck('state', 'label');
+        $this->assertSame('damaged', $daily['31/12'], 'shown with ⚠ in the report');
+        $this->assertSame('ok', $daily['30/12']);
+    }
+
+    /** review of R6r: the space counts the full backups of every folder they are in */
+    public function test_the_space_counts_every_folder(): void
+    {
+        $a = $this->row('2026-12-01 21:00');
+        $a->update(['directory' => '/old/plires', 'store_bytes' => 1000, 'database_bytes' => 10]);
+        $b = $this->row('2026-12-02 21:00');
+        $b->update(['directory' => '/old/plires', 'store_bytes' => 1200, 'database_bytes' => 10]);
+        $c = $this->row('2026-12-03 21:00');
+        $c->update(['directory' => '/new/plires', 'store_bytes' => 500, 'database_bytes' => 10]);
+
+        $this->assertSame(1200 + 500 + 30, ScheduledFullBackups::space()['full'], 'the last store size of each folder, every database');
+    }
+
     public function test_the_year_in_use_decides_when_a_year_is_closed(): void
     {
         $this->setting('yearArchive', '1');
