@@ -300,6 +300,8 @@ tasks = [
   # end of Batch 13: the docs-audit skill (owner's workflow, step 7)
   { id = "Z18", title = "Docs audit after Z16 (Batch 13): BATCH-13 and HANDOFF with all its tasks, OWNER-TODO's next message, manual pages for Z17a/Z17e/R4s/A11, pitfalls, architecture, guides' stamps", phase = "Z", batch = 13, size = "S", deps = ["Z17e", "R4s", "R3n", "A11", "A12", "R1x"], status = "done", pr = 252 },
   # owner, 2026-12-03: «maybe OWNER-TODO.md needs a refresh»
+  # found 2026-12-04 by a docs PR (#263) whose browser job failed twice: the dev stack's seeding raced the scheduler (R6p)
+  { id = "Z20", title = "Boot reads the office name without creating it: the scheduler container no longer races the seeder (duplicate ipiresiasName)", phase = "Z", batch = 13, size = "S", deps = ["R6p"], status = "done" },
   { id = "Z19", title = "OWNER-TODO refreshed: Your next message shorter and grouped; stale labels and menu paths in open steps", phase = "Z", batch = 13, size = "S", deps = ["Z18"], status = "done", pr = 256 },
 
   # owner, 2026-12-03: a writer removes a file, the message says «μεταφέρθηκε στον κάδο», but the writer cannot see it there

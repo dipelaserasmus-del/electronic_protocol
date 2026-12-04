@@ -46,7 +46,9 @@ class AppServiceProvider extends ServiceProvider
         try {
             // the e-mail templates (receipts, assignments) write the institution's name; Z01b: the old layout's other
             // shared values (users, inbox settings, wideListProtocol) went with it
-            View::share('ipiresiasName', Config::getConfigValueOf('ipiresiasName'));
+            // Z20: read only. getConfigValueOf() creates a missing row; at boot that raced the seeder when the
+            // scheduler container (R6p) started the application between the migrations and the seeding (duplicate key)
+            View::share('ipiresiasName', Config::where('key', 'ipiresiasName')->value('value'));
 
         } catch (\Throwable $e) {
             report($e);

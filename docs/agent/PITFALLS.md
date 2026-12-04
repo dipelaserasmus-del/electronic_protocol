@@ -1,6 +1,6 @@
 # Pitfalls
 
-Last update: 2026-12-03 21:57 (R6p: the dev nginx keeps an old config until reloaded; `Storage::put()` onto a folder fails silently; the scheduler runs as www-data; A13: `LegacyExportTest` keeps its rows: remove the settings it writes; Z18: PHP drops files past 20 a request, nginx/PHP headroom over the file limit, the upload throttle counts requests, empty env values read as 0, parallel sessions' OWNER-TODO step numbers, old assets in browser tests; V03: markpdf kept only as the fail-over, its pin; Node from the official image; S06: worktree caches and own app container; 2FA codes in tests; 2FA keys depend on APP_KEY; Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
+Last update: 2026-12-04 12:22 (Z20: `Config::getConfigValueOf()` creates a missing row: never at boot; R6p: the dev nginx keeps an old config until reloaded; `Storage::put()` onto a folder fails silently; the scheduler runs as www-data; A13: `LegacyExportTest` keeps its rows: remove the settings it writes; Z18: PHP drops files past 20 a request, nginx/PHP headroom over the file limit, the upload throttle counts requests, empty env values read as 0, parallel sessions' OWNER-TODO step numbers, old assets in browser tests; V03: markpdf kept only as the fail-over, its pin; Node from the official image; S06: worktree caches and own app container; 2FA codes in tests; 2FA keys depend on APP_KEY; Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
 
 What has cost time before, one item each: the symptom, then what to do. Add a line when something new bites.
 
@@ -74,6 +74,10 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
 
 ## Tests
 
+- **`Config::getConfigValueOf()` creates the row it reads (Z20).** Called at boot (`AppServiceProvider`) it raced
+  `./dev.sh up`: the scheduler container (R6p) starts the application every minute, and a start between the
+  migrations and the seeding created `ipiresiasName` empty, so `DatabaseSeeder`'s insert failed with a duplicate key
+  (CI's browser job, at random). Code that runs at boot reads with `Config::where('key', …)->value('value')`.
 - **`Storage::put()` onto an existing folder fails silently (R6p).** To make a write fail in a test, a file in the
   place of a folder works only if the folder is not there yet: `Storage::deleteDirectory()` first.
 - **`LegacyExportTest` is not rolled back (A13):** it drops and reloads the tables (DDL commits), so every row it writes
