@@ -139,9 +139,13 @@ final class ProtocolAccess
             && (bool) Config::getConfigValueOf('allowWriterChangeDate');
     }
 
+    /**
+     * Codex review on #272 (R7b): Παραλήπτης alone is not an incoming document: since R7b every new protocol gets the
+     * user's name there by itself, and an outgoing-only one must keep its head fields in the second edit window.
+     */
     public static function hasIncoming(Protocol $p): bool
     {
-        return (bool) ($p->in_num || $p->in_date || $p->in_topos_ekdosis || $p->in_arxi_ekdosis || $p->in_paraliptis || $p->in_perilipsi);
+        return (bool) ($p->in_num || $p->in_date || $p->in_topos_ekdosis || $p->in_arxi_ekdosis || $p->in_perilipsi);
     }
 
     public static function hasOutgoing(Protocol $p): bool

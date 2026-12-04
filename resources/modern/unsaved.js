@@ -11,6 +11,7 @@ function unsavedChanges({ labels = {}, users = {}, enabled = true } = {}) {
         leaving: false,   // a save or a confirmed leave is under way: no question
         redirecting: false,   // R1n: the save answered «go there»: no question whatever else happens meanwhile
         target: null,
+        mode: 'leave',   // R7b: the dialog asks before leaving ('leave') or before sending the receipt ('receipt')
 
         init() {
             // review of R1k: only where the page saves (the dialog's Αποθήκευση); e.g. an assigner who may only assign
@@ -45,7 +46,7 @@ function unsavedChanges({ labels = {}, users = {}, enabled = true } = {}) {
             // R1n: only the save's own answer decides; other requests (a field sent on blur, answered after the save
             // had started) used to wake the question on the way to the saved protocol
             window.Livewire?.hook?.('commit', ({ commit, succeed, fail }) => {
-                if (!(commit?.calls ?? []).some((c) => ['save', 'assignOnly'].includes(c.method))) return;
+                if (!(commit?.calls ?? []).some((c) => ['save', 'assignOnly', 'saveAndSendReceipt'].includes(c.method))) return;
                 fail(() => { this.leaving = false; });
                 succeed(({ effects }) => {
                     if (effects?.redirect) this.redirecting = true;
@@ -127,6 +128,22 @@ function unsavedChanges({ labels = {}, users = {}, enabled = true } = {}) {
             e.preventDefault();
             e.stopPropagation();
             this.target = url.pathname + url.search + url.hash;   // a path: the server accepts only these
+            this.mode = 'leave';
+            bootstrap.Modal.getOrCreateInstance(dialog).show();
+        },
+
+        /**
+         * R7b (owner, 2026-12-04): «Αποστολή» of the receipt by e-mail. The receipt is made from the saved protocol, so
+         * with changes not saved the user is asked to save first; then it is sent with what the form shows. No changes
+         * (or a page that does not save): sent at once, as before.
+         */
+        sendReceipt() {
+            const dialog = document.getElementById('unsaved-dialog');
+            if (!dialog || !this.dirty) {
+                this.$wire.sendReceipt();
+                return;
+            }
+            this.mode = 'receipt';
             bootstrap.Modal.getOrCreateInstance(dialog).show();
         },
 
@@ -134,7 +151,8 @@ function unsavedChanges({ labels = {}, users = {}, enabled = true } = {}) {
         saveAndGo() {
             this.leaving = true;
             bootstrap.Modal.getOrCreateInstance(document.getElementById('unsaved-dialog')).hide();
-            this.$wire.save(this.target);
+            if (this.mode === 'receipt') this.$wire.saveAndSendReceipt();
+            else this.$wire.save(this.target);
         },
         discardAndGo() {
             this.leaving = true;
