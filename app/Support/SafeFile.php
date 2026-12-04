@@ -71,11 +71,49 @@ final class SafeFile
         // «x.js » was not «js» here but is stored and opened as x.js
         $parts = array_map('strtolower', array_map('trim', array_slice(explode('.', rtrim($name, " .\t\u{00A0}")), 1)));   // every extension: "a.pdf.exe"
         // the content too: a program or a web page renamed to .pdf
-        $sniffed = (string) (new \finfo(FILEINFO_MIME_TYPE))->file((string) $file->getRealPath());
+        $sniffed = self::sniff($file);
         if (array_intersect($parts, $blocked) || preg_match('~^(application/x-(dosexec|msdownload|executable|sharedlib|mach-binary|elf|pie-executable|msi|ms-installer|ms-shortcut)|application/vnd\.microsoft\.portable-executable|text/html|image/svg)~', $sniffed)) {
             return "Το «{$name}» δεν επιτρέπεται: είδος αρχείου που μπορεί να εκτελέσει κώδικα.";
         }
         return null;
+    }
+
+    /**
+     * The type the content says, as stored with the attachment (mimeType).
+     *
+     * R1y (owner, 2026-12-04): an e-mail saved by Thunderbird starts with its own «X-Mozilla-Status» lines, which libmagic
+     * does not know as mail headers; it then finds the HTML part's «<!DOCTYPE html>» in the first 4 KB (a short text part
+     * before it) and calls the whole file text/html, so the e-mail was refused as a file that runs code. A .eml whose
+     * content starts with a header block holding From and Date (both required by RFC 5322) is an e-mail. It is never shown
+     * as a page: SafeFile::kind() downloads it, and the preview (Preview::mail) shows it sandboxed, without its scripts.
+     */
+    public static function sniff(UploadedFile $file): string
+    {
+        $path = (string) $file->getRealPath();
+        $sniffed = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($path);
+        if ($sniffed === 'text/html' && strtolower(pathinfo((string) $file->getClientOriginalName(), PATHINFO_EXTENSION)) === 'eml'
+            && self::startsWithMailHeaders($path)) {
+            return 'message/rfc822';
+        }
+        return $sniffed;
+    }
+
+    /** Every line up to the first empty one a header («Name: value») or its continuation, with From and Date among them */
+    private static function startsWithMailHeaders(string $path): bool
+    {
+        $head = (string) @file_get_contents($path, false, null, 0, 65536);
+        if (! preg_match('~\A(.*?)\r?\n\r?\n~s', $head, $m)) {
+            return false;
+        }
+        $names = [];
+        foreach (preg_split('~\r?\n~', $m[1]) as $i => $line) {
+            if (preg_match('~^([A-Za-z0-9][A-Za-z0-9_-]*)[ \t]*:~', $line, $h)) {
+                $names[strtolower($h[1])] = true;
+            } elseif ($i === 0 || ! preg_match('~^[ \t]~', $line)) {
+                return false;
+            }
+        }
+        return isset($names['from'], $names['date']);
     }
 
     private static function displayName(?string $name, ?string $path = null): string

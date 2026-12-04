@@ -709,6 +709,9 @@ final class ProtocolWriter
                     ? FileNames::clean($file->getClientOriginalName(), $file->getClientMimeType())
                     : FileNames::clean((string) ($row['name'] ?? ''), $row['mime'] ?? null);
                 $mime = $file ? $file->getMimeType() : ($row['mime'] ?? null);
+                if ($file && $mime === 'text/html' && \App\Support\SafeFile::sniff($file) === 'message/rfc822') {
+                    $mime = 'message/rfc822';   // R1y: an e-mail saved by Thunderbird, not a page
+                }
                 $storeAs = FileNames::fit($protocol->protocolnum . '-' . $date?->format('Ymd') . '_' . ($row['prefix'] ?? ''), $name, $dir);
                 // review of R1r: two files of one save with the same name (an e-mail's «image001.png» twice, or two dropped
                 // files) are both kept: the second becomes «name (2).ext». A file uploaded in a later save still replaces
