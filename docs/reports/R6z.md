@@ -28,6 +28,8 @@ instant and nothing is copied. It then moves the paths the database holds for th
 - It runs in the update's migration.
 - At each full-backup run, it also covers a backups' disk that was not plugged in during the update.
 - It runs in the emergency restore when the folder given still has the old names (an e-mail sent before the update).
+- It looks in the app's own folder, the chosen one, and any older folder the backup rows still name (a folder chosen
+  before the current one; found by the automated review).
 - It never merges: if both the old and the new folder exist, it leaves both and logs it.
 
 Inside the renamed folders the old names stay: `plires-…`, `vasi.sql.gz`, `etos-<year>.zip`, `imerisio-….zip`. The
@@ -45,12 +47,13 @@ Planned next, from the same message: **P05**, `./ops.sh export-full <name> <fold
 
 ## How it was verified
 
-- New `BackupLayoutTest` (5 tests):
+- New `BackupLayoutTest` (6 tests):
   - a new backup's paths, database file and download name are the new ones;
   - a backup turned into the old layout (folders, name, `vasi.sql.gz`, rows, a year archive) is renamed by the
     migration's step. Its rows move, its database is found, its check passes, it downloads, and the next backup
     reuses its stored files (nothing copied again);
   - a chosen folder with the old layout is renamed at the next backup;
+  - backups in a folder chosen before the current one are renamed too (review);
   - when both folders exist, nothing is merged;
   - the name patterns accept both the new and the old names.
 - `FullRestoreTest`: the emergency restore given an old-layout folder renames first, restores, and moves every row.

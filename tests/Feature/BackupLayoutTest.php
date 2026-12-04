@@ -146,6 +146,31 @@ class BackupLayoutTest extends FeatureTestCase
         }
     }
 
+    /** Review of R6z: backups in a folder chosen before the current one are renamed too (their rows name it) */
+    public function test_backups_in_a_folder_chosen_before_are_renamed_too(): void
+    {
+        $first = sys_get_temp_dir().'/r6z-first-'.bin2hex(random_bytes(3));
+        $this->setting('dailyBackupDir', $first);
+        $this->withFile();
+        try {
+            $b = $this->make();
+            $old = $this->asBeforeTheRename($b, $first);
+            $this->setting('dailyBackupDir', '');   // the app's own folder now; the backups stay on the first disk
+
+            $this->assertTrue(BackupLayout::adoptAllLocked());
+            $this->assertDirectoryDoesNotExist($old);
+            $b->refresh();
+            $this->assertSame($first.'/full-backups', $b->directory);
+            $this->assertNotNull($b->databasePath());
+            $this->assertSame($first.'/full-backups/yearly', YearArchive::sole()->directory);
+            app(FullBackups::class)->requestVerify($b);
+            app(FullBackups::class)->work();
+            $this->assertSame(FullBackup::OK, $b->fresh()->verify_status, (string) $b->fresh()->verify_error);
+        } finally {
+            File::deleteDirectory($first);
+        }
+    }
+
     public function test_when_both_the_old_and_the_new_folder_exist_nothing_is_merged(): void
     {
         $parent = Storage::disk('local')->path('arxeio/backups');

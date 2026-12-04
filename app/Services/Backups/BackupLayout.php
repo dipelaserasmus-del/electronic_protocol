@@ -40,6 +40,18 @@ final class BackupLayout
         if (($chosen = BackupDestination::chosen()) !== null) {
             $parents[] = rtrim($chosen, '/');
         }
+        // review of R6z: a folder chosen before the current one still holds backups the rows name (the setting changes,
+        // the backups stay where they were): every old root a row points to
+        if (Schema::hasTable('full_backups')) {
+            foreach (DB::table('full_backups')->where('directory', 'like', '%/'.self::LEGACY_ROOT)->distinct()->pluck('directory') as $dir) {
+                $parents[] = dirname((string) $dir);
+            }
+        }
+        if (Schema::hasTable('year_archives')) {
+            foreach (DB::table('year_archives')->where('directory', 'like', '%/'.self::LEGACY_ROOT.'/etisia')->distinct()->pluck('directory') as $dir) {
+                $parents[] = dirname((string) $dir, 2);
+            }
+        }
 
         return array_values(array_unique($parents));
     }
