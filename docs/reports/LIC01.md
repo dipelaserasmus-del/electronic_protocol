@@ -92,9 +92,17 @@ The owner's answers to the questions that followed (2026-12-04):
 
   `SecurityHeadersTest` now asserts that the CSP and the page have no PayPal. Before, it asserted the opposite, because
   the button was there. `WelcomePageTest` still checks that the page is open to visitors and names the original
-  developers.
+  developers. `ModernLayoutTest` looks for the page's new heading *Άδεια χρήσης*, because the old one, «Ομάδα
+  δημιουργίας», is gone.
+
+  The full suite on MySQL passes: 1,050 tests.
 - Browser: `e2e/tests/welcome.spec.js`, test «LIC01 Πληροφορίες: the licence, the disclaimer and the history»;
   screenshot [lic01-about.png](img/LIC01/lic01-about.png).
+  - All 8 tests of `welcome.spec.js` pass, and so does `modern-layout.spec.js`.
+  - In the cloud sandbox, `security-headers.spec.js` «no page breaks the page rule» could not run through. Its click on
+    a list row landed on the Από / Προς link of that sandbox's demo data, before the check of the CSP was reached. The
+    change only removes PayPal from the allowed sites, and no page loads anything from it any more. CI runs the spec on
+    fresh data.
 - Manual: text only (three pages); no picture shows the about page.
 
 ## Owner actions
