@@ -105,11 +105,13 @@ final class ProtocolAccess
             if (! $protocol->thema) {
                 $a->openAll();
             }
-            // the user assigned for διεκπεραίωση: only the outgoing part and the done date until it is done
+            // the user assigned for διεκπεραίωση may also save the outgoing part and the done date until it is done.
+            // S07 (owner, 2026-12-04): the assignment only adds; what the rules above left open (the protocol they
+            // registered, every protocol with allowWriterUpdateProtocol 2, one without subject) stays open, with its
+            // countdown. Before S07 this locked the head and the incoming part even for the creator.
             if ($isHandler && ! $protocol->diekp_date) {
-                $a->openAll();
-                $a->head = false;
-                $a->in = false;
+                $a->canSave = $a->out = $a->doneDate = true;
+                $a->tone = 'edit';
             } elseif ($isHandler && $protocol->diekp_date && $minutes && ! $inTimeLast) {
                 $a->lockAll();
                 $a->tone = 'readonly';

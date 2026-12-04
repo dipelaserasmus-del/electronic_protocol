@@ -40,7 +40,9 @@ The administrator decides. The usual rules for writers and assigners are:
   *Γενικά* and *Εισερχόμενο* lock, while *Εξερχόμενο* and the done date stay open.
 - A protocol without *Θέμα* stays open to every writer and assigner.
 - If the protocol is assigned to you for *Διεκπεραίωση*, you can fill in *Εξερχόμενο* and *Διεκπεραιώθηκε την* until
-  it is done. See [Assignments](assignments.md).
+  it is done, even if the rules above would not let you change it. See [Assignments](assignments.md).
+- Being assigned never takes anything away: if you registered the protocol yourself and it is assigned to you (for
+  example by its folder), you change all of it, as any protocol you registered.
 
 Administrators can always change a protocol. Readers never can.
 
