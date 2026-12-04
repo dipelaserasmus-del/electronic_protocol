@@ -22,7 +22,7 @@ return new class extends Migration
             $table->dateTime('requested_at');
             $table->dateTime('started_at')->nullable();
             $table->dateTime('finished_at')->nullable();
-            $table->string('directory', 1024)->nullable();      // the store's root (…/plires)
+            $table->string('directory', 1024)->nullable();      // the store's root (…/full-backups; …/plires before R6z)
             $table->string('app_commit', 40)->nullable();
             $table->string('last_migration', 255)->nullable();
             $table->unsignedInteger('protocols')->default(0);

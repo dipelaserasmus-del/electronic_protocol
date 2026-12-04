@@ -6,7 +6,7 @@
 #   ./ops.sh backup [folder]                 everything: database + files + .env, in <folder>/protocol-backup-<date>
 #                                            (default ~/protocol-backups); checked before it says «done»
 #   ./ops.sh restore <backup folder>         puts a backup back (database and files); what is there now is backed up first
-#   ./ops.sh restore-full [name]             puts an in-app full backup back (plires-…, as on the backups page): checked
+#   ./ops.sh restore-full [name]             puts an in-app full backup back (full-…, as on the backups page): checked
 #                                            first, a safety backup, put back on a failure; without a name: the list
 #   ./ops.sh restore-full --recover <folder> emergency: a restore and its roll-back both failed (the application stayed
 #                                            closed): the backup in <folder> (named by the failure's message) loaded
@@ -29,7 +29,7 @@
 #   OPS_BACKUP_DIR=/mnt/e/protocol-backups ./ops.sh restore ~/protocol-backups/protocol-backup-2026-12-04_210000
 #                                                            restore; the backup of «now» goes to E: too
 #   ./ops.sh restore-full                                    the in-app full backups, newest first
-#   ./ops.sh restore-full plires-2026-12-04_210000           restore one of them
+#   ./ops.sh restore-full full-2026-12-04_210000             restore one of them
 #   ./ops.sh import-old /mnt/c/move/protocol.sql "/mnt/c/xampp/htdocs/protocol/storage/app"
 #                                                            the move: the old version's data into the new one
 #   ./ops.sh export-old /mnt/c/move                          the way back: the data for the old version, on C:
@@ -99,8 +99,9 @@ do_backup() {   # do_backup <parent folder> [name]: prints the backup folder on 
   echo "Database..." >&2
   dump_db "$dir/database.sql.gz" || die "the database copy failed."
   echo "Files (storage/app: attachments, trash, stamp, logo, the daily backups; not the full backups' store)..." >&2
-  # R6q: the in-app full backups (arxeio/backups/plires) are a backup already, and hold every file of every year again
-  local rc=0; tar -czf "$dir/files.tar.gz" --exclude=app/arxeio/backups/plires -C storage app || rc=$?
+  # R6q: the in-app full backups (arxeio/backups/full-backups; plires before R6z) are a backup already, and hold every
+  # file of every year again
+  local rc=0; tar -czf "$dir/files.tar.gz" --exclude=app/arxeio/backups/full-backups --exclude=app/arxeio/backups/plires -C storage app || rc=$?
   [ "$rc" -le 1 ] || die "the files could not be archived (tar exit $rc)."
   [ "$rc" -eq 0 ] || echo "  (a file changed while it was copied: someone was working; the archive is still usable)" >&2
   if [ -f .env ]; then   # readable only by you from the first byte (umask), checked: a backup without it is not a backup

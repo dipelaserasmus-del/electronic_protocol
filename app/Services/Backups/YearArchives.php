@@ -19,18 +19,18 @@ use ZipArchive;
  * reads on its own) and a manifest with every file's SHA-256. For a disk kept apart, and the unit the archive
  * warehouse will import (AR01). Made once; never removed by the tiers.
  *
- *   <full backups' folder>/etisia/etos-<year>.zip
+ *   <full backups' folder>/yearly/year-<year>.zip   (R6z: etisia/etos-<year>.zip before)
  *     manifest.json   format, year, counts, the full backup it came from, every file (path, sha256, size)
- *     vasi.sql.gz     the database
- *     arxeia/<path>   the year's files, under their paths in storage/app
+ *     database.sql.gz the database
+ *     files/<path>    the year's files, under their paths in storage/app
  */
 final class YearArchives
 {
     public const FORMAT = 1;
 
-    public const DIR = 'etisia';
+    public const DIR = 'yearly';
 
-    public const NAME_PATTERN = '/^etos-\d{4}\.zip$/';
+    public const NAME_PATTERN = '/^(year|etos)-\d{4}\.zip$/';
 
     /** Already compressed: stored as they are */
     private const STORED = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'zip', 'gz', '7z', 'rar', 'docx', 'xlsx', 'pptx', 'odt', 'ods', 'odp', 'mp3', 'mp4'];
@@ -76,7 +76,7 @@ final class YearArchives
     public function make(int $year, FullBackup $from): YearArchive
     {
         $dir = rtrim((string) $from->directory, '/').'/'.self::DIR;
-        $name = 'etos-'.$year.'.zip';
+        $name = 'year-'.$year.'.zip';
         $partial = $dir.'/.'.$name.'.partial';
         $archive = new YearArchive(['year' => $year, 'status' => YearArchive::FAILED, 'directory' => $dir,
             'full_backup_id' => $from->id, 'created_at' => CarbonImmutable::now()]);
@@ -95,8 +95,8 @@ final class YearArchives
             if ($zip->open($partial, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
                 throw new RuntimeException("Δεν δημιουργείται το $partial.");
             }
-            $zip->addFile($database, 'vasi.sql.gz');
-            $zip->setCompressionName('vasi.sql.gz', ZipArchive::CM_STORE);
+            $zip->addFile($database, FullBackups::DATABASE);
+            $zip->setCompressionName(FullBackups::DATABASE, ZipArchive::CM_STORE);
             foreach ($files as $f) {
                 $source = $store->path($f['sha256']);
                 // review of R6r: the content itself, not only its size: a damaged copy would be archived for ever
@@ -105,7 +105,7 @@ final class YearArchives
 
                     throw new RuntimeException('Το αρχείο '.$f['path'].' λείπει ή έχει αλλοιωθεί στα αντίγραφα· θα ξαναδοκιμαστεί μετά το επόμενο αντίγραφο.');
                 }
-                $entry = 'arxeia/'.$f['path'];
+                $entry = 'files/'.$f['path'];
                 $zip->addFile($source, $entry);
                 $ext = strtolower(pathinfo($f['path'], PATHINFO_EXTENSION));
                 $zip->setCompressionName($entry, in_array($ext, self::STORED, true) ? ZipArchive::CM_STORE : ZipArchive::CM_DEFLATE);
@@ -115,7 +115,7 @@ final class YearArchives
                 'format' => self::FORMAT, 'kind' => 'year-archive', 'application' => 'Ηλεκτρονικό Πρωτόκολλο', 'year' => $year,
                 'created_at' => CarbonImmutable::now()->toIso8601String(), 'from_backup' => $from->name,
                 'app_commit' => $manifest['app_commit'] ?? AppVersion::commit(), 'last_migration' => $manifest['last_migration'] ?? null,
-                'env_included' => false, 'database' => 'vasi.sql.gz',
+                'env_included' => false, 'database' => FullBackups::DATABASE,
                 'counts' => ['protocols' => $protocols, 'files' => count($files), 'bytes' => array_sum(array_column($files, 'size'))],
                 'files' => array_map(fn ($f) => ['path' => $f['path'], 'sha256' => $f['sha256'], 'size' => (int) $f['size']], $files),
             ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));

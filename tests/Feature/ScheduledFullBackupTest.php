@@ -52,7 +52,7 @@ class ScheduledFullBackupTest extends FeatureTestCase
         $t = CarbonImmutable::parse($at);
 
         return FullBackup::create(['kind' => $kind, 'status' => FullBackup::OK, 'requested_at' => $t, 'started_at' => $t,
-            'finished_at' => $t->addMinutes(5), 'name' => 'plires-'.$t->format('Y-m-d_His'), 'directory' => '/nowhere']);
+            'finished_at' => $t->addMinutes(5), 'name' => 'full-'.$t->format('Y-m-d_His'), 'directory' => '/nowhere']);
     }
 
     public function test_made_at_its_time_once_and_not_before_it_was_turned_on(): void
@@ -147,12 +147,12 @@ class ScheduledFullBackupTest extends FeatureTestCase
 
         $this->minuteAt('2026-12-04 21:00');
         $archive = YearArchive::sole();
-        $this->assertSame([2025, YearArchive::OK, 'etos-2025.zip'], [$archive->year, $archive->status, $archive->file], (string) $archive->error);
+        $this->assertSame([2025, YearArchive::OK, 'year-2025.zip'], [$archive->year, $archive->status, $archive->file], (string) $archive->error);
         $zip = new ZipArchive;
         $this->assertTrue($zip->open($archive->path(), ZipArchive::CHECKCONS));
-        $this->assertSame('of 2025', $zip->getFromName('arxeia/arxeio/Φ.1/9-old.pdf'));
-        $this->assertFalse($zip->getFromName('arxeia/arxeio/Φ.1/1-new.pdf'), 'only its own year');
-        $this->assertStringContainsString('-- Dump completed', gzdecode($zip->getFromName('vasi.sql.gz')));
+        $this->assertSame('of 2025', $zip->getFromName('files/arxeio/Φ.1/9-old.pdf'));
+        $this->assertFalse($zip->getFromName('files/arxeio/Φ.1/1-new.pdf'), 'only its own year');
+        $this->assertStringContainsString('-- Dump completed', gzdecode($zip->getFromName('database.sql.gz')));
         $m = json_decode($zip->getFromName('manifest.json'), true);
         $this->assertSame([2025, 1, false], [$m['year'], $m['counts']['files'], $m['env_included']]);
         $this->assertSame(hash('sha256', 'of 2025'), $m['files'][0]['sha256']);
@@ -222,7 +222,7 @@ class ScheduledFullBackupTest extends FeatureTestCase
         $this->assertSame(YearArchive::FAILED, $archive->status);
         $this->assertStringContainsString('αλλοιωθεί', $archive->error);
         $this->assertFileDoesNotExist($store->path(hash('sha256', 'good bytes')), 'removed, so the next backup copies it again');
-        $this->assertFileDoesNotExist($archive->directory.'/etos-2025.zip');
+        $this->assertFileDoesNotExist($archive->directory.'/year-2025.zip');
 
         [$next] = $this->minuteAt('2026-12-05 21:00');   // copied again from the disk, then archived
         $this->assertSame(YearArchive::OK, YearArchive::where('year', 2025)->where('status', YearArchive::OK)->sole()->status);
@@ -254,11 +254,11 @@ class ScheduledFullBackupTest extends FeatureTestCase
     public function test_the_space_counts_every_folder(): void
     {
         $a = $this->row('2026-12-01 21:00');
-        $a->update(['directory' => '/old/plires', 'store_bytes' => 1000, 'database_bytes' => 10]);
+        $a->update(['directory' => '/old/full-backups', 'store_bytes' => 1000, 'database_bytes' => 10]);
         $b = $this->row('2026-12-02 21:00');
-        $b->update(['directory' => '/old/plires', 'store_bytes' => 1200, 'database_bytes' => 10]);
+        $b->update(['directory' => '/old/full-backups', 'store_bytes' => 1200, 'database_bytes' => 10]);
         $c = $this->row('2026-12-03 21:00');
-        $c->update(['directory' => '/new/plires', 'store_bytes' => 500, 'database_bytes' => 10]);
+        $c->update(['directory' => '/new/full-backups', 'store_bytes' => 500, 'database_bytes' => 10]);
 
         $this->assertSame(1200 + 500 + 30, ScheduledFullBackups::space()['full'], 'the last store size of each folder, every database');
     }

@@ -37,17 +37,43 @@ within a minute ([Backups](../admin/backups.md#full-backups)). It holds the whol
 `storage/app` (attachments, trash, stamp, logo), **not** `.env`. Each file is kept once, by its content, however many
 backups have it, so only the first one copies everything.
 
-It is written in the backups' folder (`OFFSITE_BACKUP_DIR`, below), subfolder `plires`; without one, in
-`storage/app/arxeio/backups/plires`:
+It is written in the backups' folder (`OFFSITE_BACKUP_DIR`, below), subfolder `full-backups`; without one, in
+`storage/app/arxeio/backups/full-backups`:
 
-| Path | What it holds |
+```
+full-backups/
+├── copies/                            one folder per backup
+│   ├── full-2026-12-04_210000/
+│   │   ├── manifest.json              what this backup holds
+│   │   └── database.sql.gz            the whole database (mysqldump, compressed)
+│   ├── full-2026-12-05_210000/
+│   │   ├── manifest.json
+│   │   └── database.sql.gz
+│   └── .full-….partial/               only while a backup is being written
+├── store/                             the shared file store: each file once
+│   ├── 3f/
+│   │   └── 3fa94c…e1                  one file's content, named by its SHA-256 fingerprint (64 characters)
+│   └── …                              256 sub-folders 00–ff
+└── yearly/                            only with «Αρχείο κάθε έτους που κλείνει»
+    └── year-2025.zip                  one self-contained zip per closed year
+```
+
+| What | What it holds |
 |---|---|
-| `plires/antigrafa/plires-<date>_<time>/manifest.json` | the list of every file (path, SHA-256, size), the application's version, the protocol years |
-| `plires/antigrafa/plires-<date>_<time>/vasi.sql.gz` | the whole database |
-| `plires/arxeia/<ab>/<sha256>` | the files themselves, named by their SHA-256, shared by all the backups |
+| `database.sql.gz` | the complete database (protocols, users, folders, settings, history), one per backup: the only part written again in full each time |
+| `store/` | the content of every file of `storage/app` (attachments, trash, stamp, logo; not the backups, the stamped copies or upload leftovers), **not** under its own name: under its fingerprint, once, however many backups have it. So the first backup copies everything and later ones add only what is new or changed |
+| `manifest.json` | the backup's table of contents: the application's version and last database change (a restore refuses a newer backup), the protocol years, counts, and for every file its original path (e.g. `arxeio/Φ12/2026/…pdf`), fingerprint, size, time and year. A restore rebuilds `storage/app` from it |
+| `.….partial`, `store/…/.tmp-…` | a backup or a file being written: renamed only when complete and checked, so nothing half-made looks finished |
+| `yearly/year-<year>.zip` | a closed year on its own, **under the real names**: `database.sql.gz`, `files/<original path>`, `manifest.json`; opens with any zip program |
 
-Do not delete or rename anything in `plires` by hand: a file in `arxeia` may be needed by every backup. Delete backups
-on the page (*Διαγραφή*): it removes only the files no other backup needs. Copying the whole `plires` folder to another
+**Older names.** Backups made before 2026-12-05 had Greek folder names (`plires/antigrafa`, `plires/arxeia`,
+`plires/etisia`). The update renames those folders on the same disk (instant: nothing is copied), or the next full
+backup does if the backups' disk was not plugged in. Inside them the old names stay: a backup called `plires-…` with
+`vasi.sql.gz`, a year archive `etos-<year>.zip`, a daily `imerisio-….zip`. They restore, check and download as before,
+and leave with the usual retention.
+
+Do not delete or rename anything in `full-backups` by hand: a file in `store` may be needed by every backup. Delete backups
+on the page (*Διαγραφή*): it removes only the files no other backup needs. Copying the whole `full-backups` folder to another
 disk copies all the backups.
 
 **Scheduled, with what is kept.** An administrator can turn on *Προγραμματισμένο πλήρες αντίγραφο* (default 21:00):
@@ -55,9 +81,9 @@ the `scheduler` makes one a day and keeps the newest of each of the last 7 days,
 for ever ([Backups](../admin/backups.md#scheduled-full-backups-and-what-is-kept)).
 
 **Year archives.** With *Αρχείο κάθε έτους που κλείνει* on, each closed protocol year gets one self-contained zip,
-`plires/etisia/etos-<year>.zip`: `vasi.sql.gz` (the database), `arxeia/<path>` (that year's files under their paths in
+`full-backups/yearly/year-<year>.zip`: `database.sql.gz` (the database), `files/<path>` (that year's files under their paths in
 `storage/app`) and `manifest.json` (every file's SHA-256). Copy it to a disk kept apart; it is made once and never
-deleted by itself. To read one without the application: unzip it; the files are under `arxeia/arxeio/…`, the database
+deleted by itself. To read one without the application: unzip it; the files are under `files/arxeio/…`, the database
 loads into any MySQL as in [Restore the database by hand](#restore-the-database-by-hand) (into a separate database if
 you only want to look things up).
 
@@ -78,7 +104,7 @@ docker compose exec app php artisan backups:full --list
 
 ```bash
 ./ops.sh restore-full                              # the full backups that can be restored, newest first
-./ops.sh restore-full plires-2026-12-04_210000     # asks «yes», then restores it
+./ops.sh restore-full full-2026-12-04_210000     # asks «yes», then restores it
 ```
 
 It checks every file of the backup first and refuses one made by a newer version of the application; closes the
@@ -88,7 +114,7 @@ backup back and opens the application. If even that fails, the application stays
 half-replaced) and the message gives the command to run, with the safety backup's folder:
 
 ```bash
-./ops.sh restore-full --recover /var/www/html/storage/app/arxeio/backups/plires/antigrafa/plires-2026-12-04_153012
+./ops.sh restore-full --recover /var/www/html/storage/app/arxeio/backups/full-backups/copies/full-2026-12-04_153012
 ```
 
 This emergency restore reads nothing from the database first: it checks the backup in that folder, loads it, puts
@@ -97,15 +123,15 @@ in their folder but are no longer listed on the page.
 
 **When the application does not start at all** (so `artisan` cannot run), restore by hand:
 
-1. The database: `vasi.sql.gz` of the backup, as in [Restore the database by hand](#restore-the-database-by-hand)
+1. The database: `database.sql.gz` of the backup, as in [Restore the database by hand](#restore-the-database-by-hand)
    (use its path in steps 2 and 6).
 2. The files, before step 8 of that section: rebuild them from the manifest into a new folder, then swap it in:
    ```bash
    cd ~/electronic_protocol
-   B=storage/app/arxeio/backups/plires/antigrafa/plires-2026-12-04_201500   # or /mnt/d/protocol-backups/plires/antigrafa/…
+   B=storage/app/arxeio/backups/full-backups/copies/full-2026-12-04_201500   # or /mnt/d/protocol-backups/full-backups/copies/…
    python3 - "$B" <<'EOF'
    import json, os, shutil, sys
-   b = sys.argv[1]; store = os.path.join(os.path.dirname(os.path.dirname(b)), 'arxeia')
+   b = sys.argv[1]; store = os.path.join(os.path.dirname(os.path.dirname(b)), 'store')
    for f in json.load(open(os.path.join(b, 'manifest.json')))['files']:
        dst = os.path.join('storage/app-restored', f['path'])
        os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -138,7 +164,7 @@ If it is not running, the administrators see the yellow message *Δεν έγιν
 the time. `docker compose up -d` starts it.
 
 **A folder off the PC.** By default the daily archives stay in `storage/app/arxeio/backups/daily` and the full backups
-in `storage/app/arxeio/backups/plires`. To write them to another disk, network folder or cloud-sync folder:
+in `storage/app/arxeio/backups/full-backups`. To write them to another disk, network folder or cloud-sync folder:
 
 1. In Ubuntu, find the folder as Ubuntu sees it: `D:\protocol-backups` is `/mnt/d/protocol-backups`; a OneDrive folder
    is `/mnt/c/Users/<user>/OneDrive/protocol-backups`. A network share (NAS) must first be mounted in Ubuntu (or mapped
@@ -163,8 +189,8 @@ separated by commas), then `docker compose restart app scheduler`. A subject wit
 
 **Restore from daily backups.** Each archive is an ordinary `.zip`:
 
-- a lost attachment: open the archive of a day when its protocol changed, `synimmena/<year>/<number>/`;
-- what a protocol said on a day: `protokolla-<day>.csv` in Excel;
+- a lost attachment: open the archive of a day when its protocol changed, `attachments/<year>/<number>/`;
+- what a protocol said on a day: `protocols-<day>.csv` in Excel;
 - the whole system: from a [full backup](#the-full-backup-in-the-application), not from the daily archives.
 
 ## How often
@@ -186,12 +212,12 @@ sudo mount -t drvfs E: /mnt/e
 ```
 
 Then copy the whole `storage/app` folder (files, trash, stamp, the daily backups) as one archive. One archive keeps the
-Greek file names as they are, whatever the disk's format. The full backups' store is left out (copy the `plires` folder
+Greek file names as they are, whatever the disk's format. The full backups' store is left out (copy the `full-backups` folder
 as it is, if you want it there too).
 
 ```bash
 cd ~/electronic_protocol
-tar -czf /mnt/e/protocol-files-$(date +%Y-%m-%d).tar.gz --exclude=app/arxeio/backups/plires -C storage app
+tar -czf /mnt/e/protocol-files-$(date +%Y-%m-%d).tar.gz --exclude=app/arxeio/backups/full-backups -C storage app
 ls -lh /mnt/e/protocol-files-*.tar.gz
 ```
 
@@ -209,7 +235,7 @@ docker compose exec -T db sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --sin
 ## Check a backup file
 
 ```bash
-F=storage/app/arxeio/backups/plires/antigrafa/plires-2026-12-04_201500/vasi.sql.gz   # or /mnt/e/protocol-db-….sql.gz
+F=storage/app/arxeio/backups/full-backups/copies/full-2026-12-04_201500/database.sql.gz   # or /mnt/e/protocol-db-….sql.gz
 gunzip -t "$F" && echo "file OK"
 zcat "$F" | tail -n 1
 ```
@@ -242,9 +268,9 @@ All commands are typed in the Ubuntu window. Replace the file name with yours.
 1. Go to the code folder and choose the backup file:
    ```bash
    cd ~/electronic_protocol
-   ls -d storage/app/arxeio/backups/plires/antigrafa/*/
+   ls -d storage/app/arxeio/backups/full-backups/copies/*/
    ```
-   The database of a full backup is its `vasi.sql.gz`. If the file is on an external disk, copy it into the code folder
+   The database of a full backup is its `database.sql.gz`. If the file is on an external disk, copy it into the code folder
    first, for example `cp /mnt/e/protocol-db-20261129-1030.sql.gz ~/electronic_protocol/`, and use that path below.
 2. Check the file (see above).
 3. **Stop the users.** The pages show «Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη. Εκτελούνται εργασίες συντήρησης.» (error 503) until step 8:
@@ -268,7 +294,7 @@ All commands are typed in the Ubuntu window. Replace the file name with yours.
    ```
 6. **Load the backup:**
    ```bash
-   gunzip -c storage/app/arxeio/backups/plires/antigrafa/plires-2026-12-04_201500/vasi.sql.gz | docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 "$MYSQL_DATABASE"'
+   gunzip -c storage/app/arxeio/backups/full-backups/copies/full-2026-12-04_201500/database.sql.gz | docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 "$MYSQL_DATABASE"'
    ```
    No output means success. An error names the line of the file.
 7. **Bring the tables to the running version** (needed when the backup is older than the last update; harmless

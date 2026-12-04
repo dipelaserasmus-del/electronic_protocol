@@ -73,7 +73,7 @@ class FullBackupTest extends FeatureTestCase
         Storage::put('trash/Φ.1/old.pdf', 'in the trash');
         Storage::put('stamp/emblem.png', 'emblem');
         Storage::put('stamped/1-abc.pdf', 'disposable');
-        Storage::put('arxeio/backups/daily/imerisio-2026-12-03_2000.zip', 'a daily archive');
+        Storage::put('arxeio/backups/daily/daily-2026-12-03_2000.zip', 'a daily archive');
         Storage::put('arxeio/backups/x_back_1.sql.gz', 'an old database copy');
 
         $page = Livewire::actingAs($admin)->test(BackupPage::class)
@@ -114,7 +114,7 @@ class FullBackupTest extends FeatureTestCase
 
         \App\Support\SchedulerHeartbeat::beat();   // R6t: with the scheduler running, the page stops refreshing when nothing waits
         Livewire::actingAs($admin)->test(BackupPage::class)->assertSee('Ολοκληρώθηκε')->assertSee('έτη 2025')->assertDontSeeHtml('wire:poll');
-        $this->actingAs($admin)->get('/downloadFullBackup/'.$b->id)->assertOk()->assertDownload($b->name.'-vasi.sql.gz');
+        $this->actingAs($admin)->get('/downloadFullBackup/'.$b->id)->assertOk()->assertDownload($b->name.'-database.sql.gz');
         $this->actingAs($this->writer())->get('/downloadFullBackup/'.$b->id)->assertRedirect();
         $this->actingAs($admin)->get('/downloadFullBackup/999')->assertNotFound();
     }
@@ -240,7 +240,7 @@ class FullBackupTest extends FeatureTestCase
         try {
             $b = $this->make();
             $this->assertSame(FullBackup::OK, $b->status, (string) $b->error);
-            $this->assertSame($dir.'/plires', $b->directory);
+            $this->assertSame($dir.'/full-backups', $b->directory);
             $this->assertFileExists($b->folder().'/manifest.json');
 
             $this->setting('dailyBackupDir', '/proc/no-such-disk');
@@ -266,12 +266,12 @@ class FullBackupTest extends FeatureTestCase
 
         // the server was switched off while one was being written
         $root = Storage::disk('local')->path(BackupDestination::FULL_DEFAULT_DIR);
-        File::ensureDirectoryExists($root.'/antigrafa/.plires-2026-12-04_090000.partial');
+        File::ensureDirectoryExists($root.'/copies/.full-2026-12-04_090000.partial');
         $cut = FullBackup::create(['kind' => 'manual', 'status' => FullBackup::RUNNING, 'requested_at' => now(), 'started_at' => now(), 'directory' => $root]);
         $this->backups()->work();
         $this->assertSame(FullBackup::FAILED, $cut->fresh()->status);
         $this->assertStringContainsString('Διακόπηκε', $cut->fresh()->error);
-        $this->assertDirectoryDoesNotExist($root.'/antigrafa/.plires-2026-12-04_090000.partial');
+        $this->assertDirectoryDoesNotExist($root.'/copies/.full-2026-12-04_090000.partial');
     }
 
     public function test_a_file_gone_before_it_is_copied_is_left_out(): void
@@ -416,8 +416,8 @@ class FullBackupTest extends FeatureTestCase
 
         // the folder of the backups itself cannot be listed
         rename($first->directory.'/hidden-'.$first->name, $first->folder());
-        File::moveDirectory($first->directory.'/antigrafa', $first->directory.'/antigrafa-moved');
-        file_put_contents($first->directory.'/antigrafa', 'not a folder');
+        File::moveDirectory($first->directory.'/copies', $first->directory.'/copies-moved');
+        file_put_contents($first->directory.'/copies', 'not a folder');
         $this->assertNull($this->backups()->collect($first->directory));
         $this->assertTrue($store->has(hash('sha256', 'precious'), 8));
     }

@@ -618,8 +618,8 @@ Open *Εισερχόμενα*.
   then *Ρυθμίσεις → Αντίγραφα ασφαλείας*: turn on *Ημερήσιο αντίγραφο ασφαλείας*, keep 20:00 (or choose your time),
   *Αποθήκευση*. Try *Φάκελος για τα αντίγραφα* = `D:\Backups`: it is refused with the reason. Then your name →
   *Αντίγραφα ασφαλείας* (the new name of *Backup*): click *Αντίγραφο τώρα*. A green row appears with the day's
-  protocols (new / changed / deleted) and files; *Λήψη* gives a `.zip`: open `protokolla-….csv` in Excel (all the fields)
-  and the folder `synimmena` (the files). The e-mail to the administrators is in Mailpit (http://localhost:8025). If the
+  protocols (new / changed / deleted) and files; *Λήψη* gives a `.zip`: open `protocols-….csv` in Excel (all the fields)
+  and the folder `attachments` (the files). The e-mail to the administrators is in Mailpit (http://localhost:8025). If the
   demo is running at 20:00, a second row appears by itself. On that page, **⚙** → *E-mail για τα αντίγραφα
   ασφαλείας* → *Όχι*: no more of these e-mails to you (the other administrators still get them; back with *Ναι*). Tell me if 20:00 suits you, and where you would keep the
   archives off the PC (an external disk, a NAS, OneDrive / Google Drive). [R6p.md](docs/reports/R6p.md).
@@ -645,7 +645,7 @@ Open *Εισερχόμενα*.
   up to the moment it is made (what you asked about working hours) and a yellow note that `.env` is not included;
   *Νέο αντίγραφο* (the database only) is gone. Click *Πλήρες αντίγραφο τώρα*: a row *Σε αναμονή*, within a minute
   *Σε εξέλιξη*, then *Ολοκληρώθηκε* (the page follows by itself). Click it again a minute later: the second row says
-  *νέα 0*: nothing was copied twice. *Λήψη βάσης* gives the database (`…-vasi.sql.gz`); *Έλεγχος* → *εντάξει*;
+  *νέα 0*: nothing was copied twice. *Λήψη βάσης* gives the database (`…-database.sql.gz`); *Έλεγχος* → *εντάξει*;
   *Διαγραφή* on the older one keeps the newer one whole. The e-mail is in Mailpit (http://localhost:8025). In
   *Ρυθμίσεις → Αντίγραφα ασφαλείας* the option *Μαζί και ολόκληρη η βάση δεδομένων* is gone. [R6q.md](docs/reports/R6q.md).
 

@@ -149,7 +149,7 @@ Ubuntu window:
 
 ```bash
 ./ops.sh restore-full                              # the list, newest first
-./ops.sh restore-full plires-2026-12-04_210000     # asks yes, then restores it
+./ops.sh restore-full full-2026-12-04_210000     # asks yes, then restores it
 ```
 
 What it does, after `yes`, in this order:
@@ -175,7 +175,7 @@ because its data may be half-replaced. The page's message and the administrators
 with the safety backup's folder:
 
 ```bash
-./ops.sh restore-full --recover /var/www/html/storage/app/arxeio/backups/plires/antigrafa/plires-2026-12-04_153012
+./ops.sh restore-full --recover /var/www/html/storage/app/arxeio/backups/full-backups/copies/full-2026-12-04_153012
 ```
 
 Copy it as it is. The path is the one inside the `app` container, so don't change it to a Windows path. This restore
