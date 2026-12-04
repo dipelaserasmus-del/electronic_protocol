@@ -1,6 +1,6 @@
 # Task log and the history of the state
 
-Last update: 2026-12-04 09:01 (R1y; R4t; question 1 closed; A13; R1x step 159 ok; R7a step 164 ok; Z19; R7a HANDOFF next steps; R7a; Z18 docs audit; S06; S05; V03; Z17e; R1x; A12; A11 step 157 ok; R3n step 156 ok; A11; R3n; R4s; R4r; Z17d; Batch 13 summary; Z17c; Z17b; Z17a; M2 milestone; Z16; HD01 step 152 ok; R1w; R3m step 149 ok; R6o step 151 ok; HD01; R6o; R1v; R3m; R6n; R1u; Z15; R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
+Last update: 2026-12-04 09:50 (R4t step 166 ok; R1y; R4t; question 1 closed; A13; R1x step 159 ok; R7a step 164 ok; Z19; R7a HANDOFF next steps; R7a; Z18 docs audit; S06; S05; V03; Z17e; R1x; A12; A11 step 157 ok; R3n step 156 ok; A11; R3n; R4s; R4r; Z17d; Batch 13 summary; Z17c; Z17b; Z17a; M2 milestone; Z16; HD01 step 152 ok; R1w; R3m step 149 ok; R6o step 151 ok; HD01; R6o; R1v; R3m; R6n; R1u; Z15; R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
 
 What was done, newest first: the task log (one row per merged PR), then the notes on the state written after each task
 and batch, as they were at the time. For the current state read [HANDOFF.md](HANDOFF.md); for the «why» of a task
