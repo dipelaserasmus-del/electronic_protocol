@@ -11,8 +11,12 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /** Idempotent, as every migration that is not a create_*_table one (migrate:adopt-legacy runs them again) */
     public function up(): void
     {
+        if (Schema::hasColumn('full_backups', 'covered_at')) {
+            return;
+        }
         Schema::table('full_backups', function (Blueprint $table) {
             $table->dateTime('covered_at')->nullable()->after('requested_at');
         });
@@ -20,6 +24,9 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (! Schema::hasColumn('full_backups', 'covered_at')) {
+            return;
+        }
         Schema::table('full_backups', function (Blueprint $table) {
             $table->dropColumn('covered_at');
         });
