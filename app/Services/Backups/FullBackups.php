@@ -308,8 +308,9 @@ final class FullBackups
             foreach ($manifest['files'] as $i => $f) {
                 $ok = $checked[$f['sha256']] ??= $store->intact($f['sha256'], (int) $f['size']);
                 if (! $ok) {
-                    // review of R6q: removed, so no later backup reuses it; the next one copies the file from the disk again
-                    $store->discard($f['sha256']);
+                    // review of R6q: a copy that is itself damaged is removed, so no later backup reuses it (the next one
+                    // copies the file from the disk again); a manifest wrong about a good copy only fails this check
+                    $store->discardIfDamaged($f['sha256']);
                     if (++$bad <= 5) {
                         $problems[] = 'Λείπει ή έχει αλλοιωθεί: '.$f['path'];
                     }

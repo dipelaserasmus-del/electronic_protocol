@@ -108,10 +108,19 @@ final class FileStore
         return ['sha256' => $hash, 'size' => $size, 'new' => $new];
     }
 
-    /** Review of R6q: a stored copy found damaged is removed, so the next backup copies the file again from the disk */
-    public function discard(string $hash): void
+    /**
+     * Review of R6q: a stored copy whose own content no longer has its hash is removed, so the next backup copies the file
+     * again from the disk. Only then: a manifest that is wrong about it (its size) must not remove a good copy other
+     * backups share. True when it was removed.
+     */
+    public function discardIfDamaged(string $hash): bool
     {
-        @unlink($this->path($hash));
+        $path = $this->path($hash);
+        if (! is_file($path) || hash_file('sha256', $path) === $hash) {
+            return false;
+        }
+
+        return @unlink($path);
     }
 
     /** Reads the stored file again: true when its content still has its hash */

@@ -109,6 +109,10 @@ migrations and the seeder, whose plain insert then failed. The same could stop a
    entry by entry, and a check that cannot finish is recorded as failed and told
    (`…damaged_manifest_fails_the_check_and_the_next_ones_run`).
 
+6. *A wrong size in one manifest made the check delete a good copy shared by other backups* (third review, real): only
+   a stored copy whose own content no longer matches its fingerprint is removed
+   (`…wrong_size_in_a_manifest_does_not_remove_a_shared_copy`).
+
 ## Owner actions
 
 - Try step 171 in [OWNER-TODO](../../OWNER-TODO.md).

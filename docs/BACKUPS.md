@@ -103,8 +103,9 @@ a restore; AR01 moves years out from it.
 (and the database file is a bare name): a damaged one is «unreadable» (review of R6q).
 
 **Checked.** *Έλεγχος* (`requestVerify()`, made by `work()`): the database file and every stored file hashed again and
-compared with the manifest; the first five problems in `verify_error`; e-mail and banner on damage. A damaged stored
-copy is removed (`FileStore::discard()`), so the next backup copies the file from the disk again instead of reusing it.
+compared with the manifest; the first five problems in `verify_error`; e-mail and banner on damage. A stored copy
+whose own content no longer has its hash is removed (`FileStore::discardIfDamaged()`), so the next backup copies the file
+from the disk again instead of reusing it; a manifest that is wrong about a good copy (its size) only fails its own check.
 A check that throws is recorded as failed and told; the checks after it still run.
 
 **Deleted.** `FullBackups::delete()` (under the lock: never while a backup that may need the same files is written):

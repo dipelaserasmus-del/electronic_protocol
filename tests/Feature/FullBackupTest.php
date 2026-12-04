@@ -379,6 +379,26 @@ class FullBackupTest extends FeatureTestCase
         $this->assertSame(FullBackup::OK, $good->fresh()->verify_status, 'the next check ran');
     }
 
+    /** review of R6q: a manifest wrong about a good stored copy fails its own check, never removes the shared copy */
+    public function test_a_wrong_size_in_a_manifest_does_not_remove_a_shared_copy(): void
+    {
+        $p = Protocol::factory()->create();
+        $this->attach($p, 'arxeio/Φ.1/1-a.pdf', 'shared content');
+        $damaged = $this->make();
+        $intact = $this->make();
+        $m = json_decode(file_get_contents($damaged->folder().'/manifest.json'), true);
+        $m['files'][0]['size'] = 999;
+        file_put_contents($damaged->folder().'/manifest.json', json_encode($m, JSON_UNESCAPED_UNICODE));
+
+        $this->backups()->requestVerify($damaged->fresh());
+        $this->backups()->work();
+        $this->assertSame(FullBackup::FAILED, $damaged->fresh()->verify_status);
+        $this->assertTrue((new FileStore($intact->directory))->intact(hash('sha256', 'shared content'), 14), 'the good copy stays');
+        $this->backups()->requestVerify($intact->fresh());
+        $this->backups()->work();
+        $this->assertSame(FullBackup::OK, $intact->fresh()->verify_status);
+    }
+
     public function test_the_command_and_the_schedule(): void
     {
         Protocol::factory()->create();
