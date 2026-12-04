@@ -696,7 +696,7 @@ Open *Εισερχόμενα*.
   copy). *Αντίγραφα ασφαλείας*: make a full backup (*Πλήρες αντίγραφο τώρα*), then register a test protocol. On the
   backup's row click *Επαναφορά*: a red box says what will happen. Type a wrong password: refused. Type yours and the
   date shown, *Επαναφορά*: *Επαναφορές* says *Σε αναμονή* (you can still *Ακύρωση*), and a yellow message on every page.
-  Within a minute the application closes («Be right back») for some seconds and opens again; sign in again: the test
+  Within a minute the application closes («Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη…») for some seconds and opens again; sign in again: the test
   protocol is gone, the row says *Ολοκληρώθηκε*, a green message and an e-mail (Mailpit) say the same, and a backup
   *πριν από επαναφορά* holds the state before (restore it the same way to get the test protocol back). From Ubuntu:
   `./ops.sh restore-full` lists the backups. [R6s.md](docs/reports/R6s.md).

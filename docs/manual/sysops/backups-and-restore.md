@@ -224,7 +224,7 @@ cd ~/electronic_protocol
 ./ops.sh restore ~/protocol-backups/protocol-backup-2026-11-29_103000
 ```
 
-It asks you to type `yes`, then: closes the application («Be right back»), makes a backup of the present state
+It asks you to type `yes`, then: closes the application («Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη…»), makes a backup of the present state
 (`~/protocol-backups/before-restore-<date>`), loads the backup's database, brings its tables to the running version
 (`migrate`), puts the backup's files in place (the present ones are moved to `storage/app-before-restore-<date>`, not
 deleted) and opens the application again. **Everything registered after the backup is lost**, except in that
@@ -247,7 +247,7 @@ All commands are typed in the Ubuntu window. Replace the file name with yours.
    The database of a full backup is its `vasi.sql.gz`. If the file is on an external disk, copy it into the code folder
    first, for example `cp /mnt/e/protocol-db-20261129-1030.sql.gz ~/electronic_protocol/`, and use that path below.
 2. Check the file (see above).
-3. **Stop the users.** The pages show «Be right back.» (error 503) until step 8:
+3. **Stop the users.** The pages show «Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη. Εκτελούνται εργασίες συντήρησης.» (error 503) until step 8:
    ```bash
    docker compose exec app php artisan down
    ```

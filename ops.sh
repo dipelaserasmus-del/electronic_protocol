@@ -254,7 +254,7 @@ case "${1:-help}" in
     parent=$(abs "${2:-local-data}")
     out="$parent/for-old-version-$STAMP"
     running || die "the application is not running: docker compose up -d"
-    confirm "NEW → OLD: the new version is CLOSED now (nobody can register; the page says «Be right back»), backed up, and its data written for the old version into $out."
+    confirm "NEW → OLD: the new version is CLOSED now (nobody can register; the pages say the application is not available), backed up, and its data written for the old version into $out."
     artisan down
     say "1/4 Backup of the new version"
     before=$(do_backup "$BACKUPS" "before-export-old-$STAMP" | tail -n 1); echo "  $before"

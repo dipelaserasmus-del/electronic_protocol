@@ -373,6 +373,9 @@ tasks = [
   { id = "R6w", title = "The backups page: «Έντυπα ημερήσια αντίγραφα» with a note that they are for reference and printing only, not a restore point; the full backups' three notes side by side", phase = "R", batch = 14, size = "S", deps = ["R6p", "R6q"], status = "done", pr = 277 },
   # owner, 2026-12-04: «the full backups on the demo version does not seem to start. can you check it?»
   { id = "R6x", title = "The scheduler container releases the overlap locks of jobs a restart killed (schedule:clear-cache before schedule:work): a full backup no longer stays «Σε αναμονή» for up to 12 hours", phase = "R", batch = 14, size = "S", deps = ["R6q"], status = "done", pr = 276 },
+  # owner, 2026-12-04: «instead of a plain "Be right back" message while the users wait for a restore job … please display:
+  # Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη. Εκτελούνται εργασίες συντήρησης.»
+  { id = "R6y", title = "The page shown while the application is closed (restore, ops.sh, updates) in Greek, in the application's error layout: «Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη. Εκτελούνται εργασίες συντήρησης.»", phase = "R", batch = 14, size = "S", deps = ["R6s"], status = "done" },
   { id = "R6s", title = "Restore a full backup from the app: checked first, a safety backup, done by the scheduler with the app closed, put back on failure; a newer version's backup refused; ops.sh restores and checks the same format", phase = "R", batch = 14, size = "L", deps = ["R6q"], status = "done", pr = 274 },
   # owner, 2026-12-04: «I've started a manual full backup but it stayed in this status for an hour without any further
   # information … we also need a way to cancel an ongoing backup as well as an automatic refresh»
