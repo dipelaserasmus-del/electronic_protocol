@@ -238,7 +238,7 @@
                         <td class="text-end text-nowrap">
                             @if ($b->status === \App\Models\FullBackup::OK && ! $b->busy())
                                 @if ($b->databasePath())
-                                    <a class="btn btn-sm btn-outline-primary rounded-pill" href="{{ url('/downloadFullBackup/'.$b->id) }}" title="Μόνο η βάση δεδομένων (vasi.sql.gz)">Λήψη βάσης</a>
+                                    <a class="btn btn-sm btn-outline-primary rounded-pill" href="{{ url('/downloadFullBackup/'.$b->id) }}" title="Μόνο η βάση δεδομένων (database.sql.gz)">Λήψη βάσης</a>
                                 @endif
                                 <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" wire:click="verifyFull({{ $b->id }})"
                                         title="Ξαναδιαβάζει κάθε αρχείο και το συγκρίνει με το αποτύπωμά του">Έλεγχος</button>

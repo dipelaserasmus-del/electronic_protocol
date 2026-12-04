@@ -9,17 +9,17 @@ use Illuminate\Support\Facades\Storage;
  * R6p: where the daily backups are written. The administrator's folder (setting dailyBackupDir: a NAS or Windows
  * share, a USB disk, a cloud-sync folder, as the server sees it; in Docker a folder mounted into the containers,
  * OFFSITE_BACKUP_DIR → /mnt/offsite), else the app's own folder storage/app/arxeio/backups/daily.
- * R6q: the full backups in its subfolder «plires» (fullRoot()).
+ * R6q: the full backups in its subfolder «full-backups» (fullRoot(); R6z: English names, «plires» before).
  */
 final class BackupDestination
 {
     /** On the local disk, next to the database copies (a protocol folder can never be «backups»: Z17b) */
     public const DEFAULT_DIR = 'arxeio/backups/daily';
 
-    /** R6q: the full backups' folder inside the chosen one (or inside the app's own: arxeio/backups/plires) */
-    public const FULL_SUBDIR = 'plires';
+    /** R6q: the full backups' folder inside the chosen one (or inside the app's own: arxeio/backups/full-backups) */
+    public const FULL_SUBDIR = 'full-backups';
 
-    public const FULL_DEFAULT_DIR = 'arxeio/backups/plires';
+    public const FULL_DEFAULT_DIR = 'arxeio/backups/full-backups';
 
     public static function defaultPath(): string
     {
@@ -27,7 +27,7 @@ final class BackupDestination
     }
 
     /**
-     * R6q: where the full backups go: <chosen folder>/plires, else storage/app/arxeio/backups/plires. No fall-back to
+     * R6q: where the full backups go: <chosen folder>/full-backups, else storage/app/arxeio/backups/full-backups. No fall-back to
      * the app's folder, unlike the daily one: it would copy every file of every year a second time on the same disk.
      */
     public static function fullRoot(): string

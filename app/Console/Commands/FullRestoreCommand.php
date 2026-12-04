@@ -16,8 +16,8 @@ use Illuminate\Console\Command;
  */
 class FullRestoreCommand extends Command
 {
-    protected $signature = 'backups:restore {backup? : το όνομα του πλήρους αντιγράφου (plires-…)} {--list : τα πλήρη αντίγραφα}'
-        .' {--recover= : έκτακτη ανάγκη: ο φάκελος ενός αντιγράφου (.../antigrafa/plires-…), χωρίς να διαβαστεί η βάση}';
+    protected $signature = 'backups:restore {backup? : το όνομα του πλήρους αντιγράφου (full-…)} {--list : τα πλήρη αντίγραφα}'
+        .' {--recover= : έκτακτη ανάγκη: ο φάκελος ενός αντιγράφου (.../full-backups/copies/full-…), χωρίς να διαβαστεί η βάση}';
 
     protected $description = 'Επαναφορά ενός πλήρους αντιγράφου ασφαλείας (βάση και αρχεία)';
 

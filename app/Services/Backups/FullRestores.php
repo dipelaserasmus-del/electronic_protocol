@@ -310,17 +310,26 @@ final class FullRestores
     public function recover(string $folder): array
     {
         $folder = rtrim($folder, '/');
+        // R6z: a folder named in the old layout (…/plires/antigrafa/<name>): renamed first, then read under its new path
+        if (basename(dirname($folder)) === 'antigrafa' && basename(dirname($folder, 2)) === BackupLayout::LEGACY_ROOT) {
+            $parent = dirname($folder, 3);
+            BackupLayout::adopt($parent);
+            $folder = $parent.'/'.BackupDestination::FULL_SUBDIR.'/'.FullBackups::DIR.'/'.basename($folder);
+        }
         $manifest = FullBackups::readManifest($folder);
         if ($manifest === null) {
             throw new RuntimeException('Ο φάκελος '.$folder.' δεν έχει πλήρες αντίγραφο (manifest.json).');
         }
-        // <directory>/antigrafa/<name>: the store is <directory>/arxeia
+        // <directory>/copies/<name>: the store is <directory>/store
         $directory = dirname($folder, 2);
         self::verifyContents($folder, $directory, $manifest);
         $done = $this->locked(function () use ($folder, $directory, $manifest) {
             Artisan::call('down', ['--retry' => 60, '--refresh' => 30]);
             $this->database->load($folder.'/'.$manifest['database']['file']);
             Artisan::call('migrate', ['--force' => true]);
+            // R6z: a database dumped before the English names holds the old folders' paths (the migration cannot take
+            // the lock this restore holds)
+            BackupLayout::adopt(dirname($directory));
             $now = CarbonImmutable::now();
             // the backup's own records: a restore that was running when it was made ended; this backup itself done
             DB::table('full_restores')->whereIn('status', [FullRestore::QUEUED, FullRestore::RUNNING])->update(['status' => FullRestore::FAILED,

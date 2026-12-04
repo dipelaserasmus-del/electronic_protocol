@@ -14,14 +14,15 @@ use RuntimeException;
 use ZipArchive;
 
 /**
- * R6p: one daily archive (zip): «protokolla-<day>.csv» with every field of the protocols registered, changed or deleted
- * in the period (from, to], their attachments under «synimmena/<year>/<number>/». Written as a hidden «.partial» file
+ * R6p: one daily archive (zip): «protocols-<day>.csv» with every field of the protocols registered, changed or deleted
+ * in the period (from, to], their attachments under «attachments/<year>/<number>/». Written as a hidden «.partial» file
  * and renamed when complete and checked, so a half-written archive never looks like a backup.
  * R6q: the whole database is no longer added on request: the full backup (FullBackups) holds it.
  */
 final class DailyArchive
 {
-    public const NAME_PATTERN = '/^imerisio-\d{4}-\d{2}-\d{2}_\d{4}(-\d+)?\.zip$/';
+    /** daily-…zip; R6z: imerisio-… before the English names */
+    public const NAME_PATTERN = '/^(daily|imerisio)-\d{4}-\d{2}-\d{2}_\d{4}(-\d+)?\.zip$/';
 
     /** Already compressed: stored as they are (zipping them again costs time and gains nothing) */
     private const STORED = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'zip', 'gz', '7z', 'rar', 'docx', 'xlsx', 'pptx', 'odt', 'ods', 'odp', 'mp3', 'mp4'];
@@ -171,7 +172,7 @@ final class DailyArchive
                 fputcsv($out, array_map(AuditHistory::csvText(...), array_values($row)), ';', '"', '');
             }
             fclose($out);
-            $zip->addFile($csv, 'protokolla-'.$day->format('Y-m-d').'.csv');
+            $zip->addFile($csv, 'protocols-'.$day->format('Y-m-d').'.csv');
             $entries++;
 
             if (! $zip->close()) {
@@ -197,7 +198,7 @@ final class DailyArchive
     }
 
     /**
-     * Copies the files of one protocol into synimmena/<year>/<number>/, counting them; a row whose file is gone is
+     * Copies the files of one protocol into attachments/<year>/<number>/, counting them; a row whose file is gone is
      * counted as missing. Returns the CSV's list (paths in the zip, missing ones by name).
      *
      * @param  iterable<Attachment>  $attachments
@@ -217,7 +218,7 @@ final class DailyArchive
             if ($stored === null) {
                 continue;   // an ΑΔΑ without a file
             }
-            $inZip = $this->unique('synimmena/'.$etos.'/'.$num.'/'.basename($stored));
+            $inZip = $this->unique('attachments/'.$etos.'/'.$num.'/'.basename($stored));
             $full = Storage::path($stored);
             if (! $zip->addFile($full, $inZip)) {
                 throw new RuntimeException('Δεν προστέθηκε το συνημμένο '.$a->name.' του πρωτοκόλλου '.$num.'/'.$etos.'.');

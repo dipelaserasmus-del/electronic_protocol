@@ -107,7 +107,7 @@ With *Αρχείο κάθε έτους που κλείνει* on, a last row sho
 ### Year archives
 
 With *Αρχείο κάθε έτους που κλείνει* on, once a protocol year is closed (the year in use has moved to the next one),
-the application makes **one archive of that year**, `etos-<year>.zip`, after the next scheduled full backup. It holds that
+the application makes **one archive of that year**, `year-<year>.zip`, after the next scheduled full backup. It holds that
 year's files and the whole database, and opens on any computer without the application. Keep it on a disk stored
 apart; it is never deleted by itself. The table *Αρχεία ετών* shows each with its size: *Λήψη* downloads it (practical
 for small years; copy large ones from the backups' folder), *Διαγραφή* deletes it (it is not made again: keep a copy
@@ -139,14 +139,14 @@ not check it. Backups kept in the application's own folder use the server's disk
 
 ### What a daily backup contains
 
-Each daily backup is one `.zip` file, for example `imerisio-2026-12-03_2000.zip` (the day and the time it covers up
+Each daily backup is one `.zip` file, for example `daily-2026-12-03_2000.zip` (the day and the time it covers up
 to). Inside it:
 
-- `protokolla-<day>.csv`: one row for every protocol that was **registered, changed or deleted** since the previous
+- `protocols-<day>.csv`: one row for every protocol that was **registered, changed or deleted** since the previous
   daily backup, with **all its fields** (number, date, folder, subject, the incoming and outgoing fields, the
   assignments, the remarks, who registered it, the ΑΔΑ) and the list of its files. Excel opens it directly. The column
   *Κατάσταση* says *Νέο*, *Αλλαγή* or *Διαγράφηκε*.
-- `synimmena/<year>/<number>/`: the attached files of those protocols, all of them, not only the new ones (also of a
+- `attachments/<year>/<number>/`: the attached files of those protocols, all of them, not only the new ones (also of a
   protocol deleted that day: its files are taken from the trash).
 
 The database itself is in the [full backups](#full-backups), not in the daily ones. So a daily backup is **for
@@ -214,7 +214,7 @@ These apply to the full backups too.
 
 With *Φάκελος για τα αντίγραφα* empty, the backups (daily and full) stay on the server, in the folders shown on the
 page. That protects against mistakes, but **not** against a broken disk or a stolen server. The full backups go in the
-subfolder `plires` of the folder you choose.
+subfolder `full-backups` of the folder you choose.
 
 To keep them somewhere else, ask the system operator to connect a folder of another disk: a USB disk, a network folder
 (NAS), or a folder that synchronises with the cloud (OneDrive, Google Drive, Dropbox). The system operator tells you

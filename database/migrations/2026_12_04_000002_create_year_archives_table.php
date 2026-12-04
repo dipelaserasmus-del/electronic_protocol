@@ -17,7 +17,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedSmallInteger('year')->index();
             $table->string('status', 16);                       // ok | failed
-            $table->string('file', 64)->nullable();             // etos-<year>.zip
+            $table->string('file', 64)->nullable();             // year-<year>.zip (etos-<year>.zip before R6z)
             $table->string('directory', 1024)->nullable();
             $table->unsignedInteger('protocols')->default(0);
             $table->unsignedInteger('files')->default(0);

@@ -5,7 +5,7 @@ namespace App\Services\Backups;
 use RuntimeException;
 
 /**
- * R6q: the full backups' shared file store, <root>/arxeia/<first two hex>/<sha256>: every file once, by its content.
+ * R6q: the full backups' shared file store, <root>/store/<first two hex>/<sha256>: every file once, by its content.
  * A backup lists the files it needs (its manifest); a file copied for one backup serves every later backup that has it
  * unchanged, so a new backup costs its database and the files that are new since the last one, not all the years again.
  * Files are written under a temporary name and renamed when complete and their hash is known, so the store never holds
@@ -13,7 +13,7 @@ use RuntimeException;
  */
 final class FileStore
 {
-    public const DIR = 'arxeia';
+    public const DIR = 'store';
 
     private const HASH = '/^[0-9a-f]{64}$/';
 

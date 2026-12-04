@@ -10,9 +10,10 @@ mkdir -p "$WORK/repo/storage/app/arxeio/Φ.1" "$WORK/repo/storage/app/trash" "$W
 cp "$ROOT/ops.sh" "$WORK/repo/"
 echo "a pdf" > "$WORK/repo/storage/app/arxeio/Φ.1/new.pdf"
 # R6q: the in-app backups: a daily archive, and the full backups' store (left out of ops.sh's archive)
-mkdir -p "$WORK/repo/storage/app/arxeio/backups/daily" "$WORK/repo/storage/app/arxeio/backups/plires/arxeia/ab"
-echo "zip" > "$WORK/repo/storage/app/arxeio/backups/daily/imerisio-2026-12-04_2000.zip"
-echo "stored" > "$WORK/repo/storage/app/arxeio/backups/plires/arxeia/ab/abcd"
+mkdir -p "$WORK/repo/storage/app/arxeio/backups/daily" "$WORK/repo/storage/app/arxeio/backups/full-backups/store/ab"
+echo "zip" > "$WORK/repo/storage/app/arxeio/backups/daily/daily-2026-12-04_2000.zip"
+echo "stored" > "$WORK/repo/storage/app/arxeio/backups/full-backups/store/ab/abcd"
+mkdir -p "$WORK/repo/storage/app/arxeio/backups/plires"; echo "old layout" > "$WORK/repo/storage/app/arxeio/backups/plires/x"   # R6z: before the rename
 echo "an old pdf" > "$WORK/old/storage/app/arxeio/Φ.1/old.pdf"
 echo "DB_PASSWORD=secret" > "$WORK/repo/.env"
 echo "-- old dump" > "$WORK/old/protocol.sql"
@@ -43,7 +44,7 @@ before() { a=$(last "$1"); b=$(first "$2"); [ -n "$a" ] && [ -n "$b" ] && [ "$a"
 # help
 if ops help | grep -q "import-old"; then ok "help lists the commands"; else fail "help"; fi
 # P04: --help with examples; a mistyped command fails (it used to print the help and «succeed»)
-if ops --help | grep -q "Examples:" && ops -h | grep -q "restore-full plires-"; then ok "--help / -h: the commands and examples"; else fail "--help"; fi
+if ops --help | grep -q "Examples:" && ops -h | grep -q "restore-full full-"; then ok "--help / -h: the commands and examples"; else fail "--help"; fi
 if ! ops bakup >/dev/null 2>&1 && ops bakup 2>&1 | grep -q "unknown command «bakup»"; then ok "a mistyped command fails and says so"; else fail "mistyped command"; fi
 
 # status (P03): on WSL, where Ubuntu's disk is and every Windows drive's real free space
@@ -67,7 +68,7 @@ rm -f "$WORK/bin/powershell.exe"
 if out=$(ops backup 2>&1) && dir=$(ls -d "$WORK"/backups/protocol-backup-* 2>/dev/null | head -1) && [ -n "$dir" ] \
    && gunzip -c "$dir/database.sql.gz" | grep -q "Dump completed" && tar -tzf "$dir/files.tar.gz" | grep -q "app/arxeio/Φ.1/new.pdf" \
    && grep -q secret "$dir/env.txt" && [ -f "$dir/README.txt" ]; then ok "backup: database, files, .env"; else echo "$out"; fail "backup"; fi
-if tar -tzf "$dir/files.tar.gz" | grep -q "arxeio/backups/daily/imerisio" && ! tar -tzf "$dir/files.tar.gz" | grep -q "arxeio/backups/plires"; then
+if tar -tzf "$dir/files.tar.gz" | grep -q "arxeio/backups/daily/daily-" && ! tar -tzf "$dir/files.tar.gz" | grep -q "arxeio/backups/full-backups" && ! tar -tzf "$dir/files.tar.gz" | grep -q "arxeio/backups/plires"; then
   ok "backup: the daily archives in, the full backups' store out (R6q)"; else fail "backup and the in-app backups"; fi
 if [ "$(stat -c %a "$dir/env.txt" 2>/dev/null || stat -f %Lp "$dir/env.txt")" = 600 ]; then ok "backup: env.txt private (600)"; else fail "backup env.txt mode"; fi
 rm -rf "$WORK/backups"/*
@@ -99,7 +100,7 @@ if echo yes | ops restore "$bk" >/dev/null 2>&1 && before "artisan down" "mysqld
    && before "DROP DATABASE" "artisan migrate --force" && before "artisan migrate --force" "artisan up" \
    && [ -d "$WORK"/repo/storage/app-before-restore-* ] && [ -f "$WORK/repo/storage/app/arxeio/Φ.1/new.pdf" ]; then
   ok "restore: down, backup first, database, migrate, files (old ones kept aside), up"; else fail "restore order"; fi
-if [ -f "$WORK/repo/storage/app/arxeio/backups/plires/arxeia/ab/abcd" ] && [ -f "$WORK/repo/storage/app/arxeio/backups/daily/imerisio-2026-12-04_2000.zip" ]; then
+if [ -f "$WORK/repo/storage/app/arxeio/backups/full-backups/store/ab/abcd" ] && [ -f "$WORK/repo/storage/app/arxeio/backups/daily/daily-2026-12-04_2000.zip" ]; then
   ok "restore: the in-app backups stay where they are (R6q)"; else fail "restore lost the in-app backups"; fi
 rm -rf "$WORK"/repo/storage/app-before-restore-*
 
@@ -108,15 +109,15 @@ rm -rf "$WORK"/repo/storage/app-before-restore-*
 if ops restore-full >/dev/null 2>&1 && grep -q -- "-u www-data app php artisan backups:restore --list" "$LOG"; then
   ok "restore-full: without a name, the list"; else fail "restore-full list"; fi
 : > "$LOG"
-if ! echo no | ops restore-full plires-2026-12-04_210000 >/dev/null 2>&1 && ! grep -q "backups:restore plires" "$LOG"; then
+if ! echo no | ops restore-full full-2026-12-04_210000 >/dev/null 2>&1 && ! grep -q "backups:restore full" "$LOG"; then
   ok "restore-full: nothing without yes"; else fail "restore-full without yes"; fi
 : > "$LOG"
-if echo yes | ops restore-full plires-2026-12-04_210000 >/dev/null 2>&1 \
-   && grep -q -- "-u www-data app php artisan backups:restore plires-2026-12-04_210000" "$LOG"; then
+if echo yes | ops restore-full full-2026-12-04_210000 >/dev/null 2>&1 \
+   && grep -q -- "-u www-data app php artisan backups:restore full-2026-12-04_210000" "$LOG"; then
   ok "restore-full: the named backup restored as www-data"; else fail "restore-full"; fi
 : > "$LOG"
-if echo yes | ops restore-full --recover /var/www/html/storage/app/arxeio/backups/plires/antigrafa/plires-2026-12-04_210000 >/dev/null 2>&1 \
-  && grep -q -- "-u www-data app php artisan backups:restore --recover=/var/www/html/storage/app/arxeio/backups/plires/antigrafa/plires-2026-12-04_210000" "$LOG"; then
+if echo yes | ops restore-full --recover /var/www/html/storage/app/arxeio/backups/full-backups/copies/full-2026-12-04_210000 >/dev/null 2>&1 \
+  && grep -q -- "-u www-data app php artisan backups:restore --recover=/var/www/html/storage/app/arxeio/backups/full-backups/copies/full-2026-12-04_210000" "$LOG"; then
   ok "restore-full --recover: the folder, as www-data"; else fail "restore-full --recover"; fi
 
 # import-old: arguments checked before anything runs

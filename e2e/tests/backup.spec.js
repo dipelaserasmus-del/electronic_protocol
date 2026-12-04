@@ -47,7 +47,7 @@ test('full backup: asked for on the page, made by the scheduler, downloaded, che
   await evidence(page, 'r6q-backups-page', { fullPage: true });
 
   const [download] = await Promise.all([page.waitForEvent('download'), row.getByRole('link', { name: 'Λήψη βάσης' }).click()]);
-  expect(download.suggestedFilename()).toMatch(/^plires-\d{4}-\d{2}-\d{2}_\d{6}(-\d+)?-vasi\.sql\.gz$/);
+  expect(download.suggestedFilename()).toMatch(/^full-\d{4}-\d{2}-\d{2}_\d{6}(-\d+)?-database\.sql\.gz$/);
   const sql = zlib.gunzipSync(fs.readFileSync(await download.path())).toString('utf8');
   expect(sql).toContain('CREATE TABLE `protocols`');
   expect(sql).toMatch(/-- Dump completed/);

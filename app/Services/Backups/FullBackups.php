@@ -18,10 +18,11 @@ use RuntimeException;
  * whole database and every file of storage/app (attachments, trash, stamp, logo …; not the backups themselves and not
  * the disposable stamped copies). `.env` is not in it (owner): the page says so.
  *
- * Layout, in BackupDestination::fullRoot() (<chosen folder>/plires, or storage/app/arxeio/backups/plires):
- *   antigrafa/<name>/manifest.json   what the backup holds: versions, protocol years, every file (path, sha256, size)
- *   antigrafa/<name>/vasi.sql.gz     the database (DatabaseBackup: mysqldump, checked)
- *   arxeia/<ab>/<sha256>             the shared store (FileStore): each file once, for every backup that has it
+ * Layout, in BackupDestination::fullRoot() (<chosen folder>/full-backups, or storage/app/arxeio/backups/full-backups;
+ * R6z: English names, BackupLayout renames an older one):
+ *   copies/<name>/manifest.json      what the backup holds: versions, protocol years, every file (path, sha256, size)
+ *   copies/<name>/database.sql.gz    the database (DatabaseBackup: mysqldump, checked)
+ *   store/<ab>/<sha256>              the shared store (FileStore): each file once, for every backup that has it
  * A backup is written as «.<name>.partial» and renamed when complete and checked.
  *
  * It runs in the scheduler container (`backups:full`, every minute), never in a web request: the first one copies
@@ -42,11 +43,15 @@ final class FullBackups
 
     public const MANIFEST = 'manifest.json';
 
-    public const DATABASE = 'vasi.sql.gz';
+    public const DATABASE = 'database.sql.gz';
 
-    public const DIR = 'antigrafa';
+    /** R6z: the database file of a backup made before the English names (the manifest names it) */
+    public const LEGACY_DATABASE = 'vasi.sql.gz';
 
-    public const NAME_PATTERN = '/^plires-\d{4}-\d{2}-\d{2}_\d{6}(-\d+)?$/';
+    public const DIR = 'copies';
+
+    /** full-<Y-m-d_His>; R6z: plires-… before the English names */
+    public const NAME_PATTERN = '/^(full|plires)-\d{4}-\d{2}-\d{2}_\d{6}(-\d+)?$/';
 
     /** Paths under storage/app left out: the backups themselves, the stamped copies (made again on demand), uploads in flight */
     public const EXCLUDED = ['arxeio/backups/', 'stamped/', 'livewire-tmp/'];
@@ -151,6 +156,8 @@ final class FullBackups
             return [];
         }
         try {
+            // R6z: folders of the old layout (a chosen disk not available at the update) renamed when it is here again
+            BackupLayout::adoptAll();
             $this->closeStale();
             $done = [];
             while ($next = FullBackup::where('status', FullBackup::QUEUED)->orderBy('id')->first()) {
@@ -322,6 +329,14 @@ final class FullBackups
             $chosen = BackupDestination::chosen();
             if ($chosen !== null && ($problem = BackupDestination::problem($chosen)) !== null) {
                 throw new RuntimeException('Φάκελος '.$chosen.': '.$problem);
+            }
+            // review of R6z: the old folder (plires) still there means its rename failed (permissions): writing a new
+            // layout next to it would make the rename refuse for ever (both exist) and leave the old backups unreachable
+            $legacy = dirname($root).'/'.BackupLayout::LEGACY_ROOT;
+            if (is_dir($legacy) && ! BackupLayout::adopt(dirname($root))) {
+                throw new RuntimeException('Ο φάκελος '.$legacy.' των προηγούμενων αντιγράφων δεν μετονομάστηκε σε '
+                    .BackupDestination::FULL_SUBDIR.' (δικαιώματα;). Ζητήστε από τον υπεύθυνο του διακομιστή να το ελέγξει· '
+                    .'το επόμενο αντίγραφο θα γίνει μόλις μετονομαστεί.');
             }
             $dir = $root.'/'.self::DIR;
             if (! is_dir($dir) && ! @mkdir($dir, 0775, true) && ! is_dir($dir)) {
@@ -625,10 +640,10 @@ final class FullBackups
             ->map(fn ($y) => (int) $y)->all();
     }
 
-    /** plires-<Y-m-d_His>, -2 … when taken */
+    /** full-<Y-m-d_His>, -2 … when taken */
     private function name(string $dir): string
     {
-        $base = 'plires-'.CarbonImmutable::now()->format('Y-m-d_His');
+        $base = 'full-'.CarbonImmutable::now()->format('Y-m-d_His');
         $name = $base;
         for ($i = 2; is_dir($dir.'/'.$name) || FullBackup::where('name', $name)->exists(); $i++) {
             $name = $base.'-'.$i;

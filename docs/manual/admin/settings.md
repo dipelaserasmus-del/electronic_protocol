@@ -138,7 +138,7 @@ See [The trash](trash.md).
 |---|---|---|
 | *Ημερήσιο αντίγραφο ασφαλείας* | Every day one `.zip` with the protocols registered, changed or deleted since the previous one (a CSV with all their fields) and their attached files. | Off |
 | *Ώρα του ημερήσιου αντιγράφου* | When it is made, every half hour from 12:00 to 23:30. What is registered later goes into the next day's backup. If the server is off at that time, the backup is made when it is on again. | 20:00 |
-| *Φάκελος για τα αντίγραφα* | Where the daily and the full backups go (the full ones in its subfolder `plires`), as the server sees it (e.g. `/mnt/offsite`: ask the system operator). Checked when you save. If it is not available at the time, a daily archive goes to the application's folder and a full backup fails; you are told either way. | Empty: the application's folder |
+| *Φάκελος για τα αντίγραφα* | Where the daily and the full backups go (the full ones in its subfolder `full-backups`), as the server sees it (e.g. `/mnt/offsite`: ask the system operator). Checked when you save. If it is not available at the time, a daily archive goes to the application's folder and a full backup fails; you are told either way. | Empty: the application's folder |
 | *Διατήρηση των ημερήσιων αντιγράφων για Ν ημέρες* | Older archives are deleted (also from your folder). 0: kept for ever. | Empty: 90 |
 | *Προγραμματισμένο πλήρες αντίγραφο* | Every day a full backup (the whole database and every file); the tiers below decide which are kept. | Off |
 | *Ώρα του πλήρους αντιγράφου* | When it is made, every half hour from 12:00 to 23:30. If the server is off then, it is made when it is on again. | 21:00 |
