@@ -1063,7 +1063,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z17d** 🔴 | Security review 2: server settings (PHP workers, timeouts, nginx) and the deployment guide for access from the internet (HTTPS) | Z17c | 0.3 | 0.1 | 13.1 | 13.4 | 13.1 | 13.4 | 0.0 | #239 |
 | ✅ | **Z17e** 🔴 | Files over 64 MB named in Greek and not sent, several files uploaded in batches of at most 64 MB and 20, nginx/PHP 66 MB; reset-link requests and failed resets in Ιστορικό ενεργειών | Z17d | 0.3 | 0.1 | 13.4 | 13.8 | 13.4 | 13.8 | 0.0 | #242 |
 | ✅ | **Z18** 🔴 | Docs audit after Z16 (Batch 13): BATCH-13 and HANDOFF with all its tasks, OWNER-TODO's next message, manual pages for Z17a/Z17e/R4s/A11, pitfalls, architecture, guides' stamps | Z17e, R4s, R3n, A11, A12, R1x | 0.3 | 0.1 | 13.8 | 14.1 | 13.8 | 14.1 | 0.0 | #252 |
-| ✅ | **Z20** | Boot reads the office name without creating it: the scheduler container no longer races the seeder (duplicate ipiresiasName) | R6p | 0.3 | 0.1 | 4.7 | 5.0 | 14.1 | 14.4 | 9.4 |  |
+| ✅ | **Z20** | Boot reads the office name without creating it: the scheduler container no longer races the seeder (duplicate ipiresiasName) | R6p | 0.3 | 0.1 | 4.7 | 5.0 | 14.1 | 14.4 | 9.4 | #267 |
 | ✅ | **Z19** 🔴 | OWNER-TODO refreshed: Your next message shorter and grouped; stale labels and menu paths in open steps | Z18 | 0.3 | 0.1 | 14.1 | 14.4 | 14.1 | 14.4 | 0.0 | #256 |
 | ✅ | **A11** | Writers: no missing numbers (list band, ΚΕΝΟ rows, the checks); they still see every problematic protocol they may open | A10 | 0.3 | 0.1 | 6.3 | 6.7 | 13.1 | 13.4 | 6.8 | #244 |
 | ✅ | **A12** | Checks: «Όλα» / «Δικά μου» pills (own or assigned protocols, as the list's filter) | A11 | 0.3 | 0.1 | 6.7 | 7.0 | 13.4 | 13.8 | 6.8 | #247 |
