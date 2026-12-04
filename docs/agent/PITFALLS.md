@@ -27,6 +27,10 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   to the compose files (R6p's `scheduler`) does not exist until `./dev.sh up` / `./dev.sh real up` (or
   `docker compose up -d`). The real copy ran for a day without `ep-real-scheduler`, so a full backup waited for an hour.
   When a task adds a service, the owner's try-it step says to run *Demo: start* / *Real data: start* again.
+- **The demo and the real copy share the cache folder (R6t review).** Both stacks mount the checkout, so
+  `storage/framework/cache` is one folder (only `storage/app` is separate), and the file store ignores `CACHE_PREFIX`.
+  A cache key that must belong to one application names its database (`SchedulerHeartbeat::key()`); the backups' locks
+  (`full-backup`, the daily one) are shared too, so a backup on one can make the other wait a minute.
 - **Commands as root leave files the web cannot delete (R6p).** PHP-FPM and the `scheduler` container run as
   `www-data`; `./dev.sh artisan …` / `docker compose exec app …` run as root, and folders they create are root's. Run
   `backups:daily` as `-u www-data` on a server.

@@ -79,7 +79,8 @@ before the check and before the rename: the `.partial` folder is removed, status
 `cancel()` closes it at once through `closeStale()`, which turns a `running` row with a cancel into `cancelled`, not
 «failed». A cancelled scheduled backup counts as done for its time (`ScheduledFullBackups::due()`). A finished backup
 and `requestVerify()` clear a cancel that came too late. The scheduler writes `SchedulerHeartbeat::beat()` every minute
-(`Schedule::call`, name `scheduler-heartbeat`; the shared file cache, like the lock); older than
+(`Schedule::call`, name `scheduler-heartbeat`; the shared file cache, like the lock; the key names the database,
+`SchedulerHeartbeat::key()`, because the demo and the real copy share `storage/framework/cache`); older than
 `STALE_MINUTES` (3) or never: the page shows `#scheduler-down` (red), a queued row says it does not start, and the page
 polls every 15 s so the warning goes away when the container is started. The owner's case (2026-12-04): a copy started
 before the `scheduler` service existed (R6p) has no such container until `./dev.sh real up` / `docker compose up -d`;
@@ -262,7 +263,8 @@ Full backup (`FullBackupTest`):
   (`…check_is_cancelled…`); review: a check is claimed by a conditional queued → running update (`…as_the_scheduler_reads_it…`)
   and the cancel is looked at after the database is read and before the result is saved (`…while_the_database_is_read…`);
   flags are cleared by query (a model read before the cancel has none in memory); a cancelled scheduled one is not asked for again (`…not_asked_for_again`); the page tells a
-  scheduler that does not run, the heartbeat every minute (`…scheduler_is_not_running`, `…beats_every_minute`).
+  scheduler that does not run, the heartbeat every minute (`…scheduler_is_not_running`, `…beats_every_minute`); another
+  application's scheduler sharing the cache folder does not count (`…another_applications_scheduler_does_not_count`).
 - The database-only copies are gone (`BackupTest::test_the_database_only_copies_are_gone`); the dump is complete and
   checked (`BackupTest`).
 

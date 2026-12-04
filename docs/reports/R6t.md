@@ -47,7 +47,10 @@ automatic refresh (unless it's there already) that updates the status of an ongo
   after 4 minutes; the heartbeat is scheduled every minute. Review (Codex, two findings, both confirmed): a check
   cancelled just after the scheduler read it is not run; a cancel while a check reads the database (few files) is not
   recorded as a result; both tests fail without the fix. Found with them: the cancel flag was not cleared after a
-  cancelled check (the model in memory had no flag, so the update skipped it); now cleared by query. `FullBackupTest`'s «the page stops refreshing» now sets the
+  cancelled check (the model in memory had no flag, so the update skipped it); now cleared by query. A third finding
+  (confirmed): the demo and the real copy share the cache folder, so the demo's scheduler hid a missing one on the real
+  copy, the owner's very case; the heartbeat's key now names the application's database
+  (`test_another_applications_scheduler_does_not_count`, fails without the fix). `FullBackupTest`'s «the page stops refreshing» now sets the
   heartbeat first (with no scheduler the page refreshes on purpose). Whole suite: 1092 tests OK.
 - Browser, `e2e/tests/backup.spec.js`:
   - *a full backup is cancelled from its row (R6t)*: asked for, *ξεκινά μέσα σε ένα λεπτό*, *Ακύρωση*, the row says

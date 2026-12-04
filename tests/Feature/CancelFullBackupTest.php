@@ -211,6 +211,19 @@ class CancelFullBackupTest extends FeatureTestCase
             ->assertSee('Η υπηρεσία «scheduler» δεν λειτουργεί')->assertSee('τελευταία φορά 04/12/2026 10:00');
     }
 
+    /** review of R6t (P2): the demo's and the real copy's schedulers share a cache folder: each page reads its own */
+    public function test_another_applications_scheduler_does_not_count(): void
+    {
+        $key = 'database.connections.'.config('database.default').'.database';
+        $database = config($key);
+        config([$key => 'protocol_real']);   // the other stack beats
+        SchedulerHeartbeat::beat();
+        $this->assertTrue(SchedulerHeartbeat::alive());
+        config([$key => $database]);
+        $this->assertFalse(SchedulerHeartbeat::alive(), 'not this application\'s scheduler');
+        Livewire::actingAs($this->admin())->test(BackupPage::class)->assertSee('Η υπηρεσία «scheduler» δεν λειτουργεί');
+    }
+
     public function test_the_scheduler_beats_every_minute(): void
     {
         $event = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())
