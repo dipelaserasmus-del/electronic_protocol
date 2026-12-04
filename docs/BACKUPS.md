@@ -221,7 +221,8 @@ conditional `queued → running` update, and `perform()`s it in that process:
    (every table dropped, the dump streamed into the `mysql` client), `migrate --force` to this version, the kept rows
    and settings put back, `sessions` emptied and every `remember_token` cleared (everyone signs in again, also with «Να με θυμάσαι»; review of R6s). The inbox's «already registered» marks (`InboxClaims`, in the cache) are forgotten (`forgetAll()`: a generation in their keys, per database), so an e-mail whose protocol the restore removed can be registered again.
 5. `restoreFiles()`: each manifest file copied from the store unless the live one already has its hash (a temporary
-   name, re-hashed, renamed, its mtime set); every file of `listFiles()` the manifest does not have removed; `stamped/`
+   name, re-hashed, renamed; its mtime left as now, not the backup's — review of R6s: an older one would let the next
+   backup take it for the safety backup's version, unread); every file of `listFiles()` the manifest does not have removed; `stamped/`
    emptied (stamped copies are named by attachment id, which may now be another file's).
 6. `artisan up`; status `ok`; e-mail (`sendRestore()`, always, also on success); the banner until «Το είδα».
 

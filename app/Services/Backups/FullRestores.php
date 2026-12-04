@@ -360,9 +360,8 @@ final class FullRestores
                 @unlink($tmp);
                 throw new RuntimeException('δεν γράφτηκε το αρχείο '.$f['path'].'.');
             }
-            if (isset($f['mtime'])) {
-                @touch($target, (int) $f['mtime']);
-            }
+            // review of R6s: its modification time is left as now, not set back to the backup's: a time older than the
+            // safety backup's listing would let the next backup take it for the safety backup's version, unread
         }
         foreach (array_keys(FullBackups::listFiles()) as $rel) {
             if (! isset($wanted[$rel]) && ! @unlink($base.'/'.$rel) && is_file($base.'/'.$rel)) {

@@ -254,6 +254,30 @@ class FullRestoreTest extends TestCase
         $this->assertSame($hash, hash_file('sha256', $stored), 'the safety backup can give it back');
     }
 
+    /**
+     * review of R6s: a restored file is not given back its old modification time, so the next backup reads it instead
+     * of taking it for the safety backup's version (the same size, a time older than that backup's listing)
+     */
+    public function test_the_next_backup_reads_the_restored_files(): void
+    {
+        $p1 = Protocol::factory()->create(['protocolnum' => 1]);
+        $this->attach($p1, 'arxeio/Φ.1/1-a.pdf', 'version one');
+        touch(Storage::path('arxeio/Φ.1/1-a.pdf'), time() - 120);
+        $b = $this->backup();
+        Storage::put('arxeio/Φ.1/1-a.pdf', 'version two');   // the same size
+
+        $r = app(FullRestores::class)->performNow($b);
+        $this->assertSame(FullRestore::OK, $r->status, (string) $r->error);
+        $this->assertSame('version one', Storage::get('arxeio/Φ.1/1-a.pdf'));
+        $safety = FullBackup::findOrFail($r->fresh()->safety_backup_id);
+        $this->assertGreaterThanOrEqual(FullBackups::readManifest($safety->folder())['listed_at'],
+            filemtime(Storage::path('arxeio/Φ.1/1-a.pdf')), 'not older than the safety backup\'s listing');
+
+        $next = $this->backup();
+        $this->assertSame(hash('sha256', 'version one'),
+            collect(FullBackups::readManifest($next->folder())['files'])->keyBy('path')['arxeio/Φ.1/1-a.pdf']['sha256']);
+    }
+
     /** review of R6s: the system operator's restore also waits for a daily backup that is running */
     public function test_the_immediate_restore_waits_for_a_daily_backup(): void
     {

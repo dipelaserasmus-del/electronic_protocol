@@ -50,7 +50,7 @@ Manual: admin [backups → Restore](../manual/admin/backups.md#restore); sysops
 
 ## How it was verified
 
-- PHPUnit `FullRestoreTest` (11 tests, on a real database without transactions, since a restore drops and loads
+- PHPUnit `FullRestoreTest` (12 tests, on a real database without transactions, since a restore drops and loads
   tables): the database and the files go back, a file the backup did not have is removed, stamped copies emptied, the
   backups' records and settings kept, the safety backup holds the state before, open again, sessions ended, the e-mail;
   only with the password and the date, one at a time, not a damaged-check backup; a damaged backup and one of a newer
@@ -98,6 +98,10 @@ Manual: admin [backups → Restore](../manual/admin/backups.md#restore); sysops
 6. *No e-mail when the restore and the roll-back both failed* (real): the recipients and the office's name were read
    from the tables the failed load had dropped. They are now read before anything changes
    (`…restore_and_roll_back_that_both_fail_are_still_e_mailed`).
+7. *The next backup could keep a wrong version of a restored file* (real): a restored file was given back the backup's
+   modification time, older than the safety backup's listing, so the next backup could take it for the safety
+   backup's version (same size) without reading it. Its time is now left as the moment of the restore, and the next
+   backup reads it (`…next_backup_reads_the_restored_files`).
 
 CI's browser run also showed two faults of the browser test, not of the restore: on CI's small data the moment the
 application is closed is too short to catch, so the test now waits for the restore to be listed as done (signing in
