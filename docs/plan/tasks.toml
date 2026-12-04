@@ -335,6 +335,8 @@ tasks = [
 
   # owner, 2026-12-04 (after step 155): the trash opens on Πρωτόκολλα even when it is empty and Συνημμένα is not
   { id = "R4t", title = "Trash: opens on the tab that has something when the usual one is empty", phase = "R", batch = 13, size = "S", deps = ["R4s"], status = "done", pr = 260 },
+  # owner, 2026-12-04: a .eml saved by Thunderbird cannot be dropped on a new protocol («may be unsafe»), its PDF can
+  { id = "R1y", title = "An e-mail saved by Thunderbird (X-Mozilla-Status lines, HTML early) accepted as an e-mail, not refused as a web page", phase = "R", batch = 13, size = "S", deps = ["R1r"], status = "done", pr = 261 },
 
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
