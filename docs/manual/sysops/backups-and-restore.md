@@ -16,7 +16,7 @@ It makes one folder, `protocol-backup-<date>_<time>`, with:
 | File | What it holds |
 |---|---|
 | `database.sql.gz` | the whole database: protocols, users, folders, settings, assignments, history, trash list |
-| `files.tar.gz` | the whole `storage/app`: the attachments, the trash's files, the stamp, the logo and banner, the in-app backups |
+| `files.tar.gz` | the whole `storage/app`: the attachments, the trash's files, the stamp, the logo and banner, the daily backups (not the full backups' store: it is a backup already, and large) |
 | `env.txt` | the `.env` file: the server's settings and **passwords** (readable only by you) |
 | `README.txt` | what it is, the code's version, the command that restores it |
 
@@ -28,11 +28,63 @@ The folder holds passwords: keep the disk in a safe place.
 **Restore everything:** `./ops.sh restore ~/protocol-backups/protocol-backup-<date>_<time>` (see
 [Restore with one command](#restore-with-one-command)).
 
+This is the only backup that holds `.env`. The application's own backups (below) do not.
+
+## The full backup (in the application)
+
+An administrator clicks *Διαχείριση → Αντίγραφα ασφαλείας → Πλήρες αντίγραφο τώρα*; the `scheduler` container makes it
+within a minute ([Backups](../admin/backups.md#full-backups)). It holds the whole database and every file of
+`storage/app` (attachments, trash, stamp, logo), **not** `.env`. Each file is kept once, by its content, however many
+backups have it, so only the first one copies everything.
+
+It is written in the backups' folder (`OFFSITE_BACKUP_DIR`, below), subfolder `plires`; without one, in
+`storage/app/arxeio/backups/plires`:
+
+| Path | What it holds |
+|---|---|
+| `plires/antigrafa/plires-<date>_<time>/manifest.json` | the list of every file (path, SHA-256, size), the application's version, the protocol years |
+| `plires/antigrafa/plires-<date>_<time>/vasi.sql.gz` | the whole database |
+| `plires/arxeia/<ab>/<sha256>` | the files themselves, named by their SHA-256, shared by all the backups |
+
+Do not delete or rename anything in `plires` by hand: a file in `arxeia` may be needed by every backup. Delete backups
+on the page (*Διαγραφή*): it removes only the files no other backup needs. Copying the whole `plires` folder to another
+disk copies all the backups.
+
+**Run one by hand, and see the last ones:**
+
+```bash
+docker compose exec -u www-data app php artisan backups:full --now
+docker compose exec app php artisan backups:full --list
+```
+
+**Restore from a full backup.** Restoring from the page comes with a later version. Until then, by hand:
+
+1. The database: `vasi.sql.gz` of the backup, as in [Restore the database by hand](#restore-the-database-by-hand)
+   (use its path in steps 2 and 6).
+2. The files, before step 8 of that section: rebuild them from the manifest into a new folder, then swap it in:
+   ```bash
+   cd ~/electronic_protocol
+   B=storage/app/arxeio/backups/plires/antigrafa/plires-2026-12-04_201500   # or /mnt/d/protocol-backups/plires/antigrafa/…
+   python3 - "$B" <<'EOF'
+   import json, os, shutil, sys
+   b = sys.argv[1]; store = os.path.join(os.path.dirname(os.path.dirname(b)), 'arxeia')
+   for f in json.load(open(os.path.join(b, 'manifest.json')))['files']:
+       dst = os.path.join('storage/app-restored', f['path'])
+       os.makedirs(os.path.dirname(dst), exist_ok=True)
+       shutil.copy2(os.path.join(store, f['sha256'][:2], f['sha256']), dst)
+   print('files:', sum(len(x) for _, _, x in os.walk('storage/app-restored')))
+   EOF
+   mkdir -p storage/app-restored/arxeio && mv storage/app/arxeio/backups storage/app-restored/arxeio/backups
+   mv storage/app storage/app-before-restore-$(date +%Y%m%d-%H%M) && mv storage/app-restored storage/app
+   docker compose exec app chmod -R a+rwX storage/app
+   ```
+   The count printed must be the *Αρχεία* of the backup's row. The present files stay in `storage/app-before-restore-…`.
+
 ## The daily backup (in the application)
 
 When an administrator turns on *Ρυθμίσεις → Αντίγραφα ασφαλείας → Ημερήσιο αντίγραφο ασφαλείας*, the application makes
 one `.zip` a day, at the chosen time (default 20:00): a CSV with every field of the protocols registered, changed or
-deleted since the previous one, their attached files, and, if chosen, the whole database. The administrator's side is in
+deleted since the previous one, and their attached files (no database: the full backup holds it). The administrator's side is in
 [Backups](../admin/backups.md#daily-backups).
 
 **What runs it.** The container `scheduler` (the same image as `app`, as the user `www-data`) runs Laravel's
@@ -41,14 +93,14 @@ as soon as it is on again. Check that it runs:
 
 ```bash
 docker compose ps scheduler            # State: running
-docker compose logs --tail 20 scheduler   # a line «Running ['artisan' backups:daily]» every minute
+docker compose logs --tail 20 scheduler   # lines «Running ['artisan' backups:daily]» and «… backups:full» every minute
 ```
 
 If it is not running, the administrators see the yellow message *Δεν έγινε το αντίγραφο ασφαλείας …* two hours after
 the time. `docker compose up -d` starts it.
 
-**A folder off the PC.** By default the archives stay in `storage/app/arxeio/backups/daily`. To write them to another
-disk, network folder or cloud-sync folder:
+**A folder off the PC.** By default the daily archives stay in `storage/app/arxeio/backups/daily` and the full backups
+in `storage/app/arxeio/backups/plires`. To write them to another disk, network folder or cloud-sync folder:
 
 1. In Ubuntu, find the folder as Ubuntu sees it: `D:\protocol-backups` is `/mnt/d/protocol-backups`; a OneDrive folder
    is `/mnt/c/Users/<user>/OneDrive/protocol-backups`. A network share (NAS) must first be mounted in Ubuntu (or mapped
@@ -59,10 +111,12 @@ disk, network folder or cloud-sync folder:
    it can write there. If it cannot, give the folder write permission for everyone (`chmod a+rwx <folder>`) or check
    that the disk is connected.
 
-If the folder is unavailable at backup time (disk unplugged, NAS off), the archive is written to the application's
-folder instead and the administrators are told by e-mail and on the screen.
+If the folder is unavailable at backup time (disk unplugged, NAS off), a daily archive is written to the application's
+folder instead, and a full backup fails (it would copy every file again onto the same disk); either way the
+administrators are told by e-mail and on the screen. Changing the folder later: the next full backup copies every file
+into the new one; the old backups stay where they are.
 
-**The e-mails to you.** The administrators get an e-mail after each backup (each can turn them off for themselves).
+**The e-mails to you.** The administrators get an e-mail after each backup, daily and full (each can turn them off for themselves).
 To get them too, without an account, put your address in `.env`: `BACKUP_NOTIFY_EMAILS=you@example.gr` (several:
 separated by commas), then `docker compose restart app scheduler`. A subject with *ΣΦΑΛΜΑ* needs a look
 ([Troubleshooting](troubleshooting.md#the-daily-backup-was-not-made-or-failed)).
@@ -73,39 +127,15 @@ separated by commas), then `docker compose restart app scheduler`. A subject wit
 
 - a lost attachment: open the archive of a day when its protocol changed, `synimmena/<year>/<number>/`;
 - what a protocol said on a day: `protokolla-<day>.csv` in Excel;
-- the whole database: an archive with `vasi-dedomenon/…sql.gz` (setting *Μαζί και ολόκληρη η βάση δεδομένων*) is
-  restored as in [Restore the database by hand](#restore-the-database-by-hand); the files of every day are in
-  the archives of those days, so with the database inside, the latest archive plus the files of the earlier ones give
-  everything back.
-
-## What the in-app database copy contains
-
-A copy made in *Διαχείριση → Αντίγραφα ασφαλείας → Νέο αντίγραφο* is **the database only**:
-
-- every protocol, user, folder, setting, assignment, the trash's list and the history (*Ιστορικό ενεργειών*);
-- one compressed SQL file, `<database>_back_<date><time>.sql.gz`, for example `laravel_back_20261129103000.sql.gz`;
-- saved in `storage/app/arxeio/backups` in the code folder
-  (from Windows: `\\wsl$\Ubuntu\home\<your user>\electronic_protocol\storage\app\arxeio\backups`).
-
-The application runs `mysqldump` with a consistent copy (users can keep working), checks that the dump is complete,
-and only then writes the `.gz` file. A failed backup leaves no file and shows an error.
-
-A backup does **not** contain:
-
-- the **attachment files** (`storage/app/arxeio`) and the **trash's files** (`storage/app/trash`);
-- the stamp's picture (`storage/app/stamp`);
-- the `.env` file (passwords, mail accounts).
-
-These copies are made **only when someone presses the button**; the daily backup above is the one made by itself.
-The administrator's side (the page, downloading, deleting) is in the [administrator manual](../admin/backups.md).
+- the whole system: from a [full backup](#the-full-backup-in-the-application), not from the daily archives.
 
 ## How often
 
 - The daily backup: on, with its folder on another disk (it then runs by itself; check its e-mails).
-- A database backup: before every update; without the daily backup, every working day, or at least every week.
-- A copy **off the PC** of the backups and of the files: every week, on a disk that is kept outside the PC (or two
-  disks, used in turn). A backup on the same PC does not survive the PC.
-- A copy of `.env` in a safe place, once, and again after every change.
+- A full backup: before every update, and every week (*Πλήρες αντίγραφο τώρα*), with the folder on another disk.
+- `./ops.sh backup` onto a disk that is kept outside the PC: every week or month (or two disks, used in turn). A backup
+  on the same PC does not survive the PC.
+- A copy of `.env` in a safe place, once, and again after every change: the application's backups do not hold it.
 
 ## Copy everything off the PC
 
@@ -117,12 +147,13 @@ sudo mkdir -p /mnt/e
 sudo mount -t drvfs E: /mnt/e
 ```
 
-Then copy the whole `storage/app` folder (files, trash, stamp **and** the database backups) as one archive. One
-archive keeps the Greek file names as they are, whatever the disk's format.
+Then copy the whole `storage/app` folder (files, trash, stamp, the daily backups) as one archive. One archive keeps the
+Greek file names as they are, whatever the disk's format. The full backups' store is left out (copy the `plires` folder
+as it is, if you want it there too).
 
 ```bash
 cd ~/electronic_protocol
-tar -czf /mnt/e/protocol-files-$(date +%Y-%m-%d).tar.gz -C storage app
+tar -czf /mnt/e/protocol-files-$(date +%Y-%m-%d).tar.gz --exclude=app/arxeio/backups/plires -C storage app
 ls -lh /mnt/e/protocol-files-*.tar.gz
 ```
 
@@ -130,7 +161,7 @@ You can also copy the folder `\\wsl$\Ubuntu\home\<your user>\electronic_protocol
 
 ## A database backup from the command line
 
-The same kind of file as the button makes, written directly to the external disk:
+The database only, written directly to the external disk:
 
 ```bash
 cd ~/electronic_protocol
@@ -140,11 +171,13 @@ docker compose exec -T db sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --sin
 ## Check a backup file
 
 ```bash
-gunzip -t storage/app/arxeio/backups/laravel_back_20261129103000.sql.gz && echo "file OK"
-zcat storage/app/arxeio/backups/laravel_back_20261129103000.sql.gz | tail -n 1
+F=storage/app/arxeio/backups/plires/antigrafa/plires-2026-12-04_201500/vasi.sql.gz   # or /mnt/e/protocol-db-….sql.gz
+gunzip -t "$F" && echo "file OK"
+zcat "$F" | tail -n 1
 ```
 
-The last line must start with `-- Dump completed`.
+The last line must start with `-- Dump completed`. A whole full backup (every file against its SHA-256) is checked with
+*Έλεγχος* on its row of the page.
 
 ## Restore with one command
 
@@ -171,10 +204,10 @@ All commands are typed in the Ubuntu window. Replace the file name with yours.
 1. Go to the code folder and choose the backup file:
    ```bash
    cd ~/electronic_protocol
-   ls -lh storage/app/arxeio/backups/
+   ls -d storage/app/arxeio/backups/plires/antigrafa/*/
    ```
-   If the file is on an external disk, copy it into the code folder first, for example
-   `cp /mnt/e/laravel_back_20261129103000.sql.gz ~/electronic_protocol/`, and use that path below.
+   The database of a full backup is its `vasi.sql.gz`. If the file is on an external disk, copy it into the code folder
+   first, for example `cp /mnt/e/protocol-db-20261129-1030.sql.gz ~/electronic_protocol/`, and use that path below.
 2. Check the file (see above).
 3. **Stop the users.** The pages show «Be right back.» (error 503) until step 8:
    ```bash
@@ -197,7 +230,7 @@ All commands are typed in the Ubuntu window. Replace the file name with yours.
    ```
 6. **Load the backup:**
    ```bash
-   gunzip -c storage/app/arxeio/backups/laravel_back_20261129103000.sql.gz | docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 "$MYSQL_DATABASE"'
+   gunzip -c storage/app/arxeio/backups/plires/antigrafa/plires-2026-12-04_201500/vasi.sql.gz | docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 "$MYSQL_DATABASE"'
    ```
    No output means success. An error names the line of the file.
 7. **Bring the tables to the running version** (needed when the backup is older than the last update; harmless
@@ -213,7 +246,7 @@ All commands are typed in the Ubuntu window. Replace the file name with yours.
    - you can sign in (users and passwords are those of the backup's day);
    - *Λίστα*: the newest protocol is the last one of the backup's day; open two or three attachments;
    - *Έλεγχοι πρωτοκόλλου*: nothing unexpected;
-   - make a new backup (*Διαχείριση → Αντίγραφα ασφαλείας → Νέο αντίγραφο*).
+   - make a new full backup (*Διαχείριση → Αντίγραφα ασφαλείας → Πλήρες αντίγραφο τώρα*).
 
 Files attached after the backup's day stay on the disk, but no protocol points to them any more.
 

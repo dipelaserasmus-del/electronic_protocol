@@ -4,6 +4,7 @@ namespace App\Services\Backups;
 
 use App\Models\Config;
 use App\Models\DailyBackup;
+use App\Models\FullBackup;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\OutgoingMail;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\Log;
  * Owner, 2026-12-03: each administrator may turn them off for themselves (⚙ of the backups page, preference backupMail,
  * on by default); BACKUP_NOTIFY_EMAILS in .env adds addresses without an account (the system operator).
  * Failures also show as a banner in the app (DailyBackups::alert()), so a mail server that is down hides nothing.
+ * R6q: the same for each full backup (sendFull()), and for a check that found damage.
  */
 final class BackupNotifier
 {
@@ -38,6 +40,28 @@ final class BackupNotifier
         $subject = ($failed !== [] ? 'ΣΦΑΛΜΑ στο αντίγραφο ασφαλείας ' : 'Αντίγραφο ασφαλείας ').$when
             .($failed !== [] ? '' : ': ολοκληρώθηκε').($office !== '' ? ' — '.$office : '');
         $html = view('emails.daily-backup', ['runs' => $runs, 'failed' => $failed !== [], 'office' => $office])->render();
+
+        return $this->deliver($subject, $html);
+    }
+
+    /** R6q: one e-mail for a full backup made (or failed), or for a check of one that found damage ($verified) */
+    public function sendFull(FullBackup $backup, bool $verified = false): int
+    {
+        $failed = $verified || $backup->status !== FullBackup::OK;
+        if (! $failed && (string) Config::getConfigValueOf('dailyBackupNotify') === 'errors') {
+            return 0;
+        }
+        $office = (string) Config::getConfigValueOf('ipiresiasName');
+        $when = $backup->requested_at->format('d/m/Y H:i');
+        $subject = ($verified ? 'ΣΦΑΛΜΑ στον έλεγχο του πλήρους αντιγράφου ασφαλείας ' : ($failed ? 'ΣΦΑΛΜΑ στο πλήρες αντίγραφο ασφαλείας ' : 'Πλήρες αντίγραφο ασφαλείας '))
+            .$when.($failed ? '' : ': ολοκληρώθηκε').($office !== '' ? ' — '.$office : '');
+        $html = view('emails.full-backup', ['b' => $backup, 'failed' => $failed, 'verified' => $verified, 'office' => $office])->render();
+
+        return $this->deliver($subject, $html);
+    }
+
+    private function deliver(string $subject, string $html): int
+    {
         $sent = 0;
         foreach (self::recipients() as $email) {
             if ($this->mail->sendHtml($email, $subject, $html, 'intra-mail')) {
@@ -45,7 +69,7 @@ final class BackupNotifier
             }
         }
         if ($sent === 0) {
-            Log::warning('Daily backup: no administrator could be e-mailed', ['subject' => $subject]);
+            Log::warning('Backup: no administrator could be e-mailed', ['subject' => $subject]);
         }
 
         return $sent;

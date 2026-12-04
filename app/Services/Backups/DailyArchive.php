@@ -7,7 +7,6 @@ use App\Models\Attachment;
 use App\Models\Protocol;
 use App\Models\TrashedProtocol;
 use App\Models\User;
-use App\Services\DatabaseBackup;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -16,9 +15,9 @@ use ZipArchive;
 
 /**
  * R6p: one daily archive (zip): «protokolla-<day>.csv» with every field of the protocols registered, changed or deleted
- * in the period (from, to], their attachments under «synimmena/<year>/<number>/», and, if asked, the whole database
- * («vasi-dedomenon/…sql.gz», B10's DatabaseBackup). Written as a hidden «.partial» file and renamed when complete and
- * checked, so a half-written archive never looks like a backup.
+ * in the period (from, to], their attachments under «synimmena/<year>/<number>/». Written as a hidden «.partial» file
+ * and renamed when complete and checked, so a half-written archive never looks like a backup.
+ * R6q: the whole database is no longer added on request: the full backup (FullBackups) holds it.
  */
 final class DailyArchive
 {
@@ -60,8 +59,6 @@ final class DailyArchive
 
     private const DATES = ['protocoldate', 'in_date', 'diekp_eos', 'out_date', 'diekp_date'];
 
-    public function __construct(private DatabaseBackup $database) {}
-
     /**
      * The protocols of the period: registered or changed (their own times, the audit log, their attachments' times)
      * and deleted (the protocols' trash). $from null: from the start of $to's day.
@@ -90,7 +87,7 @@ final class DailyArchive
      *
      * @return array{protocols_new: int, protocols_changed: int, protocols_deleted: int, attachments: int, attachments_bytes: int, missing_files: int, size: int}
      */
-    public function write(string $dir, string $name, CarbonImmutable $day, ?CarbonImmutable $from, CarbonImmutable $to, bool $withDatabase): array
+    public function write(string $dir, string $name, CarbonImmutable $day, ?CarbonImmutable $from, CarbonImmutable $to): array
     {
         if (! class_exists(ZipArchive::class)) {
             throw new RuntimeException('Λείπει η επέκταση zip της PHP.');
@@ -103,7 +100,6 @@ final class DailyArchive
         $csv = tempnam(storage_path('app'), 'dailycsv');
         $this->used = [];
         $this->added = [];
-        $dump = null;
         $zip = new ZipArchive;
         try {
             @unlink($partial);
@@ -178,13 +174,6 @@ final class DailyArchive
             $zip->addFile($csv, 'protokolla-'.$day->format('Y-m-d').'.csv');
             $entries++;
 
-            if ($withDatabase) {
-                $dumpName = $this->database->create();
-                $dump = Storage::disk('local')->path(DatabaseBackup::DIR.'/'.$dumpName);
-                $zip->addFile($dump, 'vasi-dedomenon/'.$dumpName);
-                $zip->setCompressionName('vasi-dedomenon/'.$dumpName, ZipArchive::CM_STORE);
-                $entries++;
-            }
             if (! $zip->close()) {
                 throw new RuntimeException('Το αρχείο zip δεν ολοκληρώθηκε: '.$zip->getStatusString().' (γεμάτος δίσκος;).');
             }
@@ -204,9 +193,6 @@ final class DailyArchive
             throw $e instanceof RuntimeException ? $e : new RuntimeException($e->getMessage(), 0, $e);
         } finally {
             @unlink($csv);
-            if ($dump) {
-                @unlink($dump);   // it is inside the archive; not left in the list of database copies
-            }
         }
     }
 

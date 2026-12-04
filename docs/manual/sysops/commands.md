@@ -183,9 +183,14 @@ These commands are used once, in the order of [Move from the old version](moving
   database, and how long it takes. Totals only; changes nothing.
 - **`manual:build`** — makes the web pages of this manual in `public/manual` (the link in *Πληροφορίες*).
 
-## Clean-ups and the daily backup
+## Clean-ups and the backups
 
 These run by themselves (see [Daily operation](daily-operation.md)). Run them by hand only to see their result at once.
+
+- **`backups:full --now`** — makes a full backup now (the database and every file, each file once), in the folder of
+  the backups, with the e-mail to the administrators; it may take long the first time. Without options it makes the full
+  backups and checks asked for on *Αντίγραφα ασφαλείας*, as the `scheduler` container does every minute. `--list`: the
+  last five. As `www-data`: `docker compose exec -u www-data app php artisan backups:full --now`.
 
 - **`backups:daily --now`** — makes a daily backup now (as *Αντίγραφο τώρα* on *Αντίγραφα ασφαλείας*), with the
   e-mail to the administrators. Without `--now` it makes only the backups that are due, as the `scheduler` container

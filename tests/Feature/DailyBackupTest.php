@@ -10,7 +10,6 @@ use App\Models\DailyBackup;
 use App\Models\Protocol;
 use App\Services\Backups\BackupDestination;
 use App\Services\Backups\DailyBackups;
-use App\Services\DatabaseBackup;
 use App\Services\Protocols\ProtocolTrash;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Storage;
@@ -19,7 +18,7 @@ use ZipArchive;
 
 /**
  * R6p (owner, 2026-12-03): the daily backup. A zip a day with the protocols registered, changed or deleted since the
- * previous one (CSV, every field) and their attachments, optionally the database; to the administrator's folder or the
+ * previous one (CSV, every field) and their attachments (R6q: no longer the database: the full backup holds it); to the administrator's folder or the
  * app's own; at its time, or as soon as the server is on again; the administrators told by e-mail and, on errors, in the app.
  */
 class DailyBackupTest extends FeatureTestCase
@@ -205,21 +204,6 @@ class DailyBackupTest extends FeatureTestCase
         $this->assertSame(1, $runs[0]->attachments);
     }
 
-    /** review of R6p: the daily backup's database copy runs MYSQLDUMP_PATH, as «Νέο αντίγραφο» does */
-    public function test_the_database_copy_uses_mysqldump_path(): void
-    {
-        $dir = sys_get_temp_dir().'/r6p-bin-'.bin2hex(random_bytes(3));
-        mkdir($dir);
-        symlink('/usr/bin/mysqldump', $dir.'/mysqldump');
-        config(['database.mysqldump_path' => $dir.'/mysqldump']);
-        try {
-            $this->assertSame($dir.'/mysqldump', app(DatabaseBackup::class)->binary());
-        } finally {
-            @unlink($dir.'/mysqldump');
-            @rmdir($dir);
-        }
-    }
-
     public function test_nothing_before_the_time(): void
     {
         DailyBackup::create(['day' => '2026-12-02', 'kind' => 'scheduled', 'status' => 'ok', 'window_to' => '2026-12-02 20:00:00', 'started_at' => '2026-12-02 20:00:00']);
@@ -272,7 +256,7 @@ class DailyBackupTest extends FeatureTestCase
         $this->assertSame('%PDF ΝΕΟ', $zip->getFromName($file));
         $this->assertStringContainsString($file, $rows[0]['Συνημμένα (στο αρχείο zip)']);
         $this->assertEmpty(preg_grep('/παλιό\.pdf$/', $names), 'files of protocols that did not change are not copied again');
-        $this->assertEmpty(preg_grep('/^vasi-dedomenon\//', $names), 'the database only when asked');
+        $this->assertEmpty(preg_grep('/^vasi-dedomenon\//', $names), 'no database: the full backup holds it (R6q)');
     }
 
     public function test_the_administrators_get_an_e_mail_for_each_backup(): void
@@ -422,20 +406,6 @@ class DailyBackupTest extends FeatureTestCase
         $this->assertSame('warning', DailyBackups::alert()['type']);
         @unlink($dir.'/'.$run->archive);
         @rmdir($dir);
-    }
-
-    public function test_the_database_goes_in_when_asked(): void
-    {
-        config(['database.mysqldump_path' => '/usr/bin/mysqldump']);
-        $this->setting('dailyBackupDatabase', '1');
-        [$run] = $this->runAt(self::DAY.' 20:00');
-
-        $this->assertTrue($run->with_database);
-        ['zip' => $zip, 'names' => $names] = $this->open($run);
-        $dump = array_values(preg_grep('/^vasi-dedomenon\/testing_back_\d{14}\.sql\.gz$/', $names));
-        $this->assertCount(1, $dump);
-        $this->assertStringContainsString('CREATE TABLE `protocols`', gzdecode($zip->getFromName($dump[0])));
-        $this->assertSame([], Storage::disk('local')->files(DatabaseBackup::DIR), 'not left in the database copies as well');
     }
 
     public function test_old_archives_are_removed_after_the_keeping_days(): void

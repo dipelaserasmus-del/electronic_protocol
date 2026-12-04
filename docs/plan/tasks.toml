@@ -353,10 +353,23 @@ tasks = [
   # services without written permission, hosting only on sch.gr or on the premises, Greek, courts of Heraklion
   { id = "LIC01", title = "Licence: «Άδεια Μη Εμπορικής Χρήσης» (Greek) for the new work, the original MIT notice in NOTICE; Πληροφορίες rewritten (licence, disclaimer, no support, history), no donation button", phase = "Z", batch = 14, size = "S", deps = ["W02"], status = "done", pr = 266 },
 
+  # owner, 2026-12-04: «evolve this mechanism into a full-fledged backup solution … create and restore a full backup of
+  # the system containing everything … remove the old functionality that allows only DB backups … do not include the .env
+  # file but include a note … ops.sh remains useful … a tiered retention policy»; decisions: a shared file store (each file
+  # once, by its hash), tiers 7 days / 4 weeks / 12 months / one a year for ever, an optional self-contained year archive;
+  # the conversion for the old version stays in ops.sh only; years to be detached later (AR01/AR02) shape the format
+  { id = "R6q", title = "Full backup: database + every file in a shared file store (each file once), a manifest per backup; made in the scheduler on request, checked, deleted; the database-only copies and the daily backup's database option removed; .env not included (said on the page)", phase = "R", batch = 14, size = "L", deps = ["R6p"], status = "done", pr = 265 },
+  { id = "R6r", title = "Scheduled full backups with tiered retention (7 daily, 4 weekly, 12 monthly, one a year kept for ever; numbers in Ρυθμίσεις) and an optional self-contained year archive", phase = "R", batch = 14, size = "M", deps = ["R6q"], status = "todo" },
+  { id = "R6s", title = "Restore a full backup from the app: checked first, a safety backup, done by the scheduler with the app closed, put back on failure; a newer version's backup refused; ops.sh restores and checks the same format", phase = "R", batch = 14, size = "L", deps = ["R6q"], status = "todo" },
+
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
   # counts; recorded for later, not this cycle. Recommendation in BACKLOG.md, Phase 6, «Later».
   { id = "R4r", title = "Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong)", phase = "E", batch = 0, size = "M", deps = ["R4c"], status = "on-hold" },
+  # owner, 2026-12-04: «detach older years from the app (e.g. anything older than 4 years) into a separate DB and container
+  # … searched from a different app … an archive warehouse … read only»; for later; R6q–R6s keep the backups ready for it
+  { id = "AR01", title = "Detach old protocol years (older than N years) from the app into an archive warehouse: from a checked year archive, counts compared before anything is removed", phase = "E", batch = 0, size = "L", deps = ["R6r", "AR02"], status = "on-hold" },
+  { id = "AR02", title = "Archive warehouse: a separate read-only app (own container and database, SELECT-only user, files mounted read-only) to search and view detached years", phase = "E", batch = 0, size = "L", deps = ["R6r"], status = "on-hold" },
 ]
 
 [sizes]

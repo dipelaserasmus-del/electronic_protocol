@@ -274,6 +274,9 @@ by default; the user's choice counted only if it costs nothing. Guide:
 | ID | Task | Cat | Pri | Size | Depends |
 |----|------|-----|-----|------|---------|
 | R6p | (owner, 2026-12-03) **Daily backup**: optional (off by default), every day at a chosen time (default 20:00, after the office closes; 12:00–23:30) a compressed archive (`.zip`) with a CSV of every field of the protocols registered, changed or deleted since the previous one, their attachments, and optionally the whole database; to a folder the administrator chooses (off the server: `OFFSITE_BACKUP_DIR` → `/mnt/offsite`), else the app's own; nothing lost between backups (later changes, days the server was off: made when it is on again, failed days: retried, then in the next good one); a list per day with figures next to the database copies on `/backups`; an e-mail to every administrator for each backup («ΣΦΑΛΜΑ» on errors, or errors only; each administrator may turn them off for themselves, on by default; the system operator's address by `BACKUP_NOTIFY_EMAILS`) and a banner on errors; a new section in Ρυθμίσεις; *Backup* renamed *Αντίγραφα ασφαλείας*; a `scheduler` container (owner's answers: changed and new protocols; a server folder; e-mail + banner; the container). Guide: [BACKUPS.md](../BACKUPS.md) | Feature | P2 | M | R6c |
+| R6q | (owner, 2026-12-04) **Full backup**: everything needed to put the system back (the whole database, every file of `storage/app` but the backups and the disposable stamped copies) as a **restore point**; the files kept in a **shared file store** in the backup folder, each file once by its SHA-256 (a backup costs its database dump and the day's new files, not all the years again); a manifest per backup (app version, last migration, protocol years, every file with its hash, size and year); made by the `scheduler` container on request (*Πλήρες αντίγραφο τώρα*), never in the web request; *Έλεγχος* re-reads every file against the manifest; deleting a backup removes the files no other backup needs; e-mail and banner as R6p; **`.env` not included**, said on the page (owner); the database-only copies (R6c) and R6p's «include the database» option removed (the full backup replaces both); `ops.sh backup` leaves the store out of its archive. Guide: [BACKUPS.md](../BACKUPS.md) | Feature | P2 | L | R6p |
+| R6r | (owner, 2026-12-04) **Scheduled full backups, tiered retention**: optional, at a chosen time; kept 7 daily, 4 weekly (Sunday's), 12 monthly (the first of the month), one a year for ever (owner's choice; numbers in Ρυθμίσεις); a backup is removed only when no tier needs it; an optional **year archive** (self-contained: one protocol year's files and the database at year end, for a disk kept off-site; also the unit AR01 imports) | Feature | P2 | M | R6q |
+| R6s | (owner, 2026-12-04) **Restore from the app** (only if safe for the data: it is, this way): an administrator picks a backup, confirms with the password; everything checked against the manifest first; the scheduler does it with the app closed: a safety backup of now, the database loaded, `migrate`, the files made to match the manifest from the store; put back automatically on a failure; a backup of a newer app version refused; the backup records survive the restore; `ops.sh` restores and checks the same format (the emergency path when the app does not start); the conversion for the old version stays in `ops.sh` only (owner) | Feature | P2 | L | R6q |
 
 ### Later — not in the current development cycle
 Recorded for future consideration; `status = "on-hold"` in the tracker, so it stays out of the plan's totals and
@@ -309,6 +312,28 @@ that for Word; spreadsheets are acceptable. Recommendation:
 | ID | Task | Cat | Pri | Size | Depends |
 |----|------|-----|-----|------|---------|
 | R4r | **Word / Excel preview as a PDF** (owner, 2026-12-03; later, not this cycle): a separate converter service on an internal network (Gotenberg first, OnlyOffice compared), PDF cached and shown in the PDF viewer, HTML preview as the fallback; recommendation above | Feature | P3 | M | R4c |
+
+**AR01 / AR02 — Detached years and an archive warehouse** (owner, 2026-12-04, for later). Protocol years older than N
+(e.g. 4) leave the app, so it stays quick and the disk does not keep growing, and go to a **separate, read-only
+application** with its own database and container, used only to look things up. Constraints the backups (R6q–R6s)
+already keep, so this needs no new format:
+
+- **The unit is the protocol year** (numbering starts again each year): R6r's year archive (that year's rows, its
+  files, the users and folder names, its audit history and trash entries, a manifest with checksums) is what the
+  warehouse imports; it can also be rebuilt from those archives alone.
+- **Nothing is removed before the copy is proved**: year archive → checked → imported into the warehouse → counts of
+  rows and files compared → only then removed from the app; every step recorded, the administrators told.
+- **Restores respect it**: each manifest lists the years it holds and those already detached; restoring a backup made
+  before a detach does not bring the years back into the app (the page says where they are).
+- **References across years** (related numbers, replies) to a detached protocol stay as text and link to the warehouse.
+- **Read-only by force, not by trust**: the warehouse's database user has only `SELECT`, its files are mounted
+  read-only; its own sign-in and a record of who looked at what. Detaching is started and confirmed by an
+  administrator, never automatic; N is a setting.
+
+| ID | Task | Cat | Pri | Size | Depends |
+|----|------|-----|-----|------|---------|
+| AR01 | **Detach old years** into the warehouse (owner, 2026-12-04; later): from a checked year archive, counts compared before removal | Feature | P3 | L | R6r, AR02 |
+| AR02 | **Archive warehouse**: a separate read-only app (own container and database, SELECT-only user, files read-only) to search and view detached years (owner, 2026-12-04; later) | Feature | P3 | L | R6r |
 
 ---
 
@@ -391,6 +416,8 @@ X01 can be moved earlier at any time (it is generic and doesn't depend on module
 | Deleted protocols to the trash; restore (original or new number, original in the notes) | R4h |
 | An .eml dropped in the new protocol form fills it in like the inbox (submit from any mail program) | R1r |
 | Daily backup of the day's protocols with their files (CSV, zip), to a folder off the server, e-mails, catch-up after power-off | R6p |
+| Full backup and restore in the app, tiered retention, the database-only copies replaced | R6q, R6r, R6s |
+| Detach old years into a separate read-only archive warehouse (later) | AR01, AR02 |
 
 ## Q&A log
 - **Q-1** (B03): number/date at top can be edited, but save resets date to today and number to next free; user re-enters both.

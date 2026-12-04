@@ -2,13 +2,14 @@
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 
 /**
- * B10: creates `arxeio/backups/<db>_back_<YmdHis>.sql.gz` with mysqldump.
+ * B10: a complete, checked dump of the database with mysqldump, compressed.
+ * R6q: used by the full backup only (App\Services\Backups\FullBackups), written where it is told; the database-only
+ * copies of the backups page (R6c, `arxeio/backups/<db>_back_<YmdHis>.sql.gz`) are gone.
  *
  * The old code ran `mysqldump … | gzip > file` through the shell and checked only gzip's exit code, so a failed
  * dump left an empty .gz and reported success. Here mysqldump runs without a shell (arguments as an array), the
@@ -17,29 +18,23 @@ use Symfony\Component\Process\Process;
  */
 class DatabaseBackup
 {
+    /** The folder of the backups inside the files (a protocol may not use the folder «backups»: Z03, Z17b) */
     public const DIR = 'arxeio/backups';
-
-    /** Backup file names this app creates or accepts for download/delete (no paths). */
-    public const NAME_PATTERN = '/^[A-Za-z0-9_-]+\.sql(\.gz)?$/';
 
     public function __construct(private ?string $configuredBinary = null) {}
 
-    /** @return string the file name inside arxeio/backups */
-    public function create(): string
+    /** Writes the whole database, compressed and checked, to $target (a .sql.gz path); nothing is left on a failure */
+    public function dump(string $target): void
     {
         $connection = config('database.default');
         $db = config("database.connections.$connection");
         if (($db['driver'] ?? null) !== 'mysql' && ($db['driver'] ?? null) !== 'mariadb') {
-            throw new RuntimeException('Το backup υποστηρίζεται μόνο για βάση MySQL/MariaDB.');
+            throw new RuntimeException('Το αντίγραφο υποστηρίζεται μόνο για βάση MySQL/MariaDB.');
         }
 
         $binary = $this->binary();
-        $disk = Storage::disk('local');
-        $disk->makeDirectory(self::DIR);
-        $name = preg_replace('/[^A-Za-z0-9_-]/', '_', $db['database']).'_back_'.date('YmdHis').'.sql.gz';
-        $target = $disk->path(self::DIR.'/'.$name);
-
-        $tmpDir = storage_path('app');
+        // R6q: not in storage/app, whose files the full backup copies
+        $tmpDir = storage_path('framework');
         $options = tempnam($tmpDir, 'dumpcnf');
         $sql = tempnam($tmpDir, 'dumpsql');
         try {
@@ -77,8 +72,6 @@ class DatabaseBackup
             @unlink($options);
             @unlink($sql);
         }
-
-        return $name;
     }
 
     /** The configured mysqldump if valid, otherwise mysqldump / mariadb-dump found on PATH. */
@@ -95,11 +88,6 @@ class DatabaseBackup
             }
         }
         throw new RuntimeException("Δεν βρέθηκε το mysqldump (MYSQLDUMP_PATH: \"$configured\"). Ορίστε τη διαδρομή του στη μεταβλητή MYSQLDUMP_PATH του .env.");
-    }
-
-    public static function isValidName(string $name): bool
-    {
-        return (bool) preg_match(self::NAME_PATTERN, $name);
     }
 
     /** Only mysqldump / mariadb-dump may be run, whatever MYSQLDUMP_PATH says. */

@@ -108,7 +108,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/settings', [ConfigController::class, 'index']);
     Route::get('/backups', [ConfigController::class, 'backups']);
     Route::get('/logs', [ConfigController::class, 'logs']);   // R6e: log viewer (administrators)
-    Route::get('/downloadBackup/{name}', [ConfigController::class, 'downloadBackup']);
+    Route::get('/downloadFullBackup/{id}', [ConfigController::class, 'downloadFullBackup'])->whereNumber('id');   // R6q
+    Route::post('/fullBackupSeen/{id}', [ConfigController::class, 'fullBackupSeen'])->whereNumber('id');   // R6q
     Route::get('/downloadDailyBackup/{id}', [ConfigController::class, 'downloadDailyBackup'])->whereNumber('id');   // R6p
     Route::post('/dailyBackupSeen/{id}', [ConfigController::class, 'dailyBackupSeen'])->whereNumber('id');   // R6p
     Route::get('/arxeio', [ConfigController::class, 'arxeio']);

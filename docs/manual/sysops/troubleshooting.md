@@ -178,6 +178,19 @@ The administrators get an e-mail with *ΣΦΑΛΜΑ*, or see a message on every 
   the most common cause ([Daily operation](daily-operation.md#disk-space)). It is tried again after half an hour, three
   times; what was not saved goes into the next good backup.
 
+## A full backup stays «Σε αναμονή», or failed
+
+- *Σε αναμονή* for more than two minutes: the `scheduler` container makes it, and it is not running.
+  `docker compose ps scheduler` must say *running*; if not, `docker compose up -d`. The log shows a line for
+  `backups:full` every minute (`docker compose logs --tail 20 scheduler`).
+- *Σφάλμα* (red, also by e-mail and as a message on every page): the reason follows. *Φάκελος …*: the folder of
+  `OFFSITE_BACKUP_DIR` was not available (connect the disk; `chmod a+rwx <folder>` if the containers cannot write). A
+  full disk is the other common cause ([Daily operation](daily-operation.md#disk-space)): the first full backup needs
+  about the size of `storage/app` free in the backups' folder. Nothing half-written is left; click *Πλήρες αντίγραφο
+  τώρα* again.
+- *Έλεγχος* found missing or damaged files (red): that backup is not safe to restore. Make a new full backup, and check
+  the disk of the backups' folder.
+
 ## The database does not start
 
 `db` stays *starting* or *unhealthy*, and the application shows errors:

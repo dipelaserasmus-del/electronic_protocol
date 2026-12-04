@@ -165,8 +165,14 @@ const ADMIN_PAGES = [
   ['admin-folders', '/keep'],
   ['admin-stamp', '/settings?section=stamp'],   // R6n: sections of Ρυθμίσεις
   ['admin-branding', '/settings?section=branding'],
-  // R6p: a daily backup made first, so the list shows a fresh row; its settings section
+  // R6p: a daily backup made first, so the list shows a fresh row; its settings section.
+  // R6q: a full backup too, made by the scheduler container (it checks once a minute)
   ['admin-backups', '/backups', async (page) => {
+    test.setTimeout(300000);
+    const before = await page.locator('.full-row').count();
+    await page.locator('#full-run').click();
+    await expect(page.locator('.full-row')).toHaveCount(before + 1);   // the new one, first in the list
+    await expect(page.locator('.full-row').first()).toHaveAttribute('data-status', 'ok', { timeout: 240000 });
     await page.locator('#daily-run').click();
     await expect(page.locator('#app-toasts .toast', { hasText: 'ημερήσιο αντίγραφο' })).toBeVisible({ timeout: 60000 });
     await page.locator('#app-toasts .toast').first().click();   // a click closes it (out of the picture)

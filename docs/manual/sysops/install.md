@@ -139,8 +139,9 @@ How registration works:
 
 - As the administrator, fill in *Ρυθμίσεις* (the school's name, the mailbox account, the trash) and the stamp
   (*Ρυθμίσεις → Έντυπη σφραγίδα*). See the [administrator manual](../admin/index.md).
-- Make a first backup (*Διαχείριση → Αντίγραφα ασφαλείας → Νέο αντίγραφο*), turn on the daily backup with a folder
-  off the PC (`OFFSITE_BACKUP_DIR`), and plan copies off the PC: [Backups and restore](backups-and-restore.md).
+- Set a folder off the PC (`OFFSITE_BACKUP_DIR`), make a first full backup (*Διαχείριση → Αντίγραφα ασφαλείας →
+  Πλήρες αντίγραφο τώρα*), turn on the daily backup, keep a copy of `.env` in a safe place (the application's backups do
+  not hold it), and plan copies off the PC: [Backups and restore](backups-and-restore.md).
 - After a restart of Windows, someone must sign in to Windows: Docker Desktop starts at sign-in, and then the
   containers start by themselves.
 
