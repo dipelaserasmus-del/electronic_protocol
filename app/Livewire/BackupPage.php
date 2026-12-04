@@ -5,19 +5,21 @@ namespace App\Livewire;
 use App\Models\DailyBackup;
 use App\Services\Backups\BackupDestination;
 use App\Services\Backups\DailyBackups;
-use App\Services\DatabaseBackup;
+use App\Models\FullBackup;
+use App\Services\Backups\FullBackups;
 use App\Support\Roles;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 
 /**
- * R6c: "Backup" (administrators): make a copy of the database (B10: App\Services\DatabaseBackup), list the copies with
- * size and date, download (GET /downloadBackup/{name}) and delete them. Creating and deleting are actions of the page:
- * before they were plain links (GET /backup, GET /deleteBackup/{name}) without a CSRF check.
- * R6p (owner, 2026-12-03): «Αντίγραφα ασφαλείας»: the daily backups first (App\Services\Backups\DailyBackups), a row
- * per run with its figures, «Αντίγραφο τώρα», download (GET /downloadDailyBackup/{id}) and delete; then the database copies.
+ * R6c: «Backup» (administrators). Changes are actions of the page: before they were plain links (GET /backup,
+ * GET /deleteBackup/{name}) without a CSRF check.
+ * R6p (owner, 2026-12-03): «Αντίγραφα ασφαλείας»: the daily backups (App\Services\Backups\DailyBackups), a row per
+ * run with its figures, «Αντίγραφο τώρα», download (GET /downloadDailyBackup/{id}) and delete.
+ * R6q (owner, 2026-12-04): the full backups first (App\Services\Backups\FullBackups): asked for here, made by the
+ * scheduler (the page refreshes itself while one waits or runs), checked, deleted; the database of one downloaded
+ * (GET /downloadFullBackup/{id}). The database-only copies (R6c's «Νέο αντίγραφο») are gone: the full backup holds the
+ * database with everything else.
  */
 class BackupPage extends Component
 {
@@ -37,16 +39,32 @@ class BackupPage extends Component
         abort_unless(auth()->user()?->role?->role === Roles::ADMIN, 403);
     }
 
-    public function create(): void
+    /** R6q: «Πλήρες αντίγραφο τώρα»: asked for; the scheduler container makes it within a minute */
+    public function requestFull(): void
     {
         self::authorizeAdmin();
-        try {
-            $name = app(DatabaseBackup::class)->create();   // R6p review: MYSQLDUMP_PATH through the container's binding
-            $this->dispatch('toast', message: "Δημιουργήθηκε το αντίγραφο $name.", type: 'success');
-        } catch (\RuntimeException $e) {
-            Log::error('Backup failed: '.$e->getMessage());
-            $this->dispatch('toast', message: 'Το αντίγραφο δεν δημιουργήθηκε. '.$e->getMessage(), type: 'error');
+        if (app(FullBackups::class)->request(auth()->id()) === null) {
+            $this->dispatch('toast', message: 'Ένα πλήρες αντίγραφο περιμένει ή γίνεται ήδη.', type: 'warning');
+
+            return;
         }
+        $this->dispatch('toast', message: 'Το πλήρες αντίγραφο ξεκινά μέσα σε ένα λεπτό. Η σελίδα δείχνει την πρόοδό του.', type: 'success');
+    }
+
+    /** R6q: «Έλεγχος»: every file of the backup read again, by the scheduler */
+    public function verifyFull(int $id): void
+    {
+        self::authorizeAdmin();
+        $ok = app(FullBackups::class)->requestVerify(FullBackup::findOrFail($id));
+        $this->dispatch('toast', message: $ok ? 'Ο έλεγχος ξεκινά μέσα σε ένα λεπτό.' : 'Αυτό το αντίγραφο δεν μπορεί να ελεγχθεί τώρα.', type: $ok ? 'success' : 'warning');
+    }
+
+    /** R6q: the backup's folder deleted, then the store's files no other backup needs */
+    public function deleteFull(int $id): void
+    {
+        self::authorizeAdmin();
+        $problem = app(FullBackups::class)->delete(FullBackup::findOrFail($id));
+        $this->dispatch('toast', message: $problem ?? 'Διαγράφηκε το πλήρες αντίγραφο.', type: $problem === null ? 'success' : 'error');
     }
 
     /** R6p: a daily backup now (today's changes since the last one), with the e-mail, as the scheduled one */
@@ -77,39 +95,17 @@ class BackupPage extends Component
         $this->dispatch('toast', message: 'Διαγράφηκε το αρχείο του αντιγράφου.', type: 'success');
     }
 
-    public function delete(string $name): void
-    {
-        self::authorizeAdmin();
-        abort_unless(DatabaseBackup::isValidName($name), 404);
-        Storage::disk('local')->delete(DatabaseBackup::DIR.'/'.$name);
-        $this->dispatch('toast', message: "Διαγράφηκε το $name.", type: 'success');
-    }
-
-    /** @return list<array{name: string, size: int, time: int}> newest first */
-    public static function files(): array
-    {
-        $disk = Storage::disk('local');
-        $files = [];
-        foreach ($disk->files(DatabaseBackup::DIR) as $path) {
-            $name = basename($path);
-            if (DatabaseBackup::isValidName($name)) {
-                $files[] = ['name' => $name, 'size' => (int) $disk->size($path), 'time' => (int) $disk->lastModified($path)];
-            }
-        }
-        usort($files, fn ($a, $b) => [$b['time'], $b['name']] <=> [$a['time'], $a['name']]);
-
-        return $files;
-    }
-
     public function render()
     {
         $now = CarbonImmutable::now();
         $next = DailyBackups::scheduledAt($now);
 
-        return view('livewire.backup-page', ['files' => self::files(), 'dir' => Storage::disk('local')->path(DatabaseBackup::DIR),
+        $full = FullBackup::orderByDesc('id')->limit(120)->get();
+
+        return view('livewire.backup-page', ['full' => $full, 'fullRoot' => BackupDestination::fullRoot(),
+            'fullBusy' => $full->contains(fn (FullBackup $b) => $b->busy()),
             'daily' => DailyBackup::orderByDesc('window_to')->orderByDesc('id')->limit(120)->get(),
             'dailyOn' => DailyBackups::enabled(), 'dailyDir' => BackupDestination::current(), 'dailyChosen' => BackupDestination::chosen() !== null,
-            'dailyNext' => $now->lessThan($next) ? $next : DailyBackups::scheduledAt($now->addDay()),
-            'dailyDatabase' => (string) \App\Models\Config::getConfigValueOf('dailyBackupDatabase') === '1']);
+            'dailyNext' => $now->lessThan($next) ? $next : DailyBackups::scheduledAt($now->addDay())]);
     }
 }

@@ -10,8 +10,7 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * R6p (owner, 2026-12-03): the daily backup. Off by default (setting dailyBackup). Every day at dailyBackupTime
- * (default 20:00, after the office closes) an archive of the day's protocols with their attachments, and if asked the
- * database, is written to the administrator's folder or the app's own (BackupDestination).
+ * (default 20:00, after the office closes) an archive of the day's protocols with their attachments is written to the administrator's folder or the app's own (BackupDestination).
  *
  * The scheduler container runs `backups:daily` every minute; it does something only when a backup is due. Each run
  * covers the changes since the previous good run (window_from = its window_to), so nothing is lost: not what was
@@ -213,10 +212,9 @@ final class DailyBackups
             $from = null;   // a manual run after the day's time: only this day's
         }
         $day = $to->startOfDay();
-        $withDatabase = (string) Config::getConfigValueOf('dailyBackupDatabase') === '1';
         $run = DailyBackup::create([
             'day' => $day, 'kind' => $kind, 'status' => DailyBackup::RUNNING, 'window_from' => $from, 'window_to' => $to,
-            'started_at' => CarbonImmutable::now(), 'with_database' => $withDatabase, 'user_id' => $userId,
+            'started_at' => CarbonImmutable::now(), 'user_id' => $userId,
         ]);
         $name = $this->name($to);
         $chosen = BackupDestination::chosen();
@@ -227,7 +225,7 @@ final class DailyBackups
                 if ($problem !== null) {
                     throw new \RuntimeException($problem);
                 }
-                $stats = $this->archive->write($dir, $name, $day, $from, $to, $withDatabase);
+                $stats = $this->archive->write($dir, $name, $day, $from, $to);
                 $run->fill($stats + ['archive' => $name, 'directory' => $dir, 'fell_back' => $errors !== []]);
                 break;
             } catch (\Throwable $e) {

@@ -1,6 +1,6 @@
 # Moving to the new version (XAMPP → Docker on the same Windows 11 PC)
 
-Last update: 2026-12-03 22:15 (R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
+Last update: 2026-12-04 10:52 (R6q: the first full backup after the move, made by the scheduler; the database-only copies gone; R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
 
 The step-by-step move of the production server from the old version (XAMPP: Apache, PHP 8.1, MariaDB 10.4) to the
 new one (Docker Desktop: nginx, PHP 8.5, MySQL 8.4), on the **same Windows 11 PC**. Every step has been rehearsed by
@@ -167,7 +167,9 @@ In the browser, at `APP_URL`, as an administrator:
    - *Κάδος*: how many days the trash keeps deleted files (30 if empty; what was already in the old trash counts from
      today);
    - *Λογαριασμός εισερχομένων*: the mailbox account; *Εισερχόμενα* shows today's e-mails.
-4. ***Διαχείριση → Backup → Νέο αντίγραφο***: a file of some megabytes appears; download it once and keep it.
+4. ***Διαχείριση → Αντίγραφα ασφαλείας → Πλήρες αντίγραφο τώρα*** (R6q): the `scheduler` container makes it within a
+   minute; the first copies every file and takes a while (the page shows the progress). When it shows *Ολοκληρώθηκε*,
+   click *Έλεγχος*. Keep `.env` separately: it is not in the application's backups.
 5. ***Έλεγχοι πρωτοκόλλου → Φέτος***: what the checks find in this year's protocols (missing numbers, dates out of
    order, possible duplicates, protocols without attachment, pending), to look at in the coming days.
 6. A test protocol: register one, attach a PDF, look at it with the stamp, then delete it (*Διαγραφή*: it goes to the
@@ -207,8 +209,9 @@ power cut the application comes back once Windows has signed in.
   operator too, with `BACKUP_NOTIFY_EMAILS=<address>` in `.env`)
   ([backups-and-restore.md](manual/sysops/backups-and-restore.md#the-daily-backup-in-the-application)).
 - **Backups:** `./ops.sh backup /mnt/e` (database, files and `.env` in one checked folder, here straight onto the
-  external disk E:), weekly for example; *Διαχείριση → Αντίγραφα ασφαλείας → Νέο αντίγραφο* before changes (the
-  database only). A backup on the same PC does not survive the PC. Restore: `./ops.sh restore <folder>`
+  external disk E:), weekly for example; *Διαχείριση → Αντίγραφα ασφαλείας → Πλήρες αντίγραφο τώρα* before changes
+  (the database and every file, each file kept once, in the backups' folder; not `.env`, R6q). A backup on the same PC
+  does not survive the PC. Restore: `./ops.sh restore <folder>`
   ([backups-and-restore.md](manual/sysops/backups-and-restore.md)).
 - **Updates of the application** (when there is a new version):
   ```bash

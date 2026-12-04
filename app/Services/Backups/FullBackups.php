@@ -1,0 +1,541 @@
+<?php
+
+namespace App\Services\Backups;
+
+use App\Models\FullBackup;
+use App\Services\DatabaseBackup;
+use App\Support\AppVersion;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
+
+/**
+ * R6q (owner, 2026-12-04): the full backup: everything needed to put the system back as it was at that moment, the
+ * whole database and every file of storage/app (attachments, trash, stamp, logo …; not the backups themselves and not
+ * the disposable stamped copies). `.env` is not in it (owner): the page says so.
+ *
+ * Layout, in BackupDestination::fullRoot() (<chosen folder>/plires, or storage/app/arxeio/backups/plires):
+ *   antigrafa/<name>/manifest.json   what the backup holds: versions, protocol years, every file (path, sha256, size)
+ *   antigrafa/<name>/vasi.sql.gz     the database (DatabaseBackup: mysqldump, checked)
+ *   arxeia/<ab>/<sha256>             the shared store (FileStore): each file once, for every backup that has it
+ * A backup is written as «.<name>.partial» and renamed when complete and checked.
+ *
+ * It runs in the scheduler container (`backups:full`, every minute), never in a web request: the first one copies
+ * every file of every year. The page only asks for one (request()); the work() call makes it, and checks backups
+ * asked to be checked. One at a time (a cache lock), so deleting a backup never removes a file a backup being written
+ * still needs.
+ *
+ * Shaped for later (BACKLOG AR01/AR02, owner 2026-12-04): the manifest lists the protocol years it holds and each
+ * file's year, so old years can be moved to a read-only archive warehouse from a checked backup.
+ */
+final class FullBackups
+{
+    public const FORMAT = 1;
+
+    public const MANIFEST = 'manifest.json';
+
+    public const DATABASE = 'vasi.sql.gz';
+
+    public const DIR = 'antigrafa';
+
+    public const NAME_PATTERN = '/^plires-\d{4}-\d{2}-\d{2}_\d{6}(-\d+)?$/';
+
+    /** Paths under storage/app left out: the backups themselves, the stamped copies (made again on demand), uploads in flight */
+    public const EXCLUDED = ['arxeio/backups/', 'stamped/', 'livewire-tmp/'];
+
+    private const LOCK = 'full-backup';
+
+    private const LOCK_SECONDS = 12 * 3600;
+
+    public function __construct(private DatabaseBackup $database, private BackupNotifier $notifier) {}
+
+    /** «Πλήρες αντίγραφο τώρα»: asked for; the scheduler makes it within a minute. Null when one is already waiting or running */
+    public function request(?int $userId, string $kind = 'manual'): ?FullBackup
+    {
+        return DB::transaction(function () use ($userId, $kind) {
+            if (FullBackup::whereIn('status', [FullBackup::QUEUED, FullBackup::RUNNING])->lockForUpdate()->exists()) {
+                return null;
+            }
+
+            return FullBackup::create(['kind' => $kind, 'status' => FullBackup::QUEUED, 'requested_at' => CarbonImmutable::now(),
+                'user_id' => $userId]);
+        });
+    }
+
+    /** «Έλεγχος»: every file of the backup read again against its manifest, by the scheduler */
+    public function requestVerify(FullBackup $backup): bool
+    {
+        if ($backup->status !== FullBackup::OK || $backup->busy()) {
+            return false;
+        }
+        $backup->update(['verify_status' => FullBackup::QUEUED, 'verify_error' => null, 'alert_seen_at' => null]);
+
+        return true;
+    }
+
+    /**
+     * The scheduler's call (every minute): the backups asked for, then the checks asked for.
+     *
+     * @return list<FullBackup> the backups made or checked (none when nothing waits or another run holds the lock)
+     */
+    public function work(): array
+    {
+        $lock = Cache::lock(self::LOCK, self::LOCK_SECONDS);
+        if (! $lock->get()) {
+            return [];
+        }
+        try {
+            $this->closeStale();
+            $done = [];
+            while ($next = FullBackup::where('status', FullBackup::QUEUED)->orderBy('id')->first()) {
+                $done[] = $this->make($next);
+            }
+            while ($next = FullBackup::where('verify_status', FullBackup::QUEUED)->orderBy('id')->first()) {
+                try {
+                    $done[] = $this->verify($next);
+                } catch (\Throwable $e) {
+                    // review of R6q: a check that cannot finish is a failed check, never one left «running» for ever
+                    Log::error('Full backup check failed', ['id' => $next->id, 'error' => $e->getMessage()]);
+                    $next->update(['verify_status' => FullBackup::FAILED, 'verified_at' => CarbonImmutable::now(), 'progress' => null,
+                        'verify_error' => 'Ο έλεγχος δεν ολοκληρώθηκε: '.mb_substr($e->getMessage(), 0, 500)]);
+                    $this->notifier->sendFull($next, verified: true);
+                    $done[] = $next;
+                }
+            }
+
+            return $done;
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /** Asked for and made at once, in this process (`backups:full --now`, ops.sh, tests) */
+    public function makeNow(?int $userId = null, string $kind = 'manual'): ?FullBackup
+    {
+        $backup = $this->request($userId, $kind);
+        if ($backup === null) {
+            return null;
+        }
+        $this->work();
+
+        return $backup->fresh();
+    }
+
+    /**
+     * Deletes a backup (its folder) and then the files of the store no remaining backup lists.
+     *
+     * @return string|null why it was not deleted
+     */
+    public function delete(FullBackup $backup): ?string
+    {
+        if ($backup->busy()) {
+            return 'Το αντίγραφο είναι σε εξέλιξη.';
+        }
+        $lock = Cache::lock(self::LOCK, self::LOCK_SECONDS);
+        if (! $lock->get()) {
+            return 'Γίνεται ένα αντίγραφο ή ένας έλεγχος· δοκιμάστε όταν τελειώσει.';
+        }
+        try {
+            $folder = $backup->folder();
+            if ($folder !== null && is_dir($folder)) {
+                File::deleteDirectory($folder);
+                if (is_dir($folder)) {
+                    return 'Ο φάκελος '.$folder.' δεν επιτρέπει διαγραφή.';
+                }
+            }
+            $backup->delete();
+            if ($backup->directory && is_dir($backup->directory)) {
+                $this->collect($backup->directory);
+            }
+
+            return null;
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
+     * Removes the store's files that no backup in it lists. Skipped when a manifest cannot be read (a damaged one would
+     * otherwise make its files look unneeded).
+     *
+     * @return array{files: int, bytes: int}|null
+     */
+    public function collect(string $root): ?array
+    {
+        $dir = $root.'/'.self::DIR;
+        // review of R6q: a folder that cannot be listed (permissions) must not look like «no backups», or every stored
+        // file would be removed
+        $names = @scandir($dir);
+        if ($names === false) {
+            Log::warning('Full backup: the backups folder cannot be listed, the store is not cleaned', ['folder' => $dir]);
+
+            return null;
+        }
+        $keep = [];
+        $read = 0;
+        foreach ($names as $name) {
+            if (! preg_match(self::NAME_PATTERN, $name) || ! is_dir($dir.'/'.$name)) {
+                continue;
+            }
+            $manifest = self::readManifest($dir.'/'.$name);
+            if ($manifest === null) {
+                Log::warning('Full backup: a manifest cannot be read, the store is not cleaned', ['folder' => $dir.'/'.$name]);
+
+                return null;
+            }
+            $read++;
+            foreach ($manifest['files'] as $f) {
+                $keep[$f['sha256']] = true;
+            }
+        }
+        // every good backup the database knows in this store must have been read
+        $known = FullBackup::where('status', FullBackup::OK)->where('directory', $root)->whereNotNull('name')->count();
+        if ($read < $known) {
+            Log::warning('Full backup: fewer manifests than backups, the store is not cleaned', ['read' => $read, 'known' => $known]);
+
+            return null;
+        }
+
+        return (new FileStore($root))->collect($keep);
+    }
+
+    private function make(FullBackup $backup): FullBackup
+    {
+        $root = BackupDestination::fullRoot();
+        $backup->update(['status' => FullBackup::RUNNING, 'started_at' => CarbonImmutable::now(), 'directory' => $root,
+            'progress' => 'Αρχεία…']);
+        $partial = null;
+        try {
+            $chosen = BackupDestination::chosen();
+            if ($chosen !== null && ($problem = BackupDestination::problem($chosen)) !== null) {
+                throw new RuntimeException('Φάκελος '.$chosen.': '.$problem);
+            }
+            $dir = $root.'/'.self::DIR;
+            if (! is_dir($dir) && ! @mkdir($dir, 0775, true) && ! is_dir($dir)) {
+                throw new RuntimeException("Δεν δημιουργείται ο φάκελος $dir.");
+            }
+            $name = $this->name($dir);
+            $partial = $dir.'/.'.$name.'.partial';
+            if (! @mkdir($partial, 0775)) {
+                throw new RuntimeException("Δεν δημιουργείται ο φάκελος $partial.");
+            }
+
+            // review of R6q: the files are copied BEFORE the database, then what changed or appeared during it. A path
+            // gone by then keeps the content copied before: the database may still point to it (a file moved to the
+            // trash after the dump). An extra old path on a restore is harmless; a missing one is not.
+            $store = new FileStore($root);
+            $years = $this->yearsOfFiles();
+            $stats = ['new_files' => 0, 'new_bytes' => 0];
+            $before = $this->capture(self::listFiles(), $store, $this->previousFiles($root), $stats, $backup);
+            $backup->update(['progress' => 'Η βάση δεδομένων…']);
+            $this->database->dump($partial.'/'.self::DATABASE);
+            $files = array_replace($before, $this->capture(self::listFiles(), $store, $before, $stats, $backup));
+            // a file moved to the trash while this backup ran, and not copied at its old path (moved during the dump):
+            // also under the path it came from
+            $years += $this->yearsOfFiles();
+            foreach (DB::table('attachments')->whereNotNull('trashed_from')->whereNotNull('savedPath')
+                ->where('deleted_at', '>=', $backup->started_at)->pluck('savedPath', 'trashed_from') as $from => $now) {
+                if (! isset($files[$from]) && isset($files[$now])) {
+                    $files[$from] = ['path' => $from] + $files[$now];
+                }
+            }
+            ksort($files, SORT_STRING);
+            $entries = [];
+            foreach ($files as $rel => $e) {
+                $entries[] = ['path' => $rel, 'sha256' => $e['sha256'], 'size' => $e['size'], 'mtime' => $e['mtime'], 'year' => $years[$rel] ?? $e['year'] ?? null];
+            }
+            $stats['files'] = count($entries);
+            $stats['files_bytes'] = array_sum(array_column($entries, 'size'));
+
+            $backup->update(['progress' => 'Έλεγχος…']);
+            foreach ($entries as $e) {
+                if (! $store->has($e['sha256'], $e['size'])) {
+                    throw new RuntimeException('Το αρχείο '.$e['path'].' δεν γράφτηκε σωστά στον φάκελο των αντιγράφων.');
+                }
+            }
+            $dbPath = $partial.'/'.self::DATABASE;
+            $protocolYears = DB::table('protocols')->distinct()->orderBy('etos')->pluck('etos')
+                ->map(fn ($y) => (int) $y)->filter()->values()->all();
+            $manifest = [
+                'format' => self::FORMAT,
+                'application' => 'Ηλεκτρονικό Πρωτόκολλο',
+                'name' => $name,
+                'kind' => $backup->kind,
+                'created_at' => CarbonImmutable::now()->toIso8601String(),
+                'app_commit' => AppVersion::commit(),
+                'last_migration' => AppVersion::lastMigration(),
+                'env_included' => false,
+                'database' => ['file' => self::DATABASE, 'sha256' => hash_file('sha256', $dbPath), 'size' => filesize($dbPath)],
+                'scope' => ['years' => $protocolYears, 'detached_years' => []],
+                'counts' => ['protocols' => DB::table('protocols')->count(), 'attachments' => DB::table('attachments')->count(),
+                    'files' => $stats['files'], 'bytes' => $stats['files_bytes']],
+                'store' => FileStore::DIR,
+                'files' => $entries,
+            ];
+            $json = json_encode($manifest, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+            if (@file_put_contents($partial.'/'.self::MANIFEST, $json) !== strlen($json)) {
+                throw new RuntimeException('Δεν γράφτηκε το manifest.json (γεμάτος δίσκος;).');
+            }
+            if (! @rename($partial, $dir.'/'.$name)) {
+                throw new RuntimeException('Δεν ολοκληρώθηκε η εγγραφή του αντιγράφου στον φάκελο '.$dir.'.');
+            }
+            $partial = null;
+
+            $backup->update($stats + [
+                'status' => FullBackup::OK, 'name' => $name, 'finished_at' => CarbonImmutable::now(), 'progress' => null,
+                'app_commit' => $manifest['app_commit'], 'last_migration' => $manifest['last_migration'],
+                'protocols' => $manifest['counts']['protocols'],
+                'years' => $protocolYears === [] ? null : (min($protocolYears) === max($protocolYears) ? (string) min($protocolYears) : min($protocolYears).'–'.max($protocolYears)),
+                'database_bytes' => $manifest['database']['size'], 'store_bytes' => $store->bytes(),
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Full backup failed', ['error' => $e->getMessage()]);
+            if ($partial !== null && is_dir($partial)) {
+                File::deleteDirectory($partial);
+            }
+            $backup->update(['status' => FullBackup::FAILED, 'finished_at' => CarbonImmutable::now(), 'progress' => null,
+                'error' => mb_substr($e->getMessage(), 0, 2000)]);
+        }
+        $this->notifier->sendFull($backup);
+
+        return $backup;
+    }
+
+    /** Every file of the backup read again: the database and each stored file against the manifest's hash */
+    private function verify(FullBackup $backup): FullBackup
+    {
+        $backup->update(['verify_status' => FullBackup::RUNNING, 'progress' => 'Έλεγχος…']);
+        $problems = [];
+        $folder = $backup->folder();
+        $manifest = $folder !== null ? self::readManifest($folder) : null;
+        if ($manifest === null) {
+            $problems[] = 'Το manifest.json λείπει ή δεν διαβάζεται'.($folder ? ' ('.$folder.')' : '').'.';
+        } else {
+            $db = $folder.'/'.$manifest['database']['file'];
+            if (! is_file($db) || hash_file('sha256', $db) !== $manifest['database']['sha256']) {
+                $problems[] = 'Η βάση δεδομένων ('.$manifest['database']['file'].') λείπει ή έχει αλλοιωθεί.';
+            }
+            $store = new FileStore((string) $backup->directory);
+            $bad = 0;
+            $tick = microtime(true);
+            $checked = [];
+            foreach ($manifest['files'] as $i => $f) {
+                $ok = $checked[$f['sha256']] ??= $store->intact($f['sha256'], (int) $f['size']);
+                if (! $ok) {
+                    // review of R6q: a copy that is itself damaged is removed, so no later backup reuses it (the next one
+                    // copies the file from the disk again); a manifest wrong about a good copy only fails this check
+                    $store->discardIfDamaged($f['sha256']);
+                    if (++$bad <= 5) {
+                        $problems[] = 'Λείπει ή έχει αλλοιωθεί: '.$f['path'];
+                    }
+                }
+                if (microtime(true) - $tick > 5) {
+                    $backup->update(['progress' => 'Έλεγχος: '.($i + 1).' από '.count($manifest['files']).'…']);
+                    $tick = microtime(true);
+                }
+            }
+            if ($bad > 5) {
+                $problems[] = '… και άλλα '.($bad - 5).' αρχεία.';
+            }
+        }
+        $backup->update(['verify_status' => $problems === [] ? FullBackup::OK : FullBackup::FAILED, 'verified_at' => CarbonImmutable::now(),
+            'verify_error' => $problems === [] ? null : implode("\n", $problems), 'progress' => null]);
+        if ($problems !== []) {
+            $this->notifier->sendFull($backup, verified: true);
+        }
+
+        return $backup;
+    }
+
+    /** @return array{format: int, files: list<array{path: string, sha256: string, size: int}>, database: array{file: string, sha256: string, size: int}}|null */
+    public static function readManifest(string $folder): ?array
+    {
+        $json = @file_get_contents($folder.'/'.self::MANIFEST);
+        $manifest = $json === false ? null : json_decode($json, true);
+        if (! is_array($manifest) || ($manifest['format'] ?? null) !== self::FORMAT || ! is_array($manifest['files'] ?? null)
+            || ! isset($manifest['database']['file'], $manifest['database']['sha256'])) {
+            return null;
+        }
+        // review of R6q: every entry as the store expects it, or the manifest is damaged
+        foreach ($manifest['files'] as $f) {
+            if (! is_array($f) || ! is_string($f['path'] ?? null) || ! is_int($f['size'] ?? null)
+                || ! is_string($f['sha256'] ?? null) || ! preg_match('/^[0-9a-f]{64}$/', $f['sha256'])) {
+                return null;
+            }
+        }
+        if (! is_string($manifest['database']['file']) || basename($manifest['database']['file']) !== $manifest['database']['file']) {
+            return null;
+        }
+
+        return $manifest;
+    }
+
+    /** storage/app, the root of the files the backup holds */
+    public static function storageRoot(): string
+    {
+        return rtrim(Storage::disk('local')->path(''), '/');
+    }
+
+    /**
+     * Every file under storage/app the backup holds (EXCLUDED left out, links not followed), and the backups' own
+     * folder when it is inside storage/app.
+     *
+     * @return array<string, array{0: int, 1: int}> relative path => [size, mtime]
+     */
+    public static function listFiles(): array
+    {
+        $base = self::storageRoot();
+        $files = [];
+        if (! is_dir($base)) {
+            return $files;
+        }
+        // the backups' own folders, when the chosen one is somewhere under storage/app
+        $own = array_map(fn ($d) => rtrim($d, '/').'/', array_unique([BackupDestination::current(), BackupDestination::fullRoot()]));
+        $it = new \RecursiveIteratorIterator(
+            new \RecursiveCallbackFilterIterator(
+                new \RecursiveDirectoryIterator($base, \FilesystemIterator::SKIP_DOTS),
+                function (\SplFileInfo $f) use ($base, $own) {
+                    if ($f->isLink()) {
+                        return false;
+                    }
+                    $rel = substr($f->getPathname(), strlen($base) + 1).($f->isDir() ? '/' : '');
+                    foreach (self::EXCLUDED as $prefix) {
+                        if (str_starts_with($rel, $prefix)) {
+                            return false;
+                        }
+                    }
+
+                    $path = $f->getPathname().($f->isDir() ? '/' : '');
+                    foreach ($own as $dir) {
+                        if (str_starts_with($path, $dir)) {
+                            return false;
+                        }
+                    }
+
+                    return true;
+                }
+            )
+        );
+        foreach ($it as $f) {
+            if ($f->isFile()) {
+                $files[substr($f->getPathname(), strlen($base) + 1)] = [(int) $f->getSize(), (int) $f->getMTime()];
+            }
+        }
+
+        return $files;
+    }
+
+    /**
+     * Each listed file into the store; one unchanged since $known (same size and time, still stored) is not read again.
+     * A file gone meanwhile is left out (FileVanished); one that cannot be read fails the backup.
+     *
+     * @param  array<string, array{0: int, 1: int}>  $files
+     * @param  array<string, array{sha256: string, size: int, mtime: int}>  $known
+     * @return array<string, array{path: string, sha256: string, size: int, mtime: int}>
+     */
+    private function capture(array $files, FileStore $store, array $known, array &$stats, FullBackup $backup): array
+    {
+        $base = self::storageRoot();
+        $done = [];
+        $tick = microtime(true);
+        foreach ($files as $rel => [$size, $mtime]) {
+            $k = $known[$rel] ?? null;
+            if ($k && $k['size'] === $size && $k['mtime'] === $mtime && $store->has($k['sha256'], $size)) {
+                $hash = $k['sha256'];
+            } else {
+                try {
+                    $put = $store->put($base.'/'.$rel);
+                } catch (FileVanished) {
+                    continue;   // moved or deleted after it was listed
+                }
+                [$hash, $size] = [$put['sha256'], $put['size']];
+                if ($put['new']) {
+                    $stats['new_files']++;
+                    $stats['new_bytes'] += $size;
+                }
+            }
+            $done[$rel] = ['path' => $rel, 'sha256' => $hash, 'size' => $size, 'mtime' => $mtime];
+            if (microtime(true) - $tick > 5) {
+                $backup->update(['progress' => 'Αρχεία '.count($done).' από '.count($files).'…']);
+                $tick = microtime(true);
+            }
+        }
+
+        return $done;
+    }
+
+    /** The files of the last good backup in this store: a file unchanged since (same size and time) is not read again */
+    private function previousFiles(string $root): array
+    {
+        $last = FullBackup::where('status', FullBackup::OK)->where('directory', $root)->orderByDesc('id')->first();
+        $manifest = $last?->folder() ? self::readManifest($last->folder()) : null;
+        $files = [];
+        foreach ($manifest['files'] ?? [] as $f) {
+            $files[$f['path']] = ['sha256' => $f['sha256'], 'size' => (int) $f['size'], 'mtime' => (int) ($f['mtime'] ?? -1)];
+        }
+
+        return $files;
+    }
+
+    /** @return array<string, int> a protocol's file => the protocol's year */
+    private function yearsOfFiles(): array
+    {
+        return DB::table('attachments')->join('protocols', 'protocols.id', '=', 'attachments.protocol_id')
+            ->whereNotNull('attachments.savedPath')->pluck('protocols.etos', 'attachments.savedPath')
+            ->map(fn ($y) => (int) $y)->all();
+    }
+
+    /** plires-<Y-m-d_His>, -2 … when taken */
+    private function name(string $dir): string
+    {
+        $base = 'plires-'.CarbonImmutable::now()->format('Y-m-d_His');
+        $name = $base;
+        for ($i = 2; is_dir($dir.'/'.$name) || FullBackup::where('name', $name)->exists(); $i++) {
+            $name = $base.'-'.$i;
+        }
+
+        return $name;
+    }
+
+    /** Holding the lock, nothing else runs: a backup or a check still «running» was cut off (the server switched off) */
+    private function closeStale(): void
+    {
+        $now = CarbonImmutable::now();
+        foreach (FullBackup::where('status', FullBackup::RUNNING)->get() as $b) {
+            if ($b->directory) {
+                foreach (glob(rtrim($b->directory, '/').'/'.self::DIR.'/.*.partial', GLOB_ONLYDIR) ?: [] as $partial) {
+                    File::deleteDirectory($partial);
+                }
+            }
+            $b->update(['status' => FullBackup::FAILED, 'finished_at' => $now, 'progress' => null,
+                'error' => 'Διακόπηκε πριν ολοκληρωθεί (π.χ. κλείσιμο του διακομιστή).']);
+        }
+        FullBackup::where('verify_status', FullBackup::RUNNING)->update(['verify_status' => FullBackup::QUEUED, 'progress' => null]);
+    }
+
+    /**
+     * The banner for administrators (null: none): the last full backup failed, or a check found damage, and nobody
+     * clicked «Το είδα».
+     *
+     * @return array{type: string, message: string, id: int, kind: string}|null
+     */
+    public static function alert(): ?array
+    {
+        $last = FullBackup::whereIn('status', [FullBackup::OK, FullBackup::FAILED])->orderByDesc('id')->first();
+        if ($last && $last->status === FullBackup::FAILED && $last->alert_seen_at === null) {
+            return ['type' => 'danger', 'id' => $last->id, 'kind' => 'full',
+                'message' => 'Το πλήρες αντίγραφο ασφαλείας της '.$last->requested_at->format('d/m/Y H:i').' απέτυχε: '.strtok((string) $last->error, "\n")];
+        }
+        $damaged = FullBackup::where('verify_status', FullBackup::FAILED)->whereNull('alert_seen_at')->orderByDesc('id')->first();
+        if ($damaged) {
+            return ['type' => 'danger', 'id' => $damaged->id, 'kind' => 'full',
+                'message' => 'Ο έλεγχος του πλήρους αντιγράφου της '.$damaged->requested_at->format('d/m/Y H:i').' βρήκε προβλήματα: '.strtok((string) $damaged->verify_error, "\n")];
+        }
+
+        return null;
+    }
+}

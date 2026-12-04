@@ -46,7 +46,9 @@ class AppServiceProvider extends ServiceProvider
         try {
             // the e-mail templates (receipts, assignments) write the institution's name; Z01b: the old layout's other
             // shared values (users, inbox settings, wideListProtocol) went with it
-            View::share('ipiresiasName', Config::getConfigValueOf('ipiresiasName'));
+            // R6q: read without creating the row (getConfigValueOf() would): this runs in every artisan process too, the
+            // scheduler's every minute, and a row made between the migrations and the seeder stopped a fresh install's seed
+            View::share('ipiresiasName', Config::where('key', 'ipiresiasName')->value('value'));
 
         } catch (\Throwable $e) {
             report($e);

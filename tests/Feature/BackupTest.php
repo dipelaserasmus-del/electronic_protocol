@@ -8,44 +8,52 @@ use Illuminate\Support\Facades\Storage;
 /**
  * B10: Ρυθμίσεις → Backup produced empty files and still reported success
  * (`mysqldump … | gzip` checked only gzip's exit code; the dump itself failed).
+ * R6q: the dump is the full backup's database (DatabaseBackup::dump()); the database-only copies of the page are gone.
  */
 class BackupTest extends FeatureTestCase
 {
-    /** R6c: "Νέο αντίγραφο" on the backups page (was GET /backup); the message's type (success / error) */
-    private function createBackup(string $expected): void
+    private string $target;
+
+    protected function setUp(): void
     {
-        \Livewire\Livewire::actingAs($this->admin())->test(\App\Livewire\BackupPage::class)->call('create')
-            ->assertDispatched('toast', type: $expected);
+        parent::setUp();
+        $this->target = sys_get_temp_dir().'/r6q-dump-'.bin2hex(random_bytes(4)).'.sql.gz';
     }
 
-    private function backupFiles(): array
+    protected function tearDown(): void
     {
-        return Storage::disk('local')->files(DatabaseBackup::DIR);
+        @unlink($this->target);
+        parent::tearDown();
     }
 
-    public function test_backup_creates_a_complete_compressed_dump(): void
+    private function dump(?string $binary = '/usr/bin/mysqldump'): ?\Throwable
     {
-        config(['database.mysqldump_path' => '/usr/bin/mysqldump']);   // R6m: MYSQLDUMP_PATH
+        try {
+            (new DatabaseBackup($binary))->dump($this->target);
 
-        $this->createBackup('success');
+            return null;
+        } catch (\RuntimeException $e) {
+            return $e;
+        }
+    }
 
-        $files = $this->backupFiles();
-        $this->assertCount(1, $files);
-        $this->assertMatchesRegularExpression('/^testing_back_\d{14}\.sql\.gz$/', basename($files[0]));
-        $sql = gzdecode(Storage::disk('local')->get($files[0]));
+    public function test_the_dump_is_complete_and_compressed(): void
+    {
+        $this->assertNull($this->dump());
+
+        $sql = gzdecode(file_get_contents($this->target));
         $this->assertStringContainsString('CREATE TABLE `protocols`', $sql);
         $this->assertStringContainsString('CREATE TABLE `users`', $sql);
         $this->assertStringContainsString('INSERT INTO `roles`', $sql, 'committed rows are included');
         $this->assertStringContainsString('-- Dump completed', $sql);
     }
 
-    public function test_failed_dump_reports_an_error_and_leaves_no_file(): void
+    public function test_a_failed_dump_throws_and_leaves_no_file(): void
     {
         config(['database.connections.mysql.password' => 'wrong-password']);
 
-        $this->createBackup('error');
-
-        $this->assertSame([], $this->backupFiles());
+        $this->assertNotNull($this->dump());
+        $this->assertFileDoesNotExist($this->target);
     }
 
     public function test_password_with_shell_characters_is_not_a_problem(): void
@@ -53,8 +61,8 @@ class BackupTest extends FeatureTestCase
         // the old code put the password unquoted into a shell command; this one would have broken it
         config(['database.connections.mysql.password' => 'a b$c&d"e\\f']);
 
-        $this->createBackup('error');
-        $this->assertSame([], $this->backupFiles(), 'only the login fails; nothing is run by a shell');
+        $this->assertStringContainsString('mysqldump', (string) $this->dump()?->getMessage(), 'only the login fails; nothing is run by a shell');
+        $this->assertFileDoesNotExist($this->target);
     }
 
     public function test_the_path_cannot_run_another_program(): void
@@ -65,30 +73,35 @@ class BackupTest extends FeatureTestCase
 
     public function test_wrong_path_falls_back_to_mysqldump_on_path(): void
     {
-        config(['database.mysqldump_path' => 'c:\xampp\mysql\bin\mysqldump.exe']);   // R6m: MYSQLDUMP_PATH
-
-        $this->createBackup('success');
-        $this->assertCount(1, $this->backupFiles());
+        $this->assertNull($this->dump('c:\xampp\mysql\bin\mysqldump.exe'));   // R6m: MYSQLDUMP_PATH
+        $this->assertFileExists($this->target);
     }
 
-    public function test_download_and_delete_accept_only_backup_names(): void
+    /** review of R6p: the container's DatabaseBackup runs MYSQLDUMP_PATH (the full backup's database too) */
+    public function test_the_container_uses_mysqldump_path(): void
+    {
+        $dir = sys_get_temp_dir().'/r6p-bin-'.bin2hex(random_bytes(3));
+        mkdir($dir);
+        symlink('/usr/bin/mysqldump', $dir.'/mysqldump');
+        config(['database.mysqldump_path' => $dir.'/mysqldump']);
+        try {
+            $this->assertSame($dir.'/mysqldump', app(DatabaseBackup::class)->binary());
+        } finally {
+            @unlink($dir.'/mysqldump');
+            @rmdir($dir);
+        }
+    }
+
+    /** R6q: the database-only copies are gone: no list, no download, no delete, no link */
+    public function test_the_database_only_copies_are_gone(): void
     {
         Storage::disk('local')->put(DatabaseBackup::DIR.'/testing_back_20261116120000.sql.gz', gzencode('-- x'));
-        Storage::disk('local')->put('secret.txt', 'not a backup');
         $admin = $this->admin();
 
-        $this->actingAs($admin)->get('/downloadBackup/testing_back_20261116120000.sql.gz')
-            ->assertOk()->assertHeader('Content-Type', 'application/gzip');
-        $this->actingAs($admin)->get('/downloadBackup/..%2F..%2Fsecret.txt')->assertNotFound();
-        $this->actingAs($admin)->get('/downloadBackup/missing_back_1.sql.gz')->assertNotFound();
-        $page = \Livewire\Livewire::actingAs($admin)->test(\App\Livewire\BackupPage::class)->assertSee('testing_back_20261116120000.sql.gz');
-        $page->call('delete', '../secret.txt')->assertNotFound();
-        $this->assertTrue(Storage::disk('local')->exists('secret.txt'));
-        $this->actingAs($admin)->get('/deleteBackup/testing_back_20261116120000.sql.gz')->assertNotFound();   // R6c: no GET delete
-
-        \Livewire\Livewire::actingAs($admin)->test(\App\Livewire\BackupPage::class)->call('delete', 'testing_back_20261116120000.sql.gz')
-            ->assertDontSee('testing_back_20261116120000.sql.gz');
-        $this->assertSame([], $this->backupFiles());
+        $this->actingAs($admin)->get('/downloadBackup/testing_back_20261116120000.sql.gz')->assertNotFound();
+        $this->actingAs($admin)->get('/deleteBackup/testing_back_20261116120000.sql.gz')->assertNotFound();
+        \Livewire\Livewire::actingAs($admin)->test(\App\Livewire\BackupPage::class)
+            ->assertDontSee('testing_back_20261116120000.sql.gz')->assertDontSee('Νέο αντίγραφο');
     }
 
     /** Codex review on #25: a full disk made gzwrite() fail silently and the backup was still reported as created. */
@@ -130,6 +143,5 @@ class BackupTest extends FeatureTestCase
         $this->actingAs($this->writer())->get('/backups')->assertRedirect();
         \Livewire\Livewire::actingAs($this->writer())->test(\App\Livewire\BackupPage::class)->assertForbidden();
         $this->actingAs($this->admin())->get('/backup')->assertNotFound();   // R6c: creating is an action of the page, not a link
-        $this->assertSame([], $this->backupFiles());
     }
 }

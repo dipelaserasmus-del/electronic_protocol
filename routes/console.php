@@ -31,3 +31,7 @@ Schedule::command('audit:purge')->daily();
 // R6p: the daily backup. Checked every minute by the scheduler container (`schedule:work`); it does something only when
 // a backup is due (its time from Ρυθμίσεις, or a missed one when the server comes back on): App\Services\Backups\DailyBackups
 Schedule::command('backups:daily')->everyMinute()->withoutOverlapping(180);
+
+// R6q: the full backups asked for on the backups page, and their checks (App\Services\Backups\FullBackups::work()); in the
+// background, so a long first backup does not hold up the daily one
+Schedule::command('backups:full')->everyMinute()->withoutOverlapping(720)->runInBackground();

@@ -40,12 +40,12 @@
         "auth",
         "web"
     ],
-    "GET downloadBackup/{name}": [
+    "GET downloadDailyBackup/{id}": [
         "admin:home",
         "auth",
         "web"
     ],
-    "GET downloadDailyBackup/{id}": [
+    "GET downloadFullBackup/{id}": [
         "admin:home",
         "auth",
         "web"
@@ -242,6 +242,11 @@
         "web"
     ],
     "POST dailyBackupSeen/{id}": [
+        "admin:home",
+        "auth",
+        "web"
+    ],
+    "POST fullBackupSeen/{id}": [
         "admin:home",
         "auth",
         "web"

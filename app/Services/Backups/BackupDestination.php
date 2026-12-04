@@ -9,15 +9,32 @@ use Illuminate\Support\Facades\Storage;
  * R6p: where the daily backups are written. The administrator's folder (setting dailyBackupDir: a NAS or Windows
  * share, a USB disk, a cloud-sync folder, as the server sees it; in Docker a folder mounted into the containers,
  * OFFSITE_BACKUP_DIR → /mnt/offsite), else the app's own folder storage/app/arxeio/backups/daily.
+ * R6q: the full backups in its subfolder «plires» (fullRoot()).
  */
 final class BackupDestination
 {
     /** On the local disk, next to the database copies (a protocol folder can never be «backups»: Z17b) */
     public const DEFAULT_DIR = 'arxeio/backups/daily';
 
+    /** R6q: the full backups' folder inside the chosen one (or inside the app's own: arxeio/backups/plires) */
+    public const FULL_SUBDIR = 'plires';
+
+    public const FULL_DEFAULT_DIR = 'arxeio/backups/plires';
+
     public static function defaultPath(): string
     {
         return Storage::disk('local')->path(self::DEFAULT_DIR);
+    }
+
+    /**
+     * R6q: where the full backups go: <chosen folder>/plires, else storage/app/arxeio/backups/plires. No fall-back to
+     * the app's folder, unlike the daily one: it would copy every file of every year a second time on the same disk.
+     */
+    public static function fullRoot(): string
+    {
+        $chosen = self::chosen();
+
+        return $chosen !== null ? rtrim($chosen, '/').'/'.self::FULL_SUBDIR : Storage::disk('local')->path(self::FULL_DEFAULT_DIR);
     }
 
     /** The administrator's folder, or null for the app's own */
@@ -57,6 +74,14 @@ final class BackupDestination
         $real = self::resolved($dir);
         if (self::inside($real, public_path()) || self::publiclyLinked($real)) {
             return 'Όχι μέσα στον φάκελο public: τα αντίγραφα θα μπορούσε να τα κατεβάσει οποιοσδήποτε.';
+        }
+        // review of R6q: not the application's files or a folder holding them (the full backup leaves its own folder
+        // out, so storage/app or a folder above it would leave out every file)
+        foreach ([storage_path('app'), Storage::disk('local')->path('')] as $files) {
+            if (self::inside(self::resolved($files), $real)) {
+                return 'Όχι ο φάκελος των αρχείων της εφαρμογής ή ένας φάκελος που τον περιέχει: επιλέξτε έναν φάκελο εκτός '
+                    .'της εφαρμογής (π.χ. /mnt/offsite).';
+            }
         }
         $arxeio = Storage::disk('local')->path('arxeio');
         if (self::inside($real, $arxeio) && ! self::inside($real, $arxeio.'/backups')) {
