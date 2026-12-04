@@ -22,6 +22,7 @@ class FullBackup extends Model
 
     protected $casts = [
         'requested_at' => 'immutable_datetime',
+        'covered_at' => 'immutable_datetime',
         'started_at' => 'immutable_datetime',
         'finished_at' => 'immutable_datetime',
         'verified_at' => 'immutable_datetime',

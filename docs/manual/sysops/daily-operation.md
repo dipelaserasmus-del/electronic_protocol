@@ -85,7 +85,8 @@ database) are files there that grow as needed.
 Look from time to time:
 
 ```bash
-df -h ~                  # free space on Ubuntu's disk
+df -h /mnt/c             # the real free space of C: (and /mnt/d … for the backups' drive)
+df -h ~                  # NOT C:'s free space: Ubuntu's virtual disk shows its maximum size (1 TB)
 du -sh ~/electronic_protocol/storage/app/arxeio      # the attachment files and backups
 du -sh ~/electronic_protocol/storage/app/arxeio/backups
 du -sh ~/electronic_protocol/storage/logs
@@ -95,7 +96,10 @@ docker system df         # images, containers and the database volume
 To free space:
 
 - Delete old backups in *Διαχείριση → Αντίγραφα ασφαλείας*, after they have been copied off the PC; the daily ones go
-  by themselves after the days set in *Ρυθμίσεις → Αντίγραφα ασφαλείας*.
+  by themselves after the days set in *Ρυθμίσεις → Αντίγραφα ασφαλείας*, the scheduled full ones by their tiers.
+- Space freed inside Ubuntu does not go back to C: by itself: Ubuntu's virtual disk (`ext4.vhdx`) only grows. To give
+  it back, compact it ([Microsoft's steps](https://learn.microsoft.com/en-us/windows/wsl/disk-space)), with the
+  application stopped. Keeping the backups on another drive (`OFFSITE_BACKUP_DIR`) avoids most of this.
 - Empty the trash, or shorten *Ρυθμίσεις → Κάδος* (see the [administrator manual](../admin/index.md)).
 - Use `LOG_CHANNEL=daily` so that old logs go away.
 - Remove old images after updates: `docker image prune -f`. Remove the build cache: `docker builder prune -f`.

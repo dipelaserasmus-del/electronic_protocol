@@ -50,6 +50,11 @@
         "auth",
         "web"
     ],
+    "GET downloadYearArchive/{id}": [
+        "admin:home",
+        "auth",
+        "web"
+    ],
     "GET expired/{deleted?}": [
         "admin:home",
         "auth",
@@ -297,6 +302,11 @@
         "web"
     ],
     "POST two-factor/setup": [
+        "auth",
+        "web"
+    ],
+    "POST yearArchiveSeen/{id}": [
+        "admin:home",
         "auth",
         "web"
     ]

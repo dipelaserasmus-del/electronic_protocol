@@ -138,7 +138,11 @@ See [The trash](trash.md).
 | *Ώρα του ημερήσιου αντιγράφου* | When it is made, every half hour from 12:00 to 23:30. What is registered later goes into the next day's backup. If the server is off at that time, the backup is made when it is on again. | 20:00 |
 | *Φάκελος για τα αντίγραφα* | Where the daily and the full backups go (the full ones in its subfolder `plires`), as the server sees it (e.g. `/mnt/offsite`: ask the system operator). Checked when you save. If it is not available at the time, a daily archive goes to the application's folder and a full backup fails; you are told either way. | Empty: the application's folder |
 | *Διατήρηση των ημερήσιων αντιγράφων για Ν ημέρες* | Older archives are deleted (also from your folder). 0: kept for ever. | Empty: 90 |
-| *Ειδοποίηση των Διαχειριστών με e-mail* | For the daily and the full backups: *Για κάθε αντίγραφο* or *Μόνο για σφάλματα*. To the e-mail address of every active administrator who has not turned them off (⚙ of *Αντίγραφα ασφαλείας*), and of `BACKUP_NOTIFY_EMAILS` (the system operator). | *Για κάθε αντίγραφο* |
+| *Προγραμματισμένο πλήρες αντίγραφο* | Every day a full backup (the whole database and every file); the tiers below decide which are kept. | Off |
+| *Ώρα του πλήρους αντιγράφου* | When it is made, every half hour from 12:00 to 23:30. If the server is off then, it is made when it is on again. | 21:00 |
+| *Διατήρηση: ημερήσια / εβδομαδιαία / μηνιαία / ετήσια πλήρη αντίγραφα* | How many days, weeks, months and years keep a full backup (the newest of each). | Empty: 7, 4, 12, for ever |
+| *Αρχείο κάθε έτους που κλείνει* | When a protocol year closes, one archive of it (its files and the database) that opens without the application. Made once. | Off |
+| *Ειδοποίηση των Διαχειριστών με e-mail* | For the daily and the full backups and the year archives: *Για κάθε αντίγραφο* or *Μόνο για σφάλματα*. To the e-mail address of every active administrator who has not turned them off (⚙ of *Αντίγραφα ασφαλείας*), and of `BACKUP_NOTIFY_EMAILS` (the system operator). | *Για κάθε αντίγραφο* |
 
 ![The section Αντίγραφα ασφαλείας of Ρυθμίσεις](../img/admin-settings-backups.png)
 

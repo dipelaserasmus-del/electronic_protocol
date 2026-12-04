@@ -50,6 +50,22 @@ Do not delete or rename anything in `plires` by hand: a file in `arxeia` may be 
 on the page (*Διαγραφή*): it removes only the files no other backup needs. Copying the whole `plires` folder to another
 disk copies all the backups.
 
+**Scheduled, with what is kept.** An administrator can turn on *Προγραμματισμένο πλήρες αντίγραφο* (default 21:00):
+the `scheduler` makes one a day and keeps the newest of each of the last 7 days, 4 weeks, 12 months, and of every year
+for ever ([Backups](../admin/backups.md#scheduled-full-backups-and-what-is-kept)).
+
+**Year archives.** With *Αρχείο κάθε έτους που κλείνει* on, each closed protocol year gets one self-contained zip,
+`plires/etisia/etos-<year>.zip`: `vasi.sql.gz` (the database), `arxeia/<path>` (that year's files under their paths in
+`storage/app`) and `manifest.json` (every file's SHA-256). Copy it to a disk kept apart; it is made once and never
+deleted by itself. To read one without the application: unzip it; the files are under `arxeia/arxeio/…`, the database
+loads into any MySQL as in [Restore the database by hand](#restore-the-database-by-hand) (into a separate database if
+you only want to look things up).
+
+**Disk space** is watched by you and the administrators; the page shows how much the backups take. On Windows, the
+application's own folder is inside Ubuntu's virtual disk on C:, which grows but does not shrink by itself when backups
+are deleted (see [Disk space](daily-operation.md#disk-space)). Prefer a backups' folder on another
+drive (`OFFSITE_BACKUP_DIR`).
+
 **Run one by hand, and see the last ones:**
 
 ```bash

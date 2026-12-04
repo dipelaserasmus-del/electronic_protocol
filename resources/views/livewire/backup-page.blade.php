@@ -38,6 +38,74 @@
         επαναφορά σε νέο διακομιστή. Ζητήστε από τον υπεύθυνο του διακομιστή να κρατά ένα αντίγραφό του χωριστά, σε ασφαλές
         μέρος (<code>./ops.sh backup</code> το περιέχει).
     </x-notice>
+    {{-- R6r: the scheduled full backups, and the report of the tiers: a ✓ per period with a good backup --}}
+    <x-notice :type="$scheduledOn ? 'info' : 'secondary'" id="full-schedule">
+        @if ($scheduledOn)
+            Προγραμματισμένο πλήρες αντίγραφο: κάθε μέρα στις <strong>{{ $scheduledTime }}</strong>. Κρατιούνται τα ημερήσια, εβδομαδιαία,
+            μηνιαία και ετήσια που ορίζουν οι <a href="{{ url('/settings?section=backups') }}">Ρυθμίσεις</a>· τα χειροκίνητα μένουν μέχρι να τα διαγράψετε.
+        @else
+            Το προγραμματισμένο πλήρες αντίγραφο είναι <strong>ανενεργό</strong>. Ενεργοποιείται στις
+            <a href="{{ url('/settings?section=backups') }}">Ρυθμίσεις → Αντίγραφα ασφαλείας</a>.
+        @endif
+    </x-notice>
+    @if ($report)
+        <div class="card shadow-sm mb-3" id="tier-report">
+            <div class="card-header small fw-semibold">Αναφορά: αντίγραφα που κρατιούνται, ανά διάστημα (νεότερο πρώτο)</div>
+            <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0 tier-report">
+                <tbody>
+                    @foreach ($report as $tier => $cells)
+                        <tr data-tier="{{ $tier }}">
+                            <th scope="row" class="text-nowrap small">{{ \App\Services\Backups\ScheduledFullBackups::LABELS[$tier] }}</th>
+                            <td>
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach ($cells as $c)
+                                        <span class="tier-cell badge rounded-pill border text-nowrap fw-normal
+                                            {{ ['ok' => 'text-bg-success', 'damaged' => 'text-bg-warning', 'missing' => 'text-bg-danger', 'pending' => 'text-bg-light', 'before' => 'text-bg-light text-body-tertiary'][$c['state']] }}"
+                                              data-state="{{ $c['state'] }}" title="{{ $c['title'] }}">
+                                            @if ($c['state'] === 'ok')<i class="bi bi-check-lg" aria-hidden="true"></i>
+                                            @elseif ($c['state'] === 'damaged')<i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                                            @elseif ($c['state'] === 'missing')<i class="bi bi-x-lg" aria-hidden="true"></i>
+                                            @elseif ($c['state'] === 'pending')<i class="bi bi-hourglass" aria-hidden="true"></i>
+                                            @else<i class="bi bi-dash" aria-hidden="true"></i>@endif
+                                            {{ $c['label'] }}
+                                            <span class="visually-hidden">{{ $c['title'] }}</span>
+                                        </span>
+                                    @endforeach
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                    @if ($yearsOn || $years->isNotEmpty())
+                        <tr data-tier="year-archive">
+                            <th scope="row" class="text-nowrap small">Αρχείο έτους</th>
+                            <td>
+                                <div class="d-flex flex-wrap gap-1">
+                                    @forelse ($years->unique('year') as $y)
+                                        <span class="tier-cell badge rounded-pill border fw-normal {{ $y->status === \App\Models\YearArchive::OK ? 'text-bg-success' : 'text-bg-danger' }}"
+                                              data-state="{{ $y->status === \App\Models\YearArchive::OK ? 'ok' : 'missing' }}"
+                                              title="{{ $y->status === \App\Models\YearArchive::OK ? 'Δημιουργήθηκε '.$y->created_at->format('d/m/Y H:i') : $y->error }}">
+                                            <i class="bi {{ $y->status === \App\Models\YearArchive::OK ? 'bi-check-lg' : 'bi-x-lg' }}" aria-hidden="true"></i> {{ $y->year }}
+                                        </span>
+                                    @empty
+                                        <span class="small text-body-secondary">κανένα ακόμη (γίνεται όταν κλείσει ένα έτος)</span>
+                                    @endforelse
+                                </div>
+                            </td>
+                        </tr>
+                    @endif
+                </tbody>
+            </table>
+            </div>
+            <div class="card-footer small text-body-secondary">
+                <span class="badge text-bg-success"><i class="bi bi-check-lg"></i></span> κρατιέται αντίγραφο ·
+                <span class="badge text-bg-danger"><i class="bi bi-x-lg"></i></span> δεν έγινε ·
+                <span class="badge text-bg-warning"><i class="bi bi-exclamation-triangle"></i></span> ο έλεγχος βρήκε προβλήματα ·
+                <span class="badge text-bg-light border"><i class="bi bi-hourglass"></i></span> δεν ήρθε η ώρα του ·
+                <span class="badge text-bg-light border"><i class="bi bi-dash"></i></span> πριν ενεργοποιηθεί
+            </div>
+        </div>
+    @endif
     <div class="card shadow-sm mb-4">
         <div class="table-responsive">
         <table class="table table-sm align-middle mb-0" id="full-table">
@@ -58,13 +126,16 @@
                         <td class="text-nowrap">
                             {{ ($b->finished_at ?? $b->requested_at)->format('d/m/Y H:i') }}
                             <div class="small text-body-secondary">
-                                @if ($b->kind === 'manual') χειροκίνητο @elseif ($b->kind === 'scheduled') προγραμματισμένο @else πριν από επαναφορά @endif
+                                @if ($b->kind === 'manual') χειροκίνητο @elseif ($b->kind === 'scheduled') προγραμματισμένο @elseif ($b->kind === 'catch-up') καθυστερημένο @else πριν από επαναφορά @endif
                                 @if ($b->app_commit) · έκδοση <span title="{{ $b->app_commit }}">{{ substr($b->app_commit, 0, 7) }}</span>@endif
                             </div>
                         </td>
                         <td>
                             @if ($b->status === \App\Models\FullBackup::OK)
                                 <span class="badge text-bg-success">Ολοκληρώθηκε</span>
+                                @foreach ($tiers[$b->id] ?? [] as $tier)
+                                    <span class="badge text-bg-light border fw-normal full-tier">{{ mb_strtolower(\App\Services\Backups\ScheduledFullBackups::LABELS[$tier]) }}</span>
+                                @endforeach
                                 @unless ($b->databasePath())<div class="small text-danger">δεν βρίσκεται στον φάκελο</div>@endunless
                             @elseif ($b->status === \App\Models\FullBackup::QUEUED)
                                 <span class="badge text-bg-secondary">Σε αναμονή</span>
@@ -119,10 +190,58 @@
             </tbody>
         </table>
         </div>
-        @php $lastOk = $full->firstWhere('status', \App\Models\FullBackup::OK); @endphp
-        @if ($lastOk && $lastOk->store_bytes)
-            <div class="card-footer small text-body-secondary" id="full-space">Χώρος όλων των πλήρων αντιγράφων στον φάκελο: {{ $size($lastOk->store_bytes) }} (μετά το τελευταίο).</div>
-        @endif
+    </div>
+
+    {{-- R6r: the year archives --}}
+    @if ($yearsOn || $years->isNotEmpty())
+        <h3 class="h6 mt-3"><i class="bi bi-archive me-1" aria-hidden="true"></i>Αρχεία ετών</h3>
+        <div class="card shadow-sm mb-4">
+            <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0" id="years-table">
+                <thead class="table-light">
+                    <tr><th scope="col">Έτος</th><th scope="col">Δημιουργήθηκε</th><th scope="col" class="text-end">Πρωτόκολλα</th>
+                        <th scope="col" class="text-end">Αρχεία</th><th scope="col" class="text-end">Μέγεθος</th>
+                        <th scope="col" class="text-end"><span class="visually-hidden">Ενέργειες</span></th></tr>
+                </thead>
+                <tbody>
+                    @forelse ($years as $y)
+                        <tr wire:key="y-{{ $y->id }}" class="year-row" data-year="{{ $y->year }}" data-status="{{ $y->status }}">
+                            <td class="fw-semibold">{{ $y->year }}</td>
+                            <td class="small text-nowrap">
+                                {{ $y->created_at->format('d/m/Y H:i') }}
+                                @if ($y->status !== \App\Models\YearArchive::OK)
+                                    <span class="badge text-bg-danger">Σφάλμα</span><div class="text-danger text-break">{{ $y->error }}</div>
+                                @elseif (! $y->file)<div class="text-body-secondary">το αρχείο διαγράφηκε</div>
+                                @elseif (! $y->path())<div class="text-danger">δεν βρίσκεται στον φάκελο</div>@endif
+                            </td>
+                            <td class="text-end">{{ $y->protocols }}</td>
+                            <td class="text-end">{{ $y->files }}</td>
+                            <td class="text-end small text-nowrap">{{ $y->size ? $size($y->size) : '' }}</td>
+                            <td class="text-end text-nowrap">
+                                @if ($y->path())
+                                    <a class="btn btn-sm btn-outline-primary rounded-pill" href="{{ url('/downloadYearArchive/'.$y->id) }}">Λήψη</a>
+                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" wire:click="deleteYear({{ $y->id }})"
+                                            data-confirm="Να διαγραφεί το αρχείο του έτους {{ $y->year }}; Δεν θα δημιουργηθεί ξανά· κρατήστε πρώτα ένα αντίγραφό του αλλού.">Διαγραφή</button>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" class="text-center text-body-secondary py-3">Δεν υπάρχει αρχείο έτους ακόμη: γίνεται όταν κλείσει ένα έτος πρωτοκόλλου.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+            </div>
+        </div>
+    @endif
+
+    {{-- R6r: how much the backups take (owner, 2026-12-04: the administrators watch the free space themselves) --}}
+    <div class="card shadow-sm mb-4" id="backup-space">
+        <div class="card-body py-2 small">
+            <strong>Χώρος των αντιγράφων:</strong>
+            πλήρη {{ $size($space['full']) }} · αρχεία ετών {{ $size($space['years']) }} · ημερήσια {{ $size($space['daily']) }} ·
+            <strong>σύνολο {{ $size($space['total']) }}</strong>.
+            <span class="text-body-secondary">Ο ελεύθερος χώρος του δίσκου ελέγχεται από εσάς ή τον υπεύθυνο του διακομιστή.</span>
+        </div>
     </div>
 
     {{-- R6p: the daily backups --}}
@@ -153,7 +272,13 @@
                 <tr>
                     <th scope="col">Ημέρα</th>
                     <th scope="col">Αποτέλεσμα</th>
-                    <th scope="col" class="text-end" title="νέα / με αλλαγές / διαγραμμένα">Πρωτόκολλα</th>
+                    {{-- owner, 2026-12-04: «3 / 1 / 0» needs explaining: a tooltip on the heading and on each row's numbers --}}
+                    <th scope="col" class="text-end">
+                        <span tabindex="0" role="button" class="daily-protocols-help" x-data
+                              x-init="bootstrap.Tooltip.getOrCreateInstance($el, { placement: 'top' })"
+                              data-bs-title="Πρωτόκολλα στο αντίγραφο: νέα / με αλλαγές / διαγραμμένα, από το προηγούμενο αντίγραφο"
+                              aria-label="Πρωτόκολλα: νέα / με αλλαγές / διαγραμμένα">Πρωτόκολλα <i class="bi bi-info-circle small" aria-hidden="true"></i></span>
+                    </th>
                     <th scope="col" class="text-end">Συνημμένα</th>
                     <th scope="col">Αρχείο</th>
                     <th scope="col" class="text-end">Μέγεθος</th>
@@ -188,7 +313,9 @@
                             @endif
                         </td>
                         <td class="text-end text-nowrap">
-                            {{ $r->protocols_new }} / {{ $r->protocols_changed }} / {{ $r->protocols_deleted }}
+                            @php $counts = $r->protocols_new.' νέα, '.$r->protocols_changed.' με αλλαγές, '.$r->protocols_deleted.' διαγραμμένα'; @endphp
+                            <span tabindex="0" class="daily-protocols" x-data x-init="bootstrap.Tooltip.getOrCreateInstance($el, { placement: 'top' })"
+                                  data-bs-title="{{ $counts }}" aria-label="{{ $counts }}">{{ $r->protocols_new }} / {{ $r->protocols_changed }} / {{ $r->protocols_deleted }}</span>
                         </td>
                         <td class="text-end text-nowrap">
                             {{ $r->attachments }}

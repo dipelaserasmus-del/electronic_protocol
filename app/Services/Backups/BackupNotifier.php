@@ -5,6 +5,7 @@ namespace App\Services\Backups;
 use App\Models\Config;
 use App\Models\DailyBackup;
 use App\Models\FullBackup;
+use App\Models\YearArchive;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\OutgoingMail;
@@ -56,6 +57,21 @@ final class BackupNotifier
         $subject = ($verified ? 'ΣΦΑΛΜΑ στον έλεγχο του πλήρους αντιγράφου ασφαλείας ' : ($failed ? 'ΣΦΑΛΜΑ στο πλήρες αντίγραφο ασφαλείας ' : 'Πλήρες αντίγραφο ασφαλείας '))
             .$when.($failed ? '' : ': ολοκληρώθηκε').($office !== '' ? ' — '.$office : '');
         $html = view('emails.full-backup', ['b' => $backup, 'failed' => $failed, 'verified' => $verified, 'office' => $office])->render();
+
+        return $this->deliver($subject, $html);
+    }
+
+    /** R6r: one e-mail for a year archive made (or failed) */
+    public function sendYear(YearArchive $archive): int
+    {
+        $failed = $archive->status !== YearArchive::OK;
+        if (! $failed && (string) Config::getConfigValueOf('dailyBackupNotify') === 'errors') {
+            return 0;
+        }
+        $office = (string) Config::getConfigValueOf('ipiresiasName');
+        $subject = ($failed ? 'ΣΦΑΛΜΑ στο αρχείο του έτους ' : 'Αρχείο του έτους ').$archive->year.($failed ? '' : ': ολοκληρώθηκε')
+            .($office !== '' ? ' — '.$office : '');
+        $html = view('emails.year-archive', ['a' => $archive, 'failed' => $failed, 'office' => $office])->render();
 
         return $this->deliver($subject, $html);
     }
