@@ -290,6 +290,9 @@ final class FullRestores
         // review of R6s: a «Να με θυμάσαι» cookie would still match the restored remember_token (even one revoked by a
         // password change after the backup): cleared, as UserAccounts does when it revokes access
         DB::table('users')->update(['remember_token' => null]);
+        // review of R6s: the inbox's «already registered» marks are in the cache, not the database: forgotten, so an e-mail
+        // whose protocol the restore removed can be registered again
+        \App\Services\Mail\InboxClaims::forgetAll();
 
         $this->step($restore, 'Τα αρχεία…');
         $this->restoreFiles($backup, $manifest);

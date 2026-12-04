@@ -86,6 +86,15 @@ Manual: admin [backups → Restore](../manual/admin/backups.md#restore); sysops
 3. *«Να με θυμάσαι» still signed people in after a restore* (real): ending the sessions is not enough when the restored
    `remember_token` matches the cookie (even one revoked by a password change after the backup). Every restored
    remember token is now cleared too, as the users page does when it revokes access.
+4. *An e-mail registered after the backup stayed blocked in the inbox* (real): the inbox's «already registered» marks
+   are in the cache, not in the database, so they survived the restore and kept pointing to a protocol it removed. A
+   restore now forgets them all (a generation number in their keys, raised by the restore, per database: the demo and
+   the real copy share the cache folder).
+
+CI's browser run also showed two faults of the browser test, not of the restore: on CI's small data the moment the
+application is closed is too short to catch, so the test now waits for the restore to be listed as done (signing in
+afresh, with short time limits); and the «Έγινε επαναφορά» banner, shown on every page until «Το είδα», broke the alert
+checks of the tests after it, so the test now always closes it at the end.
 
 ## Owner actions
 

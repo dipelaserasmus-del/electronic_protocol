@@ -87,6 +87,8 @@ class FullRestoreTest extends TestCase
     {
         DB::table('users')->update(['remember_token' => 'remembered-before-the-backup']);
         $b = $this->scenario();
+        $claims = app(\App\Services\Mail\InboxClaims::class);
+        $claims->remember('INBOX', '1', 42, ['protocol' => '2/2026']);   // an e-mail registered after the backup
         $later = $this->backup();   // a newer backup: still listed after the restore
 
         $this->assertNull(app(FullRestores::class)->request($b, $this->admin, 'password', FullRestores::dateOf($b)));
@@ -108,6 +110,7 @@ class FullRestoreTest extends TestCase
         $this->assertFalse(app()->isDownForMaintenance(), 'open again');
         $this->assertSame(0, DB::table('sessions')->count(), 'everyone signs in again');
         $this->assertSame(0, DB::table('users')->whereNotNull('remember_token')->count(), 'no «Να με θυμάσαι» cookie still works');
+        $this->assertNull($claims->done('INBOX', '1', 42), 'its protocol is gone: the e-mail can be registered again');
         $this->assertStringStartsWith('Επαναφορά αντιγράφου ασφαλείας: ολοκληρώθηκε', app('mail.manager')->mailer('intra-mail')
             ->getSymfonyTransport()->messages()->last()->getOriginalMessage()->getSubject());
     }
