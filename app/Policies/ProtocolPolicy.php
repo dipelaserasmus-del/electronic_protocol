@@ -78,8 +78,8 @@ class ProtocolPolicy
         if (in_array($role, [self::WRITER, self::ASSIGNER], true)) {
             // same exceptions as the form (ProtocolController::index):
             // - a protocol without subject is open to everyone who can write
-            // - the user assigned for διεκπεραίωση may save (the form unlocks only the outgoing fields; R1a
-            //   enforces that field restriction on the server too, ProtocolAccess)
+            // - the user assigned for διεκπεραίωση may save (the assignment adds the outgoing fields and the done
+            //   date to what they may change anyway, S07; R1a enforces which fields on the server too, ProtocolAccess)
             if (!$protocol->thema || self::isAssigned($user, $protocol, 'd')) {
                 return true;
             }

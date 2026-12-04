@@ -365,6 +365,11 @@ tasks = [
   # information … we also need a way to cancel an ongoing backup as well as an automatic refresh»
   { id = "R6t", title = "Cancel a full backup or its check (waiting: at once; running: at its next step, nothing half-written left); the scheduler's heartbeat and a red message when it does not run", phase = "R", batch = 14, size = "S", deps = ["R6q"], status = "done", pr = 271 },
 
+  # owner, 2026-12-04: «I created a protocol, assigned a folder where the app automatically assigns all protocols in that
+  # folder to me, but I cannot edit the fields apart from Εξερχόμενο. I should be able to fully edit the protocol that I
+  # created, even if it wasn't assigned to me»
+  { id = "S07", title = "Being assigned for διεκπεραίωση only adds the outgoing part and the done date: the writer who registered the protocol (or every writer with allowWriterUpdateProtocol 2) keeps the rest", phase = "Z", batch = 14, size = "S", deps = ["S02", "R1a"], status = "done", pr = 270 },
+
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
   # counts; recorded for later, not this cycle. Recommendation in BACKLOG.md, Phase 6, «Later».

@@ -107,6 +107,8 @@ Under these settings, in the same section: the state, *Εκμάθηση* and *Κ
 
 Exceptions to the rights, whatever the settings: a protocol without a subject is open to every writer and assigner,
 and a user assigned for Διεκπεραίωση may fill in the outgoing part and the completion date until that date is set.
+The assignment only adds these: a writer who registered the protocol, or every writer with *Όλοι οι Συγγραφείς και
+Αναθέτοντες*, still changes the rest of it.
 
 ## Αρχεία → Συνημμένα
 
