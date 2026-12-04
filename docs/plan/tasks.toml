@@ -338,7 +338,7 @@ tasks = [
   # owner, 2026-12-04: a .eml saved by Thunderbird cannot be dropped on a new protocol («may be unsafe»), its PDF can
   { id = "R1y", title = "An e-mail saved by Thunderbird (X-Mozilla-Status lines, HTML early) accepted as an e-mail, not refused as a web page", phase = "R", batch = 13, size = "S", deps = ["R1r"], status = "done", pr = 261 },
   # owner, 2026-12-04: «apply the same logic from Έλεγχος κενών αριθμών … into Χρονικό όριο που επιτρέπεται η τροποποίηση πρωτοκόλλου (λεπτά)»
-  { id = "R1z", title = "The edit time limit in λεπτά / ώρες / ημέρες, as the checks' period (allowWriterUpdateProtocolTimeUnit)", phase = "Z", batch = 13, size = "S", deps = ["A13"], status = "done" },
+  { id = "R1z", title = "The edit time limit in λεπτά / ώρες / ημέρες, as the checks' period (allowWriterUpdateProtocolTimeUnit)", phase = "Z", batch = 13, size = "S", deps = ["A13"], status = "done", pr = 264 },
 
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
