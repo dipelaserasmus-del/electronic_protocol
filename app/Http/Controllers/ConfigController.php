@@ -48,6 +48,24 @@ class ConfigController extends Controller implements HasMiddleware
         ]);
     }
 
+    /** R6p: a daily backup's zip, by its row (the path comes from the row, never from the address) */
+    public function downloadDailyBackup(int $id)
+    {
+        $run = \App\Models\DailyBackup::findOrFail($id);
+        $path = $run->archivePath();
+        abort_unless($path !== null && preg_match(\App\Services\Backups\DailyArchive::NAME_PATTERN, (string) $run->archive), 404);
+
+        return response()->download($path, $run->archive, ['Content-Type' => 'application/zip']);
+    }
+
+    /** R6p: «Το είδα» on the banner of a failed daily backup (it comes back only with a new failure) */
+    public function dailyBackupSeen(int $id)
+    {
+        \App\Models\DailyBackup::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
+
+        return back();
+    }
+
     public function arxeio()
     {
         return view('arxeio');

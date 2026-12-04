@@ -1,6 +1,6 @@
 # Architecture
 
-Last update: 2026-12-04 09:56 (R1z: `EditTimeLimit`; R7a: `ReceiptMail`, inline pictures in `OutgoingMail`; Z18: test counts, the sign-in listener, the uploads' throttle, Office-file checks; S06: `TwoFactor`, `TwoFactorGate`, `users:reset-2fa`; V03: Node 26 from the official image, a PHP 8.6 leg in CI; Z17: PHP workers and nginx's rules, PackedFile, the inbox's download by size; HD01: `Season`, the envelopes' holiday drawings inlined by Vite; R6n: settings sections that are pages; Z15: macOS on Intel only; Z14: the Task documents workflow; Z13: the Intel macOS leg; Z11: Batch 11 and P02 added: folder suggestions, branding, the manual's HTML, the way back, counts)
+Last update: 2026-12-04 10:18 (R1z: `EditTimeLimit`; R6p: the `scheduler` container, the daily backup, `daily_backups`, `backups:daily`; R7a: `ReceiptMail`, inline pictures in `OutgoingMail`; Z18: test counts, the sign-in listener, the uploads' throttle, Office-file checks; S06: `TwoFactor`, `TwoFactorGate`, `users:reset-2fa`; V03: Node 26 from the official image, a PHP 8.6 leg in CI; Z17: PHP workers and nginx's rules, PackedFile, the inbox's download by size; HD01: `Season`, the envelopes' holiday drawings inlined by Vite; R6n: settings sections that are pages; Z15: macOS on Intel only; Z14: the Task documents workflow; Z13: the Intel macOS leg; Z11: Batch 11 and P02 added: folder suggestions, branding, the manual's HTML, the way back, counts)
 
 ## In one paragraph
 
@@ -16,22 +16,23 @@ can also go back to the old version ([OLD-VERSION.md](../OLD-VERSION.md)).
 
 | Layer | What | Where |
 |---|---|---|
-| Containers | `app` (PHP-FPM 8.5 on Ubuntu 26.04; 12 workers, 200 s per request, Z17d; Node 26 LTS copied from the official `node` image for the Vite build only, `NODE_VERSION`, V03), `db` (MySQL 8.4), `nginx` (PHP only for `index.php`, no hidden files, no version: Z17d); dev adds GreenMail (IMAP) and Mailpit (SMTP) | `docker-compose.yml`, `docker-compose.dev.yml`, `docker-compose.real.yml`, `Dockerfile`, `docker/`; `dev.sh` (development), `ops.sh` (production: backup, restore, import-old, export-old) |
+| Containers | `app` (PHP-FPM 8.5 on Ubuntu 26.04; 12 workers, 200 s per request, Z17d; Node 26 LTS copied from the official `node` image for the Vite build only, `NODE_VERSION`, V03), `db` (MySQL 8.4), `nginx` (PHP only for `index.php`, no hidden files, no version: Z17d), `scheduler` (R6p: the same image as `www-data`, `php artisan schedule:work`: the daily backup, the nightly clean-ups; `OFFSITE_BACKUP_DIR` mounted at `/mnt/offsite` in it and in `app`); dev adds GreenMail (IMAP) and Mailpit (SMTP) | `docker-compose.yml`, `docker-compose.dev.yml`, `docker-compose.real.yml`, `Dockerfile`, `docker/`; `dev.sh` (development), `ops.sh` (production: backup, restore, import-old, export-old) |
 | Routes | everything after sign-in in one `auth` group; role middleware per controller; Livewire's upload endpoint `auth` + `throttle:20,1,livewire-upload` (`config/livewire.php`, Z17b) | `routes/web.php`, `bootstrap/app.php` (aliases, global `SecurityHeaders`, web-group middleware) |
 | Pages | Livewire components with Blade views on `layouts.modern`; a few plain controllers for files, JSON and print views | `app/Livewire/*`, `resources/views/livewire/*`, `app/Http/Controllers/*` |
-| Domain services | saving, numbering, access, search, mail, files, stamp, trash, checks, audit, two-step sign-in (`Auth\TwoFactor`, S06), folder suggestions, branding pictures, the manual's HTML, the export to the old version | `app/Services/**` (`Folders/Suggestions`, `Branding`, `Manual`, `Legacy` since Batch 11 / P02) |
+| Domain services | saving, numbering, access, search, mail, files, stamp, trash, checks, audit, two-step sign-in (`Auth\TwoFactor`, S06), the daily backup (`Backups\*`, R6p), folder suggestions, branding pictures, the manual's HTML, the export to the old version | `app/Services/**` (`Folders/Suggestions`, `Branding`, `Manual`, `Legacy` since Batch 11 / P02) |
 | Small helpers | dates, names, navigation, roles, preferences, settings catalogue, mail parsing, holiday periods (`Season`, HD01), Office-file checks (`PackedFile`, `OfficeImages`, Z17b); the sign-in audit listener and the reset e-mail | `app/Support/**`, `app/Listeners/AuditAuthEvents.php`, `app/Notifications/ResetPasswordNotification.php` |
-| Models | `Protocol`, `Attachment` (soft deletes), `ProtocolAssignment`, `Keepvalue` (folders), `FolderAssignment`, `FolderSuggestRule`, `User`, `Role`, `Config` (settings rows), `TrashedProtocol`, `AuditEntry`, `UserNote`; the learned folder model is plain tables (`folder_suggest_words`, `folder_suggest_folders`, `folder_suggest_days`) read by `FolderModel` / `FolderSuggestion` | `app/Models/*` |
+| Models | `Protocol`, `Attachment` (soft deletes), `ProtocolAssignment`, `Keepvalue` (folders), `FolderAssignment`, `FolderSuggestRule`, `User`, `Role`, `Config` (settings rows), `TrashedProtocol`, `AuditEntry`, `UserNote`, `DailyBackup` (one row per daily backup run, R6p); the learned folder model is plain tables (`folder_suggest_words`, `folder_suggest_folders`, `folder_suggest_days`) read by `FolderModel` / `FolderSuggestion` | `app/Models/*` |
 | Front end | Bootstrap 5 + bootstrap-icons + small modules (tags, date input, preview, notes, search, inbox, inbox count, checks table, preferences, unsaved-changes guard), built by Vite into `public/build` (rebuilt by the container's entrypoint when sources change); assets are never inlined, except the inbox's holiday drawings `resources/modern/seasons/*.svg` (HD01: `assetsInlineLimit` in `vite.config.js`) | `resources/modern/*`, `vite.config.js`, `docker/app/build-assets.sh` |
 | Print | self-contained views for the book, attachments list, receipt, Excel | `layouts/print.blade.php`, `printed*.blade.php`, `receipt.blade.php`, `PrintController` |
-| Commands | `users:reset-2fa` (S06, a lost phone; `--all` after a new APP_KEY); data moves and maintenance: import of the old server's files, metadata, glossary, stamp (`stamp:import`, `stamp:old`), trash, audit retention, `migrate:adopt-legacy` / `legacy:export` (old ↔ new), `folders:learn` / `folders:suggest-eval`, `manual:build` (not run until the owner says) | `app/Console/Commands/*`, `routes/console.php` |
+| Commands | `backups:daily [--now]` (R6p, every minute by the scheduler: makes the backups that are due); `users:reset-2fa` (S06, a lost phone; `--all` after a new APP_KEY); data moves and maintenance: import of the old server's files, metadata, glossary, stamp (`stamp:import`, `stamp:old`), trash, audit retention, `migrate:adopt-legacy` / `legacy:export` (old ↔ new), `folders:learn` / `folders:suggest-eval`, `manual:build` (not run until the owner says) | `app/Console/Commands/*`, `routes/console.php` |
 
 ## How a request flows
 
 1. nginx → PHP-FPM → `public/index.php`. Global middleware `SecurityHeaders` (headers; CSP on HTML; Secure cookies
    over HTTPS), then the web group (session, CSRF, `EnsureActiveUser`, `TwoFactorGate` (S06: a user who owes the 2FA
    code reaches only its pages), `TouchUserActivity`, `PurgeTrashDaily` which
-   runs the daily clean-ups after the response, on the first signed-in request of the day: there is no cron).
+   runs the daily clean-ups after the response, on the first signed-in request of the day; since R6p the `scheduler`
+   container runs them at midnight too, and the daily backup at its time).
 2. `routes/web.php`: the `auth` group; controllers declare role middleware in `middleware()` (`writer`, `admin`,
    `email`, `limitList`); routes with a throttle use their own prefix (`throttle:N,1,<name>`).
 3. A Livewire page checks the role in `boot()` (every request) or `mount()` + every action; ids the browser must not
@@ -63,7 +64,7 @@ can also go back to the old version ([OLD-VERSION.md](../OLD-VERSION.md)).
 - **Text**: utf8mb4 everywhere (emoji, Greek), long texts as TEXT; MySQL's `utf8mb4_general_ci` makes searches
   ignore case and accents.
 - **Files**: `storage/app/arxeio/<folder>/<num>-<Ymd>_<name>`, the trash in `storage/app/trash`, database backups in
-  `storage/app/arxeio/backups`, stamped copies in their own cache folder ([FILES.md](../FILES.md)).
+  `storage/app/arxeio/backups`, daily backups in `…/backups/daily` or the chosen folder ([BACKUPS.md](../BACKUPS.md)), stamped copies in their own cache folder ([FILES.md](../FILES.md)).
 - **Migrations** also adopt the old production schema (`migrate:adopt-legacy` records an old install's tables as
   migrated; then `migrate` converts it). Never edit an applied migration; add one.
 

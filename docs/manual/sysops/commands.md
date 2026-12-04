@@ -11,7 +11,7 @@ cd ~/electronic_protocol
 |---|---|---|
 | [`./ops.sh`](#opssh-the-system-operators-tool) | whole jobs in one command: backup, restore, the moves between the old and the new version, status | `./ops.sh backup` |
 | [`php artisan …`](#the-applications-commands-php-artisan) | the application's own commands, one step each (through the `app` container) | `docker compose exec app php artisan migrate:status` |
-| [`docker compose …`](#docker-compose-the-containers) | the three containers: start, stop, logs | `docker compose ps` |
+| [`docker compose …`](#docker-compose-the-containers) | the four containers: start, stop, logs | `docker compose ps` |
 | [`mysql`, `mysqldump`](#the-database-directly) | the database directly (inside the `db` container) | see below |
 
 `./dev.sh` is the developers' tool for their own computers. **Never run it on the server.**
@@ -46,7 +46,7 @@ Where each one is explained step by step:
 
 | Command | What it does |
 |---|---|
-| `docker compose ps` | are `app`, `db`, `nginx` running |
+| `docker compose ps` | are `app`, `db`, `nginx`, `scheduler` running |
 | `docker compose up -d` | start them (and create them after an update) |
 | `docker compose stop` / `docker compose start` | stop / start them, keeping everything |
 | `docker compose restart app` | restart the application (after a change of `.env`) |
@@ -183,10 +183,14 @@ These commands are used once, in the order of [Move from the old version](moving
   database, and how long it takes. Totals only; changes nothing.
 - **`manual:build`** — makes the web pages of this manual in `public/manual` (the link in *Πληροφορίες*).
 
-## Clean-ups
+## Clean-ups and the daily backup
 
-Both run by themselves once a day (see [Daily operation](daily-operation.md)). Run them by hand only to see their
-result at once.
+These run by themselves (see [Daily operation](daily-operation.md)). Run them by hand only to see their result at once.
+
+- **`backups:daily --now`** — makes a daily backup now (as *Αντίγραφο τώρα* on *Αντίγραφα ασφαλείας*), with the
+  e-mail to the administrators. Without `--now` it makes only the backups that are due, as the `scheduler` container
+  does every minute. Run it as `www-data`, so the web pages can delete its files:
+  `docker compose exec -u www-data app php artisan backups:daily --now`.
 
 - **`attachments:purge-trash`** — deletes for good the protocols and the attachment files that have been in the trash
   longer than *Ρυθμίσεις → Κάδος* allows. With 0 days it deletes nothing.

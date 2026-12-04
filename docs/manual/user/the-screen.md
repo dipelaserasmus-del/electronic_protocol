@@ -63,6 +63,8 @@ shows only the choices it can use. Point at the ⓘ next to a heading (or tap it
 - *Εμφάνιση των e-mail*, *Σειρά των e-mail* and, in the holidays, the holiday decoration (for example
   *Χριστουγεννιάτικος στολισμός*): only on the *Εισερχόμενα* page, after *Ανανέωση*. See
   [Register an e-mail](register-from-email.md).
+- *E-mail για τα αντίγραφα ασφαλείας* (administrators, only on *Αντίγραφα ασφαλείας*): whether the daily backup's
+  e-mails come to you. See [Backups](../admin/backups.md#messages-to-the-administrators).
 
 A ✓ marks your choice. The menu stays open while you choose, so you see the page change; click outside it or press
 Esc to close it.

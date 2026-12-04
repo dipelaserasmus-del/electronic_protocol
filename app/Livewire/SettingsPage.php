@@ -102,6 +102,14 @@ class SettingsPage extends Component
                 }
             }
         });
+        // R6p: the backups' folder is tried now (exists or can be made, writable), not first at night
+        $validator->after(function ($validator) use ($values) {
+            $dir = $values['dailyBackupDir'] ?? '';
+            if ($dir !== '' && ! $validator->errors()->has('values.dailyBackupDir')
+                && ($problem = \App\Services\Backups\BackupDestination::problem($dir)) !== null) {
+                $validator->errors()->add('values.dailyBackupDir', $problem);
+            }
+        });
         if ($validator->fails()) {
             $this->setErrorBag($validator->errors());
             $this->dispatch('toast', message: 'Δεν αποθηκεύτηκε: διορθώστε τα πεδία με κόκκινο.', type: 'error');
@@ -114,6 +122,10 @@ class SettingsPage extends Component
             if ((string) ($stored[$key] ?? '') !== $value) {
                 Config::setConfigValueOf($key, $value);
                 $changed++;
+                if ($key === 'dailyBackup' && $value === '1') {
+                    // R6p: «not made» warnings only for backup times after it was turned on
+                    Config::setConfigValueOf('dailyBackupSince', now()->toDateTimeString());
+                }
             }
         }
         $this->values = SettingsCatalog::values();

@@ -19,10 +19,10 @@ test('the three pages are sections of Ρυθμίσεις, no longer in the user 
 
   await page.goto('/settings');
   const nav = page.locator('.settings-nav');
-  // S06 (owner, 2026-12-03): «Ασφάλεια σύνδεσης» (two-step sign-in) after «Λογότυπο και banner»
+  // S06 (owner, 2026-12-03): «Ασφάλεια σύνδεσης» (two-step sign-in) after «Λογότυπο και banner»; R6p: «Αντίγραφα ασφαλείας» after «Κάδος»
   await expect(nav.locator('.settings-nav-item')).toHaveText(['Υπηρεσία/Οργανισμός', 'Λογότυπο και banner', 'Ασφάλεια σύνδεσης', 'Αρίθμηση και έλεγχοι',
     'Λίστες και αναζήτηση', 'Καταχώριση', 'Προτεινόμενος φάκελος', 'Δικαιώματα', 'Συνημμένα', 'Έντυπη σφραγίδα', 'Κάδος',
-    'Λογαριασμός εισερχομένων', 'Εισερχόμενα', 'Ειδοποιήσεις']);
+    'Αντίγραφα ασφαλείας', 'Λογαριασμός εισερχομένων', 'Εισερχόμενα', 'Ειδοποιήσεις']);
 
   // Λογότυπο και banner: its page, no settings form of its own
   await nav.locator('[data-section="branding"]').click();

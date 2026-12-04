@@ -130,13 +130,14 @@ class SettingsPageTest extends FeatureTestCase
     {
         // FS02 (owner, 2026-11-30): «Προτεινόμενος φάκελος» added after «Καταχώριση»; R6n (owner, 2026-12-02): «Λογότυπο και
         // banner» after «Υπηρεσία/Οργανισμός», «Έντυπη σφραγίδα» after «Συνημμένα»; S06 (owner, 2026-12-03): «Ασφάλεια
-        // σύνδεσης» (the two-step sign-in) after them, untitled as they are
-        $this->assertSame(['office', 'branding', 'security', 'numbering', 'display', 'registration', 'suggestions', 'rights', 'files', 'stamp', 'trash', 'mailbox', 'inbox', 'notifications'],
+        // σύνδεσης» (the two-step sign-in) after them, untitled as they are; R6p (owner, 2026-12-03): «Αντίγραφα ασφαλείας»
+        // after «Κάδος»
+        $this->assertSame(['office', 'branding', 'security', 'numbering', 'display', 'registration', 'suggestions', 'rights', 'files', 'stamp', 'trash', 'backups', 'mailbox', 'inbox', 'notifications'],
             array_keys(SettingsCatalog::SECTIONS));
-        $this->assertSame([null, null, null, 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Αρχεία', 'Αρχεία', 'Αρχεία', 'E-mail', 'E-mail', 'E-mail'],
+        $this->assertSame([null, null, null, 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Αρχεία', 'Αρχεία', 'Αρχεία', 'Αρχεία', 'E-mail', 'E-mail', 'E-mail'],
             array_column(SettingsCatalog::SECTIONS, 0));
         foreach (['allowUserChangeKeepSelect' => 'rights', 'saveEmailAs' => 'files', 'sendEmailOnDiekperaiosiChange' => 'notifications',
-            'alwaysSendReceitForEmails' => 'notifications', 'daysToCheckEmailBack' => 'inbox', 'titleColor' => 'office', 'folderSuggestMode' => 'suggestions', 'twoFactor' => 'security'] as $key => $section) {
+            'alwaysSendReceitForEmails' => 'notifications', 'daysToCheckEmailBack' => 'inbox', 'titleColor' => 'office', 'folderSuggestMode' => 'suggestions', 'twoFactor' => 'security', 'dailyBackupDir' => 'backups'] as $key => $section) {
             $this->assertSame($section, SettingsCatalog::sectionOf($key), $key);
         }
         $this->assertSame(['minutesRefreshInterval', 'showRowsInPage', 'maxRowsInFindPage'], SettingsCatalog::SECTIONS['display'][4]);
@@ -152,7 +153,9 @@ class SettingsPageTest extends FeatureTestCase
         }
         $html = $this->actingAs($admin)->get('/settings?setting=mysqldumpPath')->assertOk()->getContent();
         $this->assertStringNotContainsString('s-mysqldumpPath', $html);
-        $this->assertStringNotContainsString('Αντίγραφα ασφαλείας', $html);
+        // R6p (owner, 2026-12-03): «Αντίγραφα ασφαλείας» is a section again, of the daily backup; the old «Συντήρηση» is not
+        $this->assertStringNotContainsString('Συντήρηση', $html);
+        $this->assertNotContains('mysqldumpPath', SettingsCatalog::SECTIONS['backups'][4]);
         $this->assertStringNotContainsString('Εκτυπώσεις και Excel', $html);
         $this->assertStringNotContainsString('Καταχώριση e-mail', $html);
         Livewire::actingAs($admin)->test(SettingsPage::class)->call('show', 'backup')->assertSet('section', 'office');

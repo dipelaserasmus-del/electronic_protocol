@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-12-04 09:56 (R1z: `allowWriterUpdateProtocolTimeUnit`, the edit time limit in minutes, hours or days; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-12-04 10:18 (R1z: `allowWriterUpdateProtocolTimeUnit`, the edit time limit in minutes, hours or days; R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -286,9 +286,45 @@ administrator runs the learning: [FOLDER-SUGGESTIONS.md](FOLDER-SUGGESTIONS.md).
 ### Αυτόματη εκκαθάριση του κάδου μετά από Ν ημέρες — `trashRetentionDays`
 - **Values:** empty or 0–3650; empty = 30; 0 = never automatically.
 - **Does:** deleted attachments and deleted protocols wait in *Διαχείριση → Κάδος* (restorable) and are deleted for
-  good *N* days after deletion. Checked once a day, at the first use of the application that day (no server
-  scheduler needed). Items in the trash before the upgrade count from the upgrade day. A change applies to
+  good *N* days after deletion. Checked once a day: at midnight by the `scheduler` container (R6p), and at the first
+  use of the application that day. Items in the trash before the upgrade count from the upgrade day. A change applies to
   everything already in the trash.
+
+## Αρχεία → Αντίγραφα ασφαλείας
+
+R6p (owner, 2026-12-03). How it works: [BACKUPS.md](BACKUPS.md).
+
+### Ημερήσιο αντίγραφο ασφαλείας — `dailyBackup`
+- **Values:** on / off. Fresh installation: off.
+- **Does:** every day a `.zip` with the protocols registered, changed or deleted since the previous one (CSV of every
+  field) and their files. Turning it on writes `dailyBackupSince` (not audited): the first backup is the first time
+  after that. *Αντίγραφο τώρα* on the page works also while it is off.
+
+### Ώρα του ημερήσιου αντιγράφου — `dailyBackupTime`
+- **Values:** 12:00 – 23:30, every half hour. Fresh installation: 20:00.
+- **Does:** when the day's backup is made; later changes go into the next day's. A server off at that time makes it
+  when it is on again (one archive per missed day).
+
+### Μαζί και ολόκληρη η βάση δεδομένων — `dailyBackupDatabase`
+- **Values:** on / off. Fresh installation: off.
+- **Does:** each archive also holds a database copy (`mysqldump`, as *Νέο αντίγραφο*), under `vasi-dedomenon/`.
+
+### Φάκελος για τα αντίγραφα — `dailyBackupDir`
+- **Values:** empty or an absolute path as the server sees it; checked on save (created if missing, a test file
+  written). Not a Windows path, not under `public/` or the attachments' folders. Fresh installation: empty =
+  `storage/app/arxeio/backups/daily`.
+- **Does:** where the archives go. In Docker, `/mnt/offsite` = `OFFSITE_BACKUP_DIR` of `.env`. If it is unavailable
+  at backup time, the archive goes to the default folder and the administrators are told.
+
+### Διατήρηση των ημερήσιων αντιγράφων για Ν ημέρες — `dailyBackupKeepDays`
+- **Values:** empty or 0–3650; empty = 90; 0 = for ever.
+- **Does:** older archives are deleted (where they were written) after each backup; their rows stay in the list.
+
+### Ειδοποίηση των Διαχειριστών με e-mail — `dailyBackupNotify`
+- **Values:** «Για κάθε αντίγραφο» (`all`, default) / «Μόνο για σφάλματα» (`errors`).
+- **Does:** one e-mail per run to every active administrator (`intra-mail` mailer) whose preference `backupMail` is not
+  `off` (owner, 2026-12-03: each chooses under ⚙ of the backups page, on by default), and to `BACKUP_NOTIFY_EMAILS`;
+  failures always, and also as a banner in the app.
 
 ## E-mail → Λογαριασμός εισερχομένων
 
@@ -353,11 +389,13 @@ administrator runs the learning: [FOLDER-SUGGESTIONS.md](FOLDER-SUGGESTIONS.md).
 ### Values in `.env` (R6m: were settings)
 | `.env` | Was | Default | Does |
 |---|---|---|---|
-| `MYSQLDUMP_PATH` | «Διαδρομή του mysqldump» (`mysqldumpPath`) | empty = `mysqldump` / `mariadb-dump` found on the PATH (the Docker image has it) | the program *Διαχείριση → Backup* runs; only those two programs are ever run |
+| `MYSQLDUMP_PATH` | «Διαδρομή του mysqldump» (`mysqldumpPath`) | empty = `mysqldump` / `mariadb-dump` found on the PATH (the Docker image has it) | the program *Διαχείριση → Αντίγραφα ασφαλείας* (and the daily backup with the database) runs; only those two programs are ever run |
 | `PRINT_MAX_ROWS` | «Μέγιστες γραμμές εκτύπωσης και Excel» (`maxRowsInXlsExport`) | 5000 | most protocols in one printout or Excel file; the printout says when more were left out |
 | `AUDIT_KEEP_DAYS` | — (new, X01) | empty = keep everything | days the audit log keeps who-did-what; older entries removed once a day ([AUDIT-LOG.md](AUDIT-LOG.md)) |
 | `TRUSTED_PROXIES` | — (new, review of Z04) | empty = none | another server in front that does HTTPS: its address(es) or ranges, so the application sees HTTPS (links, Secure cookies); `*` not accepted (Z17a) |
 | `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES` | — (new, Z17a) | 20, 50, 15 | wrong passwords per user name (any address) and per address (any user name) over the minutes, before sign-ins wait; 0 = off |
+| `OFFSITE_BACKUP_DIR` | — (new, R6p) | empty = `storage/offsite` | read by `docker-compose.yml`, not the app: the host folder mounted at `/mnt/offsite` in `app` and `scheduler`, for `dailyBackupDir` |
+| `BACKUP_NOTIFY_EMAILS` | — (new, R6p) | empty | addresses (commas) that get the daily backup's e-mails without an account, e.g. the system operator (`config/backups.php`) |
 | `APP_TIMEZONE` | the hidden key `timeZone` (never on the new page) | Europe/Athens | the application's time zone: every date it shows and fills in, also the Inbox's and the e-mail's HTML copy |
 
 Their `configs` rows (and `timeZone`'s) now read «Δεν χρησιμοποιείται πια: ορίζεται στο .env ως … (δείτε το
