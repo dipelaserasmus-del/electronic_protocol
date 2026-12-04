@@ -632,7 +632,8 @@ Open *Εισερχόμενα*.
 
 ### Full backups (R6q)
 - [ ] **171.** *Update* (then `./dev.sh artisan migrate --force` if the demo does not do it), then your name →
-  *Αντίγραφα ασφαλείας*. The first part is now *Πλήρη αντίγραφα*, with a yellow note that `.env` is not included;
+  *Αντίγραφα ασφαλείας*. The first part is now *Πλήρη αντίγραφα*, with a note that a backup holds what was registered
+  up to the moment it is made (what you asked about working hours) and a yellow note that `.env` is not included;
   *Νέο αντίγραφο* (the database only) is gone. Click *Πλήρες αντίγραφο τώρα*: a row *Σε αναμονή*, within a minute
   *Σε εξέλιξη*, then *Ολοκληρώθηκε* (the page follows by itself). Click it again a minute later: the second row says
   *νέα 0*: nothing was copied twice. *Λήψη βάσης* gives the database (`…-vasi.sql.gz`); *Έλεγχος* → *εντάξει*;

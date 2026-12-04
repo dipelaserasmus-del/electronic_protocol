@@ -111,6 +111,12 @@ cannot be read stops the clean-up (its files would look unneeded).
 backup; «ΣΦΑΛΜΑ» in the subject on a failure or a damaged check. `FullBackups::alert()` (after the daily one's): the last
 full backup failed, or a check found damage, until «Το είδα».
 
+**While people work** (owner, 2026-12-04: a note on the page, `#full-working-hours`): a backup is the state at the
+moment of the dump; what is registered or changed after it is not in it. It stays consistent (every row of the dump
+has its file: files copied before and after the dump). The one gap left: a file uploaded during the first copy whose
+protocol's folder is changed during the dump is stored only under its new path (folder moves keep no old path, unlike
+the trash's `trashed_from`).
+
 **Download.** Only the database (`vasi.sql.gz`) through the browser; the files stay in the backups' folder (many, and
 already off the server when a folder is chosen).
 

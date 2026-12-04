@@ -31,6 +31,11 @@ each one can put back everything as it was at its moment.
    (*Αρχεία … από …*). You can leave the page; the backup goes on.
 3. When it is done the row says *Ολοκληρώθηκε*, and you get an e-mail.
 
+A full backup holds what was registered **at the moment the database is copied**. If it is made while people are
+working, protocols and attachments registered or changed after that moment are not in it; they go into the next one.
+For a backup you mean to restore from (for example before an update), choose a time when nobody is working. The page
+says this too.
+
 Only one full backup is made at a time. Make one before every update of the application and before a large change,
 for example importing a folder list or applying rules to existing protocols.
 

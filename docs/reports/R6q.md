@@ -25,6 +25,10 @@ restoring from the page is R6s.
   note on the page says so and why (passwords, the application's key).
 - Each file is kept **once**, however many backups hold it: a new backup adds only the database and the new files
   (*νέα* in the row; the space of all of them under the table). Every backup is still complete on its own.
+- A note on the page (owner, 2026-12-04): a backup holds what was registered at the moment the database is copied;
+  made while people work, what is registered or changed after that moment is in the next one; for a backup meant for
+  a restore (before an update), a time when nobody works. It is not incomplete in itself: every protocol it holds has
+  its files (copied before and after the database).
 - *Λήψη βάσης* downloads the backup's database; *Έλεγχος* re-reads every file against its fingerprint (SHA-256);
   *Διαγραφή* removes the backup and only the files no other backup needs.
 - An e-mail for each full backup (same recipients and the same *Για κάθε αντίγραφο / Μόνο για σφάλματα* as the daily

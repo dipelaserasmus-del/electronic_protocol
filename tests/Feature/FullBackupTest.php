@@ -78,6 +78,7 @@ class FullBackupTest extends FeatureTestCase
 
         $page = Livewire::actingAs($admin)->test(BackupPage::class)
             ->assertSee('Το αρχείο .env δεν περιλαμβάνεται')
+            ->assertSee('τη στιγμή που αντιγράφεται η βάση δεδομένων')   // owner, 2026-12-04: made while people work
             ->call('requestFull')->assertDispatched('toast', type: 'success')
             ->assertSee('Σε αναμονή')->assertSeeHtml('wire:poll');
         $b = FullBackup::sole();
