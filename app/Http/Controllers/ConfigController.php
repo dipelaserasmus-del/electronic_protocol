@@ -49,6 +49,24 @@ class ConfigController extends Controller implements HasMiddleware
         return response()->download($path, $backup->name.'-vasi.sql.gz', ['Content-Type' => 'application/gzip']);
     }
 
+    /** R6r: a year archive's zip, by its row */
+    public function downloadYearArchive(int $id)
+    {
+        $archive = \App\Models\YearArchive::findOrFail($id);
+        $path = $archive->path();
+        abort_unless($path !== null && preg_match(\App\Services\Backups\YearArchives::NAME_PATTERN, (string) $archive->file), 404);
+
+        return response()->download($path, $archive->file, ['Content-Type' => 'application/zip']);
+    }
+
+    /** R6r: «Το είδα» on the banner of a failed year archive */
+    public function yearArchiveSeen(int $id)
+    {
+        \App\Models\YearArchive::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
+
+        return back();
+    }
+
     /** R6q: «Το είδα» on the banner of a failed full backup or check */
     public function fullBackupSeen(int $id)
     {

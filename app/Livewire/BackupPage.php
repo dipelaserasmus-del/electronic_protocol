@@ -6,7 +6,10 @@ use App\Models\DailyBackup;
 use App\Services\Backups\BackupDestination;
 use App\Services\Backups\DailyBackups;
 use App\Models\FullBackup;
+use App\Models\YearArchive;
 use App\Services\Backups\FullBackups;
+use App\Services\Backups\ScheduledFullBackups;
+use App\Services\Backups\YearArchives;
 use App\Support\Roles;
 use Carbon\CarbonImmutable;
 use Livewire\Component;
@@ -20,6 +23,8 @@ use Livewire\Component;
  * scheduler (the page refreshes itself while one waits or runs), checked, deleted; the database of one downloaded
  * (GET /downloadFullBackup/{id}). The database-only copies (R6c's «Νέο αντίγραφο») are gone: the full backup holds the
  * database with everything else.
+ * R6r: the report of the tiers (a ✓ per period with a good scheduled backup), the space the backups take, the year
+ * archives (download GET /downloadYearArchive/{id}, delete).
  */
 class BackupPage extends Component
 {
@@ -67,6 +72,14 @@ class BackupPage extends Component
         $this->dispatch('toast', message: $problem ?? 'Διαγράφηκε το πλήρες αντίγραφο.', type: $problem === null ? 'success' : 'error');
     }
 
+    /** R6r: a year archive's zip deleted (the year counts as made: it is not made again) */
+    public function deleteYear(int $id): void
+    {
+        self::authorizeAdmin();
+        $problem = app(YearArchives::class)->delete(YearArchive::findOrFail($id));
+        $this->dispatch('toast', message: $problem ?? 'Διαγράφηκε το αρχείο του έτους.', type: $problem === null ? 'success' : 'error');
+    }
+
     /** R6p: a daily backup now (today's changes since the last one), with the e-mail, as the scheduled one */
     public function runDaily(): void
     {
@@ -104,6 +117,11 @@ class BackupPage extends Component
 
         return view('livewire.backup-page', ['full' => $full, 'fullRoot' => BackupDestination::fullRoot(),
             'fullBusy' => $full->contains(fn (FullBackup $b) => $b->busy()),
+            'scheduledOn' => ScheduledFullBackups::enabled(), 'scheduledTime' => ScheduledFullBackups::time(),
+            'tiers' => ScheduledFullBackups::tiersOf(ScheduledFullBackups::kept()),
+            'report' => ScheduledFullBackups::enabled() || ScheduledFullBackups::kept()->isNotEmpty() ? ScheduledFullBackups::report($now) : [],
+            'space' => ScheduledFullBackups::space(),
+            'yearsOn' => YearArchives::enabled(), 'years' => YearArchive::orderByDesc('year')->orderByDesc('id')->get(),
             'daily' => DailyBackup::orderByDesc('window_to')->orderByDesc('id')->limit(120)->get(),
             'dailyOn' => DailyBackups::enabled(), 'dailyDir' => BackupDestination::current(), 'dailyChosen' => BackupDestination::chosen() !== null,
             'dailyNext' => $now->lessThan($next) ? $next : DailyBackups::scheduledAt($now->addDay())]);

@@ -61,6 +61,52 @@ Under the table: the space all the full backups take in their folder.
 - *Διαγραφή* deletes the backup. Files that other backups still need are kept; only files no backup needs any more are
   removed.
 
+### Scheduled full backups and what is kept
+
+Turn on *Προγραμματισμένο πλήρες αντίγραφο* in [Settings](settings.md#backups). Then a full backup is made every day at
+*Ώρα του πλήρους αντιγράφου* (default 21:00, an hour after the daily backup). If the server is off at that time, one is
+made as soon as it is on again; if one fails, it is tried again after half an hour, up to three times.
+
+Not every one is kept. By default the application keeps:
+
+| Kept | Which one |
+|---|---|
+| the last **7** days | the newest of each day |
+| the last **4** weeks | the newest of each week (usually Sunday's) |
+| the last **12** months | the newest of each month (the state at the end of the month) |
+| **every** year, for ever | the newest of each year (the state at the end of the year) |
+
+One backup can count for several of these; the row shows which (*ημερήσια*, *εβδομαδιαία*, *μηνιαία*, *ετήσια*). A
+backup none of them needs is deleted after the next scheduled backup. The numbers are settings. Backups made with
+*Πλήρες αντίγραφο τώρα* are never deleted by this: delete them yourself when you no longer need them.
+
+### The report
+
+Above the list, a small table shows, for each kind (*Ημερήσια*, *Εβδομαδιαία*, *Μηνιαία*, *Ετήσια*), one mark per day,
+week, month or year, the newest first:
+
+- green ✓: a good backup is kept for it (point at it for its date and the result of its last *Έλεγχος*);
+- red ✗: it is over and no backup was made or kept for it;
+- yellow ⚠: its backup's *Έλεγχος* found problems;
+- ⏳: its time has not come yet; — : before the scheduled backup was turned on.
+
+With *Αρχείο κάθε έτους που κλείνει* on, a last row shows the years that have their archive.
+
+### Year archives
+
+With *Αρχείο κάθε έτους που κλείνει* on, once a protocol year is closed (the year in use has moved to the next one),
+the application makes **one archive of that year**, `etos-<year>.zip`, after the next scheduled full backup. It holds that
+year's files and the whole database, and opens on any computer without the application. Keep it on a disk stored
+apart; it is never deleted by itself. The table *Αρχεία ετών* shows each with its size: *Λήψη* downloads it (practical
+for small years; copy large ones from the backups' folder), *Διαγραφή* deletes it (it is not made again: keep a copy
+first).
+
+### Space
+
+Under the list, *Χώρος των αντιγράφων* shows how much the full backups, the year archives and the daily backups take,
+and their total. Keep an eye on the free space of the disk yourself (or ask the system operator): the application does
+not check it. Backups kept in the application's own folder use the server's disk; a folder on another disk is better.
+
 ### When something goes wrong
 
 - A failed full backup shows *Σφάλμα* with the reason, sends an e-mail with *ΣΦΑΛΜΑ* in the subject, and shows a red
@@ -68,6 +114,9 @@ Under the table: the space all the full backups take in their folder.
 - If the folder you chose in the settings is not available (the disk is not connected), the full backup **fails**: it is
   not written to the application's own folder instead, because that would copy every file a second time on the same
   disk.
+- *Δεν έγινε το πλήρες αντίγραφο ασφαλείας …* (yellow, on every page): the scheduled backup was not even started two
+  hours after its time: the part of the server that makes backups is not running. Tell the system operator.
+- *Το αρχείο του έτους … δεν δημιουργήθηκε* (red): the reason follows; it is tried again after the next scheduled backup.
 - If a row stays *Σε αναμονή* for more than a few minutes, the part of the server that makes backups is not running.
   Tell the system operator ([Troubleshooting](../sysops/troubleshooting.md)).
 
