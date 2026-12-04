@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # The system operator's tool for the production server (not inside the application's pages; developers use dev.sh).
-# Run it in the Ubuntu window, in the code folder (cd ~/electronic_protocol). Manual: docs/manual/sysops/tools.md
+# Run it in the Ubuntu window, in the code folder (cd ~/electronic_protocol). Guide: docs/manual/sysops/ops-sh.md
 #
 #   ./ops.sh status                          containers, version, pending database changes, last backup, free space
 #   ./ops.sh backup [folder]                 everything: database + files + .env, in <folder>/protocol-backup-<date>
 #                                            (default ~/protocol-backups); checked before it says «done»
 #   ./ops.sh restore <backup folder>         puts a backup back (database and files); what is there now is backed up first
-#   ./ops.sh restore-full [name]             puts an in-app full backup back (plires-…, as on the backups page): checked
+#   ./ops.sh restore-full [name]             puts an in-app full backup back (full-…, as on the backups page): checked
 #                                            first, a safety backup, put back on a failure; without a name: the list
 #   ./ops.sh restore-full --recover <folder> emergency: a restore and its roll-back both failed (the application stayed
 #                                            closed): the backup in <folder> (named by the failure's message) loaded
@@ -20,10 +20,22 @@
 #   ./ops.sh export-old [folder]             NEW → OLD (the way back): closes the new version, backs it up, writes the
 #                                            database for the old version (XAMPP) and copies the files, in
 #                                            <folder>/for-old-version-<date> (default local-data); prints the Windows steps
-#   ./ops.sh help
+#   ./ops.sh help                            this text (also -h, --help)
 #
 # Commands that replace data ask «yes» first; --yes (or OPS_YES=1) answers it (for scripts).
 # OPS_BACKUP_DIR: where backups go (default ~/protocol-backups). OPS_COMPOSE replaces «docker compose» (developers).
+#
+# Examples:
+#   ./ops.sh status                                          is everything running? how much space is left?
+#   ./ops.sh backup                                          a backup in ~/protocol-backups
+#   ./ops.sh backup /mnt/e/protocol-backups                  a backup straight onto drive E: (a USB disk)
+#   OPS_BACKUP_DIR=/mnt/e/protocol-backups ./ops.sh restore ~/protocol-backups/protocol-backup-2026-12-04_210000
+#                                                            restore; the backup of «now» goes to E: too
+#   ./ops.sh restore-full                                    the in-app full backups, newest first
+#   ./ops.sh restore-full full-2026-12-04_210000             restore one of them
+#   ./ops.sh import-old /mnt/c/move/protocol.sql "/mnt/c/xampp/htdocs/protocol/storage/app"
+#                                                            the move: the old version's data into the new one
+#   ./ops.sh export-old /mnt/c/move                          the way back: the data for the old version, on C:
 set -euo pipefail
 # errexit also inside $(…) (bash 4.4+, as on the server); every step of a backup is checked explicitly as well
 shopt -s inherit_errexit 2>/dev/null || true
@@ -45,6 +57,8 @@ for a in "$@"; do if [ "$a" = "--yes" ]; then YES=1; else ARGS+=("$a"); fi; done
 set -- "${ARGS[@]+"${ARGS[@]}"}"
 
 say() { printf '\n== %s\n' "$*"; }
+# the header comment, whatever its length
+usage() { awk 'NR > 1 { if (!/^#/) exit; print }' "$0" | sed 's/^# \{0,1\}//'; }
 die() { printf '\nSTOPPED: %s\n' "$*" >&2; exit 1; }
 confirm() {   # confirm <what will happen>
   printf '\n%s\n' "$1"
@@ -94,8 +108,9 @@ do_backup() {   # do_backup <parent folder> [name]: prints the backup folder on 
   echo "Database..." >&2
   dump_db "$dir/database.sql.gz" || die "the database copy failed."
   echo "Files (storage/app: attachments, trash, stamp, logo, the daily backups; not the full backups' store)..." >&2
-  # R6q: the in-app full backups (arxeio/backups/plires) are a backup already, and hold every file of every year again
-  local rc=0; tar -czf "$dir/files.tar.gz" --exclude=app/arxeio/backups/plires -C storage app || rc=$?
+  # R6q: the in-app full backups (arxeio/backups/full-backups; plires before R6z) are a backup already, and hold every
+  # file of every year again
+  local rc=0; tar -czf "$dir/files.tar.gz" --exclude=app/arxeio/backups/full-backups --exclude=app/arxeio/backups/plires -C storage app || rc=$?
   [ "$rc" -le 1 ] || die "the files could not be archived (tar exit $rc)."
   [ "$rc" -eq 0 ] || echo "  (a file changed while it was copied: someone was working; the archive is still usable)" >&2
   if [ -f .env ]; then   # readable only by you from the first byte (umask), checked: a backup without it is not a backup
@@ -258,7 +273,7 @@ case "${1:-help}" in
     parent=$(abs "${2:-local-data}")
     out="$parent/for-old-version-$STAMP"
     running || die "the application is not running: docker compose up -d"
-    confirm "NEW → OLD: the new version is CLOSED now (nobody can register; the page says «Be right back»), backed up, and its data written for the old version into $out."
+    confirm "NEW → OLD: the new version is CLOSED now (nobody can register; the pages say the application is not available), backed up, and its data written for the old version into $out."
     artisan down
     say "1/4 Backup of the new version"
     before=$(do_backup "$BACKUPS" "before-export-old-$STAMP" | tail -n 1); echo "  $before"
@@ -298,8 +313,13 @@ EOF
     echo "  docker compose exec app php artisan up"
     ;;
 
-  help|-h|--help|*)
-    # the header comment, whatever its length (R6s: it grew)
-    awk 'NR > 1 { if (!/^#/) exit; print }' "$0" | sed 's/^# \{0,1\}//'
+  help|-h|--help)
+    usage
+    ;;
+
+  *)
+    # P04: a mistyped command is an error, not the help with «success»
+    usage >&2
+    die "unknown command «$1» (the list is above)."
     ;;
 esac

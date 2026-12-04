@@ -6,6 +6,25 @@ const zlib = require('zlib');
 const fs = require('fs');
 const { login, evidence, setSetting } = require('./helpers');
 
+// R6w (owner, 2026-12-04): the full backups' three notes side by side; the daily backups for reading and printing only
+test('backups page: the notes side by side, the daily backups for reference only (R6w)', async ({ page }) => {
+  await login(page, 'admin');
+  await page.goto('/backups');
+  const boxes = await Promise.all(['#full-about', '#full-working-hours', '#full-env'].map((id) => page.locator(id).boundingBox()));
+  expect(Math.abs(boxes[0].y - boxes[1].y)).toBeLessThan(2);
+  expect(Math.abs(boxes[1].y - boxes[2].y)).toBeLessThan(2);
+  expect(boxes[0].x).toBeLessThan(boxes[1].x);
+  expect(boxes[1].x).toBeLessThan(boxes[2].x);
+  expect(Math.abs(boxes[0].height - boxes[2].height)).toBeLessThan(2);   // the same height
+  await expect(page.locator('#daily-reference-only')).toContainText('Προσοχή! Μόνο για αναφορά και εκτύπωση. Δεν χρησιμοποιούνται για επαναφορά συστήματος.');
+  await expect(page.getByRole('heading', { name: 'Έντυπα ημερήσια αντίγραφα' })).toBeVisible();
+  await evidence(page, 'r6w-notes', { fullPage: false });
+  // a narrow screen: one under the other
+  await page.setViewportSize({ width: 600, height: 900 });
+  const narrow = await Promise.all(['#full-about', '#full-working-hours'].map((id) => page.locator(id).boundingBox()));
+  expect(narrow[1].y).toBeGreaterThan(narrow[0].y + narrow[0].height - 1);
+});
+
 test('full backup: asked for on the page, made by the scheduler, downloaded, checked and deleted (R6q)', async ({ page }) => {
   test.setTimeout(300000);   // the scheduler checks once a minute
   await login(page, 'admin');
@@ -28,7 +47,7 @@ test('full backup: asked for on the page, made by the scheduler, downloaded, che
   await evidence(page, 'r6q-backups-page', { fullPage: true });
 
   const [download] = await Promise.all([page.waitForEvent('download'), row.getByRole('link', { name: 'Λήψη βάσης' }).click()]);
-  expect(download.suggestedFilename()).toMatch(/^plires-\d{4}-\d{2}-\d{2}_\d{6}(-\d+)?-vasi\.sql\.gz$/);
+  expect(download.suggestedFilename()).toMatch(/^full-\d{4}-\d{2}-\d{2}_\d{6}(-\d+)?-database\.sql\.gz$/);
   const sql = zlib.gunzipSync(fs.readFileSync(await download.path())).toString('utf8');
   expect(sql).toContain('CREATE TABLE `protocols`');
   expect(sql).toMatch(/-- Dump completed/);

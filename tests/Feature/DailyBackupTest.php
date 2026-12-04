@@ -70,7 +70,7 @@ class DailyBackupTest extends FeatureTestCase
         for ($i = 0; $i < $zip->numFiles; $i++) {
             $names[] = $zip->getNameIndex($i);
         }
-        $csv = $zip->getFromName('protokolla-'.$run->day->format('Y-m-d').'.csv');
+        $csv = $zip->getFromName('protocols-'.$run->day->format('Y-m-d').'.csv');
         $this->assertNotFalse($csv);
         $this->assertStringStartsWith("\xEF\xBB\xBF", $csv, 'UTF-8 with the BOM, for Excel');
         $h = fopen('php://memory', 'r+');
@@ -146,7 +146,7 @@ class DailyBackupTest extends FeatureTestCase
 
         $this->assertSame([DailyBackup::OK, 2], [$run->status, $run->attachments]);
         $zip = $this->open($run)['zip'];
-        $this->assertSame(['ΔΕΥΤΕΡΟ', 'ΠΡΩΤΟ'], [$zip->getFromName('synimmena/2026/9/9-ίδιο.pdf'), $zip->getFromName('synimmena/2026/9/9-ίδιο (2).pdf')]);
+        $this->assertSame(['ΔΕΥΤΕΡΟ', 'ΠΡΩΤΟ'], [$zip->getFromName('attachments/2026/9/9-ίδιο.pdf'), $zip->getFromName('attachments/2026/9/9-ίδιο (2).pdf')]);
     }
 
     /** review of R6p: a file uploaded and removed on its own between two backups is in the archive (from the trash) */
@@ -175,9 +175,9 @@ class DailyBackupTest extends FeatureTestCase
 
         ['zip' => $zip, 'rows' => $rows] = $this->open($run);
         $this->assertSame('ΑΔΑ-ΜΟΝΟ-3 (αφαιρέθηκε)', $rows[0]['ΑΔΑ']);
-        $this->assertSame('ΠΡΩΤΑ ΑΦΑΙΡΕΘΗΚΕ', $zip->getFromName('synimmena/2026/4/4-πρώτα.pdf'));
+        $this->assertSame('ΠΡΩΤΑ ΑΦΑΙΡΕΘΗΚΕ', $zip->getFromName('attachments/2026/4/4-πρώτα.pdf'));
         $this->assertSame([2, 0], [$run->attachments, $run->missing_files]);
-        $this->assertSame('ΑΦΑΙΡΕΘΗΚΕ', $zip->getFromName('synimmena/2026/3/3-λάθος.pdf'));
+        $this->assertSame('ΑΦΑΙΡΕΘΗΚΕ', $zip->getFromName('attachments/2026/3/3-λάθος.pdf'));
         $this->assertStringContainsString('3-λάθος.pdf (αφαιρέθηκε, στον κάδο)', $rows[0]['Συνημμένα (στο αρχείο zip)']);
     }
 
@@ -198,7 +198,7 @@ class DailyBackupTest extends FeatureTestCase
 
         $this->assertSame(['2026-12-03', '2026-12-04'], array_map(fn ($r) => $r->day->format('Y-m-d'), $runs));
         ['zip' => $zip, 'rows' => $rows] = $this->open($runs[0]);
-        $this->assertSame('ΤΗΣ ΠΡΩΤΗΣ ΜΕΡΑΣ', $zip->getFromName('synimmena/2026/5/5-πρώτη μέρα.pdf'));
+        $this->assertSame('ΤΗΣ ΠΡΩΤΗΣ ΜΕΡΑΣ', $zip->getFromName('attachments/2026/5/5-πρώτη μέρα.pdf'));
         $this->assertSame([['Αφαιρέθηκαν συνημμένα (στον κάδο)', '5', 'Θα φύγει αύριο']],
             array_map(fn ($r) => [$r['Κατάσταση'], $r['Αρ. πρωτοκόλλου'], $r['Θέμα']], $rows));
         $this->assertSame(1, $runs[0]->attachments);
@@ -233,7 +233,7 @@ class DailyBackupTest extends FeatureTestCase
 
         $this->assertSame([DailyBackup::OK, 'scheduled', 1, 1, 1, 3, 0], [$run->status, $run->kind, $run->protocols_new,
             $run->protocols_changed, $run->protocols_deleted, $run->attachments, $run->missing_files]);
-        $this->assertSame('imerisio-2026-12-03_2000.zip', $run->archive);
+        $this->assertSame('daily-2026-12-03_2000.zip', $run->archive);
         $this->assertSame(BackupDestination::defaultPath(), $run->directory, 'no folder chosen: the app\'s own');
         ['zip' => $zip, 'rows' => $rows, 'names' => $names] = $this->open($run);
         $this->assertSame(['6', '41', '7'], array_column($rows, 'Αρ. πρωτοκόλλου'), 'by number, the deleted last; not the untouched');
@@ -242,8 +242,8 @@ class DailyBackupTest extends FeatureTestCase
         $this->assertStringStartsWith('Διαγράφηκε 03/12/2026 11:00', $rows[2]['Κατάσταση']);
         $this->assertSame('Θα διαγραφεί', $rows[2]['Θέμα']);
         // review of R6p: a deleted protocol's files come along, from the trash
-        $this->assertSame('ΣΤΟΝ ΚΑΔΟ', $zip->getFromName('synimmena/2026/7/7-διαγραμμένο.pdf'));
-        $this->assertSame('synimmena/2026/7/7-διαγραμμένο.pdf', $rows[2]['Συνημμένα (στο αρχείο zip)']);
+        $this->assertSame('ΣΤΟΝ ΚΑΔΟ', $zip->getFromName('attachments/2026/7/7-διαγραμμένο.pdf'));
+        $this->assertSame('attachments/2026/7/7-διαγραμμένο.pdf', $rows[2]['Συνημμένα (στο αρχείο zip)']);
         // review of R6p: its assignments and ΑΔΑ from the trash's snapshot, not blanks
         $this->assertSame([$admin->name, 'ΑΔΑ-ΔΟΚΙΜΗ-7'], [$rows[2]['Διεκπεραίωση (χρήστες)'], $rows[2]['ΑΔΑ']]);
         $this->assertSame("'=HYPERLINK(\"x\")", $rows[0]['Θέμα'], 'Z17c: a formula stays text in Excel');
@@ -251,7 +251,7 @@ class DailyBackupTest extends FeatureTestCase
             [$rows[0]['Αρ. εισερχομένου'], $rows[0]['Ημ/νία εισερχομένου'], $rows[0]['Αρχή έκδοσης'], $rows[0]['Λέξεις κλειδιά'],
                 $rows[0]['Παρατηρήσεις'], $rows[0]['Καταχωρίστηκε από']]);
         $this->assertSame('άλλαξε σήμερα', $rows[1]['Παρατηρήσεις']);
-        $file = 'synimmena/'.$new->etos.'/41/41-έγγραφο.pdf';
+        $file = 'attachments/'.$new->etos.'/41/41-έγγραφο.pdf';
         $this->assertContains($file, $names);
         $this->assertSame('%PDF ΝΕΟ', $zip->getFromName($file));
         $this->assertStringContainsString($file, $rows[0]['Συνημμένα (στο αρχείο zip)']);
@@ -433,12 +433,12 @@ class DailyBackupTest extends FeatureTestCase
         $this->setting('dailyBackupDir', '');
         $this->runAt('2026-12-04 20:00');
         $this->runAt('2026-12-05 20:00');
-        $this->assertSame('imerisio-2026-12-03_2000.zip', $first->fresh()->archive, 'kept while the disk is away');
+        $this->assertSame('daily-2026-12-03_2000.zip', $first->fresh()->archive, 'kept while the disk is away');
 
         rename($dir.'-away', $dir);   // back
         $this->runAt('2026-12-06 20:00');
         $this->assertNull($first->fresh()->archive);
-        $this->assertFileDoesNotExist($dir.'/imerisio-2026-12-03_2000.zip');
+        $this->assertFileDoesNotExist($dir.'/daily-2026-12-03_2000.zip');
         @rmdir($dir);
     }
 
@@ -492,13 +492,13 @@ class DailyBackupTest extends FeatureTestCase
         $this->protocol(['protocolnum' => 1]);
         Livewire::actingAs($admin)->test(BackupPage::class)
             ->call('runDaily')->assertDispatched('toast', type: 'success')
-            ->assertSee('imerisio-2026-12-03_0900.zip')->assertSee('χειροκίνητο')
+            ->assertSee('daily-2026-12-03_0900.zip')->assertSee('χειροκίνητο')
             ->assertSee('1 νέα, 0 με αλλαγές, 0 διαγραμμένα')   // owner, 2026-12-04: the «1 / 0 / 0» explained
             ->assertSee('νέα / με αλλαγές / διαγραμμένα, από το προηγούμενο αντίγραφο');
         $run = DailyBackup::sole();
         $this->assertSame(['manual', $admin->id], [$run->kind, $run->user_id]);
 
-        $this->actingAs($admin)->get('/downloadDailyBackup/'.$run->id)->assertOk()->assertDownload('imerisio-2026-12-03_0900.zip');
+        $this->actingAs($admin)->get('/downloadDailyBackup/'.$run->id)->assertOk()->assertDownload('daily-2026-12-03_0900.zip');
         $this->actingAs($this->writer())->get('/downloadDailyBackup/'.$run->id)->assertRedirect();
         Livewire::actingAs($this->writer())->test(BackupPage::class)->assertForbidden();
 
@@ -510,7 +510,7 @@ class DailyBackupTest extends FeatureTestCase
 
         Livewire::actingAs($admin)->test(BackupPage::class)->call('deleteDaily', $run->id);
         $this->assertNull($run->fresh()->archive);
-        $this->assertFileDoesNotExist($run->directory.'/imerisio-2026-12-03_0900.zip');
+        $this->assertFileDoesNotExist($run->directory.'/daily-2026-12-03_0900.zip');
         $this->actingAs($admin)->get('/downloadDailyBackup/'.$run->id)->assertNotFound();
     }
 
@@ -549,9 +549,40 @@ class DailyBackupTest extends FeatureTestCase
         $this->assertFalse($event->evenInMaintenanceMode, 'ops.sh restore / export-old put the app down: no backup in the middle');
     }
 
+    /**
+     * R6x (owner, 2026-12-04: a full backup on the demo did not start): a job killed by a restart of the scheduler
+     * container left its «without overlapping» lock, and the scheduler skipped the job silently for up to 12 hours. The
+     * container now releases those locks when it starts, before it schedules anything.
+     */
+    public function test_the_scheduler_container_releases_the_locks_of_jobs_killed_by_a_restart(): void
+    {
+        $compose = (string) file_get_contents(base_path('docker-compose.yml'));
+        $this->assertSame(1, preg_match('/\n  scheduler:\n(.*?)(?=\n  \S|\n\S|\z)/s', $compose, $service), 'the scheduler service');
+        $this->assertMatchesRegularExpression('/^    command: \["sh", "-c", "php artisan schedule:clear-cache [^;"]*; exec php artisan schedule:work"\]$/m',
+            $service[1], 'released before anything is scheduled');
+
+        // what it does: the lock of a backups:full that never finished is gone, so the job runs again
+        $event = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())
+            ->first(fn ($e) => str_contains((string) $e->command, 'backups:full'));
+        $this->assertTrue($event->mutex->create($event), 'a run takes the lock');
+        $this->assertTrue($event->mutex->exists($event));
+        $this->artisan('schedule:clear-cache')->assertSuccessful();
+        $this->assertFalse($event->mutex->exists($event), 'released at the start');
+    }
+
     public function test_the_menu_says_antigrafa_asfaleias(): void
     {
         $this->actingAs($this->admin())->get('/backups')->assertOk()
-            ->assertSee('Αντίγραφα ασφαλείας')->assertSee('Ημερήσια αντίγραφα')->assertDontSee('>Backup<', false);
+            ->assertSee('Αντίγραφα ασφαλείας')->assertSee('Έντυπα ημερήσια αντίγραφα')->assertDontSee('>Backup<', false);
+    }
+
+    /** R6w (owner, 2026-12-04): the daily backups are for reading and printing; the page says they restore nothing */
+    public function test_the_page_says_the_daily_backups_are_for_reference_only(): void
+    {
+        $this->actingAs($this->admin())->get('/backups')->assertOk()
+            ->assertSeeInOrder(['Έντυπα ημερήσια αντίγραφα', 'id="daily-reference-only"',
+                'Προσοχή! Μόνο για αναφορά και εκτύπωση. Δεν χρησιμοποιούνται για επαναφορά συστήματος.'], false)
+            // the three notes of the full backups side by side
+            ->assertSeeInOrder(['id="full-notes"', 'id="full-about"', 'id="full-working-hours"', 'id="full-env"'], false);
     }
 }

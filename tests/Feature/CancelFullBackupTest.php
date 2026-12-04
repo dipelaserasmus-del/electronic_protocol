@@ -98,13 +98,13 @@ class CancelFullBackupTest extends FeatureTestCase
     public function test_with_nobody_at_work_a_running_backup_is_closed_at_once(): void
     {
         // the scheduler was stopped while it made one: the row says «running», nothing holds the lock
-        File::ensureDirectoryExists($this->root().'/antigrafa/.plires-2026-12-04_090000.partial');
+        File::ensureDirectoryExists($this->root().'/copies/.full-2026-12-04_090000.partial');
         $b = FullBackup::create(['kind' => 'manual', 'status' => FullBackup::RUNNING, 'requested_at' => now(), 'started_at' => now(),
             'directory' => $this->root()]);
 
         $this->assertSame('Ακυρώθηκε.', $this->backups()->cancel($b, null));
         $this->assertSame(FullBackup::CANCELLED, $b->fresh()->status);
-        $this->assertDirectoryDoesNotExist($this->root().'/antigrafa/.plires-2026-12-04_090000.partial');
+        $this->assertDirectoryDoesNotExist($this->root().'/copies/.full-2026-12-04_090000.partial');
 
         // with the lock held (the scheduler at work), it is only asked for
         $other = FullBackup::create(['kind' => 'manual', 'status' => FullBackup::RUNNING, 'requested_at' => now(), 'started_at' => now()]);

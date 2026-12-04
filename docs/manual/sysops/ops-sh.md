@@ -1,0 +1,286 @@
+# `ops.sh`: the system operator's tool
+
+`ops.sh` does the server's big jobs in one command each: back up everything, put a backup back, restore one of the
+application's full backups, and move the data between the old version (XAMPP) and the new one. It checks each step,
+stops at the first problem, and makes a backup of the present state before it replaces anything.
+
+This page explains every command: when to use it, what it does step by step, what you will see, and what to check
+afterwards. The short list of every command-line tool is [Command-line tools](commands.md).
+
+`ops.sh` is for the **server**. `./dev.sh` is the developers' tool for their own computers: never run it on the
+server.
+
+## Before you start
+
+1. Open the **Ubuntu** window (Start menu → *Ubuntu*) and go to the code folder:
+
+   ```bash
+   cd ~/electronic_protocol
+   ```
+
+2. Most commands need the application running. If `./ops.sh status` says «the application is not running», start it:
+
+   ```bash
+   docker compose up -d
+   ```
+
+3. To see the list of commands with examples, at any time:
+
+   ```bash
+   ./ops.sh help        # also: ./ops.sh -h, ./ops.sh --help, or just ./ops.sh
+   ```
+
+   A mistyped command (`./ops.sh bakup`) changes nothing. It prints the list and «STOPPED: unknown command».
+
+### Windows drives and folders
+
+In the Ubuntu window, Windows drives are under `/mnt`: `C:` is `/mnt/c`, an external disk `E:` is `/mnt/e`. A path
+with spaces goes in quotes: `"/mnt/c/xampp/htdocs/my protocol/storage/app"`. From Windows Explorer the code folder is
+`\\wsl$\Ubuntu\home\<your user>\electronic_protocol`.
+
+If `/mnt/e` is empty after you plug the disk in, mount it once:
+
+```bash
+sudo mkdir -p /mnt/e
+sudo mount -t drvfs E: /mnt/e
+```
+
+## The rules every command keeps
+
+- **It asks first.** A command that replaces data says what will happen and waits for you to type `yes`. Anything
+  else changes nothing.
+- **It backs up first.** `restore`, `import-old` and `export-old` first make a backup of the present state in
+  `~/protocol-backups` (`before-restore-…`, `before-import-old-…`, `before-export-old-…`). If something goes wrong, you
+  have the state of just before.
+- **It stops at the first problem.** The message starts with `STOPPED:` and says what was done, what was not, and what
+  to do. The next steps do not run.
+- **It closes the application while it replaces data.** The users see «Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη. Εκτελούνται εργασίες συντήρησης.» and wait. The command opens it
+  again at the end. If a command stops half-way, the application may stay closed on purpose: read the message first.
+- **It never touches the old server.** The old version's folder is only read.
+
+## Commands at a glance
+
+| Command | When | Changes data? |
+|---|---|---|
+| [`status`](#status-is-everything-all-right) | any time: is it running, which version, the last backups, free space | no |
+| [`backup [folder]`](#backup-everything-in-one-folder) | every week or month onto an external disk; before every update | no (writes a backup) |
+| [`restore <backup folder>`](#restore-put-a-backup-back) | after an update gone wrong, a disk failure, a new PC | **yes**: replaces |
+| [`restore-full [name]`](#restore-full-put-back-a-full-backup-of-the-application) | to put back one of the application's full backups from the command line | **yes**: replaces |
+| [`restore-full --recover <folder>`](#restore-full---recover-the-emergency-restore) | only when a restore's message tells you to | **yes**: replaces |
+| [`import-old <dump> <old files>`](#import-old-the-old-versions-data-into-the-new-one) | the move from the old version; forward again after a way back | **yes**: replaces |
+| [`export-old [folder]`](#export-old-the-way-back-to-the-old-version) | the new version has a bug that stops the work | no, but **closes** the application |
+| [`help`](#before-you-start) | the list with examples | no |
+
+## `status`: is everything all right?
+
+```bash
+./ops.sh status
+```
+
+Changes nothing. It shows, in order:
+
+1. **Containers**: `app`, `db`, `nginx` and `scheduler` should all say *running* (*Up*).
+2. **Version**: the code's version and date, and the application's environment.
+3. **Database changes not applied yet**: should say `none`. If not, run
+   `docker compose exec app php artisan migrate --force` (see [Updates](updates.md)).
+4. **Last backups**: the three newest `./ops.sh backup` folders in `~/protocol-backups`.
+5. **Last full backups in the application**: the ones made from the backups page or by the schedule.
+6. **Free space**:
+   - which Windows folder holds Ubuntu's disk (`ext4.vhdx`), where the code, the attachments and the application's
+     backups live;
+   - the real free space of every Windows drive (`C:`, `E:`, …).
+
+   Inside Ubuntu, `df` shows the virtual disk's maximum size (1 TB), not the drive's real space. Trust these lines
+   instead. More in [Keep the data on another drive](data-on-another-drive.md).
+
+Use it after every restart of the PC, after an update, and whenever something looks wrong.
+
+## `backup`: everything in one folder
+
+```bash
+./ops.sh backup                           # into ~/protocol-backups
+./ops.sh backup /mnt/e/protocol-backups   # straight onto an external disk (E:)
+```
+
+Changes nothing; the users can keep working meanwhile. It makes one folder, `protocol-backup-<date>_<time>`, with:
+
+| File | What it holds |
+|---|---|
+| `database.sql.gz` | the whole database: protocols, users, folders, settings, history |
+| `files.tar.gz` | `storage/app`: the attachments, the trash, the stamp, the logo, the daily backups (not the full backups' store: it is a backup already, and large) |
+| `env.txt` | the `.env` file: the server's settings and **passwords**, readable only by you |
+| `README.txt` | what it is, the code's version, the command that restores it |
+
+It checks that the database copy is complete before it says *Done*, and lists the sizes. **This is the only backup
+that holds `.env`**: the application's own backups do not.
+
+Keep the folder private (it holds passwords). A backup that stays on the same PC does not survive the PC: copy it to
+a disk that is kept elsewhere. More in [Backups and restore](backups-and-restore.md).
+
+## `restore`: put a backup back
+
+```bash
+./ops.sh restore ~/protocol-backups/protocol-backup-2026-12-04_210000
+```
+
+Use it when the data must go back to the moment of a `./ops.sh backup`: an update gone wrong, a damaged database, a
+new PC. Everything registered after that backup leaves the application.
+
+What it does, after you type `yes`:
+
+1. Checks that the backup's database file is not damaged, then closes the application.
+2. **1/4** Makes a backup of the present state (`~/protocol-backups/before-restore-<date>_<time>`).
+3. **2/4** Replaces the database with the backup's and brings it to the code's version.
+4. **3/4** Moves the present files aside to `storage/app-before-restore-<date>_<time>` and unpacks the backup's.
+   The application's own backups (daily and full) stay as they are now, since they are newer.
+5. **4/4** Opens the application.
+
+Afterwards: sign in, open the list and two attachments. When all is well, delete the folder
+`storage/app-before-restore-<date>_<time>`.
+
+The backup's `env.txt` is **not** put back by itself. On a new PC, copy it as `.env` before starting the application
+([Backups and restore → A whole new PC](backups-and-restore.md#a-whole-new-pc)).
+
+## `restore-full`: put back a full backup of the application
+
+The application makes its own **full backups** (the database and every file) from *Αντίγραφα ασφαλείας*, by hand or
+on a schedule. An administrator restores one from that page (*Επαναφορά*). This command does the same from the
+Ubuntu window:
+
+```bash
+./ops.sh restore-full                              # the list, newest first
+./ops.sh restore-full full-2026-12-04_210000     # asks yes, then restores it
+```
+
+What it does, after `yes`, in this order:
+
+1. Checks the backup: every file and the database against their fingerprints. It refuses a backup made by a newer
+   version of the application. A failure here changes nothing.
+2. Closes the application for everyone.
+3. Makes a **safety backup** of the present state (listed as *πριν από επαναφορά* on the page) and checks it.
+4. Replaces the database and the files with the backup's. The backups' own records and settings stay as they are now.
+5. Signs everyone out (also «Να με θυμάσαι»), then opens the application.
+
+If anything fails in step 4, it puts the safety backup back by itself and opens the application. The message says why.
+
+It waits for nothing: if a backup or a check is running, it says «δοκιμάστε ξανά» (try again) and changes nothing.
+
+Before you use it for real, tell the users and choose a time when nobody works. Details:
+[Backups and restore → The full backup](backups-and-restore.md#the-full-backup-in-the-application).
+
+### `restore-full --recover`: the emergency restore
+
+Very rarely, a restore fails **and** putting the safety backup back fails too. The application then stays closed,
+because its data may be half-replaced. The page's message and the administrators' e-mail give you the exact command,
+with the safety backup's folder:
+
+```bash
+./ops.sh restore-full --recover /var/www/html/storage/app/arxeio/backups/full-backups/copies/full-2026-12-04_153012
+```
+
+Copy it as it is. The path is the one inside the `app` container, so don't change it to a Windows path. This restore
+reads nothing from the database first. It checks the backup in that folder, loads it, puts its files back and opens
+the application. It makes no safety backup, because the present state is the broken one. Full backups made after that
+one stay in their folder but are no longer listed on the page.
+
+First fix what caused the failure, for example a full disk (`./ops.sh status` → *Free space*).
+
+## `import-old`: the old version's data into the new one
+
+```bash
+./ops.sh import-old /mnt/c/move/protocol.sql "/mnt/c/xampp/htdocs/protocol/storage/app"
+```
+
+Two arguments:
+
+- the old version's database, exported with **phpMyAdmin** (Export → Quick → SQL): `.sql`, `.sql.gz` or `.zip`;
+- the old version's `storage\app` folder (the one with `arxeio` inside).
+
+Use it for the move, and to go forward again after a [way back](back-to-the-old-version.md). The new version's data is
+**replaced** by the old version's.
+
+What it does, after `yes`:
+
+1. Closes the new version.
+2. **1/7** Backs up the new version's present state (`before-import-old-…`).
+3. **2/7** Copies the old files into `local-data/server-files`; the old folder is only read. A file name too long for
+   Linux stops it here, with the name, before anything is loaded.
+4. **3/7** Loads the old database.
+5. **4/7** Brings its tables to the new version. Nothing is deleted.
+6. **5/7** Puts every file in its place, by the database; measures them; matches the folders. The application's own
+   backups are kept.
+7. **6/7** Loads the stamp, if `local-data/stamp/template.json` is there, and checks the old stamps. The line
+   «PDF όπου η παλιά σφραγίδα αφαιρείται» must say 0.
+8. **7/7** Opens the application.
+
+Afterwards, run the checks of [Move from the old version, step 6](moving-from-the-old-version.md#6-checks-in-the-application).
+The full procedure, with the rehearsal on port 8090, is in [Move from the old version](moving-from-the-old-version.md).
+
+## `export-old`: the way back to the old version
+
+```bash
+./ops.sh export-old                  # into local-data/for-old-version-<date>_<time>
+./ops.sh export-old /mnt/c/move      # onto C:, easy to reach from Windows
+```
+
+Use it only if a bug of the new version stops the work and the office must go back to the old version (XAMPP) with
+the latest data.
+
+What it does, after `yes`:
+
+1. **Closes the new version.** Nobody can register from now on, so nothing is lost on the way.
+2. **1/4** Backs it up (`before-export-old-…`).
+3. **2/4** Writes the database in the old version's format (`protocol-for-old-version.sql`).
+4. **3/4** Copies the files (`storage-app\arxeio` and `storage-app\trash`). It warns about any file name Windows
+   cannot hold.
+5. **4/4** Writes `README-for-old-version.txt` with the six steps to do on Windows, and prints the folder's Windows
+   path.
+
+The new version **stays closed**. Follow the README (the old database is backed up first, then loaded; the files
+copied; Docker stopped; Apache started). To open the new version again instead:
+`docker compose exec app php artisan up`. The whole way, and forward again, is in
+[Back to the old version](back-to-the-old-version.md).
+
+## Settings for the command
+
+Put a setting in front of the command, on the same line:
+
+| Setting | What it does | Example |
+|---|---|---|
+| `OPS_BACKUP_DIR` | where the backups **made before** each change go (default `~/protocol-backups`), and where `status` looks for them | `OPS_BACKUP_DIR=/mnt/e/protocol-backups ./ops.sh restore …` |
+| `--yes` or `OPS_YES=1` | answers `yes` for you: only for scripts, never by hand | `./ops.sh restore … --yes` |
+| `OPS_WIN_DRIVES` | where `status` looks for the Windows drives (default `/mnt`) | rarely needed |
+| `OPS_COMPOSE` | another `docker compose` command | developers only |
+
+## Everyday situations
+
+| Situation | What to do |
+|---|---|
+| Every week or month | plug in the external disk; `./ops.sh backup /mnt/e/protocol-backups`; unplug it and keep it elsewhere |
+| Before an update | `./ops.sh backup`, then the [update](updates.md) |
+| An update went wrong | `./ops.sh restore ~/protocol-backups/<the backup from before the update>` |
+| An administrator asks to go back to yesterday's full backup | they can do it on the page (*Επαναφορά*); or `./ops.sh restore-full`, then `./ops.sh restore-full <name>` |
+| The application stays closed after a failed restore | the command in the message: `./ops.sh restore-full --recover <folder>` |
+| The move from the old version | [Move from the old version](moving-from-the-old-version.md), with `./ops.sh import-old` |
+| A bug stops the work: back to the old version | `./ops.sh export-old /mnt/c/move`, then its README |
+| Something looks wrong | `./ops.sh status`, then [Troubleshooting](troubleshooting.md) |
+| The disk is getting full | `./ops.sh status` → *Free space*; [Keep the data on another drive](data-on-another-drive.md) |
+
+## Messages and what they mean
+
+| Message | Meaning | What to do |
+|---|---|---|
+| `STOPPED: the application is not running` | the containers are stopped | `docker compose up -d`, then the command again |
+| `STOPPED: nothing was changed (you did not type yes)` | you answered something other than `yes` | nothing; run it again if you meant it |
+| `STOPPED: unknown command «…»` | a typing mistake | `./ops.sh help` |
+| `STOPPED: the database copy is incomplete` | the backup's database copy did not finish | check the free space (`./ops.sh status`), then again |
+| `STOPPED: the database did not load` | the file given has an error (shown above the message) | the application stays closed; fix the file, or restore the backup made before (`./ops.sh restore ~/protocol-backups/before-…`) |
+| `STOPPED: some files could not be copied` (`import-old`) | a file name too long or not readable | rename that file on the old server; nothing was loaded |
+| `a file changed while it was copied` (`backup`) | someone was working | nothing: the archive is still usable |
+| `δοκιμάστε ξανά` (`restore-full`) | a backup or a check of the application is running | wait a few minutes, then again |
+
+## See also
+
+- [Command-line tools](commands.md): every tool in one table, the `artisan` commands, `docker compose`.
+- [Backups and restore](backups-and-restore.md): the three kinds of backup and how often.
+- [Updates](updates.md), [Troubleshooting](troubleshooting.md).

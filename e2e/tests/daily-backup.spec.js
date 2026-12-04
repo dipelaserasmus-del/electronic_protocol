@@ -52,7 +52,7 @@ test('daily backup: settings section, a backup now with the day\'s protocol and 
     await page.locator('#daily-run').click();
     const toast = page.locator('#app-toasts .toast', { hasText: 'Δημιουργήθηκε το ημερήσιο αντίγραφο' });
     await expect(toast).toBeVisible({ timeout: 60000 });
-    const name = (await toast.innerText()).match(/(imerisio-\d{4}-\d{2}-\d{2}_\d{4}(-\d+)?\.zip)/)[1];
+    const name = (await toast.innerText()).match(/(daily-\d{4}-\d{2}-\d{2}_\d{4}(-\d+)?\.zip)/)[1];
     const rowId = await page.locator('.daily-row', { hasText: name }).getAttribute('data-id');
     const row = page.locator(`.daily-row[data-id="${rowId}"]`);   // after a delete the row stays, without the name
     await expect(row).toContainText('Ολοκληρώθηκε');
@@ -69,7 +69,7 @@ test('daily backup: settings section, a backup now with the day\'s protocol and 
     expect(download.suggestedFilename()).toBe(name);
     const bytes = require('fs').readFileSync(await download.path());
     expect(bytes.subarray(0, 2).toString()).toBe('PK');
-    expect(bytes.includes(Buffer.from('protokolla-'))).toBe(true);
+    expect(bytes.includes(Buffer.from('protocols-'))).toBe(true);
     expect(bytes.includes(Buffer.from('r6p-έγγραφο.pdf'))).toBe(true);
     // only by its row's number, never a path
     expect((await page.request.get('/downloadDailyBackup/env')).status()).toBe(404);

@@ -239,8 +239,8 @@ class FullRestoreTest extends TestCase
         $this->assertSame($this->admin->email, $mail->getTo()[0]->getAddress(), 'read before the tables were dropped');
 
         // review of R6s: the way back the message gives works with no table: the safety backup found by its folder
-        $this->assertMatchesRegularExpression('#\./ops\.sh restore-full --recover (\S+/antigrafa/plires-[0-9_-]+)#', $r->error);
-        preg_match('#--recover (\S+/antigrafa/plires-[0-9_-]+)#', $r->error, $m);
+        $this->assertMatchesRegularExpression('#\./ops\.sh restore-full --recover (\S+/copies/full-[0-9_-]+)#', $r->error);
+        preg_match('#--recover (\S+/copies/full-[0-9_-]+)#', $r->error, $m);
         $this->app->forgetInstance(DatabaseBackup::class);
         $this->app->forgetInstance(FullRestores::class);
         $this->assertSame(0, count(DB::select("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'")), 'no table left');
@@ -258,6 +258,32 @@ class FullRestoreTest extends TestCase
      * review of R6s: a stored copy damaged without changing its size, which the safety backup reuses unread (the file
      * unchanged since an earlier backup), is made again from the file before the restore removes that file
      */
+    /**
+     * R6z: the emergency restore given a folder of the old layout (…/plires/antigrafa/plires-…, as an e-mail sent before
+     * the update named it): the folders are renamed first, the backup loaded from its new place, the rows moved.
+     */
+    public function test_the_emergency_restore_accepts_a_folder_named_before_the_english_names(): void
+    {
+        $b = $this->scenario();
+        $parent = dirname($b->directory);
+        $oldName = 'plires-'.substr($b->name, strlen('full-'));
+        rename($b->folder(), $b->directory.'/copies/'.$oldName);
+        rename($b->directory.'/copies', $b->directory.'/antigrafa');
+        rename($b->directory.'/store', $b->directory.'/arxeia');
+        rename($b->directory, $parent.'/plires');
+        DB::table('full_backups')->update(['directory' => $parent.'/plires']);
+        DB::table('full_backups')->where('id', $b->id)->update(['name' => $oldName]);
+
+        $this->artisan('backups:restore', ['--recover' => $parent.'/plires/antigrafa/'.$oldName])->assertSuccessful();
+
+        $this->assertDirectoryDoesNotExist($parent.'/plires');
+        $this->assertDirectoryExists($parent.'/full-backups/copies/'.$oldName);
+        $this->assertSame(['Πριν από το αντίγραφο'], Protocol::pluck('thema')->all());
+        $this->assertSame('version one', Storage::get('arxeio/Φ.1/1-a.pdf'));
+        $this->assertSame([$parent.'/full-backups'], DB::table('full_backups')->distinct()->pluck('directory')->all(), 'every row moved');
+        $this->assertFalse(app()->isDownForMaintenance());
+    }
+
     public function test_the_safety_backup_is_checked_and_repaired_before_anything_is_replaced(): void
     {
         $b = $this->scenario();

@@ -6,8 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * R6q: one full backup (App\Services\Backups\FullBackups): asked for, made by the scheduler, its figures, where it is.
- * The backup is the folder <directory>/antigrafa/<name> (manifest.json, vasi.sql.gz); its files are in the shared
- * store <directory>/arxeia, each once by its SHA-256.
+ * The backup is the folder <directory>/copies/<name> (manifest.json, database.sql.gz); its files are in the shared
+ * store <directory>/store, each once by its SHA-256 (R6z: English names; a backup made before has vasi.sql.gz).
  */
 class FullBackup extends Model
 {
@@ -42,7 +42,7 @@ class FullBackup extends Model
     /** The backup's own folder (manifest and database), or null before it is made */
     public function folder(): ?string
     {
-        return $this->name && $this->directory ? rtrim($this->directory, '/').'/antigrafa/'.$this->name : null;
+        return $this->name && $this->directory ? rtrim($this->directory, '/').'/'.\App\Services\Backups\FullBackups::DIR.'/'.$this->name : null;
     }
 
     /** The database dump, when it is there */
@@ -50,7 +50,17 @@ class FullBackup extends Model
     {
         $folder = $this->folder();
 
-        return $folder !== null && is_file($folder.'/vasi.sql.gz') ? $folder.'/vasi.sql.gz' : null;
+        if ($folder === null) {
+            return null;
+        }
+        // R6z: database.sql.gz; a backup made before the English names has vasi.sql.gz
+        foreach ([\App\Services\Backups\FullBackups::DATABASE, \App\Services\Backups\FullBackups::LEGACY_DATABASE] as $file) {
+            if (is_file($folder.'/'.$file)) {
+                return $folder.'/'.$file;
+            }
+        }
+
+        return null;
     }
 
     /** R6t: who cancelled it */

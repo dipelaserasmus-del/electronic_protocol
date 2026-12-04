@@ -37,7 +37,7 @@ class ConfigController extends Controller implements HasMiddleware
     }
 
     /**
-     * R6q: a full backup's database (vasi.sql.gz), by its row (the path comes from the row, never from the address).
+     * R6q: a full backup's database (database.sql.gz), by its row (the path comes from the row, never from the address).
      * The files of a full backup are not downloaded through the browser: they are many and stay in the backups' folder.
      */
     public function downloadFullBackup(int $id)
@@ -46,7 +46,7 @@ class ConfigController extends Controller implements HasMiddleware
         $path = $backup->databasePath();
         abort_unless($path !== null && preg_match(\App\Services\Backups\FullBackups::NAME_PATTERN, (string) $backup->name), 404);
 
-        return response()->download($path, $backup->name.'-vasi.sql.gz', ['Content-Type' => 'application/gzip']);
+        return response()->download($path, $backup->name.'-database.sql.gz', ['Content-Type' => 'application/gzip']);
     }
 
     /** R6r: a year archive's zip, by its row */

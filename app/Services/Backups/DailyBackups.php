@@ -242,10 +242,10 @@ final class DailyBackups
         return $run;
     }
 
-    /** imerisio-<day>_<HHMM>.zip; a second run of the same minute gets -2, -3 … */
+    /** daily-<day>_<HHMM>.zip (R6z: imerisio-… before); a second run of the same minute gets -2, -3 … */
     private function name(CarbonImmutable $to): string
     {
-        $base = 'imerisio-'.$to->format('Y-m-d_Hi');
+        $base = 'daily-'.$to->format('Y-m-d_Hi');
         $name = $base.'.zip';
         for ($i = 2; DailyBackup::where('archive', $name)->exists(); $i++) {
             $name = $base.'-'.$i.'.zip';

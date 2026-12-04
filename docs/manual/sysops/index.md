@@ -19,6 +19,7 @@ application (*Διαχείριση*: users, settings, backups, logs) are in the 
 | How do I back up all the data, and copy it off the PC? | [Backups and restore](backups-and-restore.md) (`./ops.sh backup`) |
 | What do the application's full backups hold, and where are they? | [Backups and restore → The full backup](backups-and-restore.md#the-full-backup-in-the-application) (not `.env`) |
 | How do I put a backup back? | [Backups and restore → Restore with one command](backups-and-restore.md#restore-with-one-command) (`./ops.sh restore`) |
+| What does `./ops.sh` do, command by command, and what do its messages mean? | [The `ops.sh` tool](ops-sh.md) |
 | Which command-line tools are there, and how are they used? | [Command-line tools](commands.md) |
 | How do I install a new version of the application? | [Updates](updates.md) |
 | Something does not work. | [Troubleshooting](troubleshooting.md) |
@@ -47,8 +48,8 @@ All paths are inside the **code folder**, normally `~/electronic_protocol` in Ub
 | The settings of the server | `.env` in the code folder | Passwords, addresses, mail accounts. Never share it. See [Configuration](configuration.md). |
 | The attachment files | `storage/app/arxeio` | One folder per protocol folder. |
 | Deleted files (the trash) | `storage/app/trash` | Kept for the days set in *Ρυθμίσεις → Κάδος*. |
-| The full backups | `storage/app/arxeio/backups/plires`, or `plires` in the folder of `OFFSITE_BACKUP_DIR` | The database and every file, each file once; made by the `scheduler` container when an administrator asks. Not `.env`. See [Backups and restore](backups-and-restore.md#the-full-backup-in-the-application). |
-| The daily backups | `storage/app/arxeio/backups/daily`, or the folder of `OFFSITE_BACKUP_DIR` | `imerisio-<day>_<time>.zip`, made by the `scheduler` container. See [Backups and restore](backups-and-restore.md#the-daily-backup-in-the-application). |
+| The full backups | `storage/app/arxeio/backups/full-backups`, or `full-backups` in the folder of `OFFSITE_BACKUP_DIR` | The database and every file, each file once; made by the `scheduler` container when an administrator asks. Not `.env`. See [Backups and restore](backups-and-restore.md#the-full-backup-in-the-application). |
+| The daily backups | `storage/app/arxeio/backups/daily`, or the folder of `OFFSITE_BACKUP_DIR` | `daily-<day>_<time>.zip`, made by the `scheduler` container. See [Backups and restore](backups-and-restore.md#the-daily-backup-in-the-application). |
 | The stamp's picture | `storage/app/stamp` | |
 | The logs | `storage/logs` | `laravel.log` or one file per day. |
 | The database itself | the Docker volume `dbdata` | Its full name is `electronic_protocol_dbdata` (the folder name + `_dbdata`). It is not a folder you can open. |
@@ -92,7 +93,8 @@ docker compose ps
 8. [Daily operation](daily-operation.md): what runs by itself, the logs, disk space, the history's retention.
 9. [Troubleshooting](troubleshooting.md): the page does not open, errors 502 / 504, e-mail, uploads, sign-in.
 10. [Command-line tools](commands.md): `ops.sh` (backup, restore, the moves both ways), the `artisan` commands, `docker compose`, the database; which of them change data.
-11. [Security](security.md): what the application does by itself and what the operator must do.
+11. [The `ops.sh` tool](ops-sh.md): every command step by step, with examples, the settings, everyday situations and what its messages mean.
+12. [Security](security.md): what the application does by itself and what the operator must do.
 
 ## See also
 

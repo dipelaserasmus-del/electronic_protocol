@@ -42,6 +42,15 @@ run() {   # run <description> <expected substring in docker log | -> <dev.sh arg
 }
 
 run "help"                          -                                   help
+# P04: --help lists every command with examples; a mistyped command fails (it used to print the help and «succeed»)
+helpout=$(cd "$WORK/repo" && "$BASH_BIN" ./dev.sh --help 2>&1)
+if echo "$helpout" | grep -q "Examples:" && echo "$helpout" | grep -q "dev.sh doctor" && echo "$helpout" | grep -q "real artisan"; then
+  echo "ok   --help: every command, with examples"; else echo "FAIL --help"; fails=$((fails+1)); fi
+if ! (cd "$WORK/repo" && PATH="$WORK/bin:$PATH" FAKE_LOG="$LOG" "$BASH_BIN" ./dev.sh tset >/dev/null 2>&1) \
+   && (cd "$WORK/repo" && PATH="$WORK/bin:$PATH" FAKE_LOG="$LOG" "$BASH_BIN" ./dev.sh tset 2>&1) | grep -q "unknown command"; then
+  echo "ok   a mistyped command fails and says so"; else echo "FAIL mistyped command"; fails=$((fails+1)); fi
+if ! (cd "$WORK/repo" && PATH="$WORK/bin:$PATH" FAKE_LOG="$LOG" "$BASH_BIN" ./dev.sh real lod >/dev/null 2>&1); then
+  echo "ok   a mistyped real command fails"; else echo "FAIL mistyped real command"; fails=$((fails+1)); fi
 run "test without arguments"        "exec -T app php vendor/bin/phpunit" test
 run "test with filter"              "phpunit --filter Foo"               test --filter Foo
 run "artisan"                       "php artisan migrate:status"         artisan migrate:status

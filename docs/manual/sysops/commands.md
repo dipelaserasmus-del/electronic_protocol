@@ -21,6 +21,9 @@ The administrator's tasks inside the application (users, settings, the in-app ba
 
 ## `ops.sh`: the system operator's tool
 
+Every command step by step, with examples and what its messages mean: [The `ops.sh` tool](ops-sh.md).
+`./ops.sh help` prints the list with examples.
+
 | Command | What it does | Changes data? |
 |---|---|---|
 | `./ops.sh status` | the containers, the code's version, database changes not applied yet, the last backups, the folder of Ubuntu's disk and every Windows drive's free space | no |
@@ -29,7 +32,7 @@ The administrator's tasks inside the application (users, settings, the in-app ba
 | `./ops.sh restore-full [name]` | puts an in-app full backup back (as *Επαναφορά* on the page): checked first, a safety backup, put back on a failure; without a name, the list. `--recover <folder>`: the emergency restore the failure's message gives when the roll-back failed too | **yes** (replaces) |
 | `./ops.sh import-old <dump> <old storage/app>` | **old → new**: the old version's database (phpMyAdmin export: `.sql`, `.sql.gz` or `.zip`) and files replace the new version's; backs up first | **yes** (replaces) |
 | `./ops.sh export-old [folder]` | **new → old**: closes the new version, backs it up, writes the database for the old version and copies the files, with the Windows steps | no (closes the application) |
-| `./ops.sh help` | this list | no |
+| `./ops.sh help` | this list, with examples (also `-h`, `--help`); a mistyped command stops with «unknown command» | no |
 
 - A command that replaces data asks you to type `yes`. Adding `--yes` answers it (only for scripts).
 - Every command that replaces or closes makes a backup **first**, in `~/protocol-backups` (`before-restore-…`,
@@ -224,7 +227,7 @@ docker compose exec app php artisan users:reset-2fa admin
 
 ## Maintenance
 
-- **`down`** — closes the application: every page shows «Be right back.» (error 503). The commands keep working.
+- **`down`** — closes the application: every page shows «Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη. Εκτελούνται εργασίες συντήρησης.» (error 503). The commands keep working.
 - **`up`** — opens it again.
 - **`config:clear`** — removes a cached copy of the configuration. The server does not use one; run it only if
   someone ran `config:cache`, then `docker compose restart app`.

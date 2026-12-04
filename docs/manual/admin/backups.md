@@ -4,8 +4,9 @@ The page *Αντίγραφα ασφαλείας* has two parts:
 
 - **Πλήρη αντίγραφα** (full backups): the whole database and every file, as they are at that moment. From a full
   backup the application can be set up again as it was. You make one with a button.
-- **Ημερήσια αντίγραφα** (daily backups): every day, at a time you choose, the application makes one archive with
-  that day's protocols and their attached files, to read and print. You switch this on in the settings.
+- **Έντυπα ημερήσια αντίγραφα** (daily backups): every day, at a time you choose, the application makes one archive
+  with that day's protocols and their attached files, **to read and print only**: they cannot restore the
+  application. You switch this on in the settings.
 
 Open it from the user menu: *Διαχείριση* → *Αντίγραφα ασφαλείας*.
 
@@ -18,7 +19,11 @@ Open it from the user menu: *Διαχείριση* → *Αντίγραφα ασ�
 - The **whole database**: the protocols, the users, the folders, the settings, the history.
 - **Every file**: the attachments, the files in the trash, the stamp and the logo.
 - **Not** the file `.env` (the passwords of the database and the e-mail, and the application's key). The page says so
-  in a yellow note. The system operator keeps a copy of it separately (`./ops.sh backup` holds it).
+  in a yellow note.
+
+Three notes under the title, side by side, say what a full backup contains (*Τι περιέχει*), that it holds what was
+registered up to the moment its database is copied (*Η στιγμή του αντιγράφου*), and that `.env` is not in it (*Χωρίς
+το αρχείο .env*). The system operator keeps a copy of it separately (`./ops.sh backup` holds it).
 
 Each file is kept **once**, however many full backups contain it. So the first full backup copies every file and takes
 a while; the next ones add only the database and the files that are new since. Every full backup is still complete:
@@ -102,7 +107,7 @@ With *Αρχείο κάθε έτους που κλείνει* on, a last row sho
 ### Year archives
 
 With *Αρχείο κάθε έτους που κλείνει* on, once a protocol year is closed (the year in use has moved to the next one),
-the application makes **one archive of that year**, `etos-<year>.zip`, after the next scheduled full backup. It holds that
+the application makes **one archive of that year**, `year-<year>.zip`, after the next scheduled full backup. It holds that
 year's files and the whole database, and opens on any computer without the application. Keep it on a disk stored
 apart; it is never deleted by itself. The table *Αρχεία ετών* shows each with its size: *Λήψη* downloads it (practical
 for small years; copy large ones from the backups' folder), *Διαγραφή* deletes it (it is not made again: keep a copy
@@ -134,17 +139,20 @@ not check it. Backups kept in the application's own folder use the server's disk
 
 ### What a daily backup contains
 
-Each daily backup is one `.zip` file, for example `imerisio-2026-12-03_2000.zip` (the day and the time it covers up
+Each daily backup is one `.zip` file, for example `daily-2026-12-03_2000.zip` (the day and the time it covers up
 to). Inside it:
 
-- `protokolla-<day>.csv`: one row for every protocol that was **registered, changed or deleted** since the previous
+- `protocols-<day>.csv`: one row for every protocol that was **registered, changed or deleted** since the previous
   daily backup, with **all its fields** (number, date, folder, subject, the incoming and outgoing fields, the
   assignments, the remarks, who registered it, the ΑΔΑ) and the list of its files. Excel opens it directly. The column
   *Κατάσταση* says *Νέο*, *Αλλαγή* or *Διαγράφηκε*.
-- `synimmena/<year>/<number>/`: the attached files of those protocols, all of them, not only the new ones (also of a
+- `attachments/<year>/<number>/`: the attached files of those protocols, all of them, not only the new ones (also of a
   protocol deleted that day: its files are taken from the trash).
 
-The database itself is in the [full backups](#full-backups), not in the daily ones.
+The database itself is in the [full backups](#full-backups), not in the daily ones. So a daily backup is **for
+reference and printing only**: it cannot put the application back. The page says so in a yellow note under the title
+*Έντυπα ημερήσια αντίγραφα*: «Προσοχή! Μόνο για αναφορά και εκτύπωση. Δεν χρησιμοποιούνται για επαναφορά
+συστήματος.» To restore the application, use a full backup ([Restore](#restore)).
 
 ### Switch it on
 
@@ -206,7 +214,7 @@ These apply to the full backups too.
 
 With *Φάκελος για τα αντίγραφα* empty, the backups (daily and full) stay on the server, in the folders shown on the
 page. That protects against mistakes, but **not** against a broken disk or a stolen server. The full backups go in the
-subfolder `plires` of the folder you choose.
+subfolder `full-backups` of the folder you choose.
 
 To keep them somewhere else, ask the system operator to connect a folder of another disk: a USB disk, a network folder
 (NAS), or a folder that synchronises with the cloud (OneDrive, Google Drive, Dropbox). The system operator tells you

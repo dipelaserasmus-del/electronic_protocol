@@ -1,6 +1,6 @@
 # Αντίγραφα ασφαλείας (backups)
 
-Last update: 2026-12-04 15:47 (R6s: restore a full backup from the page, through the scheduler, a safety backup first, put back on a failure; ops.sh restore-full; R6t: cancel a full backup or a check; the scheduler's heartbeat and the warning when it does not run; R6r: scheduled full backups at 21:00, tiers 7 / 4 / 12 / yearly for ever, the year archive, the report and the space on the page; R6q: the full backup with the shared file store; the database-only copies and the daily backup's database option removed)
+Last update: 2026-12-05 00:37 (R6z: English names in the backups' folders and files, older ones renamed once; R6w: the daily backups' section «Έντυπα ημερήσια αντίγραφα» with a «reference and printing only» note; the full backups' three notes side by side; R6x: the scheduler container releases the locks of jobs a restart killed; R6s: restore a full backup from the page, through the scheduler, a safety backup first, put back on a failure; ops.sh restore-full; R6t: cancel a full backup or a check; the scheduler's heartbeat and the warning when it does not run; R6r: scheduled full backups at 21:00, tiers 7 / 4 / 12 / yearly for ever, the year archive, the report and the space on the page; R6q: the full backup with the shared file store; the database-only copies and the daily backup's database option removed)
 
 Two kinds of backup, on one page (*Διαχείριση → Αντίγραφα ασφαλείας*, `/backups`, administrators):
 
@@ -15,7 +15,8 @@ Two kinds of backup, on one page (*Διαχείριση → Αντίγραφα �
   safety backup, the database and the files as at the backup, put back on a failure; `./ops.sh restore-full` the same.
 - **The daily backup** (R6p, owner 2026-12-03; off by default): every day at a chosen time a `.zip` with the protocols
   registered, changed or deleted since the previous one (a CSV of every field) and their attached files, to read and
-  print; written to the administrator's folder (off the server) or the app's own; the administrators told by e-mail
+  print, **not a restore point** (the page's section *Έντυπα ημερήσια αντίγραφα* says so in a yellow note,
+  `#daily-reference-only`, R6w); written to the administrator's folder (off the server) or the app's own; the administrators told by e-mail
   every time and in the app on errors; missed days made when the server is on again.
 
 The database-only copies of B10/R6c (*Νέο αντίγραφο*, `arxeio/backups/<db>_back_<time>.sql.gz`) are gone (R6q): the
@@ -46,17 +47,17 @@ Everything (database, files, `.env`) from the command line is `./ops.sh backup` 
 | The shared file store (each file once, by its hash) | `app/Services/Backups/FileStore.php` |
 | The app's version in the manifest (commit, last migration) | `app/Support/AppVersion.php` |
 | Scheduled full backups: when due, the tiers (`tiersOf()`, `prune()`), the report, the space, the «not made» banner | `app/Services/Backups/ScheduledFullBackups.php` |
-| The year archive (`etos-<year>.zip`) | `app/Services/Backups/YearArchives.php`, model `YearArchive`, table `year_archives` (migration `2026_12_04_000002`); e-mail `BackupNotifier::sendYear()`, `emails/year-archive.blade.php`; download `/downloadYearArchive/{id}`, «Το είδα» `POST /yearArchiveSeen/{id}` |
+| The year archive (`year-<year>.zip`) | `app/Services/Backups/YearArchives.php`, model `YearArchive`, table `year_archives` (migration `2026_12_04_000002`); e-mail `BackupNotifier::sendYear()`, `emails/year-archive.blade.php`; download `/downloadYearArchive/{id}`, «Το είδα» `POST /yearArchiveSeen/{id}` |
 | Restore a full backup: asked for, done by the scheduler, put back on a failure, the banner | `app/Services/Backups/FullRestores.php`, model `FullRestore`, table `full_restores` (migration `2026_12_04_000006`); loading a dump `DatabaseBackup::load()`; e-mail `BackupNotifier::sendRestore()`, `emails/full-restore.blade.php`; «Το είδα» `POST /fullRestoreSeen/{id}`; command `backups:restore [name] [--list] [--recover=<folder>]` (`FullRestoreCommand`), `./ops.sh restore-full [name]` |
 | Command of the full backup | `backups:full [--now] [--list]` (`app/Console/Commands/FullBackupCommand.php`); every minute, in the background, in `routes/console.php` |
 | The database dump (the full backup's) | `app/Services/DatabaseBackup.php` (`dump($target)`: mysqldump, checked, gzip checked; `MYSQLDUMP_PATH` through `AppServiceProvider`) |
 | When a daily backup is due, the runs, retries, retention, the banner | `app/Services/Backups/DailyBackups.php` |
 | The daily archive (which protocols, the CSV, the files, the check) | `app/Services/Backups/DailyArchive.php` |
-| The folder: default, the administrator's, its checks; `fullRoot()` = `<folder>/plires` | `app/Services/Backups/BackupDestination.php` |
+| The folder: default, the administrator's, its checks; `fullRoot()` = `<folder>/full-backups`; `BackupLayout` renames an older `plires` (R6z) | `app/Services/Backups/BackupDestination.php` |
 | The e-mail to the administrators | `app/Services/Backups/BackupNotifier.php` (`send()` daily, `sendFull()` full), `resources/views/emails/daily-backup.blade.php`, `full-backup.blade.php`; each administrator's choice: `UserPreferences` `backupMail`, ⚙ (`components/page-preferences.blade.php`); the system operator: `BACKUP_NOTIFY_EMAILS` (`config/backups.php`) |
 | One row per run | `app/Models/DailyBackup.php`, table `daily_backups` (migration `2026_12_03_000002`) |
 | Command | `backups:daily [--now]` (`app/Console/Commands/DailyBackupCommand.php`); scheduled every minute in `routes/console.php` |
-| The scheduler | service `scheduler` in `docker-compose.yml` (same image, `user: www-data`, `php artisan schedule:work`); `ep-dev-scheduler` / `ep-real-scheduler` in the dev / real overrides |
+| The scheduler | service `scheduler` in `docker-compose.yml` (same image, `user: www-data`, `php artisan schedule:clear-cache` then `schedule:work`: R6x, the overlap locks of jobs a restart killed are released first, or `backups:full` is skipped silently for up to 12 hours); `ep-dev-scheduler` / `ep-real-scheduler` in the dev / real overrides |
 | The page `/backups` (`requestFull`, `verifyFull`, `deleteFull`, `runDaily`, `deleteDaily`), downloads `/downloadFullBackup/{id}` (the database only) and `/downloadDailyBackup/{id}`, «Το είδα» `POST /fullBackupSeen/{id}`, `/dailyBackupSeen/{id}` | `app/Livewire/BackupPage.php`, `resources/views/livewire/backup-page.blade.php`, `ConfigController` |
 | The banner on every page (administrators) | `resources/views/partials/daily-backup-alert.blade.php` in `layouts/modern.blade.php` (`DailyBackups::alert() ?? FullBackups::alert()`) |
 | Settings (section `backups`) | `SettingsCatalog` (`dailyBackup`, `dailyBackupTime`, `dailyBackupDir`, `dailyBackupKeepDays`, `dailyBackupNotify`; the folder and the e-mail setting serve the full backups too); `SettingsPage::save()` checks the folder and writes `dailyBackupSince`. `dailyBackupDatabase` removed (R6q migration) |
@@ -88,17 +89,29 @@ polls every 15 s so the warning goes away when the container is started. The own
 before the `scheduler` service existed (R6p) has no such container until `./dev.sh real up` / `docker compose up -d`;
 `git pull` alone never creates one.
 
-**The layout** in `BackupDestination::fullRoot()` (`<dailyBackupDir>/plires`, else `storage/app/arxeio/backups/plires`;
+**The layout** in `BackupDestination::fullRoot()` (`<dailyBackupDir>/full-backups`, else `storage/app/arxeio/backups/full-backups`;
 **no fall-back** to the app's folder when the chosen one fails, unlike the daily one: it would copy every file a second
 time on the same disk; the run fails and is told):
 
 ```
-plires/antigrafa/plires-<Y-m-d_His>/manifest.json   versions, years, counts, every file: path, sha256, size, mtime, year
-plires/antigrafa/plires-<Y-m-d_His>/vasi.sql.gz     the database (DatabaseBackup::dump(): mysqldump, checked)
-plires/arxeia/<first 2 hex>/<sha256>                the shared store (FileStore), each file once
+full-backups/copies/full-<Y-m-d_His>/manifest.json     versions, years, counts, every file: path, sha256, size, mtime, year
+full-backups/copies/full-<Y-m-d_His>/database.sql.gz   the database (DatabaseBackup::dump(): mysqldump, checked)
+full-backups/store/<first 2 hex>/<sha256>              the shared store (FileStore), each file once
+full-backups/yearly/year-<year>.zip                    the year archives (YearArchives): database.sql.gz, files/<path>, manifest.json
 ```
 
-A backup is written as `antigrafa/.<name>.partial/` and renamed when its manifest is written and every file it lists is
+**English names (R6z, owner 2026-12-05).** Before, `plires/antigrafa/plires-…/vasi.sql.gz`, `plires/arxeia`,
+`plires/etisia/etos-<year>.zip` (inside: `arxeia/<path>`, `vasi.sql.gz`), and daily `imerisio-….zip` with
+`protokolla-<day>.csv`, `synimmena/`. `BackupLayout::adopt()` renames the four folders on the same disk (`rename()`:
+atomic, nothing copied) and then the rows' paths (`full_backups.directory`, `year_archives.directory`), in that order;
+it never merges when both the old and the new folder exist (logged, left as they are). Where it looks (`parents()`): the app's own folder, the chosen one, and every old root a `full_backups` / `year_archives` row still names (a folder chosen before the current one: review of R6z). A backup does not write next to an old folder whose rename failed (permissions): it fails with a message, so the rename is not blocked for ever by both folders existing (review of R6z). Run by the migration
+`2026_12_05_000001` (under the `full-backup` lock; skipped while a backup holds it), at each `FullBackups::work()`
+(a chosen disk not there at the update), and by `recover()` (a folder given in the old layout, and the rows of a
+database dumped before the rename). Inside the folders the old names stay: `NAME_PATTERN`s accept `plires-` / `etos-` /
+`imerisio-`, `FullBackup::databasePath()` finds `vasi.sql.gz`, and the restore reads the database file the manifest
+names. `ops.sh backup` leaves out both `arxeio/backups/full-backups` and `…/plires`.
+
+A backup is written as `copies/.<name>.partial/` and renamed when its manifest is written and every file it lists is
 in the store with its size; a failure removes the partial folder (store files it added are removed by the next clean-up).
 
 **Which files.** `FullBackups::listFiles()`: everything under `storage/app` but `EXCLUDED` (`arxeio/backups/`,
@@ -133,7 +146,7 @@ A check that throws is recorded as failed and told; the checks after it still ru
 
 **Deleted.** `FullBackups::delete()` (under the lock: never while a backup that may need the same files is written):
 the backup's folder, the row, then `collect()`: the store's files no manifest in that store lists. It stops, removing
-nothing, when the `antigrafa` folder cannot be listed, a manifest cannot be read, or fewer manifests are read than good
+nothing, when the `copies` folder cannot be listed, a manifest cannot be read, or fewer manifests are read than good
 backups the database knows in that store (their files would look unneeded; review of R6q).
 
 **Told.** `BackupNotifier::sendFull()`: the same recipients and the same `dailyBackupNotify` (all / errors) as the daily
@@ -146,7 +159,7 @@ has its file: files copied before and after the dump). The one gap left: a file 
 protocol's folder is changed during the dump is stored only under its new path (folder moves keep no old path, unlike
 the trash's `trashed_from`).
 
-**Download.** Only the database (`vasi.sql.gz`) through the browser; the files stay in the backups' folder (many, and
+**Download.** Only the database (`database.sql.gz`) through the browser; the files stay in the backups' folder (many, and
 already off the server when a folder is chosen).
 
 ### How it works: scheduled full backups, tiers, year archives (R6r)
@@ -172,8 +185,8 @@ ones no tier marks (`FullBackups::delete(…, collect: false, locked: true)`), t
 
 **Year archive** (`yearArchive`, off by default): after a good scheduled backup, `YearArchives::makeDue()` makes one zip
 per year of the backup's `scope.years` that is **closed** (below the year in use: `yearInUse`, else the calendar year)
-and has no good archive yet: `<fullRoot>/etisia/etos-<year>.zip` with `vasi.sql.gz` (that backup's database: users,
-folders, history), `arxeia/<path>` (the files whose manifest `year` is that year, taken from the store, each re-hashed
+and has no good archive yet: `<fullRoot>/yearly/year-<year>.zip` with `database.sql.gz` (that backup's database: users,
+folders, history), `files/<path>` (the files whose manifest `year` is that year, taken from the store, each re-hashed
 first: a damaged copy fails the archive and is discarded, so the next backup copies it again; review of R6r) and
 `manifest.json` (format 1, `kind: year-archive`, counts, every file's sha256); written as `.partial`, checked with
 `CHECKCONS` and its entry count, its sha256 stored. Made once: deleting it on the page keeps the row (`file = null`),
@@ -270,10 +283,10 @@ Files removed on their own in the period (`attachments.deleted_at` in the window
 marked «(αφαιρέθηκε, στον κάδο)» in the CSV; any removed in the period that no protocol row took (its protocol deleted
 after the period) get a row of their own, «Αφαιρέθηκαν συνημμένα (στον κάδο)» (review of R6p).
 
-**The archive.** `imerisio-<Y-m-d>_<Hi>.zip` (`-2`, `-3` for a second one of the same minute), written as
+**The archive.** `daily-<Y-m-d>_<Hi>.zip` (`-2`, `-3` for a second one of the same minute), written as
 `.<name>.partial` and renamed only after `close()` succeeded and the file reopens with `ZipArchive::CHECKCONS` holding
-every entry. `protokolla-<day>.csv`: UTF-8 with BOM, `;`, every field of `DailyArchive::COLUMNS`, cells through
-`AuditHistory::csvText()` (Z17c: no formulas). Files: `synimmena/<year>/<number>/<stored name>` (made unique in the archive, «name (2).ext»: a deleted protocol's
+every entry. `protocols-<day>.csv`: UTF-8 with BOM, `;`, every field of `DailyArchive::COLUMNS`, cells through
+`AuditHistory::csvText()` (Z17c: no formulas). Files: `attachments/<year>/<number>/<stored name>` (made unique in the archive, «name (2).ext»: a deleted protocol's
 number may be given again the same day), already-compressed
 types stored, the others deflated; a row whose file is missing is counted (`missing_files`) and named in the CSV. No
 database in it since R6q (its option `dailyBackupDatabase` is removed; `with_database` stays on the rows made before).
