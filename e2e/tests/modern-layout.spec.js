@@ -234,7 +234,7 @@ test('Διαχείριση is in the user menu, in groups; the user\'s own choic
   await bar.locator('#nav-user').click();
   const menu = bar.locator('.user-menu');
   const manage = menu.locator('.user-menu-manage');
-  for (const text of ['Εκτύπωση πρωτοκόλλου', 'Φάκελοι και διατήρηση', 'Χρήστες', 'Ρυθμίσεις', 'Backup', 'Εκκαθάριση', 'Κάδος']) {
+  for (const text of ['Εκτύπωση πρωτοκόλλου', 'Φάκελοι και διατήρηση', 'Χρήστες', 'Ρυθμίσεις', 'Αντίγραφα ασφαλείας', 'Εκκαθάριση', 'Κάδος']) {   // R6p: was «Backup»
     await expect(manage.getByRole('link', { name: text })).toBeVisible();
   }
   // R3l (owner, 2026-11-30): Προτιμήσεις moved to ⚙ of each page

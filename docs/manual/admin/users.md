@@ -22,7 +22,7 @@ Open it from the user menu: *Διαχείριση* → *Χρήστες*.
 
 | Role | What the user can do |
 |---|---|
-| *Διαχειριστής* | Everything that the *Αναθέτων* does, and also the administration pages: *Χρήστες*, *Φάκελοι*, *Ρυθμίσεις*, *Backup*, *Εκκαθάριση*, *Κάδος* and the others. With the setting *Έλεγχοι-περιορισμοί καταχώρισης* off, the administrator also chooses the number and the date of a protocol and deletes protocols. |
+| *Διαχειριστής* | Everything that the *Αναθέτων* does, and also the administration pages: *Χρήστες*, *Φάκελοι*, *Ρυθμίσεις*, *Αντίγραφα ασφαλείας*, *Εκκαθάριση*, *Κάδος* and the others. With the setting *Έλεγχοι-περιορισμοί καταχώρισης* off, the administrator also chooses the number and the date of a protocol and deletes protocols. |
 | *Αναθέτων* | Everything that the *Συγγραφέας* does, and also assigns protocols for Διεκπεραίωση or Ενημέρωση and sees the lists of all users. |
 | *Συγγραφέας* | Registers protocols and e-mails. Corrects protocols as the settings allow. With *Περιορισμός λίστας* on, sees only the protocols that this user registered or that were assigned to this user. |
 | *Αναγνώστης* | Sees protocols (with *Περιορισμός λίστας* on, only those assigned to this user) and marks «Διεκπεραιώθηκε» on the protocols assigned to this user. Cannot register protocols. |

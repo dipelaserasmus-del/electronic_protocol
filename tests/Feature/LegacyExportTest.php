@@ -47,6 +47,7 @@ class LegacyExportTest extends TestCase
         }
         DB::table('configs')->where('key', 'timeZone')->delete();
         DB::table('configs')->whereIn('key', ['gapCheckMonths', 'gapCheckUnit'])->delete();   // A13: the next tests' period
+        DB::table('configs')->whereIn('key', ['allowWriterUpdateProtocolTimeInMinutes', 'allowWriterUpdateProtocolTimeUnit'])->delete();   // R1z
         DB::table('configs')->whereIn('key', ['searchField1', 'searchField2', 'searchField3', 'showUserInfo', 'allowListValuesMatchingInput'])->delete();
         @unlink($this->file);
         parent::tearDown();
@@ -86,6 +87,8 @@ class LegacyExportTest extends TestCase
         DB::table('configs')->updateOrInsert(['key' => 'putStamp'], ['value' => '1']);
         DB::table('configs')->updateOrInsert(['key' => 'gapCheckMonths'], ['value' => '10']);   // A13: 10 weeks
         DB::table('configs')->updateOrInsert(['key' => 'gapCheckUnit'], ['value' => 'weeks']);
+        DB::table('configs')->updateOrInsert(['key' => 'allowWriterUpdateProtocolTimeInMinutes'], ['value' => '2']);   // R1z: 2 hours
+        DB::table('configs')->updateOrInsert(['key' => 'allowWriterUpdateProtocolTimeUnit'], ['value' => 'hours']);
         DB::table('audit_log')->insert(['action' => 'p02-test', 'protocol_id' => $a]);
 
         $this->artisan('legacy:export', ['file' => $this->file])->assertSuccessful();
@@ -121,6 +124,8 @@ class LegacyExportTest extends TestCase
         $this->assertSame('0', DB::table('configs')->where('key', 'putStamp')->value('value'));
         $this->assertSame('3', DB::table('configs')->where('key', 'gapCheckMonths')->value('value'), 'A13: 10 weeks read as months by the old version: 3');
         $this->assertSame('months', DB::table('configs')->where('key', 'gapCheckUnit')->value('value'), 'review of A13: the unit goes with it');
+        $this->assertSame('120', DB::table('configs')->where('key', 'allowWriterUpdateProtocolTimeInMinutes')->value('value'), 'R1z: 2 hours read as minutes by the old version');
+        $this->assertSame('minutes', DB::table('configs')->where('key', 'allowWriterUpdateProtocolTimeUnit')->value('value'), 'R1z: the unit goes with it');
 
         // ---- the old version works: a change of assignment, a new protocol, both in its own form ----
         DB::table('protocols')->where('id', $a)->update(['diekperaiosi' => 'd'.$u1]);

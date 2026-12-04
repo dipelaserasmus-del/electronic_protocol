@@ -20,7 +20,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        // R6p review: every DatabaseBackup the container makes (the daily backup's) runs MYSQLDUMP_PATH, as the page's does
+        $this->app->bind(\App\Services\DatabaseBackup::class, fn () => new \App\Services\DatabaseBackup(config('database.mysqldump_path')));
     }
 
     /**

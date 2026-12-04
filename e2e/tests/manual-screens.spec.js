@@ -165,7 +165,13 @@ const ADMIN_PAGES = [
   ['admin-folders', '/keep'],
   ['admin-stamp', '/settings?section=stamp'],   // R6n: sections of Ρυθμίσεις
   ['admin-branding', '/settings?section=branding'],
-  ['admin-backups', '/backups'],
+  // R6p: a daily backup made first, so the list shows a fresh row; its settings section
+  ['admin-backups', '/backups', async (page) => {
+    await page.locator('#daily-run').click();
+    await expect(page.locator('#app-toasts .toast', { hasText: 'ημερήσιο αντίγραφο' })).toBeVisible({ timeout: 60000 });
+    await page.locator('#app-toasts .toast').first().click();   // a click closes it (out of the picture)
+  }],
+  ['admin-settings-backups', '/settings?section=backups'],
   ['admin-cleanup', '/arxeio'],
   ['admin-trash', '/trash'],
   // no picture of Αρχεία καταγραφής: a development computer's log may hold entries of the real-data copy

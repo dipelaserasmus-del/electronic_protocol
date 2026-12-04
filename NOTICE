@@ -1,0 +1,59 @@
+ΗΛΕΚΤΡΟΝΙΚΟ ΠΡΩΤΟΚΟΛΛΟ — ΣΗΜΕΙΩΣΕΙΣ ΓΙΑ ΤΑ ΠΝΕΥΜΑΤΙΚΑ ΔΙΚΑΙΩΜΑΤΑ ΚΑΙ ΤΙΣ ΑΔΕΙΕΣ
+
+Copyright (c) 2026 thagorastos
+Η εργασία του 2026 (η νέα έκδοση σε Laravel 13 και Livewire) διέπεται από την «Άδεια Μη Εμπορικής Χρήσης —
+Ηλεκτρονικό Πρωτόκολλο» (αρχείο LICENSE).
+
+
+1. ΤΟ ΑΡΧΙΚΟ ΕΡΓΟ (άδεια MIT)
+
+Η εφαρμογή ξεκίνησε ως fork του έργου «Ηλεκτρονικό Πρωτόκολλο» του Γεωργίου Θεοδώρου
+(https://github.com/g-theodoroy/electronic_protocol), με τη συμβολή του Παναγιώτη Ζώτου και της κοινότητας
+«Το Στέκι των Πληροφορικών». Σημείο εκκίνησης: η έκδοση 2f06ea6 (9 Ιανουαρίου 2025).
+
+Η νέα έκδοση γράφτηκε από την αρχή από τις 10 Νοεμβρίου 2026. Από το αρχικό έργο παραμένουν, και διέπονται από
+την άδεια MIT που ακολουθεί:
+- το σχήμα της βάσης δεδομένων με τα ονόματα των πεδίων του (για τη συμβατότητα των δεδομένων με την παλιά
+  έκδοση, προς τα εμπρός και προς τα πίσω) και οι αρχικές migrations του·
+- τα αρχικά δεδομένα (seeders), όπως οι Φάκελοι Αρχειοθέτησης Φ. και οι χρόνοι διατήρησης·
+- αρχεία και σειρές κειμένου που έμειναν αμετάβλητα (μηνύματα και ετικέτες στα ελληνικά, ρυθμίσεις build και
+  Docker, εικόνες), μέρη του README.
+Ποια ακριβώς είναι αυτά τα τμήματα φαίνεται στο ιστορικό git του αποθετηρίου (`git blame`, οι εκδόσεις πριν από
+τις 10 Νοεμβρίου 2026).
+
+Κείμενο της άδειας MIT του αρχικού έργου:
+
+    MIT License
+
+    Copyright (c) 2017 Γεώργιος Θεοδώρου
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+
+2. Ο ΣΚΕΛΕΤΟΣ ΕΦΑΡΜΟΓΗΣ LARAVEL (άδεια MIT)
+
+Αρχεία του σκελετού εφαρμογής Laravel (laravel/laravel: ρυθμίσεις, bootstrap, public/index.php, artisan κ.ά.)
+είναι Copyright (c) Taylor Otwell και διέπονται από την άδεια MIT (https://github.com/laravel/laravel).
+
+
+3. ΒΙΒΛΙΟΘΗΚΕΣ ΤΡΙΤΩΝ
+
+Οι βιβλιοθήκες που εγκαθίστανται από το Composer (composer.lock) και το npm (package-lock.json), ενδεικτικά
+Laravel, Livewire, Bootstrap και Bootstrap Icons, διέπονται από τις δικές τους άδειες, που συνοδεύουν κάθε
+βιβλιοθήκη στους φακέλους vendor/ και node_modules/.

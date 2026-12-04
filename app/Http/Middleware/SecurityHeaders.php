@@ -23,24 +23,19 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class SecurityHeaders
 {
-    /** «Σχετικά» keeps the original author's PayPal donation button (its image and its form) */
-    private const PAYPAL_FORM = 'https://www.paypal.com';
-
-    private const PAYPAL_IMAGES = 'https://www.paypalobjects.com';
-
     public static function policy(): string
     {
         return implode('; ', [
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
             "style-src 'self' 'unsafe-inline'",
-            "img-src 'self' data: blob: ".self::PAYPAL_IMAGES,
+            "img-src 'self' data: blob:",
             "font-src 'self' data:",
             "connect-src 'self'",
             "frame-src 'self' blob:",
             "object-src 'none'",
             "base-uri 'self'",
-            "form-action 'self' ".self::PAYPAL_FORM,
+            "form-action 'self'",
             "frame-ancestors 'self'",
         ]);
     }

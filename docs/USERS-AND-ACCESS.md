@@ -1,6 +1,6 @@
 # Χρήστες, ρόλοι και πρόσβαση (users and access)
 
-Last update: 2026-12-03 16:29 (Z18 audit: the role table for R4s (files in the trash) and A11 / A12 (the checks); Z17b: uploads need a signed-in non-reader, their own throttle; S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
+Last update: 2026-12-04 11:03 (LIC01: the CSP allows no other site, PayPal removed; R1z: the edit time limit has a unit; Z18 audit: the role table for R4s (files in the trash) and A11 / A12 (the checks); Z17b: uploads need a signed-in non-reader, their own throttle; S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
 
 Every page except the sign-in pages needs a signed-in, **active** user. What that user may see and do depends on
 one of four **roles** (Διαχειριστής, Αναθέτων, Συγγραφέας, Αναγνώστης) and on a few settings, above all
@@ -62,7 +62,7 @@ From the code (A administrator, As assigner, W writer, R reader). «limited» = 
 | See protocols (list, search, form, download, preview) | all | all | all; limited: own or assigned (d/e) | as W | `ProtocolPolicy::view`, `ownOrAssigned()` in each list |
 | Lists of other users (`who` = all / a user id, «Όλοι οι χρήστες», «Ανά χρήστη») | yes | yes | no | no | `ProtocolList::canSeeOthers()`, `Navigation::lists()` |
 | New protocol, copy as new (menu «Νέο») | yes | yes | yes | no | `ProtocolPolicy::create`, `Navigation::for()` |
-| Save changes to a protocol | yes | per `allowWriterUpdateProtocol` (0 nobody, 1 own, 2 all) and `allowWriterUpdateProtocolTimeInMinutes`; always if no subject or assigned for διεκπεραίωση (then only the outgoing fields) | as As | no | `ProtocolPolicy::update` + `ProtocolAccess::for()->canSave` |
+| Save changes to a protocol | yes | per `allowWriterUpdateProtocol` (0 nobody, 1 own, 2 all) and `allowWriterUpdateProtocolTimeInMinutes` with its unit `allowWriterUpdateProtocolTimeUnit` (R1z); always if no subject or assigned for διεκπεραίωση (then only the outgoing fields) | as As | no | `ProtocolPolicy::update` + `ProtocolAccess::for()->canSave` |
 | Assign (διεκπεραίωση / ενημέρωση), deadline | yes | yes | no | no | `ProtocolPolicy::assign`, `ProtocolAccess::$canAssign` |
 | Mark «Διεκπεραιώθηκε» | yes | yes | if assigned (d) or creator | as W | `ProtocolPolicy::complete` + `ProtocolAccess::$doneDate` |
 | Choose number and year | if `protocolValidate` off | no | no | no | `ProtocolNumbering::userMayChooseNumber()` |
@@ -172,7 +172,7 @@ session's row (Z17a: all rows kept forgotten sessions alive).
   allowed list, other users' lists for A and As (`ModernLayoutTest`).
 - **Headers:** `nosniff`, `SAMEORIGIN`, `same-origin` referrer, Permissions-Policy on every response; HSTS and a
   Secure session cookie only over HTTPS (when `SESSION_SECURE_COOKIE` is empty); `SecurityHeaders::policy()` on HTML
-  without its own CSP; files keep theirs, PDFs get none (`SecurityHeadersTest`, `e2e/tests/security-headers.spec.js`).
+  without its own CSP, which allows no other site (LIC01 removed PayPal with the donation button); files keep theirs, PDFs get none (`SecurityHeadersTest`, `e2e/tests/security-headers.spec.js`).
 - **Printing:** at most `PrintRange::limit()` rows, and the printout says when the range had more; invalid range
   values are listed, not guessed (`PrintTest::test_the_limit_is_said_not_hidden`, `test_range_rules`).
 - **Error pages:** a reference code for everyone, technical details only for administrators (`ErrorPagesTest`).

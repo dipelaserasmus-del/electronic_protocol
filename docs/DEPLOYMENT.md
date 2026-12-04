@@ -1,6 +1,6 @@
 # Moving to the new version (XAMPP → Docker on the same Windows 11 PC)
 
-Last update: 2026-12-03 14:38 (S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
+Last update: 2026-12-03 22:15 (R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
 
 The step-by-step move of the production server from the old version (XAMPP: Apache, PHP 8.1, MariaDB 10.4) to the
 new one (Docker Desktop: nginx, PHP 8.5, MySQL 8.4), on the **same Windows 11 PC**. Every step has been rehearsed by
@@ -101,7 +101,7 @@ docker compose exec app chmod -R a+rwX storage bootstrap/cache public/tmp
 ```
 
 The first start builds the image (10–20 minutes: Ubuntu, PHP, the pages' styles). `docker compose ps` shows `app`,
-`db` and `nginx` *running*. The address answers once the database is loaded (§5).
+`db`, `nginx` and `scheduler` *running*. The address answers once the database is loaded (§5).
 
 ## 5. The data: database and files
 
@@ -201,9 +201,14 @@ power cut the application comes back once Windows has signed in.
 
 ## 8. Every day after: backups, updates
 
+- **The daily backup** (R6p): choose a folder outside the PC (external disk, NAS, cloud-sync folder), put it in `.env`
+  as `OFFSITE_BACKUP_DIR=/mnt/<drive>/protocol-backups`, `docker compose up -d`; then the administrator turns on
+  *Ρυθμίσεις → Αντίγραφα ασφαλείας* with the folder `/mnt/offsite`, and gets an e-mail after each backup (the system
+  operator too, with `BACKUP_NOTIFY_EMAILS=<address>` in `.env`)
+  ([backups-and-restore.md](manual/sysops/backups-and-restore.md#the-daily-backup-in-the-application)).
 - **Backups:** `./ops.sh backup /mnt/e` (database, files and `.env` in one checked folder, here straight onto the
-  external disk E:), weekly for example; *Διαχείριση → Backup → Νέο αντίγραφο* in between (the database only). A
-  backup on the same PC does not survive the PC. Restore: `./ops.sh restore <folder>`
+  external disk E:), weekly for example; *Διαχείριση → Αντίγραφα ασφαλείας → Νέο αντίγραφο* before changes (the
+  database only). A backup on the same PC does not survive the PC. Restore: `./ops.sh restore <folder>`
   ([backups-and-restore.md](manual/sysops/backups-and-restore.md)).
 - **Updates of the application** (when there is a new version):
   ```bash
@@ -211,7 +216,8 @@ power cut the application comes back once Windows has signed in.
   git pull
   docker compose exec -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
   docker compose exec app php artisan migrate --force
-  docker compose restart app
+  docker compose up -d                  # a container the new version added starts too
+  docker compose restart app scheduler
   ```
   (The pages' styles are rebuilt by themselves at the restart when they changed.)
 - **Security updates of PHP, MySQL, nginx** (every few months): `docker compose build --pull && docker compose pull db nginx && docker compose up -d`.

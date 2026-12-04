@@ -100,7 +100,7 @@ Under these settings, in the same section: the state, *Εκμάθηση* and *Κ
 | Setting | What it does | Default |
 |---|---|---|
 | *Δικαιώματα τροποποίησης πρωτοκόλλων* | Who among writers and assigners may change an existing protocol: *Κανένας* (nobody), *Μόνο όποιος το καταχώρισε* (only the protocols they registered), or *Όλοι οι Συγγραφείς και Αναθέτοντες* (all the protocols they can see). Administrators always may; readers never. | *Μόνο όποιος το καταχώρισε* |
-| *Χρονικό όριο που επιτρέπεται η τροποποίηση πρωτοκόλλου (λεπτά)* | How many minutes after its registration or its last change a protocol may still be changed by writers and assigners. After that, it is locked for them (not for administrators). The form shows the time left. Empty or 0: no limit. | 10 |
+| *Χρονικό όριο που επιτρέπεται η τροποποίηση πρωτοκόλλου* | How long after its registration or its last change a protocol may still be changed by writers and assigners: a number and, beside it, *λεπτά*, *ώρες* or *ημέρες* (at most a year: 525600 λεπτά, 8760 ώρες or 365 ημέρες). After that, it is locked for them (not for administrators). The form shows the time left. Empty or 0: no limit. | 10 λεπτά |
 | *Δικαίωμα τροποποίησης ημερομηνίας πρωτοκόλλων* | On: writers, assigners and administrators may set the protocol date. Off: a new protocol gets today's date. A protocol registered from the Inbox always gets today's date. | Off |
 | *Περιορισμός λίστας* | On: writers and readers see only the protocols they registered or that were assigned to them, everywhere (list, search, links to files). The *Εκτύπωση* menu is hidden from them. Administrators and assigners always see everything. | Off |
 | *Ελεύθερη επιλογή χρόνου διατήρησης* | On: when a file is added, its retention (*Διατήρηση*) is suggested by the folder and the user may change it. Off: the field is locked and the folder's retention is always used. Files already added keep theirs. | On |
@@ -128,6 +128,22 @@ No settings: the design of the stamp on attached files. See [The file stamp](sta
 | *Αυτόματη εκκαθάριση του κάδου μετά από Ν ημέρες* | Deleted attachments and protocols wait in the trash for N days, and then are deleted for good. The check runs once a day. 0: they stay until you delete them. A change applies also to what is already in the trash. | Empty: 30 |
 
 See [The trash](trash.md).
+
+<a id="backups"></a>
+## Αρχεία → Αντίγραφα ασφαλείας
+
+| Setting | What it does | Default |
+|---|---|---|
+| *Ημερήσιο αντίγραφο ασφαλείας* | Every day one `.zip` with the protocols registered, changed or deleted since the previous one (a CSV with all their fields) and their attached files. | Off |
+| *Ώρα του ημερήσιου αντιγράφου* | When it is made, every half hour from 12:00 to 23:30. What is registered later goes into the next day's backup. If the server is off at that time, the backup is made when it is on again. | 20:00 |
+| *Μαζί και ολόκληρη η βάση δεδομένων* | Each archive also holds a copy of the whole database. | Off |
+| *Φάκελος για τα αντίγραφα* | Where the archives go, as the server sees it (e.g. `/mnt/offsite`: ask the system operator). Checked when you save. If it is not available at the time, the archive goes to the application's folder and you are told. | Empty: the application's folder |
+| *Διατήρηση των ημερήσιων αντιγράφων για Ν ημέρες* | Older archives are deleted (also from your folder). 0: kept for ever. | Empty: 90 |
+| *Ειδοποίηση των Διαχειριστών με e-mail* | *Για κάθε αντίγραφο* or *Μόνο για σφάλματα*. To the e-mail address of every active administrator who has not turned them off (⚙ of *Αντίγραφα ασφαλείας*), and of `BACKUP_NOTIFY_EMAILS` (the system operator). | *Για κάθε αντίγραφο* |
+
+![The section Αντίγραφα ασφαλείας of Ρυθμίσεις](../img/admin-settings-backups.png)
+
+See [Backups](backups.md#daily-backups).
 
 ## E-mail
 

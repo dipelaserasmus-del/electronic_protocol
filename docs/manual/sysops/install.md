@@ -7,6 +7,10 @@ Time: about one hour. The first build of the image takes 10–20 minutes.
 
 ## Before you start
 
+- **Where it may run.** The licence ([LICENSE](../../../LICENSE), in Greek) allows public bodies and non-profit bodies
+  to run it free of charge, on a computer or server **on their own premises** or on the **sch.gr** infrastructure.
+  A cloud server or another company's server, use by a business, and paid installation or support need the
+  author's written permission; private persons and private schools may install it only to try it out.
 - The Windows administrator's password of the PC.
 - The address the users will type, for example `http://192.168.1.10` (the PC's address on the office network) or a
   name the office network gives it, for example `http://protocol.school.example`.
@@ -86,13 +90,13 @@ docker compose exec app php artisan key:generate --force
 docker compose exec app chmod -R a+rwX storage bootstrap/cache public/tmp
 ```
 
-- The first command builds the image and starts `app`, `db` and `nginx`.
+- The first command builds the image and starts `app`, `db`, `nginx` and `scheduler` (timed jobs: the daily backup).
 - `composer install` downloads the PHP libraries into the code folder (`vendor`). It runs as your Ubuntu user, so
   the files stay yours.
 - `key:generate` writes a new `APP_KEY` into `.env`.
 - `chmod` lets the web server write into `storage` (files, logs), `bootstrap/cache` and `public/tmp`.
 
-Check that the three containers are *running*:
+Check that the four containers are *running*:
 
 ```bash
 docker compose ps
@@ -135,8 +139,8 @@ How registration works:
 
 - As the administrator, fill in *Ρυθμίσεις* (the school's name, the mailbox account, the trash) and the stamp
   (*Ρυθμίσεις → Έντυπη σφραγίδα*). See the [administrator manual](../admin/index.md).
-- Make a first backup (*Διαχείριση → Backup → Νέο αντίγραφο*) and plan copies off the PC:
-  [Backups and restore](backups-and-restore.md).
+- Make a first backup (*Διαχείριση → Αντίγραφα ασφαλείας → Νέο αντίγραφο*), turn on the daily backup with a folder
+  off the PC (`OFFSITE_BACKUP_DIR`), and plan copies off the PC: [Backups and restore](backups-and-restore.md).
 - After a restart of Windows, someone must sign in to Windows: Docker Desktop starts at sign-in, and then the
   containers start by themselves.
 

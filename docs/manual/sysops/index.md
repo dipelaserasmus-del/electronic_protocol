@@ -41,11 +41,12 @@ All paths are inside the **code folder**, normally `~/electronic_protocol` in Ub
 
 | What | Where | Notes |
 |---|---|---|
-| The code | the code folder (a `git` copy) | The `app` and `nginx` containers see this folder directly (it is mounted, not copied). |
+| The code | the code folder (a `git` copy) | The `app`, `scheduler` and `nginx` containers see this folder directly (it is mounted, not copied). |
 | The settings of the server | `.env` in the code folder | Passwords, addresses, mail accounts. Never share it. See [Configuration](configuration.md). |
 | The attachment files | `storage/app/arxeio` | One folder per protocol folder. |
 | Deleted files (the trash) | `storage/app/trash` | Kept for the days set in *Ρυθμίσεις → Κάδος*. |
-| The database backups | `storage/app/arxeio/backups` | `.sql.gz` files made in *Διαχείριση → Backup*. |
+| The database backups | `storage/app/arxeio/backups` | `.sql.gz` files made in *Διαχείριση → Αντίγραφα ασφαλείας*. |
+| The daily backups | `storage/app/arxeio/backups/daily`, or the folder of `OFFSITE_BACKUP_DIR` | `imerisio-<day>_<time>.zip`, made by the `scheduler` container. See [Backups and restore](backups-and-restore.md#the-daily-backup-in-the-application). |
 | The stamp's picture | `storage/app/stamp` | |
 | The logs | `storage/logs` | `laravel.log` or one file per day. |
 | The database itself | the Docker volume `dbdata` | Its full name is `electronic_protocol_dbdata` (the folder name + `_dbdata`). It is not a folder you can open. |
@@ -70,7 +71,7 @@ Commands of the application are run inside the `app` container, for example:
 docker compose exec app php artisan about
 ```
 
-To see whether the three containers are running:
+To see whether the four containers are running:
 
 ```bash
 docker compose ps

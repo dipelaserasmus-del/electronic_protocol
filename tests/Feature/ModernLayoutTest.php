@@ -17,7 +17,7 @@ class ModernLayoutTest extends FeatureTestCase
         $this->actingAs($this->writer())->get('/about')
             ->assertOk()
             ->assertSee('app-topbar', false)
-            ->assertSee('Ομάδα δημιουργίας του Ηλ.Πρωτοκόλλου')
+            ->assertSee('Άδεια χρήσης')   // LIC01: the page's own content (was «Ομάδα δημιουργίας»)
             ->assertSee('action="'.url('/logout').'"', false)   // logout is a POST form with the CSRF token
             ->assertSee('name="_token"', false);
     }
@@ -39,7 +39,7 @@ class ModernLayoutTest extends FeatureTestCase
         // administrators too); the groups in this order (Διαχείριση first). R6n (owner, 2026-12-02): «Λογότυπο και banner»,
         // «Προτεινόμενος φάκελος» and «Έντυπη Σφραγίδα» are sections of Ρυθμίσεις, no longer in the menu
         $this->assertSame([
-            'Διαχείριση' => ['Ρυθμίσεις', 'Χρήστες', 'Backup', 'Αρχεία καταγραφής', 'Ιστορικό ενεργειών'],
+            'Διαχείριση' => ['Ρυθμίσεις', 'Χρήστες', 'Αντίγραφα ασφαλείας', 'Αρχεία καταγραφής', 'Ιστορικό ενεργειών'],   // R6p: was «Backup»
             'Φάκελοι και αρχεία' => ['Φάκελοι και διατήρηση', 'Έλεγχοι πρωτοκόλλου', 'Εκκαθάριση', 'Κάδος'],   // A01
             'Εκτύπωση' => ['Εκτύπωση πρωτοκόλλου', 'Εκτύπωση συνημμένων'],
         ], $groups($admin));

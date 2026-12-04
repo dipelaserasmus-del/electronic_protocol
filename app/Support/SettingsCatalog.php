@@ -9,7 +9,8 @@ use App\Models\Config;
  * (App\Livewire\SettingsPage) is drawn from this list and saves only these keys (the old page saved whatever was posted).
  *
  * Kinds: text, int, bool (stored "1" / "0"), select (options value => label), color, url. A13: an int with 'unit' => <key>
- * has that select beside it (the select's own definition says 'inline': it is not drawn on its own).
+ * has that select beside it (the select's own definition says 'inline': it is not drawn on its own); 'unitMax' => [unit => max]
+ * is the largest number in each unit (R1z: the edit time limit in λεπτά / ώρες / ημέρες the same way).
  * Settings the rebuilt pages no longer read are not shown (searchField1–3, showUserInfo,
  * allowListValuesMatchingInput: see the migration 2026_11_19_000002; wideListProtocol was read only by the old
  * layout, removed in Z01b). R6d (owner, 2026-11-19) also hides updatesAutoCheck (nothing checks for updates since B07),
@@ -69,7 +70,7 @@ final class SettingsCatalog
                         .'οι αριθμοί από το 1500. Με 800, ελέγχονται από το 1200: εδώ δεν αλλάζει τίποτα. Τα προηγούμενα έτη δεν επηρεάζονται.'],
                 // A13 (owner, 2026-12-03): the period of every check (the list's «Έλεγχοι» line and the page's default range too,
                 // were 30 days), in days, weeks or months; the number keeps its old key (the way back reads it as months)
-                'gapCheckMonths' => ['label' => 'Έλεγχος κενών αριθμών και ασυνεχειών για το τελευταίο διάστημα', 'kind' => 'int', 'unit' => 'gapCheckUnit',
+                'gapCheckMonths' => ['label' => 'Έλεγχος κενών αριθμών και ασυνεχειών για το τελευταίο διάστημα', 'kind' => 'int', 'unit' => 'gapCheckUnit', 'unitMax' => \App\Services\Integrity\CheckPeriod::MAX,
                     'rules' => ['nullable', 'integer', 'min:1', 'max:'.\App\Services\Integrity\CheckPeriod::MAX['days']], 'box' => 'numbering',
                     'help' => 'Πόσο πίσω κοιτούν οι έλεγχοι: οι κενοί αριθμοί και τα «ευρήματα» της λίστας, και η σελίδα «Έλεγχοι» '
                         .'όταν ανοίγει (κενό = 6 μήνες).',
@@ -138,12 +139,20 @@ final class SettingsCatalog
                         .'τροποποιούν όλοι οι Συγγραφείς και Αναθέτοντες. Χρήστες στους οποίους έχει ανατεθεί ένα πρωτόκολλο για Διεκπεραίωση συμπληρώνουν τα πεδία στην '
                         .'ενότητα Εξερχόμενο και την ημερομηνία διεκπεραίωσης (οι Αναγνώστες μόνο την ημερομηνία). Συμπληρωματική ρύθμιση: το χρονικό όριο ορίζεται στο επόμενο '
                         .'πεδίο στις Ρυθμίσεις.'],
-                'allowWriterUpdateProtocolTimeInMinutes' => ['label' => 'Χρονικό όριο που επιτρέπεται η τροποποίηση πρωτοκόλλου (λεπτά)', 'kind' => 'int', 'rules' => ['nullable', 'integer', 'min:0', 'max:525600'],
-                    'help' => 'Πόσα λεπτά μετά την καταχώριση ή την τελευταία αλλαγή επιτρέπεται η τροποποίηση ενός πρωτοκόλλου (κενό ή 0 = χωρίς όριο).',
-                    'more' => 'Ισχύει για όσους έχουν ήδη δικαίωμα τροποποίησης πρωτοκόλλων. Δεν επηρεάζει τους χρήστες με ρόλο Διαχειριστή. '
+                // R1z (owner, 2026-12-04): in minutes, hours or days, as the checks' period (A13); the number keeps its
+                // old key (the way back reads it as minutes)
+                'allowWriterUpdateProtocolTimeInMinutes' => ['label' => 'Χρονικό όριο που επιτρέπεται η τροποποίηση πρωτοκόλλου', 'kind' => 'int',
+                    'unit' => 'allowWriterUpdateProtocolTimeUnit', 'unitMax' => \App\Services\Protocols\EditTimeLimit::MAX,
+                    'rules' => ['nullable', 'integer', 'min:0', 'max:'.\App\Services\Protocols\EditTimeLimit::MAX['minutes']],
+                    'help' => 'Πόσος χρόνος μετά την καταχώριση ή την τελευταία αλλαγή επιτρέπεται η τροποποίηση ενός πρωτοκόλλου (κενό ή 0 = χωρίς όριο).',
+                    'more' => 'Ένας αριθμός και η μονάδα του: λεπτά, ώρες ή ημέρες (έως ένα έτος: 525600 λεπτά, 8760 ώρες ή 365 ημέρες). '
+                        .'Ισχύει για όσους έχουν ήδη δικαίωμα τροποποίησης πρωτοκόλλων. Δεν επηρεάζει τους χρήστες με ρόλο Διαχειριστή. '
                         .'Κάθε επακόλουθη Αποθήκευση επανεκκινεί το χρονόμετρο για τα μέρη που επιτρέπεται να τροποποιηθούν. Μετά την '
                         .'παρέλευση του εν λόγω χρόνου, το πρωτόκολλο κλειδώνει για τους χρήστες (εκτός Διαχειριστή). Πρωτόκολλα χωρίς θέμα '
                         .'παραμένουν ανοιχτά.'],
+                'allowWriterUpdateProtocolTimeUnit' => ['label' => 'Μονάδα του χρονικού ορίου τροποποίησης', 'kind' => 'select', 'inline' => true, 'default' => 'minutes',
+                    'options' => array_map(fn (array $u) => $u[0], \App\Services\Protocols\EditTimeLimit::UNITS),
+                    'rules' => ['required', 'in:'.implode(',', array_keys(\App\Services\Protocols\EditTimeLimit::UNITS))]],
                 'allowWriterChangeDate' => ['label' => 'Δικαίωμα τροποποίησης ημερομηνίας πρωτοκόλλων', 'kind' => 'bool',
                     'help' => 'Συγγραφείς και Αναθέτοντες μπορούν να τροποποιούν την ημερομηνία πρωτοκόλλων. Αλλιώς ένα νέο πρωτόκολλο παίρνει αυτόματα τη σημερινή και ένα υπάρχον κρατά τη δική του.',
                     'more' => 'Π.χ. για πρωτόκολλο που καταχωρίστηκε χθες. Ο Διαχειριστής μπορεί να τροποποιεί ελεύθερα την ημερομηνία, όταν '
@@ -207,6 +216,47 @@ final class SettingsCatalog
                     'more' => 'Τα συνημμένα και τα πρωτόκολλα που διαγράφονται πάνε στον Κάδο (Διαχείριση → Κάδος) με δυνατότητα επαναφοράς '
                         .'από εκεί. Μετά από Ν ημέρες διαγράφονται οριστικά· ο έλεγχος γίνεται μία φορά την ημέρα. Όσα ήταν ήδη στον κάδο '
                         .'πριν από την αναβάθμιση μετρούν από την ημέρα της αναβάθμισης.'],
+            ]],
+            // R6p (owner, 2026-12-03): the daily backup, off by default
+            'backups' => ['title' => 'Αντίγραφα ασφαλείας', 'icon' => 'database-down', 'settings' => [
+                'dailyBackup' => ['label' => 'Ημερήσιο αντίγραφο ασφαλείας', 'kind' => 'bool', 'default' => '0',
+                    'help' => 'Κάθε μέρα ένα αρχείο zip με τα πρωτόκολλα της ημέρας (σε αρχείο CSV, με όλα τα πεδία τους) και τα συνημμένα τους, '
+                        .'για την περίπτωση βλάβης του διακομιστή. Τα αντίγραφα και τα στοιχεία τους: Διαχείριση → Αντίγραφα ασφαλείας.',
+                    'more' => 'Στο αρχείο μπαίνουν όσα πρωτόκολλα καταχωρίστηκαν, άλλαξαν ή διαγράφηκαν από το προηγούμενο αντίγραφο, '
+                        .'με όλα τα συνημμένα τους. Το CSV ανοίγει στο Excel. Αν ο διακομιστής ήταν κλειστός την ώρα του αντιγράφου, '
+                        .'το αντίγραφο γίνεται μόλις ανοίξει ξανά (ένα για κάθε μέρα που χάθηκε)· αν κάτι αποτύχει, ξαναδοκιμάζει '
+                        .'μετά από μισή ώρα και ό,τι δεν αποθηκεύτηκε μπαίνει στο επόμενο αντίγραφο. Για κάθε αντίγραφο ειδοποιούνται '
+                        .'με e-mail οι Διαχειριστές, και για ένα σφάλμα βλέπουν και μήνυμα στην εφαρμογή.'],
+                'dailyBackupTime' => ['label' => 'Ώρα του ημερήσιου αντιγράφου', 'kind' => 'select', 'default' => \App\Services\Backups\DailyBackups::DEFAULT_TIME,
+                    'options' => \App\Services\Backups\DailyBackups::times(),
+                    'rules' => ['required', 'in:'.implode(',', array_keys(\App\Services\Backups\DailyBackups::times()))],
+                    'help' => 'Αφού φύγει και ο τελευταίος χρήστης (προεπιλογή 20:00).',
+                    'more' => 'Ό,τι καταχωριστεί μετά από αυτή την ώρα μπαίνει στο αντίγραφο της επόμενης μέρας, οπότε δεν χάνεται τίποτα. '
+                        .'Αν ο διακομιστής κλείνει το απόγευμα, το αντίγραφο γίνεται το επόμενο πρωί μόλις ανοίξει· αν προτιμάτε να '
+                        .'γίνεται την ίδια μέρα, διαλέξτε ώρα πριν τον κλείνετε (π.χ. 16:00).'],
+                'dailyBackupDatabase' => ['label' => 'Μαζί και ολόκληρη η βάση δεδομένων', 'kind' => 'bool', 'default' => '0',
+                    'help' => 'Στο αρχείο μπαίνει και αντίγραφο όλης της βάσης (όλα τα πρωτόκολλα, χρήστες, ρυθμίσεις), όχι μόνο της ημέρας.',
+                    'more' => 'Με αυτό, κάθε ημερήσιο αντίγραφο αρκεί για να ξαναστηθεί η εφαρμογή ως εκείνη την ώρα (τα συνημμένα '
+                        .'των προηγούμενων ημερών είναι στα προηγούμενα αντίγραφα). Το μέγεθος του αρχείου μεγαλώνει ανάλογα με τη βάση.'],
+                'dailyBackupDir' => ['label' => 'Φάκελος για τα αντίγραφα', 'kind' => 'text', 'rules' => ['nullable', 'string', 'max:1000'],
+                    'help' => 'Κενό: στον φάκελο της εφαρμογής (storage/app/arxeio/backups/daily). Για φύλαξη εκτός διακομιστή: /mnt/offsite.',
+                    'more' => 'Η διαδρομή όπως τη βλέπει η εφαρμογή. Στην εγκατάσταση με Docker, το /mnt/offsite είναι ο φάκελος που '
+                        .'ορίζει η γραμμή OFFSITE_BACKUP_DIR του .env: ένας δίσκος USB, ένας κοινόχρηστος φάκελος δικτύου (NAS) ή ένας '
+                        .'φάκελος που συγχρονίζεται με το cloud (OneDrive, Google Drive, Dropbox). Ελέγχεται κατά την αποθήκευση ότι η '
+                        .'εφαρμογή μπορεί να γράψει εκεί. Αν τη στιγμή του αντιγράφου ο φάκελος δεν είναι διαθέσιμος, το αντίγραφο γράφεται '
+                        .'στον φάκελο της εφαρμογής και οι Διαχειριστές ειδοποιούνται.'],
+                'dailyBackupKeepDays' => ['label' => 'Διατήρηση των ημερήσιων αντιγράφων για Ν ημέρες', 'kind' => 'int', 'rules' => ['nullable', 'integer', 'min:0', 'max:3650'],
+                    'help' => 'Κενό = '.\App\Services\Backups\DailyBackups::DEFAULT_KEEP_DAYS.' ημέρες· 0 = για πάντα.',
+                    'more' => 'Τα παλαιότερα αρχεία zip διαγράφονται μετά από ένα νέο αντίγραφο (και από τον φάκελο που ορίσατε). '
+                        .'Η γραμμή της ημέρας μένει στη λίστα με τα στοιχεία της.'],
+                'dailyBackupNotify' => ['label' => 'Ειδοποίηση των Διαχειριστών με e-mail', 'kind' => 'select', 'default' => 'all',
+                    'options' => ['all' => 'Για κάθε αντίγραφο', 'errors' => 'Μόνο για σφάλματα'], 'rules' => ['required', 'in:all,errors'],
+                    'help' => 'Στη διεύθυνση e-mail κάθε ενεργού Διαχειριστή (Χρήστες) που δεν το έχει κλείσει για τον εαυτό του.',
+                    'more' => 'Ένα e-mail για κάθε εκτέλεση (αν ο διακομιστής ήταν κλειστός μέρες, ένα για όλες), με «ΣΦΑΛΜΑ» στο θέμα '
+                        .'όταν κάτι απέτυχε. Κάθε Διαχειριστής τα λαμβάνει, εκτός αν τα κλείσει για τον εαυτό του από το ⚙ της σελίδας '
+                        .'Αντίγραφα ασφαλείας («E-mail για τα αντίγραφα ασφαλείας»). Ο υπεύθυνος του διακομιστή τα λαμβάνει χωρίς '
+                        .'λογαριασμό με τη ρύθμιση BACKUP_NOTIFY_EMAILS του .env. Ένα σφάλμα φαίνεται και ως μήνυμα στην εφαρμογή '
+                        .'στους Διαχειριστές.'],
             ]],
             'email' => ['title' => 'E-mail', 'icon' => 'envelope', 'settings' => [
                 'defaultImapEmail' => ['label' => 'Λογαριασμός εισερχομένων', 'kind' => 'select', 'options' => self::imapAccounts(),
@@ -301,13 +351,16 @@ final class SettingsCatalog
         'suggestions' => ['Πρωτόκολλο', 'Προτεινόμενος φάκελος', 'lightbulb', 'Ο φάκελος που προτείνεται κατά την καταχώριση: από κανόνες ή από όσα έμαθε η εφαρμογή από τα υπάρχοντα πρωτόκολλα.',
             ['folderSuggestMode', 'folderSuggestMinConfidence', 'folderSuggestLearnOnSave']],
         'rights' => ['Πρωτόκολλο', 'Δικαιώματα', 'shield-lock', 'Τι μπορούν να αλλάξουν οι Συγγραφείς και οι Αναθέτοντες, ποια πρωτόκολλα βλέπουν στη λίστα και ποιος ορίζει τον χρόνο διατήρησης.',
-            ['allowWriterUpdateProtocol', 'allowWriterUpdateProtocolTimeInMinutes', 'allowWriterChangeDate', 'limitProtocolAccessList', 'allowUserChangeKeepSelect']],
+            ['allowWriterUpdateProtocol', 'allowWriterUpdateProtocolTimeInMinutes', 'allowWriterUpdateProtocolTimeUnit', 'allowWriterChangeDate', 'limitProtocolAccessList', 'allowUserChangeKeepSelect']],
         'files' => ['Αρχεία', 'Συνημμένα', 'paperclip', 'Η σφραγίδα, η Διαύγεια, και πώς φυλάσσεται και πού φαίνεται το αρχείο του e-mail.',
             ['putStamp', 'diavgeiaUrl', 'emailFileFirst', 'saveEmailAs']],
         'stamp' => ['Αρχεία', 'Έντυπη σφραγίδα', 'patch-check', 'Πώς φαίνεται η σφραγίδα που μπαίνει στα συνημμένα: μέγεθος, χρώμα, κείμενα και θέση στη σελίδα.',
             []],
         'trash' => ['Αρχεία', 'Κάδος', 'trash3', 'Πόσο μένουν στον κάδο τα διαγραμμένα συνημμένα και πρωτόκολλα.',
             ['trashRetentionDays']],
+        // R6p (owner, 2026-12-03)
+        'backups' => ['Αρχεία', 'Αντίγραφα ασφαλείας', 'database-down', 'Το ημερήσιο αντίγραφο των πρωτοκόλλων με τα συνημμένα τους: πότε, πού και με τι.',
+            ['dailyBackup', 'dailyBackupTime', 'dailyBackupDatabase', 'dailyBackupDir', 'dailyBackupKeepDays', 'dailyBackupNotify']],
         'mailbox' => ['E-mail', 'Λογαριασμός εισερχομένων', 'inbox', 'Από ποιον λογαριασμό έρχονται τα εισερχόμενα και ποιοι τα καταχωρίζουν.',
             ['defaultImapEmail', 'allowedEmailUsers']],
         'inbox' => ['E-mail', 'Εισερχόμενα', 'envelope', 'Πόσο πίσω φαίνονται τα e-mail, πόσα ανά σελίδα, με ποια σειρά και πώς ξεχωρίζουν.',

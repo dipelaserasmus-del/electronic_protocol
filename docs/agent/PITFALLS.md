@@ -1,6 +1,6 @@
 # Pitfalls
 
-Last update: 2026-12-03 20:47 (A13: `LegacyExportTest` keeps its rows: remove the settings it writes; Z18: PHP drops files past 20 a request, nginx/PHP headroom over the file limit, the upload throttle counts requests, empty env values read as 0, parallel sessions' OWNER-TODO step numbers, old assets in browser tests; V03: markpdf kept only as the fail-over, its pin; Node from the official image; S06: worktree caches and own app container; 2FA codes in tests; 2FA keys depend on APP_KEY; Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
+Last update: 2026-12-03 21:57 (R6p: the dev nginx keeps an old config until reloaded; `Storage::put()` onto a folder fails silently; the scheduler runs as www-data; A13: `LegacyExportTest` keeps its rows: remove the settings it writes; Z18: PHP drops files past 20 a request, nginx/PHP headroom over the file limit, the upload throttle counts requests, empty env values read as 0, parallel sessions' OWNER-TODO step numbers, old assets in browser tests; V03: markpdf kept only as the fail-over, its pin; Node from the official image; S06: worktree caches and own app container; 2FA codes in tests; 2FA keys depend on APP_KEY; Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
 
 What has cost time before, one item each: the symptom, then what to do. Add a line when something new bites.
 
@@ -20,6 +20,12 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   with a new inode (`sed -i`, `cp` + `mv`) stale in `ep-dev-app`, so tests run old code. Prefer in-place edits; after
   `sed -i`, compare `md5sum < file` on the host with `docker exec ep-dev-app sh -c "md5sum < /var/www/html/<file>"`,
   and if they differ, move the file away and back.
+- **The dev nginx can serve with an old config (R6p).** A long-running `ep-dev-nginx` keeps the rules it started with:
+  `security-headers.spec.js` then fails (`/build/.source-hash` 200 instead of 404) although `nginx -T` shows the new
+  file. `docker exec ep-dev-nginx nginx -s reload`.
+- **Commands as root leave files the web cannot delete (R6p).** PHP-FPM and the `scheduler` container run as
+  `www-data`; `./dev.sh artisan …` / `docker compose exec app …` run as root, and folders they create are root's. Run
+  `backups:daily` as `-u www-data` on a server.
 - **The dev log mixes in the real-data copy.** `./dev.sh up` (demo, port 8080) and `./dev.sh real up` (the owner's
   real data, port 8081) share the checkout's `storage/logs`. A screenshot or export of *Αρχεία καταγραφής* on a
   development computer can show real names and files: never commit one.
@@ -67,6 +73,9 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   green PRs wait, agree an order with the other sessions (each merge makes the others conflict and re-run CI).
 
 ## Tests
+
+- **`Storage::put()` onto an existing folder fails silently (R6p).** To make a write fail in a test, a file in the
+  place of a folder works only if the folder is not there yet: `Storage::deleteDirectory()` first.
 - **`LegacyExportTest` is not rolled back (A13):** it drops and reloads the tables (DDL commits), so every row it writes
   stays for the tests after it unless its `tearDown()` deletes it. A setting written there (`gapCheckUnit = weeks`)
   made `NumberGapsTest` fail only in the full run. Add each key it writes to the deletes in `tearDown()`.
