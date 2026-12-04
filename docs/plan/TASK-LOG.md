@@ -1,6 +1,6 @@
 # Task log and the history of the state
 
-Last update: 2026-12-04 09:01 (R1y; R4t; question 1 closed; A13; R1x step 159 ok; R7a step 164 ok; Z19; R7a HANDOFF next steps; R7a; Z18 docs audit; S06; S05; V03; Z17e; R1x; A12; A11 step 157 ok; R3n step 156 ok; A11; R3n; R4s; R4r; Z17d; Batch 13 summary; Z17c; Z17b; Z17a; M2 milestone; Z16; HD01 step 152 ok; R1w; R3m step 149 ok; R6o step 151 ok; HD01; R6o; R1v; R3m; R6n; R1u; Z15; R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
+Last update: 2026-12-04 09:56 (R1z; A13 step 165 ok; R1y; R4t; question 1 closed; A13; R1x step 159 ok; R7a step 164 ok; Z19; R7a HANDOFF next steps; R7a; Z18 docs audit; S06; S05; V03; Z17e; R1x; A12; A11 step 157 ok; R3n step 156 ok; A11; R3n; R4s; R4r; Z17d; Batch 13 summary; Z17c; Z17b; Z17a; M2 milestone; Z16; HD01 step 152 ok; R1w; R3m step 149 ok; R6o step 151 ok; HD01; R6o; R1v; R3m; R6n; R1u; Z15; R1t; Z14; Z13; P02 rehearsal note; Z12; Z11; P02 note: why Ubuntu; Z10; P02; R1s; Batch 11 summary; R1r; FS04; W03; W02; FS03; R5z; W01; Z09; D12; Z08; R3l; FS02; FS01; A09; A08; A07; K01: moved here from HANDOFF.md, which keeps only the current state)
 
 What was done, newest first: the task log (one row per merged PR), then the notes on the state written after each task
 and batch, as they were at the time. For the current state read [HANDOFF.md](HANDOFF.md); for the «why» of a task
@@ -9,6 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
+| 2026-12-04 09:56 | R1z | #? | `EditTimeLimit`: `allowWriterUpdateProtocolTimeInMinutes` (key kept) with its unit `allowWriterUpdateProtocolTimeUnit` (minutes / hours / days, empty = minutes, so old installations keep their limit); max a year per unit (`unitMax`, the SettingsPage check now general for any `unit` setting); `ProtocolAccess` reads `EditTimeLimit::minutes()`; the way back writes minutes and unit `minutes` |
 | 2026-12-04 08:53 | R1y | #261 | `SafeFile::sniff()`: a `.eml` (last extension) that finfo calls `text/html` but whose content starts with a header block holding `From` and `Date` is `message/rfc822` (Thunderbird's `X-Mozilla-Status` lines hide the mail from libmagic, a short text part puts `<!DOCTYPE html>` in its first 4 KB); `refuse()` uses it, `ProtocolWriter` stores that type; `ThunderbirdEmlTest`, e2e `email-upload.spec.js` R1y ([R1y.md](../reports/R1y.md)) |
 | 2026-12-04 08:36 | R4t | #260 | `TrashPage::firstTab()`: without `?tab=` the usual tab (admin *Συνημμένα*, others *Πρωτόκολλα*) unless empty and the other not; a requested tab kept; owner's question answered: writers never delete protocols (`ProtocolPolicy::delete` admin only) ([R4t.md](../reports/R4t.md)) |
 | 2026-12-03 21:13 | question 1 | #258 | OWNER-TODO: question 1 (`??` in an e-mail) closed by the owner: not met again; moved to *Already decided* |

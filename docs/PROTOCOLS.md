@@ -1,6 +1,6 @@
 # Πρωτόκολλα: the form, saving, numbering, access
 
-Last update: 2026-12-03 18:35 (R7a: the receipt e-mail laid out as the printable receipt, the stamp inside it, the receiver; Z17b, Z17e, stamped by the Z18 audit: the form's files (readers cannot upload, another protocol's file never replaced, uploads in batches): see FILES.md; R1x: the receipt note shows in Παρατηρήσεις at once and survives a save; Z17c: a chosen number at most 999,999; receipts 30 an hour per user; delete follows the button; R1w: a folder only for a new or changed done date, by who can choose it; the button without a folder; R1v: allowEmptyProtocol removed; R1u: the folder question only with attachments; a new protocol needs a subject; R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
+Last update: 2026-12-04 09:56 (R1z: the edit time limit in minutes, hours or days; R7a: the receipt e-mail laid out as the printable receipt, the stamp inside it, the receiver; Z17b, Z17e, stamped by the Z18 audit: the form's files (readers cannot upload, another protocol's file never replaced, uploads in batches): see FILES.md; R1x: the receipt note shows in Παρατηρήσεις at once and survives a save; Z17c: a chosen number at most 999,999; receipts 30 an hour per user; delete follows the button; R1w: a folder only for a new or changed done date, by who can choose it; the button without a folder; R1v: allowEmptyProtocol removed; R1u: the folder question only with attachments; a new protocol needs a subject; R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
 
 A **protocol** (`protocols` row, `App\Models\Protocol`) is one entry of the registry: a number in a numbering year
 (`protocolnum`/`etos`, unique together), the protocol date, a folder (`fakelos`), a subject (`thema`), the incoming and
@@ -182,8 +182,9 @@ and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail c
   `test_reader_sees_a_read_only_form`); a reader assigned for διεκπεραίωση may only mark it done
   (`test_reader_assigned_for_handling_marks_it_done`).
 - **Writer edits** follow `allowWriterUpdateProtocol` (0 nobody, 1 own entries, 2 all) and
-  `allowWriterUpdateProtocolTimeInMinutes` (`test_writer_update_follows_allow_writer_update_setting`,
-  `test_writer_outside_the_time_limit_can_not_save`). Exceptions: a protocol without subject is open to every writer
+  `allowWriterUpdateProtocolTimeInMinutes` in its unit `allowWriterUpdateProtocolTimeUnit` (λεπτά / ώρες / ημέρες, R1z,
+  `EditTimeLimit`; `test_writer_update_follows_allow_writer_update_setting`,
+  `test_writer_outside_the_time_limit_can_not_save`, `EditTimeLimitTest`). Exceptions: a protocol without subject is open to every writer
   (`test_protocol_without_subject_is_editable_by_writers`); the user assigned for διεκπεραίωση may save the outgoing part
   and the done date until it is done (`test_writer_assigned_for_diekperaiosi_can_save_even_when_not_the_creator`).
 - **«Περιορισμός λίστας»** (`limitProtocolAccessList`, `ProtocolPolicy::isLimited()`): writers and readers see only

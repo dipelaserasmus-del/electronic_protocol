@@ -9,7 +9,8 @@ use App\Models\Config;
  * (App\Livewire\SettingsPage) is drawn from this list and saves only these keys (the old page saved whatever was posted).
  *
  * Kinds: text, int, bool (stored "1" / "0"), select (options value => label), color, url. A13: an int with 'unit' => <key>
- * has that select beside it (the select's own definition says 'inline': it is not drawn on its own).
+ * has that select beside it (the select's own definition says 'inline': it is not drawn on its own); 'unitMax' => [unit => max]
+ * is the largest number in each unit (R1z: the edit time limit in λεπτά / ώρες / ημέρες the same way).
  * Settings the rebuilt pages no longer read are not shown (searchField1–3, showUserInfo,
  * allowListValuesMatchingInput: see the migration 2026_11_19_000002; wideListProtocol was read only by the old
  * layout, removed in Z01b). R6d (owner, 2026-11-19) also hides updatesAutoCheck (nothing checks for updates since B07),
@@ -69,7 +70,7 @@ final class SettingsCatalog
                         .'οι αριθμοί από το 1500. Με 800, ελέγχονται από το 1200: εδώ δεν αλλάζει τίποτα. Τα προηγούμενα έτη δεν επηρεάζονται.'],
                 // A13 (owner, 2026-12-03): the period of every check (the list's «Έλεγχοι» line and the page's default range too,
                 // were 30 days), in days, weeks or months; the number keeps its old key (the way back reads it as months)
-                'gapCheckMonths' => ['label' => 'Έλεγχος κενών αριθμών και ασυνεχειών για το τελευταίο διάστημα', 'kind' => 'int', 'unit' => 'gapCheckUnit',
+                'gapCheckMonths' => ['label' => 'Έλεγχος κενών αριθμών και ασυνεχειών για το τελευταίο διάστημα', 'kind' => 'int', 'unit' => 'gapCheckUnit', 'unitMax' => \App\Services\Integrity\CheckPeriod::MAX,
                     'rules' => ['nullable', 'integer', 'min:1', 'max:'.\App\Services\Integrity\CheckPeriod::MAX['days']], 'box' => 'numbering',
                     'help' => 'Πόσο πίσω κοιτούν οι έλεγχοι: οι κενοί αριθμοί και τα «ευρήματα» της λίστας, και η σελίδα «Έλεγχοι» '
                         .'όταν ανοίγει (κενό = 6 μήνες).',
@@ -138,12 +139,20 @@ final class SettingsCatalog
                         .'τροποποιούν όλοι οι Συγγραφείς και Αναθέτοντες. Χρήστες στους οποίους έχει ανατεθεί ένα πρωτόκολλο για Διεκπεραίωση συμπληρώνουν τα πεδία στην '
                         .'ενότητα Εξερχόμενο και την ημερομηνία διεκπεραίωσης (οι Αναγνώστες μόνο την ημερομηνία). Συμπληρωματική ρύθμιση: το χρονικό όριο ορίζεται στο επόμενο '
                         .'πεδίο στις Ρυθμίσεις.'],
-                'allowWriterUpdateProtocolTimeInMinutes' => ['label' => 'Χρονικό όριο που επιτρέπεται η τροποποίηση πρωτοκόλλου (λεπτά)', 'kind' => 'int', 'rules' => ['nullable', 'integer', 'min:0', 'max:525600'],
-                    'help' => 'Πόσα λεπτά μετά την καταχώριση ή την τελευταία αλλαγή επιτρέπεται η τροποποίηση ενός πρωτοκόλλου (κενό ή 0 = χωρίς όριο).',
-                    'more' => 'Ισχύει για όσους έχουν ήδη δικαίωμα τροποποίησης πρωτοκόλλων. Δεν επηρεάζει τους χρήστες με ρόλο Διαχειριστή. '
+                // R1z (owner, 2026-12-04): in minutes, hours or days, as the checks' period (A13); the number keeps its
+                // old key (the way back reads it as minutes)
+                'allowWriterUpdateProtocolTimeInMinutes' => ['label' => 'Χρονικό όριο που επιτρέπεται η τροποποίηση πρωτοκόλλου', 'kind' => 'int',
+                    'unit' => 'allowWriterUpdateProtocolTimeUnit', 'unitMax' => \App\Services\Protocols\EditTimeLimit::MAX,
+                    'rules' => ['nullable', 'integer', 'min:0', 'max:'.\App\Services\Protocols\EditTimeLimit::MAX['minutes']],
+                    'help' => 'Πόσος χρόνος μετά την καταχώριση ή την τελευταία αλλαγή επιτρέπεται η τροποποίηση ενός πρωτοκόλλου (κενό ή 0 = χωρίς όριο).',
+                    'more' => 'Ένας αριθμός και η μονάδα του: λεπτά, ώρες ή ημέρες (έως ένα έτος: 525600 λεπτά, 8760 ώρες ή 365 ημέρες). '
+                        .'Ισχύει για όσους έχουν ήδη δικαίωμα τροποποίησης πρωτοκόλλων. Δεν επηρεάζει τους χρήστες με ρόλο Διαχειριστή. '
                         .'Κάθε επακόλουθη Αποθήκευση επανεκκινεί το χρονόμετρο για τα μέρη που επιτρέπεται να τροποποιηθούν. Μετά την '
                         .'παρέλευση του εν λόγω χρόνου, το πρωτόκολλο κλειδώνει για τους χρήστες (εκτός Διαχειριστή). Πρωτόκολλα χωρίς θέμα '
                         .'παραμένουν ανοιχτά.'],
+                'allowWriterUpdateProtocolTimeUnit' => ['label' => 'Μονάδα του χρονικού ορίου τροποποίησης', 'kind' => 'select', 'inline' => true, 'default' => 'minutes',
+                    'options' => array_map(fn (array $u) => $u[0], \App\Services\Protocols\EditTimeLimit::UNITS),
+                    'rules' => ['required', 'in:'.implode(',', array_keys(\App\Services\Protocols\EditTimeLimit::UNITS))]],
                 'allowWriterChangeDate' => ['label' => 'Δικαίωμα τροποποίησης ημερομηνίας πρωτοκόλλων', 'kind' => 'bool',
                     'help' => 'Συγγραφείς και Αναθέτοντες μπορούν να τροποποιούν την ημερομηνία πρωτοκόλλων. Αλλιώς ένα νέο πρωτόκολλο παίρνει αυτόματα τη σημερινή και ένα υπάρχον κρατά τη δική του.',
                     'more' => 'Π.χ. για πρωτόκολλο που καταχωρίστηκε χθες. Ο Διαχειριστής μπορεί να τροποποιεί ελεύθερα την ημερομηνία, όταν '
@@ -301,7 +310,7 @@ final class SettingsCatalog
         'suggestions' => ['Πρωτόκολλο', 'Προτεινόμενος φάκελος', 'lightbulb', 'Ο φάκελος που προτείνεται κατά την καταχώριση: από κανόνες ή από όσα έμαθε η εφαρμογή από τα υπάρχοντα πρωτόκολλα.',
             ['folderSuggestMode', 'folderSuggestMinConfidence', 'folderSuggestLearnOnSave']],
         'rights' => ['Πρωτόκολλο', 'Δικαιώματα', 'shield-lock', 'Τι μπορούν να αλλάξουν οι Συγγραφείς και οι Αναθέτοντες, ποια πρωτόκολλα βλέπουν στη λίστα και ποιος ορίζει τον χρόνο διατήρησης.',
-            ['allowWriterUpdateProtocol', 'allowWriterUpdateProtocolTimeInMinutes', 'allowWriterChangeDate', 'limitProtocolAccessList', 'allowUserChangeKeepSelect']],
+            ['allowWriterUpdateProtocol', 'allowWriterUpdateProtocolTimeInMinutes', 'allowWriterUpdateProtocolTimeUnit', 'allowWriterChangeDate', 'limitProtocolAccessList', 'allowUserChangeKeepSelect']],
         'files' => ['Αρχεία', 'Συνημμένα', 'paperclip', 'Η σφραγίδα, η Διαύγεια, και πώς φυλάσσεται και πού φαίνεται το αρχείο του e-mail.',
             ['putStamp', 'diavgeiaUrl', 'emailFileFirst', 'saveEmailAs']],
         'stamp' => ['Αρχεία', 'Έντυπη σφραγίδα', 'patch-check', 'Πώς φαίνεται η σφραγίδα που μπαίνει στα συνημμένα: μέγεθος, χρώμα, κείμενα και θέση στη σελίδα.',
