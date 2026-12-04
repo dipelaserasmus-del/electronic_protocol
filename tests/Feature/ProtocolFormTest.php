@@ -219,6 +219,7 @@ class ProtocolFormTest extends FeatureTestCase
     {
         Livewire::actingAs($this->writer())->test(ProtocolForm::class)
             ->set('form.thema', 'Εισερχόμενο')->set('form.in_num', '12/3')
+            ->set('form.in_paraliptis', '')   // R7b: a new protocol starts with the user as receiver; emptied here
             ->call('save')
             ->assertHasErrors(['in_date', 'in_topos_ekdosis', 'in_arxi_ekdosis', 'in_paraliptis'])
             ->assertSee('Συμπληρώστε τον τόπο έκδοσης.')

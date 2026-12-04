@@ -56,7 +56,10 @@ document.
 - **A new protocol**: in the section *Απόδειξη παραλαβής*, type the address in *Αποστολή απόδειξης στο email*. The
   receipt is sent when you save.
 - **A saved protocol**: in the section *Απόδειξη παραλαβής με email*, type the address in *Διεύθυνση email* and press
-  *Αποστολή*. The message *Στάλθηκε η απόδειξη* appears.
+  *Αποστολή*. The message *Στάλθηκε η απόδειξη* appears. The receipt is made from the saved protocol: if you changed
+  the form and did not save yet, *Αποστολή* first shows what changed and asks; *Αποθήκευση και αποστολή* saves your
+  changes and then sends the receipt with them (the page reloads with *Οι αλλαγές αποθηκεύτηκαν.* and *Στάλθηκε η
+  απόδειξη*); *Ακύρωση* sends nothing. If saving is refused, nothing is sent and the errors show at their fields.
 - **An e-mail from the inbox**: press *Καταχώριση και απόδειξη*. See [Register an e-mail](register-from-email.md).
 
 Each receipt sent is noted in the protocol's *Παρατηρήσεις*, for example *03/12/2026 14:26:34 απόδειξη παραλαβής σε
