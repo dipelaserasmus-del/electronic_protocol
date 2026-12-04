@@ -353,7 +353,7 @@ tasks = [
   # file but include a note … ops.sh remains useful … a tiered retention policy»; decisions: a shared file store (each file
   # once, by its hash), tiers 7 days / 4 weeks / 12 months / one a year for ever, an optional self-contained year archive;
   # the conversion for the old version stays in ops.sh only; years to be detached later (AR01/AR02) shape the format
-  { id = "R6q", title = "Full backup: database + every file in a shared file store (each file once), a manifest per backup; made in the scheduler on request, checked, deleted; the database-only copies and the daily backup's database option removed; .env not included (said on the page)", phase = "R", batch = 14, size = "L", deps = ["R6p"], status = "in-progress" },
+  { id = "R6q", title = "Full backup: database + every file in a shared file store (each file once), a manifest per backup; made in the scheduler on request, checked, deleted; the database-only copies and the daily backup's database option removed; .env not included (said on the page)", phase = "R", batch = 14, size = "L", deps = ["R6p"], status = "done", pr = 265 },
   { id = "R6r", title = "Scheduled full backups with tiered retention (7 daily, 4 weekly, 12 monthly, one a year kept for ever; numbers in Ρυθμίσεις) and an optional self-contained year archive", phase = "R", batch = 14, size = "M", deps = ["R6q"], status = "todo" },
   { id = "R6s", title = "Restore a full backup from the app: checked first, a safety backup, done by the scheduler with the app closed, put back on failure; a newer version's backup refused; ops.sh restores and checks the same format", phase = "R", batch = 14, size = "L", deps = ["R6q"], status = "todo" },
 
