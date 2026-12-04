@@ -492,7 +492,9 @@ class DailyBackupTest extends FeatureTestCase
         $this->protocol(['protocolnum' => 1]);
         Livewire::actingAs($admin)->test(BackupPage::class)
             ->call('runDaily')->assertDispatched('toast', type: 'success')
-            ->assertSee('imerisio-2026-12-03_0900.zip')->assertSee('χειροκίνητο');
+            ->assertSee('imerisio-2026-12-03_0900.zip')->assertSee('χειροκίνητο')
+            ->assertSee('1 νέα, 0 με αλλαγές, 0 διαγραμμένα')   // owner, 2026-12-04: the «1 / 0 / 0» explained
+            ->assertSee('νέα / με αλλαγές / διαγραμμένα, από το προηγούμενο αντίγραφο');
         $run = DailyBackup::sole();
         $this->assertSame(['manual', $admin->id], [$run->kind, $run->user_id]);
 

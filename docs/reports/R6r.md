@@ -40,6 +40,9 @@ backups size in the relevant page and let the admins be responsible for keeping 
 - **The report**: one row per tier, one mark per day / week / month / year, newest first: green ✓ (a good backup is
   kept; its time and check on hover), red ✗ (over, none kept), yellow ⚠ (its check found problems), ⏳ (not yet), — (before
   it was turned on); a row for the year archives.
+- The daily backups' *Πρωτόκολλα* column («3 / 1 / 0») explained by a tooltip on its heading and on each row's numbers
+  («3 νέα, 1 με αλλαγές, 0 διαγραμμένα»; owner, 2026-12-04).
+  ![The tooltip](img/R6r/r6r-protocols-tooltip.png)
 - Each backup's tiers as small labels in its row; *καθυστερημένο* for one made up after the server was off.
 - **Αρχεία ετών**: each year archive with its size, *Λήψη*, *Διαγραφή*.
 - **Χώρος των αντιγράφων**: how much the full backups, the year archives and the daily backups take, and the total; the
@@ -80,6 +83,12 @@ space), [settings](../manual/admin/settings.md); sysops [backups-and-restore](..
 3. *A damaged stored copy could go into a year archive for ever* (real): every file is checked against its
    fingerprint first; a damaged one fails the archive, is removed, and the next backup copies it again
    (`…damaged_stored_copy_is_not_put_in_a_year_archive`).
+
+4. *A backup whose check failed could win its period* (second review, real): the tiers choose only among backups
+   without a failed check, so the good backup of the day before is not pruned in favour of a damaged one; the damaged
+   one stays listed (⚠ in the report) for an administrator to delete (`…damaged_backup_does_not_win_a_tier`).
+5. *The space summary forgot full backups in an earlier folder* (second review, real): it adds up every folder that
+   still holds full backups, each store once (`…space_counts_every_folder`).
 
 ## Owner actions
 

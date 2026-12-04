@@ -184,10 +184,17 @@ final class ScheduledFullBackups
         return $marks;
     }
 
-    /** @return Collection<int, FullBackup> the good scheduled backups */
+    /**
+     * The good scheduled backups the tiers choose from. Review of R6r: not one whose check found damage, so a known
+     * unrestorable backup never wins a period over a good one; such a backup is not pruned either: it stays listed, with
+     * its failed check, until an administrator deletes it.
+     *
+     * @return Collection<int, FullBackup>
+     */
     public static function kept(): Collection
     {
-        return FullBackup::where('status', FullBackup::OK)->whereIn('kind', self::SCHEDULED)->get();
+        return FullBackup::where('status', FullBackup::OK)->whereIn('kind', self::SCHEDULED)
+            ->where(fn ($q) => $q->whereNull('verify_status')->orWhere('verify_status', '!=', FullBackup::FAILED))->get();
     }
 
     /**
@@ -230,7 +237,8 @@ final class ScheduledFullBackups
     {
         $now ??= CarbonImmutable::now();
         $since = self::since();
-        $backups = self::kept();
+        // all good scheduled ones, also those whose check failed (shown as ⚠), not only the tiers' candidates
+        $backups = FullBackup::where('status', FullBackup::OK)->whereIn('kind', self::SCHEDULED)->get();
         $keep = self::keep();
         $months = ['', 'Ιαν', 'Φεβ', 'Μαρ', 'Απρ', 'Μαΐ', 'Ιουν', 'Ιουλ', 'Αυγ', 'Σεπ', 'Οκτ', 'Νοε', 'Δεκ'];
         $cell = function (CarbonImmutable $from, CarbonImmutable $to, string $label) use ($now, $since, $backups): array {
@@ -282,9 +290,11 @@ final class ScheduledFullBackups
     public static function space(): array
     {
         $root = BackupDestination::fullRoot();
-        $last = FullBackup::where('status', FullBackup::OK)->where('directory', $root)->orderByDesc('id')->first();
-        $databases = (int) FullBackup::where('status', FullBackup::OK)->where('directory', $root)->sum('database_bytes');
-        $full = ($last?->store_bytes ?? 0) + $databases;
+        // review of R6r: every folder that still holds full backups (the setting may have changed), each store once
+        $full = (int) FullBackup::where('status', FullBackup::OK)->sum('database_bytes');
+        foreach (FullBackup::where('status', FullBackup::OK)->whereNotNull('directory')->distinct()->pluck('directory') as $dir) {
+            $full += (int) FullBackup::where('status', FullBackup::OK)->where('directory', $dir)->orderByDesc('id')->value('store_bytes');
+        }
         $years = (int) YearArchive::where('status', YearArchive::OK)->whereNotNull('file')->sum('size');
         $daily = (int) DailyBackup::whereNotNull('archive')->sum('size');
 
