@@ -28,27 +28,40 @@
             (<code>docker compose up -d</code> στον φάκελο της εφαρμογής). Ένα αντίγραφο σε αναμονή μπορείτε να το ακυρώσετε.
         </x-notice>
     @endunless
-    <x-notice type="info" id="full-about">
-        Ένα πλήρες αντίγραφο περιέχει <strong>ολόκληρη τη βάση δεδομένων και όλα τα αρχεία</strong> (συνημμένα, κάδος,
-        σφραγίδα, λογότυπο): από αυτό ξαναστήνεται η εφαρμογή όπως ήταν εκείνη τη στιγμή. Κάθε αρχείο φυλάσσεται
-        <strong>μία φορά</strong>, όσα αντίγραφα κι αν το περιέχουν· ένα νέο αντίγραφο προσθέτει μόνο τη βάση και τα νέα αρχεία
-        (το πρώτο αντιγράφει όλα τα αρχεία και αργεί). Γίνεται στο παρασκήνιο· η σελίδα δείχνει την πρόοδο.
-        Φάκελος: <code class="text-break">{{ $fullRoot }}</code>@unless ($dailyChosen) (της εφαρμογής, στον ίδιο δίσκο: ορίστε
-        φάκελο εκτός διακομιστή στις <a href="{{ url('/settings?section=backups') }}">Ρυθμίσεις → Αντίγραφα ασφαλείας</a>)@endunless.
-    </x-notice>
-    {{-- owner, 2026-12-04: a backup made while people work --}}
-    <x-notice type="info" id="full-working-hours">
-        Ένα αντίγραφο περιέχει ό,τι είχε καταχωριστεί <strong>τη στιγμή που αντιγράφεται η βάση δεδομένων</strong>. Αν γίνει
-        ενώ εργάζονται χρήστες, όσα πρωτόκολλα και συνημμένα καταχωριστούν ή αλλάξουν μετά από εκείνη τη στιγμή δεν
-        περιλαμβάνονται (θα είναι στο επόμενο αντίγραφο). Για ένα αντίγραφο από το οποίο σκοπεύετε να κάνετε επαναφορά
-        (π.χ. πριν από μια ενημέρωση), προτιμήστε ώρα που δεν εργάζεται κανείς.
-    </x-notice>
-    <x-notice type="warning" id="full-env">
-        <strong>Το αρχείο .env δεν περιλαμβάνεται</strong> στα αντίγραφα: έχει τους κωδικούς της βάσης δεδομένων και του e-mail και
-        το κλειδί της εφαρμογής (APP_KEY), χωρίς το οποίο δεν λειτουργεί η σύνδεση με κωδικό από εφαρμογή κινητού μετά από
-        επαναφορά σε νέο διακομιστή. Ζητήστε από τον υπεύθυνο του διακομιστή να κρατά ένα αντίγραφό του χωριστά, σε ασφαλές
-        μέρος (<code>./ops.sh backup</code> το περιέχει).
-    </x-notice>
+    {{-- owner, 2026-12-04 (R6w): the three notes always shown, side by side on a wide screen, one under the other on a
+         narrow one --}}
+    <div class="row row-cols-1 row-cols-lg-3 gx-2" id="full-notes">
+        <div class="col d-flex">
+            <x-notice type="info" id="full-about" class="flex-fill">
+                <strong class="d-block">Τι περιέχει</strong>
+                Ένα πλήρες αντίγραφο περιέχει <strong>ολόκληρη τη βάση δεδομένων και όλα τα αρχεία</strong> (συνημμένα, κάδος,
+                σφραγίδα, λογότυπο): από αυτό ξαναστήνεται η εφαρμογή όπως ήταν εκείνη τη στιγμή. Κάθε αρχείο φυλάσσεται
+                <strong>μία φορά</strong>, όσα αντίγραφα κι αν το περιέχουν· ένα νέο αντίγραφο προσθέτει μόνο τη βάση και τα νέα αρχεία
+                (το πρώτο αντιγράφει όλα τα αρχεία και αργεί). Γίνεται στο παρασκήνιο· η σελίδα δείχνει την πρόοδο.
+                Φάκελος: <code class="text-break">{{ $fullRoot }}</code>@unless ($dailyChosen) (της εφαρμογής, στον ίδιο δίσκο: ορίστε
+                φάκελο εκτός διακομιστή στις <a href="{{ url('/settings?section=backups') }}">Ρυθμίσεις → Αντίγραφα ασφαλείας</a>)@endunless.
+            </x-notice>
+        </div>
+        {{-- owner, 2026-12-04: a backup made while people work --}}
+        <div class="col d-flex">
+            <x-notice type="info" id="full-working-hours" class="flex-fill">
+                <strong class="d-block">Η στιγμή του αντιγράφου</strong>
+                Ένα αντίγραφο περιέχει ό,τι είχε καταχωριστεί <strong>τη στιγμή που αντιγράφεται η βάση δεδομένων</strong>. Αν γίνει
+                ενώ εργάζονται χρήστες, όσα πρωτόκολλα και συνημμένα καταχωριστούν ή αλλάξουν μετά από εκείνη τη στιγμή δεν
+                περιλαμβάνονται (θα είναι στο επόμενο αντίγραφο). Για ένα αντίγραφο από το οποίο σκοπεύετε να κάνετε επαναφορά
+                (π.χ. πριν από μια ενημέρωση), προτιμήστε ώρα που δεν εργάζεται κανείς.
+            </x-notice>
+        </div>
+        <div class="col d-flex">
+            <x-notice type="warning" id="full-env" class="flex-fill">
+                <strong class="d-block">Χωρίς το αρχείο .env</strong>
+                Το αρχείο .env δεν περιλαμβάνεται στα αντίγραφα: έχει τους κωδικούς της βάσης δεδομένων και του e-mail και
+                το κλειδί της εφαρμογής (APP_KEY), χωρίς το οποίο δεν λειτουργεί η σύνδεση με κωδικό από εφαρμογή κινητού μετά από
+                επαναφορά σε νέο διακομιστή. Ζητήστε από τον υπεύθυνο του διακομιστή να κρατά ένα αντίγραφό του χωριστά, σε ασφαλές
+                μέρος (<code>./ops.sh backup</code> το περιέχει).
+            </x-notice>
+        </div>
+    </div>
     {{-- R6r: the scheduled full backups, and the report of the tiers: a ✓ per period with a good backup --}}
     <x-notice :type="$scheduledOn ? 'info' : 'secondary'" id="full-schedule">
         @if ($scheduledOn)
@@ -348,7 +361,7 @@
 
     {{-- R6p: the daily backups --}}
     <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mb-2">
-        <h2 class="h5 mb-0 me-auto"><i class="bi bi-calendar-check me-1" aria-hidden="true"></i>Ημερήσια αντίγραφα</h2>
+        <h2 class="h5 mb-0 me-auto"><i class="bi bi-calendar-check me-1" aria-hidden="true"></i>Έντυπα ημερήσια αντίγραφα</h2>
         <x-pill-actions class="flex-grow-0">
             <x-pill variant="primary" wire:click="runDaily" wire:loading.attr="disabled" wire:target="runDaily" id="daily-run">
                 <span wire:loading.remove wire:target="runDaily"><i class="bi bi-play-circle me-1" aria-hidden="true"></i>Αντίγραφο τώρα</span>
@@ -356,6 +369,13 @@
             </x-pill>
         </x-pill-actions>
     </div>
+    {{-- owner, 2026-12-04 (R6w): a CSV and files to read and print, not a restore point --}}
+    <x-notice type="warning" id="daily-reference-only">
+        <strong>Προσοχή! Μόνο για αναφορά και εκτύπωση. Δεν χρησιμοποιούνται για επαναφορά συστήματος.</strong>
+        Κάθε ημερήσιο αντίγραφο έχει τα πρωτόκολλα που καταχωρίστηκαν, άλλαξαν ή διαγράφηκαν εκείνη την ημέρα σε αρχείο CSV
+        (ανοίγει στο Excel) και τα συνημμένα τους, ώστε να διαβάζονται σε οποιονδήποτε υπολογιστή, και χωρίς την εφαρμογή.
+        Δεν έχει τη βάση δεδομένων. Για επαναφορά της εφαρμογής χρησιμοποιούνται τα <strong>πλήρη αντίγραφα</strong>.
+    </x-notice>
     <x-notice :type="$dailyOn ? 'info' : 'warning'" id="daily-state">
         @if ($dailyOn)
             Ενεργό: κάθε μέρα στις <strong>{{ \App\Services\Backups\DailyBackups::time() }}</strong> (επόμενο {{ $dailyNext->format('d/m/Y H:i') }}),

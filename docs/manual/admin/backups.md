@@ -4,8 +4,9 @@ The page *Αντίγραφα ασφαλείας* has two parts:
 
 - **Πλήρη αντίγραφα** (full backups): the whole database and every file, as they are at that moment. From a full
   backup the application can be set up again as it was. You make one with a button.
-- **Ημερήσια αντίγραφα** (daily backups): every day, at a time you choose, the application makes one archive with
-  that day's protocols and their attached files, to read and print. You switch this on in the settings.
+- **Έντυπα ημερήσια αντίγραφα** (daily backups): every day, at a time you choose, the application makes one archive
+  with that day's protocols and their attached files, **to read and print only**: they cannot restore the
+  application. You switch this on in the settings.
 
 Open it from the user menu: *Διαχείριση* → *Αντίγραφα ασφαλείας*.
 
@@ -18,7 +19,11 @@ Open it from the user menu: *Διαχείριση* → *Αντίγραφα ασ�
 - The **whole database**: the protocols, the users, the folders, the settings, the history.
 - **Every file**: the attachments, the files in the trash, the stamp and the logo.
 - **Not** the file `.env` (the passwords of the database and the e-mail, and the application's key). The page says so
-  in a yellow note. The system operator keeps a copy of it separately (`./ops.sh backup` holds it).
+  in a yellow note.
+
+Three notes under the title, side by side, say what a full backup contains (*Τι περιέχει*), that it holds what was
+registered up to the moment its database is copied (*Η στιγμή του αντιγράφου*), and that `.env` is not in it (*Χωρίς
+το αρχείο .env*). The system operator keeps a copy of it separately (`./ops.sh backup` holds it).
 
 Each file is kept **once**, however many full backups contain it. So the first full backup copies every file and takes
 a while; the next ones add only the database and the files that are new since. Every full backup is still complete:
@@ -144,7 +149,10 @@ to). Inside it:
 - `synimmena/<year>/<number>/`: the attached files of those protocols, all of them, not only the new ones (also of a
   protocol deleted that day: its files are taken from the trash).
 
-The database itself is in the [full backups](#full-backups), not in the daily ones.
+The database itself is in the [full backups](#full-backups), not in the daily ones. So a daily backup is **for
+reference and printing only**: it cannot put the application back. The page says so in a yellow note under the title
+*Έντυπα ημερήσια αντίγραφα*: «Προσοχή! Μόνο για αναφορά και εκτύπωση. Δεν χρησιμοποιούνται για επαναφορά
+συστήματος.» To restore the application, use a full backup ([Restore](#restore)).
 
 ### Switch it on
 
