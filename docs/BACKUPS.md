@@ -221,14 +221,16 @@ conditional `queued → running` update, and `perform()`s it in that process:
    emptied (stamped copies are named by attachment id, which may now be another file's).
 6. `artisan up`; status `ok`; e-mail (`sendRestore()`, always, also on success); the banner until «Το είδα».
 
-**On a failure after step 3:** the safety backup is applied the same way (with the same kept records), `up`, status
+**On a failure after step 3:** the safety backup is applied the same way (with the same kept records; nothing in the
+roll-back needs a table of the half-replaced database: the progress line is best-effort, the safety backup's version is
+not checked, the result is recorded if possible and always e-mailed; review of R6s), `up`, status
 `rolled_back` with the reason. If that fails too, the application **stays closed** (its data may be half-replaced),
 status `failed`, the message names the safety backup for `./ops.sh restore-full <name>`. A row still `running` when no
 lock is held was cut off (server off): `failed`, with the same advice.
 
 **The system operator.** `./ops.sh restore-full` lists the good full backups (`backups:restore --list`); with a name,
-after «yes», runs `backups:restore <name>` as `www-data` (`FullRestores::performNow()`: the same steps, in that
-process). If the application does not start at all, the by-hand restore of the sysops manual (the manifest read with a
+after «yes», runs `backups:restore <name>` as `www-data` (`FullRestores::performNow()`: the same steps and the same two
+locks, in that process; if a backup or check holds them, the request is cancelled, not left for the scheduler). If the application does not start at all, the by-hand restore of the sysops manual (the manifest read with a
 short script) remains.
 
 ### How it works: the daily backup (R6p)

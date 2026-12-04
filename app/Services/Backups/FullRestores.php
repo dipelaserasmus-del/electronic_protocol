@@ -104,21 +104,31 @@ final class FullRestores
 
             return null;
         }
-        $daily = Cache::lock('daily-backup', 3 * 3600);   // no daily backup reading the database meanwhile
+        return $this->locked(function () {
+            $next = FullRestore::where('status', FullRestore::QUEUED)->orderBy('id')->first();
+            // claimed only if still waiting (it may have been cancelled since it was read)
+            if ($next === null || FullRestore::whereKey($next->id)->where('status', FullRestore::QUEUED)
+                ->update(['status' => FullRestore::RUNNING, 'started_at' => CarbonImmutable::now()]) === 0) {
+                return null;
+            }
+
+            return $this->perform($next->fresh());
+        });
+    }
+
+    /**
+     * $work holding the daily backups' lock and the full backups' lock (review of R6s: the same for the scheduler's and
+     * the system operator's restore): no daily or full backup, or check, reads the database or the files meanwhile.
+     * Null (and $work not run) when either is taken.
+     */
+    private function locked(callable $work): mixed
+    {
+        $daily = Cache::lock('daily-backup', 3 * 3600);
         if (! $daily->get()) {
             return null;
         }
         try {
-            return $this->backups->exclusively(function () {
-                $next = FullRestore::where('status', FullRestore::QUEUED)->orderBy('id')->first();
-                // claimed only if still waiting (it may have been cancelled since it was read)
-                if ($next === null || FullRestore::whereKey($next->id)->where('status', FullRestore::QUEUED)
-                    ->update(['status' => FullRestore::RUNNING, 'started_at' => CarbonImmutable::now()]) === 0) {
-                    return null;
-                }
-
-                return $this->perform($next->fresh());
-            });
+            return $this->backups->exclusively($work);
         } finally {
             $daily->release();
         }
@@ -129,14 +139,16 @@ final class FullRestores
     {
         $restore = FullRestore::create(['full_backup_id' => $backup->id, 'backup_name' => $backup->name, 'status' => FullRestore::QUEUED,
             'requested_at' => CarbonImmutable::now(), 'user_id' => $userId]);
-        $done = $this->backups->exclusively(function () use ($restore) {
+        $done = $this->locked(function () use ($restore) {
             FullRestore::whereKey($restore->id)->update(['status' => FullRestore::RUNNING, 'started_at' => CarbonImmutable::now()]);
 
             return $this->perform($restore->fresh());
         });
         if ($done === null) {
-            $restore->update(['status' => FullRestore::QUEUED]);
-            throw new RuntimeException('Γίνεται ένα αντίγραφο ή ένας έλεγχος· δοκιμάστε όταν τελειώσει (ή αφήστε τον scheduler να κάνει την επαναφορά).');
+            // not left waiting: the scheduler would then do it by itself later, after the operator saw an error
+            FullRestore::whereKey($restore->id)->update(['status' => FullRestore::CANCELLED, 'finished_at' => CarbonImmutable::now(),
+                'error' => 'Δεν ξεκίνησε: γινόταν ένα αντίγραφο ή ένας έλεγχος.']);
+            throw new RuntimeException('Γίνεται ένα αντίγραφο ή ένας έλεγχος· δοκιμάστε ξανά όταν τελειώσει.');
         }
 
         return $done;
@@ -179,6 +191,8 @@ final class FullRestores
             }
             try {
                 $this->step($restore, 'Επαναφορά της προηγούμενης κατάστασης…');
+                // review of R6s: nothing here may need a table of the half-replaced database (the version check is
+                // skipped: the safety backup was made by this version minutes ago)
                 $this->apply($restore, $safety, $this->check($restore, $safety, verify: false), $kept ?? $this->keep());
                 Artisan::call('up');
 
@@ -212,13 +226,13 @@ final class FullRestores
         if ($manifest === null) {
             throw new RuntimeException('το manifest.json του αντιγράφου λείπει ή δεν διαβάζεται.');
         }
+        if (! $verify) {
+            return $manifest;   // the safety backup of a roll-back: this version's, and the database may be half-replaced
+        }
         $ours = AppVersion::lastMigration();
         $theirs = $manifest['last_migration'] ?? null;
         if (is_string($theirs) && is_string($ours) && strcmp($theirs, $ours) > 0) {
             throw new RuntimeException('το αντίγραφο φτιάχτηκε από νεότερη έκδοση της εφαρμογής ('.$theirs.'): ενημερώστε πρώτα την εφαρμογή.');
-        }
-        if (! $verify) {
-            return $manifest;
         }
         $this->step($restore, 'Έλεγχος του αντιγράφου…');
         $db = $folder.'/'.$manifest['database']['file'];
@@ -311,18 +325,33 @@ final class FullRestores
         File::cleanDirectory($base.'/'.'stamped');
     }
 
+    /** The progress shown on the page; never a reason to stop (during a roll-back the table may be gone) */
     private function step(FullRestore $restore, string $text): void
     {
-        FullRestore::whereKey($restore->id)->update(['progress' => $text]);
+        try {
+            FullRestore::whereKey($restore->id)->update(['progress' => $text]);
+        } catch (\Throwable) {
+        }
     }
 
     private function finish(FullRestore $restore, string $status, ?string $error): FullRestore
     {
-        // by query: the table was just replaced, the model in memory may be older than the row
-        FullRestore::whereKey($restore->id)->update(['status' => $status, 'finished_at' => CarbonImmutable::now(),
-            'progress' => null, 'error' => $error === null ? null : mb_substr($error, 0, 2000)]);
-        $restore = FullRestore::find($restore->id) ?? $restore;
-        $this->notifier->sendRestore($restore);
+        $values = ['status' => $status, 'finished_at' => CarbonImmutable::now(), 'progress' => null,
+            'error' => $error === null ? null : mb_substr($error, 0, 2000)];
+        try {
+            // by query: the table was just replaced, the model in memory may be older than the row
+            FullRestore::whereKey($restore->id)->update($values);
+            $restore = FullRestore::find($restore->id) ?? $restore->forceFill($values);
+        } catch (\Throwable $e) {
+            // review of R6s: the database is half-replaced (its table gone): the e-mail still tells what to do
+            Log::critical('Restore: the result could not be recorded', ['restore' => $restore->id, 'status' => $status, 'error' => $error]);
+            $restore->forceFill($values);
+        }
+        try {
+            $this->notifier->sendRestore($restore);
+        } catch (\Throwable $e) {
+            Log::critical('Restore: the e-mail could not be sent', ['error' => $e->getMessage()]);
+        }
 
         return $restore;
     }

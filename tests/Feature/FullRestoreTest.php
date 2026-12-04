@@ -176,6 +176,51 @@ class FullRestoreTest extends TestCase
         $this->assertFalse(app()->isDownForMaintenance(), 'open again');
     }
 
+    /** review of R6s: a load that dies after dropping every table is still rolled back from the safety backup */
+    public function test_a_load_that_dies_after_dropping_the_tables_is_rolled_back(): void
+    {
+        $b = $this->scenario();
+        $this->app->instance(DatabaseBackup::class, new class('/usr/bin/mysqldump') extends DatabaseBackup {
+            public int $loads = 0;
+
+            public function load(string $source): void
+            {
+                if (++$this->loads === 1) {   // an import interrupted: the tables dropped, nothing loaded
+                    DB::statement('SET FOREIGN_KEY_CHECKS=0');
+                    foreach (DB::select("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'") as $row) {
+                        DB::statement('DROP TABLE `'.array_values((array) $row)[0].'`');
+                    }
+                    DB::statement('SET FOREIGN_KEY_CHECKS=1');
+                    throw new \RuntimeException('the import was interrupted');
+                }
+                parent::load($source);
+            }
+        });
+        $r = app(FullRestores::class)->performNow($b);
+
+        $this->assertSame(FullRestore::ROLLED_BACK, $r->status, (string) $r->error);
+        $this->assertSame(FullRestore::ROLLED_BACK, FullRestore::find($r->id)->status, 'recorded');
+        $this->assertSame(['Πριν από το αντίγραφο', 'Μετά το αντίγραφο'], Protocol::orderBy('protocolnum')->pluck('thema')->all());
+        $this->assertFalse(app()->isDownForMaintenance());
+    }
+
+    /** review of R6s: the system operator's restore also waits for a daily backup that is running */
+    public function test_the_immediate_restore_waits_for_a_daily_backup(): void
+    {
+        $b = $this->backup();
+        $daily = \Illuminate\Support\Facades\Cache::lock('daily-backup', 60);
+        $daily->get();
+        try {
+            app(FullRestores::class)->performNow($b);
+            $this->fail('no exception');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('δοκιμάστε ξανά', $e->getMessage());
+        } finally {
+            $daily->release();
+        }
+        $this->assertSame(FullRestore::CANCELLED, FullRestore::sole()->status, 'not left for the scheduler to do later');
+    }
+
     public function test_the_page_confirms_cancels_and_tells(): void
     {
         $b = $this->backup();

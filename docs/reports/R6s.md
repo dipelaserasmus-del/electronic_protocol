@@ -73,6 +73,17 @@ Manual: admin [backups → Restore](../manual/admin/backups.md#restore); sysops
   than that is trusted (`FullBackupTest::…not_older_than_the_listing_is_read_again`).
 - The restore tests now leave the database clean and seeded for the tests after them.
 
+## Review findings (automated review) and fixes
+
+1. *The roll-back depended on the half-replaced database* (real): a load that died after dropping the tables made the
+   roll-back's own steps (the progress line, the version check, the final record) fail before the safety backup was
+   loaded. They no longer need any table: the progress line is best-effort, the safety backup's version is not
+   checked (it is this version's), the result is recorded if possible and always e-mailed
+   (`…load_that_dies_after_dropping_the_tables_is_rolled_back`).
+2. *The system operator's restore did not wait for a running daily backup* (real): both ways of restoring now hold the
+   daily and the full backups' locks; a restore that cannot start is cancelled, not left for the scheduler to do later
+   (`…immediate_restore_waits_for_a_daily_backup`).
+
 ## Owner actions
 
 - Try step 178 in [OWNER-TODO](../../OWNER-TODO.md) on the demo (not on your real copy).
