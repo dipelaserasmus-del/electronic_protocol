@@ -256,6 +256,11 @@
         "auth",
         "web"
     ],
+    "POST fullRestoreSeen/{id}": [
+        "admin:home",
+        "auth",
+        "web"
+    ],
     "POST livewire-*/update": [
         "Livewire\\Mechanisms\\HandleRequests\\RequireLivewireHeaders",
         "web"

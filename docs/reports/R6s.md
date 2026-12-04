@@ -62,6 +62,17 @@ Manual: admin [backups → Restore](../manual/admin/backups.md#restore); sysops
   scheduler: the confirmation box with a wrong password refused, then queued, the banner, the application closed and
   reopened, signed in again, *Ολοκληρώθηκε*, the safety backup listed.
 
+## Found while testing, fixed
+
+- *The roll-back first lost this restore's own record* (the restore's test): the backups' records were snapshotted
+  again after a failed load, from the old backup's tables. They are now taken once, before anything is loaded.
+- *A backup could keep a file's old content* (R6q's quick check, found by the roll-back test): a file is not read again
+  when its path, size and modification time match the previous backup; times are whole seconds, so a file rewritten
+  with the same size in the very second it was listed looked unchanged, and the safety backup would have held its old
+  content. Each manifest now records when its files were listed (`listed_at`, the real clock), and only a file older
+  than that is trusted (`FullBackupTest::…not_older_than_the_listing_is_read_again`).
+- The restore tests now leave the database clean and seeded for the tests after them.
+
 ## Owner actions
 
 - Try step 178 in [OWNER-TODO](../../OWNER-TODO.md) on the demo (not on your real copy).

@@ -46,6 +46,8 @@ class FullRestoreTest extends TestCase
     protected function tearDown(): void
     {
         $this->artisan('up');
+        // the tests after this one (RefreshDatabase) expect a clean, seeded database: these rows were committed
+        $this->artisan('migrate:fresh', ['--seed' => true]);
         parent::tearDown();
     }
 

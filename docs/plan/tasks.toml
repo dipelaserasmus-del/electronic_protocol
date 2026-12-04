@@ -364,7 +364,7 @@ tasks = [
   # stored on a secondary HDD 2TB … since we'll be using docker, there must be something else that needs to be done»;
   # «go with option A and document it as a task … instructions for the sysops user»
   { id = "P03", title = "The data on a larger second drive: Ubuntu's virtual disk moved there (instead of the old junction), free space per drive in ops.sh status, a script to compact the virtual disks; sysops page", phase = "Z", batch = 14, size = "S", deps = ["R6r"], status = "done", pr = 269 },
-  { id = "R6s", title = "Restore a full backup from the app: checked first, a safety backup, done by the scheduler with the app closed, put back on failure; a newer version's backup refused; ops.sh restores and checks the same format", phase = "R", batch = 14, size = "L", deps = ["R6q"], status = "todo" },
+  { id = "R6s", title = "Restore a full backup from the app: checked first, a safety backup, done by the scheduler with the app closed, put back on failure; a newer version's backup refused; ops.sh restores and checks the same format", phase = "R", batch = 14, size = "L", deps = ["R6q"], status = "done" },
   # owner, 2026-12-04: «I've started a manual full backup but it stayed in this status for an hour without any further
   # information … we also need a way to cancel an ongoing backup as well as an automatic refresh»
   { id = "R6t", title = "Cancel a full backup or its check (waiting: at once; running: at its next step, nothing half-written left); the scheduler's heartbeat and a red message when it does not run", phase = "R", batch = 14, size = "S", deps = ["R6q"], status = "done", pr = 271 },

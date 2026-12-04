@@ -110,7 +110,7 @@ recorded under its `trashed_from` path. An extra old path on a restore is harmle
 before it is copied (`FileVanished`: it no longer exists) is left out; one that is there but cannot be read fails the
 backup. The database's temporary files are in `storage/framework`, not in `storage/app`.
 
-**Each file once.** A file whose path, size and modification time are those of the last good backup in the same store,
+**Each file once.** A file whose path, size and modification time are those of the last good backup in the same store, and whose modification time is older than that backup's listing (`listed_at` in the manifest, the real clock; review of R6s: mtimes are whole seconds),
 and whose stored copy is there, is not read again (its hash is taken from that manifest); any other is copied into the
 store while it is hashed (`FileStore::put()`: a temporary name, renamed to its hash when complete; when that content
 is already stored, the fresh copy still replaces it, so a stored copy damaged without a change of size is repaired). `new_files` / `new_bytes` count what this backup added; `store_bytes` is the whole
@@ -355,6 +355,9 @@ Daily backup (`DailyBackupTest`):
 - Full backup: nothing but `FileStore::collect()` removes a store file, and only under the lock with every manifest of
   the store read; a new kind of file under `storage/app` that must not be backed up goes into `FullBackups::EXCLUDED`
   (and ops.sh's `--exclude` if it is large). A change to the manifest raises `FORMAT` (R6s and AR01 read it).
+- Restore: `DatabaseBackup::load()` drops every table of the application's connection before loading; a check that
+  loads a backup elsewhere (R6v's test restore) must use a scratch database and connection. A new table that belongs
+  to the backups themselves goes into `FullRestores::KEPT_TABLES`, a new backup setting must match `KEPT_SETTINGS`.
 - The window logic is what guarantees nothing is lost: a change to `due()` or `run()` must keep `window_from` = the
   last good `window_to`.
 - Timestamps are compared in the app's time zone (`APP_TIMEZONE`, the DB stores local times).

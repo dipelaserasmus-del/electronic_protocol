@@ -339,12 +339,15 @@ final class FullBackups
             $store = new FileStore($root);
             $years = $this->yearsOfFiles();
             $stats = ['new_files' => 0, 'new_bytes' => 0];
-            $before = $this->capture(self::listFiles(), $store, $this->previousFiles($root), $stats, $backup);
+            // the real clock (not Carbon's): a file is trusted unchanged only if its mtime is older than a listing
+            [$previous, $previousListedAt] = $this->previousFiles($root);
+            $listedAt = time();
+            $before = $this->capture(self::listFiles(), $store, $previous, $previousListedAt, $stats, $backup);
             $this->stopIfCancelled($backup);
             $backup->update(['progress' => 'Η βάση δεδομένων…']);
             $this->database->dump($partial.'/'.self::DATABASE);
             $this->stopIfCancelled($backup);
-            $files = array_replace($before, $this->capture(self::listFiles(), $store, $before, $stats, $backup));
+            $files = array_replace($before, $this->capture(self::listFiles(), $store, $before, $listedAt, $stats, $backup));
             // a file moved to the trash while this backup ran, and not copied at its old path (moved during the dump):
             // also under the path it came from
             $years += $this->yearsOfFiles();
@@ -378,6 +381,7 @@ final class FullBackups
                 'name' => $name,
                 'kind' => $backup->kind,
                 'created_at' => CarbonImmutable::now()->toIso8601String(),
+                'listed_at' => $listedAt,
                 'app_commit' => AppVersion::commit(),
                 'last_migration' => AppVersion::lastMigration(),
                 'env_included' => false,
@@ -563,14 +567,16 @@ final class FullBackups
      * @param  array<string, array{sha256: string, size: int, mtime: int}>  $known
      * @return array<string, array{path: string, sha256: string, size: int, mtime: int}>
      */
-    private function capture(array $files, FileStore $store, array $known, array &$stats, FullBackup $backup): array
+    private function capture(array $files, FileStore $store, array $known, int $knownListedAt, array &$stats, FullBackup $backup): array
     {
         $base = self::storageRoot();
         $done = [];
         $tick = microtime(true);
         foreach ($files as $rel => [$size, $mtime]) {
             $k = $known[$rel] ?? null;
-            if ($k && $k['size'] === $size && $k['mtime'] === $mtime && $store->has($k['sha256'], $size)) {
+            // review of R6s: mtimes are whole seconds; a file rewritten (same size) in the second it was listed has the
+            // same mtime as then, so only a file older than that listing is trusted without being read again
+            if ($k && $k['size'] === $size && $k['mtime'] === $mtime && $mtime < $knownListedAt && $store->has($k['sha256'], $size)) {
                 $hash = $k['sha256'];
             } else {
                 try {
@@ -596,6 +602,7 @@ final class FullBackups
     }
 
     /** The files of the last good backup in this store: a file unchanged since (same size and time) is not read again */
+    /** @return array{0: array<string, array{sha256: string, size: int, mtime: int}>, 1: int} the files, and when they were listed */
     private function previousFiles(string $root): array
     {
         $last = FullBackup::where('status', FullBackup::OK)->where('directory', $root)->orderByDesc('id')->first();
@@ -604,8 +611,10 @@ final class FullBackups
         foreach ($manifest['files'] ?? [] as $f) {
             $files[$f['path']] = ['sha256' => $f['sha256'], 'size' => (int) $f['size'], 'mtime' => (int) ($f['mtime'] ?? -1)];
         }
+        // manifests before listed_at: their creation time less an hour (a backup may take that long; at worst read once more)
+        $listedAt = (int) ($manifest['listed_at'] ?? (isset($manifest['created_at']) ? strtotime($manifest['created_at']) - 3600 : 0));
 
-        return $files;
+        return [$files, $listedAt];
     }
 
     /** @return array<string, int> a protocol's file => the protocol's year */
