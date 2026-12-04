@@ -367,6 +367,11 @@ tasks = [
   # created, even if it wasn't assigned to me»
   { id = "S07", title = "Being assigned for διεκπεραίωση only adds the outgoing part and the done date: the writer who registered the protocol (or every writer with allowWriterUpdateProtocol 2) keeps the rest", phase = "Z", batch = 14, size = "S", deps = ["S02", "R1a"], status = "done", pr = 270 },
 
+  # owner, 2026-12-04: «fill the Παραλήπτης field with the full name of the user who opened the protocol or the email» and
+  # «clicking Αποστολή at Απόδειξη παραλαβής με email should take into account all current form fields … ask the user
+  # whether they want to Save (if there are any changes to the form) and then send the email receipt»
+  { id = "R7b", title = "Παραλήπτης starts as the user's full name on a new protocol and a copy; «Αποστολή» of the receipt with unsaved changes asks, saves and sends what the form shows", phase = "R", batch = 14, size = "S", deps = ["R7a", "R1x"], status = "done" },
+
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
   # counts; recorded for later, not this cycle. Recommendation in BACKLOG.md, Phase 6, «Later».

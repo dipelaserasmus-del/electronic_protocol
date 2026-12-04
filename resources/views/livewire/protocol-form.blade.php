@@ -617,7 +617,9 @@
                         <div class="input-group">
                             <input id="f-receipt" type="email" class="form-control @if ($e('receipt_email')) is-invalid @endif"
                                    wire:model="receiptEmail" autocomplete="off">
-                            <button type="button" class="btn btn-outline-primary" wire:click="sendReceipt" wire:loading.attr="disabled" wire:target="sendReceipt">Αποστολή</button>
+                            {{-- R7b: with changes not saved, asks to save first (unsaved.js sendReceipt()) --}}
+                            <button type="button" class="btn btn-outline-primary" x-on:click="sendReceipt()" id="receipt-send"
+                                    wire:loading.attr="disabled" wire:target="sendReceipt,saveAndSendReceipt">Αποστολή</button>
                             @if ($e('receipt_email'))<div class="invalid-feedback">{{ $e('receipt_email') }}</div>@endif
                         </div>
                         <div class="form-text">Στέλνεται η απόδειξη του πρωτοκόλλου και σημειώνεται στις Παρατηρήσεις.</div>
@@ -669,7 +671,10 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Κλείσιμο"></button>
                     </div>
                     <div class="modal-body">
-                        <p class="mb-2">Να αποθηκευτούν πριν φύγετε από τη σελίδα; Άλλαξαν από την τελευταία αποθήκευση:</p>
+                        <p class="mb-2" x-show="mode !== 'receipt'">Να αποθηκευτούν πριν φύγετε από τη σελίδα; Άλλαξαν από την τελευταία αποθήκευση:</p>
+                        {{-- R7b: the receipt is made from the saved protocol --}}
+                        <p class="mb-2" x-show="mode === 'receipt'" x-cloak id="unsaved-receipt-text">Η απόδειξη φτιάχνεται από το αποθηκευμένο πρωτόκολλο.
+                            Να αποθηκευτούν πρώτα οι αλλαγές, ώστε να σταλεί με ό,τι δείχνει η φόρμα; Άλλαξαν από την τελευταία αποθήκευση:</p>
                         <table class="table table-sm align-top mb-0 unsaved-changes">
                             <thead><tr><th scope="col">Πεδίο</th><th scope="col">Πριν</th><th scope="col">Τώρα</th></tr></thead>
                             <tbody>
@@ -683,9 +688,9 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal" id="unsaved-stay">Ακύρωση</button>
-                        <button type="button" class="btn btn-outline-danger rounded-pill" x-on:click="discardAndGo()" id="unsaved-discard">Χωρίς αποθήκευση</button>
+                        <button type="button" class="btn btn-outline-danger rounded-pill" x-on:click="discardAndGo()" id="unsaved-discard" x-show="mode !== 'receipt'">Χωρίς αποθήκευση</button>
                         <button type="button" class="btn btn-primary rounded-pill" x-on:click="saveAndGo()" id="unsaved-save"
-                                x-bind:disabled="progress !== null"><i class="bi bi-floppy me-2" aria-hidden="true"></i>Αποθήκευση</button>
+                                x-bind:disabled="progress !== null"><i class="bi bi-floppy me-2" aria-hidden="true"></i><span x-text="mode === 'receipt' ? 'Αποθήκευση και αποστολή' : 'Αποθήκευση'">Αποθήκευση</span></button>
                     </div>
                 </div>
             </div>

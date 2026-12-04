@@ -149,6 +149,11 @@ class ProtocolForm extends Component
             $this->form['protocoldate'] = Carbon::today()->format(DateInput::FORMAT);
         }
         $this->form['diekp_date'] = '';
+        // R7b (owner, 2026-12-04): Παραλήπτης is the user who registers it, as the inbox and a dropped .eml already
+        // fill it in (EmailRegistration::defaults()); a copy too (it is a new protocol received now); the user may change it
+        if ($access->in) {
+            $this->form['in_paraliptis'] = (string) Auth::user()->name;
+        }
         if (! $access->canAssign) {
             $this->handle = $this->inform = [];
             $this->form['diekp_eos'] = '';
@@ -228,10 +233,49 @@ class ProtocolForm extends Component
      */
     public function save(?string $then = null, bool $withoutFolder = false)
     {
-        $writer = app(ProtocolWriter::class);   // not injected: Livewire would fill it with the browser's argument
         if ($withoutFolder && $then === null) {
             $then = $this->thenAfterFolder;   // the answer to the folder question goes where the first save was going
         }
+        $result = $this->persist($then, $withoutFolder);
+
+        return $result ? $this->done($result, $this->protocolId ? 'Οι αλλαγές αποθηκεύτηκαν.' : "Καταχωρίστηκε με αριθμό {$result->protocol->protocolnum}/{$result->protocol->etos}.", $then) : null;
+    }
+
+    /**
+     * R7b (owner, 2026-12-04): «Αποστολή» of the receipt with changes not saved: the receipt is made from the saved
+     * protocol, so the form is saved first (the browser asked the user, resources/modern/unsaved.js) and the receipt
+     * then sent with what the form showed. A wrong address refuses before anything is saved; a save refused (errors)
+     * sends nothing. The page reloads with both outcomes in its notice.
+     */
+    public function saveAndSendReceipt()
+    {
+        if (! $this->protocolId) {
+            return null;
+        }
+        $to = trim($this->receiptEmail);
+        if ($to === '' || ! filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            $this->addError('receipt_email', 'Μη έγκυρη διεύθυνση email.');
+            return null;
+        }
+        $result = $this->persist();
+        if (! $result) {
+            return null;
+        }
+        try {
+            $sent = app(ProtocolWriter::class)->emailReceipt(Auth::user(), $result->protocol->fresh(), $to);
+            array_push($result->messages, ...array_map(fn ($note) => "Στάλθηκε η απόδειξη: $note", $sent->messages));
+            array_push($result->warnings, ...$sent->warnings);
+        } catch (AuthorizationException|\Illuminate\Validation\ValidationException $e) {
+            $result->warnings[] = 'Η απόδειξη δεν στάλθηκε: ' . ($e instanceof AuthorizationException ? $e->getMessage() : $e->validator->errors()->first());
+        }
+
+        return $this->done($result, 'Οι αλλαγές αποθηκεύτηκαν.');
+    }
+
+    /** The save itself (ProtocolWriter), or null when refused: errors, the folder question or not allowed. */
+    private function persist(?string $then = null, bool $withoutFolder = false): ?SaveResult
+    {
+        $writer = app(ProtocolWriter::class);   // not injected: Livewire would fill it with the browser's argument
         $input = $this->form + [
             'diekperaiosi' => array_merge(array_map(fn ($id) => "d$id", $this->handle), array_map(fn ($id) => "e$id", $this->inform)),
             'replace_placeholder' => $this->replacePlaceholder,
@@ -275,7 +319,7 @@ class ProtocolForm extends Component
             $this->dispatch('form-refused');
             return null;
         }
-        return $this->done($result, $this->protocolId ? 'Οι αλλαγές αποθηκεύτηκαν.' : "Καταχωρίστηκε με αριθμό {$result->protocol->protocolnum}/{$result->protocol->etos}.", $then);
+        return $result;
     }
 
     public function sendReceipt(ProtocolWriter $writer): void

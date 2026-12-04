@@ -1,6 +1,6 @@
 # Πρωτόκολλα: the form, saving, numbering, access
 
-Last update: 2026-12-04 13:36 (S07: being assigned for διεκπεραίωση only adds, the creator keeps the whole form; R1z: the edit time limit in minutes, hours or days; R7a: the receipt e-mail laid out as the printable receipt, the stamp inside it, the receiver; Z17b, Z17e, stamped by the Z18 audit: the form's files (readers cannot upload, another protocol's file never replaced, uploads in batches): see FILES.md; R1x: the receipt note shows in Παρατηρήσεις at once and survives a save; Z17c: a chosen number at most 999,999; receipts 30 an hour per user; delete follows the button; R1w: a folder only for a new or changed done date, by who can choose it; the button without a folder; R1v: allowEmptyProtocol removed; R1u: the folder question only with attachments; a new protocol needs a subject; R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
+Last update: 2026-12-04 14:40 (R7b: the receiver starts as the user's name on a new protocol and a copy; «Αποστολή» of the receipt saves unsaved changes first, after asking; S07: being assigned for διεκπεραίωση only adds, the creator keeps the whole form; R1z: the edit time limit in minutes, hours or days; R7a: the receipt e-mail laid out as the printable receipt, the stamp inside it, the receiver; Z17b, Z17e, stamped by the Z18 audit: the form's files (readers cannot upload, another protocol's file never replaced, uploads in batches): see FILES.md; R1x: the receipt note shows in Παρατηρήσεις at once and survives a save; Z17c: a chosen number at most 999,999; receipts 30 an hour per user; delete follows the button; R1w: a folder only for a new or changed done date, by who can choose it; the button without a folder; R1v: allowEmptyProtocol removed; R1u: the folder question only with attachments; a new protocol needs a subject; R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
 
 A **protocol** (`protocols` row, `App\Models\Protocol`) is one entry of the registry: a number in a numbering year
 (`protocolnum`/`etos`, unique together), the protocol date, a folder (`fakelos`), a subject (`thema`), the incoming and
@@ -22,6 +22,14 @@ automatic assignments and receipts. The list (`/home/list`), search, trash, chec
 - **Warnings that do not block**: a subject or incoming number + date already registered, a protocol date out of order
   with the numbers around it or after today.
 - **Ανάθεση**, *Διεκπεραιώθηκε*, receipt by e-mail, attachments (drop anywhere on the window).
+- R7b (owner, 2026-12-04): a new protocol (and a copy) starts with `in_paraliptis` = the user's `name` when the user
+  has `ProtocolAccess::$in` (`ProtocolForm::mount()`), as the inbox and a dropped `.eml` already did
+  (`EmailRegistration::defaults()`); a saved protocol keeps its own. «Αποστολή» of the receipt goes through
+  `unsaved.js` `sendReceipt()`: no unsaved changes (or a page that does not save) → `sendReceipt()` as before; changes →
+  `#unsaved-dialog` in `mode = 'receipt'` (no «Χωρίς αποθήκευση», button «Αποθήκευση και αποστολή») →
+  `ProtocolForm::saveAndSendReceipt()`: address checked first (nothing saved when wrong), `persist()` (the save,
+  shared with `save()`), then `ProtocolWriter::emailReceipt()` on the fresh protocol; both outcomes in the reload's
+  notice; a refused save sends nothing (`ReceiverAndReceiptSendTest`, e2e `receipt-email.spec.js` R7b).
 - **The folder on save** (R1t, R1u, owner 2026-12-02): a new protocol **with attachments** (files or an ΑΔΑ) saved
   without a folder is not saved at once: a warning under *Φάκελος*, next to the suggestion, and *Καταχώριση χωρίς
   φάκελο* to keep it on hold without one. Without attachments it is saved as it is, whatever its subject. A protocol
