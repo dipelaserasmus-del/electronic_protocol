@@ -367,6 +367,12 @@ tasks = [
   # owner, 2026-12-04: «does dev.sh have --help section and examples?» → «yes, add examples and the missing commands.
   # especially for ops.sh create a relevant guide (md file) for the sysops user explaining the features of ops.sh»
   { id = "P04", title = "ops.sh and dev.sh: --help with every command and examples, a mistyped command an error; the sysops guide to ops.sh (every command step by step, settings, everyday situations, messages)", phase = "Z", batch = 14, size = "S", deps = ["P02", "R6s"], status = "done" },
+  # owner, 2026-12-04: «keep them as they are but add this information on the page … rename to Έντυπα Ημερήσια Αντίγραφα …
+  # "Προσοχή! Μόνο για αναφορά και εκτύπωση. Δεν χρησιμοποιούνται για επαναφορά συστήματος" … the three informational
+  # banners … layout them side by side in blocks»
+  { id = "R6w", title = "The backups page: «Έντυπα ημερήσια αντίγραφα» with a note that they are for reference and printing only, not a restore point; the full backups' three notes side by side", phase = "R", batch = 14, size = "S", deps = ["R6p", "R6q"], status = "done", pr = 277 },
+  # owner, 2026-12-04: «the full backups on the demo version does not seem to start. can you check it?»
+  { id = "R6x", title = "The scheduler container releases the overlap locks of jobs a restart killed (schedule:clear-cache before schedule:work): a full backup no longer stays «Σε αναμονή» for up to 12 hours", phase = "R", batch = 14, size = "S", deps = ["R6q"], status = "done", pr = 276 },
   { id = "R6s", title = "Restore a full backup from the app: checked first, a safety backup, done by the scheduler with the app closed, put back on failure; a newer version's backup refused; ops.sh restores and checks the same format", phase = "R", batch = 14, size = "L", deps = ["R6q"], status = "done", pr = 274 },
   # owner, 2026-12-04: «I've started a manual full backup but it stayed in this status for an hour without any further
   # information … we also need a way to cancel an ongoing backup as well as an automatic refresh»

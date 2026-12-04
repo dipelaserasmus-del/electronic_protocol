@@ -1,6 +1,6 @@
 # Αντίγραφα ασφαλείας (backups)
 
-Last update: 2026-12-04 15:47 (R6s: restore a full backup from the page, through the scheduler, a safety backup first, put back on a failure; ops.sh restore-full; R6t: cancel a full backup or a check; the scheduler's heartbeat and the warning when it does not run; R6r: scheduled full backups at 21:00, tiers 7 / 4 / 12 / yearly for ever, the year archive, the report and the space on the page; R6q: the full backup with the shared file store; the database-only copies and the daily backup's database option removed)
+Last update: 2026-12-04 20:33 (R6w: the daily backups' section «Έντυπα ημερήσια αντίγραφα» with a «reference and printing only» note; the full backups' three notes side by side; R6x: the scheduler container releases the locks of jobs a restart killed; R6s: restore a full backup from the page, through the scheduler, a safety backup first, put back on a failure; ops.sh restore-full; R6t: cancel a full backup or a check; the scheduler's heartbeat and the warning when it does not run; R6r: scheduled full backups at 21:00, tiers 7 / 4 / 12 / yearly for ever, the year archive, the report and the space on the page; R6q: the full backup with the shared file store; the database-only copies and the daily backup's database option removed)
 
 Two kinds of backup, on one page (*Διαχείριση → Αντίγραφα ασφαλείας*, `/backups`, administrators):
 
@@ -15,7 +15,8 @@ Two kinds of backup, on one page (*Διαχείριση → Αντίγραφα �
   safety backup, the database and the files as at the backup, put back on a failure; `./ops.sh restore-full` the same.
 - **The daily backup** (R6p, owner 2026-12-03; off by default): every day at a chosen time a `.zip` with the protocols
   registered, changed or deleted since the previous one (a CSV of every field) and their attached files, to read and
-  print; written to the administrator's folder (off the server) or the app's own; the administrators told by e-mail
+  print, **not a restore point** (the page's section *Έντυπα ημερήσια αντίγραφα* says so in a yellow note,
+  `#daily-reference-only`, R6w); written to the administrator's folder (off the server) or the app's own; the administrators told by e-mail
   every time and in the app on errors; missed days made when the server is on again.
 
 The database-only copies of B10/R6c (*Νέο αντίγραφο*, `arxeio/backups/<db>_back_<time>.sql.gz`) are gone (R6q): the
@@ -56,7 +57,7 @@ Everything (database, files, `.env`) from the command line is `./ops.sh backup` 
 | The e-mail to the administrators | `app/Services/Backups/BackupNotifier.php` (`send()` daily, `sendFull()` full), `resources/views/emails/daily-backup.blade.php`, `full-backup.blade.php`; each administrator's choice: `UserPreferences` `backupMail`, ⚙ (`components/page-preferences.blade.php`); the system operator: `BACKUP_NOTIFY_EMAILS` (`config/backups.php`) |
 | One row per run | `app/Models/DailyBackup.php`, table `daily_backups` (migration `2026_12_03_000002`) |
 | Command | `backups:daily [--now]` (`app/Console/Commands/DailyBackupCommand.php`); scheduled every minute in `routes/console.php` |
-| The scheduler | service `scheduler` in `docker-compose.yml` (same image, `user: www-data`, `php artisan schedule:work`); `ep-dev-scheduler` / `ep-real-scheduler` in the dev / real overrides |
+| The scheduler | service `scheduler` in `docker-compose.yml` (same image, `user: www-data`, `php artisan schedule:clear-cache` then `schedule:work`: R6x, the overlap locks of jobs a restart killed are released first, or `backups:full` is skipped silently for up to 12 hours); `ep-dev-scheduler` / `ep-real-scheduler` in the dev / real overrides |
 | The page `/backups` (`requestFull`, `verifyFull`, `deleteFull`, `runDaily`, `deleteDaily`), downloads `/downloadFullBackup/{id}` (the database only) and `/downloadDailyBackup/{id}`, «Το είδα» `POST /fullBackupSeen/{id}`, `/dailyBackupSeen/{id}` | `app/Livewire/BackupPage.php`, `resources/views/livewire/backup-page.blade.php`, `ConfigController` |
 | The banner on every page (administrators) | `resources/views/partials/daily-backup-alert.blade.php` in `layouts/modern.blade.php` (`DailyBackups::alert() ?? FullBackups::alert()`) |
 | Settings (section `backups`) | `SettingsCatalog` (`dailyBackup`, `dailyBackupTime`, `dailyBackupDir`, `dailyBackupKeepDays`, `dailyBackupNotify`; the folder and the e-mail setting serve the full backups too); `SettingsPage::save()` checks the folder and writes `dailyBackupSince`. `dailyBackupDatabase` removed (R6q migration) |

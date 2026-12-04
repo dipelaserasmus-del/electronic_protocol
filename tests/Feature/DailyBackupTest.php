@@ -549,9 +549,40 @@ class DailyBackupTest extends FeatureTestCase
         $this->assertFalse($event->evenInMaintenanceMode, 'ops.sh restore / export-old put the app down: no backup in the middle');
     }
 
+    /**
+     * R6x (owner, 2026-12-04: a full backup on the demo did not start): a job killed by a restart of the scheduler
+     * container left its «without overlapping» lock, and the scheduler skipped the job silently for up to 12 hours. The
+     * container now releases those locks when it starts, before it schedules anything.
+     */
+    public function test_the_scheduler_container_releases_the_locks_of_jobs_killed_by_a_restart(): void
+    {
+        $compose = (string) file_get_contents(base_path('docker-compose.yml'));
+        $this->assertSame(1, preg_match('/\n  scheduler:\n(.*?)(?=\n  \S|\n\S|\z)/s', $compose, $service), 'the scheduler service');
+        $this->assertMatchesRegularExpression('/^    command: \["sh", "-c", "php artisan schedule:clear-cache [^;"]*; exec php artisan schedule:work"\]$/m',
+            $service[1], 'released before anything is scheduled');
+
+        // what it does: the lock of a backups:full that never finished is gone, so the job runs again
+        $event = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())
+            ->first(fn ($e) => str_contains((string) $e->command, 'backups:full'));
+        $this->assertTrue($event->mutex->create($event), 'a run takes the lock');
+        $this->assertTrue($event->mutex->exists($event));
+        $this->artisan('schedule:clear-cache')->assertSuccessful();
+        $this->assertFalse($event->mutex->exists($event), 'released at the start');
+    }
+
     public function test_the_menu_says_antigrafa_asfaleias(): void
     {
         $this->actingAs($this->admin())->get('/backups')->assertOk()
-            ->assertSee('Αντίγραφα ασφαλείας')->assertSee('Ημερήσια αντίγραφα')->assertDontSee('>Backup<', false);
+            ->assertSee('Αντίγραφα ασφαλείας')->assertSee('Έντυπα ημερήσια αντίγραφα')->assertDontSee('>Backup<', false);
+    }
+
+    /** R6w (owner, 2026-12-04): the daily backups are for reading and printing; the page says they restore nothing */
+    public function test_the_page_says_the_daily_backups_are_for_reference_only(): void
+    {
+        $this->actingAs($this->admin())->get('/backups')->assertOk()
+            ->assertSeeInOrder(['Έντυπα ημερήσια αντίγραφα', 'id="daily-reference-only"',
+                'Προσοχή! Μόνο για αναφορά και εκτύπωση. Δεν χρησιμοποιούνται για επαναφορά συστήματος.'], false)
+            // the three notes of the full backups side by side
+            ->assertSeeInOrder(['id="full-notes"', 'id="full-about"', 'id="full-working-hours"', 'id="full-env"'], false);
     }
 }
