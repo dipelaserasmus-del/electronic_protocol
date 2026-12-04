@@ -552,6 +552,16 @@ class DailyBackupTest extends FeatureTestCase
     public function test_the_menu_says_antigrafa_asfaleias(): void
     {
         $this->actingAs($this->admin())->get('/backups')->assertOk()
-            ->assertSee('Αντίγραφα ασφαλείας')->assertSee('Ημερήσια αντίγραφα')->assertDontSee('>Backup<', false);
+            ->assertSee('Αντίγραφα ασφαλείας')->assertSee('Έντυπα ημερήσια αντίγραφα')->assertDontSee('>Backup<', false);
+    }
+
+    /** R6w (owner, 2026-12-04): the daily backups are for reading and printing; the page says they restore nothing */
+    public function test_the_page_says_the_daily_backups_are_for_reference_only(): void
+    {
+        $this->actingAs($this->admin())->get('/backups')->assertOk()
+            ->assertSeeInOrder(['Έντυπα ημερήσια αντίγραφα', 'id="daily-reference-only"',
+                'Προσοχή! Μόνο για αναφορά και εκτύπωση. Δεν χρησιμοποιούνται για επαναφορά συστήματος.'], false)
+            // the three notes of the full backups side by side
+            ->assertSeeInOrder(['id="full-notes"', 'id="full-about"', 'id="full-working-hours"', 'id="full-env"'], false);
     }
 }
