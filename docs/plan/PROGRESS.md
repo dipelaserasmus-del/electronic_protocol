@@ -1057,7 +1057,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **S06** | Two-step sign-in: TOTP code from a phone app, off by default; required per user by the administrator; reset; 5-day remembered computer | S05 | 0.5 | 0.1 | 12.3 | 12.9 | 13.9 | 14.4 | 1.5 | #254 |
 | ✅ | **R7a** | Receipt e-mail laid out as the printable receipt: the stamp (number, date) as an inline picture, the receiver, one view for both receipts | R7, R4e | 0.3 | 0.1 | 4.7 | 5.0 | 14.1 | 14.4 | 9.4 | #248 |
 | ✅ | **A13** | One period for every check (gaps, the list's Έλεγχοι line, the checks page's default): the gaps setting with a unit, ημέρες / εβδομάδες / μήνες (gapCheckUnit) | A11 | 0.3 | 0.1 | 6.7 | 7.0 | 14.1 | 14.4 | 7.4 | #251 |
-| ✅ | **R1y** | An e-mail saved by Thunderbird (X-Mozilla-Status lines, HTML early) accepted as an e-mail, not refused as a web page | R1r | 0.3 | 0.1 | 5.0 | 5.4 | 14.1 | 14.4 | 9.0 |  |
+| ✅ | **R1y** | An e-mail saved by Thunderbird (X-Mozilla-Status lines, HTML early) accepted as an e-mail, not refused as a web page | R1r | 0.3 | 0.1 | 5.0 | 5.4 | 14.1 | 14.4 | 9.0 | #261 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 14.1 | 14.4 | 14.1 | #169 |
 | ⏸️ | **R4r** | Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong) | R4c | 0.5 | 0.1 | 2.8 | 3.4 | 13.9 | 14.4 | 11.0 |  |
 
