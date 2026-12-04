@@ -119,7 +119,7 @@ migrations and the seeder, whose plain insert then failed. The same could stop a
 
 ## Owner actions
 
-- Try step 171 in [OWNER-TODO](../../OWNER-TODO.md).
+- Try step 172 in [OWNER-TODO](../../OWNER-TODO.md).
 - Keep a copy of `.env` somewhere safe, apart from the backups (`./ops.sh backup` holds it).
 - Old database copies (`storage/app/arxeio/backups/*_back_*.sql.gz`) are no longer listed; delete them by hand when
   you no longer need them.

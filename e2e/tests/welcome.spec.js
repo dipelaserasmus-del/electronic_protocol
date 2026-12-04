@@ -110,3 +110,20 @@ test('W02 a visitor opens Πληροφορίες from the first page and comes b
   await Promise.all([page.waitForURL((url) => url.pathname === '/'), page.click('#about-back')]);
   await expect(page.locator('#login-form')).toBeVisible();
 });
+
+// LIC01 (owner, 2026-12-04): «Πληροφορίες» states the licence in short, links the full text, keeps the original
+// developers in «Ιστορικό» and has no donation button or e-mail addresses
+test('LIC01 Πληροφορίες: the licence, the disclaimer and the history', async ({ page }) => {
+  await page.goto('/about');
+  const licence = page.locator('#about-licence');
+  await expect(licence).toContainText('Άδεια χρήσης');
+  await expect(licence).toContainText('sch.gr');
+  await expect(licence).toContainText('Αποποίηση ευθυνών');
+  await expect(licence.getByRole('link', { name: 'Άδεια Μη Εμπορικής Χρήσης' })).toHaveAttribute('href', /\/blob\/master\/LICENSE$/);
+  await expect(page.locator('#about-history')).toContainText('Γεώργιος Θεοδώρου');
+  await expect(page.locator('#about-history')).toContainText('Παναγιώτης Ζώτος');
+  await expect(page.locator('main')).not.toContainText('GNU');
+  await expect(page.locator('main form[action*="paypal"]')).toHaveCount(0);
+  await expect(page.locator('main a[href^="mailto:"]')).toHaveCount(0);
+  await evidence(page, 'lic01-about', { fullPage: true });
+});

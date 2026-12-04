@@ -40,7 +40,8 @@ This page says what the application protects by itself, and what the operator of
 
 The pages load nothing from the internet: no fonts, styles or scripts from other sites. The HTML of incoming e-mails
 is shown without its pictures and styles from the internet, so a sender cannot learn when or where an e-mail was
-opened. The only outside link is the original author's donation button on the page *Σχετικά*.
+opened. No page sends anything to another site (the original author's donation button was removed from
+*Πληροφορίες* in LIC01).
 
 ### Files
 

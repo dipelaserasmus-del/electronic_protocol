@@ -138,6 +138,8 @@ class SecurityHeadersTest extends FeatureTestCase
     {
         $this->assertStringNotContainsString('maxcdn', file_get_contents(resource_path('views/viewEmail.blade.php')));
         $this->assertStringNotContainsString('fonts.googleapis', file_get_contents(resource_path('views/errors/503.blade.php')));
-        $this->assertStringContainsString('https://www.paypal.com', SecurityHeaders::policy(), '«Σχετικά» keeps the donation form');
+        // LIC01 (owner, 2026-12-04): the donation button is gone from «Πληροφορίες», so no other site is allowed at all
+        $this->assertStringNotContainsString('paypal', SecurityHeaders::policy());
+        $this->assertStringNotContainsString('paypal', file_get_contents(resource_path('views/about.blade.php')));
     }
 }

@@ -9,7 +9,7 @@ This page explains how to sign in to the application, how to get a new password,
 1. Open the address of the application in your browser. The office administrator gives you this address.
 2. The first page opens at once with the sign-in form *Είσοδος*, under the banner of your office. There is
    nothing else to press first. At the bottom of the page, *Πληροφορίες* opens information about the application
-   (also without signing in); *Εγχειρίδιο χρήσης* is marked «σύντομα» (coming soon).
+   and its licence (also without signing in); *Εγχειρίδιο χρήσης* is marked «σύντομα» (coming soon).
 3. In *Όνομα χρήστη*, type your user name.
 4. In *Κωδικός*, type your password.
 5. Optional: tick *Να με θυμάσαι* (see below).

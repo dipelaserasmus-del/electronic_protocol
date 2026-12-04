@@ -1,6 +1,6 @@
 # Η πρώτη σελίδα και το λογότυπο (first page, logo and banner)
 
-Last update: 2026-12-02 22:33 (Z16: R6n's move into Ρυθμίσεις recorded in this stamp; R6n: the upload page is a section of Ρυθμίσεις; W03: the administrator's own pictures; W02: Πληροφορίες open to all, the manual link; W01)
+Last update: 2026-12-04 11:03 (LIC01: the about page rewritten with the licence; Z16: R6n's move into Ρυθμίσεις recorded in this stamp; R6n: the upload page is a section of Ρυθμίσεις; W03: the administrator's own pictures; W02: Πληροφορίες open to all, the manual link; W01)
 
 The first page of the application **is** the sign-in page: the office's banner (logo and lettering), right under it the
 sign-in form, and at the bottom *Πληροφορίες* (the about page, open to every visitor since W02) and *Εγχειρίδιο χρήσης*
@@ -79,7 +79,10 @@ faded by a CSS mask, so a banner on a light background melts into the page's bac
 
 - The manual's pictures show the top bar on almost every page: retake them (`MANUAL=1 ./dev.sh e2e manual-screens.spec.js`).
 - W02 (owner, 2026-12-01): `#welcome-about` opens `/about` (`ProtocolController::about`, no sign-in; a visitor gets a
-  «← Είσοδος» button back); its text keeps the original developers' names and will be brought up to date later.
+  «← Είσοδος» button back). LIC01 (owner, 2026-12-04): its text is the new version's: what it is, *Άδεια χρήσης*
+  (the summary of `LICENSE`, links to `LICENSE` / `NOTICE` on GitHub), *Αποποίηση ευθυνών*, *Υποστήριξη*, *Ιστορικό*
+  (the original developers stay named, without e-mail addresses), *Λογισμικό τρίτων*; no donation button
+  (`LicenceTest`). A change to the licence changes `LICENSE`, this page, the README section and `LicenceTest` together.
   `#welcome-manual` links to `public/manual/index.html` once `manual:build` has run (`App\Support\Manual::url()`).
 
 ### Tests

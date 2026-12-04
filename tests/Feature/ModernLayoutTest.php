@@ -17,7 +17,7 @@ class ModernLayoutTest extends FeatureTestCase
         $this->actingAs($this->writer())->get('/about')
             ->assertOk()
             ->assertSee('app-topbar', false)
-            ->assertSee('Ομάδα δημιουργίας του Ηλ.Πρωτοκόλλου')
+            ->assertSee('Άδεια χρήσης')   // LIC01: the page's own content (was «Ομάδα δημιουργίας»)
             ->assertSee('action="'.url('/logout').'"', false)   // logout is a POST form with the CSRF token
             ->assertSee('name="_token"', false);
     }
