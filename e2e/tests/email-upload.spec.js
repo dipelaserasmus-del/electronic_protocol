@@ -80,3 +80,38 @@ test('a section whose header is a legend keeps its border and corners, as the ot
   }
   await evidence(page, 'section-headers', { clip: { x: 0, y: 300, width: 1440, height: 300 } });
 });
+
+// R1y (owner, 2026-12-04): an e-mail saved by Thunderbird starts with its «X-Mozilla-Status» lines and has a short text
+// part, so the server's type check found «<!DOCTYPE html>» early and refused the whole file as a web page. Invented e-mail.
+test('an e-mail saved by Thunderbird is dropped in like any other, not refused as a web page (R1y)', async ({ page }) => {
+  await login(page, 'writer');
+  await page.goto('/home');
+  const raw = [
+    'X-Mozilla-Status: 0001', 'X-Mozilla-Status2: 00000000', 'Return-Path: <school@example.test>',
+    'Message-ID: <tb1@example.test>', 'Date: Fri, 4 Dec 2026 07:35:43 +0200', 'MIME-Version: 1.0', 'User-Agent: Mozilla Thunderbird',
+    'Subject: =?UTF-8?B?' + Buffer.from('Fwd: ΑΔΕΙΑ ΔΟΚΙΜΗΣ').toString('base64') + '?=', 'To: protocol@school.test',
+    'From: =?UTF-8?B?' + Buffer.from('Σχολείο Δοκιμής').toString('base64') + '?= <school@example.test>',
+    'Content-Type: multipart/mixed; boundary="mix"', '', 'This is a multi-part message in MIME format.',
+    '--mix', 'Content-Type: multipart/alternative; boundary="alt"', '',
+    '--alt', 'Content-Type: text/plain; charset=UTF-8; format=flowed', 'Content-Transfer-Encoding: 8bit', '',
+    '-------- Προωθημένο μήνυμα --------', 'Θέμα: ΑΔΕΙΑ ΔΟΚΙΜΗΣ', '',
+    '--alt', 'Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: 8bit', '',
+    '<!DOCTYPE html>', '<html>', '  <body>', '    <p>Σας διαβιβάζουμε την αίτηση άδειας.</p>', '  </body>', '</html>', '--alt--', '',
+    '--mix', 'Content-Type: text/plain; name="aitisi.txt"', 'Content-Disposition: attachment; filename="aitisi.txt"', '',
+    'Αίτηση άδειας (δοκιμή)', '--mix--', '',
+  ].join('\r\n');
+  await page.evaluate((text) => {
+    const data = new DataTransfer();
+    data.items.add(new File([text], 'Fwd_ ΑΔΕΙΑ ΔΟΚΙΜΗΣ.eml', { type: 'message/rfc822' }));
+    for (const type of ['dragenter', 'dragover', 'drop']) {
+      document.body.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }));
+    }
+  }, raw);
+
+  await expect(page.locator('#email-filled')).toContainText('συμπληρώθηκαν: Θέμα');
+  await expect(page.locator('#f-thema')).toHaveValue('Fwd: ΑΔΕΙΑ ΔΟΚΙΜΗΣ');
+  await expect(page.locator('#upload-refused')).toHaveCount(0);   // before R1y: «δεν επιτρέπεται: είδος αρχείου που μπορεί να εκτελέσει κώδικα»
+  await expect(page.locator('.upload-row', { hasText: 'Fwd_ ΑΔΕΙΑ ΔΟΚΙΜΗΣ.eml' })).toHaveCount(1);
+  await expect(page.locator('.upload-row', { hasText: 'aitisi.txt' })).toHaveCount(1);
+  await evidence(page, 'thunderbird-eml-accepted', { fullPage: true });
+});

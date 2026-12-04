@@ -1,6 +1,6 @@
 # Συνημμένα και αρχεία (attachments and files)
 
-Last update: 2026-12-03 15:29 (V03: markpdf kept only as the PDF stamp's fail-over; Z17e: files go up in batches of at most 64 MB and 20 files, a file over the limit named in Greek, nginx/PHP 2 MB headroom; R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
+Last update: 2026-12-04 08:53 (R1y: a .eml sniffed as HTML but starting with mail headers (From and Date) is an e-mail, message/rfc822; V03: markpdf kept only as the PDF stamp's fail-over; Z17e: files go up in batches of at most 64 MB and 20 files, a file over the limit named in Greek, nginx/PHP 2 MB headroom; R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
 
 Every protocol can carry files (and ΑΔΑ rows without a file). The file is stored **as it came**, under
 `storage/app/arxeio/<folder>/`, and the database row (`attachments`) points to it. The stamp is put on a **copy** when a
@@ -139,6 +139,11 @@ attachments are **not** in it: they are copied by hand (DEPLOYMENT.md §8).
 - Uploads over `max_kb`, with a blocked extension anywhere in the name, or sniffed as a program/HTML/SVG are refused
   and nothing is saved (`SafeFileTest`); spaces and dots at the end of the name do not hide the extension, and the list
   has the Windows types that run code or open disk images (`chm`, `iso`, `vhd`, `mht`…, Z17b).
+- R1y: a `.eml` saved by Thunderbird starts with `X-Mozilla-Status` lines, which libmagic does not know as mail; with a
+  short text part it then finds `<!DOCTYPE html>` in the first 4 KB and says `text/html`. `SafeFile::sniff()` takes a
+  `.eml` (last extension) whose content starts with a header block holding `From` and `Date` for `message/rfc822`;
+  `ProtocolWriter` stores that type. Only `text/html` is overridden, never a program; an `.eml` is still downloaded or
+  previewed sandboxed (`ThunderbirdEmlTest`, e2e `email-upload.spec.js`).
 - Uploading (Livewire's `upload-file` endpoint, `config/livewire.php`) needs a signed-in user, 20 a minute
   (`throttle:20,1,livewire-upload`); `ProtocolForm::_startUpload()` refuses readers (Z17b, `FilesAndMailLimitsTest`).
 - Word, Excel and OpenDocument files whose parts unpack to more than `attachments.unpacked_max_mb` (150) or have more
