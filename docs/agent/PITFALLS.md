@@ -1,6 +1,6 @@
 # Pitfalls
 
-Last update: 2026-12-04 10:52 (R6q: a feature run by the scheduler needs a scheduler container of your own when testing from a worktree; a `.first()` row check after a click can match an older row; R6p: the dev nginx keeps an old config until reloaded; `Storage::put()` onto a folder fails silently; the scheduler runs as www-data; A13: `LegacyExportTest` keeps its rows: remove the settings it writes; Z18: PHP drops files past 20 a request, nginx/PHP headroom over the file limit, the upload throttle counts requests, empty env values read as 0, parallel sessions' OWNER-TODO step numbers, old assets in browser tests; V03: markpdf kept only as the fail-over, its pin; Node from the official image; S06: worktree caches and own app container; 2FA codes in tests; 2FA keys depend on APP_KEY; Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
+Last update: 2026-12-04 14:07 (R6t: a new container needs `up`, not only `git pull`; R6q: a feature run by the scheduler needs a scheduler container of your own when testing from a worktree; a `.first()` row check after a click can match an older row; R6p: the dev nginx keeps an old config until reloaded; `Storage::put()` onto a folder fails silently; the scheduler runs as www-data; A13: `LegacyExportTest` keeps its rows: remove the settings it writes; Z18: PHP drops files past 20 a request, nginx/PHP headroom over the file limit, the upload throttle counts requests, empty env values read as 0, parallel sessions' OWNER-TODO step numbers, old assets in browser tests; V03: markpdf kept only as the fail-over, its pin; Node from the official image; S06: worktree caches and own app container; 2FA codes in tests; 2FA keys depend on APP_KEY; Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
 
 What has cost time before, one item each: the symptom, then what to do. Add a line when something new bites.
 
@@ -23,6 +23,14 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
 - **The dev nginx can serve with an old config (R6p).** A long-running `ep-dev-nginx` keeps the rules it started with:
   `security-headers.spec.js` then fails (`/build/.source-hash` 200 instead of 404) although `nginx -T` shows the new
   file. `docker exec ep-dev-nginx nginx -s reload`.
+- **A new container needs `up`, not only `git pull` (R6t).** The owner's *Update* task is `git pull`; a service added
+  to the compose files (R6p's `scheduler`) does not exist until `./dev.sh up` / `./dev.sh real up` (or
+  `docker compose up -d`). The real copy ran for a day without `ep-real-scheduler`, so a full backup waited for an hour.
+  When a task adds a service, the owner's try-it step says to run *Demo: start* / *Real data: start* again.
+- **The demo and the real copy share the cache folder (R6t review).** Both stacks mount the checkout, so
+  `storage/framework/cache` is one folder (only `storage/app` is separate), and the file store ignores `CACHE_PREFIX`.
+  A cache key that must belong to one application names its database (`SchedulerHeartbeat::key()`); the backups' locks
+  (`full-backup`, the daily one) are shared too, so a backup on one can make the other wait a minute.
 - **Commands as root leave files the web cannot delete (R6p).** PHP-FPM and the `scheduler` container run as
   `www-data`; `./dev.sh artisan …` / `docker compose exec app …` run as root, and folders they create are root's. Run
   `backups:daily` as `-u www-data` on a server.

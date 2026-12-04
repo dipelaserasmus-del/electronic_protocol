@@ -71,3 +71,56 @@ test('scheduled full backups: the settings, the report of the tiers and the spac
     await setSetting(page, 'fullBackup', previous);
   }
 });
+
+// R6t (owner, 2026-12-04): «it stayed in this status for an hour … we need a way to cancel an ongoing backup». A backup
+// waiting (or being made) is cancelled from its row; the page says who cancelled it.
+test('a full backup is cancelled from its row (R6t)', async ({ page }) => {
+  test.setTimeout(180000);
+  await login(page, 'admin');
+  await page.goto('/backups');
+  await expect(page.locator('#scheduler-down')).toHaveCount(0);   // the dev stack's scheduler runs
+  // not right before the scheduler's minute, so the backup is still waiting when «Ακύρωση» is clicked
+  const s = new Date().getSeconds();
+  if (s > 40 || s < 10) await page.waitForTimeout(((70 - s) % 60) * 1000);
+
+  const before = await page.locator('.full-row').count();
+  await page.locator('#full-run').click();
+  await expect(page.locator('.full-row')).toHaveCount(before + 1);
+  const row = page.locator('.full-row').first();
+  await expect(row).toContainText('ξεκινά μέσα σε ένα λεπτό');
+  await evidence(page, 'r6t-waiting', { clip: await page.locator('#full-table').boundingBox() });
+
+  await row.getByRole('button', { name: 'Ακύρωση' }).click();
+  await expect(page.locator('#app-confirm')).toContainText('Να ακυρωθεί το πλήρες αντίγραφο;');
+  await page.locator('#app-confirm [data-confirm-yes]').click();
+  // waiting: cancelled at once; if the scheduler started it meanwhile, it stops at its next step
+  await expect(page.locator('#app-toasts .toast', { hasText: /Ακυρώθηκε|Ζητήθηκε ακύρωση/ })).toBeVisible();
+  await expect(row).toHaveAttribute('data-status', 'cancelled', { timeout: 120000 });
+  await expect(row).toContainText('Ακυρώθηκε');
+  await expect(row.locator('.full-cancelled-by')).toHaveText('από Διαχειριστής Δοκιμών');
+  await expect(page.locator('#full-run')).toBeEnabled();   // a new one can be asked for
+  await expect(page.locator('.modal-backdrop')).toHaveCount(0);   // the confirmation has faded out
+  await evidence(page, 'r6t-cancelled', { clip: await page.locator('#full-table').boundingBox() });
+
+  await row.getByRole('button', { name: 'Διαγραφή' }).click();
+  await page.locator('#app-confirm [data-confirm-yes]').click();
+  await expect(page.locator('.full-row')).toHaveCount(before);
+});
+
+// R6t: with the scheduler stopped (`docker stop ep-dev-scheduler`, then a few minutes), the page says so and a backup
+// asked for says it does not start. Skipped while the scheduler runs (CI): PHPUnit covers it (CancelFullBackupTest).
+test('the page says when the scheduler is not running (R6t)', async ({ page }) => {
+  await login(page, 'admin');
+  await page.goto('/backups');
+  test.skip((await page.locator('#scheduler-down').count()) === 0, 'the scheduler is running');
+  await expect(page.locator('#scheduler-down')).toContainText('Η υπηρεσία «scheduler» δεν λειτουργεί');
+  await page.locator('#full-run').click();
+  const row = page.locator('.full-row').first();
+  await expect(row.locator('.full-waiting')).toHaveText('δεν ξεκινά: η υπηρεσία «scheduler» δεν λειτουργεί');
+  await evidence(page, 'r6t-scheduler-down', { fullPage: true });
+  await row.getByRole('button', { name: 'Ακύρωση' }).click();
+  await page.locator('#app-confirm [data-confirm-yes]').click();
+  await expect(row).toHaveAttribute('data-status', 'cancelled');
+  await row.getByRole('button', { name: 'Διαγραφή' }).click();
+  await page.locator('#app-confirm [data-confirm-yes]').click();
+});

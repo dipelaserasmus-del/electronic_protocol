@@ -31,6 +31,13 @@ each one can put back everything as it was at its moment.
    (*Αρχεία … από …*). You can leave the page; the backup goes on.
 3. When it is done the row says *Ολοκληρώθηκε*, and you get an e-mail.
 
+The page follows the backup by itself; you do not need to reload it.
+
+To stop a backup, click *Ακύρωση* on its row and confirm. One still *Σε αναμονή* is cancelled at once; one *Σε εξέλιξη*
+stops at its next step (while the database is being copied, after that copy), and what it had written is removed. The
+row then says *Ακυρώθηκε* and who cancelled it; you can delete it. *Ακύρωση* also stops a check (*Έλεγχος*): the backup
+stays as it was, not checked. A cancelled backup sends no e-mail.
+
 A full backup holds what was registered **at the moment the database is copied**. If it is made while people are
 working, protocols and attachments registered or changed after that moment are not in it; they go into the next one.
 For a backup you mean to restore from (for example before an update), choose a time when nobody is working. The page
@@ -44,7 +51,7 @@ for example importing a folder list or applying rules to existing protocols.
 | Column | What it shows |
 |---|---|
 | *Δημιουργήθηκε* | Date and time; *χειροκίνητο* (made with the button); the version of the application that made it. |
-| *Αποτέλεσμα* | *Σε αναμονή*, *Σε εξέλιξη*, *Ολοκληρώθηκε* (green) or *Σφάλμα* (red, with the reason). |
+| *Αποτέλεσμα* | *Σε αναμονή*, *Σε εξέλιξη*, *Ολοκληρώθηκε* (green), *Ακυρώθηκε* (and by whom) or *Σφάλμα* (red, with the reason). |
 | *Πρωτόκολλα* | How many protocols it holds, and their years. |
 | *Αρχεία* | How many files and their size; *νέα*: the files this backup copied (the others were already kept). |
 | *Βάση* | The size of the database copy. |
@@ -117,8 +124,11 @@ not check it. Backups kept in the application's own folder use the server's disk
 - *Δεν έγινε το πλήρες αντίγραφο ασφαλείας …* (yellow, on every page): the scheduled backup was not even started two
   hours after its time: the part of the server that makes backups is not running. Tell the system operator.
 - *Το αρχείο του έτους … δεν δημιουργήθηκε* (red): the reason follows; it is tried again after the next scheduled backup.
-- If a row stays *Σε αναμονή* for more than a few minutes, the part of the server that makes backups is not running.
-  Tell the system operator ([Troubleshooting](../sysops/troubleshooting.md)).
+- *Η υπηρεσία «scheduler» δεν λειτουργεί* (red, at the top of the full backups): the part of the server that makes
+  backups has not run for a few minutes (it shows when it last did). Backups you ask for stay *Σε αναμονή* and their
+  row says *δεν ξεκινά*; the scheduled and the daily backups are not made either. Tell the system operator
+  ([Troubleshooting](../sysops/troubleshooting.md)); you can cancel the waiting backup. The message goes away by itself
+  within a minute of the service being started.
 
 ## Daily backups
 

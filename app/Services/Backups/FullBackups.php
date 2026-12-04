@@ -29,6 +29,10 @@ use RuntimeException;
  * asked to be checked. One at a time (a cache lock), so deleting a backup never removes a file a backup being written
  * still needs.
  *
+ * R6t (owner, 2026-12-04): a backup or a check can be cancelled (cancel()): one waiting at once; one being made stops at
+ * its next step (between files, after the database copy) and its half-written folder is removed; with nobody working on
+ * it (the scheduler not running) it is closed at once. A cancelled backup sends no e-mail and raises no banner.
+ *
  * Shaped for later (BACKLOG AR01/AR02, owner 2026-12-04): the manifest lists the protocol years it holds and each
  * file's year, so old years can be moved to a read-only archive warehouse from a checked backup.
  */
@@ -72,9 +76,67 @@ final class FullBackups
         if ($backup->status !== FullBackup::OK || $backup->busy()) {
             return false;
         }
-        $backup->update(['verify_status' => FullBackup::QUEUED, 'verify_error' => null, 'alert_seen_at' => null]);
+        $backup->update(['verify_status' => FullBackup::QUEUED, 'verify_error' => null, 'alert_seen_at' => null,
+            'cancel_requested_at' => null, 'cancelled_by' => null]);
 
         return true;
+    }
+
+    /**
+     * R6t: «Ακύρωση». A backup waiting is cancelled at once; one being made, or a check, stops at its next step (the
+     * scheduler sees cancel_requested_at); when nobody holds the lock (the scheduler is not running) it is closed now.
+     *
+     * @return string|null the message for the page; null when nothing waits or runs
+     */
+    public function cancel(FullBackup $backup, ?int $userId): ?string
+    {
+        $now = CarbonImmutable::now();
+        $queued = DB::transaction(function () use ($backup, $userId, $now) {
+            $row = FullBackup::whereKey($backup->id)->lockForUpdate()->first();
+            if ($row === null) {
+                return null;
+            }
+            if ($row->status === FullBackup::QUEUED) {
+                $row->update(['status' => FullBackup::CANCELLED, 'finished_at' => $now, 'cancel_requested_at' => $now,
+                    'cancelled_by' => $userId, 'progress' => null]);
+
+                return 'backup';
+            }
+            if ($row->verify_status === FullBackup::QUEUED) {
+                $row->update(['verify_status' => null, 'progress' => null]);
+
+                return 'check';
+            }
+            if ($row->status === FullBackup::RUNNING || $row->verify_status === FullBackup::RUNNING) {
+                $row->update(['cancel_requested_at' => $now, 'cancelled_by' => $userId, 'progress' => 'Ακύρωση…']);
+
+                return 'running';
+            }
+
+            return 'idle';
+        });
+        if ($queued === 'backup') {
+            return 'Ακυρώθηκε το πλήρες αντίγραφο.';
+        }
+        if ($queued === 'check') {
+            return 'Ακυρώθηκε ο έλεγχος.';
+        }
+        if ($queued !== 'running') {
+            return null;
+        }
+        // nobody works on it (the lock is free): the scheduler is not running, or was stopped mid-way
+        $lock = Cache::lock(self::LOCK, self::LOCK_SECONDS);
+        if ($lock->get()) {
+            try {
+                $this->closeStale();
+            } finally {
+                $lock->release();
+            }
+
+            return 'Ακυρώθηκε.';
+        }
+
+        return 'Ζητήθηκε ακύρωση· σταματά στο επόμενο βήμα του.';
     }
 
     /**
@@ -92,11 +154,26 @@ final class FullBackups
             $this->closeStale();
             $done = [];
             while ($next = FullBackup::where('status', FullBackup::QUEUED)->orderBy('id')->first()) {
-                $done[] = $this->make($next);
+                // R6t: started only if still waiting (it may have been cancelled since it was read)
+                if (FullBackup::whereKey($next->id)->where('status', FullBackup::QUEUED)
+                    ->update(['status' => FullBackup::RUNNING, 'started_at' => CarbonImmutable::now()]) === 0) {
+                    continue;
+                }
+                $done[] = $this->make($next->fresh());
             }
             while ($next = FullBackup::where('verify_status', FullBackup::QUEUED)->orderBy('id')->first()) {
+                // review of R6t: claimed only if still waiting (a check cancelled after it was read is not run)
+                if (FullBackup::whereKey($next->id)->where('verify_status', FullBackup::QUEUED)
+                    ->update(['verify_status' => FullBackup::RUNNING]) === 0) {
+                    continue;
+                }
+                $next->refresh();
                 try {
                     $done[] = $this->verify($next);
+                } catch (Cancelled) {
+                    // R6t: a check cancelled goes back to «not checked»
+                    // by query: the model read before the cancel has no flag in memory, so update() would skip it
+                    FullBackup::whereKey($next->id)->update(['verify_status' => null, 'progress' => null, 'cancel_requested_at' => null, 'cancelled_by' => null]);
                 } catch (\Throwable $e) {
                     // review of R6q: a check that cannot finish is a failed check, never one left «running» for ever
                     Log::error('Full backup check failed', ['id' => $next->id, 'error' => $e->getMessage()]);
@@ -225,7 +302,7 @@ final class FullBackups
     private function make(FullBackup $backup): FullBackup
     {
         $root = BackupDestination::fullRoot();
-        $backup->update(['status' => FullBackup::RUNNING, 'started_at' => CarbonImmutable::now(), 'directory' => $root,
+        $backup->update(['status' => FullBackup::RUNNING, 'started_at' => $backup->started_at ?? CarbonImmutable::now(), 'directory' => $root,
             'progress' => 'Αρχεία…']);
         $partial = null;
         try {
@@ -250,8 +327,10 @@ final class FullBackups
             $years = $this->yearsOfFiles();
             $stats = ['new_files' => 0, 'new_bytes' => 0];
             $before = $this->capture(self::listFiles(), $store, $this->previousFiles($root), $stats, $backup);
+            $this->stopIfCancelled($backup);
             $backup->update(['progress' => 'Η βάση δεδομένων…']);
             $this->database->dump($partial.'/'.self::DATABASE);
+            $this->stopIfCancelled($backup);
             $files = array_replace($before, $this->capture(self::listFiles(), $store, $before, $stats, $backup));
             // a file moved to the trash while this backup ran, and not copied at its old path (moved during the dump):
             // also under the path it came from
@@ -270,6 +349,7 @@ final class FullBackups
             $stats['files'] = count($entries);
             $stats['files_bytes'] = array_sum(array_column($entries, 'size'));
 
+            $this->stopIfCancelled($backup);
             $backup->update(['progress' => 'Έλεγχος…']);
             foreach ($entries as $e) {
                 if (! $store->has($e['sha256'], $e['size'])) {
@@ -299,6 +379,7 @@ final class FullBackups
             if (@file_put_contents($partial.'/'.self::MANIFEST, $json) !== strlen($json)) {
                 throw new RuntimeException('Δεν γράφτηκε το manifest.json (γεμάτος δίσκος;).');
             }
+            $this->stopIfCancelled($backup);
             if (! @rename($partial, $dir.'/'.$name)) {
                 throw new RuntimeException('Δεν ολοκληρώθηκε η εγγραφή του αντιγράφου στον φάκελο '.$dir.'.');
             }
@@ -311,6 +392,16 @@ final class FullBackups
                 'years' => $protocolYears === [] ? null : (min($protocolYears) === max($protocolYears) ? (string) min($protocolYears) : min($protocolYears).'–'.max($protocolYears)),
                 'database_bytes' => $manifest['database']['size'], 'store_bytes' => $store->bytes(),
             ]);
+            // R6t: a cancel that came after the last step (by query: not in this model's memory)
+            FullBackup::whereKey($backup->id)->update(['cancel_requested_at' => null, 'cancelled_by' => null]);
+        } catch (Cancelled) {
+            // R6t: cancelled on the page: nothing half-written stays, no e-mail, no banner
+            if ($partial !== null && is_dir($partial)) {
+                File::deleteDirectory($partial);
+            }
+            $backup->update(['status' => FullBackup::CANCELLED, 'finished_at' => CarbonImmutable::now(), 'progress' => null]);
+
+            return $backup;
         } catch (\Throwable $e) {
             Log::error('Full backup failed', ['error' => $e->getMessage()]);
             if ($partial !== null && is_dir($partial)) {
@@ -338,6 +429,7 @@ final class FullBackups
             if (! is_file($db) || hash_file('sha256', $db) !== $manifest['database']['sha256']) {
                 $problems[] = 'Η βάση δεδομένων ('.$manifest['database']['file'].') λείπει ή έχει αλλοιωθεί.';
             }
+            $this->stopIfCancelled($backup);   // review of R6t: a large database is read before any file
             $store = new FileStore((string) $backup->directory);
             $bad = 0;
             $tick = microtime(true);
@@ -353,6 +445,7 @@ final class FullBackups
                     }
                 }
                 if (microtime(true) - $tick > 5) {
+                    $this->stopIfCancelled($backup);
                     $backup->update(['progress' => 'Έλεγχος: '.($i + 1).' από '.count($manifest['files']).'…']);
                     $tick = microtime(true);
                 }
@@ -361,6 +454,7 @@ final class FullBackups
                 $problems[] = '… και άλλα '.($bad - 5).' αρχεία.';
             }
         }
+        $this->stopIfCancelled($backup);   // review of R6t: a cancel during the last files is not recorded as a result
         $backup->update(['verify_status' => $problems === [] ? FullBackup::OK : FullBackup::FAILED, 'verified_at' => CarbonImmutable::now(),
             'verify_error' => $problems === [] ? null : implode("\n", $problems), 'progress' => null]);
         if ($problems !== []) {
@@ -479,6 +573,7 @@ final class FullBackups
             }
             $done[$rel] = ['path' => $rel, 'sha256' => $hash, 'size' => $size, 'mtime' => $mtime];
             if (microtime(true) - $tick > 5) {
+                $this->stopIfCancelled($backup);
                 $backup->update(['progress' => 'Αρχεία '.count($done).' από '.count($files).'…']);
                 $tick = microtime(true);
             }
@@ -520,7 +615,18 @@ final class FullBackups
         return $name;
     }
 
-    /** Holding the lock, nothing else runs: a backup or a check still «running» was cut off (the server switched off) */
+    /** R6t: the page asked to cancel this backup or check: stop here (the caller removes what is half-written) */
+    private function stopIfCancelled(FullBackup $backup): void
+    {
+        if (FullBackup::whereKey($backup->id)->whereNotNull('cancel_requested_at')->exists()) {
+            throw new Cancelled();
+        }
+    }
+
+    /**
+     * Holding the lock, nothing else runs: a backup or a check still «running» was cut off (the server switched off),
+     * or (R6t) was cancelled while nobody worked on it.
+     */
     private function closeStale(): void
     {
         $now = CarbonImmutable::now();
@@ -530,9 +636,14 @@ final class FullBackups
                     File::deleteDirectory($partial);
                 }
             }
-            $b->update(['status' => FullBackup::FAILED, 'finished_at' => $now, 'progress' => null,
-                'error' => 'Διακόπηκε πριν ολοκληρωθεί (π.χ. κλείσιμο του διακομιστή).']);
+            $b->update($b->cancel_requested_at !== null
+                ? ['status' => FullBackup::CANCELLED, 'finished_at' => $now, 'progress' => null]
+                : ['status' => FullBackup::FAILED, 'finished_at' => $now, 'progress' => null,
+                    'error' => 'Διακόπηκε πριν ολοκληρωθεί (π.χ. κλείσιμο του διακομιστή).']);
         }
+        // a check cut off runs again; one cancelled goes back to «not checked»
+        FullBackup::where('verify_status', FullBackup::RUNNING)->whereNotNull('cancel_requested_at')
+            ->update(['verify_status' => null, 'progress' => null, 'cancel_requested_at' => null, 'cancelled_by' => null]);
         FullBackup::where('verify_status', FullBackup::RUNNING)->update(['verify_status' => FullBackup::QUEUED, 'progress' => null]);
     }
 

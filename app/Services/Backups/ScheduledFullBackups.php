@@ -116,7 +116,8 @@ final class ScheduledFullBackups
             return null;
         }
         $made = FullBackup::whereIn('kind', self::SCHEDULED)->where('requested_at', '>=', $latest);
-        if ((clone $made)->whereIn('status', [FullBackup::QUEUED, FullBackup::RUNNING, FullBackup::OK])->exists()) {
+        // R6t: one cancelled by an administrator counts as done for its time (not asked for again every minute)
+        if ((clone $made)->whereIn('status', [FullBackup::QUEUED, FullBackup::RUNNING, FullBackup::OK, FullBackup::CANCELLED])->exists()) {
             return null;
         }
         $failed = (clone $made)->where('status', FullBackup::FAILED);

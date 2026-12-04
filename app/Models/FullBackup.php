@@ -17,6 +17,8 @@ class FullBackup extends Model
     public const RUNNING = 'running';
     public const OK = 'ok';
     public const FAILED = 'failed';
+    /** R6t: cancelled on the page (status of the backup; a cancelled check goes back to «not checked») */
+    public const CANCELLED = 'cancelled';
 
     protected $guarded = ['id'];
 
@@ -27,6 +29,7 @@ class FullBackup extends Model
         'finished_at' => 'immutable_datetime',
         'verified_at' => 'immutable_datetime',
         'alert_seen_at' => 'immutable_datetime',
+        'cancel_requested_at' => 'immutable_datetime',
         'files' => 'integer',
         'files_bytes' => 'integer',
         'new_files' => 'integer',
@@ -48,6 +51,12 @@ class FullBackup extends Model
         $folder = $this->folder();
 
         return $folder !== null && is_file($folder.'/vasi.sql.gz') ? $folder.'/vasi.sql.gz' : null;
+    }
+
+    /** R6t: who cancelled it */
+    public function canceller(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cancelled_by');
     }
 
     public function busy(): bool
