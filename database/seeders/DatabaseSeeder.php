@@ -40,91 +40,91 @@ class DatabaseSeeder extends Seeder
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'showRowsInPage',
             'value' => 25,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'allowUserChangeKeepSelect',
             'value' => 1,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'yearInUse',
             'value' => Carbon::now()->format('Y'),
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'protocolArrowStep',
             'value' => 10,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'protocolValidate',
             'value' => 1,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'safeNewProtocolNum',
             'value' => 1,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'updatesAutoCheck',
             'value' => 1,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'needsUpdate',
             'value' => 0,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'minutesRefreshInterval',
             'value' => 5,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'ipiresiasName',
             'value' => 'Όνομα Σχολείου',
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'maxRowsInFindPage',
             'value' => 30,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'firstProtocolNum',
             'value' => 0,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'diavgeiaUrl',
             'value' => 'http://static.diavgeia.gov.gr/doc/',
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
@@ -132,98 +132,98 @@ class DatabaseSeeder extends Seeder
         ]);
 
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'wideListProtocol',
             'value' => 0,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'titleColor',
             'value' => Null,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'allowWriterUpdateProtocol',
             'value' => 1,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'allowWriterUpdateProtocolTimeInMinutes',
             'value' => 10,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'saveCycleSxetiko',
             'value' => null,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'defaultImapEmail',
             'value' => 'default',
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'daysToCheckEmailBack',
             'value' => 7,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'emailNumFetch',
             'value' => 5,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'emailFetchOrderDesc',
             'value' => 0,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'sendEmailOnDiekperaiosiChange',
             'value' => 0,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'alwaysShowFakelosInViewEmails',
             'value' => 0,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'allowedEmailUsers',
             'value' => null,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'limitProtocolAccessList',
             'value' => 0,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'alwaysSendReceitForEmails',
             'value' => 0,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
@@ -231,14 +231,14 @@ class DatabaseSeeder extends Seeder
         ]);
 
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'saveEmailAs',
             'value' => 'eml',
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
-        DB::table('configs')->insert([
+        $this->setting([
             'key' => 'putStamp',
             'value' => 0,
             'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
@@ -247,5 +247,15 @@ class DatabaseSeeder extends Seeder
 
         $this->call(KeepvaluesTableSeeder::class);
 
+    }
+
+    /**
+     * A setting's row, kept if it is already there (R6q): every artisan process reads some settings at start, and reading
+     * one creates its row (Config::getConfigValueOf()). The scheduler container runs one every minute, so on a fresh
+     * install a row may appear between the migrations and this seeder; an insert then stopped the whole seed.
+     */
+    private function setting(array $row): void
+    {
+        DB::table('configs')->updateOrInsert(['key' => $row['key']], $row);
     }
 }

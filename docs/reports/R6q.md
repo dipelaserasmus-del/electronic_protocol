@@ -78,6 +78,15 @@ Manual: admin [backups](../manual/admin/backups.md) (new *Full backups* part, da
 - The manual's restore-by-hand script run on a real full backup of the demo: the rebuilt files matched `storage/app`
   file for file (only `livewire-tmp/`, uploads in flight, is left out on purpose).
 
+## Found by CI and fixed
+
+The browser-test job could not start the demo: *Duplicate entry 'ipiresiasName'* while seeding. Every artisan process
+read the office name at start with `Config::getConfigValueOf()`, which **creates** a missing row; the `scheduler`
+container runs artisan every minute (one more process with `backups:full`), so a row could appear between the
+migrations and the seeder, whose plain insert then failed. The same could stop a fresh installation's
+`migrate --seed`. Now `AppServiceProvider` only reads the row, and the seeder writes each setting with
+`updateOrInsert` (the seeded value wins over an empty row made meanwhile). `SeederRaceTest` covers both.
+
 ## Owner actions
 
 - Try step 171 in [OWNER-TODO](../../OWNER-TODO.md).
