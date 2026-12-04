@@ -18,7 +18,7 @@ use Carbon\Carbon;
  * done date, the number/year and the protocol date.
  *
  * Settings: allowWriterUpdateProtocol (0 nobody / 1 the writer who registered it / 2 all writers),
- * allowWriterUpdateProtocolTimeInMinutes (0 = no limit), protocolValidate, allowWriterChangeDate (R1a).
+ * allowWriterUpdateProtocolTimeInMinutes with its unit allowWriterUpdateProtocolTimeUnit (EditTimeLimit, R1z; 0 = no limit), protocolValidate, allowWriterChangeDate (R1a).
  */
 final class ProtocolAccess
 {
@@ -42,7 +42,7 @@ final class ProtocolAccess
     {
         $a = new self();
         $role = ProtocolPolicy::role($user);
-        $minutes = (int) (Config::getConfigValueOf('allowWriterUpdateProtocolTimeInMinutes') ?? 0);
+        $minutes = EditTimeLimit::minutes();   // R1z: the number in its unit (λεπτά / ώρες / ημέρες)
         $allow = (int) Config::getConfigValueOf('allowWriterUpdateProtocol');
         $existing = $protocol->exists;
         $isHandler = $existing && ProtocolPolicy::isAssigned($user, $protocol, 'd');

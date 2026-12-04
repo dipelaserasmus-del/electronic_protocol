@@ -192,7 +192,10 @@ class SettingsPageTest extends FeatureTestCase
     public function test_every_setting_has_help_and_an_explanation(): void
     {
         $inline = array_filter(SettingsCatalog::all(), fn ($def) => ! empty($def['inline']));
-        $this->assertSame(['gapCheckUnit'], array_keys($inline));   // A13: drawn beside gapCheckMonths, explained by its ⓘ
+        // A13, R1z: each drawn beside its number, explained by that number's ⓘ
+        $this->assertSame(['gapCheckUnit', 'allowWriterUpdateProtocolTimeUnit'], array_keys($inline));
+        $units = array_column(array_filter(SettingsCatalog::all(), fn ($def) => isset($def['unit'])), 'unit');
+        $this->assertSame(array_keys($inline), $units, 'every unit belongs to a number, every number has its unit');
         foreach (array_diff_key(SettingsCatalog::all(), $inline) as $key => $def) {
             $this->assertNotEmpty($def['help'] ?? null, "$key: help");
             // R6m (owner, 2026-11-27): the ⓘ is the owner's text; it may be shorter than the line (showRowsInPage), but never missing

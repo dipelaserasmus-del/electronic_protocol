@@ -86,13 +86,20 @@ class SettingsPage extends Component
         $validator = Validator::make(['values' => $values], $rules, [
             'values.titleColor.regex' => 'Γράψτε ένα χρώμα όπως #1f4e79 ή το όνομά του στα αγγλικά (π.χ. teal).',
         ], SettingsCatalog::attributes());
-        // A13: the checks' period at most about two years in its own unit (730 ημέρες, 104 εβδομάδες, 24 μήνες)
+        // A13, R1z: a number with a unit at most its 'unitMax' in that unit (e.g. 730 ημέρες, 104 εβδομάδες, 24 μήνες)
         $validator->after(function ($validator) use ($values) {
-            $unit = $values['gapCheckUnit'] ?? null;
-            $amount = $values['gapCheckMonths'] ?? '';
-            $max = \App\Services\Integrity\CheckPeriod::MAX[$unit] ?? null;
-            if ($max !== null && ctype_digit($amount) && (int) $amount > $max && ! $validator->errors()->has('values.gapCheckMonths')) {
-                $validator->errors()->add('values.gapCheckMonths', 'Έως '.$max.' '.\App\Services\Integrity\CheckPeriod::UNITS[$unit][0].'.');
+            $all = SettingsCatalog::all();
+            foreach (array_keys($values) as $key) {
+                $def = $all[$key] ?? [];
+                if (! isset($def['unit'], $def['unitMax'])) {
+                    continue;
+                }
+                $unit = $values[$def['unit']] ?? null;
+                $amount = $values[$key] ?? '';
+                $max = $def['unitMax'][$unit] ?? null;
+                if ($max !== null && ctype_digit($amount) && (int) $amount > $max && ! $validator->errors()->has('values.'.$key)) {
+                    $validator->errors()->add('values.'.$key, 'Έως '.$max.' '.$all[$def['unit']]['options'][$unit].'.');
+                }
             }
         });
         // R6p: the backups' folder is tried now (exists or can be made, writable), not first at night

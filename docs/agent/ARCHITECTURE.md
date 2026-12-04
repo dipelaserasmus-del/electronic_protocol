@@ -1,6 +1,6 @@
 # Architecture
 
-Last update: 2026-12-03 21:57 (R6p: the `scheduler` container, the daily backup, `daily_backups`, `backups:daily`; R7a: `ReceiptMail`, inline pictures in `OutgoingMail`; Z18: test counts, the sign-in listener, the uploads' throttle, Office-file checks; S06: `TwoFactor`, `TwoFactorGate`, `users:reset-2fa`; V03: Node 26 from the official image, a PHP 8.6 leg in CI; Z17: PHP workers and nginx's rules, PackedFile, the inbox's download by size; HD01: `Season`, the envelopes' holiday drawings inlined by Vite; R6n: settings sections that are pages; Z15: macOS on Intel only; Z14: the Task documents workflow; Z13: the Intel macOS leg; Z11: Batch 11 and P02 added: folder suggestions, branding, the manual's HTML, the way back, counts)
+Last update: 2026-12-04 10:18 (R1z: `EditTimeLimit`; R6p: the `scheduler` container, the daily backup, `daily_backups`, `backups:daily`; R7a: `ReceiptMail`, inline pictures in `OutgoingMail`; Z18: test counts, the sign-in listener, the uploads' throttle, Office-file checks; S06: `TwoFactor`, `TwoFactorGate`, `users:reset-2fa`; V03: Node 26 from the official image, a PHP 8.6 leg in CI; Z17: PHP workers and nginx's rules, PackedFile, the inbox's download by size; HD01: `Season`, the envelopes' holiday drawings inlined by Vite; R6n: settings sections that are pages; Z15: macOS on Intel only; Z14: the Task documents workflow; Z13: the Intel macOS leg; Z11: Batch 11 and P02 added: folder suggestions, branding, the manual's HTML, the way back, counts)
 
 ## In one paragraph
 
@@ -39,7 +39,7 @@ can also go back to the old version ([OLD-VERSION.md](../OLD-VERSION.md)).
    change are `#[Locked]`.
 4. Reading protocols: `ProtocolPolicy` (`view`, `isLimited()` for «Περιορισμός λίστας» → `scopeOwnOrAssigned`).
    Writing protocols: **only** through `ProtocolWriter` (create / update / markDone / assign / attachments / receipt),
-   which asks `ProtocolAccess` what this user may change, takes the number under a lock (`ProtocolNumbering`),
+   which asks `ProtocolAccess` what this user may change (the edit time limit in its unit: `EditTimeLimit`, R1z), takes the number under a lock (`ProtocolNumbering`),
    validates, saves, then sends mail and the receipt after the commit. All mail goes through `OutgoingMail` (never
    throws; inline pictures as `cid:`); the receipt's HTML and stamp come from `ReceiptMail` (R7a).
 5. Model events: the `Audited` trait writes the audit log for model changes; writes that bypass models

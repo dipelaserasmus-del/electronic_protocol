@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-12-03 21:57 (R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-12-04 10:18 (R1z: `allowWriterUpdateProtocolTimeUnit`, the edit time limit in minutes, hours or days; R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -212,8 +212,13 @@ administrator runs the learning: [FOLDER-SUGGESTIONS.md](FOLDER-SUGGESTIONS.md).
 - Checked when saving, so a change applies at once to every protocol. With *Περιορισμός λίστας*, «all» means all
   they can see.
 
-### Χρονικό όριο που επιτρέπεται η τροποποίηση πρωτοκόλλου (λεπτά) — `allowWriterUpdateProtocolTimeInMinutes`
-- **Values:** empty or 0–525600 (a year); empty or 0 = no limit. Fresh installation: 10.
+### Χρονικό όριο που επιτρέπεται η τροποποίηση πρωτοκόλλου — `allowWriterUpdateProtocolTimeInMinutes` + `allowWriterUpdateProtocolTimeUnit`
+- **Values:** a number and, beside it, its unit (`allowWriterUpdateProtocolTimeUnit`: λεπτά / ώρες / ημέρες, stored
+  `minutes` / `hours` / `days`; R1z, owner 2026-12-04, as the checks' period of A13); at most a year: 525600 minutes,
+  8760 hours or 365 days (`EditTimeLimit::MAX`, refused on saving with «Έως 365 ημέρες.»). Empty or 0 = no limit,
+  whatever the unit. No unit saved = minutes, so an installation from before R1z keeps its limit. Fresh installation:
+  10 minutes. The number keeps its old key: the way back (`LegacyExporter`) turns hours or days into minutes and the
+  unit into `minutes`. Read through `App\Services\Protocols\EditTimeLimit::minutes()`.
 - **Does:** for writers and assigners who may change the protocol at all; not for administrators. Counted from the
   protocol's creation **and** from its last change:
   - both older than *N* minutes → everything locked;
