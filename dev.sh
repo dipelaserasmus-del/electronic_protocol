@@ -1,25 +1,51 @@
 #!/usr/bin/env bash
-# Local development / preview helper.
+# Local development / preview helper (developers' computers only; the server uses ops.sh).
 #
 #   ./dev.sh up            build + start the stack, install deps, migrate + seed on first run
 #   ./dev.sh cloud-up      same as up, inside a Claude Code cloud sandbox (see docker/dev/cloud-setup.sh)
+#   ./dev.sh down          stop the stack (the demo database is kept)
+#   ./dev.sh reset         wipe the dev database and re-seed it (the demo data)
 #   ./dev.sh mail          (re)generate test emails and reload the mock IMAP mailbox
 #   ./dev.sh assets        build the frontend of the new pages if its sources changed (Vite, in the app container)
-#   ./dev.sh test [args]   run the PHPUnit test suite inside the app container (MySQL "testing" DB)
-#   ./dev.sh e2e [args]    browser tests (Playwright) against the running stack; EVIDENCE=<ID> saves screenshots;
+#   ./dev.sh test [args]   run the PHPUnit test suite inside the app container (MySQL "testing" DB, wiped first);
+#                          args go to phpunit
+#   ./dev.sh e2e [args]    browser tests (Playwright) against the running stack; args go to «playwright test»;
+#                          EVIDENCE=<ID> saves screenshots to docs/reports/img/<ID>/;
 #                          MANUAL=1 retakes the manual's screenshots (docs/manual/img)
-#   ./dev.sh reset         wipe the dev database and re-seed it
-#   ./dev.sh artisan ...   run an artisan command      ./dev.sh shell   open a shell in the app container
-#   ./dev.sh logs          follow logs                 ./dev.sh down    stop the stack
-#   ./dev.sh real ...      local copy of production data (load|up|down|wipe|check-names) — see docs/LOCAL-REAL-DATA.md
-#                          load = newest dump in local-data/db + files from local-data/server-files + folder glossary
+#   ./dev.sh artisan ...   run an artisan command in the app container
+#   ./dev.sh shell         open a shell in the app container
+#   ./dev.sh logs          follow the containers' logs
 #   ./dev.sh doctor        check the set-up (versions and status only, no data) — safe to send
+#   ./dev.sh help          this text (also -h, --help)
+#
+#   ./dev.sh real ...      local copy of production data on :8081 — see docs/LOCAL-REAL-DATA.md
+#     real up              start it (creates .env.real and local-data/ folders the first time)
+#     real load [dump]     newest dump in local-data/db (or the one given) + files from local-data/server-files
+#                          + the folder glossary; replaces the copy's database
+#     real down            stop it              real wipe    delete its database volume (local-data/ untouched)
+#     real logs            follow its logs      real artisan ...   an artisan command in its app container
+#     real check-names [--list]   attachment file names longer than Linux allows (counts only)
+#
+# Examples:
+#   ./dev.sh up && ./dev.sh doctor                      start, then check that everything answers
+#   ./dev.sh test --filter=FullRestoreTest              one test class
+#   ./dev.sh test tests/Feature/BackupTest.php          one test file
+#   ./dev.sh e2e backup.spec.js -g "restore"            one browser test
+#   EVIDENCE=R6s ./dev.sh e2e backup.spec.js -g "R6s"   the same, saving its screenshots as a task's evidence
+#   MANUAL=1 ./dev.sh e2e manual-screens.spec.js -g "user: the list"   retake one picture of the manual
+#   ./dev.sh artisan migrate --force                    the database to the code's version (after git pull)
+#   ./dev.sh artisan backups:full --list                the full backups of the demo
+#   ./dev.sh real load local-data/db/protocol-2026-12-01.sql.gz   load a given dump into the real copy
+#   ./dev.sh real artisan migrate --force               the same for the real copy
 #
 # App: http://localhost:8080 (demo users admin / anathetis / writer / reader, password: password)
 # Outgoing mail (Mailpit): http://localhost:8025
 # Uses .env.development (created from .env.development.example); your normal .env is not touched.
 set -euo pipefail
 cd "$(dirname "$0")"
+
+# the header comment above, whatever its length
+usage() { awk 'NR > 1 { if (!/^#/) exit; print }' "$0" | sed 's/^# \{0,1\}//'; }
 
 ENV_FILE=.env.development
 [ -f "$ENV_FILE" ] || cp .env.development.example "$ENV_FILE"
@@ -154,7 +180,9 @@ real_cmd() {
     artisan) shift; in_real php artisan "$@" ;;
     # F08: attachment file names that don't fit Linux's 255 bytes (counts only; add --list to see them)
     check-names) shift; real_cmd up >/dev/null; in_real php tools/check-attachment-names.php storage/app "$@" || true ;;
-    *) echo "usage: ./dev.sh real up|load [dump]|down|wipe|logs|artisan|check-names ..."; ;;
+    help|-h|--help) echo "usage: ./dev.sh real up|load [dump]|down|wipe|logs|artisan ...|check-names [--list]" ;;
+    *) echo "usage: ./dev.sh real up|load [dump]|down|wipe|logs|artisan ...|check-names [--list]" >&2
+       echo "unknown: ./dev.sh real $1 (./dev.sh help lists every command)" >&2; exit 1 ;;
   esac
 }
 
@@ -251,5 +279,7 @@ case "${1:-help}" in
   shell) compose exec app bash ;;
   logs) compose logs -f ;;
   down) compose down ;;
-  *) sed -n '2,15p' "$0" ;;
+  help|-h|--help) usage ;;
+  # P04: a mistyped command is an error, not the help with «success»
+  *) usage >&2; echo "unknown command: ./dev.sh $1 (the list is above)" >&2; exit 1 ;;
 esac

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The system operator's tool for the production server (not inside the application's pages; developers use dev.sh).
-# Run it in the Ubuntu window, in the code folder (cd ~/electronic_protocol). Manual: docs/manual/sysops/tools.md
+# Run it in the Ubuntu window, in the code folder (cd ~/electronic_protocol). Guide: docs/manual/sysops/ops-sh.md
 #
 #   ./ops.sh status                          containers, version, pending database changes, last backup, free space
 #   ./ops.sh backup [folder]                 everything: database + files + .env, in <folder>/protocol-backup-<date>
@@ -17,10 +17,22 @@
 #   ./ops.sh export-old [folder]             NEW → OLD (the way back): closes the new version, backs it up, writes the
 #                                            database for the old version (XAMPP) and copies the files, in
 #                                            <folder>/for-old-version-<date> (default local-data); prints the Windows steps
-#   ./ops.sh help
+#   ./ops.sh help                            this text (also -h, --help)
 #
 # Commands that replace data ask «yes» first; --yes (or OPS_YES=1) answers it (for scripts).
 # OPS_BACKUP_DIR: where backups go (default ~/protocol-backups). OPS_COMPOSE replaces «docker compose» (developers).
+#
+# Examples:
+#   ./ops.sh status                                          is everything running? how much space is left?
+#   ./ops.sh backup                                          a backup in ~/protocol-backups
+#   ./ops.sh backup /mnt/e/protocol-backups                  a backup straight onto drive E: (a USB disk)
+#   OPS_BACKUP_DIR=/mnt/e/protocol-backups ./ops.sh restore ~/protocol-backups/protocol-backup-2026-12-04_210000
+#                                                            restore; the backup of «now» goes to E: too
+#   ./ops.sh restore-full                                    the in-app full backups, newest first
+#   ./ops.sh restore-full plires-2026-12-04_210000           restore one of them
+#   ./ops.sh import-old /mnt/c/move/protocol.sql "/mnt/c/xampp/htdocs/protocol/storage/app"
+#                                                            the move: the old version's data into the new one
+#   ./ops.sh export-old /mnt/c/move                          the way back: the data for the old version, on C:
 set -euo pipefail
 # errexit also inside $(…) (bash 4.4+, as on the server); every step of a backup is checked explicitly as well
 shopt -s inherit_errexit 2>/dev/null || true
@@ -42,6 +54,8 @@ for a in "$@"; do if [ "$a" = "--yes" ]; then YES=1; else ARGS+=("$a"); fi; done
 set -- "${ARGS[@]+"${ARGS[@]}"}"
 
 say() { printf '\n== %s\n' "$*"; }
+# the header comment, whatever its length
+usage() { awk 'NR > 1 { if (!/^#/) exit; print }' "$0" | sed 's/^# \{0,1\}//'; }
 die() { printf '\nSTOPPED: %s\n' "$*" >&2; exit 1; }
 confirm() {   # confirm <what will happen>
   printf '\n%s\n' "$1"
@@ -280,8 +294,13 @@ EOF
     echo "  docker compose exec app php artisan up"
     ;;
 
-  help|-h|--help|*)
-    # the header comment, whatever its length (R6s: it grew)
-    awk 'NR > 1 { if (!/^#/) exit; print }' "$0" | sed 's/^# \{0,1\}//'
+  help|-h|--help)
+    usage
+    ;;
+
+  *)
+    # P04: a mistyped command is an error, not the help with «success»
+    usage >&2
+    die "unknown command «$1» (the list is above)."
     ;;
 esac
