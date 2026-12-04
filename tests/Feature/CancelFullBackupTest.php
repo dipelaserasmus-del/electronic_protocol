@@ -134,10 +134,50 @@ class CancelFullBackupTest extends FeatureTestCase
         $this->assertSame([FullBackup::OK, null, null], [$b->fresh()->status, $b->fresh()->verify_status, $b->fresh()->cancel_requested_at]);
 
         // a cancel that came after the backup's last step does not stop its next check
-        $b->update(['cancel_requested_at' => now()]);
+        FullBackup::whereKey($b->id)->update(['cancel_requested_at' => now()]);
         $this->assertTrue($this->backups()->requestVerify($b->fresh()));
         $this->backups()->work();
         $this->assertSame(FullBackup::OK, $b->fresh()->verify_status, (string) $b->fresh()->verify_error);
+    }
+
+    /** review of R6t (P2): a check cancelled after the scheduler read it, before it started, is not run */
+    public function test_a_check_cancelled_as_the_scheduler_reads_it_is_not_run(): void
+    {
+        Protocol::factory()->create();
+        $b = $this->backups()->makeNow();
+        $this->backups()->requestVerify($b);
+        $fired = false;
+        FullBackup::retrieved(function (FullBackup $row) use (&$fired) {
+            if (! $fired && $row->verify_status === FullBackup::QUEUED) {
+                $fired = true;   // the administrator clicks «Ακύρωση» just after the scheduler read the row
+                $this->assertSame('Ακυρώθηκε ο έλεγχος.', app(FullBackups::class)->cancel(FullBackup::whereKey($row->id)->sole(), null));
+            }
+        });
+
+        $this->backups()->work();
+        $this->assertTrue($fired);
+        $this->assertSame([null, null], [$b->fresh()->verify_status, $b->fresh()->verified_at], 'not run: still «not checked»');
+        Mail::assertNothingOutgoing();
+    }
+
+    /** review of R6t (P2): a cancel while the database is read (few files: no 5-second tick) is not a result */
+    public function test_a_check_cancelled_while_the_database_is_read_records_no_result(): void
+    {
+        Protocol::factory()->create();
+        $b = $this->backups()->makeNow();
+        $this->backups()->requestVerify($b);
+        $fired = false;
+        FullBackup::updated(function (FullBackup $row) use (&$fired) {
+            if (! $fired && $row->verify_status === FullBackup::RUNNING && $row->progress === 'Έλεγχος…') {
+                $fired = true;   // the check has started (the scheduler holds the lock): only asked for
+                $this->assertSame('Ζητήθηκε ακύρωση· σταματά στο επόμενο βήμα του.', app(FullBackups::class)->cancel(FullBackup::whereKey($row->id)->sole(), null));
+            }
+        });
+
+        $this->backups()->work();
+        $this->assertTrue($fired);
+        $this->assertSame([null, null, null], [$b->fresh()->verify_status, $b->fresh()->verified_at, $b->fresh()->cancel_requested_at]);
+        Mail::assertNothingOutgoing();
     }
 
     public function test_a_cancelled_scheduled_backup_is_not_asked_for_again(): void

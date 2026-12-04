@@ -44,7 +44,10 @@ automatic refresh (unless it's there already) that updates the status of an ongo
   backup folder or half-written folder left; with nothing working on it, closed at once, and one cut off while cancelled
   is «cancelled», not «failed»; a check cancelled goes back to «not checked», a late cancel does not stop the next check;
   a cancelled scheduled backup is not asked for again; the page's warning without a heartbeat, gone after a beat, back
-  after 4 minutes; the heartbeat is scheduled every minute. `FullBackupTest`'s «the page stops refreshing» now sets the
+  after 4 minutes; the heartbeat is scheduled every minute. Review (Codex, two findings, both confirmed): a check
+  cancelled just after the scheduler read it is not run; a cancel while a check reads the database (few files) is not
+  recorded as a result; both tests fail without the fix. Found with them: the cancel flag was not cleared after a
+  cancelled check (the model in memory had no flag, so the update skipped it); now cleared by query. `FullBackupTest`'s «the page stops refreshing» now sets the
   heartbeat first (with no scheduler the page refreshes on purpose). Whole suite: 1092 tests OK.
 - Browser, `e2e/tests/backup.spec.js`:
   - *a full backup is cancelled from its row (R6t)*: asked for, *ξεκινά μέσα σε ένα λεπτό*, *Ακύρωση*, the row says

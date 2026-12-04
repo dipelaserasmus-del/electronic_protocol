@@ -70,7 +70,7 @@ its `.partial` folder is removed), then makes the queued backups and the queued 
 every year.
 
 **Cancel, and a scheduler that does not run (R6t).** *Ακύρωση* on a busy row (`FullBackups::cancel()`): a `queued`
-backup becomes `cancelled` at once (in a transaction; `work()` starts a row only with a conditional
+backup becomes `cancelled` at once (in a transaction; `work()` starts a row, and a check, only with a conditional
 `queued → running` update, so one cancelled after it was read is never made); a queued check goes back to «not checked».
 A `running` backup or check gets `cancel_requested_at` (+ `cancelled_by`, progress «Ακύρωση…»); the worker checks it
 (`stopIfCancelled()`, a `Cancelled` exception) at each 5-second progress tick, after the file copy, after the dump,
@@ -259,7 +259,9 @@ Full backup (`FullBackupTest`):
   (`…waiting_is_cancelled_at_once…`); one being made stops at its next step with nothing half-written
   (`…stops_at_its_next_step…`); with nobody at work it is closed at once, cut off while cancelled is «cancelled»
   (`…closed_at_once`); a check goes back to «not checked», a late cancel does not stop the next check
-  (`…check_is_cancelled…`); a cancelled scheduled one is not asked for again (`…not_asked_for_again`); the page tells a
+  (`…check_is_cancelled…`); review: a check is claimed by a conditional queued → running update (`…as_the_scheduler_reads_it…`)
+  and the cancel is looked at after the database is read and before the result is saved (`…while_the_database_is_read…`);
+  flags are cleared by query (a model read before the cancel has none in memory); a cancelled scheduled one is not asked for again (`…not_asked_for_again`); the page tells a
   scheduler that does not run, the heartbeat every minute (`…scheduler_is_not_running`, `…beats_every_minute`).
 - The database-only copies are gone (`BackupTest::test_the_database_only_copies_are_gone`); the dump is complete and
   checked (`BackupTest`).

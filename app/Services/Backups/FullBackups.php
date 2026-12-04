@@ -162,11 +162,18 @@ final class FullBackups
                 $done[] = $this->make($next->fresh());
             }
             while ($next = FullBackup::where('verify_status', FullBackup::QUEUED)->orderBy('id')->first()) {
+                // review of R6t: claimed only if still waiting (a check cancelled after it was read is not run)
+                if (FullBackup::whereKey($next->id)->where('verify_status', FullBackup::QUEUED)
+                    ->update(['verify_status' => FullBackup::RUNNING]) === 0) {
+                    continue;
+                }
+                $next->refresh();
                 try {
                     $done[] = $this->verify($next);
                 } catch (Cancelled) {
                     // R6t: a check cancelled goes back to «not checked»
-                    $next->update(['verify_status' => null, 'progress' => null, 'cancel_requested_at' => null, 'cancelled_by' => null]);
+                    // by query: the model read before the cancel has no flag in memory, so update() would skip it
+                    FullBackup::whereKey($next->id)->update(['verify_status' => null, 'progress' => null, 'cancel_requested_at' => null, 'cancelled_by' => null]);
                 } catch (\Throwable $e) {
                     // review of R6q: a check that cannot finish is a failed check, never one left «running» for ever
                     Log::error('Full backup check failed', ['id' => $next->id, 'error' => $e->getMessage()]);
@@ -380,12 +387,13 @@ final class FullBackups
 
             $backup->update($stats + [
                 'status' => FullBackup::OK, 'name' => $name, 'finished_at' => CarbonImmutable::now(), 'progress' => null,
-                'cancel_requested_at' => null, 'cancelled_by' => null,   // R6t: a cancel that came after the last step
                 'app_commit' => $manifest['app_commit'], 'last_migration' => $manifest['last_migration'],
                 'protocols' => $manifest['counts']['protocols'],
                 'years' => $protocolYears === [] ? null : (min($protocolYears) === max($protocolYears) ? (string) min($protocolYears) : min($protocolYears).'–'.max($protocolYears)),
                 'database_bytes' => $manifest['database']['size'], 'store_bytes' => $store->bytes(),
             ]);
+            // R6t: a cancel that came after the last step (by query: not in this model's memory)
+            FullBackup::whereKey($backup->id)->update(['cancel_requested_at' => null, 'cancelled_by' => null]);
         } catch (Cancelled) {
             // R6t: cancelled on the page: nothing half-written stays, no e-mail, no banner
             if ($partial !== null && is_dir($partial)) {
@@ -421,6 +429,7 @@ final class FullBackups
             if (! is_file($db) || hash_file('sha256', $db) !== $manifest['database']['sha256']) {
                 $problems[] = 'Η βάση δεδομένων ('.$manifest['database']['file'].') λείπει ή έχει αλλοιωθεί.';
             }
+            $this->stopIfCancelled($backup);   // review of R6t: a large database is read before any file
             $store = new FileStore((string) $backup->directory);
             $bad = 0;
             $tick = microtime(true);
@@ -445,6 +454,7 @@ final class FullBackups
                 $problems[] = '… και άλλα '.($bad - 5).' αρχεία.';
             }
         }
+        $this->stopIfCancelled($backup);   // review of R6t: a cancel during the last files is not recorded as a result
         $backup->update(['verify_status' => $problems === [] ? FullBackup::OK : FullBackup::FAILED, 'verified_at' => CarbonImmutable::now(),
             'verify_error' => $problems === [] ? null : implode("\n", $problems), 'progress' => null]);
         if ($problems !== []) {
