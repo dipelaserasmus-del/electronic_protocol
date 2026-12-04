@@ -104,7 +104,7 @@ full-backups/yearly/year-<year>.zip                    the year archives (YearAr
 `plires/etisia/etos-<year>.zip` (inside: `arxeia/<path>`, `vasi.sql.gz`), and daily `imerisio-….zip` with
 `protokolla-<day>.csv`, `synimmena/`. `BackupLayout::adopt()` renames the four folders on the same disk (`rename()`:
 atomic, nothing copied) and then the rows' paths (`full_backups.directory`, `year_archives.directory`), in that order;
-it never merges when both the old and the new folder exist (logged, left as they are). Where it looks (`parents()`): the app's own folder, the chosen one, and every old root a `full_backups` / `year_archives` row still names (a folder chosen before the current one: review of R6z). Run by the migration
+it never merges when both the old and the new folder exist (logged, left as they are). Where it looks (`parents()`): the app's own folder, the chosen one, and every old root a `full_backups` / `year_archives` row still names (a folder chosen before the current one: review of R6z). A backup does not write next to an old folder whose rename failed (permissions): it fails with a message, so the rename is not blocked for ever by both folders existing (review of R6z). Run by the migration
 `2026_12_05_000001` (under the `full-backup` lock; skipped while a backup holds it), at each `FullBackups::work()`
 (a chosen disk not there at the update), and by `recover()` (a folder given in the old layout, and the rows of a
 database dumped before the rename). Inside the folders the old names stay: `NAME_PATTERN`s accept `plires-` / `etos-` /

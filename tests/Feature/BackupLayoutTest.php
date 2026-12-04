@@ -21,6 +21,12 @@ use Illuminate\Support\Facades\Storage;
  */
 class BackupLayoutTest extends FeatureTestCase
 {
+    protected function tearDown(): void
+    {
+        BackupLayout::$renamer = null;
+        parent::tearDown();
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -169,6 +175,29 @@ class BackupLayoutTest extends FeatureTestCase
         } finally {
             File::deleteDirectory($first);
         }
+    }
+
+    /** Review of R6z: an old folder that cannot be renamed stops the backup; no new layout is written next to it */
+    public function test_a_backup_does_not_start_a_new_layout_next_to_an_old_one_not_renamed(): void
+    {
+        $this->withFile();
+        $b = $this->make();
+        $parent = Storage::disk('local')->path('arxeio/backups');
+        $old = $this->asBeforeTheRename($b, $parent);
+        BackupLayout::$renamer = fn () => false;   // as when the folder belongs to another user
+        try {
+            $failed = app(FullBackups::class)->makeNow();
+            $this->assertSame(FullBackup::FAILED, $failed->status);
+            $this->assertStringContainsString('δεν μετονομάστηκε', (string) $failed->error);
+            $this->assertDirectoryDoesNotExist($parent.'/full-backups', 'nothing written next to the old folder');
+        } finally {
+            BackupLayout::$renamer = null;
+        }
+        $this->travel(1)->seconds();
+        $next = $this->make();   // the permission fixed: renamed, then made
+        $this->assertDirectoryDoesNotExist($old);
+        $this->assertSame([$parent.'/full-backups', 0], [$next->directory, $next->new_files]);
+        $this->assertSame($parent.'/full-backups', $b->fresh()->directory);
     }
 
     public function test_when_both_the_old_and_the_new_folder_exist_nothing_is_merged(): void

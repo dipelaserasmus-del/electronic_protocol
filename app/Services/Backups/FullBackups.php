@@ -330,6 +330,14 @@ final class FullBackups
             if ($chosen !== null && ($problem = BackupDestination::problem($chosen)) !== null) {
                 throw new RuntimeException('Φάκελος '.$chosen.': '.$problem);
             }
+            // review of R6z: the old folder (plires) still there means its rename failed (permissions): writing a new
+            // layout next to it would make the rename refuse for ever (both exist) and leave the old backups unreachable
+            $legacy = dirname($root).'/'.BackupLayout::LEGACY_ROOT;
+            if (is_dir($legacy) && ! BackupLayout::adopt(dirname($root))) {
+                throw new RuntimeException('Ο φάκελος '.$legacy.' των προηγούμενων αντιγράφων δεν μετονομάστηκε σε '
+                    .BackupDestination::FULL_SUBDIR.' (δικαιώματα;). Ζητήστε από τον υπεύθυνο του διακομιστή να το ελέγξει· '
+                    .'το επόμενο αντίγραφο θα γίνει μόλις μετονομαστεί.');
+            }
             $dir = $root.'/'.self::DIR;
             if (! is_dir($dir) && ! @mkdir($dir, 0775, true) && ! is_dir($dir)) {
                 throw new RuntimeException("Δεν δημιουργείται ο φάκελος $dir.");

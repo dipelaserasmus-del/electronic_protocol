@@ -31,6 +31,8 @@ instant and nothing is copied. It then moves the paths the database holds for th
 - It looks in the app's own folder, the chosen one, and any older folder the backup rows still name (a folder chosen
   before the current one; found by the automated review).
 - It never merges: if both the old and the new folder exist, it leaves both and logs it.
+- If the rename fails (for example, the folder belongs to another user), a backup fails with a message instead of
+  starting a new layout next to the old one, which would block the rename for good (found by the automated review).
 
 Inside the renamed folders the old names stay: `plires-…`, `vasi.sql.gz`, `etos-<year>.zip`, `imerisio-….zip`. The
 checks, the restore and the downloads read both, and the old ones leave with the usual retention. `ops.sh backup`
@@ -47,13 +49,15 @@ Planned next, from the same message: **P05**, `./ops.sh export-full <name> <fold
 
 ## How it was verified
 
-- New `BackupLayoutTest` (6 tests):
+- New `BackupLayoutTest` (7 tests):
   - a new backup's paths, database file and download name are the new ones;
   - a backup turned into the old layout (folders, name, `vasi.sql.gz`, rows, a year archive) is renamed by the
     migration's step. Its rows move, its database is found, its check passes, it downloads, and the next backup
     reuses its stored files (nothing copied again);
   - a chosen folder with the old layout is renamed at the next backup;
   - backups in a folder chosen before the current one are renamed too (review);
+  - a failed rename stops the backup, with nothing written next to the old folder; once the rename can work, the next
+    backup renames and is made (review);
   - when both folders exist, nothing is merged;
   - the name patterns accept both the new and the old names.
 - `FullRestoreTest`: the emergency restore given an old-layout folder renames first, restores, and moves every row.

@@ -26,6 +26,14 @@ final class BackupLayout
 {
     public const LEGACY_ROOT = 'plires';
 
+    /** @var (callable(string, string): bool)|null the rename (tests make it fail: permissions cannot stop root) */
+    public static $renamer = null;
+
+    private static function move(string $from, string $to): bool
+    {
+        return self::$renamer !== null ? (bool) (self::$renamer)($from, $to) : @rename($from, $to);
+    }
+
     /** old sub-folder => new one, inside the full backups' folder */
     public const LEGACY_DIRS = ['antigrafa' => FullBackups::DIR, 'arxeia' => FileStore::DIR, 'etisia' => YearArchives::DIR];
 
@@ -91,13 +99,13 @@ final class BackupLayout
             return false;
         }
         foreach (self::LEGACY_DIRS as $from => $to) {
-            if (is_dir("$old/$from") && ! file_exists("$old/$to") && ! @rename("$old/$from", "$old/$to")) {
+            if (is_dir("$old/$from") && ! file_exists("$old/$to") && ! self::move("$old/$from", "$old/$to")) {
                 Log::warning('Backups: an old folder could not be renamed', ['folder' => "$old/$from"]);
 
                 return false;
             }
         }
-        if (! @rename($old, $new)) {
+        if (! self::move($old, $new)) {
             Log::warning('Backups: the old folder could not be renamed', ['folder' => $old]);
 
             return false;
