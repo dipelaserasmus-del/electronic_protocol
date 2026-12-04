@@ -1,6 +1,6 @@
 # R6r — Scheduled full backups, kept by tiers; the year archive; a report on the page
 
-Date: 2026-12-04 12:40 · Asked by the owner (2026-12-04)
+Date: 2026-12-04 12:24 · Asked by the owner (2026-12-04)
 
 ## What was asked
 
