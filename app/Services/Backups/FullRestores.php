@@ -287,6 +287,9 @@ final class FullRestores
         if (Schema::hasTable('sessions')) {
             DB::table('sessions')->delete();   // everyone signs in again (the restored users and passwords)
         }
+        // review of R6s: a «Να με θυμάσαι» cookie would still match the restored remember_token (even one revoked by a
+        // password change after the backup): cleared, as UserAccounts does when it revokes access
+        DB::table('users')->update(['remember_token' => null]);
 
         $this->step($restore, 'Τα αρχεία…');
         $this->restoreFiles($backup, $manifest);

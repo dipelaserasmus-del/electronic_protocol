@@ -83,6 +83,9 @@ Manual: admin [backups → Restore](../manual/admin/backups.md#restore); sysops
 2. *The system operator's restore did not wait for a running daily backup* (real): both ways of restoring now hold the
    daily and the full backups' locks; a restore that cannot start is cancelled, not left for the scheduler to do later
    (`…immediate_restore_waits_for_a_daily_backup`).
+3. *«Να με θυμάσαι» still signed people in after a restore* (real): ending the sessions is not enough when the restored
+   `remember_token` matches the cookie (even one revoked by a password change after the backup). Every restored
+   remember token is now cleared too, as the users page does when it revokes access.
 
 ## Owner actions
 

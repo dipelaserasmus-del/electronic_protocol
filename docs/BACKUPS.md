@@ -215,7 +215,7 @@ conditional `queued → running` update, and `perform()`s it in that process:
    `year_archives`) and settings (`KEPT_SETTINGS`: `dailyBackup*`, `fullBackup*`, `fullKeep*`, `yearArchive`) as they
    are now, taken **once, before any load** (a roll-back puts back the same). `apply()`: `DatabaseBackup::load()`
    (every table dropped, the dump streamed into the `mysql` client), `migrate --force` to this version, the kept rows
-   and settings put back, `sessions` emptied (everyone signs in again).
+   and settings put back, `sessions` emptied and every `remember_token` cleared (everyone signs in again, also with «Να με θυμάσαι»; review of R6s).
 5. `restoreFiles()`: each manifest file copied from the store unless the live one already has its hash (a temporary
    name, re-hashed, renamed, its mtime set); every file of `listFiles()` the manifest does not have removed; `stamped/`
    emptied (stamped copies are named by attachment id, which may now be another file's).

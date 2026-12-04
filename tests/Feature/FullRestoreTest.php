@@ -85,6 +85,7 @@ class FullRestoreTest extends TestCase
 
     public function test_the_database_and_the_files_go_back_and_the_backups_records_stay(): void
     {
+        DB::table('users')->update(['remember_token' => 'remembered-before-the-backup']);
         $b = $this->scenario();
         $later = $this->backup();   // a newer backup: still listed after the restore
 
@@ -106,6 +107,7 @@ class FullRestoreTest extends TestCase
             'the state before is in the safety backup');
         $this->assertFalse(app()->isDownForMaintenance(), 'open again');
         $this->assertSame(0, DB::table('sessions')->count(), 'everyone signs in again');
+        $this->assertSame(0, DB::table('users')->whereNotNull('remember_token')->count(), 'no «Να με θυμάσαι» cookie still works');
         $this->assertStringStartsWith('Επαναφορά αντιγράφου ασφαλείας: ολοκληρώθηκε', app('mail.manager')->mailer('intra-mail')
             ->getSymfonyTransport()->messages()->last()->getOriginalMessage()->getSubject());
     }
