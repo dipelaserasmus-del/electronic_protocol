@@ -43,7 +43,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
   also runs the nightly clean-ups; the first-request clean-up stays as a second way in. R6q full backups (owner,
   2026-12-04; [R6q.md](../reports/R6q.md)): database + every file, a shared store with each file once, made by the
   scheduler, checked; the database-only copies gone. R6r scheduled full backups with tiers and year archives ([R6r.md](../reports/R6r.md)). **Next in the batch:** R6s (restore from the page, through the scheduler, safety backup
-  first; ops.sh restores the same format). AR01/AR02 (old years to a read-only archive warehouse) are on hold for later;
+  first; ops.sh restores the same format), then R6u (optional encryption of the full backups, not the daily zips) and R6v (a test restore into a scratch database on the first Sunday of each month, the administrators told in advance; owner answers in BACKLOG). AR01/AR02 (old years to a read-only archive warehouse) are on hold for later;
   the manifest already records each file's year for them.
 - **LIC01 (owner, 2026-12-04): the licence.** The original work is MIT (its `LICENSE`; the old about page's «GNU» was
   wrong). The 2026 work is under «Άδεια Μη Εμπορικής Χρήσης» (Greek, `LICENSE`); `NOTICE` keeps the original MIT notice.
