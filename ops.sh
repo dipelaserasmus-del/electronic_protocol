@@ -8,6 +8,9 @@
 #   ./ops.sh restore <backup folder>         puts a backup back (database and files); what is there now is backed up first
 #   ./ops.sh restore-full [name]             puts an in-app full backup back (plires-…, as on the backups page): checked
 #                                            first, a safety backup, put back on a failure; without a name: the list
+#   ./ops.sh restore-full --recover <folder> emergency: a restore and its roll-back both failed (the application stayed
+#                                            closed): the backup in <folder> (named by the failure's message) loaded
+#                                            without reading the database first
 #   ./ops.sh import-old <dump> <old files>   OLD → NEW: the old version's database (phpMyAdmin export: .sql, .sql.gz or
 #                                            .zip) and its storage\app folder replace the new version's data (the move,
 #                                            or the way forward again after a way back); a backup is made first
@@ -175,6 +178,14 @@ case "${1:-help}" in
       say "Full backups that can be restored (newest first)"
       artisan_www backups:restore --list --no-ansi
       echo; echo "Then: ./ops.sh restore-full <name>"
+      exit 0
+    fi
+    if [ "$name" = "--recover" ]; then
+      folder=${3:-}
+      [ -n "$folder" ] || die "give the backup's folder, as the failure's message names it: ./ops.sh restore-full --recover <folder>"
+      confirm "EMERGENCY RESTORE from $folder: the database and the files become as in that backup, with no safety backup of the present (broken) state. Everyone signs in again."
+      artisan_www backups:restore --recover="$folder" --no-ansi || die "the emergency restore did not finish (above)."
+      echo "Restored. Check: sign in, Λίστα, open two attachments."
       exit 0
     fi
     confirm "RESTORE the full backup $name: the database and the files become as they were then; what was registered after it leaves the application (a safety backup of now is made first, and put back if anything fails). Everyone signs in again."

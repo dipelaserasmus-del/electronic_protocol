@@ -209,8 +209,11 @@ class FullRestoreTest extends TestCase
         $this->assertFalse(app()->isDownForMaintenance());
     }
 
-    /** review of R6s: when the load and the roll-back both fail with no table left, the administrators are still told */
-    public function test_a_restore_and_roll_back_that_both_fail_are_still_e_mailed(): void
+    /**
+     * review of R6s: when the load and the roll-back both fail with no table left, the administrators are still told,
+     * and the command the message gives brings the state before back
+     */
+    public function test_a_restore_and_roll_back_that_both_fail_are_e_mailed_and_recovered_by_folder(): void
     {
         $b = $this->scenario();
         $this->app->instance(DatabaseBackup::class, new class('/usr/bin/mysqldump') extends DatabaseBackup {
@@ -227,11 +230,25 @@ class FullRestoreTest extends TestCase
         $r = app(FullRestores::class)->performNow($b);
 
         $this->assertSame(FullRestore::FAILED, $r->status);
-        $this->assertStringContainsString('./ops.sh restore-full', $r->error);
         $this->assertTrue(app()->isDownForMaintenance(), 'stays closed: its data is half-replaced');
         $mail = app('mail.manager')->mailer('intra-mail')->getSymfonyTransport()->messages()->last()->getOriginalMessage();
         $this->assertStringStartsWith('ΣΦΑΛΜΑ στην επαναφορά', $mail->getSubject());
         $this->assertSame($this->admin->email, $mail->getTo()[0]->getAddress(), 'read before the tables were dropped');
+
+        // review of R6s: the way back the message gives works with no table: the safety backup found by its folder
+        $this->assertMatchesRegularExpression('#\./ops\.sh restore-full --recover (\S+/antigrafa/plires-[0-9_-]+)#', $r->error);
+        preg_match('#--recover (\S+/antigrafa/plires-[0-9_-]+)#', $r->error, $m);
+        $this->app->forgetInstance(DatabaseBackup::class);
+        $this->app->forgetInstance(FullRestores::class);
+        $this->assertSame(0, count(DB::select("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'")), 'no table left');
+        $this->artisan('backups:restore', ['--recover' => $m[1]])->assertSuccessful();
+
+        $this->assertSame(['Πριν από το αντίγραφο', 'Μετά το αντίγραφο'], Protocol::orderBy('protocolnum')->pluck('thema')->all(), 'the state before');
+        $this->assertSame('version two', Storage::get('arxeio/Φ.1/1-a.pdf'));
+        $this->assertFalse(app()->isDownForMaintenance(), 'open again');
+        $this->assertSame(FullRestore::FAILED, FullRestore::sole()->status);
+        $this->assertStringContainsString('υπεύθυνο του διακομιστή', FullRestore::sole()->error);
+        $this->assertSame(FullBackup::OK, FullBackup::where('name', basename($m[1]))->value('status'), 'the safety backup listed as good');
     }
 
     /**

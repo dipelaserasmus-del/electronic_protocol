@@ -47,7 +47,7 @@ Everything (database, files, `.env`) from the command line is `./ops.sh backup` 
 | The app's version in the manifest (commit, last migration) | `app/Support/AppVersion.php` |
 | Scheduled full backups: when due, the tiers (`tiersOf()`, `prune()`), the report, the space, the «not made» banner | `app/Services/Backups/ScheduledFullBackups.php` |
 | The year archive (`etos-<year>.zip`) | `app/Services/Backups/YearArchives.php`, model `YearArchive`, table `year_archives` (migration `2026_12_04_000002`); e-mail `BackupNotifier::sendYear()`, `emails/year-archive.blade.php`; download `/downloadYearArchive/{id}`, «Το είδα» `POST /yearArchiveSeen/{id}` |
-| Restore a full backup: asked for, done by the scheduler, put back on a failure, the banner | `app/Services/Backups/FullRestores.php`, model `FullRestore`, table `full_restores` (migration `2026_12_04_000006`); loading a dump `DatabaseBackup::load()`; e-mail `BackupNotifier::sendRestore()`, `emails/full-restore.blade.php`; «Το είδα» `POST /fullRestoreSeen/{id}`; command `backups:restore [name] [--list]` (`FullRestoreCommand`), `./ops.sh restore-full [name]` |
+| Restore a full backup: asked for, done by the scheduler, put back on a failure, the banner | `app/Services/Backups/FullRestores.php`, model `FullRestore`, table `full_restores` (migration `2026_12_04_000006`); loading a dump `DatabaseBackup::load()`; e-mail `BackupNotifier::sendRestore()`, `emails/full-restore.blade.php`; «Το είδα» `POST /fullRestoreSeen/{id}`; command `backups:restore [name] [--list] [--recover=<folder>]` (`FullRestoreCommand`), `./ops.sh restore-full [name]` |
 | Command of the full backup | `backups:full [--now] [--list]` (`app/Console/Commands/FullBackupCommand.php`); every minute, in the background, in `routes/console.php` |
 | The database dump (the full backup's) | `app/Services/DatabaseBackup.php` (`dump($target)`: mysqldump, checked, gzip checked; `MYSQLDUMP_PATH` through `AppServiceProvider`) |
 | When a daily backup is due, the runs, retries, retention, the banner | `app/Services/Backups/DailyBackups.php` |
@@ -230,8 +230,16 @@ conditional `queued → running` update, and `perform()`s it in that process:
 roll-back needs a table of the half-replaced database: the progress line is best-effort, the safety backup's version is
 not checked, the result is recorded if possible and always e-mailed; review of R6s), `up`, status
 `rolled_back` with the reason. If that fails too, the application **stays closed** (its data may be half-replaced),
-status `failed`, the message names the safety backup for `./ops.sh restore-full <name>`. A row still `running` when no
-lock is held was cut off (server off): `failed`, with the same advice.
+status `failed`, the message gives `./ops.sh restore-full --recover <the safety backup's folder>`. A row still
+`running` when no lock is held was cut off (server off): `failed`, with advice to check the application.
+
+**The emergency restore** (review of R6s: the database may have no table left): `backups:restore --recover=<folder>`
+(`FullRestores::recover()`) reads nothing from the database first. The manifest is read from the folder, the store is
+`dirname(folder, 2)`, and every file and the dump are re-hashed. Under the same two locks it runs `down`, `load()`,
+`migrate`, then `signEveryoneOut()` and `restoreFiles()`, then `up`. There is no safety backup and nothing is kept: the backup's own records are loaded. Its own
+row, still `running` and without a name in its dump, is completed from the manifest, and a restore left `running`/`queued` is
+marked `failed` («…από τον υπεύθυνο του διακομιστή…»). Full backups made after it stay in their folders, not listed. `php artisan` boots with no table
+(the provider's read is guarded).
 
 **The system operator.** `./ops.sh restore-full` lists the good full backups (`backups:restore --list`); with a name,
 after «yes», runs `backups:restore <name>` as `www-data` (`FullRestores::performNow()`: the same steps and the same two

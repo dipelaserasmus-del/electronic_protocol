@@ -38,7 +38,8 @@ If anything fails after step 3, the safety backup is put back the same way and t
 όπως ήταν*). If that fails too, the application stays closed and the message names the backup for the system operator.
 
 **For the system operator:** `./ops.sh restore-full` lists the full backups; `./ops.sh restore-full <name>` restores
-one the same way, after «yes» (command `backups:restore`). The by-hand restore stays in the manual for when the
+one the same way, after «yes» (command `backups:restore`); `./ops.sh restore-full --recover <folder>` is the emergency
+restore the message gives when even the roll-back failed. The by-hand restore stays in the manual for when the
 application does not start at all.
 
 Inside: `FullRestores`, model `FullRestore` / table `full_restores`, `DatabaseBackup::load()`, `FullBackups::makeLocked()`,
@@ -57,7 +58,7 @@ Manual: admin [backups → Restore](../manual/admin/backups.md#restore); sysops
   version refused with nothing changed; **a failure in the middle puts the state before back** (this test found a real
   bug while writing: the roll-back first lost this restore's own record); the page (confirm, wrong password, cancel,
   banner, writers refused); the command and a restore cut off. `tests/shell/ops-sh.test.sh`: `restore-full` (list,
-  nothing without yes, as `www-data`).
+  nothing without yes, as `www-data`, `--recover`).
 - Browser (`EVIDENCE=R6s`, own app and scheduler containers): a full backup restored from the page through the
   scheduler: the confirmation box with a wrong password refused, then queued, the banner, the application closed and
   reopened, signed in again, *Ολοκληρώθηκε*, the safety backup listed.
@@ -97,11 +98,17 @@ Manual: admin [backups → Restore](../manual/admin/backups.md#restore); sysops
    made good stops the restore with nothing changed (`…safety_backup_is_checked_and_repaired…`).
 6. *No e-mail when the restore and the roll-back both failed* (real): the recipients and the office's name were read
    from the tables the failed load had dropped. They are now read before anything changes
-   (`…restore_and_roll_back_that_both_fail_are_still_e_mailed`).
+   (`…both_fail_are_e_mailed_and_recovered_by_folder`).
 7. *The next backup could keep a wrong version of a restored file* (real): a restored file was given back the backup's
    modification time, older than the safety backup's listing, so the next backup could take it for the safety
    backup's version (same size) without reading it. Its time is now left as the moment of the restore, and the next
    backup reads it (`…next_backup_reads_the_restored_files`).
+8. *The command the failure's message gave could not work* (real): when the restore and the roll-back both failed, the
+   message said `./ops.sh restore-full <name>`, which looks the backup up in tables that may be gone. There is now an
+   emergency restore, `./ops.sh restore-full --recover <folder>` (`backups:restore --recover`). It finds the backup
+   by its folder, checks it and loads it without reading the database first, and the message gives that command with
+   the safety backup's folder. The test drops every table, makes both loads fail, then runs the given command and
+   gets the state before back (`…both_fail_are_e_mailed_and_recovered_by_folder`).
 
 CI's browser run also showed two faults of the browser test, not of the restore: on CI's small data the moment the
 application is closed is too short to catch, so the test now waits for the restore to be listed as done (signing in

@@ -208,7 +208,7 @@ final class FullRestores
                 // the application stays closed: its data may be half-replaced
                 return $this->finish($restore, FullRestore::FAILED, 'Η επαναφορά απέτυχε ('.$e->getMessage().') και η επιστροφή στην '
                     .'προηγούμενη κατάσταση επίσης ('.$back->getMessage().'). Η εφαρμογή έμεινε κλειστή. Ο υπεύθυνος του διακομιστή: '
-                    .'./ops.sh restore-full '.$safety->name, $audience);
+                    .'./ops.sh restore-full --recover '.$safety->folder(), $audience);
             }
         }
         // 6. open again
@@ -277,16 +277,76 @@ final class FullRestores
             throw new RuntimeException('το αντίγραφο φτιάχτηκε από νεότερη έκδοση της εφαρμογής ('.$theirs.'): ενημερώστε πρώτα την εφαρμογή.');
         }
         $this->step($restore, 'Έλεγχος του αντιγράφου…');
+        self::verifyContents($folder, (string) $backup->directory, $manifest);
+
+        return $manifest;
+    }
+
+    /** The database and every file of a backup against the manifest's SHA-256 (reads no table) */
+    private static function verifyContents(string $folder, string $directory, array $manifest): void
+    {
         $db = $folder.'/'.$manifest['database']['file'];
         if (! is_file($db) || hash_file('sha256', $db) !== $manifest['database']['sha256']) {
             throw new RuntimeException('η βάση δεδομένων του αντιγράφου λείπει ή έχει αλλοιωθεί.');
         }
-        $store = new FileStore((string) $backup->directory);
+        $store = new FileStore($directory);
         $checked = [];
         foreach ($manifest['files'] as $f) {
             if (! ($checked[$f['sha256']] ??= $store->intact($f['sha256'], (int) $f['size']))) {
                 throw new RuntimeException('το αρχείο '.$f['path'].' του αντιγράφου λείπει ή έχει αλλοιωθεί.');
             }
+        }
+    }
+
+    /**
+     * Review of R6s: the way back when a restore and its roll-back both failed and the database is half-replaced (no
+     * table may be left), for the system operator (`./ops.sh restore-full --recover <folder>`, the folder the failure's
+     * message names). The backup is found by its folder, checked, and loaded with nothing read from the database
+     * first; no safety backup (the present state is the broken one) and no records kept (the backup's own are loaded:
+     * backups made after it stay in their folder, not listed).
+     *
+     * @return array the manifest
+     */
+    public function recover(string $folder): array
+    {
+        $folder = rtrim($folder, '/');
+        $manifest = FullBackups::readManifest($folder);
+        if ($manifest === null) {
+            throw new RuntimeException('Ο φάκελος '.$folder.' δεν έχει πλήρες αντίγραφο (manifest.json).');
+        }
+        // <directory>/antigrafa/<name>: the store is <directory>/arxeia
+        $directory = dirname($folder, 2);
+        self::verifyContents($folder, $directory, $manifest);
+        $done = $this->locked(function () use ($folder, $directory, $manifest) {
+            Artisan::call('down', ['--retry' => 60, '--refresh' => 30]);
+            $this->database->load($folder.'/'.$manifest['database']['file']);
+            Artisan::call('migrate', ['--force' => true]);
+            $now = CarbonImmutable::now();
+            // the backup's own records: a restore that was running when it was made ended; this backup itself done
+            DB::table('full_restores')->whereIn('status', [FullRestore::QUEUED, FullRestore::RUNNING])->update(['status' => FullRestore::FAILED,
+                'finished_at' => $now, 'progress' => null,
+                'error' => 'Η εφαρμογή επανήλθε από τον υπεύθυνο του διακομιστή με το αντίγραφο '.basename($folder).'.']);
+            // the backup's own row was «running», still without its name, when its database was dumped (one backup at a
+            // time): completed from the manifest, so it is listed again
+            $row = ['name' => basename($folder), 'status' => FullBackup::OK, 'finished_at' => $now, 'progress' => null,
+                'directory' => $directory, 'app_commit' => $manifest['app_commit'] ?? null,
+                'last_migration' => $manifest['last_migration'] ?? null, 'protocols' => (int) ($manifest['counts']['protocols'] ?? 0),
+                'files' => (int) ($manifest['counts']['files'] ?? 0), 'files_bytes' => (int) ($manifest['counts']['bytes'] ?? 0),
+                'database_bytes' => (int) ($manifest['database']['size'] ?? 0)];
+            if (! DB::table('full_backups')->where('name', basename($folder))->exists()
+                && DB::table('full_backups')->where('status', FullBackup::RUNNING)->update($row) === 0) {
+                $created = CarbonImmutable::parse($manifest['created_at'] ?? $now);
+                DB::table('full_backups')->insert($row + ['kind' => (string) ($manifest['kind'] ?? 'manual'),
+                    'requested_at' => $created, 'started_at' => $created]);
+            }
+            $this->signEveryoneOut();
+            $this->restoreFiles($directory, $manifest);
+            Artisan::call('up');
+
+            return true;
+        });
+        if ($done === null) {
+            throw new RuntimeException('Γίνεται ένα αντίγραφο ή ένας έλεγχος· δοκιμάστε ξανά όταν τελειώσει.');
         }
 
         return $manifest;
@@ -326,6 +386,15 @@ final class FullRestores
         foreach ($kept['settings'] as $row) {
             DB::table('configs')->updateOrInsert(['key' => $row['key']], array_diff_key($row, ['id' => true]));
         }
+        $this->signEveryoneOut();
+
+        $this->step($restore, 'Τα αρχεία…');
+        $this->restoreFiles((string) $backup->directory, $manifest);
+    }
+
+    /** After a load: everyone signs in again, and the cache's marks that point into the old database forgotten */
+    private function signEveryoneOut(): void
+    {
         if (Schema::hasTable('sessions')) {
             DB::table('sessions')->delete();   // everyone signs in again (the restored users and passwords)
         }
@@ -335,16 +404,13 @@ final class FullRestores
         // review of R6s: the inbox's «already registered» marks are in the cache, not the database: forgotten, so an e-mail
         // whose protocol the restore removed can be registered again
         \App\Services\Mail\InboxClaims::forgetAll();
-
-        $this->step($restore, 'Τα αρχεία…');
-        $this->restoreFiles($backup, $manifest);
     }
 
     /** storage/app made to match the manifest (the backups' folders, stamped copies and uploads in flight left out) */
-    private function restoreFiles(FullBackup $backup, array $manifest): void
+    private function restoreFiles(string $directory, array $manifest): void
     {
         $base = FullBackups::storageRoot();
-        $store = new FileStore((string) $backup->directory);
+        $store = new FileStore($directory);
         $wanted = [];
         foreach ($manifest['files'] as $f) {
             $wanted[$f['path']] = true;

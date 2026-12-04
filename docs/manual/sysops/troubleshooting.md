@@ -202,8 +202,8 @@ The administrators get an e-mail with *ΣΦΑΛΜΑ*, or see a message on every 
 - *Επέστρεψε όπως ήταν*: something failed while the data was being replaced, and the state before was put back. The
   reason follows; the application is open.
 - The application **stays closed** («be right back») and the message says the roll-back failed too: the data may be
-  half-replaced. Restore the safety backup it names: `./ops.sh restore-full <name>` (the list: `./ops.sh
-  restore-full`). It reopens the application when done. Only if that is impossible: `docker compose exec app php
+  half-replaced. Run the command the message gives: `./ops.sh restore-full --recover <folder>` (the safety backup's
+  folder; it needs no table of the database). It reopens the application when done. Only if that is impossible: `docker compose exec app php
   artisan up` opens it as it is; then restore by hand ([Backups and restore](backups-and-restore.md)).
 - A restore *Διακόπηκε* (the server was switched off during it): check the application; if anything is wrong, restore
   the *πριν από επαναφορά* backup.

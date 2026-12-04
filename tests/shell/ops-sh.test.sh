@@ -111,6 +111,10 @@ if ! echo no | ops restore-full plires-2026-12-04_210000 >/dev/null 2>&1 && ! gr
 if echo yes | ops restore-full plires-2026-12-04_210000 >/dev/null 2>&1 \
    && grep -q -- "-u www-data app php artisan backups:restore plires-2026-12-04_210000" "$LOG"; then
   ok "restore-full: the named backup restored as www-data"; else fail "restore-full"; fi
+: > "$LOG"
+if echo yes | ops restore-full --recover /var/www/html/storage/app/arxeio/backups/plires/antigrafa/plires-2026-12-04_210000 >/dev/null 2>&1 \
+  && grep -q -- "-u www-data app php artisan backups:restore --recover=/var/www/html/storage/app/arxeio/backups/plires/antigrafa/plires-2026-12-04_210000" "$LOG"; then
+  ok "restore-full --recover: the folder, as www-data"; else fail "restore-full --recover"; fi
 
 # import-old: arguments checked before anything runs
 : > "$LOG"

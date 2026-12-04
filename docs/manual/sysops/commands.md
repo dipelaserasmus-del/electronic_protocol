@@ -26,7 +26,7 @@ The administrator's tasks inside the application (users, settings, the in-app ba
 | `./ops.sh status` | the containers, the code's version, database changes not applied yet, the last backups, the folder of Ubuntu's disk and every Windows drive's free space | no |
 | `./ops.sh backup [folder]` | **everything**: database, files, `.env`, in `<folder>/protocol-backup-<date>_<time>` (default `~/protocol-backups`); checked | no (writes the backup) |
 | `./ops.sh restore <backup folder>` | puts a backup back: database and files; backs up the present state first | **yes** (replaces) |
-| `./ops.sh restore-full [name]` | puts an in-app full backup back (as *Επαναφορά* on the page): checked first, a safety backup, put back on a failure; without a name, the list | **yes** (replaces) |
+| `./ops.sh restore-full [name]` | puts an in-app full backup back (as *Επαναφορά* on the page): checked first, a safety backup, put back on a failure; without a name, the list. `--recover <folder>`: the emergency restore the failure's message gives when the roll-back failed too | **yes** (replaces) |
 | `./ops.sh import-old <dump> <old storage/app>` | **old → new**: the old version's database (phpMyAdmin export: `.sql`, `.sql.gz` or `.zip`) and files replace the new version's; backs up first | **yes** (replaces) |
 | `./ops.sh export-old [folder]` | **new → old**: closes the new version, backs it up, writes the database for the old version and copies the files, with the Windows steps | no (closes the application) |
 | `./ops.sh help` | this list | no |

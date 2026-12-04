@@ -84,8 +84,16 @@ docker compose exec app php artisan backups:full --list
 It checks every file of the backup first and refuses one made by a newer version of the application; closes the
 application; makes a safety backup of now (*before-restore*); puts back the database and the files; keeps the
 backups' own records and settings; ends every session; opens the application. If anything fails, it puts the safety
-backup back and opens the application. If even that fails, the application stays closed and the message names the
-safety backup: run `./ops.sh restore-full <that name>`.
+backup back and opens the application. If even that fails, the application stays closed (the database may be
+half-replaced) and the message gives the command to run, with the safety backup's folder:
+
+```bash
+./ops.sh restore-full --recover /var/www/html/storage/app/arxeio/backups/plires/antigrafa/plires-2026-12-04_153012
+```
+
+This emergency restore reads nothing from the database first: it checks the backup in that folder, loads it, puts
+its files back and opens the application, with no safety backup of the broken state. Full backups made after it stay
+in their folder but are no longer listed on the page.
 
 **When the application does not start at all** (so `artisan` cannot run), restore by hand:
 
