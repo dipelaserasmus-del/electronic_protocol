@@ -347,6 +347,11 @@ tasks = [
   { id = "R6p", title = "Daily backup: zip with a CSV of the day's protocols and their files (and the database), at a chosen time, to a folder off the server; catch-up after power-off, retries, e-mails and a banner; scheduler container; «Αντίγραφα ασφαλείας»", phase = "R", batch = 14, size = "M", deps = ["R6c"], status = "done", pr = 259 },
   # owner, 2026-12-04: «apply the same logic from Έλεγχος κενών αριθμών … into Χρονικό όριο που επιτρέπεται η τροποποίηση πρωτοκόλλου (λεπτά)»
   { id = "R1z", title = "The edit time limit in λεπτά / ώρες / ημέρες, as the checks' period (allowWriterUpdateProtocolTimeUnit)", phase = "Z", batch = 14, size = "S", deps = ["A13"], status = "done", pr = 264 },
+  # owner, 2026-12-04: «help me pick a licence model … distribute the software freely … do not wish to provide support … not
+  # held liable … forbid anyone from modifying and selling a derivative … a statement within the About page»; answers:
+  # modification for own use only, public and non-profit bodies only (private persons and schools: testing), no paid
+  # services without written permission, hosting only on sch.gr or on the premises, Greek, courts of Heraklion
+  { id = "LIC01", title = "Licence: «Άδεια Μη Εμπορικής Χρήσης» (Greek) for the new work, the original MIT notice in NOTICE; Πληροφορίες rewritten (licence, disclaimer, no support, history), no donation button", phase = "Z", batch = 14, size = "S", deps = ["W02"], status = "done", pr = 266 },
 
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what

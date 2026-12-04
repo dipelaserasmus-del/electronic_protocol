@@ -7,6 +7,10 @@ Time: about one hour. The first build of the image takes 10–20 minutes.
 
 ## Before you start
 
+- **Where it may run.** The licence ([LICENSE](../../../LICENSE), in Greek) allows public bodies and non-profit bodies
+  to run it free of charge, on a computer or server **on their own premises** or on the **sch.gr** infrastructure.
+  A cloud server or another company's server, use by a business, and paid installation or support need the
+  author's written permission; private persons and private schools may install it only to try it out.
 - The Windows administrator's password of the PC.
 - The address the users will type, for example `http://192.168.1.10` (the PC's address on the office network) or a
   name the office network gives it, for example `http://protocol.school.example`.
