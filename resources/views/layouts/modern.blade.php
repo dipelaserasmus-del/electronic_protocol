@@ -166,6 +166,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Κλείσιμο"></button>
         </div>
     @endif
+    @if ($user) @include('partials.daily-backup-alert') @endif   {{-- R6p --}}
 
     @yield('content')
 </main>

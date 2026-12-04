@@ -10,9 +10,9 @@ Settings that the administrator changes in the browser (*Ρυθμίσεις*) ar
 
 ## After you change `.env`
 
-- For the application's values, restart the `app` container:
+- For the application's values, restart the `app` and `scheduler` containers:
   ```bash
-  docker compose restart app
+  docker compose restart app scheduler
   ```
   The application does not keep a cached copy of its configuration (nobody runs `php artisan config:cache`), but the
   running PHP processes keep the values they have read until they restart. Do not run `config:cache`; if someone did,
@@ -38,6 +38,8 @@ The column *Production* says what to do on the office server: **set** = you must
 | `APP_DEBUG` | `false` | keep `false` | `true` shows full technical details of every error to everyone. Never `true` on the server. |
 | `APP_URL` | `http://localhost` | **set** | **The address the users type**, for example `http://192.168.1.10`. The links in password-reset e-mails are built from it. |
 | `APP_PORT` | `80` | check | The port of the PC where `nginx` answers. Read by `docker-compose.yml`, not by the application. |
+| `OFFSITE_BACKUP_DIR` | empty (`storage/offsite`) | your choice | A folder outside the PC for the daily backups (USB disk, network share, cloud-sync folder), as Ubuntu sees it, e.g. `/mnt/d/protocol-backups`. The containers see it as `/mnt/offsite`; the administrator writes that in *Ρυθμίσεις → Αντίγραφα ασφαλείας*. Read by `docker-compose.yml`; after a change `docker compose up -d`. See [Backups and restore](backups-and-restore.md#the-daily-backup-in-the-application). |
+| `BACKUP_NOTIFY_EMAILS` | empty | your address | The system operator's e-mail (several: separated by commas): it gets the daily backup's e-mails (*ΣΦΑΛΜΑ* in the subject on an error) without an account in the application. Administrators choose for themselves under ⚙ of *Αντίγραφα ασφαλείας*. After a change `docker compose restart app scheduler`. |
 | `APP_TIMEZONE` | `Europe/Athens` | keep | The time zone of every date the application shows and fills in. Dates already saved are not converted if you change it. |
 | `ASSET_URL` | empty | keep empty | Another address for the pages' styles and scripts. Not needed. |
 
@@ -60,7 +62,7 @@ The column *Production* says what to do on the office server: **set** = you must
 | `DB_USERNAME` | `laravel` | keep | The database user of the application. |
 | `DB_PASSWORD` | `change-me` in the template | **set** | That user's password: long random text. |
 | `DB_ROOT_PASSWORD` | `change-me-too` in the template | **set** | MySQL's administrator password. Used by `docker-compose.yml` and by the restore commands, not by the application. |
-| `MYSQLDUMP_PATH` | empty | keep empty | The program that *Διαχείριση → Backup* runs. Empty = `mysqldump` (or `mariadb-dump`) found in the image. Only those two programs are ever run. |
+| `MYSQLDUMP_PATH` | empty | keep empty | The program that *Διαχείριση → Αντίγραφα ασφαλείας* (and the daily backup with the database) runs. Empty = `mysqldump` (or `mariadb-dump`) found in the image. Only those two programs are ever run. |
 
 ## Records, printouts and files
 

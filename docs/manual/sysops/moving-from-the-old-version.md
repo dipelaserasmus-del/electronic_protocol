@@ -82,7 +82,7 @@ docker compose exec app php artisan key:generate --force
 docker compose exec app chmod -R a+rwX storage bootstrap/cache public/tmp
 ```
 
-The first start builds the image (10–20 minutes). `docker compose ps` shows `app`, `db` and `nginx` *running*. The
+The first start builds the image (10–20 minutes). `docker compose ps` shows `app`, `db`, `nginx` and `scheduler` *running*. The
 address answers once the database is loaded (step 5). Do **not** run `migrate --seed` here: the data comes from the old
 server.
 
@@ -160,7 +160,7 @@ In the browser, at `APP_URL`, as an administrator:
    - *Κάδος*: how many days the trash keeps deleted files (30 if empty; what was already in the old trash counts from
      today);
    - *Λογαριασμός εισερχομένων*: the mailbox account; *Εισερχόμενα* shows today's e-mails.
-4. *Διαχείριση → Backup → Νέο αντίγραφο*: a file of some megabytes appears. Download it once and keep it.
+4. *Διαχείριση → Αντίγραφα ασφαλείας → Νέο αντίγραφο*: a file of some megabytes appears. Download it once and keep it.
 5. *Έλεγχοι πρωτοκόλλου → Φέτος*: what the checks find in this year's protocols, to look at in the coming days.
 6. A test protocol: register one, attach a PDF, look at it with the stamp, then delete it (*Διαγραφή*: it goes to the
    trash). Its number stays free for the next one.

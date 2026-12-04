@@ -27,3 +27,7 @@ Artisan::command('audit:purge', function () {
     $this->info('Εγγραφές ιστορικού που αφαιρέθηκαν: '.\App\Services\Audit\AuditLog::purgeExpired());
 })->describe('Remove audit log entries older than AUDIT_KEEP_DAYS');
 Schedule::command('audit:purge')->daily();
+
+// R6p: the daily backup. Checked every minute by the scheduler container (`schedule:work`); it does something only when
+// a backup is due (its time from Ρυθμίσεις, or a missed one when the server comes back on): App\Services\Backups\DailyBackups
+Schedule::command('backups:daily')->everyMinute()->withoutOverlapping(180);

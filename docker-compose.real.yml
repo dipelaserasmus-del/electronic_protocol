@@ -26,6 +26,24 @@ services:
       # own temporary e-mail folder: the demo stack uses public/tmp, the copy must not share it
       - ./local-data/tmp:/var/www/html/public/tmp:z
 
+  # R6p: the scheduled jobs on the copy, with the app's settings and folders (mail goes to Mailpit, as the app's)
+  scheduler:
+    container_name: ep-real-scheduler
+    env_file:
+      - path: ./local-data/test-mailbox.env
+        required: false
+    environment:
+      APP_ENV: real
+      ASSETS_AUTO_BUILD: "0"
+      APP_CONFIG_CACHE: /tmp/ep-real-config.php
+      APP_ROUTES_CACHE: /tmp/ep-real-routes.php
+      APP_SERVICES_CACHE: /tmp/ep-real-services.php
+      APP_PACKAGES_CACHE: /tmp/ep-real-packages.php
+      APP_EVENTS_CACHE: /tmp/ep-real-events.php
+    volumes:
+      - ./local-data/storage/app:/var/www/html/storage/app:z
+      - ./local-data/tmp:/var/www/html/public/tmp:z
+
   nginx:
     container_name: ep-real-nginx
     volumes:

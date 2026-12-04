@@ -6,7 +6,7 @@ This page explains what the server does by itself, where the logs are, and what 
 
 - **Docker Desktop** starts when a user signs in to Windows (if *Settings → General → Start Docker Desktop when you
   sign in* is on).
-- **The containers** `app`, `db` and `nginx` start with Docker Desktop and restart after a crash
+- **The containers** `app`, `db`, `nginx` and `scheduler` start with Docker Desktop and restart after a crash
   (`restart: unless-stopped`). A container that you stopped with `docker compose stop` stays stopped until
   `docker compose start` or `docker compose up -d`.
 - After a power cut or a restart of the PC, the application is back once someone has signed in to Windows and Docker
@@ -19,12 +19,13 @@ cd ~/electronic_protocol
 docker compose ps
 ```
 
-All three must be *running* (`db` also *healthy*).
+All four must be *running* (`db` also *healthy*).
 
 ## What runs once a day by itself
 
-The Docker installation has **no scheduler** (no cron). Instead, the **first page that a signed-in user opens each
-day** starts the daily clean-up, after the page has been sent (the user does not wait). It does three things:
+The container `scheduler` runs the application's timed jobs (Laravel's scheduler, checked every minute). The daily
+clean-up runs at midnight; and, as a second way in, the **first page that a signed-in user opens each day** starts it
+too, after the page has been sent (the user does not wait). It does three things:
 
 1. Deletes for good the **protocols** that have been in the trash longer than *Ρυθμίσεις → Κάδος* allows, with their
    files.
@@ -38,7 +39,11 @@ the next day that someone does. What it deletes is written in the history as an 
 
 You can also run the same work by hand: see [Command-line tools](commands.md) (`attachments:purge-trash`, `audit:purge`).
 
-**Backups are not made by themselves.** See [Backups and restore](backups-and-restore.md).
+**The daily backup** (when an administrator has turned it on in *Ρυθμίσεις → Αντίγραφα ασφαλείας*) is made by the
+`scheduler` container at the chosen time, or as soon as the PC is on again if it was off then. Only that container makes
+it: if it is stopped, no backup is made and the administrators see a yellow message after two hours. See
+[Backups and restore](backups-and-restore.md#the-daily-backup-in-the-application). The database copies of
+*Διαχείριση → Αντίγραφα ασφαλείας* are made only by hand.
 
 ## The logs
 
@@ -89,7 +94,8 @@ docker system df         # images, containers and the database volume
 
 To free space:
 
-- Delete old backups in *Διαχείριση → Backup*, after they have been copied off the PC.
+- Delete old backups in *Διαχείριση → Αντίγραφα ασφαλείας*, after they have been copied off the PC; the daily ones go
+  by themselves after the days set in *Ρυθμίσεις → Αντίγραφα ασφαλείας*.
 - Empty the trash, or shorten *Ρυθμίσεις → Κάδος* (see the [administrator manual](../admin/index.md)).
 - Use `LOG_CHANNEL=daily` so that old logs go away.
 - Remove old images after updates: `docker image prune -f`. Remove the build cache: `docker builder prune -f`.
@@ -99,9 +105,10 @@ Also keep free space on `C:` in Windows (*Settings → System → Storage*).
 
 ## A short weekly routine
 
-1. `docker compose ps`: three containers *running*.
+1. `docker compose ps`: four containers *running* (`app`, `db`, `nginx`, `scheduler`).
 2. *Διαχείριση → Αρχεία καταγραφής*: any errors (red) of the week?
-3. *Διαχείριση → Backup → Νέο αντίγραφο*, then a copy of `storage/app` off the PC
+3. The week's daily-backup e-mails all say *ολοκληρώθηκε* (or *Διαχείριση → Αντίγραφα ασφαλείας*: a green row for
+   each day); without the daily backup, *Νέο αντίγραφο* there; then a copy of `storage/app` off the PC
    ([Backups and restore](backups-and-restore.md)).
 4. `df -h ~`: enough free space.
 

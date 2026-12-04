@@ -4,11 +4,12 @@
     - Πλάτος σελίδας: every page (all of them are drawn in <main>, which the narrow width centres);
     - Αρχική σελίδα: the protocol list only (<x-page-preferences home />);
     - Εμφάνιση των e-mail, the holiday switch (HD01) and Σειρά των e-mail (R3m): the inbox only (<x-page-preferences envelope />), right after its «Ανανέωση».
+    - E-mail για τα αντίγραφα ασφαλείας (R6p): the backups page, administrators only (<x-page-preferences backups />).
     Each section has an ⓘ with a tooltip. The choices are saved with the account at once (resources/modern/preferences.js);
     the menu stays open (data-bs-auto-close="outside") so the page changes in view. wire:ignore: the pages are Livewire
     components that redraw (the list polls), which would close an open menu or undo the pressed choice.
 --}}
-@props(['home' => false, 'envelope' => false])
+@props(['home' => false, 'envelope' => false, 'backups' => false])
 @auth
 @php
     $user = auth()->user();
@@ -20,6 +21,7 @@
         'home' => 'Ποια λίστα ανοίγει μετά τη σύνδεση και με το «Λίστα» ή το όνομα της εφαρμογής πάνω αριστερά. Ακολουθεί τον λογαριασμό σας σε κάθε υπολογιστή.',
         'envelope' => 'Πώς ξεχωρίζουν μεταξύ τους τα e-mail στα Εισερχόμενα: με περίγραμμα φακέλου ή μόνο με μια γραμμή. Αφορά μόνο εσάς· όσο δεν επιλέγετε, ισχύει η αρχική επιλογή των Ρυθμίσεων.',
         'season' => 'Στις γιορτές (Χριστούγεννα, Πάσχα, καλοκαίρι) οι φάκελοι των e-mail αλλάζουν λίγο: ένα χρώμα και ένα μικρό σχέδιο. Με «Όχι» μένουν όπως πάντα ως την επόμενη περίοδο γιορτών. Αφορά μόνο εσάς.',
+        'backupMail' => 'Αν θα λαμβάνετε στο e-mail σας το μήνυμα μετά από κάθε ημερήσιο αντίγραφο ασφαλείας (και για τα σφάλματα). Αφορά μόνο εσάς· οι άλλοι Διαχειριστές το επιλέγουν για τον εαυτό τους. Με «Όχι», ένα σφάλμα το βλέπετε ακόμη ως μήνυμα στην εφαρμογή.',
         'inboxOrder' => 'Με ποια σειρά εμφανίζονται τα e-mail στα Εισερχόμενα: πρώτα τα πιο πρόσφατα ή πρώτα τα παλαιότερα. Αφορά μόνο εσάς· όσο δεν επιλέγετε, ισχύει η αρχική επιλογή των Ρυθμίσεων.',
     ];
     $tip = fn (string $key, string $title) => '<span class="d-inline-flex align-items-center gap-1" tabindex="0" role="button" data-bs-toggle="tooltip" data-bs-placement="left" '
@@ -89,6 +91,17 @@
             @foreach (\App\Support\UserPreferences::INBOX_ORDERS as $key => [$label, $icon])
                 <button type="button" class="dropdown-item d-flex align-items-center" data-preference="inboxOrder" data-value="{{ $key }}" data-url="{{ $url }}"
                         aria-pressed="{{ ($key === 'newest') === $newestFirst ? 'true' : 'false' }}"><i class="bi bi-{{ $icon }} me-2" aria-hidden="true"></i>{{ $label }}
+                    <i class="bi bi-check2 ms-auto ps-3 preference-check" aria-hidden="true"></i></button>
+            @endforeach
+        @endif
+
+        @if ($backups && $user->role?->role === \App\Support\Roles::ADMIN)
+            {{-- R6p (owner, 2026-12-03): each administrator chooses whether the daily backup's e-mails come to them (on by default) --}}
+            <h6 class="dropdown-header">{!! $tip('backupMail', 'E-mail για τα αντίγραφα ασφαλείας') !!}</h6>
+            @php $backupMail = \App\Support\UserPreferences::get($user, 'backupMail'); @endphp
+            @foreach (['on' => ['Ναι, να τα λαμβάνω', 'envelope-check'], 'off' => ['Όχι', 'envelope-slash']] as $key => [$label, $icon])
+                <button type="button" class="dropdown-item d-flex align-items-center" data-preference="backupMail" data-value="{{ $key }}" data-url="{{ $url }}"
+                        aria-pressed="{{ $backupMail === $key ? 'true' : 'false' }}"><i class="bi bi-{{ $icon }} me-2" aria-hidden="true"></i>{{ $label }}
                     <i class="bi bi-check2 ms-auto ps-3 preference-check" aria-hidden="true"></i></button>
             @endforeach
         @endif
