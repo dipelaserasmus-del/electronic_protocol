@@ -367,6 +367,11 @@ tasks = [
   { id = "R6s", title = "Restore a full backup from the app: checked first, a safety backup, done by the scheduler with the app closed, put back on failure; a newer version's backup refused; ops.sh restores and checks the same format", phase = "R", batch = 14, size = "L", deps = ["R6q"], status = "done", pr = 274 },
   # owner, 2026-12-04: «I've started a manual full backup but it stayed in this status for an hour without any further
   # information … we also need a way to cancel an ongoing backup as well as an automatic refresh»
+  # owner, 2026-12-04: «add optional encryption and monthly test restore as tasks» (Claude's suggestions after R6p);
+  # answers: the key kept in a password manager or printed; daily zips not encrypted; encryption optional; the test on
+  # the first Sunday of the month, the administrators told in advance (the server may be off at weekends)
+  { id = "R6u", title = "Optional encryption of the full backups (database dump, store files, manifest, year archive): a key kept off the backup disk, the restore and ops.sh read it; off by default; the daily zips stay unencrypted", phase = "R", batch = 14, size = "M", deps = ["R6q", "R6s"], status = "todo" },
+  { id = "R6v", title = "Monthly test restore: the latest full backup loaded into a scratch database and checked against its manifest (files, migrations, counts), never touching the live data; on the first Sunday of the month, the administrators told in advance, a missed one caught up; the result in the list, by e-mail and in the banner", phase = "R", batch = 14, size = "M", deps = ["R6r", "R6s"], status = "todo" },
   { id = "R6t", title = "Cancel a full backup or its check (waiting: at once; running: at its next step, nothing half-written left); the scheduler's heartbeat and a red message when it does not run", phase = "R", batch = 14, size = "S", deps = ["R6q"], status = "done", pr = 271 },
 
   # owner, 2026-12-04: «I created a protocol, assigned a folder where the app automatically assigns all protocols in that
