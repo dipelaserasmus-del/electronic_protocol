@@ -41,7 +41,7 @@ test('to the trash from the form, back from the trash page (R4b)', async ({ page
   expect((await (await page.request.get(await link.getAttribute('href'))).body()).toString()).toContain('%PDF-1.4 R4b');
 });
 
-test('a writer finds the file they deleted in the trash and restores it (R4s)', async ({ page }) => {
+test('a writer finds the file they deleted in the trash and restores it (R4s, R4t)', async ({ page }) => {
   // before R4s the notice said «μεταφέρθηκε στον κάδο» but the trash's files were for administrators only
   const name = `R4s-${Date.now()}.pdf`;
   await login(page, 'writer');
@@ -71,6 +71,12 @@ test('a writer finds the file they deleted in the trash and restores it (R4s)', 
   await expect(page.locator('[data-action="purge-file"]')).toHaveCount(0);
   await expect(page.getByText('Άδειασμα κάδου')).toHaveCount(0);
   await evidence(page, 'r4s-writer-trash');
+
+  // R4t: without ?tab=, the trash opens on «Συνημμένα» when the writer has no deleted protocols there
+  await page.goto('/trash');
+  await expect(page.locator('#trash-tab-files')).toHaveClass(/active/);
+  await expect(trashed).toBeVisible();
+  await evidence(page, 'r4t-opens-on-files');
 
   await trashed.locator('[data-action="restore-file"]').click();
   await expect(trashed).toHaveCount(0);

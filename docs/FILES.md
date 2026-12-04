@@ -1,6 +1,6 @@
 # Συνημμένα και αρχεία (attachments and files)
 
-Last update: 2026-12-03 15:29 (V03: markpdf kept only as the PDF stamp's fail-over; Z17e: files go up in batches of at most 64 MB and 20 files, a file over the limit named in Greek, nginx/PHP 2 MB headroom; R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
+Last update: 2026-12-04 08:36 (R4t: the trash opens on the tab that has something; V03: markpdf kept only as the PDF stamp's fail-over; Z17e: files go up in batches of at most 64 MB and 20 files, a file over the limit named in Greek, nginx/PHP 2 MB headroom; R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
 
 Every protocol can carry files (and ΑΔΑ rows without a file). The file is stored **as it came**, under
 `storage/app/arxeio/<folder>/`, and the database row (`attachments`) points to it. The stamp is put on a **copy** when a
@@ -113,7 +113,8 @@ of the year in use dated today, a note in *Παρατηρήσεις*; files that
 only the ones with `deleted_by` = themselves (the form's notice «μεταφέρθηκε στον κάδο» links to `/trash?tab=files`);
 readers none. `Trash::maySee()` guards the download, `Trash::mayRestore()` the restore (administrators any; the others
 while they may still edit the protocol: `ProtocolAccess::canSave` and the `update` gate, the rule of deleting it).
-Purge and *Άδειασμα κάδου*: administrators only.
+Purge and *Άδειασμα κάδου*: administrators only. Without `?tab=` the page opens on *Συνημμένα* for administrators,
+*Πρωτόκολλα* for the others, or on the other tab when that one is empty and the other is not (R4t, `firstTab()`).
 
 **Daily purge.** No cron in the stack: `PurgeTrashDaily::terminate()` (after the response, signed-in requests only)
 claims today in config `trashLastPurge` with one UPDATE, then runs `ProtocolTrash::purgeExpired()`,
