@@ -112,6 +112,7 @@ class FullBackupTest extends FeatureTestCase
         $this->assertFileDoesNotExist(storage_path('app/.env'));
         $this->assertSame([], glob($b->directory.'/'.FullBackups::DIR.'/.*.partial', GLOB_ONLYDIR) ?: [], 'no half-written backup');
 
+        \App\Support\SchedulerHeartbeat::beat();   // R6t: with the scheduler running, the page stops refreshing when nothing waits
         Livewire::actingAs($admin)->test(BackupPage::class)->assertSee('Ολοκληρώθηκε')->assertSee('έτη 2025')->assertDontSeeHtml('wire:poll');
         $this->actingAs($admin)->get('/downloadFullBackup/'.$b->id)->assertOk()->assertDownload($b->name.'-vasi.sql.gz');
         $this->actingAs($this->writer())->get('/downloadFullBackup/'.$b->id)->assertRedirect();

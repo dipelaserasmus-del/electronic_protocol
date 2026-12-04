@@ -180,9 +180,12 @@ The administrators get an e-mail with *ΣΦΑΛΜΑ*, or see a message on every 
 
 ## A full backup stays «Σε αναμονή», or failed
 
-- *Σε αναμονή* for more than two minutes: the `scheduler` container makes it, and it is not running.
-  `docker compose ps scheduler` must say *running*; if not, `docker compose up -d`. The log shows a line for
-  `backups:full` every minute (`docker compose logs --tail 20 scheduler`).
+- *Σε αναμονή* for more than two minutes, and the page says *Η υπηρεσία «scheduler» δεν λειτουργεί*: the `scheduler`
+  container makes it, and it is not running. `docker compose ps scheduler` must say *running*; if it is not listed at
+  all, the installation was updated without starting the new container: `docker compose up -d` creates it (updating
+  the code with `git pull` alone never does). The log shows a line for `backups:full` and `scheduler-heartbeat` every
+  minute (`docker compose logs --tail 20 scheduler`); the page's message goes away within a minute. The waiting backup
+  starts then, or the administrator cancels it (*Ακύρωση*).
 - *Σφάλμα* (red, also by e-mail and as a message on every page): the reason follows. *Φάκελος …*: the folder of
   `OFFSITE_BACKUP_DIR` was not available (connect the disk; `chmod a+rwx <folder>` if the containers cannot write). A
   full disk is the other common cause ([Daily operation](daily-operation.md#disk-space)): the first full backup needs

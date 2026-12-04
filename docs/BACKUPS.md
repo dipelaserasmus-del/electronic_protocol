@@ -1,6 +1,6 @@
 # Αντίγραφα ασφαλείας (backups)
 
-Last update: 2026-12-04 12:16 (R6r: scheduled full backups at 21:00, tiers 7 / 4 / 12 / yearly for ever, the year archive, the report and the space on the page; R6q: the full backup with the shared file store; the database-only copies and the daily backup's database option removed)
+Last update: 2026-12-04 14:06 (R6t: cancel a full backup or a check; the scheduler's heartbeat and the warning when it does not run; R6r: scheduled full backups at 21:00, tiers 7 / 4 / 12 / yearly for ever, the year archive, the report and the space on the page; R6q: the full backup with the shared file store; the database-only copies and the daily backup's database option removed)
 
 Two kinds of backup, on one page (*Διαχείριση → Αντίγραφα ασφαλείας*, `/backups`, administrators):
 
@@ -68,6 +68,22 @@ at a time: none while another is `queued` or `running`). The `scheduler` contain
 its `.partial` folder is removed), then makes the queued backups and the queued checks. The page polls
 (`wire:poll.5s`) while a row is busy and shows `progress`. Never in a web request: the first backup copies every file of
 every year.
+
+**Cancel, and a scheduler that does not run (R6t).** *Ακύρωση* on a busy row (`FullBackups::cancel()`): a `queued`
+backup becomes `cancelled` at once (in a transaction; `work()` starts a row only with a conditional
+`queued → running` update, so one cancelled after it was read is never made); a queued check goes back to «not checked».
+A `running` backup or check gets `cancel_requested_at` (+ `cancelled_by`, progress «Ακύρωση…»); the worker checks it
+(`stopIfCancelled()`, a `Cancelled` exception) at each 5-second progress tick, after the file copy, after the dump,
+before the check and before the rename: the `.partial` folder is removed, status `cancelled`, no e-mail, no banner
+(`alert()` reads only ok/failed). The dump itself is not interrupted. When the lock is free (nobody works on it),
+`cancel()` closes it at once through `closeStale()`, which turns a `running` row with a cancel into `cancelled`, not
+«failed». A cancelled scheduled backup counts as done for its time (`ScheduledFullBackups::due()`). A finished backup
+and `requestVerify()` clear a cancel that came too late. The scheduler writes `SchedulerHeartbeat::beat()` every minute
+(`Schedule::call`, name `scheduler-heartbeat`; the shared file cache, like the lock); older than
+`STALE_MINUTES` (3) or never: the page shows `#scheduler-down` (red), a queued row says it does not start, and the page
+polls every 15 s so the warning goes away when the container is started. The owner's case (2026-12-04): a copy started
+before the `scheduler` service existed (R6p) has no such container until `./dev.sh real up` / `docker compose up -d`;
+`git pull` alone never creates one.
 
 **The layout** in `BackupDestination::fullRoot()` (`<dailyBackupDir>/plires`, else `storage/app/arxeio/backups/plires`;
 **no fall-back** to the app's folder when the chosen one fails, unlike the daily one: it would copy every file a second
@@ -239,6 +255,12 @@ Full backup (`FullBackupTest`):
 - The check finds damage and tells it (`…tells_damage`); a failure leaves nothing half-written and is told
   (`…nothing_half_written…`); no fall-back to the same disk (`…without_a_copy_on_the_same_disk`); a run cut off is
   closed (`…cut_off…`); the schedule (`…the_command_and_the_schedule`).
+- R6t (`CancelFullBackupTest`): a waiting backup is cancelled at once and never made, no e-mail or banner
+  (`…waiting_is_cancelled_at_once…`); one being made stops at its next step with nothing half-written
+  (`…stops_at_its_next_step…`); with nobody at work it is closed at once, cut off while cancelled is «cancelled»
+  (`…closed_at_once`); a check goes back to «not checked», a late cancel does not stop the next check
+  (`…check_is_cancelled…`); a cancelled scheduled one is not asked for again (`…not_asked_for_again`); the page tells a
+  scheduler that does not run, the heartbeat every minute (`…scheduler_is_not_running`, `…beats_every_minute`).
 - The database-only copies are gone (`BackupTest::test_the_database_only_copies_are_gone`); the dump is complete and
   checked (`BackupTest`).
 
@@ -273,6 +295,8 @@ Daily backup (`DailyBackupTest`):
 
 ### Before changing it
 
+- Full backup: a new long step in `make()` or `verify()` calls `stopIfCancelled()` so «Ακύρωση» stays prompt (R6t); a
+  new final status must be left out of `busy()` and kept out of `alert()`.
 - Full backup: nothing but `FileStore::collect()` removes a store file, and only under the lock with every manifest of
   the store read; a new kind of file under `storage/app` that must not be backed up goes into `FullBackups::EXCLUDED`
   (and ops.sh's `--exclude` if it is large). A change to the manifest raises `FORMAT` (R6s and AR01 read it).
@@ -291,4 +315,5 @@ Daily backup (`DailyBackupTest`):
   `SettingsPageTest.php`, `RouteAccessTest.php`; `tests/shell/ops-sh.test.sh` (the store out of ops.sh's archive, the
   backups kept on restore).
 - Browser: `e2e/tests/backup.spec.js` (the full backup made by the scheduler, its database downloaded, checked,
-  deleted; R6r: the settings, the report of the tiers and the space), `daily-backup.spec.js` (settings, «Αντίγραφο τώρα», the zip, the e-mail in Mailpit).
+  deleted; R6r: the settings, the report of the tiers and the space; R6t: cancelled from its row; the scheduler warning,
+  skipped while the scheduler runs: stop `ep-dev-scheduler` to see it), `daily-backup.spec.js` (settings, «Αντίγραφο τώρα», the zip, the e-mail in Mailpit).

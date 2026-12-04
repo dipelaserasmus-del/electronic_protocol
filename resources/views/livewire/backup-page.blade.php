@@ -2,7 +2,8 @@
      itself while one waits, runs or is checked. R6p: the daily backups under them (App\Services\Backups\DailyBackups).
      The database-only copies (R6c) are gone. --}}
 @php $size = fn ($b) => \App\Support\FileBadge::size((int) $b); @endphp
-<div class="backup-page" @if ($fullBusy) wire:poll.5s @endif>
+{{-- R6t: also while the scheduler is not running, so the warning goes away by itself once it is started --}}
+<div class="backup-page" @if ($fullBusy) wire:poll.5s @elseif (! $schedulerAlive) wire:poll.15s @endif>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
         <h1 class="h4 mb-0 me-auto">Αντίγραφα ασφαλείας</h1>
         <x-page-preferences backups />   {{-- R3l: the page's own choices (⚙); R6p: the backup e-mails to me --}}
@@ -17,6 +18,16 @@
             </x-pill>
         </x-pill-actions>
     </div>
+    {{-- R6t (owner, 2026-12-04: a backup «Σε αναμονή» for an hour): nothing makes what is asked for without the scheduler --}}
+    @unless ($schedulerAlive)
+        <x-notice type="error" id="scheduler-down">
+            <strong>Η υπηρεσία «scheduler» δεν λειτουργεί</strong>
+            ({{ $schedulerLast ? 'τελευταία φορά '.$schedulerLast->format('d/m/Y H:i') : 'δεν έχει λειτουργήσει ποτέ' }}).
+            Αυτή φτιάχνει τα πλήρη αντίγραφα και τους ελέγχους τους, το προγραμματισμένο και το ημερήσιο αντίγραφο: όσα ζητάτε
+            μένουν <em>Σε αναμονή</em> μέχρι να ξεκινήσει. Ζητήστε από τον υπεύθυνο του διακομιστή να την ξεκινήσει
+            (<code>docker compose up -d</code> στον φάκελο της εφαρμογής). Ένα αντίγραφο σε αναμονή μπορείτε να το ακυρώσετε.
+        </x-notice>
+    @endunless
     <x-notice type="info" id="full-about">
         Ένα πλήρες αντίγραφο περιέχει <strong>ολόκληρη τη βάση δεδομένων και όλα τα αρχεία</strong> (συνημμένα, κάδος,
         σφραγίδα, λογότυπο): από αυτό ξαναστήνεται η εφαρμογή όπως ήταν εκείνη τη στιγμή. Κάθε αρχείο φυλάσσεται
@@ -139,10 +150,17 @@
                                 @unless ($b->databasePath())<div class="small text-danger">δεν βρίσκεται στον φάκελο</div>@endunless
                             @elseif ($b->status === \App\Models\FullBackup::QUEUED)
                                 <span class="badge text-bg-secondary">Σε αναμονή</span>
-                                <div class="small text-body-secondary">ξεκινά μέσα σε ένα λεπτό</div>
+                                @if ($schedulerAlive)
+                                    <div class="small text-body-secondary">ξεκινά μέσα σε ένα λεπτό</div>
+                                @else
+                                    <div class="small text-danger full-waiting">δεν ξεκινά: η υπηρεσία «scheduler» δεν λειτουργεί</div>
+                                @endif
                             @elseif ($b->status === \App\Models\FullBackup::RUNNING)
                                 <span class="badge text-bg-info"><span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Σε εξέλιξη</span>
                                 @if ($b->progress)<div class="small text-body-secondary">{{ $b->progress }}</div>@endif
+                            @elseif ($b->status === \App\Models\FullBackup::CANCELLED)
+                                <span class="badge text-bg-light border">Ακυρώθηκε</span>
+                                @if ($b->canceller)<div class="small text-body-secondary full-cancelled-by">από {{ $b->canceller->name }}</div>@endif
                             @else
                                 <span class="badge text-bg-danger">Σφάλμα</span>
                                 <div class="small text-danger text-break full-error">{{ $b->error }}</div>
@@ -178,7 +196,12 @@
                                 <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" wire:click="verifyFull({{ $b->id }})"
                                         title="Ξαναδιαβάζει κάθε αρχείο και το συγκρίνει με το αποτύπωμά του">Έλεγχος</button>
                             @endif
-                            @if (! $b->busy())
+                            @if ($b->busy())
+                                {{-- R6t: a backup or a check waiting or running --}}
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill full-cancel" wire:click="cancelFull({{ $b->id }})"
+                                        @disabled($b->cancel_requested_at !== null)
+                                        data-confirm="{{ in_array($b->status, [\App\Models\FullBackup::QUEUED, \App\Models\FullBackup::RUNNING], true) ? 'Να ακυρωθεί το πλήρες αντίγραφο; Ό,τι έχει γραφτεί ως τώρα διαγράφεται.' : 'Να ακυρωθεί ο έλεγχος;' }}">Ακύρωση</button>
+                            @else
                                 <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" wire:click="deleteFull({{ $b->id }})"
                                         data-confirm="Να διαγραφεί το πλήρες αντίγραφο της {{ ($b->finished_at ?? $b->requested_at)->format('d/m/Y H:i') }}; Τα αρχεία που χρειάζονται άλλα αντίγραφα μένουν.">Διαγραφή</button>
                             @endif

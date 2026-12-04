@@ -35,3 +35,7 @@ Schedule::command('backups:daily')->everyMinute()->withoutOverlapping(180);
 // R6q: the full backups asked for on the backups page, and their checks (App\Services\Backups\FullBackups::work()); in the
 // background, so a long first backup does not hold up the daily one
 Schedule::command('backups:full')->everyMinute()->withoutOverlapping(720)->runInBackground();
+
+// R6t: the scheduler says it is running, every minute; the backups page warns when it has not for a few minutes
+// (App\Support\SchedulerHeartbeat)
+Schedule::call(fn () => \App\Support\SchedulerHeartbeat::beat())->everyMinute()->name('scheduler-heartbeat');

@@ -11,6 +11,7 @@ use App\Services\Backups\FullBackups;
 use App\Services\Backups\ScheduledFullBackups;
 use App\Services\Backups\YearArchives;
 use App\Support\Roles;
+use App\Support\SchedulerHeartbeat;
 use Carbon\CarbonImmutable;
 use Livewire\Component;
 
@@ -25,6 +26,8 @@ use Livewire\Component;
  * database with everything else.
  * R6r: the report of the tiers (a ✓ per period with a good scheduled backup), the space the backups take, the year
  * archives (download GET /downloadYearArchive/{id}, delete).
+ * R6t (owner, 2026-12-04): «Ακύρωση» of a full backup or a check waiting or running; a warning when the scheduler has not
+ * run for a few minutes (SchedulerHeartbeat), so a backup asked for never waits without a word.
  */
 class BackupPage extends Component
 {
@@ -62,6 +65,14 @@ class BackupPage extends Component
         self::authorizeAdmin();
         $ok = app(FullBackups::class)->requestVerify(FullBackup::findOrFail($id));
         $this->dispatch('toast', message: $ok ? 'Ο έλεγχος ξεκινά μέσα σε ένα λεπτό.' : 'Αυτό το αντίγραφο δεν μπορεί να ελεγχθεί τώρα.', type: $ok ? 'success' : 'warning');
+    }
+
+    /** R6t: «Ακύρωση»: waiting → cancelled now; running → stops at its next step (or now, with no scheduler at work) */
+    public function cancelFull(int $id): void
+    {
+        self::authorizeAdmin();
+        $message = app(FullBackups::class)->cancel(FullBackup::findOrFail($id), auth()->id());
+        $this->dispatch('toast', message: $message ?? 'Δεν γίνεται τίποτα για να ακυρωθεί.', type: $message === null ? 'warning' : 'success');
     }
 
     /** R6q: the backup's folder deleted, then the store's files no other backup needs */
@@ -113,10 +124,11 @@ class BackupPage extends Component
         $now = CarbonImmutable::now();
         $next = DailyBackups::scheduledAt($now);
 
-        $full = FullBackup::orderByDesc('id')->limit(120)->get();
+        $full = FullBackup::with('canceller')->orderByDesc('id')->limit(120)->get();
 
         return view('livewire.backup-page', ['full' => $full, 'fullRoot' => BackupDestination::fullRoot(),
             'fullBusy' => $full->contains(fn (FullBackup $b) => $b->busy()),
+            'schedulerAlive' => SchedulerHeartbeat::alive(), 'schedulerLast' => SchedulerHeartbeat::last(),
             'scheduledOn' => ScheduledFullBackups::enabled(), 'scheduledTime' => ScheduledFullBackups::time(),
             'tiers' => ScheduledFullBackups::tiersOf(ScheduledFullBackups::kept()),
             'report' => ScheduledFullBackups::enabled() || ScheduledFullBackups::kept()->isNotEmpty() ? ScheduledFullBackups::report($now) : [],
