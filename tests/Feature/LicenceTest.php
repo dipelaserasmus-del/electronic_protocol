@@ -2,17 +2,16 @@
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
-
 /**
  * LIC01 (owner, 2026-12-04): the new work is under «Άδεια Μη Εμπορικής Χρήσης» (LICENSE, Greek), the original
  * author's parts stay MIT (NOTICE keeps his notice), and «Πληροφορίες» says the same in short.
  */
-class LicenceTest extends TestCase
+class LicenceTest extends FeatureTestCase
 {
     private function file(string $name): string
     {
-        return file_get_contents(base_path($name));
+        // the texts wrap their lines: compare with every run of white space as one space
+        return preg_replace('/\s+/u', ' ', file_get_contents(base_path($name)));
     }
 
     public function test_the_licence_names_both_copyright_holders_and_the_owner_s_terms(): void
