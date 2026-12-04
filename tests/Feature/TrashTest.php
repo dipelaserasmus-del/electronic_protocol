@@ -236,6 +236,30 @@ class TrashTest extends FeatureTestCase
         $this->actingAs($this->admin())->get('/trash?tab=files')->assertOk()->assertSee('δικό-μου.pdf')->assertSee('άλλου.pdf');
     }
 
+    /** R4t (owner, 2026-12-04): the trash opens on the tab that has something when the usual one is empty */
+    public function test_the_trash_opens_on_the_tab_that_has_something(): void
+    {
+        $writer = $this->writer();
+        $admin = $this->admin();
+        Livewire::actingAs($writer)->test(TrashPage::class)->assertSet('tab', 'protocols');   // both empty
+        Livewire::actingAs($admin)->test(TrashPage::class)->assertSet('tab', 'files');
+
+        $p = Protocol::factory()->number(9)->create(['user_id' => $writer->id, 'thema' => '']);
+        $this->trash()->trash($this->file($p, 'θ.pdf'), $writer);
+        Livewire::actingAs($writer)->test(TrashPage::class)->assertSet('tab', 'files')->assertSee('θ.pdf');
+        Livewire::actingAs($writer)->withQueryParams(['tab' => 'protocols'])->test(TrashPage::class)->assertSet('tab', 'protocols');   // asked for
+        Livewire::actingAs($this->writer())->test(TrashPage::class)->assertSet('tab', 'protocols');   // not theirs: still empty
+
+        // protocols too: the usual tab again
+        $mine = Protocol::factory()->number(10)->create(['user_id' => $writer->id, 'thema' => 'Δέκα']);
+        app(ProtocolWriter::class)->delete($admin, $mine);
+        Livewire::actingAs($writer)->test(TrashPage::class)->assertSet('tab', 'protocols');
+
+        // an administrator with only protocols in the trash: «Πρωτόκολλα»
+        Attachment::onlyTrashed()->forceDelete();
+        Livewire::actingAs($admin)->test(TrashPage::class)->assertSet('tab', 'protocols');
+    }
+
     public function test_retention_setting_is_validated(): void
     {
         $page = Livewire::actingAs($this->admin())->test(\App\Livewire\SettingsPage::class)->call('show', 'trash');   // R6f: its section

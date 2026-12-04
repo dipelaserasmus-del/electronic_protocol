@@ -333,6 +333,8 @@ tasks = [
   # owner, 2026-12-03: «use the Έλεγχος κενών αριθμών … για τους τελευταίους Ν μήνες setting for this check too [the list's N ευρήματα τις τελευταίες 30 ημέρες]; replace the Μήνες with a selectable period between Days, Weeks, Months»
   { id = "A13", title = "One period for every check (gaps, the list's Έλεγχοι line, the checks page's default): the gaps setting with a unit, ημέρες / εβδομάδες / μήνες (gapCheckUnit)", phase = "Z", batch = 13, size = "S", deps = ["A11"], status = "done", pr = 251 },
 
+  # owner, 2026-12-04 (after step 155): the trash opens on Πρωτόκολλα even when it is empty and Συνημμένα is not
+  { id = "R4t", title = "Trash: opens on the tab that has something when the usual one is empty", phase = "R", batch = 13, size = "S", deps = ["R4s"], status = "done", pr = 260 },
   # owner, 2026-12-04: a .eml saved by Thunderbird cannot be dropped on a new protocol («may be unsafe»), its PDF can
   { id = "R1y", title = "An e-mail saved by Thunderbird (X-Mozilla-Status lines, HTML early) accepted as an e-mail, not refused as a web page", phase = "R", batch = 13, size = "S", deps = ["R1r"], status = "done", pr = 261 },
 
