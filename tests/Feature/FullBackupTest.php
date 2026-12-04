@@ -348,6 +348,37 @@ class FullBackupTest extends FeatureTestCase
         }
     }
 
+    /** review of R6q: the application's files, or a folder holding them, cannot be the backups' folder */
+    public function test_the_folder_cannot_hold_the_applications_files(): void
+    {
+        foreach ([storage_path('app'), storage_path(), base_path(), Storage::disk('local')->path('')] as $dir) {
+            $this->assertStringContainsString('Όχι ο φάκελος των αρχείων της εφαρμογής', (string) BackupDestination::problem($dir), $dir);
+        }
+        $this->setting('dailyBackupDir', storage_path());   // saved before this rule
+        Protocol::factory()->create();
+        $b = $this->backups()->makeNow();
+        $this->assertSame(FullBackup::FAILED, $b->status, 'not a «good» backup without files');
+    }
+
+    /** review of R6q: a damaged manifest fails its check instead of leaving it running and blocking the others */
+    public function test_a_damaged_manifest_fails_the_check_and_the_next_ones_run(): void
+    {
+        $p = Protocol::factory()->create();
+        $this->attach($p, 'arxeio/Φ.1/1-a.pdf', 'content');
+        $bad = $this->make();
+        $good = $this->make();
+        $m = json_decode(file_get_contents($bad->folder().'/manifest.json'), true);
+        $m['files'][0]['sha256'] = '../../etc/passwd';
+        file_put_contents($bad->folder().'/manifest.json', json_encode($m));
+
+        $this->backups()->requestVerify($bad->fresh());
+        $this->backups()->requestVerify($good->fresh());
+        $this->backups()->work();
+        $this->assertSame(FullBackup::FAILED, $bad->fresh()->verify_status);
+        $this->assertStringContainsString('manifest.json', $bad->fresh()->verify_error);
+        $this->assertSame(FullBackup::OK, $good->fresh()->verify_status, 'the next check ran');
+    }
+
     public function test_the_command_and_the_schedule(): void
     {
         Protocol::factory()->create();

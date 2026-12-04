@@ -99,9 +99,13 @@ followed), `last_migration` (the newest migration run), `env_included: false`, `
 with each file's protocol `year` when it belongs to one (attachments joined to protocols). R6s checks the versions before
 a restore; AR01 moves years out from it.
 
+`readManifest()` accepts a manifest only when every entry has a string path, an integer size and a 64-hex SHA-256
+(and the database file is a bare name): a damaged one is «unreadable» (review of R6q).
+
 **Checked.** *Έλεγχος* (`requestVerify()`, made by `work()`): the database file and every stored file hashed again and
 compared with the manifest; the first five problems in `verify_error`; e-mail and banner on damage. A damaged stored
 copy is removed (`FileStore::discard()`), so the next backup copies the file from the disk again instead of reusing it.
+A check that throws is recorded as failed and told; the checks after it still run.
 
 **Deleted.** `FullBackups::delete()` (under the lock: never while a backup that may need the same files is written):
 the backup's folder, the row, then `collect()`: the store's files no manifest in that store lists. A manifest that
@@ -153,7 +157,7 @@ types stored, the others deflated; a row whose file is missing is counted (`miss
 database in it since R6q (its option `dailyBackupDatabase` is removed; `with_database` stays on the rows made before).
 
 **The folder.** `dailyBackupDir` (else `storage/app/arxeio/backups/daily`). `BackupDestination::problem()` refuses
-Windows paths, relative paths, `.`/`..`, `public/` and whatever it links to (`public/storage` → the public disk), the attachments' folders (compared as the disk resolves the path:
+Windows paths, relative paths, `.`/`..`, `public/` and whatever it links to (`public/storage` → the public disk), `storage/app` or any folder holding it (review of R6q: the full backup leaves its own folder out, so it would leave out every file), the attachments' folders (compared as the disk resolves the path:
 doubled «/» collapsed, links followed; review of R6p), and a folder it cannot create or write a
 test file in; run when the setting is saved and before each run. If the chosen folder fails, the archive goes to the
 default folder (`fell_back`, the reason in `error`) and the administrators are told. In Docker the folder is

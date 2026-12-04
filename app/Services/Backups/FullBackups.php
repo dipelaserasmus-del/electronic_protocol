@@ -95,7 +95,16 @@ final class FullBackups
                 $done[] = $this->make($next);
             }
             while ($next = FullBackup::where('verify_status', FullBackup::QUEUED)->orderBy('id')->first()) {
-                $done[] = $this->verify($next);
+                try {
+                    $done[] = $this->verify($next);
+                } catch (\Throwable $e) {
+                    // review of R6q: a check that cannot finish is a failed check, never one left «running» for ever
+                    Log::error('Full backup check failed', ['id' => $next->id, 'error' => $e->getMessage()]);
+                    $next->update(['verify_status' => FullBackup::FAILED, 'verified_at' => CarbonImmutable::now(), 'progress' => null,
+                        'verify_error' => 'Ο έλεγχος δεν ολοκληρώθηκε: '.mb_substr($e->getMessage(), 0, 500)]);
+                    $this->notifier->sendFull($next, verified: true);
+                    $done[] = $next;
+                }
             }
 
             return $done;
@@ -330,6 +339,16 @@ final class FullBackups
         $manifest = $json === false ? null : json_decode($json, true);
         if (! is_array($manifest) || ($manifest['format'] ?? null) !== self::FORMAT || ! is_array($manifest['files'] ?? null)
             || ! isset($manifest['database']['file'], $manifest['database']['sha256'])) {
+            return null;
+        }
+        // review of R6q: every entry as the store expects it, or the manifest is damaged
+        foreach ($manifest['files'] as $f) {
+            if (! is_array($f) || ! is_string($f['path'] ?? null) || ! is_int($f['size'] ?? null)
+                || ! is_string($f['sha256'] ?? null) || ! preg_match('/^[0-9a-f]{64}$/', $f['sha256'])) {
+                return null;
+            }
+        }
+        if (! is_string($manifest['database']['file']) || basename($manifest['database']['file']) !== $manifest['database']['file']) {
             return null;
         }
 

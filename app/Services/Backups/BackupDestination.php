@@ -75,6 +75,14 @@ final class BackupDestination
         if (self::inside($real, public_path()) || self::publiclyLinked($real)) {
             return 'Όχι μέσα στον φάκελο public: τα αντίγραφα θα μπορούσε να τα κατεβάσει οποιοσδήποτε.';
         }
+        // review of R6q: not the application's files or a folder holding them (the full backup leaves its own folder
+        // out, so storage/app or a folder above it would leave out every file)
+        foreach ([storage_path('app'), Storage::disk('local')->path('')] as $files) {
+            if (self::inside(self::resolved($files), $real)) {
+                return 'Όχι ο φάκελος των αρχείων της εφαρμογής ή ένας φάκελος που τον περιέχει: επιλέξτε έναν φάκελο εκτός '
+                    .'της εφαρμογής (π.χ. /mnt/offsite).';
+            }
+        }
         $arxeio = Storage::disk('local')->path('arxeio');
         if (self::inside($real, $arxeio) && ! self::inside($real, $arxeio.'/backups')) {
             return 'Όχι μέσα στους φακέλους των συνημμένων (arxeio).';

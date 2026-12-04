@@ -103,6 +103,12 @@ migrations and the seeder, whose plain insert then failed. The same could stop a
 3. *An unreadable file was skipped as if it were gone* (real): only a file that no longer exists is left out; one that
    cannot be read fails the backup and is told (`…unreadable_file_fails_the_backup`).
 
+4. *A backups' folder holding the application's files left every file out* (second review, real): `storage/app` or a
+   folder above it is now refused when saved and before each backup (`…cannot_hold_the_applications_files`).
+5. *A damaged manifest left its check «running» and blocked the others* (second review, real): manifests are checked
+   entry by entry, and a check that cannot finish is recorded as failed and told
+   (`…damaged_manifest_fails_the_check_and_the_next_ones_run`).
+
 ## Owner actions
 
 - Try step 171 in [OWNER-TODO](../../OWNER-TODO.md).
