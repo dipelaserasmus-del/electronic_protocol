@@ -126,6 +126,10 @@ class SettingsPage extends Component
                     // R6p: «not made» warnings only for backup times after it was turned on
                     Config::setConfigValueOf('dailyBackupSince', now()->toDateTimeString());
                 }
+                if ($key === 'fullBackup' && $value === '1') {
+                    // R6r: the scheduled full backups count from now (no backup «missed» before it was turned on)
+                    Config::setConfigValueOf('fullBackupSince', now()->toDateTimeString());
+                }
             }
         }
         $this->values = SettingsCatalog::values();

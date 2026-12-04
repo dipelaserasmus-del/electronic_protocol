@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-12-04 10:52 (R6q: `dailyBackupDatabase` removed, the folder and the e-mails serve the full backups too; R1z: `allowWriterUpdateProtocolTimeUnit`, the edit time limit in minutes, hours or days; R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-12-04 12:16 (R6r: `fullBackup`, `fullBackupTime`, `fullKeep*`, `yearArchive`, `fullBackupSince`; R6q: `dailyBackupDatabase` removed, the folder and the e-mails serve the full backups too; R1z: `allowWriterUpdateProtocolTimeUnit`, the edit time limit in minutes, hours or days; R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -321,9 +321,31 @@ How it works: [BACKUPS.md](BACKUPS.md).
 - **Values:** empty or 0–3650; empty = 90; 0 = for ever.
 - **Does:** older archives are deleted (where they were written) after each backup; their rows stay in the list.
 
+### Προγραμματισμένο πλήρες αντίγραφο — `fullBackup`
+- **Values:** on / off. Fresh installation: off. R6r (owner, 2026-12-04).
+- **Does:** every day a full backup (database + every file) made by the scheduler, kept by the tiers below. Turning it
+  on writes `fullBackupSince` (not audited): no backup counts as missed before it. Manual backups are never removed by
+  the tiers.
+
+### Ώρα του πλήρους αντιγράφου — `fullBackupTime`
+- **Values:** 12:00 – 23:30, every half hour. Fresh installation: 21:00 (owner: an hour after the daily one).
+- **Does:** when it is asked for; a server off then makes one when it is on again.
+
+### Διατήρηση: ημερήσια / εβδομαδιαία / μηνιαία / ετήσια πλήρη αντίγραφα — `fullKeepDaily`, `fullKeepWeekly`, `fullKeepMonthly`, `fullKeepYearly`
+- **Values:** empty or a number (1–365 / 520 / 240 / 100). Empty: 7 days, 4 weeks, 12 months, every year for ever
+  (owner, 2026-12-04).
+- **Does:** the newest scheduled backup of each of the last N periods that have one is kept; one no tier keeps is
+  deleted after the next scheduled backup (then the files no backup needs).
+
+### Αρχείο κάθε έτους που κλείνει — `yearArchive`
+- **Values:** on / off. Fresh installation: off.
+- **Does:** once a protocol year is closed (the year in use, `yearInUse` or the calendar year, is past it), one
+  self-contained `etos-<year>.zip` (that year's files, the database, a manifest) in `plires/etisia`, made after the next
+  good scheduled full backup; made once, never removed by itself. Needs `fullBackup`.
+
 ### Ειδοποίηση των Διαχειριστών με e-mail — `dailyBackupNotify`
 - **Values:** «Για κάθε αντίγραφο» (`all`, default) / «Μόνο για σφάλματα» (`errors`).
-- **Does:** for the daily and the full backups: one e-mail per run to every active administrator (`intra-mail` mailer) whose preference `backupMail` is not
+- **Does:** for the daily and the full backups and the year archives: one e-mail per run to every active administrator (`intra-mail` mailer) whose preference `backupMail` is not
   `off` (owner, 2026-12-03: each chooses under ⚙ of the backups page, on by default), and to `BACKUP_NOTIFY_EMAILS`;
   failures always, and also as a banner in the app.
 

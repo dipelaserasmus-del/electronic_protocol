@@ -1,0 +1,154 @@
+<?php
+
+namespace App\Services\Backups;
+
+use App\Models\Config;
+use App\Models\FullBackup;
+use App\Models\YearArchive;
+use App\Support\AppVersion;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use RuntimeException;
+use ZipArchive;
+
+/**
+ * R6r (owner, 2026-12-04): the year archive (setting yearArchive, off by default). Once a protocol year is closed (the
+ * year in use has moved past it: yearInUse, or the calendar year), one self-contained zip of it is made from the next
+ * good scheduled full backup: that year's files, the whole database of that moment (users, folders, history: the year
+ * reads on its own) and a manifest with every file's SHA-256. For a disk kept apart, and the unit the archive
+ * warehouse will import (AR01). Made once; never removed by the tiers.
+ *
+ *   <full backups' folder>/etisia/etos-<year>.zip
+ *     manifest.json   format, year, counts, the full backup it came from, every file (path, sha256, size)
+ *     vasi.sql.gz     the database
+ *     arxeia/<path>   the year's files, under their paths in storage/app
+ */
+final class YearArchives
+{
+    public const FORMAT = 1;
+
+    public const DIR = 'etisia';
+
+    public const NAME_PATTERN = '/^etos-\d{4}\.zip$/';
+
+    /** Already compressed: stored as they are */
+    private const STORED = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'zip', 'gz', '7z', 'rar', 'docx', 'xlsx', 'pptx', 'odt', 'ods', 'odp', 'mp3', 'mp4'];
+
+    public function __construct(private BackupNotifier $notifier) {}
+
+    public static function enabled(): bool
+    {
+        return (string) Config::getConfigValueOf('yearArchive') === '1';
+    }
+
+    /** The protocol year in use: later years are not closed */
+    public static function currentYear(?CarbonImmutable $now = null): int
+    {
+        return (int) (Config::getConfigValueOf('yearInUse') ?: ($now ?? CarbonImmutable::now())->year);
+    }
+
+    /** @return list<int> the closed years of a full backup that have no archive yet (a deleted one counts as made) */
+    public static function dueYears(FullBackup $from): array
+    {
+        $manifest = $from->folder() ? FullBackups::readManifest($from->folder()) : null;
+        $years = array_map('intval', $manifest['scope']['years'] ?? []);
+        $made = YearArchive::where('status', YearArchive::OK)->pluck('year')->map(fn ($y) => (int) $y)->all();
+        $current = self::currentYear();
+
+        return array_values(array_filter($years, fn (int $y) => $y < $current && ! in_array($y, $made, true)));
+    }
+
+    /** @return list<YearArchive> the archives made (or failed) now */
+    public function makeDue(FullBackup $from): array
+    {
+        if (! self::enabled()) {
+            return [];
+        }
+        $made = [];
+        foreach (self::dueYears($from) as $year) {
+            $made[] = $this->make($year, $from);
+        }
+
+        return $made;
+    }
+
+    public function make(int $year, FullBackup $from): YearArchive
+    {
+        $dir = rtrim((string) $from->directory, '/').'/'.self::DIR;
+        $name = 'etos-'.$year.'.zip';
+        $partial = $dir.'/.'.$name.'.partial';
+        $archive = new YearArchive(['year' => $year, 'status' => YearArchive::FAILED, 'directory' => $dir,
+            'full_backup_id' => $from->id, 'created_at' => CarbonImmutable::now()]);
+        try {
+            $manifest = $from->folder() ? FullBackups::readManifest($from->folder()) : null;
+            $database = $from->databasePath();
+            if ($manifest === null || $database === null) {
+                throw new RuntimeException('Το πλήρες αντίγραφο '.$from->name.' δεν διαβάζεται.');
+            }
+            if (! is_dir($dir) && ! @mkdir($dir, 0775, true) && ! is_dir($dir)) {
+                throw new RuntimeException("Δεν δημιουργείται ο φάκελος $dir.");
+            }
+            $store = new FileStore((string) $from->directory);
+            $files = array_values(array_filter($manifest['files'], fn ($f) => ($f['year'] ?? null) === $year));
+            $zip = new ZipArchive;
+            if ($zip->open($partial, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+                throw new RuntimeException("Δεν δημιουργείται το $partial.");
+            }
+            $zip->addFile($database, 'vasi.sql.gz');
+            $zip->setCompressionName('vasi.sql.gz', ZipArchive::CM_STORE);
+            foreach ($files as $f) {
+                $source = $store->path($f['sha256']);
+                if (! $store->has($f['sha256'], (int) $f['size'])) {
+                    throw new RuntimeException('Λείπει από τα αντίγραφα το αρχείο '.$f['path'].'.');
+                }
+                $entry = 'arxeia/'.$f['path'];
+                $zip->addFile($source, $entry);
+                $ext = strtolower(pathinfo($f['path'], PATHINFO_EXTENSION));
+                $zip->setCompressionName($entry, in_array($ext, self::STORED, true) ? ZipArchive::CM_STORE : ZipArchive::CM_DEFLATE);
+            }
+            $protocols = DB::table('protocols')->where('etos', $year)->count();
+            $zip->addFromString('manifest.json', json_encode([
+                'format' => self::FORMAT, 'kind' => 'year-archive', 'application' => 'Ηλεκτρονικό Πρωτόκολλο', 'year' => $year,
+                'created_at' => CarbonImmutable::now()->toIso8601String(), 'from_backup' => $from->name,
+                'app_commit' => $manifest['app_commit'] ?? AppVersion::commit(), 'last_migration' => $manifest['last_migration'] ?? null,
+                'env_included' => false, 'database' => 'vasi.sql.gz',
+                'counts' => ['protocols' => $protocols, 'files' => count($files), 'bytes' => array_sum(array_column($files, 'size'))],
+                'files' => array_map(fn ($f) => ['path' => $f['path'], 'sha256' => $f['sha256'], 'size' => (int) $f['size']], $files),
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
+            if (! $zip->close()) {
+                throw new RuntimeException('Το αρχείο zip δεν ολοκληρώθηκε (γεμάτος δίσκος;).');
+            }
+            $check = new ZipArchive;
+            if ($check->open($partial, ZipArchive::CHECKCONS) !== true || $check->numFiles !== count($files) + 2) {
+                throw new RuntimeException('Το αρχείο zip δεν ελέγχθηκε σωστά.');
+            }
+            $check->close();
+            if (! @rename($partial, $dir.'/'.$name)) {
+                throw new RuntimeException("Δεν ολοκληρώθηκε η εγγραφή στον φάκελο $dir.");
+            }
+            $archive->fill(['status' => YearArchive::OK, 'file' => $name, 'protocols' => $protocols, 'files' => count($files),
+                'size' => (int) filesize($dir.'/'.$name), 'sha256' => hash_file('sha256', $dir.'/'.$name)]);
+        } catch (\Throwable $e) {
+            Log::error('Year archive failed', ['year' => $year, 'error' => $e->getMessage()]);
+            @unlink($partial);
+            $archive->error = mb_substr($e->getMessage(), 0, 2000);
+        }
+        $archive->save();
+        $this->notifier->sendYear($archive);
+
+        return $archive;
+    }
+
+    /** The archive's zip is deleted; the row stays (the year counts as made, it is not made again) */
+    public function delete(YearArchive $archive): ?string
+    {
+        $path = $archive->path();
+        if ($path !== null && (! @unlink($path) || file_exists($path))) {
+            return 'Το αρχείο δεν διαγράφηκε: ο φάκελος '.$archive->directory.' δεν επιτρέπει διαγραφή.';
+        }
+        $archive->update(['file' => null]);
+
+        return null;
+    }
+}

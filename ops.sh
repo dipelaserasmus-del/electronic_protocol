@@ -100,7 +100,9 @@ case "${1:-help}" in
     ls -1dt "$BACKUPS"/protocol-backup-* 2>/dev/null | head -3 || echo "none there"
     say "Last full backups in the application (R6q)"
     artisan backups:full --list --no-ansi 2>/dev/null || echo "none"
-    say "Free space"; df -h . | tail -1
+    say "Free space"
+    # R6r: on Windows (WSL) the code folder's disk is Ubuntu's virtual disk, which shows its maximum size, not C:'s space
+    if [ -d /mnt/c ]; then df -h /mnt/c | tail -1 | sed 's/^/C: (Windows)  /'; else df -h . | tail -1; fi
     ;;
 
   backup)

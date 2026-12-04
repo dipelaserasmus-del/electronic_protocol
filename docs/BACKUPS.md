@@ -1,6 +1,6 @@
 # Αντίγραφα ασφαλείας (backups)
 
-Last update: 2026-12-04 10:52 (R6q: the full backup with the shared file store; the database-only copies and the daily backup's database option removed)
+Last update: 2026-12-04 12:16 (R6r: scheduled full backups at 21:00, tiers 7 / 4 / 12 / yearly for ever, the year archive, the report and the space on the page; R6q: the full backup with the shared file store; the database-only copies and the daily backup's database option removed)
 
 Two kinds of backup, on one page (*Διαχείριση → Αντίγραφα ασφαλείας*, `/backups`, administrators):
 
@@ -8,8 +8,10 @@ Two kinds of backup, on one page (*Διαχείριση → Αντίγραφα �
   file of `storage/app` (attachments, trash, stamp, logo; not the backups themselves, not the disposable stamped
   copies). The files are kept in a **shared file store**, each file once by its SHA-256, so a new backup costs its
   database and the files that are new since the last one. Asked for on the page, made by the `scheduler` container;
-  checked, deleted. **`.env` is not in it** (owner): the page says so. Restore from the app: R6s; scheduled full
-  backups with tiered retention: R6r.
+  checked, deleted. **`.env` is not in it** (owner): the page says so. **Scheduled** (R6r, off by default): every day
+  at 21:00, kept by tiers (the newest of each of the last 7 days, 4 weeks, 12 months, and of every year for ever), with
+  an optional **year archive** (one self-contained zip per closed protocol year) and a report of the tiers and the
+  space the backups take on the page. Restore from the app: R6s.
 - **The daily backup** (R6p, owner 2026-12-03; off by default): every day at a chosen time a `.zip` with the protocols
   registered, changed or deleted since the previous one (a CSV of every field) and their attached files, to read and
   print; written to the administrator's folder (off the server) or the app's own; the administrators told by e-mail
@@ -42,6 +44,8 @@ Everything (database, files, `.env`) from the command line is `./ops.sh backup` 
 | Full backup: asked for, made, checked, deleted, the store cleaned, the banner | `app/Services/Backups/FullBackups.php` (model `FullBackup`, table `full_backups`, migration `2026_12_04_000001`) |
 | The shared file store (each file once, by its hash) | `app/Services/Backups/FileStore.php` |
 | The app's version in the manifest (commit, last migration) | `app/Support/AppVersion.php` |
+| Scheduled full backups: when due, the tiers (`tiersOf()`, `prune()`), the report, the space, the «not made» banner | `app/Services/Backups/ScheduledFullBackups.php` |
+| The year archive (`etos-<year>.zip`) | `app/Services/Backups/YearArchives.php`, model `YearArchive`, table `year_archives` (migration `2026_12_04_000002`); e-mail `BackupNotifier::sendYear()`, `emails/year-archive.blade.php`; download `/downloadYearArchive/{id}`, «Το είδα» `POST /yearArchiveSeen/{id}` |
 | Command of the full backup | `backups:full [--now] [--list]` (`app/Console/Commands/FullBackupCommand.php`); every minute, in the background, in `routes/console.php` |
 | The database dump (the full backup's) | `app/Services/DatabaseBackup.php` (`dump($target)`: mysqldump, checked, gzip checked; `MYSQLDUMP_PATH` through `AppServiceProvider`) |
 | When a daily backup is due, the runs, retries, retention, the banner | `app/Services/Backups/DailyBackups.php` |
@@ -126,6 +130,43 @@ the trash's `trashed_from`).
 **Download.** Only the database (`vasi.sql.gz`) through the browser; the files stay in the backups' folder (many, and
 already off the server when a folder is chosen).
 
+### How it works: scheduled full backups, tiers, year archives (R6r)
+
+**When.** Settings `fullBackup` (off by default), `fullBackupTime` (default 21:00, an hour after the daily one). Turning
+it on writes `fullBackupSince` (not audited). Each minute `backups:full` runs `ScheduledFullBackups::run()`: `due()`
+asks for one (`FullBackups::request(null, 'scheduled' | 'catch-up')`) when the latest backup time (`latestDue()`) is
+after `fullBackupSince` and no scheduled backup was asked for since it (queued, running or good); a failure waits
+`RETRY_MINUTES` (30), at most `MAX_TRIES` (3). A server off at the time makes **one** as soon as it is on (a
+`catch-up`: each full backup holds everything, missed days need no backup of their own). Then `FullBackups::work()`
+makes it. A scheduled backup is «for» the time `coveredAt()` = `latestDue(requested_at)`.
+
+**Tiers.** `tiersOf()`: per tier (`TIERS`: daily `Y-m-d`, weekly ISO `o-W`, monthly `Y-m`, yearly `Y`) the newest good
+scheduled backup of each of the last N periods **that have one** (`fullKeepDaily` 7, `fullKeepWeekly` 4,
+`fullKeepMonthly` 12, `fullKeepYearly` empty = for ever; owner, 2026-12-04). Counting periods that have a backup means
+days the server was off do not push older backups out. After a good scheduled backup, `prune()` deletes the scheduled
+ones no tier marks (`FullBackups::delete(…, collect: false)`), then cleans each store once and updates the last row's
+`store_bytes`. Manual and `before-restore` backups are never pruned. Each row shows its tiers (`full-tier`).
+
+**Year archive** (`yearArchive`, off by default): after a good scheduled backup, `YearArchives::makeDue()` makes one zip
+per year of the backup's `scope.years` that is **closed** (below the year in use: `yearInUse`, else the calendar year)
+and has no good archive yet: `<fullRoot>/etisia/etos-<year>.zip` with `vasi.sql.gz` (that backup's database: users,
+folders, history), `arxeia/<path>` (the files whose manifest `year` is that year, taken from the store) and
+`manifest.json` (format 1, `kind: year-archive`, counts, every file's sha256); written as `.partial`, checked with
+`CHECKCONS` and its entry count, its sha256 stored. Made once: deleting it on the page keeps the row (`file = null`),
+so it is not made again. A failure is a row `failed`, an e-mail and a banner, and is tried after the next scheduled
+backup. The unit AR01 will import.
+
+**The page.** `#full-schedule` (on/off, time); `#tier-report` (`report()`): one row per tier, one cell per calendar
+period, newest first: `ok` ✓ (a good scheduled backup kept for it; its time and check in the tooltip), `damaged` (its
+check failed), `missing` ✗ (the period is over and none is kept), `pending` (its last backup time is still ahead),
+`before` (over before `fullBackupSince`); plus a row of the year archives. `#years-table` (download, delete).
+`#backup-space` (`space()`): full backups (the store after the last one + every backup's database), year archives,
+daily archives, total. Free space is the administrators' (owner, 2026-12-04: no automatic check).
+
+**Told.** E-mails as R6q for each scheduled backup; `sendYear()` for a year archive; `ScheduledFullBackups::alert()`
+(after the daily and full ones): a failed year archive (until «Το είδα»), or no scheduled backup asked for
+`OVERDUE_MINUTES` (120) after its time (the scheduler is not running).
+
 ### How it works: the daily backup (R6p)
 
 **Timing.** `schedule:work` runs `backups:daily` every minute (not in maintenance mode: `ops.sh` restores with the app
@@ -195,6 +236,17 @@ Full backup (`FullBackupTest`):
 - The database-only copies are gone (`BackupTest::test_the_database_only_copies_are_gone`); the dump is complete and
   checked (`BackupTest`).
 
+Scheduled full backups (`ScheduledFullBackupTest`):
+- At its time, once, not before it was turned on (`…made_at_its_time_once…`); one made up after the server was off
+  (`…made_once_when_it_is_on_again`); a failure retried after 30 minutes, three times (`…retried…`).
+- The tiers keep 7 days, 4 weeks, 12 months and every year, the newest of each period, counting periods with a backup
+  (`…keep_7_days_4_weeks_12_months_and_every_year`); the others deleted after a scheduled backup, manual ones kept
+  (`…manual_ones_stay`).
+- A closed year's archive: its files only, the database, the manifest, once; deleted, not made again
+  (`…gets_its_archive_once…`); the year in use decides (`…year_in_use_decides…`).
+- The report and the space (`…reports_the_tiers_and_the_space`); the «not made» warning (`…not_made_shows_a_warning`);
+  the settings, yearly for ever by default (`…settings_and_when_it_was_turned_on`).
+
 Daily backup (`DailyBackupTest`):
 
 - The e-mails: administrators who turned them off and wrong `BACKUP_NOTIFY_EMAILS` addresses are left out, an address
@@ -229,8 +281,8 @@ Daily backup (`DailyBackupTest`):
 
 ### Tests
 
-- PHPUnit: `tests/Feature/FullBackupTest.php`, `DailyBackupTest.php` (time travel with `travelTo()`), `BackupTest.php`,
+- PHPUnit: `tests/Feature/ScheduledFullBackupTest.php`, `tests/Feature/FullBackupTest.php`, `DailyBackupTest.php` (time travel with `travelTo()`), `BackupTest.php`,
   `SettingsPageTest.php`, `RouteAccessTest.php`; `tests/shell/ops-sh.test.sh` (the store out of ops.sh's archive, the
   backups kept on restore).
 - Browser: `e2e/tests/backup.spec.js` (the full backup made by the scheduler, its database downloaded, checked,
-  deleted), `daily-backup.spec.js` (settings, «Αντίγραφο τώρα», the zip, the e-mail in Mailpit).
+  deleted; R6r: the settings, the report of the tiers and the space), `daily-backup.spec.js` (settings, «Αντίγραφο τώρα», the zip, the e-mail in Mailpit).

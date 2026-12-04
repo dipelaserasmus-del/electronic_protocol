@@ -175,7 +175,8 @@ const ADMIN_PAGES = [
     await expect(page.locator('.full-row').first()).toHaveAttribute('data-status', 'ok', { timeout: 240000 });
     await page.locator('#daily-run').click();
     await expect(page.locator('#app-toasts .toast', { hasText: 'ημερήσιο αντίγραφο' })).toBeVisible({ timeout: 60000 });
-    await page.locator('#app-toasts .toast').first().click();   // a click closes it (out of the picture)
+    for (const toast of await page.locator('#app-toasts .toast').all()) await toast.click();   // a click closes each (out of the picture)
+    await expect(page.locator('#app-toasts .toast.show')).toHaveCount(0);
   }],
   ['admin-settings-backups', '/settings?section=backups'],
   ['admin-cleanup', '/arxeio'],

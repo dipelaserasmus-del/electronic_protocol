@@ -4,11 +4,13 @@ namespace App\Console\Commands;
 
 use App\Models\FullBackup;
 use App\Services\Backups\FullBackups;
+use App\Services\Backups\ScheduledFullBackups;
 use Illuminate\Console\Command;
 
 /**
  * R6q: the full backups. Run every minute by the scheduler container (routes/console.php): makes the backups asked for
- * on the backups page and the checks asked for (FullBackups::work()). --now: one now, in this process (the system
+ * on the backups page and the checks asked for (FullBackups::work()). R6r: first asks for the scheduled one when due,
+ * and after a good scheduled one applies the tiers and makes the year archives (ScheduledFullBackups::run()). --now: one now, in this process (the system
  * operator; ops.sh); it waits for one being made. --list: the last five, for `ops.sh status`.
  */
 class FullBackupCommand extends Command
@@ -17,7 +19,7 @@ class FullBackupCommand extends Command
 
     protected $description = 'Πλήρη αντίγραφα ασφαλείας (βάση και όλα τα αρχεία): όσα ζητήθηκαν από τη σελίδα, και οι έλεγχοί τους';
 
-    public function handle(FullBackups $backups): int
+    public function handle(FullBackups $backups, ScheduledFullBackups $scheduled): int
     {
         if ($this->option('list')) {
             $last = FullBackup::orderByDesc('id')->limit(5)->get();
@@ -39,7 +41,7 @@ class FullBackupCommand extends Command
             }
             $done = [$made];
         } else {
-            $done = $backups->work();
+            $done = $scheduled->run();
         }
         $failed = false;
         foreach ($done as $b) {

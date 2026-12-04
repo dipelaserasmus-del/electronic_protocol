@@ -126,11 +126,11 @@ final class FullBackups
     }
 
     /**
-     * Deletes a backup (its folder) and then the files of the store no remaining backup lists.
+     * Deletes a backup (its folder) and then (unless $collect is false) the files of the store no remaining backup lists.
      *
      * @return string|null why it was not deleted
      */
-    public function delete(FullBackup $backup): ?string
+    public function delete(FullBackup $backup, bool $collect = true): ?string
     {
         if ($backup->busy()) {
             return 'Το αντίγραφο είναι σε εξέλιξη.';
@@ -148,7 +148,8 @@ final class FullBackups
                 }
             }
             $backup->delete();
-            if ($backup->directory && is_dir($backup->directory)) {
+            // R6r: the tiers delete several, then clean once
+            if ($collect && $backup->directory && is_dir($backup->directory)) {
                 $this->collect($backup->directory);
             }
 
