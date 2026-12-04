@@ -210,7 +210,11 @@ conditional `queued → running` update, and `perform()`s it in that process:
    A failure here changes nothing (status `failed`, «Δεν έγινε καμία αλλαγή»).
 2. `artisan down` (the scheduler then skips every task; web requests get the 503 page).
 3. A **safety backup** of the present state: `FullBackups::makeLocked('before-restore')` (the caller holds the lock).
-   If it fails, `up`, nothing changed.
+   If it fails, `up`, nothing changed. Then `secure()` re-hashes **all of it** (review of R6s: a file reused unread
+   from an earlier backup may point to a stored copy damaged without changing its size, and the restore may remove
+   the good file): a damaged copy is made again from the live file (unchanged: the application is closed); one that
+   cannot be made good stops here, nothing changed. The e-mail's recipients and office name (`BackupNotifier::audience()`)
+   were read at the start, before any table could be dropped.
 4. `keep()`: the backups' own records (`KEPT_TABLES`: `full_backups`, `full_restores`, `daily_backups`,
    `year_archives`) and settings (`KEPT_SETTINGS`: `dailyBackup*`, `fullBackup*`, `fullKeep*`, `yearArchive`) as they
    are now, taken **once, before any load** (a roll-back puts back the same). `apply()`: `DatabaseBackup::load()`

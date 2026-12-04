@@ -77,24 +77,37 @@ final class BackupNotifier
         return $this->deliver($subject, $html);
     }
 
+    /**
+     * R6s: who is told and the office's name, read before a restore replaces the tables they come from (review: a
+     * failed load and roll-back may leave no table to read them from, when the e-mail matters most)
+     *
+     * @return array{to: list<string>, office: string}
+     */
+    public function audience(): array
+    {
+        return ['to' => self::recipients(), 'office' => (string) Config::getConfigValueOf('ipiresiasName')];
+    }
+
     /** R6s: one e-mail for every restore that ended: done, failed, or put back as it was (never only on errors) */
-    public function sendRestore(FullRestore $restore): int
+    public function sendRestore(FullRestore $restore, ?array $audience = null): int
     {
         if (! in_array($restore->status, [FullRestore::OK, FullRestore::FAILED, FullRestore::ROLLED_BACK], true)) {
             return 0;
         }
-        $office = (string) Config::getConfigValueOf('ipiresiasName');
+        $audience ??= $this->audience();
+        $office = $audience['office'];
         $subject = ($restore->status === FullRestore::OK ? 'Επαναφορά αντιγράφου ασφαλείας: ολοκληρώθηκε' : 'ΣΦΑΛΜΑ στην επαναφορά αντιγράφου ασφαλείας')
             .($office !== '' ? ' — '.$office : '');
         $html = view('emails.full-restore', ['r' => $restore, 'office' => $office])->render();
 
-        return $this->deliver($subject, $html);
+        return $this->deliver($subject, $html, $audience['to']);
     }
 
-    private function deliver(string $subject, string $html): int
+    /** @param  list<string>|null  $to  null: the recipients as they are now */
+    private function deliver(string $subject, string $html, ?array $to = null): int
     {
         $sent = 0;
-        foreach (self::recipients() as $email) {
+        foreach ($to ?? self::recipients() as $email) {
             if ($this->mail->sendHtml($email, $subject, $html, 'intra-mail')) {
                 $sent++;
             }

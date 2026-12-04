@@ -209,6 +209,51 @@ class FullRestoreTest extends TestCase
         $this->assertFalse(app()->isDownForMaintenance());
     }
 
+    /** review of R6s: when the load and the roll-back both fail with no table left, the administrators are still told */
+    public function test_a_restore_and_roll_back_that_both_fail_are_still_e_mailed(): void
+    {
+        $b = $this->scenario();
+        $this->app->instance(DatabaseBackup::class, new class('/usr/bin/mysqldump') extends DatabaseBackup {
+            public function load(string $source): void
+            {
+                DB::statement('SET FOREIGN_KEY_CHECKS=0');
+                foreach (DB::select("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'") as $row) {
+                    DB::statement('DROP TABLE `'.array_values((array) $row)[0].'`');
+                }
+                DB::statement('SET FOREIGN_KEY_CHECKS=1');
+                throw new \RuntimeException('the disk is gone');
+            }
+        });
+        $r = app(FullRestores::class)->performNow($b);
+
+        $this->assertSame(FullRestore::FAILED, $r->status);
+        $this->assertStringContainsString('./ops.sh restore-full', $r->error);
+        $this->assertTrue(app()->isDownForMaintenance(), 'stays closed: its data is half-replaced');
+        $mail = app('mail.manager')->mailer('intra-mail')->getSymfonyTransport()->messages()->last()->getOriginalMessage();
+        $this->assertStringStartsWith('ΣΦΑΛΜΑ στην επαναφορά', $mail->getSubject());
+        $this->assertSame($this->admin->email, $mail->getTo()[0]->getAddress(), 'read before the tables were dropped');
+    }
+
+    /**
+     * review of R6s: a stored copy damaged without changing its size, which the safety backup reuses unread (the file
+     * unchanged since an earlier backup), is made again from the file before the restore removes that file
+     */
+    public function test_the_safety_backup_is_checked_and_repaired_before_anything_is_replaced(): void
+    {
+        $b = $this->scenario();
+        touch(Storage::path('arxeio/Φ.1/2-b.pdf'), time() - 60);   // older than the next listing: reused unread later
+        $later = $this->backup();
+        $hash = hash('sha256', 'after the backup');
+        $stored = (new FileStore((string) $later->directory))->path($hash);
+        file_put_contents($stored, str_repeat('x', strlen('after the backup')));   // the same size, other content
+
+        $r = app(FullRestores::class)->performNow($b);
+
+        $this->assertSame(FullRestore::OK, $r->status, (string) $r->error);
+        $this->assertFalse(Storage::exists('arxeio/Φ.1/2-b.pdf'), 'the backup did not have it');
+        $this->assertSame($hash, hash_file('sha256', $stored), 'the safety backup can give it back');
+    }
+
     /** review of R6s: the system operator's restore also waits for a daily backup that is running */
     public function test_the_immediate_restore_waits_for_a_daily_backup(): void
     {

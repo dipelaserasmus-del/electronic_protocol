@@ -157,11 +157,13 @@ final class FullRestores
     private function perform(FullRestore $restore): FullRestore
     {
         $backup = FullBackup::find($restore->full_backup_id);
+        // review of R6s: who is told, read while the tables are there (a failed load and roll-back leave none)
+        $audience = $this->notifier->audience();
         // 1. checked before anything changes
         try {
             $manifest = $this->check($restore, $backup);
         } catch (\Throwable $e) {
-            return $this->finish($restore, FullRestore::FAILED, 'Δεν έγινε καμία αλλαγή: '.$e->getMessage());
+            return $this->finish($restore, FullRestore::FAILED, 'Δεν έγινε καμία αλλαγή: '.$e->getMessage(), $audience);
         }
 
         // 2. closed for everyone
@@ -169,6 +171,7 @@ final class FullRestores
         Artisan::call('down', ['--retry' => 60, '--refresh' => 30]);
         $safety = null;
         $kept = null;
+        $changed = false;
         try {
             // 3. the present state kept
             $this->step($restore, 'Αντίγραφο της τωρινής κατάστασης…');
@@ -177,17 +180,19 @@ final class FullRestores
             if ($safety->status !== FullBackup::OK) {
                 throw new RuntimeException('το αντίγραφο της τωρινής κατάστασης απέτυχε: '.strtok((string) $safety->error, "\n"));
             }
+            $this->secure($restore, $safety);
             // the backups' records and settings as they are now: taken once, put back after this load and after a roll-back's
             $kept = $this->keep();
             // 4 – 5
+            $changed = true;
             $this->apply($restore, $backup, $manifest, $kept);
         } catch (\Throwable $e) {
             Log::error('Restore failed', ['restore' => $restore->id, 'error' => $e->getMessage()]);
-            if ($safety === null || $safety->status !== FullBackup::OK) {
+            if (! $changed) {
                 // nothing was changed yet: the database and the files are as they were
                 Artisan::call('up');
 
-                return $this->finish($restore, FullRestore::FAILED, 'Δεν έγινε καμία αλλαγή: '.$e->getMessage());
+                return $this->finish($restore, FullRestore::FAILED, 'Δεν έγινε καμία αλλαγή: '.$e->getMessage(), $audience);
             }
             try {
                 $this->step($restore, 'Επαναφορά της προηγούμενης κατάστασης…');
@@ -196,20 +201,57 @@ final class FullRestores
                 $this->apply($restore, $safety, $this->check($restore, $safety, verify: false), $kept ?? $this->keep());
                 Artisan::call('up');
 
-                return $this->finish($restore, FullRestore::ROLLED_BACK, 'Η επαναφορά απέτυχε και η εφαρμογή γύρισε όπως ήταν πριν: '.$e->getMessage());
+                return $this->finish($restore, FullRestore::ROLLED_BACK, 'Η επαναφορά απέτυχε και η εφαρμογή γύρισε όπως ήταν πριν: '.$e->getMessage(), $audience);
             } catch (\Throwable $back) {
                 Log::critical('Restore and roll-back failed', ['restore' => $restore->id, 'error' => $back->getMessage()]);
 
                 // the application stays closed: its data may be half-replaced
                 return $this->finish($restore, FullRestore::FAILED, 'Η επαναφορά απέτυχε ('.$e->getMessage().') και η επιστροφή στην '
                     .'προηγούμενη κατάσταση επίσης ('.$back->getMessage().'). Η εφαρμογή έμεινε κλειστή. Ο υπεύθυνος του διακομιστή: '
-                    .'./ops.sh restore-full '.$safety->name);
+                    .'./ops.sh restore-full '.$safety->name, $audience);
             }
         }
         // 6. open again
         Artisan::call('up');
 
-        return $this->finish($restore, FullRestore::OK, null);
+        return $this->finish($restore, FullRestore::OK, null, $audience);
+    }
+
+    /**
+     * Review of R6s: the safety backup is the only way back, so every object it names is re-hashed before anything is
+     * replaced. A file reused unread from an earlier backup (same path, size and time) may point to a stored copy
+     * damaged without changing its size: it is copied again from the file itself, which nobody changes now (the
+     * application is closed). One that cannot be made good stops the restore with nothing changed.
+     */
+    private function secure(FullRestore $restore, FullBackup $safety): void
+    {
+        $this->step($restore, 'Έλεγχος του αντιγράφου της τωρινής κατάστασης…');
+        $folder = $safety->folder();
+        $manifest = $folder === null ? null : FullBackups::readManifest($folder);
+        if ($manifest === null) {
+            throw new RuntimeException('το αντίγραφο της τωρινής κατάστασης δεν διαβάζεται.');
+        }
+        $db = $folder.'/'.$manifest['database']['file'];
+        if (! is_file($db) || hash_file('sha256', $db) !== $manifest['database']['sha256']) {
+            throw new RuntimeException('η βάση δεδομένων του αντιγράφου της τωρινής κατάστασης έχει αλλοιωθεί.');
+        }
+        $store = new FileStore((string) $safety->directory);
+        $base = FullBackups::storageRoot();
+        $checked = [];
+        foreach ($manifest['files'] as $f) {
+            if (isset($checked[$f['sha256']]) || $store->intact($f['sha256'], (int) $f['size'])) {
+                $checked[$f['sha256']] = true;
+
+                continue;
+            }
+            $source = $base.'/'.$f['path'];
+            $put = is_file($source) ? $store->put($source) : null;
+            if ($put === null || $put['sha256'] !== $f['sha256']) {
+                throw new RuntimeException('το αντίγραφο της τωρινής κατάστασης δεν έχει σωστό το αρχείο '.$f['path'].'.');
+            }
+            Log::warning('Restore: a damaged stored copy was made again from its file', ['path' => $f['path']]);
+            $checked[$f['sha256']] = true;
+        }
     }
 
     /**
@@ -340,7 +382,8 @@ final class FullRestores
         }
     }
 
-    private function finish(FullRestore $restore, string $status, ?string $error): FullRestore
+    /** @param  array{to: list<string>, office: string}|null  $audience  read before the tables were replaced */
+    private function finish(FullRestore $restore, string $status, ?string $error, ?array $audience = null): FullRestore
     {
         $values = ['status' => $status, 'finished_at' => CarbonImmutable::now(), 'progress' => null,
             'error' => $error === null ? null : mb_substr($error, 0, 2000)];
@@ -354,7 +397,7 @@ final class FullRestores
             $restore->forceFill($values);
         }
         try {
-            $this->notifier->sendRestore($restore);
+            $this->notifier->sendRestore($restore, $audience);
         } catch (\Throwable $e) {
             Log::critical('Restore: the e-mail could not be sent', ['error' => $e->getMessage()]);
         }

@@ -50,7 +50,7 @@ Manual: admin [backups → Restore](../manual/admin/backups.md#restore); sysops
 
 ## How it was verified
 
-- PHPUnit `FullRestoreTest` (7 tests, on a real database without transactions, since a restore drops and loads
+- PHPUnit `FullRestoreTest` (11 tests, on a real database without transactions, since a restore drops and loads
   tables): the database and the files go back, a file the backup did not have is removed, stamped copies emptied, the
   backups' records and settings kept, the safety backup holds the state before, open again, sessions ended, the e-mail;
   only with the password and the date, one at a time, not a damaged-check backup; a damaged backup and one of a newer
@@ -90,6 +90,14 @@ Manual: admin [backups → Restore](../manual/admin/backups.md#restore); sysops
    are in the cache, not in the database, so they survived the restore and kept pointing to a protocol it removed. A
    restore now forgets them all (a generation number in their keys, raised by the restore, per database: the demo and
    the real copy share the cache folder).
+5. *The safety backup could hold a damaged copy of a file the restore removes* (real): a file unchanged since an
+   earlier backup is reused unread, so a stored copy damaged without changing its size went unnoticed, and the
+   restore then deleted the good file. The safety backup is now re-hashed in full before anything is replaced; a
+   damaged copy is made again from the file (nobody changes it: the application is closed), and one that cannot be
+   made good stops the restore with nothing changed (`…safety_backup_is_checked_and_repaired…`).
+6. *No e-mail when the restore and the roll-back both failed* (real): the recipients and the office's name were read
+   from the tables the failed load had dropped. They are now read before anything changes
+   (`…restore_and_roll_back_that_both_fail_are_still_e_mailed`).
 
 CI's browser run also showed two faults of the browser test, not of the restore: on CI's small data the moment the
 application is closed is too short to catch, so the test now waits for the restore to be listed as done (signing in
