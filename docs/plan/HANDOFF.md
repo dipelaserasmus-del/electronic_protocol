@@ -48,7 +48,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 - **LIC01 (owner, 2026-12-04): the licence.** The original work is MIT (its `LICENSE`; the old about page's «GNU» was
   wrong). The 2026 work is under «Άδεια Μη Εμπορικής Χρήσης» (Greek, `LICENSE`); `NOTICE` keeps the original MIT notice.
   A change to the terms changes `LICENSE`, `NOTICE`, the about page, the README section and `LicenceTest` together.
-- **Next:** the owner's open steps (154, 155, 158, 160–163, 169, 171, 172, 173; 159, 164, 165, 166, 168 and 170 ok); then the rehearsal on port 8090 and the move
+- **Next:** the owner's open steps (154, 155, 158, 160–163, 169, 171, 172, 173, 175; 159, 164, 165, 166, 168, 170 and 174 ok); then the rehearsal on port 8090 and the move
   ([DEPLOYMENT.md](../DEPLOYMENT.md)), when the owner chooses.
 - **Follow-ups**: Z05 and Z06 did the small ones (owner, 2026-11-30); left:
   - the owner's real copy needs `./dev.sh real artisan migrate --force` (its log showed this week's tables missing);
