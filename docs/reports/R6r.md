@@ -40,6 +40,9 @@ backups size in the relevant page and let the admins be responsible for keeping 
 - **The report**: one row per tier, one mark per day / week / month / year, newest first: green ✓ (a good backup is
   kept; its time and check on hover), red ✗ (over, none kept), yellow ⚠ (its check found problems), ⏳ (not yet), — (before
   it was turned on); a row for the year archives.
+- The daily backups' *Πρωτόκολλα* column («3 / 1 / 0») explained by a tooltip on its heading and on each row's numbers
+  («3 νέα, 1 με αλλαγές, 0 διαγραμμένα»; owner, 2026-12-04).
+  ![The tooltip](img/R6r/r6r-protocols-tooltip.png)
 - Each backup's tiers as small labels in its row; *καθυστερημένο* for one made up after the server was off.
 - **Αρχεία ετών**: each year archive with its size, *Λήψη*, *Διαγραφή*.
 - **Χώρος των αντιγράφων**: how much the full backups, the year archives and the daily backups take, and the total; the

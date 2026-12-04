@@ -272,7 +272,13 @@
                 <tr>
                     <th scope="col">Ημέρα</th>
                     <th scope="col">Αποτέλεσμα</th>
-                    <th scope="col" class="text-end" title="νέα / με αλλαγές / διαγραμμένα">Πρωτόκολλα</th>
+                    {{-- owner, 2026-12-04: «3 / 1 / 0» needs explaining: a tooltip on the heading and on each row's numbers --}}
+                    <th scope="col" class="text-end">
+                        <span tabindex="0" role="button" class="daily-protocols-help" x-data
+                              x-init="bootstrap.Tooltip.getOrCreateInstance($el, { placement: 'top' })"
+                              data-bs-title="Πρωτόκολλα στο αντίγραφο: νέα / με αλλαγές / διαγραμμένα, από το προηγούμενο αντίγραφο"
+                              aria-label="Πρωτόκολλα: νέα / με αλλαγές / διαγραμμένα">Πρωτόκολλα <i class="bi bi-info-circle small" aria-hidden="true"></i></span>
+                    </th>
                     <th scope="col" class="text-end">Συνημμένα</th>
                     <th scope="col">Αρχείο</th>
                     <th scope="col" class="text-end">Μέγεθος</th>
@@ -307,7 +313,9 @@
                             @endif
                         </td>
                         <td class="text-end text-nowrap">
-                            {{ $r->protocols_new }} / {{ $r->protocols_changed }} / {{ $r->protocols_deleted }}
+                            @php $counts = $r->protocols_new.' νέα, '.$r->protocols_changed.' με αλλαγές, '.$r->protocols_deleted.' διαγραμμένα'; @endphp
+                            <span tabindex="0" class="daily-protocols" x-data x-init="bootstrap.Tooltip.getOrCreateInstance($el, { placement: 'top' })"
+                                  data-bs-title="{{ $counts }}" aria-label="{{ $counts }}">{{ $r->protocols_new }} / {{ $r->protocols_changed }} / {{ $r->protocols_deleted }}</span>
                         </td>
                         <td class="text-end text-nowrap">
                             {{ $r->attachments }}

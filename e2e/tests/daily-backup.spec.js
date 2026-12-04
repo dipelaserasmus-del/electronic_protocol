@@ -57,6 +57,11 @@ test('daily backup: settings section, a backup now with the day\'s protocol and 
     const row = page.locator(`.daily-row[data-id="${rowId}"]`);   // after a delete the row stays, without the name
     await expect(row).toContainText('Ολοκληρώθηκε');
     await expect(row).toContainText('χειροκίνητο');
+    // owner, 2026-12-04: «N / N / N» explained by a tooltip
+    await row.locator('.daily-protocols').hover();
+    await expect(page.locator('.tooltip')).toContainText(/\d+ νέα, \d+ με αλλαγές, \d+ διαγραμμένα/);
+    await evidence(page, 'r6r-protocols-tooltip');
+    await page.mouse.move(0, 0);
     await evidence(page, 'r6p-backups-page', { fullPage: true });
 
     // the zip: the CSV and the attachment are in it (zip keeps the names readable in its directory)
