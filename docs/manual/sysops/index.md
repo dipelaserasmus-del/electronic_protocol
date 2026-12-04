@@ -12,6 +12,7 @@ application (*Διαχείριση*: users, settings, backups, logs) are in the 
 |---|---|
 | How do I install the new version on a new PC? | [Install a new server](install.md) |
 | Do I need Ubuntu (WSL)? Is Docker Desktop alone enough? | Both are needed: [Install → Why Ubuntu](install.md#1-docker-desktop-and-ubuntu) |
+| How do I keep the data on a larger second drive (the old version's junction), and get disk space back? | [Keep the data on another drive](data-on-another-drive.md) |
 | How do I move the data (database, files, settings) from the old version to the new one? | [Move from the old version](moving-from-the-old-version.md) (step by step, or `./ops.sh import-old` in one command) |
 | How do I go back to the old version with the latest data, if the new one has a bug that stops the work? | [Back to the old version](back-to-the-old-version.md) (`./ops.sh export-old`) |
 | And forward again when it is fixed? | [Back to the old version → Old → new](back-to-the-old-version.md#old--new-forward-again) (`./ops.sh import-old`) |
@@ -83,14 +84,15 @@ docker compose ps
 1. [Install a new server](install.md): Docker Desktop, Ubuntu, the code, `.env`, the first administrator.
 2. [Move from the old version](moving-from-the-old-version.md): from XAMPP to Docker on the same PC, with the
    data and a rehearsal.
-3. [Back to the old version](back-to-the-old-version.md): the way back with the latest data, and forward again.
-4. [Configuration](configuration.md): every value of `.env`, its meaning and its default.
-5. [Backups and restore](backups-and-restore.md): what a backup holds, how to copy it off the PC, how to restore.
-6. [Updates](updates.md): a new version of the application, security updates of the images, versions.
-7. [Daily operation](daily-operation.md): what runs by itself, the logs, disk space, the history's retention.
-8. [Troubleshooting](troubleshooting.md): the page does not open, errors 502 / 504, e-mail, uploads, sign-in.
-9. [Command-line tools](commands.md): `ops.sh` (backup, restore, the moves both ways), the `artisan` commands, `docker compose`, the database; which of them change data.
-10. [Security](security.md): what the application does by itself and what the operator must do.
+3. [Keep the data on another drive](data-on-another-drive.md): Ubuntu's disk on a larger drive (instead of the old junction), free space, compacting the virtual disks.
+4. [Back to the old version](back-to-the-old-version.md): the way back with the latest data, and forward again.
+5. [Configuration](configuration.md): every value of `.env`, its meaning and its default.
+6. [Backups and restore](backups-and-restore.md): what a backup holds, how to copy it off the PC, how to restore.
+7. [Updates](updates.md): a new version of the application, security updates of the images, versions.
+8. [Daily operation](daily-operation.md): what runs by itself, the logs, disk space, the history's retention.
+9. [Troubleshooting](troubleshooting.md): the page does not open, errors 502 / 504, e-mail, uploads, sign-in.
+10. [Command-line tools](commands.md): `ops.sh` (backup, restore, the moves both ways), the `artisan` commands, `docker compose`, the database; which of them change data.
+11. [Security](security.md): what the application does by itself and what the operator must do.
 
 ## See also
 

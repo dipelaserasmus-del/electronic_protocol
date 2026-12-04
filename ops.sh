@@ -45,6 +45,13 @@ confirm() {   # confirm <what will happen>
 }
 abs() { case "$1" in /*) echo "$1" ;; *) echo "$PWD/$1" ;; esac; }
 running() { [ -n "$(compose ps -q app 2>/dev/null)" ]; }
+WIN_DRIVES=${OPS_WIN_DRIVES:-/mnt}   # where WSL shows the Windows drives (tests point it elsewhere)
+# P03: the Windows folder of this Ubuntu's disk (from WSL's registry entry), or nothing outside WSL
+wsl_disk_folder() {
+  [ -n "${WSL_DISTRO_NAME:-}" ] && command -v powershell.exe >/dev/null 2>&1 || return 0
+  powershell.exe -NoProfile -Command "(Get-ChildItem 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Lxss' | ForEach-Object { Get-ItemProperty \$_.PSPath } | Where-Object { \$_.DistributionName -eq '$WSL_DISTRO_NAME' }).BasePath" 2>/dev/null \
+    | tr -d '\r' | sed 's/^\\\\?\\//' | head -n 1 || true
+}
 
 dump_db() {   # dump_db <file.sql.gz>: the whole database, checked
   in_db 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --quick --no-tablespaces --routines --default-character-set=utf8mb4 "$MYSQL_DATABASE" 2>/dev/null' | gzip > "$1"
@@ -101,8 +108,21 @@ case "${1:-help}" in
     say "Last full backups in the application (R6q)"
     artisan backups:full --list --no-ansi 2>/dev/null || echo "none"
     say "Free space"
-    # R6r: on Windows (WSL) the code folder's disk is Ubuntu's virtual disk, which shows its maximum size, not C:'s space
-    if [ -d /mnt/c ]; then df -h /mnt/c | tail -1 | sed 's/^/C: (Windows)  /'; else df -h . | tail -1; fi
+    # R6r/P03: on Windows (WSL) the code folder is on Ubuntu's virtual disk (ext4.vhdx), which shows its maximum size,
+    # not a drive's real space: say where that file is, and every Windows drive's real free space
+    base=$(wsl_disk_folder)
+    if [ -n "$base" ]; then
+      echo "Ubuntu's disk (code, attachments, in-app backups): $base\\ext4.vhdx"
+      echo "  (keep the data on another drive: docs/manual/sysops/data-on-another-drive.md)"
+    fi
+    drives=$(ls -d "$WIN_DRIVES"/[a-z] 2>/dev/null || true)
+    if [ -n "$drives" ]; then
+      for d in $drives; do
+        df -h "$d" 2>/dev/null | tail -1 | awk -v n="$(basename "$d" | tr 'a-z' 'A-Z'):" '{print "  " n "  " $4 " free of " $2}'
+      done
+    else
+      df -h . | tail -1
+    fi
     ;;
 
   backup)

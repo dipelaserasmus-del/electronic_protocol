@@ -27,6 +27,11 @@ unless the step says *PowerShell* or *the browser*.
    Desktop when you sign in*: **on**; *Settings → Resources → WSL integration*: **on** for *Ubuntu*.
 2. Install **Ubuntu**: in *PowerShell* as administrator `wsl --install -d Ubuntu`, restart if asked, open *Ubuntu*
    from the Start menu and choose a user name and a password.
+   **If the old `storage` is on a second drive through a folder junction** (e.g. a 2 TB HDD): the junction does not carry
+   over, because the new version's files live inside Ubuntu's disk. Move that disk to the second drive **now**, while it
+   is empty: quit Docker Desktop, then `wsl --shutdown` and `wsl --manage Ubuntu --move E:\WSL\Ubuntu`
+   ([the steps](data-on-another-drive.md#move-ubuntus-disk-recommended)). Then copying the files (§5) fills the second
+   drive, not `C:`; for a while it holds them twice (the old folder and the new copy).
 3. Install **git** and get the code, in the Ubuntu window:
    ```bash
    sudo apt update && sudo apt install -y git
@@ -107,7 +112,8 @@ with step 6. The steps by hand, which do the same:
    *Export* → *Quick*, *SQL* → *Export*. Do not use the old application's *Backup*: it creates empty files. Save the
    file as `C:\move\protocol.sql`.
 2. **Copy the attachment files**: the old application's whole `storage\app` folder (with `arxeio` and `trash`), from
-   the folder of the old installation under `C:\xampp\htdocs\…`:
+   the folder of the old installation under `C:\xampp\htdocs\…` (if `storage` there is a junction, the path still works:
+   it is followed to the second drive):
    ```bash
    mkdir -p local-data/server-files
    cp -r "/mnt/c/xampp/htdocs/<old folder>/storage/app/." local-data/server-files/ 2> local-data/copy-errors.txt

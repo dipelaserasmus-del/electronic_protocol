@@ -43,6 +43,20 @@ before() { a=$(last "$1"); b=$(first "$2"); [ -n "$a" ] && [ -n "$b" ] && [ "$a"
 # help
 if ops help | grep -q "import-old"; then ok "help lists the commands"; else fail "help"; fi
 
+# status (P03): on WSL, where Ubuntu's disk is and every Windows drive's real free space
+mkdir -p "$WORK/drives/c" "$WORK/drives/e"
+cat > "$WORK/bin/powershell.exe" <<'FAKE'
+#!/bin/sh
+printf '\\\\?\\E:\\WSL\\Ubuntu\r\n'
+FAKE
+chmod +x "$WORK/bin/powershell.exe"
+: > "$LOG"
+out=$(cd "$WORK/repo" && env PATH="$WORK/bin:$PATH" FAKE_LOG="$LOG" OPS_BACKUP_DIR="$WORK/backups" OPS_WIN_DRIVES="$WORK/drives" \
+  WSL_DISTRO_NAME=Ubuntu "$BASH_BIN" ./ops.sh status 2>&1) || true
+if echo "$out" | grep -qF 'backups): E:\WSL\Ubuntu\ext4.vhdx' && echo "$out" | grep -q '^  C: ' && echo "$out" | grep -q '^  E: '; then
+  ok "status: Ubuntu's disk folder and each drive's free space (P03)"; else echo "$out" | tail -8; fail "status on WSL"; fi
+rm -f "$WORK/bin/powershell.exe"
+
 # backup: database (checked), files, .env, a README
 : > "$LOG"
 if out=$(ops backup 2>&1) && dir=$(ls -d "$WORK"/backups/protocol-backup-* 2>/dev/null | head -1) && [ -n "$dir" ] \
