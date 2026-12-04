@@ -42,8 +42,8 @@ You can also run the same work by hand: see [Command-line tools](commands.md) (`
 **The daily backup** (when an administrator has turned it on in *Ρυθμίσεις → Αντίγραφα ασφαλείας*) is made by the
 `scheduler` container at the chosen time, or as soon as the PC is on again if it was off then. Only that container makes
 it: if it is stopped, no backup is made and the administrators see a yellow message after two hours. See
-[Backups and restore](backups-and-restore.md#the-daily-backup-in-the-application). The database copies of
-*Διαχείριση → Αντίγραφα ασφαλείας* are made only by hand.
+[Backups and restore](backups-and-restore.md#the-daily-backup-in-the-application). The full backups of
+*Διαχείριση → Αντίγραφα ασφαλείας* are made by the same container, when an administrator clicks *Πλήρες αντίγραφο τώρα*.
 
 ## The logs
 
@@ -108,7 +108,7 @@ Also keep free space on `C:` in Windows (*Settings → System → Storage*).
 1. `docker compose ps`: four containers *running* (`app`, `db`, `nginx`, `scheduler`).
 2. *Διαχείριση → Αρχεία καταγραφής*: any errors (red) of the week?
 3. The week's daily-backup e-mails all say *ολοκληρώθηκε* (or *Διαχείριση → Αντίγραφα ασφαλείας*: a green row for
-   each day); without the daily backup, *Νέο αντίγραφο* there; then a copy of `storage/app` off the PC
+   each day); a full backup of the week there (*Πλήρες αντίγραφο τώρα*); then `./ops.sh backup` onto a disk off the PC
    ([Backups and restore](backups-and-restore.md)).
 4. `df -h ~`: enough free space.
 

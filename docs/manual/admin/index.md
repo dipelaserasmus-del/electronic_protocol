@@ -43,7 +43,7 @@ The logo and banner, the suggested folder and the stamp are sections of *Ρυθ�
 2. [Settings](settings.md): every setting of *Ρυθμίσεις*, what it does and its default.
 3. [Folders and retention](folders.md): folder codes, how long files are kept, automatic assignments, importing a list.
 4. [The file stamp](stamp.md): design the stamp that appears on attached files.
-5. [Backups](backups.md): the daily backup of each day's protocols and files, and copies of the database.
+5. [Backups](backups.md): full backups of the database and every file, and the daily backup of each day's protocols and files.
 6. [Clean-up of old files](cleanup.md): move the attachments that have passed their retention to the trash.
 7. [The trash](trash.md): restore or delete for good the deleted protocols and attachments.
 8. [Protocol checks](checks.md): find missing numbers, wrong dates, duplicates and protocols without a file.
@@ -68,8 +68,8 @@ Do these steps once, in this order, after the system operator gives you the appl
   (*Διατήρηση*). Import your folder list if you have one in a spreadsheet. See [Folders and retention](folders.md).
 - [ ] **Stamp.** Open *Ρυθμίσεις* → *Έντυπη σφραγίδα*. Check the text and the place of the stamp. See [The file stamp](stamp.md).
 - [ ] **Backups.** In *Ρυθμίσεις* → *Αντίγραφα ασφαλείας* turn on the daily backup (with the system operator, a folder
-  on another disk). Then open *Αντίγραφα ασφαλείας*, click *Αντίγραφο τώρα* and check the e-mail you receive. See
-  [Backups](backups.md).
+  on another disk). Then open *Αντίγραφα ασφαλείας*, click *Πλήρες αντίγραφο τώρα*, wait for *Ολοκληρώθηκε*, click
+  *Έλεγχος*, and check the e-mail you receive. See [Backups](backups.md).
 - [ ] **A test.** Register one protocol, open its attached file, and check the stamp. Then look at it in
   *Ιστορικό ενεργειών*. See [Action history](history.md).
 

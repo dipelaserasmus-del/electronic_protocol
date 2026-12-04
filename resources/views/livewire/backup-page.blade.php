@@ -1,10 +1,121 @@
-{{-- R6c: copies of the database. Rules: App\Services\DatabaseBackup (B10).
-     R6p: the daily backups above them (App\Services\Backups\DailyBackups), a row per run with its figures. --}}
+{{-- R6q: the full backups (App\Services\Backups\FullBackups): asked for here, made by the scheduler; the page refreshes
+     itself while one waits, runs or is checked. R6p: the daily backups under them (App\Services\Backups\DailyBackups).
+     The database-only copies (R6c) are gone. --}}
 @php $size = fn ($b) => \App\Support\FileBadge::size((int) $b); @endphp
-<div class="backup-page">
+<div class="backup-page" @if ($fullBusy) wire:poll.5s @endif>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
         <h1 class="h4 mb-0 me-auto">Αντίγραφα ασφαλείας</h1>
         <x-page-preferences backups />   {{-- R3l: the page's own choices (⚙); R6p: the backup e-mails to me --}}
+    </div>
+
+    {{-- R6q: the full backups --}}
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mb-2">
+        <h2 class="h5 mb-0 me-auto"><i class="bi bi-safe me-1" aria-hidden="true"></i>Πλήρη αντίγραφα</h2>
+        <x-pill-actions class="flex-grow-0">
+            <x-pill variant="primary" wire:click="requestFull" wire:loading.attr="disabled" wire:target="requestFull" id="full-run" :disabled="$fullBusy">
+                <i class="bi bi-play-circle me-1" aria-hidden="true"></i>Πλήρες αντίγραφο τώρα
+            </x-pill>
+        </x-pill-actions>
+    </div>
+    <x-notice type="info" id="full-about">
+        Ένα πλήρες αντίγραφο περιέχει <strong>ολόκληρη τη βάση δεδομένων και όλα τα αρχεία</strong> (συνημμένα, κάδος,
+        σφραγίδα, λογότυπο): από αυτό ξαναστήνεται η εφαρμογή όπως ήταν εκείνη τη στιγμή. Κάθε αρχείο φυλάσσεται
+        <strong>μία φορά</strong>, όσα αντίγραφα κι αν το περιέχουν· ένα νέο αντίγραφο προσθέτει μόνο τη βάση και τα νέα αρχεία
+        (το πρώτο αντιγράφει όλα τα αρχεία και αργεί). Γίνεται στο παρασκήνιο· η σελίδα δείχνει την πρόοδο.
+        Φάκελος: <code class="text-break">{{ $fullRoot }}</code>@unless ($dailyChosen) (της εφαρμογής, στον ίδιο δίσκο: ορίστε
+        φάκελο εκτός διακομιστή στις <a href="{{ url('/settings?section=backups') }}">Ρυθμίσεις → Αντίγραφα ασφαλείας</a>)@endunless.
+    </x-notice>
+    <x-notice type="warning" id="full-env">
+        <strong>Το αρχείο .env δεν περιλαμβάνεται</strong> στα αντίγραφα: έχει τους κωδικούς της βάσης δεδομένων και του e-mail και
+        το κλειδί της εφαρμογής (APP_KEY), χωρίς το οποίο δεν λειτουργεί η σύνδεση με κωδικό από εφαρμογή κινητού μετά από
+        επαναφορά σε νέο διακομιστή. Ζητήστε από τον υπεύθυνο του διακομιστή να κρατά ένα αντίγραφό του χωριστά, σε ασφαλές
+        μέρος (<code>./ops.sh backup</code> το περιέχει).
+    </x-notice>
+    <div class="card shadow-sm mb-4">
+        <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0" id="full-table">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Δημιουργήθηκε</th>
+                    <th scope="col">Αποτέλεσμα</th>
+                    <th scope="col" class="text-end">Πρωτόκολλα</th>
+                    <th scope="col" class="text-end">Αρχεία</th>
+                    <th scope="col" class="text-end">Βάση</th>
+                    <th scope="col">Έλεγχος</th>
+                    <th scope="col" class="text-end"><span class="visually-hidden">Ενέργειες</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($full as $b)
+                    <tr wire:key="f-{{ $b->id }}" class="full-row" data-id="{{ $b->id }}" data-status="{{ $b->status }}">
+                        <td class="text-nowrap">
+                            {{ ($b->finished_at ?? $b->requested_at)->format('d/m/Y H:i') }}
+                            <div class="small text-body-secondary">
+                                @if ($b->kind === 'manual') χειροκίνητο @elseif ($b->kind === 'scheduled') προγραμματισμένο @else πριν από επαναφορά @endif
+                                @if ($b->app_commit) · έκδοση <span title="{{ $b->app_commit }}">{{ substr($b->app_commit, 0, 7) }}</span>@endif
+                            </div>
+                        </td>
+                        <td>
+                            @if ($b->status === \App\Models\FullBackup::OK)
+                                <span class="badge text-bg-success">Ολοκληρώθηκε</span>
+                                @unless ($b->databasePath())<div class="small text-danger">δεν βρίσκεται στον φάκελο</div>@endunless
+                            @elseif ($b->status === \App\Models\FullBackup::QUEUED)
+                                <span class="badge text-bg-secondary">Σε αναμονή</span>
+                                <div class="small text-body-secondary">ξεκινά μέσα σε ένα λεπτό</div>
+                            @elseif ($b->status === \App\Models\FullBackup::RUNNING)
+                                <span class="badge text-bg-info"><span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Σε εξέλιξη</span>
+                                @if ($b->progress)<div class="small text-body-secondary">{{ $b->progress }}</div>@endif
+                            @else
+                                <span class="badge text-bg-danger">Σφάλμα</span>
+                                <div class="small text-danger text-break full-error">{{ $b->error }}</div>
+                            @endif
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @if ($b->status === \App\Models\FullBackup::OK)
+                                {{ $b->protocols }}
+                                @if ($b->years)<div class="small text-body-secondary">έτη {{ $b->years }}</div>@endif
+                            @endif
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @if ($b->status === \App\Models\FullBackup::OK)
+                                {{ $b->files }} <span class="small text-body-secondary">({{ $size($b->files_bytes) }})</span>
+                                <div class="small text-body-secondary" title="Αρχεία που αντιγράφηκαν σε αυτό· τα υπόλοιπα υπήρχαν ήδη από προηγούμενο">νέα {{ $b->new_files }} ({{ $size($b->new_bytes) }})</div>
+                            @endif
+                        </td>
+                        <td class="text-end text-nowrap small">{{ $b->database_bytes ? $size($b->database_bytes) : '' }}</td>
+                        <td class="small">
+                            @if ($b->verify_status === \App\Models\FullBackup::OK)
+                                <span class="text-success"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>εντάξει {{ $b->verified_at->format('d/m H:i') }}</span>
+                            @elseif ($b->verify_status === \App\Models\FullBackup::FAILED)
+                                <span class="text-danger full-verify-error text-break" style="white-space: pre-line">{{ $b->verify_error }}</span>
+                            @elseif (in_array($b->verify_status, [\App\Models\FullBackup::QUEUED, \App\Models\FullBackup::RUNNING], true))
+                                <span class="text-body-secondary">{{ $b->progress ?? 'σε αναμονή…' }}</span>
+                            @endif
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @if ($b->status === \App\Models\FullBackup::OK && ! $b->busy())
+                                @if ($b->databasePath())
+                                    <a class="btn btn-sm btn-outline-primary rounded-pill" href="{{ url('/downloadFullBackup/'.$b->id) }}" title="Μόνο η βάση δεδομένων (vasi.sql.gz)">Λήψη βάσης</a>
+                                @endif
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" wire:click="verifyFull({{ $b->id }})"
+                                        title="Ξαναδιαβάζει κάθε αρχείο και το συγκρίνει με το αποτύπωμά του">Έλεγχος</button>
+                            @endif
+                            @if (! $b->busy())
+                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" wire:click="deleteFull({{ $b->id }})"
+                                        data-confirm="Να διαγραφεί το πλήρες αντίγραφο της {{ ($b->finished_at ?? $b->requested_at)->format('d/m/Y H:i') }}; Τα αρχεία που χρειάζονται άλλα αντίγραφα μένουν.">Διαγραφή</button>
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="7" class="text-center text-body-secondary py-4">Δεν υπάρχει πλήρες αντίγραφο ακόμη.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+        </div>
+        @php $lastOk = $full->firstWhere('status', \App\Models\FullBackup::OK); @endphp
+        @if ($lastOk && $lastOk->store_bytes)
+            <div class="card-footer small text-body-secondary" id="full-space">Χώρος όλων των πλήρων αντιγράφων στον φάκελο: {{ $size($lastOk->store_bytes) }} (μετά το τελευταίο).</div>
+        @endif
     </div>
 
     {{-- R6p: the daily backups --}}
@@ -20,7 +131,7 @@
     <x-notice :type="$dailyOn ? 'info' : 'warning'" id="daily-state">
         @if ($dailyOn)
             Ενεργό: κάθε μέρα στις <strong>{{ \App\Services\Backups\DailyBackups::time() }}</strong> (επόμενο {{ $dailyNext->format('d/m/Y H:i') }}),
-            με τα πρωτόκολλα της ημέρας σε αρχείο CSV και τα συνημμένα τους@if ($dailyDatabase), και ολόκληρη τη βάση δεδομένων@endif.
+            με τα πρωτόκολλα της ημέρας σε αρχείο CSV και τα συνημμένα τους.
             Φάκελος: <code class="text-break">{{ $dailyDir }}</code>@unless ($dailyChosen) (της εφαρμογής: κατεβάστε τα και κρατήστε τα και σε άλλο μέσο)@endunless.
         @else
             Το ημερήσιο αντίγραφο είναι <strong>ανενεργό</strong>. Ενεργοποιείται στις
@@ -101,43 +212,5 @@
             </tbody>
         </table>
         </div>
-    </div>
-
-    {{-- R6c: the database copies --}}
-    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-        <h2 class="h5 mb-0 me-auto"><i class="bi bi-database me-1" aria-hidden="true"></i>Αντίγραφα της βάσης δεδομένων</h2>
-        <x-pill-actions class="flex-grow-0">
-            <x-pill variant="primary" wire:click="create" wire:loading.attr="disabled" wire:target="create" id="backup-create">
-                <span wire:loading.remove wire:target="create"><i class="bi bi-database-down me-1" aria-hidden="true"></i>Νέο αντίγραφο</span>
-                <span wire:loading wire:target="create">Δημιουργία…</span>
-            </x-pill>
-        </x-pill-actions>
-    </div>
-    <x-notice type="info">
-        Το αντίγραφο περιέχει τη <strong>βάση δεδομένων</strong> (πρωτόκολλα, χρήστες, ρυθμίσεις), όχι τα συνημμένα αρχεία.
-        Φυλάσσεται στον διακομιστή (<code class="text-break">{{ $dir }}</code>): κατεβάστε το και κρατήστε το και σε άλλο μέσο.
-    </x-notice>
-    <div class="card shadow-sm">
-        <table class="table table-sm align-middle mb-0" id="backups-table">
-            <thead class="table-light">
-                <tr><th scope="col">Αρχείο</th><th scope="col">Δημιουργήθηκε</th><th scope="col" class="text-end">Μέγεθος</th><th scope="col" class="text-end"><span class="visually-hidden">Ενέργειες</span></th></tr>
-            </thead>
-            <tbody>
-                @forelse ($files as $f)
-                    <tr wire:key="b-{{ $f['name'] }}" class="backup-row" data-name="{{ $f['name'] }}">
-                        <td class="text-break"><a href="{{ url('/downloadBackup/'.$f['name']) }}">{{ $f['name'] }}</a></td>
-                        <td class="small text-nowrap">{{ \Carbon\Carbon::createFromTimestamp($f['time'])->timezone(config('app.timezone'))->format('d/m/Y H:i') }}</td>
-                        <td class="small text-end text-nowrap">{{ $size($f['size']) }}</td>
-                        <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-primary rounded-pill" href="{{ url('/downloadBackup/'.$f['name']) }}">Λήψη</a>
-                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" wire:click="delete('{{ $f['name'] }}')"
-                                    data-confirm="Να διαγραφεί το {{ $f['name'] }};">Διαγραφή</button>
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="4" class="text-center text-body-secondary py-4">Δεν υπάρχει αντίγραφο ακόμη.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
     </div>
 </div>

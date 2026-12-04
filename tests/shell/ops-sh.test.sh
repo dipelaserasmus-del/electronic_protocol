@@ -9,6 +9,10 @@ WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/repo/storage/app/arxeio/Φ.1" "$WORK/repo/storage/app/trash" "$WORK/bin" "$WORK/old/storage/app/arxeio/Φ.1" "$WORK/backups"
 cp "$ROOT/ops.sh" "$WORK/repo/"
 echo "a pdf" > "$WORK/repo/storage/app/arxeio/Φ.1/new.pdf"
+# R6q: the in-app backups: a daily archive, and the full backups' store (left out of ops.sh's archive)
+mkdir -p "$WORK/repo/storage/app/arxeio/backups/daily" "$WORK/repo/storage/app/arxeio/backups/plires/arxeia/ab"
+echo "zip" > "$WORK/repo/storage/app/arxeio/backups/daily/imerisio-2026-12-04_2000.zip"
+echo "stored" > "$WORK/repo/storage/app/arxeio/backups/plires/arxeia/ab/abcd"
 echo "an old pdf" > "$WORK/old/storage/app/arxeio/Φ.1/old.pdf"
 echo "DB_PASSWORD=secret" > "$WORK/repo/.env"
 echo "-- old dump" > "$WORK/old/protocol.sql"
@@ -44,6 +48,8 @@ if ops help | grep -q "import-old"; then ok "help lists the commands"; else fail
 if out=$(ops backup 2>&1) && dir=$(ls -d "$WORK"/backups/protocol-backup-* 2>/dev/null | head -1) && [ -n "$dir" ] \
    && gunzip -c "$dir/database.sql.gz" | grep -q "Dump completed" && tar -tzf "$dir/files.tar.gz" | grep -q "app/arxeio/Φ.1/new.pdf" \
    && grep -q secret "$dir/env.txt" && [ -f "$dir/README.txt" ]; then ok "backup: database, files, .env"; else echo "$out"; fail "backup"; fi
+if tar -tzf "$dir/files.tar.gz" | grep -q "arxeio/backups/daily/imerisio" && ! tar -tzf "$dir/files.tar.gz" | grep -q "arxeio/backups/plires"; then
+  ok "backup: the daily archives in, the full backups' store out (R6q)"; else fail "backup and the in-app backups"; fi
 if [ "$(stat -c %a "$dir/env.txt" 2>/dev/null || stat -f %Lp "$dir/env.txt")" = 600 ]; then ok "backup: env.txt private (600)"; else fail "backup env.txt mode"; fi
 rm -rf "$WORK/backups"/*
 
@@ -74,6 +80,8 @@ if echo yes | ops restore "$bk" >/dev/null 2>&1 && before "artisan down" "mysqld
    && before "DROP DATABASE" "artisan migrate --force" && before "artisan migrate --force" "artisan up" \
    && [ -d "$WORK"/repo/storage/app-before-restore-* ] && [ -f "$WORK/repo/storage/app/arxeio/Φ.1/new.pdf" ]; then
   ok "restore: down, backup first, database, migrate, files (old ones kept aside), up"; else fail "restore order"; fi
+if [ -f "$WORK/repo/storage/app/arxeio/backups/plires/arxeia/ab/abcd" ] && [ -f "$WORK/repo/storage/app/arxeio/backups/daily/imerisio-2026-12-04_2000.zip" ]; then
+  ok "restore: the in-app backups stay where they are (R6q)"; else fail "restore lost the in-app backups"; fi
 rm -rf "$WORK"/repo/storage/app-before-restore-*
 
 # import-old: arguments checked before anything runs

@@ -136,14 +136,13 @@ See [The trash](trash.md).
 |---|---|---|
 | *Ημερήσιο αντίγραφο ασφαλείας* | Every day one `.zip` with the protocols registered, changed or deleted since the previous one (a CSV with all their fields) and their attached files. | Off |
 | *Ώρα του ημερήσιου αντιγράφου* | When it is made, every half hour from 12:00 to 23:30. What is registered later goes into the next day's backup. If the server is off at that time, the backup is made when it is on again. | 20:00 |
-| *Μαζί και ολόκληρη η βάση δεδομένων* | Each archive also holds a copy of the whole database. | Off |
-| *Φάκελος για τα αντίγραφα* | Where the archives go, as the server sees it (e.g. `/mnt/offsite`: ask the system operator). Checked when you save. If it is not available at the time, the archive goes to the application's folder and you are told. | Empty: the application's folder |
+| *Φάκελος για τα αντίγραφα* | Where the daily and the full backups go (the full ones in its subfolder `plires`), as the server sees it (e.g. `/mnt/offsite`: ask the system operator). Checked when you save. If it is not available at the time, a daily archive goes to the application's folder and a full backup fails; you are told either way. | Empty: the application's folder |
 | *Διατήρηση των ημερήσιων αντιγράφων για Ν ημέρες* | Older archives are deleted (also from your folder). 0: kept for ever. | Empty: 90 |
-| *Ειδοποίηση των Διαχειριστών με e-mail* | *Για κάθε αντίγραφο* or *Μόνο για σφάλματα*. To the e-mail address of every active administrator who has not turned them off (⚙ of *Αντίγραφα ασφαλείας*), and of `BACKUP_NOTIFY_EMAILS` (the system operator). | *Για κάθε αντίγραφο* |
+| *Ειδοποίηση των Διαχειριστών με e-mail* | For the daily and the full backups: *Για κάθε αντίγραφο* or *Μόνο για σφάλματα*. To the e-mail address of every active administrator who has not turned them off (⚙ of *Αντίγραφα ασφαλείας*), and of `BACKUP_NOTIFY_EMAILS` (the system operator). | *Για κάθε αντίγραφο* |
 
 ![The section Αντίγραφα ασφαλείας of Ρυθμίσεις](../img/admin-settings-backups.png)
 
-See [Backups](backups.md#daily-backups).
+See [Backups](backups.md): [full backups](backups.md#full-backups), [daily backups](backups.md#daily-backups).
 
 ## E-mail
 

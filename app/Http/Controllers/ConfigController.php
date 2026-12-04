@@ -3,9 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\Attachments\Expired;
-use App\Services\DatabaseBackup;
 use Illuminate\Routing\Controllers\HasMiddleware;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * R6c: administration pages (administrators only). The pages are Livewire components; their changes are actions of
@@ -38,14 +36,25 @@ class ConfigController extends Controller implements HasMiddleware
         return view('backup');
     }
 
-    public function downloadBackup($name)
+    /**
+     * R6q: a full backup's database (vasi.sql.gz), by its row (the path comes from the row, never from the address).
+     * The files of a full backup are not downloaded through the browser: they are many and stay in the backups' folder.
+     */
+    public function downloadFullBackup(int $id)
     {
-        $path = DatabaseBackup::DIR . '/' . $name;
-        abort_unless(DatabaseBackup::isValidName($name) && Storage::disk('local')->exists($path), 404);
+        $backup = \App\Models\FullBackup::findOrFail($id);
+        $path = $backup->databasePath();
+        abort_unless($path !== null && preg_match(\App\Services\Backups\FullBackups::NAME_PATTERN, (string) $backup->name), 404);
 
-        return Storage::disk('local')->download($path, $name, [
-            'Content-Type' => str_ends_with($name, '.gz') ? 'application/gzip' : 'application/sql',
-        ]);
+        return response()->download($path, $backup->name.'-vasi.sql.gz', ['Content-Type' => 'application/gzip']);
+    }
+
+    /** R6q: «Το είδα» on the banner of a failed full backup or check */
+    public function fullBackupSeen(int $id)
+    {
+        \App\Models\FullBackup::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
+
+        return back();
     }
 
     /** R6p: a daily backup's zip, by its row (the path comes from the row, never from the address) */

@@ -1,6 +1,6 @@
 # Pitfalls
 
-Last update: 2026-12-03 21:57 (R6p: the dev nginx keeps an old config until reloaded; `Storage::put()` onto a folder fails silently; the scheduler runs as www-data; A13: `LegacyExportTest` keeps its rows: remove the settings it writes; Z18: PHP drops files past 20 a request, nginx/PHP headroom over the file limit, the upload throttle counts requests, empty env values read as 0, parallel sessions' OWNER-TODO step numbers, old assets in browser tests; V03: markpdf kept only as the fail-over, its pin; Node from the official image; S06: worktree caches and own app container; 2FA codes in tests; 2FA keys depend on APP_KEY; Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
+Last update: 2026-12-04 10:52 (R6q: a feature run by the scheduler needs a scheduler container of your own when testing from a worktree; a `.first()` row check after a click can match an older row; R6p: the dev nginx keeps an old config until reloaded; `Storage::put()` onto a folder fails silently; the scheduler runs as www-data; A13: `LegacyExportTest` keeps its rows: remove the settings it writes; Z18: PHP drops files past 20 a request, nginx/PHP headroom over the file limit, the upload throttle counts requests, empty env values read as 0, parallel sessions' OWNER-TODO step numbers, old assets in browser tests; V03: markpdf kept only as the fail-over, its pin; Node from the official image; S06: worktree caches and own app container; 2FA codes in tests; 2FA keys depend on APP_KEY; Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
 
 What has cost time before, one item each: the symptom, then what to do. Add a line when something new bites.
 
@@ -134,6 +134,12 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   <worktree>:/var/www/html -e APP_ENV=development -e DB_DATABASE=ep_<id> -e APP_URL=http://localhost:8091
   --entrypoint php electronic-protocol-app artisan serve --host 0.0.0.0 --port 8091`, then `migrate --seed` +
   `DevSeeder` in it) with `APP_URL=http://localhost:8091 EVIDENCE=<ID> ./dev.sh e2e <spec>`. Remove both after merge.
+  R6q (2026-12-04): work done by the `scheduler` (full backups) needs a second container of your own with the same
+  mount and env, `-u www-data --entrypoint php electronic-protocol-app artisan schedule:work` (the shared
+  `ep-dev-scheduler` runs the main checkout's code and database). Mount the worktree **at `/var/www/html`**, not the
+  main folder: paths the app shows or stores (the backups' folder) are then the normal ones in screenshots.
+- **A row check right after a click can match an older row** (R6q): `expect(rows.first()).toHaveAttribute(…)` passed at
+  once on the previous backup's row before Livewire drew the new one. Wait for `toHaveCount(before + 1)` first.
 - **`wire:model.change` / `.blur` send nothing by themselves** (Livewire 4): the value waits for the next request, so
   anything the page shows from it (a note, a suggestion) lags until another field is sent. Use `.live.change` /
   `.live.blur` when the page must react. Livewire tests do not see this (`->set()` always makes a request); a browser

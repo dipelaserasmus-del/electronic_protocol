@@ -1,35 +1,46 @@
-// B10: Ρυθμίσεις → Backup must create a complete dump (before: empty .gz file + "success" message).
-// R6c: the backups page is rebuilt; creating and deleting are buttons of the page (were plain links).
+// B10/R6c: the backups page. R6q (owner, 2026-12-04): the database-only copies are replaced by the full backup: asked
+// for on the page, made by the scheduler container within a minute (the page follows it), the database of it
+// downloaded, checked, deleted; .env not in it, said on the page.
 const { test, expect } = require('@playwright/test');
 const zlib = require('zlib');
 const fs = require('fs');
 const { login, evidence } = require('./helpers');
 
-test('backup: creates a complete dump that downloads and can be deleted', async ({ page }) => {
+test('full backup: asked for on the page, made by the scheduler, downloaded, checked and deleted (R6q)', async ({ page }) => {
+  test.setTimeout(300000);   // the scheduler checks once a minute
   await login(page, 'admin');
   await page.goto('/backups');
+  await expect(page.locator('#full-env')).toContainText('Το αρχείο .env δεν περιλαμβάνεται');
+  await expect(page.locator('#backup-create')).toHaveCount(0);   // the database-only copies are gone
 
-  await page.locator('#backup-create').click();
-  const toast = page.locator('#app-toasts .toast', { hasText: 'Δημιουργήθηκε το αντίγραφο' });
-  await expect(toast).toBeVisible({ timeout: 60000 });
-  const name = (await toast.innerText()).match(/(\S+_back_\d{14}\.sql\.gz)/)[1];
-  const row = page.locator(`.backup-row[data-name="${name}"]`);
-  await expect(row).toBeVisible();
-  await evidence(page, 'backup-created');
+  const before = await page.locator('.full-row').count();
+  await page.locator('#full-run').click();
+  await expect(page.locator('#app-toasts .toast', { hasText: 'Το πλήρες αντίγραφο ξεκινά' })).toBeVisible();
+  const row = page.locator('.full-row').first();
+  await expect(page.locator('.full-row')).toHaveCount(before + 1);
+  await expect(row).toContainText(/Σε αναμονή|Σε εξέλιξη/);
+  await expect(page.locator('#full-run')).toBeDisabled();
+  // the page refreshes itself (wire:poll) until the scheduler has made it
+  await expect(row).toHaveAttribute('data-status', 'ok', { timeout: 240000 });
+  await expect(row).toContainText('Ολοκληρώθηκε');
+  await expect(row).toContainText('χειροκίνητο');
+  await expect(page.locator('#full-space')).toBeVisible();
+  await evidence(page, 'r6q-backups-page', { fullPage: true });
 
-  const link = row.getByRole('link', { name: 'Λήψη' });
-  const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
+  const [download] = await Promise.all([page.waitForEvent('download'), row.getByRole('link', { name: 'Λήψη βάσης' }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^plires-\d{4}-\d{2}-\d{2}_\d{6}(-\d+)?-vasi\.sql\.gz$/);
   const sql = zlib.gunzipSync(fs.readFileSync(await download.path())).toString('utf8');
   expect(sql).toContain('CREATE TABLE `protocols`');
   expect(sql).toMatch(/-- Dump completed/);
+  // only by the row's number; the old links are gone
+  expect((await page.request.get('/downloadFullBackup/env')).status()).toBe(404);
+  expect((await page.request.get('/downloadBackup/x_back_1.sql.gz')).status()).toBe(404);
 
-  // names outside the backup pattern are refused (path traversal): `../backups/dummy` is a real file
-  // (nginx already rejects `../../…` with 400 before PHP; this one reaches the app)
-  expect((await page.request.get('/downloadBackup/..%2Fbackups%2Fdummy')).status()).toBe(404);
-  // R6c: no more delete by a link
-  expect((await page.request.get(`/deleteBackup/${name}`)).status()).toBe(404);
+  await row.getByRole('button', { name: 'Έλεγχος' }).click();
+  await expect(row).toContainText('εντάξει', { timeout: 240000 });
+  await evidence(page, 'r6q-checked');
 
   await row.getByRole('button', { name: 'Διαγραφή' }).click();
   await page.locator('#app-confirm [data-confirm-yes]').click();
-  await expect(row).toHaveCount(0);
+  await expect(page.locator('.full-row')).toHaveCount(before);
 });

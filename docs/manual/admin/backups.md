@@ -2,13 +2,69 @@
 
 The page *Αντίγραφα ασφαλείας* has two parts:
 
+- **Πλήρη αντίγραφα** (full backups): the whole database and every file, as they are at that moment. From a full
+  backup the application can be set up again as it was. You make one with a button.
 - **Ημερήσια αντίγραφα** (daily backups): every day, at a time you choose, the application makes one archive with
-  that day's protocols and their attached files. You switch this on in the settings.
-- **Αντίγραφα της βάσης δεδομένων** (database copies): a copy of the whole database, made when you click a button.
+  that day's protocols and their attached files, to read and print. You switch this on in the settings.
 
 Open it from the user menu: *Διαχείριση* → *Αντίγραφα ασφαλείας*.
 
 ![The page Αντίγραφα ασφαλείας](../img/admin-backups.png)
+
+## Full backups
+
+### What a full backup contains
+
+- The **whole database**: the protocols, the users, the folders, the settings, the history.
+- **Every file**: the attachments, the files in the trash, the stamp and the logo.
+- **Not** the file `.env` (the passwords of the database and the e-mail, and the application's key). The page says so
+  in a yellow note. The system operator keeps a copy of it separately (`./ops.sh backup` holds it).
+
+Each file is kept **once**, however many full backups contain it. So the first full backup copies every file and takes
+a while; the next ones add only the database and the files that are new since. Every full backup is still complete:
+each one can put back everything as it was at its moment.
+
+### Make a full backup
+
+1. Click *Πλήρες αντίγραφο τώρα*.
+2. A new row appears with *Σε αναμονή*. Within a minute it becomes *Σε εξέλιξη*, with the progress
+   (*Αρχεία … από …*). You can leave the page; the backup goes on.
+3. When it is done the row says *Ολοκληρώθηκε*, and you get an e-mail.
+
+Only one full backup is made at a time. Make one before every update of the application and before a large change,
+for example importing a folder list or applying rules to existing protocols.
+
+### The list
+
+| Column | What it shows |
+|---|---|
+| *Δημιουργήθηκε* | Date and time; *χειροκίνητο* (made with the button); the version of the application that made it. |
+| *Αποτέλεσμα* | *Σε αναμονή*, *Σε εξέλιξη*, *Ολοκληρώθηκε* (green) or *Σφάλμα* (red, with the reason). |
+| *Πρωτόκολλα* | How many protocols it holds, and their years. |
+| *Αρχεία* | How many files and their size; *νέα*: the files this backup copied (the others were already kept). |
+| *Βάση* | The size of the database copy. |
+| *Έλεγχος* | The result of the last check (below). |
+
+Under the table: the space all the full backups take in their folder.
+
+- *Λήψη βάσης* downloads the database of that backup (one `.sql.gz` file). The files are not downloaded through the
+  browser; they stay in the backups' folder.
+- *Έλεγχος* reads every file of the backup again and compares it with what was recorded when it was made. It runs in the
+  background like the backup. *εντάξει* means the backup can be used; a red text lists the files that are missing or
+  damaged, and you get an e-mail. A damaged backup should not be used: make a new one and tell the system operator
+  (the disk may be failing).
+- *Διαγραφή* deletes the backup. Files that other backups still need are kept; only files no backup needs any more are
+  removed.
+
+### When something goes wrong
+
+- A failed full backup shows *Σφάλμα* with the reason, sends an e-mail with *ΣΦΑΛΜΑ* in the subject, and shows a red
+  message at the top of every page to the administrators, until someone clicks *Το είδα*.
+- If the folder you chose in the settings is not available (the disk is not connected), the full backup **fails**: it is
+  not written to the application's own folder instead, because that would copy every file a second time on the same
+  disk.
+- If a row stays *Σε αναμονή* for more than a few minutes, the part of the server that makes backups is not running.
+  Tell the system operator ([Troubleshooting](../sysops/troubleshooting.md)).
 
 ## Daily backups
 
@@ -23,10 +79,8 @@ to). Inside it:
   *Κατάσταση* says *Νέο*, *Αλλαγή* or *Διαγράφηκε*.
 - `synimmena/<year>/<number>/`: the attached files of those protocols, all of them, not only the new ones (also of a
   protocol deleted that day: its files are taken from the trash).
-- `vasi-dedomenon/…sql.gz`: a copy of the **whole database**, only if the setting
-  *Μαζί και ολόκληρη η βάση δεδομένων* is on.
 
-So with the daily backups of all the days, nothing registered is lost, even if the server's disk breaks.
+The database itself is in the [full backups](#full-backups), not in the daily ones.
 
 ### Switch it on
 
@@ -58,12 +112,14 @@ The table shows one row for each backup, newest first:
 | *Αποτέλεσμα* | *Ολοκληρώθηκε* (green) or *Σφάλμα* (red, with the reason). *στον φάκελο της εφαρμογής* (yellow): your folder was not available, so the archive went to the application's own folder. |
 | *Πρωτόκολλα* | New / changed / deleted protocols in the archive. |
 | *Συνημμένα* | How many files and their size. *N λείπουν*: files that are missing from the server's disk; the CSV names them. |
-| *Αρχείο* | The file's name; *+ βάση* when the database is inside; *διαγράφηκε* when the archive was deleted (the row stays as the day's record). |
+| *Αρχείο* | The file's name; *διαγράφηκε* when the archive was deleted (the row stays as the day's record). |
 
 Click *Λήψη* to download an archive, *Διαγραφή* to delete it. Archives older than
 *Διατήρηση των ημερήσιων αντιγράφων για Ν ημέρες* (default 90) are deleted by themselves.
 
 ### Messages to the administrators
+
+These apply to the full backups too.
 
 - After every daily backup each active administrator gets an **e-mail** with the day, the result and the numbers of the
   list. When something failed, the subject starts with *ΣΦΑΛΜΑ*. In the settings you can choose e-mails *Μόνο για
@@ -84,46 +140,22 @@ Click *Λήψη* to download an archive, *Διαγραφή* to delete it. Archiv
 
 ### Where the backups go
 
-With *Φάκελος για τα αντίγραφα* empty, the archives stay on the server, in the folder shown on the page. That protects
-against mistakes, but **not** against a broken disk or a stolen server.
+With *Φάκελος για τα αντίγραφα* empty, the backups (daily and full) stay on the server, in the folders shown on the
+page. That protects against mistakes, but **not** against a broken disk or a stolen server. The full backups go in the
+subfolder `plires` of the folder you choose.
 
 To keep them somewhere else, ask the system operator to connect a folder of another disk: a USB disk, a network folder
 (NAS), or a folder that synchronises with the cloud (OneDrive, Google Drive, Dropbox). The system operator tells you
 what to write in *Φάκελος για τα αντίγραφα*; usually `/mnt/offsite`. When you save, the application checks that it can
-write there. If on some day the folder is not available, the backup is still made, in the application's own folder, and
-you are told.
-
-## Database copies
-
-### What a copy contains
-
-- A copy contains the **database**: the protocols, the users, the folders and the settings.
-- A copy does **not** contain the attached files. The daily backups contain the files of each day; a backup of
-  **everything** (database, files, settings) is made on the server's command line with `./ops.sh backup`: see the
-  system operator's [Backups and restore](../sysops/backups-and-restore.md).
-- A copy is one compressed file. Its name has the date and the time it was made, for example
-  `protocol_back_20261129103000.sql.gz`.
-
-### Make a copy
-
-1. Click *Νέο αντίγραφο*. The button shows *Δημιουργία…* while it works. With a large database this takes some
-   seconds.
-2. A message says *Δημιουργήθηκε το αντίγραφο …*, and the copy appears at the top of the list.
-
-If the message says *Το αντίγραφο δεν δημιουργήθηκε*, the copy failed. The message gives the reason. Tell the system
-operator, and give them the time; the details are in [Log files](logs.md).
-
-The list shows each copy with *Αρχείο* (its name), *Δημιουργήθηκε* (date and time) and *Μέγεθος* (size), newest first.
-Click *Λήψη* in the copy's row, or its name, to download it; *Διαγραφή* to delete it from the server.
-
-Make a copy before every update of the application and before a large change, for example importing a folder list or
-applying rules to existing protocols.
+write there. If on some day the folder is not available, the daily backup is still made, in the application's own
+folder, and you are told; a full backup fails and you are told. If you change the folder later, the next full backup
+copies every file again into the new folder; the old backups stay in the old one.
 
 ## Keep copies off the server
 
 Copies kept only on the server are lost together with it if its disk breaks or it is stolen. So:
 
-- Use a folder on another disk for the daily backups, or download them regularly.
+- Use a folder on another disk for the backups, or download the daily ones regularly.
 - Keep at least one copy in another building.
 - Keep several copies from different days, not only the latest. A mistake may be noticed days later.
 - A copy contains personal data (names, e-mail addresses, the subjects of protocols). Keep it as safely as the paper
@@ -131,15 +163,15 @@ Copies kept only on the server are lost together with it if its disk breaks or i
 
 ## Restore
 
-You cannot restore from this page. Restoring replaces the whole database, so everything registered after the copy was
-made is lost. Only the system operator restores. See
+You cannot restore from this page yet. Restoring replaces the whole database and the files, so everything registered
+after the backup was made is lost. For now only the system operator restores. See
 [Backups and restore](../sysops/backups-and-restore.md). The CSV of a daily backup can also be read on its own, in
 Excel, to find what a protocol said on a given day.
 
 ## See also
 
-- [Settings](settings.md#backups): the daily backup's settings.
-- [The trash](trash.md): a file deleted for good can come back only from a daily backup of a day when it was there.
-- [Log files](logs.md): why a copy failed.
-- [System operator's manual](../sysops/index.md): the folder off the server, copies of all the files, restoring.
+- [Settings](settings.md#backups): the backups' settings.
+- [The trash](trash.md): a file deleted for good can come back only from a backup (full or daily) of a day when it was there.
+- [Log files](logs.md): why a backup failed.
+- [System operator's manual](../sysops/index.md): the folder off the server, the `.env` file, restoring.
 - [Administrator's manual](index.md)

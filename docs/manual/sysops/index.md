@@ -16,6 +16,7 @@ application (*Διαχείριση*: users, settings, backups, logs) are in the 
 | How do I go back to the old version with the latest data, if the new one has a bug that stops the work? | [Back to the old version](back-to-the-old-version.md) (`./ops.sh export-old`) |
 | And forward again when it is fixed? | [Back to the old version → Old → new](back-to-the-old-version.md#old--new-forward-again) (`./ops.sh import-old`) |
 | How do I back up all the data, and copy it off the PC? | [Backups and restore](backups-and-restore.md) (`./ops.sh backup`) |
+| What do the application's full backups hold, and where are they? | [Backups and restore → The full backup](backups-and-restore.md#the-full-backup-in-the-application) (not `.env`) |
 | How do I put a backup back? | [Backups and restore → Restore with one command](backups-and-restore.md#restore-with-one-command) (`./ops.sh restore`) |
 | Which command-line tools are there, and how are they used? | [Command-line tools](commands.md) |
 | How do I install a new version of the application? | [Updates](updates.md) |
@@ -45,7 +46,7 @@ All paths are inside the **code folder**, normally `~/electronic_protocol` in Ub
 | The settings of the server | `.env` in the code folder | Passwords, addresses, mail accounts. Never share it. See [Configuration](configuration.md). |
 | The attachment files | `storage/app/arxeio` | One folder per protocol folder. |
 | Deleted files (the trash) | `storage/app/trash` | Kept for the days set in *Ρυθμίσεις → Κάδος*. |
-| The database backups | `storage/app/arxeio/backups` | `.sql.gz` files made in *Διαχείριση → Αντίγραφα ασφαλείας*. |
+| The full backups | `storage/app/arxeio/backups/plires`, or `plires` in the folder of `OFFSITE_BACKUP_DIR` | The database and every file, each file once; made by the `scheduler` container when an administrator asks. Not `.env`. See [Backups and restore](backups-and-restore.md#the-full-backup-in-the-application). |
 | The daily backups | `storage/app/arxeio/backups/daily`, or the folder of `OFFSITE_BACKUP_DIR` | `imerisio-<day>_<time>.zip`, made by the `scheduler` container. See [Backups and restore](backups-and-restore.md#the-daily-backup-in-the-application). |
 | The stamp's picture | `storage/app/stamp` | |
 | The logs | `storage/logs` | `laravel.log` or one file per day. |

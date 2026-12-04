@@ -160,7 +160,8 @@ In the browser, at `APP_URL`, as an administrator:
    - *Κάδος*: how many days the trash keeps deleted files (30 if empty; what was already in the old trash counts from
      today);
    - *Λογαριασμός εισερχομένων*: the mailbox account; *Εισερχόμενα* shows today's e-mails.
-4. *Διαχείριση → Αντίγραφα ασφαλείας → Νέο αντίγραφο*: a file of some megabytes appears. Download it once and keep it.
+4. *Διαχείριση → Αντίγραφα ασφαλείας → Πλήρες αντίγραφο τώρα*: within a minute it starts; the first one copies every
+   file and takes a while. When it says *Ολοκληρώθηκε*, click *Έλεγχος*.
 5. *Έλεγχοι πρωτοκόλλου → Φέτος*: what the checks find in this year's protocols, to look at in the coming days.
 6. A test protocol: register one, attach a PDF, look at it with the stamp, then delete it (*Διαγραφή*: it goes to the
    trash). Its number stays free for the next one.

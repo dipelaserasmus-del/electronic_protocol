@@ -1,4 +1,4 @@
-// R6p (owner, 2026-12-03): the daily backup. Ρυθμίσεις → «Αντίγραφα ασφαλείας» (on/off, time, database, folder, keeping
+// R6p (owner, 2026-12-03): the daily backup. Ρυθμίσεις → «Αντίγραφα ασφαλείας» (on/off, time, folder, keeping
 // days, e-mail); the page Διαχείριση → «Αντίγραφα ασφαλείας» (was «Backup») with a row per backup and its figures,
 // «Αντίγραφο τώρα», download, delete; the e-mail to the administrators (read back from the dev stack's Mailpit).
 const { test, expect } = require('@playwright/test');
@@ -25,9 +25,10 @@ test('daily backup: settings section, a backup now with the day\'s protocol and 
   // the settings section: a Windows path is refused at once, with the reason
   await page.goto('/settings?section=backups');
   await expect(page.locator('h2, h1').filter({ hasText: 'Αντίγραφα ασφαλείας' }).first()).toBeVisible();
-  for (const key of ['dailyBackup', 'dailyBackupTime', 'dailyBackupDatabase', 'dailyBackupDir', 'dailyBackupKeepDays', 'dailyBackupNotify']) {
+  for (const key of ['dailyBackup', 'dailyBackupTime', 'dailyBackupDir', 'dailyBackupKeepDays', 'dailyBackupNotify']) {
     await expect(page.locator(`#s-${key}`)).toBeVisible();
   }
+  await expect(page.locator('#s-dailyBackupDatabase')).toHaveCount(0);   // R6q: the full backup holds the database
   await expect(page.locator('#s-dailyBackupTime')).toHaveValue('20:00');
   await page.locator('#s-dailyBackupDir').fill('D:\\Backups');
   await page.locator('#settings-save').click();

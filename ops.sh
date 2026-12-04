@@ -70,8 +70,9 @@ do_backup() {   # do_backup <parent folder> [name]: prints the backup folder on 
   mkdir -p "$dir" || die "cannot create the backup folder $dir."
   echo "Database..." >&2
   dump_db "$dir/database.sql.gz" || die "the database copy failed."
-  echo "Files (storage/app: attachments, trash, stamp, logo, the in-app backups)..." >&2
-  local rc=0; tar -czf "$dir/files.tar.gz" -C storage app || rc=$?
+  echo "Files (storage/app: attachments, trash, stamp, logo, the daily backups; not the full backups' store)..." >&2
+  # R6q: the in-app full backups (arxeio/backups/plires) are a backup already, and hold every file of every year again
+  local rc=0; tar -czf "$dir/files.tar.gz" --exclude=app/arxeio/backups/plires -C storage app || rc=$?
   [ "$rc" -le 1 ] || die "the files could not be archived (tar exit $rc)."
   [ "$rc" -eq 0 ] || echo "  (a file changed while it was copied: someone was working; the archive is still usable)" >&2
   if [ -f .env ]; then   # readable only by you from the first byte (umask), checked: a backup without it is not a backup
@@ -97,6 +98,8 @@ case "${1:-help}" in
     artisan migrate:status 2>/dev/null | grep -i pending || echo "none"
     say "Last backups (~/protocol-backups)"
     ls -1dt "$BACKUPS"/protocol-backup-* 2>/dev/null | head -3 || echo "none there"
+    say "Last full backups in the application (R6q)"
+    artisan backups:full --list --no-ansi 2>/dev/null || echo "none"
     say "Free space"; df -h . | tail -1
     ;;
 
@@ -124,6 +127,11 @@ case "${1:-help}" in
       say "3/4 The files (the present ones are moved to storage/app-before-restore-$STAMP)"
       mv storage/app "storage/app-before-restore-$STAMP"
       tar -xzf "$src/files.tar.gz" -C storage
+      # R6q: the in-app backups stay as they are now (newer than the ones in the archive, and the full backups' store)
+      if [ -d "storage/app-before-restore-$STAMP/arxeio/backups" ]; then
+        rm -rf storage/app/arxeio/backups; mkdir -p storage/app/arxeio
+        mv "storage/app-before-restore-$STAMP/arxeio/backups" storage/app/arxeio/backups
+      fi
       in_app chmod -R a+rwX storage/app
     else
       say "3/4 No files.tar.gz: the files stay as they are"
@@ -160,7 +168,8 @@ case "${1:-help}" in
     artisan migrate:adopt-legacy
     artisan migrate --force
     say "5/7 The files into place, by the database"
-    in_app rm -rf storage/app/arxeio storage/app/trash
+    # R6q: the in-app backups (arxeio/backups: the daily archives, the full backups' store) are kept, not replaced
+    in_app sh -c 'k=storage/app/.backups-kept; rm -rf "$k"; [ ! -d storage/app/arxeio/backups ] || mv storage/app/arxeio/backups "$k"; rm -rf storage/app/arxeio storage/app/trash; mkdir -p storage/app/arxeio; [ ! -d "$k" ] || mv "$k" storage/app/arxeio/backups'
     artisan attachments:import "$rel" --apply --no-ansi || die "not all files were copied (above). The database is loaded; the application stays closed."
     artisan attachments:fill-metadata --no-ansi
     artisan folders:glossary --apply --brief --no-ansi

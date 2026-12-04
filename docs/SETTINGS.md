@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-12-03 21:57 (R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-12-04 10:52 (R6q: `dailyBackupDatabase` removed, the folder and the e-mails serve the full backups too; R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -287,7 +287,8 @@ administrator runs the learning: [FOLDER-SUGGESTIONS.md](FOLDER-SUGGESTIONS.md).
 
 ## Αρχεία → Αντίγραφα ασφαλείας
 
-R6p (owner, 2026-12-03). How it works: [BACKUPS.md](BACKUPS.md).
+R6p (owner, 2026-12-03); R6q (owner, 2026-12-04): the folder and the e-mail setting serve the full backups too.
+How it works: [BACKUPS.md](BACKUPS.md).
 
 ### Ημερήσιο αντίγραφο ασφαλείας — `dailyBackup`
 - **Values:** on / off. Fresh installation: off.
@@ -300,16 +301,16 @@ R6p (owner, 2026-12-03). How it works: [BACKUPS.md](BACKUPS.md).
 - **Does:** when the day's backup is made; later changes go into the next day's. A server off at that time makes it
   when it is on again (one archive per missed day).
 
-### Μαζί και ολόκληρη η βάση δεδομένων — `dailyBackupDatabase`
-- **Values:** on / off. Fresh installation: off.
-- **Does:** each archive also holds a database copy (`mysqldump`, as *Νέο αντίγραφο*), under `vasi-dedomenon/`.
-
 ### Φάκελος για τα αντίγραφα — `dailyBackupDir`
 - **Values:** empty or an absolute path as the server sees it; checked on save (created if missing, a test file
   written). Not a Windows path, not under `public/` or the attachments' folders. Fresh installation: empty =
   `storage/app/arxeio/backups/daily`.
-- **Does:** where the archives go. In Docker, `/mnt/offsite` = `OFFSITE_BACKUP_DIR` of `.env`. If it is unavailable
-  at backup time, the archive goes to the default folder and the administrators are told.
+- **Does:** where the archives go; the full backups in its subfolder `plires` (empty: `storage/app/arxeio/backups/plires`).
+  In Docker, `/mnt/offsite` = `OFFSITE_BACKUP_DIR` of `.env`. If it is unavailable at backup time, a daily archive goes
+  to the default folder and the administrators are told; a full backup fails and is told (no second copy of every file
+  on the same disk). Changed later: the next full backup copies every file into the new folder; the old one stays.
+- **Removed (R6q):** `dailyBackupDatabase` («Μαζί και ολόκληρη η βάση δεδομένων»): the full backup holds the database;
+  its row is deleted by the migration `2026_12_04_000001`.
 
 ### Διατήρηση των ημερήσιων αντιγράφων για Ν ημέρες — `dailyBackupKeepDays`
 - **Values:** empty or 0–3650; empty = 90; 0 = for ever.
@@ -317,7 +318,7 @@ R6p (owner, 2026-12-03). How it works: [BACKUPS.md](BACKUPS.md).
 
 ### Ειδοποίηση των Διαχειριστών με e-mail — `dailyBackupNotify`
 - **Values:** «Για κάθε αντίγραφο» (`all`, default) / «Μόνο για σφάλματα» (`errors`).
-- **Does:** one e-mail per run to every active administrator (`intra-mail` mailer) whose preference `backupMail` is not
+- **Does:** for the daily and the full backups: one e-mail per run to every active administrator (`intra-mail` mailer) whose preference `backupMail` is not
   `off` (owner, 2026-12-03: each chooses under ⚙ of the backups page, on by default), and to `BACKUP_NOTIFY_EMAILS`;
   failures always, and also as a banner in the app.
 
@@ -390,7 +391,7 @@ R6p (owner, 2026-12-03). How it works: [BACKUPS.md](BACKUPS.md).
 | `TRUSTED_PROXIES` | — (new, review of Z04) | empty = none | another server in front that does HTTPS: its address(es) or ranges, so the application sees HTTPS (links, Secure cookies); `*` not accepted (Z17a) |
 | `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES` | — (new, Z17a) | 20, 50, 15 | wrong passwords per user name (any address) and per address (any user name) over the minutes, before sign-ins wait; 0 = off |
 | `OFFSITE_BACKUP_DIR` | — (new, R6p) | empty = `storage/offsite` | read by `docker-compose.yml`, not the app: the host folder mounted at `/mnt/offsite` in `app` and `scheduler`, for `dailyBackupDir` |
-| `BACKUP_NOTIFY_EMAILS` | — (new, R6p) | empty | addresses (commas) that get the daily backup's e-mails without an account, e.g. the system operator (`config/backups.php`) |
+| `BACKUP_NOTIFY_EMAILS` | — (new, R6p) | empty | addresses (commas) that get the backups' e-mails (daily and full) without an account, e.g. the system operator (`config/backups.php`) |
 | `APP_TIMEZONE` | the hidden key `timeZone` (never on the new page) | Europe/Athens | the application's time zone: every date it shows and fills in, also the Inbox's and the e-mail's HTML copy |
 
 Their `configs` rows (and `timeZone`'s) now read «Δεν χρησιμοποιείται πια: ορίζεται στο .env ως … (δείτε το
