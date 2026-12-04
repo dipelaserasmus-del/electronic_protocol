@@ -1,45 +1,9 @@
-<!DOCTYPE html>
-<html>
-    <head>
-        <title>Be right back.</title>
-
-        <style>
-            html, body {
-                height: 100%;
-            }
-
-            body {
-                margin: 0;
-                padding: 0;
-                width: 100%;
-                color: #B0BEC5;
-                display: table;
-                font-weight: 100;
-                font-family: 'Lato', sans-serif;
-            }
-
-            .container {
-                text-align: center;
-                display: table-cell;
-                vertical-align: middle;
-            }
-
-            .content {
-                text-align: center;
-                display: inline-block;
-            }
-
-            .title {
-                font-size: 72px;
-                margin-bottom: 40px;
-            }
-        </style>
-    </head>
-    <body>
-        <div class="container">
-            <div class="content">
-                <div class="title">Be right back.</div>
-            </div>
-        </div>
-    </body>
-</html>
+{{-- R6y (owner, 2026-12-04): the page every user sees while the application is closed (`artisan down`: a restore of a
+     full backup, ops.sh restore / import-old / export-old, an update). The standalone error layout: no database, no
+     session. The application's own `--refresh` reloads it by itself when a restore closes it. --}}
+@extends('errors.layout')
+@section('title', 'Συντήρηση')
+@section('content')
+    <h1 id="maintenance-title">Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη. Εκτελούνται εργασίες συντήρησης.</h1>
+    <p class="muted">Δοκιμάστε ξανά σε λίγα λεπτά. Ό,τι είχε αποθηκευτεί παραμένει αποθηκευμένο.</p>
+@endsection

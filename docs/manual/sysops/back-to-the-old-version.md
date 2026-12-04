@@ -39,7 +39,7 @@ Time: about 30 minutes. From the first command on, nobody can register in the ne
    ./ops.sh export-old /mnt/c/move-back
    ```
    It asks you to type `yes`, then:
-   - closes the new version (its pages say «Be right back»), so nothing is registered after the export;
+   - closes the new version (its pages say «Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη…»), so nothing is registered after the export;
    - makes a full backup of the new version in `~/protocol-backups` ([Backups and restore](backups-and-restore.md));
    - writes `protocol-for-old-version.sql` (the database for the old version) and copies the files
      (`storage-app\arxeio`, `storage-app\trash`) into `C:\move-back\for-old-version-<date>`;

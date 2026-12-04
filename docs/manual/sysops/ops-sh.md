@@ -54,7 +54,7 @@ sudo mount -t drvfs E: /mnt/e
   have the state of just before.
 - **It stops at the first problem.** The message starts with `STOPPED:` and says what was done, what was not, and what
   to do. The next steps do not run.
-- **It closes the application while it replaces data.** The users see «Be right back» and wait. The command opens it
+- **It closes the application while it replaces data.** The users see «Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη. Εκτελούνται εργασίες συντήρησης.» and wait. The command opens it
   again at the end. If a command stops half-way, the application may stay closed on purpose: read the message first.
 - **It never touches the old server.** The old version's folder is only read.
 

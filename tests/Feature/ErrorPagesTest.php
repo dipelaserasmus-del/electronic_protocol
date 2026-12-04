@@ -100,4 +100,26 @@ class ErrorPagesTest extends FeatureTestCase
         // Laravel's debug page shows the exception even to a non-admin (development only)
         $this->actingAs($this->writer())->get('/__boom')->assertStatus(500)->assertSee('internal detail xyz');
     }
+
+    /**
+     * R6y (owner, 2026-12-04): while the application is closed (a restore, ops.sh, an update) every page says in Greek
+     * that it is not available because of maintenance, instead of Laravel's «Be right back.»; the restore's automatic
+     * reload (`--refresh`) still works.
+     */
+    public function test_a_closed_application_says_it_is_under_maintenance_in_greek(): void
+    {
+        $this->artisan('down', ['--retry' => 60, '--refresh' => 30])->assertSuccessful();
+        try {
+            foreach (['/login', '/home/list'] as $url) {
+                $this->get($url)->assertStatus(503)
+                    ->assertSee('Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη. Εκτελούνται εργασίες συντήρησης.')
+                    ->assertDontSee('Be right back')
+                    ->assertHeader('Refresh', '30')
+                    ->assertHeader('Retry-After', '60');
+            }
+        } finally {
+            $this->artisan('up');
+        }
+        $this->get('/login')->assertOk();
+    }
 }

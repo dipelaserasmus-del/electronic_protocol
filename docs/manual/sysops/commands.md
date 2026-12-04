@@ -227,7 +227,7 @@ docker compose exec app php artisan users:reset-2fa admin
 
 ## Maintenance
 
-- **`down`** — closes the application: every page shows «Be right back.» (error 503). The commands keep working.
+- **`down`** — closes the application: every page shows «Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη. Εκτελούνται εργασίες συντήρησης.» (error 503). The commands keep working.
 - **`up`** — opens it again.
 - **`config:clear`** — removes a cached copy of the configuration. The server does not use one; run it only if
   someone ran `config:cache`, then `docker compose restart app`.
