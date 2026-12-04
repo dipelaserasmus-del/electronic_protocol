@@ -41,7 +41,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 - **Batch 14 (owner, 2026-12-03): requests after Batch 13.** R6p the daily backup ([R6p.md](../reports/R6p.md), guide
   [BACKUPS.md](../BACKUPS.md)): the stack has a fourth container, `scheduler` (`schedule:work` as `www-data`), which
   also runs the nightly clean-ups; the first-request clean-up stays as a second way in.
-- **Next:** the owner's open steps (154, 155, 158, 160–163, 165, 166, 168, 169; 159 and 164 ok); then the rehearsal on port 8090 and the move
+- **Next:** the owner's open steps (154, 155, 158, 160–163, 165, 166, 169; 159, 164 and 168 ok); then the rehearsal on port 8090 and the move
   ([DEPLOYMENT.md](../DEPLOYMENT.md)), when the owner chooses.
 - **Follow-ups**: Z05 and Z06 did the small ones (owner, 2026-11-30); left:
   - the owner's real copy needs `./dev.sh real artisan migrate --force` (its log showed this week's tables missing);
