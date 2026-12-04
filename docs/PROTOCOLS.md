@@ -30,6 +30,8 @@ automatic assignments and receipts. The list (`/home/list`), search, trash, chec
   `ProtocolForm::saveAndSendReceipt()`: address checked first (nothing saved when wrong), `persist()` (the save,
   shared with `save()`), then `ProtocolWriter::emailReceipt()` on the fresh protocol; both outcomes in the reload's
   notice; a refused save sends nothing (`ReceiverAndReceiptSendTest`, e2e `receipt-email.spec.js` R7b).
+  `ProtocolAccess::hasIncoming()` no longer counts `in_paraliptis` (Codex review on #272): a receiver alone, now filled
+  in by itself, must not lock an outgoing-only protocol's head fields in the second edit window.
 - **The folder on save** (R1t, R1u, owner 2026-12-02): a new protocol **with attachments** (files or an ΑΔΑ) saved
   without a folder is not saved at once: a warning under *Φάκελος*, next to the suggestion, and *Καταχώριση χωρίς
   φάκελο* to keep it on hold without one. Without attachments it is saved as it is, whatever its subject. A protocol

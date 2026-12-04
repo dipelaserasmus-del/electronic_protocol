@@ -100,4 +100,25 @@ class ReceiverAndReceiptSendTest extends FeatureTestCase
         $this->assertSame('Παλιό θέμα', $p->fresh()->thema);
         $this->assertCount(0, $this->sentMails());
     }
+
+    /**
+     * Codex review on #272: the receiver filled in by itself must not make an outgoing-only protocol count as incoming +
+     * outgoing, which locks its head fields once the first edit window has passed (the legacy rule in ProtocolAccess).
+     */
+    public function test_the_automatic_receiver_keeps_an_outgoing_protocol_editable(): void
+    {
+        $this->setting('allowWriterUpdateProtocolTimeInMinutes', 10);
+        $writer = $this->writer();
+        $p = Protocol::factory()->number(5)->create(['user_id' => $writer->id, 'in_paraliptis' => $writer->name,
+            'out_to' => 'Διεύθυνση', 'out_date' => '2026-12-04']);
+        \Illuminate\Support\Facades\DB::table('protocols')->where('id', $p->id)->update(['created_at' => now()->subHour(), 'updated_at' => now()->subMinutes(2)]);
+
+        $access = \App\Services\Protocols\ProtocolAccess::for($writer, $p->fresh());
+        $this->assertTrue($access->canSave);
+        $this->assertTrue($access->head, 'subject and folder stay editable, as for any outgoing-only protocol');
+        $this->assertFalse($access->in);
+
+        $p->update(['in_num' => '12/3']);   // a real incoming part: both, head locked as before
+        $this->assertFalse(\App\Services\Protocols\ProtocolAccess::for($writer, $p->fresh())->head);
+    }
 }

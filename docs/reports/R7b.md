@@ -28,11 +28,15 @@ receipt».
 Code: `ProtocolForm::mount()` (the receiver), `ProtocolForm::saveAndSendReceipt()` and `persist()` (the save, shared
 with `save()`), `resources/modern/unsaved.js` (`sendReceipt()`, the dialog's `mode`), `protocol-form.blade.php`.
 
+Review (Codex on #272): the edit time limit's old rule locks *Γενικά* of a protocol that has both an incoming and an
+outgoing part once the first window has passed; a receiver alone counted as an incoming part, so every outgoing protocol
+would have been locked that way. A receiver alone no longer counts (`ProtocolAccess::hasIncoming()`).
+
 ## How it was verified
 
-- PHPUnit `ReceiverAndReceiptSendTest` (7): the receiver of a new protocol and of a copy, an existing one kept; the
+- PHPUnit `ReceiverAndReceiptSendTest` (8): the receiver of a new protocol and of a copy, an existing one kept; the
   receipt after the save carries the new subject and receiver, not the old; a wrong address saves nothing; a refused save
-  sends nothing; a writer who may not change the protocol cannot save it through the receipt. `ProtocolFormTest`'s
+  sends nothing; the automatic receiver keeps an outgoing protocol's *Γενικά* editable in the second edit window; a writer who may not change the protocol cannot save it through the receipt. `ProtocolFormTest`'s
   check of the incoming fields' errors now empties the receiver first. The whole suite passes.
 - Browser (`e2e/tests/receipt-email.spec.js`, R7b): the new form shows the user's name in *Παραλήπτης*; a saved protocol,
   the subject changed, *Αποστολή*: the window lists the change and offers *Αποθήκευση και αποστολή*; after it, the
