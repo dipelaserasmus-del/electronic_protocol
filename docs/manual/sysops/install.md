@@ -28,6 +28,9 @@ Time: about one hour. The first build of the image takes 10–20 minutes.
    wsl --install -d Ubuntu
    ```
    Restart Windows if it asks. Open *Ubuntu* from the Start menu and choose a user name and a password.
+4. **A larger second drive?** If `C:` is small and the PC has another drive (e.g. a 2 TB `E:`), move Ubuntu's disk
+   there **now**, while it is still small: the attachments and the application's backups will then grow on that drive.
+   The steps (one command): [Keep the data on another drive](data-on-another-drive.md#move-ubuntus-disk-recommended).
 
 **Why Ubuntu, and not only Docker Desktop?** It is not one or the other: Docker Desktop runs the application's
 containers (inside WSL 2 anyway), and Ubuntu is the window where you type the commands and where the code is kept.
