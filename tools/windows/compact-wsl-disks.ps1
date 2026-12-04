@@ -66,24 +66,35 @@ Write-Host '2/3 Shutting WSL down...'
 Start-Sleep -Seconds 8
 
 Write-Host '3/3 Compacting (a few minutes per disk)...'
+# One DiskPart script for all the disks (Microsoft: successive DiskPart scripts need 15 s between them), written in the
+# console's OEM code page, which DiskPart reads: a path with Greek letters (a Windows user name) must arrive intact.
+$oem = [System.Text.Encoding]::GetEncoding([System.Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage)
 foreach ($disk in $disks) {
-    $before = (Get-Item -LiteralPath $disk).Length
-    $commands = New-TemporaryFile
-    @(
-        "select vdisk file=`"$disk`"",
-        'attach vdisk readonly',
-        'compact vdisk',
-        'detach vdisk',
-        'exit'
-    ) | Set-Content -LiteralPath $commands -Encoding Ascii
-    & diskpart.exe /s $commands | Out-Host
-    $code = $LASTEXITCODE
-    Remove-Item -LiteralPath $commands -ErrorAction SilentlyContinue
-    if ($code -ne 0) {
-        Stop-WithMessage "diskpart could not compact $disk (exit $code). Nothing was changed in it; start Docker Desktop again."
+    if ($oem.GetString($oem.GetBytes($disk)) -ne $disk) {
+        Stop-WithMessage "The path $disk has characters DiskPart cannot read in this console's code page. Compact it by hand (docs: data-on-another-drive.md), or move the disk to a folder with a plain Latin name."
     }
+}
+$before = @{}
+$lines = @()
+foreach ($disk in $disks) {
+    $before[$disk] = (Get-Item -LiteralPath $disk).Length
+    $lines += "select vdisk file=`"$disk`""
+    $lines += 'attach vdisk readonly'
+    $lines += 'compact vdisk'
+    $lines += 'detach vdisk'
+}
+$lines += 'exit'
+$commands = New-TemporaryFile
+[System.IO.File]::WriteAllLines($commands.FullName, [string[]]$lines, $oem)
+& diskpart.exe /s $commands.FullName | Out-Host
+$code = $LASTEXITCODE
+Remove-Item -LiteralPath $commands.FullName -ErrorAction SilentlyContinue
+if ($code -ne 0) {
+    Stop-WithMessage "DiskPart stopped with exit code $code (its messages are above). A disk it did not reach is unchanged; a disk left attached: diskpart, select vdisk file=<path>, detach vdisk. Then start Docker Desktop again."
+}
+foreach ($disk in $disks) {
     $after = (Get-Item -LiteralPath $disk).Length
-    Write-Host ('{0}: {1:N1} GB -> {2:N1} GB' -f $disk, ($before / 1GB), ($after / 1GB))
+    Write-Host ('{0}: {1:N1} GB -> {2:N1} GB' -f $disk, ($before[$disk] / 1GB), ($after / 1GB))
 }
 
 Write-Host ''
