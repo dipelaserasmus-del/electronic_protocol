@@ -1,6 +1,6 @@
 # Πρωτόκολλα: the form, saving, numbering, access
 
-Last update: 2026-12-04 09:56 (R1z: the edit time limit in minutes, hours or days; R7a: the receipt e-mail laid out as the printable receipt, the stamp inside it, the receiver; Z17b, Z17e, stamped by the Z18 audit: the form's files (readers cannot upload, another protocol's file never replaced, uploads in batches): see FILES.md; R1x: the receipt note shows in Παρατηρήσεις at once and survives a save; Z17c: a chosen number at most 999,999; receipts 30 an hour per user; delete follows the button; R1w: a folder only for a new or changed done date, by who can choose it; the button without a folder; R1v: allowEmptyProtocol removed; R1u: the folder question only with attachments; a new protocol needs a subject; R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
+Last update: 2026-12-04 13:36 (S07: being assigned for διεκπεραίωση only adds, the creator keeps the whole form; R1z: the edit time limit in minutes, hours or days; R7a: the receipt e-mail laid out as the printable receipt, the stamp inside it, the receiver; Z17b, Z17e, stamped by the Z18 audit: the form's files (readers cannot upload, another protocol's file never replaced, uploads in batches): see FILES.md; R1x: the receipt note shows in Παρατηρήσεις at once and survives a save; Z17c: a chosen number at most 999,999; receipts 30 an hour per user; delete follows the button; R1w: a folder only for a new or changed done date, by who can choose it; the button without a folder; R1v: allowEmptyProtocol removed; R1u: the folder question only with attachments; a new protocol needs a subject; R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
 
 A **protocol** (`protocols` row, `App\Models\Protocol`) is one entry of the registry: a number in a numbering year
 (`protocolnum`/`etos`, unique together), the protocol date, a folder (`fakelos`), a subject (`thema`), the incoming and
@@ -187,6 +187,10 @@ and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail c
   `test_writer_outside_the_time_limit_can_not_save`, `EditTimeLimitTest`). Exceptions: a protocol without subject is open to every writer
   (`test_protocol_without_subject_is_editable_by_writers`); the user assigned for διεκπεραίωση may save the outgoing part
   and the done date until it is done (`test_writer_assigned_for_diekperaiosi_can_save_even_when_not_the_creator`).
+  **The assignment only adds (S07):** what the rules before it leave open stays open, so the writer who registered a
+  protocol assigned to them (e.g. by the folder's rule) changes all of it, within the time limit; with
+  `allowWriterUpdateProtocol` 2 a handler keeps the head too (`CreatorAlsoHandlerTest`). Before S07 the handler rule ran
+  last and locked *Γενικά* and *Εισερχόμενο* even for the creator.
 - **«Περιορισμός λίστας»** (`limitProtocolAccessList`, `ProtocolPolicy::isLimited()`): writers and readers see only
   their own and assigned protocols, everywhere: form, copy, receipt, prints, direct link, notices
   (`AccessControlTest`: `test_update_of_hidden_protocol_is_forbidden`, `test_copy_as_new_no_longer_bypasses_the_limit`,
@@ -222,6 +226,8 @@ and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail c
 - `ProtocolPolicy::update()` and `ProtocolAccess::for()` encode the same writer rules twice (gate vs. which parts): change
   both together. `ProtocolAccess` uses `created_at` and `updated_at` for the time limit: a protocol created out of time but
   changed within it keeps only some parts open (with incoming and outgoing data: only the outgoing part and done date).
+  The handler rule comes last in `ProtocolAccess::for()` and may only **open** parts (`canSave`, `out`, `doneDate`), never
+  close what an earlier rule opened (S07).
 - **Number allocation** must stay inside `ProtocolNumbering::create()`/`locked()`. A new insert path that skips the lock
   breaks B08; on non-MySQL drivers the lock is skipped (only MySQL is supported). Keep the unique index
   `(protocolnum, etos)`: the retry depends on it.
