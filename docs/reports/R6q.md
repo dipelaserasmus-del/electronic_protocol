@@ -87,6 +87,18 @@ migrations and the seeder, whose plain insert then failed. The same could stop a
 `migrate --seed`. Now `AppServiceProvider` only reads the row, and the seeder writes each setting with
 `updateOrInsert` (the seeded value wins over an empty row made meanwhile). `SeederRaceTest` covers both.
 
+## Review findings (automated review) and fixes
+
+1. *A file moved to the trash after the database copy was missing* (real): the database copy still named its old
+   place, but the file was copied only at the new one. Now the files are copied before the database copy and the
+   changes after it; a path gone meanwhile keeps the content copied before, and a file trashed during the backup is
+   also kept under the path it came from (`…moved_to_the_trash_after_the_database_copy…`).
+2. *A stored copy damaged without changing its size kept being reused* (real): *Έλεγχος* now removes a damaged copy,
+   so the next backup copies the file from the disk again; and a file copied again always replaces the stored copy of
+   the same content, repairing it unnoticed (`…damaged_stored_copy_is_replaced_from_the_disk`).
+3. *An unreadable file was skipped as if it were gone* (real): only a file that no longer exists is left out; one that
+   cannot be read fails the backup and is told (`…unreadable_file_fails_the_backup`).
+
 ## Owner actions
 
 - Try step 171 in [OWNER-TODO](../../OWNER-TODO.md).

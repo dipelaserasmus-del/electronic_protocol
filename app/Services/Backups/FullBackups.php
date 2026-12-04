@@ -180,7 +180,7 @@ final class FullBackups
     {
         $root = BackupDestination::fullRoot();
         $backup->update(['status' => FullBackup::RUNNING, 'started_at' => CarbonImmutable::now(), 'directory' => $root,
-            'progress' => 'Η βάση δεδομένων…']);
+            'progress' => 'Αρχεία…']);
         $partial = null;
         try {
             $chosen = BackupDestination::chosen();
@@ -197,44 +197,32 @@ final class FullBackups
                 throw new RuntimeException("Δεν δημιουργείται ο φάκελος $partial.");
             }
 
-            // the files before and after the database: one registered meanwhile, or moved to the trash, is in both
-            $before = self::listFiles();
-            $this->database->dump($partial.'/'.self::DATABASE);
-            $files = array_replace($before, self::listFiles());
-            ksort($files, SORT_STRING);
-
+            // review of R6q: the files are copied BEFORE the database, then what changed or appeared during it. A path
+            // gone by then keeps the content copied before: the database may still point to it (a file moved to the
+            // trash after the dump). An extra old path on a restore is harmless; a missing one is not.
             $store = new FileStore($root);
-            $previous = $this->previousFiles($root);
             $years = $this->yearsOfFiles();
-            $entries = [];
-            $stats = ['files' => 0, 'files_bytes' => 0, 'new_files' => 0, 'new_bytes' => 0];
-            $base = self::storageRoot();
-            $total = count($files);
-            $tick = microtime(true);
-            foreach ($files as $rel => [$size, $mtime]) {
-                $known = $previous[$rel] ?? null;
-                if ($known && $known['size'] === $size && $known['mtime'] === $mtime && $store->has($known['sha256'], $size)) {
-                    $hash = $known['sha256'];
-                } else {
-                    try {
-                        $put = $store->put($base.'/'.$rel);
-                    } catch (FileVanished) {
-                        continue;   // moved or deleted after it was listed: the database has it where it is now
-                    }
-                    [$hash, $size] = [$put['sha256'], $put['size']];
-                    if ($put['new']) {
-                        $stats['new_files']++;
-                        $stats['new_bytes'] += $size;
-                    }
-                }
-                $entries[] = ['path' => $rel, 'sha256' => $hash, 'size' => $size, 'mtime' => $mtime, 'year' => $years[$rel] ?? null];
-                $stats['files']++;
-                $stats['files_bytes'] += $size;
-                if (microtime(true) - $tick > 5) {
-                    $backup->update(['progress' => 'Αρχεία '.count($entries).' από '.$total.'…']);
-                    $tick = microtime(true);
+            $stats = ['new_files' => 0, 'new_bytes' => 0];
+            $before = $this->capture(self::listFiles(), $store, $this->previousFiles($root), $stats, $backup);
+            $backup->update(['progress' => 'Η βάση δεδομένων…']);
+            $this->database->dump($partial.'/'.self::DATABASE);
+            $files = array_replace($before, $this->capture(self::listFiles(), $store, $before, $stats, $backup));
+            // a file moved to the trash while this backup ran, and not copied at its old path (moved during the dump):
+            // also under the path it came from
+            $years += $this->yearsOfFiles();
+            foreach (DB::table('attachments')->whereNotNull('trashed_from')->whereNotNull('savedPath')
+                ->where('deleted_at', '>=', $backup->started_at)->pluck('savedPath', 'trashed_from') as $from => $now) {
+                if (! isset($files[$from]) && isset($files[$now])) {
+                    $files[$from] = ['path' => $from] + $files[$now];
                 }
             }
+            ksort($files, SORT_STRING);
+            $entries = [];
+            foreach ($files as $rel => $e) {
+                $entries[] = ['path' => $rel, 'sha256' => $e['sha256'], 'size' => $e['size'], 'mtime' => $e['mtime'], 'year' => $years[$rel] ?? $e['year'] ?? null];
+            }
+            $stats['files'] = count($entries);
+            $stats['files_bytes'] = array_sum(array_column($entries, 'size'));
 
             $backup->update(['progress' => 'Έλεγχος…']);
             foreach ($entries as $e) {
@@ -307,8 +295,12 @@ final class FullBackups
             $store = new FileStore((string) $backup->directory);
             $bad = 0;
             $tick = microtime(true);
+            $checked = [];
             foreach ($manifest['files'] as $i => $f) {
-                if (! $store->intact($f['sha256'], (int) $f['size'])) {
+                $ok = $checked[$f['sha256']] ??= $store->intact($f['sha256'], (int) $f['size']);
+                if (! $ok) {
+                    // review of R6q: removed, so no later backup reuses it; the next one copies the file from the disk again
+                    $store->discard($f['sha256']);
                     if (++$bad <= 5) {
                         $problems[] = 'Λείπει ή έχει αλλοιωθεί: '.$f['path'];
                     }
@@ -397,6 +389,45 @@ final class FullBackups
         }
 
         return $files;
+    }
+
+    /**
+     * Each listed file into the store; one unchanged since $known (same size and time, still stored) is not read again.
+     * A file gone meanwhile is left out (FileVanished); one that cannot be read fails the backup.
+     *
+     * @param  array<string, array{0: int, 1: int}>  $files
+     * @param  array<string, array{sha256: string, size: int, mtime: int}>  $known
+     * @return array<string, array{path: string, sha256: string, size: int, mtime: int}>
+     */
+    private function capture(array $files, FileStore $store, array $known, array &$stats, FullBackup $backup): array
+    {
+        $base = self::storageRoot();
+        $done = [];
+        $tick = microtime(true);
+        foreach ($files as $rel => [$size, $mtime]) {
+            $k = $known[$rel] ?? null;
+            if ($k && $k['size'] === $size && $k['mtime'] === $mtime && $store->has($k['sha256'], $size)) {
+                $hash = $k['sha256'];
+            } else {
+                try {
+                    $put = $store->put($base.'/'.$rel);
+                } catch (FileVanished) {
+                    continue;   // moved or deleted after it was listed
+                }
+                [$hash, $size] = [$put['sha256'], $put['size']];
+                if ($put['new']) {
+                    $stats['new_files']++;
+                    $stats['new_bytes'] += $size;
+                }
+            }
+            $done[$rel] = ['path' => $rel, 'sha256' => $hash, 'size' => $size, 'mtime' => $mtime];
+            if (microtime(true) - $tick > 5) {
+                $backup->update(['progress' => 'Αρχεία '.count($done).' από '.count($files).'…']);
+                $tick = microtime(true);
+            }
+        }
+
+        return $done;
     }
 
     /** The files of the last good backup in this store: a file unchanged since (same size and time) is not read again */

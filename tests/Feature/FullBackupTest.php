@@ -278,6 +278,75 @@ class FullBackupTest extends FeatureTestCase
         (new FileStore(sys_get_temp_dir().'/r6q-store-'.bin2hex(random_bytes(3))))->put('/no/such/file.pdf');
     }
 
+    /** review of R6q (P1): a file moved to the trash just after the database copy is still under the path the copy names */
+    public function test_a_file_moved_to_the_trash_after_the_database_copy_is_kept_at_its_old_path(): void
+    {
+        $p = Protocol::factory()->create(['etos' => 2026]);
+        $a = $this->attach($p, 'arxeio/Φ.1/1-a.pdf', 'moved during the backup');
+        $this->app->instance(\App\Services\DatabaseBackup::class, new class('/usr/bin/mysqldump', $a) extends \App\Services\DatabaseBackup {
+            public function __construct(?string $binary, private Attachment $a) { parent::__construct($binary); }
+
+            public function dump(string $target): void
+            {
+                parent::dump($target);   // the database copy still has the file at arxeio/…
+                app(\App\Services\Attachments\Trash::class)->trash($this->a);
+            }
+        });
+
+        $b = app(FullBackups::class)->makeNow();
+        $this->assertSame(FullBackup::OK, $b->status, (string) $b->error);
+        $files = $this->files($b);
+        $this->assertArrayHasKey('arxeio/Φ.1/1-a.pdf', $files, 'where the database copy says it is');
+        $this->assertSame(hash('sha256', 'moved during the backup'), $files['arxeio/Φ.1/1-a.pdf']['sha256']);
+        $this->assertArrayHasKey('trash/Φ.1/1-a.pdf', $files, 'and where it is now');
+    }
+
+    /** review of R6q (P1): a stored copy damaged without changing size is not reused once found */
+    public function test_a_damaged_stored_copy_is_replaced_from_the_disk(): void
+    {
+        $p = Protocol::factory()->create();
+        $this->attach($p, 'arxeio/Φ.1/1-a.pdf', 'good content');
+        $first = $this->make();
+        $store = new FileStore($first->directory);
+        $hash = hash('sha256', 'good content');
+        file_put_contents($store->path($hash), 'bad content!');   // same size
+
+        $this->backups()->requestVerify($first);
+        $this->backups()->work();
+        $this->assertSame(FullBackup::FAILED, $first->fresh()->verify_status);
+
+        $second = $this->make();
+        $this->assertTrue($store->intact($hash, 12), 'copied again from the disk');
+        $this->backups()->requestVerify($second);
+        $this->backups()->work();
+        $this->assertSame(FullBackup::OK, $second->fresh()->verify_status);
+
+        // a copy damaged unnoticed is repaired when the same content is copied again
+        file_put_contents($store->path($hash), 'bad content!');
+        $this->attach($p, 'arxeio/Φ.2/1-same.pdf', 'good content');
+        $this->make();
+        $this->assertTrue($store->intact($hash, 12));
+    }
+
+    /** review of R6q (P2): a file that is there but cannot be read fails the backup instead of being left out */
+    public function test_an_unreadable_file_fails_the_backup(): void
+    {
+        // a socket is there (file_exists) but cannot be opened, even by root, as a file without permission cannot
+        $sock = sys_get_temp_dir().'/r6q-unreadable-'.bin2hex(random_bytes(3));
+        $server = stream_socket_server('unix://'.$sock);
+        try {
+            (new FileStore(sys_get_temp_dir().'/r6q-store-'.bin2hex(random_bytes(3))))->put($sock);
+            $this->fail('no exception');
+        } catch (FileVanished) {
+            $this->fail('taken for a file that is gone');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('Δεν διαβάζεται το αρχείο', $e->getMessage());
+        } finally {
+            fclose($server);
+            @unlink($sock);
+        }
+    }
+
     public function test_the_command_and_the_schedule(): void
     {
         Protocol::factory()->create();

@@ -80,14 +80,17 @@ in the store with its size; a failure removes the partial folder (store files it
 
 **Which files.** `FullBackups::listFiles()`: everything under `storage/app` but `EXCLUDED` (`arxeio/backups/`,
 `stamped/`, `livewire-tmp/`) and the backups' own folders when the chosen one is under `storage/app`; links not followed.
-Listed **before and after** the database dump and joined, so a file registered or moved to the trash meanwhile is in
-the backup wherever the database says it is; one gone before it is copied (`FileVanished`) is left out. The database's
-temporary files are in `storage/framework`, not in `storage/app`.
+The files are copied **before** the database dump, then the ones that changed or appeared during it (`capture()`
+twice); a path gone by the second listing keeps the content copied the first time, because the dump may still name it
+(a file moved to the trash after the dump: review of R6q). A file moved to the trash while the backup ran is also
+recorded under its `trashed_from` path. An extra old path on a restore is harmless; a missing one is not. A file gone
+before it is copied (`FileVanished`: it no longer exists) is left out; one that is there but cannot be read fails the
+backup. The database's temporary files are in `storage/framework`, not in `storage/app`.
 
 **Each file once.** A file whose path, size and modification time are those of the last good backup in the same store,
 and whose stored copy is there, is not read again (its hash is taken from that manifest); any other is copied into the
-store while it is hashed (`FileStore::put()`: a temporary name, renamed to its hash when complete; the same content
-already there is not written again). `new_files` / `new_bytes` count what this backup added; `store_bytes` is the whole
+store while it is hashed (`FileStore::put()`: a temporary name, renamed to its hash when complete; when that content
+is already stored, the fresh copy still replaces it, so a stored copy damaged without a change of size is repaired). `new_files` / `new_bytes` count what this backup added; `store_bytes` is the whole
 store after it.
 
 **The manifest** (`format` 1): `app_commit` (`AppVersion::commit()`, read from `.git`; a worktree's `.git` file is
@@ -97,7 +100,8 @@ with each file's protocol `year` when it belongs to one (attachments joined to p
 a restore; AR01 moves years out from it.
 
 **Checked.** *Έλεγχος* (`requestVerify()`, made by `work()`): the database file and every stored file hashed again and
-compared with the manifest; the first five problems in `verify_error`; e-mail and banner on damage.
+compared with the manifest; the first five problems in `verify_error`; e-mail and banner on damage. A damaged stored
+copy is removed (`FileStore::discard()`), so the next backup copies the file from the disk again instead of reusing it.
 
 **Deleted.** `FullBackups::delete()` (under the lock: never while a backup that may need the same files is written):
 the backup's folder, the row, then `collect()`: the store's files no manifest in that store lists. A manifest that
@@ -170,6 +174,9 @@ Full backup (`FullBackupTest`):
 - Each file once; a new backup copies only the new ones (`…kept_once…`); a changed file is a new version and the older
   backup keeps the old one (`…changed_file…`).
 - Deleting keeps what other backups need (`…keeps_the_files_other_backups_need`); a damaged manifest stops the clean-up.
+- A file moved to the trash after the dump is kept at its old path (`…moved_to_the_trash_after_the_database_copy…`); a
+  damaged stored copy is replaced from the disk (`…damaged_stored_copy…`); an unreadable file fails the backup
+  (`…unreadable_file…`).
 - The check finds damage and tells it (`…tells_damage`); a failure leaves nothing half-written and is told
   (`…nothing_half_written…`); no fall-back to the same disk (`…without_a_copy_on_the_same_disk`); a run cut off is
   closed (`…cut_off…`); the schedule (`…the_command_and_the_schedule`).

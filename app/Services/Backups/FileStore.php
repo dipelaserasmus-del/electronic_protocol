@@ -54,7 +54,9 @@ final class FileStore
         }
         $in = @fopen($source, 'rb');
         if ($in === false) {
-            throw new FileVanished($source);
+            clearstatcache(true, $source);
+            // review of R6q: only a file that is gone is left out; one that is there but cannot be read fails the backup
+            throw file_exists($source) ? new RuntimeException("Δεν διαβάζεται το αρχείο $source (δικαιώματα;).") : new FileVanished($source);
         }
         $tmp = $dir.'/.tmp-'.bin2hex(random_bytes(8));
         $out = @fopen($tmp, 'wb');
@@ -91,11 +93,9 @@ final class FileStore
         }
         fclose($out);
         $hash = hash_final($ctx);
-        if ($this->has($hash, $size)) {
-            @unlink($tmp);
-
-            return ['sha256' => $hash, 'size' => $size, 'new' => false];
-        }
+        // already stored: the fresh copy, whose hash was just computed, still takes its place (review of R6q: a stored
+        // copy damaged without changing its size is repaired, not trusted); the same cost as deleting it
+        $new = ! $this->has($hash, $size);
         $target = $this->path($hash);
         if (! is_dir(dirname($target))) {
             @mkdir(dirname($target), 0775, true);
@@ -105,7 +105,13 @@ final class FileStore
             throw new RuntimeException("Δεν γράφεται στον φάκελο $dir (γεμάτος δίσκος;).");
         }
 
-        return ['sha256' => $hash, 'size' => $size, 'new' => true];
+        return ['sha256' => $hash, 'size' => $size, 'new' => $new];
+    }
+
+    /** Review of R6q: a stored copy found damaged is removed, so the next backup copies the file again from the disk */
+    public function discard(string $hash): void
+    {
+        @unlink($this->path($hash));
     }
 
     /** Reads the stored file again: true when its content still has its hash */
