@@ -186,6 +186,10 @@ The administrators get an e-mail with *ΣΦΑΛΜΑ*, or see a message on every 
   the code with `git pull` alone never does). The log shows a line for `backups:full` and `scheduler-heartbeat` every
   minute (`docker compose logs --tail 20 scheduler`); the page's message goes away within a minute. The waiting backup
   starts then, or the administrator cancels it (*Ακύρωση*).
+- *Σε αναμονή* for more than two minutes while the scheduler **runs** (no red message), and the log has no
+  `backups:full` line: the scheduler still holds the lock of a backup that was cut off (the PC or Docker restarted in
+  the middle). `docker compose restart scheduler` releases it as it starts; within a minute the backup starts.
+  `docker compose exec scheduler php artisan schedule:list` shows *Has Mutex* next to `backups:full` while it is held.
 - *Σφάλμα* (red, also by e-mail and as a message on every page): the reason follows. *Φάκελος …*: the folder of
   `OFFSITE_BACKUP_DIR` was not available (connect the disk; `chmod a+rwx <folder>` if the containers cannot write). A
   full disk is the other common cause ([Daily operation](daily-operation.md#disk-space)): the first full backup needs
