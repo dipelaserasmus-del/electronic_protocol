@@ -62,8 +62,8 @@ loads into any MySQL as in [Restore the database by hand](#restore-the-database-
 you only want to look things up).
 
 **Disk space** is watched by you and the administrators; the page shows how much the backups take. On Windows, the
-application's own folder is inside Ubuntu's virtual disk on C:, which grows but does not shrink by itself when backups
-are deleted (see [Disk space](daily-operation.md#disk-space)). Prefer a backups' folder on another
+application's own folder is inside Ubuntu's virtual disk, which grows but does not shrink by itself when backups are
+deleted (compacting it: [Keep the data on another drive](data-on-another-drive.md#free-space-and-getting-it-back)). Prefer a backups' folder on another
 drive (`OFFSITE_BACKUP_DIR`).
 
 **Run one by hand, and see the last ones:**

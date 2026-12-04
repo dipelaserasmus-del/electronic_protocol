@@ -42,7 +42,12 @@ step says *PowerShell* or *the browser*.
    installation: *Settings → General → Start Docker Desktop when you sign in* **on**; *Settings → Resources → WSL
    integration*: **on** for *Ubuntu*.
 2. **Ubuntu** (WSL): in *PowerShell* as administrator `wsl --install -d Ubuntu`, restart if asked, open *Ubuntu* from
-   the Start menu and choose a user name and password.
+   the Start menu and choose a user name and password. **The data on the second drive (P03):** the old version's
+   `storage` is on the 2 TB HDD through a folder junction; that does not carry over (the new `storage` is inside
+   Ubuntu). Instead, move Ubuntu's disk to the HDD now, while it is empty:
+   `wsl --shutdown`, then `wsl --manage Ubuntu --move E:\WSL\Ubuntu` (Docker Desktop quit;
+   [the sysops page](manual/sysops/data-on-another-drive.md#move-ubuntus-disk-recommended)). The database (Docker's
+   disk) stays on the SSD. The backups' folder (`OFFSITE_BACKUP_DIR`) goes to a third place, not the HDD.
 3. **Git** and the code, in the Ubuntu window. The code goes in Ubuntu's own disk (`~`), not under `C:\` (`/mnt/c`):
    it is much faster there and keeps Greek file names of any length.
    ```bash
