@@ -2,7 +2,7 @@
 
 Last update: 2026-12-05 15:50 (Greek time). **V04 (2026-12-05): checked again against `master` and brought in line with the
 [artifact page](https://claude.ai/artifact/RcJieW2JyUHXu2b8sJsnrB)** (same rows, flags and upgrade lists). Current rows:
-🔴 0, 🟠 1 (document-watermark, kept on purpose), 🟡 1 (PHPUnit 13.5.1 out since V03, development only), 🟢 the rest.
+🔴 0, 🟠 1 (document-watermark, kept on purpose), 🟢 the rest. PHPUnit, the one newer release found, was upgraded to 13.5.1 (owner).
 **V03 (2026-12-03): everything brought to the current versions** except
 the server's PHP 8.5 and MySQL 8.4 (both supported for years; owner's choice), see [below](#v03-2026-12-03-the-upgrades-the-owner-asked-for).
 **V02: the versions of the release**, after Batch 10 (Z01 old code removed,
@@ -117,7 +117,7 @@ and these files went with it. The rows stay to show what the original served.
 
 | Tool | Original | Current | Newest available | Status | Notes |
 |---|---|---|---|---|---|
-| [PHPUnit](#c-phpunit "Runs the automated tests of the PHP code (more than 1,000 of them) on every pull request, against a real MySQL database.") | 🔴 9.6.8 | **13.4.8** | 13.5.1 | 🔴 original / 🟡 current | Original: 1 high advisory; 9.x is end of life. 13.5.1 (a minor release, no security fix) came out after V03; development only, take it with the next package update. |
+| [PHPUnit](#c-phpunit "Runs the automated tests of the PHP code (more than 1,000 of them) on every pull request, against a real MySQL database.") | 🔴 9.6.8 | **13.5.1** (V04) | 13.5.1 | 🔴 original / 🟢 current | Original: 1 high advisory; 9.x is end of life. 13.5.1 (a minor release, no security fix) came out after V03 and was taken in V04 (owner, 2026-12-05). |
 | [nunomaduro/collision](#c-nunomaduro-collision "Shows clear, readable error reports in the console when a command or test fails.") | 5.11.0 | **8.9.6** | 8.9.6 | 🟢 | |
 | [fruitcake/laravel-debugbar (dev)](#c-fruitcake-laravel-debugbar "A toolbar shown only in development: the database queries, timings and memory of each page. Disabled in production.") | 🔴 barryvdh 3.7.0 (maximebf/debugbar 1.18.2) | 4.4.5 | 4.4.5 | 🟢 | Original: 2 medium advisories. Development only. |
 | [beyondcode/laravel-query-detector](#c-beyondcode-laravel-query-detector "Warns during development when a page runs the same database query again and again (the 'N+1' problem), which makes long lists slow.") | 1.7.0 | 2.3.0 | 2.3.0 | 🟢 | |
@@ -139,6 +139,7 @@ release.
 | V03 | GitHub Actions to current majors | checkout, setup-node, setup-python, upload-artifact `@v7`, cache `@v6`. CI also tests PHP 8.6 now. |
 | V03 | Node 26 LTS, Vite 8, laravel-vite-plugin 3, Guzzle 8 | Node from the official image instead of Ubuntu's Node 22; the build output is unchanged. |
 | S05 | laravel/ui removed | Sign-in and password reset are the app's own code. |
+| V04, 2026-12-05 | PHPUnit 13.5.1 | The one release newer than V03's check (development only). |
 
 **Left** (each waits for its moment)
 
@@ -146,7 +147,7 @@ release.
 |---|---|---|
 | at the move | Build the image fresh and pull `mysql:8.4` / `nginx:stable` | `docker compose build --pull`: brings Ubuntu's newest PHP fixes and the newest 8.4.x / 1.30.x; then every few months. Already in the deployment guide. The old server (PHP 8.1, Apache 2.4.58, MariaDB 10.4, Laravel 8 code with 86 known advisories) is replaced then, not before (owner's rule of 2026-11-16); until then keep it reachable only from the internal network. |
 | Q1–Q3 2027 | Laravel 14 | Expected Q1 2027; its own task, before Laravel 13's bug fixes end (Q3 2027). |
-| watch | New patch releases | PHPUnit 13.5.1 (development only) is the one newer release on 2026-12-05; repeat the check before the move. |
+| watch | New patch releases | Nothing is behind on 2026-12-05 (PHPUnit 13.5.1 taken in V04); repeat the check before the move. |
 
 **Kept on purpose** (the owner's decisions, V03)
 
