@@ -1,6 +1,6 @@
 # Αντίγραφα ασφαλείας (backups)
 
-Last update: 2026-12-05 02:08 (P05: a full backup written out as normal folders, ops.sh export-full; R6z: English names in the backups' folders and files, older ones renamed once; R6w: the daily backups' section «Έντυπα ημερήσια αντίγραφα» with a «reference and printing only» note; the full backups' three notes side by side; R6x: the scheduler container releases the locks of jobs a restart killed; R6s: restore a full backup from the page, through the scheduler, a safety backup first, put back on a failure; ops.sh restore-full; R6t: cancel a full backup or a check; the scheduler's heartbeat and the warning when it does not run; R6r: scheduled full backups at 21:00, tiers 7 / 4 / 12 / yearly for ever, the year archive, the report and the space on the page; R6q: the full backup with the shared file store; the database-only copies and the daily backup's database option removed)
+Last update: 2026-12-05 02:08 (P05: a full backup written out as normal folders, ops.sh export-full; R6v: the monthly test restore into a scratch database, announced, caught up; R6z: English names in the backups' folders and files, older ones renamed once; R6w: the daily backups' section «Έντυπα ημερήσια αντίγραφα» with a «reference and printing only» note; the full backups' three notes side by side; R6x: the scheduler container releases the locks of jobs a restart killed; R6s: restore a full backup from the page, through the scheduler, a safety backup first, put back on a failure; ops.sh restore-full; R6t: cancel a full backup or a check; the scheduler's heartbeat and the warning when it does not run; R6r: scheduled full backups at 21:00, tiers 7 / 4 / 12 / yearly for ever, the year archive, the report and the space on the page; R6q: the full backup with the shared file store; the database-only copies and the daily backup's database option removed)
 
 Two kinds of backup, on one page (*Διαχείριση → Αντίγραφα ασφαλείας*, `/backups`, administrators):
 
@@ -13,6 +13,10 @@ Two kinds of backup, on one page (*Διαχείριση → Αντίγραφα �
   an optional **year archive** (one self-contained zip per closed protocol year) and a report of the tiers and the
   space the backups take on the page. **Restore from the page** (R6s): checked first, the application closed, a
   safety backup, the database and the files as at the backup, put back on a failure; `./ops.sh restore-full` the same.
+  **Test restore** (R6v, owner 2026-12-04; monthly off by default): the newest good full backup loaded into a scratch
+  database (`<DB_DATABASE>_restore_test`) and checked against its manifest, the live data untouched; the first Sunday
+  of the month, announced by e-mail 3 days before, a missed one caught up; or *Δοκιμαστική επαναφορά τώρα*,
+  `./ops.sh restore-test`.
 - **The daily backup** (R6p, owner 2026-12-03; off by default): every day at a chosen time a `.zip` with the protocols
   registered, changed or deleted since the previous one (a CSV of every field) and their attached files, to read and
   print, **not a restore point** (the page's section *Έντυπα ημερήσια αντίγραφα* says so in a yellow note,
@@ -50,6 +54,7 @@ Everything (database, files, `.env`) from the command line is `./ops.sh backup` 
 | The year archive (`year-<year>.zip`) | `app/Services/Backups/YearArchives.php`, model `YearArchive`, table `year_archives` (migration `2026_12_04_000002`); e-mail `BackupNotifier::sendYear()`, `emails/year-archive.blade.php`; download `/downloadYearArchive/{id}`, «Το είδα» `POST /yearArchiveSeen/{id}` |
 | Restore a full backup: asked for, done by the scheduler, put back on a failure, the banner | `app/Services/Backups/FullRestores.php`, model `FullRestore`, table `full_restores` (migration `2026_12_04_000006`); loading a dump `DatabaseBackup::load()`; e-mail `BackupNotifier::sendRestore()`, `emails/full-restore.blade.php`; «Το είδα» `POST /fullRestoreSeen/{id}`; command `backups:restore [name] [--list] [--recover=<folder>]` (`FullRestoreCommand`), `./ops.sh restore-full [name]` |
 | A full backup written out as normal folders (P05): `database.sql.gz`, `files/<path>`, `manifest.json`, `README.txt`, each file copied from the store while hashed and compared with the manifest, under `FullBackups::exclusively()`, written as `.<name>.partial` and renamed | `app/Services/Backups/FullBackupExport.php`, command `backups:export {backup} {target}`; `ops.sh export-full` runs it in a one-off container (`compose run -u www-data -v <folder>/.export-<time>:/export`), hands the result to the operator (`chown` as root on the mount only) and moves it into place |
+| Test restore (R6v): when due (`firstSunday()`, `missed()`, `due()`: the first Sunday at `restoreTestTime`, a catch-up at the same time on a later day), the announcement (`announce()`, `NOTICE_DAYS` 3, once per test time: `restoreTestNoticeFor`), the run (`work()` under `FullBackups::exclusively()`: no backup is written and the store is not cleaned while it reads them), the checks (`perform()`), the scratch database (`createScratch()` / `dropScratch()`: connections `restore_test` and `restore_test_server`, built from the default one at run time; `DatabaseBackup::load($file, 'restore_test')`; `migrate --database=restore_test`), the report row, the banner | `app/Services/Backups/RestoreTests.php`, model `RestoreTest`, table `restore_tests` (migration `2026_12_05_000002`); e-mails `emails/restore-test.blade.php`, `emails/restore-test-notice.blade.php` (`BackupNotifier::sendRestoreTest()`, `sendRestoreTestNotice()`); command `backups:restore-test` (`RestoreTestCommand`); run each minute after the backups by `backups:full` |
 | Command of the full backup | `backups:full [--now] [--list]` (`app/Console/Commands/FullBackupCommand.php`); every minute, in the background, in `routes/console.php` |
 | The database dump (the full backup's) | `app/Services/DatabaseBackup.php` (`dump($target)`: mysqldump, checked, gzip checked; `MYSQLDUMP_PATH` through `AppServiceProvider`) |
 | When a daily backup is due, the runs, retries, retention, the banner | `app/Services/Backups/DailyBackups.php` |
@@ -404,3 +409,27 @@ Daily backup (`DailyBackupTest`):
 - Browser: `e2e/tests/backup.spec.js` (the full backup made by the scheduler, its database downloaded, checked,
   deleted; R6r: the settings, the report of the tiers and the space; R6t: cancelled from its row; the scheduler warning,
   skipped while the scheduler runs: stop `ep-dev-scheduler` to see it), `daily-backup.spec.js` (settings, «Αντίγραφο τώρα», the zip, the e-mail in Mailpit).
+
+**The test restore (R6v).** What it may and may not do:
+- **Never the live data.** The scratch database's name is the live one's plus `_restore_test`, refused if equal. It is
+  dropped before and after every run, and on a cancel. Its connection is built from the default one with a
+  `DATABASE_URL` resolved into its parts and removed (Laravel prefers the URL over `database`: inherited, it pointed at
+  the live database; review of R6v), and `DatabaseBackup::load()` into any other connection first asks the server
+  `SELECT DATABASE()`: it must be the connection's own and not the live one, before any table is dropped. The live database gets only the test's own row; the files are
+  only read.
+- **The right to create it.** The application's MySQL user has rights on its own database only. `GRANT ALL ON
+  \`<db>_restore_test\`.*` is given by `docker/mysql/init` (new dev volumes: `laravel_`, `testing_`), `dev.sh up` /
+  `real up` / `real load` (existing volumes), CI (`testing_restore_test`), `ops.sh restore-test` and `ops.sh import-old`
+  (the server). Without it the run fails with the command to run (`createScratch()`: MySQL errors 1044 / 1045 / 1142).
+- **`migrate` on the scratch database runs this version's migrations against an older dump.** A migration that acts
+  outside its database must not act from there: R6z's folder rename returns at once on a `_restore_test` database, and
+  it also cannot take the `full-backup` lock the test holds (`RestoreTestTest::test_the_scratch_databases_migrate_never_renames_the_live_backup_folders`).
+- **The counts** come from the manifest (`counts.protocols`, `attachments`, `users`, `protocols_per_year`), taken
+  just before and just after the dump (`FullBackups::rowCounts()`). `counts_exact` says they were equal, so they are
+  the dump's own; only then does the test compare them, as loaded, before `migrate`. Otherwise (people worked during
+  the dump, or a backup made before R6v) it records `counts_compared: false` and says so, instead of failing a good
+  backup (review of R6v). An attachment row whose file is not in
+  the backup is reported, not failed: it had no file in the application then.
+- **Kept across a restore:** `restore_tests` (in `FullRestores::KEPT_TABLES`) and the `restoreTest*` settings
+  (`KEPT_SETTINGS`).
+

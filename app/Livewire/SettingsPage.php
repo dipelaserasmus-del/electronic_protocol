@@ -130,6 +130,10 @@ class SettingsPage extends Component
                     // R6r: the scheduled full backups count from now (no backup «missed» before it was turned on)
                     Config::setConfigValueOf('fullBackupSince', now()->toDateTimeString());
                 }
+                if ($key === 'restoreTest' && $value === '1') {
+                    // R6v: the monthly test restores count from now
+                    Config::setConfigValueOf('restoreTestSince', now()->toDateTimeString());
+                }
             }
         }
         $this->values = SettingsCatalog::values();

@@ -14,6 +14,9 @@
 #   ./ops.sh export-full [name] [folder]     a full backup written out as an ordinary folder: database.sql.gz and
 #                                            files/ with every file under its real name, each checked (the application
 #                                            does not change); without a name: the list
+#   ./ops.sh restore-test                    a test restore now: the newest in-app full backup loaded into a scratch
+#                                            database and checked (the application does not change); the first time it
+#                                            also gives the database user the right to create that database
 #   ./ops.sh import-old <dump> <old files>   OLD → NEW: the old version's database (phpMyAdmin export: .sql, .sql.gz or
 #                                            .zip) and its storage\app folder replace the new version's data (the move,
 #                                            or the way forward again after a way back); a backup is made first
@@ -96,6 +99,12 @@ load_db() {   # load_db <.sql|.sql.gz|.zip>: replaces the whole database
     die "the database did not load (above). The application stays closed; fix the file, or restore the backup made before (./ops.sh restore …)."
   fi
   rm -f "${TMPDIR:-/tmp}/ops-load-$STAMP.log"
+}
+
+grant_restore_test() {   # R6v: the right to create the test restore's scratch database (<database>_restore_test)
+  in_db 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "GRANT ALL ON \`${MYSQL_DATABASE}_restore_test\`.* TO \`$MYSQL_USER\`@\`%\`;" 2>&1 | grep -v "Using a password"; exit 0' \
+    | grep . >&2 && die "the database user could not be given the right to create the test restore's database (above)."
+  return 0
 }
 
 do_backup() {   # do_backup <parent folder> [name]: prints the backup folder on the last line
@@ -244,6 +253,14 @@ case "${1:-help}" in
     echo "It holds the protocols and their attachments: keep it private."
     ;;
 
+  restore-test)
+    running || die "the application is not running: docker compose up -d"
+    say "The right to create the test database (once)"
+    grant_restore_test; echo "  ok"
+    say "Test restore (the application does not change)"
+    artisan_www backups:restore-test --no-ansi || die "the test restore failed (above)."
+    ;;
+
   import-old)
     dump=${2:-}; files=${3:-}
     [ -n "$dump" ] && [ -f "$dump" ] || die "give the old database file: ./ops.sh import-old /mnt/c/move/protocol.sql \"/mnt/c/xampp/htdocs/<old folder>/storage/app\""
@@ -267,6 +284,7 @@ case "${1:-help}" in
     esac
     say "3/7 The old database"
     load_db "$dump"
+    grant_restore_test   # R6v: the monthly test restore's scratch database
     say "4/7 The tables to the new version (nothing is deleted)"
     artisan migrate:adopt-legacy
     artisan migrate --force

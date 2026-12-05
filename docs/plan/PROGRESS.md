@@ -7,9 +7,9 @@
 
 | | |
 |---|---|
-| Tasks done | **240 / 242** `██████████████████████████████` 99% |
-| Effort done (PERT) | **96.9 / 98.0 h** `██████████████████████████████` 99% |
-| Remaining effort, one agent in sequence | **1.1 h ± 0.2** of agent working time (calendar time depends on plan usage limits and your reviews) |
+| Tasks done | **241 / 242** `██████████████████████████████` 100% |
+| Effort done (PERT) | **97.5 / 98.0 h** `██████████████████████████████` 99% |
+| Remaining effort, one agent in sequence | **0.5 h ± 0.1** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 2.2 h ± 0.3 |
 | In progress | — |
 | Next task | **R6u** — Optional encryption of the full backups (database dump, store files, manifest, year archive): a key kept off the backup disk, the restore and ops.sh read it; off by default; the daily zips stay unencrypted |
@@ -41,7 +41,7 @@
 | 11 | ✅R6n ✅Z07 ✅Z08 ✅Z09 ✅Z10 ✅Z11 ✅Z12 ✅Z13 ✅Z14 ✅Z15 ✅FS01 ✅FS02 ✅FS03 ✅FS04 ✅D12 ✅R5z ✅W01 ✅W02 ✅W03 ✅R1r ✅R1s | 21/21 | `██████████` |
 | 12 | ✅P02 ✅R1t ✅R1u ✅R1v ✅R1w ✅R3m ✅R6o ✅HD01 ✅Z16 | 9/9 | `██████████` |
 | 13 | ✅Z17a ✅Z17b ✅Z17c ✅Z17d ✅Z17e ✅Z18 ✅Z19 ✅A11 ✅A12 ✅R1x ✅R4s ✅R3n ✅V03 ✅S05 ✅S06 ✅R7a ✅A13 ✅R4t ✅R1y | 19/19 | `██████████` |
-| 14 | ✅R6p ✅R1z ✅LIC01 ✅R6q ✅R6r ✅P03 ✅P04 ✅R6w ✅R6x ✅R6y ✅R6z ✅P05 ✅R6s ⬜R6u ⬜R6v ✅R6t ✅S07 ✅R7b | 16/18 | `█████████░` |
+| 14 | ✅R6p ✅R1z ✅LIC01 ✅R6q ✅R6r ✅P03 ✅P04 ✅R6w ✅R6x ✅R6y ✅R6z ✅P05 ✅R6s ⬜R6u ✅R6v ✅R6t ✅S07 ✅R7b | 17/18 | `█████████░` |
 
 ## Dependency network
 
@@ -623,8 +623,8 @@ flowchart LR
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,R6s,R6t,S07,R7b done
-  class R6u,R6v todo
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,R6s,R6v,R6t,S07,R7b done
+  class R6u todo
   class R4r,AR01,AR02 onhold
   class AR02,AR01 critical
 ```
@@ -897,7 +897,7 @@ gantt
   P05 ops.sh export-full <name> <folder>  a full backup written out as database.sql.gz and files/<real path> (every file under its own name, checked against the manifest) with a README, for looking things up or handing over; nothing in the application changes :done, p05, 2026-11-16 06:11, 19m
   R6s Restore a full backup from the app  checked first, a safety backup, done by the scheduler with the app closed, put back on failure; a newer version's backup refused; ops.sh restores and checks the same format :done, r6s, 2026-11-16 06:30, 66m
   R6u Optional encryption of the full backups (database dump, store files, manifest, year archive)  a key kept off the backup disk, the restore and ops.sh read it; off by default; the daily zips stay unencrypted :r6u, 2026-11-16 07:36, 33m
-  R6v Monthly test restore  the latest full backup loaded into a scratch database and checked against its manifest (files, migrations, counts), never touching the live data; on the first Sunday of the month, the administrators told in advance, a missed one caught up; the result in the list, by e-mail and in the banner :r6v, 2026-11-16 08:09, 33m
+  R6v Monthly test restore  the latest full backup loaded into a scratch database and checked against its manifest (files, migrations, counts), never touching the live data; on the first Sunday of the month, the administrators told in advance, a missed one caught up; the result in the list, by e-mail and in the banner :done, r6v, 2026-11-16 08:09, 33m
   R6t Cancel a full backup or its check (waiting  at once; running  at its next step, nothing half-written left); the scheduler's heartbeat and a red message when it does not run :done, r6t, 2026-11-16 08:42, 19m
   S07 Being assigned for διεκπεραίωση only adds the outgoing part and the done date  the writer who registered the protocol (or every writer with allowWriterUpdateProtocol 2) keeps the rest :done, s07, 2026-11-16 09:01, 19m
   R7b Παραλήπτης starts as the user's full name on a new protocol and a copy; «Αποστολή» of the receipt with unsaved changes asks, saves and sends what the form shows :done, r7b, 2026-11-16 09:20, 19m
@@ -1146,7 +1146,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **P05** | ops.sh export-full <name> <folder>: a full backup written out as database.sql.gz and files/<real path> (every file under its own name, checked against the manifest) with a README, for looking things up or handing over; nothing in the application changes | R6z | 0.3 | 0.1 | 7.5 | 7.8 | 14.1 | 14.4 | 6.6 |  |
 | ✅ | **R6s** | Restore a full backup from the app: checked first, a safety backup, done by the scheduler with the app closed, put back on failure; a newer version's backup refused; ops.sh restores and checks the same format | R6q | 1.1 | 0.2 | 5.8 | 6.9 | 12.4 | 13.5 | 6.6 | #274 |
 | ⬜ | **R6u** | Optional encryption of the full backups (database dump, store files, manifest, year archive): a key kept off the backup disk, the restore and ops.sh read it; off by default; the daily zips stay unencrypted | R6q, R6s | 0.5 | 0.1 | 6.9 | 7.5 | 13.9 | 14.4 | 6.9 |  |
-| ⬜ | **R6v** | Monthly test restore: the latest full backup loaded into a scratch database and checked against its manifest (files, migrations, counts), never touching the live data; on the first Sunday of the month, the administrators told in advance, a missed one caught up; the result in the list, by e-mail and in the banner | R6r, R6s | 0.5 | 0.1 | 6.9 | 7.5 | 13.9 | 14.4 | 6.9 |  |
+| ✅ | **R6v** | Monthly test restore: the latest full backup loaded into a scratch database and checked against its manifest (files, migrations, counts), never touching the live data; on the first Sunday of the month, the administrators told in advance, a missed one caught up; the result in the list, by e-mail and in the banner | R6r, R6s | 0.5 | 0.1 | 6.9 | 7.5 | 13.9 | 14.4 | 6.9 | #281 |
 | ✅ | **R6t** | Cancel a full backup or its check (waiting: at once; running: at its next step, nothing half-written left); the scheduler's heartbeat and a red message when it does not run | R6q | 0.3 | 0.1 | 5.8 | 6.1 | 14.1 | 14.4 | 8.3 | #271 |
 | ✅ | **S07** | Being assigned for διεκπεραίωση only adds the outgoing part and the done date: the writer who registered the protocol (or every writer with allowWriterUpdateProtocol 2) keeps the rest | S02, R1a | 0.3 | 0.1 | 2.3 | 2.6 | 14.1 | 14.4 | 11.8 | #270 |
 | ✅ | **R7b** | Παραλήπτης starts as the user's full name on a new protocol and a copy; «Αποστολή» of the receipt with unsaved changes asks, saves and sends what the form shows | R7a, R1x | 0.3 | 0.1 | 9.4 | 9.7 | 14.1 | 14.4 | 4.7 | #272 |

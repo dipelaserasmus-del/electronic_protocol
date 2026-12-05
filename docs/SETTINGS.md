@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-12-05 00:37 (R6z: English names in the backups' folders and files, older ones renamed once; R6r: `fullBackup`, `fullBackupTime`, `fullKeep*`, `yearArchive`, `fullBackupSince`; R6q: `dailyBackupDatabase` removed, the folder and the e-mails serve the full backups too; R1z: `allowWriterUpdateProtocolTimeUnit`, the edit time limit in minutes, hours or days; R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-12-05 02:01 (R6v: `restoreTest`, `restoreTestTime`, the monthly test restore; R6z: English names in the backups' folders and files, older ones renamed once; R6r: `fullBackup`, `fullBackupTime`, `fullKeep*`, `yearArchive`, `fullBackupSince`; R6q: `dailyBackupDatabase` removed, the folder and the e-mails serve the full backups too; R1z: `allowWriterUpdateProtocolTimeUnit`, the edit time limit in minutes, hours or days; R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -342,6 +342,21 @@ How it works: [BACKUPS.md](BACKUPS.md).
 - **Does:** once a protocol year is closed (the year in use, `yearInUse` or the calendar year, is past it), one
   self-contained `year-<year>.zip` (that year's files, the database, a manifest) in `full-backups/yearly`, made after the next
   good scheduled full backup; made once, never removed by itself. Needs `fullBackup`.
+
+### Μηνιαία δοκιμαστική επαναφορά — `restoreTest`
+- **Values:** on / off. Fresh installation: off. Turning it on writes `restoreTestSince` (a Sunday before is not
+  counted as missed).
+- **Does:** on the first Sunday of each month at `restoreTestTime`, the newest good full backup is loaded into a
+  scratch database (`<DB_DATABASE>_restore_test`), never the live one, and checked: every file and the database
+  re-hashed, the counts (protocols, per year, attachments, users) compared with the manifest, `migrate` run on it,
+  every attachment's file looked for in the backup; then the scratch database is dropped. The administrators get an
+  e-mail 3 days before (`restoreTestNoticeFor` records it); a missed Sunday runs at the same time on the next day the
+  server is on. The result: a row on the backups page, an e-mail, a banner when it failed, a row in the report (R6v).
+  The database user needs the right to create that database: `./ops.sh restore-test` gives it once.
+
+### Ώρα της δοκιμαστικής επαναφοράς — `restoreTestTime`
+- **Values:** the half hours, as `dailyBackupTime`. Default 23:00 (after the scheduled full backup at 21:00, so that
+  one is tested). If a backup still runs then, the test waits for it.
 
 ### Ειδοποίηση των Διαχειριστών με e-mail — `dailyBackupNotify`
 - **Values:** «Για κάθε αντίγραφο» (`all`, default) / «Μόνο για σφάλματα» (`errors`).

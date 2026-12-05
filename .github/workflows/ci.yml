@@ -57,6 +57,10 @@ jobs:
       - name: PHP syntax check
         run: find app config database routes tests -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
 
+      - name: The test restore's scratch database may be created (R6v)
+        run: |
+          mysql -h 127.0.0.1 -P 3306 -uroot -proot -e "GRANT ALL ON \`testing_restore_test\`.* TO 'laravel'@'%';"
+
       - name: Run test suite
         run: vendor/bin/phpunit --log-junit junit-${{ matrix.php }}.xml
 

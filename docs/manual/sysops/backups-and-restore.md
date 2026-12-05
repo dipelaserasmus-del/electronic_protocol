@@ -147,6 +147,29 @@ in their folder but are no longer listed on the page.
    ```
    The count printed must be the *Αρχεία* of the backup's row. The present files stay in `storage/app-before-restore-…`.
 
+## The test restore (in the application)
+
+The application can check its own full backups by putting one back **into a separate database**:
+`<DB_DATABASE>_restore_test` (with the default `.env`, `laravel_restore_test`). It never touches the live database or
+the files.
+- It loads the newest good full backup there, runs `migrate` on it, and compares the counts with the backup's list.
+- It checks every stored file against its fingerprint, then deletes that database.
+- It runs monthly, on the first Sunday, when an administrator turns it on, or at once from the page
+  ([Backups](../admin/backups.md#test-restores)).
+
+**Once, on the server:** the database user may create only its own database, so give it the right to create the test
+one:
+
+```bash
+./ops.sh restore-test      # gives the right (once), then runs a test now and prints the result
+```
+
+`./ops.sh import-old` gives the same right during the move. Without it, the test fails with «δεν έχει δικαίωμα να
+φτιάξει τη βάση δοκιμής … ./ops.sh restore-test».
+
+It needs room in MySQL for one more copy of the database while it runs, and the `scheduler` container (as the full
+backups do).
+
 ## The daily backup (in the application)
 
 When an administrator turns on *Ρυθμίσεις → Αντίγραφα ασφαλείας → Ημερήσιο αντίγραφο ασφαλείας*, the application makes
