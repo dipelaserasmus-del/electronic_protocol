@@ -376,6 +376,10 @@
                                     @case (\App\Models\RestoreTest::CANCELLED)<span class="badge text-bg-light border">Ακυρώθηκε</span>@break
                                     @default<span class="badge text-bg-danger">Απέτυχε</span><div class="text-danger text-break test-error" style="white-space: pre-line">{{ $t->error }}</div>
                                 @endswitch
+                                @if ($t->status === \App\Models\RestoreTest::OK && ($res['counts_compared'] ?? true) === false)
+                                    <div class="text-body-secondary test-not-compared">Οι αριθμοί δεν συγκρίθηκαν με του αντιγράφου: άλλαζαν όσο
+                                        γινόταν (εργάζονταν χρήστες). Τα αρχεία και η βάση ελέγχθηκαν κανονικά.</div>
+                                @endif
                                 @if (($res['attachments_without_file'] ?? 0) > 0)
                                     <div class="text-warning-emphasis">{{ $res['attachments_without_file'] }} συνημμένα χωρίς αρχείο ήδη στην εφαρμογή τη στιγμή του αντιγράφου</div>
                                 @endif

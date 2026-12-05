@@ -360,7 +360,11 @@ final class FullBackups
             $before = $this->capture(self::listFiles(), $store, $previous, $previousListedAt, $stats, $backup);
             $this->stopIfCancelled($backup);
             $backup->update(['progress' => 'Η βάση δεδομένων…']);
+            // review of R6v: the rows counted just before and just after the dump; equal, they are the dump's own (its
+            // snapshot is between), and the test restore may hold the loaded database to them
+            $countsBefore = self::rowCounts(DB::connection());
             $this->database->dump($partial.'/'.self::DATABASE);
+            $countsAfter = self::rowCounts(DB::connection());
             $this->stopIfCancelled($backup);
             $files = array_replace($before, $this->capture(self::listFiles(), $store, $before, $listedAt, $stats, $backup));
             // a file moved to the trash while this backup ran, and not copied at its old path (moved during the dump):
@@ -402,10 +406,10 @@ final class FullBackups
                 'env_included' => false,
                 'database' => ['file' => self::DATABASE, 'sha256' => hash_file('sha256', $dbPath), 'size' => filesize($dbPath)],
                 'scope' => ['years' => $protocolYears, 'detached_years' => []],
-                // R6v: users and protocols per year too, for the test restore's comparison
-                'counts' => ['protocols' => DB::table('protocols')->count(), 'attachments' => DB::table('attachments')->count(),
-                    'users' => DB::table('users')->count(), 'protocols_per_year' => self::protocolsPerYear(DB::connection()),
-                    'files' => $stats['files'], 'bytes' => $stats['files_bytes']],
+                // R6v: users and protocols per year too, for the test restore's comparison; counts_exact: nothing changed
+                // while the database was dumped, so these are the dump's counts (else the test does not compare them)
+                'counts' => $countsAfter + ['files' => $stats['files'], 'bytes' => $stats['files_bytes'],
+                    'counts_exact' => $countsBefore === $countsAfter],
                 'store' => FileStore::DIR,
                 'files' => $entries,
             ];
@@ -632,6 +636,17 @@ final class FullBackups
         $listedAt = (int) ($manifest['listed_at'] ?? (isset($manifest['created_at']) ? strtotime($manifest['created_at']) - 3600 : 0));
 
         return [$files, $listedAt];
+    }
+
+    /**
+     * R6v: the rows the test restore compares (protocols, attachments, users, protocols per year) of $db
+     *
+     * @return array{protocols: int, attachments: int, users: int, protocols_per_year: array<string, int>}
+     */
+    public static function rowCounts(\Illuminate\Database\ConnectionInterface $db): array
+    {
+        return ['protocols' => $db->table('protocols')->count(), 'attachments' => $db->table('attachments')->count(),
+            'users' => $db->table('users')->count(), 'protocols_per_year' => self::protocolsPerYear($db)];
     }
 
     /**

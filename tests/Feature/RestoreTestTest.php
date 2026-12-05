@@ -176,6 +176,7 @@ class RestoreTestTest extends TestCase
         Protocol::factory()->create(['protocolnum' => 1]);
         $b = $this->backup();
         $manifest = json_decode(file_get_contents($b->folder().'/manifest.json'), true);
+        $this->assertTrue($manifest['counts']['counts_exact'], 'nothing changed during the dump: compared');
         $manifest['counts']['protocols'] = 5;
         file_put_contents($b->folder().'/manifest.json', json_encode($manifest));
 
@@ -184,6 +185,79 @@ class RestoreTestTest extends TestCase
         $this->assertSame(RestoreTest::FAILED, $t->status);
         $this->assertStringContainsString('Η βάση δοκιμής έχει 1 πρωτόκολλα αντί για 5.', $t->error);
         $this->assertFalse($this->scratchExists(), 'dropped after a failure too');
+    }
+
+    /**
+     * Review of R6v: with DATABASE_URL in .env, Laravel takes the database from the URL; inherited by the scratch
+     * connection it pointed at the live database, whose tables load() drops. The test must still go to its own database.
+     */
+    public function test_a_database_url_never_points_the_test_at_the_live_database(): void
+    {
+        Protocol::factory()->create(['protocolnum' => 1]);
+        $this->backup();
+        $live = config('database.connections.'.config('database.default'));
+        $url = sprintf('mysql://%s:%s@%s:%s/%s', rawurlencode($live['username']), rawurlencode((string) $live['password']),
+            $live['host'], $live['port'], $live['database']);
+        config(['database.connections.'.config('database.default').'.url' => $url]);
+        $before = $this->liveState();
+
+        $t = app(RestoreTests::class)->runNow($this->admin->id);
+
+        $this->assertSame(RestoreTest::OK, $t->status, (string) $t->error);
+        $this->assertSame($before, $this->liveState(), 'the live tables are all there');
+        $this->assertSame(1, Protocol::count());
+        $this->assertFalse($this->scratchExists());
+    }
+
+    /** Review of R6v: load() into another connection checks, on the server, that it is not the live database */
+    public function test_loading_into_a_connection_that_is_really_the_live_database_is_refused(): void
+    {
+        Protocol::factory()->create(['protocolnum' => 1]);
+        $b = $this->backup();
+        $live = config('database.connections.'.config('database.default'));
+        // names another database, but its URL leads to the live one
+        config(['database.connections.disguised' => ['database' => 'something_else', 'url' => sprintf('mysql://%s:%s@%s:%s/%s',
+            rawurlencode($live['username']), rawurlencode((string) $live['password']), $live['host'], $live['port'], $live['database'])] + $live]);
+        $before = $this->liveState();
+
+        try {
+            app(\App\Services\DatabaseBackup::class)->load($b->databasePath(), 'disguised');
+            $this->fail('loaded into the live database');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('δεν φορτώνεται τίποτα', $e->getMessage());
+        }
+        $this->assertSame($before, $this->liveState(), 'nothing was dropped');
+    }
+
+    /**
+     * Review of R6v: a backup made while people work records counts that may not be the dump's; the test then does not
+     * compare them (a good backup does not fail), and says so. A quiet backup's counts are compared (above).
+     */
+    public function test_counts_that_changed_during_the_dump_are_not_compared(): void
+    {
+        Protocol::factory()->create(['protocolnum' => 1]);
+        // a protocol registered while the database is being dumped
+        $this->app->bind(\App\Services\DatabaseBackup::class, fn () => new class extends \App\Services\DatabaseBackup
+        {
+            public function dump(string $target): void
+            {
+                parent::dump($target);
+                Protocol::factory()->create(['protocolnum' => 2]);
+            }
+        });
+        $b = $this->backup();
+        $manifest = FullBackups::readManifest($b->folder());
+        $this->assertFalse($manifest['counts']['counts_exact']);
+        $this->assertSame(2, $manifest['counts']['protocols'], 'counted after the dump');
+        $this->app->forgetInstance(\App\Services\DatabaseBackup::class);
+        $this->app->offsetUnset(\App\Services\DatabaseBackup::class);
+
+        $t = app(RestoreTests::class)->runNow($this->admin->id);
+
+        $this->assertSame(RestoreTest::OK, $t->status, (string) $t->error);
+        $this->assertFalse($t->results['counts_compared']);
+        $this->assertSame(1, $t->results['counts']['protocols'], 'the dump had one');
+        \Livewire\Livewire::actingAs($this->admin)->test(BackupPage::class)->assertSee('Οι αριθμοί δεν συγκρίθηκαν');
     }
 
     public function test_an_attachment_already_without_its_file_is_noted_not_failed(): void

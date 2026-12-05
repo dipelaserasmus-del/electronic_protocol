@@ -66,9 +66,21 @@ Without it, the test fails with that command in its message.
 
 The picture `admin-backups` was retaken.
 
+**Found by the automated review, fixed:**
+- **The live data at risk.** With `DATABASE_URL` in `.env`, Laravel takes the database from that address over the
+  name. The scratch connection inherited it, so it would have pointed at the **live** database, and loading drops
+  every table first. Now the URL is resolved into its parts and removed for the scratch connection. Loading into any
+  connection other than the application's also asks MySQL which database it really uses, and refuses unless it is its
+  own and not the live one.
+- **A false alarm.** The counts a backup records were taken after the dump. A good backup made while people worked
+  could then fail the test. Now they are counted just before and just after the dump, and compared only when equal;
+  otherwise the page and the e-mail say the numbers were not compared.
+
 ## How it was verified
 
-- `RestoreTestTest`, 11 tests:
+- `RestoreTestTest`, 14 tests. Three come from the review: a `DATABASE_URL` never points the test at the live
+  database; a connection that is really the live database is refused before anything is dropped (both fail without the
+  fix); counts that changed during the dump are not compared. The others:
   - a good backup passes, with the live database's rows and the files unchanged and the scratch database gone;
   - an older backup is brought up to this version;
   - the scratch database's `migrate` never renames the live backup folders (R6z);

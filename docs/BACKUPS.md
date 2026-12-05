@@ -411,7 +411,10 @@ Daily backup (`DailyBackupTest`):
 
 **The test restore (R6v).** What it may and may not do:
 - **Never the live data.** The scratch database's name is the live one's plus `_restore_test`, refused if equal. It is
-  dropped before and after every run, and on a cancel. The live database gets only the test's own row; the files are
+  dropped before and after every run, and on a cancel. Its connection is built from the default one with a
+  `DATABASE_URL` resolved into its parts and removed (Laravel prefers the URL over `database`: inherited, it pointed at
+  the live database; review of R6v), and `DatabaseBackup::load()` into any other connection first asks the server
+  `SELECT DATABASE()`: it must be the connection's own and not the live one, before any table is dropped. The live database gets only the test's own row; the files are
   only read.
 - **The right to create it.** The application's MySQL user has rights on its own database only. `GRANT ALL ON
   \`<db>_restore_test\`.*` is given by `docker/mysql/init` (new dev volumes: `laravel_`, `testing_`), `dev.sh up` /
@@ -420,8 +423,11 @@ Daily backup (`DailyBackupTest`):
 - **`migrate` on the scratch database runs this version's migrations against an older dump.** A migration that acts
   outside its database must not act from there: R6z's folder rename returns at once on a `_restore_test` database, and
   it also cannot take the `full-backup` lock the test holds (`RestoreTestTest::test_the_scratch_databases_migrate_never_renames_the_live_backup_folders`).
-- **The counts** come from the manifest (`counts.protocols`, `attachments`, `users`, `protocols_per_year`; older
-  manifests only `scope.years`). They are compared as loaded, before `migrate`. An attachment row whose file is not in
+- **The counts** come from the manifest (`counts.protocols`, `attachments`, `users`, `protocols_per_year`), taken
+  just before and just after the dump (`FullBackups::rowCounts()`). `counts_exact` says they were equal, so they are
+  the dump's own; only then does the test compare them, as loaded, before `migrate`. Otherwise (people worked during
+  the dump, or a backup made before R6v) it records `counts_compared: false` and says so, instead of failing a good
+  backup (review of R6v). An attachment row whose file is not in
   the backup is reported, not failed: it had no file in the application then.
 - **Kept across a restore:** `restore_tests` (in `FullRestores::KEPT_TABLES`) and the `restoreTest*` settings
   (`KEPT_SETTINGS`).

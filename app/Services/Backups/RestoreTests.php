@@ -257,7 +257,9 @@ final class RestoreTests
     /** The name of the scratch database: the live one's with SUFFIX (never the live one) */
     public static function scratchName(): string
     {
-        return (string) config('database.connections.'.config('database.default').'.database').self::SUFFIX;
+        $base = (new \Illuminate\Support\ConfigurationUrlParser)->parseConfiguration(config('database.connections.'.config('database.default')));
+
+        return (string) ($base['database'] ?? '').self::SUFFIX;
     }
 
     private function perform(RestoreTest $test): RestoreTest
@@ -320,35 +322,31 @@ final class RestoreTests
             $this->database->load($db, self::SCRATCH);
             $this->stopIfCancelled($test);
             $conn = DB::connection(self::SCRATCH);
-            // counted as loaded, before migrate: the manifest counted the same rows when the dump was made
+            // counted as loaded, before migrate. Compared with the manifest only when its counts are the dump's own
+            // (counts_exact: nothing changed while it was dumped; review of R6v: else a good backup made while people
+            // worked would fail); then a difference means the dump did not load whole
             $counts = $manifest['counts'] ?? [];
-            $found = ['protocols' => $conn->table('protocols')->count(), 'attachments' => $conn->table('attachments')->count(),
-                'users' => $conn->table('users')->count()];
+            $exact = ($counts['counts_exact'] ?? false) === true;
+            $loaded = FullBackups::rowCounts($conn);
+            $found = array_intersect_key($loaded, array_flip(['protocols', 'attachments', 'users']));
+            $results['counts'] = $found;
+            $results['per_year'] = $loaded['protocols_per_year'];
+            $results['counts_compared'] = $exact;
             $labels = ['protocols' => 'πρωτόκολλα', 'attachments' => 'συνημμένα', 'users' => 'χρήστες'];
-            foreach ($found as $what => $n) {
-                $results['counts'][$what] = $n;
-                if (isset($counts[$what]) && (int) $counts[$what] !== $n) {
-                    $problems[] = 'Η βάση δοκιμής έχει '.$n.' '.$labels[$what].' αντί για '.(int) $counts[$what].'.';
+            if ($exact) {
+                foreach ($found as $what => $n) {
+                    if (isset($counts[$what]) && (int) $counts[$what] !== $n) {
+                        $problems[] = 'Η βάση δοκιμής έχει '.$n.' '.$labels[$what].' αντί για '.(int) $counts[$what].'.';
+                    }
                 }
-            }
-            $perYear = FullBackups::protocolsPerYear($conn);
-            $results['per_year'] = $perYear;
-            if (isset($counts['protocols_per_year']) && is_array($counts['protocols_per_year'])) {
-                $expected = array_map('intval', $counts['protocols_per_year']);
-                ksort($expected);
-                $sorted = $perYear;
-                ksort($sorted);
-                if ($expected !== $sorted) {
-                    $problems[] = 'Τα πρωτόκολλα ανά έτος της βάσης δοκιμής διαφέρουν από του αντιγράφου.';
-                }
-            } elseif (isset($manifest['scope']['years']) && is_array($manifest['scope']['years'])) {
-                // older manifests: only the years
-                $years = array_values(array_filter(array_map('intval', array_keys($perYear))));
-                $listed = array_map('intval', $manifest['scope']['years']);
-                sort($years);
-                sort($listed);
-                if ($years !== $listed) {
-                    $problems[] = 'Τα έτη πρωτοκόλλου της βάσης δοκιμής διαφέρουν από του αντιγράφου.';
+                if (isset($counts['protocols_per_year']) && is_array($counts['protocols_per_year'])) {
+                    $expected = array_map('intval', $counts['protocols_per_year']);
+                    ksort($expected);
+                    $sorted = $loaded['protocols_per_year'];
+                    ksort($sorted);
+                    if ($expected !== $sorted) {
+                        $problems[] = 'Τα πρωτόκολλα ανά έτος της βάσης δοκιμής διαφέρουν από του αντιγράφου.';
+                    }
                 }
             }
             if ($found['users'] === 0) {
@@ -402,9 +400,12 @@ final class RestoreTests
     /** The scratch database made empty (one left by a test cut off is dropped first), its connection ready */
     private function createScratch(): string
     {
-        $name = self::scratchName();
-        $base = config('database.connections.'.config('database.default'));
-        if ($name === (string) ($base['database'] ?? '') || ! in_array($base['driver'] ?? null, ['mysql', 'mariadb'], true)) {
+        // review of R6v: a DATABASE_URL in .env wins over «database» in Laravel; inherited by the scratch connection it
+        // would point at the live database, whose tables load() drops. Its parts are taken from it, and it is removed.
+        $base = (new \Illuminate\Support\ConfigurationUrlParser)->parseConfiguration(config('database.connections.'.config('database.default')));
+        unset($base['url']);
+        $name = (string) ($base['database'] ?? '').self::SUFFIX;
+        if ($name === self::SUFFIX || $name === (string) ($base['database'] ?? '') || ! in_array($base['driver'] ?? null, ['mysql', 'mariadb'], true)) {
             throw new RuntimeException('Η δοκιμαστική επαναφορά γίνεται μόνο με βάση MySQL/MariaDB.');
         }
         // the server's connection: a session of its own (CREATE / DROP DATABASE commit, never the application's work)
