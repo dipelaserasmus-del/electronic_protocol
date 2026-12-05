@@ -136,15 +136,35 @@ test('the notepad: one mode, formatted as it is written (N07)', async ({ page })
   await clickGutter(editor.locator('h2'));
   await expect(editor.locator('h3')).toBeVisible();
 
+  // review of N07: Enter at the end of a folded heading opens its section, the new line is in view
+  await clickGutter(editor.locator('h2'));
+  await expect(editor.locator('h3')).toBeHidden();
+  await editor.locator('h2').click({ position: { x: 60, y: 5 } });
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Νέα γραμμή');
+  await expect(editor.getByText('Νέα γραμμή')).toBeVisible();
+  await expect(editor.locator('h2')).not.toHaveClass(/folded/);
+  await expect(editor.locator('h3')).toBeVisible();
+  // and Shift+Enter in a list item is a new item, not a break that saving would lose
+  await editor.locator('li', { hasText: 'Τηλέφωνο' }).click({ position: { x: 60, y: 5 } });
+  await page.keyboard.press('End');
+  await page.keyboard.press('Shift+Enter');
+  await page.keyboard.type('Δεύτερη');
+  await expect(editor.locator('li br')).toHaveCount(0);
+  await saved(page);
+  expect(await stored(page)).toContain('- [ ] Τηλέφωνο στη Διεύθυνση\n- [ ] Δεύτερη\n');
+  expect(await stored(page)).toContain('## Χρήσιμα\nΝέα γραμμή\n');
+
   // a heading button again on the same heading: back to plain text; the to-do button again: back to plain text
   await editor.locator('h3').click();
   await page.locator('#notepad-h3').click();
   await expect(editor.locator('h3')).toHaveCount(0);
   await editor.locator('li.note-todo').first().click({ position: { x: 60, y: 5 } });
   await page.locator('#notepad-todo').click();
-  await expect(editor.locator('li.note-todo')).toHaveCount(1);
+  await expect(editor.locator('li.note-todo')).toHaveCount(2);
   await saved(page);
-  expect(await stored(page)).toMatch(/^# Σήμερα\nΤηλέφωνο στη Διεύθυνση\n- \[x\] Πρωτόκολλο εγκυκλίου\n[\s\S]*\nΛεπτομέρειες\n/);
+  expect(await stored(page)).toMatch(/^# Σήμερα\nΤηλέφωνο στη Διεύθυνση\n- \[ \] Δεύτερη\n- \[x\] Πρωτόκολλο εγκυκλίου\n[\s\S]*\nΛεπτομέρειες\n/);
 
   // leave it empty for the other tests
   await editor.click();
@@ -233,6 +253,7 @@ test('the notepad: two tabs, and leaving right after typing (N05)', async ({ pag
   // a second tab saves; this one, with the older copy, is told and chooses
   const other = await context.newPage();
   await other.goto('/home/list');
+  await expect(other.locator('#notepad-editor')).toHaveAttribute('contenteditable', 'true');   // loaded
   await other.locator('#notepad-editor').fill('Από την άλλη καρτέλα');
   await saved(other);
   await editor.fill('Από αυτή την καρτέλα');

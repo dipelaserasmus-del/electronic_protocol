@@ -339,6 +339,7 @@ function notepad({ url }) {
             if (li && li.textContent.trim() === '') li.classList.remove('done');
             if (!ed.firstChild) ed.innerHTML = '<p><br></p>';   // emptied: typing goes on in a paragraph
             this.applyFolds();
+            this.unfoldAtCursor();
             this.body = serialize(ed);
             this.selected();
             this.typed();
@@ -465,8 +466,28 @@ function notepad({ url }) {
             const h = e.target.closest('h1, h2, h3');
             if (h && ed.contains(h) && gutter(h)) this.fold(h);
         },
-        /** formats the notepad does not keep (underline…) and dropped content are refused */
+        /** the section the cursor went into opened (review of N07: Enter at the end of a folded heading) */
+        unfoldAtCursor() {
+            const ed = this.$refs.editor;
+            let block = this.blockAt();
+            while (block && block.parentElement !== ed) block = block.parentElement;
+            for (let guard = 0; block?.classList.contains('note-hidden') && guard < 10; guard++) {
+                let h = block.previousElementSibling;
+                while (h && !h.classList.contains('folded')) h = h.previousElementSibling;
+                if (!h) break;
+                delete this.folded[h.textContent.trim()];
+                store.set('notes.folded', this.folded);
+                this.applyFolds();
+            }
+        },
+        /** formats the notepad does not keep (underline…) and dropped content are refused; a line break inside a heading
+         *  or a list item too (review of N07: it is one line when stored), there Shift+Enter is a plain Enter */
         before(e) {
+            if (e.inputType === 'insertLineBreak' && this.blockAt()?.closest('h1, h2, h3, h4, h5, h6, li')) {
+                e.preventDefault();
+                document.execCommand('insertParagraph');
+                return;
+            }
             if (/^format(Underline|StrikeThrough|Superscript|Subscript|FontColor|FontName|BackColor|Justify|Indent|Outdent)/.test(e.inputType)
                 || e.inputType === 'insertFromDrop') e.preventDefault();
         },
