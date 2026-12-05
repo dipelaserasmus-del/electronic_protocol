@@ -532,9 +532,18 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 }
 // the picture on the page itself, not on <html>: a root background is sized to the window and stops at its bottom
 .welcome {
+    position: relative;
     min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
     background: var(--welcome-bg) center / cover no-repeat;
 }
+// TH01: the ship of Theseus (img/theseus-ship.svg, the application's emblem) as a watermark on the paper, behind the
+// form and the links; it takes no room, so the page's layout is as before
+.welcome-ship {
+    position: absolute; inset: 0; pointer-events: none; opacity: .17;
+    background: url('./img/theseus-ship.svg') no-repeat right 3vw bottom 4.25rem / min(44vw, 640px) auto;
+}
+@media (max-width: 767.98px) { .welcome-ship { background-position: center bottom 5rem; background-size: min(88vw, 420px) auto; opacity: .13; } }
+.welcome-main, .welcome-footer { position: relative; }
 .welcome-main {
     flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: clamp(.75rem, 4vh, 3rem) .75rem 1rem; gap: clamp(.75rem, 3vh, 2rem);

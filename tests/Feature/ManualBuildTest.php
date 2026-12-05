@@ -42,7 +42,7 @@ class ManualBuildTest extends FeatureTestCase
         $this->assertSame(['pages' => 3, 'files' => 1], $done);
 
         $index = file_get_contents($this->out.'/index.html');
-        $this->assertStringContainsString('<title>Το εγχειρίδιο · Εγχειρίδιο · Ηλ. Πρωτόκολλο</title>', $index);
+        $this->assertStringContainsString('<title>Το εγχειρίδιο · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>', $index);
         $this->assertStringContainsString('href="user/sign-in.html"', $index);
         $this->assertStringContainsString('href="'.ManualBuilder::REPOSITORY.'docs/DEPLOYMENT.md#before"', $index, 'outside the manual: GitHub');
         $this->assertStringContainsString('href="https://example.test/x.md"', $index, 'other sites untouched');
