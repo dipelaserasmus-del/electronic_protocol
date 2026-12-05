@@ -35,6 +35,8 @@ Put the cursor on a line, or select some words, and press a button:
 | *Λίστα* | A bullet list. |
 | *Εκκρεμότητα* | A to-do with a round tick box. |
 | *Σύνδεσμος* | A link. Select the words first, press the button, then type the address (it must start with `https://`, `http://` or `mailto:`). |
+| *Σημερινή ημερομηνία* (calendar) | Types today's date at the cursor, for example 05/12/2026. |
+| *Τρέχουσα ώρα* (clock) | Types the time now at the cursor, for example 14:05. |
 
 Press the same button again to remove the formatting: a title, heading or to-do goes back to plain text.
 A pressed button shows the formatting where the cursor is.

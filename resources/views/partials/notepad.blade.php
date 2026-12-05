@@ -39,8 +39,15 @@
                 <button type="button" class="btn btn-light" title="Εκκρεμότητα" aria-label="Εκκρεμότητα" id="notepad-todo" :class="active.todo && 'active'" :aria-pressed="!! active.todo"
                         x-on:mousedown.prevent x-on:click="todo()"><i class="bi bi-check2-circle" aria-hidden="true"></i></button>
             </div>
-            <button type="button" class="btn btn-sm btn-light" title="Σύνδεσμος" aria-label="Σύνδεσμος" id="notepad-link"
-                    x-on:mousedown.prevent x-on:click="link()"><i class="bi bi-link-45deg" aria-hidden="true"></i></button>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Σύνδεσμος, ημερομηνία και ώρα">
+                <button type="button" class="btn btn-light" title="Σύνδεσμος" aria-label="Σύνδεσμος" id="notepad-link"
+                        x-on:mousedown.prevent x-on:click="link()"><i class="bi bi-link-45deg" aria-hidden="true"></i></button>
+                {{-- N08: today's date / the time now, typed in at the cursor --}}
+                <button type="button" class="btn btn-light" title="Σημερινή ημερομηνία" aria-label="Σημερινή ημερομηνία" id="notepad-date"
+                        x-on:mousedown.prevent x-on:click="stamp('date')"><i class="bi bi-calendar-event" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-light" title="Τρέχουσα ώρα" aria-label="Τρέχουσα ώρα" id="notepad-time"
+                        x-on:mousedown.prevent x-on:click="stamp('time')"><i class="bi bi-clock" aria-hidden="true"></i></button>
+            </div>
         </div>
         {{-- filled by notes.js (draw / render): no Alpine directive inside it --}}
         <div class="notepad-editor flex-grow-1 overflow-auto" x-ref="editor" id="notepad-editor"
