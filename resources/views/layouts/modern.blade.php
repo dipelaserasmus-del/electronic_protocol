@@ -9,7 +9,7 @@
     if ($user && \App\Services\Auth\TwoFactor::pending(request(), $user)) {
         $user = null;
     }
-    $brandName = config('app.name', 'Ηλ. Πρωτόκολλο');
+    $brandName = config('app.name', 'Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ');
     $institution = \App\Models\Config::getConfigValueOf('ipiresiasName');
     // the colour comes from Ρυθμίσεις: used only if it is a CSS colour (hex or a name), never pasted unchecked
     $topbarColor = (string) \App\Models\Config::getConfigValueOf('titleColor');

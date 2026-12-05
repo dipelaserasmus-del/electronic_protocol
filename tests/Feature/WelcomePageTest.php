@@ -32,6 +32,16 @@ class WelcomePageTest extends FeatureTestCase
         }
     }
 
+    /** TH01 (owner, 2026-12-05): the application is «Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ»; its ship is a watermark on the first page */
+    public function test_the_application_is_named_theseus_and_its_ship_is_on_the_first_page(): void
+    {
+        $this->assertStringContainsString('ΘΗΣΕΑΣ', (string) config('app.name'));
+        $this->get('/')->assertOk()->assertSee('id="welcome-ship"', false)->assertSee('ΘΗΣΕΑΣ');
+        $this->get('/about')->assertOk()->assertSee('Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ')->assertSee('id="about-name"', false);
+        $this->assertFileExists(resource_path('modern/img/theseus-ship.svg'));
+        $this->assertLessThan(12 * 1024, filesize(resource_path('modern/img/theseus-ship.svg')), 'the drawing stays small');
+    }
+
     public function test_signing_in_from_the_first_page(): void
     {
         $user = User::factory()->writer()->create(['password' => bcrypt('secret-pass')]);
