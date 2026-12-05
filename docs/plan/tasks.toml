@@ -415,7 +415,7 @@ tasks = [
   # form powers (number / date / delete only with «Έλεγχοι καταχώρισης» off, noted at the setting); above Αναθέτων,
   # below Διαχειριστής; gaps for Διαχειριστής and this role only (Αναθέτων no longer); restores anything in the trash,
   # emptying for good administrator-only; before the rehearsal. Details in BACKLOG.md.
-  { id = "S08", title = "Fifth role «Υπεύθυνος Πρωτοκόλλου»: the administrator's powers over protocols (all fields, number / date / delete with the checks off, gaps, restore from the trash), above Αναθέτων, no administration; gaps no longer for Αναθέτων", phase = "Z", batch = 15, size = "M", deps = ["S02", "S07", "A11"], status = "done" },
+  { id = "S08", title = "Fifth role «Υπεύθυνος Πρωτοκόλλου»: the administrator's powers over protocols (all fields, number / date / delete with the checks off, gaps, restore from the trash), above Αναθέτων, no administration; gaps no longer for Αναθέτων", phase = "Z", batch = 15, size = "M", deps = ["S02", "S07", "A11"], status = "done", pr = 287 },
 
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
