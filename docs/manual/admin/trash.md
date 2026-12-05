@@ -10,7 +10,7 @@ trash holds only protocols.
 
 ## What goes to the trash
 
-- **Protocols** that an administrator deleted from the protocol form, with all their attachments.
+- **Protocols** that an administrator or a *Υπεύθυνος Πρωτοκόλλου* deleted from the protocol form, with all their attachments.
 - **Attachments** that a user removed from a protocol.
 - **Expired attachments** that you moved from *Εκκαθάριση*. See [Clean-up of old files](cleanup.md).
 
@@ -20,6 +20,9 @@ items it holds.
 Writers and assigners also have a *Κάδος* in their menu, but they see only the protocols that they registered
 themselves, and in the *Συνημμένα* tab only the files that they removed themselves. They can restore these protocols,
 and these files while they may still edit the protocol, but they cannot delete anything for good.
+
+A *Υπεύθυνος Πρωτοκόλλου* sees everything in the trash, as you do, and can restore any protocol or file. Only an
+administrator deletes for good (*Οριστική διαγραφή*, *Άδειασμα κάδου*).
 
 ## How long things stay
 

@@ -27,7 +27,7 @@ final class ProtocolAccess
     public bool $in = true;
     public bool $out = true;
     public bool $doneDate = true;
-    /** Number and year (only administrators with "Έλεγχοι καταχώρισης" OFF) */
+    /** Number and year (only administrators and, S08, Υπεύθυνος Πρωτοκόλλου, with "Έλεγχοι καταχώρισης" OFF) */
     public bool $number = false;
     /** Protocol date: as the number, or writers/assigners when the setting allowWriterChangeDate is on */
     public bool $date = false;
@@ -50,7 +50,7 @@ final class ProtocolAccess
         $a->number = app(ProtocolNumbering::class)->userMayChooseNumber($user);
         $a->date = $a->number || self::writerMayChangeDate($user);
         $a->canDelete = $a->number && $existing;   // the legacy form showed "delete" with the number unlocked
-        $a->canAssign = in_array($role, [ProtocolPolicy::ADMIN, ProtocolPolicy::ASSIGNER], true);
+        $a->canAssign = \App\Support\Roles::assigns($user);
         $a->tone = $existing ? 'edit' : 'new';
 
         $inTimeFirst = $inTimeLast = true;
@@ -135,7 +135,7 @@ final class ProtocolAccess
     /** R1a setting "Ο Συγγραφέας μπορεί να αλλάξει την ημερομηνία πρωτοκόλλου" (writers and assigners). */
     public static function writerMayChangeDate(User $user): bool
     {
-        return in_array(ProtocolPolicy::role($user), [ProtocolPolicy::WRITER, ProtocolPolicy::ASSIGNER, ProtocolPolicy::ADMIN], true)
+        return \App\Support\Roles::writes($user)
             && (bool) Config::getConfigValueOf('allowWriterChangeDate');
     }
 

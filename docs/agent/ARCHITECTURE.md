@@ -1,6 +1,6 @@
 # Architecture
 
-Last update: 2026-12-04 16:20 (R6s: `FullRestores`, `FullRestore` / `full_restores`, `backups:restore`; R6t: `SchedulerHeartbeat`, the `scheduler-heartbeat` event, `FullBackups::cancel()`; R6r: `ScheduledFullBackups`, `YearArchives`, `year_archives`; R6q: the full backup, `full_backups`, `backups:full`, the shared file store; R1z: `EditTimeLimit`; R6p: the `scheduler` container, the daily backup, `daily_backups`, `backups:daily`; R7a: `ReceiptMail`, inline pictures in `OutgoingMail`; Z18: test counts, the sign-in listener, the uploads' throttle, Office-file checks; S06: `TwoFactor`, `TwoFactorGate`, `users:reset-2fa`; V03: Node 26 from the official image, a PHP 8.6 leg in CI; Z17: PHP workers and nginx's rules, PackedFile, the inbox's download by size; HD01: `Season`, the envelopes' holiday drawings inlined by Vite; R6n: settings sections that are pages; Z15: macOS on Intel only; Z14: the Task documents workflow; Z13: the Intel macOS leg; Z11: Batch 11 and P02 added: folder suggestions, branding, the manual's HTML, the way back, counts)
+Last update: 2026-12-05 13:40 (S08: the fifth role, Roles helpers, `manager()` in the tests; R6s: `FullRestores`, `FullRestore` / `full_restores`, `backups:restore`; R6t: `SchedulerHeartbeat`, the `scheduler-heartbeat` event, `FullBackups::cancel()`; R6r: `ScheduledFullBackups`, `YearArchives`, `year_archives`; R6q: the full backup, `full_backups`, `backups:full`, the shared file store; R1z: `EditTimeLimit`; R6p: the `scheduler` container, the daily backup, `daily_backups`, `backups:daily`; R7a: `ReceiptMail`, inline pictures in `OutgoingMail`; Z18: test counts, the sign-in listener, the uploads' throttle, Office-file checks; S06: `TwoFactor`, `TwoFactorGate`, `users:reset-2fa`; V03: Node 26 from the official image, a PHP 8.6 leg in CI; Z17: PHP workers and nginx's rules, PackedFile, the inbox's download by size; HD01: `Season`, the envelopes' holiday drawings inlined by Vite; R6n: settings sections that are pages; Z15: macOS on Intel only; Z14: the Task documents workflow; Z13: the Intel macOS leg; Z11: Batch 11 and P02 added: folder suggestions, branding, the manual's HTML, the way back, counts)
 
 ## In one paragraph
 
@@ -38,6 +38,8 @@ can also go back to the old version ([OLD-VERSION.md](../OLD-VERSION.md)).
 3. A Livewire page checks the role in `boot()` (every request) or `mount()` + every action; ids the browser must not
    change are `#[Locked]`.
 4. Reading protocols: `ProtocolPolicy` (`view`, `isLimited()` for «Περιορισμός λίστας» → `scopeOwnOrAssigned`).
+   Five roles (S08): Αναγνώστης < Συγγραφέας < Αναθέτων < Υπεύθυνος Πρωτοκόλλου < Διαχειριστής; the rules ask
+   `App\Support\Roles::writes()` / `assigns()` / `managesProtocols()` ([USERS-AND-ACCESS.md](../USERS-AND-ACCESS.md)).
    Writing protocols: **only** through `ProtocolWriter` (create / update / markDone / assign / attachments / receipt),
    which asks `ProtocolAccess` what this user may change (the edit time limit in its unit: `EditTimeLimit`, R1z), takes the number under a lock (`ProtocolNumbering`),
    validates, saves, then sends mail and the receipt after the commit. All mail goes through `OutgoingMail` (never
@@ -71,7 +73,7 @@ can also go back to the old version ([OLD-VERSION.md](../OLD-VERSION.md)).
 ## Tests and CI
 
 - PHPUnit (≈880 tests) on a real MySQL (`./dev.sh test`, fresh `testing` database); `tests/Feature/FeatureTestCase.php`
-  gives roles (`admin()`, `writer()` …), `setting()`, `protocolForm()`, `saveProtocol()`.
+  gives roles (`admin()`, `manager()`, `assigner()`, `writer()`, `reader()`), `setting()`, `protocolForm()`, `saveProtocol()`.
 - Playwright (≈200 browser tests) against the running dev stack (`./dev.sh e2e`; `EVIDENCE=<ID>` saves screenshots);
   times in Europe/Athens.
 - CI (`.github/workflows/ci.yml`): PHPUnit on PHP 8.4, 8.5 and 8.6 (8.6: readiness for the next PHP, not a required check; V03), the browser suite on the full Docker stack, image

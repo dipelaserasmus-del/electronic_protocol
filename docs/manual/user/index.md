@@ -17,6 +17,7 @@ right of every page.
 | Role | What you can do |
 |---|---|
 | *Διαχειριστής* (administrator) | Everything below, and the administration pages (users, settings, backups, folders). See the [Administrator manual](../admin/index.md). |
+| *Υπεύθυνος Πρωτοκόλλου* (protocol manager) | Everything below, and handles protocols as the administrator does: changes every field of every protocol, with no time limit; sees the missing numbers; restores anything from the trash. When the administrator turns off the registration checks, also chooses the number and the date (for example to fill a missing number) and deletes protocols. No administration pages. |
 | *Αναθέτων* (assigner) | Register and edit protocols, register e-mails (if allowed), and assign protocols to colleagues for *Διεκπεραίωση* or *Ενημέρωση*. Sees the lists of all users. |
 | *Συγγραφέας* (writer) | Register and edit protocols, attach files, search and print. Saves e-mails by dragging them from their mail program onto a new protocol ([how](register-from-email.md#register-an-e-mail-from-your-own-mail-program)); *Εισερχόμενα* only if the administrator allows it. Cannot assign or delete protocols. |
 | *Αναγνώστης* (reader) | View and search protocols. Cannot register or change protocols. If a protocol is assigned to a reader for *Διεκπεραίωση*, the reader can mark it as done. |

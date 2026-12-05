@@ -44,7 +44,7 @@ disappears. Use this if the school does not register e-mails, or while the mail 
 
 In the same section, *Χρήστες με δικαίωμα καταχώρισης email*:
 
-- **Empty**: every administrator, assigner and writer has the Inbox.
+- **Empty**: every administrator, protocol manager, assigner and writer has the Inbox.
 - **With usernames**: only these users have it, and always every administrator. Write the usernames (as on the page
   *Χρήστες*), separated by spaces, commas or «;». Upper or lower case does not matter. You do not need to write the
   administrators.

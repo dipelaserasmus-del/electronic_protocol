@@ -1,9 +1,9 @@
 # Χρήστες, ρόλοι και πρόσβαση (users and access)
 
-Last update: 2026-12-04 13:36 (S07: being assigned only adds the outgoing fields; LIC01: the CSP allows no other site, PayPal removed; R1z: the edit time limit has a unit; Z18 audit: the role table for R4s (files in the trash) and A11 / A12 (the checks); Z17b: uploads need a signed-in non-reader, their own throttle; S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
+Last update: 2026-12-05 13:13 (S08: the fifth role «Υπεύθυνος Πρωτοκόλλου», the administrator's powers over protocols, gaps no longer for assigners; S07: being assigned only adds the outgoing fields; LIC01: the CSP allows no other site, PayPal removed; R1z: the edit time limit has a unit; Z18 audit: the role table for R4s (files in the trash) and A11 / A12 (the checks); Z17b: uploads need a signed-in non-reader, their own throttle; S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
 
 Every page except the sign-in pages needs a signed-in, **active** user. What that user may see and do depends on
-one of four **roles** (Διαχειριστής, Αναθέτων, Συγγραφέας, Αναγνώστης) and on a few settings, above all
+one of five **roles** (Διαχειριστής, Υπεύθυνος Πρωτοκόλλου, Αναθέτων, Συγγραφέας, Αναγνώστης) and on a few settings, above all
 *Περιορισμός λίστας* (`limitProtocolAccessList`): with it on, writers and readers see only the protocols they
 registered or that are assigned to them. Printing and the Excel export follow the same rules. Administrators manage
 the accounts on *Διαχείριση → Χρήστες* (`/users`); the first administrator registers themselves, and registration
@@ -28,8 +28,8 @@ closes after that.
 | Part | File |
 |---|---|
 | User (`active` is 1 or NULL; `role_id`; audited, password masked) | `app/Models/User.php` |
-| Role rows (`roles.role` holds the Greek name; ids 1–4 in seeding order admin, assigner, writer, reader) | `app/Models/Role.php`, `database/seeders/DatabaseSeeder.php` |
-| Role names and the users page's descriptions, `Roles::adminId()` | `app/Support/Roles.php` |
+| Role rows (`roles.role` holds the Greek name; ids 1–4 in seeding order admin, assigner, writer, reader; S08 Υπεύθυνος Πρωτοκόλλου 5 on a fresh installation, the next free id on an older one: always found by name) | `app/Models/Role.php`, `database/seeders/DatabaseSeeder.php`, `database/migrations/2026_12_05_000004_add_protocol_manager_role.php` |
+| Role names and the users page's descriptions, `Roles::adminId()`; S08 `Roles::writes()` / `assigns()` / `managesProtocols()` | `app/Support/Roles.php` |
 | `users.role_id` defaults to the reader (S00) | `database/migrations/2026_11_12_000001_users_role_default_reader.php` |
 | Who may see / change a protocol: `role()`, `isLimited()`, `view`, `update`, `create`, `delete`, `assign`, `complete` | `app/Policies/ProtocolPolicy.php`, registered by `Gate::policy()` in `app/Providers/AppServiceProvider.php` |
 | Which parts of the form a user may change (sections, number, date, time limit, delete button) | `app/Services/Protocols/ProtocolAccess.php` (`for()`, `writerMayChangeDate()`) |
@@ -54,28 +54,30 @@ closes after that.
 
 ### Roles and what each may do
 
-From the code (A administrator, As assigner, W writer, R reader). «limited» = `ProtocolPolicy::isLimited()`:
-`limitProtocolAccessList` on and the role is W or R.
+From the code (A administrator, M Υπεύθυνος Πρωτοκόλλου (S08), As assigner, W writer, R reader; the chain
+R < W < As < M < A). «limited» = `ProtocolPolicy::isLimited()`: `limitProtocolAccessList` on and the role is W or R.
+Checks that concern protocols ask `Roles::writes()` (A M As W), `Roles::assigns()` (A M As) or
+`Roles::managesProtocols()` (A M) in `app/Support/Roles.php`, never a list of names; administration asks for A alone.
 
-| What | A | As | W | R | Where it is decided |
-|---|---|---|---|---|---|
-| See protocols (list, search, form, download, preview) | all | all | all; limited: own or assigned (d/e) | as W | `ProtocolPolicy::view`, `ownOrAssigned()` in each list |
-| Lists of other users (`who` = all / a user id, «Όλοι οι χρήστες», «Ανά χρήστη») | yes | yes | no | no | `ProtocolList::canSeeOthers()`, `Navigation::lists()` |
-| New protocol, copy as new (menu «Νέο») | yes | yes | yes | no | `ProtocolPolicy::create`, `Navigation::for()` |
-| Save changes to a protocol | yes | per `allowWriterUpdateProtocol` (0 nobody, 1 own, 2 all) and `allowWriterUpdateProtocolTimeInMinutes` with its unit `allowWriterUpdateProtocolTimeUnit` (R1z); always if no subject or assigned for διεκπεραίωση (the assignment adds the outgoing fields and the done date to what they may change anyway, S07) | as As | no | `ProtocolPolicy::update` + `ProtocolAccess::for()->canSave` |
-| Assign (διεκπεραίωση / ενημέρωση), deadline | yes | yes | no | no | `ProtocolPolicy::assign`, `ProtocolAccess::$canAssign` |
-| Mark «Διεκπεραιώθηκε» | yes | yes | if assigned (d) or creator | as W | `ProtocolPolicy::complete` + `ProtocolAccess::$doneDate` |
-| Choose number and year | if `protocolValidate` off | no | no | no | `ProtocolNumbering::userMayChooseNumber()` |
-| Change the protocol date | as the number, or with `allowWriterChangeDate` | with `allowWriterChangeDate` | as As | no | `ProtocolAccess::writerMayChangeDate()` |
-| Delete a protocol (to the trash) | yes (button only with the number unlocked) | no | no | no | `ProtocolPolicy::delete`, `ProtocolAccess::$canDelete` |
-| Trash (`/trash`) | all; restore, empty for good | own deleted protocols, and the files they removed (see, download, restore; R4s) | as As | no | `ProtocolTrash::mayOpen()`, `visibleTo()`, `mayRestore()`, `mayPurge()`; files: `Attachments\Trash::visibleTo()`, `maySee()`, `mayRestore()` |
-| Inbox, register e-mail | yes if an IMAP account is set | if also in `allowedEmailUsers` (empty: everyone) | as As | no | `writer` + `email` middleware, `InboxAccess::allows()`, `EmailInbox::allowed()` |
-| Print the book, Excel export | yes | yes | not when limited | not when limited | `limitList` middleware, `Navigation::manage()` |
-| Print attachments | yes | yes | not when limited | no | `limitList` + `writer` middleware, `PrintPage::$mayPrintAttachments` |
-| Receipt (`/receipt/{protocol}`) | yes | yes | if it may view it | no | `writer` middleware + `Gate::denies('view')` |
-| Έλεγχοι πρωτοκόλλου (`/checks`) | yes | yes | yes, without *Κενά στην αρίθμηση* (A11); findings filtered when limited | no | `Checks::allowed()`, `Checks::seesGaps()`; *Όλα* / *Δικά μου* for all (A12); see [CHECKS.md](CHECKS.md) |
-| Folders page (`/keep`) | view and change | view | view | view | `FolderAdmin::authorizeAdmin()` on every change |
-| Users, Settings, Backup, Εκκαθάριση, Αρχεία καταγραφής, Ιστορικό ενεργειών, Σφραγίδα αρχείων | yes | no | no | no | `admin:home` middleware and/or the page's `boot()` |
+| What | A | M | As | W | R | Where it is decided |
+|---|---|---|---|---|---|---|
+| See protocols (list, search, form, download, preview) | all | all | all | all; limited: own or assigned (d/e) | as W | `ProtocolPolicy::view`, `ownOrAssigned()` in each list |
+| Lists of other users (`who` = all / a user id, «Όλοι οι χρήστες», «Ανά χρήστη») | yes | yes | yes | no | no | `ProtocolList::canSeeOthers()`, `Navigation::lists()` (`Roles::assigns`) |
+| New protocol, copy as new (menu «Νέο») | yes | yes | yes | yes | no | `ProtocolPolicy::create`, `Navigation::for()` |
+| Save changes to a protocol | yes | yes (the edit settings do not apply) | per `allowWriterUpdateProtocol` (0 nobody, 1 own, 2 all) and `allowWriterUpdateProtocolTimeInMinutes` with its unit `allowWriterUpdateProtocolTimeUnit` (R1z); always if no subject or assigned for διεκπεραίωση (the assignment adds the outgoing fields and the done date to what they may change anyway, S07) | as As | no | `ProtocolPolicy::update` + `ProtocolAccess::for()->canSave` |
+| Assign (διεκπεραίωση / ενημέρωση), deadline | yes | yes | yes | no | no | `ProtocolPolicy::assign`, `ProtocolAccess::$canAssign` (`Roles::assigns`) |
+| Mark «Διεκπεραιώθηκε» | yes | yes | yes | if assigned (d) or creator | as W | `ProtocolPolicy::complete` + `ProtocolAccess::$doneDate` |
+| Choose number and year | if `protocolValidate` off | as A | no | no | no | `ProtocolNumbering::userMayChooseNumber()` (`Roles::managesProtocols`) |
+| Change the protocol date | as the number, or with `allowWriterChangeDate` | as A | with `allowWriterChangeDate` | as As | no | `ProtocolAccess::writerMayChangeDate()` |
+| Delete a protocol (to the trash) | yes (button and action only with the number unlocked) | as A | no | no | no | `ProtocolPolicy::delete` (`Roles::managesProtocols`), `ProtocolAccess::$canDelete`, `ProtocolForm::deleteProtocol()` |
+| Trash (`/trash`) | all; restore, empty for good | all; restore (S08), never for good | own deleted protocols, and the files they removed (see, download, restore; R4s) | as As | no | `ProtocolTrash::mayOpen()`, `visibleTo()`, `mayRestore()`, `mayPurge()`; files: `Attachments\Trash::visibleTo()`, `maySee()`, `mayRestore()`; `TrashPage` (`$seesAll`, purge: A) |
+| Inbox, register e-mail | yes if an IMAP account is set | if also in `allowedEmailUsers` (empty: everyone) | as M | as M | no | `writer` + `email` middleware, `InboxAccess::allows()`, `EmailInbox::allowed()` |
+| Print the book, Excel export | yes | yes | yes | not when limited | not when limited | `limitList` middleware, `Navigation::manage()` |
+| Print attachments | yes | yes | yes | not when limited | no | `limitList` + `writer` middleware, `PrintPage::$mayPrintAttachments` |
+| Receipt (`/receipt/{protocol}`) | yes | yes | yes | if it may view it | no | `writer` middleware + `Gate::denies('view')` |
+| Έλεγχοι πρωτοκόλλου (`/checks`) | yes | yes | yes, without *Κενά στην αρίθμηση* (S08) | yes, without *Κενά στην αρίθμηση* (A11); findings filtered when limited | no | `Checks::allowed()`, `Checks::seesGaps()` (A and M: only they can fill a gap); *Όλα* / *Δικά μου* for all (A12); see [CHECKS.md](CHECKS.md) |
+| Folders page (`/keep`) | view and change | view | view | view | view | `FolderAdmin::authorizeAdmin()` on every change |
+| Users, Settings, Backup, Εκκαθάριση, Αρχεία καταγραφής, Ιστορικό ενεργειών, Σφραγίδα αρχείων | yes | no | no | no | no | `admin:home` middleware and/or the page's `boot()` |
 
 ### How a request is guarded
 
@@ -133,6 +135,13 @@ session's row (Z17a: all rows kept forgotten sessions alive).
 
 ### The rules the code keeps (tests check them)
 
+- **S08, the fifth role (owner, 2026-12-05):** the Υπεύθυνος Πρωτοκόλλου has every protocol right of the administrator,
+  under the same switch (number, year, date and delete only with «Έλεγχοι καταχώρισης» off), and no administration
+  page; the gaps are for the administrator and this role only; the trash: sees and restores everything, never empties
+  it for good. A new role-based rule asks `Roles::writes()` / `assigns()` / `managesProtocols()`, not a list of names
+  (a list that forgot a role refused it, or let it through). The role is found by name; its migration adds it only
+  to a table that has the other roles, once; `legacy:export` writes its users as Αναθέτων and leaves the role out
+  (`ProtocolManagerRoleTest`: every rule for all five roles; `LivewireAccessTest`; `LegacyExportTest`).
 - Z17c (second security review): «Σχετικοί αριθμοί» on save write only into protocols the saver may see; the inbox
   checks access in `boot()`; the folders page (`FolderAdmin::boot()`) needs a signed-in user and shows limited users
   counts of their own protocols only (`FolderCatalog::protocolCounts($viewer)`); the Excel file's cells are text

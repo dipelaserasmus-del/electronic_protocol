@@ -19,6 +19,9 @@ use RuntimeException;
  *    putStamp is 0 (the old version stamped into the file itself; the new one keeps the files clean, R4f).
  *    A13: gapCheckMonths in whole months when the checks' period is in days or weeks, gapCheckUnit = months.
  *    R1z: allowWriterUpdateProtocolTimeInMinutes in minutes when the edit time limit is in hours or days, its unit = minutes.
+ *  - S08: the role «Υπεύθυνος Πρωτοκόλλου» is not written (the old code knows four roles: its users could not open the
+ *    form and had no home page); its users are written as Αναθέτων, the closest role the old code knows. A move
+ *    forward again adds the role back (its migration), and an administrator gives it again.
  *
  * Everything else is written as it is, also the tables only the new version uses (history, notes, folder
  * suggestions, the protocol trash): the old version does not read them, and a later move forward again
@@ -70,6 +73,10 @@ final class LegacyExporter
     /** @var array<int, true> */
     private array $protocolIds = [];
 
+    /** S08: the id of «Υπεύθυνος Πρωτοκόλλου» (null: none) and of Αναθέτων, written for its users */
+    private ?int $managerRoleId = null;
+    private ?int $assignerRoleId = null;
+
     /** @var array<string, int> what the export did besides copying (for the operator) */
     private array $notes = [];
 
@@ -88,7 +95,7 @@ final class LegacyExporter
         $zone = DB::selectOne('SELECT @@session.time_zone AS z')->z;
         $tables = [];
         $this->notes = ['protocols_assignments_text' => 0, 'invalid_dates_back' => 0, 'trash_paths' => 0,
-            'attachments_of_trashed_protocols' => 0, 'settings_back' => 0];
+            'attachments_of_trashed_protocols' => 0, 'settings_back' => 0, 'managers_as_assigners' => 0];
 
         try {
             DB::statement("SET time_zone = '+00:00'");   // timestamps as stored, like mysqldump
@@ -180,6 +187,10 @@ final class LegacyExporter
                 $this->assignments[(int) $id] = Assignments::asText($group->map(fn ($r) => ['user_id' => $r->user_id, 'type' => $r->type]));
             }
         }
+        $manager = DB::table('roles')->where('role', \App\Support\Roles::MANAGER)->value('id');
+        $assigner = DB::table('roles')->where('role', \App\Support\Roles::ASSIGNER)->value('id');
+        $this->managerRoleId = $manager === null ? null : (int) $manager;
+        $this->assignerRoleId = $assigner === null ? null : (int) $assigner;
         $this->protocolIds = array_fill_keys(DB::table('protocols')->pluck('id')->map(fn ($id) => (int) $id)->all(), true);
     }
 
@@ -293,6 +304,16 @@ final class LegacyExporter
 
         if ($table === 'configs') {
             $row['value'] = $this->legacySetting((string) $row['key'], $row['value']);
+        }
+
+        if ($this->managerRoleId !== null) {
+            if ($table === 'roles' && (int) $row['id'] === $this->managerRoleId) {
+                return null;   // S08: the old code does not know it
+            }
+            if ($table === 'users' && (int) $row['role_id'] === $this->managerRoleId) {
+                $row['role_id'] = $this->assignerRoleId;
+                $this->notes['managers_as_assigners']++;
+            }
         }
 
         return $row;

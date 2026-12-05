@@ -8,9 +8,9 @@ There are two kinds of assignment:
 - ***Διεκπεραίωση*** (handling): the colleague must deal with the document, for example write the answer.
 - ***Ενημέρωση*** (information): the colleague must only read it.
 
-## Assign a protocol (administrators and assigners)
+## Assign a protocol (administrators, protocol managers and assigners)
 
-Only administrators and assigners can assign protocols. Writers and readers see the section *Ανάθεση* in grey.
+Only administrators, protocol managers (*Υπεύθυνος Πρωτοκόλλου*) and assigners can assign protocols. Writers and readers see the section *Ανάθεση* in grey.
 
 1. Open the protocol, or a new form.
 2. Go to the section *Ανάθεση*.
@@ -51,7 +51,7 @@ In the column *Ανάθεση* of the list, each colleague is a pill:
 Under the pills, *έως …* shows the deadline. It turns blue, yellow and then red as the deadline comes closer or
 passes. A green ✔ with a date means that the protocol is done.
 
-Administrators and assigners can also see the assignments of others: *Όλοι οι χρήστες* and *Ανά χρήστη* in the
+Administrators, protocol managers and assigners can also see the assignments of others: *Όλοι οι χρήστες* and *Ανά χρήστη* in the
 *Λίστα* menu, or the user selector in the list.
 
 ## Mark a protocol as done

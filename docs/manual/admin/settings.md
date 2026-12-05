@@ -45,7 +45,7 @@ No settings: your own logo and banner. See [Logo and banner](branding.md).
 |---|---|---|
 | *Ενεργό έτος πρωτοκόλλησης* | The year of new protocols. Each new protocol takes this year and the next number of this year; a year with no protocols starts at 1. **In January, write the new year.** If you leave it empty, the year is the current year, but the numbering never starts again from 1. It is also the default year of the search and of printing. | The year of installation |
 | *Αριθμός πρωτοκόλλου για ξεκίνημα* | Two uses. 1) The number of the very first protocol, only when there is no protocol at all, of any year. 2) In the current year, numbers below it are never reported as missing (for example, when this year's numbering continues from a paper book). Empty or 0 means 1. | 0 |
-| *Έλεγχος κενών αριθμών και ασυνεχειών για το τελευταίο διάστημα* | How far back the checks look: a number and, beside it, *ημέρες*, *εβδομάδες* or *μήνες*. It is the period of the missing numbers (on the *Λίστα*, a yellow band *Κενά στην αρίθμηση* and green «ΚΕΝΟ» rows, for administrators and assigners), of the findings counted in the yellow band (*Έλεγχοι: N ευρήματα …*), and the period the page *Έλεγχοι* opens with. At most 730 days, 104 weeks or 24 months. | Empty: 6 months |
+| *Έλεγχος κενών αριθμών και ασυνεχειών για το τελευταίο διάστημα* | How far back the checks look: a number and, beside it, *ημέρες*, *εβδομάδες* or *μήνες*. It is the period of the missing numbers (on the *Λίστα*, a yellow band *Κενά στην αρίθμηση* and green «ΚΕΝΟ» rows, for administrators and protocol managers), of the findings counted in the yellow band (*Έλεγχοι: N ευρήματα …*), and the period the page *Έλεγχοι* opens with. At most 730 days, 104 weeks or 24 months. | Empty: 6 months |
 
 The last two settings are in one frame, *Αρχή αρίθμησης και κενοί αριθμοί*, because they work together: the check
 starts at the larger of the two numbers and goes up to the last number of the year.
@@ -65,7 +65,7 @@ protocol can be saved**, from the form or from the Inbox, until you correct the 
 
 | Setting | What it does | Default |
 |---|---|---|
-| *Έλεγχοι-περιορισμοί καταχώρισης* | On: every save is checked. A subject is required (a **new** protocol always needs one, even with the checks off; to reserve a number, type «ΕΛΕΥΘΕΡΟ» as the subject); the incoming and outgoing fields must be complete together; a new protocol must have the current year; administrators cannot choose the number or the year, cannot delete protocols, and change the date only with *Δικαίωμα τροποποίησης ημερομηνίας*. Off: none of these checks. An administrator can then type the number, year and date, delete a protocol, and register a missing number from the list. | On |
+| *Έλεγχοι-περιορισμοί καταχώρισης* | On: every save is checked. A subject is required (a **new** protocol always needs one, even with the checks off; to reserve a number, type «ΕΛΕΥΘΕΡΟ» as the subject); the incoming and outgoing fields must be complete together; a new protocol must have the current year; administrators and protocol managers (*Υπεύθυνος Πρωτοκόλλου*) cannot choose the number or the year, cannot delete protocols, and change the date only with *Δικαίωμα τροποποίησης ημερομηνίας*. Off: none of these checks. An administrator or a protocol manager can then type the number, year and date, delete a protocol, and register a missing number from the list: this switch gives the protocol manager these rights exactly as it gives them to you. | On |
 | *Σχετικοί αριθμοί και στα δύο πρωτόκολλα* | When a protocol is saved with a number such as `125/2026` in its *Σχετικοί αριθμοί*, protocol 125/2026 also gets this protocol's number in its own *Σχετικοί αριθμοί*. Write several numbers separated by commas. Nothing is written if the other protocol's field would pass 255 characters. | Off |
 
 **For older protocols.** While *Σχετικοί αριθμοί και στα δύο πρωτόκολλα* is saved on, the button *Εφαρμογή και στα
@@ -99,10 +99,10 @@ Under these settings, in the same section: the state, *Εκμάθηση* and *Κ
 
 | Setting | What it does | Default |
 |---|---|---|
-| *Δικαιώματα τροποποίησης πρωτοκόλλων* | Who among writers and assigners may change an existing protocol: *Κανένας* (nobody), *Μόνο όποιος το καταχώρισε* (only the protocols they registered), or *Όλοι οι Συγγραφείς και Αναθέτοντες* (all the protocols they can see). Administrators always may; readers never. | *Μόνο όποιος το καταχώρισε* |
-| *Χρονικό όριο που επιτρέπεται η τροποποίηση πρωτοκόλλου* | How long after its registration or its last change a protocol may still be changed by writers and assigners: a number and, beside it, *λεπτά*, *ώρες* or *ημέρες* (at most a year: 525600 λεπτά, 8760 ώρες or 365 ημέρες). After that, it is locked for them (not for administrators). The form shows the time left. Empty or 0: no limit. | 10 λεπτά |
-| *Δικαίωμα τροποποίησης ημερομηνίας πρωτοκόλλων* | On: writers, assigners and administrators may set the protocol date. Off: a new protocol gets today's date. A protocol registered from the Inbox always gets today's date. | Off |
-| *Περιορισμός λίστας* | On: writers and readers see only the protocols they registered or that were assigned to them, everywhere (list, search, links to files). The *Εκτύπωση* menu is hidden from them. Administrators and assigners always see everything. | Off |
+| *Δικαιώματα τροποποίησης πρωτοκόλλων* | Who among writers and assigners may change an existing protocol: *Κανένας* (nobody), *Μόνο όποιος το καταχώρισε* (only the protocols they registered), or *Όλοι οι Συγγραφείς και Αναθέτοντες* (all the protocols they can see). Administrators and protocol managers always may; readers never. | *Μόνο όποιος το καταχώρισε* |
+| *Χρονικό όριο που επιτρέπεται η τροποποίηση πρωτοκόλλου* | How long after its registration or its last change a protocol may still be changed by writers and assigners: a number and, beside it, *λεπτά*, *ώρες* or *ημέρες* (at most a year: 525600 λεπτά, 8760 ώρες or 365 ημέρες). After that, it is locked for them (not for administrators and protocol managers). The form shows the time left. Empty or 0: no limit. | 10 λεπτά |
+| *Δικαίωμα τροποποίησης ημερομηνίας πρωτοκόλλων* | On: writers, assigners, protocol managers and administrators may set the protocol date. Off: a new protocol gets today's date. A protocol registered from the Inbox always gets today's date. | Off |
+| *Περιορισμός λίστας* | On: writers and readers see only the protocols they registered or that were assigned to them, everywhere (list, search, links to files). The *Εκτύπωση* menu is hidden from them. Administrators, protocol managers and assigners always see everything. | Off |
 | *Ελεύθερη επιλογή χρόνου διατήρησης* | On: when a file is added, its retention (*Διατήρηση*) is suggested by the folder and the user may change it. Off: the field is locked and the folder's retention is always used. Files already added keep theirs. | On |
 
 Exceptions to the rights, whatever the settings: a protocol without a subject is open to every writer and assigner,
@@ -158,7 +158,7 @@ The three e-mail sections are explained, with the tasks they serve, in [Inbox an
 | Section | Setting | Default |
 |---|---|---|
 | *Λογαριασμός εισερχομένων* | *Λογαριασμός εισερχομένων*: the mail account that the Inbox reads. Empty (—): no Inbox for anyone, administrators included. | The main account that the system operator set up |
-| *Λογαριασμός εισερχομένων* | *Χρήστες με δικαίωμα καταχώρισης email*: usernames that may use the Inbox. Empty: every administrator, assigner and writer. | Empty |
+| *Λογαριασμός εισερχομένων* | *Χρήστες με δικαίωμα καταχώρισης email*: usernames that may use the Inbox. Empty: every administrator, protocol manager, assigner and writer. | Empty |
 | *Εισερχόμενα* | *Να εμφανίζονται email των τελευταίων N ημερών* | 7 |
 | *Εισερχόμενα* | *Αριθμός emails που να εμφανίζονται ανά σελίδα*: from 1 to 200. | 5 |
 | *Εισερχόμενα* | *Ταξινόμηση email στα Εισερχόμενα*: *Νεότερα πρώτα* or *Παλαιότερα πρώτα*. | *Παλαιότερα πρώτα* |

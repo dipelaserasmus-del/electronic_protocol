@@ -11,6 +11,8 @@
  *  2 	Αναθέτων
  *  3 	Συγγραφέας
  *  4 	Αναγνώστης
+ *  5 	Υπεύθυνος Πρωτοκόλλου (S08; a fresh installation. On an older one it is the next free id, usually 5 too:
+ *     a role without a line here starts at '/home/list')
  * 
  * 
  *  ΑΡΧΙΚΗ ΣΕΛΙΔΑ
@@ -36,7 +38,8 @@ return [
         1 => '/home/list',
         2 => '/home/list',
         3 => '/home/list/d',
-        4 => '/home/list/d'
+        4 => '/home/list/d',
+        5 => '/home/list',
     ]
     
 ];

@@ -82,7 +82,7 @@ class ProtocolList extends Component
 
     private function canSeeOthers(): bool
     {
-        return in_array(ProtocolPolicy::role(Auth::user()), [ProtocolPolicy::ADMIN, ProtocolPolicy::ASSIGNER], true);
+        return \App\Support\Roles::assigns(Auth::user());   // S08: and the Υπεύθυνος Πρωτοκόλλου
     }
 
     /** Anything the address or the browser sent that isn't allowed falls back to the default. */

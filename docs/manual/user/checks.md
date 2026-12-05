@@ -8,7 +8,7 @@ The checks look for what seems wrong in the protocols of a period: missing numbe
 registered twice, protocols without a file, pending protocols, and protocols without a folder. **The page changes nothing by itself.** You open
 each protocol and correct it, or leave it as it is if it is right.
 
-Administrators, assigners and writers have this page. Readers do not. If the administrator limits the list, writers
+Administrators, protocol managers, assigners and writers have this page. Readers do not. If the administrator limits the list, writers
 see only findings about the protocols they may open. A writer sees every protocol with a finding, also those the writer
 may not change: ask an administrator to correct those.
 
@@ -41,10 +41,12 @@ to open the protocol.
 ### Κενά στην αρίθμηση (missing numbers)
 
 Numbers missing between the protocols of the period, for example 87 and 89 exist but 88 does not. Each line names
-the protocols on either side, with their dates. Administrators and assigners see this check; writers do not.
+the protocols on either side, with their dates. Administrators and protocol managers (*Υπεύθυνος Πρωτοκόλλου*) see this
+check, the ones who can fill a missing number; assigners and writers do not.
 
 A missing number usually means that a protocol was deleted, or that a number was typed by hand. Ask the
-administrator if a number must be filled. Administrators who may choose the number see *Καταχώριση με το …*, which
+administrator or the protocol manager if a number must be filled. Those who may choose the number (registration
+checks off) see *Καταχώριση με το …*, which
 opens a new protocol with that number.
 
 ### Ημερομηνίες εκτός σειράς (dates out of order)
@@ -86,7 +88,7 @@ the folder. Like *Εκκρεμότητες*, this is a reminder and the yellow b
 
 ## The yellow band in the list
 
-The list of protocols shows a yellow band when there are missing numbers (administrators and assigners only), or findings in the period of the checks (it says
+The list of protocols shows a yellow band when there are missing numbers (administrators and protocol managers only), or findings in the period of the checks (it says
 which, for example *τους τελευταίους 6 μήνες*). The
 findings of *Εκκρεμότητες* and *Χωρίς φάκελο* are not counted there. See [The list of protocols](the-list.md).
 

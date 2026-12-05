@@ -36,12 +36,13 @@ class ProtocolNumbering
     }
 
     /**
-     * The number field is editable only for administrators while "Έλεγχοι καταχώρισης" (protocolValidate)
+     * The number field is editable only for administrators (S08: and the Υπεύθυνος Πρωτοκόλλου) while "Έλεγχοι καταχώρισης" (protocolValidate)
      * is OFF (see ProtocolController::index). The server applies the same rule.
      */
     public function userMayChooseNumber(\App\Models\User $user): bool
     {
-        return $user->role?->role === 'Διαχειριστής' && !Config::getConfigValueOf('protocolValidate');
+        // S08: the Υπεύθυνος Πρωτοκόλλου too, under the same switch (owner, 2026-12-05: «exactly as the admin»)
+        return \App\Support\Roles::managesProtocols($user) && !Config::getConfigValueOf('protocolValidate');
     }
 
     public function exists(int $num, int $etos): bool

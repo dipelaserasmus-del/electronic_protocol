@@ -90,6 +90,12 @@ class LegacyExportTest extends TestCase
         DB::table('configs')->updateOrInsert(['key' => 'allowWriterUpdateProtocolTimeInMinutes'], ['value' => '2']);   // R1z: 2 hours
         DB::table('configs')->updateOrInsert(['key' => 'allowWriterUpdateProtocolTimeUnit'], ['value' => 'hours']);
         DB::table('audit_log')->insert(['action' => 'p02-test', 'protocol_id' => $a]);
+        // S08: a Υπεύθυνος Πρωτοκόλλου, a role the old code does not know
+        $managerRole = (int) DB::table('roles')->where('role', 'Υπεύθυνος Πρωτοκόλλου')->value('id');
+        $assignerRole = (int) DB::table('roles')->where('role', 'Αναθέτων')->value('id');
+        $this->assertGreaterThan(0, $managerRole, 'the role is there after migrate');
+        $manager = DB::table('users')->insertGetId(['name' => 'p02-manager', 'username' => 'p02-manager', 'email' => 'p02-manager@example.test',
+            'password' => bcrypt('password'), 'role_id' => $managerRole, 'active' => 1]);
 
         $this->artisan('legacy:export', ['file' => $this->file])->assertSuccessful();
         $sql = (string) file_get_contents($this->file);
@@ -126,6 +132,9 @@ class LegacyExportTest extends TestCase
         $this->assertSame('months', DB::table('configs')->where('key', 'gapCheckUnit')->value('value'), 'review of A13: the unit goes with it');
         $this->assertSame('120', DB::table('configs')->where('key', 'allowWriterUpdateProtocolTimeInMinutes')->value('value'), 'R1z: 2 hours read as minutes by the old version');
         $this->assertSame('minutes', DB::table('configs')->where('key', 'allowWriterUpdateProtocolTimeUnit')->value('value'), 'R1z: the unit goes with it');
+        $this->assertFalse(DB::table('roles')->where('role', 'Υπεύθυνος Πρωτοκόλλου')->exists(), 'S08: the old code knows four roles');
+        $this->assertSame($assignerRole, (int) DB::table('users')->where('id', $manager)->value('role_id'), 'S08: written as Αναθέτων');
+        $this->assertSame(4, DB::table('roles')->count());
 
         // ---- the old version works: a change of assignment, a new protocol, both in its own form ----
         DB::table('protocols')->where('id', $a)->update(['diekperaiosi' => 'd'.$u1]);
@@ -149,6 +158,8 @@ class LegacyExportTest extends TestCase
         $this->assertStringStartsWith('Δεν χρησιμοποιείται πια', (string) DB::table('configs')->where('key', 'timeZone')->value('value'));
         $this->assertFalse(DB::table('configs')->where('key', 'searchField1')->exists());
         $this->assertSame([], $this->pendingMigrations(), 'the schema is the current one');
+        $this->assertSame(1, DB::table('roles')->where('role', 'Υπεύθυνος Πρωτοκόλλου')->count(), 'S08: the role is back, once');
+        $this->assertSame($assignerRole, (int) DB::table('users')->where('id', $manager)->value('role_id'), 'S08: the administrator gives it again');
     }
 
     /** @return array{int, int} */

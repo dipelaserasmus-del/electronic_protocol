@@ -27,14 +27,14 @@ final class Trash
     public const DEFAULT_DAYS = 30;
 
     /**
-     * R4s: the trashed files this user sees. Administrators all; writers and assigners only the ones they deleted
+     * R4s: the trashed files this user sees. Administrators and (S08) Υπεύθυνος Πρωτοκόλλου all; writers and assigners only the ones they deleted
      * themselves (they were told «μεταφέρθηκε στον κάδο» and must find it there); everyone else none.
      */
     public static function visibleTo(?User $user): Builder
     {
         $q = Attachment::onlyTrashed();
         $role = $user ? ProtocolPolicy::role($user) : null;
-        if ($role === ProtocolPolicy::ADMIN) {
+        if (\App\Support\Roles::managesProtocols($user)) {
             return $q;
         }
         return in_array($role, [ProtocolPolicy::WRITER, ProtocolPolicy::ASSIGNER], true)
@@ -49,7 +49,7 @@ final class Trash
     }
 
     /**
-     * R4s: may put it back. Administrators any; writers and assigners the files they deleted, while they may still
+     * R4s: may put it back. Administrators and (S08) Υπεύθυνος Πρωτοκόλλου any; writers and assigners the files they deleted, while they may still
      * edit its protocol (the same rule as deleting it, ProtocolWriter::removeAttachment()).
      */
     public static function mayRestore(?User $user, Attachment $a): bool
@@ -57,7 +57,7 @@ final class Trash
         if (! $user || ! self::maySee($user, $a)) {
             return false;
         }
-        if (ProtocolPolicy::role($user) === ProtocolPolicy::ADMIN) {
+        if (\App\Support\Roles::managesProtocols($user)) {
             return true;
         }
         $protocol = $a->protocol;

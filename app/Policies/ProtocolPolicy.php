@@ -6,17 +6,20 @@ use App\Models\Config;
 use App\Models\Protocol;
 use App\Models\User;
 use App\Support\Assignments;
+use App\Support\Roles;
 
 /**
  * S02: single source of truth for who may see / change a protocol and its attachments.
  *
- * Roles: Διαχειριστής (admin), Αναθέτων (assigner), Συγγραφέας (writer), Αναγνώστης (reader).
+ * Roles: Διαχειριστής (admin), Υπεύθυνος Πρωτοκόλλου (manager, S08), Αναθέτων (assigner), Συγγραφέας (writer),
+ * Αναγνώστης (reader). The manager has the administrator's powers over protocols (App\Support\Roles).
  * Setting "limitProtocolAccessList": writers and readers only see protocols they created or that are
  * assigned to them for διεκπεραίωση (d) or ενημέρωση (e).
  */
 class ProtocolPolicy
 {
     public const ADMIN = 'Διαχειριστής';
+    public const MANAGER = Roles::MANAGER;
     public const ASSIGNER = 'Αναθέτων';
     public const WRITER = 'Συγγραφέας';
     public const READER = 'Αναγνώστης';
@@ -75,6 +78,7 @@ class ProtocolPolicy
         if ($role === self::READER || !$this->view($user, $protocol)) {
             return false;
         }
+        // the administrator and (S08) the Υπεύθυνος Πρωτοκόλλου: every protocol, whatever the edit settings
         if (in_array($role, [self::WRITER, self::ASSIGNER], true)) {
             // same exceptions as the form (ProtocolController::index):
             // - a protocol without subject is open to everyone who can write
@@ -100,25 +104,28 @@ class ProtocolPolicy
         return self::role($user) !== self::READER;
     }
 
-    /** Deleting a whole protocol: administrators only (the form shows the button only to them). */
+    /**
+     * Deleting a whole protocol: administrators and (S08) the Υπεύθυνος Πρωτοκόλλου. The form shows the button only
+     * with the number unlocked (ProtocolAccess::$canDelete), and ProtocolWriter::delete() asks both.
+     */
     public function delete(User $user, Protocol $protocol): bool
     {
-        return self::role($user) === self::ADMIN;
+        return Roles::managesProtocols($user);
     }
 
-    /** Assign for διεκπεραίωση / ενημέρωση: administrators and assigners (as in the form). */
+    /** Assign for διεκπεραίωση / ενημέρωση: administrators, Υπεύθυνος Πρωτοκόλλου and assigners (as in the form). */
     public function assign(User $user, Protocol $protocol): bool
     {
-        return in_array(self::role($user), [self::ADMIN, self::ASSIGNER], true);
+        return Roles::assigns($user);
     }
 
-    /** Mark as διεκπεραιωμένο: administrators, assigners, the user assigned for διεκπεραίωση, or the creator. */
+    /** Mark as διεκπεραιωμένο: administrators, Υπεύθυνος Πρωτοκόλλου, assigners, the user assigned for διεκπεραίωση, or the creator. */
     public function complete(User $user, Protocol $protocol): bool
     {
         if (!$this->view($user, $protocol)) {
             return false;
         }
-        return in_array(self::role($user), [self::ADMIN, self::ASSIGNER], true)
+        return Roles::assigns($user)
             || self::isAssigned($user, $protocol, 'd')
             || (int) $protocol->user_id === (int) $user->id;
     }

@@ -100,8 +100,10 @@ class NumberGapsTest extends FeatureTestCase
         $year = now()->year;
         $this->book($year, [1, 2, 4], now()->format('md'));
 
-        $this->actingAs($this->assigner())->get('/home/list')
+        $this->actingAs($this->manager())->get('/home/list')
             ->assertOk()->assertSee('Κενά στην αρίθμηση')->assertSee("έτος $year");
+        // S08 (owner, 2026-12-05): no longer for assigners, who cannot fill them
+        $this->actingAs($this->assigner())->get('/home/list')->assertOk()->assertDontSee('Κενά στην αρίθμηση');
     }
 
     /** A11 (owner, 2026-12-03): writers cannot register a past number, so the gaps are not theirs to see */
@@ -204,10 +206,14 @@ class NumberGapsTest extends FeatureTestCase
         $this->assertStringNotContainsString('class="gap-row"', $other);
         $this->assertStringContainsString('Επιλέξτε «Όλα»', $other);
 
-        // an assigner sees the rows but can't choose the number: no button (A11: writers see no rows)
+        // S08: a Υπεύθυνος Πρωτοκόλλου with the checks on sees the rows but can't choose the number: no button
+        $this->setting('protocolValidate', 1);
+        $manager = \Livewire\Livewire::actingAs($this->manager())->test(\App\Livewire\ProtocolList::class)->html();
+        $this->assertSame(2, substr_count($manager, 'class="gap-row"'));
+        $this->assertStringNotContainsString('/home?num=', $manager);
+        // S08 (owner, 2026-12-05): assigners see no rows, as writers since A11
         $assigner = \Livewire\Livewire::actingAs($this->assigner())->test(\App\Livewire\ProtocolList::class)->html();
-        $this->assertSame(2, substr_count($assigner, 'class="gap-row"'));
-        $this->assertStringNotContainsString('/home?num=', $assigner);
+        $this->assertStringNotContainsString('class="gap-row"', $assigner);
         $writer = \Livewire\Livewire::actingAs($this->writer())->test(\App\Livewire\ProtocolList::class)->html();
         $this->assertStringNotContainsString('class="gap-row"', $writer);
     }

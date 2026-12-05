@@ -1,6 +1,6 @@
 # Conventions
 
-Last update: 2026-12-02 11:49 (Z14: update-manual, docs-audit, Task documents check; Z12: the close-task skill; K01)
+Last update: 2026-12-05 13:40 (S08: role rules through Roles::writes / assigns / managesProtocols; Z14: update-manual, docs-audit, Task documents check; Z12: the close-task skill; K01)
 
 How code and documents are written in this repository, and why. The working rules (branches, PRs, evidence, the
 hard rules on real data) are in [`CLAUDE.md`](../../CLAUDE.md) and are not repeated here.
@@ -13,6 +13,10 @@ hard rules on real data) are in [`CLAUDE.md`](../../CLAUDE.md) and are not repea
 - **Check permissions on the server, every time.** Hiding a button is not a check. Livewire: `boot()` (or the
   action itself) re-checks the role; ids and flags the browser must not change are `#[Locked]`. Every list, export,
   printout, suggestion or count of protocols respects `ProtocolPolicy::isLimited()` (`scopeOwnOrAssigned`).
+- **Roles by what they may do, not by name** (S08, five roles): a rule about protocols asks `Roles::writes()` (all but
+  the reader), `Roles::assigns()` (Διαχειριστής, Υπεύθυνος Πρωτοκόλλου, Αναθέτων) or `Roles::managesProtocols()`
+  (Διαχειριστής, Υπεύθυνος Πρωτοκόλλου); an administration page asks for `Roles::ADMIN` alone. A list of names
+  forgets a role. A role row is found by its name, never by its id.
 - **Escape first, then mark.** Users' text is escaped before any highlighting or formatting (`Highlight::html`,
   notifications that turn back only bare tags, the notepad). Blade `{!! !!}` only on such prepared HTML.
 - **Dates**: work with `CarbonImmutable` (`DateOnly` cast, `Protocol::dateOf()`); typed dates go through

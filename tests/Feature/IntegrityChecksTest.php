@@ -167,7 +167,8 @@ class IntegrityChecksTest extends FeatureTestCase
 
         $this->assertSame([], array_column(Checks::byProtocol(app(Checks::class)->run($writer, $from, $to)), 'ref'), 'A11: no gaps for writers');
         $this->assertArrayNotHasKey('gaps', app(Checks::class)->run($writer, $from, $to));
-        $this->assertSame(['2/2026', '4/2026'], array_column(Checks::byProtocol(app(Checks::class)->run($this->assigner(), $from, $to)), 'ref'), 'assigners: the gap and others\' protocols');
+        $this->assertSame(['2/2026'], array_column(Checks::byProtocol(app(Checks::class)->run($this->assigner(), $from, $to)), 'ref'), 'S08: assigners others\' protocols, no gap');
+        $this->assertSame(['2/2026', '4/2026'], array_column(Checks::byProtocol(app(Checks::class)->run($this->manager(), $from, $to)), 'ref'), 'S08: the manager the gap too');
         $this->assertSame(['2/2026', '4/2026'], array_column(Checks::byProtocol(app(Checks::class)->run($this->admin(), $from, $to)), 'ref'));
     }
 
@@ -617,7 +618,7 @@ class IntegrityChecksTest extends FeatureTestCase
 
     public function test_who_may_open_the_checks(): void
     {
-        foreach ([$this->admin(), $this->assigner(), $this->writer()] as $user) {
+        foreach ([$this->admin(), $this->manager(), $this->assigner(), $this->writer()] as $user) {
             $this->actingAs($user)->get('/checks')->assertOk();
             $labels = array_column(array_merge(...array_values(Navigation::manage($user))), 'label');
             $this->assertContains('Έλεγχοι πρωτοκόλλου', $labels);
@@ -662,7 +663,7 @@ class IntegrityChecksTest extends FeatureTestCase
         $this->assertSame(2, $checks->listCount($writer));
     }
 
-    /** A11: the writer's page has no «Κενά στην αρίθμηση» box nor column, the assigner's has */
+    /** A11: the writer's page has no «Κενά στην αρίθμηση» box nor column; S08: nor the assigner's; the manager's has */
     public function test_the_writer_s_page_has_no_missing_numbers(): void
     {
         $this->travelTo(Carbon::parse('2026-11-28 10:00'));
@@ -676,7 +677,8 @@ class IntegrityChecksTest extends FeatureTestCase
         $this->assertStringNotContainsString('Κενά στην αρίθμηση', $html);
         $this->assertStringNotContainsString('data-gap=', $html);
         $this->assertStringContainsString('2/2026', $html, 'the writer\'s own date out of order is still there');
-        $this->assertStringContainsString('Κενά στην αρίθμηση', Livewire::actingAs($this->assigner())->test(IntegrityChecks::class)->html());
+        $this->assertStringNotContainsString('Κενά στην αρίθμηση', Livewire::actingAs($this->assigner())->test(IntegrityChecks::class)->html());
+        $this->assertStringContainsString('Κενά στην αρίθμηση', Livewire::actingAs($this->manager())->test(IntegrityChecks::class)->html());
     }
 
     public function test_the_list_shows_a_line_when_checks_find_something(): void

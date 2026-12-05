@@ -158,12 +158,14 @@ class TrashPage extends Component
                 'protocolTrash' => $protocols,
                 'names' => User::pluck('name', 'id'),
                 'isAdmin' => $this->admin(),
+                'seesAll' => \App\Support\Roles::managesProtocols($user),   // S08
             ]);
         }
         return view('livewire.trash-page', [
             'protocolTotal' => ProtocolTrash::visibleTo($user)->count(),
             'fileTotal' => $files()->count(),
             'isAdmin' => $this->admin(),
+            'seesAll' => \App\Support\Roles::managesProtocols($user),   // S08
             'items' => $this->pageOf($files()->with('protocol')->orderByDesc('deleted_at')->orderByDesc('id'), 50),
             'total' => $files()->count(),
             'totalSize' => (int) $files()->sum('size'),

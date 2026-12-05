@@ -47,13 +47,17 @@ final class Checks
 
     public static function allowed(?User $user): bool
     {
-        return $user !== null && in_array(ProtocolPolicy::role($user), [ProtocolPolicy::ADMIN, ProtocolPolicy::ASSIGNER, ProtocolPolicy::WRITER], true);
+        return \App\Support\Roles::writes($user);
     }
 
-    /** A11: missing numbers (the gaps rule here, the list's gaps notice and «ΚΕΝΟ» rows): administrators and assigners */
+    /**
+     * A11: missing numbers (the gaps rule here, the list's gaps notice and «ΚΕΝΟ» rows). S08 (owner, 2026-12-05): only
+     * those who can fill them, the administrator and the Υπεύθυνος Πρωτοκόλλου (with «Έλεγχοι καταχώρισης» off); no
+     * longer the assigners, who cannot.
+     */
     public static function seesGaps(?User $user): bool
     {
-        return $user !== null && in_array(ProtocolPolicy::role($user), [ProtocolPolicy::ADMIN, ProtocolPolicy::ASSIGNER], true);
+        return \App\Support\Roles::managesProtocols($user);
     }
 
     /** A11: the rules $user is shown: without the gaps rule for those who do not see gaps */

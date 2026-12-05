@@ -33,6 +33,7 @@ class UserFactory extends Factory
     }
 
     public function admin(): static { return $this->role('Διαχειριστής'); }
+    public function manager(): static { return $this->role('Υπεύθυνος Πρωτοκόλλου'); }   // S08
     public function assigner(): static { return $this->role('Αναθέτων'); }
     public function writer(): static { return $this->role('Συγγραφέας'); }
     public function reader(): static { return $this->role('Αναγνώστης'); }

@@ -41,7 +41,7 @@ Under the title there is a row of buttons. Hold the mouse over a button to see w
 | *προς Ενημέρωση* | Protocols assigned for information. |
 | *Διεκπεραιώθηκε* | Protocols assigned for handling that are done. |
 
-**Administrators and assigners** also have a user selector next to the buttons. Choose *Όλοι οι χρήστες*, *Εγώ*, or
+**Administrators, protocol managers and assigners** also have a user selector next to the buttons. Choose *Όλοι οι χρήστες*, *Εγώ*, or
 one colleague. The users with open assignments come first (*Με εκκρεμείς αναθέσεις*), with the number of their open
 assignments in brackets.
 
@@ -66,7 +66,8 @@ assigned to them.
 A yellow band may appear above the filters:
 
 - *Κενά στην αρίθμηση*: protocol numbers are missing (for example 87 and 89 exist, 88 does not). The band lists them.
-  Administrators and assigners see it; writers do not (they see only *Έλεγχοι: N ευρήματα*).
+  Administrators and protocol managers (*Υπεύθυνος Πρωτοκόλλου*) see it, the ones who can fill a missing number; assigners and
+  writers do not (they see only *Έλεγχοι: N ευρήματα*).
 - At its right, in small type, how many findings the protocol checks have in their period (for example *τους
   τελευταίους 6 μήνες*), and the link
   *Έλεγχοι*. Without missing numbers, the band reads *Έλεγχοι: N ευρήματα* with the link *Προβολή*.
@@ -76,7 +77,8 @@ See [Protocol checks](checks.md).
 ## «ΚΕΝΟ» rows
 
 With *Όλα* and sorting by number, each missing number appears as a green row in its place: *88/2026 ΚΕΝΟ*, or
-*ΚΕΝΑ* for a run of numbers (administrators and assigners). Administrators who may choose the number see the button
+*ΚΕΝΑ* for a run of numbers (administrators and protocol managers). Those who may choose the number (registration
+checks off) see the button
 *Καταχώριση με αριθμό …* in it.
 
 ## Warnings ⚠
