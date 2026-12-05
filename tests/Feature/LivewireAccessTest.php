@@ -14,16 +14,16 @@ use Livewire\Livewire as LivewireTest;
  */
 class LivewireAccessTest extends FeatureTestCase
 {
-    /** component => the roles refused, as the page's route or the component's rule says */
+    /** component => the roles refused, as the page's route or the component's rule says (S08: 'manager' Υπεύθυνος Πρωτοκόλλου) */
     private const REFUSED = [
-        Livewire\ArchivePage::class => ['assigner', 'writer', 'reader'],
-        Livewire\AuditHistory::class => ['assigner', 'writer', 'reader'],
-        Livewire\BackupPage::class => ['assigner', 'writer', 'reader'],
-        Livewire\LogViewer::class => ['assigner', 'writer', 'reader'],
-        Livewire\FolderSuggestions::class => ['assigner', 'writer', 'reader'],   // FS02
-        Livewire\BrandingPage::class => ['assigner', 'writer', 'reader'],   // W03
-        Livewire\SettingsPage::class => ['assigner', 'writer', 'reader'],
-        Livewire\UserAdmin::class => ['assigner', 'writer', 'reader'],
+        Livewire\ArchivePage::class => ['manager', 'assigner', 'writer', 'reader'],
+        Livewire\AuditHistory::class => ['manager', 'assigner', 'writer', 'reader'],
+        Livewire\BackupPage::class => ['manager', 'assigner', 'writer', 'reader'],
+        Livewire\LogViewer::class => ['manager', 'assigner', 'writer', 'reader'],
+        Livewire\FolderSuggestions::class => ['manager', 'assigner', 'writer', 'reader'],   // FS02
+        Livewire\BrandingPage::class => ['manager', 'assigner', 'writer', 'reader'],   // W03
+        Livewire\SettingsPage::class => ['manager', 'assigner', 'writer', 'reader'],
+        Livewire\UserAdmin::class => ['manager', 'assigner', 'writer', 'reader'],
         Livewire\IntegrityChecks::class => ['reader'],
         Livewire\TrashPage::class => ['reader'],
         Livewire\EmailInbox::class => ['reader'],
@@ -45,6 +45,7 @@ class LivewireAccessTest extends FeatureTestCase
             LivewireTest::actingAs($this->$role())->test(Livewire\PrintPage::class)->assertForbidden();
         }
         LivewireTest::actingAs($this->assigner())->test(Livewire\PrintPage::class)->assertOk();
+        LivewireTest::actingAs($this->manager())->test(Livewire\PrintPage::class)->assertOk();   // S08: never limited
         LivewireTest::actingAs($this->admin())->test(Livewire\PrintPage::class)->assertOk();
     }
 

@@ -27,7 +27,7 @@
         <x-notice type="info" id="trash-protocols-info">
             Τα διαγραμμένα πρωτόκολλα, με τα συνημμένα τους. Ο αριθμός τους είναι πάλι ελεύθερος· με την <em>Επαναφορά</em>
             το πρωτόκολλο παίρνει πίσω τον αριθμό του αν δεν έχει δοθεί, αλλιώς νέο αριθμό (και σημείωση στις Παρατηρήσεις).
-            @unless ($isAdmin) Εμφανίζονται μόνο όσα καταχωρίσατε εσείς. @endunless
+            @unless ($seesAll) Εμφανίζονται μόνο όσα καταχωρίσατε εσείς. @endunless
             @if ($days > 0) Μένουν {{ $days }} ημέρες και μετά διαγράφονται οριστικά. @endif
         </x-notice>
         <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
@@ -90,9 +90,10 @@
         @endif
         @if ($isAdmin)
             Η διάρκεια αλλάζει στις <a href="{{ url('/settings') }}">Ρυθμίσεις</a>.
-        @else
-            Εμφανίζονται μόνο όσα διαγράψατε εσείς.
         @endif
+        @unless ($seesAll)
+            Εμφανίζονται μόνο όσα διαγράψατε εσείς.
+        @endunless
     </x-notice>
 
     {{-- R2g: the pager above the list too --}}

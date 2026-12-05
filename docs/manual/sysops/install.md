@@ -111,7 +111,8 @@ docker compose ps
 docker compose exec app php artisan migrate --force --seed
 ```
 
-This creates all the tables, the four roles (*Διαχειριστής*, *Αναθέτων*, *Συγγραφέας*, *Αναγνώστης*) and the
+This creates all the tables, the five roles (*Διαχειριστής*, *Υπεύθυνος Πρωτοκόλλου*, *Αναθέτων*, *Συγγραφέας*,
+*Αναγνώστης*) and the
 default settings. It does not create any user.
 
 ## 6. The first administrator

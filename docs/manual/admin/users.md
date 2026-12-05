@@ -5,7 +5,7 @@ their access.
 
 Open it from the user menu: *Διαχείριση* → *Χρήστες*.
 
-![The page Χρήστες, with the list of users and the four roles](../img/admin-users.png)
+![The page Χρήστες, with the list of users and the five roles](../img/admin-users.png)
 
 ## What you see
 
@@ -22,13 +22,19 @@ Open it from the user menu: *Διαχείριση* → *Χρήστες*.
 
 | Role | What the user can do |
 |---|---|
-| *Διαχειριστής* | Everything that the *Αναθέτων* does, and also the administration pages: *Χρήστες*, *Φάκελοι*, *Ρυθμίσεις*, *Αντίγραφα ασφαλείας*, *Εκκαθάριση*, *Κάδος* and the others. With the setting *Έλεγχοι-περιορισμοί καταχώρισης* off, the administrator also chooses the number and the date of a protocol and deletes protocols. |
+| *Διαχειριστής* | Everything that the *Υπεύθυνος Πρωτοκόλλου* does, and also the administration pages: *Χρήστες*, *Φάκελοι*, *Ρυθμίσεις*, *Αντίγραφα ασφαλείας*, *Εκκαθάριση*, *Ιστορικό ενεργειών* and the others, and deletes files and protocols from the *Κάδος* for good. |
+| *Υπεύθυνος Πρωτοκόλλου* | Everything that the *Αναθέτων* does, and also handles protocols as the administrator does: changes every field of every protocol, with no time limit, whatever the *Δικαιώματα* settings say; sees the missing numbers (*Κενά στην αρίθμηση*); sees and restores everything in the *Κάδος*. With the setting *Έλεγχοι-περιορισμοί καταχώρισης* off, also chooses the number and the date of a protocol (for example to fill a missing number) and deletes protocols, exactly as the administrator. Has no administration pages. |
 | *Αναθέτων* | Everything that the *Συγγραφέας* does, and also assigns protocols for Διεκπεραίωση or Ενημέρωση and sees the lists of all users. |
 | *Συγγραφέας* | Registers protocols and e-mails. Corrects protocols as the settings allow. With *Περιορισμός λίστας* on, sees only the protocols that this user registered or that were assigned to this user. |
 | *Αναγνώστης* | Sees protocols (with *Περιορισμός λίστας* on, only those assigned to this user) and marks «Διεκπεραιώθηκε» on the protocols assigned to this user. Cannot register protocols. |
 
 What a *Συγγραφέας* or an *Αναθέτων* may change in an existing protocol depends on the *Δικαιώματα* section of the
-settings. See [Settings](settings.md).
+settings. See [Settings](settings.md). Those settings do not apply to the *Υπεύθυνος Πρωτοκόλλου* and the
+*Διαχειριστής*.
+
+**Give the role *Υπεύθυνος Πρωτοκόλλου* to few people.** It can fill missing numbers after the fact and delete
+protocols, the most sensitive actions on the protocol book (each one is recorded in *Ιστορικό ενεργειών*). If
+two-step sign-in is on, tick *Απαιτείται* for these users (see below).
 
 ## Add a user
 

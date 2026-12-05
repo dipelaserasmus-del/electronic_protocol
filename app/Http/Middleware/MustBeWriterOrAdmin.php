@@ -17,8 +17,8 @@ class MustBeWriterOrAdmin
     {
         $user = $request->user();
 
-        if ( in_array ( $user->role->role, ['Διαχειριστής', 'Αναθέτων', 'Συγγραφέας'])){
-        return $next($request);
+        if (\App\Support\Roles::writes($user)) {   // S08: every role but the reader, the Υπεύθυνος Πρωτοκόλλου too
+            return $next($request);
         }
         return redirect($url);
     }

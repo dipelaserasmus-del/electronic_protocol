@@ -100,7 +100,7 @@ final class Navigation
         // protocol, the others only their own: ProtocolTrash::visibleTo)
         $files = 'Φάκελοι και αρχεία';
         $groups[$files] = [['label' => 'Φάκελοι και διατήρηση', 'icon' => 'folder2', 'url' => url('/keep')]];
-        if (\App\Services\Integrity\Checks::allowed($user)) {   // A01: administrators, assigners, writers
+        if (\App\Services\Integrity\Checks::allowed($user)) {   // A01: every role but the reader
             $groups[$files][] = ['label' => 'Έλεγχοι πρωτοκόλλου', 'icon' => 'clipboard-check', 'url' => url('/checks')];
         }
         if ($role === self::ADMIN) {
@@ -128,7 +128,7 @@ final class Navigation
             ['label' => 'προς Ενημέρωση', 'icon' => 'eye', 'url' => url('/home/list/e')],
             ['label' => 'Διεκπεραιώθηκε', 'icon' => 'check2-circle', 'url' => url('/home/list/f')],
         ];
-        if (! in_array($role, [self::ADMIN, self::ASSIGNER], true)) {
+        if (! Roles::assigns($user)) {   // S08: and the Υπεύθυνος Πρωτοκόλλου
             return $lists;
         }
 

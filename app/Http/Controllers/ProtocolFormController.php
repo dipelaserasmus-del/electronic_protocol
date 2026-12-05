@@ -39,8 +39,9 @@ class ProtocolFormController extends Controller
             $protocol = Protocol::where('etos', (int) $year)->where('protocolnum', (int) $num)->first();
         }
         if ($protocol === null || Auth::user()->cannot('view', $protocol)) {
-            // R4h: administrators are told when it is in the trash (others get the same page whatever the reason)
-            $trashed = $protocol === null && Auth::user()->role?->role === 'Διαχειριστής' && preg_match('/^\d{1,9}$/', $num) && preg_match('/^\d{4}$/', $year)
+            // R4h: administrators (S08: and the Υπεύθυνος Πρωτοκόλλου, who sees the whole trash) are told when it is in the
+            // trash (others get the same page whatever the reason)
+            $trashed = $protocol === null && \App\Support\Roles::managesProtocols(Auth::user()) && preg_match('/^\d{1,9}$/', $num) && preg_match('/^\d{4}$/', $year)
                 ? \App\Models\TrashedProtocol::where('etos', (int) $year)->where('protocolnum', (int) $num)->latest('deleted_at')->first() : null;
             return response()->view('protocols.missing', ['num' => $num, 'year' => $year, 'trashed' => $trashed], 404);
         }

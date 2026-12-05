@@ -10,6 +10,7 @@ use App\Models\Protocol;
 use App\Models\TrashedProtocol;
 use App\Models\User;
 use App\Policies\ProtocolPolicy;
+use App\Support\Roles;
 use App\Services\Attachments\Trash;
 use App\Services\ProtocolNumbering;
 use Carbon\Carbon;
@@ -22,7 +23,7 @@ use Illuminate\Support\Facades\DB;
  *
  * - trash():   a snapshot (row, assignments, the attachments trashed with it) in trashed_protocols; the protocols row
  *              goes, so its number is free again; its attachments go to the attachments' trash (R4b) with it.
- * - restore(): administrators any protocol; Συγγραφέας and Αναθέτων only those they registered; Αναγνώστης none.
+ * - restore(): administrators and (S08) Υπεύθυνος Πρωτοκόλλου any protocol; Συγγραφέας and Αναθέτων only those they registered; Αναγνώστης none.
  *              It gets its own id back, and its original number if that number / year is still free, otherwise a
  *              new number (the year in use, taken under the numbering lock as on save; date = today). Its assignments
  *              and attachments come back; Παρατηρήσεις say where it came from.
@@ -37,7 +38,7 @@ final class ProtocolTrash
     public static function mayRestore(User $user, TrashedProtocol $t): bool
     {
         $role = ProtocolPolicy::role($user);
-        return $role === ProtocolPolicy::ADMIN
+        return Roles::managesProtocols($user)   // S08: the Υπεύθυνος Πρωτοκόλλου restores anything, as the administrator
             || (in_array($role, [ProtocolPolicy::WRITER, ProtocolPolicy::ASSIGNER], true) && $t->user_id !== null && $t->user_id === (int) $user->id);
     }
 
@@ -49,14 +50,14 @@ final class ProtocolTrash
     /** May open the trash at all (its protocols tab) */
     public static function mayOpen(User $user): bool
     {
-        return in_array(ProtocolPolicy::role($user), [ProtocolPolicy::ADMIN, ProtocolPolicy::WRITER, ProtocolPolicy::ASSIGNER], true);
+        return Roles::writes($user);
     }
 
-    /** The trashed protocols this user sees: administrators all, others only those they may restore */
+    /** The trashed protocols this user sees: administrators and Υπεύθυνος Πρωτοκόλλου all, others only those they may restore */
     public static function visibleTo(User $user): Builder
     {
         $q = TrashedProtocol::query();
-        if (ProtocolPolicy::role($user) !== ProtocolPolicy::ADMIN) {
+        if (! Roles::managesProtocols($user)) {
             self::mayOpen($user) ? $q->where('user_id', $user->id) : $q->whereRaw('1 = 0');
         }
         return $q;

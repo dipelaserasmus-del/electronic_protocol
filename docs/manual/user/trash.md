@@ -6,7 +6,7 @@ This page explains where a deleted protocol or file goes, who can bring it back,
 
 ## What goes to the trash
 
-- **A deleted protocol.** Only an administrator can delete a protocol. It goes to the trash with all its files and
+- **A deleted protocol.** Only an administrator or a *Υπεύθυνος Πρωτοκόλλου* can delete a protocol. It goes to the trash with all its files and
   assignments. Its number becomes free again.
 - **A removed file.** When you remove a file from a protocol (the red ✕ in *Συνημμένα*), it goes to the trash. See
   [Attachments](attachments.md).
@@ -20,7 +20,8 @@ have removed files.
 
 - Writers and assigners see, in the tab *Πρωτόκολλα*, only the deleted protocols that **they** registered, and in the
   tab *Συνημμένα* only the files that **they** removed. A blue note there says so: *Εμφανίζονται μόνο όσα διαγράψατε εσείς.*
-- Administrators see all of them.
+- Administrators and protocol managers (*Υπεύθυνος Πρωτοκόλλου*) see all of them, and can restore any of them. Only an
+  administrator deletes for good.
 - Readers do not have the trash.
 
 The blue note at the top says how many days the protocols stay, for example *Μένουν 30 ημέρες και μετά διαγράφονται

@@ -54,6 +54,7 @@ abstract class FeatureTestCase extends TestCase
     }
 
     protected function admin(): User { return User::factory()->admin()->create(); }
+    protected function manager(): User { return User::factory()->manager()->create(); }   // S08 Υπεύθυνος Πρωτοκόλλου
     protected function assigner(): User { return User::factory()->assigner()->create(); }
     protected function writer(): User { return User::factory()->writer()->create(); }
     protected function reader(): User { return User::factory()->reader()->create(); }

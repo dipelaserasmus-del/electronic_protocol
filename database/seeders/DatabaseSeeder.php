@@ -40,6 +40,16 @@ class DatabaseSeeder extends Seeder
             'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
         ]);
 
+        // S08: the fifth role, id 5 on a fresh installation (an older one gets it from its migration, which skips an
+        // empty table so the four above keep ids 1–4)
+        if (! DB::table('roles')->where('role', 'Υπεύθυνος Πρωτοκόλλου')->exists()) {
+            DB::table('roles')->insert([
+                'role' => 'Υπεύθυνος Πρωτοκόλλου',
+                'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
+                'updated_at' => Carbon::now()->format('Y-m-d H:i:s'),
+            ]);
+        }
+
         $this->setting([
             'key' => 'showRowsInPage',
             'value' => 25,

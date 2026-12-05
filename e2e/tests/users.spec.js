@@ -7,7 +7,7 @@ test('add, deactivate and refused delete on the users page (R6a)', async ({ page
   const username = `r6a${Date.now()}`;
   await login(page, 'admin');
   await page.goto('/users');
-  await expect(page.locator('#roles .card')).toHaveCount(4);
+  await expect(page.locator('#roles .card')).toHaveCount(5);   // S08: the fifth role, Υπεύθυνος Πρωτοκόλλου
 
   await page.locator('#user-new').click();
   await page.locator('#f-name').fill('Δοκιμαστική Χρήστρια R6a');

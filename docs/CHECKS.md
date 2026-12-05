@@ -1,6 +1,6 @@
 # Έλεγχοι πρωτοκόλλου (integrity checks)
 
-Last update: 2026-12-03 14:42 (A13: the period of the checks is the setting of the missing numbers, in days, weeks or months (was 30 days); A12: «Όλα» / «Δικά μου» on the page; A11: no missing numbers for writers, who still see every protocol they may open; Z17c: a run of more than 10,000 missing numbers is a typo, not listed; A10: Εκκρεμότητες only by the word in the subject; A09: «Χωρίς φάκελο», a column for every check, boxes that open and close, 10 ημέρες, a spinner; A08: a missing number is a row of the table, columns tinted, rows striped; A07: the table per protocol; R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
+Last update: 2026-12-05 13:13 (S08: the missing numbers for administrators and the Υπεύθυνος Πρωτοκόλλου only, no longer assigners; A13: the period of the checks is the setting of the missing numbers, in days, weeks or months (was 30 days); A12: «Όλα» / «Δικά μου» on the page; A11: no missing numbers for writers, who still see every protocol they may open; Z17c: a run of more than 10,000 missing numbers is a typo, not listed; A10: Εκκρεμότητες only by the word in the subject; A09: «Χωρίς φάκελο», a column for every check, boxes that open and close, 10 ημέρες, a spinner; A08: a missing number is a row of the table, columns tinted, rows striped; A07: the table per protocol; R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
 
 **Έλεγχοι πρωτοκόλλου** (user menu → *Έλεγχοι πρωτοκόλλου*, address `/checks`) shows what looks wrong in the protocol
 book for a range of protocol dates, by default the **checks' period** (A13: the setting *Έλεγχος κενών αριθμών και
@@ -13,11 +13,12 @@ finding links to its protocol, where it is corrected, or left as it is if it is 
 
 ## For users
 
-**Who:** administrators, assigners (Αναθέτων) and writers (Συγγραφέας): the users who register protocols. Readers do not
+**Who:** administrators, the Υπεύθυνος Πρωτοκόλλου (S08), assigners (Αναθέτων) and writers (Συγγραφέας): the users who
+register protocols. Readers do not
 have it. With *Περιορισμός λίστας* on, a writer sees only findings about protocols they may open (their own and those
 assigned to them); a writer also sees protocols they may not change, and asks an administrator (owner, 2026-12-03).
-No missing numbers for writers (A11, owner 2026-12-03): only an administrator can register a past number.
-Administrators and assigners see every finding.
+Missing numbers only for those who can register a past number: administrators and the Υπεύθυνος Πρωτοκόλλου (A11 for
+writers, owner 2026-12-03; S08 for assigners, owner 2026-12-05). They and the assigners see every other finding.
 
 **The range:** *Ημ/νία από* / *Ημ/νία έως* (typed like every date: `9`, `9/4`, `09/04/2026`), *Έλεγχος* runs it.
 *10 ημέρες*, the checks' period (e.g. *6 μήνες*, A13) and *Φέτος* set the range and run the checks in one click (no *Έλεγχος* needed); a
@@ -99,8 +100,8 @@ looks at the range you choose.
   `range()` list every number before it and the list failed for everybody), in `find()` and `between()`
   (`AccessAndLimitsTest::test_a_huge_number_is_refused_and_gaps_ignore_runs_that_are_typos`).
 - Rules only read. A finding never changes data; correcting is done in the protocol form.
-- `Checks::allowed()`: administrators, assigners, writers; the page's `mount()` and `render()` refuse others (403).
-- A11: `Checks::seesGaps()` (administrators, assigners) decides whether the gaps rule runs at all (`rulesFor()`: the
+- `Checks::allowed()` (`Roles::writes()`): every role but the reader; the page's `mount()` and `render()` refuse others (403).
+- A11 / S08: `Checks::seesGaps()` (`Roles::managesProtocols()`: administrators, Υπεύθυνος Πρωτοκόλλου) decides whether the gaps rule runs at all (`rulesFor()`: the
   page has no gaps box nor column for others, the list no gaps band nor «ΚΕΝΟ» rows). A finding with a `protocolId` is
   shown only if `Gate::allows('view', $protocol)` when the list is limited (`ProtocolPolicy::isLimited`), not by the
   right to change it (owner, 2026-12-03: writers ask an administrator). The view's table takes only the `TABLE` keys

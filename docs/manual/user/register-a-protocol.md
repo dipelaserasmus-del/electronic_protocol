@@ -21,8 +21,8 @@ At the top of the form there are *Έτος*, *Αριθμός πρωτοκόλλ�
   saves first, you get the next free number. You cannot choose it.
 - **The date is today's date.** It says *Η σημερινή, όπως ορίζουν οι ρυθμίσεις.* The administrator can allow writers
   and assigners to change the date (for example for a document received yesterday).
-- Only an administrator, and only when the administrator has turned off the registration checks, can type the number
-  and the year.
+- Only an administrator or a *Υπεύθυνος Πρωτοκόλλου*, and only when the administrator has turned off the registration
+  checks, can type the number and the year (for example to fill a missing number).
 
 If you change the date and it does not fit the order of the numbers, a warning ⚠ appears under it. You can still
 save. See [Protocol checks](checks.md).
@@ -72,7 +72,7 @@ records the date also without one; the list then shows the protocol with ⚠ unt
 
 **Συνημμένα**: the files. See [Attachments](attachments.md).
 
-**Ανάθεση**: for administrators and assigners. See [Assignments](assignments.md).
+**Ανάθεση**: for administrators, protocol managers and assigners. See [Assignments](assignments.md).
 
 **Απόδειξη παραλαβής**: in *Αποστολή απόδειξης στο email*, type an e-mail address. When you save, a receipt is sent
 there. See [Printing](printing.md).

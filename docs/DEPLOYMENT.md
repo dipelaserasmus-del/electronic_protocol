@@ -1,6 +1,6 @@
 # Moving to the new version (XAMPP → Docker on the same Windows 11 PC)
 
-Last update: 2026-12-05 12:43 (Z20: §8 the scheduled full backups, the monthly test (`./ops.sh restore-test`), optional encryption (`./ops.sh backup-key`); R6q: the first full backup after the move, made by the scheduler; the database-only copies gone; R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
+Last update: 2026-12-05 13:40 (S08: give the role Υπεύθυνος Πρωτοκόλλου after the move, fill a gap on the rehearsal; Z20: §8 the scheduled full backups, the monthly test (`./ops.sh restore-test`), optional encryption (`./ops.sh backup-key`); R6q: the first full backup after the move, made by the scheduler; the database-only copies gone; R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
 
 The step-by-step move of the production server from the old version (XAMPP: Apache, PHP 8.1, MariaDB 10.4) to the
 new one (Docker Desktop: nginx, PHP 8.5, MySQL 8.4), on the **same Windows 11 PC**. Every step has been rehearsed by
@@ -165,7 +165,9 @@ stops at the first step that fails). The steps by hand follow; the system operat
 In the browser, at `APP_URL`, as an administrator:
 
 1. ***Διαχείριση → Χρήστες***: no administrator you do not know; everyone who works with the protocol is *Ενεργός*
-   (inactive users cannot sign in, R6a).
+   (inactive users cannot sign in, R6a). Give the role ***Υπεύθυνος Πρωτοκόλλου*** (S08) to the few users who handle
+   protocols as you do (the old version had no such role: nobody has it yet); with two-step sign-in on, tick
+   *Απαιτείται* for them.
 2. ***Λίστα***: the newest protocols, their dates and attachments (open two or three with 👁).
 3. ***Ρυθμίσεις***:
    - *Αρίθμηση και έλεγχοι → Αριθμός πρωτοκόλλου για ξεκίνημα*: the first number to check for missing numbers (R2c);
@@ -179,6 +181,9 @@ In the browser, at `APP_URL`, as an administrator:
    order, possible duplicates, protocols without attachment, pending), to look at in the coming days.
 6. A test protocol: register one, attach a PDF, look at it with the stamp, then delete it (*Διαγραφή*: it goes to the
    trash). Its number stays free for the next one.
+7. On the rehearsal (port 8090), as a ***Υπεύθυνος Πρωτοκόλλου*** (S08): with *Έλεγχοι-περιορισμοί καταχώρισης* off,
+   fill one missing number from the green «ΚΕΝΟ» row of the *Λίστα*, then delete that test protocol and restore it from
+   the *Κάδος*; turn the checks on again.
 
 ## 7. The switch: old off, new on port 80
 

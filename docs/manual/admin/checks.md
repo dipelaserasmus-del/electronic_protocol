@@ -10,12 +10,14 @@ Open it from the user menu: *Φάκελοι και αρχεία* → *Έλεγχ
 
 ## Who sees the checks
 
-- Administrators, assigners (*Αναθέτων*) and writers (*Συγγραφέας*) have this page. Readers do not.
+- Administrators, protocol managers (*Υπεύθυνος Πρωτοκόλλου*), assigners (*Αναθέτων*) and writers (*Συγγραφέας*) have this page.
+  Readers do not.
 - A writer sees the findings about every protocol the writer may open, also those the writer may not change: the
   writer asks an administrator to correct them. With the setting *Περιορισμός λίστας* on, only the writer's own
   protocols and those assigned to the writer.
-- A writer does not see missing numbers (here nor in the list): only an administrator can register a past number.
-- Administrators and assigners see every finding.
+- Only administrators and protocol managers see missing numbers (here and in the list): only they can register a past
+  number. Assigners and writers do not see them.
+- Administrators, protocol managers and assigners see every other finding.
 - Everyone can narrow the page with *Δικά μου* (under the dates): only the protocols they registered or that are
   assigned to them, as in the list; *Όλα* shows everything again.
 
@@ -94,11 +96,11 @@ Missing numbers also appear in the list as green «ΚΕΝΟ» rows, when the lis
 
 ## Register a missing number
 
-Sometimes a number is missing because a document was never registered. As an administrator you can register it with
-that number.
+Sometimes a number is missing because a document was never registered. An administrator or a *Υπεύθυνος Πρωτοκόλλου* can
+register it with that number.
 
 1. In *Ρυθμίσεις* → *Καταχώριση*, turn **off** *Έλεγχοι-περιορισμοί καταχώρισης* and save. Only then may an
-   administrator choose a number.
+   administrator or a protocol manager choose a number.
 2. On this page, in *Κενά στην αρίθμηση*, click *Καταχώριση με το N* on the line of the gap. Or, in the *Λίστα*, click
    *Καταχώριση με αριθμό N* on a green «ΚΕΝΟ» row (only for gaps of the active year).
 3. A new protocol opens with that number. Fill it in and save it.

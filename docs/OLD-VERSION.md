@@ -1,6 +1,6 @@
 # The old version and the new one: data both ways, backup, restore
 
-Last update: 2026-12-02 12:08 (Z15: the CI job way-back required; P02; the rehearsal on a developer's PC)
+Last update: 2026-12-05 13:13 (S08: a role the old code does not know, its users written as Αναθέτων; Z15: the CI job way-back required; P02; the rehearsal on a developer's PC)
 
 The system operator's tool `ops.sh` and the command `legacy:export`: moving all the data from the old version (XAMPP,
 PHP 8.1, MariaDB 10.4, upstream code `2f06ea6`) to the new one and **back**, and a backup / restore of everything. None
@@ -77,6 +77,9 @@ steps as `./dev.sh real load` and DEPLOYMENT §5.
   already has the change (the way forward re-runs every non-`create_*_table` migration). A new table: nothing to do,
   unless its content is derived from an old column (then add it to `SKIP`, like `protocol_assignments`).
 - A new setting the old code reads under another meaning: `legacySetting()`.
+- **A new role** (S08): the old code knows four, by name (its middleware refuses any other, and has no home page for
+  it). `transform()` leaves the row of `Υπεύθυνος Πρωτοκόλλου` out and writes its users as Αναθέτων; after a move
+  forward again the role is back (its migration) and an administrator gives it to them again.
 - `ops.sh` runs on the production server (WSL Ubuntu); keep it free of developer assumptions (no `.env.development`,
   no `local-data/db`).
 

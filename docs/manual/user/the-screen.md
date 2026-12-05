@@ -17,7 +17,7 @@ The blue bar at the top stays in view while you scroll. From left to right:
   to it to open the other lists:
   - *Όλα τα πρωτόκολλα*.
   - Under *Δικά μου*: *προς Διεκπεραίωση*, *προς Ενημέρωση*, *Διεκπεραιώθηκε* (your own assignments).
-  - Administrators and assigners also see *Όλοι οι χρήστες* (the same three lists for everybody) and *Ανά χρήστη*
+  - Administrators, protocol managers and assigners also see *Όλοι οι χρήστες* (the same three lists for everybody) and *Ανά χρήστη*
     (one line per user, with the short links *Διεκπ.*, *Ενημ.*, *Ολοκλ.*).
 - **↻** (only on the list pages): refreshes the list.
 - ***Εισερχόμενα***: the e-mails that wait to be registered. The red number shows how many e-mails are in the

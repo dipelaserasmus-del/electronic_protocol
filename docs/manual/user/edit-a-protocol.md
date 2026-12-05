@@ -29,7 +29,8 @@ The number of a saved protocol does not change.
 
 ## Who may change a protocol, and for how long
 
-The administrator decides. The usual rules for writers and assigners are:
+The administrator decides. The administrator and the *Υπεύθυνος Πρωτοκόλλου* (protocol manager) may change every field of
+every protocol, with no time limit. The usual rules for writers and assigners are:
 
 - You may change only the protocols that you registered. (The administrator may allow all writers to change all
   protocols, or nobody.)
@@ -63,9 +64,11 @@ Readers cannot copy protocols.
 
 ## Delete a protocol
 
-Writers, assigners and readers cannot delete a protocol. If a protocol must be deleted, ask the administrator.
+Writers, assigners and readers cannot delete a protocol. If a protocol must be deleted, ask the administrator or the
+protocol manager (*Υπεύθυνος Πρωτοκόλλου*). They see *Διαγραφή* only while the administrator has turned off the registration
+checks.
 
-When an administrator deletes a protocol, it goes to the trash with its files, and its number becomes free again.
+When an administrator or a protocol manager deletes a protocol, it goes to the trash with its files, and its number becomes free again.
 The person who registered it can restore it from the trash. See [The trash](trash.md).
 
 To remove only one file from a protocol, see [Attachments](attachments.md).
