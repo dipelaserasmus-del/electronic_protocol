@@ -416,6 +416,9 @@ tasks = [
   # below Διαχειριστής; gaps for Διαχειριστής and this role only (Αναθέτων no longer); restores anything in the trash,
   # emptying for good administrator-only; before the rehearsal. Details in BACKLOG.md.
   { id = "S08", title = "Fifth role «Υπεύθυνος Πρωτοκόλλου»: the administrator's powers over protocols (all fields, number / date / delete with the checks off, gaps, restore from the trash), above Αναθέτων, no administration; gaps no longer for Αναθέτων", phase = "Z", batch = 15, size = "M", deps = ["S02", "S07", "A11"], status = "done", pr = 287 },
+  # owner, 2026-12-05: «a rewrite of the main README on our repository's homepage … make suggestions and draft a README
+  # before committing it»; then «include you as a programmer too» and «add Claude Code to the Πληροφορίες page too»
+  { id = "RD01", title = "README rewritten for the new version: features, the manual, Docker quick start and links to the guides, the licence unchanged, Συντελεστές (Claude Code too, and on Πληροφορίες); the old XAMPP / SQLite steps out", phase = "Z", batch = 15, size = "S", deps = ["S08", "LIC01"], status = "done", pr = 288 },
 
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what

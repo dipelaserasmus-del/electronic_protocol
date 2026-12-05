@@ -50,4 +50,17 @@ class LicenceTest extends FeatureTestCase
         // the old texts: the wrong licence, the original author's e-mail and donation button
         $page->assertDontSee('GNU')->assertDontSee('mailto:', false)->assertDontSee('paypal', false);
     }
+
+    /** RD01 (owner, 2026-12-05): Claude Code is named as the programmer of the new version, on the page and in the README */
+    public function test_the_about_page_and_the_readme_name_claude_code_as_the_programmer(): void
+    {
+        $this->get('/about')->assertOk()
+            ->assertSee('id="about-programming"', false)
+            ->assertSeeInOrder(['Συντήρηση:', 'thagorastos', 'Προγραμματισμός:', 'Claude Code', 'Anthropic'])
+            ->assertSee('href="https://claude.com/claude-code"', false);
+        $readme = $this->file('README.md');
+        $this->assertStringContainsString('## Συντελεστές', $readme);
+        $this->assertStringContainsString('Claude Code', $readme);
+        $this->assertStringContainsString('Γεώργιος Θεοδώρου', $readme);
+    }
 }

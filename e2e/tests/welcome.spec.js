@@ -127,3 +127,14 @@ test('LIC01 Πληροφορίες: the licence, the disclaimer and the history'
   await expect(page.locator('main a[href^="mailto:"]')).toHaveCount(0);
   await evidence(page, 'lic01-about', { fullPage: true });
 });
+
+// RD01 (owner, 2026-12-05): «Πληροφορίες» names Claude Code as the programmer of the new version, under the maintainer
+test('RD01 Πληροφορίες: Claude Code as the programmer', async ({ page }) => {
+  await page.goto('/about');
+  const app = page.locator('#about-app');
+  await expect(app).toContainText('Συντήρηση: thagorastos');
+  const programming = page.locator('#about-programming');
+  await expect(programming).toContainText('Προγραμματισμός: Claude Code (Anthropic)');
+  await expect(programming.getByRole('link', { name: 'Claude Code' })).toHaveAttribute('href', 'https://claude.com/claude-code');
+  await evidence(page, 'rd01-about', { fullPage: true });
+});
