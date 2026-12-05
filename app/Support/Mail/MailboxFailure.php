@@ -17,6 +17,7 @@ final class MailboxFailure
     public const SLOW = 'slow';
     public const LOGIN = 'login';
     public const OTHER = 'other';
+    public const FOLDER = 'folder';
 
     /** Seconds the mail server is given (connection and each reply), config imap.accounts.<account>.timeout */
     public static function timeout(string $account): int

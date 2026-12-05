@@ -564,7 +564,7 @@ class InboxTest extends FeatureTestCase
         $this->mailbox->refuseMoves = false;   // the server works again; the e-mail is still in the inbox
         $page = Livewire::actingAs($this->writer())->test(EmailInbox::class);
         $page->call('markRead', 2)->assertHasNoErrors()->assertSee('μεταφέρθηκε τώρα στα αναγνωσμένα');
-        $this->assertSame([[2, (string) config('imapFolders.beenRead')]], $this->mailbox->moves);
+        $this->assertSame([[2, \App\Services\Mail\MailFolders::read()]], $this->mailbox->moves);
         $this->assertSame('registered', $page->get('done')[2]['type']);
 
         // and it is still never registered again

@@ -81,12 +81,15 @@ Receipts, assignment notices and password-reset e-mails use `MAIL_…` in `.env`
 3. The inbox page says what went wrong:
    - the server was **slow**: try again later, or raise `IMAP_TIMEOUT` a little;
    - the server **refused the user name or password**: check the account;
-   - **other** (name not found, connection refused, certificate): search the log for the error code it shows.
+   - **other** (name not found, connection refused, certificate): search the log for the error code it shows;
+   - the **folder** was not found: the folder chosen in *Ρυθμίσεις → Λογαριασμός εισερχομένων → Φάκελος
+     εισερχομένων* was deleted or renamed on the mail server; an administrator chooses another one.
 4. A **certificate** error: the mail server's certificate is not valid for `IMAP_HOST`. Use the exact name the mail
    provider gives. Only for a server on the office network with a self-made certificate, set
    `IMAP_VALIDATE_CERT=false`.
 5. Only e-mails of the last days are shown (*Ρυθμίσεις → Εισερχόμενα*). E-mails already registered or marked as
-   read are moved to the mail folders `INBOX.inProtocol` and `INBOX.beenRead`, so they leave the inbox.
+   read are moved to the mail folders `IMAP_FOLDER_REGISTERED` and `IMAP_FOLDER_READ` (`INBOX.inProtocol` and
+   `INBOX.beenRead`), so they leave the inbox. The page shows the folder it reads next to its title (*Φάκελος: …*).
 6. The folders `inProtocol` and `beenRead` **do not show** in webmail or a mail program. On the Πανελλήνιο Σχολικό
    Δίκτυο (sch.gr) mail server the application creates them, but nobody is subscribed to them, and mail programs list
    only subscribed folders. The e-mails are there. Subscribe to both folders (under *Εισερχόμενα*) in webmail's folder

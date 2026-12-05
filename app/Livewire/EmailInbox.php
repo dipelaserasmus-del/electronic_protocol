@@ -11,6 +11,7 @@ use App\Services\Mail\EmailRegistration;
 use App\Services\Mail\Inbox;
 use App\Services\Mail\Mailbox;
 use App\Services\Mail\MailboxConnector;
+use App\Services\Mail\MailFolders;
 use App\Services\Protocols\AttachmentsNotSaved;
 use App\Services\Protocols\ProtocolAccess;
 use App\Support\InboxAccess;
@@ -145,7 +146,7 @@ class EmailInbox extends Component
     private function showSnapshot(): void
     {
         $inbox = app(Inbox::class);
-        $snapshot = $inbox->snapshot((string) Config::getConfigValueOf('defaultImapEmail'), (string) config('imapFolders.inbox'));
+        $snapshot = $inbox->snapshot((string) Config::getConfigValueOf('defaultImapEmail'), MailFolders::source());
         if ($snapshot === null) {
             return;
         }
@@ -327,9 +328,14 @@ class EmailInbox extends Component
     {
         try {
             $mailbox = $this->mailbox();
+            $other = $this->otherMailbox($mailbox);
         } catch (\Throwable $e) {
             report($e);
             $this->addError("forms.$uid.form", 'Η σύνδεση με τον λογαριασμό email απέτυχε: το email δεν καταχωρίστηκε. Κωδικός σφάλματος: '.\App\Exceptions\Handler::errorId());
+            return;
+        }
+        if ($other !== null) {
+            $this->addError("forms.$uid.form", $other);
             return;
         }
         try {
@@ -373,7 +379,12 @@ class EmailInbox extends Component
     private function markReadNow(int $uid): void
     {
         try {
-            $this->mailbox()->move($uid, (string) config('imapFolders.beenRead'));
+            $mailbox = $this->mailbox();
+            if (($other = $this->otherMailbox($mailbox)) !== null) {
+                $this->addError("forms.$uid.form", $other);
+                return;
+            }
+            $mailbox->move($uid, MailFolders::read());
         } catch (\Throwable $e) {
             report($e);
             $this->addError("forms.$uid.form", 'Το email δεν μεταφέρθηκε στα αναγνωσμένα. Κωδικός σφάλματος: '.\App\Exceptions\Handler::errorId());
@@ -477,6 +488,17 @@ class EmailInbox extends Component
                 $this->page = 1;
                 $page = $inbox->page($mailbox, $since, 1, $perPage, $newest);
             }
+        } catch (\App\Services\Mail\MailFolderMissing) {
+            // R7c: the folder chosen in Ρυθμίσεις is gone from the server: said to everyone, never another folder shown
+            // instead (nor its last e-mails: they cannot be registered or moved any more)
+            $this->failure = \App\Exceptions\Handler::errorId();
+            $this->failureKind = \App\Support\Mail\MailboxFailure::FOLDER;
+            $this->uids = [];
+            $this->total = 0;
+            $this->stale = false;
+            \App\Services\Mail\InboxCount::forget();
+
+            return;
         } catch (\Throwable $e) {
             report($e);
             $this->failure = \App\Exceptions\Handler::errorId();
@@ -493,7 +515,7 @@ class EmailInbox extends Component
         }
         $this->stale = false;
         $this->checkedAt = now()->setTimezone(EmailRegistration::zone())->format('H:i');
-        app(Inbox::class)->rememberSnapshot((string) Config::getConfigValueOf('defaultImapEmail'), (string) config('imapFolders.inbox'), $page);
+        app(Inbox::class)->rememberSnapshot((string) Config::getConfigValueOf('defaultImapEmail'), MailFolders::source(), $page);
         // R5f: the top bar's badge, for everybody, and at once on this page
         \App\Services\Mail\InboxCount::put($page->total);
         $this->dispatch('inbox-count', count: $page->total);
@@ -528,7 +550,19 @@ class EmailInbox extends Component
 
     private function mailbox(): Mailbox
     {
-        return app(MailboxConnector::class)->open((string) Config::getConfigValueOf('defaultImapEmail'), (string) config('imapFolders.inbox'));
+        return app(MailboxConnector::class)->open((string) Config::getConfigValueOf('defaultImapEmail'), MailFolders::source());
+    }
+
+    /**
+     * Review of R7c: the mailbox an action works on must be the one this page shows. A UID means one e-mail only
+     * within one folder and UIDVALIDITY: after an administrator chose another folder (or account), or the server
+     * renumbered the folder, the page's UID could name another e-mail there, and registering would store this page's
+     * e-mail while moving that one. Null: the same; else what to tell the user.
+     */
+    private function otherMailbox(Mailbox $mailbox): ?string
+    {
+        return $mailbox->id() === $this->mailboxId && $mailbox->uidValidity() === $this->uidValidity ? null
+            : 'Ο φάκελος των Εισερχομένων άλλαξε από τότε που ανοίξατε τη σελίδα: το email δεν καταχωρίστηκε ούτε μετακινήθηκε. Πατήστε «Ανανέωση».';
     }
 
     /** Same rule as the page's route: writers and administrators with inbox access (every Livewire call checks it). */
@@ -633,6 +667,8 @@ class EmailInbox extends Component
             'messages' => $messages,
             'extra' => $extra,
             'account' => (string) Config::getConfigValueOf('defaultImapEmail'),
+            // R7c (owner, 2026-12-05): the folder the administrator chose, shown to everyone
+            'folder' => MailFolders::label(MailFolders::source()),
             'newestFirst' => \App\Support\UserPreferences::inboxNewestFirst(auth()->user()),
             // R5p: the envelope's look; R5q (owner, 2026-11-25): each user's own, the setting the default; «none» = a line
             'envelope' => \App\Support\UserPreferences::envelope($user),

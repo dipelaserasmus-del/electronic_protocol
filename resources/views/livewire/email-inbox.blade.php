@@ -8,7 +8,11 @@
 <div class="inbox-page" x-data="inboxPage" data-inbox-state="{{ $connecting ? 'connecting' : ($failure ? 'failed' : 'ready') }}"
      @if ($connecting) wire:init="connect" @endif>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-        <h1 class="h4 mb-0 me-auto"><i class="bi bi-inbox me-1" aria-hidden="true"></i>Εισερχόμενα email</h1>
+        <h1 class="h4 mb-0"><i class="bi bi-inbox me-1" aria-hidden="true"></i>Εισερχόμενα email</h1>
+        {{-- R7c (owner, 2026-12-05): the mail folder they come from, chosen by an administrator (Ρυθμίσεις), shown to everyone --}}
+        <span class="badge rounded-pill text-bg-light border fw-normal me-auto" id="inbox-folder" title="Ο φάκελος του λογαριασμού e-mail που δείχνουν τα Εισερχόμενα (ορίζεται από τον Διαχειριστή στις Ρυθμίσεις)">
+            <i class="bi bi-folder2-open me-1" aria-hidden="true"></i>Φάκελος: {{ $folder }}
+        </span>
         {{-- R5v (owner, 2026-11-26): «11–20 από 55» only at the pager (no longer twice). R3m (owner, 2026-12-02): the order
              (νεότερα / παλαιότερα πρώτα) is chosen under ⚙ (x-page-preferences envelope), no longer next to the count --}}
         @if ($total > 0)
@@ -59,6 +63,9 @@
             @if ($failureKind === 'slow')
                 <strong>Ο διακομιστής email{{ $host !== '' ? " ($host)" : '' }} δεν απάντησε μέσα σε {{ max($failureSeconds, 1) }} δευτερόλεπτα.</strong>
                 Δοκιμάστε ξανά σε λίγο.
+            @elseif ($failureKind === 'folder')
+                <strong>Ο φάκελος «{{ $folder }}» δεν βρέθηκε στον λογαριασμό email.</strong>
+                Μπορεί να διαγράφηκε ή να μετονομάστηκε στον διακομιστή. Ένας Διαχειριστής ορίζει τον φάκελο στις Ρυθμίσεις → Λογαριασμός εισερχομένων.
             @elseif ($failureKind === 'login')
                 <strong>Ο διακομιστής email δεν δέχτηκε τη σύνδεση του λογαριασμού.</strong>
                 Το όνομα χρήστη ή ο κωδικός δεν έγινε δεκτός: ενημερώστε τον διαχειριστή (Ρυθμίσεις → E-mail).
@@ -72,7 +79,9 @@
                 <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" id="inbox-retry" wire:click="refresh" wire:loading.attr="disabled">
                     <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Δοκιμή ξανά
                 </button>
-                <span class="small text-body-secondary">Κωδικός σφάλματος: {{ $failure }}</span>
+                @if ($failureKind !== 'folder')
+                    <span class="small text-body-secondary">Κωδικός σφάλματος: {{ $failure }}</span>
+                @endif
             </div>
         </div>
     @endif

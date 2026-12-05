@@ -27,7 +27,11 @@ class MessageMover
      */
     public static function folder(Client $client, string $folder): ?Folder
     {
-        return $client->getFolderByPath($folder, false, true) ?? $client->getFolderByName($folder, true);
+        // R7c: first as the server lists it (the setting «Φάκελος εισερχομένων» stores that, modified UTF-7 for Greek
+        // names: getFolderByPath(…, false) would encode its «&» once more and never find it), then as written in
+        // Greek (.env), then by name
+        return $client->getFolderByPath($folder, true, true) ?? $client->getFolderByPath($folder, false, true)
+            ?? $client->getFolderByName($folder, true);
     }
 
     /** The folder, created if it does not exist yet. */

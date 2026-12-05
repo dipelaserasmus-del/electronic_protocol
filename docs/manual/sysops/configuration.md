@@ -5,6 +5,12 @@ This page lists every value of the `.env` file that the application reads, with 
 The file is `.env` in the code folder (`~/electronic_protocol/.env`). The template is `.env.example`. The `.env`
 holds passwords: never send it to anyone and never put it in `git`.
 
+**Everything is set here, never in the code.** Unlike the old version, no file under `config/` is edited for an
+installation: the mailbox's server and password, and the mail folders, are `.env` values too. The template names
+every value the application reads; the rarely changed ones are shown commented out with their default
+(`# ATTACHMENT_MAX_KB=65536`): remove the `#` to change one. Laravel's own options that this application does not use
+(Redis, Amazon S3, Pusher and similar) are not listed.
+
 Settings that the administrator changes in the browser (*Ρυθμίσεις*) are not here: see the
 [administrator manual](../admin/index.md).
 
@@ -72,7 +78,7 @@ The column *Production* says what to do on the office server: **set** = you must
 |---|---|---|---|
 | `AUDIT_KEEP_DAYS` | empty (= 0) | check | Days that *Ιστορικό ενεργειών* keeps entries. Older entries are removed once a day. Empty or `0` keeps everything. Example: `1825` = five years. |
 | `PRINT_MAX_ROWS` | `5000` | keep | The most protocols in one printout or Excel file. The printout says when more were left out. |
-| `ATTACHMENT_MAX_KB` | `65536` (64 MB) | keep | The largest attachment, in KB. Not in the template. PHP and nginx accept 66 MB per request (64 MB per file plus the request's own packaging): see [Troubleshooting](troubleshooting.md#uploads-are-refused). |
+| `ATTACHMENT_MAX_KB` | `65536` (64 MB) | keep | The largest attachment, in KB. PHP and nginx accept 66 MB per request (64 MB per file plus the request's own packaging): see [Troubleshooting](troubleshooting.md#uploads-are-refused). |
 | `ATTACHMENT_PREVIEW_MAX_KB` | `10240` (10 MB) | keep | The largest Word, spreadsheet or text file that is converted for the preview. Larger ones are only downloaded. |
 
 ## Sessions, cache and background work
@@ -117,11 +123,21 @@ The column *Production* says what to do on the office server: **set** = you must
 | `IMAP_DEFAULT_ACCOUNT` | `default` | keep | The account name used inside the application. |
 | `IMAP_TIMEOUT` | `30` | check | Seconds the mail server is given to connect and for each reply. Raise it a little (for example `60`) if the server is often slow. Keep it well below 180 seconds (see [Troubleshooting](troubleshooting.md#error-502-or-504)). |
 
-The mail folders the application uses on the server are fixed: `INBOX`, `INBOX.inProtocol` and `INBOX.beenRead`.
-The application creates the last two the first time it moves an e-mail there. It does not subscribe to them. On the
-mail server of the Πανελλήνιο Σχολικό Δίκτυο (sch.gr) they are created unsubscribed, so webmail and mail programs do
-not show them until someone subscribes to them (see
-[Troubleshooting](troubleshooting.md), *Εισερχόμενα is empty or slow*).
+| `IMAP_FOLDER_REGISTERED` | `INBOX.inProtocol` | check | The folder a registered e-mail moves to. Created the first time it is needed. |
+| `IMAP_FOLDER_READ` | `INBOX.beenRead` | check | The folder an e-mail marked *Αναγνωσμένο* moves to. Created the first time it is needed. |
+
+The folder *Εισερχόμενα* reads is not here: an administrator chooses it in *Ρυθμίσεις → Λογαριασμός εισερχομένων →
+Φάκελος εισερχομένων* (`INBOX` by default), from the folders the mail server lists. That folder is never created by
+the application; if it is deleted or renamed on the server, *Εισερχόμενα* says so.
+
+When you move from the old version, the old server may have these values in its code instead of its `.env`: the
+mailbox's server, user name and password in `config/imap.php` (the accounts `sch` or `gmail`) and the folders in
+`config/imapFolders.php`. Copy them into `IMAP_…` above and into *Ρυθμίσεις* (see
+[Moving from the old version](moving-from-the-old-version.md)).
+
+The application creates the two folders above without subscribing to them. On the mail server of the Πανελλήνιο
+Σχολικό Δίκτυο (sch.gr) they are created unsubscribed, so webmail and mail programs do not show them until someone
+subscribes to them (see [Troubleshooting](troubleshooting.md), *Εισερχόμενα is empty or slow*).
 
 ## Keys for development only
 

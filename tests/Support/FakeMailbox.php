@@ -30,6 +30,23 @@ final class FakeMailbox implements Mailbox
     /** R5m: opening fails with this (a timeout, a refused login) instead of "connection refused" */
     public ?\Throwable $failWith = null;
 
+    /**
+     * R7c: the account's folders as the server lists them (path => attributes); the messages are those of whichever
+     * folder is opened (one set: tests look at $opened)
+     *
+     * @var array<string, list<string>>
+     */
+    public array $folders = ['INBOX' => ['\\HasChildren'], 'INBOX.inProtocol' => ['\\HasNoChildren'], 'INBOX.beenRead' => ['\\HasNoChildren']];
+
+    /** R7c: the folder last opened, and every folder opened */
+    public string $folder = 'INBOX';
+
+    /** @var list<string> */
+    public array $opened = [];
+
+    /** R7c: how many times the folders were listed */
+    public int $listed = 0;
+
     public static function install(\Illuminate\Foundation\Application $app): self
     {
         $mailbox = new self;
@@ -38,14 +55,33 @@ final class FakeMailbox implements Mailbox
 
             public function open(string $account, string $folder): Mailbox
             {
+                $this->reach();
+                if (! array_key_exists($folder, $this->mailbox->folders)) {
+                    throw new \App\Services\Mail\MailFolderMissing($folder);   // R7c: as ImapMailbox, never created
+                }
+                $this->mailbox->folder = $folder;
+                $this->mailbox->opened[] = $folder;
+
+                return $this->mailbox;
+            }
+
+            public function folders(string $account): array
+            {
+                $this->reach();
+                $this->mailbox->listed++;
+
+                return array_map(fn ($path) => ['path' => $path, 'delimiter' => '.', 'flags' => $this->mailbox->folders[$path]],
+                    array_keys($this->mailbox->folders));
+            }
+
+            private function reach(): void
+            {
                 if ($this->mailbox->failWith !== null) {
                     throw $this->mailbox->failWith;
                 }
                 if ($this->mailbox->unreachable) {
                     throw new \RuntimeException('connection refused');
                 }
-
-                return $this->mailbox;
             }
         });
 
@@ -54,7 +90,7 @@ final class FakeMailbox implements Mailbox
 
     public function id(): string
     {
-        return 'test/INBOX';
+        return 'test/'.$this->folder;
     }
 
     public function uidValidity(): string

@@ -202,6 +202,10 @@ const ADMIN_PAGES = [
     await page.evaluate(() => document.querySelector('#set-suggestions-page').scrollIntoView({ block: 'start' }));
   }],
   ['admin-settings-suggestions', '/settings?setting=folderSuggestMode'],
+  // R7c: «Φάκελος εισερχομένων», once its list has come from the mail server
+  ['admin-inbox-folder', '/settings?section=mailbox', async (page) => {
+    await expect(page.locator('#s-inboxFolder option', { hasText: 'INBOX.Σχολεία' })).toHaveCount(1, { timeout: 60000 });
+  }],
 ];
 for (const [name, url, act] of ADMIN_PAGES) {
   test(`admin: ${name}`, async ({ page }) => {
