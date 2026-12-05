@@ -122,9 +122,19 @@ test('user: the receipt e-mail', async ({ page, baseURL, request }) => {
 test('user: the notepad', async ({ page }) => {
   await login(page, 'writer');
   await page.goto('/home/list');
+  // N07: a short note, so the picture shows the formatting (emptied afterwards)
+  const note = (body) => page.evaluate(async (text) => {
+    const token = document.querySelector('meta[name="csrf-token"]').content;
+    const headers = { 'X-CSRF-TOKEN': token, 'Content-Type': 'application/json', Accept: 'application/json' };
+    await fetch('/notes', { method: 'POST', headers, body: JSON.stringify({ body: text, version: 0, force: true }) });
+  }, body);
+  await note(['# Αυτή την εβδομάδα', '- [ ] Απάντηση στη Διεύθυνση', '- [x] Πρωτόκολλο της εγκυκλίου',
+    '**Προθεσμία:** την _Παρασκευή_.', '## Χρήσιμα', '- [Διαύγεια](https://diavgeia.gov.gr)'].join('\n'));
+  await page.reload();
   await page.locator('#notepad-tab').click();
-  await expect(page.locator('#notepad-panel')).toBeVisible();
+  await expect(page.locator('#notepad-editor h1')).toBeVisible();
   await shot(page, 'user-notepad');
+  await note('');
 });
 
 test('user: the checks and the trash', async ({ page }) => {
