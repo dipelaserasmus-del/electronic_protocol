@@ -67,8 +67,9 @@ containers (nginx, PHP 8.5, MySQL 8.4 και ένας scheduler για τα πρ
   cd electronic_protocol
   cp .env.example .env          # APP_URL, κωδικοί βάσης, λογαριασμοί e-mail
   docker compose up -d --build
-  docker compose exec app composer install --no-dev --optimize-autoloader --no-interaction
+  docker compose exec -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
   docker compose exec app php artisan key:generate --force
+  docker compose exec app chmod -R a+rwX storage bootstrap/cache public/tmp
   docker compose exec app php artisan migrate --force --seed
   ```
 
