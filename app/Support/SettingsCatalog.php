@@ -235,7 +235,7 @@ final class SettingsCatalog
                         .'Αν ο διακομιστής κλείνει το απόγευμα, το αντίγραφο γίνεται το επόμενο πρωί μόλις ανοίξει· αν προτιμάτε να '
                         .'γίνεται την ίδια μέρα, διαλέξτε ώρα πριν τον κλείνετε (π.χ. 16:00).'],
                 'dailyBackupDir' => ['label' => 'Φάκελος για τα αντίγραφα', 'kind' => 'text', 'rules' => ['nullable', 'string', 'max:1000'],
-                    'help' => 'Για τα ημερήσια και τα πλήρη αντίγραφα (αυτά στον υποφάκελο plires). Κενό: στον φάκελο της εφαρμογής '
+                    'help' => 'Για τα ημερήσια και τα πλήρη αντίγραφα (αυτά στον υποφάκελο full-backups). Κενό: στον φάκελο της εφαρμογής '
                         .'(storage/app/arxeio/backups). Για φύλαξη εκτός διακομιστή: /mnt/offsite.',
                     'more' => 'Η διαδρομή όπως τη βλέπει η εφαρμογή. Στην εγκατάσταση με Docker, το /mnt/offsite είναι ο φάκελος που '
                         .'ορίζει η γραμμή OFFSITE_BACKUP_DIR του .env: ένας δίσκος USB, ένας κοινόχρηστος φάκελος δικτύου (NAS) ή ένας '
@@ -286,6 +286,19 @@ final class SettingsCatalog
                     'more' => 'Γίνεται μία φορά, μετά το πρώτο προγραμματισμένο πλήρες αντίγραφο αφού το έτος σε χρήση περάσει στο '
                         .'επόμενο, στον υποφάκελο full-backups/yearly του φακέλου των αντιγράφων. Για φύλαξη σε δίσκο χωριστά· δεν '
                         .'διαγράφεται από μόνο του. Χρειάζεται το προγραμματισμένο πλήρες αντίγραφο.'],
+                // R6u (owner, 2026-12-04): optional encryption of the full backups, the key in .env
+                'fullBackupEncrypt' => ['label' => 'Κρυπτογράφηση των πλήρων αντιγράφων', 'kind' => 'bool', 'default' => '0',
+                    'help' => 'Τα νέα πλήρη αντίγραφα γράφονται κρυπτογραφημένα. Χωρίς το κλειδί τους δεν διαβάζονται από κανέναν, '
+                        .'ούτε για επαναφορά. '.self::backupKeyState(),
+                    'more' => 'Για φάκελο αντιγράφων που μπορεί να δει κι άλλος: δίσκος δικτύου (NAS), φάκελος που συγχρονίζεται με το cloud, '
+                        .'δίσκος USB που μπορεί να χαθεί. Κρυπτογραφούνται η βάση δεδομένων, κάθε αρχείο, η λίστα του αντιγράφου και τα '
+                        .'αρχεία ετών· τα ονόματα των αρχείων στον φάκελο δεν λένε τίποτα για το περιεχόμενο. Το κλειδί είναι στο .env του '
+                        .'διακομιστή (BACKUP_KEY), ποτέ στον δίσκο των αντιγράφων: αν χαθεί ο διακομιστής μαζί με το .env και δεν το έχετε '
+                        .'αλλού, χάνονται και τα αντίγραφα. Ο υπεύθυνος του διακομιστή το φτιάχνει με ./ops.sh backup-key, που το δείχνει μία '
+                        .'φορά: γράψτε το ή τυπώστε το και φυλάξτε το χωριστά (π.χ. σε διαχειριστή κωδικών όπως το Bitwarden). Το αποτύπωμα '
+                        .'του κλειδιού φαίνεται εδώ και στη σελίδα των αντιγράφων, για να ελέγχετε ότι είναι το ίδιο. Τα αντίγραφα που έγιναν '
+                        .'πριν μένουν όπως είναι και διαβάζονται· ένα νέο κλειδί ισχύει για τα νέα αντίγραφα. Τα ημερήσια αντίγραφα (zip) '
+                        .'δεν κρυπτογραφούνται: διαβάζονται σε κάθε υπολογιστή.'],
                 // R6v (owner, 2026-12-04): the monthly test restore
                 'restoreTest' => ['label' => 'Μηνιαία δοκιμαστική επαναφορά', 'kind' => 'bool', 'default' => '0',
                     'help' => 'Την πρώτη Κυριακή κάθε μήνα το νεότερο πλήρες αντίγραφο φορτώνεται σε χωριστή βάση δοκιμής και ελέγχεται. '
@@ -414,7 +427,7 @@ final class SettingsCatalog
         // R6p (owner, 2026-12-03)
         'backups' => ['Αρχεία', 'Αντίγραφα ασφαλείας', 'database-down', 'Πότε γίνονται το ημερήσιο και το πλήρες αντίγραφο, πόσα πλήρη κρατιούνται, πού γράφονται και ποιος ειδοποιείται.',
             ['dailyBackup', 'dailyBackupTime', 'dailyBackupDir', 'dailyBackupKeepDays', 'fullBackup', 'fullBackupTime',
-                'fullKeepDaily', 'fullKeepWeekly', 'fullKeepMonthly', 'fullKeepYearly', 'yearArchive', 'restoreTest', 'restoreTestTime', 'dailyBackupNotify']],
+                'fullKeepDaily', 'fullKeepWeekly', 'fullKeepMonthly', 'fullKeepYearly', 'yearArchive', 'fullBackupEncrypt', 'restoreTest', 'restoreTestTime', 'dailyBackupNotify']],
         'mailbox' => ['E-mail', 'Λογαριασμός εισερχομένων', 'inbox', 'Από ποιον λογαριασμό έρχονται τα εισερχόμενα και ποιοι τα καταχωρίζουν.',
             ['defaultImapEmail', 'allowedEmailUsers']],
         'inbox' => ['E-mail', 'Εισερχόμενα', 'envelope', 'Πόσο πίσω φαίνονται τα e-mail, πόσα ανά σελίδα, με ποια σειρά και πώς ξεχωρίζουν.',
@@ -434,6 +447,15 @@ final class SettingsCatalog
      *
      * @return array<string, array{heading: ?string, title: string, icon: string, description: string, settings: array<string, array>, boxes: array<string, array{title: string, help: string}>}>
      */
+    /** R6u: the backup key as the setting's help shows it: its fingerprint, or what is missing */
+    public static function backupKeyState(): string
+    {
+        $key = \App\Services\Backups\BackupKey::current();
+
+        return $key !== null ? 'Κλειδί του διακομιστή: αποτύπωμα '.\App\Services\Backups\BackupKey::display($key->fingerprint).'.'
+            : (string) \App\Services\Backups\BackupKey::problem();
+    }
+
     public static function groups(): array
     {
         $defs = [];

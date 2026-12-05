@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
  * R6q: one full backup (App\Services\Backups\FullBackups): asked for, made by the scheduler, its figures, where it is.
  * The backup is the folder <directory>/copies/<name> (manifest.json, database.sql.gz); its files are in the shared
  * store <directory>/store, each once by its SHA-256 (R6z: English names; a backup made before has vasi.sql.gz).
+ * R6u: an encrypted one has manifest.json.enc and database.sql.gz.enc; key_fingerprint names its key.
  */
 class FullBackup extends Model
 {
@@ -54,13 +55,21 @@ class FullBackup extends Model
             return null;
         }
         // R6z: database.sql.gz; a backup made before the English names has vasi.sql.gz
-        foreach ([\App\Services\Backups\FullBackups::DATABASE, \App\Services\Backups\FullBackups::LEGACY_DATABASE] as $file) {
+        // R6u: database.sql.gz.enc when encrypted
+        foreach ([\App\Services\Backups\FullBackups::DATABASE, \App\Services\Backups\FullBackups::DATABASE.\App\Services\Backups\Sealed::SUFFIX,
+            \App\Services\Backups\FullBackups::LEGACY_DATABASE] as $file) {
             if (is_file($folder.'/'.$file)) {
                 return $folder.'/'.$file;
             }
         }
 
         return null;
+    }
+
+    /** R6u: encrypted (its key's fingerprint is recorded) */
+    public function encrypted(): bool
+    {
+        return $this->key_fingerprint !== null;
     }
 
     /** R6t: who cancelled it */

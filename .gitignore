@@ -27,6 +27,8 @@ yarn-error.log
 /.env
 /.env-old
 /.env.backup
+# R6u: the copy of .env that ./ops.sh backup-key keeps before it writes the key (passwords, keys)
+/.env.before-*
 
 # Claude Code personal settings (per computer)
 /.claude/settings.local.json

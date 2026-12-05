@@ -17,6 +17,9 @@
 #   ./ops.sh restore-test                    a test restore now: the newest in-app full backup loaded into a scratch
 #                                            database and checked (the application does not change); the first time it
 #                                            also gives the database user the right to create that database
+#   ./ops.sh backup-key [--new]              the key of the encrypted full backups: made, written into .env (BACKUP_KEY)
+#                                            and shown once with its fingerprint; already there: its fingerprint only;
+#                                            --new replaces it (the old one kept in BACKUP_OLD_KEYS, its backups readable)
 #   ./ops.sh import-old <dump> <old files>   OLD → NEW: the old version's database (phpMyAdmin export: .sql, .sql.gz or
 #                                            .zip) and its storage\app folder replace the new version's data (the move,
 #                                            or the way forward again after a way back); a backup is made first
@@ -38,6 +41,7 @@
 #   ./ops.sh restore-full full-2026-12-04_210000             restore one of them
 #   ./ops.sh export-full full-2026-12-04_210000 /mnt/e/exports
 #                                                            that backup as normal folders on drive E:
+#   ./ops.sh backup-key                                      a key for encrypted full backups (write it down)
 #   ./ops.sh import-old /mnt/c/move/protocol.sql "/mnt/c/xampp/htdocs/protocol/storage/app"
 #                                                            the move: the old version's data into the new one
 #   ./ops.sh export-old /mnt/c/move                          the way back: the data for the old version, on C:
@@ -71,6 +75,14 @@ confirm() {   # confirm <what will happen>
   printf 'Type yes to go on: '
   local answer; read -r answer || true
   [ "$answer" = "yes" ] || die "nothing was changed (you did not type yes)."
+}
+# R6u: a value of .env (the last line that sets it, quotes and CR removed), and one set in place (same file, same rights)
+env_value() { sed -n "s/^$1=//p" .env | tail -n 1 | tr -d '"\r'"'"; }
+set_env() {   # set_env <NAME> <value>
+  local tmp; tmp=$(mktemp)
+  awk -v k="$1" -v v="$2" 'BEGIN { done = 0 } $0 ~ "^" k "=" { if (!done) print k "=" v; done = 1; next } { print } END { if (!done) print k "=" v }' .env > "$tmp" \
+    && cat "$tmp" > .env || { rm -f "$tmp"; die "$1 could not be written into .env."; }
+  rm -f "$tmp"
 }
 abs() { case "$1" in /*) echo "$1" ;; *) echo "$PWD/$1" ;; esac; }
 running() { [ -n "$(compose ps -q app 2>/dev/null)" ]; }
@@ -259,6 +271,39 @@ case "${1:-help}" in
     grant_restore_test; echo "  ok"
     say "Test restore (the application does not change)"
     artisan_www backups:restore-test --no-ansi || die "the test restore failed (above)."
+    ;;
+
+  backup-key)
+    # R6u: the key never goes to the backup disk: .env only, and the operator's paper / password manager
+    [ -f .env ] || die "there is no .env in $PWD (run it in the code folder)."
+    current=$(env_value BACKUP_KEY)
+    if [ -n "$current" ] && [ "${2:-}" != "--new" ]; then
+      say "The key of the encrypted full backups is in .env already"
+      if running; then artisan backups:key --no-ansi || true; fi
+      echo "It is not shown again. To replace it: ./ops.sh backup-key --new"
+      exit 0
+    fi
+    if [ -n "$current" ]; then
+      confirm "A NEW key for the encrypted full backups. The current one moves to BACKUP_OLD_KEYS: the backups made with it stay readable. New backups use the new key (each file is stored once more, under the new key)."
+    fi
+    key=$(head -c 32 /dev/urandom | base64 | tr -d '\n')
+    [ ${#key} -eq 44 ] || die "the key could not be made."
+    (umask 077 && cp .env ".env.before-backup-key-$STAMP") || die "the .env file could not be copied first."
+    set_env BACKUP_KEY "$key"
+    if [ -n "$current" ]; then old=$(env_value BACKUP_OLD_KEYS); set_env BACKUP_OLD_KEYS "${old:+$old,}$current"; fi
+    # review of R6u: a configuration cached by `config:cache` (the old docker-install.sh ran it) would keep the old key
+    if [ -f bootstrap/cache/config.php ]; then
+      if running; then artisan config:clear --no-ansi >/dev/null || die "the cached configuration could not be cleared: docker compose exec app php artisan config:clear"
+      else rm -f bootstrap/cache/config.php || die "remove bootstrap/cache/config.php, or the application keeps the old key."; fi
+    fi
+    say "The key of the encrypted full backups (shown this once)"
+    printf '\n    %s\n\n' "$key"
+    if running; then artisan backups:key --no-ansi || true; else echo "(its fingerprint: on the backups page, once the application runs)"; fi
+    echo
+    echo "Write it down or print it, or keep it in a password manager (e.g. Bitwarden), with its fingerprint:"
+    echo "NOT on the backup disk. Without it nobody can read the encrypted backups, not even to restore them."
+    echo "It is in .env (BACKUP_KEY); the .env before this change: .env.before-backup-key-$STAMP (delete it once checked)."
+    echo "Then turn it on: Ρυθμίσεις → Αντίγραφα ασφαλείας → Κρυπτογράφηση των πλήρων αντιγράφων."
     ;;
 
   import-old)

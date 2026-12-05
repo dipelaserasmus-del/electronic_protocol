@@ -1,6 +1,6 @@
 # Αντίγραφα ασφαλείας (backups)
 
-Last update: 2026-12-05 02:08 (P05: a full backup written out as normal folders, ops.sh export-full; R6v: the monthly test restore into a scratch database, announced, caught up; R6z: English names in the backups' folders and files, older ones renamed once; R6w: the daily backups' section «Έντυπα ημερήσια αντίγραφα» with a «reference and printing only» note; the full backups' three notes side by side; R6x: the scheduler container releases the locks of jobs a restart killed; R6s: restore a full backup from the page, through the scheduler, a safety backup first, put back on a failure; ops.sh restore-full; R6t: cancel a full backup or a check; the scheduler's heartbeat and the warning when it does not run; R6r: scheduled full backups at 21:00, tiers 7 / 4 / 12 / yearly for ever, the year archive, the report and the space on the page; R6q: the full backup with the shared file store; the database-only copies and the daily backup's database option removed)
+Last update: 2026-12-05 10:46 (R6u: optional encryption of the full backups, the key in .env (BACKUP_KEY, ./ops.sh backup-key), its fingerprint on the page; P05: a full backup written out as normal folders, ops.sh export-full; R6v: the monthly test restore into a scratch database, announced, caught up; R6z: English names in the backups' folders and files, older ones renamed once; R6w: the daily backups' section «Έντυπα ημερήσια αντίγραφα» with a «reference and printing only» note; the full backups' three notes side by side; R6x: the scheduler container releases the locks of jobs a restart killed; R6s: restore a full backup from the page, through the scheduler, a safety backup first, put back on a failure; ops.sh restore-full; R6t: cancel a full backup or a check; the scheduler's heartbeat and the warning when it does not run; R6r: scheduled full backups at 21:00, tiers 7 / 4 / 12 / yearly for ever, the year archive, the report and the space on the page; R6q: the full backup with the shared file store; the database-only copies and the daily backup's database option removed)
 
 Two kinds of backup, on one page (*Διαχείριση → Αντίγραφα ασφαλείας*, `/backups`, administrators):
 
@@ -16,7 +16,9 @@ Two kinds of backup, on one page (*Διαχείριση → Αντίγραφα �
   **Test restore** (R6v, owner 2026-12-04; monthly off by default): the newest good full backup loaded into a scratch
   database (`<DB_DATABASE>_restore_test`) and checked against its manifest, the live data untouched; the first Sunday
   of the month, announced by e-mail 3 days before, a missed one caught up; or *Δοκιμαστική επαναφορά τώρα*,
-  `./ops.sh restore-test`.
+  `./ops.sh restore-test`. **Encryption** (R6u, owner 2026-12-04; off by default): for a backup folder others can
+  reach, the database, every stored file, the manifest and the year archives encrypted with a key kept in `.env`
+  (`BACKUP_KEY`, made by `./ops.sh backup-key`), never on the backup disk; its fingerprint on the page.
 - **The daily backup** (R6p, owner 2026-12-03; off by default): every day at a chosen time a `.zip` with the protocols
   registered, changed or deleted since the previous one (a CSV of every field) and their attached files, to read and
   print, **not a restore point** (the page's section *Έντυπα ημερήσια αντίγραφα* says so in a yellow note,
@@ -55,6 +57,7 @@ Everything (database, files, `.env`) from the command line is `./ops.sh backup` 
 | Restore a full backup: asked for, done by the scheduler, put back on a failure, the banner | `app/Services/Backups/FullRestores.php`, model `FullRestore`, table `full_restores` (migration `2026_12_04_000006`); loading a dump `DatabaseBackup::load()`; e-mail `BackupNotifier::sendRestore()`, `emails/full-restore.blade.php`; «Το είδα» `POST /fullRestoreSeen/{id}`; command `backups:restore [name] [--list] [--recover=<folder>]` (`FullRestoreCommand`), `./ops.sh restore-full [name]` |
 | A full backup written out as normal folders (P05): `database.sql.gz`, `files/<path>`, `manifest.json`, `README.txt`, each file copied from the store while hashed and compared with the manifest, under `FullBackups::exclusively()`, written as `.<name>.partial` and renamed | `app/Services/Backups/FullBackupExport.php`, command `backups:export {backup} {target}`; `ops.sh export-full` runs it in a one-off container (`compose run -u www-data -v <folder>/.export-<time>:/export`), hands the result to the operator (`chown` as root on the mount only) and moves it into place |
 | Test restore (R6v): when due (`firstSunday()`, `missed()`, `due()`: the first Sunday at `restoreTestTime`, a catch-up at the same time on a later day), the announcement (`announce()`, `NOTICE_DAYS` 3, once per test time: `restoreTestNoticeFor`), the run (`work()` under `FullBackups::exclusively()`: no backup is written and the store is not cleaned while it reads them), the checks (`perform()`), the scratch database (`createScratch()` / `dropScratch()`: connections `restore_test` and `restore_test_server`, built from the default one at run time; `DatabaseBackup::load($file, 'restore_test')`; `migrate --database=restore_test`), the report row, the banner | `app/Services/Backups/RestoreTests.php`, model `RestoreTest`, table `restore_tests` (migration `2026_12_05_000002`); e-mails `emails/restore-test.blade.php`, `emails/restore-test-notice.blade.php` (`BackupNotifier::sendRestoreTest()`, `sendRestoreTestNotice()`); command `backups:restore-test` (`RestoreTestCommand`); run each minute after the backups by `backups:full` |
+| Encryption (R6u): the key (`BackupKey`: from `BACKUP_KEY` / `BACKUP_OLD_KEYS`, `config/backups.php`; three derived keys: encryption, the store's names, the fingerprint), the file format and its reading (`Sealed`: `sealFile()`, `sealString()`, `readable()`, `hashFile()`, `contents()`, `unsealTo()`; `SealWriter` writes, `SealedStream` is the `epsealed://` stream wrapper that decrypts while PHP reads), the setting `fullBackupEncrypt` (`FullBackups::encryptionKey()`), the store under keyed names (`FileStore::for($root, $manifest)`, `name()`, `source()`), the column `key_fingerprint` (migration `2026_12_05_000003`), the command `backups:key` | `app/Services/Backups/BackupKey.php`, `Sealed.php`, `SealWriter.php`, `SealedStream.php`, `app/Console/Commands/BackupKeyCommand.php`; `./ops.sh backup-key [--new]`; the dev stack's key: `dev.sh` (`dev_backup_key`) |
 | Command of the full backup | `backups:full [--now] [--list]` (`app/Console/Commands/FullBackupCommand.php`); every minute, in the background, in `routes/console.php` |
 | The database dump (the full backup's) | `app/Services/DatabaseBackup.php` (`dump($target)`: mysqldump, checked, gzip checked; `MYSQLDUMP_PATH` through `AppServiceProvider`) |
 | When a daily backup is due, the runs, retries, retention, the banner | `app/Services/Backups/DailyBackups.php` |
@@ -167,6 +170,62 @@ the trash's `trashed_from`).
 
 **Download.** Only the database (`database.sql.gz`) through the browser; the files stay in the backups' folder (many, and
 already off the server when a folder is chosen).
+
+### How it works: encryption (R6u)
+
+**Why, and what** (owner, 2026-12-04): a backup folder others can reach (a NAS, a cloud-sync folder, a USB disk that may
+be lost) must not give away the protocols. Off by default (`fullBackupEncrypt`, Ρυθμίσεις → Αντίγραφα ασφαλείας).
+When on, a full backup writes `copies/<name>/database.sql.gz.enc` and `manifest.json.enc`, every new file of the store
+encrypted, and a year archive `yearly/year-<y>.zip.enc`. The daily backup's zip (R6p) is **not** encrypted (owner: it
+stays readable on any PC). `ops.sh backup`'s own archive is not either (it holds `.env`, the key with it).
+
+**The key.** 32 random bytes, written as 44 characters (base64) in `.env`: `BACKUP_KEY`. `./ops.sh backup-key` makes one,
+writes it into `.env` (a copy of `.env` before: `.env.before-backup-key-<time>`), shows it **once** with its
+fingerprint and says to write it down, print it or keep it in a password manager, never on the backup disk; run again,
+it shows only the fingerprint. `--new` (after «yes») writes a new key and moves the old one to `BACKUP_OLD_KEYS` (comma
+separated), so the backups made with it stay readable; a new key applies to new backups only. `BackupKey` derives
+three keys from it (`sodium_crypto_kdf_derive_from_key`, context `EPbackup`): 1 encrypts, 2 names the store's files
+(HMAC-SHA256 of the content's hash: the names say nothing about the content, and a file is still kept once per key),
+3 gives the **fingerprint** (16 hex, shown `A1B2-C3D4-E5F6-0789`): in every encrypted file's header, in the manifest
+(`encryption.key`), in `full_backups.key_fingerprint` / `year_archives.key_fingerprint`, on the page (`#full-encryption`,
+the row's `.full-encrypted` lock) and in the setting's help, so the administrators can compare it with the one written
+down. The key itself is never stored, logged or printed by the application (`__debugInfo` hides it).
+
+**The file** (`Sealed`): `EPBKENC1` (8 bytes), the fingerprint (8), sodium's secretstream header (24), then chunks of
+64 KiB of content (the last fewer, maybe none) each with 17 bytes of authentication (XChaCha20-Poly1305), the last
+marked final; the magic and the fingerprint are authenticated with every chunk. A changed byte, another key, a file cut
+after a whole chunk or in one, bytes added after the end, a chunk from another file: all refused (a `RuntimeException`
+out of the reading call), never read as another content. `sealedSize()` / `plainSize()` convert sizes (the store's
+`has()` compares the encrypted size). Written under a temporary name (`.seal-…`) and renamed.
+
+**Reading.** `Sealed::readable($path)` gives `epsealed://<path>` for an encrypted file (the file itself otherwise):
+`hash_file`, `copy`, `fopen`, `readfile` read the content through `SealedStream`, decrypted on the way, nothing
+written. `gzopen` and `ZipArchive` cannot read a user stream: `DatabaseBackup::load()` decrypts an encrypted dump into
+`storage/framework` first (authenticated whole before any table is dropped) and removes it; the year archive is built
+in `storage/framework` from decrypted copies and only its encrypted form goes to the backup disk (it needs free space
+for about twice the year's files there while it is made). The manifest keeps the **content's** SHA-256 and size (also
+of the database), so every check compares the decrypted content: `FullBackups::verify()`, the restore's checks
+(`verifyContents()`, `secure()`), the test restore, the export, the year archive. `FileStore::for($root, $manifest)`
+gives the store with the manifest's key (`BackupKey::require()`: the message names the fingerprint and `BACKUP_KEY` /
+`BACKUP_OLD_KEYS`).
+
+**Writing.** `FullBackups::encryptionKey()`: null when off; on without a usable key the backup **fails** with the reason
+(never written unencrypted instead). The dump is made in `storage/framework` (`tempPath()`), encrypted into the partial
+folder, the plain copy removed (also on a failure or a cancel). A file reused unread from the last backup counts only
+if the store has it under the current naming (`has()`): turning encryption on or changing the key copies each file once
+more. Plain and encrypted backups share one store (different names); `collect()` keeps each manifest's own names
+(`FileStore::name()`) and cleans nothing when a manifest cannot be read (also when its key is missing).
+
+**Without the key.** `readManifest()` returns null; `manifestProblem()` says which key is missing; the check fails with
+that message; the page shows «λείπει το κλειδί …» on the row and no *Λήψη βάσης* / *Επαναφορά* (the download answers 404);
+`BACKUP_OLD_KEYS` makes it readable again. The setting can be turned **on** only with a usable key (`SettingsPage::save()`);
+a key lost later makes the backups fail and say why.
+
+**Out of the application.** Downloads (`/downloadFullBackup/{id}`, `/downloadYearArchive/{id}`) send the content
+decrypted (`ConfigController::sendBackupFile()`, a streamed response, the name without `.enc`). The export (P05) writes
+it decrypted, its `manifest.json` without `encryption` and with `database.sql.gz`, the README naming the key. `ops.sh
+restore-full` / `restore-test` / `export-full` run artisan in the app container, which reads `.env`'s key. Backups made
+before, or with the setting off, are as they were.
 
 ### How it works: scheduled full backups, tiers, year archives (R6r)
 

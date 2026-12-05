@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * R6r: one year archive (App\Services\Backups\YearArchives): a self-contained zip of a closed protocol year.
+ * R6u: year-<y>.zip.enc when encrypted (key_fingerprint names its key); the download decrypts it.
  */
 class YearArchive extends Model
 {

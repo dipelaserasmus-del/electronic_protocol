@@ -69,6 +69,7 @@ sudo mount -t drvfs E: /mnt/e
 | [`restore-full --recover <folder>`](#restore-full---recover-the-emergency-restore) | only when a restore's message tells you to | **yes**: replaces |
 | [`export-full [name] [folder]`](#export-full-a-full-backup-as-normal-folders) | to look something up in a backup, or hand it over, without the application | no |
 | [`restore-test`](#restore-test-check-a-full-backup-without-changing-anything) | once on the server (it gives the right the monthly test needs); any time to check the newest full backup | no |
+| [`backup-key [--new]`](#backup-key-the-key-of-the-encrypted-full-backups) | once, before the administrators turn on encrypted full backups; `--new` if the key may have leaked | writes `.env` |
 | [`import-old <dump> <old files>`](#import-old-the-old-versions-data-into-the-new-one) | the move from the old version; forward again after a way back | **yes**: replaces |
 | [`export-old [folder]`](#export-old-the-way-back-to-the-old-version) | the new version has a bug that stops the work | no, but **closes** the application |
 | [`help`](#before-you-start) | the list with examples | no |
@@ -237,6 +238,32 @@ To put a backup back into the application, use *Επαναφορά* on the page 
 The application stays open and nothing in it changes. Run it once after installing, so the monthly test can work.
 [Backups and restore → The test restore](backups-and-restore.md#the-test-restore-in-the-application).
 
+## `backup-key`: the key of the encrypted full backups
+
+```bash
+./ops.sh backup-key          # make the key (once)
+./ops.sh backup-key --new    # replace it (asks «yes»)
+```
+
+The administrators can have the full backups written **encrypted** (*Ρυθμίσεις → Αντίγραφα ασφαλείας → Κρυπτογράφηση
+των πλήρων αντιγράφων*), for a backup folder others can reach: a NAS, a cloud-sync folder, a USB disk that may be lost.
+They need a key on the server first; this command makes it.
+
+1. Makes a random key of 44 characters and writes it into `.env` as `BACKUP_KEY` (the `.env` before the change is kept
+   as `.env.before-backup-key-<date>`: delete it once you've checked).
+2. Shows the key **once**, with its **fingerprint** (like `A1B2-C3D4-E5F6-0789`).
+3. **Write the key down or print it, or keep it in a password manager (e.g. Bitwarden), with its fingerprint, apart
+   from the server and never on the backup disk.** Without it nobody can read the encrypted backups, not even to
+   restore them: if the server and its `.env` are lost and the key is nowhere else, the encrypted backups are lost too.
+   On a new server, put the key back into `.env` (`BACKUP_KEY=…`) before restoring.
+
+Run again, it only shows the fingerprint (the page and the settings show it too: compare it with the one written
+down). `--new` makes a new key and keeps the old one in `BACKUP_OLD_KEYS`, so the backups made with it stay readable;
+the next full backup copies every file once more under the new key. `./ops.sh backup` holds `.env`, so it holds the key
+too: keep those backups private and apart from the backups' disk.
+
+The application reads `.env` at every request: no restart is needed (if someone once ran `php artisan config:cache`, the command clears that cached copy, so the new key is used).
+
 ## `import-old`: the old version's data into the new one
 
 ```bash
@@ -315,6 +342,8 @@ Put a setting in front of the command, on the same line:
 | The application stays closed after a failed restore | the command in the message: `./ops.sh restore-full --recover <folder>` |
 | The move from the old version | [Move from the old version](moving-from-the-old-version.md), with `./ops.sh import-old` |
 | A bug stops the work: back to the old version | `./ops.sh export-old /mnt/c/move`, then its README |
+| The administrators want encrypted full backups | `./ops.sh backup-key`; write the key down; they turn on *Κρυπτογράφηση των πλήρων αντιγράφων* |
+| A new server, with encrypted full backups on the backup disk | put the written-down key into `.env` (`BACKUP_KEY=…`) before `restore-full` or `export-full` |
 | Look up a document as it was in a backup, or hand a backup over | `./ops.sh export-full <name> /mnt/e/exports`, then open `files/` or load `database.sql.gz` into a separate database (`README.txt`) |
 | Something looks wrong | `./ops.sh status`, then [Troubleshooting](troubleshooting.md) |
 | The disk is getting full | `./ops.sh status` → *Free space*; [Keep the data on another drive](data-on-another-drive.md) |
@@ -330,6 +359,7 @@ Put a setting in front of the command, on the same line:
 | `STOPPED: the database did not load` | the file given has an error (shown above the message) | the application stays closed; fix the file, or restore the backup made before (`./ops.sh restore ~/protocol-backups/before-…`) |
 | `STOPPED: some files could not be copied` (`import-old`) | a file name too long or not readable | rename that file on the old server; nothing was loaded |
 | `a file changed while it was copied` (`backup`) | someone was working | nothing: the archive is still usable |
+| `κρυπτογραφημένο με το κλειδί …, που δεν υπάρχει στο .env` (`restore-full`, `export-full`, `restore-test`) | the backup is encrypted and `.env` lacks its key | put that key into `.env` (`BACKUP_KEY`, or `BACKUP_OLD_KEYS` for an older one), then again |
 | `δοκιμάστε ξανά` (`restore-full`) | a backup or a check of the application is running | wait a few minutes, then again |
 
 ## See also

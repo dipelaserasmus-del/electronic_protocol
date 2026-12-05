@@ -64,8 +64,9 @@ final class FullBackupExport
         $folder = (string) $backup->folder();
         $manifest = FullBackups::readManifest($folder);
         if ($manifest === null) {
-            throw new RuntimeException('Το manifest.json του αντιγράφου λείπει ή δεν διαβάζεται ('.$folder.').');
+            throw new RuntimeException(FullBackups::manifestProblem($folder));   // R6u: or its key is not in .env
         }
+        $store = FileStore::for((string) $backup->directory, $manifest);
         $partial = $target.'/.'.$backup->name.'.partial';
         if (file_exists($partial)) {
             $this->remove($partial);   // left by an export cut off
@@ -75,13 +76,21 @@ final class FullBackupExport
         }
         try {
             $say('Βάση δεδομένων…');
-            $this->copyChecked($folder.'/'.$manifest['database']['file'], $partial.'/'.FullBackups::DATABASE,
+            // R6u: an encrypted backup is written out decrypted (that is what the export is for)
+            $this->copyChecked(Sealed::readable($folder.'/'.$manifest['database']['file']), $partial.'/'.FullBackups::DATABASE,
                 (string) $manifest['database']['sha256'], 'η βάση δεδομένων ('.$manifest['database']['file'].')');
-            if (! @copy($folder.'/'.FullBackups::MANIFEST, $partial.'/'.FullBackups::MANIFEST)) {
+            if (isset($manifest['encryption'])) {
+                $plain = $manifest;
+                unset($plain['encryption']);
+                $plain['database']['file'] = FullBackups::DATABASE;
+                $json = json_encode($plain, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+                if (@file_put_contents($partial.'/'.FullBackups::MANIFEST, $json) !== strlen($json)) {
+                    throw new RuntimeException('Δεν γράφτηκε το manifest.json (γεμάτος δίσκος;).');
+                }
+            } elseif (! @copy($folder.'/'.FullBackups::MANIFEST, $partial.'/'.FullBackups::MANIFEST)) {
                 throw new RuntimeException('Δεν αντιγράφηκε το manifest.json.');
             }
 
-            $store = new FileStore((string) $backup->directory);
             $bytes = 0;
             $renamed = [];
             $total = count($manifest['files']);
@@ -95,7 +104,7 @@ final class FullBackupExport
                 }
                 // review of P05: on a Windows drive «Report.pdf» and «report.pdf» are one name; a file is only ever
                 // created new, and one whose name is taken is written as «report (2).pdf», listed in the README
-                $dest = $this->copyChecked($store->path((string) $f['sha256']), $dest, (string) $f['sha256'], $f['path']);
+                $dest = $this->copyChecked($store->source((string) $f['sha256']), $dest, (string) $f['sha256'], $f['path']);
                 if ($dest !== $partial.'/files/'.$f['path']) {
                     $renamed[$f['path']] = substr($dest, strlen($partial.'/files/'));
                 }
@@ -191,6 +200,8 @@ final class FullBackupExport
             'manifest.json    the backup\'s list: every file\'s path, SHA-256 (sha256sum), size and protocol year',
             '',
             'Not included: the .env file (passwords, APP_KEY); `./ops.sh backup` holds it.',
+            ...(isset($manifest['encryption']) ? ['The backup is encrypted (key '.BackupKey::display((string) $manifest['encryption']['key'])
+                .'); this export is not: every file here is readable as it is.'] : []),
             'This folder holds the protocols and their attachments: keep it private.',
             'To put this backup back into the application use the backups page (Επαναφορά) or ./ops.sh restore-full,',
             'not this folder.',

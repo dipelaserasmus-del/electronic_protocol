@@ -62,6 +62,10 @@ build_assets() {   # $1 = compose function of the stack
     sh /var/www/html/docker/app/build-assets.sh   # skips the build when nothing changed
 }
 
+# R6u: a key of the dev stack's own (git-ignored .env.development), so encrypted full backups can be tried and tested
+dev_backup_key() {
+  grep -q '^BACKUP_KEY=.' "$ENV_FILE" || printf 'BACKUP_KEY=%s\n' "$(head -c 32 /dev/urandom | base64 | tr -d '\n')" >> "$ENV_FILE"
+}
 grant_restore_test() {   # $1 = compose function. R6v: the test restore's scratch database (<database>_restore_test); also
   # for a database made before R6v (docker/mysql/init runs only on a new volume). Best effort: the page says if it is missing
   "$1" exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "GRANT ALL ON \`${MYSQL_DATABASE}_restore_test\`.* TO \`$MYSQL_USER\`@\`%\`; GRANT ALL ON \`testing_restore_test\`.* TO \`$MYSQL_USER\`@\`%\`;"' >/dev/null 2>&1 || true
@@ -208,6 +212,7 @@ case "${1:-help}" in
     build_assets compose
     in_app chmod -R a+rwX storage bootstrap/cache public/tmp
     grep -q '^APP_KEY=base64' "$ENV_FILE" || in_app php artisan key:generate --force
+    dev_backup_key
     if [ "$(in_app php artisan tinker --execute='echo \Schema::hasTable("roles") ? 1 : 0;' 2>/dev/null | tail -1 | tr -d "[:space:]")" != "1" ]; then
       in_app php artisan migrate --force --seed
       in_app php artisan db:seed --force --class=DevSeeder
@@ -232,6 +237,7 @@ case "${1:-help}" in
     [ -f public/build/manifest.json ] || build_assets compose
     in_app chmod -R a+rwX storage bootstrap/cache public/tmp
     grep -q '^APP_KEY=base64' "$ENV_FILE" || in_app php artisan key:generate --force
+    dev_backup_key
     for _ in $(seq 1 30); do in_app php artisan migrate:status >/dev/null 2>&1 && break; sleep 2; done
     if [ "$(in_app php artisan tinker --execute='echo \Schema::hasTable("roles") ? 1 : 0;' 2>/dev/null | tail -1 | tr -d "[:space:]")" != "1" ]; then
       in_app php artisan migrate --force --seed

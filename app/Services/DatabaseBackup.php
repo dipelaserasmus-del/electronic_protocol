@@ -80,9 +80,22 @@ class DatabaseBackup
      * streamed into the mysql client (no shell; the password in a private options file, as for the dump). Throws on any
      * failure; the caller (FullRestores) puts the safety backup back then.
      * R6v: $connection loads it elsewhere (the test restore's scratch database), never the default one.
+     * R6u: an encrypted dump (database.sql.gz.enc) is decrypted first into a temporary file of the server (gzip cannot
+     * read through the decrypting stream), checked whole by its authentication before any table is dropped, then removed.
      */
     public function load(string $source, ?string $connection = null): void
     {
+        if (\App\Services\Backups\Sealed::isSealed($source)) {
+            $plain = \App\Services\Backups\FullBackups::tempPath(self::plainName($source));
+            try {
+                \App\Services\Backups\Sealed::unsealTo($source, $plain);
+                $this->load($plain, $connection);
+            } finally {
+                @unlink($plain);
+            }
+
+            return;
+        }
         $default = config('database.default');
         $connection ??= $default;
         $db = config("database.connections.$connection");
@@ -139,6 +152,13 @@ class DatabaseBackup
             gzclose($in);
             @unlink($options);
         }
+    }
+
+    private static function plainName(string $source): string
+    {
+        $name = basename($source);
+
+        return str_ends_with($name, \App\Services\Backups\Sealed::SUFFIX) ? substr($name, 0, -strlen(\App\Services\Backups\Sealed::SUFFIX)) : $name;
     }
 
     /** The mysql client: next to MYSQLDUMP_PATH if that is set, else mysql / mariadb on PATH */

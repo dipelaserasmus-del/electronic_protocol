@@ -119,6 +119,29 @@ Under the list, *Χώρος των αντιγράφων* shows how much the full
 and their total. Keep an eye on the free space of the disk yourself (or ask the system operator): the application does
 not check it. Backups kept in the application's own folder use the server's disk; a folder on another disk is better.
 
+### Encryption
+
+If the backups' folder can be seen by others (a network disk, a folder synced with the cloud, a USB disk that may be
+lost), turn on *Κρυπτογράφηση των πλήρων αντιγράφων* in *Ρυθμίσεις → Αντίγραφα ασφαλείας*. From then on every new full
+backup (its database, its files and its list) and every year archive is written **encrypted**: whoever finds the disk
+cannot read anything, and the file names in the folder say nothing about their content.
+
+- **The key** is on the server, in `.env`, never on the backups' disk. The system operator makes it once with
+  `./ops.sh backup-key`, which shows it once: **write it down or print it, or keep it in a password manager (e.g.
+  Bitwarden), apart from the server.** Without the key the encrypted backups cannot be read by anyone, not even to
+  restore them: if the server is lost with its `.env` and nobody kept the key, the backups are lost too.
+- The setting cannot be turned on until the key is there; its help shows the key's **fingerprint** (like
+  `A1B2-C3D4-E5F6-0789`). The page shows it too, in a blue note under the title: compare it with the one written down
+  with the key.
+- Each encrypted backup has a 🔒 *κρυπτογραφημένο* mark in the list. Everything works as before: *Λήψη βάσης* and
+  *Λήψη* of a year archive give the readable file, *Έλεγχος*, *Επαναφορά* and the test restores read them with the key.
+- If the key of a backup is missing from the server, its row says «λείπει το κλειδί …» and has no *Λήψη βάσης* or
+  *Επαναφορά*: ask the system operator to put the key back.
+- Backups made before stay as they were and readable. A new key (`./ops.sh backup-key --new`) applies to the new
+  backups; the old one stays on the server, so the older backups can still be read. After turning encryption on, or a
+  new key, the next full backup copies every file once more (encrypted).
+- The **daily backups** (zip) are **not** encrypted: they open on any computer.
+
 ### Test restores
 
 A backup is only known to be good when it has been put back. A **test restore** does that **elsewhere**: it loads the

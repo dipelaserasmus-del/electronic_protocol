@@ -72,6 +72,15 @@ backup does if the backups' disk was not plugged in. Inside them the old names s
 `vasi.sql.gz`, a year archive `etos-<year>.zip`, a daily `imerisio-….zip`. They restore, check and download as before,
 and leave with the usual retention.
 
+**Encrypted backups (optional).** With *Κρυπτογράφηση των πλήρων αντιγράφων* on (administrators, in the settings),
+a new backup has `manifest.json.enc` and `database.sql.gz.enc` instead, each file of `store/` is encrypted under a name
+that is not its fingerprint, and a year archive is `year-<year>.zip.enc`. Nothing in them can be read without the key,
+which is only in `.env` (`BACKUP_KEY`, made with [`./ops.sh backup-key`](ops-sh.md#backup-key-the-key-of-the-encrypted-full-backups)).
+**Write the key down or keep it in a password manager, apart from the server and the backup disk.** On a new server,
+put it into `.env` before restoring. The application reads them with the key: *Λήψη βάσης* and the year archive's
+*Λήψη* give the readable file, and `restore-full`, `restore-test` and `export-full` work as before (`export-full`
+writes the backup out decrypted). The daily zips are not encrypted. Backups made before stay readable as they are.
+
 To look at one backup as ordinary folders (the database file and every file under its real name), write it out
 with `./ops.sh export-full <name> <folder>` ([the `ops.sh` tool](ops-sh.md#export-full-a-full-backup-as-normal-folders)).
 
@@ -124,7 +133,9 @@ This emergency restore reads nothing from the database first: it checks the back
 its files back and opens the application, with no safety backup of the broken state. Full backups made after it stay
 in their folder but are no longer listed on the page.
 
-**When the application does not start at all** (so `artisan` cannot run), restore by hand:
+**When the application does not start at all** (so `artisan` cannot run), restore by hand (an **encrypted** backup,
+`manifest.json.enc`, cannot be rebuilt this way: use `./ops.sh restore-full --recover <its folder>`, which needs only
+the `app` container and the key in `.env`, and reads nothing from the database first):
 
 1. The database: `database.sql.gz` of the backup, as in [Restore the database by hand](#restore-the-database-by-hand)
    (use its path in steps 2 and 6).

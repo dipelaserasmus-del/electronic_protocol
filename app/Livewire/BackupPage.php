@@ -214,6 +214,10 @@ class BackupPage extends Component
             'yearsOn' => YearArchives::enabled(), 'years' => YearArchive::orderByDesc('year')->orderByDesc('id')->get(),
             'daily' => DailyBackup::orderByDesc('window_to')->orderByDesc('id')->limit(120)->get(),
             'dailyOn' => DailyBackups::enabled(), 'dailyDir' => BackupDestination::current(), 'dailyChosen' => BackupDestination::chosen() !== null,
-            'dailyNext' => $now->lessThan($next) ? $next : DailyBackups::scheduledAt($now->addDay())]);
+            'dailyNext' => $now->lessThan($next) ? $next : DailyBackups::scheduledAt($now->addDay()),
+            // R6u: encryption on or off, the key's fingerprint (or what is wrong with it), and which keys .env has
+            'encryptOn' => (string) \App\Models\Config::getConfigValueOf('fullBackupEncrypt') === '1',
+            'keyNow' => \App\Services\Backups\BackupKey::current(), 'keyProblem' => \App\Services\Backups\BackupKey::problem(),
+            'keyKnown' => fn (?string $fingerprint) => $fingerprint === null || \App\Services\Backups\BackupKey::find($fingerprint) !== null]);
     }
 }

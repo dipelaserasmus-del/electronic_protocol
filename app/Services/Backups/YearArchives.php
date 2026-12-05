@@ -30,7 +30,8 @@ final class YearArchives
 
     public const DIR = 'yearly';
 
-    public const NAME_PATTERN = '/^(year|etos)-\d{4}\.zip$/';
+    /** R6u: year-<y>.zip.enc when encrypted */
+    public const NAME_PATTERN = '/^(year|etos)-\d{4}\.zip(\.enc)?$/';
 
     /** Already compressed: stored as they are */
     private const STORED = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'zip', 'gz', '7z', 'rar', 'docx', 'xlsx', 'pptx', 'odt', 'ods', 'odp', 'mp3', 'mp4'];
@@ -78,6 +79,7 @@ final class YearArchives
         $dir = rtrim((string) $from->directory, '/').'/'.self::DIR;
         $name = 'year-'.$year.'.zip';
         $partial = $dir.'/.'.$name.'.partial';
+        $temps = [];
         $archive = new YearArchive(['year' => $year, 'status' => YearArchive::FAILED, 'directory' => $dir,
             'full_backup_id' => $from->id, 'created_at' => CarbonImmutable::now()]);
         try {
@@ -89,13 +91,29 @@ final class YearArchives
             if (! is_dir($dir) && ! @mkdir($dir, 0775, true) && ! is_dir($dir)) {
                 throw new RuntimeException("Δεν δημιουργείται ο φάκελος $dir.");
             }
-            $store = new FileStore((string) $from->directory);
+            $store = FileStore::for((string) $from->directory, $manifest);
+            // R6u: encrypted when the backups are (the setting's key), or when the backup it comes from is (its key):
+            // then the zip is made on the server (storage/framework), never unencrypted on the backup disk, from
+            // decrypted temporary copies (ZipArchive reads only real files), and only its encrypted form goes there
+            $key = FullBackups::encryptionKey() ?? $store->key();
+            if ($key !== null) {
+                $partial = $temps[] = FullBackups::tempPath($name);
+            }
+            $plain = function (string $path) use (&$temps): string {
+                if (! Sealed::isSealed($path)) {
+                    return $path;
+                }
+                $copy = $temps[] = FullBackups::tempPath('year-file');
+                Sealed::unsealTo($path, $copy);
+
+                return $copy;
+            };
             $files = array_values(array_filter($manifest['files'], fn ($f) => ($f['year'] ?? null) === $year));
             $zip = new ZipArchive;
             if ($zip->open($partial, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
                 throw new RuntimeException("Δεν δημιουργείται το $partial.");
             }
-            $zip->addFile($database, FullBackups::DATABASE);
+            $zip->addFile($plain($database), FullBackups::DATABASE);
             $zip->setCompressionName(FullBackups::DATABASE, ZipArchive::CM_STORE);
             foreach ($files as $f) {
                 $source = $store->path($f['sha256']);
@@ -106,7 +124,7 @@ final class YearArchives
                     throw new RuntimeException('Το αρχείο '.$f['path'].' λείπει ή έχει αλλοιωθεί στα αντίγραφα· θα ξαναδοκιμαστεί μετά το επόμενο αντίγραφο.');
                 }
                 $entry = 'files/'.$f['path'];
-                $zip->addFile($source, $entry);
+                $zip->addFile($plain($source), $entry);
                 $ext = strtolower(pathinfo($f['path'], PATHINFO_EXTENSION));
                 $zip->setCompressionName($entry, in_array($ext, self::STORED, true) ? ZipArchive::CM_STORE : ZipArchive::CM_DEFLATE);
             }
@@ -127,15 +145,23 @@ final class YearArchives
                 throw new RuntimeException('Το αρχείο zip δεν ελέγχθηκε σωστά.');
             }
             $check->close();
-            if (! @rename($partial, $dir.'/'.$name)) {
+            if ($key !== null) {
+                $name .= Sealed::SUFFIX;
+                Sealed::sealFile($partial, $dir.'/'.$name, $key);
+            } elseif (! @rename($partial, $dir.'/'.$name)) {
                 throw new RuntimeException("Δεν ολοκληρώθηκε η εγγραφή στον φάκελο $dir.");
             }
             $archive->fill(['status' => YearArchive::OK, 'file' => $name, 'protocols' => $protocols, 'files' => count($files),
-                'size' => (int) filesize($dir.'/'.$name), 'sha256' => hash_file('sha256', $dir.'/'.$name)]);
+                'size' => (int) filesize($dir.'/'.$name), 'sha256' => hash_file('sha256', $dir.'/'.$name),
+                'key_fingerprint' => $key?->fingerprint]);
         } catch (\Throwable $e) {
             Log::error('Year archive failed', ['year' => $year, 'error' => $e->getMessage()]);
             @unlink($partial);
             $archive->error = mb_substr($e->getMessage(), 0, 2000);
+        } finally {
+            foreach ($temps as $temp) {
+                @unlink($temp);
+            }
         }
         $archive->save();
         $this->notifier->sendYear($archive);

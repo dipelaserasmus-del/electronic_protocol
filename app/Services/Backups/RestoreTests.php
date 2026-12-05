@@ -281,7 +281,7 @@ final class RestoreTests
             $folder = (string) $backup->folder();
             $manifest = FullBackups::readManifest($folder);
             if ($manifest === null) {
-                throw new RuntimeException('Το manifest.json του αντιγράφου λείπει ή δεν διαβάζεται ('.$folder.').');
+                throw new RuntimeException(FullBackups::manifestProblem($folder));   // R6u: or its key is not in .env
             }
             $ours = AppVersion::lastMigration();
             $theirs = $manifest['last_migration'] ?? null;
@@ -291,11 +291,11 @@ final class RestoreTests
 
             // 2. every file and the database against the manifest
             $this->step($test, 'Έλεγχος των αρχείων…');
+            $store = FileStore::for((string) $backup->directory, $manifest);   // R6u: an encrypted backup's key
             $db = $folder.'/'.$manifest['database']['file'];
-            if (! is_file($db) || hash_file('sha256', $db) !== $manifest['database']['sha256']) {
+            if (Sealed::hashFile($db) !== $manifest['database']['sha256']) {
                 throw new RuntimeException('Η βάση δεδομένων του αντιγράφου ('.$manifest['database']['file'].') λείπει ή έχει αλλοιωθεί.');
             }
-            $store = new FileStore((string) $backup->directory);
             $checked = [];
             $bad = 0;
             $tick = microtime(true);

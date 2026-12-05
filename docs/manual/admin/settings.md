@@ -144,6 +144,7 @@ See [The trash](trash.md).
 | *Ώρα του πλήρους αντιγράφου* | When it is made, every half hour from 12:00 to 23:30. If the server is off then, it is made when it is on again. | 21:00 |
 | *Διατήρηση: ημερήσια / εβδομαδιαία / μηνιαία / ετήσια πλήρη αντίγραφα* | How many days, weeks, months and years keep a full backup (the newest of each). | Empty: 7, 4, 12, for ever |
 | *Αρχείο κάθε έτους που κλείνει* | When a protocol year closes, one archive of it (its files and the database) that opens without the application. Made once. | Off |
+| *Κρυπτογράφηση των πλήρων αντιγράφων* | New full backups and year archives are written encrypted, for a backup folder others can reach. **Without the key nobody can read them, not even to restore them.** The key is on the server (`.env`), made by the system operator with `./ops.sh backup-key`; its help shows the key's fingerprint, or what is missing (then it cannot be turned on). The daily backups are not encrypted. See [Encryption](backups.md#encryption). | Off |
 | *Ειδοποίηση των Διαχειριστών με e-mail* | For the daily and the full backups and the year archives: *Για κάθε αντίγραφο* or *Μόνο για σφάλματα*. To the e-mail address of every active administrator who has not turned them off (⚙ of *Αντίγραφα ασφαλείας*), and of `BACKUP_NOTIFY_EMAILS` (the system operator). | *Για κάθε αντίγραφο* |
 
 ![The section Αντίγραφα ασφαλείας of Ρυθμίσεις](../img/admin-settings-backups.png)
