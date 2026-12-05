@@ -1,6 +1,6 @@
 # R6u — Optional encryption of the full backups
 
-Date: 2026-12-05 11:00 · Asked by the owner (2026-12-04)
+Date: 2026-12-05 10:46 · Asked by the owner (2026-12-04)
 
 ## What was asked
 
