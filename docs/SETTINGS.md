@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-12-05 02:01 (R6v: `restoreTest`, `restoreTestTime`, the monthly test restore; R6z: English names in the backups' folders and files, older ones renamed once; R6r: `fullBackup`, `fullBackupTime`, `fullKeep*`, `yearArchive`, `fullBackupSince`; R6q: `dailyBackupDatabase` removed, the folder and the e-mails serve the full backups too; R1z: `allowWriterUpdateProtocolTimeUnit`, the edit time limit in minutes, hours or days; R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-12-05 12:43 (Z20: `fullBackupEncrypt`, R6u; R6v: `restoreTest`, `restoreTestTime`, the monthly test restore; R6z: English names in the backups' folders and files, older ones renamed once; R6r: `fullBackup`, `fullBackupTime`, `fullKeep*`, `yearArchive`, `fullBackupSince`; R6q: `dailyBackupDatabase` removed, the folder and the e-mails serve the full backups too; R1z: `allowWriterUpdateProtocolTimeUnit`, the edit time limit in minutes, hours or days; R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -342,6 +342,15 @@ How it works: [BACKUPS.md](BACKUPS.md).
 - **Does:** once a protocol year is closed (the year in use, `yearInUse` or the calendar year, is past it), one
   self-contained `year-<year>.zip` (that year's files, the database, a manifest) in `full-backups/yearly`, made after the next
   good scheduled full backup; made once, never removed by itself. Needs `fullBackup`.
+
+### Κρυπτογράφηση των πλήρων αντιγράφων — `fullBackupEncrypt`
+- **Values:** on / off. Fresh installation: off (owner, 2026-12-04: optional). Turned **on** only with a usable key in
+  `.env` (`BACKUP_KEY`, 44 characters, made by `./ops.sh backup-key`); otherwise the save is refused with the reason.
+  Its help shows the key's fingerprint, or what is missing.
+- **Does:** new full backups and year archives are written encrypted (the database, the manifest, every stored file
+  under a keyed name, `year-<y>.zip.enc`); everything that reads them uses the key (R6u, [BACKUPS.md](BACKUPS.md#how-it-works-encryption-r6u)).
+  On with the key gone later: the backups fail and say why (never written unencrypted). Backups made before stay as
+  they are. The daily zips are never encrypted. Without the key nobody can read encrypted backups.
 
 ### Μηνιαία δοκιμαστική επαναφορά — `restoreTest`
 - **Values:** on / off. Fresh installation: off. Turning it on writes `restoreTestSince` (a Sunday before is not

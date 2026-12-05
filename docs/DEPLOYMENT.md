@@ -1,6 +1,6 @@
 # Moving to the new version (XAMPP → Docker on the same Windows 11 PC)
 
-Last update: 2026-12-05 13:13 (S08: give the role Υπεύθυνος Πρωτοκόλλου after the move, fill a gap on the rehearsal; R6q: the first full backup after the move, made by the scheduler; the database-only copies gone; R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
+Last update: 2026-12-05 13:40 (S08: give the role Υπεύθυνος Πρωτοκόλλου after the move, fill a gap on the rehearsal; Z20: §8 the scheduled full backups, the monthly test (`./ops.sh restore-test`), optional encryption (`./ops.sh backup-key`); R6q: the first full backup after the move, made by the scheduler; the database-only copies gone; R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
 
 The step-by-step move of the production server from the old version (XAMPP: Apache, PHP 8.1, MariaDB 10.4) to the
 new one (Docker Desktop: nginx, PHP 8.5, MySQL 8.4), on the **same Windows 11 PC**. Every step has been rehearsed by
@@ -223,6 +223,13 @@ power cut the application comes back once Windows has signed in.
   (the database and every file, each file kept once, in the backups' folder; not `.env`, R6q). A backup on the same PC
   does not survive the PC. Restore: `./ops.sh restore <folder>`
   ([backups-and-restore.md](manual/sysops/backups-and-restore.md)).
+- **Full backups, scheduled** (R6r–R6v): with the backups' folder set, the administrator turns on *Προγραμματισμένο
+  πλήρες αντίγραφο* (21:00, kept 7 days / 4 weeks / 12 months / every year) and *Μηνιαία δοκιμαστική επαναφορά* (the
+  first Sunday, 23:00); run `./ops.sh restore-test` once, which gives the database user the right the test needs and
+  tests the newest backup. A full backup is restored from the page (*Επαναφορά*) or with `./ops.sh restore-full`.
+  **Encrypted** (optional, R6u): `./ops.sh backup-key` first, write the key down apart from the server, then
+  *Κρυπτογράφηση των πλήρων αντιγράφων*
+  ([ops-sh.md](manual/sysops/ops-sh.md#backup-key-the-key-of-the-encrypted-full-backups)).
 - **Updates of the application** (when there is a new version):
   ```bash
   cd ~/electronic_protocol
