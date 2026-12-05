@@ -33,6 +33,9 @@ class LicenceTest extends FeatureTestCase
         $this->assertStringContainsString('Permission is hereby granted, free of charge', $notice);
         $this->assertStringContainsString('The above copyright notice and this permission notice shall be included', $notice);
         $this->assertStringContainsString('https://github.com/g-theodoroy/electronic_protocol', $notice);
+        // LIC02 (owner, 2026-12-05): the date from which LICENSE applies, worded without reading the older licence file
+        $this->assertStringContainsString('ισχύει για τις εκδόσεις από τις 4 Δεκεμβρίου 2026 (PR #266) και μετά', $notice);
+        $this->assertStringContainsString('Για παλαιότερες εκδόσεις ισχύει το αρχείο άδειας που τις συνόδευε.', $notice);
     }
 
     public function test_composer_no_longer_says_mit(): void

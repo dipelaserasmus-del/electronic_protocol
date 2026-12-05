@@ -423,6 +423,9 @@ tasks = [
   # owner, 2026-12-05: «a rewrite of the main README on our repository's homepage … make suggestions and draft a README
   # before committing it»; then «include you as a programmer too» and «add Claude Code to the Πληροφορίες page too»
   { id = "RD01", title = "README rewritten for the new version: features, the manual, Docker quick start and links to the guides, the licence unchanged, Συντελεστές (Claude Code too, and on Πληροφορίες); the old XAMPP / SQLite steps out", phase = "Z", batch = 15, size = "S", deps = ["S08", "LIC01"], status = "done", pr = 288 },
+  # owner, 2026-12-05: the licence's start date in NOTICE (a parallel session found the MIT window 2026-11-10 → 2026-12-04);
+  # neutral wording, no tags moved, no history rewritten; «assume no one has taken a copy or forked this project yet»
+  { id = "LIC02", title = "NOTICE: LICENSE applies from 2026-12-04 (PR #266); older versions keep the licence file they came with", phase = "Z", batch = 15, size = "S", deps = ["LIC01"], status = "done", pr = 292 },
   # owner, 2026-12-05: «update VERSIONS.md to match the artifact»
   { id = "V04", title = "Versions report brought in line with the artifact page: state after V03 / S05, upgrades done / left / kept, rechecked 2026-12-05; PHPUnit 13.5.1, the one newer release, taken (owner)", phase = "Z", batch = 15, size = "S", deps = ["V03"], status = "done", pr = 291 },
   # owner, 2026-12-05: «remove docker-install.sh and .bat too and any old files that serves no purpose in the new app version»
