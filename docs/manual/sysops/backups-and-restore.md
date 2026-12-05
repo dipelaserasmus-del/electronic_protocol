@@ -72,6 +72,9 @@ backup does if the backups' disk was not plugged in. Inside them the old names s
 `vasi.sql.gz`, a year archive `etos-<year>.zip`, a daily `imerisio-….zip`. They restore, check and download as before,
 and leave with the usual retention.
 
+To look at one backup as ordinary folders (the database file and every file under its real name), write it out
+with `./ops.sh export-full <name> <folder>` ([the `ops.sh` tool](ops-sh.md#export-full-a-full-backup-as-normal-folders)).
+
 Do not delete or rename anything in `full-backups` by hand: a file in `store` may be needed by every backup. Delete backups
 on the page (*Διαγραφή*): it removes only the files no other backup needs. Copying the whole `full-backups` folder to another
 disk copies all the backups.

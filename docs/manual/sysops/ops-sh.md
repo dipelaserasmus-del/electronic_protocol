@@ -67,6 +67,7 @@ sudo mount -t drvfs E: /mnt/e
 | [`restore <backup folder>`](#restore-put-a-backup-back) | after an update gone wrong, a disk failure, a new PC | **yes**: replaces |
 | [`restore-full [name]`](#restore-full-put-back-a-full-backup-of-the-application) | to put back one of the application's full backups from the command line | **yes**: replaces |
 | [`restore-full --recover <folder>`](#restore-full---recover-the-emergency-restore) | only when a restore's message tells you to | **yes**: replaces |
+| [`export-full [name] [folder]`](#export-full-a-full-backup-as-normal-folders) | to look something up in a backup, or hand it over, without the application | no |
 | [`restore-test`](#restore-test-check-a-full-backup-without-changing-anything) | once on the server (it gives the right the monthly test needs); any time to check the newest full backup | no |
 | [`import-old <dump> <old files>`](#import-old-the-old-versions-data-into-the-new-one) | the move from the old version; forward again after a way back | **yes**: replaces |
 | [`export-old [folder]`](#export-old-the-way-back-to-the-old-version) | the new version has a bug that stops the work | no, but **closes** the application |
@@ -186,6 +187,40 @@ one stay in their folder but are no longer listed on the page.
 
 First fix what caused the failure, for example a full disk (`./ops.sh status` → *Free space*).
 
+## `export-full`: a full backup as normal folders
+
+The application keeps each file of its full backups only once, under a fingerprint instead of its name
+([the layout](backups-and-restore.md#the-full-backup-in-the-application)). To look something up in a backup, or to
+hand one over, write it out as an ordinary folder:
+
+```bash
+./ops.sh export-full                                               # the list, newest first
+./ops.sh export-full full-2026-12-04_210000 /mnt/e/exports         # that backup, onto drive E:
+```
+
+It makes `<folder>/<backup name>/` with:
+
+| What | What it holds |
+|---|---|
+| `database.sql.gz` | the whole database, as it was at that moment |
+| `files/` | every file under its real path and name: `files/arxeio/<folder>/…` the attachments, `files/trash/…` the trash, `files/stamp/…`, `files/brand/…` |
+| `manifest.json` | the backup's list: every file's path, SHA-256, size and protocol year |
+| `README.txt` | what it is, the versions, the counts, and how to load the database into a separate database to look things up |
+
+- **Checked:** every file is checked against the backup's list while it is copied. A damaged one stops the export
+  with its name, and nothing is left in the folder.
+- **Changes nothing:** nothing in the application changes. Backups wait for it to finish; if one is running, it says
+  «δοκιμάστε ξανά».
+- **Space:** it needs as much free space in the folder as the backup's files, since each file is written out in full.
+  `./ops.sh status` → *Free space*.
+- **Overwriting:** it never overwrites. If `<folder>/<backup name>` exists, it stops.
+- **Same name, different capitals:** on a Windows drive, `Report.pdf` and `report.pdf` are the same name. When two
+  files meet like that, the second is written as `report (2).pdf`, so nothing is lost. The command says how many, and
+  `README.txt` lists each one with its real path.
+- **Owner:** the folder is yours (your Ubuntu user), so you can move or delete it freely. It holds the protocols and
+  their attachments, so keep it private.
+
+To put a backup back into the application, use *Επαναφορά* on the page or `./ops.sh restore-full`, not this folder.
 ## `restore-test`: check a full backup without changing anything
 
 ```bash
@@ -280,6 +315,7 @@ Put a setting in front of the command, on the same line:
 | The application stays closed after a failed restore | the command in the message: `./ops.sh restore-full --recover <folder>` |
 | The move from the old version | [Move from the old version](moving-from-the-old-version.md), with `./ops.sh import-old` |
 | A bug stops the work: back to the old version | `./ops.sh export-old /mnt/c/move`, then its README |
+| Look up a document as it was in a backup, or hand a backup over | `./ops.sh export-full <name> /mnt/e/exports`, then open `files/` or load `database.sql.gz` into a separate database (`README.txt`) |
 | Something looks wrong | `./ops.sh status`, then [Troubleshooting](troubleshooting.md) |
 | The disk is getting full | `./ops.sh status` → *Free space*; [Keep the data on another drive](data-on-another-drive.md) |
 

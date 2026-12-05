@@ -1,0 +1,204 @@
+<?php
+
+namespace App\Services\Backups;
+
+use App\Models\FullBackup;
+use App\Support\AppVersion;
+use RuntimeException;
+
+/**
+ * P05 (owner, 2026-12-05): a full backup written out as an ordinary folder, for looking things up or handing over:
+ *
+ *   <target>/<backup name>/
+ *     database.sql.gz   the database (loads into any MySQL / MariaDB 10.5+)
+ *     files/<path>      every file of the backup under its real path and name in storage/app (attachments, trash, stamp, logo)
+ *     manifest.json     the backup's own list (every file's SHA-256)
+ *     README.txt        what it is and how to use it
+ *
+ * Every file is copied from the shared store while its SHA-256 is computed and compared with the manifest; one that
+ * differs stops the export and nothing is left (written as «.<name>.partial», renamed when complete). Held under the
+ * full backups' lock, so no backup is written and the store is not cleaned meanwhile. Nothing in the application
+ * changes. `./ops.sh export-full <name> <folder>` runs it in a container that sees that folder as /export.
+ */
+final class FullBackupExport
+{
+    public function __construct(private FullBackups $backups) {}
+
+    /** A path from a manifest that stays inside the export folder */
+    public static function safePath(string $path): bool
+    {
+        return $path !== '' && ! str_starts_with($path, '/') && ! str_contains($path, "\0")
+            && ! in_array('..', explode('/', $path), true) && ! in_array('.', explode('/', $path), true);
+    }
+
+    /**
+     * @param  callable(string): void|null  $say  progress lines
+     * @return array{folder: string, files: int, bytes: int}
+     */
+    public function export(FullBackup $backup, string $target, ?callable $say = null): array
+    {
+        $say ??= fn () => null;
+        $target = rtrim($target, '/');
+        if (! is_dir($target)) {
+            throw new RuntimeException("Ο φάκελος $target δεν υπάρχει.");
+        }
+        if (! is_writable($target)) {
+            throw new RuntimeException("Ο φάκελος $target δεν επιτρέπει εγγραφή.");
+        }
+        $out = $target.'/'.$backup->name;
+        if (file_exists($out)) {
+            throw new RuntimeException("Ο φάκελος $out υπάρχει ήδη: διαλέξτε άλλον ή διαγράψτε τον.");
+        }
+
+        $done = $this->backups->exclusively(fn () => $this->write($backup, $target, $out, $say));
+        if ($done === null) {
+            throw new RuntimeException('Γίνεται ένα αντίγραφο, ένας έλεγχος ή μια επαναφορά· δοκιμάστε ξανά όταν τελειώσει.');
+        }
+
+        return $done;
+    }
+
+    /** @return array{folder: string, files: int, bytes: int} */
+    private function write(FullBackup $backup, string $target, string $out, callable $say): array
+    {
+        $folder = (string) $backup->folder();
+        $manifest = FullBackups::readManifest($folder);
+        if ($manifest === null) {
+            throw new RuntimeException('Το manifest.json του αντιγράφου λείπει ή δεν διαβάζεται ('.$folder.').');
+        }
+        $partial = $target.'/.'.$backup->name.'.partial';
+        if (file_exists($partial)) {
+            $this->remove($partial);   // left by an export cut off
+        }
+        if (! @mkdir($partial.'/files', 0775, true)) {
+            throw new RuntimeException("Δεν δημιουργείται ο φάκελος $partial.");
+        }
+        try {
+            $say('Βάση δεδομένων…');
+            $this->copyChecked($folder.'/'.$manifest['database']['file'], $partial.'/'.FullBackups::DATABASE,
+                (string) $manifest['database']['sha256'], 'η βάση δεδομένων ('.$manifest['database']['file'].')');
+            if (! @copy($folder.'/'.FullBackups::MANIFEST, $partial.'/'.FullBackups::MANIFEST)) {
+                throw new RuntimeException('Δεν αντιγράφηκε το manifest.json.');
+            }
+
+            $store = new FileStore((string) $backup->directory);
+            $bytes = 0;
+            $renamed = [];
+            $total = count($manifest['files']);
+            foreach ($manifest['files'] as $i => $f) {
+                if (! self::safePath((string) $f['path'])) {
+                    throw new RuntimeException('Μη αποδεκτή διαδρομή στο manifest: '.$f['path']);
+                }
+                $dest = $partial.'/files/'.$f['path'];
+                if (! is_dir(dirname($dest)) && ! @mkdir(dirname($dest), 0775, true) && ! is_dir(dirname($dest))) {
+                    throw new RuntimeException('Δεν δημιουργείται ο φάκελος για '.$f['path'].'.');
+                }
+                // review of P05: on a Windows drive «Report.pdf» and «report.pdf» are one name; a file is only ever
+                // created new, and one whose name is taken is written as «report (2).pdf», listed in the README
+                $dest = $this->copyChecked($store->path((string) $f['sha256']), $dest, (string) $f['sha256'], $f['path']);
+                if ($dest !== $partial.'/files/'.$f['path']) {
+                    $renamed[$f['path']] = substr($dest, strlen($partial.'/files/'));
+                }
+                if (isset($f['mtime'])) {
+                    @touch($dest, (int) $f['mtime']);
+                }
+                $bytes += (int) $f['size'];
+                if (($i + 1) % 500 === 0) {
+                    $say('Αρχεία: '.($i + 1).' από '.$total.'…');
+                }
+            }
+            if ($renamed !== []) {
+                $say(count($renamed).' αρχεία γράφτηκαν με άλλο όνομα (το ίδιο όνομα με άλλα κεφαλαία· δείτε το README.txt).');
+            }
+            file_put_contents($partial.'/README.txt', $this->readme($backup, $manifest, $bytes, $renamed));
+            if (! @rename($partial, $out)) {
+                throw new RuntimeException("Δεν ολοκληρώθηκε η εγγραφή του $out.");
+            }
+        } catch (\Throwable $e) {
+            $this->remove($partial);
+            throw $e;
+        }
+
+        return ['folder' => $out, 'files' => $total, 'bytes' => $bytes, 'renamed' => $renamed];
+    }
+
+    /**
+     * Copies while hashing into a file created new (never over another: «x»); a copy whose SHA-256 is not the
+     * manifest's is an error. Returns where it was written: $to, or «name (2).ext» … when that name is taken.
+     */
+    private function copyChecked(string $from, string $to, string $sha256, string $what): string
+    {
+        $in = @fopen($from, 'rb');
+        if ($in === false) {
+            throw new RuntimeException('Λείπει από το αντίγραφο: '.$what.'.');
+        }
+        $info = pathinfo($to);
+        $ext = isset($info['extension']) ? '.'.$info['extension'] : '';
+        $outFile = false;
+        for ($n = 1; $n <= 100 && $outFile === false; $n++) {
+            $candidate = $n === 1 ? $to : $info['dirname'].'/'.$info['filename'].' ('.$n.')'.$ext;
+            $outFile = @fopen($candidate, 'xb');
+        }
+        if ($outFile === false) {
+            fclose($in);
+            throw new RuntimeException('Δεν γράφεται: '.$to.'.');
+        }
+        $to = $candidate;
+        $ctx = hash_init('sha256');
+        try {
+            while (! feof($in)) {
+                $chunk = fread($in, 1 << 20);
+                if ($chunk === false) {
+                    throw new RuntimeException('Δεν διαβάζεται: '.$what.'.');
+                }
+                hash_update($ctx, $chunk);
+                if (fwrite($outFile, $chunk) !== strlen($chunk)) {
+                    throw new RuntimeException('Δεν γράφτηκε ολόκληρο (γεμάτος δίσκος;): '.$what.'.');
+                }
+            }
+        } finally {
+            fclose($in);
+            fclose($outFile);
+        }
+        if (hash_final($ctx) !== $sha256) {
+            throw new RuntimeException('Έχει αλλοιωθεί στο αντίγραφο: '.$what.'. Κάντε Έλεγχο του αντιγράφου στη σελίδα.');
+        }
+
+        return $to;
+    }
+
+    /** @param  array<string, string>  $renamed  manifest path => the path written */
+    private function readme(FullBackup $backup, array $manifest, int $bytes, array $renamed = []): string
+    {
+        $counts = $manifest['counts'] ?? [];
+        $names = $renamed === [] ? [] : array_merge(['',
+            'Written under another name (on this disk the name was taken by a file that differs only in capitals):'],
+            array_map(fn ($from, $to) => '  files/'.$to.'   is   '.$from, array_keys($renamed), $renamed));
+
+        return implode("\n", array_merge([
+            'Ηλεκτρονικό Πρωτόκολλο: full backup '.$backup->name.', written out as an ordinary folder',
+            'Made: '.($manifest['created_at'] ?? $backup->finished_at?->toIso8601String() ?? '?')
+                .' · exported: '.now()->toIso8601String(),
+            'Application version of the backup: '.($manifest['app_commit'] ?? 'unknown').' (last migration '.($manifest['last_migration'] ?? '?').')'
+                .' · this export: '.(AppVersion::commit() ?? 'unknown'),
+            'Protocols: '.($counts['protocols'] ?? '?').' · attachments: '.($counts['attachments'] ?? '?')
+                .' · files: '.count($manifest['files']).' ('.\App\Support\FileBadge::size($bytes).')',
+            '',
+            'database.sql.gz  the whole database (mysqldump). To look things up, load it into a separate database, e.g.',
+            '                 gunzip -c database.sql.gz | mysql -u root -p --default-character-set=utf8mb4 lookup',
+            'files/           every file under its path in storage/app: files/arxeio/<folder>/... are the attachments,',
+            '                 files/trash/... the trash, files/stamp/... the stamp, files/brand/... the logo',
+            'manifest.json    the backup\'s list: every file\'s path, SHA-256 (sha256sum), size and protocol year',
+            '',
+            'Not included: the .env file (passwords, APP_KEY); `./ops.sh backup` holds it.',
+            'This folder holds the protocols and their attachments: keep it private.',
+            'To put this backup back into the application use the backups page (Επαναφορά) or ./ops.sh restore-full,',
+            'not this folder.',
+        ], $names, ['']));
+    }
+
+    private function remove(string $dir): void
+    {
+        \Illuminate\Support\Facades\File::deleteDirectory($dir);
+    }
+}

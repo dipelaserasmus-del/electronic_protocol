@@ -11,6 +11,9 @@
 #   ./ops.sh restore-full --recover <folder> emergency: a restore and its roll-back both failed (the application stayed
 #                                            closed): the backup in <folder> (named by the failure's message) loaded
 #                                            without reading the database first
+#   ./ops.sh export-full [name] [folder]     a full backup written out as an ordinary folder: database.sql.gz and
+#                                            files/ with every file under its real name, each checked (the application
+#                                            does not change); without a name: the list
 #   ./ops.sh restore-test                    a test restore now: the newest in-app full backup loaded into a scratch
 #                                            database and checked (the application does not change); the first time it
 #                                            also gives the database user the right to create that database
@@ -33,6 +36,8 @@
 #                                                            restore; the backup of «now» goes to E: too
 #   ./ops.sh restore-full                                    the in-app full backups, newest first
 #   ./ops.sh restore-full full-2026-12-04_210000             restore one of them
+#   ./ops.sh export-full full-2026-12-04_210000 /mnt/e/exports
+#                                                            that backup as normal folders on drive E:
 #   ./ops.sh import-old /mnt/c/move/protocol.sql "/mnt/c/xampp/htdocs/protocol/storage/app"
 #                                                            the move: the old version's data into the new one
 #   ./ops.sh export-old /mnt/c/move                          the way back: the data for the old version, on C:
@@ -215,6 +220,37 @@ case "${1:-help}" in
     confirm "RESTORE the full backup $name: the database and the files become as they were then; what was registered after it leaves the application (a safety backup of now is made first, and put back if anything fails). Everyone signs in again."
     artisan_www backups:restore "$name" --no-ansi || die "the restore did not finish (above). If the application stayed closed, the message says which safety backup to restore."
     echo "Restored. Check: sign in, Λίστα, open two attachments."
+    ;;
+
+  export-full)
+    # P05 (owner, 2026-12-05): a full backup as an ordinary folder, for looking things up or handing over
+    name=${2:-}; dest=${3:-}
+    running || die "the application is not running: docker compose up -d"
+    if [ -z "$name" ]; then
+      say "Full backups that can be exported (newest first)"
+      artisan_www backups:restore --list --no-ansi
+      echo; echo "Then: ./ops.sh export-full <name> <folder>"
+      exit 0
+    fi
+    [ -n "$dest" ] || die "give the folder to write into: ./ops.sh export-full $name /mnt/e/exports"
+    mkdir -p "$dest" || die "cannot create the folder $dest."
+    dest=$(abs "$dest")
+    [ ! -e "$dest/$name" ] || die "$dest/$name exists already: choose another folder or delete it."
+    # the containers write as www-data: into a staging folder open to them, then the result is handed to you and moved
+    # into place (the same disk: instant); as root the export could leave cache files the scheduler cannot write
+    stage="$dest/.export-$STAMP"
+    mkdir -p "$stage" && chmod a+rwx "$stage" || die "cannot prepare $stage."
+    say "Export of $name into $dest (the application does not change)"
+    if ! compose run --rm --no-deps -T -e ASSETS_AUTO_BUILD=0 -u www-data -v "$stage:/export" app php artisan backups:export "$name" /export --no-ansi; then
+      rm -rf "$stage"
+      die "the export did not finish (above); nothing was left in $dest."
+    fi
+    compose run --rm --no-deps -T -e ASSETS_AUTO_BUILD=0 -u 0 -v "$stage:/export" app chown -R "$(id -u):$(id -g)" "/export/$name" >/dev/null 2>&1 || true
+    mv "$stage/$name" "$dest/$name" && rmdir "$stage" || die "the export is in $stage/$name but could not be moved to $dest."
+    du -sh "$dest/$name" | sed 's/^/  /'
+    echo; echo "Done: $dest/$name   (database.sql.gz, files/, manifest.json, README.txt)"
+    case "$dest" in /mnt/[a-z]/*) d=${dest#/mnt/}; printf '%s\n' "From Windows: $(printf '%s' "${d%%/*}" | tr 'a-z' 'A-Z'):\\$(printf '%s' "${d#*/}/$name" | tr '/' '\\')" ;; esac
+    echo "It holds the protocols and their attachments: keep it private."
     ;;
 
   restore-test)
