@@ -1,9 +1,9 @@
 # Εισερχόμενα (inbox and e-mail)
 
-Last update: 2026-12-03 13:53 (R7a: the receipt is `ReceiptMail` / `emails/receipt`; Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
+Last update: 2026-12-05 16:35 (R7c: the folder read is the setting `inboxFolder` (any folder of the account, chosen by an administrator, shown to everyone, never created), the folders e-mails move to in `.env`, `config/imapFolders.php` removed; R7a: the receipt is `ReceiptMail` / `emails/receipt`; Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
 
-**Εισερχόμενα** (top bar → *Εισερχόμενα*, address `/inbox`) reads the organisation's mailbox over IMAP and shows its
-e-mails, a page at a time, each with a form that registers it as an incoming protocol: the e-mail itself and the
+**Εισερχόμενα** (top bar → *Εισερχόμενα*, address `/inbox`) reads one folder of the organisation's mailbox over IMAP
+(INBOX, or the folder an administrator chose: *Φάκελος εισερχομένων*, R7c) and shows its e-mails, a page at a time, each with a form that registers it as an incoming protocol: the e-mail itself and the
 attachments kept ticked are stored with the protocol, the e-mail moves out of the inbox, and a receipt («απόδειξη
 παραλαβής») can be sent to the sender. *Αναγνωσμένο* moves an e-mail out without a protocol. A red badge next to
 *Εισερχόμενα* counts the e-mails waiting.
@@ -17,7 +17,8 @@ attachments kept ticked are stored with the protocol, the e-mail moves out of th
 **Who:** administrators always; assigners and writers when *Χρήστες με δικαίωμα καταχώρισης email* is empty or names
 them; readers never. With *Λογαριασμός εισερχομένων* empty there is no inbox for anyone.
 
-**What:** the e-mails of the last *N* days (setting), *N* a page, oldest or newest first (each user's ↑/↓). Each one
+**What:** the e-mails of the last *N* days (setting) in the folder of *Ρυθμίσεις → Λογαριασμός εισερχομένων → Φάκελος
+εισερχομένων* (INBOX by default; its name next to the title, for everyone; the same for every user), *N* a page, oldest or newest first (each user's ↑/↓). Each one
 has its text and HTML (folded sections), its attachments (open, preview, tick to keep), and the form. *Φάκελος* is
 required. *Καταχώριση* registers it; *Καταχώριση και απόδειξη* also sends a receipt (the only button when the
 administrator requires a receipt for every e-mail). The look of the e-mails («φάκελος» envelope) is each user's choice
@@ -44,7 +45,8 @@ Step by step, with pictures: [the user manual](manual/user/register-from-email.m
 | One registration / move per e-mail across users | `app/Services/Mail/InboxClaims.php` |
 | The badge's count (one per minute for everybody) | `app/Services/Mail/InboxCount.php` |
 | Registering an e-mail as a protocol | `app/Services/Mail/EmailRegistration.php` → `App\Services\Protocols\ProtocolWriter::create()` |
-| Moving between IMAP folders; finding / creating a folder | `app/Support/Imap/MessageMover.php`; folder names `config/imapFolders.php` (`inbox`, `inProtocol`, `beenRead`) |
+| Which folder is read, where e-mails move, the folders an administrator may choose (R7c) | `app/Services/Mail/MailFolders.php` (`source()` = setting `inboxFolder` or INBOX, `registered()` / `read()` = `config('imap.folders.*')` ← `.env` `IMAP_FOLDER_REGISTERED` / `IMAP_FOLDER_READ`, `choosable()`, `choices()`, `label()`); `MailFolderMissing`; `MailboxConnector::folders()` (IMAP LIST); the setting's field `SettingsPage::loadMailFolders()`, `livewire/partials/setting-field.blade.php` (kind `mailfolder`) |
+| Moving between IMAP folders; finding / creating a folder | `app/Support/Imap/MessageMover.php` (`folder()`: as listed, then as written in Greek, then by name) |
 | Raw e-mail → parsed message (split Greek encoded words, RFC 2231 continuations joined) | `app/Support/Mail/MailParser.php`, `EncodedWords.php` |
 | What is shown / stored of an e-mail: summary, text, HTML, attachments by key | `app/Support/Mail/MailContent.php` |
 | winmail.dat (TNEF, Outlook) | `app/Support/Mail/Tnef.php` |
@@ -55,9 +57,9 @@ Step by step, with pictures: [the user manual](manual/user/register-from-email.m
 | Stored copy as a page (`saveEmailAs` empty) | `resources/views/viewEmail.blade.php` |
 | Local real-data copy: test mailbox and SMTP redirect (L03) | `config/imap.php` account `test` (`TEST_IMAP_*`), `app/Support/Mail/TestMailRedirect.php` |
 | IMAP account | `config/imap.php` ← `IMAP_HOST`, `IMAP_PORT`, `IMAP_ENCRYPTION` (`tls` on a port other than 993 = STARTTLS), `IMAP_VALIDATE_CERT`, `IMAP_USERNAME`, `IMAP_PASSWORD`, `IMAP_DEFAULT_ACCOUNT`, `IMAP_PROTOCOL`, `IMAP_TIMEOUT` (default 30); `imap.deferred_inbox` |
-| Dev mock mailbox | `docker/dev/make-emails.php` (synthetic `.eml` → `tests/fixtures/emails/synthetic`, preload `docker/dev/mail-preload`), GreenMail service `imap` in `docker-compose.dev.yml` (`protocol@school.test` / `secret`, port 3143), `./dev.sh mail` |
+| Dev mock mailbox | `docker/dev/make-emails.php` (synthetic `.eml` → `tests/fixtures/emails/synthetic`, preload `docker/dev/mail-preload`), GreenMail service `imap` in `docker-compose.dev.yml` (`protocol@school.test` / `secret`, port 3143; R7c: also the subfolder `INBOX.Σχολεία` with one e-mail), `./dev.sh mail` |
 
-Settings read (see [SETTINGS.md](SETTINGS.md)): `defaultImapEmail` (the account; empty = no inbox), `allowedEmailUsers`,
+Settings read (see [SETTINGS.md](SETTINGS.md)): `defaultImapEmail` (the account; empty = no inbox), `inboxFolder` (R7c: the folder; empty = INBOX), `allowedEmailUsers`,
 `daysToCheckEmailBack` (`InboxCount::since()`), `emailNumFetch` (per page, at least 1), `emailFetchOrderDesc` (starting
 order; `UserPreferences::inboxNewestFirst()`; each user changes it under ⚙ «Σειρά των e-mail», R3m), `inboxEnvelope` (default look; `UserPreferences::envelope()`), `inboxSeasonal` (HD01: holiday touch; never stored = on),
 `saveEmailAs` (`eml` or empty = `.html`), `emailFileFirst` (`EmailFile::firstSetting()`, the list only),
@@ -71,7 +73,8 @@ order; `UserPreferences::inboxNewestFirst()`; each user changes it under ⚙ «�
    user, cache key per account + folder, 7 days) and `Inbox::cachedPage()` read only the cache; e-mails done since
    (`InboxClaims::done()`) show as done. No snapshot: only the waiting banner with a seconds counter.
 2. The browser calls `connect()` (`wire:init`) → `load()` → `MailboxConnector::open()` (webklex client, `connect()`,
-   `ImapMailbox`, which creates the folder if missing).
+   `ImapMailbox`, which looks the folder up and throws `MailFolderMissing` if it is not there: R7c, it is never
+   created; the page then says so, `failureKind` `folder`, no e-mails, no error code, not logged).
 3. `Inbox::page()`: `uidValidity()` (EXAMINE), `uidsSince(InboxCount::since())` (one UID SEARCH SINCE), the page's
    slice by arrival (UID), then `load()` under a per-mailbox cache lock (`MailCache::lockName()`, wait 60 s): only the
    UIDs not in `MailCache` are fetched by `fetchRaw()` (header + body; this marks them seen on the server); since Z17b a
@@ -148,6 +151,11 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
   after registering, the protocol's files have the real switch (R5t) (`test_stamp_is_shown_greyed_out_before_registering`,
   `test_files_are_stamped_only_after_registering`).
 - A failed move after registering is a warning, not an error (`test_failed_move_after_registering_is_a_warning`).
+- R7c: every user reads the folder of `inboxFolder` and sees its name; the badge counts it; registered / read e-mails
+  move to the `.env` folders; a folder gone from the server is said, never created or replaced by INBOX; only
+  administrators choose it, from the server's folders minus INBOX, the destination folders, `\Noselect`, sent / drafts
+  / trash / junk; a changed choice is checked on save, an unchanged one never asks the server (`InboxFolderTest`);
+  a Greek folder is found as the server lists it (`MessageMoverFolderTest`).
 - Receipt: needs an address; `alwaysSendReceitForEmails` is enforced on the server (`test_receipt_needs_an_address_and_is_sent_to_it`,
   `test_always_receipt_is_enforced_on_the_server`); a mail server that is down never breaks saving (`MailSendingTest`).
 - The number and date are given on save, also for users who may choose them in the protocol form
@@ -176,6 +184,12 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
   `Inbox::SUMMARY_VERSION`.
 - **Moving e-mails:** use `MessageMover::move()` (re-selects the source; webklex's `Message::move()` expunged in the
   wrong, read-only folder, B07). Folder paths may use `.` or `/` as delimiter.
+- **The folder read is never created** (R7c): `ImapMailbox` uses `MessageMover::folder()`, not `ensureFolder()`. A
+  setting naming a folder deleted on the server must show the message, not an empty new folder. Folder paths are kept
+  as the server lists them (modified UTF-7): webklex's `getFolderByPath($p, false)` encodes once more, so look them up
+  with `true` first (`MessageMover::folder()`); show them with `MailFolders::label()`.
+- **Nothing installation-specific in `config/`** (R7c, owner): accounts and folders come from `.env`
+  (`EnvTemplateTest` fails on a value the code reads that `.env.example` or the sysops configuration page lacks).
 - **Created, not subscribed.** `MessageMover::ensureFolder()` creates `inProtocol` / `beenRead` on first use, without
   an IMAP SUBSCRIBE. On the sch.gr (Πανελλήνιο Σχολικό Δίκτυο) mail server, which most schools use, the folders then
   exist but do not show in webmail or Thunderbird until the user subscribes (owner, 2026-12-01). The manuals say
@@ -203,6 +217,9 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
 ### Tests
 - `tests/Feature/InboxTest.php`: page, cache, HTML / attachment routes, registering, claims, receipts, winmail, badge.
 - `tests/Feature/InboxLoadingTest.php`: the deferred page, snapshot, failure kinds.
+- `tests/Feature/InboxFolderTest.php` (R7c): the chosen folder for everyone, its name, the badge, the `.env` folders,
+  a missing folder, the setting's list and checks, the migration of `sch` / `gmail`; `tests/Unit/MessageMoverFolderTest.php`,
+  `tests/Unit/EnvTemplateTest.php`.
 - `tests/Feature/EmailRegistrationTest.php`: `EmailRegistration::register()` (decoding, long values, emoji, all or nothing).
 - `tests/Feature/Legacy/MailSendingTest.php`: receipts and assignment mails, mail server down.
 - `tests/Feature/SeasonalEnvelopesTest.php` (HD01): the periods' first and last days, Orthodox Easter 2024–2031, Greek
@@ -212,4 +229,5 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
 - Helpers: `tests/Support/FakeMailbox.php` (messages by UID, `validity`, `fetches`, `moves`, `refuseMoves`,
   `unreachable`, `failWith`), `tests/Support/TnefBuilder.php`; fixtures `tests/fixtures/emails/synthetic/*.eml`.
 - e2e (`./dev.sh e2e`, mock mailbox reloaded `--no-private`): `e2e/tests/inbox.spec.js`, `email-registration.spec.js`,
-  `inbox-envelopes.spec.js`, `seasonal-envelopes.spec.js` (HD01: the period of the day it runs, or none).
+  `inbox-envelopes.spec.js`, `seasonal-envelopes.spec.js` (HD01: the period of the day it runs, or none),
+  `inbox-folder.spec.js` (R7c: choose `INBOX.Σχολεία`, a writer reads it, back to INBOX).

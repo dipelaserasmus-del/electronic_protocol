@@ -47,7 +47,7 @@ class TestMailboxAccountTest extends FeatureTestCase
     public function test_no_test_account_without_a_host(): void
     {
         $this->environment([]);
-        $this->assertSame(['default', 'gmail', 'sch'], array_keys($this->imapConfig()['accounts']));
+        $this->assertSame(['default'], array_keys($this->imapConfig()['accounts']));   // R7c: no 'gmail' / 'sch'
 
         $this->environment(['TEST_IMAP_HOST' => '', 'TEST_IMAP_USERNAME' => 'demo@example.org']);
         $this->assertArrayNotHasKey('test', $this->imapConfig()['accounts']);
@@ -59,7 +59,7 @@ class TestMailboxAccountTest extends FeatureTestCase
             'TEST_IMAP_PASSWORD' => 'invented-secret']);
         $accounts = $this->imapConfig()['accounts'];
 
-        $this->assertSame(['default', 'test', 'gmail', 'sch'], array_keys($accounts));
+        $this->assertSame(['default', 'test'], array_keys($accounts));
         $this->assertSame([
             'label' => 'Δοκιμαστικός λογαριασμός (demo@example.org)',
             'host' => 'imap.example.org', 'port' => 993, 'protocol' => 'imap', 'encryption' => 'ssl',

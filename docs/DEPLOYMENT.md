@@ -1,6 +1,6 @@
 # Moving to the new version (XAMPP → Docker on the same Windows 11 PC)
 
-Last update: 2026-12-05 13:40 (S08: give the role Υπεύθυνος Πρωτοκόλλου after the move, fill a gap on the rehearsal; Z20: §8 the scheduled full backups, the monthly test (`./ops.sh restore-test`), optional encryption (`./ops.sh backup-key`); R6q: the first full backup after the move, made by the scheduler; the database-only copies gone; R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
+Last update: 2026-12-05 16:35 (R7c: the old mailbox settings in its code (`config/imap.php`, `config/imapFolders.php`) → `.env` and *Φάκελος εισερχομένων*, §0, §3, §6; S08: give the role Υπεύθυνος Πρωτοκόλλου after the move, fill a gap on the rehearsal; Z20: §8 the scheduled full backups, the monthly test (`./ops.sh restore-test`), optional encryption (`./ops.sh backup-key`); R6q: the first full backup after the move, made by the scheduler; the database-only copies gone; R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
 
 The step-by-step move of the production server from the old version (XAMPP: Apache, PHP 8.1, MariaDB 10.4) to the
 new one (Docker Desktop: nginx, PHP 8.5, MySQL 8.4), on the **same Windows 11 PC**. Every step has been rehearsed by
@@ -35,6 +35,12 @@ step says *PowerShell* or *the browser*.
   new passwords for the new database (any long random text; you never type them again).
 - **The address the users type** for the application, e.g. `http://192.168.1.10` (the PC's address on the office
   network) or a name the office network gives it. It goes into `APP_URL` (§3).
+- **R7c: the old mailbox settings written in its code** (owner, 2026-12-05: the old server has them). The old version
+  kept the mailbox's server and password in `config/imap.php` (the accounts `sch` / `gmail`) and the folders in
+  `config/imapFolders.php`, not in `.env`. On the old server, note privately (never in an e-mail, ticket or commit):
+  the account with a user name and password filled in (`host`, `port`, `encryption`, `username`, `password`) and the
+  three folder names (`inbox`, `inProtocol`, `beenRead`). The new version reads them from `.env` (§3) and *Ρυθμίσεις*
+  (§6); nothing in its code is edited.
 
 ## 1. Docker Desktop and the code
 
@@ -85,7 +91,8 @@ nano .env        # or open it from Windows with Notepad: \\wsl$\Ubuntu\home\<use
 | `APP_DEBUG` | `false` (as in the template) |
 | `DB_PASSWORD`, `DB_ROOT_PASSWORD` | the two new passwords (long random text) |
 | `MAIL_…` | from the old `.env`: outgoing mail (receipts, assignment notices) |
-| `IMAP_…` | from the old `.env`: the mailbox of *Εισερχόμενα* |
+| `IMAP_…` | the mailbox of *Εισερχόμενα*: from the old `.env`, or (R7c) from the old `config/imap.php` account noted in §0: `IMAP_HOST`, `IMAP_PORT`, `IMAP_ENCRYPTION`, `IMAP_USERNAME`, `IMAP_PASSWORD`; a setting that named `sch` / `gmail` names this account after the move (migration `2026_12_05_000005`, written back by the way back) |
+| `IMAP_FOLDER_REGISTERED`, `IMAP_FOLDER_READ` | R7c: the old `config/imapFolders.php`'s `inProtocol` and `beenRead`, the very same names (defaults `INBOX.inProtocol`, `INBOX.beenRead`), or new empty folders are started next to the old ones |
 | `LOG_CHANNEL` | `daily` (one log file per day, R6e); `LOG_DAILY_DAYS=30` keeps 30 days (default 14) |
 | `AUDIT_KEEP_DAYS` | how long *Ιστορικό ενεργειών* keeps entries; empty = everything (X01) |
 | `SESSION_SECURE_COOKIE` | leave empty (Z02: automatic over HTTPS) |
@@ -173,7 +180,9 @@ In the browser, at `APP_URL`, as an administrator:
    - *Αρίθμηση και έλεγχοι → Αριθμός πρωτοκόλλου για ξεκίνημα*: the first number to check for missing numbers (R2c);
    - *Κάδος*: how many days the trash keeps deleted files (30 if empty; what was already in the old trash counts from
      today);
-   - *Λογαριασμός εισερχομένων*: the mailbox account; *Εισερχόμενα* shows today's e-mails.
+   - *Λογαριασμός εισερχομένων*: the mailbox account, and (R7c) *Φάκελος εισερχομένων*: the old `inbox` folder of §0
+     if it was not `INBOX`. **Before §7**, so that no user ever sees the wrong folder. *Εισερχόμενα* then shows today's
+     e-mails, with the folder's name at the top.
 4. ***Διαχείριση → Αντίγραφα ασφαλείας → Πλήρες αντίγραφο τώρα*** (R6q): the `scheduler` container makes it within a
    minute; the first copies every file and takes a while (the page shows the progress). When it shows *Ολοκληρώθηκε*,
    click *Έλεγχος*. Keep `.env` separately: it is not in the application's backups.

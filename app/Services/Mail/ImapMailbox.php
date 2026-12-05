@@ -14,9 +14,15 @@ final class ImapMailbox implements Mailbox
 
     private ?string $uidValidity = null;
 
+    /**
+     * R7c: the folder is looked up, never created (it was: a setting naming a folder deleted on the server would have
+     * made an empty one and shown it as the inbox). The folders e-mails move to are still created (MessageMover::move).
+     *
+     * @throws MailFolderMissing
+     */
     public function __construct(private Client $client, private string $account, string $folder)
     {
-        $this->folder = MessageMover::ensureFolder($client, $folder);
+        $this->folder = MessageMover::folder($client, $folder) ?? throw new MailFolderMissing($folder);
     }
 
     public function id(): string

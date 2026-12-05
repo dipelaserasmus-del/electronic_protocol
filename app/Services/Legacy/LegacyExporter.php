@@ -19,6 +19,7 @@ use RuntimeException;
  *    putStamp is 0 (the old version stamped into the file itself; the new one keeps the files clean, R4f).
  *    A13: gapCheckMonths in whole months when the checks' period is in days or weeks, gapCheckUnit = months.
  *    R1z: allowWriterUpdateProtocolTimeInMinutes in minutes when the edit time limit is in hours or days, its unit = minutes.
+ *    R7c: defaultImapEmail is again the old account ('sch', 'gmail') the move turned into 'default' (legacyImapAccount).
  *  - S08: the role «Υπεύθυνος Πρωτοκόλλου» is not written (the old code knows four roles: its users could not open the
  *    form and had no home page); its users are written as Αναθέτων, the closest role the old code knows. A move
  *    forward again adds the role back (its migration), and an administrator gives it again.
@@ -342,6 +343,15 @@ final class LegacyExporter
         }
         if ($key === 'allowWriterUpdateProtocolTimeUnit') {
             return 'minutes';
+        }
+        // R7c: the account the old version had in its config/imap.php ('sch', 'gmail'), which the move named 'default'
+        if ($key === 'defaultImapEmail' && (string) $value === 'default') {
+            $old = (string) DB::table('configs')->where('key', 'legacyImapAccount')->value('value');
+            if (in_array($old, ['gmail', 'sch'], true)) {
+                $this->notes['settings_back']++;
+
+                return $old;
+            }
         }
         $text = (string) $value;
         if (array_key_exists($key, self::OLD_SETTINGS) && str_starts_with($text, self::MOVED_NOTE)) {

@@ -353,5 +353,15 @@ if ($preloadDir) {
         'subject' => b64h('Ενημέρωση για το πρόγραμμα εξετάσεων'), 'date' => date(DATE_RFC2822, $base - 86400),
         'parts' => [['type' => 'text/plain', 'charset' => 'UTF-8', 'cte' => '8bit', 'body' => "Σας στέλνουμε το πρόγραμμα των εξετάσεων.\n"]],
     ]));
-    echo 'Mock mailbox preloaded: ' . (count($sources) + 2) . " emails -> $inbox\n";
+    // R7c: a subfolder (GreenMail makes INBOX.Σχολεία of it), for choosing the inbox's folder in Ρυθμίσεις
+    $sub = "$inbox/Σχολεία";
+    @mkdir($sub, 0777, true);
+    array_map('unlink', glob("$sub/*.eml") ?: []);
+    file_put_contents("$sub/01-subfolder.eml", buildEml([
+        'id' => 'subfolder', 'case' => 'subfolder', 'fromAddr' => 'school@example.test',
+        'from' => b64h('Δημοτικό Σχολείο Δοκιμής') . ' <school@example.test>', 'to' => $to,
+        'subject' => b64h('Αίτημα από τον υποφάκελο Σχολεία'), 'date' => date(DATE_RFC2822, $base),
+        'parts' => [['type' => 'text/plain', 'charset' => 'UTF-8', 'cte' => '8bit', 'body' => "Μήνυμα που ταξινομήθηκε στον υποφάκελο Σχολεία.\n"]],
+    ]));
+    echo 'Mock mailbox preloaded: ' . (count($sources) + 2) . " emails -> $inbox, 1 -> $sub\n";
 }

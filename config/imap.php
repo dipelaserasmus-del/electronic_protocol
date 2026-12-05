@@ -42,12 +42,23 @@ return [
     'deferred_inbox' => true,
 
     /*
+    | R7c: the folders an e-mail moves to once it is registered or marked «Αναγνωσμένο» (created on first use). The
+    | folder the inbox reads is a setting (Ρυθμίσεις → Λογαριασμός εισερχομένων, App\Services\Mail\MailFolders),
+    | INBOX by default. Was config/imapFolders.php, which had to be edited in the code.
+    */
+    'folders' => [
+        'registered' => env('IMAP_FOLDER_REGISTERED', 'INBOX.inProtocol'),
+        'read' => env('IMAP_FOLDER_READ', 'INBOX.beenRead'),
+    ],
+
+    /*
     |--------------------------------------------------------------------------
     | Available IMAP accounts
     |--------------------------------------------------------------------------
     |
-    | Please list all IMAP accounts which you are planning to use within the
-    | array below.
+    | Every value comes from .env (IMAP_…): nothing here is edited for an installation. R7c removed the old
+    | 'gmail' and 'sch' accounts, whose server and password had to be written into this file; a setting that named
+    | one of them now names 'default' (migration 2026_12_05_000005).
     |
     */
     'accounts' => array_filter([
@@ -80,24 +91,6 @@ return [
             'password' => env('TEST_IMAP_PASSWORD', ''),
             'timeout' => (int) env('TEST_IMAP_TIMEOUT', env('IMAP_TIMEOUT', 30)),
         ] : null,
-
-        'gmail' => [ // account identifier
-            'host' => 'imap.gmail.com',
-            'port' => 993,
-            'encryption' => 'ssl', // Supported: false, 'ssl', 'tls'
-            'validate_cert' => false,
-            'username' => '',
-            'password' => '',
-        ],
-
-        'sch' => [ // account identifier
-            'host' => 'mail.sch.gr',
-            'port' => 993,
-            'encryption' => 'ssl', // Supported: false, 'ssl', 'tls'
-            'validate_cert' => true,
-            'username' => '',
-            'password' => '',
-        ]
 
     ]),
 

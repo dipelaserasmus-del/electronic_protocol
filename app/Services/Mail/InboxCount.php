@@ -50,8 +50,10 @@ final class InboxCount
     private function ask(): ?int
     {
         try {
-            $mailbox = $this->connector->open((string) Config::getConfigValueOf('defaultImapEmail'), (string) config('imapFolders.inbox'));
+            $mailbox = $this->connector->open((string) Config::getConfigValueOf('defaultImapEmail'), MailFolders::source());
             $count = count($mailbox->uidsSince(self::since()));
+        } catch (MailFolderMissing) {
+            return null;   // R7c: the inbox page says so; not one log entry a minute
         } catch (\Throwable $e) {
             report($e);
             return null;
