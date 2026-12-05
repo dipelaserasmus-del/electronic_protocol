@@ -14,36 +14,45 @@ Your notes are private: only you see them. They are saved with your account, so 
 
 ## Write notes
 
-1. Press *Επεξεργασία*.
-2. Write your notes in the text area.
-3. Press *Προβολή* to see them formatted.
+1. Click in the panel and type. There is only one mode: the text appears formatted while you write, as in a
+   notes app on a phone.
+2. Use the buttons above the text to format it (see below).
 
 The notes are saved by themselves while you type. The line at the bottom of the panel says *Αποθηκεύτηκε* and the
 time. *Μη αποθηκευμένες αλλαγές…* means that saving is in progress.
 
 ## Formatting
 
-You can format the text with simple marks. The buttons above the text area add them for you:
+Put the cursor on a line, or select some words, and press a button:
 
-| Button | Mark | Result |
-|---|---|---|
-| *Ενότητα* (H2) | `## Title` at the start of a line | A heading. Each heading starts a section that you can fold. |
-| *Έντονα* (B) | `**text**` | **bold** text |
-| *Πλάγια* (I) | `*text*` | *italic* text |
-| *Λίστα* | `- ` at the start of a line | A bullet list |
-| *Εκκρεμότητα* | `- [ ] ` at the start of a line | A to-do with a tick box |
-| *Σύνδεσμος* | `[text](https://…)` | A link |
+| Button | Does |
+|---|---|
+| *Τίτλος* (H1) | Makes the line a large title. |
+| *Επικεφαλίδα* (H2) | Makes the line a heading. |
+| *Υποεπικεφαλίδα* (H3) | Makes the line a smaller heading. |
+| *Έντονα* (B) | **Bold** text. Also the keys Ctrl+B (⌘B on a Mac). |
+| *Πλάγια* (I) | *Italic* text. Also the keys Ctrl+I (⌘I on a Mac). |
+| *Λίστα* | A bullet list. |
+| *Εκκρεμότητα* | A to-do with a round tick box. |
+| *Σύνδεσμος* | A link. Select the words first, press the button, then type the address (it must start with `https://`, `http://` or `mailto:`). |
 
-A line that starts with `# ` is also a heading.
+Press the same button again to remove the formatting: a title, heading or to-do goes back to plain text.
+A pressed button shows the formatting where the cursor is.
+
+In a list or to-do list, press Enter for the next item. Press Enter on an empty item to end the list.
+
+Text you paste comes in as plain text, without its colours or fonts. Click a link to open it in a new tab.
 
 ## To-do lists
 
-1. In *Επεξεργασία*, write a line such as `- [ ] Call the municipality`. Or press *Εκκρεμότητα* to add `- [ ] `.
-2. In *Προβολή*, the line has a tick box. Click it when the task is done. The tick is saved.
+1. Press *Εκκρεμότητα*, then write the task, for example *Call the municipality*.
+2. When the task is done, click its round box. The task is crossed out and the tick is saved.
 
 ## Fold sections
 
-In *Προβολή*, click a heading to fold or open its section. The notepad remembers which sections are folded.
+Every title and heading has a small arrow on its left. Click the arrow to fold the text under the heading, up to the
+next heading of the same size or larger. Click it again to open the section. The notepad remembers which sections are
+folded.
 
 ## Two windows at the same time
 

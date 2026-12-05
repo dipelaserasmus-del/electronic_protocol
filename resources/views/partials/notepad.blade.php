@@ -1,4 +1,5 @@
-{{-- N05: the user's notepad: a tab on the right edge of every page, a side panel (resources/modern/notes.js) --}}
+{{-- N05: the user's notepad: a tab on the right edge of every page, a side panel (resources/modern/notes.js).
+     N07: one mode: the text is written straight in its formatted form; the toolbar formats it. --}}
 <div class="notepad" x-data="notepad({ url: @js(url('/notes')) })" x-on:keydown.escape.window="open = false" id="notepad">
     <button type="button" class="notepad-tab btn btn-primary shadow" x-on:click="open = ! open" x-show="! open"
             aria-controls="notepad-panel" :aria-expanded="open" id="notepad-tab">
@@ -7,11 +8,6 @@
            role="complementary" aria-label="Οι σημειώσεις μου">
         <div class="notepad-head d-flex align-items-center gap-2 px-3 py-2 border-bottom">
             <h2 class="h6 mb-0 me-auto"><i class="bi bi-journal-text" aria-hidden="true"></i> Οι σημειώσεις μου</h2>
-            <div class="btn-group btn-group-sm" role="group" aria-label="Προβολή ή επεξεργασία">
-                <button type="button" class="btn btn-outline-secondary" :class="mode === 'view' && 'active'" x-on:click="save(); mode = 'view'" id="notepad-view">Προβολή</button>
-                <button type="button" class="btn btn-outline-secondary" :class="mode === 'edit' && 'active'" :disabled="! loaded"
-                        x-on:click="mode = 'edit'; $nextTick(() => $refs.text.focus())" id="notepad-edit">Επεξεργασία</button>
-            </div>
             <button type="button" class="btn-close" x-on:click="open = false" aria-label="Κλείσιμο"></button>
         </div>
         <div class="notepad-conflict alert alert-warning m-2 py-2 small" x-show="conflict" x-cloak role="alert" id="notepad-conflict">
@@ -21,25 +17,37 @@
                 <button type="button" class="btn btn-sm btn-warning" x-on:click="keepMine()" id="notepad-mine">Κράτηση των δικών μου</button>
             </div>
         </div>
-        <template x-if="mode === 'edit'">
-            <div class="notepad-edit d-flex flex-column flex-grow-1 min-h-0">
-                <div class="notepad-toolbar btn-toolbar gap-1 px-2 py-1 border-bottom" role="toolbar" aria-label="Μορφοποίηση">
-                    <button type="button" class="btn btn-sm btn-light" title="Ενότητα" x-on:click="line('## ')"><i class="bi bi-type-h2"></i></button>
-                    <button type="button" class="btn btn-sm btn-light" title="Έντονα" x-on:click="wrap('**')"><i class="bi bi-type-bold"></i></button>
-                    <button type="button" class="btn btn-sm btn-light" title="Πλάγια" x-on:click="wrap('*')"><i class="bi bi-type-italic"></i></button>
-                    <button type="button" class="btn btn-sm btn-light" title="Λίστα" x-on:click="line('- ')"><i class="bi bi-list-ul"></i></button>
-                    <button type="button" class="btn btn-sm btn-light" title="Εκκρεμότητα" x-on:click="line('- [ ] ')" id="notepad-todo"><i class="bi bi-check2-square"></i></button>
-                    <button type="button" class="btn btn-sm btn-light" title="Σύνδεσμος" x-on:click="wrap('[', '](https://)', 'σύνδεσμος')"><i class="bi bi-link-45deg"></i></button>
-                </div>
-                <textarea class="form-control border-0 rounded-0 flex-grow-1 notepad-text" x-ref="text" x-model="body" x-on:input="typed()" :readonly="! loaded"
-                          maxlength="100000" aria-label="Σημειώσεις" spellcheck="true" id="notepad-text"
-                          placeholder="# Ενότητα&#10;- [ ] κάτι να γίνει&#10;**έντονα**, *πλάγια*, [σύνδεσμος](https://…)"></textarea>
+        {{-- mousedown.prevent: a button never takes the cursor out of the text --}}
+        <div class="notepad-toolbar btn-toolbar gap-1 px-2 py-1 border-bottom" role="toolbar" aria-label="Μορφοποίηση" id="notepad-toolbar">
+            <div class="btn-group btn-group-sm" role="group" aria-label="Επικεφαλίδες">
+                <button type="button" class="btn btn-light" title="Τίτλος" aria-label="Τίτλος" id="notepad-h1" :class="active.h1 && 'active'" :aria-pressed="!! active.h1"
+                        x-on:mousedown.prevent x-on:click="heading(1)"><i class="bi bi-type-h1" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-light" title="Επικεφαλίδα" aria-label="Επικεφαλίδα" id="notepad-h2" :class="active.h2 && 'active'" :aria-pressed="!! active.h2"
+                        x-on:mousedown.prevent x-on:click="heading(2)"><i class="bi bi-type-h2" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-light" title="Υποεπικεφαλίδα" aria-label="Υποεπικεφαλίδα" id="notepad-h3" :class="active.h3 && 'active'" :aria-pressed="!! active.h3"
+                        x-on:mousedown.prevent x-on:click="heading(3)"><i class="bi bi-type-h3" aria-hidden="true"></i></button>
             </div>
-        </template>
-        <template x-if="mode === 'view'">
-            <div class="notepad-view flex-grow-1 overflow-auto px-3 py-2" id="notepad-rendered" x-html="html"
-                 x-on:change="tick($event)" x-on:toggle.capture="fold($event)"></div>
-        </template>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Γραμματοσειρά">
+                <button type="button" class="btn btn-light" title="Έντονα (Ctrl+B)" aria-label="Έντονα" id="notepad-bold" :class="active.bold && 'active'" :aria-pressed="!! active.bold"
+                        x-on:mousedown.prevent x-on:click="command('bold')"><i class="bi bi-type-bold" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-light" title="Πλάγια (Ctrl+I)" aria-label="Πλάγια" id="notepad-italic" :class="active.italic && 'active'" :aria-pressed="!! active.italic"
+                        x-on:mousedown.prevent x-on:click="command('italic')"><i class="bi bi-type-italic" aria-hidden="true"></i></button>
+            </div>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Λίστες">
+                <button type="button" class="btn btn-light" title="Λίστα" aria-label="Λίστα" id="notepad-list" :class="active.list && 'active'" :aria-pressed="!! active.list"
+                        x-on:mousedown.prevent x-on:click="bullets()"><i class="bi bi-list-ul" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-light" title="Εκκρεμότητα" aria-label="Εκκρεμότητα" id="notepad-todo" :class="active.todo && 'active'" :aria-pressed="!! active.todo"
+                        x-on:mousedown.prevent x-on:click="todo()"><i class="bi bi-check2-circle" aria-hidden="true"></i></button>
+            </div>
+            <button type="button" class="btn btn-sm btn-light" title="Σύνδεσμος" aria-label="Σύνδεσμος" id="notepad-link"
+                    x-on:mousedown.prevent x-on:click="link()"><i class="bi bi-link-45deg" aria-hidden="true"></i></button>
+        </div>
+        {{-- filled by notes.js (draw / render): no Alpine directive inside it --}}
+        <div class="notepad-editor flex-grow-1 overflow-auto" x-ref="editor" id="notepad-editor"
+             :contenteditable="loaded ? 'true' : 'false'" role="textbox" aria-multiline="true" aria-label="Σημειώσεις"
+             spellcheck="true" :class="body.trim() === '' && 'is-empty'"
+             x-on:input="edited($event)" x-on:beforeinput="before($event)" x-on:paste="pasted($event)" x-on:drop.prevent
+             x-on:click="clicked($event)"></div>
         <div class="notepad-status small text-body-secondary px-3 py-1 border-top" x-text="status" id="notepad-status" aria-live="polite"></div>
     </aside>
 </div>

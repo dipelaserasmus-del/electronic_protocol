@@ -445,12 +445,32 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 }
 .notepad-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 1040; width: min(26rem, 100vw); background: var(--bs-body-bg);
     display: flex; flex-direction: column; }
-.notepad-text { resize: none; font-family: ui-monospace, Consolas, monospace; font-size: .85rem; min-height: 0; }
-.notepad-view { font-size: .9rem; overflow-wrap: anywhere; }
-.notepad-view .note-section > summary { font-weight: 600; cursor: pointer; margin: .5rem 0 .25rem; }
-.notepad-view .note-h1 > summary { font-size: 1.1rem; }
-.notepad-view .note-todos { list-style: none; padding-left: .25rem; }
-.notepad-view .note-todo.done span { text-decoration: line-through; color: var(--bs-secondary-color); }
+// N07: one mode: the text is edited in its formatted form (contenteditable), as in Apple Notes
+.notepad-toolbar .btn.active { background: var(--bs-primary-bg-subtle); border-color: var(--bs-primary-border-subtle); color: var(--bs-primary-text-emphasis); }
+.notepad-editor { position: relative; min-height: 0; padding: .5rem 1rem .75rem 1.75rem; font-size: .9rem; line-height: 1.45;
+    overflow-wrap: anywhere; white-space: pre-wrap; outline: none; cursor: text;
+    p { margin: 0; }
+    ul, ol { margin: 0; padding-left: 1.25rem; }
+    // headings: an arrow in the gutter on their left folds the section under them
+    h1, h2, h3 { position: relative; margin: .6rem 0 .2rem -1.5rem; padding-left: 1.5rem; font-weight: 700; line-height: 1.25; }
+    h1 { font-size: 1.3rem; } h2 { font-size: 1.1rem; } h3 { font-size: .95rem; }
+    > :first-child { margin-top: 0; }
+    h1::before, h2::before, h3::before { content: "\f282"; font-family: bootstrap-icons; font-size: .7rem; font-weight: normal;
+        position: absolute; left: .35rem; top: 50%; transform: translateY(-50%); color: var(--bs-secondary-color); opacity: .45; cursor: pointer; }
+    h1:hover::before, h2:hover::before, h3:hover::before { opacity: 1; }
+    .folded::before { content: "\f285"; opacity: .9; }
+    .folded::after { content: " …"; color: var(--bs-secondary-color); font-weight: normal; }
+    .note-hidden { display: none !important; }
+    // to-dos: a circle in the gutter, ticked with a click
+    li.note-todo { list-style: none; position: relative; margin-left: -1.5rem; padding-left: 1.5rem; }
+    li.note-todo::before { content: ""; position: absolute; left: .1rem; top: .2em; width: 1.05em; height: 1.05em; border-radius: 50%;
+        border: 1.5px solid var(--bs-secondary-color); cursor: pointer; }
+    li.note-todo.done { color: var(--bs-secondary-color); text-decoration: line-through; }
+    li.note-todo.done::before { content: "\f633"; font-family: bootstrap-icons; font-size: .75em; line-height: 1.2rem; text-align: center;
+        width: 1.4em; height: 1.4em; background: var(--bs-primary); border-color: var(--bs-primary); color: #fff; }
+    a { cursor: pointer; }
+}
+.notepad-editor.is-empty > p:first-child::before { content: "Γράψτε εδώ τις σημειώσεις σας…"; color: var(--bs-secondary-color); pointer-events: none; position: absolute; }
 .min-h-0 { min-height: 0; }
 
 // R6e: the log viewer
