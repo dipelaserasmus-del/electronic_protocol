@@ -388,7 +388,7 @@ tasks = [
   { id = "N07", title = "Notepad in one mode, as in Apple Notes: the text is written straight in its formatted form; toolbar Τίτλος / Επικεφαλίδα / Υποεπικεφαλίδα, bold, italic, list, to-do, link; folding by the heading's arrow, to-dos ticked on their circle; still stored as N05's markdown", phase = "N", batch = 14, size = "S", deps = ["N05"], status = "done", pr = 283 },
   # owner, 2026-12-05: «clicking its button does nothing in safari … also, can we also add two buttons that insert the
   # current date as well as the current time?»
-  { id = "N08", title = "Notepad: buttons that type today's date and the time (Greek time); real up also migrates, so Update + Real data: start brings the copy fully up to date (an old public/build had left the notepad's buttons dead)", phase = "N", batch = 14, size = "S", deps = ["N07"], status = "done" },
+  { id = "N08", title = "Notepad: buttons that type today's date and the time (Greek time); real up also migrates, so Update + Real data: start brings the copy fully up to date (an old public/build had left the notepad's buttons dead)", phase = "N", batch = 14, size = "S", deps = ["N07"], status = "done", pr = 285 },
   { id = "R6s", title = "Restore a full backup from the app: checked first, a safety backup, done by the scheduler with the app closed, put back on failure; a newer version's backup refused; ops.sh restores and checks the same format", phase = "R", batch = 14, size = "L", deps = ["R6q"], status = "done", pr = 274 },
   # owner, 2026-12-04: «I've started a manual full backup but it stayed in this status for an hour without any further
   # information … we also need a way to cancel an ongoing backup as well as an automatic refresh»
