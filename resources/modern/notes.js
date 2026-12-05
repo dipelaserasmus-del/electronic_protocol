@@ -27,6 +27,16 @@ export function safeUrl(raw) {
 const ESCAPED = /\\([\\`*_[\]()#+\-.!>])/g;
 const KEPT = /\u0001(\d+)\u0001/g;
 
+/** code, bold and italic on escaped text. `_italic_` also inside a word (review of N07: the editor writes italic so, and
+ *  a typed `_` is stored as `\_`); `*italic*` only at word edges, as N05 read it */
+function marks(html) {
+    return html
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?!\w)/g, '$1<em>$2</em>')
+        .replace(/_([^_\s](?:[^_]*[^_\s])?)_/g, '<em>$1</em>');
+}
+
 /** one line's inline formatting; the text is escaped before anything else */
 export function inline(text) {
     const kept = [];
@@ -36,16 +46,13 @@ export function inline(text) {
     // links first, on the raw text (the address must not be escaped twice); a placeholder keeps them out of the rest
     out = out.replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, (m, label, url) => {
         const href = safeUrl(url.replace(KEPT, (k, i) => kept[Number(i)]));
+        // the label formatted too (review of N07: a bold link stays bold)
         links.push(href
-            ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`
+            ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${marks(escapeHtml(label))}</a>`
             : escapeHtml(m));
         return `\u0000${links.length - 1}\u0000`;
     });
-    out = escapeHtml(out)
-        .replace(/`([^`]+)`/g, '<code>$1</code>')
-        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-        .replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?!\w)/g, '$1<em>$2</em>')
-        .replace(/(^|[^\w])_([^_\s][^_]*)_(?!\w)/g, '$1<em>$2</em>');
+    out = marks(escapeHtml(out));
     return out.replace(/\u0000(\d+)\u0000/g, (m, i) => links[Number(i)])
         .replace(KEPT, (m, i) => escapeHtml(kept[Number(i)]));
 }

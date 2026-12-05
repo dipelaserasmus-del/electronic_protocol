@@ -196,12 +196,27 @@ test('the notepad: nothing from the text or a paste runs, old notes open formatt
   expect(body).toContain('**έντονα** και _πλάγια_ και `κώδικας`');
   expect(body.split('\n').pop()).toBe('<img src=x onerror="window.\\_\\_xss = 1"> επικολλημένο');
 
+  // review of N07: italic inside a word, a bold link's label and bold italic come back formatted, not as marks
+  await page.evaluate(() => {
+    const ed = document.getElementById('notepad-editor');
+    ed.innerHTML = '<p>pre<i>fix</i>ed <a href="https://example.com"><b>Example</b></a> <b><i>both</i></b></p>';
+    ed.dispatchEvent(new InputEvent('input', { bubbles: true }));
+  });
+  await saved(page);
+  expect(await stored(page)).toBe('pre_fix_ed [**Example**](https://example.com/) **_both_**');
+  await page.reload();
+  await expect(editor.locator('em').first()).toHaveText('fix');
+  await expect(editor.locator('a[href="https://example.com/"] strong')).toHaveText('Example');
+  await expect(editor.locator('strong em')).toHaveText('both');
+  await expect(editor).toHaveText('prefixed Example both');
+
   // a link opens in a new tab; a link to anything but http(s) / mailto is refused
   const dialogs = [];
   page.on('dialog', (d) => { dialogs.push(d.type()); return d.type() === 'prompt' ? d.accept('javascript:alert(3)') : d.accept(); });
   await page.locator('#notepad-link').click();
   await expect.poll(() => dialogs).toEqual(['prompt', 'alert']);
-  await expect(editor.locator('a')).toHaveCount(0);
+  await expect(editor.locator('a')).toHaveCount(1);   // only the example's
+  await expect(editor.locator('a[href^="javascript"]')).toHaveCount(0);
 
   await storeNote(page, '');
 });
