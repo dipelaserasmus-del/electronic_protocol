@@ -1,7 +1,8 @@
 @extends('layouts.modern')
 {{-- N03: first page on the new layout. W02 (owner, 2026-12-01): open to every visitor (linked from the first page).
      LIC01 (owner, 2026-12-04): rewritten for the new version and its licence (LICENSE, NOTICE); the original developers
-     stay named in «Ιστορικό»; no e-mail addresses and no donation button. --}}
+     stay named in «Ιστορικό»; no e-mail addresses and no donation button.
+     RD01 (owner, 2026-12-05): Claude Code named as the programmer of the new version, as in the README. --}}
 @section('title', 'Πληροφορίες')
 @section('content')
     {{-- W02: open to every visitor; one not signed in goes back to the sign-in page from here --}}
@@ -21,7 +22,12 @@
                         πρωτοκόλληση εγγράφων και e-mail με τα συνημμένα τους, φάκελοι αρχειοθέτησης και χρόνοι
                         διατήρησης, αναθέσεις, αναζήτηση, εκτυπώσεις και αντίγραφα ασφαλείας.
                     </p>
-                    <p class="mb-0">Συντήρηση: <strong>thagorastos</strong></p>
+                    <p class="mb-1">Συντήρηση: <strong>thagorastos</strong></p>
+                    <p class="mb-0" id="about-programming">
+                        Προγραμματισμός: <a href="https://claude.com/claude-code" target="_blank" rel="noopener"><strong>Claude Code</strong></a>
+                        (Anthropic), βοηθός προγραμματισμού με τεχνητή νοημοσύνη, με την καθοδήγηση και τον έλεγχο του
+                        thagorastos.
+                    </p>
                 </div>
             </div>
 

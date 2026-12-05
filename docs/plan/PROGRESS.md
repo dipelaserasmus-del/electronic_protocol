@@ -299,7 +299,7 @@ flowchart LR
     Z20["Z20<br/>Docs audit at the end of Batch 14 (with BATCH-14.md): OWNER-TODO, HANDOFF, ARCHITECTURE, SETTINGS, the manual, DEPLOYMENT"]
     S07["S07<br/>Being assigned for διεκπεραίωση only adds the outgoing part and the done date: the writer who registered the protocol (or every writer with allowWriterUpdateProtocol 2) keeps the rest"]
     S08["S08<br/>Fifth role «Υπεύθυνος Πρωτοκόλλου»: the administrator's powers over protocols (all fields, number / date / delete with the checks off, gaps, restore from the trash), above Αναθέτων, no administration; gaps no longer for Αναθέτων"]
-    RD01["RD01<br/>README rewritten for the new version: features, the manual, Docker quick start and links to the guides, the licence unchanged, Συντελεστές (Claude Code too); the old XAMPP / SQLite steps out"]
+    RD01["RD01<br/>README rewritten for the new version: features, the manual, Docker quick start and links to the guides, the licence unchanged, Συντελεστές (Claude Code too, and on Πληροφορίες); the old XAMPP / SQLite steps out"]
   end
   subgraph E["6 Extensions"]
     FS01["FS01<br/>Folder suggestions: the learning model and folders:suggest-eval (accuracy, timings on the real copy)"]
@@ -919,7 +919,7 @@ gantt
   R7b Παραλήπτης starts as the user's full name on a new protocol and a copy; «Αποστολή» of the receipt with unsaved changes asks, saves and sends what the form shows :done, r7b, 2026-11-16 10:17, 19m
   section Batch 15
   S08 Fifth role «Υπεύθυνος Πρωτοκόλλου»  the administrator's powers over protocols (all fields, number / date / delete with the checks off, gaps, restore from the trash), above Αναθέτων, no administration; gaps no longer for Αναθέτων :done, s08, 2026-11-16 10:36, 33m
-  RD01 README rewritten for the new version  features, the manual, Docker quick start and links to the guides, the licence unchanged, Συντελεστές (Claude Code too); the old XAMPP / SQLite steps out :done, rd01, 2026-11-16 11:09, 19m
+  RD01 README rewritten for the new version  features, the manual, Docker quick start and links to the guides, the licence unchanged, Συντελεστές (Claude Code too, and on Πληροφορίες); the old XAMPP / SQLite steps out :done, rd01, 2026-11-16 11:09, 19m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -1173,7 +1173,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **S07** | Being assigned for διεκπεραίωση only adds the outgoing part and the done date: the writer who registered the protocol (or every writer with allowWriterUpdateProtocol 2) keeps the rest | S02, R1a | 0.3 | 0.1 | 2.3 | 2.6 | 13.2 | 13.5 | 10.9 | #270 |
 | ✅ | **R7b** | Παραλήπτης starts as the user's full name on a new protocol and a copy; «Αποστολή» of the receipt with unsaved changes asks, saves and sends what the form shows | R7a, R1x | 0.3 | 0.1 | 9.4 | 9.7 | 14.1 | 14.4 | 4.7 | #272 |
 | ✅ | **S08** | Fifth role «Υπεύθυνος Πρωτοκόλλου»: the administrator's powers over protocols (all fields, number / date / delete with the checks off, gaps, restore from the trash), above Αναθέτων, no administration; gaps no longer for Αναθέτων | S02, S07, A11 | 0.5 | 0.1 | 6.7 | 7.2 | 13.5 | 14.1 | 6.9 | #287 |
-| ✅ | **RD01** | README rewritten for the new version: features, the manual, Docker quick start and links to the guides, the licence unchanged, Συντελεστές (Claude Code too); the old XAMPP / SQLite steps out | S08, LIC01 | 0.3 | 0.1 | 7.8 | 8.1 | 14.1 | 14.4 | 6.3 | #288 |
+| ✅ | **RD01** | README rewritten for the new version: features, the manual, Docker quick start and links to the guides, the licence unchanged, Συντελεστές (Claude Code too, and on Πληροφορίες); the old XAMPP / SQLite steps out | S08, LIC01 | 0.3 | 0.1 | 7.8 | 8.1 | 14.1 | 14.4 | 6.3 | #288 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 14.1 | 14.4 | 14.1 | #169 |
 | ⏸️ | **R4r** | Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong) | R4c | 0.5 | 0.1 | 2.8 | 3.4 | 13.9 | 14.4 | 11.0 |  |
 | ⏸️ | **AR01** | Detach old protocol years (older than N years) from the app into an archive warehouse: from a checked year archive, counts compared before anything is removed | R6r, AR02 | 1.1 | 0.2 | 7.5 | 8.6 | 13.3 | 14.4 | 5.8 |  |
