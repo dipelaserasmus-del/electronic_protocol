@@ -43,7 +43,7 @@ test('the notepad: one mode, formatted as it is written (N07)', async ({ page })
   await expect(editor).toHaveAttribute('contenteditable', 'true');
   // one mode: no Προβολή / Επεξεργασία, no text area
   await expect(page.locator('#notepad-view, #notepad-edit, #notepad-text')).toHaveCount(0);
-  await expect(page.locator('#notepad-toolbar button')).toHaveCount(8);
+  await expect(page.locator('#notepad-toolbar button')).toHaveCount(10);
 
   await editor.click();
   await page.locator('#notepad-h1').click();
@@ -280,5 +280,29 @@ test('the notepad: two tabs, and leaving right after typing (N05)', async ({ pag
   await saved(page);
   expect(await stored(page)).toBe('Γράφτηκε και έφυγα αμέσως');
 
+  await storeNote(page, '');
+});
+
+// N08 (owner, 2026-12-05): two buttons type in today's date and the time now, Greek time, at the cursor
+test('the notepad: today\'s date and the time at the cursor (N08)', async ({ page }) => {
+  // 23:30 UTC on 31 December is already 01:30 on 1 January in Greece: the note says the Greek date and time
+  await page.clock.setFixedTime(new Date('2026-12-31T23:30:00Z'));
+  await login(page, 'reader');
+  await page.goto('/home/list');
+  await page.evaluate(() => localStorage.setItem('notes.open', 'true'));
+  await storeNote(page, '- [ ] Τηλεφώνημα');
+  await page.reload();
+  const editor = page.locator('#notepad-editor');
+  await expect(editor.locator('li')).toHaveText('Τηλεφώνημα');
+  await editor.locator('li').click({ position: { x: 120, y: 5 } });
+  await page.keyboard.press('End');
+  await page.keyboard.type(' στις ');
+  await page.locator('#notepad-date').click();
+  await page.keyboard.type(', ');
+  await page.locator('#notepad-time').click();
+  await expect(editor.locator('li')).toHaveText('Τηλεφώνημα στις 01/01/2027, 01:30');
+  await saved(page);
+  expect(await stored(page)).toBe('- [ ] Τηλεφώνημα στις 01/01/2027, 01:30');
+  await evidence(page, 'n08-date-time');
   await storeNote(page, '');
 });

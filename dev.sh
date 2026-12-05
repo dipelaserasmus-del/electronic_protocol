@@ -106,6 +106,12 @@ real_cmd() {
       grant_restore_test compose_real   # R6v: a copy loaded before R6v gets the right too
       in_real chmod -R a+rwX storage bootstrap/cache public/tmp
       grep -q '^APP_KEY=base64' "$REAL_ENV" || in_real php artisan key:generate --force
+      # N08: after an update the copy is brought up to date by this command alone (the frontend above, the database
+      # here): `git pull` + `real artisan migrate` left an old frontend with new pages (the notepad's buttons did nothing).
+      # Not when called by load / check-names (load migrates after importing; a copy never loaded has no tables)
+      if [ -z "${REAL_UP_QUIET:-}" ] && [ "$(in_real php artisan tinker --execute='echo \Schema::hasTable("roles") ? 1 : 0;' 2>/dev/null | tail -1 | tr -d "[:space:]")" = "1" ]; then
+        in_real php artisan migrate --force
+      fi
       echo "Local copy: http://localhost:$(grep '^APP_PORT=' "$REAL_ENV" | cut -d= -f2)  ·  caught e-mails: http://localhost:8026"
       if grep -qE '^TEST_IMAP_HOST=.+' local-data/test-mailbox.env; then
         echo "Test mailbox: set (local-data/test-mailbox.env) - choose it in Ρυθμίσεις → E-mail → Λογαριασμός εισερχομένων"
@@ -118,7 +124,7 @@ real_cmd() {
       # newest dump in local-data/db (or the file given): .sql, .sql.gz or .zip (phpMyAdmin export)
       local dump="${2:-$(ls -t local-data/db/*.sql local-data/db/*.sql.gz local-data/db/*.zip 2>/dev/null | head -1)}"
       [ -n "$dump" ] && [ -f "$dump" ] || { echo "No dump found. Put the production backup (.sql, .sql.gz or .zip) in local-data/db/"; exit 1; }
-      real_cmd up >/dev/null
+      REAL_UP_QUIET=1 real_cmd up >/dev/null
       local db; db=$(grep '^DB_DATABASE=' "$REAL_ENV" | cut -d= -f2)
       local rootpw; rootpw=$(grep '^DB_ROOT_PASSWORD=' "$REAL_ENV" | cut -d= -f2 || true); rootpw=${rootpw:-myStrongRootP@ss}
       for _ in $(seq 1 60); do compose_real exec -T db mysqladmin ping -uroot -p"$rootpw" --silent >/dev/null 2>&1 && break; sleep 2; done
@@ -185,7 +191,7 @@ real_cmd() {
     logs) compose_real logs -f ;;
     artisan) shift; in_real php artisan "$@" ;;
     # F08: attachment file names that don't fit Linux's 255 bytes (counts only; add --list to see them)
-    check-names) shift; real_cmd up >/dev/null; in_real php tools/check-attachment-names.php storage/app "$@" || true ;;
+    check-names) shift; REAL_UP_QUIET=1 real_cmd up >/dev/null; in_real php tools/check-attachment-names.php storage/app "$@" || true ;;
     help|-h|--help) echo "usage: ./dev.sh real up|load [dump]|down|wipe|logs|artisan ...|check-names [--list]" ;;
     *) echo "usage: ./dev.sh real up|load [dump]|down|wipe|logs|artisan ...|check-names [--list]" >&2
        echo "unknown: ./dev.sh real $1 (./dev.sh help lists every command)" >&2; exit 1 ;;

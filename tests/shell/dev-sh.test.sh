@@ -81,9 +81,17 @@ printf 'TEST_IMAP_HOST=imap.example.org\n' > "$WORK/repo/local-data/test-mailbox
 if [ "$(grep -c '^TEST_SMTP_HOST=$' "$WORK/repo/local-data/test-mailbox.env")" = 1 ] && grep -q '^TEST_IMAP_HOST=imap.example.org' "$WORK/repo/local-data/test-mailbox.env"; then
   echo "ok   real up adds the SMTP lines to an older test mailbox file once"; else echo "FAIL real up: SMTP lines"; fails=$((fails+1)); fi
 run "real check-names (F08)"       "php tools/check-attachment-names.php storage/app" real check-names
+# N08: after an update, real up alone brings the copy up to date: the frontend, then the database (not load / check-names)
+run "real up migrates an existing copy (N08)" "artisan migrate --force" real up
+if [ "$(last 'build-assets.sh')" -lt "$(last 'artisan migrate --force')" ]; then echo "ok   real up: frontend built, then migrated"
+else echo "FAIL real up: build-assets before migrate"; sed 's/^/     /' "$LOG"; fails=$((fails+1)); fi
+run "real check-names does not migrate" - real check-names
+if grep -q "artisan migrate" "$LOG"; then echo "FAIL real check-names migrated"; fails=$((fails+1)); else echo "ok   real check-names does not migrate"; fi
 run "real load: no dump → message"  -                                    real help
 mkdir -p "$WORK/repo/local-data/db"; echo "SELECT 1;" | gzip > "$WORK/repo/local-data/db/test.sql.gz"
 run "real load (.sql.gz)"           "artisan migrate --force"            real load
+if [ "$(grep -c 'artisan migrate --force' "$LOG")" = 1 ]; then echo "ok   real load migrates once, after the import (N08)"
+else echo "FAIL real load: migrate must run once"; sed 's/^/     /' "$LOG"; fails=$((fails+1)); fi
 run "real load adopts old backups"  "artisan migrate:adopt-legacy"       real load
 run "real load measures attachments (D03)" "artisan attachments:fill-metadata" real load
 # D10: without local-data/server-files the app's files stay as they are, and nothing moves them (no glossary merge)
