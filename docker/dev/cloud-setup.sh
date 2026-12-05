@@ -23,8 +23,13 @@ for img in library/mysql:8.4 library/nginx:stable library/ubuntu:26.04 library/n
   docker tag "mirror.gcr.io/$img" "${img#library/}"
 done
 
-# App image: apt needs host networking in the sandbox
-docker image inspect electronic-protocol-app >/dev/null 2>&1 || docker build -q --network host -t electronic-protocol-app .
+# App image: apt needs host networking in the sandbox. npm in the Node image does not trust the sandbox's network
+# proxy (SELF_SIGNED_CERT_IN_CHAIN): its certificate, which the sandbox names in NODE_EXTRA_CA_CERTS, goes to the
+# build as a secret, used only by the frontend build and not stored in the image (Z21)
+ca_secret=()
+[ -s "${NODE_EXTRA_CA_CERTS:-}" ] && ca_secret=(--secret "id=extra_ca,src=$NODE_EXTRA_CA_CERTS")
+docker image inspect electronic-protocol-app >/dev/null 2>&1 \
+  || docker build -q --network host ${ca_secret[@]+"${ca_secret[@]}"} -t electronic-protocol-app .
 
 # PHP dependencies on the host (the host's PHP may be older; the container runs PHP 8.5)
 [ -f vendor/autoload.php ] || COMPOSER_ALLOW_SUPERUSER=1 composer install --no-interaction --no-progress --no-scripts --ignore-platform-req=php

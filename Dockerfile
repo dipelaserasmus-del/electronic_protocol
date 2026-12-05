@@ -80,7 +80,9 @@ COPY docker/app/entrypoint.sh /usr/local/bin/app-entrypoint
 COPY --chown=www-data:www-data . /var/www/html
 # frontend for rebuilt pages (public/build). When the source folder is mounted over /var/www/html (docker-compose.yml),
 # the container builds it again at start if the sources changed (docker/app/entrypoint.sh).
-RUN build-assets && rm -rf node_modules
+# An extra CA certificate for npm can be handed in as the build secret extra_ca (only the Claude Code cloud sandbox
+# does, docker/dev/cloud-setup.sh: Z21); without it nothing changes, and it is never stored in the image
+RUN --mount=type=secret,id=extra_ca build-assets && rm -rf node_modules
 
 EXPOSE 9000
 ENTRYPOINT ["app-entrypoint"]

@@ -10,6 +10,8 @@ if [ -f public/build/manifest.json ] && [ "$(cat public/build/.source-hash 2>/de
   exit 0
 fi
 echo "Building the frontend (public/build)..."
+# the cloud sandbox's proxy certificate, given to the image build as a secret (Z21); absent everywhere else
+if [ -s /run/secrets/extra_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/extra_ca; fi
 npm ci --no-audit --no-fund --loglevel=error >/dev/null
 npm run build --silent >/dev/null
 echo "$hash" > public/build/.source-hash

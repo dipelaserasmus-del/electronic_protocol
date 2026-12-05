@@ -20,6 +20,7 @@ case "$*" in
   *"Schema::hasTable"*) echo 1 ;;
   *"imap://imap"*) echo "* 9 EXISTS" ;;
   *"--default-character-set=utf8mb4"*) cat > /dev/null ;;   # the import reads the whole dump, like mysql
+  *"image inspect"*) [ -n "${FAKE_NO_IMAGE:-}" ] && exit 1 ;;   # Z21: cloud-setup.sh builds the app image
 esac
 exit 0
 FAKE
@@ -139,6 +140,26 @@ for img in $(sed -n 's/^ *image: *//p' "$ROOT/docker-compose.yml" "$ROOT/docker-
     *) echo "FAIL cloud-setup.sh does not pre-load $img (used by a compose file or the Dockerfile)"; fails=$((fails+1)) ;;
   esac
 done
+
+# Z21: in the cloud sandbox npm (Node 26 image) does not trust the sandbox's network proxy; cloud-setup.sh hands the
+# proxy's certificate to the image build as a build secret (nothing is stored in the image), and only when there is one
+printf '#!/bin/sh\nexit 0\n' > "$WORK/bin/composer"; chmod +x "$WORK/bin/composer"
+printf -- '-----BEGIN CERTIFICATE-----\nfake\n-----END CERTIFICATE-----\n' > "$WORK/ca.crt"
+cloud_setup() {   # cloud_setup <CA file or empty>
+  : > "$LOG"
+  (cd "$WORK/repo" && env -u SSL_CERT_FILE NODE_EXTRA_CA_CERTS="$1" FAKE_NO_IMAGE=1 PATH="$WORK/bin:$PATH" FAKE_LOG="$LOG" \
+     "$BASH_BIN" docker/dev/cloud-setup.sh >/dev/null 2>&1)
+}
+if cloud_setup "$WORK/ca.crt" && grep -qF -- "build -q --network host --secret id=extra_ca,src=$WORK/ca.crt" "$LOG"; then
+  echo "ok   cloud-setup: the proxy's certificate goes to the image build as a secret"
+else echo "FAIL cloud-setup: no --secret for the proxy certificate"; sed 's/^/     /' "$LOG"; fails=$((fails+1)); fi
+if cloud_setup "" && grep -q -- "build -q --network host -t electronic-protocol-app" "$LOG" && ! grep -q -- "--secret" "$LOG"; then
+  echo "ok   cloud-setup: no certificate, no secret"
+else echo "FAIL cloud-setup without a certificate"; sed 's/^/     /' "$LOG"; fails=$((fails+1)); fi
+# the image build uses the secret only if given: the Dockerfile mounts it, build-assets reads it when present
+if grep -q -- '--mount=type=secret,id=extra_ca' "$ROOT/Dockerfile" && grep -q '/run/secrets/extra_ca' "$ROOT/docker/app/build-assets.sh"; then
+  echo "ok   Dockerfile / build-assets: the optional certificate secret"
+else echo "FAIL Dockerfile / build-assets: no optional certificate secret"; fails=$((fails+1)); fi
 
 echo "bash: $("$BASH_BIN" -c 'echo $BASH_VERSION') · $(uname -s 2>/dev/null)"
 [ "$fails" -eq 0 ] || { echo "$fails failure(s)"; exit 1; }
