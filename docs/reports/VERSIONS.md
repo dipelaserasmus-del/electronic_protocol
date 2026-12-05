@@ -1,13 +1,17 @@
-# V01 / V02 — Versions of the platform, frameworks and libraries
+# V01–V04 — Versions of the platform, frameworks and libraries
 
-Last update: 2026-12-03 11:40 (Greek time). **V03 (2026-12-03): everything brought to the current versions** except
+Last update: 2026-12-05 15:50 (Greek time). **V04 (2026-12-05): checked again against `master` and brought in line with the
+[artifact page](https://claude.ai/artifact/RcJieW2JyUHXu2b8sJsnrB)** (same rows, flags and upgrade lists). Current rows:
+🔴 0, 🟠 1 (document-watermark, kept on purpose), 🟢 the rest. PHPUnit, the one newer release found, was upgraded to 13.5.1 (owner).
+**V03 (2026-12-03): everything brought to the current versions** except
 the server's PHP 8.5 and MySQL 8.4 (both supported for years; owner's choice), see [below](#v03-2026-12-03-the-upgrades-the-owner-asked-for).
 **V02: the versions of the release**, after Batch 10 (Z01 old code removed,
 Z02 headers, Z03 security review and patch updates). V01 was written on 2026-11-27.
 
 What the app ran on before the rebuild, what it runs on now (the release), and what is the newest version available.
 V01 checked on 2026-11-26/27 with `composer audit`, `npm audit`, Packagist, npm and the projects' release / support
-pages; V02 checked the packages again on 2026-11-28 (`composer outdated`, `npm view`, the running containers).
+pages; V02 checked the packages again on 2026-11-28 (`composer outdated`, `npm view`, the running containers); V03 on
+2026-12-03 and V04 on 2026-12-05 the same way (`composer audit` and `npm audit` clean both times).
 
 ## Legend
 
@@ -22,7 +26,7 @@ pages; V02 checked the packages again on 2026-11-28 (`composer outdated`, `npm v
 `composer.lock` as commit `2f06ea6`, 2025-01-09), and the production server as the owner described it on 2026-11-16
 (Windows 11, XAMPP 3.3.0). The rebuild itself started on 2026-11-12 from `92eb910`, after the upstream author's
 Laravel 13 upgrade of 2026-11-10; that upgrade never reached the production server.
-**Current** = the release, `master` on 2026-11-28 (`composer.lock`, `package-lock.json`, `Dockerfile`,
+**Current** = `master` on 2026-12-05 (`composer.lock`, `package-lock.json`, `Dockerfile`,
 `docker-compose*.yml`, `.github/workflows/ci.yml`, and the versions the containers report).
 **Newest supported** = the newest version this app's stack accepts, where it differs from the newest release.
 
@@ -30,10 +34,10 @@ Laravel 13 upgrade of 2026-11-10; that upgrade never reached the production serv
 
 | | Original | Current |
 |---|---|---|
-| Known PHP-package vulnerabilities (`composer audit`) | 🔴 **86 advisories in 19 packages** (5 critical: Laravel, PhpSpreadsheet ×2, webklex laravel-imap, webklex php-imap) | 🟢 **0** (2026-11-28) |
-| Known npm vulnerabilities (`npm audit`, app + e2e) | not measured (Laravel Mix 4 / webpack 4, no lock file) | 🟢 0 |
-| PHP | 🔴 8.1 (end of life since 2025-12-31) | 🟢 8.5 in the image with Ubuntu's fixes of 2026-11-19 (`8.5.4-0ubuntu1.6`), 8.4 + 8.5 in CI |
-| Framework | 🔴 Laravel 8 (security fixes ended 2023-01-24) | 🟢 Laravel 13.44.1, the newest (supported until 2028-03-17) |
+| Known PHP-package vulnerabilities (`composer audit`) | 🔴 **86 advisories in 19 packages** (5 critical: Laravel, PhpSpreadsheet ×2, webklex laravel-imap, webklex php-imap) | 🟢 **0** (2026-12-05) |
+| Known npm vulnerabilities (`npm audit`, app + e2e) | not measured (Laravel Mix 4 / webpack 4, no lock file) | 🟢 0 (2026-12-05) |
+| PHP | 🔴 8.1 (end of life since 2025-12-31) | 🟢 8.5 in the image with Ubuntu's fixes of 2026-11-19 (`8.5.4-0ubuntu1.6`); CI tests 8.4, 8.5 and 8.6 |
+| Framework | 🔴 Laravel 8 (security fixes ended 2023-01-24) | 🟢 Laravel 13.45.0, the newest (supported until 2028-03-17) |
 | Database | 🔴 MariaDB 10.4 (end of life 2024-06-18) / MySQL 8.0 in Docker (end of life 2026-04) | 🟢 MySQL 8.4 LTS |
 | Old browser code still served | 🔴 jQuery 1.9 / 3.1, Bootstrap 3.3.7, Vue 1 on every page | 🟢 **none** (Z01, 2026-11-28): every page, sign-in included, on Bootstrap 5 |
 | Outside requests from the pages | CDN stylesheets, Google fonts | 🟢 none (Z02: the page rule allows only this site, plus PayPal's donation button on *Σχετικά*) |
@@ -43,10 +47,10 @@ Laravel 13 upgrade of 2026-11-10; that upgrade never reached the production serv
 | Component | Original | Current | Newest available | Status | Notes |
 |---|---|---|---|---|---|
 | [Operating system](#c-operating-system "The system the application server runs on. Before the rebuild, production ran directly on Windows 11 through XAMPP (a bundle of Apache, PHP and MariaDB for Windows). The rebuilt app runs in a Docker container based on Ubuntu Linux, so production, development and CI all use the same system and get Ubuntu's security updates.") | Production: Windows 11 + XAMPP 3.3.0. Upstream Docker: `php:8.1-fpm` (Debian) | Docker `ubuntu:26.04` LTS (`Dockerfile`) | Ubuntu 26.04 LTS | 🟢 | Ubuntu security updates until 2031. Production moves to this Docker stack at deployment. |
-| [PHP](#c-php "The programming language the whole application is written in. Every page, every save and every e-mail goes through the PHP interpreter. Each PHP version gets two years of bug fixes and two more of security fixes; after that, holes found in it stay open.") | 🔴 Production 8.1.25 (ZTS, Apache module); upstream Docker 8.1 | Docker image: Ubuntu's `php8.5` **8.5.4-0ubuntu1.6** (resolute-security: the fixes of 2026-11-19 back-ported, CVE-2026-129289 included; checked in the image's changelog, V02); CI: 8.4 and 8.5 (newest patch via setup-php); `composer.json` platform 8.4.1 | **8.6.0** (2026-11-19); security releases **8.5.13 / 8.4.28** (2026-11-19) | 🔴 original / 🟢 current | 8.1 is end of life (2025-12-31) and gets none of the 2026 fixes, among them the critical ones of October ("PHP2Shell") and 2026-11-19 (e.g. CVE-2026-129289, PHP-FPM request smuggling, 9.2). Ubuntu keeps the version number and back-ports the fixes: rebuild the image for later ones. Laravel 13 is tested on PHP 8.3–8.5; **8.6 not yet** (wait for Laravel / packages). |
+| [PHP](#c-php "The programming language the whole application is written in. Every page, every save and every e-mail goes through the PHP interpreter. Each PHP version gets two years of bug fixes and two more of security fixes; after that, holes found in it stay open.") | 🔴 Production 8.1.25 (ZTS, Apache module); upstream Docker 8.1 | Docker image: Ubuntu's `php8.5` **8.5.4-0ubuntu1.6** (resolute-security: the fixes of 2026-11-19 back-ported, CVE-2026-129289 included; checked in the image's changelog, V02); CI: 8.4, 8.5 and 8.6 (newest patch via setup-php, V03); `composer.json` platform 8.4.1 | **8.6.0** (2026-11-19); security releases **8.5.13 / 8.4.28** (2026-11-19) | 🔴 original / 🟢 current | 8.1 is end of life (2025-12-31) and gets none of the 2026 fixes, among them the critical ones of October ("PHP2Shell") and 2026-11-19 (e.g. CVE-2026-129289, PHP-FPM request smuggling, 9.2). Ubuntu keeps the version number and back-ports the fixes: rebuild the image for later ones. The image stays on 8.5 (owner, V03): Ubuntu back-ports its fixes until 2031, and CI already runs the tests on 8.6. |
 | [PHP IMAP](#c-php-imap "How the app reads the mailbox for the Εισερχόμενα (inbox) page. The original used PHP's ext-imap extension, built on the old c-client library. The rebuilt app uses a PHP library that talks to the mail server directly, so no extension is needed.") | 🔴 `ext-imap` (c-client) | none: `webklex/php-imap` speaks IMAP over sockets | — | 🟢 | `ext-imap` left PHP core in 8.4; c-client is unmaintained. |
 | [PHP extensions](#c-php-extensions "Optional parts of PHP the app needs: the MySQL driver (pdo_mysql), text in Greek and other alphabets (mbstring, intl), ZIP and Office files (zip, xml), images and the stamp (gd), compressed files (bz2), and web requests (curl). They come with PHP and have the same version.") | pdo_mysql, mbstring, zip, exif, pcntl, gd, bz2, imap | pdo_mysql, sqlite3, mbstring, xml, zip, gd, intl, bcmath, bz2, curl | — | 🟢 | Ubuntu packages, same version as PHP. |
-| [Database](#c-database "Where every protocol, user, folder, setting and assignment is stored. The old production server uses MariaDB (a MySQL offshoot shipped with XAMPP). The new stack uses MySQL 8.4, a long-term-support release; the owner's data is moved into it at deployment.") | 🔴 Production **MariaDB 10.4.32**; upstream Docker **MySQL 8.0** | **MySQL 8.4.13** LTS (`mysql:8.4`, newest 8.4.x at pull; CI the same) | 8.4.13 (LTS); **9.7.4** (newest LTS, 2026-10-20); 26.10 (innovation) | 🔴 original / 🟢 current | MariaDB 10.4: end of life 2024-06-18. MySQL 8.0: end of life 2026-04. MySQL 8.4: premier support until 2029-04, extended until 2032-04. 9.7 LTS is a later option (needs a test run). |
+| [Database](#c-database "Where every protocol, user, folder, setting and assignment is stored. The old production server uses MariaDB (a MySQL offshoot shipped with XAMPP). The new stack uses MySQL 8.4, a long-term-support release; the owner's data is moved into it at deployment.") | 🔴 Production **MariaDB 10.4.32**; upstream Docker **MySQL 8.0** | **MySQL 8.4.13** LTS (`mysql:8.4`, newest 8.4.x at pull; CI the same) | 8.4.13 (LTS); **9.7.4** (newest LTS, 2026-10-20); 26.10 (innovation) | 🔴 original / 🟢 current | MariaDB 10.4: end of life 2024-06-18. MySQL 8.0: end of life 2026-04. MySQL 8.4: premier support until 2029-04, extended until 2032-04. 9.7 LTS is a later option (needs a test run). CI also starts a MariaDB 10.4 service, only for the «Way back» test (P02: the export must load into the old version's database). |
 | [Web server](#c-web-server "The program that receives the browser's requests and hands them to PHP. Production runs Apache with PHP built in (XAMPP). The new stack uses nginx in front of PHP-FPM, PHP's own process manager.") | 🔴 Production **Apache 2.4.58** (XAMPP 8.1.25 bundle); upstream Docker `nginx:latest` | `nginx:stable` (**1.30.6** at the last pull) + PHP-FPM | nginx **1.30.6** stable / 1.31.8 mainline; Apache 2.4.70 | 🔴 original / 🟢 current | Apache 2.4.58 misses the security fixes of 2.4.59–2.4.70 (several high ones, e.g. HTTP/2 and mod_rewrite). `stable` is a moving tag: `docker compose pull` gets the patches. |
 | [Node.js (build only)](#c-node-js-build-only "A JavaScript runtime used only while building the image: it compiles the styles and scripts of the new pages into the files the browser downloads. Nothing runs on Node.js when the app is in use.") | Laravel Mix 4 (webpack 4); version not recorded | Image: **Node 26.14** from the official `node:26` image (V03); CI: Node 26 | 26.14 (Active LTS since 2026-10-28) | 🟢 | Used only to build the CSS/JS; nothing runs on Node in production. Ubuntu 26.04's own Node 22 (end of life 2027-04-30) is no longer installed (V03). |
 | [npm (build only)](#c-npm-build-only "Node's package installer. During the image build it installs the browser libraries listed in package-lock.json (Bootstrap, Vite and so on) at exactly the recorded versions.") | — | npm 11.21 (with Node 26, V03) | 11.21 | 🟢 | Only installs from `package-lock.json` at build time. |
@@ -77,7 +81,8 @@ Laravel 13 upgrade of 2026-11-10; that upgrade never reached the production serv
 **Removed since the original** (not needed or abandoned): `fideloper/proxy` (built into Laravel), `fruitcake/laravel-cors`
 (abandoned, built into Laravel), `joshrainwater/active-users` (replaced by the app's own `TouchUserActivity`),
 `swiftmailer/swiftmailer` (abandoned → `symfony/mailer`), `facade/ignition` (abandoned), `barryvdh/laravel-debugbar` →
-`fruitcake/laravel-debugbar`, PHP `ext-imap`.
+`fruitcake/laravel-debugbar`, PHP `ext-imap`, `laravel/ui` (S05, 2026-12-03: sign-in and password reset are the app's
+own controllers).
 
 ## 3. Browser libraries
 
@@ -94,7 +99,8 @@ Laravel 13 upgrade of 2026-11-10; that upgrade never reached the production serv
 
 ### Old pages (`public/js`, `public/css`, `layouts/app.blade.php`): all removed in Z01 (2026-11-28)
 
-Only the **login, registration and password-reset pages** still use the old layout; Z01 removes it and these files.
+No page uses the old layout any more: the sign-in, registration and password-reset pages moved to Bootstrap 5 in Z01b,
+and these files went with it. The rows stay to show what the original served.
 
 | Library | Original | Current | Newest available | Status | Notes |
 |---|---|---|---|---|---|
@@ -111,26 +117,45 @@ Only the **login, registration and password-reset pages** still use the old layo
 
 | Tool | Original | Current | Newest available | Status | Notes |
 |---|---|---|---|---|---|
-| [PHPUnit](#c-phpunit "Runs the automated tests of the PHP code (788 of them) on every pull request, against a real MySQL database.") | 🔴 9.6.8 | **13.4.8** | 13.4.8 | 🔴 original / 🟢 current | Original: 1 high advisory; 9.x is end of life. |
+| [PHPUnit](#c-phpunit "Runs the automated tests of the PHP code (more than 1,000 of them) on every pull request, against a real MySQL database.") | 🔴 9.6.8 | **13.5.1** (V04) | 13.5.1 | 🔴 original / 🟢 current | Original: 1 high advisory; 9.x is end of life. 13.5.1 (a minor release, no security fix) came out after V03 and was taken in V04 (owner, 2026-12-05). |
 | [nunomaduro/collision](#c-nunomaduro-collision "Shows clear, readable error reports in the console when a command or test fails.") | 5.11.0 | **8.9.6** | 8.9.6 | 🟢 | |
 | [fruitcake/laravel-debugbar (dev)](#c-fruitcake-laravel-debugbar "A toolbar shown only in development: the database queries, timings and memory of each page. Disabled in production.") | 🔴 barryvdh 3.7.0 (maximebf/debugbar 1.18.2) | 4.4.5 | 4.4.5 | 🟢 | Original: 2 medium advisories. Development only. |
 | [beyondcode/laravel-query-detector](#c-beyondcode-laravel-query-detector "Warns during development when a page runs the same database query again and again (the 'N+1' problem), which makes long lists slow.") | 1.7.0 | 2.3.0 | 2.3.0 | 🟢 | |
 | [fakerphp/faker](#c-fakerphp-faker "Generates invented test data (names, subjects, dates), so the tests and the demo never need real protocols.") | 1.22.0 | 1.24.1 | 1.24.1 | 🟢 | |
 | [mockery/mockery](#c-mockery-mockery "Lets tests replace a real service (for example the mail server) with a stand-in whose answers the test controls.") | 1.5.1 | 1.6.15 | 1.6.15 | 🟢 | |
 | [Playwright (e2e/)](#c-playwright-e2e "Drives a real browser through the running app (log in, register a protocol, use the inbox) and saves screenshots as evidence for each task.") | — | 1.65.2 (V03) | 1.65.2 | 🟢 |  |
-| [GitHub Actions (checkout, cache, setup-node, setup-python, upload-artifact)](#c-github-actions "The steps GitHub runs on every pull request: check out the code, cache packages, set up PHP / Node / Python, upload test results.") | — | checkout, setup-node, setup-python, upload-artifact `@v7`, cache `@v6`; setup-php `@v2` (V03) | the same | 🟢 | Node 24 runtime. |
+| [GitHub Actions (checkout, cache, setup-node, setup-python, upload-artifact)](#c-github-actions "The steps GitHub runs on every pull request: check out the code, cache packages, set up PHP / Node / Python, upload test results.") | — | checkout, setup-node, setup-python, upload-artifact `@v7`, cache `@v6`; setup-php `@v2` (V03) | the same | 🟢 | The `@v7` actions run on GitHub's Node 24 runtime. |
 
-## What to do (after V02)
+## Upgrades: done, left, and kept on purpose
 
-1. **Production (at deployment, not before — owner's rule of 2026-11-16):** the old server (PHP 8.1, Apache 2.4.58,
-   MariaDB 10.4, Laravel 8 code with 86 known advisories) is past end of life with critical fixes missing. The move to
-   the Docker stack replaces all of it; until then keep it reachable only from the internal network.
-2. **At the move:** build the image fresh (`docker compose build --pull`) and pull `mysql:8.4` / `nginx:stable`, so
-   the newest Ubuntu PHP fixes and the newest 8.4.x / 1.30.x come with it; afterwards, the same every few months.
-3. **Done in V03 (owner, 2026-12-03):** Guzzle 8, Vite 8 + laravel-vite-plugin 3, Node 26 in the image and CI,
-   Playwright 1.65, newer GitHub Actions, GreenMail 2.1.16, every package's newest patch. Kept: `document-watermark`
-   (markpdf), only as the PDF stamp's fail-over, at its pinned commit. Not now (owner): PHP 8.6 in the image (CI
-   checks the code on it) and MySQL 9.7; Laravel 14 when it is released (expected Q1 2027), as a task of its own.
+The «should» list of 2 December was carried out on 3 December (tasks V03 and S05). What is left waits for a date or a
+release.
+
+**Done** (checked in CI: PHP 8.4 / 8.5 / 8.6, browser tests, image builds)
+
+| When | What | Details |
+|---|---|---|
+| V03, 2026-12-03 | Patch releases | Laravel 13.45.0, Livewire 4.4.11, Carbon 3.15.2, commonmark 2.10.11, Playwright 1.65.2, GreenMail 2.1.16; `composer audit` and `npm audit` clean. |
+| V03 | GitHub Actions to current majors | checkout, setup-node, setup-python, upload-artifact `@v7`, cache `@v6`. CI also tests PHP 8.6 now. |
+| V03 | Node 26 LTS, Vite 8, laravel-vite-plugin 3, Guzzle 8 | Node from the official image instead of Ubuntu's Node 22; the build output is unchanged. |
+| S05 | laravel/ui removed | Sign-in and password reset are the app's own code. |
+| V04, 2026-12-05 | PHPUnit 13.5.1 | The one release newer than V03's check (development only). |
+
+**Left** (each waits for its moment)
+
+| When | What | Details |
+|---|---|---|
+| at the move | Build the image fresh and pull `mysql:8.4` / `nginx:stable` | `docker compose build --pull`: brings Ubuntu's newest PHP fixes and the newest 8.4.x / 1.30.x; then every few months. Already in the deployment guide. The old server (PHP 8.1, Apache 2.4.58, MariaDB 10.4, Laravel 8 code with 86 known advisories) is replaced then, not before (owner's rule of 2026-11-16); until then keep it reachable only from the internal network. |
+| Q1–Q3 2027 | Laravel 14 | Expected Q1 2027; its own task, before Laravel 13's bug fixes end (Q3 2027). |
+| watch | New patch releases | Nothing is behind on 2026-12-05 (PHPUnit 13.5.1 taken in V04); repeat the check before the move. |
+
+**Kept on purpose** (the owner's decisions, V03)
+
+| What | Why |
+|---|---|
+| PHP 8.5 in the image, not 8.6 | Ubuntu back-ports PHP 8.5's fixes until 2031; CI already proves the code on 8.6. |
+| MySQL 8.4 LTS, not 9.7 | Supported to 2032; the data has just been moved. |
+| markpdf (document-watermark) as the fail-over | Kept for the rare PDF the app's stamper cannot read; the only orange row left. |
 
 ## V03 (2026-12-03): the upgrades the owner asked for
 
@@ -151,7 +176,10 @@ for years); CI runs the tests on PHP 8.6 too, so the code is ready when the imag
 
 Details and how it was checked: [V03.md](V03.md).
 
-## After Batch 10 (V02, 2026-11-28): the forecast of V01 and what happened
+## The forecast of 27 November, checked (V02, 2026-11-28)
+
+What V01 expected Batch 10 to change, and what the release showed. Later changes: laravel/ui was removed in S05 and
+Node 26 / Vite 8 / Guzzle 8 came in V03 (see above).
 
 | Component | V01 (2026-11-27) | Forecast | Release (V02) |
 |---|---|---|---|
@@ -253,7 +281,7 @@ Point at a component's name in the tables above to read this as a tooltip; on a 
 
 <a id="c-bootstrap-3-3-7-css-in-viewemail-blade-php"></a>**Bootstrap 3.3.7 CSS from maxcdn in `viewEmail.blade.php`** — The stylesheet link inside the HTML copy of an e-mail that the app saves when an inbox e-mail is registered. It only styles that saved copy and runs no script.
 
-<a id="c-phpunit"></a>**PHPUnit** — Runs the automated tests of the PHP code (788 of them) on every pull request, against a real MySQL database.
+<a id="c-phpunit"></a>**PHPUnit** — Runs the automated tests of the PHP code (more than 1,000 of them) on every pull request, against a real MySQL database.
 
 <a id="c-nunomaduro-collision"></a>**nunomaduro/collision** — Shows clear, readable error reports in the console when a command or test fails.
 
