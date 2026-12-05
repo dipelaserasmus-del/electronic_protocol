@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-12-05 12:43 (Z20: `fullBackupEncrypt`, R6u; R6v: `restoreTest`, `restoreTestTime`, the monthly test restore; R6z: English names in the backups' folders and files, older ones renamed once; R6r: `fullBackup`, `fullBackupTime`, `fullKeep*`, `yearArchive`, `fullBackupSince`; R6q: `dailyBackupDatabase` removed, the folder and the e-mails serve the full backups too; R1z: `allowWriterUpdateProtocolTimeUnit`, the edit time limit in minutes, hours or days; R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-12-05 16:35 (R7c: `inboxFolder`, the accounts `sch` / `gmail` removed; Z20: `fullBackupEncrypt`, R6u; R6v: `restoreTest`, `restoreTestTime`, the monthly test restore; R6z: English names in the backups' folders and files, older ones renamed once; R6r: `fullBackup`, `fullBackupTime`, `fullKeep*`, `yearArchive`, `fullBackupSince`; R6q: `dailyBackupDatabase` removed, the folder and the e-mails serve the full backups too; R1z: `allowWriterUpdateProtocolTimeUnit`, the edit time limit in minutes, hours or days; R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -378,8 +378,26 @@ How it works: [BACKUPS.md](BACKUPS.md).
 ### Λογαριασμός εισερχομένων — `defaultImapEmail`
 - **Values:** empty or one of the accounts defined in `.env` (`IMAP_HOST`, `IMAP_USERNAME`, `IMAP_PASSWORD` …; a test
   account only with `TEST_IMAP_HOST`). Fresh installation: `default`.
-- **Does:** the mail account (folder INBOX) the *Εισερχόμενα* open and their count badge in the menu counts.
-  **Empty: no Inbox for anyone, administrators included.**
+- **Does:** the mail account the *Εισερχόμενα* open and their count badge in the menu counts (its folder:
+  `inboxFolder`). **Empty: no Inbox for anyone, administrators included.**
+- R7c: the old accounts `sch` / `gmail` (server and password typed into the old `config/imap.php`) are gone; a stored
+  `sch` / `gmail` became `default` (migration `2026_12_05_000005`, the old name kept in the unshown row
+  `legacyImapAccount`, which `legacy:export` writes back).
+
+### Φάκελος εισερχομένων — `inboxFolder`
+- **Values:** empty (= `INBOX`, the default) or a folder of the account as the mail server lists it (IMAP path,
+  modified UTF-7 for Greek names; shown decoded). Kind `mailfolder`: the select's options are read from the server
+  when the section is drawn (`SettingsPage::loadMailFolders()`, `MailFolders::choices()`, cached 10 minutes; *Ανανέωση
+  λίστας* reads again); the page itself never waits for the server.
+- **Does (R7c, owner, 2026-12-05):** the folder every user's *Εισερχόμενα* read, and the badge counts
+  (`MailFolders::source()`); its name is shown on the page to everyone (*Φάκελος: …*). Not offered and refused on
+  save: INBOX itself (the empty value), `\Noselect` folders, the folders e-mails move to (`IMAP_FOLDER_REGISTERED`,
+  `IMAP_FOLDER_READ`, in either spelling), sent / drafts / trash / junk (by attribute or name). A changed folder (or
+  account) is checked against the server on save (unreachable: refused, nothing saved); an unchanged one never asks
+  the server. Saving a new one forgets the badge's count.
+- A folder later gone from the server: the inbox says so to everyone (`MailboxFailure::FOLDER`), shows no e-mails,
+  never opens INBOX instead and never creates it.
+- Needs *Λογαριασμός εισερχομένων*.
 
 ### Χρήστες με δικαίωμα καταχώρισης email — `allowedEmailUsers`
 - **Values:** empty or usernames separated by spaces, commas or `;`; whole names, case does not matter; up to 2000

@@ -1,7 +1,7 @@
 # Inbox and e-mail
 
-This page explains the administrator's part of e-mail: which mail account the *Εισερχόμενα* (Inbox) read, who may
-register e-mails, and which e-mails the application sends.
+This page explains the administrator's part of e-mail: which mail account and folder the *Εισερχόμενα* (Inbox) read,
+who may register e-mails, and which e-mails the application sends.
 
 How users register an e-mail from the Inbox is in the [user manual](../user/index.md).
 
@@ -9,7 +9,8 @@ How users register an e-mail from the Inbox is in the [user manual](../user/inde
 
 | The system operator (server configuration) | You (*Ρυθμίσεις*) |
 |---|---|
-| Sets up the mail accounts that the application may read: the server, the username and the password of each mailbox. | Choose which of these accounts the Inbox uses. |
+| Sets up the mail accounts that the application may read: the server, the username and the password of each mailbox. | Choose which of these accounts the Inbox uses, and which of its folders. |
+| Sets the folders that registered and read e-mails move to. | |
 | Sets up the outgoing mail server, through which the application sends e-mails. | Choose which e-mails the application sends automatically. |
 | | Choose who may use the Inbox, and how it looks. |
 
@@ -25,11 +26,34 @@ The settings below are in the user menu: *Διαχείριση* → *Ρυθμί�
 2. In *Λογαριασμός εισερχομένων*, choose the account. The list shows the accounts that the system operator set up.
 3. Click *Αποθήκευση*.
 
-The Inbox shows the e-mails of that account's main folder (INBOX). The red number next to *Εισερχόμενα* in the top bar
-counts them.
+The Inbox shows the e-mails of one folder of that account: its main folder (INBOX), unless you choose another one
+(next section). The red number next to *Εισερχόμενα* in the top bar counts them.
 
-E-mails you register leave INBOX for the mail folder `INBOX.inProtocol`. E-mails marked *Αναγνωσμένο* go to
-`INBOX.beenRead`. The application creates each folder the first time it needs it.
+E-mails you register leave that folder for the mail folder `INBOX.inProtocol`. E-mails marked *Αναγνωσμένο* go to
+`INBOX.beenRead`. The application creates each folder the first time it needs it. The system operator may give them
+other names.
+
+## Choose the folder of the Inbox
+
+Some schools sort the e-mails to register into a folder of their own, by a rule in webmail or by hand, so that the
+Inbox shows only those. To make the Inbox read such a folder:
+
+1. Open *Ρυθμίσεις* → *Λογαριασμός εισερχομένων*.
+2. In *Φάκελος εισερχομένων*, choose the folder. The list is read from the mail server when the section opens; if the
+   folder was made just now, press *Ανανέωση λίστας*.
+3. Click *Αποθήκευση*.
+
+![The setting «Φάκελος εισερχομένων»](../img/admin-inbox-folder.png)
+
+The choice applies to **every user**. The Inbox page shows the folder's name at the top (*Φάκελος: …*), and the red
+number counts that folder's e-mails. *INBOX (προεπιλογή)* goes back to the main folder.
+
+The list leaves out the folders that registered and read e-mails move to (their e-mails would come back as new), and
+the sent, drafts, trash and junk folders.
+
+If the folder is later deleted or renamed on the mail server, the Inbox says *Ο φάκελος «…» δεν βρέθηκε στον
+λογαριασμό email* and shows no e-mails, for everyone, until you choose another folder here. It never shows the main
+folder instead, and never creates the folder again.
 
 **Mailboxes of the Πανελλήνιο Σχολικό Δίκτυο (sch.gr):** the two folders are created, but you are not subscribed to
 them. Webmail and mail programs (Thunderbird, Outlook) show only the folders you are subscribed to, so the folders seem
@@ -110,6 +134,8 @@ Section *Ρυθμίσεις* → *Ειδοποιήσεις*.
 
 ## When e-mail does not work
 
+- **The Inbox says that its folder was not found**: the folder of *Φάκελος εισερχομένων* is no longer on the mail
+  server. Choose another one (or *INBOX (προεπιλογή)*) in *Ρυθμίσεις* → *Λογαριασμός εισερχομένων*.
 - **The Inbox is empty or shows an error**: check that *Λογαριασμός εισερχομένων* is not empty. If it is set, the mail
   account may have a problem (for example a changed password). Look in [Log files](logs.md) for the time of the error,
   and tell the system operator.

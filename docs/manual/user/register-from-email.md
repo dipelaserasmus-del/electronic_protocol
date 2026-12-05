@@ -19,6 +19,10 @@ it. The red number next to it shows how many e-mails wait in the mailbox.
    *Σύνδεση με τον διακομιστή email… Παρακαλώ περιμένετε…*. Meanwhile you see the e-mails of the last refresh.
 3. If the server does not answer, a yellow note says so. Press *Δοκιμή ξανά* after a while.
 
+Next to the title, *Φάκελος: …* names the folder of the mail account the e-mails come from: *INBOX*, or another
+folder an administrator chose. If that folder is no longer on the mail server, the page says so and shows no e-mails:
+tell an administrator.
+
 At the top right:
 
 - *Τελευταία ανανέωση*: when the e-mails were last read from the server.

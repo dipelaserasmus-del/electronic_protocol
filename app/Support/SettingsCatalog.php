@@ -8,7 +8,8 @@ use App\Models\Config;
  * R6c: every setting of "Ρυθμίσεις" in one place: its group, label, help, kind and validation. The page
  * (App\Livewire\SettingsPage) is drawn from this list and saves only these keys (the old page saved whatever was posted).
  *
- * Kinds: text, int, bool (stored "1" / "0"), select (options value => label), color, url. A13: an int with 'unit' => <key>
+ * Kinds: text, int, bool (stored "1" / "0"), select (options value => label), color, url, mailfolder (R7c: a select whose
+ * options SettingsPage::loadMailFolders() reads from the mail server when the section is shown). A13: an int with 'unit' => <key>
  * has that select beside it (the select's own definition says 'inline': it is not drawn on its own); 'unitMax' => [unit => max]
  * is the largest number in each unit (R1z: the edit time limit in λεπτά / ώρες / ημέρες the same way).
  * Settings the rebuilt pages no longer read are not shown (searchField1–3, showUserInfo,
@@ -331,6 +332,15 @@ final class SettingsCatalog
                     'help' => 'Κενό: χωρίς Εισερχόμενα. Οι λογαριασμοί ορίζονται στο .env (IMAP_HOST, IMAP_USERNAME, IMAP_PASSWORD …).',
                     'more' => 'Ο λογαριασμός e-mail που ανοίγουν τα Εισερχόμενα (και που μετρά ο αριθμός δίπλα τους στο μενού). Με κενό, τα Εισερχόμενα '
                         .'κρύβονται για όλους, και για τους Διαχειριστές.'],
+                // R7c (owner, 2026-12-05): the folder every user's Εισερχόμενα reads; the list comes from the mail server
+                \App\Services\Mail\MailFolders::SETTING => ['label' => 'Φάκελος εισερχομένων', 'kind' => 'mailfolder', 'rules' => ['nullable', 'string', 'max:255'],
+                    'help' => 'Από ποιον φάκελο του λογαριασμού έρχονται τα email των Εισερχομένων, για όλους τους χρήστες. Προεπιλογή: INBOX.',
+                    'more' => 'Οι φάκελοι διαβάζονται από τον διακομιστή email. Χρήσιμο όταν τα email για πρωτοκόλληση ξεχωρίζουν σε έναν '
+                        .'υποφάκελο (με κανόνα στο webmail ή με το χέρι), ώστε τα Εισερχόμενα να δείχνουν μόνο αυτά. Ο φάκελος φαίνεται '
+                        .'στη σελίδα των Εισερχομένων και τα email του μετρά ο αριθμός δίπλα τους στο μενού. Τα καταχωρισμένα και τα '
+                        .'αναγνωσμένα μεταφέρονται όπως πάντα στους φακέλους που ορίζει το .env (IMAP_FOLDER_REGISTERED, '
+                        .'IMAP_FOLDER_READ)· αυτοί, όπως και τα Απεσταλμένα, τα Πρόχειρα και ο Κάδος, δεν προσφέρονται εδώ. Αν ο φάκελος '
+                        .'διαγραφεί ή μετονομαστεί στον διακομιστή, τα Εισερχόμενα το λένε και δεν δείχνουν άλλον φάκελο στη θέση του.'],
                 'allowedEmailUsers' => ['label' => 'Χρήστες με δικαίωμα καταχώρισης email', 'kind' => 'text', 'rules' => ['nullable', 'string', 'max:2000'],
                     'help' => 'Τα ονόματα χρηστών (usernames) όσων έχουν δικαίωμα πρόσβασης και καταχώρισης στα Εισερχόμενα (κενό = όλοι).',
                     // R6m (owner, 2026-11-27): administrators always have the inbox (InboxAccess), listed or not
@@ -429,8 +439,8 @@ final class SettingsCatalog
         'backups' => ['Αρχεία', 'Αντίγραφα ασφαλείας', 'database-down', 'Πότε γίνονται το ημερήσιο και το πλήρες αντίγραφο, πόσα πλήρη κρατιούνται, πού γράφονται και ποιος ειδοποιείται.',
             ['dailyBackup', 'dailyBackupTime', 'dailyBackupDir', 'dailyBackupKeepDays', 'fullBackup', 'fullBackupTime',
                 'fullKeepDaily', 'fullKeepWeekly', 'fullKeepMonthly', 'fullKeepYearly', 'yearArchive', 'fullBackupEncrypt', 'restoreTest', 'restoreTestTime', 'dailyBackupNotify']],
-        'mailbox' => ['E-mail', 'Λογαριασμός εισερχομένων', 'inbox', 'Από ποιον λογαριασμό έρχονται τα εισερχόμενα και ποιοι τα καταχωρίζουν.',
-            ['defaultImapEmail', 'allowedEmailUsers']],
+        'mailbox' => ['E-mail', 'Λογαριασμός εισερχομένων', 'inbox', 'Από ποιον λογαριασμό και φάκελο έρχονται τα εισερχόμενα και ποιοι τα καταχωρίζουν.',
+            ['defaultImapEmail', \App\Services\Mail\MailFolders::SETTING, 'allowedEmailUsers']],
         'inbox' => ['E-mail', 'Εισερχόμενα', 'envelope', 'Πόσο πίσω φαίνονται τα e-mail, πόσα ανά σελίδα, με ποια σειρά και πώς ξεχωρίζουν.',
             ['daysToCheckEmailBack', 'emailNumFetch', 'emailFetchOrderDesc', 'inboxEnvelope', 'inboxSeasonal']],
         'notifications' => ['E-mail', 'Ειδοποιήσεις', 'bell', 'Τα e-mail που στέλνει η εφαρμογή: στους χρήστες για τις αναθέσεις και στον αποστολέα ως απόδειξη.',

@@ -160,6 +160,7 @@ The three e-mail sections are explained, with the tasks they serve, in [Inbox an
 | Section | Setting | Default |
 |---|---|---|
 | *Λογαριασμός εισερχομένων* | *Λογαριασμός εισερχομένων*: the mail account that the Inbox reads. Empty (—): no Inbox for anyone, administrators included. | The main account that the system operator set up |
+| *Λογαριασμός εισερχομένων* | *Φάκελος εισερχομένων*: the folder of that account that every user's Inbox reads; the list comes from the mail server (*Ανανέωση λίστας* reads it again). See [Inbox and e-mail](inbox-and-mail.md#choose-the-folder-of-the-inbox). | *INBOX (προεπιλογή)* |
 | *Λογαριασμός εισερχομένων* | *Χρήστες με δικαίωμα καταχώρισης email*: usernames that may use the Inbox. Empty: every administrator, protocol manager, assigner and writer. | Empty |
 | *Εισερχόμενα* | *Να εμφανίζονται email των τελευταίων N ημερών* | 7 |
 | *Εισερχόμενα* | *Αριθμός emails που να εμφανίζονται ανά σελίδα*: from 1 to 200. | 5 |

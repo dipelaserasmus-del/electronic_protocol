@@ -19,6 +19,14 @@ unless the step says *PowerShell* or *the browser*.
 - **The official stamp:** a folder `stamp` with `template.json` and `emblem.png`, on a USB stick.
 - **Passwords at hand:** the Windows administrator of the server; the old `.env` (mail and mailbox accounts); two new
   database passwords (any long random text).
+- **The old mailbox settings written in its code.** The old version kept some of them in files of its code, not in
+  `.env`. On the old server, open `config/imap.php` and `config/imapFolders.php` and note (privately, never in an
+  e-mail or a ticket):
+  - in `config/imap.php`, the account that has a user name and password filled in (`sch`, `gmail` or `default`): its
+    `host`, `port`, `encryption`, `username`, `password`;
+  - in `config/imapFolders.php`, the three folder names (`inbox`, `inProtocol`, `beenRead`).
+
+  The new version reads all of them from `.env` and *Ρυθμίσεις* (steps 3 and 6).
 - **The address the users type**, for example `http://192.168.1.10`. It goes into `APP_URL` (step 3).
 
 ## 1. Docker Desktop and the code
@@ -70,7 +78,8 @@ nano .env
 | `APP_DEBUG` | `false` (as in the template). |
 | `DB_PASSWORD`, `DB_ROOT_PASSWORD` | The two new passwords. |
 | `MAIL_…` | From the old `.env`: outgoing mail (receipts, assignment notices). |
-| `IMAP_…` | From the old `.env`: the mailbox of *Εισερχόμενα*. |
+| `IMAP_…` | The mailbox of *Εισερχόμενα*: from the old `.env`, **or**, if the old `config/imap.php` had an account (`sch`, `gmail`) with its user name and password filled in, from there (step 0): `IMAP_HOST`, `IMAP_PORT`, `IMAP_ENCRYPTION`, `IMAP_USERNAME`, `IMAP_PASSWORD`. A setting that named `sch` or `gmail` names this account after the move. |
+| `IMAP_FOLDER_REGISTERED`, `IMAP_FOLDER_READ` | The old `config/imapFolders.php`'s `inProtocol` and `beenRead` (the template has the old defaults, `INBOX.inProtocol` and `INBOX.beenRead`). They must be the same names, or the new version starts new empty folders next to the old ones. |
 | `LOG_CHANNEL` | `daily`; add `LOG_DAILY_DAYS=30` to keep 30 days (default 14). |
 | `AUDIT_KEEP_DAYS` | How long *Ιστορικό ενεργειών* keeps entries; empty = everything. |
 | `SESSION_SECURE_COOKIE` | Leave empty. `true` only if another server in front of this one does HTTPS. |
@@ -165,7 +174,9 @@ In the browser, at `APP_URL`, as an administrator:
    - *Αρίθμηση και έλεγχοι → Αριθμός πρωτοκόλλου για ξεκίνημα*: the first number to check for missing numbers;
    - *Κάδος*: how many days the trash keeps deleted files (30 if empty; what was already in the old trash counts from
      today);
-   - *Λογαριασμός εισερχομένων*: the mailbox account; *Εισερχόμενα* shows today's e-mails.
+   - *Λογαριασμός εισερχομένων*: the mailbox account, and *Φάκελος εισερχομένων*: the old `config/imapFolders.php`'s
+     `inbox` if it was not `INBOX` (step 0). Set it **before step 7**, so that no user sees the wrong folder.
+     *Εισερχόμενα* then shows today's e-mails, with the folder's name at the top.
 4. *Διαχείριση → Αντίγραφα ασφαλείας → Πλήρες αντίγραφο τώρα*: within a minute it starts; the first one copies every
    file and takes a while. When it says *Ολοκληρώθηκε*, click *Έλεγχος*.
 5. *Έλεγχοι πρωτοκόλλου → Φέτος*: what the checks find in this year's protocols, to look at in the coming days.

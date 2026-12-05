@@ -49,6 +49,7 @@ class LegacyExportTest extends TestCase
         DB::table('configs')->whereIn('key', ['gapCheckMonths', 'gapCheckUnit'])->delete();   // A13: the next tests' period
         DB::table('configs')->whereIn('key', ['allowWriterUpdateProtocolTimeInMinutes', 'allowWriterUpdateProtocolTimeUnit'])->delete();   // R1z
         DB::table('configs')->whereIn('key', ['searchField1', 'searchField2', 'searchField3', 'showUserInfo', 'allowListValuesMatchingInput'])->delete();
+        DB::table('configs')->whereIn('key', ['defaultImapEmail', 'legacyImapAccount'])->delete();   // R7c
         @unlink($this->file);
         parent::tearDown();
     }
@@ -89,6 +90,9 @@ class LegacyExportTest extends TestCase
         DB::table('configs')->updateOrInsert(['key' => 'gapCheckUnit'], ['value' => 'weeks']);
         DB::table('configs')->updateOrInsert(['key' => 'allowWriterUpdateProtocolTimeInMinutes'], ['value' => '2']);   // R1z: 2 hours
         DB::table('configs')->updateOrInsert(['key' => 'allowWriterUpdateProtocolTimeUnit'], ['value' => 'hours']);
+        // R7c: the old server's account 'sch' (its server and password in its own config/imap.php), 'default' since the move
+        DB::table('configs')->updateOrInsert(['key' => 'defaultImapEmail'], ['value' => 'default']);
+        DB::table('configs')->updateOrInsert(['key' => 'legacyImapAccount'], ['value' => 'sch']);
         DB::table('audit_log')->insert(['action' => 'p02-test', 'protocol_id' => $a]);
         // S08: a Υπεύθυνος Πρωτοκόλλου, a role the old code does not know
         $managerRole = (int) DB::table('roles')->where('role', 'Υπεύθυνος Πρωτοκόλλου')->value('id');
@@ -132,6 +136,7 @@ class LegacyExportTest extends TestCase
         $this->assertSame('months', DB::table('configs')->where('key', 'gapCheckUnit')->value('value'), 'review of A13: the unit goes with it');
         $this->assertSame('120', DB::table('configs')->where('key', 'allowWriterUpdateProtocolTimeInMinutes')->value('value'), 'R1z: 2 hours read as minutes by the old version');
         $this->assertSame('minutes', DB::table('configs')->where('key', 'allowWriterUpdateProtocolTimeUnit')->value('value'), 'R1z: the unit goes with it');
+        $this->assertSame('sch', DB::table('configs')->where('key', 'defaultImapEmail')->value('value'), 'R7c: the old code opens its own account again');
         $this->assertFalse(DB::table('roles')->where('role', 'Υπεύθυνος Πρωτοκόλλου')->exists(), 'S08: the old code knows four roles');
         $this->assertSame($assignerRole, (int) DB::table('users')->where('id', $manager)->value('role_id'), 'S08: written as Αναθέτων');
         $this->assertSame(4, DB::table('roles')->count());
@@ -159,6 +164,7 @@ class LegacyExportTest extends TestCase
         $this->assertFalse(DB::table('configs')->where('key', 'searchField1')->exists());
         $this->assertSame([], $this->pendingMigrations(), 'the schema is the current one');
         $this->assertSame(1, DB::table('roles')->where('role', 'Υπεύθυνος Πρωτοκόλλου')->count(), 'S08: the role is back, once');
+        $this->assertSame('default', DB::table('configs')->where('key', 'defaultImapEmail')->value('value'), 'R7c: the .env account again');
         $this->assertSame($assignerRole, (int) DB::table('users')->where('id', $manager)->value('role_id'), 'S08: the administrator gives it again');
     }
 

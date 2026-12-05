@@ -32,6 +32,34 @@
                     <option value="{{ $v }}">{{ $label }}</option>
                 @endforeach
             </select>
+        @elseif ($def['kind'] === 'mailfolder')
+            {{-- R7c: the account's folders, read from the mail server once the section is drawn (SettingsPage::loadMailFolders) --}}
+            @php
+                $saved = $values[$key];
+                $listed = $mailFolders ?? [];
+            @endphp
+            <div class="d-flex flex-wrap align-items-center gap-2" @if ($mailFolders === null) x-init="$wire.loadMailFolders()" @endif>
+                <select id="{{ $fid }}" class="form-select w-auto @if ($err) is-invalid @endif" wire:model="values.{{ $key }}" style="min-width: 16rem"
+                        wire:loading.attr="disabled" wire:target="loadMailFolders">
+                    <option value="">INBOX (προεπιλογή)</option>
+                    @foreach ($listed as $path => $label)
+                        <option value="{{ $path }}">{{ $label }}</option>
+                    @endforeach
+                    @if ($saved !== '' && ! array_key_exists($saved, $listed))
+                        <option value="{{ $saved }}">{{ \App\Services\Mail\MailFolders::label($saved) }}{{ $mailFolders !== null && $mailFoldersError === null ? ' (δεν βρέθηκε στον διακομιστή)' : '' }}</option>
+                    @endif
+                </select>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" id="mail-folders-reload"
+                        wire:click="loadMailFolders(true)" wire:loading.attr="disabled" wire:target="loadMailFolders">
+                    <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Ανανέωση λίστας
+                </button>
+                <span class="small text-body-secondary" wire:loading wire:target="loadMailFolders" id="mail-folders-loading">
+                    <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Ανάγνωση φακέλων από τον διακομιστή…
+                </span>
+            </div>
+            @if ($mailFoldersError)
+                <div class="small text-warning-emphasis mt-1" id="mail-folders-error">{{ $mailFoldersError }}</div>
+            @endif
         @elseif ($def['kind'] === 'color')
             <div class="input-group">
                 <input id="{{ $fid }}" type="text" class="form-control @if ($err) is-invalid @endif" wire:model.live.blur="values.{{ $key }}" autocomplete="off" placeholder="#1f4e79">

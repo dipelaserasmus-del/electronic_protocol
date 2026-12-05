@@ -3,10 +3,12 @@
 namespace App\Livewire;
 
 use App\Models\Config;
+use App\Services\Mail\MailFolders;
 use App\Services\Protocols\RelatedNumbers;
 use App\Support\Roles;
 use App\Support\SettingsCatalog;
 use Illuminate\Support\Facades\Validator;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -41,6 +43,19 @@ class SettingsPage extends Component
      * @var array{protocols: int, numbers: int, left_out: int}|null
      */
     public ?array $relatedPlan = null;
+
+    /**
+     * R7c: the folders «Φάκελος εισερχομένων» may name (path => label), read from the mail server when the section is
+     * shown; null: not read yet
+     *
+     * @var array<string, string>|null
+     */
+    #[Locked]
+    public ?array $mailFolders = null;
+
+    /** R7c: why the folders could not be read (the select then offers only the folder saved) */
+    #[Locked]
+    public ?string $mailFoldersError = null;
 
     /** Z03 (security review): on every request, not only when the page opens (a demoted administrator's open page) */
     public function boot(): void
@@ -117,6 +132,31 @@ class SettingsPage extends Component
                 $validator->errors()->add('values.fullBackupEncrypt', $problem.' Ζητήστε το από τον υπεύθυνο του διακομιστή.');
             }
         });
+        // R7c: the inbox's folder must be one the mail server offers now (of the account chosen with it)
+        $validator->after(function ($validator) use ($values) {
+            $folder = $values[MailFolders::SETTING] ?? null;
+            if ($folder === null || $folder === '' || $validator->errors()->has('values.'.MailFolders::SETTING)) {
+                return;
+            }
+            $account = (string) ($values['defaultImapEmail'] ?? Config::getConfigValueOf('defaultImapEmail'));
+            if ($folder === (string) Config::getConfigValueOf(MailFolders::SETTING) && $account === (string) Config::getConfigValueOf('defaultImapEmail')) {
+                return;   // unchanged: saving the section's other settings never needs the mail server
+            }
+            if ($account === '') {
+                $validator->errors()->add('values.'.MailFolders::SETTING, 'Χωρίς λογαριασμό εισερχομένων ο φάκελος μένει INBOX.');
+                return;
+            }
+            try {
+                $choices = MailFolders::choices($account, fresh: true);
+            } catch (\Throwable $e) {
+                report($e);
+                $validator->errors()->add('values.'.MailFolders::SETTING, 'Ο διακομιστής email δεν απάντησε, οπότε ο φάκελος δεν ελέγχθηκε. Δοκιμάστε ξανά σε λίγο.');
+                return;
+            }
+            if (! array_key_exists($folder, $choices)) {
+                $validator->errors()->add('values.'.MailFolders::SETTING, 'Ο φάκελος «'.MailFolders::label($folder).'» δεν υπάρχει στον λογαριασμό ή δεν μπορεί να επιλεγεί.');
+            }
+        });
         if ($validator->fails()) {
             $this->setErrorBag($validator->errors());
             $this->dispatch('toast', message: 'Δεν αποθηκεύτηκε: διορθώστε τα πεδία με κόκκινο.', type: 'error');
@@ -143,9 +183,40 @@ class SettingsPage extends Component
                 }
             }
         }
+        if (array_key_exists(MailFolders::SETTING, $values) && ((string) ($stored[MailFolders::SETTING] ?? '') !== $values[MailFolders::SETTING]
+                || (string) ($stored['defaultImapEmail'] ?? '') !== ($values['defaultImapEmail'] ?? ''))) {
+            // R7c: another folder (or account): the top bar's count is of the old one; the list of the new account
+            \App\Services\Mail\InboxCount::forget();
+            $this->mailFolders = null;
+            $this->mailFoldersError = null;
+        }
         $this->values = SettingsCatalog::values();
         $this->dispatch('settings-saved');   // R6n: a section's own page (FolderSuggestions' state) shows the saved settings
         $this->dispatch('toast', message: $changed ? "Αποθηκεύτηκαν ($changed ".($changed === 1 ? 'αλλαγή' : 'αλλαγές').').' : 'Καμία αλλαγή.', type: 'success');
+    }
+
+    /**
+     * R7c: the folders of the saved account, for «Φάκελος εισερχομένων» (x-init on its select, once the section is
+     * drawn: the settings page itself never waits for the mail server); $fresh: asked again («Ανανέωση λίστας»)
+     */
+    public function loadMailFolders(bool $fresh = false): void
+    {
+        self::authorizeAdmin();
+        $this->mailFoldersError = null;
+        $account = (string) Config::getConfigValueOf('defaultImapEmail');
+        if ($account === '') {
+            $this->mailFolders = [];
+            $this->mailFoldersError = 'Ορίστε πρώτα λογαριασμό εισερχομένων και αποθηκεύστε.';
+
+            return;
+        }
+        try {
+            $this->mailFolders = MailFolders::choices($account, $fresh);
+        } catch (\Throwable $e) {
+            report($e);
+            $this->mailFolders = [];
+            $this->mailFoldersError = 'Οι φάκελοι δεν διαβάστηκαν: ο διακομιστής email δεν απάντησε. Δοκιμάστε «Ανανέωση λίστας» σε λίγο.';
+        }
     }
 
     /** R6l: what applying the related numbers to the existing protocols would change, for the question */
