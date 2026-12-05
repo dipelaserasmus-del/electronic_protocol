@@ -23,6 +23,11 @@ cat > "$WORK/bin/docker" <<'FAKE'
 #!/bin/sh
 echo "docker $*" >> "$FAKE_LOG"
 case "$*" in
+  *"backups:export"*)   # P05: writes <name>/ into the folder mounted at /export, as the command does
+    src=""; prev=""; for a in "$@"; do [ "$prev" = "-v" ] && src=${a%%:/export}; prev=$a; done
+    n=""; take=""; for a in "$@"; do if [ -n "$take" ]; then n=$a; break; fi; [ "$a" = "backups:export" ] && take=1; done
+    if [ -n "${FAKE_EXPORT_BAD:-}" ]; then echo "damaged: stamp/emblem.png" >&2; exit 1; fi
+    mkdir -p "$src/$n/files/arxeio"; echo db > "$src/$n/database.sql.gz" ;;
   *"ps -q app"*) [ -n "${FAKE_DOWN:-}" ] || echo 0123abcd ;;
   *mysqldump*) echo "CREATE TABLE x;"; [ -n "${FAKE_DUMP_BAD:-}" ] || echo "-- Dump completed on 2026-12-01" ;;
   *"--default-character-set=utf8mb4 \"\$MYSQL_DATABASE\""*) cat > /dev/null; [ -z "${FAKE_LOAD_BAD:-}" ] || echo "ERROR 1064 at line 3" ;;
@@ -120,6 +125,23 @@ if echo yes | ops restore-full --recover /var/www/html/storage/app/arxeio/backup
   && grep -q -- "-u www-data app php artisan backups:restore --recover=/var/www/html/storage/app/arxeio/backups/full-backups/copies/full-2026-12-04_210000" "$LOG"; then
   ok "restore-full --recover: the folder, as www-data"; else fail "restore-full --recover"; fi
 
+# P05: export-full writes the backup as a folder through a one-off container that sees only that folder
+: > "$LOG"
+if ops export-full >/dev/null 2>&1 && grep -q -- "backups:restore --list" "$LOG"; then
+  ok "export-full: without a name, the list"; else fail "export-full list"; fi
+if ! ops export-full full-2026-12-04_210000 2>&1 | grep -q "give the folder"; then fail "export-full without a folder"; else ok "export-full: a folder is asked for"; fi
+: > "$LOG"
+ex="$WORK/exports"
+if ops export-full full-2026-12-04_210000 "$ex" >/dev/null 2>&1 \
+   && [ -f "$ex/full-2026-12-04_210000/database.sql.gz" ] && [ -d "$ex/full-2026-12-04_210000/files/arxeio" ] \
+   && [ -z "$(ls -A "$ex" | grep '^\.export-')" ] \
+   && grep -q -- "run --rm --no-deps -T -e ASSETS_AUTO_BUILD=0 -u www-data -v $ex/.export-" "$LOG" \
+   && grep -q -- "-u 0 -v $ex/.export-.* app chown -R" "$LOG"; then
+  ok "export-full: written as www-data, handed to the operator, moved into place, no staging folder left"; else fail "export-full"; ls -la "$ex"; fi
+if ! ops export-full full-2026-12-04_210000 "$ex" 2>&1 | grep -q "exists already"; then fail "export-full over an existing folder"; else ok "export-full: an existing export is not overwritten"; fi
+if ! (FAKE_EXPORT_BAD=1 ops export-full full-2026-12-05_210000 "$ex" >/dev/null 2>&1) && [ ! -e "$ex/full-2026-12-05_210000" ] \
+   && [ -z "$(ls -A "$ex" | grep '^\.export-')" ]; then
+  ok "export-full: a failed export leaves nothing"; else fail "export-full failure"; fi
 # import-old: arguments checked before anything runs
 : > "$LOG"
 if ! ops import-old --yes 2>&1 | grep -q "give the old database file" || grep -q "DROP DATABASE" "$LOG"; then fail "import-old without arguments"
