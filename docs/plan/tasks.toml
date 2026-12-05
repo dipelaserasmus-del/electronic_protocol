@@ -421,7 +421,7 @@ tasks = [
   { id = "RD01", title = "README rewritten for the new version: features, the manual, Docker quick start and links to the guides, the licence unchanged, Συντελεστές (Claude Code too, and on Πληροφορίες); the old XAMPP / SQLite steps out", phase = "Z", batch = 15, size = "S", deps = ["S08", "LIC01"], status = "done", pr = 288 },
   # owner, 2026-12-05 (planned together): an administrator chooses the inbox's folder for everyone, its name shown to all;
   # every installation value in .env only, nothing edited in the code (the old server has its mailbox in config/imap.php)
-  { id = "R7c", title = "Inbox: the folder it reads chosen by an administrator (Ρυθμίσεις → Φάκελος εισερχομένων), for everyone, its name shown, a missing one said and never created; config/imapFolders.php and the sch / gmail accounts out, every value in .env (complete .env.example, CI check); the move carries the old code's mailbox settings over", phase = "R", batch = 15, size = "M", deps = ["R5c", "R6m"], status = "done" },
+  { id = "R7c", title = "Inbox: the folder it reads chosen by an administrator (Ρυθμίσεις → Φάκελος εισερχομένων), for everyone, its name shown, a missing one said and never created; config/imapFolders.php and the sch / gmail accounts out, every value in .env (complete .env.example, CI check); the move carries the old code's mailbox settings over", phase = "R", batch = 15, size = "M", deps = ["R5c", "R6m"], status = "done", pr = 294 },
 
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
