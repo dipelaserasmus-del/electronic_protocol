@@ -203,6 +203,8 @@ ops backup-key --new --yes >/dev/null 2>&1; k2=$(sed -n 's/^BACKUP_KEY=//p' "$WO
 if [ ${#k2} -eq 44 ] && [ "$k2" != "$k1" ] && [ "$(sed -n 's/^BACKUP_OLD_KEYS=//p' "$WORK/repo/.env")" = "$k1" ]; then
   ok "backup-key --new: a new key, the old one in BACKUP_OLD_KEYS"; else fail "backup-key --new"; cat "$WORK/repo/.env"; fi
 rm -f "$WORK/repo"/.env.before-backup-key-*
+# review of R6u: that copy of .env (passwords, keys) is never committed by a «git add .»
+if git -C "$ROOT" check-ignore -q .env.before-backup-key-2026-12-05_101500; then ok "backup-key: its copy of .env is git-ignored"; else fail "backup-key copy not ignored"; fi
 
 echo "bash: $("$BASH_BIN" -c 'echo $BASH_VERSION') · $(uname -s 2>/dev/null)"
 [ "$fails" -eq 0 ] || { echo "$fails failure(s)"; exit 1; }
