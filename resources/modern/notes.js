@@ -1,7 +1,8 @@
 // N05, N07: each user's notepad (partials/notepad.blade.php, App\Http\Controllers\NotesController). A tab on the right
 // edge of every page opens a side panel (open / closed is remembered per browser). N07 (owner, 2026-12-05): one mode,
 // as in Apple Notes: the user writes straight into the formatted text; the toolbar makes titles, headings,
-// subheadings, bold, italic, lists, to-dos and links. Headings fold their section (the arrow on their left), to-dos are
+// subheadings, bold, italic, lists, to-dos and links, and types in today's date or the time (N08). Headings fold their
+// section (the arrow on their left), to-dos are
 // ticked on their circle. What is stored is still the plain text with a little markdown of N05 (render() draws it,
 // serialize() writes it back), so older notes open as they were and the server keeps checking only text. Everything is
 // escaped when drawn; only http, https and mailto links are made; pasted text comes in as plain text. It saves itself
@@ -444,6 +445,18 @@ function notepad({ url }) {
             this.focus();
             if (chosen) document.execCommand('createLink', false, href);
             else document.execCommand('insertHTML', false, `<a href="${escapeHtml(href)}">${escapeHtml(href)}</a>&nbsp;`);
+            this.edited();
+        },
+        /** N08: today's date (05/12/2026) or the time now (14:05), Greek time as everywhere in the app, typed in at the
+         *  cursor as plain text (it replaces a selection) */
+        stamp(what) {
+            if (!this.loaded) return;
+            const options = what === 'date'
+                ? { day: '2-digit', month: '2-digit', year: 'numeric' }
+                : { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
+            const text = new Intl.DateTimeFormat('el-GR', { timeZone: 'Europe/Athens', ...options }).format(new Date());
+            this.focus();
+            document.execCommand('insertText', false, text);
             this.edited();
         },
         /** a click on a link opens it; on a to-do's circle ticks it; on a heading's arrow folds its section */
