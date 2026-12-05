@@ -103,6 +103,7 @@ real_cmd() {
       # fresh checkout: install PHP dependencies (as your user) before running artisan
       [ -f vendor/autoload.php ] || compose_real exec -T -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-interaction --no-progress
       build_assets compose_real   # only when the frontend sources changed (e.g. after a git pull)
+      grant_restore_test compose_real   # R6v: a copy loaded before R6v gets the right too
       in_real chmod -R a+rwX storage bootstrap/cache public/tmp
       grep -q '^APP_KEY=base64' "$REAL_ENV" || in_real php artisan key:generate --force
       echo "Local copy: http://localhost:$(grep '^APP_PORT=' "$REAL_ENV" | cut -d= -f2)  ·  caught e-mails: http://localhost:8026"

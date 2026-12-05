@@ -202,3 +202,32 @@ test('full backup restore: confirmed on the page, done by the scheduler (R6s)', 
     }).toPass({ timeout: 120000, intervals: [5000] }).catch(() => {});
   }
 });
+
+// R6v (owner, 2026-12-04): a test restore asked for on the page, made by the scheduler; the application does not change
+test('test restore: asked for on the page, done by the scheduler in a scratch database (R6v)', async ({ page }) => {
+  test.setTimeout(420000);   // a full backup first, then the test: the scheduler checks once a minute
+  await login(page, 'admin');
+  await page.goto('/backups');
+  await expect(page.locator('#test-schedule')).toContainText('χωριστή βάση δοκιμής');
+  // a full backup to test (the newest good one is tested)
+  const before = await page.locator('.full-row').count();
+  await page.locator('#full-run').click();
+  await expect(page.locator('.full-row')).toHaveCount(before + 1);
+  await expect(page.locator('.full-row').first()).toHaveAttribute('data-status', 'ok', { timeout: 240000 });
+
+  const tests = await page.locator('.test-row').count();
+  await page.locator('#test-run').click();
+  await expect(page.locator('#app-toasts .toast', { hasText: 'Η δοκιμαστική επαναφορά ξεκινά' })).toBeVisible();
+  await expect(page.locator('.test-row')).toHaveCount(tests + 1);
+  const row = page.locator('.test-row').first();
+  await expect(row).toHaveAttribute('data-status', 'ok', { timeout: 240000 });
+  await expect(row).toContainText('Εντάξει');
+  await expect(row.locator('.test-figures')).toContainText('πρωτόκολλα');
+  await expect(row).toContainText(/full-\d{4}-\d{2}-\d{2}_\d{6}/);
+  for (const toast of await page.locator('#app-toasts .toast').all()) await toast.click();
+  await row.scrollIntoViewIfNeeded();
+  await evidence(page, 'r6v-test-restore', { fullPage: false });
+  // the setting, with the next date once on
+  await page.goto('/settings?section=backups');
+  await expect(page.locator('body')).toContainText('Μηνιαία δοκιμαστική επαναφορά');
+});

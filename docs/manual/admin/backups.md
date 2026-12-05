@@ -119,6 +119,34 @@ Under the list, *Χώρος των αντιγράφων* shows how much the full
 and their total. Keep an eye on the free space of the disk yourself (or ask the system operator): the application does
 not check it. Backups kept in the application's own folder use the server's disk; a folder on another disk is better.
 
+### Test restores
+
+A backup is only known to be good when it has been put back. A **test restore** does that **elsewhere**: it loads the
+newest full backup into a separate test database and checks it. The application does not change, and nobody has to
+stop working.
+
+What it checks:
+- every file of the backup and its database, against the backup's list;
+- that the database loads, and is brought up to the current version;
+- that the protocols (also per year), the attachments and the users are as many as when the backup was made;
+- that every attachment's file is in the backup.
+
+Then the test database is deleted.
+
+- **Every month:** turn on *Μηνιαία δοκιμαστική επαναφορά* in *Ρυθμίσεις → Αντίγραφα ασφαλείας*. It runs on the
+  **first Sunday of each month** at *Ώρα της δοκιμαστικής επαναφοράς* (default 23:00, after the scheduled full backup).
+  Every administrator gets an e-mail **3 days before**, because the server must be on that evening. If it was off, the
+  test runs at the same time on the next day it is on. The page and the settings show the next date.
+- **Now:** *Δοκιμαστική επαναφορά τώρα* under *Δοκιμαστικές επαναφορές*. It starts within a minute; *Ακύρωση* stops it.
+- **The result:** a row with *Εντάξει* (how many protocols, attachments, users, files, and how long it took) or
+  *Απέτυχε* with the reason. An e-mail goes out each time, and a red message on every page when it failed. The report
+  has a row *Δοκιμαστική επαναφορά* with one mark per month.
+- A note like «3 συνημμένα χωρίς αρχείο ήδη στην εφαρμογή» does not fail the test: those attachments had no file in
+  the application already when the backup was made.
+- If it fails with «δεν έχει δικαίωμα να φτιάξει τη βάση δοκιμής», the system operator runs `./ops.sh restore-test` once.
+
+When a test fails, make a new full backup and test again; if it fails again, ask the system operator.
+
 ### When something goes wrong
 
 - A failed full backup shows *Σφάλμα* with the reason, sends an e-mail with *ΣΦΑΛΜΑ* in the subject, and shows a red

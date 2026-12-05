@@ -198,6 +198,20 @@ The administrators get an e-mail with *ΣΦΑΛΜΑ*, or see a message on every 
 - *Έλεγχος* found missing or damaged files (red): that backup is not safe to restore. Make a new full backup, and check
   the disk of the backups' folder.
 
+## A test restore failed
+
+The page and the e-mail say why:
+- **«δεν έχει δικαίωμα να φτιάξει τη βάση δοκιμής»:** run `./ops.sh restore-test` once (it gives the database user that
+  right, then tests).
+- **«Λείπει ή έχει αλλοιωθεί: …»:** a file of the backup is damaged on the disk. Make a new full backup, check the
+  backups' disk, and test again.
+- **Different counts:** the backup does not hold what it listed when it was made. Make a new full backup and test
+  again; if it repeats, keep the backup and the e-mail and ask for help.
+- **«Διακόπηκε πριν ολοκληρωθεί»:** the PC or Docker was switched off during the test. Nothing was changed; ask for a
+  new one on the page.
+
+A failed test never changes the application or its data.
+
 ## A restore failed, or the application stayed closed
 
 - *Σε αναμονή* for more than two minutes: the `scheduler` is not running (as above); the administrator can cancel it.

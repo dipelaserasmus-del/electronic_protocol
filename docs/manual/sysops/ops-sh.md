@@ -67,6 +67,7 @@ sudo mount -t drvfs E: /mnt/e
 | [`restore <backup folder>`](#restore-put-a-backup-back) | after an update gone wrong, a disk failure, a new PC | **yes**: replaces |
 | [`restore-full [name]`](#restore-full-put-back-a-full-backup-of-the-application) | to put back one of the application's full backups from the command line | **yes**: replaces |
 | [`restore-full --recover <folder>`](#restore-full---recover-the-emergency-restore) | only when a restore's message tells you to | **yes**: replaces |
+| [`restore-test`](#restore-test-check-a-full-backup-without-changing-anything) | once on the server (it gives the right the monthly test needs); any time to check the newest full backup | no |
 | [`import-old <dump> <old files>`](#import-old-the-old-versions-data-into-the-new-one) | the move from the old version; forward again after a way back | **yes**: replaces |
 | [`export-old [folder]`](#export-old-the-way-back-to-the-old-version) | the new version has a bug that stops the work | no, but **closes** the application |
 | [`help`](#before-you-start) | the list with examples | no |
@@ -184,6 +185,22 @@ the application. It makes no safety backup, because the present state is the bro
 one stay in their folder but are no longer listed on the page.
 
 First fix what caused the failure, for example a full disk (`./ops.sh status` → *Free space*).
+
+## `restore-test`: check a full backup without changing anything
+
+```bash
+./ops.sh restore-test
+```
+
+1. Gives the database user the right to create the test database `<DB_DATABASE>_restore_test`. It's needed once;
+   repeating it is harmless.
+2. Runs a test restore now, as *Δοκιμαστική επαναφορά τώρα* on the page does. The newest good full backup is loaded
+   into that separate database, brought to this version and compared with its list; every file is checked; the test
+   database is deleted.
+3. Prints *εντάξει*, or the reason it failed (also on the page and by e-mail).
+
+The application stays open and nothing in it changes. Run it once after installing, so the monthly test can work.
+[Backups and restore → The test restore](backups-and-restore.md#the-test-restore-in-the-application).
 
 ## `import-old`: the old version's data into the new one
 

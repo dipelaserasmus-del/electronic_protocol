@@ -757,6 +757,8 @@ Open *Εισερχόμενα*.
    - Before you turn on *Προγραμματισμένο πλήρες αντίγραφο*, set *Φάκελος για τα αντίγραφα* to a third place (a USB
      disk or a NAS), not C: and not the HDD that holds Ubuntu's disk. Look at *Χώρος των αντιγράφων* from time to
      time: free space is the administrators' job.
+   - Run `./ops.sh restore-test` once (R6v): it gives the right the monthly test restore needs, and tests the newest full
+     backup.
    - The old database copies (`storage/app/arxeio/backups/*_back_*.sql.gz`) are no longer listed; delete them by hand
      when you no longer need them.
 

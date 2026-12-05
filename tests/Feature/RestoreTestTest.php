@@ -133,6 +133,26 @@ class RestoreTestTest extends TestCase
         $this->assertFalse($this->scratchExists());
     }
 
+    /**
+     * R6z + R6v: a backup made before the English names brings the folder-renaming migration with it; run on the scratch
+     * database it must not rename the live application's backup folders.
+     */
+    public function test_the_scratch_databases_migrate_never_renames_the_live_backup_folders(): void
+    {
+        Protocol::factory()->create(['protocolnum' => 1]);
+        DB::table('migrations')->where('migration', '2026_12_05_000001_backups_english_names')->delete();
+        $this->backup();   // its database has not run that migration
+        DB::table('migrations')->insert(['migration' => '2026_12_05_000001_backups_english_names', 'batch' => 99]);
+        $old = Storage::disk('local')->path('arxeio/backups/plires/antigrafa');
+        \Illuminate\Support\Facades\File::ensureDirectoryExists($old);   // as if an older folder were left
+
+        $t = app(RestoreTests::class)->runNow($this->admin->id);
+
+        $this->assertSame(RestoreTest::OK, $t->status, (string) $t->error);
+        $this->assertSame(1, $t->results['migrations_run'], 'the migration ran on the scratch database');
+        $this->assertDirectoryExists($old, 'and renamed nothing of the live application');
+    }
+
     public function test_a_damaged_file_fails_it_with_a_banner_and_an_e_mail(): void
     {
         $p = Protocol::factory()->create(['protocolnum' => 1]);
