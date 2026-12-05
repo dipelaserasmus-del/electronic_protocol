@@ -1,6 +1,6 @@
 # Conventions
 
-Last update: 2026-12-05 13:40 (S08: role rules through Roles::writes / assigns / managesProtocols; Z14: update-manual, docs-audit, Task documents check; Z12: the close-task skill; K01)
+Last update: 2026-12-05 14:25 (RD01: the README is a front page; S08: role rules through Roles::writes / assigns / managesProtocols; Z14: update-manual, docs-audit, Task documents check; Z12: the close-task skill; K01)
 
 How code and documents are written in this repository, and why. The working rules (branches, PRs, evidence, the
 hard rules on real data) are in [`CLAUDE.md`](../../CLAUDE.md) and are not repeated here.
@@ -59,4 +59,7 @@ sweep of all documents with `docs-audit` (Z14). CI's *Task documents* check enfo
   task log), OWNER-TODO (try-it step, `Last update:`), and the area's guide.
 - Date stamps for the owner and for agents include the Greek time: `2026-11-29 01:45`
   (`TZ=Europe/Athens date '+%F %H:%M'`).
+- `README.md` (Greek) is the repository's front page (RD01): what it is, features, links to the manual and the
+  guides, a short Docker quick start that must match `docs/manual/sysops/install.md`; install details live in the
+  manual. Its licence section changes only with `LICENSE`, `NOTICE`, the about page and `LicenceTest`.
 - The owner reads OWNER-TODO and the reports: plain English, short, no jargon; Greek screen labels in italics.
