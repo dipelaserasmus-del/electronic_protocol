@@ -42,13 +42,11 @@ file in every task's PR: the current state, the open items, a row in the [task l
   [BACKUPS.md](../BACKUPS.md)): the stack has a fourth container, `scheduler` (`schedule:work` as `www-data`), which
   also runs the nightly clean-ups; the first-request clean-up stays as a second way in. R6q full backups (owner,
   2026-12-04; [R6q.md](../reports/R6q.md)): database + every file, a shared store with each file once, made by the
-  scheduler, checked; the database-only copies gone. R6r scheduled full backups with tiers and year archives ([R6r.md](../reports/R6r.md)). **Next in the batch:** R6s (restore from the page, through the scheduler, safety backup
-  first; ops.sh restores the same format), then R6u (optional encryption of the full backups, not the daily zips) and R6v (a test restore into a scratch database on the first Sunday of each month, the administrators told in advance; owner answers in BACKLOG). AR01/AR02 (old years to a read-only archive warehouse) are on hold for later;
-  the manifest already records each file's year for them.
+  scheduler, checked; the database-only copies gone. R6r scheduled full backups with tiers and year archives ([R6r.md](../reports/R6r.md)). Then R6s restore from the page, R6t cancel and the scheduler's heartbeat, R6x stale locks, R6w/R6y page texts, R6z English names, R6v the monthly test restore, P05 export, R6u optional encryption; also P03, P04, S07, R7b, R1z, LIC01, N07, N08. **Batch 14 is closed** ([BATCH-14.md](../reports/BATCH-14.md), docs audit Z20): every task of the plan is done. AR02 → AR01 (old years to a read-only archive warehouse) stay on hold **for the end** (owner, 2026-12-05); the manifest and the year archives already record each file's year for them. R4r stays for later.
 - **LIC01 (owner, 2026-12-04): the licence.** The original work is MIT (its `LICENSE`; the old about page's «GNU» was
   wrong). The 2026 work is under «Άδεια Μη Εμπορικής Χρήσης» (Greek, `LICENSE`); `NOTICE` keeps the original MIT notice.
   A change to the terms changes `LICENSE`, `NOTICE`, the about page, the README section and `LicenceTest` together.
-- **Next:** the owner's open steps (177, 176, 154, 155, 158, 160–163, 169, 171, 172, 173, 175; 159, 164, 165, 166, 168, 170 and 174 ok); then the rehearsal on port 8090 and the move
+- **Next:** the owner's open steps (Batch 14: 169, 171–173, 175–188; Batch 13: 154, 155, 158, 160–163; 159, 164, 165, 166, 168, 170 and 174 ok); then the rehearsal on port 8090 and the move
   ([DEPLOYMENT.md](../DEPLOYMENT.md)), when the owner chooses.
 - **Follow-ups**: Z05 and Z06 did the small ones (owner, 2026-11-30); left:
   - the owner's real copy: after each update *Real data: start* (`./dev.sh real up`), which since N08 rebuilds the
