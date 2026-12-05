@@ -83,6 +83,7 @@ final class FullBackupExport
 
             $store = new FileStore((string) $backup->directory);
             $bytes = 0;
+            $renamed = [];
             $total = count($manifest['files']);
             foreach ($manifest['files'] as $i => $f) {
                 if (! self::safePath((string) $f['path'])) {
@@ -92,7 +93,12 @@ final class FullBackupExport
                 if (! is_dir(dirname($dest)) && ! @mkdir(dirname($dest), 0775, true) && ! is_dir(dirname($dest))) {
                     throw new RuntimeException('Δεν δημιουργείται ο φάκελος για '.$f['path'].'.');
                 }
-                $this->copyChecked($store->path((string) $f['sha256']), $dest, (string) $f['sha256'], $f['path']);
+                // review of P05: on a Windows drive «Report.pdf» and «report.pdf» are one name; a file is only ever
+                // created new, and one whose name is taken is written as «report (2).pdf», listed in the README
+                $dest = $this->copyChecked($store->path((string) $f['sha256']), $dest, (string) $f['sha256'], $f['path']);
+                if ($dest !== $partial.'/files/'.$f['path']) {
+                    $renamed[$f['path']] = substr($dest, strlen($partial.'/files/'));
+                }
                 if (isset($f['mtime'])) {
                     @touch($dest, (int) $f['mtime']);
                 }
@@ -101,7 +107,10 @@ final class FullBackupExport
                     $say('Αρχεία: '.($i + 1).' από '.$total.'…');
                 }
             }
-            file_put_contents($partial.'/README.txt', $this->readme($backup, $manifest, $bytes));
+            if ($renamed !== []) {
+                $say(count($renamed).' αρχεία γράφτηκαν με άλλο όνομα (το ίδιο όνομα με άλλα κεφαλαία· δείτε το README.txt).');
+            }
+            file_put_contents($partial.'/README.txt', $this->readme($backup, $manifest, $bytes, $renamed));
             if (! @rename($partial, $out)) {
                 throw new RuntimeException("Δεν ολοκληρώθηκε η εγγραφή του $out.");
             }
@@ -110,21 +119,31 @@ final class FullBackupExport
             throw $e;
         }
 
-        return ['folder' => $out, 'files' => $total, 'bytes' => $bytes];
+        return ['folder' => $out, 'files' => $total, 'bytes' => $bytes, 'renamed' => $renamed];
     }
 
-    /** Copies while hashing; a copy whose SHA-256 is not the manifest's is an error */
-    private function copyChecked(string $from, string $to, string $sha256, string $what): void
+    /**
+     * Copies while hashing into a file created new (never over another: «x»); a copy whose SHA-256 is not the
+     * manifest's is an error. Returns where it was written: $to, or «name (2).ext» … when that name is taken.
+     */
+    private function copyChecked(string $from, string $to, string $sha256, string $what): string
     {
         $in = @fopen($from, 'rb');
         if ($in === false) {
             throw new RuntimeException('Λείπει από το αντίγραφο: '.$what.'.');
         }
-        $outFile = @fopen($to, 'wb');
+        $info = pathinfo($to);
+        $ext = isset($info['extension']) ? '.'.$info['extension'] : '';
+        $outFile = false;
+        for ($n = 1; $n <= 100 && $outFile === false; $n++) {
+            $candidate = $n === 1 ? $to : $info['dirname'].'/'.$info['filename'].' ('.$n.')'.$ext;
+            $outFile = @fopen($candidate, 'xb');
+        }
         if ($outFile === false) {
             fclose($in);
             throw new RuntimeException('Δεν γράφεται: '.$to.'.');
         }
+        $to = $candidate;
         $ctx = hash_init('sha256');
         try {
             while (! feof($in)) {
@@ -144,13 +163,19 @@ final class FullBackupExport
         if (hash_final($ctx) !== $sha256) {
             throw new RuntimeException('Έχει αλλοιωθεί στο αντίγραφο: '.$what.'. Κάντε Έλεγχο του αντιγράφου στη σελίδα.');
         }
+
+        return $to;
     }
 
-    private function readme(FullBackup $backup, array $manifest, int $bytes): string
+    /** @param  array<string, string>  $renamed  manifest path => the path written */
+    private function readme(FullBackup $backup, array $manifest, int $bytes, array $renamed = []): string
     {
         $counts = $manifest['counts'] ?? [];
+        $names = $renamed === [] ? [] : array_merge(['',
+            'Written under another name (on this disk the name was taken by a file that differs only in capitals):'],
+            array_map(fn ($from, $to) => '  files/'.$to.'   is   '.$from, array_keys($renamed), $renamed));
 
-        return implode("\n", [
+        return implode("\n", array_merge([
             'Ηλεκτρονικό Πρωτόκολλο: full backup '.$backup->name.', written out as an ordinary folder',
             'Made: '.($manifest['created_at'] ?? $backup->finished_at?->toIso8601String() ?? '?')
                 .' · exported: '.now()->toIso8601String(),
@@ -169,8 +194,7 @@ final class FullBackupExport
             'This folder holds the protocols and their attachments: keep it private.',
             'To put this backup back into the application use the backups page (Επαναφορά) or ./ops.sh restore-full,',
             'not this folder.',
-            '',
-        ]);
+        ], $names, ['']));
     }
 
     private function remove(string $dir): void

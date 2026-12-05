@@ -214,6 +214,9 @@ It makes `<folder>/<backup name>/` with:
 - **Space:** it needs as much free space in the folder as the backup's files, since each file is written out in full.
   `./ops.sh status` → *Free space*.
 - **Overwriting:** it never overwrites. If `<folder>/<backup name>` exists, it stops.
+- **Same name, different capitals:** on a Windows drive, `Report.pdf` and `report.pdf` are the same name. When two
+  files meet like that, the second is written as `report (2).pdf`, so nothing is lost. The command says how many, and
+  `README.txt` lists each one with its real path.
 - **Owner:** the folder is yours (your Ubuntu user), so you can move or delete it freely. It holds the protocols and
   their attachments, so keep it private.
 

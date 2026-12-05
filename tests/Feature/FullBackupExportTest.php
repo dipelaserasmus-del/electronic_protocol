@@ -90,6 +90,27 @@ class FullBackupExportTest extends FeatureTestCase
         $this->assertFileExists($this->target.'/'.$b->name.'/database.sql.gz', 'written out under the English name');
     }
 
+    /**
+     * Review of P05: on a Windows drive «Report.pdf» and «report.pdf» are one name. Two entries that land on the same
+     * name (here made so on Linux) are both kept: the second as «… (2).pdf», listed in the README; nothing overwritten.
+     */
+    public function test_two_files_landing_on_one_name_are_both_kept(): void
+    {
+        $b = $this->backupWithFiles();
+        $m = json_decode(file_get_contents($b->folder().'/manifest.json'), true);
+        $emblem = collect($m['files'])->firstWhere('path', 'stamp/emblem.png');
+        $m['files'][] = ['path' => 'arxeio/Φ.12/4-copy.pdf'] + $emblem;   // another content under a name already taken
+        file_put_contents($b->folder().'/manifest.json', json_encode($m, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+
+        $this->artisan('backups:export', ['backup' => $b->name, 'target' => $this->target])
+            ->expectsOutputToContain('με άλλο όνομα')->assertSuccessful();
+
+        $out = $this->target.'/'.$b->name;
+        $this->assertSame('the decision', file_get_contents($out.'/files/arxeio/Φ.12/4-copy.pdf'), 'the first one is not overwritten');
+        $this->assertSame('emblem', file_get_contents($out.'/files/arxeio/Φ.12/4-copy (2).pdf'));
+        $this->assertStringContainsString('files/arxeio/Φ.12/4-copy (2).pdf   is   arxeio/Φ.12/4-copy.pdf', file_get_contents($out.'/README.txt'));
+    }
+
     public function test_a_damaged_stored_copy_stops_it_and_leaves_nothing(): void
     {
         $b = $this->backupWithFiles();
