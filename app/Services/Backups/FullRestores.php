@@ -232,10 +232,10 @@ final class FullRestores
             throw new RuntimeException('το αντίγραφο της τωρινής κατάστασης δεν διαβάζεται.');
         }
         $db = $folder.'/'.$manifest['database']['file'];
-        if (! is_file($db) || hash_file('sha256', $db) !== $manifest['database']['sha256']) {
+        if (Sealed::hashFile($db) !== $manifest['database']['sha256']) {
             throw new RuntimeException('η βάση δεδομένων του αντιγράφου της τωρινής κατάστασης έχει αλλοιωθεί.');
         }
-        $store = new FileStore((string) $safety->directory);
+        $store = FileStore::for((string) $safety->directory, $manifest);
         $base = FullBackups::storageRoot();
         $checked = [];
         foreach ($manifest['files'] as $f) {
@@ -266,7 +266,8 @@ final class FullRestores
         }
         $manifest = FullBackups::readManifest($folder);
         if ($manifest === null) {
-            throw new RuntimeException('το manifest.json του αντιγράφου λείπει ή δεν διαβάζεται.');
+            // R6u: an encrypted backup whose key is not in .env is said so
+            throw new RuntimeException(FullBackups::manifestProblem($folder));
         }
         if (! $verify) {
             return $manifest;   // the safety backup of a roll-back: this version's, and the database may be half-replaced
@@ -285,11 +286,11 @@ final class FullRestores
     /** The database and every file of a backup against the manifest's SHA-256 (reads no table) */
     private static function verifyContents(string $folder, string $directory, array $manifest): void
     {
+        $store = FileStore::for($directory, $manifest);   // R6u: the key of an encrypted backup, or why it is missing
         $db = $folder.'/'.$manifest['database']['file'];
-        if (! is_file($db) || hash_file('sha256', $db) !== $manifest['database']['sha256']) {
+        if (Sealed::hashFile($db) !== $manifest['database']['sha256']) {
             throw new RuntimeException('η βάση δεδομένων του αντιγράφου λείπει ή έχει αλλοιωθεί.');
         }
-        $store = new FileStore($directory);
         $checked = [];
         foreach ($manifest['files'] as $f) {
             if (! ($checked[$f['sha256']] ??= $store->intact($f['sha256'], (int) $f['size']))) {
@@ -318,7 +319,8 @@ final class FullRestores
         }
         $manifest = FullBackups::readManifest($folder);
         if ($manifest === null) {
-            throw new RuntimeException('Ο φάκελος '.$folder.' δεν έχει πλήρες αντίγραφο (manifest.json).');
+            throw new RuntimeException(is_file($folder.'/'.FullBackups::MANIFEST.Sealed::SUFFIX) ? FullBackups::manifestProblem($folder)
+                : 'Ο φάκελος '.$folder.' δεν έχει πλήρες αντίγραφο (manifest.json).');
         }
         // <directory>/copies/<name>: the store is <directory>/store
         $directory = dirname($folder, 2);
@@ -341,7 +343,8 @@ final class FullRestores
                 'directory' => $directory, 'app_commit' => $manifest['app_commit'] ?? null,
                 'last_migration' => $manifest['last_migration'] ?? null, 'protocols' => (int) ($manifest['counts']['protocols'] ?? 0),
                 'files' => (int) ($manifest['counts']['files'] ?? 0), 'files_bytes' => (int) ($manifest['counts']['bytes'] ?? 0),
-                'database_bytes' => (int) ($manifest['database']['size'] ?? 0)];
+                'database_bytes' => (int) ($manifest['database']['size'] ?? 0),
+                'key_fingerprint' => $manifest['encryption']['key'] ?? null];
             if (! DB::table('full_backups')->where('name', basename($folder))->exists()
                 && DB::table('full_backups')->where('status', FullBackup::RUNNING)->update($row) === 0) {
                 $created = CarbonImmutable::parse($manifest['created_at'] ?? $now);
@@ -419,7 +422,7 @@ final class FullRestores
     private function restoreFiles(string $directory, array $manifest): void
     {
         $base = FullBackups::storageRoot();
-        $store = new FileStore($directory);
+        $store = FileStore::for($directory, $manifest);
         $wanted = [];
         foreach ($manifest['files'] as $f) {
             $wanted[$f['path']] = true;
@@ -431,7 +434,7 @@ final class FullRestores
                 throw new RuntimeException('δεν δημιουργείται ο φάκελος '.dirname($f['path']).'.');
             }
             $tmp = $target.'.restore-'.bin2hex(random_bytes(4));
-            if (! @copy($store->path($f['sha256']), $tmp) || hash_file('sha256', $tmp) !== $f['sha256'] || ! @rename($tmp, $target)) {
+            if (! self::copyOut($store, $f['sha256'], $tmp) || hash_file('sha256', $tmp) !== $f['sha256'] || ! @rename($tmp, $target)) {
                 @unlink($tmp);
                 throw new RuntimeException('δεν γράφτηκε το αρχείο '.$f['path'].'.');
             }
@@ -445,6 +448,16 @@ final class FullRestores
         }
         // stamped copies are named by the attachment's id: after a restore an id may be another file's
         File::cleanDirectory($base.'/'.'stamped');
+    }
+
+    /** A stored file copied out (R6u: decrypted on the way); false when it cannot be */
+    private static function copyOut(FileStore $store, string $hash, string $target): bool
+    {
+        try {
+            return @copy($store->source($hash), $target);
+        } catch (RuntimeException) {
+            return false;
+        }
     }
 
     /** The progress shown on the page; never a reason to stop (during a roll-back the table may be gone) */

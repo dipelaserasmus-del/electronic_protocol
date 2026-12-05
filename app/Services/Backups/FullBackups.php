@@ -34,6 +34,12 @@ use RuntimeException;
  * its next step (between files, after the database copy) and its half-written folder is removed; with nobody working on
  * it (the scheduler not running) it is closed at once. A cancelled backup sends no e-mail and raises no banner.
  *
+ * R6u (owner, 2026-12-04): optional encryption (Ρυθμίσεις, `fullBackupEncrypt`, off by default) with the key of .env
+ * (BackupKey): the database as database.sql.gz.enc, the manifest as manifest.json.enc and every file of the store
+ * encrypted under a keyed name (FileStore); the manifest keeps the contents' SHA-256 and names the key's fingerprint.
+ * Nothing is written unencrypted on the backup disk (the dump is made in storage/framework and encrypted from there).
+ * Backups made before, or with the setting off, stay as they were and readable.
+ *
  * Shaped for later (BACKLOG AR01/AR02, owner 2026-12-04): the manifest lists the protocol years it holds and each
  * file's year, so old years can be moved to a read-only archive warehouse from a checked backup.
  */
@@ -49,6 +55,9 @@ final class FullBackups
     public const LEGACY_DATABASE = 'vasi.sql.gz';
 
     public const DIR = 'copies';
+
+    /** R6u: the cipher named in an encrypted backup's manifest */
+    public const CIPHER = 'xchacha20poly1305-secretstream';
 
     /** full-<Y-m-d_His>; R6z: plires-… before the English names */
     public const NAME_PATTERN = '/^(full|plires)-\d{4}-\d{2}-\d{2}_\d{6}(-\d+)?$/';
@@ -304,8 +313,15 @@ final class FullBackups
                 return null;
             }
             $read++;
+            try {
+                $names = FileStore::for($root, $manifest);   // R6u: an encrypted backup's files have keyed names
+            } catch (RuntimeException) {
+                Log::warning('Full backup: a backup\'s key is not in .env, the store is not cleaned', ['folder' => $dir.'/'.$name]);
+
+                return null;
+            }
             foreach ($manifest['files'] as $f) {
-                $keep[$f['sha256']] = true;
+                $keep[$names->name($f['sha256'])] = true;
             }
         }
         // every good backup the database knows in this store must have been read
@@ -319,13 +335,34 @@ final class FullBackups
         return (new FileStore($root))->collect($keep);
     }
 
+    /**
+     * R6u: the key new backups are encrypted with; null when encryption is off. On without a usable key: the backup fails
+     * (never written unencrypted when the administrators asked for it encrypted).
+     */
+    public static function encryptionKey(): ?BackupKey
+    {
+        if ((string) \App\Models\Config::getConfigValueOf('fullBackupEncrypt') !== '1') {
+            return null;
+        }
+
+        return BackupKey::current() ?? throw new RuntimeException('Η κρυπτογράφηση των αντιγράφων είναι ενεργή, αλλά: '.BackupKey::problem());
+    }
+
+    /** R6u: a temporary file of the server (storage/framework), never on the backup disk; removed by the caller */
+    public static function tempPath(string $name): string
+    {
+        return storage_path('framework').'/backup-'.bin2hex(random_bytes(6)).'-'.$name;
+    }
+
     private function make(FullBackup $backup): FullBackup
     {
         $root = BackupDestination::fullRoot();
         $backup->update(['status' => FullBackup::RUNNING, 'started_at' => $backup->started_at ?? CarbonImmutable::now(), 'directory' => $root,
             'progress' => 'Αρχεία…']);
         $partial = null;
+        $plainDump = null;
         try {
+            $key = self::encryptionKey();
             $chosen = BackupDestination::chosen();
             if ($chosen !== null && ($problem = BackupDestination::problem($chosen)) !== null) {
                 throw new RuntimeException('Φάκελος '.$chosen.': '.$problem);
@@ -351,7 +388,7 @@ final class FullBackups
             // review of R6q: the files are copied BEFORE the database, then what changed or appeared during it. A path
             // gone by then keeps the content copied before: the database may still point to it (a file moved to the
             // trash after the dump). An extra old path on a restore is harmless; a missing one is not.
-            $store = new FileStore($root);
+            $store = new FileStore($root, $key);
             $years = $this->yearsOfFiles();
             $stats = ['new_files' => 0, 'new_bytes' => 0];
             // the real clock (not Carbon's): a file is trusted unchanged only if its mtime is older than a listing
@@ -363,7 +400,20 @@ final class FullBackups
             // review of R6v: the rows counted just before and just after the dump; equal, they are the dump's own (its
             // snapshot is between), and the test restore may hold the loaded database to them
             $countsBefore = self::rowCounts(DB::connection());
-            $this->database->dump($partial.'/'.self::DATABASE);
+            if ($key === null) {
+                $dbFile = self::DATABASE;
+                $this->database->dump($partial.'/'.$dbFile);
+                $dbHash = hash_file('sha256', $partial.'/'.$dbFile);
+                $dbSize = filesize($partial.'/'.$dbFile);
+            } else {
+                // R6u: made on the server, encrypted onto the backup disk, the plain copy removed
+                $plainDump = self::tempPath(self::DATABASE);
+                $this->database->dump($plainDump);
+                $dbFile = self::DATABASE.Sealed::SUFFIX;
+                ['sha256' => $dbHash, 'size' => $dbSize] = Sealed::sealFile($plainDump, $partial.'/'.$dbFile, $key);
+                @unlink($plainDump);
+                $plainDump = null;
+            }
             $countsAfter = self::rowCounts(DB::connection());
             $this->stopIfCancelled($backup);
             $files = array_replace($before, $this->capture(self::listFiles(), $store, $before, $listedAt, $stats, $backup));
@@ -391,7 +441,6 @@ final class FullBackups
                     throw new RuntimeException('Το αρχείο '.$e['path'].' δεν γράφτηκε σωστά στον φάκελο των αντιγράφων.');
                 }
             }
-            $dbPath = $partial.'/'.self::DATABASE;
             $protocolYears = DB::table('protocols')->distinct()->orderBy('etos')->pluck('etos')
                 ->map(fn ($y) => (int) $y)->filter()->values()->all();
             $manifest = [
@@ -404,7 +453,8 @@ final class FullBackups
                 'app_commit' => AppVersion::commit(),
                 'last_migration' => AppVersion::lastMigration(),
                 'env_included' => false,
-                'database' => ['file' => self::DATABASE, 'sha256' => hash_file('sha256', $dbPath), 'size' => filesize($dbPath)],
+                // R6u: an encrypted backup's file is database.sql.gz.enc; sha256 and size are of the content
+                'database' => ['file' => $dbFile, 'sha256' => $dbHash, 'size' => $dbSize],
                 'scope' => ['years' => $protocolYears, 'detached_years' => []],
                 // R6v: users and protocols per year too, for the test restore's comparison; counts_exact: nothing changed
                 // while the database was dumped, so these are the dump's counts (else the test does not compare them)
@@ -413,8 +463,13 @@ final class FullBackups
                 'store' => FileStore::DIR,
                 'files' => $entries,
             ];
+            if ($key !== null) {
+                $manifest['encryption'] = ['cipher' => self::CIPHER, 'key' => $key->fingerprint];
+            }
             $json = json_encode($manifest, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-            if (@file_put_contents($partial.'/'.self::MANIFEST, $json) !== strlen($json)) {
+            if ($key !== null) {
+                Sealed::sealString($json, $partial.'/'.self::MANIFEST.Sealed::SUFFIX, $key);
+            } elseif (@file_put_contents($partial.'/'.self::MANIFEST, $json) !== strlen($json)) {
                 throw new RuntimeException('Δεν γράφτηκε το manifest.json (γεμάτος δίσκος;).');
             }
             $this->stopIfCancelled($backup);
@@ -429,11 +484,14 @@ final class FullBackups
                 'protocols' => $manifest['counts']['protocols'],
                 'years' => $protocolYears === [] ? null : (min($protocolYears) === max($protocolYears) ? (string) min($protocolYears) : min($protocolYears).'–'.max($protocolYears)),
                 'database_bytes' => $manifest['database']['size'], 'store_bytes' => $store->bytes(),
-            ]);
+            ] + ($key === null ? [] : ['key_fingerprint' => $key->fingerprint]));
             // R6t: a cancel that came after the last step (by query: not in this model's memory)
             FullBackup::whereKey($backup->id)->update(['cancel_requested_at' => null, 'cancelled_by' => null]);
         } catch (Cancelled) {
             // R6t: cancelled on the page: nothing half-written stays, no e-mail, no banner
+            if ($plainDump !== null) {
+                @unlink($plainDump);
+            }
             if ($partial !== null && is_dir($partial)) {
                 File::deleteDirectory($partial);
             }
@@ -442,6 +500,9 @@ final class FullBackups
             return $backup;
         } catch (\Throwable $e) {
             Log::error('Full backup failed', ['error' => $e->getMessage()]);
+            if ($plainDump !== null) {
+                @unlink($plainDump);
+            }
             if ($partial !== null && is_dir($partial)) {
                 File::deleteDirectory($partial);
             }
@@ -461,14 +522,15 @@ final class FullBackups
         $folder = $backup->folder();
         $manifest = $folder !== null ? self::readManifest($folder) : null;
         if ($manifest === null) {
-            $problems[] = 'Το manifest.json λείπει ή δεν διαβάζεται'.($folder ? ' ('.$folder.')' : '').'.';
+            $problems[] = $folder === null ? 'Το manifest.json λείπει.' : self::manifestProblem($folder);
         } else {
+            // R6u: the key of an encrypted backup must be in .env before anything is read
+            $store = FileStore::for((string) $backup->directory, $manifest);
             $db = $folder.'/'.$manifest['database']['file'];
-            if (! is_file($db) || hash_file('sha256', $db) !== $manifest['database']['sha256']) {
+            if (Sealed::hashFile($db) !== $manifest['database']['sha256']) {
                 $problems[] = 'Η βάση δεδομένων ('.$manifest['database']['file'].') λείπει ή έχει αλλοιωθεί.';
             }
             $this->stopIfCancelled($backup);   // review of R6t: a large database is read before any file
-            $store = new FileStore((string) $backup->directory);
             $bad = 0;
             $tick = microtime(true);
             $checked = [];
@@ -506,6 +568,14 @@ final class FullBackups
     public static function readManifest(string $folder): ?array
     {
         $json = @file_get_contents($folder.'/'.self::MANIFEST);
+        if ($json === false && is_file($folder.'/'.self::MANIFEST.Sealed::SUFFIX)) {
+            // R6u: an encrypted backup's manifest; unreadable without its key (manifestProblem() says why)
+            try {
+                $json = Sealed::contents($folder.'/'.self::MANIFEST.Sealed::SUFFIX);
+            } catch (RuntimeException) {
+                return null;
+            }
+        }
         $manifest = $json === false ? null : json_decode($json, true);
         if (! is_array($manifest) || ($manifest['format'] ?? null) !== self::FORMAT || ! is_array($manifest['files'] ?? null)
             || ! isset($manifest['database']['file'], $manifest['database']['sha256'])) {
@@ -521,8 +591,28 @@ final class FullBackups
         if (! is_string($manifest['database']['file']) || basename($manifest['database']['file']) !== $manifest['database']['file']) {
             return null;
         }
+        if (isset($manifest['encryption']) && ! is_string($manifest['encryption']['key'] ?? null)) {
+            return null;
+        }
 
         return $manifest;
+    }
+
+    /** Why readManifest() found no manifest in $folder: missing, damaged, or (R6u) encrypted with a key .env lacks */
+    public static function manifestProblem(string $folder): string
+    {
+        $sealed = $folder.'/'.self::MANIFEST.Sealed::SUFFIX;
+        if (! is_file($folder.'/'.self::MANIFEST) && is_file($sealed)) {
+            $fingerprint = Sealed::fingerprint($sealed);
+            if ($fingerprint !== null && BackupKey::find($fingerprint) === null) {
+                return 'Το αντίγραφο '.basename($folder).' είναι κρυπτογραφημένο με το κλειδί '.BackupKey::display($fingerprint)
+                    .', που δεν υπάρχει στο .env του διακομιστή (BACKUP_KEY ή BACKUP_OLD_KEYS).';
+            }
+
+            return 'Το manifest.json.enc του αντιγράφου '.basename($folder).' έχει αλλοιωθεί.';
+        }
+
+        return 'Το manifest.json λείπει ή δεν διαβάζεται ('.$folder.').';
     }
 
     /** storage/app, the root of the files the backup holds */

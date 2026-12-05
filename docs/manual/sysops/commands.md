@@ -31,6 +31,7 @@ Every command step by step, with examples and what its messages mean: [The `ops.
 | `./ops.sh restore <backup folder>` | puts a backup back: database and files; backs up the present state first | **yes** (replaces) |
 | `./ops.sh restore-full [name]` | puts an in-app full backup back (as *Επαναφορά* on the page): checked first, a safety backup, put back on a failure; without a name, the list. `--recover <folder>`: the emergency restore the failure's message gives when the roll-back failed too | **yes** (replaces) |
 | `./ops.sh export-full [name] [folder]` | a full backup of the application written out as normal folders: `database.sql.gz` and `files/` with every file under its real name, each checked; without a name, the list | no |
+| `./ops.sh backup-key [--new]` | the key of the encrypted full backups: made, written into `.env` (`BACKUP_KEY`) and shown once with its fingerprint; already there: only the fingerprint; `--new` replaces it (asks «yes»; the old one kept in `BACKUP_OLD_KEYS`) | writes `.env` |
 | `./ops.sh restore-test` | gives the database user the right to create the test database (once), then checks the newest full backup in it (as *Δοκιμαστική επαναφορά τώρα*); the application does not change | no |
 | `./ops.sh import-old <dump> <old storage/app>` | **old → new**: the old version's database (phpMyAdmin export: `.sql`, `.sql.gz` or `.zip`) and files replace the new version's; backs up first | **yes** (replaces) |
 | `./ops.sh export-old [folder]` | **new → old**: closes the new version, backs it up, writes the database for the old version and copies the files, with the Windows steps | no (closes the application) |
@@ -204,6 +205,9 @@ These run by themselves (see [Daily operation](daily-operation.md)). Run them by
   the backups, with the e-mail to the administrators; it may take long the first time. Without options it makes the full
   backups and checks asked for on *Αντίγραφα ασφαλείας*, as the `scheduler` container does every minute. `--list`: the
   last five. As `www-data`: `docker compose exec -u www-data app php artisan backups:full --now`.
+
+- **`backups:key`** — the fingerprint of the key of the encrypted full backups (`BACKUP_KEY`) and of the older ones
+  (`BACKUP_OLD_KEYS`), never the key itself, and whether encryption is on: `docker compose exec app php artisan backups:key`.
 
 - **`backups:daily --now`** — makes a daily backup now (as *Αντίγραφο τώρα* on *Αντίγραφα ασφαλείας*), with the
   e-mail to the administrators. Without `--now` it makes only the backups that are due, as the `scheduler` container

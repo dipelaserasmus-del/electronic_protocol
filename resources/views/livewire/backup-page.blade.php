@@ -62,6 +62,20 @@
             </x-notice>
         </div>
     </div>
+    {{-- R6u: encryption, and the fingerprint of the key in .env (to compare with the one written down) --}}
+    @if ($encryptOn)
+        <x-notice :type="$keyNow ? 'info' : 'error'" id="full-encryption">
+            <i class="bi bi-lock me-1" aria-hidden="true"></i>
+            @if ($keyNow)
+                Τα νέα πλήρη αντίγραφα <strong>κρυπτογραφούνται</strong>. Αποτύπωμα του κλειδιού:
+                <code class="key-fingerprint">{{ \App\Services\Backups\BackupKey::display($keyNow->fingerprint) }}</code>
+                (πρέπει να είναι ίδιο με αυτό που έχετε γράψει ή τυπώσει μαζί με το κλειδί). Χωρίς το κλειδί τα κρυπτογραφημένα
+                αντίγραφα δεν διαβάζονται, ούτε για επαναφορά.
+            @else
+                Η κρυπτογράφηση είναι ενεργή, αλλά: {{ $keyProblem }} Τα πλήρη αντίγραφα αποτυγχάνουν μέχρι να διορθωθεί.
+            @endif
+        </x-notice>
+    @endif
     {{-- R6r: the scheduled full backups, and the report of the tiers: a ✓ per period with a good backup --}}
     <x-notice :type="$scheduledOn ? 'info' : 'secondary'" id="full-schedule">
         @if ($scheduledOn)
@@ -216,6 +230,11 @@
                                 @foreach ($tiers[$b->id] ?? [] as $tier)
                                     <span class="badge text-bg-light border fw-normal full-tier">{{ mb_strtolower(\App\Services\Backups\ScheduledFullBackups::LABELS[$tier]) }}</span>
                                 @endforeach
+                                @if ($b->key_fingerprint)
+                                    {{-- R6u --}}
+                                    <span class="badge text-bg-light border fw-normal full-encrypted" title="Κλειδί {{ \App\Services\Backups\BackupKey::display($b->key_fingerprint) }}"><i class="bi bi-lock" aria-hidden="true"></i> κρυπτογραφημένο</span>
+                                    @unless ($keyKnown($b->key_fingerprint))<div class="small text-danger full-key-missing">λείπει το κλειδί {{ \App\Services\Backups\BackupKey::display($b->key_fingerprint) }} από το .env</div>@endunless
+                                @endif
                                 @unless ($b->databasePath())<div class="small text-danger">δεν βρίσκεται στον φάκελο</div>@endunless
                             @elseif ($b->status === \App\Models\FullBackup::QUEUED)
                                 <span class="badge text-bg-secondary">Σε αναμονή</span>
@@ -259,12 +278,12 @@
                         </td>
                         <td class="text-end text-nowrap">
                             @if ($b->status === \App\Models\FullBackup::OK && ! $b->busy())
-                                @if ($b->databasePath())
+                                @if ($b->databasePath() && $keyKnown($b->key_fingerprint))
                                     <a class="btn btn-sm btn-outline-primary rounded-pill" href="{{ url('/downloadFullBackup/'.$b->id) }}" title="Μόνο η βάση δεδομένων (database.sql.gz)">Λήψη βάσης</a>
                                 @endif
                                 <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" wire:click="verifyFull({{ $b->id }})"
                                         title="Ξαναδιαβάζει κάθε αρχείο και το συγκρίνει με το αποτύπωμά του">Έλεγχος</button>
-                                @if ($b->databasePath() && $b->verify_status !== \App\Models\FullBackup::FAILED && ! $restoreBusy)
+                                @if ($b->databasePath() && $keyKnown($b->key_fingerprint) && $b->verify_status !== \App\Models\FullBackup::FAILED && ! $restoreBusy)
                                     {{-- R6s --}}
                                     <button type="button" class="btn btn-sm btn-outline-warning rounded-pill full-restore" wire:click="askRestore({{ $b->id }})"
                                             title="Η εφαρμογή γίνεται όπως ήταν τη στιγμή αυτού του αντιγράφου">Επαναφορά</button>
@@ -412,7 +431,9 @@
                 <tbody>
                     @forelse ($years as $y)
                         <tr wire:key="y-{{ $y->id }}" class="year-row" data-year="{{ $y->year }}" data-status="{{ $y->status }}">
-                            <td class="fw-semibold">{{ $y->year }}</td>
+                            <td class="fw-semibold">{{ $y->year }}
+                                @if ($y->key_fingerprint)<i class="bi bi-lock ms-1 year-encrypted" title="Κρυπτογραφημένο· κλειδί {{ \App\Services\Backups\BackupKey::display($y->key_fingerprint) }}" aria-label="κρυπτογραφημένο"></i>@endif
+                            </td>
                             <td class="small text-nowrap">
                                 {{ $y->created_at->format('d/m/Y H:i') }}
                                 @if ($y->status !== \App\Models\YearArchive::OK)
@@ -425,7 +446,9 @@
                             <td class="text-end small text-nowrap">{{ $y->size ? $size($y->size) : '' }}</td>
                             <td class="text-end text-nowrap">
                                 @if ($y->path())
-                                    <a class="btn btn-sm btn-outline-primary rounded-pill" href="{{ url('/downloadYearArchive/'.$y->id) }}">Λήψη</a>
+                                    @if ($keyKnown($y->key_fingerprint))
+                                        <a class="btn btn-sm btn-outline-primary rounded-pill" href="{{ url('/downloadYearArchive/'.$y->id) }}">Λήψη</a>
+                                    @endif
                                     <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" wire:click="deleteYear({{ $y->id }})"
                                             data-confirm="Να διαγραφεί το αρχείο του έτους {{ $y->year }}; Δεν θα δημιουργηθεί ξανά· κρατήστε πρώτα ένα αντίγραφό του αλλού.">Διαγραφή</button>
                                 @endif

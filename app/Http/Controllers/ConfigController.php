@@ -46,7 +46,25 @@ class ConfigController extends Controller implements HasMiddleware
         $path = $backup->databasePath();
         abort_unless($path !== null && preg_match(\App\Services\Backups\FullBackups::NAME_PATTERN, (string) $backup->name), 404);
 
-        return response()->download($path, $backup->name.'-database.sql.gz', ['Content-Type' => 'application/gzip']);
+        return self::sendBackupFile($path, $backup->name.'-database.sql.gz', 'application/gzip');
+    }
+
+    /**
+     * R6u: an encrypted file is sent decrypted (the administrator, signed in, gets the database or the zip itself); one
+     * whose key is not in .env is not found (the page shows no link for it)
+     */
+    private static function sendBackupFile(string $path, string $name, string $type)
+    {
+        $fingerprint = \App\Services\Backups\Sealed::fingerprint($path);
+        if ($fingerprint === null) {
+            return response()->download($path, $name, ['Content-Type' => $type]);
+        }
+        abort_if(\App\Services\Backups\BackupKey::find($fingerprint) === null, 404);
+        $source = \App\Services\Backups\Sealed::readable($path);
+
+        return response()->streamDownload(function () use ($source) {
+            readfile($source);
+        }, $name, ['Content-Type' => $type, 'Content-Length' => (string) \App\Services\Backups\Sealed::plainSize((int) filesize($path))]);
     }
 
     /** R6r: a year archive's zip, by its row */
@@ -56,7 +74,7 @@ class ConfigController extends Controller implements HasMiddleware
         $path = $archive->path();
         abort_unless($path !== null && preg_match(\App\Services\Backups\YearArchives::NAME_PATTERN, (string) $archive->file), 404);
 
-        return response()->download($path, $archive->file, ['Content-Type' => 'application/zip']);
+        return self::sendBackupFile($path, preg_replace('/\.enc$/', '', (string) $archive->file), 'application/zip');
     }
 
     /** R6s: «Το είδα» on the banner of a restore that ended */

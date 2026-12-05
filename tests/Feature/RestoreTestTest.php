@@ -121,15 +121,15 @@ class RestoreTestTest extends TestCase
     public function test_an_older_backup_is_brought_up_to_this_version_on_the_scratch_database(): void
     {
         Protocol::factory()->create(['protocolnum' => 1]);
-        // a backup made by the version before this task: no restore_tests table, one migration less
-        $this->artisan('migrate:rollback', ['--step' => 1, '--force' => true])->assertSuccessful();
+        // a backup made by the version before R6v: no restore_tests table (R6u's migration came after it: two less)
+        $this->artisan('migrate:rollback', ['--step' => 2, '--force' => true])->assertSuccessful();
         $this->backup();
         $this->artisan('migrate', ['--force' => true])->assertSuccessful();
 
         $t = app(RestoreTests::class)->runNow($this->admin->id);
 
         $this->assertSame(RestoreTest::OK, $t->status, (string) $t->error);
-        $this->assertSame(1, $t->results['migrations_run']);
+        $this->assertSame(2, $t->results['migrations_run']);
         $this->assertFalse($this->scratchExists());
     }
 

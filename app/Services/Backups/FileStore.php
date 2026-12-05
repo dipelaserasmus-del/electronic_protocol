@@ -10,6 +10,10 @@ use RuntimeException;
  * unchanged, so a new backup costs its database and the files that are new since the last one, not all the years again.
  * Files are written under a temporary name and renamed when complete and their hash is known, so the store never holds
  * a half-written file under a real name. Nothing but collect() removes a file, and only one no manifest lists.
+ *
+ * R6u: with a key (an encrypted backup) each file is stored encrypted (Sealed) under a name made from its hash with the
+ * key (BackupKey::name()), so the names say nothing about the content and each file is still kept once per key. The
+ * manifest keeps the content's SHA-256; has() compares the encrypted size, intact() decrypts and hashes the content.
  */
 final class FileStore
 {
@@ -17,7 +21,47 @@ final class FileStore
 
     private const HASH = '/^[0-9a-f]{64}$/';
 
-    public function __construct(private string $root) {}
+    public function __construct(private string $root, private ?BackupKey $key = null) {}
+
+    /**
+     * R6u: the store as a backup's manifest names it: encrypted with the key of its fingerprint (which must be in .env),
+     * or plain
+     */
+    public static function for(string $root, array $manifest): self
+    {
+        $fingerprint = $manifest['encryption']['key'] ?? null;
+
+        return new self($root, is_string($fingerprint) ? BackupKey::require($fingerprint) : null);
+    }
+
+    public function key(): ?BackupKey
+    {
+        return $this->key;
+    }
+
+    /** The file's name in the store: its hash, or (encrypted) the keyed name */
+    public function name(string $hash): string
+    {
+        if (! preg_match(self::HASH, $hash)) {
+            throw new RuntimeException('Μη έγκυρο αποτύπωμα αρχείου.');
+        }
+
+        return $this->key === null ? $hash : $this->key->name($hash);
+    }
+
+    /** A path PHP reads the file's content through (decrypted on the way when encrypted) */
+    public function source(string $hash): string
+    {
+        $path = $this->path($hash);
+
+        return $this->key === null ? $path : Sealed::readable($path);
+    }
+
+    /** The size the stored file has for content of $size bytes */
+    private function storedSize(int $size): int
+    {
+        return $this->key === null ? $size : Sealed::sealedSize($size);
+    }
 
     public function root(): string
     {
@@ -26,11 +70,9 @@ final class FileStore
 
     public function path(string $hash): string
     {
-        if (! preg_match(self::HASH, $hash)) {
-            throw new RuntimeException('Μη έγκυρο αποτύπωμα αρχείου.');
-        }
+        $name = $this->name($hash);
 
-        return $this->root.'/'.self::DIR.'/'.substr($hash, 0, 2).'/'.$hash;
+        return $this->root.'/'.self::DIR.'/'.substr($name, 0, 2).'/'.$name;
     }
 
     public function has(string $hash, int $size): bool
@@ -38,7 +80,7 @@ final class FileStore
         $path = $this->path($hash);
         clearstatcache(true, $path);
 
-        return is_file($path) && filesize($path) === $size;
+        return is_file($path) && filesize($path) === $this->storedSize($size);
     }
 
     /**
@@ -66,6 +108,7 @@ final class FileStore
         }
         $ctx = hash_init('sha256');
         $size = 0;
+        $sealer = $this->key === null ? null : new SealWriter($out, $this->key);
         try {
             while (! feof($in)) {
                 $chunk = fread($in, 1 << 20);
@@ -75,12 +118,15 @@ final class FileStore
                 if ($chunk === '') {
                     continue;
                 }
-                if (fwrite($out, $chunk) !== strlen($chunk)) {
+                if ($sealer !== null) {
+                    $sealer->write($chunk);
+                } elseif (fwrite($out, $chunk) !== strlen($chunk)) {
                     throw new RuntimeException("Δεν γράφεται στον φάκελο $dir (γεμάτος δίσκος;).");
                 }
                 hash_update($ctx, $chunk);
                 $size += strlen($chunk);
             }
+            $sealer?->finish();
             if (! fflush($out)) {
                 throw new RuntimeException("Δεν γράφεται στον φάκελο $dir (γεμάτος δίσκος;).");
             }
@@ -100,7 +146,8 @@ final class FileStore
         if (! is_dir(dirname($target))) {
             @mkdir(dirname($target), 0775, true);
         }
-        if (filesize($tmp) !== $size || ! @rename($tmp, $target)) {
+        clearstatcache(true, $tmp);
+        if (filesize($tmp) !== $this->storedSize($size) || ! @rename($tmp, $target)) {
             @unlink($tmp);
             throw new RuntimeException("Δεν γράφεται στον φάκελο $dir (γεμάτος δίσκος;).");
         }
@@ -116,7 +163,7 @@ final class FileStore
     public function discardIfDamaged(string $hash): bool
     {
         $path = $this->path($hash);
-        if (! is_file($path) || hash_file('sha256', $path) === $hash) {
+        if (! is_file($path) || $this->contentHash($hash) === $hash) {
             return false;
         }
 
@@ -126,13 +173,21 @@ final class FileStore
     /** Reads the stored file again: true when its content still has its hash */
     public function intact(string $hash, int $size): bool
     {
-        return $this->has($hash, $size) && hash_file('sha256', $this->path($hash)) === $hash;
+        return $this->has($hash, $size) && $this->contentHash($hash) === $hash;
+    }
+
+    /** The SHA-256 of the stored content (R6u: decrypted; null when it does not decrypt: damaged) */
+    private function contentHash(string $hash): ?string
+    {
+        $path = $this->path($hash);
+
+        return $this->key === null ? (@hash_file('sha256', $path) ?: null) : Sealed::hashFile($path);
     }
 
     /**
      * Removes the files no manifest lists, and the temporary files of a backup that was cut off.
      *
-     * @param  array<string, true>  $keep  the hashes still needed
+     * @param  array<string, true>  $keep  the names still needed (name(): the hash, or the keyed name of an encrypted backup)
      * @return array{files: int, bytes: int}
      */
     public function collect(array $keep): array

@@ -110,6 +110,13 @@ class SettingsPage extends Component
                 $validator->errors()->add('values.dailyBackupDir', $problem);
             }
         });
+        // R6u: encryption is turned on only with a usable key in .env (a key lost later: the backups fail and say why)
+        $validator->after(function ($validator) use ($values) {
+            if (($values['fullBackupEncrypt'] ?? '0') === '1' && (string) Config::getConfigValueOf('fullBackupEncrypt') !== '1'
+                && ($problem = \App\Services\Backups\BackupKey::problem()) !== null) {
+                $validator->errors()->add('values.fullBackupEncrypt', $problem.' Ζητήστε το από τον υπεύθυνο του διακομιστή.');
+            }
+        });
         if ($validator->fails()) {
             $this->setErrorBag($validator->errors());
             $this->dispatch('toast', message: 'Δεν αποθηκεύτηκε: διορθώστε τα πεδία με κόκκινο.', type: 'error');

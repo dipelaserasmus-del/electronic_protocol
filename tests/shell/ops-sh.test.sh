@@ -186,6 +186,24 @@ if ops export-old "$WORK/out" --yes >/dev/null 2>&1 && out=$(ls -d "$WORK"/out/f
   ok "export-old: down → backup → legacy:export → files; the new version stays closed"; else fail "export-old"; fi
 if ! echo no | ops export-old "$WORK/out2" >/dev/null 2>&1 && [ ! -d "$WORK/out2" ]; then ok "export-old: nothing without yes"; else fail "export-old without yes"; fi
 
+# R6u: backup-key writes a 44-character key into .env once, shows it, keeps the other lines; again: only the fingerprint;
+# --new moves the old one to BACKUP_OLD_KEYS (after «yes»)
+: > "$LOG"
+out=$(ops backup-key 2>&1); k1=$(sed -n 's/^BACKUP_KEY=//p' "$WORK/repo/.env")
+if [ ${#k1} -eq 44 ] && printf '%s' "$out" | grep -q -- "$k1" && grep -q "^DB_PASSWORD=secret$" "$WORK/repo/.env" \
+   && grep -q "backups:key" "$LOG" && ls "$WORK/repo"/.env.before-backup-key-* >/dev/null 2>&1; then
+  ok "backup-key: a key written into .env and shown once, the rest of .env kept"; else fail "backup-key"; fi
+out=$(ops backup-key 2>&1)
+if ! printf '%s' "$out" | grep -q -- "$k1" && printf '%s' "$out" | grep -q "backup-key --new" && [ "$(grep -c '^BACKUP_KEY=' "$WORK/repo/.env")" -eq 1 ] \
+   && [ "$(sed -n 's/^BACKUP_KEY=//p' "$WORK/repo/.env")" = "$k1" ]; then
+  ok "backup-key: a key already there is neither shown nor replaced"; else fail "backup-key twice"; fi
+if ! echo no | ops backup-key --new >/dev/null 2>&1 && [ "$(sed -n 's/^BACKUP_KEY=//p' "$WORK/repo/.env")" = "$k1" ]; then
+  ok "backup-key --new: nothing without yes"; else fail "backup-key --new without yes"; fi
+ops backup-key --new --yes >/dev/null 2>&1; k2=$(sed -n 's/^BACKUP_KEY=//p' "$WORK/repo/.env")
+if [ ${#k2} -eq 44 ] && [ "$k2" != "$k1" ] && [ "$(sed -n 's/^BACKUP_OLD_KEYS=//p' "$WORK/repo/.env")" = "$k1" ]; then
+  ok "backup-key --new: a new key, the old one in BACKUP_OLD_KEYS"; else fail "backup-key --new"; cat "$WORK/repo/.env"; fi
+rm -f "$WORK/repo"/.env.before-backup-key-*
+
 echo "bash: $("$BASH_BIN" -c 'echo $BASH_VERSION') · $(uname -s 2>/dev/null)"
 [ "$fails" -eq 0 ] || { echo "$fails failure(s)"; exit 1; }
 echo "all ops.sh checks passed"

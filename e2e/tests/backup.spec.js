@@ -231,3 +231,44 @@ test('test restore: asked for on the page, done by the scheduler in a scratch da
   await page.goto('/settings?section=backups');
   await expect(page.locator('body')).toContainText('Μηνιαία δοκιμαστική επαναφορά');
 });
+
+// R6u (owner, 2026-12-04): optional encryption of the full backups; the key in .env (the dev stack makes one: dev.sh),
+// its fingerprint on the settings and on the page, a lock on the encrypted row, the database still downloaded readable
+test('encrypted full backups: turned on in the settings, the fingerprint, the lock, a readable download (R6u)', async ({ page }) => {
+  test.setTimeout(300000);   // the scheduler checks once a minute
+  await login(page, 'admin');
+  await page.goto('/settings?setting=fullBackupEncrypt');
+  await expect(page.locator('body')).toContainText('Κρυπτογράφηση των πλήρων αντιγράφων');
+  await expect(page.locator('body')).toContainText('Χωρίς το κλειδί τους δεν διαβάζονται από κανέναν');
+  const fingerprint = (await page.locator('body').innerText()).match(/αποτύπωμα ([0-9A-F]{4}(?:-[0-9A-F]{4}){3})/)?.[1];
+  expect(fingerprint, 'the dev stack has a key (dev.sh up)').toBeTruthy();
+  await page.locator('#s-fullBackupEncrypt').scrollIntoViewIfNeeded();
+  await evidence(page, 'r6u-setting');
+
+  const previous = await setSetting(page, 'fullBackupEncrypt', '1');
+  try {
+    await page.goto('/backups');
+    await expect(page.locator('#full-encryption')).toContainText(fingerprint);
+    const before = await page.locator('.full-row').count();
+    await page.locator('#full-run').click();
+    await expect(page.locator('.full-row')).toHaveCount(before + 1);
+    const row = page.locator('.full-row').first();
+    await expect(row).toHaveAttribute('data-status', 'ok', { timeout: 240000 });
+    await expect(row.locator('.full-encrypted')).toContainText('κρυπτογραφημένο');
+    await expect(row.locator('.full-encrypted')).toHaveAttribute('title', `Κλειδί ${fingerprint}`);
+    for (const toast of await page.locator('#app-toasts .toast').all()) await toast.click();
+    await evidence(page, 'r6u-backups-page', { fullPage: true });
+
+    const [download] = await Promise.all([page.waitForEvent('download'), row.getByRole('link', { name: 'Λήψη βάσης' }).click()]);
+    expect(download.suggestedFilename()).toMatch(/-database\.sql\.gz$/);
+    expect(zlib.gunzipSync(fs.readFileSync(await download.path())).toString('utf8')).toMatch(/-- Dump completed/);
+
+    await row.getByRole('button', { name: 'Έλεγχος' }).click();
+    await expect(row).toContainText('εντάξει', { timeout: 240000 });
+    await row.getByRole('button', { name: 'Διαγραφή' }).click();
+    await page.locator('#app-confirm [data-confirm-yes]').click();
+    await expect(page.locator('.full-row')).toHaveCount(before);
+  } finally {
+    await setSetting(page, 'fullBackupEncrypt', previous);
+  }
+});
