@@ -422,6 +422,8 @@ tasks = [
   # owner, 2026-12-05: the licence's start date in NOTICE (a parallel session found the MIT window 2026-11-10 → 2026-12-04);
   # neutral wording, no tags moved, no history rewritten; «assume no one has taken a copy or forked this project yet»
   { id = "LIC02", title = "NOTICE: LICENSE applies from 2026-12-04 (PR #266); older versions keep the licence file they came with", phase = "Z", batch = 15, size = "S", deps = ["LIC01"], status = "done", pr = 292 },
+  # owner, 2026-12-05: «remove docker-install.sh and .bat too and any old files that serves no purpose in the new app version»
+  { id = "RD02", title = "Old files removed: docker-install.sh / .bat, .env-docker, server.php, public/web.config and .htaccess, config/ide-helper.php and broadcasting.php", phase = "Z", batch = 15, size = "S", deps = ["RD01"], status = "done", pr = 290 },
 
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
