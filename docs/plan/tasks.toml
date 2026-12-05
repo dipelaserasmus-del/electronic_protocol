@@ -385,7 +385,7 @@ tasks = [
   # owner, 2026-12-05: «about the notepad … two modes, edit and preview. let's keep things simpler. keep the controls that
   # create the formatting, add buttons to create headers and keep one mode where the user can directly format their
   # text, as happens in the apple notes app.»
-  { id = "N07", title = "Notepad in one mode, as in Apple Notes: the text is written straight in its formatted form; toolbar Τίτλος / Επικεφαλίδα / Υποεπικεφαλίδα, bold, italic, list, to-do, link; folding by the heading's arrow, to-dos ticked on their circle; still stored as N05's markdown", phase = "N", batch = 14, size = "S", deps = ["N05"], status = "done" },
+  { id = "N07", title = "Notepad in one mode, as in Apple Notes: the text is written straight in its formatted form; toolbar Τίτλος / Επικεφαλίδα / Υποεπικεφαλίδα, bold, italic, list, to-do, link; folding by the heading's arrow, to-dos ticked on their circle; still stored as N05's markdown", phase = "N", batch = 14, size = "S", deps = ["N05"], status = "done", pr = 283 },
   { id = "R6s", title = "Restore a full backup from the app: checked first, a safety backup, done by the scheduler with the app closed, put back on failure; a newer version's backup refused; ops.sh restores and checks the same format", phase = "R", batch = 14, size = "L", deps = ["R6q"], status = "done", pr = 274 },
   # owner, 2026-12-04: «I've started a manual full backup but it stayed in this status for an hour without any further
   # information … we also need a way to cancel an ongoing backup as well as an automatic refresh»
