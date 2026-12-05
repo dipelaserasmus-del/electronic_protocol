@@ -52,6 +52,12 @@ sign in); the same in the sysops page *Moving from the old version*.
 `MessageMover::folder()` now looks a path up as listed first, then as written in Greek, then by name
 (`MessageMoverFolderTest`).
 
+**Found by the code review (Codex, PR #294):** a page left open while an administrator chose another folder would
+have registered its own e-mail while moving the e-mail with the same number in the new folder (a number names an
+e-mail only within one folder). *Καταχώριση* and *Αναγνωσμένο* now check that the folder opened is the page's
+(and its UIDVALIDITY); otherwise they do nothing and say *Ο φάκελος των Εισερχομένων άλλαξε… Πατήστε «Ανανέωση».*
+(`test_a_page_left_open_on_the_old_folder_neither_registers_nor_moves`).
+
 **The mock mailbox** (development, CI) has a subfolder `INBOX.Σχολεία` with one invented e-mail
 (`docker/dev/make-emails.php`).
 
@@ -68,7 +74,7 @@ troubleshooting line), [settings.md](../manual/admin/settings.md) (the new setti
 
 ## How it was verified
 
-- PHPUnit: `InboxFolderTest` (11 tests: INBOX by default and its name; every role reads the chosen folder and sees
+- PHPUnit: `InboxFolderTest` (12 tests: a page open on the old folder neither registers nor moves; INBOX by default and its name; every role reads the chosen folder and sees
   it; the badge counts it; registered / read e-mails move to the `.env` folders; a missing folder said, not created,
   INBOX not opened, no count; the settings' list without INBOX, the destination folders, sent, trash, `\Noselect`; the
   destination folders not offered in either spelling; saving checks the server, forgets the count, is in *Ιστορικό

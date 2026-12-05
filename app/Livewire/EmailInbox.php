@@ -328,9 +328,14 @@ class EmailInbox extends Component
     {
         try {
             $mailbox = $this->mailbox();
+            $other = $this->otherMailbox($mailbox);
         } catch (\Throwable $e) {
             report($e);
             $this->addError("forms.$uid.form", 'Η σύνδεση με τον λογαριασμό email απέτυχε: το email δεν καταχωρίστηκε. Κωδικός σφάλματος: '.\App\Exceptions\Handler::errorId());
+            return;
+        }
+        if ($other !== null) {
+            $this->addError("forms.$uid.form", $other);
             return;
         }
         try {
@@ -374,7 +379,12 @@ class EmailInbox extends Component
     private function markReadNow(int $uid): void
     {
         try {
-            $this->mailbox()->move($uid, MailFolders::read());
+            $mailbox = $this->mailbox();
+            if (($other = $this->otherMailbox($mailbox)) !== null) {
+                $this->addError("forms.$uid.form", $other);
+                return;
+            }
+            $mailbox->move($uid, MailFolders::read());
         } catch (\Throwable $e) {
             report($e);
             $this->addError("forms.$uid.form", 'Το email δεν μεταφέρθηκε στα αναγνωσμένα. Κωδικός σφάλματος: '.\App\Exceptions\Handler::errorId());
@@ -541,6 +551,18 @@ class EmailInbox extends Component
     private function mailbox(): Mailbox
     {
         return app(MailboxConnector::class)->open((string) Config::getConfigValueOf('defaultImapEmail'), MailFolders::source());
+    }
+
+    /**
+     * Review of R7c: the mailbox an action works on must be the one this page shows. A UID means one e-mail only
+     * within one folder and UIDVALIDITY: after an administrator chose another folder (or account), or the server
+     * renumbered the folder, the page's UID could name another e-mail there, and registering would store this page's
+     * e-mail while moving that one. Null: the same; else what to tell the user.
+     */
+    private function otherMailbox(Mailbox $mailbox): ?string
+    {
+        return $mailbox->id() === $this->mailboxId && $mailbox->uidValidity() === $this->uidValidity ? null
+            : 'Ο φάκελος των Εισερχομένων άλλαξε από τότε που ανοίξατε τη σελίδα: το email δεν καταχωρίστηκε ούτε μετακινήθηκε. Πατήστε «Ανανέωση».';
     }
 
     /** Same rule as the page's route: writers and administrators with inbox access (every Livewire call checks it). */

@@ -84,6 +84,24 @@ class InboxFolderTest extends FeatureTestCase
         $this->assertSame(1, DB::table('protocols')->where('thema', 'R7c από υποφάκελο')->count());
     }
 
+    /** Review of R7c: a page opened on one folder never acts on the same UID of the folder chosen since */
+    public function test_a_page_left_open_on_the_old_folder_neither_registers_nor_moves(): void
+    {
+        $page = Livewire::actingAs($this->admin())->test(EmailInbox::class);   // INBOX, UIDs 1 and 2
+        $this->setting(MailFolders::SETTING, $this->schools);                   // meanwhile, by another administrator
+
+        $page->set('forms.1.fakelos', 'Φ.1')->set('forms.1.thema', 'R7c παλιά σελίδα')->call('register', 1)
+            ->assertHasErrors('forms.1.form')->assertSee('Ο φάκελος των Εισερχομένων άλλαξε');
+        $page->call('markRead', 2)->assertHasErrors('forms.2.form');
+
+        $this->assertSame([], $this->mailbox->moves, 'nothing moved in the new folder');
+        $this->assertSame(0, DB::table('protocols')->where('thema', 'R7c παλιά σελίδα')->count());
+
+        $page->call('refresh');   // the new folder: now it works
+        $page->set('forms.1.fakelos', 'Φ.1')->set('forms.1.thema', 'R7c νέα σελίδα')->call('register', 1)->assertHasNoErrors();
+        $this->assertSame([[1, MailFolders::registered()]], $this->mailbox->moves);
+    }
+
     public function test_a_folder_gone_from_the_server_is_said_and_never_created_or_replaced(): void
     {
         $this->actingAs($this->writer())->get('/inbox')->assertOk();   // the last e-mails of INBOX are known

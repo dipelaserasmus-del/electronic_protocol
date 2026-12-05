@@ -156,6 +156,9 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
   administrators choose it, from the server's folders minus INBOX, the destination folders, `\Noselect`, sent / drafts
   / trash / junk; a changed choice is checked on save, an unchanged one never asks the server (`InboxFolderTest`);
   a Greek folder is found as the server lists it (`MessageMoverFolderTest`).
+- Review of R7c: *Καταχώριση* / *Αναγνωσμένο* act only when the mailbox opened is the page's (`id()` and UIDVALIDITY,
+  `EmailInbox::otherMailbox()`): after the folder changed, a page's UID may name another e-mail there
+  (`test_a_page_left_open_on_the_old_folder_neither_registers_nor_moves`).
 - Receipt: needs an address; `alwaysSendReceitForEmails` is enforced on the server (`test_receipt_needs_an_address_and_is_sent_to_it`,
   `test_always_receipt_is_enforced_on_the_server`); a mail server that is down never breaks saving (`MailSendingTest`).
 - The number and date are given on save, also for users who may choose them in the protocol form
