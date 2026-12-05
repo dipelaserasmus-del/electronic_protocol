@@ -291,6 +291,11 @@ case "${1:-help}" in
     (umask 077 && cp .env ".env.before-backup-key-$STAMP") || die "the .env file could not be copied first."
     set_env BACKUP_KEY "$key"
     if [ -n "$current" ]; then old=$(env_value BACKUP_OLD_KEYS); set_env BACKUP_OLD_KEYS "${old:+$old,}$current"; fi
+    # review of R6u: a configuration cached by `config:cache` (the old docker-install.sh ran it) would keep the old key
+    if [ -f bootstrap/cache/config.php ]; then
+      if running; then artisan config:clear --no-ansi >/dev/null || die "the cached configuration could not be cleared: docker compose exec app php artisan config:clear"
+      else rm -f bootstrap/cache/config.php || die "remove bootstrap/cache/config.php, or the application keeps the old key."; fi
+    fi
     say "The key of the encrypted full backups (shown this once)"
     printf '\n    %s\n\n' "$key"
     if running; then artisan backups:key --no-ansi || true; else echo "(its fingerprint: on the backups page, once the application runs)"; fi

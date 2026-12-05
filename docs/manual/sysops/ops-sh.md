@@ -262,7 +262,7 @@ down). `--new` makes a new key and keeps the old one in `BACKUP_OLD_KEYS`, so th
 the next full backup copies every file once more under the new key. `./ops.sh backup` holds `.env`, so it holds the key
 too: keep those backups private and apart from the backups' disk.
 
-The application reads `.env` at every request: no restart is needed.
+The application reads `.env` at every request: no restart is needed (if someone once ran `php artisan config:cache`, the command clears that cached copy, so the new key is used).
 
 ## `import-old`: the old version's data into the new one
 
