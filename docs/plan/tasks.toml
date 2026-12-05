@@ -400,6 +400,8 @@ tasks = [
   { id = "Z20", title = "Docs audit at the end of Batch 14 (with BATCH-14.md): OWNER-TODO, HANDOFF, ARCHITECTURE, SETTINGS, the manual, DEPLOYMENT", phase = "Z", batch = 14, size = "S", deps = ["R6u"], status = "done", pr = 286 },
   # owner, 2026-12-05: «fix the cloud-setup npm certificate issue too»
   { id = "Z21", title = "Cloud sandbox: the proxy's certificate goes to the image build as a secret, so cloud-setup / cloud-up build the app image (npm SELF_SIGNED_CERT_IN_CHAIN)", phase = "Z", batch = 15, size = "S", deps = [], status = "done", pr = 293 },
+  # owner, 2026-12-05: «update the OWNER-TODO next message»
+  { id = "Z22", title = "OWNER-TODO: Your next message names the newest tasks (RD02, V04, Z21), step 192 for the versions report", phase = "Z", batch = 15, size = "S", deps = ["V04", "Z21"], status = "done", pr = 295 },
   { id = "R6t", title = "Cancel a full backup or its check (waiting: at once; running: at its next step, nothing half-written left); the scheduler's heartbeat and a red message when it does not run", phase = "R", batch = 14, size = "S", deps = ["R6q"], status = "done", pr = 271 },
 
   # owner, 2026-12-04: «I created a protocol, assigned a folder where the app automatically assigns all protocols in that
