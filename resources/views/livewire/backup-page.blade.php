@@ -100,6 +100,28 @@
                             </td>
                         </tr>
                     @endforeach
+                    {{-- R6v: the monthly test restores --}}
+                    @if ($testReport)
+                        <tr data-tier="restore-test">
+                            <th scope="row" class="text-nowrap small">Δοκιμαστική επαναφορά</th>
+                            <td>
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach ($testReport as $c)
+                                        <span class="tier-cell badge rounded-pill border text-nowrap fw-normal
+                                            {{ ['ok' => 'text-bg-success', 'failed' => 'text-bg-danger', 'missing' => 'text-bg-danger', 'pending' => 'text-bg-light', 'before' => 'text-bg-light text-body-tertiary'][$c['state']] }}"
+                                              data-state="{{ $c['state'] }}" title="{{ $c['title'] }}">
+                                            @if ($c['state'] === 'ok')<i class="bi bi-check-lg" aria-hidden="true"></i>
+                                            @elseif ($c['state'] === 'failed' || $c['state'] === 'missing')<i class="bi bi-x-lg" aria-hidden="true"></i>
+                                            @elseif ($c['state'] === 'pending')<i class="bi bi-hourglass" aria-hidden="true"></i>
+                                            @else<i class="bi bi-dash" aria-hidden="true"></i>@endif
+                                            {{ $c['label'] }}
+                                            <span class="visually-hidden">{{ $c['title'] }}</span>
+                                        </span>
+                                    @endforeach
+                                </div>
+                            </td>
+                        </tr>
+                    @endif
                     @if ($yearsOn || $years->isNotEmpty())
                         <tr data-tier="year-archive">
                             <th scope="row" class="text-nowrap small">Αρχείο έτους</th>
@@ -297,6 +319,75 @@
                                 @if ($r->status === \App\Models\FullRestore::QUEUED)
                                     <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill restore-cancel" wire:click="cancelRestore({{ $r->id }})"
                                             data-confirm="Να ακυρωθεί η επαναφορά;">Ακύρωση</button>
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+            </div>
+        </div>
+    @endif
+
+    {{-- R6v: the test restores --}}
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mb-2">
+        <h3 class="h6 mb-0 me-auto"><i class="bi bi-clipboard-check me-1" aria-hidden="true"></i>Δοκιμαστικές επαναφορές</h3>
+        <x-pill-actions class="flex-grow-0">
+            <x-pill variant="secondary" wire:click="requestTest" wire:loading.attr="disabled" wire:target="requestTest" id="test-run" :disabled="$testBusy">
+                <i class="bi bi-clipboard-check me-1" aria-hidden="true"></i>Δοκιμαστική επαναφορά τώρα
+            </x-pill>
+        </x-pill-actions>
+    </div>
+    <x-notice :type="$testOn ? 'info' : 'secondary'" id="test-schedule">
+        Η δοκιμή φορτώνει το νεότερο πλήρες αντίγραφο σε μια <strong>χωριστή βάση δοκιμής</strong> και το ελέγχει (κάθε αρχείο,
+        η ενημέρωση στην τρέχουσα έκδοση, πρωτόκολλα, συνημμένα, χρήστες)· η εφαρμογή <strong>δεν αλλάζει</strong> και οι χρήστες
+        δεν επηρεάζονται.
+        @if ($testOn)
+            Γίνεται την <strong>πρώτη Κυριακή κάθε μήνα στις {{ $testTime }}</strong>, με e-mail στους Διαχειριστές
+            {{ \App\Services\Backups\RestoreTests::NOTICE_DAYS }} μέρες πριν: ο διακομιστής πρέπει να είναι ανοιχτός (αν δεν είναι, γίνεται
+            την ίδια ώρα την επόμενη μέρα που θα είναι). <span id="test-next">{{ $testNext }}</span>
+        @else
+            Η μηνιαία δοκιμή είναι <strong>ανενεργή</strong>· ενεργοποιείται στις
+            <a href="{{ url('/settings?section=backups') }}">Ρυθμίσεις → Αντίγραφα ασφαλείας</a>.
+        @endif
+    </x-notice>
+    @if ($tests->isNotEmpty())
+        <div class="card shadow-sm mb-4">
+            <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0" id="tests-table">
+                <thead class="table-light">
+                    <tr><th scope="col">Ζητήθηκε</th><th scope="col">Αντίγραφο</th><th scope="col">Αποτέλεσμα</th>
+                        <th scope="col" class="text-end"><span class="visually-hidden">Ενέργειες</span></th></tr>
+                </thead>
+                <tbody>
+                    @foreach ($tests as $t)
+                        @php $res = $t->results ?? []; @endphp
+                        <tr wire:key="t-{{ $t->id }}" class="test-row" data-status="{{ $t->status }}">
+                            <td class="small text-nowrap">{{ $t->requested_at->format('d/m/Y H:i') }}
+                                <div class="text-body-secondary">{{ $t->requester?->name ?? ($t->kind === 'catch-up' ? 'μηνιαία (αναπλήρωση)' : 'μηνιαία') }}</div></td>
+                            <td class="small text-break">{{ $t->backup_name }}</td>
+                            <td class="small">
+                                @switch ($t->status)
+                                    @case (\App\Models\RestoreTest::QUEUED)<span class="badge text-bg-secondary">Σε αναμονή</span> <span class="text-body-secondary">ξεκινά μέσα σε ένα λεπτό</span>@break
+                                    @case (\App\Models\RestoreTest::RUNNING)<span class="badge text-bg-info">Σε εξέλιξη</span> {{ $t->progress }}@break
+                                    @case (\App\Models\RestoreTest::OK)<span class="badge text-bg-success"><i class="bi bi-check-lg" aria-hidden="true"></i> Εντάξει</span>
+                                        <span class="text-body-secondary test-figures">{{ $res['counts']['protocols'] ?? 0 }} πρωτόκολλα · {{ $res['counts']['attachments'] ?? 0 }} συνημμένα ·
+                                            {{ $res['counts']['users'] ?? 0 }} χρήστες · {{ $res['files'] ?? 0 }} αρχεία · {{ gmdate($t->seconds() >= 3600 ? 'G:i:s' : 'i:s', (int) $t->seconds()) }}</span>@break
+                                    @case (\App\Models\RestoreTest::CANCELLED)<span class="badge text-bg-light border">Ακυρώθηκε</span>@break
+                                    @default<span class="badge text-bg-danger">Απέτυχε</span><div class="text-danger text-break test-error" style="white-space: pre-line">{{ $t->error }}</div>
+                                @endswitch
+                                @if ($t->status === \App\Models\RestoreTest::OK && ($res['counts_compared'] ?? true) === false)
+                                    <div class="text-body-secondary test-not-compared">Οι αριθμοί δεν συγκρίθηκαν με του αντιγράφου: άλλαζαν όσο
+                                        γινόταν (εργάζονταν χρήστες). Τα αρχεία και η βάση ελέγχθηκαν κανονικά.</div>
+                                @endif
+                                @if (($res['attachments_without_file'] ?? 0) > 0)
+                                    <div class="text-warning-emphasis">{{ $res['attachments_without_file'] }} συνημμένα χωρίς αρχείο ήδη στην εφαρμογή τη στιγμή του αντιγράφου</div>
+                                @endif
+                            </td>
+                            <td class="text-end text-nowrap">
+                                @if ($t->busy() && ! $t->cancel_requested_at)
+                                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill test-cancel" wire:click="cancelTest({{ $t->id }})"
+                                            data-confirm="Να ακυρωθεί η δοκιμαστική επαναφορά;">Ακύρωση</button>
                                 @endif
                             </td>
                         </tr>

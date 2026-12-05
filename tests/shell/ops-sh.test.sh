@@ -24,6 +24,7 @@ cat > "$WORK/bin/docker" <<'FAKE'
 echo "docker $*" >> "$FAKE_LOG"
 case "$*" in
   *"ps -q app"*) [ -n "${FAKE_DOWN:-}" ] || echo 0123abcd ;;
+  *"_restore_test"*) [ -z "${FAKE_GRANT_BAD:-}" ] || echo "ERROR 1045 (28000): Access denied" ;;
   *mysqldump*) echo "CREATE TABLE x;"; [ -n "${FAKE_DUMP_BAD:-}" ] || echo "-- Dump completed on 2026-12-01" ;;
   *"--default-character-set=utf8mb4 \"\$MYSQL_DATABASE\""*) cat > /dev/null; [ -z "${FAKE_LOAD_BAD:-}" ] || echo "ERROR 1064 at line 3" ;;
   *"legacy:export"*)
@@ -120,6 +121,14 @@ if echo yes | ops restore-full --recover /var/www/html/storage/app/arxeio/backup
   && grep -q -- "-u www-data app php artisan backups:restore --recover=/var/www/html/storage/app/arxeio/backups/full-backups/copies/full-2026-12-04_210000" "$LOG"; then
   ok "restore-full --recover: the folder, as www-data"; else fail "restore-full --recover"; fi
 
+# R6v: restore-test gives the right to the scratch database first, then runs the test as www-data
+: > "$LOG"
+if ops restore-test >/dev/null 2>&1 && before "_restore_test" "backups:restore-test" \
+   && grep -q -- "-u www-data app php artisan backups:restore-test" "$LOG"; then
+  ok "restore-test: the right to the scratch database, then the test as www-data"; else fail "restore-test"; fi
+: > "$LOG"
+if ! (FAKE_GRANT_BAD=1 ops restore-test >/dev/null 2>&1) && ! grep -q "backups:restore-test" "$LOG"; then
+  ok "restore-test: a right that cannot be given stops it"; else fail "restore-test grant failure"; fi
 # import-old: arguments checked before anything runs
 : > "$LOG"
 if ! ops import-old --yes 2>&1 | grep -q "give the old database file" || grep -q "DROP DATABASE" "$LOG"; then fail "import-old without arguments"

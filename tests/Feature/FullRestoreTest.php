@@ -90,6 +90,8 @@ class FullRestoreTest extends TestCase
         $claims = app(\App\Services\Mail\InboxClaims::class);
         $claims->remember('INBOX', '1', 42, ['protocol' => '2/2026']);   // an e-mail registered after the backup
         $later = $this->backup();   // a newer backup: still listed after the restore
+        // R6v: a test restore's record, newer than the backup, is kept too
+        $test = \App\Models\RestoreTest::create(['kind' => 'manual', 'status' => 'ok', 'requested_at' => CarbonImmutable::now()]);
 
         $this->assertNull(app(FullRestores::class)->request($b, $this->admin, 'password', FullRestores::dateOf($b)));
         $this->assertSame(FullRestore::QUEUED, FullRestore::sole()->status);
@@ -103,6 +105,7 @@ class FullRestoreTest extends TestCase
         $this->assertFalse(Storage::exists('stamped/1-x.pdf'), 'stamped copies emptied');
         $this->assertSame('3', (string) Config::getConfigValueOf('fullKeepDaily'), 'the backups\' settings stay as they were');
         $this->assertNotNull(FullBackup::find($later->id), 'the newer backup is still listed');
+        $this->assertNotNull(\App\Models\RestoreTest::find($test->id), 'and the test restores');
         $safety = FullBackup::find($r->safety_backup_id);
         $this->assertSame([FullBackup::OK, 'before-restore'], [$safety->status, $safety->kind]);
         $this->assertArrayHasKey('arxeio/Φ.1/2-b.pdf', collect(FullBackups::readManifest($safety->folder())['files'])->keyBy('path')->all(),
@@ -163,9 +166,9 @@ class FullRestoreTest extends TestCase
         $this->app->instance(DatabaseBackup::class, new class('/usr/bin/mysqldump') extends DatabaseBackup {
             public int $loads = 0;
 
-            public function load(string $source): void
+            public function load(string $source, ?string $connection = null): void
             {
-                parent::load($source);
+                parent::load($source, $connection);
                 if (++$this->loads === 1) {
                     throw new \RuntimeException('a disk error in the middle');
                 }
@@ -188,7 +191,7 @@ class FullRestoreTest extends TestCase
         $this->app->instance(DatabaseBackup::class, new class('/usr/bin/mysqldump') extends DatabaseBackup {
             public int $loads = 0;
 
-            public function load(string $source): void
+            public function load(string $source, ?string $connection = null): void
             {
                 if (++$this->loads === 1) {   // an import interrupted: the tables dropped, nothing loaded
                     DB::statement('SET FOREIGN_KEY_CHECKS=0');
@@ -198,7 +201,7 @@ class FullRestoreTest extends TestCase
                     DB::statement('SET FOREIGN_KEY_CHECKS=1');
                     throw new \RuntimeException('the import was interrupted');
                 }
-                parent::load($source);
+                parent::load($source, $connection);
             }
         });
         $r = app(FullRestores::class)->performNow($b);
@@ -217,7 +220,7 @@ class FullRestoreTest extends TestCase
     {
         $b = $this->scenario();
         $this->app->instance(DatabaseBackup::class, new class('/usr/bin/mysqldump') extends DatabaseBackup {
-            public function load(string $source): void
+            public function load(string $source, ?string $connection = null): void
             {
                 DB::statement('SET FOREIGN_KEY_CHECKS=0');
                 foreach (DB::select("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'") as $row) {

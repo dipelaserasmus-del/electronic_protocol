@@ -12,6 +12,11 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // R6v: the monthly test restore runs `migrate` on its scratch database (<database>_restore_test): the backups'
+        // folders belong to the live application, never renamed from there (its lock also stops it)
+        if (str_ends_with((string) \Illuminate\Support\Facades\DB::connection()->getDatabaseName(), \App\Services\Backups\RestoreTests::SUFFIX)) {
+            return;
+        }
         BackupLayout::adoptAllLocked();
     }
 

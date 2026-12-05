@@ -41,10 +41,10 @@ use RuntimeException;
 final class FullRestores
 {
     /** The backups' own records: kept as they are now across a restore */
-    public const KEPT_TABLES = ['full_backups', 'full_restores', 'daily_backups', 'year_archives'];
+    public const KEPT_TABLES = ['full_backups', 'full_restores', 'daily_backups', 'year_archives', 'restore_tests'];   // R6v: the test restores
 
     /** The backups' settings: kept as they are now (the backups' folder, schedules, tiers) */
-    public const KEPT_SETTINGS = '/^(dailyBackup|fullBackup|fullKeep|yearArchive)/';
+    public const KEPT_SETTINGS = '/^(dailyBackup|fullBackup|fullKeep|yearArchive|restoreTest)/';
 
     public function __construct(private FullBackups $backups, private DatabaseBackup $database, private BackupNotifier $notifier) {}
 

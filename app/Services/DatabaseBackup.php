@@ -79,13 +79,25 @@ class DatabaseBackup
      * R6s: replaces the whole database with a dump (.sql.gz) made by dump(): every table is dropped, then the dump is
      * streamed into the mysql client (no shell; the password in a private options file, as for the dump). Throws on any
      * failure; the caller (FullRestores) puts the safety backup back then.
+     * R6v: $connection loads it elsewhere (the test restore's scratch database), never the default one.
      */
-    public function load(string $source): void
+    public function load(string $source, ?string $connection = null): void
     {
-        $connection = config('database.default');
+        $default = config('database.default');
+        $connection ??= $default;
         $db = config("database.connections.$connection");
         if (($db['driver'] ?? null) !== 'mysql' && ($db['driver'] ?? null) !== 'mariadb') {
             throw new RuntimeException('Η επαναφορά υποστηρίζεται μόνο για βάση MySQL/MariaDB.');
+        }
+        // review of R6v: another connection (the test restore's) is checked on the server before any table is dropped:
+        // the database it really uses must be the one it names, and never the application's own
+        if ($connection !== $default) {
+            $actual = DB::connection($connection)->selectOne('SELECT DATABASE() AS d')->d ?? null;
+            $live = DB::connection($default)->selectOne('SELECT DATABASE() AS d')->d ?? null;
+            if ($actual === null || $actual !== ($db['database'] ?? null) || $actual === $live) {
+                throw new RuntimeException('Η σύνδεση «'.$connection.'» δεν είναι στη δική της βάση ('.($actual ?? '—')
+                    .'): δεν φορτώνεται τίποτα, για να μη σβηστεί η βάση της εφαρμογής.');
+            }
         }
         $in = @gzopen($source, 'rb');
         if ($in === false) {

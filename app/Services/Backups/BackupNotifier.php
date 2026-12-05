@@ -6,6 +6,7 @@ use App\Models\Config;
 use App\Models\DailyBackup;
 use App\Models\FullBackup;
 use App\Models\FullRestore;
+use App\Models\RestoreTest;
 use App\Models\YearArchive;
 use App\Models\Role;
 use App\Models\User;
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\Log;
  * on by default); BACKUP_NOTIFY_EMAILS in .env adds addresses without an account (the system operator).
  * Failures also show as a banner in the app (DailyBackups::alert()), so a mail server that is down hides nothing.
  * R6q: the same for each full backup (sendFull()), and for a check that found damage.
+ * R6v: each test restore (sendRestoreTest()), and its announcement some days before (sendRestoreTestNotice()).
  */
 final class BackupNotifier
 {
@@ -101,6 +103,32 @@ final class BackupNotifier
         $html = view('emails.full-restore', ['r' => $restore, 'office' => $office])->render();
 
         return $this->deliver($subject, $html, $audience['to']);
+    }
+
+    /** R6v: one e-mail for each test restore that ended (a good one not when only errors are wanted) */
+    public function sendRestoreTest(RestoreTest $test): int
+    {
+        $failed = $test->status !== RestoreTest::OK;
+        if (! in_array($test->status, [RestoreTest::OK, RestoreTest::FAILED], true)
+            || (! $failed && (string) Config::getConfigValueOf('dailyBackupNotify') === 'errors')) {
+            return 0;
+        }
+        $office = (string) Config::getConfigValueOf('ipiresiasName');
+        $subject = ($failed ? 'ΣΦΑΛΜΑ στη δοκιμαστική επαναφορά ' : 'Δοκιμαστική επαναφορά ').$test->requested_at->format('d/m/Y')
+            .($failed ? '' : ': εντάξει').($office !== '' ? ' — '.$office : '');
+        $html = view('emails.restore-test', ['t' => $test, 'failed' => $failed, 'office' => $office])->render();
+
+        return $this->deliver($subject, $html);
+    }
+
+    /** R6v: the announcement, some days before the monthly test restore (the server must be on that Sunday) */
+    public function sendRestoreTestNotice(\Carbon\CarbonImmutable $at): int
+    {
+        $office = (string) Config::getConfigValueOf('ipiresiasName');
+        $subject = 'Δοκιμαστική επαναφορά την Κυριακή '.$at->format('d/m/Y H:i').($office !== '' ? ' — '.$office : '');
+        $html = view('emails.restore-test-notice', ['at' => $at, 'office' => $office])->render();
+
+        return $this->deliver($subject, $html);
     }
 
     /** @param  list<string>|null  $to  null: the recipients as they are now */

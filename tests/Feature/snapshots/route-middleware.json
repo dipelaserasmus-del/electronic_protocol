@@ -302,6 +302,11 @@
         "throttle:5,1,register",
         "web"
     ],
+    "POST restoreTestSeen/{id}": [
+        "admin:home",
+        "auth",
+        "web"
+    ],
     "POST two-factor": [
         "auth",
         "web"

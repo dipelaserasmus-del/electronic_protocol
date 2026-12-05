@@ -62,6 +62,10 @@ build_assets() {   # $1 = compose function of the stack
     sh /var/www/html/docker/app/build-assets.sh   # skips the build when nothing changed
 }
 
+grant_restore_test() {   # $1 = compose function. R6v: the test restore's scratch database (<database>_restore_test); also
+  # for a database made before R6v (docker/mysql/init runs only on a new volume). Best effort: the page says if it is missing
+  "$1" exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "GRANT ALL ON \`${MYSQL_DATABASE}_restore_test\`.* TO \`$MYSQL_USER\`@\`%\`; GRANT ALL ON \`testing_restore_test\`.* TO \`$MYSQL_USER\`@\`%\`;"' >/dev/null 2>&1 || true
+}
 load_mail() {
   # "$@": --no-private for the browser tests (their screenshots are committed: never the owner's e-mails, R5i)
   in_app php docker/dev/make-emails.php tests/fixtures/emails/synthetic docker/dev/mail-preload "$@"
@@ -99,6 +103,7 @@ real_cmd() {
       # fresh checkout: install PHP dependencies (as your user) before running artisan
       [ -f vendor/autoload.php ] || compose_real exec -T -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-interaction --no-progress
       build_assets compose_real   # only when the frontend sources changed (e.g. after a git pull)
+      grant_restore_test compose_real   # R6v: a copy loaded before R6v gets the right too
       in_real chmod -R a+rwX storage bootstrap/cache public/tmp
       grep -q '^APP_KEY=base64' "$REAL_ENV" || in_real php artisan key:generate --force
       echo "Local copy: http://localhost:$(grep '^APP_PORT=' "$REAL_ENV" | cut -d= -f2)  ·  caught e-mails: http://localhost:8026"
@@ -134,6 +139,7 @@ real_cmd() {
       in_real php artisan migrate:adopt-legacy
       # bring the imported schema up to the current code (only new migrations run; data is kept)
       in_real php artisan migrate --force
+      grant_restore_test compose_real
       # D10: the app's files (local-data/storage/app) are rebuilt from the server's copy (local-data/server-files),
       # by the database; the server's copy is only read. Without it, the files already there are used as they are.
       if [ -d local-data/server-files/arxeio ]; then
@@ -202,6 +208,7 @@ case "${1:-help}" in
     else
       in_app php artisan migrate --force
     fi
+    grant_restore_test compose
     # again after seeding: the demo seeder (root) creates attachment folders the web server could not write into,
     # so an upload into one of them silently failed (flaky e2e F08 upload test in CI)
     in_app chmod -R a+rwX storage
@@ -226,6 +233,7 @@ case "${1:-help}" in
     else
       in_app php artisan migrate --force
     fi
+    grant_restore_test compose
     # again after seeding: the demo seeder (root) creates attachment folders the web server could not write into,
     # so an upload into one of them silently failed (flaky e2e F08 upload test in CI)
     in_app chmod -R a+rwX storage

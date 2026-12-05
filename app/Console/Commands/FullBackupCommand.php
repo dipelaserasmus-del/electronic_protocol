@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\FullBackup;
 use App\Services\Backups\FullBackups;
 use App\Services\Backups\FullRestores;
+use App\Services\Backups\RestoreTests;
 use App\Services\Backups\ScheduledFullBackups;
 use Illuminate\Console\Command;
 
@@ -13,6 +14,7 @@ use Illuminate\Console\Command;
  * on the backups page and the checks asked for (FullBackups::work()). R6r: first asks for the scheduled one when due,
  * and after a good scheduled one applies the tiers and makes the year archives (ScheduledFullBackups::run()). --now: one now, in this process (the system
  * operator; ops.sh); it waits for one being made. --list: the last five, for `ops.sh status`.
+ * R6v: then the monthly test restore when due, or one asked for on the page (RestoreTests::run()).
  */
 class FullBackupCommand extends Command
 {
@@ -20,7 +22,7 @@ class FullBackupCommand extends Command
 
     protected $description = 'Πλήρη αντίγραφα ασφαλείας (βάση και όλα τα αρχεία): όσα ζητήθηκαν από τη σελίδα, και οι έλεγχοί τους';
 
-    public function handle(FullBackups $backups, ScheduledFullBackups $scheduled, FullRestores $restores): int
+    public function handle(FullBackups $backups, ScheduledFullBackups $scheduled, FullRestores $restores, RestoreTests $tests): int
     {
         if ($this->option('list')) {
             $last = FullBackup::orderByDesc('id')->limit(5)->get();
@@ -49,6 +51,12 @@ class FullBackupCommand extends Command
                     : $this->error('Επαναφορά: '.$restore->status.': '.$restore->error);
             }
             $done = $scheduled->run();
+            // R6v: after the backups (the scheduled one is made first, then tested)
+            if (($test = $tests->run()) !== null) {
+                $test->status === \App\Models\RestoreTest::OK
+                    ? $this->info('Δοκιμαστική επαναφορά: εντάξει ('.$test->backup_name.')')
+                    : $this->error('Δοκιμαστική επαναφορά: '.$test->status.': '.$test->error);
+            }
         }
         $failed = false;
         foreach ($done as $b) {
