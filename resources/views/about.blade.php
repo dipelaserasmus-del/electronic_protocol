@@ -26,7 +26,11 @@
                         </p>
                         <div class="about-ship" id="about-ship" role="img" aria-label="Το πλοίο του Θησέα"></div>
                     </div>
-                    <p class="mb-1">Συντήρηση: <strong>thagorastos</strong></p>
+                    {{-- TH01 (owner, 2026-12-06): the maintainer's two GitHub profiles --}}
+                    <p class="mb-1" id="about-maintainer">
+                        Συντήρηση: <a href="https://github.com/thagorastos" target="_blank" rel="noopener"><strong>thagorastos</strong></a>
+                        · <a href="https://github.com/dipelaserasmus-del" target="_blank" rel="noopener">dipelaserasmus-del</a>
+                    </p>
                     <p class="mb-0" id="about-programming">
                         Προγραμματισμός: <a href="https://claude.com/claude-code" target="_blank" rel="noopener"><strong>Claude Code</strong></a>
                         (Anthropic), βοηθός προγραμματισμού με τεχνητή νοημοσύνη, με την καθοδήγηση και τον έλεγχο του

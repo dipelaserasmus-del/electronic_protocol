@@ -101,7 +101,6 @@
                 </span>
             @endif
         </div>
-        <div class="welcome-credit">GΘ &copy; Laravel</div>
     </footer>
 </div>
 </body>
