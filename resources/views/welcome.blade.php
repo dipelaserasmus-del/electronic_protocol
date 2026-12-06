@@ -5,10 +5,11 @@
     application's information and the user manual (to come). Shown at / and /login (LoginController::showLoginForm).
     The form's fields, names and ids are those of the old login page: signing in works as before.
     Without the logo (Ρυθμίσεις → «Λογότυπο και banner της υπηρεσίας» off): the application's name instead of the banner.
+    TH01 (owner, 2026-12-05): the application is named «Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ»; its ship is a watermark here.
 --}}
 @php
     use App\Support\Branding;
-    $brandName = config('app.name', 'Ηλ. Πρωτόκολλο');
+    $brandName = config('app.name', 'Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ');
     $institution = \App\Models\Config::getConfigValueOf('ipiresiasName');
     $showLogo = Branding::showLogo();
 @endphp
@@ -44,6 +45,9 @@
             </div>
         @endif
 
+        {{-- TH01: the application's emblem, the ship of Theseus, a watermark on the paper centred behind the form --}}
+        <div class="welcome-card-wrap">
+        <div class="welcome-ship" id="welcome-ship" aria-hidden="true"></div>
         <div class="card welcome-card" id="login-card">
             <div class="card-body p-4">
                 <div class="text-center mb-3">
@@ -81,6 +85,7 @@
                 </div>
             </div>
         </div>
+        </div>
     </main>
 
     {{-- W01: room kept for the application's information and the user manual. W02: «Πληροφορίες» is the about page (open
@@ -96,7 +101,6 @@
                 </span>
             @endif
         </div>
-        <div class="welcome-credit">GΘ &copy; Laravel</div>
     </footer>
 </div>
 </body>

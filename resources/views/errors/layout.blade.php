@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title') — Ηλ. Πρωτόκολλο</title>
+    <title>@yield('title') — Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
     <style>
         body { font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; background: #f5f6f8; color: #212529; margin: 0; }
         .box { max-width: 720px; margin: 8vh auto; background: #fff; border-radius: 8px; padding: 32px 36px;

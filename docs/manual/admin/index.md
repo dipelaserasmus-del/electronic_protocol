@@ -1,6 +1,6 @@
 # Administrator's manual
 
-This manual is for the administrators of «Ηλεκτρονικό Πρωτόκολλο»: the users with the role *Διαχειριστής*.
+This manual is for the administrators of «Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ»: the users with the role *Διαχειριστής*.
 
 ## What an administrator does
 

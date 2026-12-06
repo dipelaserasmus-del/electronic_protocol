@@ -138,3 +138,50 @@ test('RD01 Πληροφορίες: Claude Code as the programmer', async ({ page
   await expect(programming.getByRole('link', { name: 'Claude Code' })).toHaveAttribute('href', 'https://claude.com/claude-code');
   await evidence(page, 'rd01-about', { fullPage: true });
 });
+
+// TH01 (owner, 2026-12-06): the application is «Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ»; the ship of Theseus is a watermark
+// centred behind the see-through sign-in form (under it on a phone), and a drawing on «Πληροφορίες»
+for (const [name, width, height] of [['desktop', 1440, 900], ['phone', 390, 844]]) {
+  test(`TH01 the ship of Theseus behind the sign-in form on a ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await expect(page).toHaveTitle(/ΘΗΣΕΑΣ/);
+    const ship = page.locator('#welcome-ship');
+    const card = page.locator('#login-card');
+    await expect(ship).toBeVisible();
+    expect(await ship.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('theseus-ship');
+    const s = await ship.boundingBox();
+    const c = await card.boundingBox();
+    expect(Math.abs((s.x + s.width / 2) - (c.x + c.width / 2))).toBeLessThan(2);   // centred on the form
+    if (name === 'desktop') {
+      expect(s.width).toBeGreaterThan(c.width * 2);   // the stern and the bow show on the form's two sides
+      expect(Math.abs((s.y + s.height / 2) - (c.y + c.height / 2))).toBeLessThan(2);
+    } else {
+      expect(s.y).toBeGreaterThan(c.y + c.height - 40);   // under the form, which fills the window
+    }
+    // the form still takes the clicks (the drawing is behind it), and the old credit line is gone
+    await page.fill('#username', 'writer');
+    await expect(page.locator('#username')).toHaveValue('writer');
+    await expect(page.locator('.welcome-credit')).toHaveCount(0);
+    await expect(page.locator('#welcome-extras')).not.toContainText('Laravel');
+    await page.fill('#username', '');
+    await page.addStyleTag({ content: '.phpdebugbar { display: none !important; } body { padding-bottom: 0 !important; }' });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height);
+    await evidence(page, `th01-first-page-${name}`, { fullPage: true });
+  });
+}
+
+test('TH01 the name in the top bar; the ship and the maintainer\'s GitHub profiles on «Πληροφορίες»', async ({ page }) => {
+  await login(page, 'writer');
+  await page.goto('/about');
+  await expect(page.locator('nav.app-topbar .navbar-brand')).toContainText('ΘΗΣΕΑΣ');
+  await expect(page.locator('#about-app .card-header')).toHaveText('Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ');
+  const ship = page.locator('#about-ship');
+  await expect(ship).toBeVisible();
+  expect(await ship.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('theseus-ship');
+  await expect(page.locator('#about-maintainer a[href="https://github.com/thagorastos"]')).toHaveText('thagorastos');
+  await expect(page.locator('#about-maintainer a[href="https://github.com/dipelaserasmus-del"]')).toHaveText('dipelaserasmus-del');
+  await page.addStyleTag({ content: '.phpdebugbar { display: none !important; }' });
+  await evidence(page, 'th01-about', { clip: { x: 0, y: 0, width: 1280, height: 620 } });
+});

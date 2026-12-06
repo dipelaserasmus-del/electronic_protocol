@@ -15,14 +15,22 @@
             <h1 class="h2 text-center mb-4">Πληροφορίες</h1>
 
             <div class="card mb-4" id="about-app">
-                <div class="card-header text-center h5 bg-primary-subtle">Ηλεκτρονικό Πρωτόκολλο</div>
+                <div class="card-header text-center h5 bg-primary-subtle">Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ</div>
                 <div class="card-body">
-                    <p>
-                        Διαδικτυακή εφαρμογή για την τήρηση του πρωτοκόλλου εισερχομένων και εξερχομένων εγγράφων:
-                        πρωτοκόλληση εγγράφων και e-mail με τα συνημμένα τους, φάκελοι αρχειοθέτησης και χρόνοι
-                        διατήρησης, αναθέσεις, αναζήτηση, εκτυπώσεις και αντίγραφα ασφαλείας.
+                    {{-- TH01 (owner, 2026-12-06): the application's emblem, the ship of Theseus, next to what it is --}}
+                    <div class="d-flex flex-column flex-md-row align-items-center gap-3 mb-3">
+                        <p class="mb-0">
+                            Διαδικτυακή εφαρμογή για την τήρηση του πρωτοκόλλου εισερχομένων και εξερχομένων εγγράφων:
+                            πρωτοκόλληση εγγράφων και e-mail με τα συνημμένα τους, φάκελοι αρχειοθέτησης και χρόνοι
+                            διατήρησης, αναθέσεις, αναζήτηση, εκτυπώσεις και αντίγραφα ασφαλείας.
+                        </p>
+                        <div class="about-ship" id="about-ship" role="img" aria-label="Το πλοίο του Θησέα"></div>
+                    </div>
+                    {{-- TH01 (owner, 2026-12-06): the maintainer's two GitHub profiles --}}
+                    <p class="mb-1" id="about-maintainer">
+                        Συντήρηση: <a href="https://github.com/thagorastos" target="_blank" rel="noopener"><strong>thagorastos</strong></a>
+                        · <a href="https://github.com/dipelaserasmus-del" target="_blank" rel="noopener">dipelaserasmus-del</a>
                     </p>
-                    <p class="mb-1">Συντήρηση: <strong>thagorastos</strong></p>
                     <p class="mb-0" id="about-programming">
                         Προγραμματισμός: <a href="https://claude.com/claude-code" target="_blank" rel="noopener"><strong>Claude Code</strong></a>
                         (Anthropic), βοηθός προγραμματισμού με τεχνητή νοημοσύνη, με την καθοδήγηση και τον έλεγχο του

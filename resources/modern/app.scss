@@ -532,9 +532,23 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 }
 // the picture on the page itself, not on <html>: a root background is sized to the window and stops at its bottom
 .welcome {
+    position: relative;
     min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
     background: var(--welcome-bg) center / cover no-repeat;
 }
+// TH01: the ship of Theseus (img/theseus-ship.svg, the application's emblem) as a watermark on the paper, centred
+// behind the form and wider than it: the stern and the bow show on its two sides, the sail faintly through it. It takes
+// no room, so the page's layout is as before. On a phone the form is as wide as the window: the ship sails under it.
+.welcome { overflow: hidden; }
+.welcome-card-wrap { position: relative; width: min(100%, 25rem); }
+.welcome-ship {
+    position: absolute; left: 50%; top: 50%; width: min(94vw, 1080px); aspect-ratio: 820 / 440;
+    transform: translate(-50%, -50%); pointer-events: none; opacity: .2;
+    background: url('./img/theseus-ship.svg') center / contain no-repeat;
+}
+.welcome-card { position: relative; }
+@media (max-width: 767.98px) { .welcome-ship { top: calc(100% - 1.5rem); width: min(88vw, 420px); transform: translateX(-50%); opacity: .14; } }
+.welcome-main, .welcome-footer { position: relative; }
 .welcome-main {
     flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: clamp(.75rem, 4vh, 3rem) .75rem 1rem; gap: clamp(.75rem, 3vh, 2rem);
@@ -552,9 +566,10 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 }
 .welcome-title { text-align: center; color: #1d5f8f; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
 .welcome-card {
-    width: min(100%, 25rem);
-    background: rgba(255, 255, 255, .82);
-    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    width: 100%;
+    // TH01: see-through enough for the ship behind it (was .82 with a 6px blur, which hid the sail)
+    background: rgba(255, 255, 255, .5);
+    -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px);
     border: 1px solid rgba(29, 95, 143, .15); border-radius: 1rem;
     box-shadow: 0 .75rem 2rem rgba(84, 58, 20, .18);
 }
@@ -575,10 +590,12 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 // W02: a place still to come (the manual before manual:build): dashed, not a link
 .welcome-extra-soon { border-style: dashed; color: #5b4a33; cursor: default; background: rgba(255, 255, 255, .5);
     &:hover { background: rgba(255, 255, 255, .5); box-shadow: none; color: #5b4a33; } }
-.welcome-credit { margin-top: .4rem; font-size: .75rem; opacity: .7; }
 // short windows (a 1366×768 laptop with the browser's bars): a smaller banner keeps the form and the room below in view
 @media (max-height: 820px) and (min-width: 768px) { .welcome-banner { width: min(80vw, 760px); } }
 @media (max-height: 640px) and (orientation: landscape) { .welcome-banner { width: min(70vw, 600px); } }
+
+/* TH01: the ship next to the application's description on «Πληροφορίες» */
+.about-ship { flex: none; width: min(100%, 17rem); aspect-ratio: 820 / 440; opacity: .8; background: url('./img/theseus-ship.svg') center / contain no-repeat; }
 
 /* W03: Διαχείριση → Λογότυπο και banner: the pictures as they are shown (the logo on the top bar's colour, in its disc;
    the banner on the first page's paper) */

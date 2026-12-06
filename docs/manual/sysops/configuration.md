@@ -38,7 +38,7 @@ The column *Production* says what to do on the office server: **set** = you must
 
 | Key | Default | Production | Meaning |
 |---|---|---|---|
-| `APP_NAME` | `Ηλ. Πρωτόκολλο` | keep | The name in the browser's title and in e-mails. The session cookie's name is made from it: changing it signs everyone out. |
+| `APP_NAME` | `Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ` | keep | The name in the browser's title and in e-mails. The session cookie's name is made from it: changing it signs everyone out. |
 | `APP_ENV` | `production` | keep | Must be `production` on the server. |
 | `APP_KEY` | empty | set | The secret key for sessions and cookies. Made by `php artisan key:generate --force`. A new key signs everyone out, and the users' phone codes (*Έλεγχος δύο βημάτων*), stored encrypted with it, must be set up again: run `users:reset-2fa --all` ([Command-line tools](commands.md#users)). No other data depends on it. |
 | `APP_DEBUG` | `false` | keep `false` | `true` shows full technical details of every error to everyone. Never `true` on the server. |
