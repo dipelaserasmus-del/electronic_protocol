@@ -567,8 +567,9 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 .welcome-title { text-align: center; color: #1d5f8f; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
 .welcome-card {
     width: 100%;
-    background: rgba(255, 255, 255, .82);
-    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    // TH01: see-through enough for the ship behind it (was .82 with a 6px blur, which hid the sail)
+    background: rgba(255, 255, 255, .5);
+    -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px);
     border: 1px solid rgba(29, 95, 143, .15); border-radius: 1rem;
     box-shadow: 0 .75rem 2rem rgba(84, 58, 20, .18);
 }
@@ -594,7 +595,7 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 @media (max-height: 820px) and (min-width: 768px) { .welcome-banner { width: min(80vw, 760px); } }
 @media (max-height: 640px) and (orientation: landscape) { .welcome-banner { width: min(70vw, 600px); } }
 
-/* TH01: the ship next to the paragraph about the name on «Πληροφορίες» */
+/* TH01: the ship next to the application's description on «Πληροφορίες» */
 .about-ship { flex: none; width: min(100%, 17rem); aspect-ratio: 820 / 440; opacity: .8; background: url('./img/theseus-ship.svg') center / contain no-repeat; }
 
 /* W03: Διαχείριση → Λογότυπο και banner: the pictures as they are shown (the logo on the top bar's colour, in its disc;
