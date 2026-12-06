@@ -1,6 +1,6 @@
 # User manual
 
-This manual is for the office staff who work with the «Ηλεκτρονικό Πρωτόκολλο» every day. It explains how to
+This manual is for the office staff who work with «Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ» every day. It explains how to
 register documents, find them, assign them and print them.
 
 The screens of the application are in Greek. In this manual the Greek labels are written in italics, exactly as

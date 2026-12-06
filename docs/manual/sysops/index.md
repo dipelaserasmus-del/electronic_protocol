@@ -1,7 +1,7 @@
 # System operator's manual
 
 This manual is for the person who installs, runs, updates, backs up and repairs the server of the
-«Ηλεκτρονικό Πρωτόκολλο» application.
+«Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ» application.
 
 Everyday use of the application is in the [user manual](../user/index.md). The administration pages inside the
 application (*Διαχείριση*: users, settings, backups, logs) are in the [administrator manual](../admin/index.md).

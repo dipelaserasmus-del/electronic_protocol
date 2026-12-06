@@ -1,4 +1,4 @@
-# Ηλεκτρονικό Πρωτόκολλο: manual
+# Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ: manual
 
 The manual of the electronic protocol registry, in three parts. Each part is a set of short pages, each answering
 «how do I …», linked to each other. The pictures are in `img/`.

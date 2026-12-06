@@ -1,6 +1,6 @@
 # Η πρώτη σελίδα και το λογότυπο (first page, logo and banner)
 
-Last update: 2026-12-04 11:03 (LIC01: the about page rewritten with the licence; Z16: R6n's move into Ρυθμίσεις recorded in this stamp; R6n: the upload page is a section of Ρυθμίσεις; W03: the administrator's own pictures; W02: Πληροφορίες open to all, the manual link; W01)
+Last update: 2026-12-06 14:06 (TH01: the name ΘΗΣΕΑΣ, the ship behind the form and on the about page, no credit line; LIC01: the about page rewritten with the licence; Z16: R6n's move into Ρυθμίσεις recorded in this stamp; R6n: the upload page is a section of Ρυθμίσεις; W03: the administrator's own pictures; W02: Πληροφορίες open to all, the manual link; W01)
 
 The first page of the application **is** the sign-in page: the office's banner (logo and lettering), right under it the
 sign-in form, and at the bottom *Πληροφορίες* (the about page, open to every visitor since W02) and *Εγχειρίδιο χρήσης*
@@ -39,6 +39,20 @@ pictures in *Ρυθμίσεις → Λογότυπο και banner* (W03; R6n: a
 | W03: checking and making the files | `app/Services/Branding/BrandImages.php` (`problem()`, `preview()`, `store()`, `reset()`) |
 | W03: which file a page uses | `App\Support\Branding::asset()` / `own()` / `bannerSize()`; settings rows `brandLogo`, `brandBanner` (JSON: version, the banner's size and paper colour; empty = the application's own) |
 | W03: serving them | `GET /brand/{file}` → `app/Http/Controllers/BrandImageController.php` (public, only the known names, `Cache-Control: immutable`, the version in `?v=`) |
+
+### The name and the ship (TH01)
+
+The application is «Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ» (owner, 2026-12-06); the short name «Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ» is
+`APP_NAME` (`config('app.name')`: the top bar, titles), which each installation's `.env` sets (with its own tag, e.g.
+«(DEV)»). Its emblem is the ship of Theseus, `resources/modern/img/theseus-ship.svg` (one colour, 9 KB, referenced
+only from `app.scss`, so Vite gives it a hashed name): `#welcome-ship` inside `.welcome-card-wrap` on the first page
+(centred on the form, up to 1080 px wide, opacity .2; below 768 px under the form), `#about-ship` on *Πληροφορίες*.
+It is the application's, not the office's: the administrator's pictures (W03) do not replace it. The form
+(`.welcome-card`) is half see-through with a 1 px blur so that the sail shows; a stronger blur or more white hides it.
+The ship takes no room (`position: absolute`, `.welcome { overflow: hidden }`): the four-sizes rule below holds.
+Not renamed: sentences about the office's registry, `MAIL_FROM_NAME`, the `application` value in backup manifests.
+The first page has no credit line («GΘ © Laravel» removed); *Πληροφορίες → Συντήρηση* links to the maintainer's two
+GitHub profiles (`#about-maintainer`).
 
 ### The pictures (and how they were made)
 
@@ -91,4 +105,4 @@ faded by a CSS mask, so a banner on a light background melts into the page's bac
   has `guest`; W03: `GET brand/{file}` public).
 - W03: `tests/Feature/BrandingTest.php` (administrators only, the files and their sizes, served to everyone, refused
   pictures with the reason, restore); `e2e/tests/branding.spec.js` (invented pictures in `e2e/fixtures/brand/`).
-- `e2e/tests/welcome.spec.js` (four screen sizes, signing in, the logo, the setting off), `e2e/tests/sign-in.spec.js`.
+- `e2e/tests/welcome.spec.js` (four screen sizes, signing in, the logo, the setting off); TH01: the ship behind the form and on the about page, the name, no credit line, `e2e/tests/sign-in.spec.js`.

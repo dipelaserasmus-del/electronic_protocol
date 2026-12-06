@@ -402,6 +402,10 @@ tasks = [
   { id = "Z21", title = "Cloud sandbox: the proxy's certificate goes to the image build as a secret, so cloud-setup / cloud-up build the app image (npm SELF_SIGNED_CERT_IN_CHAIN)", phase = "Z", batch = 15, size = "S", deps = [], status = "done", pr = 293 },
   # owner, 2026-12-05: «update the OWNER-TODO next message»
   { id = "Z22", title = "OWNER-TODO: Your next message names the newest tasks (RD02, V04, Z21), step 192 for the versions report", phase = "Z", batch = 15, size = "S", deps = ["V04", "Z21"], status = "done", pr = 295 },
+  # owner, 2026-12-05: «would it make sense to name the app Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ … theseus' ship?», then
+  # «rename the app … for the homepage I suggest including a watermarked version of the ship»; 2026-12-06: larger and
+  # centred behind the form, on the about page too, the form more see-through, «GΘ © Laravel» removed, GitHub profiles
+  { id = "TH01", title = "The application is named «Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ»: the name in config, .env templates, titles, README and manual; the ship of Theseus a watermark behind the see-through sign-in form and a drawing on Πληροφορίες; the old credit line removed; the maintainer's GitHub profiles", phase = "Z", batch = 15, size = "S", deps = ["W01", "RD01"], status = "done", pr = 296 },
   { id = "R6t", title = "Cancel a full backup or its check (waiting: at once; running: at its next step, nothing half-written left); the scheduler's heartbeat and a red message when it does not run", phase = "R", batch = 14, size = "S", deps = ["R6q"], status = "done", pr = 271 },
 
   # owner, 2026-12-04: «I created a protocol, assigned a folder where the app automatically assigns all protocols in that
