@@ -1,6 +1,6 @@
 # CLAUDE.md — working rules for this repository
 
-Ηλεκτρονικό Πρωτόκολλο: Laravel 13, PHP 8.4/8.5, **MySQL only**. Being rebuilt module by module
+Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ: Laravel 13, PHP 8.4/8.5, **MySQL only**. Being rebuilt module by module
 (Livewire + Bootstrap 5) while staying usable after every merge.
 
 **Start every session by reading [`docs/plan/HANDOFF.md`](docs/plan/HANDOFF.md)** — current state, next task,

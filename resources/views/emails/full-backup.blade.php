@@ -5,7 +5,7 @@
 <html lang="el">
 <head><meta charset="utf-8"><title>Πλήρες αντίγραφο ασφαλείας</title></head>
 <body style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #212529;">
-    @if ($office !== '')<p style="color:#6c757d; margin:0 0 8px;">{{ $office }} — Ηλεκτρονικό Πρωτόκολλο</p>@endif
+    @if ($office !== '')<p style="color:#6c757d; margin:0 0 8px;">{{ $office }} — Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ</p>@endif
     @if ($verified)
         <p style="font-size:16px; color:#b02a37;"><strong>Ο έλεγχος του πλήρους αντιγράφου ασφαλείας της {{ $b->requested_at->format('d/m/Y H:i') }} βρήκε προβλήματα.</strong></p>
         <p style="color:#b02a37; white-space:pre-line;">{{ $b->verify_error }}</p>

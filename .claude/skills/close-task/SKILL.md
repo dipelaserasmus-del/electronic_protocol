@@ -1,6 +1,6 @@
 ---
 name: close-task
-description: Close a task in this repository (Ηλεκτρονικό Πρωτόκολλο) — the evidence report, the tracker, PROGRESS.md, HANDOFF, the task log, OWNER-TODO, the feature guide and knowledge base, then the PR, CI, review comments and the merge. Use whenever a task's code or docs change is ready to commit, before opening or merging its PR, and when the owner asks to "finish", "ship", "open the PR" or "merge" a task here.
+description: Close a task in this repository (Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ) — the evidence report, the tracker, PROGRESS.md, HANDOFF, the task log, OWNER-TODO, the feature guide and knowledge base, then the PR, CI, review comments and the merge. Use whenever a task's code or docs change is ready to commit, before opening or merging its PR, and when the owner asks to "finish", "ship", "open the PR" or "merge" a task here.
 ---
 
 # Close a task

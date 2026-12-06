@@ -197,7 +197,7 @@ final class LegacyExporter
 
     private function header(): string
     {
-        return '-- Ηλεκτρονικό Πρωτόκολλο: the database for the OLD version (XAMPP, MariaDB 10.4), written by legacy:export'."\n"
+        return '-- Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ: the database for the OLD version (XAMPP, MariaDB 10.4), written by legacy:export'."\n"
             .'-- on '.now()->format('Y-m-d H:i:s').' from the database `'.DB::getDatabaseName()."`. It replaces the tables it names.\n"
             ."SET NAMES utf8mb4;\nSET time_zone = '+00:00';\nSET FOREIGN_KEY_CHECKS = 0;\nSET UNIQUE_CHECKS = 0;\n"
             ."SET SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO';\n";

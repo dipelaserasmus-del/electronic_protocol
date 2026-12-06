@@ -1,6 +1,6 @@
 ---
 name: update-manual
-description: Keep the manual (docs/manual/: user, administrator, system operator) true after a change in this repository (Ηλεκτρονικό Πρωτόκολλο) — find the pages and pictures a change touches, fix the text, retake only the affected screenshots, keep the indexes and links right. Use whenever a task changes something a user, administrator or system operator sees or does (a screen, a Greek label, a menu, a setting, a permission, a message, a new feature; dev.sh, ops.sh, .env, Docker, deployment), before closing the task, and when the owner asks to update or check the manual.
+description: Keep the manual (docs/manual/: user, administrator, system operator) true after a change in this repository (Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ) — find the pages and pictures a change touches, fix the text, retake only the affected screenshots, keep the indexes and links right. Use whenever a task changes something a user, administrator or system operator sees or does (a screen, a Greek label, a menu, a setting, a permission, a message, a new feature; dev.sh, ops.sh, .env, Docker, deployment), before closing the task, and when the owner asks to update or check the manual.
 ---
 
 # Update the manual

@@ -1,6 +1,6 @@
 ---
 name: docs-audit
-description: Audit the whole documentation of this repository (Ηλεκτρονικό Πρωτόκολλο) against the plan and the code — OWNER-TODO (owner items recorded elsewhere but missing, stale lines), HANDOFF, the tracker, the knowledge base (docs/agent), the feature guides and the manual — and fix the drift in one PR. Use at the end of each batch, when the owner asks whether the docs or OWNER-TODO are up to date, or after several sessions worked in parallel.
+description: Audit the whole documentation of this repository (Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ) against the plan and the code — OWNER-TODO (owner items recorded elsewhere but missing, stale lines), HANDOFF, the tracker, the knowledge base (docs/agent), the feature guides and the manual — and fix the drift in one PR. Use at the end of each batch, when the owner asks whether the docs or OWNER-TODO are up to date, or after several sessions worked in parallel.
 ---
 
 # Audit the documents

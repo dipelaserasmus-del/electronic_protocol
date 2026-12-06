@@ -3,7 +3,7 @@
 <html lang="el">
 <head><meta charset="utf-8"><title>Δοκιμαστική επαναφορά</title></head>
 <body style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #212529;">
-    @if ($office !== '')<p style="color:#6c757d; margin:0 0 8px;">{{ $office }} — Ηλεκτρονικό Πρωτόκολλο</p>@endif
+    @if ($office !== '')<p style="color:#6c757d; margin:0 0 8px;">{{ $office }} — Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ</p>@endif
     @php $r = $t->results ?? []; @endphp
     @if (! $failed)
         <p style="font-size:16px; color:#146c43;"><strong>Η δοκιμαστική επαναφορά του αντιγράφου {{ $t->backup_name }} πέτυχε.</strong></p>

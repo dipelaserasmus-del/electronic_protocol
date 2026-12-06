@@ -3,7 +3,7 @@
 <html lang="el">
 <head><meta charset="utf-8"><title>Επαναφορά αντιγράφου ασφαλείας</title></head>
 <body style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #212529;">
-    @if ($office !== '')<p style="color:#6c757d; margin:0 0 8px;">{{ $office }} — Ηλεκτρονικό Πρωτόκολλο</p>@endif
+    @if ($office !== '')<p style="color:#6c757d; margin:0 0 8px;">{{ $office }} — Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ</p>@endif
     @if ($r->status === \App\Models\FullRestore::OK)
         <p style="font-size:16px; color:#146c43;"><strong>Έγινε επαναφορά του πλήρους αντιγράφου {{ $r->backup_name }}.</strong></p>
         <p>Η εφαρμογή είναι ξανά ανοιχτή, με τα πρωτόκολλα, τους χρήστες και τα αρχεία της στιγμής εκείνου του αντιγράφου. Όσα

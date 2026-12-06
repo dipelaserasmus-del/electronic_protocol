@@ -7,8 +7,8 @@
 
 | | |
 |---|---|
-| Tasks done | **254 / 254** `██████████████████████████████` 100% |
-| Effort done (PERT) | **102.4 / 102.4 h** `██████████████████████████████` 100% |
+| Tasks done | **255 / 255** `██████████████████████████████` 100% |
+| Effort done (PERT) | **102.7 / 102.7 h** `██████████████████████████████` 100% |
 | Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 2.2 h ± 0.3 |
 | In progress | — |
@@ -42,7 +42,7 @@
 | 12 | ✅P02 ✅R1t ✅R1u ✅R1v ✅R1w ✅R3m ✅R6o ✅HD01 ✅Z16 | 9/9 | `██████████` |
 | 13 | ✅Z17a ✅Z17b ✅Z17c ✅Z17d ✅Z17e ✅Z18 ✅Z19 ✅A11 ✅A12 ✅R1x ✅R4s ✅R3n ✅V03 ✅S05 ✅S06 ✅R7a ✅A13 ✅R4t ✅R1y | 19/19 | `██████████` |
 | 14 | ✅R6p ✅R1z ✅LIC01 ✅R6q ✅R6r ✅P03 ✅P04 ✅R6w ✅R6x ✅R6y ✅R6z ✅P05 ✅N07 ✅N08 ✅R6s ✅R6u ✅R6v ✅Z20 ✅R6t ✅S07 ✅R7b | 21/21 | `██████████` |
-| 15 | ✅Z21 ✅Z22 ✅TH01 ✅S08 ✅RD01 ✅LIC02 ✅V04 ✅RD02 ✅R7c | 9/9 | `██████████` |
+| 15 | ✅Z21 ✅Z22 ✅TH01 ✅TH02 ✅S08 ✅RD01 ✅LIC02 ✅V04 ✅RD02 ✅R7c | 10/10 | `██████████` |
 
 ## Dependency network
 
@@ -301,6 +301,7 @@ flowchart LR
     Z21["Z21<br/>Cloud sandbox: the proxy's certificate goes to the image build as a secret, so cloud-setup / cloud-up build the app image (npm SELF_SIGNED_CERT_IN_CHAIN)"]
     Z22["Z22<br/>OWNER-TODO: Your next message names the newest tasks (RD02, V04, Z21), step 192 for the versions report"]
     TH01["TH01<br/>The application is named «Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ»: the name in config, .env templates, titles, README and manual; the ship of Theseus a watermark behind the see-through sign-in form and a drawing on Πληροφορίες; the old credit line removed; the maintainer's GitHub profiles"]
+    TH02["TH02<br/>The name ΘΗΣΕΑΣ in LICENSE, NOTICE and the about page's licence sentence (same terms), the application's own e-mails, MAIL_FROM_NAME, the operator's output lines, CLAUDE.md and the skills; receipts and backup manifests unchanged"]
     S07["S07<br/>Being assigned for διεκπεραίωση only adds the outgoing part and the done date: the writer who registered the protocol (or every writer with allowWriterUpdateProtocol 2) keeps the rest"]
     S08["S08<br/>Fifth role «Υπεύθυνος Πρωτοκόλλου»: the administrator's powers over protocols (all fields, number / date / delete with the checks off, gaps, restore from the trash), above Αναθέτων, no administration; gaps no longer for Αναθέτων"]
     RD01["RD01<br/>README rewritten for the new version: features, the manual, Docker quick start and links to the guides, the licence unchanged, Συντελεστές (Claude Code too, and on Πληροφορίες); the old XAMPP / SQLite steps out"]
@@ -629,6 +630,8 @@ flowchart LR
   Z21 --> Z22
   W01 --> TH01
   RD01 --> TH01
+  TH01 --> TH02
+  LIC02 --> TH02
   R6q --> R6t
   S02 --> S07
   R1a --> S07
@@ -653,7 +656,7 @@ flowchart LR
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c done
   class R4r,AR01,AR02 onhold
   class AR02,AR01 critical
 ```
@@ -937,12 +940,13 @@ gantt
   Z21 Cloud sandbox  the proxy's certificate goes to the image build as a secret, so cloud-setup / cloud-up build the app image (npm SELF_SIGNED_CERT_IN_CHAIN) :done, z21, 2026-11-16 10:36, 19m
   Z22 OWNER-TODO  Your next message names the newest tasks (RD02, V04, Z21), step 192 for the versions report :done, z22, 2026-11-16 10:55, 19m
   TH01 The application is named «Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ»  the name in config, .env templates, titles, README and manual; the ship of Theseus a watermark behind the see-through sign-in form and a drawing on Πληροφορίες; the old credit line removed; the maintainer's GitHub profiles :done, th01, 2026-11-16 11:14, 19m
-  S08 Fifth role «Υπεύθυνος Πρωτοκόλλου»  the administrator's powers over protocols (all fields, number / date / delete with the checks off, gaps, restore from the trash), above Αναθέτων, no administration; gaps no longer for Αναθέτων :done, s08, 2026-11-16 11:33, 33m
-  RD01 README rewritten for the new version  features, the manual, Docker quick start and links to the guides, the licence unchanged, Συντελεστές (Claude Code too, and on Πληροφορίες); the old XAMPP / SQLite steps out :done, rd01, 2026-11-16 12:06, 19m
-  LIC02 NOTICE  LICENSE applies from 2026-12-04 (PR #266); older versions keep the licence file they came with :done, lic02, 2026-11-16 12:25, 19m
-  V04 Versions report brought in line with the artifact page  state after V03 / S05, upgrades done / left / kept, rechecked 2026-12-05; PHPUnit 13.5.1, the one newer release, taken (owner) :done, v04, 2026-11-16 12:44, 19m
-  RD02 Old files removed  docker-install.sh / .bat, .env-docker, server.php, public/web.config and .htaccess, config/ide-helper.php and broadcasting.php :done, rd02, 2026-11-16 13:03, 19m
-  R7c Inbox  the folder it reads chosen by an administrator (Ρυθμίσεις → Φάκελος εισερχομένων), for everyone, its name shown, a missing one said and never created; config/imapFolders.php and the sch / gmail accounts out, every value in .env (complete .env.example, CI check); the move carries the old code's mailbox settings over :done, r7c, 2026-11-16 13:22, 33m
+  TH02 The name ΘΗΣΕΑΣ in LICENSE, NOTICE and the about page's licence sentence (same terms), the application's own e-mails, MAIL_FROM_NAME, the operator's output lines, CLAUDE.md and the skills; receipts and backup manifests unchanged :done, th02, 2026-11-16 11:33, 19m
+  S08 Fifth role «Υπεύθυνος Πρωτοκόλλου»  the administrator's powers over protocols (all fields, number / date / delete with the checks off, gaps, restore from the trash), above Αναθέτων, no administration; gaps no longer for Αναθέτων :done, s08, 2026-11-16 11:52, 33m
+  RD01 README rewritten for the new version  features, the manual, Docker quick start and links to the guides, the licence unchanged, Συντελεστές (Claude Code too, and on Πληροφορίες); the old XAMPP / SQLite steps out :done, rd01, 2026-11-16 12:25, 19m
+  LIC02 NOTICE  LICENSE applies from 2026-12-04 (PR #266); older versions keep the licence file they came with :done, lic02, 2026-11-16 12:44, 19m
+  V04 Versions report brought in line with the artifact page  state after V03 / S05, upgrades done / left / kept, rechecked 2026-12-05; PHPUnit 13.5.1, the one newer release, taken (owner) :done, v04, 2026-11-16 13:03, 19m
+  RD02 Old files removed  docker-install.sh / .bat, .env-docker, server.php, public/web.config and .htaccess, config/ide-helper.php and broadcasting.php :done, rd02, 2026-11-16 13:22, 19m
+  R7c Inbox  the folder it reads chosen by an administrator (Ρυθμίσεις → Φάκελος εισερχομένων), for everyone, its name shown, a missing one said and never created; config/imapFolders.php and the sch / gmail accounts out, every value in .env (complete .env.example, CI check); the move carries the old code's mailbox settings over :done, r7c, 2026-11-16 13:41, 33m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -961,7 +965,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **A02** | Missing-number reminder | B08 | 0.5 | 0.1 | 2.0 | 2.5 | 13.0 | 13.5 | 11.0 | #9 |
 | ✅ | **B09** | Fix all outgoing email (500s) | F02 | 0.3 | 0.1 | 1.4 | 1.7 | 14.1 | 14.4 | 12.7 | #14 |
 | ✅ | **F04** | Real-data loader (owner runs it) | F03 | 0.3 | 0.1 | 0.5 | 0.9 | 2.7 | 3.1 | 2.2 | #15 |
-| ✅ | **L01** | Owner's VS Code + local stack with real data | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 11.6 | 11.9 | 10.7 | #16 |
+| ✅ | **L01** | Owner's VS Code + local stack with real data | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 11.3 | 11.6 | 10.4 | #16 |
 | ✅ | **L02** | Two computers: macOS guide, RPM VS Code, switching | L01 | 0.3 | 0.1 | 1.2 | 1.5 | 14.1 | 14.4 | 12.9 | #21 |
 | ✅ | **F05** | Playwright evidence tooling | F02, F03 | 0.5 | 0.1 | 1.4 | 2.0 | 2.0 | 2.5 | 0.5 | #17 |
 | ✅ | **F06** | nginx finds a recreated app container (no 502) | F03 | 0.3 | 0.1 | 0.5 | 0.9 | 14.1 | 14.4 | 13.5 | #23 |
@@ -974,7 +978,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **N02** 🔴 | Laravel structure modernization | N01 | 0.5 | 0.1 | 2.0 | 2.5 | 2.0 | 2.5 | -0.0 | #28 |
 | ✅ | **N03** 🔴 | Vite + Bootstrap 5 + Livewire, top nav layout | N02, F05 | 0.5 | 0.1 | 2.5 | 3.1 | 2.5 | 3.1 | -0.0 | #31 |
 | ✅ | **N04** 🔴 | Shared UI components (pills, date input…) | N03 | 0.5 | 0.1 | 3.1 | 3.6 | 3.1 | 3.6 | -0.0 | #33 |
-| ✅ | **D05** | Tables → utf8mb4 | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 10.3 | 10.6 | 9.4 | #34 |
+| ✅ | **D05** | Tables → utf8mb4 | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 10.0 | 10.3 | 9.1 | #34 |
 | ✅ | **D01** | Subject/summary → TEXT | F02 | 0.3 | 0.1 | 1.4 | 1.7 | 4.2 | 4.5 | 2.7 | #35 |
 | ✅ | **R5a** | Email service, EML cache, charsets | N01 | 1.1 | 0.2 | 2.0 | 3.1 | 4.6 | 5.7 | 2.6 | #36 |
 | ✅ | **F08** | Attachment names fit 255 bytes (Linux/Docker) | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 14.1 | 14.4 | 13.2 | #37 |
@@ -990,7 +994,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R1e** | Form feedback: drop (Firefox), related tags, notices | R1c, R4b | 0.3 | 0.1 | 4.7 | 5.0 | 12.7 | 13.0 | 7.9 | #48 |
 | ✅ | **R2b** | List feedback: user filter, detailed view, file names | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 13.0 | 13.5 | 8.8 | #49 |
 | ✅ | **R2c** | Missing numbers as rows in the list | R2b, A02 | 0.5 | 0.1 | 4.7 | 5.3 | 13.5 | 14.1 | 8.8 | #50 |
-| ✅ | **D06** | Folder description → TEXT | D05 | 0.3 | 0.1 | 1.2 | 1.5 | 10.6 | 11.0 | 9.4 | #51 |
+| ✅ | **D06** | Folder description → TEXT | D05 | 0.3 | 0.1 | 1.2 | 1.5 | 10.3 | 10.6 | 9.1 | #51 |
 | ✅ | **R1f** | Form: checked tags (related, keywords), folder filter | R1e, D06 | 0.5 | 0.1 | 5.0 | 5.6 | 13.0 | 13.5 | 7.9 | #53 |
 | ✅ | **R1g** | Form layout: number in the centre, rarely used sections lower | R1f | 0.3 | 0.1 | 5.6 | 5.9 | 13.5 | 13.9 | 7.9 | #54 |
 | ✅ | **R2d** | Missing-number rows: new look | R2c | 0.3 | 0.1 | 5.3 | 5.6 | 14.1 | 14.4 | 8.8 | #52 |
@@ -1015,8 +1019,8 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R2g** | List pager on every paged screen (search, trash, users, clean-up); past the last page → the last page | R2e | 0.3 | 0.1 | 4.5 | 4.8 | 6.2 | 6.6 | 1.7 | #74 |
 | ✅ | **R2h** | List: the row actions (copy, receipt) under a ⋮ menu | R2 | 0.3 | 0.1 | 4.2 | 4.5 | 12.2 | 12.5 | 8.0 | #75 |
 | ✅ | **R5e** | Inbox: the app's date field for the incoming date; keyword suggestions from the file names too, accents from earlier subjects | R5d, N04 | 0.3 | 0.1 | 4.7 | 5.0 | 14.1 | 14.4 | 9.4 | #76 |
-| ✅ | **D07** | Folder glossary: the owner's list (full descriptions) applied by command; merge Φ.43 → Φ.46 (protocols, files, rules) | R6b, D06 | 0.3 | 0.1 | 4.2 | 4.5 | 11.0 | 11.3 | 6.8 | #77 |
-| ✅ | **D08** | Folder codes without the dot (Φ12 = Φ.12): search and merge find every spelling the protocols use | D07, R3c | 0.3 | 0.1 | 5.3 | 5.6 | 11.3 | 11.6 | 6.0 | #87 |
+| ✅ | **D07** | Folder glossary: the owner's list (full descriptions) applied by command; merge Φ.43 → Φ.46 (protocols, files, rules) | R6b, D06 | 0.3 | 0.1 | 4.2 | 4.5 | 10.6 | 11.0 | 6.5 | #77 |
+| ✅ | **D08** | Folder codes without the dot (Φ12 = Φ.12): search and merge find every spelling the protocols use | D07, R3c | 0.3 | 0.1 | 5.3 | 5.6 | 11.0 | 11.3 | 5.7 | #87 |
 | ✅ | **R1j** 🔴 | Protocol form: one Αποθήκευση floating at the bottom right; no Νέο / Λίστα in the form; copy and receipt at the far right with icons; Λίστα in the top bar is a link | R1b, R3d | 0.3 | 0.1 | 5.6 | 5.9 | 5.6 | 5.9 | -0.0 | #78 |
 | ✅ | **R3e** 🔴 | Each user chooses their home page (all / προς Διεκπεραίωση / προς Ενημέρωση); the top bar's menu stays open from 768px | R1j, R3d | 0.3 | 0.1 | 5.9 | 6.2 | 5.9 | 6.2 | -0.0 | #79 |
 | ✅ | **R2i** | List: rows in alternating colours, fixed column widths, each row short (two lines, two files) with ▾ to show all | R2h, R3e | 0.3 | 0.1 | 6.2 | 6.6 | 12.5 | 12.8 | 6.2 | #80 |
@@ -1036,8 +1040,8 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R5n** 🔴 | Inbox: while the mail server is slow, show the e-mails of the last check from the cache (registering still needs the server) | R5m | 0.5 | 0.1 | 9.1 | 9.6 | 9.1 | 9.6 | 0.0 | #96 |
 | ✅ | **R5o** 🔴 | Inbox: no jump when Κείμενο / HTML opens; Εξερχόμενο fields (collapsed); section colours as in the protocol form; HTML tab icon; list positions + ✓ number; lavender headers | R5n | 0.5 | 0.1 | 9.6 | 10.2 | 9.6 | 10.2 | 0.0 | #97 |
 | ✅ | **R2l** | List: remove the «Αναζήτηση» button (the search field has its own) | R2k | 0.3 | 0.1 | 7.2 | 7.5 | 13.4 | 13.8 | 6.2 | #100 |
-| ✅ | **D09** | Folder glossary: aliases — the same folder under another code on the copy is updated and keeps its code (Φ32.β, Φ29Α, Φ33.β) | D07, D08 | 0.3 | 0.1 | 5.6 | 5.9 | 11.6 | 11.9 | 6.0 | #98 |
-| ✅ | **D10** | Real data: load copies the server's files by the database (local-data/server-files → storage/app, attachments:import) and applies the folder glossary | D09, L01, D03 | 0.5 | 0.1 | 5.9 | 6.5 | 11.9 | 12.5 | 6.0 | #102 |
+| ✅ | **D09** | Folder glossary: aliases — the same folder under another code on the copy is updated and keeps its code (Φ32.β, Φ29Α, Φ33.β) | D07, D08 | 0.3 | 0.1 | 5.6 | 5.9 | 11.3 | 11.6 | 5.7 | #98 |
+| ✅ | **D10** | Real data: load copies the server's files by the database (local-data/server-files → storage/app, attachments:import) and applies the folder glossary | D09, L01, D03 | 0.5 | 0.1 | 5.9 | 6.5 | 11.6 | 12.2 | 5.7 | #102 |
 | ✅ | **D11** | attachments:import: server files that are not attachments counted apart; --list says why each other file has no row | D10 | 0.3 | 0.1 | 6.5 | 6.8 | 14.1 | 14.4 | 7.6 | #103 |
 | ✅ | **R5l** 🔴 | Inbox: a registered / read e-mail folds; «Εμφάνιση email» opens it, «Επόμενο email» goes on | R5k | 0.3 | 0.1 | 8.2 | 8.5 | 8.2 | 8.5 | 0.0 | #93 |
 | ✅ | **R3h** | Direct links /protocol/N and /protocol/N/YYYY; one «Δεν υπάρχει» page; «Σύνδεσμος» pill | R1b | 0.3 | 0.1 | 4.2 | 4.5 | 14.1 | 14.4 | 9.9 | #105 |
@@ -1139,10 +1143,10 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **FS02** | Folder suggestions: stored model, folders:learn (360 days / all / range) on request, settings, admin status | FS01 | 0.5 | 0.1 | 6.7 | 7.2 | 8.8 | 9.3 | 2.1 | #198 |
 | ✅ | **FS03** | Folder suggestions: one suggestion under Φάκελος in the inbox and the form; choices counted | FS02 | 0.5 | 0.1 | 7.2 | 7.8 | 9.3 | 9.9 | 2.1 | #203 |
 | ✅ | **FS04** | Folder suggestions: administrators' rules (if this then that, regular expressions), «Δοκιμή» | FS03 | 0.5 | 0.1 | 7.8 | 8.3 | 13.2 | 13.8 | 5.4 | #209 |
-| ✅ | **D12** | Real data: load also loads the stamp of local-data/stamp (stamp:import) | D10 | 0.3 | 0.1 | 6.5 | 6.8 | 12.5 | 12.8 | 6.0 | #199 |
+| ✅ | **D12** | Real data: load also loads the stamp of local-data/stamp (stamp:import) | D10 | 0.3 | 0.1 | 6.5 | 6.8 | 12.2 | 12.5 | 5.7 | #199 |
 | ✅ | **R5z** | Inbox: an e-mail's attachment previewed before registering shows «Με σφραγίδα» greyed out, with a tooltip | R5t | 0.3 | 0.1 | 5.9 | 6.2 | 14.1 | 14.4 | 8.2 | #204 |
-| ✅ | **W01** | First page = sign-in form under the banner, room for about/manual; optional logo top left on every page | D12 | 0.3 | 0.1 | 6.8 | 7.1 | 12.8 | 13.1 | 6.0 | #202 |
-| ✅ | **W02** | Πληροφορίες open to every visitor; manual:build (HTML manual), not run until the owner says | W01 | 0.3 | 0.1 | 7.1 | 7.4 | 13.1 | 13.4 | 6.0 | #205 |
+| ✅ | **W01** | First page = sign-in form under the banner, room for about/manual; optional logo top left on every page | D12 | 0.3 | 0.1 | 6.8 | 7.1 | 12.5 | 12.8 | 5.7 | #202 |
+| ✅ | **W02** | Πληροφορίες open to every visitor; manual:build (HTML manual), not run until the owner says | W01 | 0.3 | 0.1 | 7.1 | 7.4 | 12.8 | 13.1 | 5.7 | #205 |
 | ✅ | **W03** | Διαχείριση → Λογότυπο και banner: what pictures are needed; the administrator uploads their own (WebP made on the server), restore | W01 | 0.5 | 0.1 | 7.1 | 7.7 | 13.2 | 13.8 | 6.1 | #208 |
 | ✅ | **R1r** | Protocol form: an e-mail file (.eml) chosen or dropped in a new protocol fills the form in as the inbox does; its attachments become new files | R1c, R5c | 0.3 | 0.1 | 4.7 | 5.0 | 13.8 | 14.1 | 9.1 | #211 |
 | ✅ | **R1s** | Protocol form: legend headers inside the card in Safari (fieldset.card a block); the .eml note scrolled into view | R1r | 0.3 | 0.1 | 5.0 | 5.4 | 14.1 | 14.4 | 9.0 | #214 |
@@ -1162,7 +1166,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z17e** 🔴 | Files over 64 MB named in Greek and not sent, several files uploaded in batches of at most 64 MB and 20, nginx/PHP 66 MB; reset-link requests and failed resets in Ιστορικό ενεργειών | Z17d | 0.3 | 0.1 | 13.4 | 13.8 | 13.4 | 13.8 | 0.0 | #242 |
 | ✅ | **Z18** 🔴 | Docs audit after Z16 (Batch 13): BATCH-13 and HANDOFF with all its tasks, OWNER-TODO's next message, manual pages for Z17a/Z17e/R4s/A11, pitfalls, architecture, guides' stamps | Z17e, R4s, R3n, A11, A12, R1x | 0.3 | 0.1 | 13.8 | 14.1 | 13.8 | 14.1 | 0.0 | #252 |
 | ✅ | **Z19** 🔴 | OWNER-TODO refreshed: Your next message shorter and grouped; stale labels and menu paths in open steps | Z18 | 0.3 | 0.1 | 14.1 | 14.4 | 14.1 | 14.4 | 0.0 | #256 |
-| ✅ | **A11** | Writers: no missing numbers (list band, ΚΕΝΟ rows, the checks); they still see every problematic protocol they may open | A10 | 0.3 | 0.1 | 6.3 | 6.7 | 12.9 | 13.2 | 6.5 | #244 |
+| ✅ | **A11** | Writers: no missing numbers (list band, ΚΕΝΟ rows, the checks); they still see every problematic protocol they may open | A10 | 0.3 | 0.1 | 6.3 | 6.7 | 12.6 | 12.9 | 6.2 | #244 |
 | ✅ | **A12** | Checks: «Όλα» / «Δικά μου» pills (own or assigned protocols, as the list's filter) | A11 | 0.3 | 0.1 | 6.7 | 7.0 | 13.4 | 13.8 | 6.8 | #247 |
 | ✅ | **R1x** | Form: the receipt note shows in Παρατηρήσεις at once and a later save keeps it (was overwritten) | R1w | 0.3 | 0.1 | 9.1 | 9.4 | 13.4 | 13.8 | 4.4 | #250 |
 | ✅ | **R4s** | Trash: writers and assigners see, download and restore the files they removed (restore while they may edit the protocol); the message links to the trash | R4h | 0.3 | 0.1 | 3.4 | 3.7 | 13.4 | 13.8 | 10.1 | #243 |
@@ -1176,7 +1180,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R1y** | An e-mail saved by Thunderbird (X-Mozilla-Status lines, HTML early) accepted as an e-mail, not refused as a web page | R1r | 0.3 | 0.1 | 5.0 | 5.4 | 14.1 | 14.4 | 9.0 | #261 |
 | ✅ | **R6p** | Daily backup: zip with a CSV of the day's protocols and their files (and the database), at a chosen time, to a folder off the server; catch-up after power-off, retries, e-mails and a banner; scheduler container; «Αντίγραφα ασφαλείας» | R6c | 0.5 | 0.1 | 4.2 | 4.7 | 10.0 | 10.6 | 5.8 | #259 |
 | ✅ | **R1z** | The edit time limit in λεπτά / ώρες / ημέρες, as the checks' period (allowWriterUpdateProtocolTimeUnit) | A13 | 0.3 | 0.1 | 7.0 | 7.3 | 14.1 | 14.4 | 7.1 | #264 |
-| ✅ | **LIC01** | Licence: «Άδεια Μη Εμπορικής Χρήσης» (Greek) for the new work, the original MIT notice in NOTICE; Πληροφορίες rewritten (licence, disclaimer, no support, history), no donation button | W02 | 0.3 | 0.1 | 7.4 | 7.8 | 13.4 | 13.8 | 6.0 | #266 |
+| ✅ | **LIC01** | Licence: «Άδεια Μη Εμπορικής Χρήσης» (Greek) for the new work, the original MIT notice in NOTICE; Πληροφορίες rewritten (licence, disclaimer, no support, history), no donation button | W02 | 0.3 | 0.1 | 7.4 | 7.8 | 13.1 | 13.4 | 5.7 | #266 |
 | ✅ | **R6q** | Full backup: database + every file in a shared file store (each file once), a manifest per backup; made in the scheduler on request, checked, deleted; the database-only copies and the daily backup's database option removed; .env not included (said on the page) | R6p | 1.1 | 0.2 | 4.7 | 5.8 | 10.6 | 11.7 | 5.8 | #265 |
 | ✅ | **R6r** | Scheduled full backups with tiered retention (7 daily, 4 weekly, 12 monthly, one a year kept for ever; numbers in Ρυθμίσεις) and an optional self-contained year archive | R6q | 0.5 | 0.1 | 5.8 | 6.4 | 11.7 | 12.2 | 5.8 | #268 |
 | ✅ | **P03** | The data on a larger second drive: Ubuntu's virtual disk moved there (instead of the old junction), free space per drive in ops.sh status, a script to compact the virtual disks; sysops page | R6r | 0.3 | 0.1 | 6.4 | 6.7 | 14.1 | 14.4 | 7.7 | #269 |
@@ -1193,14 +1197,15 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R6v** | Monthly test restore: the latest full backup loaded into a scratch database and checked against its manifest (files, migrations, counts), never touching the live data; on the first Sunday of the month, the administrators told in advance, a missed one caught up; the result in the list, by e-mail and in the banner | R6r, R6s | 0.5 | 0.1 | 6.9 | 7.5 | 13.9 | 14.4 | 6.9 | #281 |
 | ✅ | **Z20** | Docs audit at the end of Batch 14 (with BATCH-14.md): OWNER-TODO, HANDOFF, ARCHITECTURE, SETTINGS, the manual, DEPLOYMENT | R6u | 0.3 | 0.1 | 7.5 | 7.8 | 14.1 | 14.4 | 6.6 | #286 |
 | ✅ | **R6t** | Cancel a full backup or its check (waiting: at once; running: at its next step, nothing half-written left); the scheduler's heartbeat and a red message when it does not run | R6q | 0.3 | 0.1 | 5.8 | 6.1 | 14.1 | 14.4 | 8.3 | #271 |
-| ✅ | **S07** | Being assigned for διεκπεραίωση only adds the outgoing part and the done date: the writer who registered the protocol (or every writer with allowWriterUpdateProtocol 2) keeps the rest | S02, R1a | 0.3 | 0.1 | 2.3 | 2.6 | 12.9 | 13.2 | 10.6 | #270 |
+| ✅ | **S07** | Being assigned for διεκπεραίωση only adds the outgoing part and the done date: the writer who registered the protocol (or every writer with allowWriterUpdateProtocol 2) keeps the rest | S02, R1a | 0.3 | 0.1 | 2.3 | 2.6 | 12.6 | 12.9 | 10.3 | #270 |
 | ✅ | **R7b** | Παραλήπτης starts as the user's full name on a new protocol and a copy; «Αποστολή» of the receipt with unsaved changes asks, saves and sends what the form shows | R7a, R1x | 0.3 | 0.1 | 9.4 | 9.7 | 14.1 | 14.4 | 4.7 | #272 |
 | ✅ | **Z21** | Cloud sandbox: the proxy's certificate goes to the image build as a secret, so cloud-setup / cloud-up build the app image (npm SELF_SIGNED_CERT_IN_CHAIN) | — | 0.3 | 0.1 | 0.0 | 0.3 | 13.8 | 14.1 | 13.8 | #293 |
 | ✅ | **Z22** | OWNER-TODO: Your next message names the newest tasks (RD02, V04, Z21), step 192 for the versions report | V04, Z21 | 0.3 | 0.1 | 9.6 | 10.0 | 14.1 | 14.4 | 4.4 | #295 |
-| ✅ | **TH01** | The application is named «Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ»: the name in config, .env templates, titles, README and manual; the ship of Theseus a watermark behind the see-through sign-in form and a drawing on Πληροφορίες; the old credit line removed; the maintainer's GitHub profiles | W01, RD01 | 0.3 | 0.1 | 8.1 | 8.4 | 14.1 | 14.4 | 6.0 | #296 |
-| ✅ | **S08** | Fifth role «Υπεύθυνος Πρωτοκόλλου»: the administrator's powers over protocols (all fields, number / date / delete with the checks off, gaps, restore from the trash), above Αναθέτων, no administration; gaps no longer for Αναθέτων | S02, S07, A11 | 0.5 | 0.1 | 6.7 | 7.2 | 13.2 | 13.8 | 6.5 | #287 |
-| ✅ | **RD01** | README rewritten for the new version: features, the manual, Docker quick start and links to the guides, the licence unchanged, Συντελεστές (Claude Code too, and on Πληροφορίες); the old XAMPP / SQLite steps out | S08, LIC01 | 0.3 | 0.1 | 7.8 | 8.1 | 13.8 | 14.1 | 6.0 | #288 |
-| ✅ | **LIC02** | NOTICE: LICENSE applies from 2026-12-04 (PR #266); older versions keep the licence file they came with | LIC01 | 0.3 | 0.1 | 7.8 | 8.1 | 14.1 | 14.4 | 6.3 | #292 |
+| ✅ | **TH01** | The application is named «Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ»: the name in config, .env templates, titles, README and manual; the ship of Theseus a watermark behind the see-through sign-in form and a drawing on Πληροφορίες; the old credit line removed; the maintainer's GitHub profiles | W01, RD01 | 0.3 | 0.1 | 8.1 | 8.4 | 13.8 | 14.1 | 5.7 | #296 |
+| ✅ | **TH02** | The name ΘΗΣΕΑΣ in LICENSE, NOTICE and the about page's licence sentence (same terms), the application's own e-mails, MAIL_FROM_NAME, the operator's output lines, CLAUDE.md and the skills; receipts and backup manifests unchanged | TH01, LIC02 | 0.3 | 0.1 | 8.4 | 8.7 | 14.1 | 14.4 | 5.7 |  |
+| ✅ | **S08** | Fifth role «Υπεύθυνος Πρωτοκόλλου»: the administrator's powers over protocols (all fields, number / date / delete with the checks off, gaps, restore from the trash), above Αναθέτων, no administration; gaps no longer for Αναθέτων | S02, S07, A11 | 0.5 | 0.1 | 6.7 | 7.2 | 12.9 | 13.4 | 6.2 | #287 |
+| ✅ | **RD01** | README rewritten for the new version: features, the manual, Docker quick start and links to the guides, the licence unchanged, Συντελεστές (Claude Code too, and on Πληροφορίες); the old XAMPP / SQLite steps out | S08, LIC01 | 0.3 | 0.1 | 7.8 | 8.1 | 13.4 | 13.8 | 5.7 | #288 |
+| ✅ | **LIC02** | NOTICE: LICENSE applies from 2026-12-04 (PR #266); older versions keep the licence file they came with | LIC01 | 0.3 | 0.1 | 7.8 | 8.1 | 13.8 | 14.1 | 6.0 | #292 |
 | ✅ | **V04** | Versions report brought in line with the artifact page: state after V03 / S05, upgrades done / left / kept, rechecked 2026-12-05; PHPUnit 13.5.1, the one newer release, taken (owner) | V03 | 0.3 | 0.1 | 9.3 | 9.6 | 13.8 | 14.1 | 4.4 | #291 |
 | ✅ | **RD02** | Old files removed: docker-install.sh / .bat, .env-docker, server.php, public/web.config and .htaccess, config/ide-helper.php and broadcasting.php | RD01 | 0.3 | 0.1 | 8.1 | 8.4 | 14.1 | 14.4 | 6.0 | #290 |
 | ✅ | **R7c** | Inbox: the folder it reads chosen by an administrator (Ρυθμίσεις → Φάκελος εισερχομένων), for everyone, its name shown, a missing one said and never created; config/imapFolders.php and the sch / gmail accounts out, every value in .env (complete .env.example, CI check); the move carries the old code's mailbox settings over | R5c, R6m | 0.5 | 0.1 | 5.6 | 6.1 | 13.9 | 14.4 | 8.3 | #294 |

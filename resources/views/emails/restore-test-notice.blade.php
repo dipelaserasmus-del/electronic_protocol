@@ -3,7 +3,7 @@
 <html lang="el">
 <head><meta charset="utf-8"><title>Δοκιμαστική επαναφορά</title></head>
 <body style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #212529;">
-    @if ($office !== '')<p style="color:#6c757d; margin:0 0 8px;">{{ $office }} — Ηλεκτρονικό Πρωτόκολλο</p>@endif
+    @if ($office !== '')<p style="color:#6c757d; margin:0 0 8px;">{{ $office }} — Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ</p>@endif
     <p style="font-size:16px;"><strong>Την Κυριακή {{ $at->format('d/m/Y') }} στις {{ $at->format('H:i') }} γίνεται η μηνιαία
         δοκιμαστική επαναφορά.</strong></p>
     <p>Το νεότερο πλήρες αντίγραφο φορτώνεται σε μια χωριστή βάση δοκιμής και ελέγχεται· η εφαρμογή δεν αλλάζει και οι χρήστες
