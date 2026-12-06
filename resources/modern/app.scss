@@ -536,13 +536,18 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
     min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
     background: var(--welcome-bg) center / cover no-repeat;
 }
-// TH01: the ship of Theseus (img/theseus-ship.svg, the application's emblem) as a watermark on the paper, behind the
-// form and the links; it takes no room, so the page's layout is as before
+// TH01: the ship of Theseus (img/theseus-ship.svg, the application's emblem) as a watermark on the paper, centred
+// behind the form and wider than it: the stern and the bow show on its two sides, the sail faintly through it. It takes
+// no room, so the page's layout is as before. On a phone the form is as wide as the window: the ship sails under it.
+.welcome { overflow: hidden; }
+.welcome-card-wrap { position: relative; width: min(100%, 25rem); }
 .welcome-ship {
-    position: absolute; inset: 0; pointer-events: none; opacity: .17;
-    background: url('./img/theseus-ship.svg') no-repeat right 3vw bottom 4.25rem / min(44vw, 640px) auto;
+    position: absolute; left: 50%; top: 50%; width: min(94vw, 1080px); aspect-ratio: 820 / 440;
+    transform: translate(-50%, -50%); pointer-events: none; opacity: .2;
+    background: url('./img/theseus-ship.svg') center / contain no-repeat;
 }
-@media (max-width: 767.98px) { .welcome-ship { background-position: center bottom 5rem; background-size: min(88vw, 420px) auto; opacity: .13; } }
+.welcome-card { position: relative; }
+@media (max-width: 767.98px) { .welcome-ship { top: calc(100% - 1.5rem); width: min(88vw, 420px); transform: translateX(-50%); opacity: .14; } }
 .welcome-main, .welcome-footer { position: relative; }
 .welcome-main {
     flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -561,7 +566,7 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 }
 .welcome-title { text-align: center; color: #1d5f8f; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
 .welcome-card {
-    width: min(100%, 25rem);
+    width: 100%;
     background: rgba(255, 255, 255, .82);
     -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
     border: 1px solid rgba(29, 95, 143, .15); border-radius: 1rem;
@@ -588,6 +593,9 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 // short windows (a 1366×768 laptop with the browser's bars): a smaller banner keeps the form and the room below in view
 @media (max-height: 820px) and (min-width: 768px) { .welcome-banner { width: min(80vw, 760px); } }
 @media (max-height: 640px) and (orientation: landscape) { .welcome-banner { width: min(70vw, 600px); } }
+
+/* TH01: the ship next to the paragraph about the name on «Πληροφορίες» */
+.about-ship { flex: none; width: min(100%, 17rem); aspect-ratio: 820 / 440; opacity: .8; background: url('./img/theseus-ship.svg') center / contain no-repeat; }
 
 /* W03: Διαχείριση → Λογότυπο και banner: the pictures as they are shown (the logo on the top bar's colour, in its disc;
    the banner on the first page's paper) */

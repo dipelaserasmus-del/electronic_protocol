@@ -30,8 +30,6 @@
 </head>
 <body>
 <div class="welcome">
-    {{-- TH01: the application's emblem, the ship of Theseus, as a watermark on the paper (a drawing, behind everything) --}}
-    <div class="welcome-ship" id="welcome-ship" aria-hidden="true"></div>
     <main class="welcome-main">
         @if ($showLogo)
             <h1 class="visually-hidden">{{ $brandName }}@if ($institution) · {{ $institution }}@endif</h1>
@@ -47,6 +45,9 @@
             </div>
         @endif
 
+        {{-- TH01: the application's emblem, the ship of Theseus, a watermark on the paper centred behind the form --}}
+        <div class="welcome-card-wrap">
+        <div class="welcome-ship" id="welcome-ship" aria-hidden="true"></div>
         <div class="card welcome-card" id="login-card">
             <div class="card-body p-4">
                 <div class="text-center mb-3">
@@ -83,6 +84,7 @@
                     @endif
                 </div>
             </div>
+        </div>
         </div>
     </main>
 
