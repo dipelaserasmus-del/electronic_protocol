@@ -106,7 +106,7 @@ The column *Production* says what to do on the office server: **set** = you must
 | `MAIL_PORT` | `587` | set | `465` = encrypted from the start (SSL). Any other port = plain start, then encryption (STARTTLS) if the server offers it. |
 | `MAIL_USERNAME`, `MAIL_PASSWORD` | empty | set | The account of the SMTP server. |
 | `MAIL_FROM_ADDRESS` | — | **set** | The sender's address of every e-mail, for example `protocol@school.example`. |
-| `MAIL_FROM_NAME` | `Ηλ. Πρωτόκολλο` in the template | check | The sender's name. |
+| `MAIL_FROM_NAME` | `Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ` in the template | check | The sender's name. |
 | `MAIL_TIMEOUT` | `10` | keep | Seconds to wait for the SMTP server, so a slow server does not stop a save. |
 | `MAIL_ENCRYPTION` | — | — | Not used by this version: the port decides (see `MAIL_PORT`). |
 

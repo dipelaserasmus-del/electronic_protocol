@@ -1,6 +1,6 @@
 # Η πρώτη σελίδα και το λογότυπο (first page, logo and banner)
 
-Last update: 2026-12-06 14:06 (TH01: the name ΘΗΣΕΑΣ, the ship behind the form and on the about page, no credit line; LIC01: the about page rewritten with the licence; Z16: R6n's move into Ρυθμίσεις recorded in this stamp; R6n: the upload page is a section of Ρυθμίσεις; W03: the administrator's own pictures; W02: Πληροφορίες open to all, the manual link; W01)
+Last update: 2026-12-06 17:24 (TH02: the name in the licence, the e-mails, MAIL_FROM_NAME and the operator's output; TH01: the name ΘΗΣΕΑΣ, the ship behind the form and on the about page, no credit line; LIC01: the about page rewritten with the licence; Z16: R6n's move into Ρυθμίσεις recorded in this stamp; R6n: the upload page is a section of Ρυθμίσεις; W03: the administrator's own pictures; W02: Πληροφορίες open to all, the manual link; W01)
 
 The first page of the application **is** the sign-in page: the office's banner (logo and lettering), right under it the
 sign-in form, and at the bottom *Πληροφορίες* (the about page, open to every visitor since W02) and *Εγχειρίδιο χρήσης*
@@ -50,7 +50,10 @@ only from `app.scss`, so Vite gives it a hashed name): `#welcome-ship` inside `.
 It is the application's, not the office's: the administrator's pictures (W03) do not replace it. The form
 (`.welcome-card`) is half see-through with a 1 px blur so that the sail shows; a stronger blur or more white hides it.
 The ship takes no room (`position: absolute`, `.welcome { overflow: hidden }`): the four-sizes rule below holds.
-Not renamed: sentences about the office's registry, `MAIL_FROM_NAME`, the `application` value in backup manifests.
+Not renamed: sentences about the office's registry (the receipts and their e-mails) and the `application` value in
+backup manifests. TH02: `LICENSE`, `NOTICE` and the about page's licence sentence, the application's own e-mails,
+`MAIL_FROM_NAME` in the templates and the first line of the operator's output files carry the new name (`LicenceTest`);
+the original work is always «Ηλεκτρονικό Πρωτόκολλο» του Γεωργίου Θεοδώρου.
 The first page has no credit line («GΘ © Laravel» removed); *Πληροφορίες → Συντήρηση* links to the maintainer's two
 GitHub profiles (`#about-maintainer`).
 

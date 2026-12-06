@@ -185,7 +185,7 @@ final class FullBackupExport
             array_map(fn ($from, $to) => '  files/'.$to.'   is   '.$from, array_keys($renamed), $renamed));
 
         return implode("\n", array_merge([
-            'Ηλεκτρονικό Πρωτόκολλο: full backup '.$backup->name.', written out as an ordinary folder',
+            'Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ: full backup '.$backup->name.', written out as an ordinary folder',
             'Made: '.($manifest['created_at'] ?? $backup->finished_at?->toIso8601String() ?? '?')
                 .' · exported: '.now()->toIso8601String(),
             'Application version of the backup: '.($manifest['app_commit'] ?? 'unknown').' (last migration '.($manifest['last_migration'] ?? '?').')'

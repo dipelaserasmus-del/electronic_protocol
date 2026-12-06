@@ -26,6 +26,42 @@ class LicenceTest extends FeatureTestCase
         $this->assertStringNotContainsString('Permission is hereby granted', $licence, 'the MIT text lives in NOTICE');
     }
 
+    /** TH02 (owner, 2026-12-06): the licence, NOTICE and the about page name the work «Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ» */
+    public function test_the_licence_names_the_work_theseus_and_the_original_work_keeps_its_name(): void
+    {
+        $licence = $this->file('LICENSE');
+        $this->assertStringContainsString('ΑΔΕΙΑ ΜΗ ΕΜΠΟΡΙΚΗΣ ΧΡΗΣΗΣ — ΗΛΕΚΤΡΟΝΙΚΟ ΠΡΩΤΟΚΟΛΛΟ ΘΗΣΕΑΣ', $licence);
+        $this->assertStringContainsString('Το Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ (https://github.com/dipelaserasmus-del/electronic_protocol)', $licence);
+        $this->assertStringContainsString('αρχικό έργο «Ηλεκτρονικό Πρωτόκολλο» του Γεωργίου Θεοδώρου', $licence);
+        $this->assertStringContainsString('Έκδοση 1.0, 4 Δεκεμβρίου 2026', $licence, 'the terms did not change: same version and date');
+
+        $notice = $this->file('NOTICE');
+        $this->assertStringContainsString('«Άδεια Μη Εμπορικής Χρήσης — Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ» (αρχείο LICENSE)', $notice);
+        $this->assertStringContainsString('fork του έργου «Ηλεκτρονικό Πρωτόκολλο» του Γεωργίου Θεοδώρου', $notice);
+
+        $this->get('/about')->assertOk()->assertSee('Το Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ διατίθεται');
+    }
+
+    /** TH02: the application's own e-mails (not the receipts, which speak of the office's registry) carry the new name */
+    public function test_the_applications_own_e_mails_carry_the_new_name(): void
+    {
+        $views = array_merge(glob(resource_path('views/emails/*.blade.php')), [
+            resource_path('views/diekpInformMail.blade.php'), resource_path('views/diekperaiosiMail.blade.php'),
+        ]);
+        $named = 0;
+        foreach ($views as $view) {
+            if (basename($view) === 'receipt.blade.php') {
+                continue;
+            }
+            $text = file_get_contents($view);
+            $this->assertSame(
+                substr_count($text, 'Ηλεκτρονικό Πρωτόκολλο'), substr_count($text, 'Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ'), basename($view)
+            );
+            $named += substr_count($text, 'Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ');
+        }
+        $this->assertSame(8, $named, 'six backup e-mails and the two assignment e-mails');
+    }
+
     public function test_the_notice_keeps_the_original_mit_notice_whole(): void
     {
         $notice = $this->file('NOTICE');

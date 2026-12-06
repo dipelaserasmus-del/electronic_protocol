@@ -4,7 +4,7 @@
 <html lang="el">
 <head><meta charset="utf-8"><title>Αντίγραφο ασφαλείας</title></head>
 <body style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #212529;">
-    @if ($office !== '')<p style="color:#6c757d; margin:0 0 8px;">{{ $office }} — Ηλεκτρονικό Πρωτόκολλο</p>@endif
+    @if ($office !== '')<p style="color:#6c757d; margin:0 0 8px;">{{ $office }} — Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ</p>@endif
     @if ($failed)
         <p style="font-size:16px; color:#b02a37;"><strong>Το ημερήσιο αντίγραφο ασφαλείας δεν ολοκληρώθηκε σωστά.</strong></p>
     @else

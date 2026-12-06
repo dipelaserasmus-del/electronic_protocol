@@ -134,7 +134,7 @@ do_backup() {   # do_backup <parent folder> [name]: prints the backup folder on 
     (umask 077 && cp .env "$dir/env.txt") || die "the .env file could not be copied into the backup ($dir is incomplete)."
     [ -s "$dir/env.txt" ] || die "the copy of .env in the backup is empty ($dir is incomplete)."
   fi
-  { echo "Ηλεκτρονικό Πρωτόκολλο backup, $STAMP"
+  { echo "Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ backup, $STAMP"
     echo "code version: $(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
     echo "database.sql.gz  the whole database (mysqldump)"
     echo "files.tar.gz     storage/app (put back with: tar -xzf files.tar.gz -C storage)"
