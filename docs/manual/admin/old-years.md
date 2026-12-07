@@ -70,7 +70,15 @@ The folder `README.txt` (in Greek) explains the same, and how to check that noth
 The archive folder is **not encrypted**: keep it where only the office can reach it, like the backups, and keep a
 **second copy** on another disk.
 
+## ΑΡΙΑΔΝΗ
+
+Once a year's package is in the archive, **ΑΡΙΑΔΝΗ** shows it to everyone in the office: search in all the years,
+each protocol with its files, the register by month, printing; read-only, with no sign-in. It is a separate
+application, installed by the system operator next to this one. Its manual, for its users, for you (the archive's
+state, its safety) and for the system operator:
+[ΑΡΙΑΔΝΗ's manual](https://github.com/dipelaserasmus-del/ariadne/blob/master/docs/manual/README.md).
+
 ## What comes next
 
-Searching all the years in ΑΡΙΑΔΝΗ, and removing a year from this application once its package is proven, are the
-next steps of this feature; this page will say how.
+Removing a year from this application once its package is proven is the next step of this feature; this page will
+say how.

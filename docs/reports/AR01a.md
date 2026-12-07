@@ -70,6 +70,18 @@ The automated review of the PR found two real gaps, each fixed with a test:
 - A file whose name has «%20» (kept in the safe name) got a link that opened another, missing file. Every part of a
   link is URL-encoded now; the browser test follows every file link of the package from the disk.
 
+### Review on the stacked PRs (#305–#307, after the merge)
+
+The automated review of the next PRs read AR01a's code again and found four more real gaps, fixed in #305 with tests:
+
+- A deleted protocol whose number was given again: both protocols' history had the same number, so the new one's page
+  showed the old one's history. `history.deleted_protocol` (format 1, an addition older readers can ignore) keeps them
+  apart; a live protocol's history is `deleted_protocol IS NULL`.
+- The room needed on the archive disk left out the files of deleted protocols; so did the «changed while written»
+  fingerprint.
+- A cancel asked while the package was being checked in the archive folder was ignored: it is honoured now before the
+  package is put in place.
+
 ## Owner actions
 
 - Step 197 in OWNER-TODO: try it on the demo.

@@ -471,10 +471,10 @@ tasks = [
   { id = "AR01a", title = "ΘΗΣΕΑΣ writes a year package (plain folder: index.html search, register PDF/CSV, year.sqlite, files by month, manifest, SHA256SUMS) into the archive folder and checks it there", phase = "E", batch = 16, size = "L", deps = ["AR00"], status = "done", pr = 304 },
   { id = "AR01c", title = "ΘΗΣΕΑΣ knows the detached years: nothing registered or moved into them, gaps/trash/history, links to ΑΡΙΑΔΝΗ, restores never bring them back, full backups let go of their files, the note on the backups page", phase = "E", batch = 16, size = "M", deps = ["AR01a", "AR03"], status = "todo" },
   { id = "AR01b", title = "Detach a year in two steps (lock and hide; remove after at least 1 day, one way) behind the gates; the current year and the three before it refused", phase = "E", batch = 16, size = "L", deps = ["AR01a", "AR01c", "AR02", "AR04"], status = "todo" },
-  { id = "AR02", title = "ΑΡΙΑΔΝΗ (repository ariadne): read-only archive app, packages mounted read-only, no sign-in, search over the register fields across years, view, download, print", phase = "E", batch = 16, size = "L", deps = ["AR00"], status = "todo" },
+  { id = "AR02", title = "ΑΡΙΑΔΝΗ (repository ariadne): read-only archive app, packages mounted read-only, no sign-in, search over the register fields across years, view, download, print", phase = "E", batch = 16, size = "L", deps = ["AR00"], status = "done", pr = 305 },
   # owner, 2026-12-07: «do not forget to write down docs and create user manuals (for every role). let's begin the batch»
-  { id = "AR04", title = "ΑΡΙΑΔΝΗ's documents: its knowledge base (CLAUDE.md, architecture, the package's reader) and its manual for every role (user, administrator, system operator); ΘΗΣΕΑΣ's manual and guide name it", phase = "E", batch = 16, size = "M", deps = ["AR02"], status = "todo" },
-  { id = "AR03", title = "ΑΡΙΑΔΝΗ checks the archive's second copy against SHA256SUMS on a schedule and on request, with a status page", phase = "E", batch = 16, size = "M", deps = ["AR02"], status = "todo" },
+  { id = "AR04", title = "ΑΡΙΑΔΝΗ's documents: its knowledge base (CLAUDE.md, architecture, the package's reader) and its manual for every role (user, administrator, system operator); ΘΗΣΕΑΣ's manual and guide name it", phase = "E", batch = 16, size = "M", deps = ["AR02"], status = "done", pr = 306 },
+  { id = "AR03", title = "ΑΡΙΑΔΝΗ checks the archive's second copy against SHA256SUMS on a schedule and on request, with a status page", phase = "E", batch = 16, size = "M", deps = ["AR02"], status = "done", pr = 307 },
 ]
 
 [sizes]

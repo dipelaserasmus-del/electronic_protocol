@@ -51,6 +51,13 @@ docker compose exec app php artisan archive:check /mnt/archive/2019 --quick    #
 `✓ Έτος 2019: … όλα σωστά` or the list of problems. With no application at all, from the package's folder:
 `sha256sum -c --quiet SHA256SUMS` on Linux, or the PowerShell line in its `README.txt` on Windows.
 
+## ΑΡΙΑΔΝΗ, the reader
+
+ΑΡΙΑΔΝΗ is installed from its own repository next to this application (usually on the same computer) and reads the
+same folder, read-only: in its `.env`, `ARCHIVE_DIR` is the same path as here. Its system operator's manual:
+[install, configuration, maintenance](https://github.com/dipelaserasmus-del/ariadne/blob/master/docs/manual/sysops/index.md)
+(`./ariadne.sh up`, port 8088).
+
 ## Copies
 
 The archive is not part of the full backups (they keep the application's own data). Copy the archive folder to a

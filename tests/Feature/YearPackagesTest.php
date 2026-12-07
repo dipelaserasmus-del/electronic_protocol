@@ -169,6 +169,48 @@ class YearPackagesTest extends FeatureTestCase
         $this->assertSame($rows, [Protocol::count(), Attachment::withTrashed()->count(), DB::table('trashed_protocols')->count()]);
     }
 
+    public function test_a_deleted_protocol_s_history_stays_its_own_when_its_number_is_given_again(): void
+    {
+        // review of AR01a: protocol 3 was deleted and its number given to a new protocol
+        $this->year2019();
+        $new = Protocol::factory()->create(['etos' => 2019, 'protocolnum' => 3, 'protocoldate' => '2019-02-02', 'thema' => 'Νέο με τον ίδιο αριθμό']);
+
+        $this->written();
+
+        $db = $this->db();
+        $live = $db->query('SELECT COUNT(*) FROM history WHERE number = 3 AND deleted_protocol IS NULL')->fetchColumn();
+        $old = $db->query('SELECT COUNT(*) FROM history WHERE number = 3 AND deleted_protocol = 1')->fetchColumn();
+        $this->assertGreaterThan(0, (int) $live);
+        $this->assertGreaterThan(0, (int) $old);
+        $page = file_get_contents($this->root.'/2019/protocols/00003.html');
+        $this->assertStringContainsString('Νέο με τον ίδιο αριθμό', $page);
+        $this->assertStringNotContainsString('Στον κάδο', $page, 'the deleted protocol\'s history is not on the new one\'s page');
+    }
+
+    public function test_the_room_needed_counts_the_deleted_protocols_files(): void
+    {
+        $this->year2019();   // «wrong» and «draft» belong to the deleted protocol 3
+        $ids = Protocol::where('etos', 2019)->pluck('id')->merge(\App\Models\TrashedProtocol::where('etos', 2019)->pluck('protocol_id'));
+        $total = (int) Attachment::withTrashed()->whereIn('protocol_id', $ids)->sum('size');
+        $this->assertGreaterThan((int) Attachment::withTrashed()->whereIn('protocol_id', Protocol::where('etos', 2019)->pluck('id'))->sum('size'), $total);
+        $this->assertSame((int) ($total * 1.02) + YearPackages::MARGIN, YearPackages::needed(2019));
+    }
+
+    public function test_a_cancel_asked_during_the_final_check_is_honoured(): void
+    {
+        // review of AR01a: the package is not put in place
+        $this->year2019();
+        $checking = false;
+        try {
+            (new YearPackageWriter)->write(2019, $this->root,
+                function (string $what) use (&$checking) { $checking = str_starts_with($what, 'Έλεγχος'); },
+                function () use (&$checking) { if ($checking) { throw new \App\Services\Backups\Cancelled(); } });
+            $this->fail('not cancelled');
+        } catch (\App\Services\Backups\Cancelled) {
+        }
+        $this->assertDirectoryDoesNotExist($this->root.'/2019');
+    }
+
     public function test_only_closed_years_with_protocols_and_a_ready_folder_one_at_a_time(): void
     {
         $this->year2019();
