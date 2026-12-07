@@ -88,6 +88,7 @@ final class Navigation
                 ['label' => 'Ρυθμίσεις', 'icon' => 'sliders', 'url' => url('/settings')],
                 ['label' => 'Χρήστες', 'icon' => 'people', 'url' => url('/users')],
                 ['label' => 'Αντίγραφα ασφαλείας', 'icon' => 'database-down', 'url' => url('/backups')],   // R6p (owner, 2026-12-03): was «Backup»
+                ['label' => 'Παλαιά έτη (ΑΡΙΑΔΝΗ)', 'icon' => 'archive', 'url' => url('/old-years')],   // AR01a (owner, 2026-12-07): its own page
                 ['label' => 'Αρχεία καταγραφής', 'icon' => 'terminal', 'url' => url('/logs')],   // R6e
                 ['label' => 'Ιστορικό ενεργειών', 'icon' => 'clock-history', 'url' => url('/history')],   // X02
                 // R6n (owner, 2026-12-02): «Λογότυπο και banner», «Προτεινόμενος φάκελος» and «Έντυπη Σφραγίδα» are

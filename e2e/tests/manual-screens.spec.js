@@ -207,6 +207,20 @@ const ADMIN_PAGES = [
     await expect(page.locator('#s-inboxFolder option', { hasText: 'INBOX.Σχολεία' })).toHaveCount(1, { timeout: 60000 });
   }],
 ];
+// AR01a: «Παλαιά έτη (ΑΡΙΑΔΝΗ)»: the demo's year closed for the picture (the year in use moved to the next one and put
+// back), so its row shows what an administrator does with a closed year
+test('admin: admin-old-years', async ({ page }) => {
+  await login(page, 'admin');
+  const previous = await setSetting(page, 'yearInUse', String(new Date().getFullYear() + 1));
+  try {
+    await page.goto('/old-years');
+    await expect(page.locator('#old-years-table')).toBeVisible();
+    await shot(page, 'admin-old-years');
+  } finally {
+    await setSetting(page, 'yearInUse', previous);
+  }
+});
+
 for (const [name, url, act] of ADMIN_PAGES) {
   test(`admin: ${name}`, async ({ page }) => {
     await login(page, 'admin');

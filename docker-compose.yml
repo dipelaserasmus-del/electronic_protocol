@@ -14,6 +14,8 @@ services:
       # R6p: the daily backups' own folder outside the server (USB disk, NAS share, cloud-sync folder), chosen in .env;
       # the administrator writes /mnt/offsite in Ρυθμίσεις → Αντίγραφα ασφαλείας. No :z (a network share cannot be relabelled)
       - ${OFFSITE_BACKUP_DIR:-./storage/offsite}:/mnt/offsite
+      # AR01a: the archive of old years (ΑΡΙΑΔΝΗ reads it): another drive or a share, chosen in .env
+      - ${ARCHIVE_DIR:-./storage/archive}:/mnt/archive
     depends_on:
       db:
         condition: service_healthy
@@ -40,6 +42,8 @@ services:
     volumes:
       - ./:/var/www/html:z
       - ${OFFSITE_BACKUP_DIR:-./storage/offsite}:/mnt/offsite
+      # AR01a: the archive of old years (ΑΡΙΑΔΝΗ reads it): another drive or a share, chosen in .env
+      - ${ARCHIVE_DIR:-./storage/archive}:/mnt/archive
     depends_on:
       db:
         condition: service_healthy

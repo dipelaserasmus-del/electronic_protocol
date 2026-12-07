@@ -32,8 +32,8 @@ final class YearPackageSample
         $db->exec("INSERT INTO protocols_fts (protocols_fts) VALUES ('rebuild')");
         $db->exec("INSERT INTO assignments VALUES (1, 'Μαρία Παπαδοπούλου', 'handle'), (2, 'Νίκος Γεωργίου', 'handle'), (2, 'Μαρία Παπαδοπούλου', 'inform')");
         $db->exec("INSERT INTO deleted_protocols VALUES (1, 3, '$year-02-01', 'Καταχωρίστηκε κατά λάθος', 'Φ.11', 'Νίκος Γεωργίου', 'Μαρία Παπαδοπούλου', '$year-02-01T10:00:00+02:00', '{}')");
-        $db->exec("INSERT INTO history (at, user, action, number, changes) VALUES ('$year-01-07T09:00:00+02:00', 'Μαρία Παπαδοπούλου', 'protocol.create', 1, '{}'),
-            ('$year-02-01T10:00:00+02:00', 'Μαρία Παπαδοπούλου', 'protocol.delete', 3, '{}')");
+        $db->exec("INSERT INTO history (at, user, action, label, number, changes) VALUES ('$year-01-07T09:00:00+02:00', 'Μαρία Παπαδοπούλου', 'protocol.created', 'Πρωτόκολλο: Δημιουργία', 1, '{}'),
+            ('$year-02-01T10:00:00+02:00', 'Μαρία Παπαδοπούλου', 'protocol.deleted', 'Πρωτόκολλο: Διαγραφή', 3, '{}')");
         $db->exec("INSERT INTO folders VALUES ('Φ.2.1', 'Άδειες εκπαιδευτικών', 5, NULL, NULL), ('Φ.11', 'Συσκέψεις', NULL, NULL, NULL)");
         $db->exec("INSERT INTO users VALUES ('Μαρία Παπαδοπούλου', 'maria'), ('Νίκος Γεωργίου', 'nikos')");
 
@@ -73,7 +73,7 @@ final class YearPackageSample
         $manifest = [
             'format' => 1, 'kind' => 'year-package', 'year' => $year, 'created_at' => $created,
             'generator' => ['application' => 'Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ', 'version' => 'test', 'organization' => 'Σχολείο Δοκιμής'],
-            'counts' => ['protocols' => 3, 'assignments' => 3, 'attachments' => 4, 'deleted_attachments' => 2, 'deleted_protocols' => 1,
+            'counts' => ['protocols' => 3, 'assignments' => 3, 'attachments' => 4, 'deleted_attachments' => 2, 'deleted_protocols' => 1, 'missing_files' => 0,
                 'history' => 2, 'folders' => 2, 'users' => 2, 'files' => 4, 'bytes' => array_sum(array_column($manifestFiles, 'size'))],
             'numbers' => ['first' => 1, 'last' => 4, 'missing' => [3]],
             'dates' => ['first' => "$year-01-07", 'last' => "$year-03-15"],

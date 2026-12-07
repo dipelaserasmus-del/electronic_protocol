@@ -24,7 +24,8 @@ They are described in the [system operator's manual](../sysops/index.md).
 
 1. Click your name at the top right of any page. The user menu opens.
 2. The menu has three groups:
-   - *Διαχείριση*: *Ρυθμίσεις*, *Χρήστες*, *Αντίγραφα ασφαλείας*, *Αρχεία καταγραφής* and *Ιστορικό ενεργειών*.
+   - *Διαχείριση*: *Ρυθμίσεις*, *Χρήστες*, *Αντίγραφα ασφαλείας*, *Παλαιά έτη (ΑΡΙΑΔΝΗ)*, *Αρχεία καταγραφής* and
+     *Ιστορικό ενεργειών*.
    - *Φάκελοι και αρχεία*: *Φάκελοι και διατήρηση*, *Έλεγχοι πρωτοκόλλου*, *Εκκαθάριση* and *Κάδος*.
    - *Εκτύπωση*: *Εκτύπωση πρωτοκόλλου* and *Εκτύπωση συνημμένων* (see the user manual).
 3. Click the page that you want.
@@ -53,6 +54,8 @@ The logo and banner, the suggested folder and the stamp are sections of *Ρυθ�
     notifications.
 12. [Suggested folder](folder-suggestions.md): learn from the registered protocols which folder to suggest.
 13. [Logo and banner](branding.md): your office's logo on every page and its banner on the first page.
+14. [Old years (ΑΡΙΑΔΝΗ)](old-years.md): write a closed year as a package for the read-only archive; open it with no
+    application.
 
 ## The first days after installation
 
