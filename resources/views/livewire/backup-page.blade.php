@@ -483,13 +483,7 @@
             </x-pill>
         </x-pill-actions>
     </div>
-    {{-- owner, 2026-12-04 (R6w): a CSV and files to read and print, not a restore point --}}
-    <x-notice type="warning" id="daily-reference-only">
-        <strong>Προσοχή! Μόνο για αναφορά και εκτύπωση. Δεν χρησιμοποιούνται για επαναφορά συστήματος.</strong>
-        Κάθε ημερήσιο αντίγραφο έχει τα πρωτόκολλα που καταχωρίστηκαν, άλλαξαν ή διαγράφηκαν εκείνη την ημέρα σε αρχείο CSV
-        (ανοίγει στο Excel) και τα συνημμένα τους, ώστε να διαβάζονται σε οποιονδήποτε υπολογιστή, και χωρίς την εφαρμογή.
-        Δεν έχει τη βάση δεδομένων. Για επαναφορά της εφαρμογής χρησιμοποιούνται τα <strong>πλήρη αντίγραφα</strong>.
-    </x-notice>
+    @include('partials.daily-backup-reference-only')   {{-- R6w; R7d: also in the settings --}}
     <x-notice :type="$dailyOn ? 'info' : 'warning'" id="daily-state">
         @if ($dailyOn)
             Ενεργό: κάθε μέρα στις <strong>{{ \App\Services\Backups\DailyBackups::time() }}</strong> (επόμενο {{ $dailyNext->format('d/m/Y H:i') }}),

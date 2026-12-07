@@ -26,6 +26,8 @@ final class SettingsCatalog
      * Each setting: label, kind, rules, 'help' (the line under it) and 'more' (the fuller explanation of its ⓘ:
      * what it does, the default, an example, related settings). 'box' puts settings that work together in one
      * frame; the group's 'boxes' give its title and the line that says how they combine (R6d).
+     * 'part' starts a part of the section under a line, with a heading and maybe a notice (a view), from the group's
+     * 'parts' (R7d).
      *
      * R6f (owner, 2026-11-25): grouped as GitHub's settings: SECTIONS says which section (and heading) each setting is in;
      * this list keeps each setting's text and rules (its own groups are only how it was written).
@@ -220,8 +222,13 @@ final class SettingsCatalog
                         .'πριν από την αναβάθμιση μετρούν από την ημέρα της αναβάθμισης.'],
             ]],
             // R6p (owner, 2026-12-03): the daily backup, off by default; R6q: the folder and the e-mails serve the full backups too
-            'backups' => ['title' => 'Αντίγραφα ασφαλείας', 'icon' => 'database-down', 'settings' => [
-                'dailyBackup' => ['label' => 'Ημερήσιο αντίγραφο ασφαλείας', 'kind' => 'bool', 'default' => '0',
+            // R7d (owner, 2026-12-07): in parts under a line, as on the backups page; the daily part with its warning
+            'backups' => ['title' => 'Αντίγραφα ασφαλείας', 'icon' => 'database-down',
+                'parts' => ['daily' => ['title' => 'Έντυπα ημερήσια αντίγραφα', 'icon' => 'calendar-check', 'notice' => 'partials.daily-backup-reference-only'],
+                    'full' => ['title' => 'Πλήρη αντίγραφα', 'icon' => 'safe'],
+                    'common' => ['title' => 'Και για τα δύο', 'icon' => 'sliders']],
+                'settings' => [
+                'dailyBackup' => ['label' => 'Ημερήσιο αντίγραφο ασφαλείας', 'kind' => 'bool', 'default' => '0', 'part' => 'daily',
                     'help' => 'Κάθε μέρα ένα αρχείο zip με τα πρωτόκολλα της ημέρας (σε αρχείο CSV, με όλα τα πεδία τους) και τα συνημμένα τους, '
                         .'για την περίπτωση βλάβης του διακομιστή. Τα αντίγραφα και τα στοιχεία τους: Διαχείριση → Αντίγραφα ασφαλείας.',
                     'more' => 'Στο αρχείο μπαίνουν όσα πρωτόκολλα καταχωρίστηκαν, άλλαξαν ή διαγράφηκαν από το προηγούμενο αντίγραφο, '
@@ -236,7 +243,7 @@ final class SettingsCatalog
                     'more' => 'Ό,τι καταχωριστεί μετά από αυτή την ώρα μπαίνει στο αντίγραφο της επόμενης μέρας, οπότε δεν χάνεται τίποτα. '
                         .'Αν ο διακομιστής κλείνει το απόγευμα, το αντίγραφο γίνεται το επόμενο πρωί μόλις ανοίξει· αν προτιμάτε να '
                         .'γίνεται την ίδια μέρα, διαλέξτε ώρα πριν τον κλείνετε (π.χ. 16:00).'],
-                'dailyBackupDir' => ['label' => 'Φάκελος για τα αντίγραφα', 'kind' => 'text', 'rules' => ['nullable', 'string', 'max:1000'],
+                'dailyBackupDir' => ['label' => 'Φάκελος για τα αντίγραφα', 'kind' => 'text', 'rules' => ['nullable', 'string', 'max:1000'], 'part' => 'common',
                     'help' => 'Για τα ημερήσια και τα πλήρη αντίγραφα (αυτά στον υποφάκελο full-backups). Κενό: στον φάκελο της εφαρμογής '
                         .'(storage/app/arxeio/backups). Για φύλαξη εκτός διακομιστή: /mnt/offsite.',
                     'more' => 'Η διαδρομή όπως τη βλέπει η εφαρμογή. Στην εγκατάσταση με Docker, το /mnt/offsite είναι ο φάκελος που '
@@ -251,7 +258,7 @@ final class SettingsCatalog
                     'more' => 'Τα παλαιότερα αρχεία zip διαγράφονται μετά από ένα νέο αντίγραφο (και από τον φάκελο που ορίσατε). '
                         .'Η γραμμή της ημέρας μένει στη λίστα με τα στοιχεία της.'],
                 // R6r (owner, 2026-12-04): scheduled full backups, tiers, the year archive
-                'fullBackup' => ['label' => 'Προγραμματισμένο πλήρες αντίγραφο', 'kind' => 'bool', 'default' => '0',
+                'fullBackup' => ['label' => 'Προγραμματισμένο πλήρες αντίγραφο', 'kind' => 'bool', 'default' => '0', 'part' => 'full',
                     'help' => 'Κάθε μέρα ένα πλήρες αντίγραφο (όλη η βάση δεδομένων και όλα τα αρχεία), από το οποίο ξαναστήνεται η εφαρμογή.',
                     'more' => 'Κάθε αρχείο φυλάσσεται μία φορά, οπότε κάθε νέο αντίγραφο προσθέτει μόνο τη βάση και τα νέα αρχεία. '
                         .'Κρατιούνται όσα ορίζουν οι παρακάτω ρυθμίσεις (ημερήσια, εβδομαδιαία, μηνιαία, ετήσια)· τα υπόλοιπα '
@@ -437,8 +444,10 @@ final class SettingsCatalog
             ['trashRetentionDays']],
         // R6p (owner, 2026-12-03)
         'backups' => ['Αρχεία', 'Αντίγραφα ασφαλείας', 'database-down', 'Πότε γίνονται το ημερήσιο και το πλήρες αντίγραφο, πόσα πλήρη κρατιούνται, πού γράφονται και ποιος ειδοποιείται.',
-            ['dailyBackup', 'dailyBackupTime', 'dailyBackupDir', 'dailyBackupKeepDays', 'fullBackup', 'fullBackupTime',
-                'fullKeepDaily', 'fullKeepWeekly', 'fullKeepMonthly', 'fullKeepYearly', 'yearArchive', 'fullBackupEncrypt', 'restoreTest', 'restoreTestTime', 'dailyBackupNotify']],
+            // R7d: three parts (the settings' 'part'): the daily backups, the full ones, the folder and the e-mails of both
+            ['dailyBackup', 'dailyBackupTime', 'dailyBackupKeepDays', 'fullBackup', 'fullBackupTime',
+                'fullKeepDaily', 'fullKeepWeekly', 'fullKeepMonthly', 'fullKeepYearly', 'yearArchive', 'fullBackupEncrypt', 'restoreTest', 'restoreTestTime',
+                'dailyBackupDir', 'dailyBackupNotify']],
         'mailbox' => ['E-mail', 'Λογαριασμός εισερχομένων', 'inbox', 'Από ποιον λογαριασμό και φάκελο έρχονται τα εισερχόμενα και ποιοι τα καταχωρίζουν.',
             ['defaultImapEmail', \App\Services\Mail\MailFolders::SETTING, 'allowedEmailUsers']],
         'inbox' => ['E-mail', 'Εισερχόμενα', 'envelope', 'Πόσο πίσω φαίνονται τα e-mail, πόσα ανά σελίδα, με ποια σειρά και πώς ξεχωρίζουν.',
@@ -456,7 +465,7 @@ final class SettingsCatalog
     /**
      * The sections in their order, each with its settings (definitions in SECTIONS' order) and the boxes they use.
      *
-     * @return array<string, array{heading: ?string, title: string, icon: string, description: string, settings: array<string, array>, boxes: array<string, array{title: string, help: string}>}>
+     * @return array<string, array{heading: ?string, title: string, icon: string, description: string, settings: array<string, array>, boxes: array<string, array{title: string, help: string}>, parts: array<string, array{title: string, icon: string, notice?: string}>}>
      */
     /** R6u: the backup key as the setting's help shows it: its fingerprint, or what is missing */
     public static function backupKeyState(): string
@@ -471,15 +480,18 @@ final class SettingsCatalog
     {
         $defs = [];
         $boxes = [];
+        $parts = [];
         foreach (self::definitions() as $g) {
             $defs += $g['settings'];
             $boxes += $g['boxes'] ?? [];
+            $parts += $g['parts'] ?? [];
         }
         $sections = [];
         foreach (self::SECTIONS as $id => [$heading, $title, $icon, $description, $keys]) {
             $settings = array_intersect_key(array_replace(array_flip($keys), $defs), array_flip($keys));
             $sections[$id] = ['heading' => $heading, 'title' => $title, 'icon' => $icon, 'description' => $description,
-                'settings' => $settings, 'boxes' => array_intersect_key($boxes, array_flip(array_filter(array_column($settings, 'box'))))];
+                'settings' => $settings, 'boxes' => array_intersect_key($boxes, array_flip(array_filter(array_column($settings, 'box')))),
+                'parts' => array_intersect_key($parts, array_flip(array_filter(array_column($settings, 'part'))))];
         }
 
         return $sections;

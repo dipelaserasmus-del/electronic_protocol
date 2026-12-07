@@ -7,8 +7,8 @@
 
 | | |
 |---|---|
-| Tasks done | **258 / 264** `█████████████████████████████░` 98% |
-| Effort done (PERT) | **103.9 / 108.9 h** `█████████████████████████████░` 95% |
+| Tasks done | **259 / 265** `█████████████████████████████░` 98% |
+| Effort done (PERT) | **104.2 / 109.2 h** `█████████████████████████████░` 95% |
 | Remaining effort, one agent in sequence | **4.9 h ± 0.5** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 3.3 h ± 0.4 |
 | In progress | — |
@@ -43,7 +43,7 @@
 | 13 | ✅Z17a ✅Z17b ✅Z17c ✅Z17d ✅Z17e ✅Z18 ✅Z19 ✅A11 ✅A12 ✅R1x ✅R4s ✅R3n ✅V03 ✅S05 ✅S06 ✅R7a ✅A13 ✅R4t ✅R1y | 19/19 | `██████████` |
 | 14 | ✅R6p ✅R1z ✅LIC01 ✅R6q ✅R6r ✅P03 ✅P04 ✅R6w ✅R6x ✅R6y ✅R6z ✅P05 ✅N07 ✅N08 ✅R6s ✅R6u ✅R6v ✅Z20 ✅R6t ✅S07 ✅R7b | 21/21 | `██████████` |
 | 15 | ✅Z21 ✅Z22 ✅TH01 ✅TH02 ✅D13 ✅S08 ✅RD01 ✅LIC02 ✅V04 ✅RD02 ✅R7c ✅Z23 | 12/12 | `██████████` |
-| 16 | ✅AR00 ⬜AR01a ⬜AR01c ⬜AR01b ⬜AR02 ⬜AR04 ⬜AR03 | 1/7 | `█░░░░░░░░░` |
+| 16 | ✅R7d ✅AR00 ⬜AR01a ⬜AR01c ⬜AR01b ⬜AR02 ⬜AR04 ⬜AR03 | 2/8 | `██░░░░░░░░` |
 
 ## Dependency network
 
@@ -242,6 +242,7 @@ flowchart LR
     R6t["R6t<br/>Cancel a full backup or its check (waiting: at once; running: at its next step, nothing half-written left); the scheduler's heartbeat and a red message when it does not run"]
     R7b["R7b<br/>Παραλήπτης starts as the user's full name on a new protocol and a copy; «Αποστολή» of the receipt with unsaved changes asks, saves and sends what the form shows"]
     R7c["R7c<br/>Inbox: the folder it reads chosen by an administrator (Ρυθμίσεις → Φάκελος εισερχομένων), for everyone, its name shown, a missing one said and never created; config/imapFolders.php and the sch / gmail accounts out, every value in .env (complete .env.example, CI check); the move carries the old code's mailbox settings over"]
+    R7d["R7d<br/>Ρυθμίσεις → Αντίγραφα ασφαλείας in three parts under a line (daily, full, both); the daily part with the backups page's «Μόνο για αναφορά και εκτύπωση…» note"]
   end
   subgraph Z["5 Finish"]
     A01["A01<br/>Integrity-check engine + page"]
@@ -657,6 +658,7 @@ flowchart LR
   R5c --> R7c
   R6m --> R7c
   D13 --> Z23
+  R6w --> R7d
   R4c --> R4r
   R6r --> AR00
   AR00 --> AR01a
@@ -674,7 +676,7 @@ flowchart LR
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,AR00 done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,AR00 done
   class AR01a,AR01c,AR01b,AR02,AR04,AR03 todo
   class R4r onhold
   class AR02,AR03,AR01c,AR01b critical
@@ -969,13 +971,14 @@ gantt
   R7c Inbox  the folder it reads chosen by an administrator (Ρυθμίσεις → Φάκελος εισερχομένων), for everyone, its name shown, a missing one said and never created; config/imapFolders.php and the sch / gmail accounts out, every value in .env (complete .env.example, CI check); the move carries the old code's mailbox settings over :done, r7c, 2026-11-16 14:00, 33m
   Z23 Batch 15 closed  BATCH-15.md; docs audit (S08 in Final deployment, Your next message, HANDOFF Next, execution order 12–16, ARCHITECTURE); Batch 16 (ΑΡΙΑΔΝΗ) scheduled with AR04 :done, z23, 2026-11-16 14:33, 19m
   section Batch 16
-  AR00 The year package's format 1  spec, manifest schema, a sample package of invented data and a checker (also in the ariadne repository) :done, ar00, 2026-11-16 14:52, 33m
-  AR01a ΘΗΣΕΑΣ writes a year package (plain folder  index.html search, register PDF/CSV, year.sqlite, files by month, manifest, SHA256SUMS) into the archive folder and checks it there :ar01a, 2026-11-16 15:25, 66m
-  AR01c ΘΗΣΕΑΣ knows the detached years  nothing registered or moved into them, gaps/trash/history, links to ΑΡΙΑΔΝΗ, restores never bring them back, full backups let go of their files, the note on the backups page :crit, ar01c, 2026-11-16 16:31, 33m
-  AR01b Detach a year in two steps (lock and hide; remove after at least 1 day, one way) behind the gates; the current year and the three before it refused :crit, ar01b, 2026-11-16 17:04, 66m
-  AR02 ΑΡΙΑΔΝΗ (repository ariadne)  read-only archive app, packages mounted read-only, no sign-in, search over the register fields across years, view, download, print :crit, ar02, 2026-11-16 18:10, 66m
-  AR04 ΑΡΙΑΔΝΗ's documents  its knowledge base (CLAUDE.md, architecture, the package's reader) and its manual for every role (user, administrator, system operator); ΘΗΣΕΑΣ's manual and guide name it :ar04, 2026-11-16 19:16, 33m
-  AR03 ΑΡΙΑΔΝΗ checks the archive's second copy against SHA256SUMS on a schedule and on request, with a status page :crit, ar03, 2026-11-16 19:49, 33m
+  R7d Ρυθμίσεις → Αντίγραφα ασφαλείας in three parts under a line (daily, full, both); the daily part with the backups page's «Μόνο για αναφορά και εκτύπωση…» note :done, r7d, 2026-11-16 14:52, 19m
+  AR00 The year package's format 1  spec, manifest schema, a sample package of invented data and a checker (also in the ariadne repository) :done, ar00, 2026-11-16 15:11, 33m
+  AR01a ΘΗΣΕΑΣ writes a year package (plain folder  index.html search, register PDF/CSV, year.sqlite, files by month, manifest, SHA256SUMS) into the archive folder and checks it there :ar01a, 2026-11-16 15:44, 66m
+  AR01c ΘΗΣΕΑΣ knows the detached years  nothing registered or moved into them, gaps/trash/history, links to ΑΡΙΑΔΝΗ, restores never bring them back, full backups let go of their files, the note on the backups page :crit, ar01c, 2026-11-16 16:50, 33m
+  AR01b Detach a year in two steps (lock and hide; remove after at least 1 day, one way) behind the gates; the current year and the three before it refused :crit, ar01b, 2026-11-16 17:23, 66m
+  AR02 ΑΡΙΑΔΝΗ (repository ariadne)  read-only archive app, packages mounted read-only, no sign-in, search over the register fields across years, view, download, print :crit, ar02, 2026-11-16 18:29, 66m
+  AR04 ΑΡΙΑΔΝΗ's documents  its knowledge base (CLAUDE.md, architecture, the package's reader) and its manual for every role (user, administrator, system operator); ΘΗΣΕΑΣ's manual and guide name it :ar04, 2026-11-16 19:35, 33m
+  AR03 ΑΡΙΑΔΝΗ checks the archive's second copy against SHA256SUMS on a schedule and on request, with a status page :crit, ar03, 2026-11-16 20:08, 33m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -1214,7 +1217,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R6r** | Scheduled full backups with tiered retention (7 daily, 4 weekly, 12 monthly, one a year kept for ever; numbers in Ρυθμίσεις) and an optional self-contained year archive | R6q | 0.5 | 0.1 | 5.8 | 6.4 | 10.0 | 10.6 | 4.2 | #268 |
 | ✅ | **P03** | The data on a larger second drive: Ubuntu's virtual disk moved there (instead of the old junction), free space per drive in ops.sh status, a script to compact the virtual disks; sysops page | R6r | 0.3 | 0.1 | 6.4 | 6.7 | 14.1 | 14.4 | 7.7 | #269 |
 | ✅ | **P04** | ops.sh and dev.sh: --help with every command and examples, a mistyped command an error; the sysops guide to ops.sh (every command step by step, settings, everyday situations, messages) | P02, R6s | 0.3 | 0.1 | 10.2 | 10.5 | 14.1 | 14.4 | 3.9 | #278 |
-| ✅ | **R6w** | The backups page: «Έντυπα ημερήσια αντίγραφα» with a note that they are for reference and printing only, not a restore point; the full backups' three notes side by side | R6p, R6q | 0.3 | 0.1 | 5.8 | 6.1 | 14.1 | 14.4 | 8.3 | #277 |
+| ✅ | **R6w** | The backups page: «Έντυπα ημερήσια αντίγραφα» with a note that they are for reference and printing only, not a restore point; the full backups' three notes side by side | R6p, R6q | 0.3 | 0.1 | 5.8 | 6.1 | 13.8 | 14.1 | 8.0 | #277 |
 | ✅ | **R6x** | The scheduler container releases the overlap locks of jobs a restart killed (schedule:clear-cache before schedule:work): a full backup no longer stays «Σε αναμονή» for up to 12 hours | R6q | 0.3 | 0.1 | 5.8 | 6.1 | 14.1 | 14.4 | 8.3 | #276 |
 | ✅ | **R6y** | The page shown while the application is closed (restore, ops.sh, updates) in Greek, in the application's error layout: «Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη. Εκτελούνται εργασίες συντήρησης.» | R6s | 0.3 | 0.1 | 6.9 | 7.2 | 14.1 | 14.4 | 7.2 | #279 |
 | ✅ | **R6z** | English names in the backups: full-backups/copies/full-…/database.sql.gz, store/, yearly/year-<year>.zip (files/, database.sql.gz), daily-….zip (protocols-<day>.csv, attachments/); the folders of older backups renamed once, on the same disk, their rows moved; old names still read | R6q, R6r, R6s | 0.5 | 0.1 | 6.9 | 7.5 | 13.5 | 14.1 | 6.6 | #280 |
@@ -1240,6 +1243,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **RD02** | Old files removed: docker-install.sh / .bat, .env-docker, server.php, public/web.config and .htaccess, config/ide-helper.php and broadcasting.php | RD01 | 0.3 | 0.1 | 8.1 | 8.4 | 14.1 | 14.4 | 6.0 | #290 |
 | ✅ | **R7c** | Inbox: the folder it reads chosen by an administrator (Ρυθμίσεις → Φάκελος εισερχομένων), for everyone, its name shown, a missing one said and never created; config/imapFolders.php and the sch / gmail accounts out, every value in .env (complete .env.example, CI check); the move carries the old code's mailbox settings over | R5c, R6m | 0.5 | 0.1 | 5.6 | 6.1 | 13.9 | 14.4 | 8.3 | #294 |
 | ✅ | **Z23** | Batch 15 closed: BATCH-15.md; docs audit (S08 in Final deployment, Your next message, HANDOFF Next, execution order 12–16, ARCHITECTURE); Batch 16 (ΑΡΙΑΔΝΗ) scheduled with AR04 | D13 | 0.3 | 0.1 | 4.8 | 5.1 | 14.1 | 14.4 | 9.3 | #300 |
+| ✅ | **R7d** | Ρυθμίσεις → Αντίγραφα ασφαλείας in three parts under a line (daily, full, both); the daily part with the backups page's «Μόνο για αναφορά και εκτύπωση…» note | R6w | 0.3 | 0.1 | 6.1 | 6.5 | 14.1 | 14.4 | 7.9 | #302 |
 | ✅ | **AR00** | The year package's format 1: spec, manifest schema, a sample package of invented data and a checker (also in the ariadne repository) | R6r | 0.5 | 0.1 | 6.4 | 6.9 | 10.6 | 11.1 | 4.2 | #301 |
 | ⬜ | **AR01a** | ΘΗΣΕΑΣ writes a year package (plain folder: index.html search, register PDF/CSV, year.sqlite, files by month, manifest, SHA256SUMS) into the archive folder and checks it there | AR00 | 1.1 | 0.2 | 6.9 | 8.0 | 11.7 | 12.8 | 4.7 |  |
 | ⬜ | **AR01c** | ΘΗΣΕΑΣ knows the detached years: nothing registered or moved into them, gaps/trash/history, links to ΑΡΙΑΔΝΗ, restores never bring them back, full backups let go of their files, the note on the backups page | AR01a, AR03 | 0.5 | 0.1 | 8.6 | 9.1 | 12.8 | 13.3 | 4.2 |  |

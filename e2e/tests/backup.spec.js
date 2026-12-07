@@ -64,6 +64,22 @@ test('full backup: asked for on the page, made by the scheduler, downloaded, che
   await expect(page.locator('.full-row')).toHaveCount(before);
 });
 
+// R7d (owner, 2026-12-07): the backup settings in parts under a line; the daily part with the page's warning
+test('backup settings: the daily, the full and the shared settings apart, the daily ones for reference only (R7d)', async ({ page }) => {
+  await login(page, 'admin');
+  await page.goto('/settings?section=backups');
+  await expect(page.getByRole('heading', { name: 'Έντυπα ημερήσια αντίγραφα' })).toBeVisible();
+  await expect(page.locator('#part-daily-notice')).toContainText('Προσοχή! Μόνο για αναφορά και εκτύπωση. Δεν χρησιμοποιούνται για επαναφορά συστήματος.');
+  await expect(page.getByRole('heading', { name: 'Πλήρη αντίγραφα' })).toBeVisible();
+  await expect(page.locator('.settings-part-rule')).toHaveCount(2);
+  // each part above the next: the daily settings, then the full ones, then the folder and the e-mails
+  const y = async (sel) => (await page.locator(sel).boundingBox()).y;
+  expect(await y('#s-dailyBackupKeepDays')).toBeLessThan(await y('#part-full'));
+  expect(await y('#s-restoreTestTime')).toBeLessThan(await y('#part-common'));
+  expect(await y('#part-common')).toBeLessThan(await y('#s-dailyBackupDir'));
+  await evidence(page, 'r7d-settings', { fullPage: true });
+});
+
 // R6r (owner, 2026-12-04): scheduled full backups at 21:00 with tiers, the year archive; the report on the page
 test('scheduled full backups: the settings, the report of the tiers and the space (R6r)', async ({ page }) => {
   await login(page, 'admin');

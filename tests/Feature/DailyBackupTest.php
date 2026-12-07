@@ -585,4 +585,20 @@ class DailyBackupTest extends FeatureTestCase
             // the three notes of the full backups side by side
             ->assertSeeInOrder(['id="full-notes"', 'id="full-about"', 'id="full-working-hours"', 'id="full-env"'], false);
     }
+
+    // R7d (owner, 2026-12-07): the settings' backups section in parts under a line, the daily one with the same warning
+    public function test_the_backup_settings_are_in_parts_and_the_daily_part_has_the_warning(): void
+    {
+        $html = $this->actingAs($this->admin())->get('/settings?section=backups')->assertOk()
+            ->assertSeeInOrder(['id="part-daily"', 'Έντυπα ημερήσια αντίγραφα', 'id="part-daily-notice"',
+                'Προσοχή! Μόνο για αναφορά και εκτύπωση. Δεν χρησιμοποιούνται για επαναφορά συστήματος.',
+                'id="s-dailyBackup"', 'id="s-dailyBackupTime"', 'id="s-dailyBackupKeepDays"',
+                'settings-part-rule', 'id="part-full"', 'Πλήρη αντίγραφα', 'id="s-fullBackup"', 'id="s-restoreTestTime"',
+                'settings-part-rule', 'id="part-common"', 'id="s-dailyBackupDir"', 'id="s-dailyBackupNotify"', 'id="settings-save"'], false)
+            ->getContent();
+        // a line between the parts, none above the first (the section's own line is there)
+        $this->assertSame(2, substr_count($html, 'settings-part-rule'));
+        // the other sections have no parts
+        $this->get('/settings?section=trash')->assertOk()->assertDontSee('settings-part', false);
+    }
 }
