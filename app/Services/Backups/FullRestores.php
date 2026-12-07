@@ -41,10 +41,14 @@ use RuntimeException;
 final class FullRestores
 {
     /** The backups' own records: kept as they are now across a restore */
-    public const KEPT_TABLES = ['full_backups', 'full_restores', 'daily_backups', 'year_archives', 'restore_tests'];   // R6v: the test restores
+    public const KEPT_TABLES = ['full_backups', 'full_restores', 'daily_backups', 'year_archives', 'restore_tests',   // R6v: the test restores
+        'detached_years', 'year_packages'];   // AR01c: the record of the detached years, and the packages (they describe the archive disk)
 
     /** The backups' settings: kept as they are now (the backups' folder, schedules, tiers) */
-    public const KEPT_SETTINGS = '/^(dailyBackup|fullBackup|fullKeep|yearArchive|restoreTest)/';
+    public const KEPT_SETTINGS = '/^(dailyBackup|fullBackup|fullKeep|yearArchive|restoreTest|ariadne)/';   // AR01c: ariadneUrl
+
+    /** AR01c: the removed years as they were before the load (a roll-back reads no table) */
+    private ?array $removedNow = null;
 
     public function __construct(private FullBackups $backups, private DatabaseBackup $database, private BackupNotifier $notifier) {}
 
@@ -67,6 +71,9 @@ final class FullRestores
         if ($backup->verify_status === FullBackup::FAILED) {
             return 'Ο έλεγχος αυτού του αντιγράφου βρήκε προβλήματα: δεν επαναφέρεται.';
         }
+        if (($why = self::detaching()) !== null) {
+            return $why;
+        }
 
         return DB::transaction(function () use ($backup, $user) {
             if (FullRestore::whereIn('status', [FullRestore::QUEUED, FullRestore::RUNNING])->lockForUpdate()->exists()) {
@@ -77,6 +84,15 @@ final class FullRestores
 
             return null;
         });
+    }
+
+    /** AR01c: a year being locked or removed: no restore until that step ends (recover() does not wait: the emergency) */
+    public static function detaching(): ?string
+    {
+        \App\Services\Archive\DetachedYears::forget();
+        $year = \App\Services\Archive\DetachedYears::activeYear();
+
+        return $year === null ? null : "Γίνεται απόσπαση του έτους {$year}· δοκιμάστε όταν τελειώσει.";
     }
 
     /** The date to type: the backup's own, as the page shows it */
@@ -137,6 +153,9 @@ final class FullRestores
     /** A restore that waits for the scheduler can also be done here at once (ops.sh restore-full, tests) */
     public function performNow(FullBackup $backup, ?int $userId = null): FullRestore
     {
+        if (($why = self::detaching()) !== null) {
+            throw new RuntimeException($why);   // AR01c
+        }
         $restore = FullRestore::create(['full_backup_id' => $backup->id, 'backup_name' => $backup->name, 'status' => FullRestore::QUEUED,
             'requested_at' => CarbonImmutable::now(), 'user_id' => $userId]);
         $done = $this->locked(function () use ($restore) {
@@ -157,6 +176,7 @@ final class FullRestores
     private function perform(FullRestore $restore): FullRestore
     {
         $backup = FullBackup::find($restore->full_backup_id);
+        $this->removedNow = null;
         // review of R6s: who is told, read while the tables are there (a failed load and roll-back leave none)
         $audience = $this->notifier->audience();
         // 1. checked before anything changes
@@ -183,6 +203,7 @@ final class FullRestores
             $this->secure($restore, $safety);
             // the backups' records and settings as they are now: taken once, put back after this load and after a roll-back's
             $kept = $this->keep();
+            $this->removedNow = \App\Services\Archive\DetachedYears::removed();   // AR01c: for the roll-back's check
             // 4 – 5
             $changed = true;
             $this->apply($restore, $backup, $manifest, $kept);
@@ -231,6 +252,7 @@ final class FullRestores
         if ($manifest === null) {
             throw new RuntimeException('το αντίγραφο της τωρινής κατάστασης δεν διαβάζεται.');
         }
+        $manifest = \App\Services\Archive\DetachedYears::filterManifest($manifest);   // AR01c
         $db = $folder.'/'.$manifest['database']['file'];
         if (Sealed::hashFile($db) !== $manifest['database']['sha256']) {
             throw new RuntimeException('η βάση δεδομένων του αντιγράφου της τωρινής κατάστασης έχει αλλοιωθεί.');
@@ -269,6 +291,8 @@ final class FullRestores
             // R6u: an encrypted backup whose key is not in .env is said so
             throw new RuntimeException(FullBackups::manifestProblem($folder));
         }
+        // AR01c: the files of removed years are let go of by the store: neither checked nor restored
+        $manifest = \App\Services\Archive\DetachedYears::filterManifest($manifest, $this->removedNow ?? null);
         if (! $verify) {
             return $manifest;   // the safety backup of a roll-back: this version's, and the database may be half-replaced
         }
@@ -324,11 +348,17 @@ final class FullRestores
         }
         // <directory>/copies/<name>: the store is <directory>/store
         $directory = dirname($folder, 2);
-        self::verifyContents($folder, $directory, $manifest);
+        // AR01c: the removed years as the table (if it can be read) and the signed ledgers say: their files are let go of
+        $removed = \App\Services\Archive\DetachedYears::removedForRecovery($directory);
+        if (($problem = \App\Services\Archive\DetachedYears::recoveryProblem($removed, $directory)) !== null) {
+            throw new RuntimeException($problem);
+        }
+        self::verifyContents($folder, $directory, \App\Services\Archive\DetachedYears::filterManifest($manifest, $removed));
         $done = $this->locked(function () use ($folder, $directory, $manifest) {
             Artisan::call('down', ['--retry' => 60, '--refresh' => 30]);
             $this->database->load($folder.'/'.$manifest['database']['file']);
             Artisan::call('migrate', ['--force' => true]);
+            \App\Services\Archive\DetachedYears::forget();
             // R6z: a database dumped before the English names holds the old folders' paths (the migration cannot take
             // the lock this restore holds)
             BackupLayout::adopt(dirname($directory));
@@ -351,8 +381,10 @@ final class FullRestores
                 DB::table('full_backups')->insert($row + ['kind' => (string) ($manifest['kind'] ?? 'manual'),
                     'requested_at' => $created, 'started_at' => $created]);
             }
+            // AR01c: the record merged from the ledgers (this store's too), the removed years' rows deleted again
+            $re = \App\Services\Archive\DetachedYears::reapply(DB::connection(), $directory, basename($folder));
             $this->signEveryoneOut();
-            $this->restoreFiles($directory, $manifest);
+            $this->restoreFiles($directory, \App\Services\Archive\DetachedYears::filterManifest($manifest, null, $re['keep']), $re['skip']);
             Artisan::call('up');
 
             return true;
@@ -398,10 +430,13 @@ final class FullRestores
         foreach ($kept['settings'] as $row) {
             DB::table('configs')->updateOrInsert(['key' => $row['key']], array_diff_key($row, ['id' => true]));
         }
+        // AR01c: a removed year never comes back: its rows deleted again, its files not restored
+        \App\Services\Archive\DetachedYears::forget();
+        $re = \App\Services\Archive\DetachedYears::reapply(DB::connection(), (string) $backup->directory, $backup->name);
         $this->signEveryoneOut();
 
         $this->step($restore, 'Τα αρχεία…');
-        $this->restoreFiles((string) $backup->directory, $manifest);
+        $this->restoreFiles((string) $backup->directory, \App\Services\Archive\DetachedYears::filterManifest($manifest, null, $re['keep']), $re['skip']);
     }
 
     /** After a load: everyone signs in again, and the cache's marks that point into the old database forgotten */
@@ -418,13 +453,22 @@ final class FullRestores
         \App\Services\Mail\InboxClaims::forgetAll();
     }
 
-    /** storage/app made to match the manifest (the backups' folders, stamped copies and uploads in flight left out) */
-    private function restoreFiles(string $directory, array $manifest): void
+    /**
+     * storage/app made to match the manifest (the backups' folders, stamped copies and uploads in flight left out).
+     * AR01c: $skip (the files of a removed year's rows deleted again) is neither written nor kept.
+     *
+     * @param  list<string>  $skip
+     */
+    private function restoreFiles(string $directory, array $manifest, array $skip = []): void
     {
         $base = FullBackups::storageRoot();
         $store = FileStore::for($directory, $manifest);
         $wanted = [];
+        $skip = array_flip($skip);
         foreach ($manifest['files'] as $f) {
+            if (isset($skip[$f['path']])) {
+                continue;
+            }
             $wanted[$f['path']] = true;
             $target = $base.'/'.$f['path'];
             if (is_file($target) && filesize($target) === (int) $f['size'] && hash_file('sha256', $target) === $f['sha256']) {

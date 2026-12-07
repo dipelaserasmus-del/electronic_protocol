@@ -160,6 +160,10 @@ final class FullBackups
      */
     public function work(): array
     {
+        // AR01c: no backup captures a year half-removed (its removal resumes first, even after a crash freed the lock)
+        if (\App\Services\Archive\DetachedYears::removalUnderway()) {
+            return [];
+        }
         $lock = Cache::lock(self::LOCK, self::LOCK_SECONDS);
         if (! $lock->get()) {
             return [];
@@ -302,6 +306,7 @@ final class FullBackups
         }
         $keep = [];
         $read = 0;
+        $removed = \App\Services\Archive\DetachedYears::removed();   // AR01c: the table's, never a ledger's
         foreach ($names as $name) {
             if (! preg_match(self::NAME_PATTERN, $name) || ! is_dir($dir.'/'.$name)) {
                 continue;
@@ -321,7 +326,11 @@ final class FullBackups
                 return null;
             }
             foreach ($manifest['files'] as $f) {
-                $keep[$names->name($f['sha256'])] = true;
+                // AR01c: the files of a removed year are let go of (the year is in its package); one shared by content
+                // with any other entry stays, through that entry
+                if (! \App\Services\Archive\DetachedYears::released($f, $manifest, $removed)) {
+                    $keep[$names->name($f['sha256'])] = true;
+                }
             }
         }
         // every good backup the database knows in this store must have been read
@@ -389,7 +398,7 @@ final class FullBackups
             // gone by then keeps the content copied before: the database may still point to it (a file moved to the
             // trash after the dump). An extra old path on a restore is harmless; a missing one is not.
             $store = new FileStore($root, $key);
-            $years = $this->yearsOfFiles();
+            $yearsBefore = self::yearsOfFiles();
             $stats = ['new_files' => 0, 'new_bytes' => 0];
             // the real clock (not Carbon's): a file is trusted unchanged only if its mtime is older than a listing
             [$previous, $previousListedAt] = $this->previousFiles($root);
@@ -419,7 +428,8 @@ final class FullBackups
             $files = array_replace($before, $this->capture(self::listFiles(), $store, $before, $listedAt, $stats, $backup));
             // a file moved to the trash while this backup ran, and not copied at its old path (moved during the dump):
             // also under the path it came from
-            $years += $this->yearsOfFiles();
+            // AR01c: a file's year only when the lists before and after the dump agree (else null: never let go of)
+            $years = self::agreeing($yearsBefore, self::yearsOfFiles());
             foreach (DB::table('attachments')->whereNotNull('trashed_from')->whereNotNull('savedPath')
                 ->where('deleted_at', '>=', $backup->started_at)->pluck('savedPath', 'trashed_from') as $from => $now) {
                 if (! isset($files[$from]) && isset($files[$now])) {
@@ -429,7 +439,7 @@ final class FullBackups
             ksort($files, SORT_STRING);
             $entries = [];
             foreach ($files as $rel => $e) {
-                $entries[] = ['path' => $rel, 'sha256' => $e['sha256'], 'size' => $e['size'], 'mtime' => $e['mtime'], 'year' => $years[$rel] ?? $e['year'] ?? null];
+                $entries[] = ['path' => $rel, 'sha256' => $e['sha256'], 'size' => $e['size'], 'mtime' => $e['mtime'], 'year' => $years[$rel] ?? null];
             }
             $stats['files'] = count($entries);
             $stats['files_bytes'] = array_sum(array_column($entries, 'size'));
@@ -455,7 +465,12 @@ final class FullBackups
                 'env_included' => false,
                 // R6u: an encrypted backup's file is database.sql.gz.enc; sha256 and size are of the content
                 'database' => ['file' => $dbFile, 'sha256' => $dbHash, 'size' => $dbSize],
-                'scope' => ['years' => $protocolYears, 'detached_years' => []],
+                // AR01c: each file's year by years_rule 2 (yearsOfFiles(): live and deleted protocols, a path of two years
+                // or moved meanwhile null); the years removed for good (not in it) and locked (still in it). FORMAT stays
+                // 1: these keys are additive, and a new FORMAT would make every older backup unreadable
+                'years_rule' => 2,
+                'scope' => ['years' => $protocolYears, 'detached_years' => \App\Services\Archive\DetachedYears::removed(),
+                    'locked_years' => array_values(array_diff(\App\Services\Archive\DetachedYears::frozen(), \App\Services\Archive\DetachedYears::removed()))],
                 // R6v: users and protocols per year too, for the test restore's comparison; counts_exact: nothing changed
                 // while the database was dumped, so these are the dump's counts (else the test does not compare them)
                 'counts' => $countsAfter + ['files' => $stats['files'], 'bytes' => $stats['files_bytes'],
@@ -487,6 +502,7 @@ final class FullBackups
             ] + ($key === null ? [] : ['key_fingerprint' => $key->fingerprint]));
             // R6t: a cancel that came after the last step (by query: not in this model's memory)
             FullBackup::whereKey($backup->id)->update(['cancel_requested_at' => null, 'cancelled_by' => null]);
+            \App\Services\Archive\DetachedLedger::sync();   // AR01c: the ledger in this backups' folder too
         } catch (Cancelled) {
             // R6t: cancelled on the page: nothing half-written stays, no e-mail, no banner
             if ($plainDump !== null) {
@@ -524,6 +540,8 @@ final class FullBackups
         if ($manifest === null) {
             $problems[] = $folder === null ? 'Το manifest.json λείπει.' : self::manifestProblem($folder);
         } else {
+            // AR01c: the files of removed years are not in the store any more: not a problem (the page says so)
+            $manifest = \App\Services\Archive\DetachedYears::filterManifest($manifest);
             // R6u: the key of an encrypted backup must be in .env before anything is read
             $store = FileStore::for((string) $backup->directory, $manifest);
             $db = $folder.'/'.$manifest['database']['file'];
@@ -754,12 +772,47 @@ final class FullBackups
         return $counts;
     }
 
-    /** @return array<string, int> a protocol's file => the protocol's year */
-    private function yearsOfFiles(): array
+    /**
+     * AR01c (years_rule 2): every path an attachment row refers to (its file, the trash's place of it, where it came
+     * from) => the year of its protocol, live or deleted (trashed_protocols), attachments in the trash too. A path that
+     * rows of more than one year refer to, or a row of no known year, gives null: such a file is never let go of.
+     *
+     * @return array<string, ?int>
+     */
+    public static function yearsOfFiles(): array
     {
-        return DB::table('attachments')->join('protocols', 'protocols.id', '=', 'attachments.protocol_id')
-            ->whereNotNull('attachments.savedPath')->pluck('protocols.etos', 'attachments.savedPath')
-            ->map(fn ($y) => (int) $y)->all();
+        $trashed = [];
+        foreach (DB::table('trashed_protocols')->get(['protocol_id', 'etos']) as $t) {
+            $id = (int) $t->protocol_id;
+            $trashed[$id] = array_key_exists($id, $trashed) && $trashed[$id] !== (int) $t->etos ? null : (int) $t->etos;
+        }
+        $years = [];
+        $rows = DB::table('attachments')->leftJoin('protocols', 'protocols.id', '=', 'attachments.protocol_id')
+            ->select(['attachments.id', 'attachments.protocol_id', 'attachments.savedPath', 'attachments.trashed_from', 'attachments.deleted_at', 'protocols.etos'])
+            ->orderBy('attachments.id')->cursor();
+        foreach ($rows as $a) {
+            $year = $a->etos !== null ? (int) $a->etos : ($trashed[(int) $a->protocol_id] ?? null);
+            foreach (\App\Services\Archive\YearRemover::pathsOfRow($a) as $path) {
+                $years[$path] = array_key_exists($path, $years) && $years[$path] !== $year ? null : $year;
+            }
+        }
+
+        return $years;
+    }
+
+    /**
+     * AR01c: a path's year only when both lists give it the same one
+     *
+     * @return array<string, ?int>
+     */
+    private static function agreeing(array $before, array $after): array
+    {
+        $years = [];
+        foreach ($before + $after as $path => $_) {
+            $years[$path] = array_key_exists($path, $before) && array_key_exists($path, $after) && $before[$path] === $after[$path] ? $before[$path] : null;
+        }
+
+        return $years;
     }
 
     /** full-<Y-m-d_His>, -2 … when taken */

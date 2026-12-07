@@ -114,6 +114,9 @@ final class FolderCatalog
             return 0;
         }
         $query = $this->folderProtocols($folder);
+        if (($frozen = \App\Services\Archive\DetachedYears::frozen()) !== []) {
+            $query->whereNotIn('etos', $frozen);   // AR01c: a year being locked keeps its assignments as its package has them
+        }
         if ($scope === 'open') {
             $query->whereNull('diekp_date');   // as the list's «προς Διεκπεραίωση»
         } elseif ($scope === 'year') {
@@ -174,14 +177,14 @@ final class FolderCatalog
 
     public function protocolCount(string $code): int
     {
-        return Protocol::where('fakelos', $code)->count();
+        return Protocol::allYears()->where('fakelos', $code)->count();   // AR01c: a folder used only by a locked year is in use
     }
 
     /** @return array<string, int> code => protocols */
     public function protocolCounts(?\App\Models\User $viewer = null): array
     {
         // Z17c: with «Περιορισμός λίστας» a writer or reader counts only the protocols they may see
-        return Protocol::query()->whereNotNull('fakelos')->where('fakelos', '!=', '')
+        return Protocol::allYears()->whereNotNull('fakelos')->where('fakelos', '!=', '')   // AR01c: a locked year's too
             ->when($viewer !== null && \App\Policies\ProtocolPolicy::isLimited($viewer), fn ($q) => $q->ownOrAssigned($viewer->id))
             ->groupBy('fakelos')->selectRaw('fakelos, COUNT(*) AS n')->pluck('n', 'fakelos')
             ->mapWithKeys(fn ($n, $code) => [mb_strtolower((string) $code) => (int) $n])->all();

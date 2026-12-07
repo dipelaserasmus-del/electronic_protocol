@@ -75,7 +75,7 @@
                 <div class="number-head-number text-center">
                     <label for="f-protocolnum" class="form-label small fw-semibold mb-1">Αριθμός πρωτοκόλλου</label>
                     @if ($access->number)
-                        <input id="f-protocolnum" class="form-control text-center fw-bold protocol-number @if ($e('protocolnum') || in_array($numberStatus[0] ?? '', ['taken', 'invalid'], true)) is-invalid @elseif (in_array($numberStatus[0] ?? '', ['free', 'quiet'], true)) is-valid @endif"
+                        <input id="f-protocolnum" class="form-control text-center fw-bold protocol-number @if ($e('protocolnum') || in_array($numberStatus[0] ?? '', ['taken', 'invalid', 'detached'], true)) is-invalid @elseif (in_array($numberStatus[0] ?? '', ['free', 'quiet'], true)) is-valid @endif"
                                inputmode="numeric" autocomplete="off" value="{{ $form['protocolnum'] }}" wire:model.live.debounce.400ms="form.protocolnum"
                                @if ($nextNumber) placeholder="{{ $nextNumber }}" @endif autofocus>
                         {{-- said only when the user changes the number (or it is a problem) --}}
@@ -89,6 +89,10 @@
                                     @break
                                 @case('invalid')
                                     <span class="text-danger">Γράψτε θετικό ακέραιο αριθμό.</span>
+                                    @break
+                                @case('detached')
+                                    {{-- AR01c --}}
+                                    <span class="text-danger" id="number-detached">✖ Το έτος {{ (int) $form['etos'] }} είναι στο αρχείο ΑΡΙΑΔΝΗ (κλειδωμένο): δεν καταχωρίζονται πρωτόκολλα σε αυτό.</span>
                                     @break
                                 @case('taken')
                                     <span class="text-danger">✖ Δεσμευμένος από το
@@ -236,17 +240,23 @@
                                 @foreach ($related as $i => $r)
                                     @php
                                         $title = match (true) {
+                                            $r['detached'] ?? false => 'Στο αρχείο ΑΡΙΑΔΝΗ (το έτος αποσπάστηκε)',   // AR01c
                                             $r['protocol'] !== null => $r['protocol']->thema,
                                             $r['exists'] => 'Υπάρχει πρωτόκολλο με αυτόν τον αριθμό',
                                             (bool) preg_match('~^\d+/\d{4}$~', $r['text']) => 'Δεν υπάρχει πρωτόκολλο '.$r['text'],
                                             default => 'Δεν είναι αριθμός πρωτοκόλλου (π.χ. 12/2026)',
                                         };
                                     @endphp
-                                    <span class="badge rounded-pill border d-inline-flex align-items-center gap-1 tag-pill related-pill {{ $r['exists'] ? 'tag-ok' : 'tag-missing' }}"
+                                    <span class="badge rounded-pill border d-inline-flex align-items-center gap-1 tag-pill related-pill {{ ($r['detached'] ?? false) ? 'tag-archive text-bg-light' : ($r['exists'] ? 'tag-ok' : 'tag-missing') }}"
                                           wire:key="rel-{{ $i }}-{{ $r['text'] }}" data-tag="{{ $r['text'] }}" title="{{ $title }}">
                                         <span class="d-inline-flex align-items-center gap-1" x-show="editing !== {{ $i }}">
-                                            @if ($r['exists'])<x-icon name="check" class="tag-icon" />@else<x-icon name="warning" class="tag-icon" />@endif
+                                            @if ($r['detached'] ?? false)<i class="bi bi-archive tag-icon" aria-hidden="true"></i>@elseif ($r['exists'])<x-icon name="check" class="tag-icon" />@else<x-icon name="warning" class="tag-icon" />@endif
                                             <button type="button" class="tag-text" x-on:click="edit({{ $i }})" aria-label="Αλλαγή {{ $r['text'] }}">{{ $r['text'] }}</button>
+                                            @if (($r['detached'] ?? false) && $r['ariadne'])
+                                                {{-- AR01c: the year is in ΑΡΙΑΔΝΗ --}}
+                                                <a href="{{ $r['ariadne'] }}" target="_blank" rel="noopener" class="tag-open text-reset text-decoration-none related-ariadne"
+                                                   aria-label="Άνοιγμα του {{ $r['text'] }} στην ΑΡΙΑΔΝΗ">↗</a>
+                                            @endif
                                             @if ($r['protocol'])
                                                 <a href="{{ url('/home/'.$r['protocol']->id) }}" target="_blank" class="tag-open text-reset text-decoration-none"
                                                    aria-label="Άνοιγμα του {{ $r['text'] }} σε νέα καρτέλα">↗</a>

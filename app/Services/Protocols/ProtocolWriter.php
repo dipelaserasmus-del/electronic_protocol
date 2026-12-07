@@ -285,6 +285,7 @@ final class ProtocolWriter
      */
     public function markDone(User $user, Protocol $protocol, string $date): void
     {
+        \App\Services\Archive\DetachedYears::assertProtocolWritable($protocol);   // AR01c
         \Illuminate\Support\Facades\Gate::forUser($user)->authorize('complete', $protocol);
         // Z03 (security review): the same rule as the form's button (setting «nobody may edit», the time limit): the
         // button was hidden, the action could still be called
@@ -312,6 +313,7 @@ final class ProtocolWriter
      */
     public function assign(User $user, Protocol $protocol, array|string $assignments, ?string $deadline): SaveResult
     {
+        \App\Services\Archive\DetachedYears::assertProtocolWritable($protocol);   // AR01c
         \Illuminate\Support\Facades\Gate::forUser($user)->authorize('assign', $protocol);
         $rows = Assignments::parse(is_array($assignments) ? implode(',', $assignments) : $assignments);
         if (! $rows) {
@@ -350,6 +352,7 @@ final class ProtocolWriter
      */
     public function delete(User $user, Protocol $protocol): \App\Models\TrashedProtocol
     {
+        \App\Services\Archive\DetachedYears::assertProtocolWritable($protocol);   // AR01c
         \Illuminate\Support\Facades\Gate::forUser($user)->authorize('delete', $protocol);
         return app(ProtocolTrash::class)->trash($user, $protocol);
     }
@@ -357,6 +360,7 @@ final class ProtocolWriter
     /** R1b/R4b: an attachment to the trash (restorable for the retention days, see Attachments\Trash). */
     public function removeAttachment(User $user, Attachment $attachment): void
     {
+        \App\Services\Archive\DetachedYears::assertAttachmentWritable($attachment);   // AR01c
         $protocol = $attachment->protocol;
         if (! $protocol || ! ProtocolAccess::for($user, $protocol)->canSave || \Illuminate\Support\Facades\Gate::forUser($user)->denies('update', $protocol)) {
             throw new \Illuminate\Auth\Access\AuthorizationException('Δεν επιτρέπεται η διαγραφή αυτού του συνημμένου.');
@@ -375,6 +379,7 @@ final class ProtocolWriter
      */
     public function renameAttachment(User $user, Attachment $attachment, string $typed): string
     {
+        \App\Services\Archive\DetachedYears::assertAttachmentWritable($attachment);   // AR01c
         $protocol = $attachment->protocol;
         if (! $protocol || ! ProtocolAccess::for($user, $protocol)->canSave || \Illuminate\Support\Facades\Gate::forUser($user)->denies('update', $protocol)) {
             throw new \Illuminate\Auth\Access\AuthorizationException('Δεν επιτρέπεται η μετονομασία αυτού του συνημμένου.');
@@ -610,6 +615,14 @@ final class ProtocolWriter
                 $errors['diekp_date'] ??= 'Συμπληρώστε την ημερομηνία διεκπεραίωσης.';
             }
         }
+        // AR01c: never into, out of or inside a year locked or detached to ΑΡΙΑΔΝΗ, for every role and whatever
+        // «Έλεγχοι καταχώρισης» say (outside their block); the stored year is read again (a form loaded before the lock)
+        foreach (array_unique(array_filter([$etos, $protocol ? (int) $protocol->getOriginal('etos') : null])) as $year) {
+            if (\App\Services\Archive\DetachedYears::isFrozen((int) $year)) {
+                $errors['etos'] = \App\Services\Archive\DetachedYears::message((int) $year);
+                break;
+            }
+        }
 
         if ($errors) {
             throw ValidationException::withMessages($errors);
@@ -818,6 +831,7 @@ final class ProtocolWriter
      */
     public function emailReceipt(User $user, Protocol $protocol, ?string $to): SaveResult
     {
+        \App\Services\Archive\DetachedYears::assertProtocolWritable($protocol);   // AR01c: it writes Παρατηρήσεις
         if (\App\Policies\ProtocolPolicy::role($user) === \App\Policies\ProtocolPolicy::READER || \Illuminate\Support\Facades\Gate::forUser($user)->denies('view', $protocol)) {
             throw new \Illuminate\Auth\Access\AuthorizationException('Δεν επιτρέπεται η αποστολή απόδειξης.');
         }

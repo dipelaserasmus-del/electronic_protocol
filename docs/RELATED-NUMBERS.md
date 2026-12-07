@@ -1,6 +1,6 @@
 # Σχετικοί αριθμοί in both protocols
 
-Last update: 2026-12-03 00:50 (Z17c: on save only into protocols the saver may see; R6l; the form's display helper named in R1o)
+Last update: 2026-12-07 16:04 (AR01c: a number of a year detached to ΑΡΙΑΔΝΗ is a grey tag linked there; never written into a locked year; Z17c: on save only into protocols the saver may see; R6l; the form's display helper named in R1o)
 
 A protocol's **Σχετικοί αριθμοί** (column `protocols.sxetiko`, at most 255 characters) list the other protocols it
 relates to, e.g. `125/2026, 40/2025`. The setting **Σχετικοί αριθμοί και στα δύο πρωτόκολλα** (key
@@ -105,6 +105,12 @@ What it does: **if protocol A names protocol B in its Σχετικοί, B gets A
 - `timestamps = false`: `updated_at` is not touched. No e-mail, no other column, no assignment.
 - `SettingsPage::applyRelated()` refuses to run unless the user is an administrator and the setting is **stored**
   as `1`. The box is drawn only then too.
+
+- **Years detached to ΑΡΙΑΔΝΗ (AR01c).** `Support\RelatedNumbers::resolve()` looks no protocol up for a hidden year:
+  the reference gets `detached` and `ariadne` (the link `<ariadneUrl>/<year>/protocol/<n>`, or none when the setting is
+  empty); the form and the list show it as a grey tag «Στο αρχείο ΑΡΙΑΔΝΗ (το έτος αποσπάστηκε)». `linkOnSave()` and
+  `applyToExisting()` never write into a protocol of a frozen year (`DetachedYears::isFrozen()`)
+  (`DetachedYearsLinksTest`, `DetachedYearsGuardTest`).
 
 ### Before changing it
 

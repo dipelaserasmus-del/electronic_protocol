@@ -34,6 +34,10 @@ class ProtocolFormController extends Controller
     public function link(string $num, ?string $year = null)
     {
         $year ??= now()->format('Y');
+        // AR01c: a year detached to ΑΡΙΑΔΝΗ: the same page whether or not the number existed (R3h), with the link
+        if (preg_match('/^\d{1,9}$/', $num) && preg_match('/^\d{4}$/', $year) && \App\Services\Archive\DetachedYears::isHidden((int) $year)) {
+            return self::detached((int) $year, (int) $num);
+        }
         $protocol = null;
         if (preg_match('/^\d{1,9}$/', $num) && preg_match('/^\d{4}$/', $year)) {
             $protocol = Protocol::where('etos', (int) $year)->where('protocolnum', (int) $num)->first();
@@ -46,6 +50,16 @@ class ProtocolFormController extends Controller
             return response()->view('protocols.missing', ['num' => $num, 'year' => $year, 'trashed' => $trashed], 404);
         }
         return redirect('/home/' . $protocol->id);
+    }
+
+    /**
+     * AR01c: the page of a protocol whose year is in ΑΡΙΑΔΝΗ (/protocol/N/Y, /home/{id}, /goto): «Δεν υπάρχει», with the
+     * year said and a link to the protocol in ΑΡΙΑΔΝΗ (no sign-in there: shown to every role).
+     */
+    public static function detached(int $year, ?int $num = null)
+    {
+        return response()->view('protocols.missing', ['num' => $num === null ? '' : (string) $num, 'year' => (string) $year, 'trashed' => null,
+            'detached' => ['year' => $year, 'url' => \App\Support\Ariadne::url($year, $num)]], 404);
     }
 
     /** R3a: the advanced search (App\Livewire\SearchPage) */
@@ -71,6 +85,7 @@ class ProtocolFormController extends Controller
     public function trashDownload(int $attachment)
     {
         $a = \App\Models\Attachment::onlyTrashed()->findOrFail($attachment);
+        abort_if(\App\Services\Archive\DetachedYears::attachmentHidden($a), 404);   // AR01c
         abort_unless(\App\Services\Attachments\Trash::maySee(Auth::user(), $a), 403);
         $path = app(\App\Services\Attachments\Trash::class)->fileInTrash($a);   // only what is in trash/
         abort_if($path === null, 404);

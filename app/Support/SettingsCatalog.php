@@ -213,6 +213,15 @@ final class SettingsCatalog
                         .'νέα θέματα, με ελάχιστο κόστος σε κάθε καταχώριση. Οι αλλαγές και οι διαγραφές πρωτοκόλλων λαμβάνονται υπόψη στην '
                         .'επόμενη «Εκμάθηση τώρα».'],
             ]],
+            // AR01c (owner, 2026-12-07): where ΑΡΙΑΔΝΗ, the archive of old years, answers (links to it)
+            'archive' => ['title' => 'Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)', 'icon' => 'archive', 'settings' => [
+                'ariadneUrl' => ['label' => 'Διεύθυνση της ΑΡΙΑΔΝΗΣ', 'kind' => 'url', 'rules' => ['nullable', 'url:http,https', 'max:255'],
+                    'help' => 'Η διεύθυνση όπου ανοίγει η ΑΡΙΑΔΝΗ, το αρχείο των παλαιών ετών, π.χ. http://192.168.1.10:8088 . '
+                        .'Με αυτήν, ένας αριθμός πρωτοκόλλου έτους που αποσπάστηκε ανοίγει εκεί.',
+                    'more' => 'Τα έτη που αποσπώνται (Διαχείριση → Παλαιά έτη) φεύγουν από την εφαρμογή και διαβάζονται στην ΑΡΙΑΔΝΗ, '
+                        .'χωρίς σύνδεση. Ένας σύνδεσμος /protocol/5/2019, ένας σχετικός αριθμός 5/2019 ή η αναζήτηση αρ:5/2019 δείχνουν '
+                        .'τότε «Άνοιγμα στην ΑΡΙΑΔΝΗ» (<διεύθυνση>/2019/protocol/5). Κενό: λέγεται μόνο ότι το έτος είναι στο αρχείο.'],
+            ]],
             'trash' => ['title' => 'Κάδος', 'icon' => 'trash3', 'settings' => [
                 'trashRetentionDays' => ['label' => 'Αυτόματη εκκαθάριση του κάδου μετά από Ν ημέρες', 'kind' => 'int', 'rules' => ['nullable', 'integer', 'min:0', 'max:3650'],
                     'help' => 'Αφήστε το πεδίο κενό ώστε η αυτόματη εκκαθάριση του κάδου να γίνεται μετά από 30 μέρες. Συμπληρώστε με μηδέν (0) '
@@ -448,6 +457,9 @@ final class SettingsCatalog
             ['dailyBackup', 'dailyBackupTime', 'dailyBackupKeepDays', 'fullBackup', 'fullBackupTime',
                 'fullKeepDaily', 'fullKeepWeekly', 'fullKeepMonthly', 'fullKeepYearly', 'yearArchive', 'fullBackupEncrypt', 'restoreTest', 'restoreTestTime',
                 'dailyBackupDir', 'dailyBackupNotify']],
+        // AR01c (owner, 2026-12-07)
+        'archive' => ['Αρχεία', 'Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)', 'archive', 'Πού ανοίγει η ΑΡΙΑΔΝΗ, το αρχείο των ετών που αποσπάστηκαν από την εφαρμογή.',
+            ['ariadneUrl']],
         'mailbox' => ['E-mail', 'Λογαριασμός εισερχομένων', 'inbox', 'Από ποιον λογαριασμό και φάκελο έρχονται τα εισερχόμενα και ποιοι τα καταχωρίζουν.',
             ['defaultImapEmail', \App\Services\Mail\MailFolders::SETTING, 'allowedEmailUsers']],
         'inbox' => ['E-mail', 'Εισερχόμενα', 'envelope', 'Πόσο πίσω φαίνονται τα e-mail, πόσα ανά σελίδα, με ποια σειρά και πώς ξεχωρίζουν.',
@@ -542,6 +554,12 @@ final class SettingsCatalog
         foreach (self::all() as $key => $def) {
             $rules['values.'.$key] = $def['kind'] === 'bool' ? ['required', 'in:0,1'] : $def['rules'];
         }
+        // AR01c: the year in use is never a year locked or detached to ΑΡΙΑΔΝΗ
+        $rules['values.yearInUse'][] = function (string $attribute, mixed $value, \Closure $fail) {
+            if (is_numeric($value) && \App\Services\Archive\DetachedYears::isFrozen((int) $value)) {
+                $fail(\App\Services\Archive\DetachedYears::message((int) $value));
+            }
+        };
 
         return $rules;
     }

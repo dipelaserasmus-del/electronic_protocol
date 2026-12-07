@@ -52,6 +52,10 @@ final class FolderMerge
         ];
         if (FolderCode::key($from) === FolderCode::key($into)) {
             $plan['error'] = 'Ο φάκελος δεν συγχωνεύεται με τον εαυτό του.';
+        } elseif (($frozen = $this->frozenYears($from)) !== []) {
+            // AR01c: a year locked or detached to ΑΡΙΑΔΝΗ keeps its protocols' folder as the package has it
+            $plan['error'] = 'Ο φάκελος έχει πρωτόκολλα του κλειδωμένου έτους '.implode(', ', $frozen)
+                .': κάντε Επαναφορά του έτους ή ολοκληρώστε την αφαίρεση.';
         } elseif (! $plan['done'] && ! $plan['intoListed']) {
             $plan['error'] = "Ο φάκελος $into δεν υπάρχει στη λίστα.";
         }
@@ -81,7 +85,8 @@ final class FolderMerge
         $ids = array_keys($codes);
         DB::transaction(function () use ($from, $into, $ids, &$result) {
             foreach (array_chunk($ids, 500) as $chunk) {
-                $result['protocols'] += DB::table('protocols')->whereIn('id', $chunk)->update(['fakelos' => $into]);
+                $result['protocols'] += DB::table('protocols')->whereIn('id', $chunk)
+                    ->whereNotIn('etos', \App\Services\Archive\DetachedYears::frozen())->update(['fakelos' => $into]);   // AR01c: a second check
             }
             $this->trashed($from, $into);   // R4h: protocols in the trash too
             $new = $this->listed($into)->first();
@@ -161,6 +166,32 @@ final class FolderMerge
      * @return array<int, string> protocol id => its folder code as written, for the protocols of this folder. Every
      *         spelling counts (owner, 2026-11-20: the old app wrote both "Φ.2" and "Φ12"; the dot after Φ is optional)
      */
+    /**
+     * AR01c: the frozen years with protocols (live or in the trash) in this folder, whatever its spelling
+     *
+     * @return list<int>
+     */
+    private function frozenYears(string $from): array
+    {
+        $frozen = \App\Services\Archive\DetachedYears::frozen();
+        if ($frozen === []) {
+            return [];
+        }
+        $key = FolderCode::key($from);
+        $years = [];
+        foreach ([Protocol::allYears()->toBase(), DB::table('trashed_protocols')] as $q) {
+            foreach ($q->whereIn('etos', $frozen)->whereNotNull('fakelos')->distinct()->get(['etos', 'fakelos']) as $r) {
+                if (FolderCode::key((string) $r->fakelos) === $key) {
+                    $years[(int) $r->etos] = true;
+                }
+            }
+        }
+        $years = array_keys($years);
+        sort($years);
+
+        return $years;
+    }
+
     private function codes(string $from): array
     {
         $key = FolderCode::key($from);

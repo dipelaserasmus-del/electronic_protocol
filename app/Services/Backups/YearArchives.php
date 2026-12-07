@@ -56,8 +56,9 @@ final class YearArchives
         $years = array_map('intval', $manifest['scope']['years'] ?? []);
         $made = YearArchive::where('status', YearArchive::OK)->pluck('year')->map(fn ($y) => (int) $y)->all();
         $current = self::currentYear();
+        $frozen = \App\Services\Archive\DetachedYears::frozen();   // AR01c: a year locked or detached to ΑΡΙΑΔΝΗ is not archived (again)
 
-        return array_values(array_filter($years, fn (int $y) => $y < $current && ! in_array($y, $made, true)));
+        return array_values(array_filter($years, fn (int $y) => $y < $current && ! in_array($y, $made, true) && ! in_array($y, $frozen, true)));
     }
 
     /** @return list<YearArchive> the archives made (or failed) now */

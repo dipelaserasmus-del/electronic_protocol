@@ -23,6 +23,10 @@
             <tr><th style="text-align:left; background:#f8f9fa;">Χώρος όλων των αντιγράφων</th><td>{{ $size($b->store_bytes) }}</td></tr>
         </table>
     @endif
+    @foreach (\App\Services\Archive\DetachedYears::backupLines() as $line)
+        {{-- AR01c: the years detached to ΑΡΙΑΔΝΗ, as the backups page says them --}}
+        <p class="detached-years">{{ $line }}</p>
+    @endforeach
     <p style="color:#6c757d;">Το αρχείο .env (κωδικοί) δεν περιλαμβάνεται στα αντίγραφα. Τα αντίγραφα φαίνονται στη Διαχείριση → Αντίγραφα ασφαλείας.</p>
 </body>
 </html>

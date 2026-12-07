@@ -22,7 +22,7 @@ test('the three pages are sections of Ρυθμίσεις, no longer in the user 
   // S06 (owner, 2026-12-03): «Ασφάλεια σύνδεσης» (two-step sign-in) after «Λογότυπο και banner»; R6p: «Αντίγραφα ασφαλείας» after «Κάδος»
   await expect(nav.locator('.settings-nav-item')).toHaveText(['Υπηρεσία/Οργανισμός', 'Λογότυπο και banner', 'Ασφάλεια σύνδεσης', 'Αρίθμηση και έλεγχοι',
     'Λίστες και αναζήτηση', 'Καταχώριση', 'Προτεινόμενος φάκελος', 'Δικαιώματα', 'Συνημμένα', 'Έντυπη σφραγίδα', 'Κάδος',
-    'Αντίγραφα ασφαλείας', 'Λογαριασμός εισερχομένων', 'Εισερχόμενα', 'Ειδοποιήσεις']);
+    'Αντίγραφα ασφαλείας', 'Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)', 'Λογαριασμός εισερχομένων', 'Εισερχόμενα', 'Ειδοποιήσεις']);   // AR01c: after the backups
 
   // Λογότυπο και banner: its page, no settings form of its own
   await nav.locator('[data-section="branding"]').click();

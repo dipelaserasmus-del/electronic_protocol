@@ -42,6 +42,10 @@ class ProtocolController extends Controller implements HasMiddleware
     public function gotonum($etos, $protocolnum, $step = null)
     {
         $limitProtocolAccessList = $this->limitProtocolAccessList();
+        // AR01c: a number of a year detached to ΑΡΙΑΔΝΗ: the page with its link there
+        if (request('find') && ctype_digit((string) $etos) && \App\Services\Archive\DetachedYears::isHidden((int) $etos)) {
+            return ProtocolFormController::detached((int) $etos, ctype_digit((string) $protocolnum) ? (int) $protocolnum : null);
+        }
         if (request('find')) {
             // φιλτραρω τα πρωτόκολλα για το χρήστη
             if ($limitProtocolAccessList) {
@@ -133,6 +137,8 @@ class ProtocolController extends Controller implements HasMiddleware
      */
     public function download(Attachment $attachment)
     {
+        // AR01c: a file of a year detached to ΑΡΙΑΔΝΗ is not here, for anyone (before the administrators' fallback below)
+        abort_if(\App\Services\Archive\DetachedYears::attachmentHidden($attachment), 404);
         $protocol = $attachment->protocol;
         $allowed = $protocol ? Gate::allows('view', $protocol) : Auth::user()->role->role === 'Διαχειριστής';
         abort_unless($allowed, 404);
@@ -153,6 +159,7 @@ class ProtocolController extends Controller implements HasMiddleware
     /** R4c: an attachment converted for the preview (Word, spreadsheets, text); same access as the download */
     public function preview(Attachment $attachment, \App\Services\Attachments\Preview $preview)
     {
+        abort_if(\App\Services\Archive\DetachedYears::attachmentHidden($attachment), 404);   // AR01c
         $protocol = $attachment->protocol;
         $allowed = $protocol ? Gate::allows('view', $protocol) : Auth::user()->role->role === 'Διαχειριστής';
         abort_unless($allowed, 404);

@@ -61,6 +61,10 @@
                                 @if ($until)<div class="text-body-secondary">οριστικά: {{ $until->format('d/m/Y') }}</div>@endif</td>
                             <td class="small d-none d-md-table-cell">{{ $files }}</td>
                             <td class="text-end text-nowrap">
+                                @if (\App\Services\Archive\DetachedYears::isFrozen((int) $t->etos))
+                                    {{-- review of AR01c: a year locked for ΑΡΙΑΔΝΗ: nothing of it changes --}}
+                                    <span class="small text-body-secondary trash-frozen">Κλειδωμένο έτος (ΑΡΙΑΔΝΗ)</span>
+                                @else
                                 @if (\App\Services\Protocols\ProtocolTrash::mayRestore(auth()->user(), $t))
                                     <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" wire:click="restoreProtocol({{ $t->id }})"
                                             data-action="restore-protocol"
@@ -70,6 +74,7 @@
                                     <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" wire:click="purgeProtocol({{ $t->id }})"
                                             data-action="purge-protocol"
                                             data-confirm="Να διαγραφεί οριστικά το πρωτόκολλο {{ $t->label() }} με τα {{ $files }} αρχεία του;">Οριστική διαγραφή</button>
+                                @endif
                                 @endif
                             </td>
                         </tr>
@@ -136,6 +141,10 @@
                         </td>
                         <td class="small d-none d-md-table-cell">{{ $until ? $until->format('d/m/Y') : 'χειροκίνητα' }}</td>
                         <td class="text-end text-nowrap">
+                            @if (\App\Services\Archive\DetachedYears::protocolFrozen((int) $a->protocol_id))
+                                {{-- review of AR01c: a year locked for ΑΡΙΑΔΝΗ: nothing of it changes --}}
+                                <span class="small text-body-secondary trash-frozen">Κλειδωμένο έτος (ΑΡΙΑΔΝΗ)</span>
+                            @else
                             @if ($a->protocol && \App\Services\Attachments\Trash::mayRestore(auth()->user(), $a))
                                 <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" wire:click="restore({{ $a->id }})"
                                         data-action="restore-file">Επαναφορά</button>
@@ -144,6 +153,7 @@
                                 <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" wire:click="purge({{ $a->id }})"
                                         data-action="purge-file"
                                         data-confirm="Να διαγραφεί οριστικά το «{{ $a->name ?: $a->ada }}»;">Οριστική διαγραφή</button>
+                            @endif
                             @endif
                         </td>
                     </tr>

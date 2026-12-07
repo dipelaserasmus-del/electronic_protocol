@@ -218,6 +218,8 @@ class BackupPage extends Component
             // R6u: encryption on or off, the key's fingerprint (or what is wrong with it), and which keys .env has
             'encryptOn' => (string) \App\Models\Config::getConfigValueOf('fullBackupEncrypt') === '1',
             'keyNow' => \App\Services\Backups\BackupKey::current(), 'keyProblem' => \App\Services\Backups\BackupKey::problem(),
-            'keyKnown' => fn (?string $fingerprint) => $fingerprint === null || \App\Services\Backups\BackupKey::find($fingerprint) !== null]);
+            'keyKnown' => fn (?string $fingerprint) => $fingerprint === null || \App\Services\Backups\BackupKey::find($fingerprint) !== null,
+            // AR01c: the years detached to ΑΡΙΑΔΝΗ (the note, the «χωρίς 2019» badges)
+            'detached' => \App\Services\Archive\DetachedYears::summary(), 'detachedLines' => \App\Services\Archive\DetachedYears::backupLines()]);
     }
 }

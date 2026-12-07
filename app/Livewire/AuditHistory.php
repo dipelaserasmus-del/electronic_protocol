@@ -119,7 +119,8 @@ class AuditHistory extends Component
     /** The filtered entries, newest first (dates and numbers that are not valid are left out of the filter) */
     private function query(): Builder
     {
-        $q = AuditEntry::query()->orderByDesc('id');
+        // AR01c: the history of a year detached to ΑΡΙΑΔΝΗ is in its package (the detach entries themselves stay)
+        $q = \App\Services\Archive\DetachedYears::excludeAudit(AuditEntry::query())->orderByDesc('id');
         if ($this->user === self::NOBODY) {
             $q->whereNull('user_id');
         } elseif (ctype_digit($this->user)) {

@@ -14,9 +14,11 @@ class RelatedNumbers
     /**
      * Every reference in order:
      * - exists: a protocol with that number exists (green tag);
-     * - protocol: that protocol, only when the user may open it (link + subject), else null.
+     * - protocol: that protocol, only when the user may open it (link + subject), else null;
+     * - detached / ariadne (AR01c): the year is in the archive ΑΡΙΑΔΝΗ: no lookup here, its link there (null when the
+     *   address is not set).
      *
-     * @return list<array{text: string, exists: bool, protocol: ?Protocol}>
+     * @return list<array{text: string, exists: bool, protocol: ?Protocol, detached?: bool, ariadne?: ?string}>
      */
     public static function resolve(?string $value, int $year): array
     {
@@ -28,7 +30,8 @@ class RelatedNumbers
                 $refs[] = ['text' => $text, 'num' => null, 'year' => null];
             }
         }
-        $wanted = array_filter($refs, fn ($r) => $r['num'] !== null);
+        $hidden = \App\Services\Archive\DetachedYears::hidden();
+        $wanted = array_filter($refs, fn ($r) => $r['num'] !== null && ! in_array($r['year'], $hidden, true));
         $found = collect();
         if ($wanted) {
             $found = Protocol::query()
@@ -40,7 +43,11 @@ class RelatedNumbers
                 ->get()
                 ->keyBy(fn ($p) => $p->protocolnum . '/' . $p->etos);
         }
-        return array_map(function ($r) use ($found) {
+        return array_map(function ($r) use ($found, $hidden) {
+            if ($r['num'] !== null && in_array($r['year'], $hidden, true)) {
+                return ['text' => $r['text'], 'exists' => false, 'protocol' => null, 'detached' => true,
+                    'ariadne' => \App\Support\Ariadne::url($r['year'], $r['num'])];
+            }
             $p = $r['num'] !== null ? $found->get($r['num'] . '/' . $r['year']) : null;
             return [
                 'text' => $r['text'],

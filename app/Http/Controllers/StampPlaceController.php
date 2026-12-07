@@ -22,6 +22,7 @@ class StampPlaceController extends Controller
     public function update(int $attachment): JsonResponse
     {
         $a = Attachment::find($attachment);
+        abort_if($a !== null && \App\Services\Archive\DetachedYears::attachmentHidden($a), 404);   // AR01c
         abort_if($a === null || $a->protocol === null || Gate::denies('view', $a->protocol), 404);
         abort_unless(StampedCopy::applies($a), 422, 'Αυτό το αρχείο δεν παίρνει σφραγίδα.');
         // R4p (owner, 2026-11-27): «opaque» (true / false) as well, or instead: the whole stamp on white
@@ -31,6 +32,7 @@ class StampPlaceController extends Controller
         $opaque = request()->has('opaque') ? filter_var(request('opaque'), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) : (bool) $a->stamp_opaque;
         abort_if($opaque === null, 422, 'Άγνωστη επιλογή σφραγίδας.');
         if ($a->stamp_place !== $place || (bool) $a->stamp_opaque !== $opaque) {
+            \App\Services\Archive\DetachedYears::assertAttachmentWritable($a);   // AR01c: saved quietly below
             // review of R4n: under the lock the stamped copy is made with (StampedCopy::copy), so a copy being made
             // right now is not deleted half-way; busy for too long: try again
             try {

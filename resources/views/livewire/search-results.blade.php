@@ -18,6 +18,7 @@
     @if ($protocols === null)
         <div class="alert alert-info" id="search-empty">Γράψτε στο πεδίο αναζήτησης επάνω λέξεις ή έναν αριθμό και πατήστε Enter.</div>
     @else
+        @include('search.detached', ['criteria' => $criteria])   {{-- AR01c --}}
         @include('search.results', ['protocols' => $protocols, 'terms' => $terms, 'words' => $criteria->words, 'names' => $names, 'folders' => $folders, 'showPending' => $criteria->pending])
     @endif
 

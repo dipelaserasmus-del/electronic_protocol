@@ -196,6 +196,7 @@
                 {{ $this->rangeText($criteria) }}: χωρίς φάκελο ή με «ΕΚΚΡΕΜΟΤΗΤΑ» στο θέμα.
             </div>
         @endif
+        @include('search.detached', ['criteria' => $criteria])   {{-- AR01c --}}
         @if ($asText)
             {{-- R3b: the same search as text, for the search box (teaches the operators) --}}
             <div class="small text-body-secondary mb-2" id="search-as-text">Ως κείμενο: <code class="user-select-all">{{ $asText }}</code></div>

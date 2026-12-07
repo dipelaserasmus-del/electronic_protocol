@@ -108,6 +108,9 @@ if echo yes | ops restore "$bk" >/dev/null 2>&1 && before "artisan down" "mysqld
   ok "restore: down, backup first, database, migrate, files (old ones kept aside), up"; else fail "restore order"; fi
 if [ -f "$WORK/repo/storage/app/arxeio/backups/full-backups/store/ab/abcd" ] && [ -f "$WORK/repo/storage/app/arxeio/backups/daily/daily-2026-12-04_2000.zip" ]; then
   ok "restore: the in-app backups stay where they are (R6q)"; else fail "restore lost the in-app backups"; fi
+# AR01c: after the database and the files, a year detached to ΑΡΙΑΔΝΗ is put out again before the application opens
+if before "artisan migrate --force" "archive:detach --heal" && before "archive:detach --heal" "artisan up"; then
+  ok "restore: archive:detach --heal before up (AR01c)"; else fail "restore without archive:detach --heal"; fi
 rm -rf "$WORK"/repo/storage/app-before-restore-*
 
 # restore-full (R6s): without a name the list; with one, «yes» first, then backups:restore as www-data
@@ -121,6 +124,8 @@ if ! echo no | ops restore-full full-2026-12-04_210000 >/dev/null 2>&1 && ! grep
 if echo yes | ops restore-full full-2026-12-04_210000 >/dev/null 2>&1 \
    && grep -q -- "-u www-data app php artisan backups:restore full-2026-12-04_210000" "$LOG"; then
   ok "restore-full: the named backup restored as www-data"; else fail "restore-full"; fi
+if before "backups:restore full-2026-12-04_210000" "archive:detach --heal"; then
+  ok "restore-full: archive:detach --heal after it (AR01c)"; else fail "restore-full without archive:detach --heal"; fi
 : > "$LOG"
 if echo yes | ops restore-full --recover /var/www/html/storage/app/arxeio/backups/full-backups/copies/full-2026-12-04_210000 >/dev/null 2>&1 \
   && grep -q -- "-u www-data app php artisan backups:restore --recover=/var/www/html/storage/app/arxeio/backups/full-backups/copies/full-2026-12-04_210000" "$LOG"; then
@@ -167,6 +172,8 @@ if ops import-old "$WORK/old/protocol.sql" "$WORK/old/storage/app" --yes >/dev/n
    && before "attachments:import" "attachments:fill-metadata" && before "attachments:fill-metadata" "folders:glossary --apply" \
    && before "folders:glossary" "artisan up"; then
   ok "import-old: backup → database → adopt → migrate → files → measure → glossary → up"; else fail "import-old order"; fi
+if before "artisan migrate --force" "archive:detach --heal" && before "archive:detach --heal" "attachments:import"; then
+  ok "import-old: archive:detach --heal after migrate, before the files (AR01c)"; else fail "import-old without archive:detach --heal"; fi
 # a database that does not load stops before the files are touched
 : > "$LOG"
 if ! (FAKE_LOAD_BAD=1 ops import-old "$WORK/old/protocol.sql" "$WORK/old/storage/app" --yes >/dev/null 2>&1) \

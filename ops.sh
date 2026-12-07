@@ -207,6 +207,8 @@ case "${1:-help}" in
     else
       say "3/4 No files.tar.gz: the files stay as they are"
     fi
+    # AR01c: a year detached to ΑΡΙΑΔΝΗ stays out of the application (its rows, if the backup had them, deleted again)
+    artisan_www archive:detach --heal --no-ansi || echo "archive:detach --heal did not finish (above): check Παλαιά έτη before opening." >&2
     say "4/4 Open"
     artisan up
     echo "Restored. Check: sign in, Λίστα, open two attachments. When all is well, delete storage/app-before-restore-$STAMP."
@@ -226,11 +228,13 @@ case "${1:-help}" in
       [ -n "$folder" ] || die "give the backup's folder, as the failure's message names it: ./ops.sh restore-full --recover <folder>"
       confirm "EMERGENCY RESTORE from $folder: the database and the files become as in that backup, with no safety backup of the present (broken) state. Everyone signs in again."
       artisan_www backups:restore --recover="$folder" --no-ansi || die "the emergency restore did not finish (above)."
+      artisan_www archive:detach --heal --no-ansi || true   # AR01c
       echo "Restored. Check: sign in, Λίστα, open two attachments."
       exit 0
     fi
     confirm "RESTORE the full backup $name: the database and the files become as they were then; what was registered after it leaves the application (a safety backup of now is made first, and put back if anything fails). Everyone signs in again."
     artisan_www backups:restore "$name" --no-ansi || die "the restore did not finish (above). If the application stayed closed, the message says which safety backup to restore."
+    artisan_www archive:detach --heal --no-ansi || true   # AR01c: the restore already re-applied the detached years; again, harmless
     echo "Restored. Check: sign in, Λίστα, open two attachments."
     ;;
 
@@ -334,6 +338,9 @@ case "${1:-help}" in
     say "4/7 The tables to the new version (nothing is deleted)"
     artisan migrate:adopt-legacy
     artisan migrate --force
+    # AR01c: a year already detached to ΑΡΙΑΔΝΗ on this server stays out (the old database still has its rows): before
+    # the files are copied, so none of its files comes back
+    artisan_www archive:detach --heal --no-ansi || die "archive:detach --heal did not finish (above). The database is loaded; the application stays closed."
     say "5/7 The files into place, by the database"
     # R6q: the in-app backups (arxeio/backups: the daily archives, the full backups' store) are kept, not replaced
     in_app sh -c 'k=storage/app/.backups-kept; rm -rf "$k"; [ ! -d storage/app/arxeio/backups ] || mv storage/app/arxeio/backups "$k"; rm -rf storage/app/arxeio storage/app/trash; mkdir -p storage/app/arxeio; [ ! -d "$k" ] || mv "$k" storage/app/arxeio/backups'

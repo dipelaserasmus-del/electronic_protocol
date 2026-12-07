@@ -20,7 +20,8 @@ class FillAttachmentMetadata extends Command
     {
         $measured = 0;
         $missing = 0;
-        $query = Attachment::withTrashed()->whereNotNull('savedPath')->where('savedPath', '!=', '');
+        // AR01c: a frozen year's rows stay as its package has them
+        $query = \App\Services\Archive\DetachedYears::excludeAttachments(Attachment::withTrashed(), frozen: true)->whereNotNull('savedPath')->where('savedPath', '!=', '');
         if (!$this->option('all')) {
             $query->whereNull('size');
         }
