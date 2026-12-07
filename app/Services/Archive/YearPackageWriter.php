@@ -148,6 +148,7 @@ class YearPackageWriter   // not final: a test changes the year while it is writ
         if (self::fingerprint($year) !== $before) {
             throw new RuntimeException("Το έτος $year άλλαξε όσο γραφόταν το πακέτο (καταχώριση ή αλλαγή): δοκιμάστε ξανά.");
         }
+        ($this->stopIfCancelled)();   // review of AR01a: a cancel asked during the check is honoured before publishing
         $this->putInPlace($root, $year, $partial);
         self::writeRootIndex($root);
 
@@ -161,10 +162,13 @@ class YearPackageWriter   // not final: a test changes the year while it is writ
         $a = DB::table('attachments')->join('protocols', 'protocols.id', '=', 'attachments.protocol_id')->where('protocols.etos', $year)
             ->selectRaw('COUNT(*) c, MAX(attachments.updated_at) u, MAX(attachments.deleted_at) d')->first();
         $t = DB::table('trashed_protocols')->where('etos', $year)->selectRaw('COUNT(*) c, MAX(id) i')->first();
+        // review of AR01a: the files of the year's deleted protocols too (one purged meanwhile)
+        $d = DB::table('attachments')->whereIn('protocol_id', DB::table('trashed_protocols')->where('etos', $year)->select('protocol_id'))
+            ->selectRaw('COUNT(*) c, MAX(updated_at) u')->first();
         // every change of a protocol or an attachment leaves a history entry, also two in the same second
         $h = DB::table('audit_log')->join('protocols', 'protocols.id', '=', 'audit_log.protocol_id')->where('protocols.etos', $year)->max('audit_log.id');
 
-        return json_encode([$p, $a, $t, $h]);
+        return json_encode([$p, $a, $t, $h, $d]);
     }
 
     public static function tempDatabase(int $year): string
@@ -300,13 +304,15 @@ class YearPackageWriter   // not final: a test changes the year while it is writ
     private function insertHistory(PDO $pdo, array $protocols, $deleted): int
     {
         $numbers = [];
+        $deletedIds = [];
         foreach ($protocols as $id => $row) {
             $numbers[$id] = $row['number'];
         }
-        foreach ($deleted as $t) {
+        foreach ($deleted as $i => $t) {
             $numbers[(int) $t->protocol_id] = (int) $t->protocolnum;
+            $deletedIds[(int) $t->protocol_id] = $i + 1;   // review of AR01a: its number may have been given again
         }
-        $s = $pdo->prepare('INSERT INTO history (at, user, action, label, number, changes, context) VALUES (?, ?, ?, ?, ?, ?, ?)');
+        $s = $pdo->prepare('INSERT INTO history (at, user, action, label, number, deleted_protocol, changes, context) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
         $actions = \App\Services\Audit\AuditPresenter::ACTIONS;
         $types = \App\Services\Audit\AuditPresenter::TYPES;
         $n = 0;
@@ -315,7 +321,7 @@ class YearPackageWriter   // not final: a test changes the year while it is writ
                 $user = $h->user_id ? $this->name($h->user_id, $h->username) : $h->username;
                 $label = trim(($h->entity_type ? ($types[$h->entity_type] ?? $h->entity_type).': ' : '').($actions[$h->action] ?? $h->action));
                 $s->execute([self::time($h->created_at), $user, trim(($h->entity_type ? $h->entity_type.'.' : '').$h->action, '.'),
-                    $label, $numbers[(int) $h->protocol_id] ?? null, $h->changes, $h->context]);
+                    $label, $numbers[(int) $h->protocol_id] ?? null, $deletedIds[(int) $h->protocol_id] ?? null, $h->changes, $h->context]);
                 $n++;
             }
         }
@@ -424,7 +430,7 @@ class YearPackageWriter   // not final: a test changes the year while it is writ
             $assignments[$a['number']][] = $a;
         }
         $history = [];
-        foreach ($pdo->query('SELECT * FROM history WHERE number IS NOT NULL ORDER BY at, id', PDO::FETCH_ASSOC) as $h) {
+        foreach ($pdo->query('SELECT * FROM history WHERE number IS NOT NULL AND deleted_protocol IS NULL ORDER BY at, id', PDO::FETCH_ASSOC) as $h) {
             $history[$h['number']][] = $h;
         }
         $missing = [];

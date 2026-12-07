@@ -117,6 +117,8 @@ CREATE TABLE history (
     action  TEXT NOT NULL,                -- e.g. 'protocol.created', 'protocol.updated', 'attachment.trashed'
     label   TEXT NOT NULL,                -- the same in Greek, as the application showed it: 'Πρωτόκολλο: Αλλαγή'
     number  INTEGER,                      -- the protocol's number, when it is about one
+    deleted_protocol INTEGER,             -- set when it is about a deleted protocol (deleted_protocols.id): its number
+                                          -- may have been given again to a live protocol of the year
     changes TEXT,                         -- JSON
     context TEXT                          -- JSON
 );
