@@ -54,12 +54,14 @@ class PdfSizeReport extends Command
         $base = DB::table('attachments')->whereNull('deleted_at')->whereNotNull('savedPath')->where('savedPath', '!=', '');
         $allFiles = (clone $base)->count();
         $allBytes = (int) (clone $base)->sum('size');
-        $mails = (clone $base)->where(fn ($q) => $q->where('name', 'like', 'email\_%.eml')->orWhere('name', 'like', 'email\_%.html'));
+        // the e-mails kept with protocols: every .eml (the inbox names its copy email_…; an .eml dropped on Νέο keeps its
+        // own name, Codex review on #303) and the inbox's .html copies
+        $mails = (clone $base)->where(fn ($q) => $q->where('name', 'like', '%.eml')->orWhere('name', 'like', 'email\_%.html'));
         $mailFiles = (clone $mails)->count();
         $mailBytes = (int) (clone $mails)->sum('size');
         // only a stored .eml keeps the attachments' bytes; the .html copy (saveEmailAs empty) is the message's text only
         // (Codex review on #303)
-        $withMail = array_flip((clone $base)->where('name', 'like', 'email\_%.eml')->pluck('protocol_id')->all());
+        $withMail = array_flip((clone $base)->where('name', 'like', '%.eml')->pluck('protocol_id')->all());
 
         $pdfs = (clone $base)
             ->leftJoin('protocols', 'protocols.id', '=', 'attachments.protocol_id')

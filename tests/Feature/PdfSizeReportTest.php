@@ -103,6 +103,36 @@ class PdfSizeReportTest extends FeatureTestCase
         $this->assertLessThan($r['bytes'] * 0.5, $r['estimate']);
     }
 
+    /**
+     * Codex review on #303: an unpacked colour picture is measured with its own colours (red and blue not swapped) and
+     * not mirrored: exactly what GD makes of the same pixels
+     */
+    public function test_an_unpacked_colour_picture_is_measured_exactly_as_it_is(): void
+    {
+        [$w, $h] = [301, 450];   // a row of 903 bytes: not a multiple of 4, so the BMP rows are padded
+        $img = imagecreatetruecolor($w, $h);
+        mt_srand(11);
+        for ($y = 0; $y < $h; $y += 3) {
+            for ($x = 0; $x < $w; $x += 3) {
+                imagefilledrectangle($img, $x, $y, $x + 2, $y + 2, imagecolorallocate($img, mt_rand(120, 255), mt_rand(0, 40), $x % 256));
+            }
+        }
+        mt_srand();
+        $raw = '';
+        for ($y = 0; $y < $h; $y++) {
+            for ($x = 0; $x < $w; $x++) {
+                $c = imagecolorat($img, $x, $y);
+                $raw .= chr(($c >> 16) & 0xFF) . chr(($c >> 8) & 0xFF) . chr($c & 0xFF);
+            }
+        }
+        // 301 × 450 pixels on 1.5 × 2.25 inches: about 200 dpi, so it is not scaled, only saved again as JPEG 80
+        $pdf = self::scan("/Width $w /Height $h /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode", gzcompress($raw), 108, 162);
+        $r = (new PdfSizeAnalysis(200, 80))->analyse($pdf, true)['images'][0];
+
+        $this->assertSame('colour-raw', $r['kind']);
+        $this->assertSame(strlen(self::jpeg($img, 80)), $r['estimate'], 'the same bytes GD writes for the true picture');
+    }
+
     /** Codex review on #303: TIFF Predictor 2 is not undone by the reader, so such a picture is counted as unchanged */
     public function test_a_picture_packed_with_the_tiff_predictor_is_left_as_it_is(): void
     {
@@ -221,6 +251,17 @@ class PdfSizeReportTest extends FeatureTestCase
         $out = Artisan::output();
         $this->assertMatchesRegularExpression('/stored e-mails \(\.eml \/ \.html\)\s+\| 1 /', $out, 'still counted among the stored e-mails');
         $this->assertStringContainsString('Registered from an e-mail kept as .eml (it holds them again): 0,', $out);
+    }
+
+    /** Codex review on #303: an .eml dropped on Νέο keeps its own name, and it holds the attachments too */
+    public function test_an_eml_dropped_on_the_form_counts_as_a_stored_email(): void
+    {
+        $this->protocol(2026, ['Πίνακας Α.pdf' => self::scan600(), 'Αποστολή.eml' => "From: a@b.example\r\n\r\nx"]);
+        Artisan::call('attachments:pdf-report', ['--sample' => 'all']);
+        $out = Artisan::output();
+        $this->assertMatchesRegularExpression('/stored e-mails \(\.eml \/ \.html\)\s+\| 1 /', $out);
+        $this->assertStringContainsString('Registered from an e-mail kept as .eml (it holds them again): 1,', $out);
+        $this->assertStringNotContainsString('Αποστολή', $out);
     }
 
     public function test_files_that_must_not_be_rewritten_are_left_alone(): void

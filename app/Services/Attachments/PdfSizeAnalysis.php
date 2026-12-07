@@ -334,7 +334,11 @@ final class PdfSizeAnalysis
         return $ok ? strlen($out) : null;
     }
 
-    /** an unpacked (Flate) grey or RGB picture handed to GD as a BMP; RGB is read as BGR, which leaves the size as it is */
+    /**
+     * an unpacked (Flate) grey or RGB picture handed to GD as a BMP. A BMP wants its rows bottom-up and its pixels as
+     * BGR: the whole buffer reversed gives both (Codex review on #303: swapping red and blue does change a JPEG's
+     * size), with every row mirrored, which GD's imageflip() then undoes; the picture GD measures is the PDF's own.
+     */
     private function reencodeRaw(PdfReader $reader, PdfStream $s, int $w, int $h, int $comps, float $scale): ?int
     {
         try {
@@ -347,9 +351,9 @@ final class PdfSizeAnalysis
             return null;
         }
         $pad = str_repeat("\0", (4 - $row % 4) % 4);
-        $rows = str_split(substr($raw, 0, $row * $h), $row);
+        $rows = str_split(strrev(substr($raw, 0, $row * $h)), $row);
         unset($raw);
-        $pixels = implode($pad, array_reverse($rows)) . $pad;   // BMP rows go bottom-up, each padded to 4 bytes
+        $pixels = implode($pad, $rows) . $pad;   // each row padded to 4 bytes
         unset($rows);
         $palette = $comps === 1 ? implode('', array_map(fn ($i) => str_repeat(chr($i), 3) . "\0", range(0, 255))) : '';
         $offset = 54 + strlen($palette);
@@ -357,7 +361,12 @@ final class PdfSizeAnalysis
             . pack('VVVvvVVVVVV', 40, $w, $h, 1, $comps * 8, 0, strlen($pixels), 2835, 2835, $comps === 1 ? 256 : 0, 0)
             . $palette . $pixels;
         unset($pixels);
-        return $this->reencode(@imagecreatefromstring($bmp) ?: null, $scale);
+        $img = @imagecreatefromstring($bmp) ?: null;
+        unset($bmp);
+        if ($img && ! imageflip($img, IMG_FLIP_HORIZONTAL)) {
+            return null;
+        }
+        return $this->reencode($img, $scale);
     }
 
     /** a page box in inches: [width, height] */

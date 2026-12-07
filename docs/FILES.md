@@ -141,13 +141,13 @@ bytes are never inside a packed stream), encrypted, a form with fields, with emb
 otherwise every image XObject of the pages (and of their forms, 3 levels down) once, its dpi measured against its
 page (the smaller of long/long and short/short, so a logo is never a scan). Grey and colour JPEG or Flate pictures of
 a **random sample** (`--sample`, seeded) are scaled to `--dpi` and saved again as JPEG `--quality` with GD, in memory
-(Flate ones handed to GD as a BMP; up to `MAX_PIXELS`, 80 MP, PHP's limit raised to 2 GB); the smaller of old and
+(Flate ones handed to GD as a BMP, the buffer reversed and each row flipped back, so the colours are the PDF's own; up to `MAX_PIXELS`, 80 MP, PHP's limit raised to 2 GB); the smaller of old and
 new counts. Black-and-white is estimated by area above 300 dpi; CMYK, JPEG 2000, indexed, TIFF Predictor 2 and the rest count
 as unchanged. Pictures of files outside the sample are projected from the tried ones of the same kind and dpi band. When
 the strict `PdfReader` refuses a file, a looser pass finds the image objects in the raw bytes (all measured against the
 first `/MediaBox`). The command prints totals only (no names, numbers, subjects, paths), like `folders:suggest-eval`:
 the files and space, what is left alone and why, kinds of pictures, the tried bands, the saving for files «worth it»
-(`--min-percent` and `--min-mb`) and for all, the share inside stored `.eml` files (which keep the PDF again, ×1.37 as
+(`--min-percent` and `--min-mb`) and for all, the share inside stored `.eml` files (any name: the inbox's `email_…` and those dropped on *Νέο*; they keep the PDF again, ×1.37 as
 base64; an `.html` copy keeps no attachment), per protocol year. PDF/A is also looked for inside packed XMP metadata;
 any error while reading one file makes it «not understood», never stops the report.
 
