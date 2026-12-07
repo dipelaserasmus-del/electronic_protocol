@@ -195,7 +195,7 @@ class DetachYearLockTest extends FeatureTestCase
         $this->ready();
         $before = $this->rowsChecksum();
         $digest = DetachedYears::digest(2019);
-        foreach ([DetachedYear::LOCK_REQUESTED, DetachedYear::LOCKING, DetachedYear::LOCKED, DetachedYear::REMOVE_REQUESTED, DetachedYear::REMOVING] as $state) {
+        foreach ([DetachedYear::LOCK_REQUESTED, DetachedYear::LOCKING, DetachedYear::LOCKED, DetachedYear::REMOVE_REQUESTED, DetachedYear::REMOVE_CHECKING] as $state) {
             $this->assertNull($this->requestLock(), $state);
             DetachedYear::where('year', 2019)->update(['state' => $state]);
             DetachedYears::changed();

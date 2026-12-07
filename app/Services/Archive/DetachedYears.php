@@ -460,8 +460,18 @@ final class DetachedYears
                 if (in_array($state, [DetachedYear::LOCK_REQUESTED, DetachedYear::LOCKING], true)) {
                     // a lock cut off by the load: asked for again, never resumed from a copy of the record
                     $values += ['state' => DetachedYear::OPEN, 'error' => 'Το κλείδωμα διακόπηκε από επαναφορά ή μεταφορά: ζητήστε το ξανά.'];
+                } elseif ($state === DetachedYear::REMOVE_CHECKING
+                    || ($state === DetachedYear::REMOVING && ! is_string($entry['removal_started_at'] ?? null))) {
+                    // AR01b review: a removal whose check was cut off by the load, or one whose start the copy does not
+                    // prove: kept locked and hidden, never past the point of no return, nothing deleted
+                    if ($row !== null && $row->state === DetachedYear::LOCKED) {
+                        continue;
+                    }
+                    $values += ['state' => DetachedYear::LOCKED, 'removal_started_at' => null,
+                        'error' => 'Η αφαίρεση διακόπηκε από επαναφορά ή μεταφορά πριν ξεκινήσει η διαγραφή (τίποτα δεν διαγράφηκε): «Επαναφορά» και νέο κλείδωμα.'];
                 } elseif (in_array($state, DetachedYear::PURGEABLE, true) && $trusted) {
-                    $values += ['state' => $state, 'error' => null, 'removal_started_at' => $row?->removal_started_at ?? $changed]
+                    $values += ['state' => $state, 'error' => null, 'removal_started_at' => $row?->removal_started_at
+                        ?? (is_string($entry['removal_started_at'] ?? null) ? self::when($entry['removal_started_at']) : $changed)]
                         + ($state === DetachedYear::REMOVED ? ['removed_at' => $row?->removed_at ?? $changed] : []);
                 } elseif (in_array($state, DetachedYear::PURGEABLE, true)) {
                     if ($row !== null && $row->state !== DetachedYear::OPEN) {

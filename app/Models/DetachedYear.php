@@ -19,19 +19,24 @@ class DetachedYear extends Model
     public const LOCKING = 'locking';
     public const LOCKED = 'locked';
     public const REMOVE_REQUESTED = 'remove_requested';
+    /** AR01b: the removal's check (phase A): nothing is deleted yet; «Επαναφορά» still brings the year back */
+    public const REMOVE_CHECKING = 'remove_checking';
+
+    /** Past the point of no return (removal_started_at is set): files, then rows, are being deleted */
     public const REMOVING = 'removing';
     public const REMOVED = 'removed';
 
-    public const STATES = [self::OPEN, self::LOCK_REQUESTED, self::LOCKING, self::LOCKED, self::REMOVE_REQUESTED, self::REMOVING, self::REMOVED];
+    public const STATES = [self::OPEN, self::LOCK_REQUESTED, self::LOCKING, self::LOCKED, self::REMOVE_REQUESTED, self::REMOVE_CHECKING, self::REMOVING, self::REMOVED];
 
     /** Hidden from the application: checked against the package, then on to the removal */
-    public const HIDDEN = [self::LOCKED, self::REMOVE_REQUESTED, self::REMOVING, self::REMOVED];
+    public const HIDDEN = [self::LOCKED, self::REMOVE_REQUESTED, self::REMOVE_CHECKING, self::REMOVING, self::REMOVED];
 
-    /** Its rows (and files) may be deleted: the removal started, or is done */
+    /** Its rows (and files) may be deleted: the removal started (past its point of no return), or is done. Never the
+     *  removal's check (REMOVE_CHECKING): a restore or a load during it must not delete what was not proven (AR01b review) */
     public const PURGEABLE = [self::REMOVING, self::REMOVED];
 
     /** A detach step is under way: a restore waits for it (FullRestores) */
-    public const ACTIVE = [self::LOCK_REQUESTED, self::LOCKING, self::REMOVE_REQUESTED, self::REMOVING];
+    public const ACTIVE = [self::LOCK_REQUESTED, self::LOCKING, self::REMOVE_REQUESTED, self::REMOVE_CHECKING, self::REMOVING];
 
     protected $guarded = ['id'];
 

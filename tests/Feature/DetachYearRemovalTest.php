@@ -301,6 +301,146 @@ class DetachYearRemovalTest extends FeatureTestCase
         $this->assertNull(\App\Services\Archive\YearDetach::alert(), 'no banner once done');
     }
 
+    /**
+     * Review of AR01b: the removal's check (phase A) is not past the point of no return: cut off there (the process
+     * dies), nothing may delete the year — not a restore's re-apply, not the guard, not the record merged from a
+     * ledger after a raw load. Only phase B (removal_started_at) lets anything be deleted.
+     */
+    public function test_a_removal_check_cut_off_is_never_purged_by_a_restore_or_a_ledger(): void
+    {
+        $this->asked();
+        $crash = true;
+        DB::listen(function ($q) use (&$crash) {
+            if ($crash && str_starts_with($q->sql, 'update `detached_years`') && in_array('Αφαίρεση: έλεγχος του πακέτου', $q->bindings, true)) {
+                $crash = false;
+                throw new \Error('the server stops in the removal\'s check');
+            }
+        });
+        try {
+            $this->detacher()->work();
+            $this->fail('the crash goes through');
+        } catch (\Error $e) {
+            $this->assertStringContainsString('removal\'s check', $e->getMessage());
+        }
+        DetachedYears::forget();
+        $row = $this->row();
+        $this->assertNull($row->removal_started_at);
+        $this->assertNotSame(DetachedYear::REMOVING, $row->state, 'the check is not «removing»');
+        $this->assertSame([], DetachedYears::purgeable());
+        $this->assertSame([2019], DetachedYears::hidden(), 'still hidden and frozen');
+        $disk = $this->disk();
+
+        // a restore's re-apply, the guard: nothing of the year deleted
+        DetachedYears::reapply();
+        DetachedYears::guard();
+        $this->assertSame(2, DB::table('protocols')->where('etos', 2019)->count());
+        $this->assertSame(1, DB::table('trashed_protocols')->where('etos', 2019)->count());
+        $this->assertSame($disk, $this->disk());
+
+        // a raw load without the record: the ledger written during the check never sets the point of no return
+        $entry = DetachedLedger::read(DetachedLedger::localPath())['years'][2019];
+        $this->assertArrayNotHasKey('removal_started_at', $entry);
+        DB::table('detached_years')->delete();
+        DetachedYears::mergeLedgers();
+        $row = $this->row();
+        $this->assertSame(DetachedYear::LOCKED, $row->state);
+        $this->assertNull($row->removal_started_at);
+        $this->assertStringContainsString('τίποτα δεν διαγράφηκε', (string) $row->error);
+        DetachedYears::reapply();
+        $this->assertSame(2, DB::table('protocols')->where('etos', 2019)->count());
+
+        // an older copy that says «removing» without its start: the same, never the point of no return
+        $years = DetachedLedger::fromDatabase();
+        $years['2019']['state'] = DetachedYear::REMOVING;
+        $years['2019']['changed_at'] = now()->addMinute()->toIso8601String();
+        unset($years['2019']['removal_started_at']);
+        foreach (DetachedLedger::paths() as $path) {
+            is_dir(dirname($path)) && file_put_contents($path, DetachedLedger::encode($years));
+        }
+        DB::table('detached_years')->delete();
+        DetachedYears::mergeLedgers();
+        $this->assertSame([DetachedYear::LOCKED, null], [$this->row()->state, $this->row()->removal_started_at]);
+        DetachedYears::guard();
+        $this->assertSame(2, DB::table('protocols')->where('etos', 2019)->count());
+        $this->assertSame($disk, $this->disk());
+    }
+
+    /** Review of AR01b: past the point of no return the ledger carries its start, and a merge keeps it */
+    public function test_the_ledger_carries_the_point_of_no_return(): void
+    {
+        $this->asked();
+        YearRemover::$afterFile = fn () => throw new \Error('crash');
+        try {
+            $this->detacher()->work();
+        } catch (\Error) {
+        }
+        YearRemover::$afterFile = null;
+        $started = $this->row()->removal_started_at;
+        $this->assertNotNull($started);
+        $this->assertSame($started->toIso8601String(), DetachedLedger::read(DetachedLedger::localPath())['years'][2019]['removal_started_at']);
+        $this->assertTrue(DetachedLedger::read(DetachedLedger::localPath())['trusted']);
+    }
+
+    /** Review of AR01b: the totals of the removal count what runs cut off (a crash, the budget) deleted too */
+    public function test_counts_after_a_crash_and_a_budget_stop_are_the_real_totals(): void
+    {
+        $this->asked();
+        $plan = (new YearRemover)->plan(2019);
+        $files = collect($plan['files'])->filter(fn ($p) => Storage::exists($p));
+        $bytes = $files->sum(fn ($p) => Storage::size($p));
+        $ids = array_merge($plan['protocols'], $plan['trashed']);
+        $history = DB::table('audit_log')->whereIn('protocol_id', $ids)->count();
+        $this->assertGreaterThanOrEqual(2, $files->count());
+
+        YearRemover::$afterFile = fn () => throw new \Error('crash after a file');
+        try {
+            $this->detacher()->work();
+        } catch (\Error) {
+        }
+        YearRemover::$afterFile = function () {
+            YearDetach::$budget = 0;   // the next file is the last of this run
+        };
+        $this->detacher()->work();
+        YearRemover::$afterFile = null;
+        YearDetach::$budget = YearDetach::BUDGET_SECONDS;
+        YearRemover::$chunk = 1;
+        YearRemover::$afterChunk = fn () => throw new \Error('crash after a chunk');
+        try {
+            $this->detacher()->work();
+        } catch (\Error) {
+        }
+        YearRemover::$afterChunk = null;
+        $this->detacher()->work();
+
+        $row = $this->row();
+        $this->assertSame(DetachedYear::REMOVED, $row->state, (string) $row->error);
+        $c = $row->removed_counts;
+        $this->assertSame([$files->count(), $bytes], [$c['files'], $c['bytes']]);
+        $this->assertSame([2, 1, 3, $history], [$c['protocols'], $c['trashed'], $c['attachments'], $c['history']]);
+        $this->assertSame($c['files'], AuditEntry::where('action', 'year_removed')->first()->context['counts']['files']);
+    }
+
+    /** Review of AR01b: the stamped copies of the year go whatever became of the original; another year's stay */
+    public function test_stamped_copies_of_the_year_go_even_when_the_original_was_missing_or_kept(): void
+    {
+        $missing = Attachment::where('protocol_id', $this->y['p19'][0]->id)->first();
+        $kept = Attachment::withTrashed()->where('protocol_id', $this->y['p19'][1]->id)->first();
+        $a25 = Attachment::where('protocol_id', $this->y['p25'][0]->id)->first();
+        // a 2025 row shares the path of a 2019 file: the file stays
+        Attachment::create(['protocol_id' => $this->y['p25'][2]->id, 'name' => 'shared.pdf', 'savedPath' => $kept->savedPath]);
+        $this->asked();
+        Storage::delete($missing->savedPath);   // lost before the removal
+        foreach ([$missing, $kept, $a25] as $a) {
+            Storage::put('stamped/'.$a->id.'-x.pdf', 'stamped');
+        }
+        $this->detacher()->work();
+        $this->assertSame(DetachedYear::REMOVED, $this->row()->state, (string) $this->row()->error);
+        $this->assertFalse(Storage::exists('stamped/'.$missing->id.'-x.pdf'), 'its original was missing');
+        $this->assertFalse(Storage::exists('stamped/'.$kept->id.'-x.pdf'), 'its original was kept for a 2025 row');
+        $this->assertTrue(Storage::exists($kept->savedPath));
+        $this->assertTrue(Storage::exists('stamped/'.$a25->id.'-x.pdf'), 'another year\'s stays');
+    }
+
     public function test_crash_after_k_files_and_after_k_row_batches_resumes_to_the_same_end_state(): void
     {
         $others = $this->others();

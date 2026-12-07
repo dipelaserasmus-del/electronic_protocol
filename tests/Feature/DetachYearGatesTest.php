@@ -124,6 +124,29 @@ class DetachYearGatesTest extends FeatureTestCase
         $this->assertStringContainsString('δεν περιέχει το 2018', $this->detacher()->backupProblem(2018)[0]);
     }
 
+    /** Review of AR01b: a later backup that is not checked (or is being made) does not hide the checked one */
+    public function test_the_newest_checked_backup_of_the_last_day_holding_the_year_is_chosen(): void
+    {
+        $this->writePackage();
+        $good = $this->checkedBackup();
+        $later = app(\App\Services\Backups\FullBackups::class)->makeNow();   // made, not checked
+        $this->assertSame(FullBackup::OK, $later->status);
+        $this->assertNull($later->fresh()->verify_status);
+        [$problem, $chosen] = $this->detacher()->backupProblem(2019);
+        $this->assertNull($problem);
+        $this->assertSame($good->id, $chosen->id);
+        $this->assertNull($this->requestLock());
+        $this->assertSame($good->id, $this->row()->backup_id);
+
+        // a backup being made: the gate still finds the checked one; «nothing busy» refuses, and says why
+        DB::table('detached_years')->delete();
+        DetachedYears::changed();
+        $queued = FullBackup::create(['kind' => 'scheduled', 'status' => FullBackup::QUEUED, 'requested_at' => now()]);
+        $this->assertNull($this->detacher()->backupProblem(2019)[0]);
+        $this->assertStringContainsString('Γίνεται πλήρες αντίγραφο', (string) $this->requestLock());
+        $queued->delete();
+    }
+
     public function test_password_typed_year_and_confirmations(): void
     {
         $this->ready();

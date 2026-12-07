@@ -198,8 +198,8 @@
                     @php
                         $last = $y['last']; $current = $y['current']; $d = $y['detached'];
                         $state = $d?->state ?? DY::OPEN;
-                        $checking = $state === DY::REMOVE_REQUESTED || ($state === DY::REMOVING && ! $d->removal_started_at);
-                        $oneWay = $state === DY::REMOVING && $d->removal_started_at;
+                        $checking = in_array($state, [DY::REMOVE_REQUESTED, DY::REMOVE_CHECKING], true);
+                        $oneWay = $state === DY::REMOVING;
                         $url = \App\Support\Ariadne::url($y['year']);
                     @endphp
                     <tr wire:key="year-{{ $y['year'] }}" class="old-year-row" data-year="{{ $y['year'] }}"

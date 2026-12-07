@@ -1,6 +1,6 @@
 # The archive of old years (ΑΡΙΑΔΝΗ)
 
-Last update: 2026-12-07 17:35 (AR01b: detaching a year in two steps, `YearDetach`, the gates, the state machine, the scheduler's checks, the removal and its resume, the page's states, the e-mails; AR01c: ΘΗΣΕΑΣ knows the detached years: the record `detached_years`, the signed ledger, the Protocol scope and the explicit filters, the write guards, the links to ΑΡΙΑΔΝΗ, `YearRemover`, the backups and restores; AR03: ΑΡΙΑΔΝΗ checks the archive and its second copy; AR04: ΑΡΙΑΔΝΗ's manual for every role, ΘΗΣΕΑΣ's manual points to it; AR02: ΑΡΙΑΔΝΗ in its own repository, `ariadne`; AR01a: year packages written from *Παλαιά έτη (ΑΡΙΑΔΝΗ)* by the scheduler into `ARCHIVE_DIR`,
+Last update: 2026-12-07 18:21 (AR01b review: `remove_checking`, the ledger's `removal_started_at`, counts kept across stops, the stamped copies, the backup gate; AR01b: detaching a year in two steps, `YearDetach`, the gates, the state machine, the scheduler's checks, the removal and its resume, the page's states, the e-mails; AR01c: ΘΗΣΕΑΣ knows the detached years: the record `detached_years`, the signed ledger, the Protocol scope and the explicit filters, the write guards, the links to ΑΡΙΑΔΝΗ, `YearRemover`, the backups and restores; AR03: ΑΡΙΑΔΝΗ checks the archive and its second copy; AR04: ΑΡΙΑΔΝΗ's manual for every role, ΘΗΣΕΑΣ's manual points to it; AR02: ΑΡΙΑΔΝΗ in its own repository, `ariadne`; AR01a: year packages written from *Παλαιά έτη (ΑΡΙΑΔΝΗ)* by the scheduler into `ARCHIVE_DIR`,
 checked there before they are put in place)
 
 Old protocol years leave ΘΗΣΕΑΣ for **ΑΡΙΑΔΝΗ**, a separate, read-only application in its own repository (`ariadne`)
@@ -87,8 +87,8 @@ step, and after the removal its counts and what the backups let go of (`released
 |---|---|---|---|
 | `open` (or no row) | | | |
 | `lock_requested`, `locking` | ✓ | | |
-| `locked`, `remove_requested` | ✓ | ✓ | |
-| `removing`, `removed` | ✓ | ✓ | ✓ |
+| `locked`, `remove_requested`, `remove_checking` (AR01b: the removal's check, nothing deleted) | ✓ | ✓ | |
+| `removing` (always with `removal_started_at`: past the point of no return), `removed` | ✓ | ✓ | ✓ |
 
 The row stays for ever (the year is in ΑΡΙΑΔΝΗ); it is kept across every restore (`FullRestores::KEPT_TABLES`, with
 `year_packages`). `detached_year_files` is AR01b's working plan of the removal (path, the package's SHA-256, done);
@@ -201,10 +201,10 @@ a click and the scheduler never both win.
 open ─«Κλείδωμα & απόκρυψη…» (gates, 2 confirmations, year typed, password; under ProtocolNumbering::locked)─▶ lock_requested (FROZEN)
 lock_requested ─scheduler claims─▶ locking ─every check ok─▶ locked (FROZEN + HIDDEN, remove_after = +24 h)
 lock_requested | locking ─«Ακύρωση» / a check fails / cut off 3 times─▶ open (+ error)
-locked | remove_requested ─«Επαναφορά» (one click)─▶ open
+locked | remove_requested | remove_checking ─«Επαναφορά» (one click)─▶ open
 locked ─(now ≥ remove_after, no error) «Οριστική αφαίρεση…» (year typed, password, «κατανοώ»)─▶ remove_requested
-remove_requested ─scheduler─▶ removing [check, nothing deleted] ─any proof fails─▶ locked (+ error)
-removing [check ok] ─removal_started_at set: THE POINT OF NO RETURN─▶ removing [files → rows] ─▶ removed ─▶ backups let go
+remove_requested ─scheduler─▶ remove_checking [check, nothing deleted] ─any proof fails─▶ locked (+ error)
+remove_checking [check ok] ─state removing + removal_started_at in one UPDATE: THE POINT OF NO RETURN─▶ removing [files → rows] ─▶ removed ─▶ backups let go
 removing [after it] ─a file differs / a canary / a stop─▶ blocked ─«Συνέχεια…» (password)─▶ goes on
 ```
 
@@ -222,9 +222,9 @@ two confirmations, «Η ΑΡΙΑΔΝΗ δείχνει το έτος» (link `Ari
    manifest's counts are the application's (`YearPackageWriter::countsProblem()`: protocols, assignments, attachments
    with the missing files, deleted protocols, history) and the year's `fingerprint()` is the one stored at packaging
    (`year_packages.fingerprint`, AR01b) — the cheap look; the full digest is the scheduler's;
-5. **the full backup** (`backupProblem()`): the newest full backup is `ok`, **checked** (`verify_status ok`), finished
-   within the last **24 hours** (`BACKUP_HOURS`, owner, 2026-12-07), not busy, and its manifest's `scope.years` holds
-   the year;
+5. **the full backup** (`backupProblem()`): the newest full backup that is `ok`, **checked** (`verify_status ok`),
+   finished within the last **24 hours** (`BACKUP_HOURS`, owner, 2026-12-07) and whose manifest's `scope.years` holds
+   the year; a later backup not checked does not hide it (a backup or check under way is refused by gate 6);
 6. nothing busy: no full backup or its check, restore, package or package check waiting or running.
 
 Inside `ProtocolNumbering::locked()` (GET_LOCK and a transaction, so no number of the year is taken or restored in
@@ -253,29 +253,38 @@ archive folder there with the `manifest.json` recorded at the lock, nothing busy
 
 **The removal** (`work()`):
 
-- **A, the check, nothing changed** (`removing`, `removal_started_at` empty): the package in full again; its manifest as
+- **A, the check, nothing changed** (state `remove_checking`; review of AR01b: not `removing`, which AR01c's restore,
+  re-apply and ledger merge treat as past the point of no return — so a check cut off and followed by a restore or a
+  raw load never deletes anything): the package in full again; its manifest as
   at the lock; `digest(Y)` as at the lock; the counts; then **the plan** (`detached_year_files`): every file of
   `YearRemover::plan()` (no other row refers to it) hashed now — its SHA-256 must be one of the package's files (the
   package's entries carry the package's own sequence numbers, not the application's attachment ids, so a file is
   matched by content); a file missing now is recorded as not in the package. A file of the year whose content is not
   in the package refuses the removal. Any failure: back to `locked` with the error, `year_remove_failed`, an e-mail;
   nothing deleted. «Επαναφορά» still works here.
-- **B, the point of no return**: `removal_started_at` set by a conditional update; the ledgers (`removing`),
+- **B, the point of no return**: `remove_checking` → `removing` with `removal_started_at`, one conditional update; the
+  ledgers (`removing` with `removal_started_at`, part of the signed entry),
   `year_removal_started`, an e-mail. From here the page offers no undo.
 - **C, the files** (`YearRemover::purgeFiles()`): each deleted only when its SHA-256 is the package's, and only if no
-  other row refers to it now; the stamped copies too. A file that differs, or one missing at the plan that is back,
+  other row refers to it now; each file's outcome (its bytes, or kept for another row) is recorded with it in the plan,
+  so the totals survive a crash or a stop. Then the stamped copies of **every** attachment of the year (a cache),
+  whatever became of the original (missing, kept, deleted before a crash). A file that differs, or one missing at the plan that is back,
   **stops** the removal (`blocked`, the reason, `year_removal_stopped`, an e-mail «ΣΦΑΛΜΑ», the banner) with the rows
   untouched.
-- **D, the rows** (`YearRemover::purgeRows()`, chunks with the canary), then a check that nothing of the year is left
-  in any table.
+- **D, the rows** (`YearRemover::purgeRows()`, chunks with the canary; each chunk's counts added to `removed_counts`
+  inside the chunk's own transaction), then a check that nothing of the year is left in any table.
 - **E, the end**: `removed`, `removed_at`, `removed_counts` (rows, files and bytes deleted, files kept for another
   row, orphans: files in the same folders that no row refers to, never touched); the plan emptied; the ledgers; the
   full backups let go of the year's files (`DetachedYears::release()`; a store that cannot be read: `release_error`,
   retried hourly by the guard); `year_removed`; an e-mail with the counts, the space freed and that the year-archive
   zip `year-<Y>.zip` is **kept** (owner, 2026-12-07).
 
-**Resuming.** Every phase is idempotent and the state says where to go on: `removing` after the point of no return
-resumes at C (a plan lost to a restore or a load is made again from the rows left and the package); a crash in the
+**The ledger after a load.** A ledger entry carries `removal_started_at` once the removal passed its point of no
+return (older copies have no such key). Merged into the table (`mergeLedgers()`), a `remove_checking` entry, or a
+`removing` one without its start, becomes `locked` with the error «Η αφαίρεση διακόπηκε … πριν ξεκινήσει η διαγραφή
+(τίποτα δεν διαγράφηκε)» — never the point of no return.
+
+**Resuming.** Every phase is idempotent and the state says where to go on: `removing` resumes at C (a plan lost to a restore or a load is made again from the rows left and the package); a crash in the
 middle (the process dies) leaves the row as it is and the next run goes on; `blocked` waits for «Συνέχεια…»
 (`resume()`, the password; `year_removal_resumed`) after an administrator fixed the cause (e.g. put back the file
 that differs). One run works at most 11 hours (`BUDGET_SECONDS`, the backups' lock holds 12), then stops cleanly: a

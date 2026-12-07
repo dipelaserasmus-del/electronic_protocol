@@ -179,8 +179,7 @@ final class YearDetach
     {
         $now = CarbonImmutable::now();
         $n = DetachedYear::where('year', $year)
-            ->where(fn ($q) => $q->whereIn('state', [DetachedYear::LOCK_REQUESTED, DetachedYear::LOCKING, DetachedYear::LOCKED, DetachedYear::REMOVE_REQUESTED])
-                ->orWhere(fn ($w) => $w->where('state', DetachedYear::REMOVING)->whereNull('removal_started_at')))
+            ->whereIn('state', [DetachedYear::LOCK_REQUESTED, DetachedYear::LOCKING, DetachedYear::LOCKED, DetachedYear::REMOVE_REQUESTED, DetachedYear::REMOVE_CHECKING])
             ->update(['state' => DetachedYear::OPEN, 'unlocked_by' => $user?->id, 'unlocked_at' => $now, 'progress' => null,
                 'error' => null, 'blocked' => false, 'attempts' => 0, 'alert_seen_at' => null, 'updated_at' => $now]);
         if ($n === 0) {
@@ -296,7 +295,7 @@ final class YearDetach
     {
         DetachedYears::forget();
         try {
-            $pending = DetachedYear::whereIn('state', [DetachedYear::LOCK_REQUESTED, DetachedYear::LOCKING, DetachedYear::REMOVE_REQUESTED])->exists()
+            $pending = DetachedYear::whereIn('state', [DetachedYear::LOCK_REQUESTED, DetachedYear::LOCKING, DetachedYear::REMOVE_REQUESTED, DetachedYear::REMOVE_CHECKING])->exists()
                 || DetachedYear::where('state', DetachedYear::REMOVING)->where('blocked', false)->exists();
         } catch (QueryException) {
             return [];
@@ -348,7 +347,7 @@ final class YearDetach
                 $this->move($row, DetachedYear::LOCKING, ['state' => DetachedYear::LOCK_REQUESTED, 'attempts' => $tries, 'progress' => 'Διακόπηκε· ξαναρχίζει']);
             }
         }
-        foreach (DetachedYear::where('state', DetachedYear::REMOVING)->whereNull('removal_started_at')->get() as $row) {
+        foreach (DetachedYear::where('state', DetachedYear::REMOVE_CHECKING)->get() as $row) {
             $tries = $row->attempts + 1;
             DB::table('detached_year_files')->where('year', $row->year)->delete();
             if ($tries >= self::MAX_TRIES) {
@@ -429,7 +428,7 @@ final class YearDetach
     /** Phase A of the removal: everything proven again, nothing changed; then the point of no return */
     private function removalCheck(DetachedYear $row): void
     {
-        if (! $this->move($row, DetachedYear::REMOVE_REQUESTED, ['state' => DetachedYear::REMOVING, 'removal_started_at' => null,
+        if (! $this->move($row, DetachedYear::REMOVE_REQUESTED, ['state' => DetachedYear::REMOVE_CHECKING, 'removal_started_at' => null,
             'progress' => 'Αφαίρεση: έλεγχος του πακέτου', 'error' => null, 'blocked' => false])) {
             return;
         }
@@ -442,7 +441,7 @@ final class YearDetach
                 throw new RuntimeException('Ο φάκελος του αρχείου ('.YearPackages::root().") δεν έχει το πακέτο του $year όπως κλειδώθηκε.");
             }
             $dir = YearPackages::root().'/'.$year;
-            $this->checkPackage($row, $dir, DetachedYear::REMOVING, 'Αφαίρεση: έλεγχος του πακέτου');
+            $this->checkPackage($row, $dir, DetachedYear::REMOVE_CHECKING, 'Αφαίρεση: έλεγχος του πακέτου');
             if (! DetachedYears::packageMatches($year, $row->package_manifest_sha256)) {
                 throw new RuntimeException('Το manifest.json του πακέτου άλλαξε όσο ελεγχόταν.');
             }
@@ -455,7 +454,7 @@ final class YearDetach
             }
             $this->look($row, 'Αφαίρεση: τα αρχεία του έτους σε σύγκριση με το πακέτο');
             $this->plan($year, $this->manifest($year));
-            $this->stopUnless($row, DetachedYear::REMOVING, force: true);
+            $this->stopUnless($row, DetachedYear::REMOVE_CHECKING, force: true);
         } catch (Cancelled) {
             DB::table('detached_year_files')->where('year', $year)->delete();
             if ($this->outOfTime) {
@@ -472,8 +471,9 @@ final class YearDetach
 
         // Phase B: the point of no return
         $now = CarbonImmutable::now();
-        if (DetachedYear::whereKey($row->id)->where('state', DetachedYear::REMOVING)->whereNull('removal_started_at')
-            ->update(['removal_started_at' => $now, 'progress' => 'Αφαιρείται: αρχεία', 'attempts' => 0, 'updated_at' => $now]) === 0) {
+        if (DetachedYear::whereKey($row->id)->where('state', DetachedYear::REMOVE_CHECKING)
+            ->update(['state' => DetachedYear::REMOVING, 'removal_started_at' => $now, 'progress' => 'Αφαιρείται: αρχεία', 'attempts' => 0,
+                'removed_counts' => null, 'updated_at' => $now]) === 0) {
             DB::table('detached_year_files')->where('year', $year)->delete();
 
             return;   // «Επαναφορά» in the last moment
@@ -508,7 +508,6 @@ final class YearDetach
     private function delete(DetachedYear $row): void
     {
         $year = $row->year;
-        $counts = (array) ($row->removed_counts ?? []);
         try {
             $left = DB::table('protocols')->where('etos', $year)->exists() || DB::table('trashed_protocols')->where('etos', $year)->exists();
             if ($left && ! DB::table('detached_year_files')->where('year', $year)->exists()) {
@@ -517,23 +516,30 @@ final class YearDetach
             }
             $dirs = DB::table('detached_year_files')->where('year', $year)->pluck('path')->map(fn ($p) => dirname((string) $p))->unique()->values()->all();
             $total = DB::table('detached_year_files')->where('year', $year)->count();
-            $files = $this->remover->purgeFiles($year, function (int $i, int $n, array $so) use ($row, $total) {
+            // each file's outcome is recorded with it (detached_year_files.bytes / kept): the totals survive a stop
+            $this->remover->purgeFiles($year, function (int $i, int $n, array $so) use ($row, $total) {
                 $done = DB::table('detached_year_files')->where('year', $row->year)->where('done', true)->count();
                 $this->progress($row, "Αφαιρείται: αρχεία $done/$total, μετά οι εγγραφές");
                 $this->budget();
             });
-            $counts['files'] = (int) ($counts['files'] ?? 0) + $files['deleted'];
-            $counts['bytes'] = (int) ($counts['bytes'] ?? 0) + $files['bytes'];
-            $counts['files_kept'] = (int) ($counts['files_kept'] ?? 0) + $files['skipped'];
-            DetachedYear::whereKey($row->id)->update(['removed_counts' => json_encode($counts), 'progress' => 'Αφαιρείται: οι εγγραφές']);
+            DetachedYear::whereKey($row->id)->update(['progress' => 'Αφαιρείται: οι εγγραφές']);
 
-            // Phase D: the rows
+            // Phase D: the rows; each chunk's counts recorded on the row inside the chunk's own transaction
             $plan = $this->remover->plan($year);
-            $rows = $this->remover->purgeRows($year);
-            foreach ($rows as $k => $n) {
-                $counts[$k] = (int) ($counts[$k] ?? 0) + $n;
-            }
+            $this->remover->purgeRows($year, null, function (array $chunk) use ($row) {
+                $c = json_decode((string) DB::table('detached_years')->where('id', $row->id)->lockForUpdate()->value('removed_counts'), true) ?: [];
+                foreach ($chunk as $k => $n) {
+                    $c[$k] = (int) ($c[$k] ?? 0) + $n;
+                }
+                DB::table('detached_years')->where('id', $row->id)->update(['removed_counts' => json_encode($c)]);
+            });
             $this->assertGone($year, array_merge($plan['protocols'], $plan['trashed']));
+            $files = DB::table('detached_year_files')->where('year', $year);
+            $counts = (json_decode((string) DB::table('detached_years')->where('id', $row->id)->value('removed_counts'), true) ?: []) + [
+                'protocols' => 0, 'assignments' => 0, 'attachments' => 0, 'trashed' => 0, 'history' => 0, 'invalid_dates' => 0];
+            $counts['files'] = (clone $files)->whereNotNull('bytes')->count();
+            $counts['bytes'] = (int) (clone $files)->sum('bytes');
+            $counts['files_kept'] = (clone $files)->where('kept', true)->count();
             $counts['orphans'] = $this->orphans($dirs);
         } catch (Cancelled) {
             return;   // the work budget: the next run goes on
@@ -703,27 +709,36 @@ final class YearDetach
         return [$problem, $p];
     }
 
-    /** @return array{0: ?string, 1: ?FullBackup} why the newest full backup does not do, and the backup */
+    /**
+     * The full backup of the gate: the newest one that is done, checked (verify ok), finished within BACKUP_HOURS and
+     * holds the year. A later backup still being made or checked, or not checked, does not hide it (review of AR01b);
+     * a backup or check under way is refused by the «nothing busy» gate instead.
+     *
+     * @return array{0: ?string, 1: ?FullBackup} why none does, and the backup
+     */
     public function backupProblem(int $year): array
     {
-        $b = FullBackup::where('status', FullBackup::OK)->orderByDesc('finished_at')->orderByDesc('id')->first();
-        $when = $b?->finished_at?->format('d/m/Y H:i');
-        $problem = match (true) {
-            $b === null => 'Δεν υπάρχει πλήρες αντίγραφο ασφαλείας: «Πλήρες αντίγραφο τώρα» και μετά «Έλεγχος» στα Αντίγραφα ασφαλείας.',
-            $b->busy() => "Το πλήρες αντίγραφο της $when ελέγχεται τώρα: περιμένετε να τελειώσει.",
-            $b->verify_status !== FullBackup::OK => "Το νεότερο πλήρες αντίγραφο ($when) δεν έχει ελεγχθεί με επιτυχία: «Έλεγχος» στα Αντίγραφα ασφαλείας.",
-            $b->finished_at === null || $b->finished_at->lessThan(CarbonImmutable::now()->subHours(self::BACKUP_HOURS)) =>
-                "Το νεότερο πλήρες αντίγραφο ($when) είναι παλαιότερο από ".self::BACKUP_HOURS.' ώρες: «Πλήρες αντίγραφο τώρα» και μετά «Έλεγχος».',
-            default => null,
-        };
-        if ($problem === null) {
+        $since = CarbonImmutable::now()->subHours(self::BACKUP_HOURS);
+        $checked = FullBackup::where('status', FullBackup::OK)->where('verify_status', FullBackup::OK);
+        $recent = (clone $checked)->where('finished_at', '>=', $since)->orderByDesc('finished_at')->orderByDesc('id')->get();
+        foreach ($recent as $b) {
             $manifest = $b->folder() !== null ? FullBackups::readManifest($b->folder()) : null;
-            if (! in_array($year, array_map('intval', (array) ($manifest['scope']['years'] ?? [])), true)) {
-                $problem = "Το πλήρες αντίγραφο της $when δεν περιέχει το $year (ή δεν διαβάζεται): «Πλήρες αντίγραφο τώρα».";
+            if (in_array($year, array_map('intval', (array) ($manifest['scope']['years'] ?? [])), true)) {
+                return [null, $b];
             }
         }
+        $hours = self::BACKUP_HOURS;
+        if ($recent->isNotEmpty()) {
+            return ["Κανένα ελεγμένο πλήρες αντίγραφο των τελευταίων $hours ωρών δεν περιέχει το $year (ή δεν διαβάζεται): «Πλήρες αντίγραφο τώρα», μετά «Έλεγχος».", null];
+        }
+        $older = (clone $checked)->orderByDesc('finished_at')->first();
+        if ($older !== null) {
+            return ['Το νεότερο ελεγμένο πλήρες αντίγραφο ('.$older->finished_at?->format('d/m/Y H:i').") είναι παλαιότερο από $hours ώρες: «Πλήρες αντίγραφο τώρα» και μετά «Έλεγχος».", null];
+        }
 
-        return [$problem, $b];
+        return FullBackup::where('status', FullBackup::OK)->exists()
+            ? ['Κανένα πλήρες αντίγραφο δεν έχει ελεγχθεί με επιτυχία: «Έλεγχος» στα Αντίγραφα ασφαλείας.', null]
+            : ['Δεν υπάρχει πλήρες αντίγραφο ασφαλείας: «Πλήρες αντίγραφο τώρα» και μετά «Έλεγχος» στα Αντίγραφα ασφαλείας.', null];
     }
 
     private function stateProblem(int $year): ?string
@@ -800,14 +815,14 @@ final class YearDetach
         }
         $this->lastLook = microtime(true);
         $now = DetachedYear::whereKey($row->id)->first(['state', 'removal_started_at']);
-        if ($now === null || $now->state !== $state || ($state === DetachedYear::REMOVING && $now->removal_started_at !== null)) {
+        if ($now === null || $now->state !== $state) {
             throw new Cancelled();
         }
     }
 
     private function look(DetachedYear $row, string $progress): void
     {
-        $this->stopUnless($row, DetachedYear::REMOVING, force: true);
+        $this->stopUnless($row, DetachedYear::REMOVE_CHECKING, force: true);
         $this->progress($row, $progress);
     }
 
@@ -840,10 +855,10 @@ final class YearDetach
         return $n > 0;
     }
 
-    /** From «removing» only before the point of no return */
+    /** From the removal's check (REMOVE_CHECKING) only: before the point of no return */
     private function moveRemoving(DetachedYear $row, array $values): bool
     {
-        $n = DetachedYear::whereKey($row->id)->where('state', DetachedYear::REMOVING)->whereNull('removal_started_at')
+        $n = DetachedYear::whereKey($row->id)->where('state', DetachedYear::REMOVE_CHECKING)
             ->update($values + ['updated_at' => CarbonImmutable::now()]);
         if ($n > 0) {
             DetachedYears::changed();
