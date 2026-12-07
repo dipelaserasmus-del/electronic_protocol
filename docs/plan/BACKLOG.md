@@ -315,8 +315,45 @@ that for Word; spreadsheets are acceptable. Recommendation:
   (the new service at the migration only, nothing on today's server), FILES.md, the manual's attachments page.
 - No free converter matches what Word prints 100%: on a long document the page count may now and then differ by one.
 
+**PC01 / PC02 — compressing the PDF attachments** (owner, 2026-12-07: «most of our attachments … are scanned PDF
+files … some senders use subpar quality settings and create really large PDF files … how easy would it be to
+automatically compress PDF files that are not digitally signed … during hours when the server is idle?»; then «let's
+start with a report command you run on the real copy and decide what to do later»). Discussed with the owner:
+
+- **Never a signed file**: rewriting a PDF breaks its signature and timestamp (they cover the file's exact bytes); also
+  left alone: encrypted, forms, embedded files, PDF/A, our own stamp (the stamp is an incremental update for this
+  reason). **PC01** (done) measures how many there are and what the rest would save: `attachments:pdf-report`.
+- **The stored `.eml`** of a protocol registered from the inbox keeps every attachment again (base64, ×1.37): compressing
+  only the PDF frees at most ~40% for those; touching the `.eml` changes the evidence of what was received.
+- **Changing a received document at all** is a break with «stored as it came». If done: conservative settings (images
+  above ~200–250 dpi brought down, high JPEG quality, colour kept), kept only when ≥ 25% and ≥ 1 MB smaller, checked
+  (opens, same pages and page sizes) before an atomic replace, the original kept for 30–90 days
+  (`compress-originals/`, as `stamp-originals/`) with a way back, an audit entry with both sizes.
+- **When**: nightly by the `scheduler` container (not on save: a 60 MB scan takes tens of seconds and a PHP worker), in
+  batches with a time budget, never with a full backup. `size` / `sha256` re-measured by the model, stamped copies follow
+  by their key; the daily backup should not count it as a change.
+- **Tool**: Ghostscript (`pdfwrite`, explicit downsampling; AGPL, used as a separate program; ~50 MB in the image);
+  qpdf / pdfcpu are lossless only (little gain on scans); OCRmyPDF (Ghostscript + Tesseract, Greek) would add searchable
+  text too — a larger feature, noted.
+- **Backups**: the full backups' store keeps the old file until the tiers let it go (months); year archives keep it.
+- **Owner's decisions before PC02**: may received files be changed, how long the originals stay; the `.eml` untouched?;
+  a small loss of image quality acceptable or lossless only; OCR later? Nothing installed on the production server
+  before the move (owner, 2026-11-16): PC02 would ship with the new version.
+- **Owner's answer (2026-12-07, after running PC01 on the real copy): not needed now.** The saving was small next to
+  the risk of changing received documents, and most of it was in e-mailed PDFs whose stored `.eml` keeps the original
+  anyway. The larger duplicate is the stored `.eml` itself (it holds the ticked attachments again, base64, ×1.37).
+  Removing them from the `.eml` was discussed and left aside: the `.eml` is the proof of what arrived (its DKIM
+  signature covers the attachments; unticked attachments exist only there), and the preview, the backups, ΑΡΙΑΔΝΗ's
+  packages and a `.eml` dropped on *Νέο* all read whole e-mails; the `.html` setting (`saveEmailAs`) already stores
+  e-mails without attachments for whoever wants that. **If space ever gets tight**, in this order: (1) extend the
+  report, read only: how much of the `.eml` space is attachments also stored as files, and what packing would save;
+  (2) pack the stored `.eml` losslessly (gzip, byte for byte the same when read; it wins back mostly the base64
+  overhead), unpacked wherever the application reads it; (3) only then think of removing attachments from old e-mails.
+
 | ID | Task | Cat | Pri | Size | Depends |
 |----|------|-----|-----|------|---------|
+| PC01 | **PDF size report** (owner, 2026-12-07): `attachments:pdf-report`, read only, totals only: PDFs left alone (signed, encrypted, forms, embedded files, PDF/A, unreadable), kinds of pictures, a sample re-encoded with GD at `--dpi` / `--quality`, the rest projected; saving for files worth it, inside stored `.eml`, per year; run by the owner on the real copy | Tool | P3 | M | — |
+| PC02 | **Compress the PDF attachments** (on hold: not needed now, owner 2026-12-07 after PC01's numbers): nightly, never signed files, originals kept for a while, as above | Feature | P3 | M | PC01 |
 | R4r | **Word / Excel preview as a PDF** (owner, 2026-12-03; later, not this cycle): a separate converter service on an internal network (Gotenberg first, OnlyOffice compared), PDF cached and shown in the PDF viewer, HTML preview as the fallback; recommendation above | Feature | P3 | M | R4c |
 
 **AR00–AR03 — Old years detached into ΑΡΙΑΔΝΗ, a separate read-only archive** (owner, 2026-12-04 for later;
@@ -491,6 +528,7 @@ X01 can be moved earlier at any time (it is generic and doesn't depend on module
 | Fifth role «Υπεύθυνος Πρωτοκόλλου»: the administrator's powers over protocols, no administration | S08 |
 | Detach old years into ΑΡΙΑΔΝΗ, a separate read-only archive (later) | AR00, AR01a, AR01b, AR01c, AR02, AR03, AR04 |
 | The data on a larger second drive (instead of the old junction), free space, compacting | P03 |
+| Compress the large scanned PDFs (not signed ones), at night; first measure it on the real copy | PC01, PC02 (on hold) |
 
 ## Q&A log
 - **Q-1** (B03): number/date at top can be edited, but save resets date to today and number to next free; user re-enters both.

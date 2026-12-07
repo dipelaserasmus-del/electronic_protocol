@@ -1,6 +1,6 @@
 # Συνημμένα και αρχεία (attachments and files)
 
-Last update: 2026-12-05 00:37 (R6z: English names in the backups' folders and files, older ones renamed once; R6r: the year archives in full-backups/yearly; R6q: the full backups' store under arxeio/backups/full-backups; the database copies gone; R6p: the daily backup with the files, guide BACKUPS.md; *Backup* is *Αντίγραφα ασφαλείας*; R1y: a .eml sniffed as HTML but starting with mail headers (From and Date) is an e-mail, message/rfc822; R4t: the trash opens on the tab that has something; V03: markpdf kept only as the PDF stamp's fail-over; Z17e: files go up in batches of at most 64 MB and 20 files, a file over the limit named in Greek, nginx/PHP 2 MB headroom; R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
+Last update: 2026-12-07 13:31 (PC01: `attachments:pdf-report`, how much compressing the PDFs would save, reads only; R6z: English names in the backups' folders and files, older ones renamed once; R6r: the year archives in full-backups/yearly; R6q: the full backups' store under arxeio/backups/full-backups; the database copies gone; R6p: the daily backup with the files, guide BACKUPS.md; *Backup* is *Αντίγραφα ασφαλείας*; R1y: a .eml sniffed as HTML but starting with mail headers (From and Date) is an e-mail, message/rfc822; R4t: the trash opens on the tab that has something; V03: markpdf kept only as the PDF stamp's fail-over; Z17e: files go up in batches of at most 64 MB and 20 files, a file over the limit named in Greek, nginx/PHP 2 MB headroom; R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
 
 Every protocol can carry files (and ΑΔΑ rows without a file). The file is stored **as it came**, under
 `storage/app/arxeio/<folder>/`, and the database row (`attachments`) points to it. The stamp is put on a **copy** when a
@@ -49,7 +49,7 @@ database, and the daily backup (R6p) each day's protocols with their files: [BAC
 | Database copies `/backups`, `/downloadBackup/{name}` | `app/Services/DatabaseBackup.php`, `app/Livewire/BackupPage.php`, `ConfigController::downloadBackup()` |
 | The daily backup (R6p) | `app/Services/Backups/*`, `backups:daily`, the `scheduler` container: [BACKUPS.md](BACKUPS.md) |
 | Folder merge moves files | `app/Services/Folders/FolderMerge.php` (run by `folders:glossary --apply`) |
-| Commands | `attachments:import` (`ImportServerFiles` → `App\Services\Attachments\ServerFiles`), `attachments:fill-metadata`, `attachments:purge-trash`, `stamp:import`, `stamp:old`, `folders:glossary` (`app/Console/Commands/`) |
+| Commands | `attachments:import` (`ImportServerFiles` → `App\Services\Attachments\ServerFiles`), `attachments:fill-metadata`, `attachments:purge-trash`, `stamp:import`, `stamp:old`, `folders:glossary`, `attachments:pdf-report` (PC01, `PdfSizeReport` → `App\Services\Attachments\PdfSizeAnalysis`) (`app/Console/Commands/`) |
 | Size limits (64 MB) | `config/attachments.php` `max_kb`, `config/livewire.php` upload rule, `docker/php/local.ini` (`post_max_size=66M`), `docker/nginx/conf.d/app.conf` `client_max_body_size 66m` (Z17e: 2 MB for the request's packaging) |
 | Sending files (Z17e) | `protocol-form.blade.php`, the attachments card's `x-data`: `send(files)` uploads in batches of at most `max_kb` and 20 files (PHP `max_file_uploads`) after `newSelection()` (refusals of all batches kept), `updatedPicked()` appends, refuses in the browser one over `max_kb` (`#upload-too-large`); Livewire's own upload error in Greek (`lang/el/validation.php` `uploaded`, attribute `picked` = «αρχείο») |
 
@@ -133,6 +133,24 @@ size, else throws and leaves no file. Only names matching `NAME_PATTERN` are lis
 attachments are **not** in it; the daily backup (R6p, [BACKUPS.md](BACKUPS.md)) holds each day's files, and
 `./ops.sh backup` all of them.
 
+**PDF size report (PC01).** `attachments:pdf-report` answers «would compressing the PDFs be worth it?» before
+anything is built (owner, 2026-12-07; the compression itself, PC02, waits for the owner's decision: [BACKLOG.md](plan/BACKLOG.md)).
+It reads every PDF attachment not in the trash and changes nothing. `PdfSizeAnalysis::analyse()` per file: left alone
+when signed or timestamped (`/ByteRange`, `/Sig`, `/DocTimeStamp`, `/Perms`, found in the raw bytes: a signature's
+bytes are never inside a packed stream), encrypted, a form with fields, with embedded files, PDF/A, or not understood;
+otherwise every image XObject of the pages (and of their forms, 3 levels down) once, its dpi measured against its
+page (the smaller of long/long and short/short, so a logo is never a scan). Grey and colour JPEG or Flate pictures of
+a **random sample** (`--sample`, seeded) are scaled to `--dpi` and saved again as JPEG `--quality` with GD, in memory
+(Flate ones handed to GD as a BMP, the buffer reversed and each row flipped back, so the colours are the PDF's own; up to `MAX_PIXELS`, 80 MP, PHP's limit raised to 2 GB); the smaller of old and
+new counts. Black-and-white is estimated by area above 300 dpi; CMYK, JPEG 2000, indexed, TIFF Predictor 2 and the rest count
+as unchanged. Pictures of files outside the sample are projected from the tried ones of the same kind and dpi band. When
+the strict `PdfReader` refuses a file, a looser pass finds the image objects in the raw bytes (all measured against the
+first `/MediaBox`). The command prints totals only (no names, numbers, subjects, paths), like `folders:suggest-eval`:
+the files and space, what is left alone and why, kinds of pictures, the tried bands, the saving for files «worth it»
+(`--min-percent` and `--min-mb`) and for all, the share inside stored `.eml` files (any name: the inbox's `email_…` and those dropped on *Νέο*; they keep the PDF again, ×1.37 as
+base64; an `.html` copy keeps no attachment), per protocol year. PDF/A is also looked for inside packed XMP metadata;
+any error while reading one file makes it «not understood», never stops the report.
+
 ### The rules the code keeps (tests check them)
 
 - The stored file is never changed by viewing: new files are stored unstamped; the stamp is only in `stamped/`, and
@@ -197,6 +215,8 @@ attachments are **not** in it; the daily backup (R6p, [BACKUPS.md](BACKUPS.md)) 
   `attachments.inline` only if it cannot run script.
 - Planned for later (R4r, on hold, owner 2026-12-03): Word / Excel previewed as a PDF made by a separate converter
   service, today's HTML as the fallback; the recommendation is in [BACKLOG.md](plan/BACKLOG.md) («Later»).
+- PC01's report must stay read-only and print totals only (`PdfSizeReportTest`); a later compression (PC02) must never
+  rewrite a file `PdfSizeAnalysis::signed()` or the other skip reasons name.
 - Downloads, trash, restore, purge, rename and stamp-place changes write the audit log (docs/AUDIT-LOG.md); code that
   saves quietly (`saveQuietly()`) records by hand.
 
@@ -205,7 +225,9 @@ attachments are **not** in it; the daily backup (R6p, [BACKUPS.md](BACKUPS.md)) 
 - PHPUnit: `tests/Feature/AttachmentsPanelTest.php`, `AttachmentRenameTest.php`, `AttachmentMetadataTest.php`,
   `SafeFileTest.php`, `PreviewTest.php`, `StampTest.php`, `StampPlaceTest.php`, `StampOnViewTest.php`,
   `OldStampsTest.php`, `TrashTest.php`, `ProtocolTrashTest.php`, `BackupTest.php`, `ServerFilesTest.php`,
-  `FolderGlossaryTest.php`, `ProtocolWriterTest.php` (files not stored, folder moves), `SecurityReviewTest.php`;
+  `FolderGlossaryTest.php`, `ProtocolWriterTest.php` (files not stored, folder moves), `SecurityReviewTest.php`,
+  `PdfSizeReportTest.php` (PC01);
+  `tests/Unit/PdfSignedCheckTest.php` (PC01: a pattern-engine failure counts as signed);
   `tests/Unit/FileNamesTest.php`.
 - Browser: `e2e/tests/attachments-panel.spec.js`, `attachment-names.spec.js`, `attachment-rename.spec.js`,
   `preview.spec.js`, `stamp.spec.js`, `stamp-on-view.spec.js`, `trash.spec.js`, `protocol-trash.spec.js`,
