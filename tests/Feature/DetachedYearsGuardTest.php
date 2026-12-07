@@ -197,4 +197,57 @@ class DetachedYearsGuardTest extends FeatureTestCase
         $this->assertFalse(Attachment::withTrashed()->where('protocol_id', $this->y['p25'][2]->id)->exists(), 'the open year\'s trash was emptied');
         $this->assertTrue(Attachment::onlyTrashed()->where('protocol_id', $this->y['p25'][0]->id)->exists(), 'its expired file moved to the trash');
     }
+
+    /** review of AR01c: «Άδειασμα κάδου» empties the rest and leaves a locked year's files, saying so */
+    public function test_emptying_the_trash_leaves_a_locked_years_files(): void
+    {
+        $this->detach(2019);
+        $locked = Attachment::onlyTrashed()->whereIn('protocol_id', [$this->y['p19'][1]->id, $this->y['deleted19']])->pluck('id')->all();
+        $this->assertCount(2, $locked);
+        Livewire::actingAs($this->y['admin'])->test(\App\Livewire\TrashPage::class)->call('show', 'files')->call('purgeAll')
+            ->assertDispatched('toast', fn ($name, $params) => str_contains($params['message'], 'Ο κάδος άδειασε (1 αρχεία).')
+                && str_contains($params['message'], 'Έμειναν 2 αρχεία κλειδωμένου έτους'));
+        $this->assertFalse(Attachment::withTrashed()->where('protocol_id', $this->y['p25'][2]->id)->exists(), 'the open year\'s file purged');
+        $this->assertSame($locked, Attachment::onlyTrashed()->whereIn('id', $locked)->pluck('id')->all(), 'the locked year\'s stay');
+    }
+
+    /** review of AR01c: the trash's actions on a year still listed while its lock is checked: a message, no buttons */
+    public function test_trash_actions_on_a_frozen_but_listed_year_say_why(): void
+    {
+        $this->detach(2019, DetachedYear::LOCK_REQUESTED);
+        $t = TrashedProtocol::where('etos', 2019)->sole();
+        $file = Attachment::onlyTrashed()->where('protocol_id', $this->y['p19'][1]->id)->sole();
+        $page = Livewire::actingAs($this->y['admin'])->test(\App\Livewire\TrashPage::class)->call('show', 'protocols')
+            ->assertSee('Κλειδωμένο έτος (ΑΡΙΑΔΝΗ)')->assertDontSeeHtml('wire:click="restoreProtocol('.$t->id.')"');
+        $page->call('restoreProtocol', $t->id)->assertDispatched('toast', fn ($n, $p) => $p['message'] === DetachedYears::message(2019) && $p['type'] === 'error');
+        $page->call('purgeProtocol', $t->id)->assertDispatched('toast', fn ($n, $p) => $p['message'] === DetachedYears::message(2019));
+        $files = Livewire::actingAs($this->y['admin'])->test(\App\Livewire\TrashPage::class)->call('show', 'files')
+            ->assertDontSeeHtml('wire:click="purge('.$file->id.')"');
+        $files->call('purge', $file->id)->assertDispatched('toast', fn ($n, $p) => $p['message'] === DetachedYears::message(2019));
+        $this->assertNotNull(TrashedProtocol::find($t->id));
+        $this->assertNotNull(Attachment::onlyTrashed()->find($file->id));
+    }
+
+    /** review of AR01c: «Αρχεία» counts the trash as the trash page shows it */
+    public function test_the_files_page_counts_the_trash_as_shown(): void
+    {
+        $this->detach(2019);
+        Livewire::actingAs($this->y['admin'])->test(\App\Livewire\ArchivePage::class)
+            ->assertViewHas('trashCount', \App\Services\Attachments\Trash::visibleTo($this->y['admin'])->count())
+            ->assertViewHas('trashCount', 1);
+    }
+
+    /** review of AR01c: with no year frozen, the safety net looks nothing up */
+    public function test_the_safety_net_is_a_no_op_when_nothing_is_frozen(): void
+    {
+        $a = Attachment::where('protocol_id', $this->y['p25'][0]->id)->sole();
+        DetachedYears::frozen();   // the memo, as in any request
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $a->update(['name' => 'άλλο όνομα.pdf']);
+        ProtocolAssignment::where('protocol_id', $this->y['p25'][0]->id)->first()->update(['type' => 'e']);
+        $queries = collect(DB::getQueryLog())->pluck('query');
+        DB::disableQueryLog();
+        $this->assertEmpty($queries->filter(fn ($q) => str_contains($q, 'trashed_protocols') || str_contains($q, 'select `etos`')), $queries->implode("\n"));
+    }
 }

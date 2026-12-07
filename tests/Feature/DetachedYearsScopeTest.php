@@ -198,6 +198,7 @@ class DetachedYearsScopeTest extends FeatureTestCase
     {
         $allowed = [
             'app/Console/Commands/FillAttachmentMetadata.php' => 1, 'app/Livewire/FolderSuggestions.php' => 1,
+            'app/Console/Commands/PdfSizeReport.php' => 1,   // PC01: read-only totals of every stored PDF (a locked year's still on disk)
             'app/Services/Archive/DetachedYears.php' => 3, 'app/Services/Archive/YearPackageWriter.php' => 9,
             'app/Services/Archive/YearPackages.php' => 6, 'app/Services/Backups/DailyArchive.php' => 1,
             'app/Services/Backups/FullBackups.php' => 4, 'app/Services/Backups/YearArchives.php' => 1,

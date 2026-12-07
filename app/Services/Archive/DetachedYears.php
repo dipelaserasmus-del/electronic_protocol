@@ -191,6 +191,17 @@ final class DetachedYears
         }
     }
 
+    /** A protocol id (live or in the trash) of a frozen year; no query when nothing is frozen */
+    public static function protocolFrozen(?int $protocolId): bool
+    {
+        if (self::frozen() === []) {
+            return false;
+        }
+        $year = self::yearOfProtocol($protocolId);
+
+        return $year !== null && self::isFrozen($year);
+    }
+
     public static function attachmentHidden(Attachment $attachment): bool
     {
         if (self::hidden() === []) {
@@ -422,38 +433,52 @@ final class DetachedYears
         foreach (DetachedLedger::merged($extraRoot) as $year => $entry) {
             $row = $rows->get($year);
             $state = (string) ($entry['state'] ?? '');
-            if (! in_array($state, DetachedYear::STATES, true) || ($row !== null && $row->state === DetachedYear::REMOVED)
-                || ($row === null && $state === DetachedYear::OPEN)) {
+            $signed = (bool) ($entry['trusted'] ?? false);
+            // review of AR01c: nothing moves a year out of a removal that started or is done (one way)
+            if (! in_array($state, DetachedYear::STATES, true) || ($row === null && $state === DetachedYear::OPEN)
+                || ($row !== null && (in_array($row->state, DetachedYear::PURGEABLE, true) || $row->removal_started_at !== null))) {
                 continue;
             }
-            $changed = CarbonImmutable::parse($entry['changed_at'] ?? '1970-01-01');
-            $newer = $row === null || $state === DetachedYear::REMOVED || $changed->greaterThan(CarbonImmutable::parse($row->updated_at ?? '1970-01-01'));
-            if (! $newer || ($row !== null && $row->state === $state)) {
-                continue;
-            }
-            $trusted = ($entry['trusted'] ?? false) && self::packageMatches($year, $entry['package_manifest_sha256'] ?? null)
-                && $year <= self::newestDetachable();
             $values = ['package_manifest_sha256' => $entry['package_manifest_sha256'] ?? $row?->package_manifest_sha256,
                 'digest' => $entry['digest'] ?? $row?->digest, 'updated_at' => $now];
             $untrusted = false;
-            if (in_array($state, [DetachedYear::LOCK_REQUESTED, DetachedYear::LOCKING], true)) {
-                // a lock cut off by the load: asked for again, never resumed from a copy of the record
-                $values += ['state' => DetachedYear::OPEN, 'error' => 'Το κλείδωμα διακόπηκε από επαναφορά ή μεταφορά: ζητήστε το ξανά.'];
-            } elseif (in_array($state, DetachedYear::PURGEABLE, true) && $trusted) {
-                $values += ['state' => $state, 'error' => null, 'removal_started_at' => $row?->removal_started_at ?? $changed]
-                    + ($state === DetachedYear::REMOVED ? ['removed_at' => $row?->removed_at ?? $changed] : []);
-            } elseif (in_array($state, DetachedYear::PURGEABLE, true)) {
-                $values += ['state' => DetachedYear::LOCKED, 'error' => sprintf(self::UNTRUSTED, $year)];
-                $untrusted = $row?->error !== sprintf(self::UNTRUSTED, $year);
+            if (! $signed) {
+                // review of AR01c: a copy that does not verify may only make a year more restricted (open → hidden
+                // and frozen), never open one, whatever date it carries
+                if ($state === DetachedYear::OPEN || ($row !== null && $row->state !== DetachedYear::OPEN)) {
+                    continue;
+                }
+                $values = ['state' => DetachedYear::LOCKED, 'error' => sprintf(self::UNTRUSTED, $year), 'updated_at' => $now];
+                $untrusted = true;
             } else {
-                $values += ['state' => $state];
+                $changed = self::when($entry['changed_at'] ?? null);
+                $newer = $row === null || $state === DetachedYear::REMOVED || $changed->greaterThan(self::when($row->updated_at ?? null));
+                if (! $newer || ($row !== null && $row->state === $state)) {
+                    continue;
+                }
+                $trusted = self::packageMatches($year, $entry['package_manifest_sha256'] ?? null) && $year <= self::newestDetachable();
+                if (in_array($state, [DetachedYear::LOCK_REQUESTED, DetachedYear::LOCKING], true)) {
+                    // a lock cut off by the load: asked for again, never resumed from a copy of the record
+                    $values += ['state' => DetachedYear::OPEN, 'error' => 'Το κλείδωμα διακόπηκε από επαναφορά ή μεταφορά: ζητήστε το ξανά.'];
+                } elseif (in_array($state, DetachedYear::PURGEABLE, true) && $trusted) {
+                    $values += ['state' => $state, 'error' => null, 'removal_started_at' => $row?->removal_started_at ?? $changed]
+                        + ($state === DetachedYear::REMOVED ? ['removed_at' => $row?->removed_at ?? $changed] : []);
+                } elseif (in_array($state, DetachedYear::PURGEABLE, true)) {
+                    if ($row !== null && $row->state !== DetachedYear::OPEN) {
+                        continue;   // already hidden and frozen: kept as it is
+                    }
+                    $values += ['state' => DetachedYear::LOCKED, 'error' => sprintf(self::UNTRUSTED, $year)];
+                    $untrusted = true;
+                } else {
+                    $values += ['state' => $state];
+                }
             }
             if ($row === null) {
                 DB::table('detached_years')->insert($values + ['year' => $year, 'created_at' => $now]);
             } else {
                 DB::table('detached_years')->where('id', $row->id)->update($values);
             }
-            if ($untrusted) {
+            if ($untrusted && $row?->error !== sprintf(self::UNTRUSTED, $year)) {
                 Log::warning('Detached years: a ledger entry is not trusted', ['year' => $year]);
                 self::notify($year, 'untrusted', [sprintf(self::UNTRUSTED, $year)]);
             }
@@ -486,6 +511,44 @@ final class DetachedYears
         sort($years);
 
         return $years;
+    }
+
+    /**
+     * Review of AR01c: before a recovery loads anything, the package of every removed year must be in the archive as
+     * recorded: after the load only that proves the year removed (a signed ledger plus its package), and without it the
+     * year would only be hidden while the store no longer has its files: the restore of the files would fail with the
+     * database already replaced. Null when all are there, else why (nothing has changed yet).
+     *
+     * @param  list<int>  $years
+     */
+    public static function recoveryProblem(array $years, ?string $backupRoot): ?string
+    {
+        $ledger = DetachedLedger::merged($backupRoot);
+        $missing = [];
+        foreach ($years as $year) {
+            try {
+                $sha = DB::table('detached_years')->where('year', $year)->value('package_manifest_sha256');
+            } catch (QueryException) {
+                $sha = null;
+            }
+            $sha ??= $ledger[$year]['package_manifest_sha256'] ?? null;
+            if (! self::packageMatches($year, $sha)) {
+                $missing[] = $year;
+            }
+        }
+
+        return $missing === [] ? null : 'Ο φάκελος του αρχείου ('.YearPackages::root().') δεν έχει το πακέτο του αποσπασμένου έτους '
+            .implode(', ', $missing).' όπως καταγράφηκε: συνδέστε πρώτα τον φάκελο του αρχείου (ARCHIVE_DIR) και ξαναδοκιμάστε. Τίποτα δεν άλλαξε.';
+    }
+
+    /** A ledger's or a row's time; anything unreadable is the oldest possible (never wins) */
+    private static function when(mixed $value): CarbonImmutable
+    {
+        try {
+            return is_string($value) && $value !== '' ? CarbonImmutable::parse($value) : CarbonImmutable::createFromTimestamp(0);
+        } catch (\Throwable) {
+            return CarbonImmutable::createFromTimestamp(0);
+        }
     }
 
     /** The year's package is in the archive with the manifest the record names */
@@ -658,7 +721,8 @@ final class DetachedYears
         $protocol = fn (Protocol $p) => self::refuse([$p->getAttribute('etos'), $p->getOriginal('etos')]);
         Protocol::saving($protocol);
         Protocol::deleting($protocol);
-        $byProtocolId = fn ($m) => self::refuse(array_map(fn ($id) => self::yearOfProtocol($id === null ? null : (int) $id),
+        // review of AR01c: a true no-op (no lookup of the protocol's year) while no year is frozen
+        $byProtocolId = fn ($m) => self::frozen() === [] ? null : self::refuse(array_map(fn ($id) => self::yearOfProtocol($id === null ? null : (int) $id),
             array_unique([$m->getAttribute('protocol_id'), $m->getOriginal('protocol_id')])));
         foreach ([Attachment::class, ProtocolAssignment::class] as $model) {
             $model::saving($byProtocolId);

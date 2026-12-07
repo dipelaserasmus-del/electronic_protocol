@@ -101,13 +101,36 @@ final class DetachedLedger
             return null;
         }
         $years = [];
+        $dropped = 0;
         foreach ($data['years'] as $year => $entry) {
-            if (preg_match('/^\d{4}$/', (string) $year) && is_array($entry)) {
+            // review of AR01c: an entry of the wrong shape is left out (one bad copy must not stop the guard or a restore)
+            if (preg_match('/^\d{4}$/', (string) $year) && self::wellFormed($entry)) {
                 $years[(string) $year] = $entry;
+            } else {
+                $dropped++;
+            }
+        }
+        if ($dropped > 0) {
+            Log::warning('Detached years: entries of a ledger copy left out (wrong shape)', ['path' => $path, 'entries' => $dropped]);
+        }
+
+        return ['years' => $years, 'trusted' => $dropped === 0 && is_string($data['hmac'] ?? null) && hash_equals(self::hmac($data['years']), $data['hmac'])];
+    }
+
+    /** A ledger entry as this application writes it: a known state, a readable time, hashes or null */
+    private static function wellFormed(mixed $entry): bool
+    {
+        if (! is_array($entry) || ! in_array($entry['state'] ?? null, \App\Models\DetachedYear::STATES, true)
+            || ! is_string($entry['changed_at'] ?? null) || strtotime($entry['changed_at']) === false) {
+            return false;
+        }
+        foreach (['package_manifest_sha256', 'digest'] as $key) {
+            if (isset($entry[$key]) && ! (is_string($entry[$key]) && preg_match('/^[0-9a-f]{64}$/', $entry[$key]))) {
+                return false;
             }
         }
 
-        return ['years' => $years, 'trusted' => is_string($data['hmac'] ?? null) && hash_equals(self::hmac($data['years']), $data['hmac'])];
+        return true;
     }
 
     /**
@@ -125,9 +148,12 @@ final class DetachedLedger
                 $entry += ['state' => '', 'changed_at' => '1970-01-01T00:00:00+00:00'];
                 $entry['trusted'] = $ledger['trusted'];
                 $have = $out[(int) $year] ?? null;
+                // review of AR01c: a copy that verifies wins over one that does not, whatever its date; then «removed»
+                // (one way), then the newest change
                 $wins = $have === null
-                    || ($entry['state'] === 'removed' && ($have['state'] !== 'removed' || (! $have['trusted'] && $entry['trusted'])))
-                    || ($have['state'] !== 'removed' && strcmp((string) $entry['changed_at'], (string) $have['changed_at']) > 0);
+                    || ($entry['trusted'] && ! $have['trusted'])
+                    || ($entry['trusted'] === $have['trusted'] && (($entry['state'] === 'removed' && $have['state'] !== 'removed')
+                        || ($have['state'] !== 'removed' && strtotime($entry['changed_at']) > strtotime($have['changed_at']))));
                 if ($wins) {
                     $out[(int) $year] = $entry;
                 }

@@ -50,7 +50,8 @@ class ArchivePage extends Component
         return view('livewire.archive-page', [
             'items' => $this->pageOf($expired->query(), 100),
             'total' => $expired->count(),
-            'trashCount' => \App\Models\Attachment::onlyTrashed()->count(),
+            // review of AR01c: the same files the trash page shows (a hidden year's are in ΑΡΙΑΔΝΗ)
+            'trashCount' => \App\Services\Archive\DetachedYears::excludeAttachments(\App\Models\Attachment::onlyTrashed())->count(),
             'days' => $trash->retentionDays(),
         ]);
     }

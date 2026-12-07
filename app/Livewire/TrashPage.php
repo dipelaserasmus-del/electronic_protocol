@@ -2,6 +2,8 @@
 
 namespace App\Livewire;
 
+use App\Services\Archive\DetachedYears;
+
 use App\Models\Attachment;
 use App\Models\User;
 use App\Models\TrashedProtocol;
@@ -128,14 +130,32 @@ class TrashPage extends Component
     {
         abort_unless(auth()->user()?->role?->role === 'Διαχειριστής', 403);
         $n = 0;
-        Attachment::onlyTrashed()->orderBy('id')->chunkById(200, function ($rows) use ($trash, &$n) {
+        // review of AR01c: the files of a year locked for ΑΡΙΑΔΝΗ stay (its package was checked against them)
+        DetachedYears::excludeAttachments(Attachment::onlyTrashed(), frozen: true)->orderBy('id')->chunkById(200, function ($rows) use ($trash, &$n) {
             foreach ($rows as $a) {
                 $trash->purge($a);
                 $n++;
             }
         });
+        $kept = Attachment::onlyTrashed()->count();
         $this->resetPage();
-        $this->dispatch('toast', message: "Ο κάδος άδειασε ($n αρχεία).", type: 'success');
+        $this->dispatch('toast', message: "Ο κάδος άδειασε ($n αρχεία)."
+            .($kept > 0 ? " Έμειναν $kept αρχεία κλειδωμένου έτους (αρχείο ΑΡΙΑΔΝΗ): δεν αλλάζουν." : ''), type: 'success');
+    }
+
+    /**
+     * Review of AR01c: an action on a year locked for ΑΡΙΑΔΝΗ (still listed while the lock is checked) is refused with
+     * its message, as the page's other refusals, not an error page
+     */
+    public function exception($e, $stopPropagation): void
+    {
+        if ($e instanceof \App\Services\Archive\YearDetached) {
+            $this->dispatch('toast', message: $e->getMessage(), type: 'error');
+            $stopPropagation();
+        } elseif ($e instanceof \Illuminate\Validation\ValidationException) {
+            $this->dispatch('toast', message: (string) collect($e->errors())->flatten()->first(), type: 'error');
+            $stopPropagation();
+        }
     }
 
     public function render(Trash $trash, ProtocolTrash $protocols)

@@ -209,4 +209,26 @@ class FullRestoreDetachedTest extends TestCase
         $this->assertSame(DetachedYear::REMOVED, DetachedYear::where('year', 2019)->value('state'));
         $this->assertSame(3, DB::table('protocols')->where('etos', 2025)->count());
     }
+
+    /** review of AR01c: a recovery with the archive not mounted is refused before anything is loaded */
+    public function test_recover_refused_before_any_load_when_the_archive_is_not_mounted(): void
+    {
+        $b = $this->backup();
+        $this->remove();
+        $count = DB::table('protocols')->count();
+        rename($this->archiveRoot, $this->archiveRoot.'-away');
+        try {
+            app(FullRestores::class)->recover($b->folder());
+            $this->fail('the recovery was not refused');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('συνδέστε πρώτα τον φάκελο του αρχείου', $e->getMessage());
+        } finally {
+            rename($this->archiveRoot.'-away', $this->archiveRoot);
+        }
+        $this->assertSame($count, DB::table('protocols')->count(), 'nothing loaded');
+        $this->assertFalse(app()->isDownForMaintenance());
+        // mounted again: it works
+        app(FullRestores::class)->recover($b->folder());
+        $this->nothingOf2019();
+    }
 }

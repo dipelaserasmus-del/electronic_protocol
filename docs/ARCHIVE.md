@@ -99,8 +99,11 @@ after the package is written: a year changed meanwhile fails «άλλαξε όσ
 with HMAC-SHA256 under `APP_KEY`, in three places: `storage/app/arxeio/backups/` (a restore never touches it), the
 full backups' folder (and every folder full backups were written to), the archive folder (`.detached-years.json`).
 Written whole (a temporary file renamed) after every change of state (`DetachedYears::changed()`) and by the guard
-when a copy is missing or old. Merged into the table after a load (`DetachedYears::mergeLedgers()`): `removed` always
-wins, else the newest change. A removed year that only a ledger knows is trusted only when the signature holds, its
+when a copy is missing or old. An entry of the wrong shape (unknown state, unreadable time) is left out of its copy,
+which then does not verify; one bad copy never stops the guard or a restore. Merged into the table after a load
+(`DetachedYears::mergeLedgers()`): a copy that verifies wins over one that does not whatever its date; then `removed`;
+then the newest change. A copy that does not verify may only make a year more restricted (open → `locked` with an
+error), never open one; no entry moves a year out of `removing` / `removed` or out of a removal that started. A removed year that only a ledger knows is trusted only when the signature holds, its
 package in the archive has the manifest the entry names, and the year is old enough (`newestDetachable()`);
 otherwise it is only hidden and frozen (state `locked` with an error, an e-mail «ΣΦΑΛΜΑ»). A ledger never decides what
 the backups let go of: only the table's `removed()` does.
@@ -143,6 +146,11 @@ model safety net (`DetachedYears::boot()`, from `AppServiceProvider`): saving or
 `ProtocolAssignment` or `TrashedProtocol` of a frozen year throws, checked against the table at that moment. A write
 that slipped in anyway (an edit that passed validation milliseconds before the freeze) changes the digest, which AR01b
 compares after the freeze and again before removal: it can fail a lock, never lead to a deletion.
+
+A recovery (`FullRestores::recover()`) is refused before it loads anything when the package of a removed year is not
+in the archive as recorded («συνδέστε πρώτα τον φάκελο του αρχείου»): after the load only the package proves the year
+removed. The trash's «Άδειασμα κάδου» leaves a locked year's files (and says how many); its buttons are not offered on a
+frozen year's rows, and a refused action is a message.
 
 **Files.** `/download`, `/preview`, `/trash/{id}/download` and the stamp's place answer 404 for a file of a hidden year,
 for administrators too (before their fallback for a file whose protocol is not found).

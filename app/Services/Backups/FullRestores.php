@@ -350,6 +350,9 @@ final class FullRestores
         $directory = dirname($folder, 2);
         // AR01c: the removed years as the table (if it can be read) and the signed ledgers say: their files are let go of
         $removed = \App\Services\Archive\DetachedYears::removedForRecovery($directory);
+        if (($problem = \App\Services\Archive\DetachedYears::recoveryProblem($removed, $directory)) !== null) {
+            throw new RuntimeException($problem);
+        }
         self::verifyContents($folder, $directory, \App\Services\Archive\DetachedYears::filterManifest($manifest, $removed));
         $done = $this->locked(function () use ($folder, $directory, $manifest) {
             Artisan::call('down', ['--retry' => 60, '--refresh' => 30]);
