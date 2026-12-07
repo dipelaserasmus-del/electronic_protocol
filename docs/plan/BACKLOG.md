@@ -363,6 +363,12 @@ depend on one application, and the attachments, which take too much space, go to
      then the year's rows and files removed from ΘΗΣΕΑΣ. **One way**: a removed year never comes back into ΘΗΣΕΑΣ
      (owner).
   Every step recorded in the history, the administrators told by e-mail.
+- **The page** (owner, 2026-12-07): its own page, *Διαχείριση → Παλαιά έτη (ΑΡΙΑΔΝΗ)*, administrators only, not a
+  section of *Αντίγραφα ασφαλείας* (detaching removes data; a backup does not). One row per closed year: protocols,
+  files, size, its state (*Στην εφαρμογή* → *Πακέτο ✓* → *Κλειδωμένο* → *Αποσπάστηκε ✓*) and only the next allowed
+  action (*Δημιουργία πακέτου*, *Κλείδωμα & απόκρυψη…*, *Επαναφορά* while locked, *Οριστική αφαίρεση…* after the
+  waiting day, *Άνοιγμα στην ΑΡΙΑΔΝΗ*); the years that cannot be detached said as such. *Αντίγραφα ασφαλείας* links to
+  it and carries the note on the detached years.
 - **Which years.** The administrator picks the year; ΘΗΣΕΑΣ **refuses the current year and the three before it**
   (owner, 2026-12-07: «refusal for YEAR-3 and on»), so in 2026 the newest year that can be detached is 2022.
 - **ΘΗΣΕΑΣ after a detach**: no protocol may be registered or moved into a detached year (every role, also with
@@ -374,6 +380,13 @@ depend on one application, and the attachments, which take too much space, go to
   archive's own **second copy**, checked regularly by ΑΡΙΑΔΝΗ (AR03) — so the letting go waits for AR03. The
   administrators see this **when they make a full backup**: the backups page names the years detached and no longer in
   the backups, where the archive is, and that its second copy is theirs to keep.
+- **Documents and manuals for every role** (owner, 2026-12-07): ΑΡΙΑΔΝΗ gets its own knowledge base (CLAUDE.md, how it
+  reads a package, its pitfalls) and a manual in three parts as ΘΗΣΕΑΣ has — **user** (search, open, print; and the
+  same with no application, from the package's `index.html`), **administrator** (the archive: where it is, its second
+  copy, the checks, what to do when one fails), **system operator** (install, update, the archive folder or share,
+  the operator script) — AR04. Each ΘΗΣΕΑΣ task updates this application's feature guide (a new `docs/ARCHIVE.md`) and
+  its manual: users (a detached year, the link to ΑΡΙΑΔΝΗ), administrators (writing a package, detaching, the note on
+  the backups), system operators (the archive folder, ΑΡΙΑΔΝΗ's address).
 - **Searching inside the attachments** (the text of PDFs, OCR of scans): wanted, but too heavy for today's hardware
   (owner, 2026-12-07); for now the register fields are enough. The package format leaves room for a text index later.
 
@@ -384,6 +397,7 @@ depend on one application, and the attachments, which take too much space, go to
 | AR01c | **ΘΗΣΕΑΣ knows the detached years**: the record of them, nothing registered or moved into them, gaps / trash / history, links to ΑΡΙΑΔΝΗ, restores that never bring them back, the full backups letting go of their files and the note on the backups page | Feature | P3 | M | AR01a, AR03 |
 | AR01b | **Detach a year** in two steps (lock and hide; remove after at least 1 day, one way), with the gates above, the current year and the three before it refused, every step recorded, the administrators told | Feature | P3 | L | AR01a, AR01c, AR02 |
 | AR02 | **ΑΡΙΑΔΝΗ**, new public repository `ariadne` (Laravel + Livewire + Bootstrap like ΘΗΣΕΑΣ, SQLite only, own Docker set-up and operator script): the archive mounted read-only, no sign-in, search over the register fields across years, a protocol's page, its files viewed and downloaded, printing, the year's register | Feature | P3 | L | AR00 |
+| AR04 | **ΑΡΙΑΔΝΗ's documents**: its knowledge base and its manual for every role (user, administrator, system operator), English like ΘΗΣΕΑΣ's, translated with it; ΘΗΣΕΑΣ's manual and guide point to it | Docs | P3 | M | AR02 |
 | AR03 | **The archive's second copy checked** by ΑΡΙΑΔΝΗ: every package of both copies against its `SHA256SUMS` on a schedule and on request, a status page, what to do when one differs | Feature | P3 | M | AR02 |
 
 ---
@@ -408,6 +422,11 @@ depend on one application, and the attachments, which take too much space, go to
 10. **Batch 10:** A01 → A03 → A04 → A05 → A06 → X01 → X02 → Z01 (a → b → c → d) → Z02 → Z03 → V02 → P01 (the deployment guide); Z04 last (milestone M1 before it, [MILESTONES.md](MILESTONES.md))
 
 11. **Batch 11** (owner, 2026-11-30): FS01 → FS02 → FS03 → FS04 (suggested folder)
+12. **Batch 12** (owner, 2026-12-01 / 12-02): P02 (the way back) → R1t → R1u → R1v → R1w → R3m → R6o → HD01; Z16 the docs audit
+13. **Batch 13** (owner, 2026-12-02): Z17a → Z17b → Z17c → Z17d → Z17e (second security review), the owner's requests A11, A12, R1x, R4s, R3n, V03, S05, S06, R7a, A13, R4t, R1y; Z18, Z19
+14. **Batch 14** (owner, 2026-12-03): R6p → R6q → R6r → R6s → R6t → R6u → R6v (backups) with P03, P04, P05, R6w–R6z, R1z, LIC01, S07, R7b, N07, N08; Z20 the docs audit
+15. **Batch 15** (owner, 2026-12-05 / 12-07): S08, RD01, RD02, V04, LIC02, Z21, R7c, Z22, TH01, TH02, D13; Z23 the docs audit
+16. **Batch 16** (owner, 2026-12-07): **ΑΡΙΑΔΝΗ** — AR00 → AR01a → AR02 → AR04 → AR03 → AR01c → AR01b; then the docs audit
 
 X01 can be moved earlier at any time (it is generic and doesn't depend on module rebuilds).
 
@@ -470,7 +489,7 @@ X01 can be moved earlier at any time (it is generic and doesn't depend on module
 | Full backup and restore in the app, tiered retention, the database-only copies replaced | R6q, R6r, R6s |
 | Optional encryption of the backups; a monthly test restore | R6u, R6v |
 | Fifth role «Υπεύθυνος Πρωτοκόλλου»: the administrator's powers over protocols, no administration | S08 |
-| Detach old years into ΑΡΙΑΔΝΗ, a separate read-only archive (later) | AR00, AR01a, AR01b, AR01c, AR02, AR03 |
+| Detach old years into ΑΡΙΑΔΝΗ, a separate read-only archive (later) | AR00, AR01a, AR01b, AR01c, AR02, AR03, AR04 |
 | The data on a larger second drive (instead of the old junction), free space, compacting | P03 |
 
 ## Q&A log
