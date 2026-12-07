@@ -1,6 +1,6 @@
 # The archive of old years (ΑΡΙΑΔΝΗ)
 
-Last update: 2026-12-07 13:54 (AR01a: year packages written from *Παλαιά έτη (ΑΡΙΑΔΝΗ)* by the scheduler into `ARCHIVE_DIR`,
+Last update: 2026-12-07 14:13 (AR02: ΑΡΙΑΔΝΗ in its own repository, `ariadne`; AR01a: year packages written from *Παλαιά έτη (ΑΡΙΑΔΝΗ)* by the scheduler into `ARCHIVE_DIR`,
 checked there before they are put in place)
 
 Old protocol years leave ΘΗΣΕΑΣ for **ΑΡΙΑΔΝΗ**, a separate, read-only application in its own repository (`ariadne`)
@@ -12,7 +12,8 @@ is [ARCHIVE-PACKAGE.md](ARCHIVE-PACKAGE.md). This guide is ΘΗΣΕΑΣ's side.
 |---|---|---|
 | The format of a year package and its checker | AR00 | done |
 | ΘΗΣΕΑΣ writes a year package (this page's first part) | AR01a | done |
-| ΑΡΙΑΔΝΗ reads the packages; its documents and manual | AR02, AR04 | next |
+| ΑΡΙΑΔΝΗ reads the packages ([github.com/dipelaserasmus-del/ariadne](https://github.com/dipelaserasmus-del/ariadne)) | AR02 | done |
+| ΑΡΙΑΔΝΗ's documents and its manual for every role | AR04 | next |
 | ΑΡΙΑΔΝΗ checks the archive's second copy | AR03 | |
 | ΘΗΣΕΑΣ knows the detached years (links, guards, backups) | AR01c | |
 | Detaching a year in two steps | AR01b | |
@@ -69,6 +70,14 @@ off) is closed at the next run and its `.partial` folder removed.
 
 The row (`year_packages`) keeps the counts, the folder, the manifest's SHA-256, the last check. A new package of the
 same year marks the older row `cancelled` («Αντικαταστάθηκε από νεότερο πακέτο»).
+
+## ΑΡΙΑΔΝΗ (AR02)
+
+A separate application in its own public repository, **`ariadne`** (on the owner's computer at
+`.claude/worktrees/ariadne`, ignored by this repository, so git works there). It reads the packages from the same
+folder (`ARCHIVE_DIR`, mounted read-only at `/archive`), never ΘΗΣΕΑΣ's code or database. Its copy of the contract
+(`resources/archive-format/1/`, `docs/ARCHIVE-PACKAGE.md`) is compared with this repository's master by its CI: change
+the format here first, then copy it there. Its own rules: its `CLAUDE.md`.
 
 ## Rules for changes here
 
