@@ -363,6 +363,12 @@ depend on one application, and the attachments, which take too much space, go to
      then the year's rows and files removed from ΘΗΣΕΑΣ. **One way**: a removed year never comes back into ΘΗΣΕΑΣ
      (owner).
   Every step recorded in the history, the administrators told by e-mail.
+- **The page** (owner, 2026-12-07): its own page, *Διαχείριση → Παλαιά έτη (ΑΡΙΑΔΝΗ)*, administrators only, not a
+  section of *Αντίγραφα ασφαλείας* (detaching removes data; a backup does not). One row per closed year: protocols,
+  files, size, its state (*Στην εφαρμογή* → *Πακέτο ✓* → *Κλειδωμένο* → *Αποσπάστηκε ✓*) and only the next allowed
+  action (*Δημιουργία πακέτου*, *Κλείδωμα & απόκρυψη…*, *Επαναφορά* while locked, *Οριστική αφαίρεση…* after the
+  waiting day, *Άνοιγμα στην ΑΡΙΑΔΝΗ*); the years that cannot be detached said as such. *Αντίγραφα ασφαλείας* links to
+  it and carries the note on the detached years.
 - **Which years.** The administrator picks the year; ΘΗΣΕΑΣ **refuses the current year and the three before it**
   (owner, 2026-12-07: «refusal for YEAR-3 and on»), so in 2026 the newest year that can be detached is 2022.
 - **ΘΗΣΕΑΣ after a detach**: no protocol may be registered or moved into a detached year (every role, also with
