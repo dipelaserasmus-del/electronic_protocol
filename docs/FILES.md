@@ -1,6 +1,6 @@
 # Συνημμένα και αρχεία (attachments and files)
 
-Last update: 2026-12-07 13:31 (PC01: `attachments:pdf-report`, how much compressing the PDFs would save, reads only; R6z: English names in the backups' folders and files, older ones renamed once; R6r: the year archives in full-backups/yearly; R6q: the full backups' store under arxeio/backups/full-backups; the database copies gone; R6p: the daily backup with the files, guide BACKUPS.md; *Backup* is *Αντίγραφα ασφαλείας*; R1y: a .eml sniffed as HTML but starting with mail headers (From and Date) is an e-mail, message/rfc822; R4t: the trash opens on the tab that has something; V03: markpdf kept only as the PDF stamp's fail-over; Z17e: files go up in batches of at most 64 MB and 20 files, a file over the limit named in Greek, nginx/PHP 2 MB headroom; R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
+Last update: 2026-12-08 09:30 (Z24: AR01c's frozen and hidden years in the files and the trash; PC02 on hold; AR01c: files of years locked or detached to ΑΡΙΑΔΝΗ (404, the trash leaves them); #308: PC02 on hold, not needed now; PC01: `attachments:pdf-report`, how much compressing the PDFs would save, reads only; R6z: English names in the backups' folders and files, older ones renamed once; R6r: the year archives in full-backups/yearly; R6q: the full backups' store under arxeio/backups/full-backups; the database copies gone; R6p: the daily backup with the files, guide BACKUPS.md; *Backup* is *Αντίγραφα ασφαλείας*; R1y: a .eml sniffed as HTML but starting with mail headers (From and Date) is an e-mail, message/rfc822; R4t: the trash opens on the tab that has something; V03: markpdf kept only as the PDF stamp's fail-over; Z17e: files go up in batches of at most 64 MB and 20 files, a file over the limit named in Greek, nginx/PHP 2 MB headroom; R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
 
 Every protocol can carry files (and ΑΔΑ rows without a file). The file is stored **as it came**, under
 `storage/app/arxeio/<folder>/`, and the database row (`attachments`) points to it. The stamp is put on a **copy** when a
@@ -120,6 +120,13 @@ while they may still edit the protocol: `ProtocolAccess::canSave` and the `updat
 Purge and *Άδειασμα κάδου*: administrators only. Without `?tab=` the page opens on *Συνημμένα* for administrators,
 *Πρωτόκολλα* for the others, or on the other tab when that one is empty and the other is not (R4t, `firstTab()`).
 
+**Years locked or detached to ΑΡΙΑΔΝΗ (AR01c).** A file of a hidden year answers 404 on `/download`, `/preview`,
+`/trash/{id}/download` and the stamp's place, for administrators too. Trash, restore and purge refuse a frozen year
+(`DetachedYears::assertAttachmentWritable()`). Its rows in the trash have no buttons, and a refused action is a
+message. *Άδειασμα κάδου* and the daily purge leave a locked year's files (*Άδειασμα κάδου* says how many).
+*Εκκαθάριση*'s move to the trash skips frozen years. A hidden year's trashed files are not listed. See
+[ARCHIVE.md](ARCHIVE.md).
+
 **Daily purge.** Two ways in: the `scheduler` container (R6p) runs `attachments:purge-trash` and `audit:purge` at
 midnight, and `PurgeTrashDaily::terminate()` (after the response, signed-in requests only)
 claims today in config `trashLastPurge` with one UPDATE, then runs `ProtocolTrash::purgeExpired()`,
@@ -134,7 +141,7 @@ attachments are **not** in it; the daily backup (R6p, [BACKUPS.md](BACKUPS.md)) 
 `./ops.sh backup` all of them.
 
 **PDF size report (PC01).** `attachments:pdf-report` answers «would compressing the PDFs be worth it?» before
-anything is built (owner, 2026-12-07; the compression itself, PC02, waits for the owner's decision: [BACKLOG.md](plan/BACKLOG.md)).
+anything is built (owner, 2026-12-07; the compression itself, PC02, is on hold: «not needed now», owner 2026-12-07 after PC01's numbers; the stored .eml is left as it is too: [BACKLOG.md](plan/BACKLOG.md)).
 It reads every PDF attachment not in the trash and changes nothing. `PdfSizeAnalysis::analyse()` per file: left alone
 when signed or timestamped (`/ByteRange`, `/Sig`, `/DocTimeStamp`, `/Perms`, found in the raw bytes: a signature's
 bytes are never inside a packed stream), encrypted, a form with fields, with embedded files, PDF/A, or not understood;

@@ -1,6 +1,6 @@
 # The archive of old years (ΑΡΙΑΔΝΗ)
 
-Last update: 2026-12-07 18:51 (AR01b re-review: a proven removal merges when the archive is back, «Επαναφορά» and recovery refuse it; a file counted right before its deletion; AR01b review: `remove_checking`, the ledger's `removal_started_at`, counts kept across stops, the stamped copies, the backup gate; AR01b: detaching a year in two steps, `YearDetach`, the gates, the state machine, the scheduler's checks, the removal and its resume, the page's states, the e-mails; AR01c: ΘΗΣΕΑΣ knows the detached years: the record `detached_years`, the signed ledger, the Protocol scope and the explicit filters, the write guards, the links to ΑΡΙΑΔΝΗ, `YearRemover`, the backups and restores; AR03: ΑΡΙΑΔΝΗ checks the archive and its second copy; AR04: ΑΡΙΑΔΝΗ's manual for every role, ΘΗΣΕΑΣ's manual points to it; AR02: ΑΡΙΑΔΝΗ in its own repository, `ariadne`; AR01a: year packages written from *Παλαιά έτη (ΑΡΙΑΔΝΗ)* by the scheduler into `ARCHIVE_DIR`,
+Last update: 2026-12-08 09:30 (Z24: «Επαναφορά» from `remove_checking`, not `removing`; AR01b re-review: a proven removal merges when the archive is back, «Επαναφορά» and recovery refuse it; a file counted right before its deletion; AR01b review: `remove_checking`, the ledger's `removal_started_at`, counts kept across stops, the stamped copies, the backup gate; AR01b: detaching a year in two steps, `YearDetach`, the gates, the state machine, the scheduler's checks, the removal and its resume, the page's states, the e-mails; AR01c: ΘΗΣΕΑΣ knows the detached years: the record `detached_years`, the signed ledger, the Protocol scope and the explicit filters, the write guards, the links to ΑΡΙΑΔΝΗ, `YearRemover`, the backups and restores; AR03: ΑΡΙΑΔΝΗ checks the archive and its second copy; AR04: ΑΡΙΑΔΝΗ's manual for every role, ΘΗΣΕΑΣ's manual points to it; AR02: ΑΡΙΑΔΝΗ in its own repository, `ariadne`; AR01a: year packages written from *Παλαιά έτη (ΑΡΙΑΔΝΗ)* by the scheduler into `ARCHIVE_DIR`,
 checked there before they are put in place)
 
 Old protocol years leave ΘΗΣΕΑΣ for **ΑΡΙΑΔΝΗ**, a separate, read-only application in its own repository (`ariadne`)
@@ -241,7 +241,7 @@ with the reason, `year_lock_failed`, an e-mail «ΣΦΑΛΜΑ». A check cut off
 the scheduler holds the lock) is asked again, at most 3 times (`detached_years.attempts`), then given up.
 
 **«Επαναφορά»** (`unlock()`, one click with a confirmation, no password: owner): `open` from `lock_requested`,
-`locking`, `locked`, `remove_requested` and `removing` before its point of no return; the plan is dropped; the year
+`locking`, `locked`, `remove_requested` and `remove_checking` (the removal's check, before its point of no return); the plan is dropped; the year
 is as it was (nothing of it changed while frozen). After the point of no return: «Η αφαίρεση έχει ήδη ξεκινήσει: δεν
 αναιρείται.» «Ακύρωση» while the lock is checked is the same call (`cancel()`).
 

@@ -27,7 +27,7 @@ registered up to the moment its database is copied (*Η στιγμή του αν
 
 Each file is kept **once**, however many full backups contain it. So the first full backup copies every file and takes
 a while; the next ones add only the database and the files that are new since. Every full backup is still complete:
-each one can put back everything as it was at its moment.
+each one can put back everything as it was at its moment, except a year removed to ΑΡΙΑΔΝΗ ([Years in the archive](#years-in-the-archive)).
 
 ### Make a full backup
 
@@ -304,7 +304,7 @@ full backups' e-mails. A restore waits while a year is being moved to the archiv
 
 ## Restore
 
-A full backup can be restored from this page: the whole application becomes as it was at the moment of that backup.
+A full backup can be restored from this page: the whole application becomes as it was at the moment of that backup, except a year removed to ΑΡΙΑΔΝΗ.
 Use it after a serious mistake or damage, not to recover one file (for one file, use *Κάδος*, or ask the system
 operator to take it out of a backup).
 

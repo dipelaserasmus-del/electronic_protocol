@@ -134,6 +134,8 @@ Make a backup before any command marked **changes data** ([Backups and restore](
 | `attachments:purge-trash` | **yes** (deletes for good) | runs by itself daily; by hand if needed |
 | `audit:purge` | **yes** (deletes old history) | runs by itself daily; by hand if needed |
 | `users:reset-2fa <username>` / `--all` | **yes** (removes the phone code) | a locked-out administrator lost the phone; everyone, after a new `APP_KEY` |
+| `archive:check <package folder>` | no | to check a year package of the archive ΑΡΙΑΔΝΗ (`--quick`: sizes only) |
+| `archive:detach --heal` | **yes** (deletes a removed year's rows/files again) | after loading a database by hand (`ops.sh restore`, `restore-full`, `import-old` run it) |
 | `down` / `up` | no (the application closes / opens) | during a restore or long work |
 | `config:clear` | no | only if someone ran `config:cache` |
 
@@ -147,6 +149,8 @@ Make a backup before any command marked **changes data** ([Backups and restore](
   be left as they are (digitally signed or timestamped, encrypted, forms, PDF/A, …) and tries the scanned pictures of
   `--sample` PDFs at `--dpi` and JPEG `--quality`, in memory; the rest are estimated from them. Totals only (no
   names); it only reads the files and changes nothing. About a second per large scan tried.
+- **`archive:check <folder> [--quick]`** — checks a year package where it is, without changing it (with `--quick`,
+  sizes only). See [The archive of old years](old-years-archive.md#check-a-package-from-the-command-line).
 
 ## Installation and updates
 

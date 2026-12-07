@@ -88,6 +88,12 @@ Do not delete or rename anything in `full-backups` by hand: a file in `store` ma
 on the page (*Διαγραφή*): it removes only the files no other backup needs. Copying the whole `full-backups` folder to another
 disk copies all the backups.
 
+**Years moved to the archive.** When an administrator removes a year for good (*Διαχείριση → Παλαιά έτη (ΑΡΙΑΔΝΗ)*),
+the full backups let go of its files, the older backups included: they are then only in the archive. Restoring an older
+backup never brings the year back: `./ops.sh restore`, `restore-full` and `import-old` run `php artisan archive:detach --heal`
+before the application opens (after loading a database by hand, run it yourself). See
+[The archive of old years](old-years-archive.md#years-moved-to-the-archive-and-restores).
+
 **Scheduled, with what is kept.** An administrator can turn on *Προγραμματισμένο πλήρες αντίγραφο* (default 21:00):
 the `scheduler` makes one a day and keeps the newest of each of the last 7 days, 4 weeks, 12 months, and of every year
 for ever ([Backups](../admin/backups.md#scheduled-full-backups-and-what-is-kept)).
