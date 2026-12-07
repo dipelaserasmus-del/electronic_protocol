@@ -446,7 +446,7 @@ tasks = [
   # owner, 2026-12-07: «concerning the /settings?section=backups screen, please add the same warning text about the daily
   # backups - that they cannot be used to restore the system. use a section separator in the same screen to distinguish
   # between the daily and full backups»
-  { id = "R7d", title = "Ρυθμίσεις → Αντίγραφα ασφαλείας in three parts under a line (daily, full, both); the daily part with the backups page's «Μόνο για αναφορά και εκτύπωση…» note", phase = "R", batch = 16, size = "S", deps = ["R6w"], status = "done" },
+  { id = "R7d", title = "Ρυθμίσεις → Αντίγραφα ασφαλείας in three parts under a line (daily, full, both); the daily part with the backups page's «Μόνο για αναφορά και εκτύπωση…» note", phase = "R", batch = 16, size = "S", deps = ["R6w"], status = "done", pr = 302 },
 
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
