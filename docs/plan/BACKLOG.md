@@ -364,7 +364,7 @@ depend on one application, and the attachments, which take too much space, go to
   is a **plain folder** (not a zip: browsed directly, and no second copy of 72 GB needed to build it) holding
   - for people: `index.html`, a search over the register fields that runs in the browser from the disk itself (no
     server; about 12,000 records, a few MB), one page per protocol with links to its files, the year's register as a
-    printable PDF (*Βιβλίο πρωτοκόλλου <year>*), a `README` in Greek;
+    printable pages month by month (*Βιβλίο πρωτοκόλλου <year>*; AR00: no PDF in format 1 — the application has no PDF writer, and the browser prints the pages or saves them as PDF), a `README` in Greek;
   - data: `year.sqlite` (SQLite: one of the formats archives recommend for the long term; a full-text index of the
     register fields), `register.csv`, `files/<year>-<month>/<number>/…` (month folders: 60,000 files in one folder
     are very slow in Windows Explorer);
@@ -419,7 +419,7 @@ depend on one application, and the attachments, which take too much space, go to
 
 | ID | Task | Cat | Pri | Size | Depends |
 |----|------|-----|-----|------|---------|
-| AR00 | **The year package's format** (format 1): the spec, a JSON schema of `manifest.json`, a sample package of invented data and a checker; the same spec and sample in the `ariadne` repository | Docs | P3 | M | R6r |
+| AR00 | **The year package's format** (format 1): the spec ([ARCHIVE-PACKAGE.md](../ARCHIVE-PACKAGE.md)), the tables and a JSON schema of `manifest.json` (`resources/archive-format/1/`), a sample package of invented data and the checker `archive:check`; AR02 copies them into the `ariadne` repository | Docs | P3 | M | R6r |
 | AR01a | **ΘΗΣΕΑΣ writes a year package** into the archive folder (a setting; another drive or a share): the plain folder above, checked by re-reading it there; usable before any detach, as a readable form of a closed year | Feature | P3 | L | AR00 |
 | AR01c | **ΘΗΣΕΑΣ knows the detached years**: the record of them, nothing registered or moved into them, gaps / trash / history, links to ΑΡΙΑΔΝΗ, restores that never bring them back, the full backups letting go of their files and the note on the backups page | Feature | P3 | M | AR01a, AR03 |
 | AR01b | **Detach a year** in two steps (lock and hide; remove after at least 1 day, one way), with the gates above, the current year and the three before it refused, every step recorded, the administrators told | Feature | P3 | L | AR01a, AR01c, AR02 |

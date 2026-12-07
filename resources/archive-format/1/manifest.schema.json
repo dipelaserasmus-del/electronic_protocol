@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "year-package/1/manifest.schema.json",
+  "title": "Year package, format 1: manifest.json",
+  "description": "What a year package holds and how to check it (docs/ARCHIVE-PACKAGE.md). Readers refuse a format they do not know.",
+  "type": "object",
+  "required": ["format", "kind", "year", "created_at", "generator", "counts", "numbers", "dates", "database", "files"],
+  "properties": {
+    "format": { "const": 1 },
+    "kind": { "const": "year-package" },
+    "year": { "type": "integer", "minimum": 1900, "maximum": 9999 },
+    "created_at": { "type": "string", "description": "ISO 8601 with the offset, e.g. 2027-01-15T21:30:00+02:00" },
+    "generator": {
+      "type": "object",
+      "required": ["application", "version"],
+      "properties": {
+        "application": { "type": "string" },
+        "version": { "type": "string" },
+        "organization": { "type": ["string", "null"], "description": "the institution's name, shown in the pages' heading" }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": ["protocols", "assignments", "attachments", "deleted_attachments", "deleted_protocols", "history", "folders", "users", "files", "bytes"],
+      "properties": {
+        "protocols": { "type": "integer", "minimum": 0 },
+        "assignments": { "type": "integer", "minimum": 0 },
+        "attachments": { "type": "integer", "minimum": 0, "description": "rows of attachments, every kind" },
+        "deleted_attachments": { "type": "integer", "minimum": 0, "description": "of them, those with deleted_at or deleted_protocol" },
+        "deleted_protocols": { "type": "integer", "minimum": 0 },
+        "history": { "type": "integer", "minimum": 0 },
+        "folders": { "type": "integer", "minimum": 0 },
+        "users": { "type": "integer", "minimum": 0 },
+        "files": { "type": "integer", "minimum": 0, "description": "entries of files (= attachments)" },
+        "bytes": { "type": "integer", "minimum": 0, "description": "their total size" }
+      }
+    },
+    "numbers": {
+      "type": "object",
+      "required": ["first", "last", "missing"],
+      "properties": {
+        "first": { "type": ["integer", "null"] },
+        "last": { "type": ["integer", "null"] },
+        "missing": { "type": "array", "items": { "type": "integer" }, "description": "numbers between first and last with no protocol" }
+      }
+    },
+    "dates": {
+      "type": "object",
+      "required": ["first", "last"],
+      "properties": {
+        "first": { "type": ["string", "null"] },
+        "last": { "type": ["string", "null"] }
+      }
+    },
+    "database": {
+      "type": "object",
+      "required": ["path", "size", "sha256"],
+      "properties": {
+        "path": { "const": "year.sqlite" },
+        "size": { "type": "integer", "minimum": 0 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "files": {
+      "type": "array",
+      "description": "every attachment's file, in the order of attachments.id",
+      "items": {
+        "type": "object",
+        "required": ["path", "size", "sha256", "attachment"],
+        "properties": {
+          "path": { "type": "string", "pattern": "^files/" },
+          "size": { "type": "integer", "minimum": 0 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "attachment": { "type": "integer", "description": "attachments.id" },
+          "number": { "type": ["integer", "null"], "description": "the protocol's number (null: a deleted protocol's file)" }
+        }
+      }
+    }
+  }
+}
