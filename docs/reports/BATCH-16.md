@@ -1,6 +1,6 @@
 # Batch 16 — ΑΡΙΑΔΝΗ, the read-only archive of old years (2026-12-07 / 12-08)
 
-Last update: 2026-12-08 09:10 (the batch closed: 9 tasks in ΘΗΣΕΑΣ, ΑΡΙΑΔΝΗ's repository with its 3 PRs, and the docs audit Z24, all
+Last update: 2026-12-08 09:10 (the batch closed: 9 tasks in ΘΗΣΕΑΣ, ΑΡΙΑΔΝΗ's repository with its 4 PRs, and the docs audit Z24 (with ariadne #4), all
 merged, each only after its required CI jobs were green and the automated review was answered)
 
 You asked for a way to take the old years out of the application into a separate, read-only archive that anyone in the
