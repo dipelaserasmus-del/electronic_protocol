@@ -111,8 +111,10 @@ class DetachedLedgerTest extends FeatureTestCase
         foreach ($this->copies() as $path) {
             file_put_contents($path, DetachedLedger::encode($years));
         }
+        DB::table('detached_years')->delete();   // a raw load without the record: the merge really runs
         DetachedYears::mergeLedgers();
         $this->assertSame([DetachedYear::LOCKED, null], [DetachedYear::where('year', 2019)->value('state'), DetachedYear::where('year', 2019)->value('removal_started_at')]);
+        $this->assertStringContainsString('τίποτα δεν διαγράφηκε', (string) DetachedYear::where('year', 2019)->value('error'));
         $this->assertGreaterThan(0, DetachedLedger::sync());
         $this->assertSame('locked', DetachedLedger::read($this->copies()[0])['years'][2019]['state']);
         // «Επαναφορά» then stays: the guard does not lock it again

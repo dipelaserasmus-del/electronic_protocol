@@ -177,6 +177,14 @@ final class YearDetach
      */
     public function unlock(int $year, ?User $user): ?string
     {
+        // review of AR01b: a signed record says the removal started (or is done), e.g. a year kept locked because its
+        // package was not in the archive at the merge: never reopened
+        foreach (DetachedLedger::merged() as $y => $entry) {
+            if ($y === $year && ($entry['trusted'] ?? false) && DetachedYears::provesRemoval($entry)) {
+                return "Η αφαίρεση του $year έχει ήδη ξεκινήσει σύμφωνα με το υπογεγραμμένο αρχείο των αποσπασμένων ετών: δεν αναιρείται. "
+                    .'Συνδέστε τον φάκελο του αρχείου (ARCHIVE_DIR)· η αφαίρεση συνεχίζεται μόλις το πακέτο βρεθεί.';
+            }
+        }
         $now = CarbonImmutable::now();
         $n = DetachedYear::where('year', $year)
             ->whereIn('state', [DetachedYear::LOCK_REQUESTED, DetachedYear::LOCKING, DetachedYear::LOCKED, DetachedYear::REMOVE_REQUESTED, DetachedYear::REMOVE_CHECKING])

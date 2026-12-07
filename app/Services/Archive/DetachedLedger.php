@@ -199,9 +199,7 @@ final class DetachedLedger
                 // AR01b review: only a removal the copy proves (removed, or removing with its removal_started_at); a
                 // «removing» without its start never passed the point of no return (it merges as locked) and may be
                 // written over, or the year could never be brought back
-                $proven = ($entry['state'] ?? null) === 'removed'
-                    || (($entry['state'] ?? null) === 'removing' && is_string($entry['removal_started_at'] ?? null));
-                if ($proven && ! in_array($years[$year]['state'] ?? null, ['removing', 'removed'], true)) {
+                if (DetachedYears::provesRemoval($entry) && ! in_array($years[$year]['state'] ?? null, ['removing', 'removed'], true)) {
                     Log::warning('Detached years: the ledger was not written, it would drop a removal', ['year' => $year, 'path' => $path]);
 
                     return 0;

@@ -40,6 +40,7 @@ trait DetachStepsFixture
     {
         YearDetach::$budget = YearDetach::BUDGET_SECONDS;
         \App\Services\Archive\YearRemover::$afterFile = null;
+        \App\Services\Archive\YearRemover::$afterUnlink = null;
         \App\Services\Archive\YearRemover::$afterChunk = null;
         \App\Services\Archive\YearRemover::$duringChunk = null;
         $this->dropArchive();

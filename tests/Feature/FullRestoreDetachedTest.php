@@ -193,6 +193,28 @@ class FullRestoreDetachedTest extends TestCase
         }
     }
 
+    /** Re-review of AR01b: a recovery whose record proves a removal under way needs the archive, like a removed year */
+    public function test_recover_refused_without_the_archive_when_a_removal_is_under_way(): void
+    {
+        $b = $this->backup();
+        $this->detach(2019, DetachedYear::REMOVING, ['removal_started_at' => now()]);
+        $count = DB::table('protocols')->count();
+        // the record in the table, then only in the signed ledgers (a database that cannot be read)
+        foreach (['table', 'ledger'] as $case) {
+            $case === 'ledger' && DB::table('detached_years')->delete();
+            rename($this->archiveRoot, $this->archiveRoot.'-away');
+            try {
+                app(FullRestores::class)->recover($b->folder());
+                $this->fail("$case: the recovery was not refused");
+            } catch (\RuntimeException $e) {
+                $this->assertStringContainsString('συνδέστε πρώτα τον φάκελο του αρχείου', $e->getMessage(), $case);
+            } finally {
+                rename($this->archiveRoot.'-away', $this->archiveRoot);
+            }
+            $this->assertSame($count, DB::table('protocols')->count(), "$case: nothing loaded");
+        }
+    }
+
     public function test_a_locked_year_stays_locked_after_restoring_an_older_backup_and_step_two_refuses_on_digest(): void
     {
         $b = $this->backup();

@@ -452,7 +452,9 @@ final class DetachedYears
                 $untrusted = true;
             } else {
                 $changed = self::when($entry['changed_at'] ?? null);
-                $newer = $row === null || $state === DetachedYear::REMOVED || $changed->greaterThan(self::when($row->updated_at ?? null));
+                // a removal the copy proves (removed, or removing with its start) always merges: one way, whatever the
+                // row's date (review of AR01b: once refused for a missing package, it must merge when the archive is back)
+                $newer = $row === null || self::provesRemoval($entry) || $changed->greaterThan(self::when($row->updated_at ?? null));
                 if (! $newer || ($row !== null && $row->state === $state)) {
                     continue;
                 }
@@ -505,15 +507,17 @@ final class DetachedYears
     public static function removedForRecovery(?string $backupRoot): array
     {
         self::forget();
-        $years = self::removed();
+        // review of AR01b: a removal past its point of no return counts too (its rows and files are being deleted)
+        $years = self::purgeable();
         try {
             $newest = self::newestDetachable();
         } catch (QueryException) {
             $newest = CarbonImmutable::now()->year - 4;
         }
         foreach (DetachedLedger::merged($backupRoot) as $year => $entry) {
-            if (($entry['state'] ?? '') === DetachedYear::REMOVED && ($entry['trusted'] ?? false) && $year <= $newest
-                && self::packageMatches($year, $entry['package_manifest_sha256'] ?? null)) {
+            // review of AR01b: a signed proof of a removal counts whether or not its package is there now: without the
+            // package recoveryProblem() refuses the recovery (before, it was left out and the recovery went on half-way)
+            if (self::provesRemoval($entry) && ($entry['trusted'] ?? false) && $year <= $newest) {
                 $years[] = $year;
             }
         }
@@ -549,6 +553,13 @@ final class DetachedYears
 
         return $missing === [] ? null : 'Ο φάκελος του αρχείου ('.YearPackages::root().') δεν έχει το πακέτο του αποσπασμένου έτους '
             .implode(', ', $missing).' όπως καταγράφηκε: συνδέστε πρώτα τον φάκελο του αρχείου (ARCHIVE_DIR) και ξαναδοκιμάστε. Τίποτα δεν άλλαξε.';
+    }
+
+    /** A ledger entry that proves a removal: removed, or removing with its removal_started_at (AR01b) */
+    public static function provesRemoval(array $entry): bool
+    {
+        return ($entry['state'] ?? null) === DetachedYear::REMOVED
+            || (($entry['state'] ?? null) === DetachedYear::REMOVING && is_string($entry['removal_started_at'] ?? null));
     }
 
     /** A ledger's or a row's time; anything unreadable is the oldest possible (never wins) */

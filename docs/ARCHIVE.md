@@ -1,6 +1,6 @@
 # The archive of old years (ΑΡΙΑΔΝΗ)
 
-Last update: 2026-12-07 18:21 (AR01b review: `remove_checking`, the ledger's `removal_started_at`, counts kept across stops, the stamped copies, the backup gate; AR01b: detaching a year in two steps, `YearDetach`, the gates, the state machine, the scheduler's checks, the removal and its resume, the page's states, the e-mails; AR01c: ΘΗΣΕΑΣ knows the detached years: the record `detached_years`, the signed ledger, the Protocol scope and the explicit filters, the write guards, the links to ΑΡΙΑΔΝΗ, `YearRemover`, the backups and restores; AR03: ΑΡΙΑΔΝΗ checks the archive and its second copy; AR04: ΑΡΙΑΔΝΗ's manual for every role, ΘΗΣΕΑΣ's manual points to it; AR02: ΑΡΙΑΔΝΗ in its own repository, `ariadne`; AR01a: year packages written from *Παλαιά έτη (ΑΡΙΑΔΝΗ)* by the scheduler into `ARCHIVE_DIR`,
+Last update: 2026-12-07 18:51 (AR01b re-review: a proven removal merges when the archive is back, «Επαναφορά» and recovery refuse it; a file counted right before its deletion; AR01b review: `remove_checking`, the ledger's `removal_started_at`, counts kept across stops, the stamped copies, the backup gate; AR01b: detaching a year in two steps, `YearDetach`, the gates, the state machine, the scheduler's checks, the removal and its resume, the page's states, the e-mails; AR01c: ΘΗΣΕΑΣ knows the detached years: the record `detached_years`, the signed ledger, the Protocol scope and the explicit filters, the write guards, the links to ΑΡΙΑΔΝΗ, `YearRemover`, the backups and restores; AR03: ΑΡΙΑΔΝΗ checks the archive and its second copy; AR04: ΑΡΙΑΔΝΗ's manual for every role, ΘΗΣΕΑΣ's manual points to it; AR02: ΑΡΙΑΔΝΗ in its own repository, `ariadne`; AR01a: year packages written from *Παλαιά έτη (ΑΡΙΑΔΝΗ)* by the scheduler into `ARCHIVE_DIR`,
 checked there before they are put in place)
 
 Old protocol years leave ΘΗΣΕΑΣ for **ΑΡΙΑΔΝΗ**, a separate, read-only application in its own repository (`ariadne`)
@@ -266,8 +266,8 @@ archive folder there with the `manifest.json` recorded at the lock, nothing busy
   ledgers (`removing` with `removal_started_at`, part of the signed entry),
   `year_removal_started`, an e-mail. From here the page offers no undo.
 - **C, the files** (`YearRemover::purgeFiles()`): each deleted only when its SHA-256 is the package's, and only if no
-  other row refers to it now; each file's outcome (its bytes, or kept for another row) is recorded with it in the plan,
-  so the totals survive a crash or a stop. Then the stamped copies of **every** attachment of the year (a cache),
+  other row refers to it now; each file's outcome (its bytes, recorded just before it is deleted, or kept for another
+  row) is in the plan, one row per path, so the totals survive a crash or a stop without counting a file twice. Then the stamped copies of **every** attachment of the year (a cache),
   whatever became of the original (missing, kept, deleted before a crash). A file that differs, or one missing at the plan that is back,
   **stops** the removal (`blocked`, the reason, `year_removal_stopped`, an e-mail «ΣΦΑΛΜΑ», the banner) with the rows
   untouched.
@@ -282,7 +282,12 @@ archive folder there with the `manifest.json` recorded at the lock, nothing busy
 **The ledger after a load.** A ledger entry carries `removal_started_at` once the removal passed its point of no
 return (older copies have no such key). Merged into the table (`mergeLedgers()`), a `remove_checking` entry, or a
 `removing` one without its start, becomes `locked` with the error «Η αφαίρεση διακόπηκε … πριν ξεκινήσει η διαγραφή
-(τίποτα δεν διαγράφηκε)» — never the point of no return.
+(τίποτα δεν διαγράφηκε)» — never the point of no return. A
+signed entry that **proves** a removal (`removed`, or `removing` with its start; `DetachedYears::provesRemoval()`)
+merges whatever its date: kept only `locked` while its package is not in the archive, it becomes `removing` (and the
+removal ends) once the archive is mounted again; meanwhile «Επαναφορά» refuses it («Η αφαίρεση του … έχει ήδη
+ξεκινήσει …: δεν αναιρείται»), the ledgers are not written over it, and a recovery without the archive is refused
+before anything is loaded (`removedForRecovery()` counts it).
 
 **Resuming.** Every phase is idempotent and the state says where to go on: `removing` resumes at C (a plan lost to a restore or a load is made again from the rows left and the package); a crash in the
 middle (the process dies) leaves the row as it is and the next run goes on; `blocked` waits for «Συνέχεια…»

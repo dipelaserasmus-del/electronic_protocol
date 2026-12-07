@@ -381,6 +381,66 @@ class DetachYearRemovalTest extends FeatureTestCase
         $this->assertTrue(DetachedLedger::read(DetachedLedger::localPath())['trusted']);
     }
 
+    /**
+     * Re-review of AR01b: a removal past its point of no return, its record lost to a raw load while the archive is not
+     * mounted: the year is only kept locked (the package cannot be proven), cannot be reopened, and merges back to
+     * «removing» once the archive is there; the ledgers are written again and the removal ends.
+     */
+    public function test_a_proven_removal_merged_without_the_archive_resumes_when_it_is_back(): void
+    {
+        $this->asked();
+        YearRemover::$afterFile = fn () => throw new \Error('crash');
+        try {
+            $this->detacher()->work();
+        } catch (\Error) {
+        }
+        YearRemover::$afterFile = null;
+        $this->assertNotNull($this->row()->removal_started_at);
+
+        // a raw load without the record, the archive not mounted
+        DB::table('detached_years')->delete();
+        rename($this->archiveRoot.'/2019', $this->archiveRoot.'/2019-away');
+        $this->travel(5)->minutes();
+        DetachedYears::guard();
+        $row = $this->row();
+        $this->assertSame([DetachedYear::LOCKED, null], [$row->state, $row->removal_started_at]);
+        $this->assertSame(2, DB::table('protocols')->where('etos', 2019)->count(), 'nothing deleted without the package');
+        $this->assertSame('Η αφαίρεση του 2019 έχει ήδη ξεκινήσει σύμφωνα με το υπογεγραμμένο αρχείο των αποσπασμένων ετών: δεν αναιρείται. '
+            .'Συνδέστε τον φάκελο του αρχείου (ARCHIVE_DIR)· η αφαίρεση συνεχίζεται μόλις το πακέτο βρεθεί.', $this->detacher()->unlock(2019, $this->boss));
+        $this->assertSame(DetachedYear::LOCKED, $this->row()->state);
+
+        // the archive back: merged to «removing» (one way), the ledgers written again, the removal ends
+        rename($this->archiveRoot.'/2019-away', $this->archiveRoot.'/2019');
+        $this->travel(5)->minutes();
+        DetachedYears::guard();
+        $row = $this->row();
+        $this->assertSame(DetachedYear::REMOVING, $row->state);
+        $this->assertNotNull($row->removal_started_at);
+        DetachedYears::forceState(2018, DetachedYear::LOCKED);   // another year's change: the ledgers are written again
+        $this->assertSame('locked', DetachedLedger::read(DetachedLedger::localPath())['years'][2018]['state']);
+        $this->detacher()->work();
+        $this->assertSame(DetachedYear::REMOVED, $this->row()->state, (string) $this->row()->error);
+        $this->assertSame(0, DB::table('protocols')->where('etos', 2019)->count());
+    }
+
+    /** Re-review of AR01b: a file unlinked right before a crash is still counted, once */
+    public function test_a_file_deleted_right_before_a_crash_is_counted_once(): void
+    {
+        $this->asked();
+        $plan = (new YearRemover)->plan(2019);
+        $files = collect($plan['files'])->filter(fn ($p) => Storage::exists($p));
+        $bytes = $files->sum(fn ($p) => Storage::size($p));
+        YearRemover::$afterUnlink = fn () => throw new \Error('crash after the unlink');
+        try {
+            $this->detacher()->work();
+        } catch (\Error) {
+        }
+        YearRemover::$afterUnlink = null;
+        $this->detacher()->work();
+        $c = $this->row()->removed_counts;
+        $this->assertSame([$files->count(), $bytes], [$c['files'], $c['bytes']]);
+    }
+
     /** Review of AR01b: the totals of the removal count what runs cut off (a crash, the budget) deleted too */
     public function test_counts_after_a_crash_and_a_budget_stop_are_the_real_totals(): void
     {

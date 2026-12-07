@@ -36,6 +36,9 @@ final class YearRemover
     /** Tests (AR01b): called after each file of purgeFiles() is done (a crash after k files) */
     public static ?\Closure $afterFile = null;
 
+    /** Tests (AR01b review): called right after a file is unlinked, before it is marked done (a crash there) */
+    public static ?\Closure $afterUnlink = null;
+
     /**
      * What the year holds: its protocol ids (P), its deleted protocols' ids (T: one whose id is live again in another
      * year is left out), the attachments of both (A), and the files of A that no other attachment refers to (F).
@@ -186,13 +189,16 @@ final class YearRemover
                 throw new RuntimeException('Το αρχείο διαφέρει από το αντίγραφό του στο πακέτο: '.$row->path);
             }
             $size = (int) filesize($full);
+            // AR01b review: the file's bytes recorded before it is deleted (one row per path: never counted twice), so
+            // a crash right after the unlink still counts it; a path not on the disk at the start keeps bytes null
+            DB::table('detached_year_files')->where('id', $row->id)->update(['bytes' => $size]);
             if (! @unlink($full)) {
                 throw new RuntimeException('Δεν διαγράφηκε το αρχείο '.$row->path.'.');
             }
+            self::$afterUnlink && (self::$afterUnlink)($row->path);
             $done['deleted']++;
             $done['bytes'] += $size;
-            // AR01b review: what was deleted is recorded with the file (the totals survive a crash or a stop)
-            DB::table('detached_year_files')->where('id', $row->id)->update(['done' => true, 'bytes' => $size]);
+            DB::table('detached_year_files')->where('id', $row->id)->update(['done' => true]);
             if ($row->attachment_id) {
                 self::forgetStamped((int) $row->attachment_id);
             }
