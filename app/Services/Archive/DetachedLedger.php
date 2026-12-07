@@ -58,7 +58,8 @@ final class DetachedLedger
     }
 
     /** The entries as the table holds them (every row, also «open»: an unlock must win over an older lock) */
-    public static function fromDatabase(): array
+    /** @return array<string, array<string, mixed>>|null the table's years; null when it cannot be read (never «none») */
+    public static function fromDatabase(): ?array
     {
         $years = [];
         try {
@@ -68,6 +69,8 @@ final class DetachedLedger
                     'package_manifest_sha256' => $r->package_manifest_sha256, 'digest' => $r->digest];
             }
         } catch (QueryException) {
+            // review of AR01c: a table missing or unreadable (a restore dropping every table) is not «no years»
+            return null;
         }
 
         return $years;
@@ -173,8 +176,27 @@ final class DetachedLedger
     public static function sync(?string $extraRoot = null): int
     {
         $years = self::fromDatabase();
+        if ($years === null) {
+            return 0;   // review of AR01c: the table cannot be read: every copy stays as it is
+        }
         if ($years === [] && self::read(self::localPath()) === null) {
             return 0;   // nothing ever detached: no file anywhere
+        }
+        // review of AR01c: a copy is never written that would drop or undo a removal a signed copy records (an older
+        // database loaded and not yet merged): the guard merges first, then writes
+        foreach (self::paths($extraRoot) as $path) {
+            $ledger = self::read($path);
+            if ($ledger === null || ! $ledger['trusted']) {
+                continue;
+            }
+            foreach ($ledger['years'] as $year => $entry) {
+                if (in_array($entry['state'] ?? null, ['removing', 'removed'], true)
+                    && ! in_array($years[$year]['state'] ?? null, ['removing', 'removed'], true)) {
+                    Log::warning('Detached years: the ledger was not written, it would drop a removal', ['year' => $year, 'path' => $path]);
+
+                    return 0;
+                }
+            }
         }
         $content = self::encode($years);
         $written = 0;

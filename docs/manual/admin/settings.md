@@ -174,7 +174,7 @@ See [Backups](backups.md): [full backups](backups.md#full-backups), [daily backu
 
 | Setting | What it does | Default |
 |---|---|---|
-| *Διεύθυνση της ΑΡΙΑΔΝΗΣ* | The address where ΑΡΙΑΔΝΗ, the archive of old years, opens, e.g. `http://192.168.1.10:8090` (the system operator gives it). A protocol number of a year moved to the archive then opens there («Άνοιγμα στην ΑΡΙΑΔΝΗ»), for every user. Only an `http://` or `https://` address. Kept as it is when a backup is restored. | Empty: the page only says the year is in the archive |
+| *Διεύθυνση της ΑΡΙΑΔΝΗΣ* | The address where ΑΡΙΑΔΝΗ, the archive of old years, opens, e.g. `http://192.168.1.10:8088` (the system operator gives it). A protocol number of a year moved to the archive then opens there («Άνοιγμα στην ΑΡΙΑΔΝΗ»), for every user. Only an `http://` or `https://` address. Kept as it is when a backup is restored. | Empty: the page only says the year is in the archive |
 
 See [Old years (ΑΡΙΑΔΝΗ)](old-years.md).
 
