@@ -55,7 +55,7 @@ The logo and banner, the suggested folder and the stamp are sections of *Ρυθ�
 12. [Suggested folder](folder-suggestions.md): learn from the registered protocols which folder to suggest.
 13. [Logo and banner](branding.md): your office's logo on every page and its banner on the first page.
 14. [Old years (ΑΡΙΑΔΝΗ)](old-years.md): write a closed year as a package for the read-only archive; open it with no
-    application.
+    application; detach an old year in two steps (lock and hide, then remove for good), *Επαναφορά*, *Συνέχεια*.
 
 ## The first days after installation
 

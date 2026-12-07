@@ -86,6 +86,6 @@ The automated review of the next PRs read AR01a's code again and found four more
 
 - Step 197 in OWNER-TODO: try it on the demo.
 - At the move (later, when AR01b exists): a folder on another drive for `ARCHIVE_DIR` and a second copy of it.
-- Noticed while doing this, not changed: the **daily backup's CSV** (R6p) does not keep cells starting with `=` as
-  text, as the history's CSV and now the archive's do (Z17c); a protocol's subject like `=HYPERLINK(…)` would be a
-  formula when an administrator opens it in Excel. A small fix of its own, if you want it (question 10).
+- ~~Noticed while doing this: the daily backup's CSV does not keep formulas as text~~ — **wrong** (corrected
+  2026-12-07 with AR01b): the daily backup has kept them as text since R6p (`DailyArchive`, `AuditHistory::csvText`,
+  tested in `DailyBackupTest`); the search for it was done the wrong way. Nothing to change.

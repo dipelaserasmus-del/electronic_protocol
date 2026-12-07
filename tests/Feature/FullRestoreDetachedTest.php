@@ -166,6 +166,55 @@ class FullRestoreDetachedTest extends TestCase
         $this->assertSame(0, Protocol::where('etos', 2019)->count(), 'hidden');
     }
 
+    /**
+     * Review of AR01b: a recovery whose record says the removal's check was under way (or «removing» without its
+     * start) deletes nothing: the year stays locked and hidden; only a removal past its point of no return is applied.
+     */
+    public function test_recover_during_a_removals_check_deletes_nothing(): void
+    {
+        $b = $this->backup();
+        $this->detach(2019, DetachedYear::LOCKED);
+        foreach ([DetachedYear::REMOVE_CHECKING, DetachedYear::REMOVING] as $state) {
+            $years = DetachedLedger::fromDatabase();
+            $years['2019']['state'] = $state;   // an entry of the check, or an older one without removal_started_at
+            $years['2019']['changed_at'] = now()->addMinute()->toIso8601String();
+            unset($years['2019']['removal_started_at']);
+            foreach (DetachedLedger::paths() as $path) {
+                is_dir(dirname($path)) && file_put_contents($path, DetachedLedger::encode($years));
+            }
+            DB::table('detached_years')->delete();
+            app(FullRestores::class)->recover($b->folder());
+            $row = DetachedYear::where('year', 2019)->sole();
+            $this->assertSame([DetachedYear::LOCKED, null], [$row->state, $row->removal_started_at], $state);
+            $this->assertSame(2, DB::table('protocols')->where('etos', 2019)->count(), "$state: nothing deleted");
+            $this->assertTrue(Storage::exists('arxeio/Φ.1/2019-2.pdf'), $state);
+            $this->assertSame(0, Protocol::where('etos', 2019)->count(), 'hidden');
+            $this->travel(2)->minutes();
+        }
+    }
+
+    /** Re-review of AR01b: a recovery whose record proves a removal under way needs the archive, like a removed year */
+    public function test_recover_refused_without_the_archive_when_a_removal_is_under_way(): void
+    {
+        $b = $this->backup();
+        $this->detach(2019, DetachedYear::REMOVING, ['removal_started_at' => now()]);
+        $count = DB::table('protocols')->count();
+        // the record in the table, then only in the signed ledgers (a database that cannot be read)
+        foreach (['table', 'ledger'] as $case) {
+            $case === 'ledger' && DB::table('detached_years')->delete();
+            rename($this->archiveRoot, $this->archiveRoot.'-away');
+            try {
+                app(FullRestores::class)->recover($b->folder());
+                $this->fail("$case: the recovery was not refused");
+            } catch (\RuntimeException $e) {
+                $this->assertStringContainsString('συνδέστε πρώτα τον φάκελο του αρχείου', $e->getMessage(), $case);
+            } finally {
+                rename($this->archiveRoot.'-away', $this->archiveRoot);
+            }
+            $this->assertSame($count, DB::table('protocols')->count(), "$case: nothing loaded");
+        }
+    }
+
     public function test_a_locked_year_stays_locked_after_restoring_an_older_backup_and_step_two_refuses_on_digest(): void
     {
         $b = $this->backup();

@@ -211,7 +211,7 @@ final class YearPackages
             $package->update(['status' => YearPackage::OK, 'finished_at' => CarbonImmutable::now(), 'progress' => null,
                 'protocols' => $manifest['counts']['protocols'], 'files' => $manifest['counts']['files'],
                 'missing_files' => $manifest['counts']['missing_files'], 'bytes' => $manifest['counts']['bytes'],
-                'manifest_sha256' => hash_file('sha256', "$root/{$package->year}/manifest.json"), 'digest' => $this->writer->digest,
+                'manifest_sha256' => hash_file('sha256', "$root/{$package->year}/manifest.json"), 'digest' => $this->writer->digest, 'fingerprint' => $this->writer->fingerprint,
                 'check_status' => YearPackage::OK, 'checked_at' => CarbonImmutable::now()]);
         } catch (Cancelled) {
             File::deleteDirectory("$root/.{$package->year}.partial");

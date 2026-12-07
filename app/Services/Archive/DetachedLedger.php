@@ -66,7 +66,10 @@ final class DetachedLedger
             foreach (DB::table('detached_years')->orderBy('year')->get() as $r) {
                 $years[(string) (int) $r->year] = ['state' => (string) $r->state,
                     'changed_at' => \Carbon\CarbonImmutable::parse($r->updated_at ?? $r->created_at ?? 'now')->toIso8601String(),
-                    'package_manifest_sha256' => $r->package_manifest_sha256, 'digest' => $r->digest];
+                    'package_manifest_sha256' => $r->package_manifest_sha256, 'digest' => $r->digest]
+                    // AR01b review: the point of no return is part of the signed entry (older copies have no such key)
+                    + (($r->removal_started_at ?? null) !== null
+                        ? ['removal_started_at' => \Carbon\CarbonImmutable::parse($r->removal_started_at)->toIso8601String()] : []);
             }
         } catch (QueryException) {
             // review of AR01c: a table missing or unreadable (a restore dropping every table) is not «no years»
@@ -125,6 +128,9 @@ final class DetachedLedger
     {
         if (! is_array($entry) || ! in_array($entry['state'] ?? null, \App\Models\DetachedYear::STATES, true)
             || ! is_string($entry['changed_at'] ?? null) || strtotime($entry['changed_at']) === false) {
+            return false;
+        }
+        if (isset($entry['removal_started_at']) && ! (is_string($entry['removal_started_at']) && strtotime($entry['removal_started_at']) !== false)) {
             return false;
         }
         foreach (['package_manifest_sha256', 'digest'] as $key) {
@@ -190,8 +196,10 @@ final class DetachedLedger
                 continue;
             }
             foreach ($ledger['years'] as $year => $entry) {
-                if (in_array($entry['state'] ?? null, ['removing', 'removed'], true)
-                    && ! in_array($years[$year]['state'] ?? null, ['removing', 'removed'], true)) {
+                // AR01b review: only a removal the copy proves (removed, or removing with its removal_started_at); a
+                // «removing» without its start never passed the point of no return (it merges as locked) and may be
+                // written over, or the year could never be brought back
+                if (DetachedYears::provesRemoval($entry) && ! in_array($years[$year]['state'] ?? null, ['removing', 'removed'], true)) {
                     Log::warning('Detached years: the ledger was not written, it would drop a removal', ['year' => $year, 'path' => $path]);
 
                     return 0;

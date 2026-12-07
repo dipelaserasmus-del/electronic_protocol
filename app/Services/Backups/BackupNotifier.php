@@ -135,6 +135,17 @@ final class BackupNotifier
     public const DETACHED_EVENTS = [
         'reapplied' => ['Επανεφαρμογή απόσπασης του έτους %d μετά από επαναφορά', false],
         'untrusted' => ['ΣΦΑΛΜΑ: μη επαληθευμένη απόσπαση του έτους %d', true],
+        // AR01b: the two steps (App\Services\Archive\YearDetach)
+        'lock_requested' => ['Αίτηση κλειδώματος του έτους %d (αρχείο ΑΡΙΑΔΝΗ)', false],
+        'locked' => ['Το έτος %d κλειδώθηκε και κρύφτηκε από την εφαρμογή', false],
+        'lock_failed' => ['ΣΦΑΛΜΑ: το κλείδωμα του έτους %d δεν έγινε', true],
+        'unlocked' => ['Επαναφορά του έτους %d στην εφαρμογή', false],
+        'remove_requested' => ['Αίτηση οριστικής αφαίρεσης του έτους %d', false],
+        'remove_failed' => ['ΣΦΑΛΜΑ: ο έλεγχος πριν από την αφαίρεση του έτους %d απέτυχε — τίποτα δεν διαγράφηκε', true],
+        'removal_started' => ['Ξεκίνησε η οριστική αφαίρεση του έτους %d', false],
+        'removal_stopped' => ['ΣΦΑΛΜΑ: η αφαίρεση του έτους %d σταμάτησε', true],
+        'removal_resumed' => ['Συνέχεια της αφαίρεσης του έτους %d', false],
+        'removed' => ['Το έτος %d αποσπάστηκε στο αρχείο ΑΡΙΑΔΝΗ', false],
     ];
 
     /**

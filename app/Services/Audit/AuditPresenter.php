@@ -36,6 +36,16 @@ final class AuditPresenter
         'folders_merged' => 'Συγχώνευση φακέλων',
         'folders_learned' => 'Εκμάθηση φακέλων',   // FS02
         'year_reapplied' => 'Επανεφαρμογή απόσπασης μετά από επαναφορά',   // AR01c
+        'year_lock_requested' => 'Αίτηση κλειδώματος έτους',   // AR01b
+        'year_locked' => 'Κλείδωμα έτους',
+        'year_lock_failed' => 'Αποτυχία κλειδώματος',
+        'year_unlocked' => 'Επαναφορά έτους',
+        'year_remove_requested' => 'Αίτηση οριστικής αφαίρεσης',
+        'year_remove_failed' => 'Αφαίρεση: έλεγχος απέτυχε',
+        'year_removal_started' => 'Έναρξη οριστικής αφαίρεσης',
+        'year_removal_stopped' => 'Η αφαίρεση σταμάτησε',
+        'year_removal_resumed' => 'Συνέχεια οριστικής αφαίρεσης',
+        'year_removed' => 'Το έτος αποσπάστηκε',
     ];
 
     /** Bootstrap colour of each action's badge */
@@ -45,6 +55,10 @@ final class AuditPresenter
         'two_factor_failed' => 'danger', 'two_factor_locked' => 'danger', 'two_factor_enabled' => 'success', 'two_factor_disabled' => 'warning', 'two_factor_reset' => 'warning',   // S06
         'downloaded' => 'light', 'email_registered' => 'success', 'folders_merged' => 'primary', 'folders_learned' => 'info',
         'year_reapplied' => 'danger',   // AR01c: rows deleted
+        // AR01b: the removal red, the lock amber, the unlock green
+        'year_lock_requested' => 'warning', 'year_locked' => 'warning', 'year_lock_failed' => 'warning', 'year_unlocked' => 'success',
+        'year_remove_requested' => 'danger', 'year_remove_failed' => 'danger', 'year_removal_started' => 'danger',
+        'year_removal_stopped' => 'danger', 'year_removal_resumed' => 'danger', 'year_removed' => 'danger',
     ];
 
     public const TYPES = [

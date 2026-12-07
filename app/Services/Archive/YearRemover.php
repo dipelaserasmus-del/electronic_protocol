@@ -33,6 +33,12 @@ final class YearRemover
 
     public static ?\Closure $afterChunk = null;
 
+    /** Tests (AR01b): called after each file of purgeFiles() is done (a crash after k files) */
+    public static ?\Closure $afterFile = null;
+
+    /** Tests (AR01b review): called right after a file is unlinked, before it is marked done (a crash there) */
+    public static ?\Closure $afterUnlink = null;
+
     /**
      * What the year holds: its protocol ids (P), its deleted protocols' ids (T: one whose id is live again in another
      * year is left out), the attachments of both (A), and the files of A that no other attachment refers to (F).
@@ -75,29 +81,32 @@ final class YearRemover
     /**
      * The year's rows deleted, chunk by chunk, each checked by the canary.
      *
+     * @param  callable|null  $betweenChunks  (AR01b) called after each committed chunk, outside its transaction: it may
+     *                                        throw to stop the run (the work budget); the next run goes on from there
      * @return array{protocols: int, assignments: int, attachments: int, trashed: int, history: int, invalid_dates: int}
      */
-    public function purgeRows(int $year, ?ConnectionInterface $db = null): array
+    public function purgeRows(int $year, ?ConnectionInterface $db = null, ?callable $inChunk = null, ?callable $betweenChunks = null): array
     {
         $db ??= DB::connection();
         $counts = ['protocols' => 0, 'assignments' => 0, 'attachments' => 0, 'trashed' => 0, 'history' => 0, 'invalid_dates' => 0];
         $invalid = $db->getSchemaBuilder()->hasTable('legacy_invalid_dates');
         $k = 0;
         while (true) {
-            $more = $db->transaction(function () use ($year, $db, $invalid, &$counts) {
+            $more = $db->transaction(function () use ($year, $db, $invalid, &$counts, $inChunk) {
                 $before = $this->canary($year, $db);
                 $ids = $db->table('protocols')->where('etos', $year)->orderBy('id')->limit(self::$chunk)->lockForUpdate()->pluck('id')->all();
                 if ($ids === []) {
                     return false;
                 }
-                $counts['history'] += $db->table('audit_log')->whereIn('protocol_id', $ids)->delete();
-                $counts['assignments'] += $db->table('protocol_assignments')->whereIn('protocol_id', $ids)->delete();
-                $counts['attachments'] += $db->table('attachments')->whereIn('protocol_id', $ids)->delete();
+                $c = ['history' => $db->table('audit_log')->whereIn('protocol_id', $ids)->delete(),
+                    'assignments' => $db->table('protocol_assignments')->whereIn('protocol_id', $ids)->delete(),
+                    'attachments' => $db->table('attachments')->whereIn('protocol_id', $ids)->delete()];
                 if ($invalid) {
-                    $counts['invalid_dates'] += $db->table('legacy_invalid_dates')->where('table_name', 'protocols')->whereIn('row_id', $ids)->delete();
+                    $c['invalid_dates'] = $db->table('legacy_invalid_dates')->where('table_name', 'protocols')->whereIn('row_id', $ids)->delete();
                 }
-                $counts['protocols'] += $db->table('protocols')->whereIn('id', $ids)->where('etos', $year)->delete();
+                $c['protocols'] = $db->table('protocols')->whereIn('id', $ids)->where('etos', $year)->delete();
                 $this->check($year, $db, $before);
+                $this->add($counts, $c, $inChunk);
 
                 return true;
             });
@@ -105,22 +114,25 @@ final class YearRemover
                 break;
             }
             self::$afterChunk && (self::$afterChunk)(++$k);
+            $betweenChunks && $betweenChunks();
         }
         while (true) {
-            $more = $db->transaction(function () use ($year, $db, &$counts) {
+            $more = $db->transaction(function () use ($year, $db, &$counts, $inChunk) {
                 $before = $this->canary($year, $db);
                 $ids = $this->trashedIds($year, $db)->take(self::$chunk)->all();
                 if ($ids === []) {
                     // deleted protocols left whose id is live in another year: only their trash record goes
-                    $counts['trashed'] += $db->table('trashed_protocols')->where('etos', $year)->delete();
+                    $c = ['trashed' => $db->table('trashed_protocols')->where('etos', $year)->delete()];
                     $this->check($year, $db, $before);
+                    $this->add($counts, $c, $inChunk);
 
                     return false;
                 }
-                $counts['attachments'] += $db->table('attachments')->whereIn('protocol_id', $ids)->delete();
-                $counts['history'] += $db->table('audit_log')->whereIn('protocol_id', $ids)->delete();
-                $counts['trashed'] += $db->table('trashed_protocols')->where('etos', $year)->whereIn('protocol_id', $ids)->delete();
+                $c = ['attachments' => $db->table('attachments')->whereIn('protocol_id', $ids)->delete(),
+                    'history' => $db->table('audit_log')->whereIn('protocol_id', $ids)->delete(),
+                    'trashed' => $db->table('trashed_protocols')->where('etos', $year)->whereIn('protocol_id', $ids)->delete()];
                 $this->check($year, $db, $before);
+                $this->add($counts, $c, $inChunk);
 
                 return true;
             });
@@ -128,9 +140,22 @@ final class YearRemover
                 break;
             }
             self::$afterChunk && (self::$afterChunk)(++$k);
+            $betweenChunks && $betweenChunks();
         }
 
         return $counts;
+    }
+
+    /**
+     * A chunk's counts added to the run's; $inChunk (AR01b) records them inside the chunk's transaction, so a crash
+     * never loses a committed chunk's counts.
+     */
+    private function add(array &$counts, array $chunk, ?callable $inChunk): void
+    {
+        foreach ($chunk as $k => $n) {
+            $counts[$k] += $n;
+        }
+        $inChunk && $inChunk($chunk);
     }
 
     /**
@@ -138,13 +163,14 @@ final class YearRemover
      * package's; a file another row refers to now is kept; a mismatch, or a file that was missing when the package was
      * written and is there now, stops everything with the rows untouched.
      *
+     * @param  callable(int, int, array): void|null  $progress  after each file (done, total, the counts so far); it may
+     *                                                    throw to stop (AR01b: the work budget), what is done stays done
      * @return array{deleted: int, bytes: int, skipped: int}
      * @throws RuntimeException with the reason, when it stops
      */
     public function purgeFiles(int $year, ?callable $progress = null): array
     {
         $done = ['deleted' => 0, 'bytes' => 0, 'skipped' => 0];
-        $tick = microtime(true);
         $rows = DB::table('detached_year_files')->where('year', $year)->where('done', false)->orderBy('id')->get();
         $own = $rows->isEmpty() ? [] : $this->rowsOfYear($year);
         foreach ($rows as $i => $row) {
@@ -156,7 +182,7 @@ final class YearRemover
             }
             if ($this->referencedOutside([(string) $row->path], $own, DB::connection()) !== []) {
                 $done['skipped']++;
-                DB::table('detached_year_files')->where('id', $row->id)->update(['done' => true]);
+                DB::table('detached_year_files')->where('id', $row->id)->update(['done' => true, 'kept' => true]);
 
                 continue;
             }
@@ -167,19 +193,26 @@ final class YearRemover
                 throw new RuntimeException('Το αρχείο διαφέρει από το αντίγραφό του στο πακέτο: '.$row->path);
             }
             $size = (int) filesize($full);
+            // AR01b review: the file's bytes recorded before it is deleted (one row per path: never counted twice), so
+            // a crash right after the unlink still counts it; a path not on the disk at the start keeps bytes null
+            DB::table('detached_year_files')->where('id', $row->id)->update(['bytes' => $size]);
             if (! @unlink($full)) {
                 throw new RuntimeException('Δεν διαγράφηκε το αρχείο '.$row->path.'.');
             }
+            self::$afterUnlink && (self::$afterUnlink)($row->path);
             $done['deleted']++;
             $done['bytes'] += $size;
             DB::table('detached_year_files')->where('id', $row->id)->update(['done' => true]);
             if ($row->attachment_id) {
                 self::forgetStamped((int) $row->attachment_id);
             }
-            if ($progress !== null && microtime(true) - $tick > 5) {
-                $progress($i + 1, count($rows));
-                $tick = microtime(true);
-            }
+            self::$afterFile && (self::$afterFile)($done['deleted']);
+            $progress && $progress($i + 1, count($rows), $done);
+        }
+        // AR01b review: the stamped copies (a cache) of every attachment of the year, whatever became of its file
+        // (missing, kept for another row, or deleted before a crash); never another year's: the ids are the year's
+        foreach (array_keys($this->rowsOfYear($year)) as $id) {
+            self::forgetStamped($id);
         }
 
         return $done;

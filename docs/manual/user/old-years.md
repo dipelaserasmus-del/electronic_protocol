@@ -16,6 +16,9 @@ Once the administrators move a year to the archive, its protocols are **no longe
 list, the search, the prints, the trash or the history. Nothing of that year can be registered or changed here any
 more.
 
+- While the administrators lock a year (it is checked against the archive for a while, up to some hours), its
+  protocols are still shown, but nothing of them can be registered or changed: a save says «Το έτος 2019 είναι
+  κλειδωμένο ή έχει αποσπαστεί στο αρχείο ΑΡΙΑΔΝΗ …».
 - A note under the list and the search says which years are in the archive.
 - A link to one of its protocols (`/protocol/5/2019`), or a search for its number (`αρ:5/2019`), says «Το έτος 2019 έχει
   μεταφερθεί στο αρχείο ΑΡΙΑΔΝΗ (μόνο για ανάγνωση)» with the button **Άνοιγμα στην ΑΡΙΑΔΝΗ**: it opens that protocol in

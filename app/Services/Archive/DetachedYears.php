@@ -452,7 +452,9 @@ final class DetachedYears
                 $untrusted = true;
             } else {
                 $changed = self::when($entry['changed_at'] ?? null);
-                $newer = $row === null || $state === DetachedYear::REMOVED || $changed->greaterThan(self::when($row->updated_at ?? null));
+                // a removal the copy proves (removed, or removing with its start) always merges: one way, whatever the
+                // row's date (review of AR01b: once refused for a missing package, it must merge when the archive is back)
+                $newer = $row === null || self::provesRemoval($entry) || $changed->greaterThan(self::when($row->updated_at ?? null));
                 if (! $newer || ($row !== null && $row->state === $state)) {
                     continue;
                 }
@@ -460,8 +462,18 @@ final class DetachedYears
                 if (in_array($state, [DetachedYear::LOCK_REQUESTED, DetachedYear::LOCKING], true)) {
                     // a lock cut off by the load: asked for again, never resumed from a copy of the record
                     $values += ['state' => DetachedYear::OPEN, 'error' => 'Το κλείδωμα διακόπηκε από επαναφορά ή μεταφορά: ζητήστε το ξανά.'];
+                } elseif ($state === DetachedYear::REMOVE_CHECKING
+                    || ($state === DetachedYear::REMOVING && ! is_string($entry['removal_started_at'] ?? null))) {
+                    // AR01b review: a removal whose check was cut off by the load, or one whose start the copy does not
+                    // prove: kept locked and hidden, never past the point of no return, nothing deleted
+                    if ($row !== null && $row->state === DetachedYear::LOCKED) {
+                        continue;
+                    }
+                    $values += ['state' => DetachedYear::LOCKED, 'removal_started_at' => null,
+                        'error' => 'Η αφαίρεση διακόπηκε από επαναφορά ή μεταφορά πριν ξεκινήσει η διαγραφή (τίποτα δεν διαγράφηκε): «Επαναφορά» και νέο κλείδωμα.'];
                 } elseif (in_array($state, DetachedYear::PURGEABLE, true) && $trusted) {
-                    $values += ['state' => $state, 'error' => null, 'removal_started_at' => $row?->removal_started_at ?? $changed]
+                    $values += ['state' => $state, 'error' => null, 'removal_started_at' => $row?->removal_started_at
+                        ?? (is_string($entry['removal_started_at'] ?? null) ? self::when($entry['removal_started_at']) : $changed)]
                         + ($state === DetachedYear::REMOVED ? ['removed_at' => $row?->removed_at ?? $changed] : []);
                 } elseif (in_array($state, DetachedYear::PURGEABLE, true)) {
                     if ($row !== null && $row->state !== DetachedYear::OPEN) {
@@ -495,15 +507,17 @@ final class DetachedYears
     public static function removedForRecovery(?string $backupRoot): array
     {
         self::forget();
-        $years = self::removed();
+        // review of AR01b: a removal past its point of no return counts too (its rows and files are being deleted)
+        $years = self::purgeable();
         try {
             $newest = self::newestDetachable();
         } catch (QueryException) {
             $newest = CarbonImmutable::now()->year - 4;
         }
         foreach (DetachedLedger::merged($backupRoot) as $year => $entry) {
-            if (($entry['state'] ?? '') === DetachedYear::REMOVED && ($entry['trusted'] ?? false) && $year <= $newest
-                && self::packageMatches($year, $entry['package_manifest_sha256'] ?? null)) {
+            // review of AR01b: a signed proof of a removal counts whether or not its package is there now: without the
+            // package recoveryProblem() refuses the recovery (before, it was left out and the recovery went on half-way)
+            if (self::provesRemoval($entry) && ($entry['trusted'] ?? false) && $year <= $newest) {
                 $years[] = $year;
             }
         }
@@ -539,6 +553,13 @@ final class DetachedYears
 
         return $missing === [] ? null : 'Ο φάκελος του αρχείου ('.YearPackages::root().') δεν έχει το πακέτο του αποσπασμένου έτους '
             .implode(', ', $missing).' όπως καταγράφηκε: συνδέστε πρώτα τον φάκελο του αρχείου (ARCHIVE_DIR) και ξαναδοκιμάστε. Τίποτα δεν άλλαξε.';
+    }
+
+    /** A ledger entry that proves a removal: removed, or removing with its removal_started_at (AR01b) */
+    public static function provesRemoval(array $entry): bool
+    {
+        return ($entry['state'] ?? null) === DetachedYear::REMOVED
+            || (($entry['state'] ?? null) === DetachedYear::REMOVING && is_string($entry['removal_started_at'] ?? null));
     }
 
     /** A ledger's or a row's time; anything unreadable is the oldest possible (never wins) */
@@ -702,7 +723,7 @@ final class DetachedYears
         DetachedLedger::sync();
     }
 
-    /** Tests only, until AR01b's steps exist: a year put in a state directly */
+    /** Tests only: a year put in a state directly (the application moves it with AR01b's steps, YearDetach) */
     public static function forceState(int $year, string $state, array $values = []): void
     {
         abort_unless(app()->runningUnitTests(), 500, 'forceState() is for tests only.');
