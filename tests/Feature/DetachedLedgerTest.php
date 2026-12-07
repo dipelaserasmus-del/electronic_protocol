@@ -58,6 +58,39 @@ class DetachedLedgerTest extends FeatureTestCase
         $this->assertFileExists($this->copies()[1]);
     }
 
+    public function test_a_table_that_cannot_be_read_never_empties_the_ledgers(): void
+    {
+        // review of AR01c (P1): a restore drops every table while it loads; a guard running then read «no years» and
+        // signed that over every copy, erasing the record of the removal
+        $this->twoYears();
+        $this->detach(2019, DetachedYear::REMOVED);
+        $before = array_map('file_get_contents', $this->copies());
+
+        DB::connection()->setTablePrefix('missing_');   // every query now fails: the table is not there
+        try {
+            $this->assertNull(DetachedLedger::fromDatabase());
+            $this->assertSame(0, DetachedLedger::sync());
+        } finally {
+            DB::connection()->setTablePrefix('');
+        }
+        $this->assertSame($before, array_map('file_get_contents', $this->copies()), 'every copy as it was');
+    }
+
+    public function test_an_older_table_never_writes_away_a_removal_a_signed_copy_records(): void
+    {
+        // review of AR01c: the table readable but older (a backup made before the removal, loaded, not yet merged)
+        $this->twoYears();
+        $this->detach(2019, DetachedYear::REMOVED);
+        $before = array_map('file_get_contents', $this->copies());
+        DB::table('detached_years')->where('year', 2019)->update(['state' => DetachedYear::LOCKED]);
+
+        $this->assertSame(0, DetachedLedger::sync());
+        $this->assertSame($before, array_map('file_get_contents', $this->copies()));
+        DB::table('detached_years')->delete();
+        $this->assertSame(0, DetachedLedger::sync(), 'an empty table neither');
+        $this->assertSame($before, array_map('file_get_contents', $this->copies()));
+    }
+
     public function test_a_bad_signature_or_package_or_a_recent_year_only_hides(): void
     {
         $this->twoYears();

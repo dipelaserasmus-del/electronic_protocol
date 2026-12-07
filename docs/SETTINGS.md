@@ -386,7 +386,7 @@ AR01c (owner, 2026-12-07). Kept as it is across a restore (`FullRestores::KEPT_S
 
 ### Διεύθυνση της ΑΡΙΑΔΝΗΣ — `ariadneUrl`
 - **Values:** empty or an `http(s)` address, up to 255 characters (`javascript:` and relative addresses are refused),
-  e.g. `http://192.168.1.10:8090`.
+  e.g. `http://192.168.1.10:8088`.
 - **Does:** where ΑΡΙΑΔΝΗ, the archive of old years, answers. A number of a year detached to ΑΡΙΑΔΝΗ (the link
   `/protocol/5/2019`, a related number `5/2019`, the search `αρ:5/2019`) shows «Άνοιγμα στην ΑΡΙΑΔΝΗ» to
   `<address>/2019/protocol/5`, for every role (ΑΡΙΑΔΝΗ has no sign-in); the backups page links to it. Empty: the page
