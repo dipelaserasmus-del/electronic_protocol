@@ -448,7 +448,7 @@ tasks = [
   # owner, 2026-12-07: «how easy would it be to automatically compress PDF files that are not digitally signed … when
   # creating each protocol? this could easily also run during hours when the server is idle»; after the discussion:
   # «let's start with a report command you run on the real copy and decide what to do later»
-  { id = "PC01", title = "attachments:pdf-report: what compressing the PDF attachments would save (signed and other untouchable files counted, a sample re-encoded with GD, the rest projected, .eml copies, per year); reads only, totals only", phase = "E", batch = 16, size = "M", deps = [], status = "done" },
+  { id = "PC01", title = "attachments:pdf-report: what compressing the PDF attachments would save (signed and other untouchable files counted, a sample re-encoded with GD, the rest projected, .eml copies, per year); reads only, totals only", phase = "E", batch = 16, size = "M", deps = [], status = "done", pr = 303 },
 
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
