@@ -91,7 +91,7 @@ in_real() { compose_real exec -T app "$@"; }
 
 real_cmd() {
   [ -f "$REAL_ENV" ] || cp .env.real.example "$REAL_ENV"
-  mkdir -p local-data/db local-data/storage/app local-data/mail-preload local-data/tmp
+  mkdir -p local-data/db local-data/storage/app local-data/mail-preload local-data/tmp local-data/archive   # AR01a: the real years' packages
   # L03: login of the optional test mailbox (left empty = no test account)
   [ -f local-data/test-mailbox.env ] || cp docker/dev/test-mailbox.env.example local-data/test-mailbox.env
   # an older file: add the (empty) outgoing-mail lines, nothing else is changed
@@ -109,6 +109,7 @@ real_cmd() {
       build_assets compose_real   # only when the frontend sources changed (e.g. after a git pull)
       grant_restore_test compose_real   # R6v: a copy loaded before R6v gets the right too
       in_real chmod -R a+rwX storage bootstrap/cache public/tmp
+      in_real chmod a+rwx /mnt/archive   # AR01a: the scheduler writes the year packages there
       grep -q '^APP_KEY=base64' "$REAL_ENV" || in_real php artisan key:generate --force
       # N08: after an update the copy is brought up to date by this command alone (the frontend above, the database
       # here): `git pull` + `real artisan migrate` left an old frontend with new pages (the notepad's buttons did nothing).

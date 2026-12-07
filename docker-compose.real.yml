@@ -25,6 +25,8 @@ services:
       - ./local-data/storage/app:/var/www/html/storage/app:z
       # own temporary e-mail folder: the demo stack uses public/tmp, the copy must not share it
       - ./local-data/tmp:/var/www/html/public/tmp:z
+      # AR01a: the real years' packages stay with the real data, never in the project's storage/archive
+      - ./local-data/archive:/mnt/archive:z
 
   # R6p: the scheduled jobs on the copy, with the app's settings and folders (mail goes to Mailpit, as the app's)
   scheduler:
@@ -43,6 +45,7 @@ services:
     volumes:
       - ./local-data/storage/app:/var/www/html/storage/app:z
       - ./local-data/tmp:/var/www/html/public/tmp:z
+      - ./local-data/archive:/mnt/archive:z
 
   nginx:
     container_name: ep-real-nginx

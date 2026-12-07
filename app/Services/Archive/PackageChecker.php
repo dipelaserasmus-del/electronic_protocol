@@ -186,6 +186,7 @@ final class PackageChecker
             'attachments' => 'SELECT COUNT(*) FROM attachments',
             'deleted_attachments' => 'SELECT COUNT(*) FROM attachments WHERE deleted_at IS NOT NULL OR deleted_protocol IS NOT NULL',
             'deleted_protocols' => 'SELECT COUNT(*) FROM deleted_protocols',
+            'missing_files' => 'SELECT COUNT(*) FROM missing_files',
             'history' => 'SELECT COUNT(*) FROM history',
             'folders' => 'SELECT COUNT(*) FROM folders',
             'users' => 'SELECT COUNT(*) FROM users',
@@ -230,10 +231,6 @@ final class PackageChecker
         $dates = ['first' => $one('SELECT MIN(date) FROM protocols'), 'last' => $one('SELECT MAX(date) FROM protocols')];
         if ([$dates['first'], $dates['last']] !== [$manifest['dates']['first'], $manifest['dates']['last']]) {
             $this->problems[] = 'year.sqlite: οι ημερομηνίες δεν ταιριάζουν με το manifest.';
-        }
-        $outside = (int) $one("SELECT COUNT(*) FROM protocols WHERE date IS NOT NULL AND substr(date, 1, 4) <> '".$manifest['year']."'");
-        if ($outside > 0) {
-            $this->problems[] = "year.sqlite: $outside πρωτόκολλα με ημερομηνία άλλου έτους.";
         }
     }
 

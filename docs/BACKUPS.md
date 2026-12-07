@@ -1,6 +1,6 @@
 # Αντίγραφα ασφαλείας (backups)
 
-Last update: 2026-12-07 12:56 (R7d: the reference-only note also in the settings, whose backups section is in three parts; R6u: optional encryption of the full backups, the key in .env (BACKUP_KEY, ./ops.sh backup-key), its fingerprint on the page; P05: a full backup written out as normal folders, ops.sh export-full; R6v: the monthly test restore into a scratch database, announced, caught up; R6z: English names in the backups' folders and files, older ones renamed once; R6w: the daily backups' section «Έντυπα ημερήσια αντίγραφα» with a «reference and printing only» note; the full backups' three notes side by side; R6x: the scheduler container releases the locks of jobs a restart killed; R6s: restore a full backup from the page, through the scheduler, a safety backup first, put back on a failure; ops.sh restore-full; R6t: cancel a full backup or a check; the scheduler's heartbeat and the warning when it does not run; R6r: scheduled full backups at 21:00, tiers 7 / 4 / 12 / yearly for ever, the year archive, the report and the space on the page; R6q: the full backup with the shared file store; the database-only copies and the daily backup's database option removed)
+Last update: 2026-12-07 13:54 (AR01a: a year package for the archive ΑΡΙΑΔΝΗ holds the full backups' lock while it is written: no backup or restore meanwhile; 2026-12-07 12:56 (R7d: the reference-only note also in the settings, whose backups section is in three parts; R6u: optional encryption of the full backups, the key in .env (BACKUP_KEY, ./ops.sh backup-key), its fingerprint on the page; P05: a full backup written out as normal folders, ops.sh export-full; R6v: the monthly test restore into a scratch database, announced, caught up; R6z: English names in the backups' folders and files, older ones renamed once; R6w: the daily backups' section «Έντυπα ημερήσια αντίγραφα» with a «reference and printing only» note; the full backups' three notes side by side; R6x: the scheduler container releases the locks of jobs a restart killed; R6s: restore a full backup from the page, through the scheduler, a safety backup first, put back on a failure; ops.sh restore-full; R6t: cancel a full backup or a check; the scheduler's heartbeat and the warning when it does not run; R6r: scheduled full backups at 21:00, tiers 7 / 4 / 12 / yearly for ever, the year archive, the report and the space on the page; R6q: the full backup with the shared file store; the database-only copies and the daily backup's database option removed)
 
 Two kinds of backup, on one page (*Διαχείριση → Αντίγραφα ασφαλείας*, `/backups`, administrators):
 
@@ -36,6 +36,10 @@ Everything (database, files, `.env`) from the command line is `./ops.sh backup` 
 - [For users](#for-users)
 - [For developers and AI assistants](#for-developers-and-ai-assistants)
 
+
+**The archive of old years (AR01a).** Writing a year package for ΑΡΙΑΔΝΗ ([ARCHIVE.md](ARCHIVE.md)) runs under
+`FullBackups::exclusively()`: while a year (hours) is written, no full backup, check or restore runs; the scheduled
+backup catches up after. The archive folder (`ARCHIVE_DIR`, `/mnt/archive`) is not part of the full backups.
 ## For users
 
 - The page, the list, the e-mails, the messages: [admin manual, backups](manual/admin/backups.md); the settings:

@@ -16,6 +16,7 @@ application (*Διαχείριση*: users, settings, backups, logs) are in the 
 | How do I move the data (database, files, settings) from the old version to the new one? | [Move from the old version](moving-from-the-old-version.md) (step by step, or `./ops.sh import-old` in one command) |
 | How do I go back to the old version with the latest data, if the new one has a bug that stops the work? | [Back to the old version](back-to-the-old-version.md) (`./ops.sh export-old`) |
 | And forward again when it is fixed? | [Back to the old version → Old → new](back-to-the-old-version.md#old--new-forward-again) (`./ops.sh import-old`) |
+| Where do the old years go (the archive ΑΡΙΑΔΝΗ reads), and how do I set its folder? | [The archive of old years](old-years-archive.md) (`ARCHIVE_DIR`) |
 | How do I back up all the data, and copy it off the PC? | [Backups and restore](backups-and-restore.md) (`./ops.sh backup`) |
 | What do the application's full backups hold, and where are they? | [Backups and restore → The full backup](backups-and-restore.md#the-full-backup-in-the-application) (not `.env`) |
 | The administrators want the full backups encrypted: how do I make the key, and where do I keep it? | [The `ops.sh` tool → backup-key](ops-sh.md#backup-key-the-key-of-the-encrypted-full-backups) (`./ops.sh backup-key`) |
@@ -51,6 +52,7 @@ All paths are inside the **code folder**, normally `~/electronic_protocol` in Ub
 | Deleted files (the trash) | `storage/app/trash` | Kept for the days set in *Ρυθμίσεις → Κάδος*. |
 | The full backups | `storage/app/arxeio/backups/full-backups`, or `full-backups` in the folder of `OFFSITE_BACKUP_DIR` | The database and every file, each file once; made by the `scheduler` container when an administrator asks. Not `.env`. See [Backups and restore](backups-and-restore.md#the-full-backup-in-the-application). |
 | The daily backups | `storage/app/arxeio/backups/daily`, or the folder of `OFFSITE_BACKUP_DIR` | `daily-<day>_<time>.zip`, made by the `scheduler` container. See [Backups and restore](backups-and-restore.md#the-daily-backup-in-the-application). |
+| The archive of old years | the folder of `ARCHIVE_DIR` (empty: `storage/archive`) | One folder per year, written from *Παλαιά έτη (ΑΡΙΑΔΝΗ)* by the `scheduler` container; opens with no application. Not in the backups: keep a second copy. See [The archive of old years](old-years-archive.md). |
 | The stamp's picture | `storage/app/stamp` | |
 | The logs | `storage/logs` | `laravel.log` or one file per day. |
 | The database itself | the Docker volume `dbdata` | Its full name is `electronic_protocol_dbdata` (the folder name + `_dbdata`). It is not a folder you can open. |

@@ -126,6 +126,10 @@
         "auth",
         "web"
     ],
+    "GET old-years": [
+        "auth",
+        "web"
+    ],
     "GET password/reset": [
         "guest",
         "web"

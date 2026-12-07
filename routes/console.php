@@ -36,6 +36,10 @@ Schedule::command('backups:daily')->everyMinute()->withoutOverlapping(180);
 // background, so a long first backup does not hold up the daily one
 Schedule::command('backups:full')->everyMinute()->withoutOverlapping(720)->runInBackground();
 
+// AR01a: the year packages for the archive ΑΡΙΑΔΝΗ asked for on «Παλαιά έτη (ΑΡΙΑΔΝΗ)» and their checks
+// (App\Services\Archive\YearPackages::work()); in the background, for hours on a year of 72 GB
+Schedule::command('archive:packages')->everyMinute()->withoutOverlapping(1440)->runInBackground();
+
 // R6t: the scheduler says it is running, every minute; the backups page warns when it has not for a few minutes
 // (App\Support\SchedulerHeartbeat)
 Schedule::call(fn () => \App\Support\SchedulerHeartbeat::beat())->everyMinute()->name('scheduler-heartbeat');
