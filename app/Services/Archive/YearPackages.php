@@ -231,7 +231,9 @@ final class YearPackages
     public static function needed(int $year): int
     {
         $bytes = (int) DB::table('attachments')->join('protocols', 'protocols.id', '=', 'attachments.protocol_id')
-            ->where('protocols.etos', $year)->sum('attachments.size');
+            ->where('protocols.etos', $year)->sum('attachments.size')
+            // review of AR01a: the files of the year's deleted protocols go into the package too
+            + (int) DB::table('attachments')->whereIn('protocol_id', DB::table('trashed_protocols')->where('etos', $year)->select('protocol_id'))->sum('size');
 
         return (int) ($bytes * 1.02) + self::MARGIN;
     }

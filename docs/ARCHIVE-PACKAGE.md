@@ -71,7 +71,7 @@ as `file:year.sqlite?mode=ro&immutable=1`: no lock, no journal, also on a read-o
 | `attachments` | every file: protocol, original name, `path` in the package, type, size, SHA-256, ΑΔΑ, when added, when and by whom moved to the trash, how long it is kept |
 | `deleted_protocols` | protocols deleted before the package was written: number, date, subject, who and when, and every field as JSON |
 | `missing_files` | attachments the application listed whose file was already gone when the package was written (lost before): said openly, not hidden and not a reason to refuse the year |
-| `history` | what happened to the year's protocols: when, who (name), action and its Greek `label` (as the application showed it, so no reader needs the application's code), number, changes (JSON); no IP addresses |
+| `history` | what happened to the year's protocols: when, who (name), action and its Greek `label` (as the application showed it, so no reader needs the application's code), number, `deleted_protocol` (set for a deleted protocol's entries: its number may have been given again; a live protocol's history is `number = ? AND deleted_protocol IS NULL`), changes (JSON); no IP addresses |
 | `folders` | the folders (*Φάκελοι*) as they were: code, description, years kept |
 | `users` | the people named anywhere in the package: name and username only (no e-mails, no passwords) |
 
