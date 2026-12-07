@@ -1,7 +1,9 @@
 # The year package (format 1)
 
-Last update: 2026-12-07 12:56 (AR00: format 1 written: the folder, year.sqlite, manifest.json, SHA256SUMS, the
-pages, the search rule; the checker `archive:check`)
+Last update: 2026-12-08 09:30 (Z24: this stamp caught up; AR01a: `missing_files` and `counts.missing_files`,
+`register/deleted.html`, history's Greek `label` and `deleted_protocol` (a deleted protocol's history kept apart), a
+protocol dated in another year allowed; AR02: the backlog link absolute, so ΑΡΙΑΔΝΗ's copy works; AR00: format 1
+written: the folder, year.sqlite, manifest.json, SHA256SUMS, the pages, the search rule; the checker `archive:check`)
 
 The **contract** between ΘΗΣΕΑΣ, which writes one package for each protocol year it detaches, and **ΑΡΙΑΔΝΗ**, the
 separate read-only archive that reads them (repository `ariadne`). Neither application reads the other's code or

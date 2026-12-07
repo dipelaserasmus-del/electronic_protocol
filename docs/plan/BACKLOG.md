@@ -356,8 +356,8 @@ start with a report command you run on the real copy and decide what to do later
 | PC02 | **Compress the PDF attachments** (on hold: not needed now, owner 2026-12-07 after PC01's numbers): nightly, never signed files, originals kept for a while, as above | Feature | P3 | M | PC01 |
 | R4r | **Word / Excel preview as a PDF** (owner, 2026-12-03; later, not this cycle): a separate converter service on an internal network (Gotenberg first, OnlyOffice compared), PDF cached and shown in the PDF viewer, HTML preview as the fallback; recommendation above | Feature | P3 | M | R4c |
 
-**AR00–AR03 — Old years detached into ΑΡΙΑΔΝΗ, a separate read-only archive** (owner, 2026-12-04 for later;
-designed with the owner 2026-12-07). After some years a protocol year is no longer used day to day but must stay
+**AR00–AR04 — Old years detached into ΑΡΙΑΔΝΗ, a separate read-only archive** (owner, 2026-12-04 for later;
+designed with the owner 2026-12-07; all done in Batch 16). After some years a protocol year is no longer used day to day but must stay
 searchable, viewable and printable **for ever** (years are never destroyed). An administrator detaches such years from
 ΘΗΣΕΑΣ; they are kept as **year packages** on an archive drive and read through **ΑΡΙΑΔΝΗ** (Ariadne: her thread
 leads through the labyrinth), a separate, completely independent read-only application in its own **public**
@@ -391,7 +391,7 @@ depend on one application, and the attachments, which take too much space, go to
   operator script; the archive path local, another drive or a network share. The two applications never call each
   other.
 - **Detaching, in two steps, started and confirmed by an administrator, never automatic.**
-  1. *Lock and hide*, only when: a full backup newer than a few hours that passed its check; the year's package written
+  1. *Lock and hide*, only when: a full backup that passed its check, made within the last **24 hours** (owner, 2026-12-07); the year's package written
      to the archive folder and checked there by ΘΗΣΕΑΣ re-reading every file against the manifest and comparing the
      counts with the database; the administrator's confirmation that ΑΡΙΑΔΝΗ shows the year and that the archive has a
      second copy, with the password. The year disappears from ΘΗΣΕΑΣ's lists and can no longer change; nothing is
@@ -438,7 +438,7 @@ depend on one application, and the attachments, which take too much space, go to
 | AR00 | **The year package's format** (format 1): the spec ([ARCHIVE-PACKAGE.md](../ARCHIVE-PACKAGE.md)), the tables and a JSON schema of `manifest.json` (`resources/archive-format/1/`), a sample package of invented data and the checker `archive:check`; AR02 copies them into the `ariadne` repository | Docs | P3 | M | R6r |
 | AR01a | **ΘΗΣΕΑΣ writes a year package** into the archive folder (a setting; another drive or a share): the plain folder above, checked by re-reading it there; usable before any detach, as a readable form of a closed year | Feature | P3 | L | AR00 |
 | AR01c | **ΘΗΣΕΑΣ knows the detached years**: the record of them, nothing registered or moved into them, gaps / trash / history, links to ΑΡΙΑΔΝΗ, restores that never bring them back, the full backups letting go of their files and the note on the backups page | Feature | P3 | M | AR01a, AR03 |
-| AR01b | **Detach a year** in two steps (lock and hide; remove after at least 1 day, one way), with the gates above, the current year and the three before it refused, every step recorded, the administrators told | Feature | P3 | L | AR01a, AR01c, AR02 |
+| AR01b | **Detach a year** in two steps (lock and hide; remove after at least 1 day, one way), with the gates above, the current year and the three before it refused, every step recorded, the administrators told | Feature | P3 | L | AR01a, AR01c, AR02, AR04 |
 | AR02 | **ΑΡΙΑΔΝΗ**, new public repository `ariadne` (Laravel + Blade + a local Bootstrap stylesheet: no Livewire and no front-end build, AR02 — a read-only search and view needs neither; SQLite only, own Docker set-up and operator script): the archive mounted read-only, no sign-in, search over the register fields across years, a protocol's page, its files viewed and downloaded, printing, the year's register | Feature | P3 | L | AR00 |
 | AR04 | **ΑΡΙΑΔΝΗ's documents**: its knowledge base and its manual for every role (user, administrator, system operator), English like ΘΗΣΕΑΣ's, translated with it; ΘΗΣΕΑΣ's manual and guide point to it | Docs | P3 | M | AR02 |
 | AR03 | **The archive's second copy checked** by ΑΡΙΑΔΝΗ: every package of both copies against its `SHA256SUMS` on a schedule and on request, a status page, what to do when one differs | Feature | P3 | M | AR02 |
@@ -532,7 +532,7 @@ X01 can be moved earlier at any time (it is generic and doesn't depend on module
 | Full backup and restore in the app, tiered retention, the database-only copies replaced | R6q, R6r, R6s |
 | Optional encryption of the backups; a monthly test restore | R6u, R6v |
 | Fifth role «Υπεύθυνος Πρωτοκόλλου»: the administrator's powers over protocols, no administration | S08 |
-| Detach old years into ΑΡΙΑΔΝΗ, a separate read-only archive (later) | AR00, AR01a, AR01b, AR01c, AR02, AR03, AR04 |
+| Detach old years into ΑΡΙΑΔΝΗ, a separate read-only archive | AR00, AR01a, AR01b, AR01c, AR02, AR03, AR04 |
 | The data on a larger second drive (instead of the old junction), free space, compacting | P03 |
 | Compress the large scanned PDFs (not signed ones), at night; first measure it on the real copy | PC01, PC02 (on hold) |
 

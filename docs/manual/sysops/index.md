@@ -98,6 +98,7 @@ docker compose ps
 10. [Command-line tools](commands.md): `ops.sh` (backup, restore, the moves both ways), the `artisan` commands, `docker compose`, the database; which of them change data.
 11. [The `ops.sh` tool](ops-sh.md): every command step by step, with examples, the settings, everyday situations and what its messages mean.
 12. [Security](security.md): what the application does by itself and what the operator must do.
+13. [The archive of old years](old-years-archive.md): the folder of the year packages (`ARCHIVE_DIR`), checking a package from the command line, ΑΡΙΑΔΝΗ and its address, years moved to the archive and restores, the second copy.
 
 ## See also
 

@@ -476,6 +476,7 @@ tasks = [
   # owner, 2026-12-07: «do not forget to write down docs and create user manuals (for every role). let's begin the batch»
   { id = "AR04", title = "ΑΡΙΑΔΝΗ's documents: its knowledge base (CLAUDE.md, architecture, the package's reader) and its manual for every role (user, administrator, system operator); ΘΗΣΕΑΣ's manual and guide name it", phase = "E", batch = 16, size = "M", deps = ["AR02"], status = "done", pr = 306 },
   { id = "AR03", title = "ΑΡΙΑΔΝΗ checks the archive's second copy against SHA256SUMS on a schedule and on request, with a status page", phase = "E", batch = 16, size = "M", deps = ["AR02"], status = "done", pr = 307 },
+  { id = "Z24", title = "Batch 16 closed: BATCH-16.md; docs audit (40 findings: OWNER-TODO next message and ΑΡΙΑΔΝΗ decisions, Final deployment, HANDOFF, BACKLOG, task log, ARCHITECTURE, PITFALLS, ARCHIVE/BACKUPS/FILES guides, manual; ariadne DOC01)", phase = "Z", batch = 16, size = "S", deps = ["AR01b"], status = "done", pr = 311 },
 ]
 
 [sizes]

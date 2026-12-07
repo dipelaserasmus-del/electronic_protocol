@@ -1,6 +1,6 @@
 # AR01b — Detach a year in two steps
 
-Date: 2026-12-07 19:33 · Batch 16 (ΑΡΙΑΔΝΗ), the last task · Owner's design of 2026-12-07 and his answers (a checked full backup
+Date: 2026-12-07 19:33 · Batch 16 (ΑΡΙΑΔΝΗ), the last task · Owner's design of 2026-12-07 and the owner's answers (a checked full backup
 within **24 hours**, the year zip **kept**, the history leaves with the year, e-mails to **every** administrator) ·
 Guide: [ARCHIVE.md](../ARCHIVE.md), manual: [Old years](../manual/admin/old-years.md)
 

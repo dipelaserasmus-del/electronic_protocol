@@ -1,6 +1,6 @@
 # AR01c — ΘΗΣΕΑΣ knows the detached years
 
-Date: 2026-12-07 17:08 · Batch 16 (ΑΡΙΑΔΝΗ) · Owner's design of 2026-12-07 and his answers of the same day (24-hour backup, the
+Date: 2026-12-07 17:08 · Batch 16 (ΑΡΙΑΔΝΗ) · Owner's design of 2026-12-07 and the owner's answers of the same day (24-hour backup, the
 year zip kept, a removed year's history leaves, e-mails to every administrator) · Guide: [ARCHIVE.md](../ARCHIVE.md)
 
 ## Why
