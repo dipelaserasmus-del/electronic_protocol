@@ -91,6 +91,38 @@ class DetachedLedgerTest extends FeatureTestCase
         $this->assertSame($before, array_map('file_get_contents', $this->copies()));
     }
 
+    /**
+     * AR01b review with AR01c's sync rule: a signed «removing» with its start is a removal no older table writes away;
+     * one without its start (never past the point of no return) is written over, so the year can come back.
+     */
+    public function test_sync_keeps_a_proven_removing_entry_and_overwrites_an_unproven_one(): void
+    {
+        $this->twoYears();
+        $this->detach(2019, DetachedYear::REMOVING, ['removal_started_at' => now()]);
+        $this->assertIsString(DetachedLedger::read($this->copies()[0])['years'][2019]['removal_started_at']);
+        $before = array_map('file_get_contents', $this->copies());
+        DB::table('detached_years')->where('year', 2019)->update(['state' => DetachedYear::LOCKED, 'removal_started_at' => null]);
+        $this->assertSame(0, DetachedLedger::sync());
+        $this->assertSame($before, array_map('file_get_contents', $this->copies()));
+
+        // an entry «removing» without removal_started_at (an older copy): merged as locked, then written over
+        $years = DetachedLedger::fromDatabase();
+        $years['2019']['state'] = DetachedYear::REMOVING;
+        foreach ($this->copies() as $path) {
+            file_put_contents($path, DetachedLedger::encode($years));
+        }
+        DetachedYears::mergeLedgers();
+        $this->assertSame([DetachedYear::LOCKED, null], [DetachedYear::where('year', 2019)->value('state'), DetachedYear::where('year', 2019)->value('removal_started_at')]);
+        $this->assertGreaterThan(0, DetachedLedger::sync());
+        $this->assertSame('locked', DetachedLedger::read($this->copies()[0])['years'][2019]['state']);
+        // «Επαναφορά» then stays: the guard does not lock it again
+        DetachedYear::where('year', 2019)->update(['state' => DetachedYear::OPEN, 'error' => null, 'updated_at' => now()->addMinute()]);
+        DetachedYears::changed();
+        DetachedYears::guard();
+        $this->assertSame(DetachedYear::OPEN, DetachedYear::where('year', 2019)->value('state'));
+        $this->assertSame(2, DB::table('protocols')->where('etos', 2019)->count());
+    }
+
     public function test_a_bad_signature_or_package_or_a_recent_year_only_hides(): void
     {
         $this->twoYears();
