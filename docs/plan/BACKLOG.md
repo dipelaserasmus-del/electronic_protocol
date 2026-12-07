@@ -339,11 +339,21 @@ start with a report command you run on the real copy and decide what to do later
 - **Owner's decisions before PC02**: may received files be changed, how long the originals stay; the `.eml` untouched?;
   a small loss of image quality acceptable or lossless only; OCR later? Nothing installed on the production server
   before the move (owner, 2026-11-16): PC02 would ship with the new version.
+- **Owner's answer (2026-12-07, after running PC01 on the real copy): not needed now.** The saving was small next to
+  the risk of changing received documents, and most of it was in e-mailed PDFs whose stored `.eml` keeps the original
+  anyway. The larger duplicate is the stored `.eml` itself (it holds the ticked attachments again, base64, ×1.37).
+  Removing them from the `.eml` was discussed and left aside: the `.eml` is the proof of what arrived (its DKIM
+  signature covers the attachments; unticked attachments exist only there), and the preview, the backups, ΑΡΙΑΔΝΗ's
+  packages and a `.eml` dropped on *Νέο* all read whole e-mails; the `.html` setting (`saveEmailAs`) already stores
+  e-mails without attachments for whoever wants that. **If space ever gets tight**, in this order: (1) extend the
+  report, read only: how much of the `.eml` space is attachments also stored as files, and what packing would save;
+  (2) pack the stored `.eml` losslessly (gzip, byte for byte the same when read; it wins back mostly the base64
+  overhead), unpacked wherever the application reads it; (3) only then think of removing attachments from old e-mails.
 
 | ID | Task | Cat | Pri | Size | Depends |
 |----|------|-----|-----|------|---------|
 | PC01 | **PDF size report** (owner, 2026-12-07): `attachments:pdf-report`, read only, totals only: PDFs left alone (signed, encrypted, forms, embedded files, PDF/A, unreadable), kinds of pictures, a sample re-encoded with GD at `--dpi` / `--quality`, the rest projected; saving for files worth it, inside stored `.eml`, per year; run by the owner on the real copy | Tool | P3 | M | — |
-| PC02 | **Compress the PDF attachments** (on hold: the owner decides after PC01's numbers): nightly, never signed files, originals kept for a while, as above | Feature | P3 | M | PC01 |
+| PC02 | **Compress the PDF attachments** (on hold: not needed now, owner 2026-12-07 after PC01's numbers): nightly, never signed files, originals kept for a while, as above | Feature | P3 | M | PC01 |
 | R4r | **Word / Excel preview as a PDF** (owner, 2026-12-03; later, not this cycle): a separate converter service on an internal network (Gotenberg first, OnlyOffice compared), PDF cached and shown in the PDF viewer, HTML preview as the fallback; recommendation above | Feature | P3 | M | R4c |
 
 **AR00–AR03 — Old years detached into ΑΡΙΑΔΝΗ, a separate read-only archive** (owner, 2026-12-04 for later;
