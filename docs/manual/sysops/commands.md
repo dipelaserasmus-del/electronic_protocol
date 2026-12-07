@@ -129,6 +129,7 @@ Make a backup before any command marked **changes data** ([Backups and restore](
 | `legacy:export <file>` | no (writes the file) | the way back to the old version (`ops.sh export-old` runs it) |
 | `folders:learn` | **yes** (the suggestions' model) | when *Προτεινόμενος φάκελος* should learn again |
 | `folders:suggest-eval` | no | to measure the folder suggestions on this database |
+| `attachments:pdf-report` | no | to see how much compressing the PDF attachments would save |
 | `manual:build` | no (writes `public/manual`) | to publish this manual as web pages |
 | `attachments:purge-trash` | **yes** (deletes for good) | runs by itself daily; by hand if needed |
 | `audit:purge` | **yes** (deletes old history) | runs by itself daily; by hand if needed |
@@ -141,6 +142,11 @@ Make a backup before any command marked **changes data** ([Backups and restore](
 - **`about`** — the Laravel and PHP versions, the environment, whether debug is on, the drivers in use.
 - **`migrate:status`** — every database change of the code and whether it has been applied (*Ran*) or not
   (*Pending*).
+- **`attachments:pdf-report [--dpi=200] [--quality=80] [--sample=300|all] [--min-percent=25] [--min-mb=1]`** — how
+  much space compressing the PDF attachments would save, before anything like it exists. It counts the PDFs that must
+  be left as they are (digitally signed or timestamped, encrypted, forms, PDF/A, …) and tries the scanned pictures of
+  `--sample` PDFs at `--dpi` and JPEG `--quality`, in memory; the rest are estimated from them. Totals only (no
+  names); it only reads the files and changes nothing. About a second per large scan tried.
 
 ## Installation and updates
 

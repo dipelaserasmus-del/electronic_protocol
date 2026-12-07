@@ -117,6 +117,31 @@ final class PdfBuilder
         return $pdf . "trailer\n<< /Size $size /Root 1 0 R" . ($oldStamp ? ' /Info 90 0 R' : '') . " >>\nstartxref\n$at\n%%EOF\n";
     }
 
+    /**
+     * PC01: a PDF from objects as given (number => body; object 1 the catalog), with a classic cross-reference table.
+     * A body may be [dictionary without its closing «>>», stream data]: /Length is added.
+     */
+    public static function objects(array $objects, string $trailerExtra = ''): string
+    {
+        ksort($objects);
+        $pdf = "%PDF-1.7\n%\xE2\xE3\xCF\xD3\n";
+        $offsets = [];
+        foreach ($objects as $num => $body) {
+            if (is_array($body)) {
+                $body = $body[0] . ' /Length ' . strlen($body[1]) . " >>\nstream\n" . $body[1] . "\nendstream";
+            }
+            $offsets[$num] = strlen($pdf);
+            $pdf .= "$num 0 obj\n$body\nendobj\n";
+        }
+        $size = max(array_keys($objects)) + 1;
+        $at = strlen($pdf);
+        $pdf .= "xref\n0 $size\n0000000000 65535 f \n";
+        for ($i = 1; $i < $size; $i++) {
+            $pdf .= isset($offsets[$i]) ? sprintf("%010d 00000 n \n", $offsets[$i]) : "0000000000 65535 f \n";
+        }
+        return $pdf . "trailer\n<< /Size $size /Root 1 0 R $trailerExtra>>\nstartxref\n$at\n%%EOF\n";
+    }
+
     private static function stream(string $data): string
     {
         return '<< /Length ' . strlen($data) . " >>\nstream\n$data\nendstream";
