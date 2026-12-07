@@ -304,13 +304,16 @@ class YearPackageWriter   // not final: a test changes the year while it is writ
         foreach ($deleted as $t) {
             $numbers[(int) $t->protocol_id] = (int) $t->protocolnum;
         }
-        $s = $pdo->prepare('INSERT INTO history (at, user, action, number, changes, context) VALUES (?, ?, ?, ?, ?, ?)');
+        $s = $pdo->prepare('INSERT INTO history (at, user, action, label, number, changes, context) VALUES (?, ?, ?, ?, ?, ?, ?)');
+        $actions = \App\Services\Audit\AuditPresenter::ACTIONS;
+        $types = \App\Services\Audit\AuditPresenter::TYPES;
         $n = 0;
         foreach (array_chunk(array_keys($numbers), 1000) as $chunk) {
             foreach (DB::table('audit_log')->whereIn('protocol_id', $chunk)->orderBy('id')->cursor() as $h) {
                 $user = $h->user_id ? $this->name($h->user_id, $h->username) : $h->username;
+                $label = trim(($h->entity_type ? ($types[$h->entity_type] ?? $h->entity_type).': ' : '').($actions[$h->action] ?? $h->action));
                 $s->execute([self::time($h->created_at), $user, trim(($h->entity_type ? $h->entity_type.'.' : '').$h->action, '.'),
-                    $numbers[(int) $h->protocol_id] ?? null, $h->changes, $h->context]);
+                    $label, $numbers[(int) $h->protocol_id] ?? null, $h->changes, $h->context]);
                 $n++;
             }
         }
@@ -407,7 +410,8 @@ class YearPackageWriter   // not final: a test changes the year while it is writ
     {
         $labels = array_map(fn ($c) => $c[1], self::COLUMNS);
         $organization = self::organization();
-        $common = ['year' => $year, 'organization' => $organization, 'labels' => $labels, 'application' => self::application()];
+        $common = ['year' => $year, 'organization' => $organization, 'labels' => $labels, 'application' => self::application(),
+            'show' => fn (string $column, $value) => self::shown($column, $value)];
 
         $files = [];
         foreach ($pdo->query('SELECT * FROM attachments ORDER BY id', PDO::FETCH_ASSOC) as $a) {
@@ -572,6 +576,20 @@ class YearPackageWriter   // not final: a test changes the year while it is writ
         $this->named[$name] = true;
 
         return $name;
+    }
+
+    /** A value as the pages show it to people: dates dd/mm/yyyy, times dd/mm/yyyy hh:mm (the data keeps ISO 8601) */
+    public static function shown(string $column, mixed $value): string
+    {
+        $value = (string) $value;
+        if ($value !== '' && in_array($column, self::DATES, true) && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m)) {
+            return "$m[3]/$m[2]/$m[1]";
+        }
+        if ($value !== '' && (in_array($column, self::TIMES, true) || $column === 'time') && preg_match('/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/', $value, $m)) {
+            return "$m[3]/$m[2]/$m[1] $m[4]";
+        }
+
+        return $value;
     }
 
     private static function search(array $row): string

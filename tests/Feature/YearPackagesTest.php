@@ -131,7 +131,11 @@ class YearPackagesTest extends FeatureTestCase
         $this->assertSame('wrong', file_get_contents("$dir/".$files2019[3]['path']));
         $this->assertSame('χαμένο.pdf', $db->query('SELECT name FROM missing_files')->fetchColumn());
         $this->assertSame('Λάθος καταχώριση', $db->query('SELECT subject FROM deleted_protocols WHERE number = 3')->fetchColumn());
-        $this->assertGreaterThan(0, (int) $db->query('SELECT COUNT(*) FROM history WHERE number = 1')->fetchColumn(), 'its history');
+        $this->assertSame('Πρωτόκολλο: Δημιουργία', $db->query("SELECT label FROM history WHERE number = 1 AND action = 'protocol.created'")->fetchColumn(), 'its history, in Greek too');
+        $page1 = file_get_contents("$dir/protocols/00001.html");
+        $this->assertStringContainsString('<td>07/01/2019</td>', $page1, 'dates as people read them');
+        $this->assertStringContainsString('Πρωτόκολλο: Δημιουργία', $page1);
+        $this->assertStringContainsString('07/12/2026 10:00', $page1);
         $this->assertSame(0, (int) $db->query('SELECT COUNT(*) FROM protocols WHERE number NOT IN (1, 2, 4)')->fetchColumn(), 'only 2019');
         $this->assertSame([], array_diff(['Μαρία Παπαδοπούλου', 'Νίκος Γεωργίου'], $db->query('SELECT name FROM users')->fetchAll(PDO::FETCH_COLUMN)));
         $this->assertSame(['name', 'username'], array_column($db->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_ASSOC), 'name'), 'no e-mails, no passwords');

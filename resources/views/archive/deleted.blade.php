@@ -13,10 +13,10 @@
         @foreach ($deleted as $d)
             <tr>
                 <td>{{ $d['number'] }}</td>
-                <td>{{ $d['date'] }}</td>
+                <td>{{ $show('date', $d['date']) }}</td>
                 <td>{{ $d['folder'] }}</td>
                 <td>{{ $d['subject'] }}</td>
-                <td>{{ substr((string) $d['deleted_at'], 0, 10) }}{{ $d['deleted_by'] ? ' από '.$d['deleted_by'] : '' }}</td>
+                <td>{{ $show('time', $d['deleted_at']) }}{{ $d['deleted_by'] ? ' από '.$d['deleted_by'] : '' }}</td>
                 <td>
                     @foreach ($files['d'.$d['id']] ?? [] as $f)
                         <a href="../{{ $f['path'] }}">{{ $f['name'] }}</a>@if (! $loop->last)<br>@endif

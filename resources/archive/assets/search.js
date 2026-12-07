@@ -21,9 +21,15 @@
     tr.appendChild(td);
   }
 
+  var last = null;
   function run() {
     var words = fold(q.value).split(/\s+/).filter(Boolean);
     var f = folder.value, a = from.value, b = to.value;
+    // the same search again (a «change» when the box loses focus, e.g. while a result is clicked): nothing is rebuilt,
+    // or the link being clicked would be replaced under the mouse and the click lost
+    var key = JSON.stringify([words, f, a, b]);
+    if (key === last) { return; }
+    last = key;
     if (!words.length && !f && !a && !b) { table.hidden = true; summary.textContent = ''; return; }
     var hits = data.rows.filter(function (r) {
       if (f && r[col.folder] !== f) { return false; }

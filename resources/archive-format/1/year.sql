@@ -114,7 +114,8 @@ CREATE TABLE history (
     id      INTEGER PRIMARY KEY,
     at      TEXT NOT NULL,
     user    TEXT,                         -- name (or username when the user no longer exists)
-    action  TEXT NOT NULL,                -- e.g. 'protocol.create', 'protocol.update', 'attachment.delete'
+    action  TEXT NOT NULL,                -- e.g. 'protocol.created', 'protocol.updated', 'attachment.trashed'
+    label   TEXT NOT NULL,                -- the same in Greek, as the application showed it: 'Πρωτόκολλο: Αλλαγή'
     number  INTEGER,                      -- the protocol's number, when it is about one
     changes TEXT,                         -- JSON
     context TEXT                          -- JSON

@@ -13,7 +13,7 @@
 <table class="fields">
     @foreach ($labels as $column => $label)
         @continue($column === 'number' || $p[$column] === null || $p[$column] === '')
-        <tr><th>{{ $label }}</th><td>{{ $p[$column] }}</td></tr>
+        <tr><th>{{ $label }}</th><td>{{ $show($column, $p[$column]) }}</td></tr>
     @endforeach
 </table>
 
@@ -32,7 +32,7 @@
     <h3>Στον κάδο όταν γράφτηκε το αρχείο</h3>
     <ul class="files trashed">
         @foreach ($trashed as $f)
-            <li><a href="../{{ $f['path'] }}">{{ $f['name'] }}</a> <span class="muted">(διαγράφηκε {{ substr((string) $f['deleted_at'], 0, 10) }}{{ $f['deleted_by'] ? ' από '.$f['deleted_by'] : '' }})</span></li>
+            <li><a href="../{{ $f['path'] }}">{{ $f['name'] }}</a> <span class="muted">(διαγράφηκε {{ $show('time', $f['deleted_at']) }}{{ $f['deleted_by'] ? ' από '.$f['deleted_by'] : '' }})</span></li>
         @endforeach
     </ul>
 @endif
@@ -47,7 +47,7 @@
         <thead><tr><th>Πότε</th><th>Ποιος</th><th>Τι</th></tr></thead>
         <tbody>
         @foreach ($history as $h)
-            <tr><td>{{ str_replace('T', ' ', substr($h['at'], 0, 16)) }}</td><td>{{ $h['user'] }}</td><td>{{ $h['action'] }}</td></tr>
+            <tr><td>{{ $show('time', $h['at']) }}</td><td>{{ $h['user'] }}</td><td>{{ $h['label'] }}</td></tr>
         @endforeach
         </tbody>
     </table>

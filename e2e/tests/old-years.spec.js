@@ -28,14 +28,17 @@ test('old years: a closed year written as a package, checked, and readable with 
     await expect(page.locator('#archive-folder')).toContainText('διαθέσιμος');
     const row = page.locator(`.old-year-row[data-year="${year}"]`);
     const make = row.locator('.package-make');
-    page.once('dialog', (d) => d.accept());   // «Νέο πακέτο» asks first when one is there already
+    const again = (await make.textContent()).includes('Νέο πακέτο');   // a package from an earlier run is there
     await make.click();
+    if (again) await page.locator('#app-confirm [data-confirm-yes]').click();   // «Νέο πακέτο» asks first
     await expect(page.locator('#archive-message')).toContainText(`Ζητήθηκε το πακέτο του ${year}`);
+    await expect(row).toHaveAttribute('data-status', /queued|running/);   // this request, not a package of an earlier run
     await expect(row.locator('.package-state')).toContainText(/Σε αναμονή|Γράφεται/);
     await evidence(page, 'ar01a-requested', { fullPage: true });
 
     // the page follows it (wire:poll) until the scheduler has written and checked it
-    await expect(row.locator('.package-ok')).toBeVisible({ timeout: 360000 });
+    await expect(row).toHaveAttribute('data-status', 'ok', { timeout: 360000 });
+    await expect(row.locator('.package-ok')).toBeVisible();
     await expect(row.locator('.package-ok')).toContainText('Πακέτο ✓');
     await expect(row.locator('.package-checked')).toContainText('ελέγχθηκε');
     await evidence(page, 'ar01a-written', { fullPage: true });
