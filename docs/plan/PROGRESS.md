@@ -10,12 +10,12 @@
 | Tasks done | **256 / 256** `██████████████████████████████` 100% |
 | Effort done (PERT) | **103.0 / 103.0 h** `██████████████████████████████` 100% |
 | Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
-| Remaining critical path (if work could run in parallel) | 2.2 h ± 0.3 |
+| Remaining critical path (if work could run in parallel) | 3.8 h ± 0.4 |
 | In progress | — |
 | Next task | **—** |
-| On hold | R4r (Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong)), AR01 (Detach old protocol years (older than N years) from the app into an archive warehouse: from a checked year archive, counts compared before anything is removed), AR02 (Archive warehouse: a separate read-only app (own container and database, SELECT-only user, files mounted read-only) to search and view detached years) |
+| On hold | R4r (Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong)), AR00 (The year package's format 1: spec, manifest schema, a sample package of invented data and a checker (also in the ariadne repository)), AR01a (ΘΗΣΕΑΣ writes a year package (plain folder: index.html search, register PDF/CSV, year.sqlite, files by month, manifest, SHA256SUMS) into the archive folder and checks it there), AR01c (ΘΗΣΕΑΣ knows the detached years: nothing registered or moved into them, gaps/trash/history, links to ΑΡΙΑΔΝΗ, restores never bring them back, full backups let go of their files, the note on the backups page), AR01b (Detach a year in two steps (lock and hide; remove after at least 1 day, one way) behind the gates; the current year and the three before it refused), AR02 (ΑΡΙΑΔΝΗ (repository ariadne): read-only archive app, packages mounted read-only, no sign-in, search over the register fields across years, view, download, print), AR03 (ΑΡΙΑΔΝΗ checks the archive's second copy against SHA256SUMS on a schedule and on request, with a status page) |
 
-**Critical path (remaining):** AR02 → AR01
+**Critical path (remaining):** AR00 → AR02 → AR03 → AR01c → AR01b
 
 ## Batches
 
@@ -320,8 +320,12 @@ flowchart LR
     W03["W03<br/>Διαχείριση → Λογότυπο και banner: what pictures are needed; the administrator uploads their own (WebP made on the server), restore"]
     HD01["HD01<br/>Inbox: a seasonal touch on the envelopes (Christmas, Orthodox Easter, summer); ⚙ switch off until the next period; setting inboxSeasonal"]
     R4r["R4r<br/>Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong)"]
-    AR01["AR01<br/>Detach old protocol years (older than N years) from the app into an archive warehouse: from a checked year archive, counts compared before anything is removed"]
-    AR02["AR02<br/>Archive warehouse: a separate read-only app (own container and database, SELECT-only user, files mounted read-only) to search and view detached years"]
+    AR00["AR00<br/>The year package's format 1: spec, manifest schema, a sample package of invented data and a checker (also in the ariadne repository)"]
+    AR01a["AR01a<br/>ΘΗΣΕΑΣ writes a year package (plain folder: index.html search, register PDF/CSV, year.sqlite, files by month, manifest, SHA256SUMS) into the archive folder and checks it there"]
+    AR01c["AR01c<br/>ΘΗΣΕΑΣ knows the detached years: nothing registered or moved into them, gaps/trash/history, links to ΑΡΙΑΔΝΗ, restores never bring them back, full backups let go of their files, the note on the backups page"]
+    AR01b["AR01b<br/>Detach a year in two steps (lock and hide; remove after at least 1 day, one way) behind the gates; the current year and the three before it refused"]
+    AR02["AR02<br/>ΑΡΙΑΔΝΗ (repository ariadne): read-only archive app, packages mounted read-only, no sign-in, search over the register fields across years, view, download, print"]
+    AR03["AR03<br/>ΑΡΙΑΔΝΗ checks the archive's second copy against SHA256SUMS on a schedule and on request, with a status page"]
   end
   F01 --> F02
   F02 --> S00
@@ -650,17 +654,23 @@ flowchart LR
   R5c --> R7c
   R6m --> R7c
   R4c --> R4r
-  R6r --> AR01
-  AR02 --> AR01
-  R6r --> AR02
+  R6r --> AR00
+  AR00 --> AR01a
+  AR01a --> AR01c
+  AR03 --> AR01c
+  AR01a --> AR01b
+  AR01c --> AR01b
+  AR02 --> AR01b
+  AR00 --> AR02
+  AR02 --> AR03
   classDef done fill:#d4edda,stroke:#28a745,color:#155724
   classDef inprogress fill:#cce5ff,stroke:#004085,color:#004085
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
   class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c done
-  class R4r,AR01,AR02 onhold
-  class AR02,AR01 critical
+  class R4r,AR00,AR01a,AR01c,AR01b,AR02,AR03 onhold
+  class AR00,AR02,AR03,AR01c,AR01b critical
 ```
 
 ## Timeline (one agent, execution order)
@@ -964,7 +974,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **S00** | Close open admin registration | F02 | 0.3 | 0.1 | 1.4 | 1.7 | 14.1 | 14.4 | 12.7 | #5 |
 | ✅ | **B03** | Keep manually typed number | F02 | 0.5 | 0.1 | 1.4 | 2.0 | 13.9 | 14.4 | 12.4 | #6 |
 | ✅ | **B08** | Atomic numbering (concurrency) | F02 | 0.5 | 0.1 | 1.4 | 2.0 | 12.4 | 13.0 | 11.0 | #7 |
-| ✅ | **S02** | Central access-control policy | F02 | 0.5 | 0.1 | 1.4 | 2.0 | 7.1 | 7.6 | 5.7 | #8 |
+| ✅ | **S02** | Central access-control policy | F02 | 0.5 | 0.1 | 1.4 | 2.0 | 6.4 | 6.9 | 5.0 | #8 |
 | ✅ | **A02** | Missing-number reminder | B08 | 0.5 | 0.1 | 2.0 | 2.5 | 13.0 | 13.5 | 11.0 | #9 |
 | ✅ | **B09** | Fix all outgoing email (500s) | F02 | 0.3 | 0.1 | 1.4 | 1.7 | 14.1 | 14.4 | 12.7 | #14 |
 | ✅ | **F04** | Real-data loader (owner runs it) | F03 | 0.3 | 0.1 | 0.5 | 0.9 | 2.7 | 3.1 | 2.2 | #15 |
@@ -986,14 +996,14 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R5a** | Email service, EML cache, charsets | N01 | 1.1 | 0.2 | 2.0 | 3.1 | 4.6 | 5.7 | 2.6 | #36 |
 | ✅ | **F08** | Attachment names fit 255 bytes (Linux/Docker) | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 14.1 | 14.4 | 13.2 | #37 |
 | ✅ | **D02** | Assignments table (replace d14,e10 text) | F04 | 0.5 | 0.1 | 0.9 | 1.4 | 3.1 | 3.6 | 2.2 | #38 |
-| ✅ | **D03** | Attachment size/hash/deleted_by | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 7.6 | 8.0 | 6.8 | #39 |
+| ✅ | **D03** | Attachment size/hash/deleted_by | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 6.9 | 7.3 | 6.1 | #39 |
 | ✅ | **D04** | Integer dates → DATE columns | F04 | 0.5 | 0.1 | 0.9 | 1.4 | 13.9 | 14.4 | 13.0 | #40 |
 | ✅ | **R1a** | Protocol service (sanitation, copy date…) | D01, D02 | 0.5 | 0.1 | 1.7 | 2.3 | 4.5 | 5.0 | 2.7 | #42 |
 | ✅ | **R1b** | Protocol form screen | R1a, N04 | 0.5 | 0.1 | 3.6 | 4.2 | 5.0 | 5.6 | 1.4 | #43 |
 | ✅ | **R1c** | Attachments panel, drag & drop | R1b, D03 | 0.5 | 0.1 | 4.2 | 4.7 | 8.5 | 9.1 | 4.3 | #44 |
 | ✅ | **R2** | Protocol list rebuild | N04, D02 | 0.5 | 0.1 | 3.6 | 4.2 | 5.4 | 5.9 | 1.7 | #45 |
-| ✅ | **R4a** | Secure file handling | S02 | 0.3 | 0.1 | 2.0 | 2.3 | 7.6 | 8.0 | 5.7 | #46 |
-| ✅ | **R4b** | Attachment trash with retention | R4a, D03 | 0.5 | 0.1 | 2.3 | 2.8 | 8.0 | 8.5 | 5.7 | #47 |
+| ✅ | **R4a** | Secure file handling | S02 | 0.3 | 0.1 | 2.0 | 2.3 | 6.9 | 7.3 | 5.0 | #46 |
+| ✅ | **R4b** | Attachment trash with retention | R4a, D03 | 0.5 | 0.1 | 2.3 | 2.8 | 7.3 | 7.8 | 5.0 | #47 |
 | ✅ | **R1e** | Form feedback: drop (Firefox), related tags, notices | R1c, R4b | 0.3 | 0.1 | 4.7 | 5.0 | 12.7 | 13.0 | 7.9 | #48 |
 | ✅ | **R2b** | List feedback: user filter, detailed view, file names | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 13.0 | 13.5 | 8.8 | #49 |
 | ✅ | **R2c** | Missing numbers as rows in the list | R2b, A02 | 0.5 | 0.1 | 4.7 | 5.3 | 13.5 | 14.1 | 8.8 | #50 |
@@ -1013,7 +1023,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R6a** | Users & roles screens | N04 | 0.5 | 0.1 | 3.6 | 4.2 | 8.5 | 9.1 | 4.9 | #65 |
 | ✅ | **R6b** | Folders + auto-assignment rules | N04, D02 | 0.5 | 0.1 | 3.6 | 4.2 | 8.2 | 8.8 | 4.6 | #66 |
 | ✅ | **R1d** | Apply auto-assignment on save | R1a, R6b | 0.3 | 0.1 | 4.2 | 4.5 | 8.8 | 9.1 | 4.6 | #67 |
-| ✅ | **R6c** | Settings, backups, archive screens | N04, R4b | 0.5 | 0.1 | 3.6 | 4.2 | 8.5 | 9.1 | 4.9 | #68 |
+| ✅ | **R6c** | Settings, backups, archive screens | N04, R4b | 0.5 | 0.1 | 3.6 | 4.2 | 7.8 | 8.4 | 4.2 | #68 |
 | ✅ | **R7** | Printing & exports | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 8.5 | 9.1 | 4.3 | #69 |
 | ✅ | **F09** | Docker build: apt retries + 30 s time-outs; CI jobs with time limits | F03 | 0.3 | 0.1 | 0.5 | 0.9 | 13.8 | 14.1 | 13.2 | #99 |
 | ✅ | **R2e** | List pager above the list too; previous / next; any page from a list | R2 | 0.3 | 0.1 | 4.2 | 4.5 | 5.9 | 6.2 | 1.7 | #71 |
@@ -1181,11 +1191,11 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **A13** | One period for every check (gaps, the list's Έλεγχοι line, the checks page's default): the gaps setting with a unit, ημέρες / εβδομάδες / μήνες (gapCheckUnit) | A11 | 0.3 | 0.1 | 6.7 | 7.0 | 13.8 | 14.1 | 7.1 | #251 |
 | ✅ | **R4t** | Trash: opens on the tab that has something when the usual one is empty | R4s | 0.3 | 0.1 | 3.7 | 4.0 | 14.1 | 14.4 | 10.4 | #260 |
 | ✅ | **R1y** | An e-mail saved by Thunderbird (X-Mozilla-Status lines, HTML early) accepted as an e-mail, not refused as a web page | R1r | 0.3 | 0.1 | 5.0 | 5.4 | 14.1 | 14.4 | 9.0 | #261 |
-| ✅ | **R6p** | Daily backup: zip with a CSV of the day's protocols and their files (and the database), at a chosen time, to a folder off the server; catch-up after power-off, retries, e-mails and a banner; scheduler container; «Αντίγραφα ασφαλείας» | R6c | 0.5 | 0.1 | 4.2 | 4.7 | 10.0 | 10.6 | 5.8 | #259 |
+| ✅ | **R6p** | Daily backup: zip with a CSV of the day's protocols and their files (and the database), at a chosen time, to a folder off the server; catch-up after power-off, retries, e-mails and a banner; scheduler container; «Αντίγραφα ασφαλείας» | R6c | 0.5 | 0.1 | 4.2 | 4.7 | 8.4 | 8.9 | 4.2 | #259 |
 | ✅ | **R1z** | The edit time limit in λεπτά / ώρες / ημέρες, as the checks' period (allowWriterUpdateProtocolTimeUnit) | A13 | 0.3 | 0.1 | 7.0 | 7.3 | 14.1 | 14.4 | 7.1 | #264 |
 | ✅ | **LIC01** | Licence: «Άδεια Μη Εμπορικής Χρήσης» (Greek) for the new work, the original MIT notice in NOTICE; Πληροφορίες rewritten (licence, disclaimer, no support, history), no donation button | W02 | 0.3 | 0.1 | 7.4 | 7.8 | 13.1 | 13.4 | 5.7 | #266 |
-| ✅ | **R6q** | Full backup: database + every file in a shared file store (each file once), a manifest per backup; made in the scheduler on request, checked, deleted; the database-only copies and the daily backup's database option removed; .env not included (said on the page) | R6p | 1.1 | 0.2 | 4.7 | 5.8 | 10.6 | 11.7 | 5.8 | #265 |
-| ✅ | **R6r** | Scheduled full backups with tiered retention (7 daily, 4 weekly, 12 monthly, one a year kept for ever; numbers in Ρυθμίσεις) and an optional self-contained year archive | R6q | 0.5 | 0.1 | 5.8 | 6.4 | 11.7 | 12.2 | 5.8 | #268 |
+| ✅ | **R6q** | Full backup: database + every file in a shared file store (each file once), a manifest per backup; made in the scheduler on request, checked, deleted; the database-only copies and the daily backup's database option removed; .env not included (said on the page) | R6p | 1.1 | 0.2 | 4.7 | 5.8 | 8.9 | 10.0 | 4.2 | #265 |
+| ✅ | **R6r** | Scheduled full backups with tiered retention (7 daily, 4 weekly, 12 monthly, one a year kept for ever; numbers in Ρυθμίσεις) and an optional self-contained year archive | R6q | 0.5 | 0.1 | 5.8 | 6.4 | 10.0 | 10.6 | 4.2 | #268 |
 | ✅ | **P03** | The data on a larger second drive: Ubuntu's virtual disk moved there (instead of the old junction), free space per drive in ops.sh status, a script to compact the virtual disks; sysops page | R6r | 0.3 | 0.1 | 6.4 | 6.7 | 14.1 | 14.4 | 7.7 | #269 |
 | ✅ | **P04** | ops.sh and dev.sh: --help with every command and examples, a mistyped command an error; the sysops guide to ops.sh (every command step by step, settings, everyday situations, messages) | P02, R6s | 0.3 | 0.1 | 10.2 | 10.5 | 14.1 | 14.4 | 3.9 | #278 |
 | ✅ | **R6w** | The backups page: «Έντυπα ημερήσια αντίγραφα» with a note that they are for reference and printing only, not a restore point; the full backups' three notes side by side | R6p, R6q | 0.3 | 0.1 | 5.8 | 6.1 | 14.1 | 14.4 | 8.3 | #277 |
@@ -1215,7 +1225,11 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R7c** | Inbox: the folder it reads chosen by an administrator (Ρυθμίσεις → Φάκελος εισερχομένων), for everyone, its name shown, a missing one said and never created; config/imapFolders.php and the sch / gmail accounts out, every value in .env (complete .env.example, CI check); the move carries the old code's mailbox settings over | R5c, R6m | 0.5 | 0.1 | 5.6 | 6.1 | 13.9 | 14.4 | 8.3 | #294 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 14.1 | 14.4 | 14.1 | #169 |
 | ⏸️ | **R4r** | Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong) | R4c | 0.5 | 0.1 | 2.8 | 3.4 | 13.9 | 14.4 | 11.0 |  |
-| ⏸️ | **AR01** | Detach old protocol years (older than N years) from the app into an archive warehouse: from a checked year archive, counts compared before anything is removed | R6r, AR02 | 1.1 | 0.2 | 7.5 | 8.6 | 13.3 | 14.4 | 5.8 |  |
-| ⏸️ | **AR02** | Archive warehouse: a separate read-only app (own container and database, SELECT-only user, files mounted read-only) to search and view detached years | R6r | 1.1 | 0.2 | 6.4 | 7.5 | 12.2 | 13.3 | 5.8 |  |
+| ⏸️ | **AR00** | The year package's format 1: spec, manifest schema, a sample package of invented data and a checker (also in the ariadne repository) | R6r | 0.5 | 0.1 | 6.4 | 6.9 | 10.6 | 11.1 | 4.2 |  |
+| ⏸️ | **AR01a** | ΘΗΣΕΑΣ writes a year package (plain folder: index.html search, register PDF/CSV, year.sqlite, files by month, manifest, SHA256SUMS) into the archive folder and checks it there | AR00 | 1.1 | 0.2 | 6.9 | 8.0 | 11.7 | 12.8 | 4.7 |  |
+| ⏸️ | **AR01c** | ΘΗΣΕΑΣ knows the detached years: nothing registered or moved into them, gaps/trash/history, links to ΑΡΙΑΔΝΗ, restores never bring them back, full backups let go of their files, the note on the backups page | AR01a, AR03 | 0.5 | 0.1 | 8.6 | 9.1 | 12.8 | 13.3 | 4.2 |  |
+| ⏸️ | **AR01b** | Detach a year in two steps (lock and hide; remove after at least 1 day, one way) behind the gates; the current year and the three before it refused | AR01a, AR01c, AR02 | 1.1 | 0.2 | 9.1 | 10.2 | 13.3 | 14.4 | 4.2 |  |
+| ⏸️ | **AR02** | ΑΡΙΑΔΝΗ (repository ariadne): read-only archive app, packages mounted read-only, no sign-in, search over the register fields across years, view, download, print | AR00 | 1.1 | 0.2 | 6.9 | 8.0 | 11.1 | 12.2 | 4.2 |  |
+| ⏸️ | **AR03** | ΑΡΙΑΔΝΗ checks the archive's second copy against SHA256SUMS on a schedule and on request, with a status page | AR02 | 0.5 | 0.1 | 8.0 | 8.6 | 12.2 | 12.8 | 4.2 |  |
 
 Whole-project critical path 🔴: F01 → F02 → N01 → N02 → N03 → N04 → R3a → R3b → R3c → R3d → R1j → R3e → R5f → R5g → R5h → R5i → R5j → R5k → R5l → R5m → R5n → R5o → R5p → R5q → HD01 → Z16 → Z17a → Z17b → Z17c → Z17d → Z17e → Z18 → Z19 = 14.4 h ± 0.6

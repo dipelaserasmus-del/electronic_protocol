@@ -449,8 +449,16 @@ tasks = [
   { id = "R4r", title = "Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong)", phase = "E", batch = 0, size = "M", deps = ["R4c"], status = "on-hold" },
   # owner, 2026-12-04: «detach older years from the app (e.g. anything older than 4 years) into a separate DB and container
   # … searched from a different app … an archive warehouse … read only»; for later; R6q–R6s keep the backups ready for it
-  { id = "AR01", title = "Detach old protocol years (older than N years) from the app into an archive warehouse: from a checked year archive, counts compared before anything is removed", phase = "E", batch = 0, size = "L", deps = ["R6r", "AR02"], status = "on-hold" },
-  { id = "AR02", title = "Archive warehouse: a separate read-only app (own container and database, SELECT-only user, files mounted read-only) to search and view detached years", phase = "E", batch = 0, size = "L", deps = ["R6r"], status = "on-hold" },
+  # owner, 2026-12-07 (designed together): «ΑΡΙΑΔΝΗ»; a separate public repository `ariadne`; readable even when it does
+  # not work; no sign-in; no encryption (the admin guards the folder); years kept for ever; the current year and the three
+  # before it refused; 1 day before the removal; no way back; the backups let go of detached years (option b), said on
+  # the backups page; text inside the attachments later (hardware)
+  { id = "AR00", title = "The year package's format 1: spec, manifest schema, a sample package of invented data and a checker (also in the ariadne repository)", phase = "E", batch = 0, size = "M", deps = ["R6r"], status = "on-hold" },
+  { id = "AR01a", title = "ΘΗΣΕΑΣ writes a year package (plain folder: index.html search, register PDF/CSV, year.sqlite, files by month, manifest, SHA256SUMS) into the archive folder and checks it there", phase = "E", batch = 0, size = "L", deps = ["AR00"], status = "on-hold" },
+  { id = "AR01c", title = "ΘΗΣΕΑΣ knows the detached years: nothing registered or moved into them, gaps/trash/history, links to ΑΡΙΑΔΝΗ, restores never bring them back, full backups let go of their files, the note on the backups page", phase = "E", batch = 0, size = "M", deps = ["AR01a", "AR03"], status = "on-hold" },
+  { id = "AR01b", title = "Detach a year in two steps (lock and hide; remove after at least 1 day, one way) behind the gates; the current year and the three before it refused", phase = "E", batch = 0, size = "L", deps = ["AR01a", "AR01c", "AR02"], status = "on-hold" },
+  { id = "AR02", title = "ΑΡΙΑΔΝΗ (repository ariadne): read-only archive app, packages mounted read-only, no sign-in, search over the register fields across years, view, download, print", phase = "E", batch = 0, size = "L", deps = ["AR00"], status = "on-hold" },
+  { id = "AR03", title = "ΑΡΙΑΔΝΗ checks the archive's second copy against SHA256SUMS on a schedule and on request, with a status page", phase = "E", batch = 0, size = "M", deps = ["AR02"], status = "on-hold" },
 ]
 
 [sizes]
