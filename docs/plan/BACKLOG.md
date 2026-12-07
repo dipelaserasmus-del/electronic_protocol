@@ -424,6 +424,12 @@ depend on one application, and the attachments, which take too much space, go to
   the operator script) — AR04. Each ΘΗΣΕΑΣ task updates this application's feature guide (a new `docs/ARCHIVE.md`) and
   its manual: users (a detached year, the link to ΑΡΙΑΔΝΗ), administrators (writing a package, detaching, the note on
   the backups), system operators (the archive folder, ΑΡΙΑΔΝΗ's address).
+- **The owner's answers for detaching (2026-12-07, asked with AR01c's design):** a good, checked full backup made
+  within the last **24 hours** before the lock; the year's **archive zip** (`year-<Y>.zip`, R6r) is **kept** when the year
+  is removed («keep per-year backups so the admin can see they are backed up; if they wish they may delete them
+  themselves») — only the shared store of full backups lets go of its files; the removed year's **history leaves**
+  ΘΗΣΕΑΣ with it (the package keeps it); the detach e-mails go to **every active administrator**; `legacy:export` still
+  includes a locked (not yet removed) year.
 - **Searching inside the attachments** (the text of PDFs, OCR of scans): wanted, but too heavy for today's hardware
   (owner, 2026-12-07); for now the register fields are enough. The package format leaves room for a text index later.
 
