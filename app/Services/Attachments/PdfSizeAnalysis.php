@@ -247,8 +247,14 @@ final class PdfSizeAnalysis
         $mask = ($res($d['ImageMask'] ?? false)) === true;
         $comps = self::components($reader, $d['ColorSpace'] ?? null);
 
+        // a predictor PdfReader::decode() does not undo (TIFF Predictor 2): the unpacked bytes are not the picture, so it
+        // is counted as unchanged (Codex review on #303); PNG predictors (10 and above) are undone
+        $parms = $res($d['DecodeParms'] ?? null);
+        $parms = is_array($parms) && array_is_list($parms) ? $parms : [$parms];
+        $predictor = max(array_map(fn ($p) => is_array($p) ? (int) $res($p['Predictor'] ?? 1) : 1, $parms ?: [null]));
         $kind = match (true) {
             $mask || $bpc === 1 => 'bilevel',
+            $predictor > 1 && $predictor < 10 && ! in_array('DCTDecode', $filters, true) => 'other',
             $bpc !== 8 || $comps === null || in_array('JPXDecode', $filters, true) => 'other',
             $filters === ['DCTDecode'] && $comps <= 3 => $comps === 1 ? 'grey-jpeg' : 'colour-jpeg',
             $filters !== [] && array_diff($filters, ['FlateDecode']) === [] && $comps <= 3 => $comps === 1 ? 'grey-raw' : 'colour-raw',

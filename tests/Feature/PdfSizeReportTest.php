@@ -103,6 +103,20 @@ class PdfSizeReportTest extends FeatureTestCase
         $this->assertLessThan($r['bytes'] * 0.5, $r['estimate']);
     }
 
+    /** Codex review on #303: TIFF Predictor 2 is not undone by the reader, so such a picture is counted as unchanged */
+    public function test_a_picture_packed_with_the_tiff_predictor_is_left_as_it_is(): void
+    {
+        $data = gzcompress(str_repeat("\x01", 600 * 900));
+        $plain = self::scan('/Width 600 /Height 900 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode', $data);
+        $tiff = self::scan('/Width 600 /Height 900 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /DecodeParms << /Predictor 2 /Colors 1 /Columns 600 >>', $data);
+        $png = self::scan('/Width 600 /Height 900 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /DecodeParms [<< /Predictor 12 /Columns 600 >>]', gzcompress(str_repeat("\x00" . str_repeat("\x01", 600), 900)));
+
+        $this->assertSame('grey-raw', (new PdfSizeAnalysis())->analyse($plain, true)['images'][0]['kind']);
+        $img = (new PdfSizeAnalysis())->analyse($tiff, true)['images'][0];
+        $this->assertSame(['other', strlen($data)], [$img['kind'], $img['estimate']]);
+        $this->assertSame('grey-raw', (new PdfSizeAnalysis())->analyse($png, true)['images'][0]['kind'], 'PNG predictors are undone: tried');
+    }
+
     public function test_black_and_white_pictures_are_estimated_by_area_and_other_kinds_left_alone(): void
     {
         $data = str_repeat("\x55", 5000);

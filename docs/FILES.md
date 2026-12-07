@@ -142,8 +142,8 @@ otherwise every image XObject of the pages (and of their forms, 3 levels down) o
 page (the smaller of long/long and short/short, so a logo is never a scan). Grey and colour JPEG or Flate pictures of
 a **random sample** (`--sample`, seeded) are scaled to `--dpi` and saved again as JPEG `--quality` with GD, in memory
 (Flate ones handed to GD as a BMP; up to `MAX_PIXELS`, 80 MP, PHP's limit raised to 2 GB); the smaller of old and
-new counts. Black-and-white is estimated by area above 300 dpi; CMYK, JPEG 2000, indexed and the rest count as
-unchanged. Pictures of files outside the sample are projected from the tried ones of the same kind and dpi band. When
+new counts. Black-and-white is estimated by area above 300 dpi; CMYK, JPEG 2000, indexed, TIFF Predictor 2 and the rest count
+as unchanged. Pictures of files outside the sample are projected from the tried ones of the same kind and dpi band. When
 the strict `PdfReader` refuses a file, a looser pass finds the image objects in the raw bytes (all measured against the
 first `/MediaBox`). The command prints totals only (no names, numbers, subjects, paths), like `folders:suggest-eval`:
 the files and space, what is left alone and why, kinds of pictures, the tried bands, the saving for files «worth it»
