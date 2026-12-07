@@ -1,6 +1,6 @@
 # The archive of old years (ΑΡΙΑΔΝΗ)
 
-Last update: 2026-12-07 14:16 (AR04: ΑΡΙΑΔΝΗ's manual for every role, ΘΗΣΕΑΣ's manual points to it; AR02: ΑΡΙΑΔΝΗ in its own repository, `ariadne`; AR01a: year packages written from *Παλαιά έτη (ΑΡΙΑΔΝΗ)* by the scheduler into `ARCHIVE_DIR`,
+Last update: 2026-12-07 14:32 (AR03: ΑΡΙΑΔΝΗ checks the archive and its second copy; AR04: ΑΡΙΑΔΝΗ's manual for every role, ΘΗΣΕΑΣ's manual points to it; AR02: ΑΡΙΑΔΝΗ in its own repository, `ariadne`; AR01a: year packages written from *Παλαιά έτη (ΑΡΙΑΔΝΗ)* by the scheduler into `ARCHIVE_DIR`,
 checked there before they are put in place)
 
 Old protocol years leave ΘΗΣΕΑΣ for **ΑΡΙΑΔΝΗ**, a separate, read-only application in its own repository (`ariadne`)
@@ -14,7 +14,7 @@ is [ARCHIVE-PACKAGE.md](ARCHIVE-PACKAGE.md). This guide is ΘΗΣΕΑΣ's side.
 | ΘΗΣΕΑΣ writes a year package (this page's first part) | AR01a | done |
 | ΑΡΙΑΔΝΗ reads the packages ([github.com/dipelaserasmus-del/ariadne](https://github.com/dipelaserasmus-del/ariadne)) | AR02 | done |
 | ΑΡΙΑΔΝΗ's documents and its manual for every role ([its manual](https://github.com/dipelaserasmus-del/ariadne/blob/master/docs/manual/README.md)) | AR04 | done |
-| ΑΡΙΑΔΝΗ checks the archive's second copy | AR03 | |
+| ΑΡΙΑΔΝΗ checks the archive and its second copy (`ARCHIVE_COPY_DIR`, weekly at night, *Κατάσταση*) | AR03 | done |
 | ΘΗΣΕΑΣ knows the detached years (links, guards, backups) | AR01c | |
 | Detaching a year in two steps | AR01b | |
 
