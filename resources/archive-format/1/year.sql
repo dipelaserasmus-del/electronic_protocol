@@ -86,6 +86,16 @@ CREATE TABLE attachments (
 );
 CREATE INDEX attachments_number ON attachments (number);
 
+-- Attachments the application lists but whose file was already gone when the package was written (lost before; the
+-- package says so instead of failing the year or hiding it).
+CREATE TABLE missing_files (
+    number           INTEGER,
+    deleted_protocol INTEGER,
+    name             TEXT NOT NULL,
+    added_at         TEXT,
+    deleted_at       TEXT
+);
+
 -- Protocols of the year deleted before the package was written (the trash of protocols): what they were.
 CREATE TABLE deleted_protocols (
     id         INTEGER PRIMARY KEY,

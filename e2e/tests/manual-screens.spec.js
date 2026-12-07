@@ -189,6 +189,8 @@ const ADMIN_PAGES = [
     await expect(page.locator('#app-toasts .toast.show')).toHaveCount(0);
   }],
   ['admin-settings-backups', '/settings?section=backups'],
+  // AR01a: «Παλαιά έτη (ΑΡΙΑΔΝΗ)» (the demo's year is the year in use: no package to make; the page as it opens)
+  ['admin-old-years', '/old-years'],
   ['admin-cleanup', '/arxeio'],
   ['admin-trash', '/trash'],
   // no picture of Αρχεία καταγραφής: a development computer's log may hold entries of the real-data copy

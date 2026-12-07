@@ -113,8 +113,11 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
 - **PHPUnit for a worktree without its own stack (AR00).** `ep-dev-app` serves the main checkout, not a worktree. Tests
   that need no MySQL run in a one-off container of the same image with the worktree mounted and the main checkout's
   `vendor/` borrowed read-only: `docker run --rm -u $(id -u):$(id -g) -v "$PWD":/app -v <main>/vendor:/app/vendor:ro -w /app
-  -e APP_KEY=base64:<32 random bytes> -e APP_ENV=testing --entrypoint php electronic-protocol-app vendor/bin/phpunit
-  --filter <Test>`. Tests on the database still need `./dev.sh test` (or CI).
+  -e APP_KEY=base64:<32 random bytes> -e APP_ENV=testing -e DB_CONNECTION=sqlite -e DB_DATABASE=:memory: --entrypoint php
+  electronic-protocol-app vendor/bin/phpunit --filter <Test>` (wrapped in `timeout 100`). Without `DB_CONNECTION=sqlite`
+  it waits for the MySQL host `db`, which that container cannot reach, and hangs; a `docker run --rm` whose client is
+  killed keeps running: find it by its mount (`docker inspect -f '{{.Name}} {{range .Mounts}}{{.Source}} {{end}}'`)
+  and stop only that one. Tests on the database still need `./dev.sh test` (or CI).
 - **Never an unquoted heredoc for Markdown (AR00).** `cat > x <<EOF` (unquoted) runs every `` `…` `` of the text as a
   command: a script writing docs ran `./dev.sh test` from a backticked mention. Quote it (`<<'EOF'`) or write the file
   with the editor tool.

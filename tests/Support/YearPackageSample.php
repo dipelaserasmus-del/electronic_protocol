@@ -73,7 +73,7 @@ final class YearPackageSample
         $manifest = [
             'format' => 1, 'kind' => 'year-package', 'year' => $year, 'created_at' => $created,
             'generator' => ['application' => 'Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ', 'version' => 'test', 'organization' => 'Σχολείο Δοκιμής'],
-            'counts' => ['protocols' => 3, 'assignments' => 3, 'attachments' => 4, 'deleted_attachments' => 2, 'deleted_protocols' => 1,
+            'counts' => ['protocols' => 3, 'assignments' => 3, 'attachments' => 4, 'deleted_attachments' => 2, 'deleted_protocols' => 1, 'missing_files' => 0,
                 'history' => 2, 'folders' => 2, 'users' => 2, 'files' => 4, 'bytes' => array_sum(array_column($manifestFiles, 'size'))],
             'numbers' => ['first' => 1, 'last' => 4, 'missing' => [3]],
             'dates' => ['first' => "$year-01-07", 'last' => "$year-03-15"],

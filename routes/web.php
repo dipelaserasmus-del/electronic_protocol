@@ -107,6 +107,7 @@ Route::middleware('auth')->group(function () {
     // R6c: Livewire pages; saving, creating and deleting are their actions (no more GET links that change things)
     Route::get('/settings', [ConfigController::class, 'index']);
     Route::get('/backups', [ConfigController::class, 'backups']);
+    Route::view('/old-years', 'old-years');   // AR01a: App\Livewire\OldYearsPage (administrators: its boot checks the role)
     Route::get('/logs', [ConfigController::class, 'logs']);   // R6e: log viewer (administrators)
     Route::get('/downloadFullBackup/{id}', [ConfigController::class, 'downloadFullBackup'])->whereNumber('id');   // R6q
     Route::post('/fullBackupSeen/{id}', [ConfigController::class, 'fullBackupSeen'])->whereNumber('id');   // R6q

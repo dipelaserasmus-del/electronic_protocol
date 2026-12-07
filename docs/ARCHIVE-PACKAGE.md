@@ -39,6 +39,7 @@ of that folder and of this page, unchanged; a change of the format starts here.
     year.sqlite                    the year's data (tables below)
     register.csv                   the register: one row per protocol, Greek headings (UTF-8 with BOM, «;»)
     register/2019-01.html …        the register month by month, printable, no JavaScript
+    register/deleted.html          the protocols deleted before the package was written, with their files
     protocols/00123.html …         one page per protocol: every field, its people, its files; no JavaScript
     assets/                        the pages' style and script, and the search's data (register.js)
     files/2019-03/00123/1-<name>   the attachments: month of the protocol's date / number / order-name
@@ -69,6 +70,7 @@ as `file:year.sqlite?mode=ro&immutable=1`: no lock, no journal, also on a read-o
 | `assignments` | who handled (`handle`) or was informed (`inform`) of each protocol |
 | `attachments` | every file: protocol, original name, `path` in the package, type, size, SHA-256, ΑΔΑ, when added, when and by whom moved to the trash, how long it is kept |
 | `deleted_protocols` | protocols deleted before the package was written: number, date, subject, who and when, and every field as JSON |
+| `missing_files` | attachments the application listed whose file was already gone when the package was written (lost before): said openly, not hidden and not a reason to refuse the year |
 | `history` | what happened to the year's protocols: when, who (name), action, number, changes (JSON); no IP addresses |
 | `folders` | the folders (*Φάκελοι*) as they were: code, description, years kept |
 | `users` | the people named anywhere in the package: name and username only (no e-mails, no passwords) |
@@ -102,7 +104,7 @@ UTF-8 JSON, checked against [`manifest.schema.json`](../resources/archive-format
   "created_at": "2027-01-15T21:30:00+02:00",
   "generator": { "application": "Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ", "version": "…", "organization": "…" },
   "counts": { "protocols": 12034, "assignments": 15011, "attachments": 60112, "deleted_attachments": 310,
-              "deleted_protocols": 12, "history": 80453, "folders": 140, "users": 25,
+              "deleted_protocols": 12, "missing_files": 0, "history": 80453, "folders": 140, "users": 25,
               "files": 60112, "bytes": 77309411328 },
   "numbers": { "first": 1, "last": 12040, "missing": [17, 2201] },
   "dates": { "first": "2019-01-02", "last": "2019-12-31" },
@@ -147,7 +149,8 @@ the next write removes; readers ignore folders that are not a four-digit year.
 `manifest.json` against its schema, every file against `SHA256SUMS` (`--quick`: their presence only, no SHA-256 —
 minutes instead of hours for 72 GB), no file that is not listed, no path leaving the package, the database whole
 (`integrity_check`; `--quick`: `quick_check`) and matching the manifest: the counts, the files row by row, every
-protocol's page, the first, last and missing numbers, the dates, all within the year. It only reads.
+protocol's page, the first, last and missing numbers, the first and last dates. A protocol dated in another year
+is not an error (the application allows it and flags it, R2f); its files go under that date's month. It only reads.
 Code: `App\Services\Archive\PackageChecker`; the format's helpers (`fold`, `fileName`, `filePath`, `protocolPage`):
 `App\Services\Archive\PackageFormat`; tests: `tests/Feature/YearPackageFormatTest.php` with a small package of
 invented data written by `tests/Support/YearPackageSample.php`.
