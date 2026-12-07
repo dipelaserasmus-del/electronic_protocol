@@ -70,7 +70,7 @@ final class PdfSizeAnalysis
             if (is_array($names) && isset($names['EmbeddedFiles'])) {
                 return ['skip' => 'embedded'] + $result;
             }
-            if (preg_match('/pdfaid:part/i', $pdf)) {
+            if (preg_match('/pdfaid:part/i', $pdf) || self::pdfaMetadata($reader, $root)) {
                 return ['skip' => 'pdfa'] + $result;
             }
             $pages = $reader->pages();
@@ -92,12 +92,34 @@ final class PdfSizeAnalysis
         }
 
         $result['pages'] = count($pages);
-        foreach ($found as [$stream, $pw, $ph]) {
-            $image = $this->image($reader, $stream, $pw, $ph, $try);
-            $result['imageBytes'] += $image['bytes'];
-            $result['images'][] = $image;
+        try {
+            foreach ($found as [$stream, $pw, $ph]) {
+                $image = $this->image($reader, $stream, $pw, $ph, $try);
+                $result['imageBytes'] += $image['bytes'];
+                $result['images'][] = $image;
+            }
+        } catch (PdfException|\ValueError|\TypeError) {
+            // a picture's property that cannot be read (Codex review on #303): the file as a whole is not understood
+            return ['skip' => 'unreadable', 'pages' => 0, 'imageBytes' => 0, 'loose' => false, 'images' => []];
         }
         return $result;
+    }
+
+    /**
+     * the catalog's XMP metadata names PDF/A, also when its stream is packed (Codex review on #303: the raw-byte search
+     * cannot see inside it)
+     */
+    private static function pdfaMetadata(PdfReader $reader, array $root): bool
+    {
+        $meta = $reader->resolve($root['Metadata'] ?? null);
+        if (! $meta instanceof PdfStream || ! isset($meta->dict['Filter'])) {
+            return false;   // unpacked metadata is in the raw bytes, already searched
+        }
+        try {
+            return (bool) preg_match('/pdfaid:part/i', $reader->decode($meta));
+        } catch (PdfException) {
+            return false;
+        }
     }
 
     /**

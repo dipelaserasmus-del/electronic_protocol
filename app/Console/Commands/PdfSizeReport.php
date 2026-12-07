@@ -57,7 +57,9 @@ class PdfSizeReport extends Command
         $mails = (clone $base)->where(fn ($q) => $q->where('name', 'like', 'email\_%.eml')->orWhere('name', 'like', 'email\_%.html'));
         $mailFiles = (clone $mails)->count();
         $mailBytes = (int) (clone $mails)->sum('size');
-        $withMail = array_flip((clone $mails)->pluck('protocol_id')->all());
+        // only a stored .eml keeps the attachments' bytes; the .html copy (saveEmailAs empty) is the message's text only
+        // (Codex review on #303)
+        $withMail = array_flip((clone $base)->where('name', 'like', 'email\_%.eml')->pluck('protocol_id')->all());
 
         $pdfs = (clone $base)
             ->leftJoin('protocols', 'protocols.id', '=', 'attachments.protocol_id')
@@ -97,7 +99,11 @@ class PdfSizeReport extends Command
             $size = strlen($data);
             $totalBytes += $size;
             $try = isset($sample[$row->id]);
-            $r = $analysis->analyse($data, $try);
+            try {
+                $r = $analysis->analyse($data, $try);
+            } catch (\Throwable) {
+                $r = ['skip' => 'unreadable'];   // one odd file never stops the report (Codex review on #303)
+            }
             unset($data);
             if ($r['skip'] !== null) {
                 $skipped[$r['skip']][0]++;
@@ -205,7 +211,7 @@ class PdfSizeReport extends Command
 
         // 3. what they are like
         $this->info('3. The PDFs that could be compressed');
-        $this->line(sprintf('Mostly pictures (scans): %s of %s. Registered from an e-mail (the stored .eml holds them again): %s, %s.',
+        $this->line(sprintf('Mostly pictures (scans): %s of %s. Registered from an e-mail kept as .eml (it holds them again): %s, %s.',
             $this->num($scanned), $this->num(count($files)), $this->num($inMail[0]), $this->mb($inMail[1])));
         $this->table(['size per page', 'PDFs', 'size'], array_map(fn ($k, $v) => [$k, $this->num($v[0]), $this->mb($v[1])], array_keys($perPage), $perPage));
         $this->table(['file size', 'PDFs', 'size'], array_map(fn ($k, $v) => [$k, $this->num($v[0]), $this->mb($v[1])], array_keys($sizes), $sizes));

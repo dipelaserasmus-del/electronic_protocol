@@ -148,7 +148,8 @@ the strict `PdfReader` refuses a file, a looser pass finds the image objects in 
 first `/MediaBox`). The command prints totals only (no names, numbers, subjects, paths), like `folders:suggest-eval`:
 the files and space, what is left alone and why, kinds of pictures, the tried bands, the saving for files «worth it»
 (`--min-percent` and `--min-mb`) and for all, the share inside stored `.eml` files (which keep the PDF again, ×1.37 as
-base64), per protocol year.
+base64; an `.html` copy keeps no attachment), per protocol year. PDF/A is also looked for inside packed XMP metadata;
+any error while reading one file makes it «not understood», never stops the report.
 
 ### The rules the code keeps (tests check them)
 

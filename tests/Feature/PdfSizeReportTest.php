@@ -164,6 +164,51 @@ class PdfSizeReportTest extends FeatureTestCase
         $this->assertSame('form', (new PdfSizeAnalysis())->analyse(str_replace('/Type /Catalog', '/Type /Catalog /AcroForm << /Fields [9 0 R] >>', $broken), true)['skip']);
     }
 
+    /** Codex review on #303: PDF/A named only inside a packed metadata stream */
+    public function test_pdfa_is_found_also_in_packed_metadata(): void
+    {
+        $xmp = '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:Description pdfaid:part="2" pdfaid:conformance="B"/></x:xmpmeta>';
+        $pdf = PdfBuilder::objects([
+            1 => '<< /Type /Catalog /Pages 2 0 R /Metadata 6 0 R >>',
+            2 => '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            3 => '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 72 108] /Contents 4 0 R >>',
+            4 => ['<<', 'q Q'],
+            6 => ['<< /Type /Metadata /Subtype /XML /Filter /FlateDecode', gzcompress($xmp)],
+        ]);
+        $this->assertStringNotContainsString('pdfaid', $pdf, 'not in the raw bytes');
+        $this->assertSame('pdfa', (new PdfSizeAnalysis())->analyse($pdf, true)['skip']);
+    }
+
+    /** Codex review on #303: a picture's property that cannot be read makes the file «not understood», nothing more */
+    public function test_a_picture_with_an_unreadable_property_makes_the_file_unreadable_not_the_report_fail(): void
+    {
+        $broken = PdfBuilder::objects([
+            1 => '<< /Type /Catalog /Pages 2 0 R >>',
+            2 => '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            3 => '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 72 108] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>',
+            4 => ['<<', '/Im0 Do'],
+            5 => ['<< /Type /XObject /Subtype /Image /Width 9 0 R /Height 900 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode', 'x'],
+            9 => '@@ not a value',
+        ]);
+        $this->assertSame('unreadable', (new PdfSizeAnalysis())->analyse($broken, true)['skip']);
+
+        $this->protocol(2026, ['χαλασμένο.pdf' => $broken, 'σάρωση.pdf' => self::scan600()]);
+        $this->assertSame(0, Artisan::call('attachments:pdf-report', ['--sample' => 'all']));
+        $out = Artisan::output();
+        $this->assertMatchesRegularExpression('/not understood by the analysis\s+\| 1 /', $out);
+        $this->assertMatchesRegularExpression('/could be compressed\s+\| 1 /', $out);
+    }
+
+    /** Codex review on #303: an e-mail kept as .html holds no attachment, so its PDFs are not «also in the e-mail» */
+    public function test_an_email_kept_as_html_does_not_count_as_a_second_copy(): void
+    {
+        $this->protocol(2026, ['σάρωση.pdf' => self::scan600(), 'email_20261201_101500.html' => '<p>κείμενο</p>']);
+        Artisan::call('attachments:pdf-report', ['--sample' => 'all']);
+        $out = Artisan::output();
+        $this->assertMatchesRegularExpression('/stored e-mails \(\.eml \/ \.html\)\s+\| 1 /', $out, 'still counted among the stored e-mails');
+        $this->assertStringContainsString('Registered from an e-mail kept as .eml (it holds them again): 0,', $out);
+    }
+
     public function test_files_that_must_not_be_rewritten_are_left_alone(): void
     {
         $a = new PdfSizeAnalysis();
@@ -220,7 +265,7 @@ class PdfSizeReportTest extends FeatureTestCase
         $this->assertMatchesRegularExpression('/file not found on disk\s+\| 1 /', $out);
         $this->assertMatchesRegularExpression('/digitally signed or timestamped\s+\| 1 /', $out);
         $this->assertMatchesRegularExpression('/could be compressed\s+\| 2 /', $out);
-        $this->assertStringContainsString('Mostly pictures (scans): 2 of 2. Registered from an e-mail (the stored .eml holds them again): 1,', $out);
+        $this->assertStringContainsString('Mostly pictures (scans): 2 of 2. Registered from an e-mail kept as .eml (it holds them again): 1,', $out);
         $this->assertStringContainsString('Tried for real: the pictures of 2 PDFs', $out);
         $this->assertMatchesRegularExpression('/colour, JPEG\s+\| over 500 dpi/', $out);
         $this->assertMatchesRegularExpression('/every PDF that could be compressed\s+\| 2 /', $out);
