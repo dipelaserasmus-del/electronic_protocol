@@ -443,6 +443,11 @@ tasks = [
   # every installation value in .env only, nothing edited in the code (the old server has its mailbox in config/imap.php)
   { id = "R7c", title = "Inbox: the folder it reads chosen by an administrator (Ρυθμίσεις → Φάκελος εισερχομένων), for everyone, its name shown, a missing one said and never created; config/imapFolders.php and the sch / gmail accounts out, every value in .env (complete .env.example, CI check); the move carries the old code's mailbox settings over", phase = "R", batch = 15, size = "M", deps = ["R5c", "R6m"], status = "done", pr = 294 },
 
+  # owner, 2026-12-07: «concerning the /settings?section=backups screen, please add the same warning text about the daily
+  # backups - that they cannot be used to restore the system. use a section separator in the same screen to distinguish
+  # between the daily and full backups»
+  { id = "R7d", title = "Ρυθμίσεις → Αντίγραφα ασφαλείας in three parts under a line (daily, full, both); the daily part with the backups page's «Μόνο για αναφορά και εκτύπωση…» note", phase = "R", batch = 16, size = "S", deps = ["R6w"], status = "done" },
+
   # ---------------- Later: not in the current development cycle ----------------
   # owner, 2026-12-03 (question 5): Word / Excel are previewed to decide whether to print them, so a true PDF is what
   # counts; recorded for later, not this cycle. Recommendation in BACKLOG.md, Phase 6, «Later».

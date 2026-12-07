@@ -56,6 +56,15 @@
                         <p class="small text-body-secondary mb-2">{{ $boxDef['help'] }}</p>
                 @endif
                 @foreach ($segment['settings'] as $key => $def)
+                    @if (! empty($def['part']))
+                        {{-- R7d (owner, 2026-12-07): a part of the section, under a line (none above the first) --}}
+                        @php $partDef = $g['parts'][$def['part']]; @endphp
+                        @unless ($loop->parent->first && $loop->first)<hr class="settings-part-rule mt-4 mb-3">@endunless
+                        <h3 class="h5 mb-2 settings-part" id="part-{{ $def['part'] }}"><i class="bi bi-{{ $partDef['icon'] }} me-1" aria-hidden="true"></i>{{ $partDef['title'] }}</h3>
+                        @isset($partDef['notice'])
+                            @include($partDef['notice'], ['id' => 'part-'.$def['part'].'-notice'])
+                        @endisset
+                    @endif
                     @include('livewire.partials.setting-field')
                     @if ($key === 'saveCycleSxetiko' && $relatedOn)
                         @include('livewire.partials.related-existing')
