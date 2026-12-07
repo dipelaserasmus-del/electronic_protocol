@@ -57,6 +57,10 @@ final class ProtocolTrash
     public static function visibleTo(User $user): Builder
     {
         $q = TrashedProtocol::query();
+        // AR01c: the deleted protocols of a year detached to ΑΡΙΑΔΝΗ are in its package, not in the trash
+        if (($hidden = \App\Services\Archive\DetachedYears::hidden()) !== []) {
+            $q->whereNotIn('trashed_protocols.etos', $hidden);
+        }
         if (! Roles::managesProtocols($user)) {
             self::mayOpen($user) ? $q->where('user_id', $user->id) : $q->whereRaw('1 = 0');
         }
@@ -65,6 +69,7 @@ final class ProtocolTrash
 
     public function trash(User $by, Protocol $protocol): TrashedProtocol
     {
+        \App\Services\Archive\DetachedYears::assertWritable((int) $protocol->etos);   // AR01c
         $label = $this->files->label($protocol);
         $t = DB::transaction(function () use ($by, $protocol, $label) {
             $attachments = [];
@@ -113,6 +118,8 @@ final class ProtocolTrash
         if (! self::mayRestore($by, $t)) {
             throw new AuthorizationException('Δεν επιτρέπεται η επαναφορά αυτού του πρωτοκόλλου.');
         }
+        // AR01c: a deleted protocol of a frozen year stays as it is (also not «with a new number in the year in use»)
+        \App\Services\Archive\DetachedYears::assertWritable((int) $t->etos);
         $original = $t->label();
         $row = $t->data['protocol'] ?? [];
         $newNumber = false;
@@ -121,7 +128,7 @@ final class ProtocolTrash
                 throw new \RuntimeException("protocol id {$t->protocol_id} is in use");
             }
             $values = $row;
-            $taken = Protocol::where('etos', $t->etos)->where('protocolnum', $t->protocolnum)->lockForUpdate()->exists();
+            $taken = Protocol::allYears()->where('etos', $t->etos)->where('protocolnum', $t->protocolnum)->lockForUpdate()->exists();
             if ($taken) {
                 $newNumber = true;
                 $year = (int) (Config::getConfigValueOf('yearInUse') ?: Carbon::now()->year);
@@ -165,6 +172,7 @@ final class ProtocolTrash
     /** For good: the snapshot and the attachments that were trashed with it */
     public function purge(TrashedProtocol $t): void
     {
+        \App\Services\Archive\DetachedYears::assertWritable((int) $t->etos);   // AR01c
         foreach ($t->attachments()->get() as $a) {
             $this->files->purge($a);
         }
@@ -182,7 +190,9 @@ final class ProtocolTrash
         $count = 0;
         // X01: the application's own clean-up, not the user whose request runs it (a closure, not fn: $count by reference)
         AuditLog::asSystem(function () use ($now, $days, &$count) {
-            TrashedProtocol::where('deleted_at', '<', ($now ?? Carbon::now())->copy()->subDays($days))->orderBy('id')
+            // AR01c: a frozen year's deleted protocols stay (its digest must not change)
+            TrashedProtocol::where('deleted_at', '<', ($now ?? Carbon::now())->copy()->subDays($days))
+                ->when(($frozen = \App\Services\Archive\DetachedYears::frozen()) !== [], fn ($q) => $q->whereNotIn('etos', $frozen))->orderBy('id')
                 ->chunkById(100, function ($rows) use (&$count) {
                     foreach ($rows as $t) {
                         $this->purge($t);

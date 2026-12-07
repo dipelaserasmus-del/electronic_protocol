@@ -202,6 +202,7 @@ class ProtocolList extends Component
         $open = ProtocolAssignment::query()
             ->join('protocols', 'protocols.id', '=', 'protocol_assignments.protocol_id')
             ->where('protocol_assignments.type', 'd')->whereNull('protocols.diekp_date')
+            ->when(($hidden = \App\Services\Archive\DetachedYears::hidden()) !== [], fn ($q) => $q->whereNotIn('protocols.etos', $hidden))   // AR01c
             ->groupBy('protocol_assignments.user_id')
             ->selectRaw('protocol_assignments.user_id, COUNT(DISTINCT protocols.id) AS n')
             ->pluck('n', 'user_id');

@@ -64,7 +64,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/chkForUpdates', [ProtocolController::class, 'chkForUpdates']);
     Route::get('/home/list', [ProtocolFormController::class, 'list'])->middleware(['redirectAfterLogin']);   // R2
     Route::get('/home/list/{filter?}/{userId?}', [ProtocolFormController::class, 'list']);
-    Route::get('/home/{protocol}/{copyAsNew?}', [ProtocolFormController::class, 'show']);   // R1b
+    Route::get('/home/{protocol}/{copyAsNew?}', [ProtocolFormController::class, 'show'])   // R1b
+        // AR01c: a protocol of a year detached to ΑΡΙΑΔΝΗ: the page that says so; any other missing id the usual 404
+        ->missing(function (\Illuminate\Http\Request $request) {
+            $id = $request->route('protocol');
+            $row = ctype_digit((string) $id) ? \Illuminate\Support\Facades\DB::table('protocols')->where('id', (int) $id)->first(['protocolnum', 'etos']) : null;
+            abort_unless($row !== null && \App\Services\Archive\DetachedYears::isHidden((int) $row->etos), 404);
+
+            return ProtocolFormController::detached((int) $row->etos, (int) $row->protocolnum);
+        });
     Route::get('/protocol/{num}/{year?}', [ProtocolFormController::class, 'link']);   // R3h: direct link
     Route::get('/goto/{etos}/{protocolnum}/{step?}', [ProtocolController::class, 'gotonum']);
     Route::get('/download/{attachment}', [ProtocolController::class, 'download']);

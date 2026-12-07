@@ -1,6 +1,6 @@
 # Architecture
 
-Last update: 2026-12-07 12:56 (AR00: `Archive\PackageFormat`, `Archive\PackageChecker`, `archive:check`, `resources/archive-format/1/`; Z23: Batches 1–15, PRs #1–#299; R7c: `MailFolders` (the inbox's folder a setting, the destination folders in `.env`), `config/imapFolders.php` removed, `EnvTemplateTest`; S08: the fifth role, Roles helpers, `manager()` in the tests; Z20: R6v `RestoreTests` / `RestoreTest`, P05 `FullBackupExport`, R6z `BackupLayout`, R6u encryption, their commands; R6s: `FullRestores`, `FullRestore` / `full_restores`, `backups:restore`; R6t: `SchedulerHeartbeat`, the `scheduler-heartbeat` event, `FullBackups::cancel()`; R6r: `ScheduledFullBackups`, `YearArchives`, `year_archives`; R6q: the full backup, `full_backups`, `backups:full`, the shared file store; R1z: `EditTimeLimit`; R6p: the `scheduler` container, the daily backup, `daily_backups`, `backups:daily`; R7a: `ReceiptMail`, inline pictures in `OutgoingMail`; Z18: test counts, the sign-in listener, the uploads' throttle, Office-file checks; S06: `TwoFactor`, `TwoFactorGate`, `users:reset-2fa`; V03: Node 26 from the official image, a PHP 8.6 leg in CI; Z17: PHP workers and nginx's rules, PackedFile, the inbox's download by size; HD01: `Season`, the envelopes' holiday drawings inlined by Vite; R6n: settings sections that are pages; Z15: macOS on Intel only; Z14: the Task documents workflow; Z13: the Intel macOS leg; Z11: Batch 11 and P02 added: folder suggestions, branding, the manual's HTML, the way back, counts)
+Last update: 2026-12-07 16:04 (AR01c: the detached years — `DetachedYear`, `DetachedYears`, `DetachedLedger`, `YearRemover`, the `HideDetachedYears` scope on Protocol and its bypass list, `archive:detach`; AR00: `Archive\PackageFormat`, `Archive\PackageChecker`, `archive:check`, `resources/archive-format/1/`; Z23: Batches 1–15, PRs #1–#299; R7c: `MailFolders` (the inbox's folder a setting, the destination folders in `.env`), `config/imapFolders.php` removed, `EnvTemplateTest`; S08: the fifth role, Roles helpers, `manager()` in the tests; Z20: R6v `RestoreTests` / `RestoreTest`, P05 `FullBackupExport`, R6z `BackupLayout`, R6u encryption, their commands; R6s: `FullRestores`, `FullRestore` / `full_restores`, `backups:restore`; R6t: `SchedulerHeartbeat`, the `scheduler-heartbeat` event, `FullBackups::cancel()`; R6r: `ScheduledFullBackups`, `YearArchives`, `year_archives`; R6q: the full backup, `full_backups`, `backups:full`, the shared file store; R1z: `EditTimeLimit`; R6p: the `scheduler` container, the daily backup, `daily_backups`, `backups:daily`; R7a: `ReceiptMail`, inline pictures in `OutgoingMail`; Z18: test counts, the sign-in listener, the uploads' throttle, Office-file checks; S06: `TwoFactor`, `TwoFactorGate`, `users:reset-2fa`; V03: Node 26 from the official image, a PHP 8.6 leg in CI; Z17: PHP workers and nginx's rules, PackedFile, the inbox's download by size; HD01: `Season`, the envelopes' holiday drawings inlined by Vite; R6n: settings sections that are pages; Z15: macOS on Intel only; Z14: the Task documents workflow; Z13: the Intel macOS leg; Z11: Batch 11 and P02 added: folder suggestions, branding, the manual's HTML, the way back, counts)
 
 ## In one paragraph
 
@@ -68,8 +68,22 @@ can also go back to the old version ([OLD-VERSION.md](../OLD-VERSION.md)).
   ignore case and accents.
 - **Files**: `storage/app/arxeio/<folder>/<num>-<Ymd>_<name>`, the trash in `storage/app/trash`, database backups in
   `storage/app/arxeio/backups`, daily backups in `…/backups/daily` or the chosen folder ([BACKUPS.md](../BACKUPS.md)), stamped copies in their own cache folder ([FILES.md](../FILES.md)).
+- **Years detached to ΑΡΙΑΔΝΗ** (AR01c, [ARCHIVE.md](../ARCHIVE.md)): `detached_years` (one row per year that left
+  *open*), a signed ledger in three places (`DetachedLedger`), `App\Services\Archive\DetachedYears` (memoised,
+  `forget()`). **`Protocol` has a global scope**, `Scopes\HideDetachedYears`: every Eloquent query of protocols (and
+  every `whereHas` / relation through them) leaves out the hidden years; nothing is added when there are none. The
+  **bypass list** (must see every row: `Protocol::allYears()` or the table raw): `ProtocolNumbering`
+  (`next`/`exists`/`count`/`last`), `ProtocolForm::checkNumber`, `ProtocolTrash::restore`'s «taken» check,
+  `UserAccounts::uses()` and the users page's count, `FolderCatalog::protocolCount(s)`, `FolderMerge`'s refusal,
+  `YearPackageWriter`, `YearPackages`, `Backups/*`, `RestoreTests`, `LegacyExporter`, `DetachedYears`, `YearRemover`,
+  migrations. The other models have no scope: their readers filter with `DetachedYears::excludeAttachments()` /
+  `excludeAudit()` (hidden, or frozen for anything that writes). Writers refuse a frozen year
+  (`assertWritable()`, `assertProtocolWritable()`, `assertAttachmentWritable()`); a model safety net
+  (`DetachedYears::boot()`) throws on saving or deleting a Protocol, Attachment, ProtocolAssignment or TrashedProtocol
+  of a frozen year. `archive:detach` (every minute; `--heal` after a load by hand) is the guard.
 - **Migrations** also adopt the old production schema (`migrate:adopt-legacy` records an old install's tables as
-  migrated; then `migrate` converts it). Never edit an applied migration; add one.
+  migrated; then `migrate` converts it). Never edit an applied migration; add one. A data migration reads protocols
+  with `DB::table('protocols')` or `Protocol::allYears()`, never the scoped model (AR01c).
 
 ## Tests and CI
 

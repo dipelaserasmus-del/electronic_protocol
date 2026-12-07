@@ -1,6 +1,6 @@
 # Αντίγραφα ασφαλείας (backups)
 
-Last update: 2026-12-07 13:54 (AR01a: a year package for the archive ΑΡΙΑΔΝΗ holds the full backups' lock while it is written: no backup or restore meanwhile; 2026-12-07 12:56 (R7d: the reference-only note also in the settings, whose backups section is in three parts; R6u: optional encryption of the full backups, the key in .env (BACKUP_KEY, ./ops.sh backup-key), its fingerprint on the page; P05: a full backup written out as normal folders, ops.sh export-full; R6v: the monthly test restore into a scratch database, announced, caught up; R6z: English names in the backups' folders and files, older ones renamed once; R6w: the daily backups' section «Έντυπα ημερήσια αντίγραφα» with a «reference and printing only» note; the full backups' three notes side by side; R6x: the scheduler container releases the locks of jobs a restart killed; R6s: restore a full backup from the page, through the scheduler, a safety backup first, put back on a failure; ops.sh restore-full; R6t: cancel a full backup or a check; the scheduler's heartbeat and the warning when it does not run; R6r: scheduled full backups at 21:00, tiers 7 / 4 / 12 / yearly for ever, the year archive, the report and the space on the page; R6q: the full backup with the shared file store; the database-only copies and the daily backup's database option removed)
+Last update: 2026-12-07 16:04 (AR01c: the years detached to ΑΡΙΑΔΝΗ: each file's year by `years_rule` 2, the backups let go of a removed year's files, `filterManifest()` for every reader of a manifest, a restore re-applies the removal, `detached_years` and `year_packages` kept, the note on the page; AR01a: a year package for the archive ΑΡΙΑΔΝΗ holds the full backups' lock while it is written: no backup or restore meanwhile; 2026-12-07 12:56 (R7d: the reference-only note also in the settings, whose backups section is in three parts; R6u: optional encryption of the full backups, the key in .env (BACKUP_KEY, ./ops.sh backup-key), its fingerprint on the page; P05: a full backup written out as normal folders, ops.sh export-full; R6v: the monthly test restore into a scratch database, announced, caught up; R6z: English names in the backups' folders and files, older ones renamed once; R6w: the daily backups' section «Έντυπα ημερήσια αντίγραφα» with a «reference and printing only» note; the full backups' three notes side by side; R6x: the scheduler container releases the locks of jobs a restart killed; R6s: restore a full backup from the page, through the scheduler, a safety backup first, put back on a failure; ops.sh restore-full; R6t: cancel a full backup or a check; the scheduler's heartbeat and the warning when it does not run; R6r: scheduled full backups at 21:00, tiers 7 / 4 / 12 / yearly for ever, the year archive, the report and the space on the page; R6q: the full backup with the shared file store; the database-only copies and the daily backup's database option removed)
 
 Two kinds of backup, on one page (*Διαχείριση → Αντίγραφα ασφαλείας*, `/backups`, administrators):
 
@@ -329,6 +329,53 @@ after «yes», runs `backups:restore <name>` as `www-data` (`FullRestores::perfo
 locks, in that process; if a backup or check holds them, the request is cancelled, not left for the scheduler). If the application does not start at all, the by-hand restore of the sysops manual (the manifest read with a
 short script) remains.
 
+### How it works: detached years (AR01c)
+
+A year removed for good to the archive ΑΡΙΑΔΝΗ (docs/ARCHIVE.md; the step itself is AR01b) leaves the backups too:
+the full backups' shared store lets go of its files (owner's choice b: the archive, and its second copy, are then the
+only copy of them), and no restore brings it back.
+
+- **Each file's year.** `FullBackups::yearsOfFiles()` maps every path an attachment row refers to (its file, the trash's
+  place of it, where it came from) to the year of its protocol, live or deleted (`trashed_protocols`), attachments in
+  the trash too; a path that rows of two years refer to, or a row of no known year, gives `null`. `make()` takes the map
+  before and after the dump, and a file gets its year only when both agree (else `null`: never let go of). The manifest
+  says `years_rule: 2`, `scope.detached_years` (removed years) and `scope.locked_years` (frozen, still in it).
+  `FORMAT` stays 1: the keys are additive, and a new `FORMAT` would make every older backup unreadable.
+- **The predicate** `DetachedYears::released($entry, $manifest, $removed)`: `years_rule ≥ 2`, the entry's year an
+  integer, and in the table's removed years (never a ledger's). An entry is let go of only if, in that backup's own
+  dump, its path belonged to that year alone; every restore of that dump deletes the year's rows again, so nothing of
+  the restored database needs the file. Manifests written before AR01c release nothing (their files stay: safe, it only
+  costs space).
+- **`collect()`** keeps only entries that are not released (an object shared by content with any other entry stays),
+  with all its refusals (a folder that cannot be listed, a manifest that cannot be read, a key missing, fewer manifests
+  than known backups: nothing removed). The guard (`archive:detach`) runs it on every store when a year is removed and
+  records `released_at` / `released_bytes`, or `release_error` (retried hourly).
+- **Every reader of a manifest's files** uses `DetachedYears::filterManifest()` (released entries out, `released:
+  {year: count}` added): the check (`verify()`: not a problem), the restore's check, its safety-backup check, the
+  restore of the files, the recovery, the test restore's file check, the export (its `manifest.json` and README name the
+  years). The year archive (`year-<Y>.zip`) takes entries by `year === Y`: a frozen year is not archived (`dueYears()`),
+  and a removed year's zip is **kept** (owner, 2026-12-07).
+- **Restores.** `detached_years` and `year_packages` are kept tables, `ariadneUrl` a kept setting. After the load and
+  `migrate` and the kept tables, `DetachedYears::reapply()`: the ledgers merged (the backup's folder too), the rows of
+  every removed year deleted again (`YearRemover::purgeRows()`, its canary), the paths of those rows not restored
+  unless a remaining row refers to them; a locked year whose restored rows differ from its digest gets the error «Τα
+  δεδομένα του έτους διαφέρουν από το πακέτο …» (the removal then refuses; nothing is reopened by itself); audit
+  `year_reapplied` and an e-mail. The same in the roll-back (idempotent) and in `recover()` (which filters by the
+  table's and the signed ledgers' removed years before its load). `ops.sh restore`, `restore-full`, `import-old` call
+  `archive:detach --heal` before the application opens.
+- **Refusals.** A restore is not asked for or done while a year is `lock_requested`, `locking`, `remove_requested` or
+  `removing` («Γίνεται απόσπαση του έτους 2019· δοκιμάστε όταν τελειώσει.»; `recover()`, the emergency, does not wait).
+  `FullBackups::work()` and `YearPackages::work()` do nothing while a removal is past its point of no return.
+- **The monthly test restore**, after `migrate` on the scratch database, deletes the removed years' rows there as a
+  restore does and checks none is left (`purge_check`), after the counts were taken; the year's attachments are
+  reported apart (`detached_attachments`), its files counted as `released_files`.
+- **What remains.** The *database dumps* of older backups and zips still hold the removed year's register rows (text, a
+  few MB): immutable, some encrypted, they are not rewritten; every restore deletes those rows again. The page says so.
+- **The page** (`#detached-years`, also in the new-backup confirmation and the full backup's e-mail): the removed years
+  (not in the application or the backups, in ΑΡΙΑΔΝΗ: the folder and the link; the second copy is the administrators'
+  job, ΑΡΙΑΔΝΗ checks it), the locked years still in the backups, a pending release; a link to *Παλαιά έτη*; «χωρίς
+  2019» on backups made before the removal; «Τα αποσπασμένα έτη δεν επανέρχονται» in the restore's confirmation.
+
 ### How it works: the daily backup (R6p)
 
 **Timing.** `schedule:work` runs `backups:daily` every minute (not in maintenance mode: `ops.sh` restores with the app
@@ -428,6 +475,20 @@ Restore (`FullRestoreTest`, without RefreshDatabase: a restore drops and loads t
 - The page: confirm, cancel, banner, administrators only (`…confirms_cancels_and_tells`); the command and a restore
   cut off (`…system_operator_and_a_restore_cut_off`). `tests/shell/ops-sh.test.sh`: `restore-full`.
 
+Detached years (AR01c; `FullBackupDetachedTest`, `FullRestoreDetachedTest`, `RestoreTestDetachedTest`, `BackupPageDetachedTest`):
+- Each file's year by years_rule 2, deleted protocols' files too, a path of two years null, FORMAT still 1
+  (`…manifest_years_cover_trashed_protocols_files…`); `collect()` lets go only of years_rule-2 entries of a removed year,
+  never one shared by content, a null year or an older manifest's (`…collect_releases_only_year_entries…`), nothing
+  when a manifest cannot be read (`…releases_nothing_when_a_manifest_is_unreadable…`).
+- An older backup's check passes, the export leaves the year's files out and names it (`…verify_of_an_older_backup…`,
+  `…export_of_an_older_backup…`); a frozen year is not archived, a removed year's zip is kept (`…year_archive…`); no
+  backup or package while a removal is half-way (`…wait_while_a_year_is_removing`).
+- A restore of a backup from before the removal: no row or file of the year back, the other years as in the backup, a
+  path another year needs restored, the record kept, `year_reapplied` (`…does_not_bring_a_removed_year_back`); the
+  roll-back too; the recovery with an empty table trusts a signed ledger whose package matches, a forged one only hides;
+  a locked year stays locked and gets the digest error; no restore while a step is active; `--heal` after a raw load.
+- The test restore of a backup from before the removal passes and checks the purge on the scratch database.
+
 Daily backup (`DailyBackupTest`):
 
 - The e-mails: administrators who turned them off and wrong `BACKUP_NOTIFY_EMAILS` addresses are left out, an address
@@ -452,7 +513,11 @@ Daily backup (`DailyBackupTest`):
   new final status must be left out of `busy()` and kept out of `alert()`.
 - Full backup: nothing but `FileStore::collect()` removes a store file, and only under the lock with every manifest of
   the store read; a new kind of file under `storage/app` that must not be backed up goes into `FullBackups::EXCLUDED`
-  (and ops.sh's `--exclude` if it is large). A change to the manifest raises `FORMAT` (R6s and AR01 read it).
+  (and ops.sh's `--exclude` if it is large). A change to the manifest that older readers cannot ignore raises `FORMAT`
+  (R6s and AR01 read it); an additive key (AR01c's `years_rule`, `scope.*`) does not.
+- AR01c: a new reader of a manifest's files uses `DetachedYears::filterManifest()` (a removed year's files are gone from
+  the store); only the table's `removed()` decides what is let go of, never a ledger; a new table that records the
+  detached years or the archive is kept across restores (`KEPT_TABLES`).
 - Restore: `DatabaseBackup::load()` drops every table of the application's connection before loading; a check that
   loads a backup elsewhere (R6v's test restore) must use a scratch database and connection. A new table that belongs
   to the backups themselves goes into `FullRestores::KEPT_TABLES`, a new backup setting must match `KEPT_SETTINGS`.

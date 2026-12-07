@@ -164,7 +164,7 @@ final class UserAccounts
     public function uses(User $user): array
     {
         return [
-            'protocols' => Protocol::where('user_id', $user->id)->count(),
+            'protocols' => Protocol::allYears()->where('user_id', $user->id)->count(),   // AR01c: a locked year's too
             'assignments' => ProtocolAssignment::where('user_id', $user->id)->count(),
         ];
     }

@@ -35,6 +35,7 @@ final class AuditPresenter
         'email_registered' => 'Καταχώριση e-mail',
         'folders_merged' => 'Συγχώνευση φακέλων',
         'folders_learned' => 'Εκμάθηση φακέλων',   // FS02
+        'year_reapplied' => 'Επανεφαρμογή απόσπασης μετά από επαναφορά',   // AR01c
     ];
 
     /** Bootstrap colour of each action's badge */
@@ -43,6 +44,7 @@ final class AuditPresenter
         'deleted' => 'danger', 'login' => 'secondary', 'logout' => 'secondary', 'login_failed' => 'danger', 'login_locked' => 'danger', 'password_reset' => 'warning', 'password_reset_requested' => 'secondary', 'password_reset_failed' => 'danger',
         'two_factor_failed' => 'danger', 'two_factor_locked' => 'danger', 'two_factor_enabled' => 'success', 'two_factor_disabled' => 'warning', 'two_factor_reset' => 'warning',   // S06
         'downloaded' => 'light', 'email_registered' => 'success', 'folders_merged' => 'primary', 'folders_learned' => 'info',
+        'year_reapplied' => 'danger',   // AR01c: rows deleted
     ];
 
     public const TYPES = [
@@ -54,6 +56,7 @@ final class AuditPresenter
         'folder_suggest_rule' => 'Κανόνας προτεινόμενου φακέλου',   // FS04
         'user' => 'Χρήστης',
         'setting' => 'Ρύθμιση',
+        'year' => 'Έτος',   // AR01c: a year detached to ΑΡΙΑΔΝΗ
     ];
 
     /** Fields without a label elsewhere */
@@ -103,6 +106,7 @@ final class AuditPresenter
             'folder', 'folder_assignment' => $c['folder'] ?? $c['into'] ?? ('#'.$e->entity_id),
             'folder_suggest_rule' => ($c['name'] ?? ('#'.$e->entity_id)).(isset($c['folder']) ? ' → '.$c['folder'] : ''),
             'user' => $c['username'] ?? self::userName($e->entity_id) ?? $c['typed'] ?? '',
+            'year' => $e->entity_id ? (string) $e->entity_id : implode(', ', (array) ($c['years'] ?? [])),   // AR01c
             default => $e->entity_id ? '#'.$e->entity_id : '',
         };
         if ($e->action === 'folders_merged') {

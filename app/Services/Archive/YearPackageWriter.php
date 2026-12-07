@@ -70,6 +70,9 @@ class YearPackageWriter   // not final: a test changes the year while it is writ
     /** @var array<string, string> name => username, the users named in the package */
     private array $named = [];
 
+    /** AR01c: the year's full digest (DetachedYears::digest()) the last package was written from */
+    public ?string $digest = null;
+
     /** @var callable(string): void */
     private $progress;
 
@@ -96,6 +99,8 @@ class YearPackageWriter   // not final: a test changes the year while it is writ
         File::ensureDirectoryExists($partial);
         $db = self::tempDatabase($year);
         $before = self::fingerprint($year);
+        $this->digest = null;
+        $digest = DetachedYears::digest($year);   // AR01c: everything of the year, compared after writing too
 
         try {
             $pdo = new PDO('sqlite:'.$db, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
@@ -145,12 +150,13 @@ class YearPackageWriter   // not final: a test changes the year while it is writ
         if (! $check['ok']) {
             throw new RuntimeException("Ο έλεγχος του πακέτου βρήκε προβλήματα:\n- ".implode("\n- ", array_slice($check['problems'], 0, 20)));
         }
-        if (self::fingerprint($year) !== $before) {
+        if (self::fingerprint($year) !== $before || DetachedYears::digest($year) !== $digest) {
             throw new RuntimeException("Το έτος $year άλλαξε όσο γραφόταν το πακέτο (καταχώριση ή αλλαγή): δοκιμάστε ξανά.");
         }
         ($this->stopIfCancelled)();   // review of AR01a: a cancel asked during the check is honoured before publishing
         $this->putInPlace($root, $year, $partial);
         self::writeRootIndex($root);
+        $this->digest = $digest;
 
         return $manifest;
     }

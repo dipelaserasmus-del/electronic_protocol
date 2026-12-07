@@ -656,6 +656,15 @@ class ProtocolForm extends Component
         return $flag ? \App\Services\DateOrder::message($flag, Auth::user()) : null;
     }
 
+    /** AR01c: a change refused because the year is locked or in ΑΡΙΑΔΝΗ: a message, not an error page */
+    public function exception($e, $stopPropagation): void
+    {
+        if ($e instanceof \App\Services\Archive\YearDetached) {
+            $this->dispatch('toast', message: $e->getMessage(), type: 'error');
+            $stopPropagation();
+        }
+    }
+
     private function checkNumber(): array
     {
         $num = trim($this->form['protocolnum']);
@@ -665,7 +674,11 @@ class ProtocolForm extends Component
         if (! ctype_digit($num) || (int) $num < 1 || ! ctype_digit(trim($this->form['etos']))) {
             return ['invalid'];
         }
-        $other = Protocol::where('etos', (int) $this->form['etos'])->where('protocolnum', (int) $num)
+        // AR01c: a year locked or detached to ΑΡΙΑΔΝΗ: never «free» (its numbers are not given again)
+        if (\App\Services\Archive\DetachedYears::isFrozen((int) $this->form['etos'])) {
+            return ['detached', \App\Services\Archive\DetachedYears::state((int) $this->form['etos'])];
+        }
+        $other = Protocol::allYears()->where('etos', (int) $this->form['etos'])->where('protocolnum', (int) $num)
             ->when($this->protocolId, fn ($q) => $q->where('id', '!=', $this->protocolId))->first();
         if (! $other) {
             return ['free'];

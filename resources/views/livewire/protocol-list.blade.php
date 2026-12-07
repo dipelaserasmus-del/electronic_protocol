@@ -96,6 +96,10 @@
     <x-list-pager :paginator="$protocols" position="top" class="mb-2 justify-content-end" />
     </div>
 
+    @if (($hiddenYears = \App\Services\Archive\DetachedYears::hidden()) !== [])
+        {{-- AR01c --}}
+        <div class="small text-body-secondary mb-1" id="list-detached-note"><i class="bi bi-archive me-1" aria-hidden="true"></i>Τα έτη {{ implode(', ', $hiddenYears) }} βρίσκονται στο αρχείο ΑΡΙΑΔΝΗ@if ($ariadneBase = \App\Support\Ariadne::url()) (<a href="{{ $ariadneBase }}" target="_blank" rel="noopener">άνοιγμα</a>)@endif.</div>
+    @endif
     <div class="card shadow-sm">
         {{-- R2i (owner, 2026-11-20): rows in alternating colours; fixed column widths; each row short (subject and sender in two
              lines, two files), ▾ shows all of it; Αναλυτικά opens every row --}}
@@ -174,7 +178,13 @@
                                 @if ($p->sxetiko)
                                     <div><span class="fw-semibold">Σχετικοί:</span>
                                         @foreach (array_map('trim', explode(',', $p->sxetiko)) as $ref)
-                                            @if (preg_match('~^(\d+)/(\d{4})$~', $ref, $m))<a href="{{ url('/goto/'.$m[2].'/'.$m[1]) }}?find=1" class="position-relative z-2">{{ $ref }}</a>@else{{ $ref }}@endif@if (! $loop->last), @endif
+                                            @if (preg_match('~^(\d+)/(\d{4})$~', $ref, $m) && \App\Services\Archive\DetachedYears::isHidden((int) $m[2]))
+                                                {{-- AR01c: the year is in ΑΡΙΑΔΝΗ: a grey tag, linked there --}}
+                                                @php $ariadne = \App\Support\Ariadne::url((int) $m[2], (int) $m[1]); @endphp
+                                                <span class="badge text-bg-light border fw-normal related-archive" title="Στο αρχείο ΑΡΙΑΔΝΗ (το έτος αποσπάστηκε)"><i class="bi bi-archive me-1" aria-hidden="true"></i>@if ($ariadne)<a href="{{ $ariadne }}" target="_blank" rel="noopener" class="text-reset position-relative z-2">{{ $ref }}</a>@else{{ $ref }}@endif</span>@if (! $loop->last), @endif
+                                            @elseif (preg_match('~^(\d+)/(\d{4})$~', $ref, $m))<a href="{{ url('/goto/'.$m[2].'/'.$m[1]) }}?find=1" class="position-relative z-2">{{ $ref }}</a>@if (! $loop->last), @endif
+                                            @else{{ $ref }}@if (! $loop->last), @endif
+                                            @endif
                                         @endforeach
                                     </div>
                                 @endif

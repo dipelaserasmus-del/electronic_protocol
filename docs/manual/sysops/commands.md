@@ -214,6 +214,11 @@ These run by themselves (see [Daily operation](daily-operation.md)). Run them by
   does every minute. Run it as `www-data`, so the web pages can delete its files:
   `docker compose exec -u www-data app php artisan backups:daily --now`.
 
+- **`archive:detach --heal`** — after a database was loaded by hand: a year moved for good to the archive ΑΡΙΑΔΝΗ
+  leaves the application again (its rows; its files only when they are exactly the archive's), and the list of such
+  years is printed. `./ops.sh restore`, `restore-full` and `import-old` run it. Without `--heal` it is what the
+  `scheduler` container runs every minute. As `www-data`: `docker compose exec -u www-data app php artisan archive:detach --heal`.
+
 - **`attachments:purge-trash`** — deletes for good the protocols and the attachment files that have been in the trash
   longer than *Ρυθμίσεις → Κάδος* allows. With 0 days it deletes nothing.
 - **`audit:purge`** — removes the history entries older than `AUDIT_KEEP_DAYS`. With an empty value or 0 it removes

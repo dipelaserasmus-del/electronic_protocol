@@ -170,6 +170,8 @@ class Protocol extends Model
 
     protected static function booted(): void
     {
+        // AR01c: the years detached to the archive ΑΡΙΑΔΝΗ are left out of every query (allYears(): every row)
+        static::addGlobalScope(new Scopes\HideDetachedYears);
         static::saved(function (Protocol $protocol) {
             if ($protocol->pendingAssignments !== null) {
                 \App\Support\Assignments::replace($protocol, $protocol->pendingAssignments);
@@ -206,6 +208,15 @@ class Protocol extends Model
 
     public static function last()
     {
-        return self::latest()->first();
+        return self::allYears()->latest()->first();   // AR01c: numbering sees every row
+    }
+
+    /**
+     * AR01c: every protocol, also of the years detached to ΑΡΙΑΔΝΗ (numbering, in-use counts, the backups, the
+     * archive). Only the readers in the bypass list of docs/agent/ARCHITECTURE.md use it.
+     */
+    public static function allYears(): \Illuminate\Database\Eloquent\Builder
+    {
+        return static::withoutGlobalScope(Scopes\HideDetachedYears::class);
     }
 }

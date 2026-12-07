@@ -1,6 +1,6 @@
 # Moving to the new version (XAMPP → Docker on the same Windows 11 PC)
 
-Last update: 2026-12-05 16:35 (R7c: the old mailbox settings in its code (`config/imap.php`, `config/imapFolders.php`) → `.env` and *Φάκελος εισερχομένων*, §0, §3, §6; S08: give the role Υπεύθυνος Πρωτοκόλλου after the move, fill a gap on the rehearsal; Z20: §8 the scheduled full backups, the monthly test (`./ops.sh restore-test`), optional encryption (`./ops.sh backup-key`); R6q: the first full backup after the move, made by the scheduler; the database-only copies gone; R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
+Last update: 2026-12-07 16:04 (AR01c: `ops.sh restore`, `restore-full` and `import-old` run `archive:detach --heal` before the application opens; R7c: the old mailbox settings in its code (`config/imap.php`, `config/imapFolders.php`) → `.env` and *Φάκελος εισερχομένων*, §0, §3, §6; S08: give the role Υπεύθυνος Πρωτοκόλλου after the move, fill a gap on the rehearsal; Z20: §8 the scheduled full backups, the monthly test (`./ops.sh restore-test`), optional encryption (`./ops.sh backup-key`); R6q: the first full backup after the move, made by the scheduler; the database-only copies gone; R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
 
 The step-by-step move of the production server from the old version (XAMPP: Apache, PHP 8.1, MariaDB 10.4) to the
 new one (Docker Desktop: nginx, PHP 8.5, MySQL 8.4), on the **same Windows 11 PC**. Every step has been rehearsed by
@@ -264,3 +264,9 @@ power cut the application comes back once Windows has signed in.
   one or any file), then §4 and §5 again.
 - `docker compose logs app` and *Αρχεία καταγραφής* show errors; an error page shows a «Κωδικός σφάλματος» to search
   for in the log.
+
+
+**Old years detached to ΑΡΙΑΔΝΗ (AR01c).** Every restore by `ops.sh` (`restore`, `restore-full`, `import-old`) runs
+`php artisan archive:detach --heal` before the application opens: a year removed for good does not come back with an
+older database. A restore by hand (loading a dump yourself) must do the same before `artisan up`:
+`docker compose exec -u www-data app php artisan archive:detach --heal`.

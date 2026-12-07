@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-12-07 12:56 (R7d: the section «Αντίγραφα ασφαλείας» in three parts under a line, the daily part with the reference-only note; R7c: `inboxFolder`, the accounts `sch` / `gmail` removed; Z20: `fullBackupEncrypt`, R6u; R6v: `restoreTest`, `restoreTestTime`, the monthly test restore; R6z: English names in the backups' folders and files, older ones renamed once; R6r: `fullBackup`, `fullBackupTime`, `fullKeep*`, `yearArchive`, `fullBackupSince`; R6q: `dailyBackupDatabase` removed, the folder and the e-mails serve the full backups too; R1z: `allowWriterUpdateProtocolTimeUnit`, the edit time limit in minutes, hours or days; R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-12-07 16:04 (AR01c: section «Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)», `ariadneUrl`; `yearInUse` never a locked or detached year; R7d: the section «Αντίγραφα ασφαλείας» in three parts under a line, the daily part with the reference-only note; R7c: `inboxFolder`, the accounts `sch` / `gmail` removed; Z20: `fullBackupEncrypt`, R6u; R6v: `restoreTest`, `restoreTestTime`, the monthly test restore; R6z: English names in the backups' folders and files, older ones renamed once; R6r: `fullBackup`, `fullBackupTime`, `fullKeep*`, `yearArchive`, `fullBackupSince`; R6q: `dailyBackupDatabase` removed, the folder and the e-mails serve the full backups too; R1z: `allowWriterUpdateProtocolTimeUnit`, the edit time limit in minutes, hours or days; R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -81,6 +81,7 @@ Roles: **Διαχειριστής** (administrator), **Αναθέτων** (assig
   of this year).
 - **Existing data:** changing it changes nothing already saved.
 
+- **AR01c:** a year locked or detached to ΑΡΙΑΔΝΗ is refused here («Το έτος 2019 είναι κλειδωμένο ή έχει αποσπαστεί …»).
 ### ▢ Αρχή αρίθμησης και κενοί αριθμοί (frame of the next two)
 The two work together: the gap check starts at the larger of *Αριθμός πρωτοκόλλου για ξεκίνημα* (current year only)
 and the first number of the last *N* months, and runs to the year's last number.
@@ -378,6 +379,18 @@ the backups page's yellow note «Μόνο για αναφορά και εκτύ�
 - **Does:** for the daily and the full backups and the year archives: one e-mail per run to every active administrator (`intra-mail` mailer) whose preference `backupMail` is not
   `off` (owner, 2026-12-03: each chooses under ⚙ of the backups page, on by default), and to `BACKUP_NOTIFY_EMAILS`;
   failures always, and also as a banner in the app.
+
+## Αρχεία → Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)
+
+AR01c (owner, 2026-12-07). Kept as it is across a restore (`FullRestores::KEPT_SETTINGS`).
+
+### Διεύθυνση της ΑΡΙΑΔΝΗΣ — `ariadneUrl`
+- **Values:** empty or an `http(s)` address, up to 255 characters (`javascript:` and relative addresses are refused),
+  e.g. `http://192.168.1.10:8090`.
+- **Does:** where ΑΡΙΑΔΝΗ, the archive of old years, answers. A number of a year detached to ΑΡΙΑΔΝΗ (the link
+  `/protocol/5/2019`, a related number `5/2019`, the search `αρ:5/2019`) shows «Άνοιγμα στην ΑΡΙΑΔΝΗ» to
+  `<address>/2019/protocol/5`, for every role (ΑΡΙΑΔΝΗ has no sign-in); the backups page links to it. Empty: the page
+  only says the year is in the archive. See [ARCHIVE.md](ARCHIVE.md).
 
 ## E-mail → Λογαριασμός εισερχομένων
 

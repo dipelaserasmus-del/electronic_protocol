@@ -10,4 +10,18 @@ example `http://192.168.1.10:8088`).
 - Every year of the archive also opens **with no application**: in the archive folder, double-click the year's
   `index.html`.
 
+## A year that is in ΑΡΙΑΔΝΗ
+
+Once the administrators move a year to the archive, its protocols are **no longer in this application**: not in the
+list, the search, the prints, the trash or the history. Nothing of that year can be registered or changed here any
+more.
+
+- A note under the list and the search says which years are in the archive.
+- A link to one of its protocols (`/protocol/5/2019`), or a search for its number (`αρ:5/2019`), says «Το έτος 2019 έχει
+  μεταφερθεί στο αρχείο ΑΡΙΑΔΝΗ (μόνο για ανάγνωση)» with the button **Άνοιγμα στην ΑΡΙΑΔΝΗ**: it opens that protocol in
+  ΑΡΙΑΔΝΗ, in a new tab. If the administrators have not set ΑΡΙΑΔΝΗ's address yet, the page only says that the year is
+  in the archive.
+- In *Σχετικοί αριθμοί*, a number of such a year is a **grey tag** with an archive box («Στο αρχείο ΑΡΙΑΔΝΗ»); its ↗
+  opens it in ΑΡΙΑΔΝΗ.
+
 How to use it: [ΑΡΙΑΔΝΗ's user manual](https://github.com/dipelaserasmus-del/ariadne/blob/master/docs/manual/user/index.md).

@@ -148,6 +148,7 @@ class DatabaseBackup
                 throw new RuntimeException('Η φόρτωση της βάσης απέτυχε: '.$this->firstLine($process->getErrorOutput()));
             }
             $conn->reconnect();
+            \App\Services\Archive\DetachedYears::forget();   // AR01c: the detached years as the loaded database has them
         } finally {
             gzclose($in);
             @unlink($options);

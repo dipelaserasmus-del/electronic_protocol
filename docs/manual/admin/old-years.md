@@ -81,4 +81,7 @@ state, its safety) and for the system operator:
 ## What comes next
 
 Removing a year from this application once its package is proven is the next step of this feature; this page will
-say how.
+say how. The application is already prepared for it: a year moved to the archive disappears from every list, search,
+print, trash and history page, nothing of it can be registered or changed, its numbers lead to ΑΡΙΑΔΝΗ (set its
+address in [Ρυθμίσεις → Αρχείο παλαιών ετών](settings.md#archive)), and no restore of an older backup brings it back
+([Backups](backups.md#years-in-the-archive)).

@@ -46,6 +46,7 @@ final class TrainingSet
     private static function query(?string $from, ?string $to)
     {
         return DB::table('protocols')->whereNotNull('fakelos')->whereRaw("TRIM(fakelos) <> ''")->whereNotNull('protocoldate')
+            ->when(($hidden = \App\Services\Archive\DetachedYears::hidden()) !== [], fn ($q) => $q->whereNotIn('etos', $hidden))   // AR01c
             ->when($from, fn ($q) => $q->where('protocoldate', '>=', $from))
             ->when($to, fn ($q) => $q->where('protocoldate', '<=', $to));
     }

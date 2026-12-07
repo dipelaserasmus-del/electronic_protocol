@@ -288,6 +288,10 @@ final class RestoreTests
             if (is_string($theirs) && is_string($ours) && strcmp($theirs, $ours) > 0) {
                 throw new RuntimeException('Το αντίγραφο φτιάχτηκε από νεότερη έκδοση της εφαρμογής ('.$theirs.').');
             }
+            // AR01c: the files of removed years are let go of by the store: not checked (counted apart)
+            $removed = \App\Services\Archive\DetachedYears::removed();
+            $manifest = \App\Services\Archive\DetachedYears::filterManifest($manifest, $removed);
+            $results['released_files'] = array_sum($manifest['released'] ?? []);
 
             // 2. every file and the database against the manifest
             $this->step($test, 'Έλεγχος των αρχείων…');
@@ -361,6 +365,43 @@ final class RestoreTests
             }
             $results['migrations_run'] = $conn->table('migrations')->count() - $before;
             $this->stopIfCancelled($test);
+
+            // AR01c: the removed years' rows (in a backup made before their removal) deleted here as a restore does,
+            // and none left: the purge is exercised every month, on the scratch database only
+            $detachedAttachments = 0;
+            $purgeOk = true;
+            foreach ($removed as $year) {
+                $detachedAttachments += $conn->table('attachments')->where(fn ($q) => $q
+                    ->whereIn('protocol_id', $conn->table('protocols')->select('id')->where('etos', $year))
+                    ->orWhereIn('protocol_id', $conn->table('trashed_protocols')->select('protocol_id')->where('etos', $year)))->count();
+                $remover = new \App\Services\Archive\YearRemover;
+                $plan = $remover->plan($year, $conn);
+                try {
+                    $remover->purgeRows($year, $conn);
+                } catch (\Throwable $e) {
+                    $purgeOk = false;
+                    $problems[] = 'Η αφαίρεση του αποσπασμένου έτους '.$year.' στη βάση δοκιμής απέτυχε: '.$e->getMessage();
+
+                    continue;
+                }
+                $left = $conn->table('protocols')->where('etos', $year)->count() + $conn->table('trashed_protocols')->where('etos', $year)->count();
+                foreach (array_chunk(array_merge($plan['protocols'], $plan['trashed']), 1000) as $ids) {
+                    foreach (['attachments', 'protocol_assignments', 'audit_log'] as $table) {
+                        $left += $conn->table($table)->whereIn('protocol_id', $ids)->count();
+                    }
+                    if ($conn->getSchemaBuilder()->hasTable('legacy_invalid_dates')) {
+                        $left += $conn->table('legacy_invalid_dates')->where('table_name', 'protocols')->whereIn('row_id', $ids)->count();
+                    }
+                }
+                if ($left > 0) {
+                    $purgeOk = false;
+                    $problems[] = 'Έμειναν '.$left.' εγγραφές του αποσπασμένου έτους '.$year.' στη βάση δοκιμής.';
+                }
+            }
+            if ($removed !== []) {
+                $results['purge_check'] = $purgeOk ? 'ok' : 'failed';
+                $results['detached_attachments'] = $detachedAttachments;
+            }
 
             // every attachment's file in the backup (one missing there was missing from the application then: noted)
             $paths = [];

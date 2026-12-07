@@ -32,7 +32,8 @@ final class Trash
      */
     public static function visibleTo(?User $user): Builder
     {
-        $q = Attachment::onlyTrashed();
+        // AR01c: the files of a year detached to ΑΡΙΑΔΝΗ are in its package, not in the trash
+        $q = \App\Services\Archive\DetachedYears::excludeAttachments(Attachment::onlyTrashed());
         $role = $user ? ProtocolPolicy::role($user) : null;
         if (\App\Support\Roles::managesProtocols($user)) {
             return $q;
@@ -76,6 +77,7 @@ final class Trash
         if ($a->trashed()) {
             return;
         }
+        \App\Services\Archive\DetachedYears::assertAttachmentWritable($a);   // AR01c: saved quietly, no model event sees it
         $path = (string) $a->savedPath;
         if ($path !== '' && Storage::exists($path)) {
             $target = \App\Support\FileNames::available(preg_replace('~^arxeio/~', 'trash/', $path) === $path ? 'trash/' . $path : preg_replace('~^arxeio/~', 'trash/', $path));
@@ -97,6 +99,7 @@ final class Trash
         if (! $a->trashed() || ! Protocol::whereKey($a->protocol_id)->exists()) {
             return false;
         }
+        \App\Services\Archive\DetachedYears::assertAttachmentWritable($a);   // AR01c
         $current = $this->fileInTrash($a);
         $original = $a->trashed_from ?: (string) $a->savedPath;   // before R4b the row kept its old path
         if ($current !== null && $original !== '' && $current !== $original) {
@@ -116,6 +119,7 @@ final class Trash
     /** Delete for good: the file and the row. */
     public function purge(Attachment $a): void
     {
+        \App\Services\Archive\DetachedYears::assertAttachmentWritable($a);   // AR01c
         $path = $a->trashed() ? $this->fileInTrash($a) : $a->storedFilePath();
         // never a file another (live) attachment points to (review of R4b: rows trashed before R4b can share a name)
         if ($path !== null && ! Attachment::where('savedPath', $path)->where('id', '!=', $a->id)->exists()) {
@@ -152,7 +156,8 @@ final class Trash
         $count = 0;
         // X01: the application's own clean-up, not the user whose request runs it (a closure, not fn: $count by reference)
         \App\Services\Audit\AuditLog::asSystem(function () use ($limit, &$count) {
-            Attachment::onlyTrashed()->where('deleted_at', '<', $limit)->orderBy('id')->chunkById(200, function ($rows) use (&$count) {
+            // AR01c: a frozen year's files stay (its digest must not change)
+            \App\Services\Archive\DetachedYears::excludeAttachments(Attachment::onlyTrashed(), frozen: true)->where('deleted_at', '<', $limit)->orderBy('id')->chunkById(200, function ($rows) use (&$count) {
                 foreach ($rows as $a) {
                     $this->purge($a);
                     $count++;

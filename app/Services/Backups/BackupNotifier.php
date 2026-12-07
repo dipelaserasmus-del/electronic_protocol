@@ -131,6 +131,40 @@ final class BackupNotifier
         return $this->deliver($subject, $html);
     }
 
+    /** AR01c (B8): the events of a detached year; AR01b adds the lock and removal ones */
+    public const DETACHED_EVENTS = [
+        'reapplied' => ['Επανεφαρμογή απόσπασης του έτους %d μετά από επαναφορά', false],
+        'untrusted' => ['ΣΦΑΛΜΑ: μη επαληθευμένη απόσπαση του έτους %d', true],
+    ];
+
+    /**
+     * AR01c: one e-mail about a year detached to ΑΡΙΑΔΝΗ, to every active administrator whatever their backup e-mail
+     * choice (owner, 2026-12-07: «the administrators told»), and BACKUP_NOTIFY_EMAILS. Never throws (OutgoingMail).
+     *
+     * @param  list<string>  $lines
+     */
+    public function sendDetached(int $year, string $event, array $lines = []): int
+    {
+        [$title, $failed] = self::DETACHED_EVENTS[$event] ?? ['Αρχείο παλαιών ετών: έτος %d', false];
+        $office = (string) Config::getConfigValueOf('ipiresiasName');
+        $subject = sprintf($title, $year).($office !== '' ? ' — '.$office : '');
+        $html = view('emails.detached-year', ['year' => $year, 'title' => sprintf($title, $year), 'failed' => $failed,
+            'lines' => $lines, 'office' => $office, 'ariadne' => \App\Support\Ariadne::url($year)])->render();
+
+        return $this->deliver($subject, $html, self::administrators());
+    }
+
+    /** @return list<string> every active administrator with an address, and BACKUP_NOTIFY_EMAILS */
+    public static function administrators(): array
+    {
+        $role = Role::where('role', Roles::ADMIN)->value('id');
+        $admins = User::where('role_id', $role)->whereNotNull('active')->whereNotNull('email')->where('email', '!=', '')->pluck('email');
+        $extra = collect(preg_split('/[\s,;]+/', (string) config('backups.notify_emails'), -1, PREG_SPLIT_NO_EMPTY))
+            ->filter(fn ($e) => filter_var($e, FILTER_VALIDATE_EMAIL));
+
+        return $admins->merge($extra)->map(fn ($e) => trim($e))->unique(fn ($e) => mb_strtolower($e))->values()->all();
+    }
+
     /** @param  list<string>|null  $to  null: the recipients as they are now */
     private function deliver(string $subject, string $html, ?array $to = null): int
     {

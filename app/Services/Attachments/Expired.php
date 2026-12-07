@@ -18,7 +18,7 @@ final class Expired
     /** Expired attachments, by folder, protocol number and id (the old print's order) */
     public function query(): Builder
     {
-        return Attachment::query()
+        return \App\Services\Archive\DetachedYears::excludeAttachments(Attachment::query())   // AR01c
             ->whereNotNull('attachments.expires')->where('attachments.expires', '<', Carbon::today()->toDateString())
             ->leftJoin('protocols', 'protocols.id', '=', 'attachments.protocol_id')
             ->select('attachments.*')
@@ -28,14 +28,16 @@ final class Expired
 
     public function count(): int
     {
-        return Attachment::whereNotNull('expires')->where('expires', '<', Carbon::today()->toDateString())->count();
+        return \App\Services\Archive\DetachedYears::excludeAttachments(Attachment::query())   // AR01c
+            ->whereNotNull('expires')->where('expires', '<', Carbon::today()->toDateString())->count();
     }
 
     /** @return int how many were moved to the trash */
     public function trashAll(User $by): int
     {
         $n = 0;
-        Attachment::whereNotNull('expires')->where('expires', '<', Carbon::today()->toDateString())
+        \App\Services\Archive\DetachedYears::excludeAttachments(Attachment::query(), frozen: true)   // AR01c: a frozen year stays as it is
+            ->whereNotNull('expires')->where('expires', '<', Carbon::today()->toDateString())
             ->orderBy('id')->chunkById(200, function ($rows) use ($by, &$n) {
                 foreach ($rows as $a) {
                     $this->trash->trash($a, $by);

@@ -58,6 +58,29 @@ same folder, read-only: in its `.env`, `ARCHIVE_DIR` is the same path as here. I
 [install, configuration, maintenance](https://github.com/dipelaserasmus-del/ariadne/blob/master/docs/manual/sysops/index.md)
 (`./ariadne.sh up`, port 8088).
 
+## ΑΡΙΑΔΝΗ's address
+
+After ΑΡΙΑΔΝΗ is installed, give its address (as the users' browsers reach it, e.g. `http://192.168.1.10:8088`) to an
+administrator: *Ρυθμίσεις → Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)*. The protocol numbers of years moved to the archive then
+open there.
+
+## Years moved to the archive, and restores
+
+A year removed for good from the application must never come back with an older database. The application keeps its
+record in its database and in a signed file, `detached-years.json` (signed with `APP_KEY`: keep `.env`), in three
+places: `storage/app/arxeio/backups/`, the full backups' folder, and the archive folder (`.detached-years.json`). Leave
+them alone.
+
+- `./ops.sh restore`, `restore-full` and `import-old` run `php artisan archive:detach --heal` before the application
+  opens: the rows of such a year are removed again, and its files only if they are exactly the archive's.
+- If you load a database **by hand**, run the same before `artisan up`:
+
+  ```bash
+  docker compose exec -u www-data app php artisan archive:detach --heal
+  ```
+
+- The `scheduler` container runs `archive:detach` every minute (it does nothing when no year is in the archive).
+
 ## Copies
 
 The archive is not part of the full backups (they keep the application's own data). Copy the archive folder to a

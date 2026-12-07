@@ -67,6 +67,8 @@ final class FullBackupExport
             throw new RuntimeException(FullBackups::manifestProblem($folder));   // R6u: or its key is not in .env
         }
         $store = FileStore::for((string) $backup->directory, $manifest);
+        // AR01c: the files of removed years are not in the store any more (they are in ΑΡΙΑΔΝΗ's packages)
+        $manifest = \App\Services\Archive\DetachedYears::filterManifest($manifest);
         $partial = $target.'/.'.$backup->name.'.partial';
         if (file_exists($partial)) {
             $this->remove($partial);   // left by an export cut off
@@ -79,7 +81,8 @@ final class FullBackupExport
             // R6u: an encrypted backup is written out decrypted (that is what the export is for)
             $this->copyChecked(Sealed::readable($folder.'/'.$manifest['database']['file']), $partial.'/'.FullBackups::DATABASE,
                 (string) $manifest['database']['sha256'], 'η βάση δεδομένων ('.$manifest['database']['file'].')');
-            if (isset($manifest['encryption'])) {
+            if (isset($manifest['encryption']) || isset($manifest['released'])) {
+                // R6u: written decrypted; AR01c: the list as exported, without the removed years' files («released» names them)
                 $plain = $manifest;
                 unset($plain['encryption']);
                 $plain['database']['file'] = FullBackups::DATABASE;
@@ -202,6 +205,9 @@ final class FullBackupExport
             'Not included: the .env file (passwords, APP_KEY); `./ops.sh backup` holds it.',
             ...(isset($manifest['encryption']) ? ['The backup is encrypted (key '.BackupKey::display((string) $manifest['encryption']['key'])
                 .'); this export is not: every file here is readable as it is.'] : []),
+            ...(isset($manifest['released']) ? ['Without the files of the years detached to the archive ΑΡΙΑΔΝΗ (in its year packages): '
+                .implode(', ', array_map(fn ($y, $n) => $y.' ('.$n.' files)', array_keys($manifest['released']), $manifest['released']))
+                .'. The database still holds their rows; a restore removes them again.'] : []),
             'This folder holds the protocols and their attachments: keep it private.',
             'To put this backup back into the application use the backups page (Επαναφορά) or ./ops.sh restore-full,',
             'not this folder.',

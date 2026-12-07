@@ -45,7 +45,8 @@ final class RelatedNumbers
         $self = "{$protocol->protocolnum}/{$protocol->etos}";
         $related = array_map('trim', explode(',', (string) $protocol->sxetiko));
         foreach ($related as $ref) {
-            if (! preg_match('~^(\d+)/(\d{4})$~', $ref, $m)) {
+            // AR01c: never into a protocol of a year locked or detached to ΑΡΙΑΔΝΗ (a hidden one is not found anyway)
+            if (! preg_match('~^(\d+)/(\d{4})$~', $ref, $m) || \App\Services\Archive\DetachedYears::isFrozen((int) $m[2])) {
                 continue;
             }
             $other = Protocol::where('protocolnum', (int) $m[1])->where('etos', (int) $m[2])->first();
@@ -99,7 +100,7 @@ final class RelatedNumbers
         foreach ($this->wanted() as $id => $refs) {
             [$added, $leftOut] = DB::transaction(function () use ($id, $refs) {
                 $target = Protocol::query()->whereKey($id)->lockForUpdate()->first();
-                if (! $target) {
+                if (! $target || \App\Services\Archive\DetachedYears::isFrozen((int) $target->etos)) {   // AR01c
                     return [[], false];
                 }
                 [$text, $added, $leftOut] = self::add($target->sxetiko, $refs);
@@ -146,6 +147,9 @@ final class RelatedNumbers
         }
         $wanted = [];
         foreach ($byYear as $year => $nums) {
+            if (\App\Services\Archive\DetachedYears::isFrozen((int) $year)) {
+                continue;   // AR01c
+            }
             foreach (array_chunk($nums, 1000) as $chunk) {
                 foreach (Protocol::query()->where('etos', $year)->whereIn('protocolnum', $chunk)->get(['id', 'protocolnum', 'etos']) as $t) {
                     $wanted[$t->id] = $refsTo[((int) $t->protocolnum).'/'.$t->etos];

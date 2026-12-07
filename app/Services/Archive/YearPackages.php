@@ -60,7 +60,7 @@ final class YearPackages
     /**
      * The years of the application, newest first, with what a package of each would hold and its last package.
      *
-     * @return list<array{year: int, protocols: int, files: int, bytes: int, closed: bool, last: ?YearPackage, current: ?YearPackage}>
+     * @return list<array{year: int, detached: ?\App\Models\DetachedYear, protocols: int, files: int, bytes: int, closed: bool, last: ?YearPackage, current: ?YearPackage}>
      */
     public static function years(): array
     {
@@ -68,16 +68,21 @@ final class YearPackages
         $files = DB::table('attachments')->join('protocols', 'protocols.id', '=', 'attachments.protocol_id')
             ->groupBy('protocols.etos')->selectRaw('protocols.etos, COUNT(*) n, COALESCE(SUM(attachments.size), 0) b')->get()->keyBy('etos');
         $packages = YearPackage::orderByDesc('id')->get()->groupBy('year');
-        $years = collect($protocols->keys())->merge($packages->keys())->map(fn ($y) => (int) $y)->unique()->sortDesc();
+        // AR01c: a removed year has no protocols left: it is still listed, with its package's counts
+        $detached = \App\Models\DetachedYear::all()->keyBy('year');
+        $years = collect($protocols->keys())->merge($packages->keys())->merge($detached->keys())->map(fn ($y) => (int) $y)->unique()->sortDesc();
 
-        return $years->map(function (int $y) use ($protocols, $files, $packages) {
+        return $years->map(function (int $y) use ($protocols, $files, $packages, $detached) {
             $rows = $packages->get($y, collect());
+            $d = $detached->get($y);
+            $counts = $d?->state === \App\Models\DetachedYear::REMOVED ? (array) $d->package_counts : [];
 
             return [
+                'detached' => $d,
                 'year' => $y,
-                'protocols' => (int) ($protocols[$y] ?? 0),
-                'files' => (int) ($files[$y]->n ?? 0),
-                'bytes' => (int) ($files[$y]->b ?? 0),
+                'protocols' => (int) ($protocols[$y] ?? $counts['protocols'] ?? 0),
+                'files' => (int) ($files[$y]->n ?? $counts['files'] ?? 0),
+                'bytes' => (int) ($files[$y]->b ?? $counts['bytes'] ?? 0),
                 'closed' => self::closed($y),
                 'last' => $rows->first(),                                         // the newest request, whatever its state
                 'current' => $rows->firstWhere('status', YearPackage::OK),        // the package in the folder now
@@ -94,6 +99,10 @@ final class YearPackages
     {
         if (! self::closed($year)) {
             return "Το $year δεν έχει κλείσει ακόμη: πακέτο γράφεται μόνο για έτη πριν από το έτος σε χρήση.";
+        }
+        // AR01c: a year locked or detached keeps the package it was checked against
+        if (DetachedYears::state($year) !== \App\Models\DetachedYear::OPEN) {
+            return "Το $year είναι κλειδωμένο ή αποσπασμένο: το πακέτο του δεν γράφεται ξανά (πρώτα «Επαναφορά» του έτους).";
         }
         if (! DB::table('protocols')->where('etos', $year)->exists()) {
             return "Το $year δεν έχει πρωτόκολλα.";
@@ -147,6 +156,10 @@ final class YearPackages
      */
     public function work(): ?array
     {
+        // AR01c: never while a year's removal is half-way (it resumes first)
+        if (DetachedYears::removalUnderway()) {
+            return [];
+        }
         if (! YearPackage::where('status', YearPackage::QUEUED)->exists() && ! YearPackage::where('check_status', YearPackage::QUEUED)->exists()
             && ! YearPackage::where('status', YearPackage::RUNNING)->orWhere('check_status', YearPackage::RUNNING)->exists()) {
             return [];
@@ -198,7 +211,7 @@ final class YearPackages
             $package->update(['status' => YearPackage::OK, 'finished_at' => CarbonImmutable::now(), 'progress' => null,
                 'protocols' => $manifest['counts']['protocols'], 'files' => $manifest['counts']['files'],
                 'missing_files' => $manifest['counts']['missing_files'], 'bytes' => $manifest['counts']['bytes'],
-                'manifest_sha256' => hash_file('sha256', "$root/{$package->year}/manifest.json"),
+                'manifest_sha256' => hash_file('sha256', "$root/{$package->year}/manifest.json"), 'digest' => $this->writer->digest,
                 'check_status' => YearPackage::OK, 'checked_at' => CarbonImmutable::now()]);
         } catch (Cancelled) {
             File::deleteDirectory("$root/.{$package->year}.partial");

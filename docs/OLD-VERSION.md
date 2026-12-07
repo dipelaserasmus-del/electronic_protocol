@@ -1,6 +1,6 @@
 # The old version and the new one: data both ways, backup, restore
 
-Last update: 2026-12-05 13:13 (S08: a role the old code does not know, its users written as Αναθέτων; Z15: the CI job way-back required; P02; the rehearsal on a developer's PC)
+Last update: 2026-12-07 16:04 (AR01c: a locked year is still exported, a removed one has no rows; `import-old` runs `archive:detach --heal`; S08: a role the old code does not know, its users written as Αναθέτων; Z15: the CI job way-back required; P02; the rehearsal on a developer's PC)
 
 The system operator's tool `ops.sh` and the command `legacy:export`: moving all the data from the old version (XAMPP,
 PHP 8.1, MariaDB 10.4, upstream code `2f06ea6`) to the new one and **back**, and a backup / restore of everything. None
@@ -56,6 +56,11 @@ steps as `./dev.sh real load` and DEPLOYMENT §5.
 **backup**: `database.sql.gz` (mysqldump, checked for `-- Dump completed`), `files.tar.gz` (`storage/app`), `env.txt`
 (600), `README.txt`. **restore**: down, a backup of now, the database replaced, `migrate`, `storage/app` moved aside
 (`storage/app-before-restore-<time>`) and the archive unpacked, up.
+
+- **Detached years (AR01c).** `legacy:export` still exports a year locked for ΑΡΙΑΔΝΗ (it is not removed: it exists
+  only in this application and the archive); a year removed for good has no rows left, so the old version never sees
+  it again. `import-old` runs `archive:detach --heal` after `migrate` and before the files: a year already removed on
+  this server (its ledger in `storage/app/arxeio/backups/`, signed with `APP_KEY`) leaves the old database again.
 
 ### The rules the code keeps (tests check them)
 

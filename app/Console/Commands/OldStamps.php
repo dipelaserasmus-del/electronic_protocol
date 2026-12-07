@@ -38,7 +38,8 @@ class OldStamps extends Command
         }
         $apply = (bool) $this->option('apply');
         $counts = ['removable' => 0, 'no-old-stamp' => 0, 'unknown' => 0, 'word' => 0, 'missing' => 0, 'done' => 0, 'cleared' => 0];
-        Attachment::where('stamp_in_file', true)->orderBy('id')->chunkById(200, function ($chunk) use ($remover, $apply, &$counts) {
+        \App\Services\Archive\DetachedYears::excludeAttachments(Attachment::query(), frozen: true)->where('stamp_in_file', true)->orderBy('id')->chunkById(200,   // AR01c: a frozen year's files stay as its package has them
+             function ($chunk) use ($remover, $apply, &$counts) {
             foreach ($chunk as $a) {
                 $path = $a->storedFilePath();
                 $ext = strtolower(pathinfo((string) ($path ?? $a->name), PATHINFO_EXTENSION));
@@ -90,7 +91,7 @@ class OldStamps extends Command
     private function noneStamped(): int
     {
         // review of R4m: also the attachments in the trash, so one restored later follows «Με σφραγίδα» too
-        $cleared = Attachment::withTrashed()->where('stamp_in_file', true)->update(['stamp_in_file' => false]);
+        $cleared = \App\Services\Archive\DetachedYears::excludeAttachments(Attachment::withTrashed(), frozen: true)->where('stamp_in_file', true)->update(['stamp_in_file' => false]);   // AR01c
         $this->info("Η παλιά εφαρμογή δεν σφράγιζε: {$cleared} αρχεία δεν σημειώνονται πια ως σφραγισμένα.");
         $this->line('Ακολουθούν όλα το «Με σφραγίδα» όπως τα νέα. Κανένα αρχείο δεν άλλαξε.');
         return self::SUCCESS;

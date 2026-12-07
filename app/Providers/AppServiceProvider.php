@@ -32,6 +32,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         Gate::policy(Protocol::class, ProtocolPolicy::class);
+        // AR01c: nothing of a year locked or detached to ΑΡΙΑΔΝΗ is saved or deleted through a model
+        \App\Services\Archive\DetachedYears::boot();
         // L03: the test mailbox's SMTP (local real-data copy) delivers only to TEST_MAIL_ONLY_TO
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Mail\Events\MessageSending::class, [\App\Support\Mail\TestMailRedirect::class, 'handle']);
         // X01: sign-ins in the audit log

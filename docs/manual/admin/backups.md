@@ -284,6 +284,24 @@ Copies kept only on the server are lost together with it if its disk breaks or i
 - A copy contains personal data (names, e-mail addresses, the subjects of protocols). Keep it as safely as the paper
   protocol book: a locked place, or an encrypted disk. Do not send it by e-mail.
 
+<a id="years-in-the-archive"></a>
+## Years in the archive (ΑΡΙΑΔΝΗ)
+
+When a year has been moved to the archive ΑΡΙΑΔΝΗ ([Old years](old-years.md)), a blue note at the top of the full
+backups says so:
+
+- **Αποσπασμένα έτη**: the years removed for good. They are no longer in the application **nor in the full backups, the
+  older ones included**: the backups let go of their files, which are now only in the archive (the folder and
+  ΑΡΙΑΔΝΗ's link are named). **The second copy of the archive is your job**; ΑΡΙΑΔΝΗ checks it (its *Κατάσταση*). The
+  year archives (`year-…zip`) are kept as they are: delete one yourself if you wish.
+- **Κλειδωμένα**: years moved to the archive but still in the backups.
+- If letting go of the space is pending, the note says why (it is tried again every hour).
+
+Backups made before a year was removed show **«χωρίς 2019»**. The older backups' databases still list that year's
+register (a few MB, no files): every restore removes those rows again, so **a removed year never comes back with a
+restore** — the box of *Επαναφορά* says so. The same note is in the confirmation of *Πλήρες αντίγραφο τώρα* and in the
+full backups' e-mails. A restore waits while a year is being moved to the archive.
+
 ## Restore
 
 A full backup can be restored from this page: the whole application becomes as it was at the moment of that backup.

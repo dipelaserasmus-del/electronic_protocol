@@ -24,7 +24,8 @@ final class AuditLog
     public const ACTIONS = ['created', 'updated', 'trashed', 'restored', 'purged', 'deleted',
         'login', 'logout', 'login_failed', 'login_locked', 'password_reset', 'password_reset_requested', 'password_reset_failed',
         'two_factor_failed', 'two_factor_locked', 'two_factor_enabled', 'two_factor_disabled', 'two_factor_reset',   // S06
-        'downloaded', 'email_registered', 'folders_merged', 'folders_learned'];
+        'downloaded', 'email_registered', 'folders_merged', 'folders_learned',
+        'year_reapplied'];   // AR01c: a detached year's rows deleted again after a restore or a load
 
     /**
      * @param  array<string, array{0: mixed, 1: mixed}>|null  $changes  field => [old, new]
@@ -93,6 +94,8 @@ final class AuditLog
             return 0;
         }
 
-        return AuditEntry::query()->where('created_at', '<', ($now ?? Carbon::now())->copy()->subDays($days))->toBase()->delete();
+        // AR01c: a frozen year's history stays as the package has it (its digest must not change)
+        return \App\Services\Archive\DetachedYears::excludeAudit(AuditEntry::query(), frozen: true)
+            ->where('created_at', '<', ($now ?? Carbon::now())->copy()->subDays($days))->toBase()->delete();
     }
 }

@@ -131,10 +131,10 @@ class SettingsPageTest extends FeatureTestCase
         // FS02 (owner, 2026-11-30): «Προτεινόμενος φάκελος» added after «Καταχώριση»; R6n (owner, 2026-12-02): «Λογότυπο και
         // banner» after «Υπηρεσία/Οργανισμός», «Έντυπη σφραγίδα» after «Συνημμένα»; S06 (owner, 2026-12-03): «Ασφάλεια
         // σύνδεσης» (the two-step sign-in) after them, untitled as they are; R6p (owner, 2026-12-03): «Αντίγραφα ασφαλείας»
-        // after «Κάδος»
-        $this->assertSame(['office', 'branding', 'security', 'numbering', 'display', 'registration', 'suggestions', 'rights', 'files', 'stamp', 'trash', 'backups', 'mailbox', 'inbox', 'notifications'],
+        // after «Κάδος»; AR01c (owner, 2026-12-07): «Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)» after «Αντίγραφα ασφαλείας»
+        $this->assertSame(['office', 'branding', 'security', 'numbering', 'display', 'registration', 'suggestions', 'rights', 'files', 'stamp', 'trash', 'backups', 'archive', 'mailbox', 'inbox', 'notifications'],
             array_keys(SettingsCatalog::SECTIONS));
-        $this->assertSame([null, null, null, 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Αρχεία', 'Αρχεία', 'Αρχεία', 'Αρχεία', 'E-mail', 'E-mail', 'E-mail'],
+        $this->assertSame([null, null, null, 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Αρχεία', 'Αρχεία', 'Αρχεία', 'Αρχεία', 'Αρχεία', 'E-mail', 'E-mail', 'E-mail'],
             array_column(SettingsCatalog::SECTIONS, 0));
         foreach (['allowUserChangeKeepSelect' => 'rights', 'saveEmailAs' => 'files', 'sendEmailOnDiekperaiosiChange' => 'notifications',
             'alwaysSendReceitForEmails' => 'notifications', 'daysToCheckEmailBack' => 'inbox', 'titleColor' => 'office', 'folderSuggestMode' => 'suggestions', 'twoFactor' => 'security', 'dailyBackupDir' => 'backups'] as $key => $section) {
@@ -319,5 +319,33 @@ class SettingsPageTest extends FeatureTestCase
         Livewire::actingAs($admin)->test(ArchivePage::class)->call('trashExpired')
             ->assertDispatched('toast', type: 'success')->assertSee('Κανένα συνημμένο δεν έχει περάσει');
         $this->assertTrue(Attachment::withTrashed()->find($old->id)->trashed());
+    }
+
+    /** AR01c: the address of ΑΡΙΑΔΝΗ, a setting of its own section, kept across a restore; only an http(s) address */
+    public function test_the_ariadne_address(): void
+    {
+        $this->assertSame(['ariadneUrl'], SettingsCatalog::SECTIONS['archive'][4]);
+        $def = SettingsCatalog::all()['ariadneUrl'];
+        $this->assertNotEmpty($def['help']);
+        $this->assertNotEmpty($def['more']);
+        $this->assertMatchesRegularExpression(\App\Services\Backups\FullRestores::KEPT_SETTINGS, 'ariadneUrl');
+        $page = Livewire::actingAs($this->admin())->test(SettingsPage::class)->call('show', 'archive');
+        foreach (['javascript:alert(1)', '/ariadne', 'ftp://archive.example.test'] as $bad) {
+            $page->set('values.ariadneUrl', $bad)->call('save')->assertHasErrors('values.ariadneUrl');
+        }
+        $page->set('values.ariadneUrl', 'http://192.168.1.10:8090')->call('save')->assertHasNoErrors();
+        $this->assertSame('http://192.168.1.10:8090', Config::getConfigValueOf('ariadneUrl'));
+        $this->assertSame('http://192.168.1.10:8090/2019/protocol/5', \App\Support\Ariadne::url(2019, 5));
+    }
+
+    /** AR01c: the history's new action and type have their Greek label and colour */
+    public function test_the_detach_audit_action_has_a_label(): void
+    {
+        foreach (array_diff(\App\Services\Audit\AuditLog::ACTIONS, ['login']) as $action) {
+            $this->assertArrayHasKey($action, \App\Services\Audit\AuditPresenter::ACTIONS, $action);
+            $this->assertArrayHasKey($action, \App\Services\Audit\AuditPresenter::COLOURS, $action);
+        }
+        $this->assertSame('Επανεφαρμογή απόσπασης μετά από επαναφορά', \App\Services\Audit\AuditPresenter::ACTIONS['year_reapplied']);
+        $this->assertSame('Έτος', \App\Services\Audit\AuditPresenter::TYPES['year']);
     }
 }

@@ -13,11 +13,22 @@
     <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mb-2">
         <h2 class="h5 mb-0 me-auto"><i class="bi bi-safe me-1" aria-hidden="true"></i>Πλήρη αντίγραφα</h2>
         <x-pill-actions class="flex-grow-0">
-            <x-pill variant="primary" wire:click="requestFull" wire:loading.attr="disabled" wire:target="requestFull" id="full-run" :disabled="$fullBusy">
+            <x-pill variant="primary" wire:click="requestFull" wire:loading.attr="disabled" wire:target="requestFull" id="full-run" :disabled="$fullBusy"
+                    :wire:confirm="$detachedLines ? 'Νέο πλήρες αντίγραφο. '.implode(' ', $detachedLines) : null">
                 <i class="bi bi-play-circle me-1" aria-hidden="true"></i>Πλήρες αντίγραφο τώρα
             </x-pill>
         </x-pill-actions>
     </div>
+    @if ($detachedLines)
+        {{-- AR01c: the years detached to ΑΡΙΑΔΝΗ are not in the backups (removed) or still are (locked) --}}
+        <x-notice type="info" id="detached-years">
+            @foreach ($detachedLines as $line)
+                <div>{{ $line }}</div>
+            @endforeach
+            <div>Τα παλαιά αντίγραφα κρατούν ακόμη στη βάση τους τις εγγραφές του μητρώου αυτών των ετών (λίγα MB, χωρίς τα αρχεία)·
+                κάθε επαναφορά τις αφαιρεί ξανά. <a href="{{ url('/old-years') }}">Παλαιά έτη (ΑΡΙΑΔΝΗ)</a></div>
+        </x-notice>
+    @endif
     {{-- R6t (owner, 2026-12-04: a backup «Σε αναμονή» for an hour): nothing makes what is asked for without the scheduler --}}
     @unless ($schedulerAlive)
         <x-notice type="error" id="scheduler-down">
@@ -178,6 +189,9 @@
                     <li>Η εφαρμογή <strong>κλείνει για όλους</strong> για λίγα λεπτά (ανάλογα με τα αρχεία) και όλοι συνδέονται ξανά μετά,
                         με τους χρήστες και τους κωδικούς της στιγμής του αντιγράφου.</li>
                     <li>Τα αντίγραφα ασφαλείας και οι ρυθμίσεις τους μένουν όπως είναι τώρα. Αν κάτι αποτύχει, η εφαρμογή γυρίζει όπως ήταν.</li>
+                    @if ($detached['removed'])
+                        <li id="restore-detached">Τα αποσπασμένα έτη δεν επανέρχονται ({{ implode(', ', $detached['removed']) }}: στο αρχείο ΑΡΙΑΔΝΗ).</li>
+                    @endif
                 </ul>
                 <div class="row g-2 align-items-start">
                     <div class="col-sm-5">
@@ -229,6 +243,12 @@
                                 <span class="badge text-bg-success">Ολοκληρώθηκε</span>
                                 @foreach ($tiers[$b->id] ?? [] as $tier)
                                     <span class="badge text-bg-light border fw-normal full-tier">{{ mb_strtolower(\App\Services\Backups\ScheduledFullBackups::LABELS[$tier]) }}</span>
+                                @endforeach
+                                @foreach ($detached['removed_at'] as $year => $removedAt)
+                                    {{-- AR01c: made before the year was removed: its files were let go of --}}
+                                    @if (($b->finished_at ?? $b->requested_at)->lessThan($removedAt))
+                                        <span class="badge text-bg-light border fw-normal full-without-year" title="Τα αρχεία του {{ $year }} είναι στο αρχείο ΑΡΙΑΔΝΗ">χωρίς {{ $year }}</span>
+                                    @endif
                                 @endforeach
                                 @if ($b->key_fingerprint)
                                     {{-- R6u --}}
@@ -398,6 +418,11 @@
                                 @if ($t->status === \App\Models\RestoreTest::OK && ($res['counts_compared'] ?? true) === false)
                                     <div class="text-body-secondary test-not-compared">Οι αριθμοί δεν συγκρίθηκαν με του αντιγράφου: άλλαζαν όσο
                                         γινόταν (εργάζονταν χρήστες). Τα αρχεία και η βάση ελέγχθηκαν κανονικά.</div>
+                                @endif
+                                @if (isset($res['purge_check']))
+                                    {{-- AR01c --}}
+                                    <div class="test-detached">Του αποσπασμένου έτους (στην ΑΡΙΑΔΝΗ): {{ $res['detached_attachments'] ?? 0 }} συνημμένα, {{ $res['released_files'] ?? 0 }} αρχεία εκτός αντιγράφων·
+                                        αφαίρεση στη βάση δοκιμής {{ $res['purge_check'] === 'ok' ? '✓' : '✗' }}</div>
                                 @endif
                                 @if (($res['attachments_without_file'] ?? 0) > 0)
                                     <div class="text-warning-emphasis">{{ $res['attachments_without_file'] }} συνημμένα χωρίς αρχείο ήδη στην εφαρμογή τη στιγμή του αντιγράφου</div>

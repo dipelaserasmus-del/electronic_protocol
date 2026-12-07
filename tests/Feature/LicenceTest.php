@@ -59,7 +59,7 @@ class LicenceTest extends FeatureTestCase
             );
             $named += substr_count($text, 'Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ');
         }
-        $this->assertSame(8, $named, 'six backup e-mails and the two assignment e-mails');
+        $this->assertSame(9, $named, 'seven backup e-mails (AR01c: the detached years\' one) and the two assignment e-mails');
     }
 
     public function test_the_notice_keeps_the_original_mit_notice_whole(): void

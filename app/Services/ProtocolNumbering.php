@@ -15,11 +15,12 @@ class ProtocolNumbering
     /** Next free number for the year: max(number of year)+1, or the configured first number on an empty book. */
     public function next(int $etos): int
     {
-        if (Protocol::count() === 0) {
+        // AR01c: every row, also of the years detached to ΑΡΙΑΔΝΗ (the unique index (protocolnum, etos) sees them)
+        if (Protocol::allYears()->count() === 0) {
             return (int) (Config::getConfigValueOf('firstProtocolNum') ?: 1);
         }
         if (Config::getConfigValueOf('yearInUse')) {
-            return (int) Protocol::whereEtos($etos)->max('protocolnum') + 1;
+            return (int) Protocol::allYears()->where('etos', $etos)->max('protocolnum') + 1;
         }
         // legacy mode without yearly numbering: continue from the most recently created entry
         return (int) (Protocol::last()->protocolnum ?? 0) + 1;
@@ -47,7 +48,7 @@ class ProtocolNumbering
 
     public function exists(int $num, int $etos): bool
     {
-        return Protocol::whereEtos($etos)->where('protocolnum', $num)->exists();
+        return Protocol::allYears()->where('etos', $etos)->where('protocolnum', $num)->exists();   // AR01c
     }
 
     /** Name of the MySQL advisory lock that serialises number allocation across all users / requests. */
