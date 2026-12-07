@@ -5,7 +5,7 @@ pages, the search rule; the checker `archive:check`)
 
 The **contract** between ΘΗΣΕΑΣ, which writes one package for each protocol year it detaches, and **ΑΡΙΑΔΝΗ**, the
 separate read-only archive that reads them (repository `ariadne`). Neither application reads the other's code or
-database: only this format. Why and how the archive works as a whole: [BACKLOG.md](plan/BACKLOG.md), *AR00–AR04*
+database: only this format. Why and how the archive works as a whole: [BACKLOG.md](https://github.com/dipelaserasmus-del/electronic_protocol/blob/master/docs/plan/BACKLOG.md), *AR00–AR04*
 (owner, 2026-12-07).
 
 The machine-readable parts are in [`resources/archive-format/1/`](../resources/archive-format/1/):
