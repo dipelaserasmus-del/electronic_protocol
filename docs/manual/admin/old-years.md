@@ -5,7 +5,9 @@ Such years are kept in the **archive**: a folder on another disk, read by a sepa
 only reads. Each year becomes a **package**: a folder with all its protocols, their attached files, their history,
 and pages that open with **no application at all**.
 
-This page writes the packages. Nothing is removed from the application here: a year stays in it exactly as it was.
+This page writes the packages, and then, when you choose, **detaches** an old year: in two steps, first it is locked
+and hidden (it can still come back), at least a day later it is removed from the application for good
+([Detach a year](#detach-a-year)). Writing a package removes nothing: the year stays exactly as it was.
 
 ## Open the page
 
@@ -78,10 +80,84 @@ application, installed by the system operator next to this one. Its manual, for 
 state, its safety) and for the system operator:
 [ΑΡΙΑΔΝΗ's manual](https://github.com/dipelaserasmus-del/ariadne/blob/master/docs/manual/README.md).
 
-## What comes next
+## Detach a year
 
-Removing a year from this application once its package is proven is the next step of this feature; this page will
-say how. The application is already prepared for it: a year moved to the archive disappears from every list, search,
-print, trash and history page, nothing of it can be registered or changed, its numbers lead to ΑΡΙΑΔΝΗ (set its
-address in [Ρυθμίσεις → Αρχείο παλαιών ετών](settings.md#archive)), and no restore of an older backup brings it back
+A year leaves the application in **two steps**. Until the second one starts, *Επαναφορά* brings it back as it was.
+
+Only an **old** year is detached: never the current year and the three before it (in 2026: up to 2022). Only one year
+at a time. The checks and the deletion run in the background (the «scheduler»); you can close the page. Every step is
+written in the [history](history.md) (type «Έτος») and **every active administrator gets an e-mail** about it, also
+those who turned the backup e-mails off.
+
+### Step 1: Κλείδωμα & απόκρυψη
+
+Before you start:
+
+- the year has a **package** with *Πακέτο ✓* and a successful check, written after the year's last change (if
+  anything of the year changed since, write a *Νέο πακέτο*);
+- a **full backup** of the last **24 hours** with a successful *Έλεγχος* ([Backups](backups.md)): *Πλήρες αντίγραφο
+  τώρα*, then *Έλεγχος*;
+- **ΑΡΙΑΔΝΗ shows the year** (open it and look), and the archive has a **second copy** on another disk (your
+  responsibility; ΑΡΙΑΔΝΗ's *Κατάσταση* shows whether its copy check is fine).
+
+Then:
+
+1. In the row of the year, click *Κλείδωμα & απόκρυψη…*. A recent year shows instead «Δεν αποσπάται: το τρέχον έτος
+   και τα τρία πριν από αυτό».
+2. A card lists what is needed, each with ✓ or ✗ and, for a ✗, what is wrong and a link to fix it (the backups page,
+   the package's *Έλεγχος*). The button *Κλείδωμα* works only when all are ✓.
+3. Tick «Η ΑΡΙΑΔΝΗ δείχνει το έτος …» (the link opens the year in ΑΡΙΑΔΝΗ) and «Το αρχείο έχει δεύτερο αντίγραφο».
+4. Type the year and your password, and click *Κλείδωμα*.
+
+From that moment **nothing of the year can be registered, moved or changed** (also for administrators); the year is
+still shown. The row says *Κλειδώνεται…* with its progress: the package is read again, file by file, and every record
+of the year is compared with it. *Ακύρωση* stops it; the year stays as it was.
+
+When the check is done, the row says ***Κλειδωμένο*** with the date, and the year is **hidden**: it is no longer in
+the list, the search, printing, the trash or the history; its numbers (for example `/protocol/5/2019`, a related
+number `5/2019`) lead to ΑΡΙΑΔΝΗ. **Nothing is deleted** in this step: its files and records stay in the application
+and in the backups.
+
+If the check finds a difference (a damaged package, a change of the year), the year goes back to the application with
+the reason in the row and an e-mail «ΣΦΑΛΜΑ»; write a new package and lock again.
+
+### Επαναφορά
+
+*Επαναφορά* (one click, after a question) brings a locked year back into the application, exactly as it was. It works
+until the removal of step 2 has **started deleting**; then the row says «Δεν αναιρείται».
+
+### Step 2: Οριστική αφαίρεση
+
+At least **one day** after the lock (the row says from when: «από 08/12/2026 14:30»):
+
+1. Click *Οριστική αφαίρεση…*. The card says what leaves: the protocols, the attached files and their size, the
+   deleted protocols of the trash, and **the year's history** (it stays in the package, in ΑΡΙΑΔΝΗ); the **full
+   backups let go** of its files (space is freed; restoring an older backup never brings the year back). The year
+   archives `year-<year>.zip` of the backups **stay**: delete them yourself if you wish.
+2. Tick «Κατανοώ ότι είναι οριστικό…», type the year and your password, and click *Οριστική αφαίρεση*.
+
+The row says *Αφαίρεση: έλεγχος…*: the package and every record are checked once more. If anything differs, **nothing
+is deleted**: the year stays locked, with the reason in the row and an e-mail. *Επαναφορά* still works during this
+check.
+
+Then the deletion starts (an e-mail says so) and the row says *Αφαιρείται…* «Δεν αναιρείται»: first the files, each
+only if it is exactly the package's copy, then the records. When it is done, the row says ***Αποσπάστηκε ✓*** with the
+date, what was removed and the space the backups freed (or why that is still pending: it is tried again every hour).
+The year now exists only in ΑΡΙΑΔΝΗ; *Άνοιγμα στην ΑΡΙΑΔΝΗ* opens it.
+
+### If the removal stops: Συνέχεια…
+
+If a file of the year is no longer the same as its copy in the package, the removal **stops** before touching the
+records: the row says *Σταμάτησε* with the file, a red banner appears for administrators, and an e-mail «ΣΦΑΛΜΑ» is
+sent. What was deleted stays deleted; the rest is untouched. Put the right file back (for example from a backup) or
+ask the system operator, then click *Συνέχεια…* and give your password: the removal goes on from where it stopped.
+*Το είδα* hides the banner.
+
+If the server stops in the middle (a power cut), the removal goes on by itself when the scheduler runs again.
+
+## What the application does with a detached year
+
+A year moved to the archive disappears from every list, search, print, trash and history page, nothing of it can be
+registered or changed, its numbers lead to ΑΡΙΑΔΝΗ (set its address in
+[Ρυθμίσεις → Αρχείο παλαιών ετών](settings.md#archive)), and no restore of an older backup brings it back
 ([Backups](backups.md#years-in-the-archive)).

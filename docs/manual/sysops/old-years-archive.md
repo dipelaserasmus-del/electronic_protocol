@@ -79,7 +79,13 @@ them alone.
   docker compose exec -u www-data app php artisan archive:detach --heal
   ```
 
-- The `scheduler` container runs `archive:detach` every minute (it does nothing when no year is in the archive).
+- The `scheduler` container runs `archive:detach` every minute (it does nothing when no year is in the archive). It
+  also does the two steps an administrator asks for on *Παλαιά έτη* (the lock's check, the removal): they wait for it,
+  so keep the `scheduler` running. A removal that the server's stop cut in the middle goes on by itself at its next run;
+  one that stopped on a file that differs from the archive's copy waits for an administrator (*Συνέχεια…*, after the
+  right file is put back, e.g. from a backup).
+- While a year is being removed, full backups and packages wait for it, and a restore from the backups page is refused
+  until the step ends (`./ops.sh restore-full` too; only the emergency recovery does not wait).
 
 ## Copies
 

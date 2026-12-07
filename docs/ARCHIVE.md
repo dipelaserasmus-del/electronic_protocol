@@ -1,6 +1,6 @@
 # The archive of old years (ΑΡΙΑΔΝΗ)
 
-Last update: 2026-12-07 16:04 (AR01c: ΘΗΣΕΑΣ knows the detached years: the record `detached_years`, the signed ledger, the Protocol scope and the explicit filters, the write guards, the links to ΑΡΙΑΔΝΗ, `YearRemover`, the backups and restores; AR03: ΑΡΙΑΔΝΗ checks the archive and its second copy; AR04: ΑΡΙΑΔΝΗ's manual for every role, ΘΗΣΕΑΣ's manual points to it; AR02: ΑΡΙΑΔΝΗ in its own repository, `ariadne`; AR01a: year packages written from *Παλαιά έτη (ΑΡΙΑΔΝΗ)* by the scheduler into `ARCHIVE_DIR`,
+Last update: 2026-12-07 17:35 (AR01b: detaching a year in two steps, `YearDetach`, the gates, the state machine, the scheduler's checks, the removal and its resume, the page's states, the e-mails; AR01c: ΘΗΣΕΑΣ knows the detached years: the record `detached_years`, the signed ledger, the Protocol scope and the explicit filters, the write guards, the links to ΑΡΙΑΔΝΗ, `YearRemover`, the backups and restores; AR03: ΑΡΙΑΔΝΗ checks the archive and its second copy; AR04: ΑΡΙΑΔΝΗ's manual for every role, ΘΗΣΕΑΣ's manual points to it; AR02: ΑΡΙΑΔΝΗ in its own repository, `ariadne`; AR01a: year packages written from *Παλαιά έτη (ΑΡΙΑΔΝΗ)* by the scheduler into `ARCHIVE_DIR`,
 checked there before they are put in place)
 
 Old protocol years leave ΘΗΣΕΑΣ for **ΑΡΙΑΔΝΗ**, a separate, read-only application in its own repository (`ariadne`)
@@ -16,7 +16,7 @@ is [ARCHIVE-PACKAGE.md](ARCHIVE-PACKAGE.md). This guide is ΘΗΣΕΑΣ's side.
 | ΑΡΙΑΔΝΗ's documents and its manual for every role ([its manual](https://github.com/dipelaserasmus-del/ariadne/blob/master/docs/manual/README.md)) | AR04 | done |
 | ΑΡΙΑΔΝΗ checks the archive and its second copy (`ARCHIVE_COPY_DIR`, weekly at night, *Κατάσταση*) | AR03 | done |
 | ΘΗΣΕΑΣ knows the detached years (links, guards, backups) | AR01c | done |
-| Detaching a year in two steps | AR01b | |
+| Detaching a year in two steps (this page, «Detaching a year») | AR01b | done |
 
 ## The archive folder
 
@@ -75,8 +75,8 @@ same year marks the older row `cancelled` («Αντικαταστάθηκε απ
 ## The detached years (AR01c)
 
 ΘΗΣΕΑΣ's side of a year that leaves it for ΑΡΙΑΔΝΗ. AR01b adds the two steps on *Παλαιά έτη* (lock, then remove for
-good, behind their gates); AR01c is everything those steps rely on. Until AR01b, nothing in the application moves a
-year out of *open* (the tests put a year in a state with `DetachedYears::forceState()`).
+good, behind their gates: «Detaching a year» below); AR01c is everything those steps rely on. Only those steps (and the
+ledger's merge) move a year out of *open*; tests may also put a year in a state with `DetachedYears::forceState()`.
 
 **The record.** `detached_years` (model `App\Models\DetachedYear`): one row per year that ever left *open*, with its
 state, the package it was checked against (`package_*`, `digest`), the full backup of the gate, who and when for each
@@ -181,13 +181,139 @@ cannot be read).
 
 **E-mails** (`BackupNotifier::sendDetached()`, view `emails/detached-year`): to every active administrator, whatever
 their backup e-mail choice (owner, 2026-12-07), and `BACKUP_NOTIFY_EMAILS`: a year re-applied after a restore or a
-load, a ledger that does not verify. AR01b adds the steps' e-mails.
+load, a ledger that does not verify, and AR01b's steps (below).
 
 **Rules for changes here.** A new reader of protocols needs nothing (the scope); a raw query on `protocols`,
 `attachments`, `trashed_protocols` or `audit_log` is reviewed and added to the allow-list
 (`DetachedYearsScopeTest::test_raw_sql_sites_are_in_the_allow_list`); a new writer of a protocol or attachment calls
 `assertProtocolWritable()` / `assertAttachmentWritable()` first (and a new raw writer must); a new reader of a backup's
 manifest files uses `filterManifest()` (docs/BACKUPS.md); YearRemover never takes a year from user input.
+
+## Detaching a year (AR01b)
+
+Two steps on *Παλαιά έτη (ΑΡΙΑΔΝΗ)*, by an administrator; the long work only in the scheduler, never in a web request
+(the page's actions only write rows). `App\Services\Archive\YearDetach`.
+
+**The state machine.** Every transition is a conditional `UPDATE … WHERE id = ? AND state = ?` (`YearDetach::move()`):
+a click and the scheduler never both win.
+
+```
+open ─«Κλείδωμα & απόκρυψη…» (gates, 2 confirmations, year typed, password; under ProtocolNumbering::locked)─▶ lock_requested (FROZEN)
+lock_requested ─scheduler claims─▶ locking ─every check ok─▶ locked (FROZEN + HIDDEN, remove_after = +24 h)
+lock_requested | locking ─«Ακύρωση» / a check fails / cut off 3 times─▶ open (+ error)
+locked | remove_requested ─«Επαναφορά» (one click)─▶ open
+locked ─(now ≥ remove_after, no error) «Οριστική αφαίρεση…» (year typed, password, «κατανοώ»)─▶ remove_requested
+remove_requested ─scheduler─▶ removing [check, nothing deleted] ─any proof fails─▶ locked (+ error)
+removing [check ok] ─removal_started_at set: THE POINT OF NO RETURN─▶ removing [files → rows] ─▶ removed ─▶ backups let go
+removing [after it] ─a file differs / a canary / a stop─▶ blocked ─«Συνέχεια…» (password)─▶ goes on
+```
+
+**Step 1, the request** (`requestLock()`; the page's checklist is `lockProblems()`, the same gates with ✓ / ✗ and a link
+to fix each): an administrator; the password (`Hash::check`, at most 5 wrong a minute per administrator); the year typed;
+two confirmations, «Η ΑΡΙΑΔΝΗ δείχνει το έτος» (link `Ariadne::url(Y)`) and «Το αρχείο έχει δεύτερο αντίγραφο (ευθύνη
+των διαχειριστών)» (link `<url>/status`, ΑΡΙΑΔΝΗ's copy check, AR03). Then the gates:
+
+1. an old year: `Y ≤ newestDetachable()` — never the current year and the three before it, also with `yearInUse` set
+   lower or a protocol of a later year («Το τρέχον έτος και τα τρία πριν από αυτό δεν αποσπώνται (νεότερο: 2022)»);
+2. the year has protocols (live or deleted);
+3. it is open and no other year is in a step (one at a time);
+4. **the package** (`packageProblem()`): the year's current `YearPackage` is `ok`, checked `ok`, not busy, has a digest
+   (written by AR01c or later), lies in the archive folder now, its `manifest.json` has the SHA-256 recorded, the
+   manifest's counts are the application's (`YearPackageWriter::countsProblem()`: protocols, assignments, attachments
+   with the missing files, deleted protocols, history) and the year's `fingerprint()` is the one stored at packaging
+   (`year_packages.fingerprint`, AR01b) — the cheap look; the full digest is the scheduler's;
+5. **the full backup** (`backupProblem()`): the newest full backup is `ok`, **checked** (`verify_status ok`), finished
+   within the last **24 hours** (`BACKUP_HOURS`, owner, 2026-12-07), not busy, and its manifest's `scope.years` holds
+   the year;
+6. nothing busy: no full backup or its check, restore, package or package check waiting or running.
+
+Inside `ProtocolNumbering::locked()` (GET_LOCK and a transaction, so no number of the year is taken or restored in
+between) the row becomes `lock_requested` with the package (`package_*`, `digest`, the manifest's counts), the backup
+and the confirmations; from that moment the year is **frozen** (AR01c's guards) but still listed. The ledgers are
+written, `year_lock_requested`, an e-mail.
+
+**The lock's check** (`work()`, state `locking`): the gates again (the backup's age at the job's start), the package
+still the one asked for, a quick `digest(Y)`, then `PackageChecker` in full (every file of the package read again; a
+progress «X/Y αρχεία» on the page; between files it looks at the row: «Ακύρωση» or «Επαναφορά» stops it with nothing
+changed), the manifest's SHA-256 and the counts again, and the full digest once more after the long read. All equal:
+`locked`, `locked_at`, `remove_after = locked_at + 24 h` (`WAIT_HOURS`); the year is **hidden**. Anything else: `open`
+with the reason, `year_lock_failed`, an e-mail «ΣΦΑΛΜΑ». A check cut off (the server stopped: `locking` found while
+the scheduler holds the lock) is asked again, at most 3 times (`detached_years.attempts`), then given up.
+
+**«Επαναφορά»** (`unlock()`, one click with a confirmation, no password: owner): `open` from `lock_requested`,
+`locking`, `locked`, `remove_requested` and `removing` before its point of no return; the plan is dropped; the year
+is as it was (nothing of it changed while frozen). After the point of no return: «Η αφαίρεση έχει ήδη ξεκινήσει: δεν
+αναιρείται.» «Ακύρωση» while the lock is checked is the same call (`cancel()`).
+
+**Step 2, the request** (`requestRemove()`): `locked`, `now ≥ remove_after` (the page says «από 08/12/2026 14:30»),
+no error on the row (an error after a failed check keeps it disabled with the reason: «Επαναφορά», a new package if
+needed, a new lock), the password, the year typed, «Κατανοώ ότι είναι οριστικό…», the year still old enough, the
+archive folder there with the `manifest.json` recorded at the lock, nothing busy. Then `remove_requested`,
+`year_remove_requested`, an e-mail.
+
+**The removal** (`work()`):
+
+- **A, the check, nothing changed** (`removing`, `removal_started_at` empty): the package in full again; its manifest as
+  at the lock; `digest(Y)` as at the lock; the counts; then **the plan** (`detached_year_files`): every file of
+  `YearRemover::plan()` (no other row refers to it) hashed now — its SHA-256 must be one of the package's files (the
+  package's entries carry the package's own sequence numbers, not the application's attachment ids, so a file is
+  matched by content); a file missing now is recorded as not in the package. A file of the year whose content is not
+  in the package refuses the removal. Any failure: back to `locked` with the error, `year_remove_failed`, an e-mail;
+  nothing deleted. «Επαναφορά» still works here.
+- **B, the point of no return**: `removal_started_at` set by a conditional update; the ledgers (`removing`),
+  `year_removal_started`, an e-mail. From here the page offers no undo.
+- **C, the files** (`YearRemover::purgeFiles()`): each deleted only when its SHA-256 is the package's, and only if no
+  other row refers to it now; the stamped copies too. A file that differs, or one missing at the plan that is back,
+  **stops** the removal (`blocked`, the reason, `year_removal_stopped`, an e-mail «ΣΦΑΛΜΑ», the banner) with the rows
+  untouched.
+- **D, the rows** (`YearRemover::purgeRows()`, chunks with the canary), then a check that nothing of the year is left
+  in any table.
+- **E, the end**: `removed`, `removed_at`, `removed_counts` (rows, files and bytes deleted, files kept for another
+  row, orphans: files in the same folders that no row refers to, never touched); the plan emptied; the ledgers; the
+  full backups let go of the year's files (`DetachedYears::release()`; a store that cannot be read: `release_error`,
+  retried hourly by the guard); `year_removed`; an e-mail with the counts, the space freed and that the year-archive
+  zip `year-<Y>.zip` is **kept** (owner, 2026-12-07).
+
+**Resuming.** Every phase is idempotent and the state says where to go on: `removing` after the point of no return
+resumes at C (a plan lost to a restore or a load is made again from the rows left and the package); a crash in the
+middle (the process dies) leaves the row as it is and the next run goes on; `blocked` waits for «Συνέχεια…»
+(`resume()`, the password; `year_removal_resumed`) after an administrator fixed the cause (e.g. put back the file
+that differs). One run works at most 11 hours (`BUDGET_SECONDS`, the backups' lock holds 12), then stops cleanly: a
+check goes back to waiting, a removal goes on at the next run.
+
+**The scheduler.** `archive:detach` (every minute, in the background): the guard (AR01c), then `YearDetach::work()`
+under `FullBackups::exclusively()` (null, tried again next minute, when a backup, package or restore holds it). Not with
+`--heal`. While a removal is past its point of no return, backups and packages wait (AR01c).
+
+**Downloads while frozen.** A download of a file of a frozen year is recorded in the history without its protocol
+(`context.frozen_year`): the year's own history must stay as its package has it, or the lock's digest would fail.
+
+**The banner** (`YearDetach::alert()`, after the backups' alerts in `partials/daily-backup-alert`): a removal that
+stopped, an error after the point of no return, or a year hidden by a ledger that does not verify; linked to
+*Παλαιά έτη (ΑΡΙΑΔΝΗ)*, until «Το είδα» (`POST /detachedYearSeen/{id}`).
+
+**The page's rows** (data attribute `data-detach`): *Στην εφαρμογή* (with a checked package: «Κλείδωμα &
+απόκρυψη…», or for a recent year «Δεν αποσπάται: το τρέχον έτος και τα τρία πριν από αυτό (νεότερο που αποσπάται:
+2022)»); *Κλειδώνεται…* (progress; «Ακύρωση»); *Κλειδωμένο* από … («Επαναφορά»; «Οριστική αφαίρεση…» disabled with
+«από …» until `remove_after`, or with the error; «Άνοιγμα στην ΑΡΙΑΔΝΗ»); *Αφαίρεση: έλεγχος…* («Επαναφορά»);
+*Αφαιρείται…* («Δεν αναιρείται»); *Σταμάτησε* (the reason; «Συνέχεια…»); *Αποσπάστηκε ✓* (date, counts, the space the
+backups freed or what is pending; «Άνοιγμα στην ΑΡΙΑΔΝΗ»). The cards `#lock-confirm` (the checklist, the confirmations,
+the year, the password), `#remove-confirm` (what leaves: counts and size, the history, the backups' files, the kept
+zip, one way; the checkbox, the year, the password), `#resume-confirm`. The page refreshes itself (`wire:poll.5s`)
+while a step is under way.
+
+**E-mails** (`BackupNotifier::DETACHED_EVENTS`): lock requested, locked, lock failed («ΣΦΑΛΜΑ»), unlocked, removal
+requested, removal check failed («ΣΦΑΛΜΑ»), removal started, stopped («ΣΦΑΛΜΑ»), resumed, removed.
+
+**History** (docs/AUDIT-LOG.md): `year_lock_requested`, `year_locked`, `year_lock_failed`, `year_unlocked`,
+`year_remove_requested`, `year_remove_failed`, `year_removal_started`, `year_removal_stopped`,
+`year_removal_resumed`, `year_removed`; entity `year`, no protocol; the scheduler's entries are the application's,
+with `by` (who asked) in the context.
+
+**Constants, not settings**: `BACKUP_HOURS = 24`, `WAIT_HOURS = 24`, `BUDGET_SECONDS = 11 h`, `MAX_TRIES = 3`.
+
+**Development.** `php artisan db:seed --class=OldYearSeeder` (never in production) adds an invented year 2015 with a
+checked package and a checked full backup of now, for trying the steps and for the browser test.
 
 ## ΑΡΙΑΔΝΗ (AR02)
 
@@ -204,6 +330,9 @@ the format here first, then copy it there. Its own rules: its `CLAUDE.md`.
   the `ariadne` repository.
 - Writing a package only **reads** the application's data. Anything that removes a year is AR01b, behind its gates;
   AR01c's `YearRemover` is only ever called for a year in `removing` / `removed` (the record says so, never a user).
+- A new step of the detach (AR01b) is a conditional update of `detached_years` from the states it may leave, followed by
+  `DetachedYears::changed()` (memo and ledgers), an audit entry and an e-mail; nothing is deleted before
+  `removal_started_at` is set, and nothing after it is undone.
 - Never in a web request: a year is hours of copying.
 
 ## Tests
@@ -216,3 +345,12 @@ AR01c: `DetachedYearsScopeTest` (every reader, the unchanged SQL, the bypasses, 
 `DetachedYearsGuardTest` (every writer and role, the safety net, the daily clean-ups), `DetachedYearsRoutesTest`,
 `DetachedYearsLinksTest`, `DetachedLedgerTest`, `YearRemoverTest`, `FullBackupDetachedTest`, `FullRestoreDetachedTest`,
 `RestoreTestDetachedTest`, `BackupPageDetachedTest`; fixture `tests/Support/DetachedYearsFixture.php`.
+AR01b: `DetachYearGatesTest` (every gate with its message and no row, the age rule, non-administrators),
+`DetachYearLockTest` (frozen at once, the full check, hidden; damaged package, changed counts or digest, «Ακύρωση» during
+the check; a cut-off check retried then given up; «Επαναφορά» from every state; the numbering lock; a download while
+frozen), `DetachYearRemovalTest` (the wait and every refusal; a failed check deletes nothing; the whole removal: rows,
+files, stamped copies, history, detach entries kept, backups let go, zip kept, e-mails; twelve years of which only one
+leaves; a file that differs blocks and «Συνέχεια» resumes; crashes after a file and after a chunk; a lost plan; the
+work budget; a removed year stays closed), `OldYearsPageTest` (each state's action; the actions only write rows; the
+banner); fixture `tests/Support/DetachStepsFixture.php` (a real package and a checked backup). Browser:
+`e2e/tests/old-years-detach.spec.js` (step 1 and «Επαναφορά»; needs the `OldYearSeeder`, else skipped).

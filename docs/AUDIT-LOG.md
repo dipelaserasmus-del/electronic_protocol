@@ -1,6 +1,6 @@
 # Ιστορικό ενεργειών (audit log)
 
-Last update: 2026-12-07 16:04 (AR01c: `year_reapplied`, type `year`; a detached year's history leaves with it, a second query-level exception; S06: the two-step sign-in's entries; Z17e: reset requests and failed resets; Z17c: the CSV keeps formulas as text; Z17a: login_locked, password_reset; FS04: folder_suggest_rule; FS02: folders_learned; X02: the page; X01: recording)
+Last update: 2026-12-07 17:35 (AR01b: the detach steps' actions; a download from a frozen year recorded without its protocol; AR01c: `year_reapplied`, type `year`; a detached year's history leaves with it, a second query-level exception; S06: the two-step sign-in's entries; Z17e: reset requests and failed resets; Z17c: the CSV keeps formulas as text; Z17a: login_locked, password_reset; FS04: folder_suggest_rule; FS02: folders_learned; X02: the page; X01: recording)
 
 The application writes down **who did what and when**: every protocol, attachment, assignment, folder, user and
 setting created, changed or deleted, every sign-in, download and e-mail registration. Nothing in the log can be changed
@@ -40,11 +40,12 @@ and new value**.
 | Settings (*Ρυθμίσεις*, the stamp's design) | the setting and its old → new value |
 | Sign-in | signed in, signed out, **failed sign-in** (the user name typed, never the password), **a sign-in made to wait** because too many wrong passwords came (`login_locked`, Z17a: once per user name and address in a counting period), **a new password by e-mail** (`password_reset`, Z17a), **a reset link asked for** (`password_reset_requested`: the account, or the e-mail typed when none has it) and **a refused new password** (`password_reset_failed`, wrong or expired link, unknown user name), each once per name and address in 15 minutes (`AuditAuthEvents::once()`, Z17e); two-step sign-in (S06): **a wrong code** (`two_factor_failed`), **codes made to wait** (`two_factor_locked`, once per user and period), set up (`two_factor_enabled`), turned off by the user (`two_factor_disabled`), **reset** by an administrator or `users:reset-2fa` (`two_factor_reset`); the key itself is never written |
 | E-mail | registered from the Inbox (with how many files), besides the protocol's own «created» entry |
-| Old years (ΑΡΙΑΔΝΗ, AR01c) | **a removed year's rows deleted again** after a restore or a load by hand (`year_reapplied`, «Επανεφαρμογή απόσπασης μετά από επαναφορά», type «Έτος»: the years, the backup, the counts). AR01b adds the lock and removal steps |
+| Old years (ΑΡΙΑΔΝΗ, AR01c) | **a removed year's rows deleted again** after a restore or a load by hand (`year_reapplied`, «Επανεφαρμογή απόσπασης μετά από επαναφορά», type «Έτος»: the years, the backup, the counts). The two steps (AR01b, type «Έτος», no protocol; by the scheduler with «αυτόματα» and who asked): **lock asked for** (`year_lock_requested`, «Αίτηση κλειδώματος έτους»: the package, the backup, the two confirmations), **locked** (`year_locked`), **lock failed** (`year_lock_failed`, the reason), **back in the application** (`year_unlocked`, «Επαναφορά έτους»), **removal asked for** (`year_remove_requested`), **removal's check failed** (`year_remove_failed`, nothing deleted), **removal started** (`year_removal_started`, the point of no return), **stopped** (`year_removal_stopped`, the reason), **continued** (`year_removal_resumed`), **the year detached** (`year_removed`: the counts, the bytes, what the backups freed). Lock amber, unlock green, removal red |
 
 A year detached to ΑΡΙΑΔΝΗ (AR01c): its protocols' entries are not shown while it is locked (they are in its package's
 history), and when it is removed for good **they leave the application with it** (owner, 2026-12-07); the entries of the
-detach steps themselves (type «Έτος», no protocol) stay.
+detach steps themselves (type «Έτος», no protocol) stay. A download of a file of a year while it is frozen (AR01b) is
+recorded without its protocol (`frozen_year` in the context): the year's own history must stay as its package has it.
 
 Not recorded: what users only **look at** (the list, a search, a preview), their own view preferences (list order,
 inbox look) and the application's own bookkeeping (e.g. the date of the trash's last clean-up). What the application

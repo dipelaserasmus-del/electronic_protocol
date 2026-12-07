@@ -25,7 +25,10 @@ final class AuditLog
         'login', 'logout', 'login_failed', 'login_locked', 'password_reset', 'password_reset_requested', 'password_reset_failed',
         'two_factor_failed', 'two_factor_locked', 'two_factor_enabled', 'two_factor_disabled', 'two_factor_reset',   // S06
         'downloaded', 'email_registered', 'folders_merged', 'folders_learned',
-        'year_reapplied'];   // AR01c: a detached year's rows deleted again after a restore or a load
+        'year_reapplied',   // AR01c: a detached year's rows deleted again after a restore or a load
+        // AR01b: the two steps of detaching a year (entity 'year', no protocol)
+        'year_lock_requested', 'year_locked', 'year_lock_failed', 'year_unlocked', 'year_remove_requested',
+        'year_remove_failed', 'year_removal_started', 'year_removal_stopped', 'year_removal_resumed', 'year_removed'];
 
     /**
      * @param  array<string, array{0: mixed, 1: mixed}>|null  $changes  field => [old, new]

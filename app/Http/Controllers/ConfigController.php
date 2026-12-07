@@ -85,6 +85,14 @@ class ConfigController extends Controller implements HasMiddleware
         return back();
     }
 
+    /** AR01b: «Το είδα» on the banner of a year's removal that stopped (it comes back with a new stop) */
+    public function detachedYearSeen(int $id)
+    {
+        \App\Models\DetachedYear::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
+
+        return back();
+    }
+
     /** R6v: «Το είδα» on the banner of a failed test restore */
     public function restoreTestSeen(int $id)
     {

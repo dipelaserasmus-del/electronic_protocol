@@ -52,6 +52,7 @@ class DetachedYear extends Model
         'released_at' => 'immutable_datetime',
         'released_bytes' => 'integer',
         'blocked' => 'boolean',
+        'attempts' => 'integer',   // AR01b
         'cancel_requested_at' => 'immutable_datetime',
         'alert_seen_at' => 'immutable_datetime',
     ];

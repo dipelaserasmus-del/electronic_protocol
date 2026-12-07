@@ -702,7 +702,7 @@ final class DetachedYears
         DetachedLedger::sync();
     }
 
-    /** Tests only, until AR01b's steps exist: a year put in a state directly */
+    /** Tests only: a year put in a state directly (the application moves it with AR01b's steps, YearDetach) */
     public static function forceState(int $year, string $state, array $values = []): void
     {
         abort_unless(app()->runningUnitTests(), 500, 'forceState() is for tests only.');

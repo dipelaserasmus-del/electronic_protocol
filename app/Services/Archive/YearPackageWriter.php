@@ -73,6 +73,9 @@ class YearPackageWriter   // not final: a test changes the year while it is writ
     /** AR01c: the year's full digest (DetachedYears::digest()) the last package was written from */
     public ?string $digest = null;
 
+    /** AR01b: the year's fingerprint() the last package was written from (the lock's quick check) */
+    public ?string $fingerprint = null;
+
     /** @var callable(string): void */
     private $progress;
 
@@ -100,6 +103,7 @@ class YearPackageWriter   // not final: a test changes the year while it is writ
         $db = self::tempDatabase($year);
         $before = self::fingerprint($year);
         $this->digest = null;
+        $this->fingerprint = null;
         $digest = DetachedYears::digest($year);   // AR01c: everything of the year, compared after writing too
 
         try {
@@ -157,6 +161,7 @@ class YearPackageWriter   // not final: a test changes the year while it is writ
         $this->putInPlace($root, $year, $partial);
         self::writeRootIndex($root);
         $this->digest = $digest;
+        $this->fingerprint = $before;
 
         return $manifest;
     }
@@ -175,6 +180,51 @@ class YearPackageWriter   // not final: a test changes the year while it is writ
         $h = DB::table('audit_log')->join('protocols', 'protocols.id', '=', 'audit_log.protocol_id')->where('protocols.etos', $year)->max('audit_log.id');
 
         return json_encode([$p, $a, $t, $h, $d]);
+    }
+
+    /**
+     * AR01b: what a package of the year counts, as the application's rows say now (raw: hidden years too): its
+     * protocols, their assignments, every attachment row (also in the trash and of deleted protocols: the package's
+     * attachments plus its missing files), the deleted protocols, the history.
+     *
+     * @return array{protocols: int, assignments: int, attachments: int, deleted_protocols: int, history: int}
+     */
+    public static function databaseCounts(int $year): array
+    {
+        $p = fn () => DB::table('protocols')->select('id')->where('etos', $year);
+        $t = fn () => DB::table('trashed_protocols')->select('protocol_id')->where('etos', $year);
+
+        return [
+            'protocols' => DB::table('protocols')->where('etos', $year)->count(),
+            'assignments' => DB::table('protocol_assignments')->whereIn('protocol_id', $p())->count(),
+            'attachments' => DB::table('attachments')->where(fn ($q) => $q->whereIn('protocol_id', $p())->orWhereIn('protocol_id', $t()))->count(),
+            'deleted_protocols' => DB::table('trashed_protocols')->where('etos', $year)->count(),
+            'history' => DB::table('audit_log')->where(fn ($q) => $q->whereIn('protocol_id', $p())->orWhereIn('protocol_id', $t()))->count(),
+        ];
+    }
+
+    /**
+     * AR01b: null when the package's counts (its manifest's `counts`) are the application's rows of the year now,
+     * else what differs.
+     */
+    public static function countsProblem(array $packageCounts, int $year): ?string
+    {
+        $db = self::databaseCounts($year);
+        $package = [
+            'protocols' => (int) ($packageCounts['protocols'] ?? -1),
+            'assignments' => (int) ($packageCounts['assignments'] ?? -1),
+            'attachments' => (int) ($packageCounts['attachments'] ?? -1) + (int) ($packageCounts['missing_files'] ?? 0),
+            'deleted_protocols' => (int) ($packageCounts['deleted_protocols'] ?? -1),
+            'history' => (int) ($packageCounts['history'] ?? -1),
+        ];
+        $differ = [];
+        foreach ($db as $key => $n) {
+            if ($package[$key] !== $n) {
+                $differ[] = "$key: πακέτο {$package[$key]}, εφαρμογή $n";
+            }
+        }
+
+        return $differ === [] ? null : 'Οι εγγραφές του έτους '.$year.' διαφέρουν από το πακέτο ('.implode('; ', $differ).').';
     }
 
     public static function tempDatabase(int $year): string

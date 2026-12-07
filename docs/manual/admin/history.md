@@ -24,6 +24,7 @@ new value**.
 | Settings (*Ρυθμίσεις* and the stamp's design) | the setting, its old and its new value |
 | Sign-in | signed in, signed out, failed sign-in (the username typed, never the password), a wait after many failures, a request for a new-password link, a failed and a completed password reset |
 | E-mail | registered from the Inbox, with how many files |
+| Old years (type «Έτος», [Old years](old-years.md)) | each step of detaching a year: *Αίτηση κλειδώματος έτους*, *Κλείδωμα έτους*, *Αποτυχία κλειδώματος*, *Επαναφορά έτους*, *Αίτηση οριστικής αφαίρεσης*, *Αφαίρεση: έλεγχος απέτυχε*, *Έναρξη οριστικής αφαίρεσης*, *Η αφαίρεση σταμάτησε*, *Συνέχεια οριστικής αφαίρεσης*, *Το έτος αποσπάστηκε*; those of the background work without a user, with who asked. A detached year's own protocol entries leave with it (they are in its package, in ΑΡΙΑΔΝΗ) |
 
 Not recorded: what users only **look at** (the list, a search, a preview) and their own view preferences. Actions
 that the application does by itself, such as the daily clean-up of the trash, are recorded without a user.

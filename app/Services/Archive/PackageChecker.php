@@ -16,16 +16,24 @@ final class PackageChecker
     /** @var list<string> */
     private array $problems = [];
 
+    /** @var callable(int, int): void|null */
+    private $tick = null;
+
     /**
      * @param  bool  $full  false: sizes only (quick); true: every file's SHA-256 and SQLite's integrity_check
+     * @param  callable(int, int): void|null  $tick  AR01b: told before each file (done, total); it may throw
+     *                                              App\Services\Backups\Cancelled to stop the check (passed on)
      * @return array{ok: bool, problems: list<string>, manifest: array<string, mixed>|null}
      */
-    public function check(string $dir, bool $full = true): array
+    public function check(string $dir, bool $full = true, ?callable $tick = null): array
     {
         $this->problems = [];
+        $this->tick = $tick;
         $manifest = null;
         try {
             $manifest = $this->run(rtrim($dir, '/'), $full);
+        } catch (\App\Services\Backups\Cancelled $e) {
+            throw $e;
         } catch (Throwable $e) {
             $this->problems[] = 'Ο έλεγχος διακόπηκε: '.$e->getMessage();
         }
@@ -115,7 +123,9 @@ final class PackageChecker
             }
         }
         unset($present['SHA256SUMS']);
+        $i = 0;
         foreach ($sums as $path => $sha) {
+            $this->tick && ($this->tick)($i++, count($sums));
             if (is_link("$dir/$path")) {
                 continue;   // said above
             }

@@ -33,6 +33,9 @@ final class YearRemover
 
     public static ?\Closure $afterChunk = null;
 
+    /** Tests (AR01b): called after each file of purgeFiles() is done (a crash after k files) */
+    public static ?\Closure $afterFile = null;
+
     /**
      * What the year holds: its protocol ids (P), its deleted protocols' ids (T: one whose id is live again in another
      * year is left out), the attachments of both (A), and the files of A that no other attachment refers to (F).
@@ -138,13 +141,14 @@ final class YearRemover
      * package's; a file another row refers to now is kept; a mismatch, or a file that was missing when the package was
      * written and is there now, stops everything with the rows untouched.
      *
+     * @param  callable(int, int, array): void|null  $progress  after each file (done, total, the counts so far); it may
+     *                                                    throw to stop (AR01b: the work budget), what is done stays done
      * @return array{deleted: int, bytes: int, skipped: int}
      * @throws RuntimeException with the reason, when it stops
      */
     public function purgeFiles(int $year, ?callable $progress = null): array
     {
         $done = ['deleted' => 0, 'bytes' => 0, 'skipped' => 0];
-        $tick = microtime(true);
         $rows = DB::table('detached_year_files')->where('year', $year)->where('done', false)->orderBy('id')->get();
         $own = $rows->isEmpty() ? [] : $this->rowsOfYear($year);
         foreach ($rows as $i => $row) {
@@ -176,10 +180,8 @@ final class YearRemover
             if ($row->attachment_id) {
                 self::forgetStamped((int) $row->attachment_id);
             }
-            if ($progress !== null && microtime(true) - $tick > 5) {
-                $progress($i + 1, count($rows));
-                $tick = microtime(true);
-            }
+            self::$afterFile && (self::$afterFile)($done['deleted']);
+            $progress && $progress($i + 1, count($rows), $done);
         }
 
         return $done;
