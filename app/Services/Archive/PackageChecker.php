@@ -69,7 +69,7 @@ final class PackageChecker
 
         $sums = $this->sums($dir);
         $this->files($dir, $sums, $full);
-        $this->manifestFiles($manifest, $sums);
+        $this->manifestFiles($dir, $manifest, $sums);
         if (is_file("$dir/year.sqlite")) {
             $this->database($dir, $manifest, $sums, $full);
         }
@@ -103,14 +103,22 @@ final class PackageChecker
     private function files(string $dir, array $sums, bool $full): void
     {
         $present = [];
-        $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS));
+        $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::SELF_FIRST);
         foreach ($it as $file) {
-            if ($file->isFile()) {
-                $present[substr($file->getPathname(), strlen($dir) + 1)] = $file->getPathname();
+            $path = substr($file->getPathname(), strlen($dir) + 1);
+            // review of AR00: a link may point outside the package (or be gone on another disk): a package holds only
+            // its own files, so a link is never accepted, whatever it points to
+            if ($file->isLink()) {
+                $this->problems[] = "Το $path είναι σύνδεσμος (symlink): ένα πακέτο έχει μόνο δικά του αρχεία.";
+            } elseif ($file->isFile()) {
+                $present[$path] = $file->getPathname();
             }
         }
         unset($present['SHA256SUMS']);
         foreach ($sums as $path => $sha) {
+            if (is_link("$dir/$path")) {
+                continue;   // said above
+            }
             if (! isset($present[$path])) {
                 $this->problems[] = "Λείπει το αρχείο $path.";
             } elseif ($full && hash_file('sha256', $present[$path]) !== $sha) {
@@ -123,13 +131,17 @@ final class PackageChecker
     }
 
     /** The manifest's files: in SHA256SUMS with the same hash, their size and count as the manifest says. */
-    private function manifestFiles(array $manifest, array $sums): void
+    private function manifestFiles(string $dir, array $manifest, array $sums): void
     {
         $bytes = 0;
         foreach ($manifest['files'] as $f) {
             $bytes += $f['size'];
             if (($sums[$f['path']] ?? null) !== $f['sha256']) {
                 $this->problems[] = "manifest: το {$f['path']} δεν είναι στο SHA256SUMS με το ίδιο SHA-256.";
+            }
+            // review of AR00: also the quick check finds a file cut short (a copy that stopped half-way)
+            if (self::safe($f['path']) && is_file("$dir/{$f['path']}") && ! is_link("$dir/{$f['path']}") && filesize("$dir/{$f['path']}") !== $f['size']) {
+                $this->problems[] = "Το αρχείο {$f['path']} έχει άλλο μέγεθος από το manifest (".filesize("$dir/{$f['path']}")." αντί για {$f['size']} bytes).";
             }
         }
         if (count($manifest['files']) !== $manifest['counts']['files'] || $bytes !== $manifest['counts']['bytes']) {
@@ -211,11 +223,13 @@ final class PackageChecker
             }
         }
         $numbers = ['first' => $first === null ? null : (int) $first, 'last' => $last === null ? null : (int) $last, 'missing' => $missing];
-        if ($numbers !== $manifest['numbers']) {
+        // review of AR00: JSON objects have no order: the fields compared one by one (the list of missing numbers in order)
+        $listed = $manifest['numbers'];
+        if ([$numbers['first'], $numbers['last'], $numbers['missing']] !== [$listed['first'], $listed['last'], $listed['missing']]) {
             $this->problems[] = 'year.sqlite: οι αριθμοί (πρώτος, τελευταίος, κενά) δεν ταιριάζουν με το manifest.';
         }
         $dates = ['first' => $one('SELECT MIN(date) FROM protocols'), 'last' => $one('SELECT MAX(date) FROM protocols')];
-        if ($dates !== $manifest['dates']) {
+        if ([$dates['first'], $dates['last']] !== [$manifest['dates']['first'], $manifest['dates']['last']]) {
             $this->problems[] = 'year.sqlite: οι ημερομηνίες δεν ταιριάζουν με το manifest.';
         }
     }
