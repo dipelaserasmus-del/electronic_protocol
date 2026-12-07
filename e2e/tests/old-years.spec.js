@@ -63,6 +63,19 @@ test('old years: a closed year written as a package, checked, and readable with 
     await expect(page.locator('h1')).toContainText(`/${year}`);
     await expect(page.locator('table.fields')).toContainText('Θέμα');
     await evidence(page, 'ar01a-package-protocol', { fullPage: true });
+    // every file link of a protocol's page leads to its file on the disk (review of AR01a: links URL-encoded)
+    const { fileURLToPath } = require('url');
+    await page.goto('file://' + path.join(ARCHIVE, String(year), 'index.html'));
+    for (const href of await page.evaluate(() => [...document.querySelectorAll('nav.months a')].map((a) => a.href))) {
+      if (!href.includes('/register/')) continue;
+      await page.goto(href);
+      for (const p of await page.evaluate(() => [...document.querySelectorAll('table a')].map((a) => a.href))) {
+        await page.goto(p);
+        for (const f of await page.evaluate(() => [...document.querySelectorAll('ul.files a')].map((a) => a.href))) {
+          expect(fs.existsSync(fileURLToPath(f)), f).toBe(true);
+        }
+      }
+    }
     // the register of a month, printable, no JavaScript needed
     await page.goto('file://' + path.join(ARCHIVE, String(year), 'index.html'));
     await page.locator('nav.months a').first().click();

@@ -19,7 +19,7 @@
                 <td>{{ $show('time', $d['deleted_at']) }}{{ $d['deleted_by'] ? ' από '.$d['deleted_by'] : '' }}</td>
                 <td>
                     @foreach ($files['d'.$d['id']] ?? [] as $f)
-                        <a href="../{{ $f['path'] }}">{{ $f['name'] }}</a>@if (! $loop->last)<br>@endif
+                        <a href="../{{ $href($f['path']) }}">{{ $f['name'] }}</a>@if (! $loop->last)<br>@endif
                     @endforeach
                     @foreach ($missing['d'.$d['id']] ?? [] as $m)
                         <span class="warn">{{ $m['name'] }} (λείπει)</span>

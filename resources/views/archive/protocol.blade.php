@@ -22,7 +22,7 @@
 @if ($live)
     <ul class="files">
         @foreach ($live as $f)
-            <li><a href="../{{ $f['path'] }}">{{ $f['name'] }}</a> <span class="muted">({{ number_format($f['size'] / 1024, 0, ',', '.') }} KB{{ $f['ada'] ? ', ΑΔΑ '.$f['ada'] : '' }})</span></li>
+            <li><a href="../{{ $href($f['path']) }}">{{ $f['name'] }}</a> <span class="muted">({{ number_format($f['size'] / 1024, 0, ',', '.') }} KB{{ $f['ada'] ? ', ΑΔΑ '.$f['ada'] : '' }})</span></li>
         @endforeach
     </ul>
 @else
@@ -32,7 +32,7 @@
     <h3>Στον κάδο όταν γράφτηκε το αρχείο</h3>
     <ul class="files trashed">
         @foreach ($trashed as $f)
-            <li><a href="../{{ $f['path'] }}">{{ $f['name'] }}</a> <span class="muted">(διαγράφηκε {{ $show('time', $f['deleted_at']) }}{{ $f['deleted_by'] ? ' από '.$f['deleted_by'] : '' }})</span></li>
+            <li><a href="../{{ $href($f['path']) }}">{{ $f['name'] }}</a> <span class="muted">(διαγράφηκε {{ $show('time', $f['deleted_at']) }}{{ $f['deleted_by'] ? ' από '.$f['deleted_by'] : '' }})</span></li>
         @endforeach
     </ul>
 @endif

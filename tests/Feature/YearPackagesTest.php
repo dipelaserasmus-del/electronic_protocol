@@ -75,6 +75,8 @@ class YearPackagesTest extends FeatureTestCase
         $lost = $file($p4, 'arxeio/Φ.2.1/4-lost.pdf', 'gone', 'χαμένο.pdf');
         Storage::delete('arxeio/Φ.2.1/4-lost.pdf');                                    // lost before (D11)
         $file($p3, 'arxeio/Φ.11/3-wrong.pdf', 'wrong', 'λάθος.pdf');
+        $file($p3, 'arxeio/Φ.11/3-draft.pdf', 'draft', 'πρόχειρο.pdf')->delete();   // trashed on its own, before its protocol
+        $file($p2, 'arxeio/Φ.11/2-report.pdf', 'report', 'report%20final #2.pdf');      // a name that is not a URL
         app(ProtocolTrash::class)->trash($this->admin, $p3);
 
         Protocol::factory()->create(['etos' => 2020, 'protocolnum' => 1, 'protocoldate' => '2020-01-02']);   // another year
@@ -104,7 +106,7 @@ class YearPackagesTest extends FeatureTestCase
         $p = $this->written();
 
         $this->assertSame(YearPackage::OK, $p->status, (string) $p->error);
-        $this->assertSame([3, 4, 1, YearPackage::OK], [$p->protocols, $p->files, $p->missing_files, $p->check_status]);
+        $this->assertSame([3, 6, 1, YearPackage::OK], [$p->protocols, $p->files, $p->missing_files, $p->check_status]);
         $dir = $this->root.'/2019';
         $this->assertSame($dir, $p->path());
         $this->assertTrue((new PackageChecker)->check($dir)['ok']);
@@ -123,12 +125,18 @@ class YearPackagesTest extends FeatureTestCase
 
         // every file: live, in the trash, of the deleted protocol; the lost one said, not hidden
         $files2019 = $db->query('SELECT name, path, number, deleted_protocol, deleted_at IS NOT NULL AS trashed FROM attachments ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
-        $this->assertSame(['Αίτηση: άδεια?.pdf', 'Απόφαση.pdf', 'παλιό.docx', 'λάθος.pdf'], array_column($files2019, 'name'));
+        $this->assertSame(['Αίτηση: άδεια?.pdf', 'report%20final #2.pdf', 'Απόφαση.pdf', 'παλιό.docx', 'λάθος.pdf', 'πρόχειρο.pdf'], array_column($files2019, 'name'));
         $this->assertSame('files/2019-01/00001/1-Αίτηση- άδεια-.pdf', $files2019[0]['path']);
         $this->assertSame('request', file_get_contents("$dir/".$files2019[0]['path']));
-        $this->assertSame([1, null], [(int) $files2019[2]['trashed'], $files2019[2]['deleted_protocol']]);
-        $this->assertSame([null, 1], [$files2019[3]['number'], (int) $files2019[3]['deleted_protocol']]);
-        $this->assertSame('wrong', file_get_contents("$dir/".$files2019[3]['path']));
+        $this->assertSame([1, null], [(int) $files2019[3]['trashed'], $files2019[3]['deleted_protocol']]);
+        $this->assertSame([null, 1], [$files2019[4]['number'], (int) $files2019[4]['deleted_protocol']]);
+        $this->assertSame('wrong', file_get_contents("$dir/".$files2019[4]['path']));
+        // review of AR01a: the file trashed on its own before its protocol was deleted is kept too
+        $this->assertSame([null, 1, 'draft'], [$files2019[5]['number'], (int) $files2019[5]['deleted_protocol'], file_get_contents("$dir/".$files2019[5]['path'])]);
+        $this->assertStringContainsString('πρόχειρο.pdf', file_get_contents("$dir/register/deleted.html"));
+        // review of AR01a: a link to a file whose name has «%20» (kept by the safe name; «#» becomes «-») opens that file
+        $this->assertStringContainsString('href="../files/2019-01/00002/1-report%2520final%20-2.pdf"', file_get_contents("$dir/protocols/00002.html"));
+        $this->assertFileExists("$dir/files/2019-01/00002/1-report%20final -2.pdf");
         $this->assertSame('χαμένο.pdf', $db->query('SELECT name FROM missing_files')->fetchColumn());
         $this->assertSame('Λάθος καταχώριση', $db->query('SELECT subject FROM deleted_protocols WHERE number = 3')->fetchColumn());
         $this->assertSame('Πρωτόκολλο: Δημιουργία', $db->query("SELECT label FROM history WHERE number = 1 AND action = 'protocol.created'")->fetchColumn(), 'its history, in Greek too');
@@ -144,7 +152,7 @@ class YearPackagesTest extends FeatureTestCase
         $page = file_get_contents("$dir/protocols/00002.html");
         $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt; &amp; σύσκεψη', $page);
         $this->assertStringNotContainsString('<script>alert(1)', $page);
-        $this->assertStringContainsString('href="../files/2019-01/00001/1-Αίτηση- άδεια-.pdf"', file_get_contents("$dir/protocols/00001.html"));
+        $this->assertStringContainsString('href="../files/2019-01/00001/'.rawurlencode('1-Αίτηση- άδεια-.pdf').'"', file_get_contents("$dir/protocols/00001.html"));
         $this->assertStringContainsString('Αρχείο πρωτοκόλλου 2019 — μόνο για ανάγνωση', file_get_contents("$dir/register/2019-03.html"));
         $this->assertStringContainsString('λάθος.pdf', file_get_contents("$dir/register/deleted.html"));
         $this->assertStringContainsString('<script src="assets/register.js"></script>', file_get_contents("$dir/index.html"));
@@ -289,7 +297,7 @@ class YearPackagesTest extends FeatureTestCase
         $this->year2019();
         app(YearPackages::class)->request(2019, null);
         $this->artisan('archive:packages')->expectsOutputToContain('2019: ok')->assertSuccessful();
-        $this->artisan('archive:check', ['path' => $this->root.'/2019'])->expectsOutputToContain('✓ Έτος 2019: 3 πρωτόκολλα, 4 αρχεία')->assertSuccessful();
+        $this->artisan('archive:check', ['path' => $this->root.'/2019'])->expectsOutputToContain('✓ Έτος 2019: 3 πρωτόκολλα, 6 αρχεία')->assertSuccessful();
         $this->assertSame(PackageFormat::protocolPage(4), $this->db()->query('SELECT page FROM protocols WHERE number = 4')->fetchColumn());
     }
 }

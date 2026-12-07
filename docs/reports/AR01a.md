@@ -60,6 +60,16 @@ application.
 ![The package's search, from the disk](img/AR01a/ar01a-package-search.png)
 ![A protocol's page in the package](img/AR01a/ar01a-package-protocol.png)
 
+## Review
+
+The automated review of the PR found two real gaps, each fixed with a test:
+
+- An attachment trashed on its own, whose protocol was deleted later, was left out of the package (the trash's record
+  of the deleted protocol lists only the files trashed with it). Every attachment of a deleted protocol is kept now:
+  the package is the only copy once the year leaves the application.
+- A file whose name has «%20» (kept in the safe name) got a link that opened another, missing file. Every part of a
+  link is URL-encoded now; the browser test follows every file link of the package from the disk.
+
 ## Owner actions
 
 - Step 197 in OWNER-TODO: try it on the demo.

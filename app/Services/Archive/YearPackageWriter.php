@@ -241,7 +241,9 @@ class YearPackageWriter   // not final: a test changes the year while it is writ
             }
         }
         foreach ($deleted as $i => $t) {
-            foreach ($t->attachments()->orderBy('id')->get() as $a) {
+            // review of AR01a: every attachment of the deleted protocol, also one trashed on its own before the protocol
+            // was deleted (the trash's record lists only those trashed with it): the package is the only copy left
+            foreach (Attachment::withTrashed()->where('protocol_id', $t->protocol_id)->orderBy('id')->get() as $a) {
                 $files[] = ['attachment' => $a, 'number' => null, 'date' => null, 'deleted_protocol' => $i + 1];
             }
         }
@@ -411,7 +413,7 @@ class YearPackageWriter   // not final: a test changes the year while it is writ
         $labels = array_map(fn ($c) => $c[1], self::COLUMNS);
         $organization = self::organization();
         $common = ['year' => $year, 'organization' => $organization, 'labels' => $labels, 'application' => self::application(),
-            'show' => fn (string $column, $value) => self::shown($column, $value)];
+            'show' => fn (string $column, $value) => self::shown($column, $value), 'href' => fn (string $path) => self::href($path)];
 
         $files = [];
         foreach ($pdo->query('SELECT * FROM attachments ORDER BY id', PDO::FETCH_ASSOC) as $a) {
@@ -576,6 +578,12 @@ class YearPackageWriter   // not final: a test changes the year while it is writ
         $this->named[$name] = true;
 
         return $name;
+    }
+
+    /** A path of the package as a link: each part URL-encoded (review of AR01a: a name with «%20» or «#» kept its meaning in a URL) */
+    public static function href(string $path): string
+    {
+        return implode('/', array_map('rawurlencode', explode('/', $path)));
     }
 
     /** A value as the pages show it to people: dates dd/mm/yyyy, times dd/mm/yyyy hh:mm (the data keeps ISO 8601) */
