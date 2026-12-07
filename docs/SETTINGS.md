@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-12-05 16:35 (R7c: `inboxFolder`, the accounts `sch` / `gmail` removed; Z20: `fullBackupEncrypt`, R6u; R6v: `restoreTest`, `restoreTestTime`, the monthly test restore; R6z: English names in the backups' folders and files, older ones renamed once; R6r: `fullBackup`, `fullBackupTime`, `fullKeep*`, `yearArchive`, `fullBackupSince`; R6q: `dailyBackupDatabase` removed, the folder and the e-mails serve the full backups too; R1z: `allowWriterUpdateProtocolTimeUnit`, the edit time limit in minutes, hours or days; R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-12-07 12:56 (R7d: the section «Αντίγραφα ασφαλείας» in three parts under a line, the daily part with the reference-only note; R7c: `inboxFolder`, the accounts `sch` / `gmail` removed; Z20: `fullBackupEncrypt`, R6u; R6v: `restoreTest`, `restoreTestTime`, the monthly test restore; R6z: English names in the backups' folders and files, older ones renamed once; R6r: `fullBackup`, `fullBackupTime`, `fullKeep*`, `yearArchive`, `fullBackupSince`; R6q: `dailyBackupDatabase` removed, the folder and the e-mails serve the full backups too; R1z: `allowWriterUpdateProtocolTimeUnit`, the edit time limit in minutes, hours or days; R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -294,6 +294,12 @@ administrator runs the learning: [FOLDER-SUGGESTIONS.md](FOLDER-SUGGESTIONS.md).
 
 R6p (owner, 2026-12-03); R6q (owner, 2026-12-04): the folder and the e-mail setting serve the full backups too.
 How it works: [BACKUPS.md](BACKUPS.md).
+
+R7d (owner, 2026-12-07): the section is drawn in three parts, each under a line (a setting's `part`, the group's
+`parts` in `SettingsCatalog`): *Έντυπα ημερήσια αντίγραφα* (`dailyBackup`, `dailyBackupTime`, `dailyBackupKeepDays`) with
+the backups page's yellow note «Μόνο για αναφορά και εκτύπωση…» (`partials/daily-backup-reference-only.blade.php`,
+`#part-daily-notice`), *Πλήρη αντίγραφα* (`fullBackup` … `restoreTestTime`), *Και για τα δύο* (`dailyBackupDir`,
+`dailyBackupNotify`).
 
 ### Ημερήσιο αντίγραφο ασφαλείας — `dailyBackup`
 - **Values:** on / off. Fresh installation: off.
