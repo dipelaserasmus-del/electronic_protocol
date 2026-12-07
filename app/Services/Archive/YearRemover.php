@@ -81,9 +81,11 @@ final class YearRemover
     /**
      * The year's rows deleted, chunk by chunk, each checked by the canary.
      *
+     * @param  callable|null  $betweenChunks  (AR01b) called after each committed chunk, outside its transaction: it may
+     *                                        throw to stop the run (the work budget); the next run goes on from there
      * @return array{protocols: int, assignments: int, attachments: int, trashed: int, history: int, invalid_dates: int}
      */
-    public function purgeRows(int $year, ?ConnectionInterface $db = null, ?callable $inChunk = null): array
+    public function purgeRows(int $year, ?ConnectionInterface $db = null, ?callable $inChunk = null, ?callable $betweenChunks = null): array
     {
         $db ??= DB::connection();
         $counts = ['protocols' => 0, 'assignments' => 0, 'attachments' => 0, 'trashed' => 0, 'history' => 0, 'invalid_dates' => 0];
@@ -112,6 +114,7 @@ final class YearRemover
                 break;
             }
             self::$afterChunk && (self::$afterChunk)(++$k);
+            $betweenChunks && $betweenChunks();
         }
         while (true) {
             $more = $db->transaction(function () use ($year, $db, &$counts, $inChunk) {
@@ -137,6 +140,7 @@ final class YearRemover
                 break;
             }
             self::$afterChunk && (self::$afterChunk)(++$k);
+            $betweenChunks && $betweenChunks();
         }
 
         return $counts;

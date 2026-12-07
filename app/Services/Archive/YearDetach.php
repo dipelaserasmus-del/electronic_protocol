@@ -323,6 +323,9 @@ final class YearDetach
             $done = [];
             // a removal past its point of no return first: nothing else waits half-done
             foreach (DetachedYear::where('state', DetachedYear::REMOVING)->whereNotNull('removal_started_at')->where('blocked', false)->orderBy('id')->get() as $row) {
+                if ($this->outOfTime) {
+                    break;
+                }
                 $done[] = $row->year;
                 $this->delete($row->fresh());
             }
@@ -544,7 +547,7 @@ final class YearDetach
                     $c[$k] = (int) ($c[$k] ?? 0) + $n;
                 }
                 DB::table('detached_years')->where('id', $row->id)->update(['removed_counts' => json_encode($c)]);
-            });
+            }, fn () => $this->budget());   // between chunks, like between files: the rest waits for the next run
             $this->assertGone($year, array_merge($plan['protocols'], $plan['trashed']));
             $files = DB::table('detached_year_files')->where('year', $year);
             $counts = (json_decode((string) DB::table('detached_years')->where('id', $row->id)->value('removed_counts'), true) ?: []) + [

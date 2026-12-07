@@ -57,6 +57,10 @@ A focused review of those fixes found one more, also fixed: a removal that had s
 mounted, could leave the year stuck and the record of detached years frozen. A started removal now always resumes when
 the archive is back; «Επαναφορά» and the emergency recovery refuse it.
 
+The PR's automated review found one more, also fixed with a test: deleting the year's register entries did not watch
+the 11-hour limit, so on a large or slow database it could outlast the full backups' 12-hour lock. It now stops between
+batches, like the file deletion does, and the next run goes on from there.
+
 ## How it was verified
 
 - PHPUnit: the whole suite, **1339 tests, all passing**. The new tests cover:

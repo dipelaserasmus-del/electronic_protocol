@@ -593,9 +593,29 @@ class DetachYearRemovalTest extends FeatureTestCase
         $this->assertFalse($row->blocked);
         $this->assertNull($row->error);
         $this->assertSame(1, DB::table('detached_year_files')->where('done', true)->count());
+
+        // Review of AR01b (#310): out of time after the first batch of rows: the rest waits for the next run
+        YearDetach::$budget = YearDetach::BUDGET_SECONDS;
+        YearRemover::$chunk = 1;
+        YearRemover::$afterChunk = function (int $k) {
+            YearDetach::$budget = 0;
+        };
+        $this->detacher()->work();
+        YearRemover::$afterChunk = null;
+        $row = $this->row();
+        $this->assertSame(DetachedYear::REMOVING, $row->state);
+        $this->assertFalse($row->blocked);
+        $this->assertNull($row->error);
+        $this->assertSame(1, DB::table('protocols')->where('etos', 2019)->count(), 'one batch of rows, then the budget');
+        $this->assertSame(1, $row->removed_counts['protocols'] ?? null, 'the batch done is counted');
+        $this->assertSame(1, DB::table('trashed_protocols')->where('etos', 2019)->count(), 'the trash waits too');
+
         YearDetach::$budget = YearDetach::BUDGET_SECONDS;
         $this->detacher()->work();
-        $this->assertSame(DetachedYear::REMOVED, $this->row()->state);
+        $row = $this->row();
+        $this->assertSame(DetachedYear::REMOVED, $row->state, (string) $row->error);
+        $this->assertSame([2, 1], [$row->removed_counts['protocols'], $row->removed_counts['trashed']]);
+        $this->assertSame(0, DB::table('protocols')->where('etos', 2019)->count() + DB::table('trashed_protocols')->where('etos', 2019)->count());
     }
 
     public function test_new_registration_in_removed_year_still_refused_and_link_points_to_ariadne(): void
