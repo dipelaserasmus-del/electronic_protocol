@@ -73,6 +73,39 @@ class YearPackageFormatTest extends TestCase
         $this->artisan('archive:check', ['path' => $this->dir])->expectsOutputToContain('✗')->assertFailed();
     }
 
+    public function test_a_file_cut_short_is_found_also_by_the_quick_check(): void
+    {
+        $file = glob("$this->dir/files/2019-03/00004/*Απόφαση.pdf")[0];
+        file_put_contents($file, '');   // review of AR00: a copy that stopped half-way
+
+        $this->assertStringContainsString('έχει άλλο μέγεθος από το manifest', implode("\n", $this->problems(false)));
+    }
+
+    public function test_a_symlink_is_never_part_of_a_package(): void
+    {
+        // review of AR00: a link to a file outside the package passed even the full check
+        $file = glob("$this->dir/files/2019-03/00004/*Απόφαση.pdf")[0];
+        $outside = dirname($this->dir).'/outside.pdf';
+        rename($file, $outside);
+        symlink($outside, $file);
+
+        $problems = implode("\n", $this->problems());
+        $this->assertStringContainsString('είναι σύνδεσμος (symlink)', $problems);
+        $this->assertStringContainsString('είναι σύνδεσμος (symlink)', implode("\n", $this->problems(false)));
+    }
+
+    public function test_the_manifest_s_objects_may_list_their_fields_in_any_order(): void
+    {
+        // review of AR00: the same values in another order are the same manifest
+        $this->manifest(function (&$m) {
+            $m['numbers'] = ['missing' => $m['numbers']['missing'], 'last' => $m['numbers']['last'], 'first' => $m['numbers']['first']];
+            $m['dates'] = ['last' => $m['dates']['last'], 'first' => $m['dates']['first']];
+            $m['counts'] = array_reverse($m['counts'], true);
+        });
+
+        $this->assertSame([], $this->problems());
+    }
+
     public function test_a_missing_or_an_extra_file_is_found(): void
     {
         unlink(glob("$this->dir/files/2019-01/00001/*")[0]);
