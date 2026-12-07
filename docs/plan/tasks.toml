@@ -409,6 +409,8 @@ tasks = [
   # owner, 2026-12-06: «the new name is completed throughout the app's files and docs?» → «proceed with the follow up»,
   # and «yes» to question 9 (LICENSE and NOTICE take the name)
   { id = "TH02", title = "The name ΘΗΣΕΑΣ in LICENSE, NOTICE and the about page's licence sentence (same terms), the application's own e-mails, MAIL_FROM_NAME, the operator's output lines, CLAUDE.md and the skills; receipts and backup manifests unchanged", phase = "Z", batch = 15, size = "S", deps = ["TH01", "LIC02"], status = "done", pr = 297 },
+  # owner, 2026-12-07: append «Αναστολή λειτουργίας σχολικών μονάδων από Δήμο και Περιφέρεια» to Φ.2.1
+  { id = "D13", title = "Folder glossary: Φ.2.1's description adds «Αναστολή λειτουργίας σχολικών μονάδων από Δήμο και Περιφέρεια»", phase = "D", batch = 15, size = "S", deps = ["D07"], status = "done", pr = 298 },
   { id = "R6t", title = "Cancel a full backup or its check (waiting: at once; running: at its next step, nothing half-written left); the scheduler's heartbeat and a red message when it does not run", phase = "R", batch = 14, size = "S", deps = ["R6q"], status = "done", pr = 271 },
 
   # owner, 2026-12-04: «I created a protocol, assigned a folder where the app automatically assigns all protocols in that
