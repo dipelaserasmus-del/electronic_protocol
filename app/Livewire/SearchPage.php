@@ -324,6 +324,9 @@ class SearchPage extends Component
             'mainText' => self::MAIN_TEXT,
             'emptyFields' => SearchCriteria::EMPTY_FIELDS,
             'quickDates' => self::QUICK_DATES,
+            // AR05: the slot of what ΑΡΙΑΔΝΗ finds in the old years (asked by the page afterwards); the year filled in on
+            // opening is a year of ΘΗΣΕΑΣ, so only a search without it (or in a detached year) has one
+            'ariadne' => $protocols !== null ? \App\Support\Ariadne::searchParams($criteria) : null,
         ]);
     }
 }

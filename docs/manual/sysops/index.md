@@ -17,6 +17,7 @@ application (*Διαχείριση*: users, settings, backups, logs) are in the 
 | How do I go back to the old version with the latest data, if the new one has a bug that stops the work? | [Back to the old version](back-to-the-old-version.md) (`./ops.sh export-old`) |
 | And forward again when it is fixed? | [Back to the old version → Old → new](back-to-the-old-version.md#old--new-forward-again) (`./ops.sh import-old`) |
 | Where do the old years go (the archive ΑΡΙΑΔΝΗ reads), and how do I set its folder? | [The archive of old years](old-years-archive.md) (`ARCHIVE_DIR`) |
+| The search does not show what ΑΡΙΑΔΝΗ finds: how does the server reach ΑΡΙΑΔΝΗ? | [ΑΡΙΑΔΝΗ's address](old-years-archive.md#ariadnes-address) (`ARIADNE_INTERNAL_URL`) |
 | How do I back up all the data, and copy it off the PC? | [Backups and restore](backups-and-restore.md) (`./ops.sh backup`) |
 | What do the application's full backups hold, and where are they? | [Backups and restore → The full backup](backups-and-restore.md#the-full-backup-in-the-application) (not `.env`) |
 | The administrators want the full backups encrypted: how do I make the key, and where do I keep it? | [The `ops.sh` tool → backup-key](ops-sh.md#backup-key-the-key-of-the-encrypted-full-backups) (`./ops.sh backup-key`) |
@@ -98,7 +99,7 @@ docker compose ps
 10. [Command-line tools](commands.md): `ops.sh` (backup, restore, the moves both ways), the `artisan` commands, `docker compose`, the database; which of them change data.
 11. [The `ops.sh` tool](ops-sh.md): every command step by step, with examples, the settings, everyday situations and what its messages mean.
 12. [Security](security.md): what the application does by itself and what the operator must do.
-13. [The archive of old years](old-years-archive.md): the folder of the year packages (`ARCHIVE_DIR`), checking a package from the command line, ΑΡΙΑΔΝΗ and its address, years moved to the archive and restores, the second copy.
+13. [The archive of old years](old-years-archive.md): the folder of the year packages (`ARCHIVE_DIR`), checking a package from the command line, ΑΡΙΑΔΝΗ and its address (also the address the server uses for the search), years moved to the archive and restores, the second copy.
 
 ## See also
 

@@ -10,5 +10,5 @@
             @else <span class="text-body-secondary">Η διεύθυνση της ΑΡΙΑΔΝΗΣ δεν έχει οριστεί (Ρυθμίσεις).</span>@endif</div>
     </div>
 @elseif ($hiddenYears !== [])
-    <div class="small text-body-secondary mb-2" id="search-detached-note"><i class="bi bi-archive me-1" aria-hidden="true"></i>Τα έτη {{ implode(', ', $hiddenYears) }} βρίσκονται στο αρχείο ΑΡΙΑΔΝΗ.</div>
+    <div class="small text-body-secondary mb-2" id="search-detached-note"><i class="bi bi-archive me-1" aria-hidden="true"></i>{{ count($hiddenYears) === 1 ? 'Το έτος' : 'Τα έτη' }} {{ implode(', ', $hiddenYears) }} {{ count($hiddenYears) === 1 ? 'βρίσκεται' : 'βρίσκονται' }} στο αρχείο ΑΡΙΑΔΝΗ.</div>
 @endif

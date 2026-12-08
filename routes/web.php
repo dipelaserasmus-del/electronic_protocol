@@ -92,6 +92,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/find', [ProtocolFormController::class, 'search']);   // R3a (old /getFindData removed)
     Route::get('/search', [SearchController::class, 'results']);   // R3c: results of the top-bar box
     Route::get('/search/suggest', [SearchController::class, 'suggest'])->middleware('throttle:120,1,suggest');
+    // AR05: the box of what ΑΡΙΑΔΝΗ finds in the old years, asked by the results page (App\Support\Ariadne)
+    Route::get('/search/ariadne', \App\Http\Controllers\AriadneCountController::class)->middleware('throttle:60,1,ariadne-count')->name('search.ariadne');
     Route::post('/preferences', [PreferencesController::class, 'update'])->middleware('throttle:60,1,preferences');   // R3d
     Route::get('/notes', [\App\Http\Controllers\NotesController::class, 'show']);   // N05: the user's notepad
     Route::post('/notes', [\App\Http\Controllers\NotesController::class, 'update'])->middleware('throttle:120,1,notes');

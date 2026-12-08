@@ -270,7 +270,7 @@ case "${1:-help}" in
       else
         net="--network=host"; url=${APP_URL:-http://localhost:$port}
       fi
-      docker run --rm "$net" -u "$(id -u):$(id -g)" -e HOME=/tmp -e EVIDENCE -e MANUAL -e APP_URL="$url" \
+      docker run --rm "$net" -u "$(id -u):$(id -g)" -e HOME=/tmp -e EVIDENCE -e MANUAL -e ARIADNE_E2E -e APP_URL="$url" \
         -v "$PWD:/work:z" -w /work/e2e \
         mcr.microsoft.com/playwright:v1.65.2-noble sh -c 'npm install --no-audit --no-fund >/dev/null && npx playwright test "$@"' -- "$@"
     fi

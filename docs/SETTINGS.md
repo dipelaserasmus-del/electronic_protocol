@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-12-07 17:35 (AR01b: `ariadneUrl` also on *Παλαιά έτη*; the detach's limits are constants, not settings; AR01c: section «Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)», `ariadneUrl`; `yearInUse` never a locked or detached year; R7d: the section «Αντίγραφα ασφαλείας» in three parts under a line, the daily part with the reference-only note; R7c: `inboxFolder`, the accounts `sch` / `gmail` removed; Z20: `fullBackupEncrypt`, R6u; R6v: `restoreTest`, `restoreTestTime`, the monthly test restore; R6z: English names in the backups' folders and files, older ones renamed once; R6r: `fullBackup`, `fullBackupTime`, `fullKeep*`, `yearArchive`, `fullBackupSince`; R6q: `dailyBackupDatabase` removed, the folder and the e-mails serve the full backups too; R1z: `allowWriterUpdateProtocolTimeUnit`, the edit time limit in minutes, hours or days; R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-12-08 09:43 (AR05: `ariadneSearch`, «Αναζήτηση και στην ΑΡΙΑΔΝΗ», next to `ariadneUrl`; `ARIADNE_INTERNAL_URL` in `.env`); 2026-12-07 17:35 (AR01b: `ariadneUrl` also on *Παλαιά έτη*; the detach's limits are constants, not settings; AR01c: section «Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)», `ariadneUrl`; `yearInUse` never a locked or detached year; R7d: the section «Αντίγραφα ασφαλείας» in three parts under a line, the daily part with the reference-only note; R7c: `inboxFolder`, the accounts `sch` / `gmail` removed; Z20: `fullBackupEncrypt`, R6u; R6v: `restoreTest`, `restoreTestTime`, the monthly test restore; R6z: English names in the backups' folders and files, older ones renamed once; R6r: `fullBackup`, `fullBackupTime`, `fullKeep*`, `yearArchive`, `fullBackupSince`; R6q: `dailyBackupDatabase` removed, the folder and the e-mails serve the full backups too; R1z: `allowWriterUpdateProtocolTimeUnit`, the edit time limit in minutes, hours or days; R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -382,7 +382,8 @@ the backups page's yellow note «Μόνο για αναφορά και εκτύ�
 
 ## Αρχεία → Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)
 
-AR01c (owner, 2026-12-07). Kept as it is across a restore (`FullRestores::KEPT_SETTINGS`).
+AR01c (owner, 2026-12-07); AR05 added the switch (owner, 2026-12-08). Both kept as they are across a restore
+(`FullRestores::KEPT_SETTINGS` keeps every key starting with `ariadne`).
 
 ### Διεύθυνση της ΑΡΙΑΔΝΗΣ — `ariadneUrl`
 - **Values:** empty or an `http(s)` address, up to 255 characters (`javascript:` and relative addresses are refused),
@@ -392,7 +393,20 @@ AR01c (owner, 2026-12-07). Kept as it is across a restore (`FullRestores::KEPT_S
   `<address>/2019/protocol/5`, for every role (ΑΡΙΑΔΝΗ has no sign-in); the backups page links to it. Empty: the page
   only says the year is in the archive. AR01b: *Παλαιά έτη (ΑΡΙΑΔΝΗ)* links each locked or detached year there and
   the lock's confirmation «Η ΑΡΙΑΔΝΗ δείχνει το έτος» opens `<address>/2019` (and `<address>/status`, its copy check).
-  See [ARCHIVE.md](ARCHIVE.md).
+  See [ARCHIVE.md](ARCHIVE.md). AR05: also the address the button «Αναζήτηση στην ΑΡΙΑΔΝΗ» opens, and the address the
+  server asks for the counts unless `ARIADNE_INTERNAL_URL` is set (below, *Values in `.env`*).
+
+### Αναζήτηση και στην ΑΡΙΑΔΝΗ — `ariadneSearch`
+- **Values:** on / off (`bool`); **off** by default (`'0'`; anything but `'1'` is off).
+- **Does (AR05):** the search results (`/search` and `/find`) also show «Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκαν
+  [επίσης] N πρωτόκολλα (2015: 12).» with the button «Αναζήτηση στην ΑΡΙΑΔΝΗ» (the same search there, in a new tab,
+  only the detached years), for every user, limited users too, and only when ΑΡΙΑΔΝΗ finds something. The server asks
+  ΑΡΙΑΔΝΗ only how many protocols it finds per year, after the results are shown, and waits at most a second; ΑΡΙΑΔΝΗ
+  down or slow means no box (and no call for a minute). Needs `ariadneUrl` and at least one detached year; searches
+  ΑΡΙΑΔΝΗ cannot run (assignment, «καταχωρίστηκε από», pending, a protocol number or range, incoming / outgoing dates,
+  empty fields, attachment name, a year still in the application, a folder that is not exactly one code, a word whose
+  last part is one character) show no box. The help (`more`) says the count can differ a little (ΑΡΙΑΔΝΗ finds words
+  from their start). See [SEARCH-AND-LIST.md](SEARCH-AND-LIST.md#the-box-of-αριαδνη-ar05).
 
 The detach's limits are **constants, not settings** (AR01b, `App\Services\Archive\YearDetach`): the lock needs a checked
 full backup of the last **24 hours**, the removal waits **24 hours** after the lock, a scheduler run works at most
@@ -486,6 +500,7 @@ full backup of the last **24 hours**, the removal waits **24 hours** after the l
 | `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES` | — (new, Z17a) | 20, 50, 15 | wrong passwords per user name (any address) and per address (any user name) over the minutes, before sign-ins wait; 0 = off |
 | `OFFSITE_BACKUP_DIR` | — (new, R6p) | empty = `storage/offsite` | read by `docker-compose.yml`, not the app: the host folder mounted at `/mnt/offsite` in `app` and `scheduler`, for `dailyBackupDir` |
 | `BACKUP_NOTIFY_EMAILS` | — (new, R6p) | empty | addresses (commas) that get the backups' e-mails (daily and full) without an account, e.g. the system operator (`config/backups.php`) |
+| `ARIADNE_INTERNAL_URL` | — (new, AR05) | empty = `ariadneUrl` | the address at which the application's **server** reaches ΑΡΙΑΔΝΗ for the counts of `ariadneSearch` (`config/services.php`, `services.ariadne.internal_url`); only an http(s) address is used. Needed only when the server cannot reach the browsers' address: inside Docker `localhost` is the app container itself, so a ΑΡΙΑΔΝΗ on the same computer is e.g. `http://host.docker.internal:8088` (`docker-compose.yml` maps that name with `extra_hosts: host-gateway`). The button always opens `ariadneUrl` |
 | `APP_TIMEZONE` | the hidden key `timeZone` (never on the new page) | Europe/Athens | the application's time zone: every date it shows and fills in, also the Inbox's and the e-mail's HTML copy |
 
 Their `configs` rows (and `timeZone`'s) now read «Δεν χρησιμοποιείται πια: ορίζεται στο .env ως … (δείτε το

@@ -62,15 +62,47 @@ A value with spaces goes in quotes: `από:"Δήμος Πατρέων"`.
 
 Click a row to open the protocol.
 
+<a id="ariadne"></a>
+## Results in the old years (ΑΡΙΑΔΝΗ)
+
+Years that the administrators moved to the archive are not searched here (see [Old years: ΑΡΙΑΔΝΗ](old-years.md)); a
+note above the count says which, e.g. «Το έτος 2015 βρίσκεται στο αρχείο ΑΡΙΑΔΝΗ». If the administrators have turned
+on *Αναζήτηση και στην ΑΡΙΑΔΝΗ*, the same search is also counted in those years, and a box under the count line says
+what ΑΡΙΑΔΝΗ found:
+
+![What ΑΡΙΑΔΝΗ found in the old years, under the results](../img/user-search-ariadne.png)
+
+- «Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκαν επίσης 12 πρωτόκολλα (2015: 12).»: how many protocols, and how many in
+  each year. Without *επίσης* when nothing was found here.
+- The button *Αναζήτηση στην ΑΡΙΑΔΝΗ* opens the same search in ΑΡΙΑΔΝΗ, in a new tab, limited to the years in the
+  archive. There you open, download and print them as usual.
+- The box comes a moment after the results; the results never wait for it. No box: ΑΡΙΑΔΝΗ found nothing, or did not
+  answer within a second.
+
+**When there is no box.** ΑΡΙΑΔΝΗ cannot run every search. There is no box for a search with:
+
+- `ανάθεση:`, `χρήστης:`, `είναι:εκκρεμές` (or *Μόνο εκκρεμότητες*), `κενό:`, `συνημμένο:`;
+- a protocol number or a range (`αρ:5`, `αρ:120-130`; a number of an archived year, such as `αρ:5/2015`, gives the
+  button *Άνοιγμα στην ΑΡΙΑΔΝΗ* instead);
+- the incoming or outgoing date (`ημεισ:`, `ημεξ:`);
+- a year still in this application (`έτος:2026`), or dates that touch no archived year;
+- a folder prefix or a word of a folder's description: only an exact folder code (`φάκελος:Φ.12.1`) is passed on;
+- a word whose last part is a single letter, such as «Υ.Α.»;
+- a part of the search that could not be used (*Δεν χρησιμοποιήθηκαν*).
+
+**Why the number may differ a little.** ΑΡΙΑΔΝΗ matches a word from its start (`μεταθ` finds «μετάθεση», but `θεση`
+does not), and in any field, also when you searched one field here (`θέμα:μετάθεση`). A folder code finds the protocols
+filed under exactly that code, not those an old year wrote in another spelling of it (e.g. without the dots). The box always counts what its button opens.
+
 ## The advanced search
 
 ![The advanced search](../img/user-search.png)
 
 Press the sliders button at the right of the search box. The page *Σύνθετη αναζήτηση πρωτοκόλλων* opens.
 
-- **Αριθμός και ημερομηνία**: *Αριθμός πρωτοκόλλου* (`125` or `120-130`), *Έτος* (empty: all years), *Ημ/νία από*,
-  *Ημ/νία έως*. The buttons *Σήμερα*, *Χθες*, *Εβδομάδα*, *7 μέρες*, *30 μέρες*, *Μήνας*, *Φέτος*, *Πέρσι* fill in the
-  dates and search.
+- **Αριθμός και ημερομηνία**: *Αριθμός πρωτοκόλλου* (`125` or `120-130`), *Έτος* (filled in with the current year
+  when the page opens; clear it to search all years), *Ημ/νία από*, *Ημ/νία έως*. The buttons *Σήμερα*, *Χθες*,
+  *Εβδομάδα*, *7 μέρες*, *30 μέρες*, *Μήνας*, *Φέτος*, *Πέρσι* fill in the dates and search.
 - **Περιεχόμενο**: *Οπουδήποτε* (words in any field; it also accepts the search words above), the switch *Ολόκληρες
   λέξεις* (whole words only), *Φάκελος*, *Θέμα*, *Από (αρχή έκδοσης)*, *Προς (απευθύνεται)*, *Αρ. εισερχομένου*,
   *Σχετικοί αριθμοί*, *Λέξεις κλειδιά*, *Ανάθεση (διεκπεραίωση)*, *Καταχωρίστηκε από*.
@@ -78,7 +110,8 @@ Press the sliders button at the right of the search box. The page *Σύνθετ�
   *Όνομα συνημμένου*, *ΑΔΑ*, the incoming and outgoing dates, and *Να είναι κενό το πεδίο* (the field is empty).
 
 Press *Αναζήτηση* (or Enter). *Καθαρισμός* empties the page. Under the results, *Ως κείμενο* shows the same search as
-text for the search box.
+text for the search box. To count the search in the old years too ([ΑΡΙΑΔΝΗ's box](#ariadne)), clear *Έτος*: with
+the current year in it, only this year is searched.
 
 ## The pending check
 

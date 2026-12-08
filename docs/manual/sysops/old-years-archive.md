@@ -58,11 +58,40 @@ same folder, read-only: in its `.env`, `ARCHIVE_DIR` is the same path as here. I
 [install, configuration, maintenance](https://github.com/dipelaserasmus-del/ariadne/blob/master/docs/manual/sysops/index.md)
 (`./ariadne.sh up`, port 8088).
 
+<a id="ariadnes-address"></a>
 ## ΑΡΙΑΔΝΗ's address
 
 After ΑΡΙΑΔΝΗ is installed, give its address (as the users' browsers reach it, e.g. `http://192.168.1.10:8088`) to an
 administrator: *Ρυθμίσεις → Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)*. The protocol numbers of years moved to the archive then
 open there.
+
+### The search in ΑΡΙΑΔΝΗ: the server must reach it
+
+With the setting *Αναζήτηση και στην ΑΡΙΑΔΝΗ* (off by default) the search results also show how many protocols ΑΡΙΑΔΝΗ
+finds in the archived years ([the user's page](../user/search.md#ariadne)). For this the application's **server**, not
+the browser, asks ΑΡΙΑΔΝΗ (its page `/search/count`, which answers only counts per year). It waits at most a second,
+keeps an answer for 5 minutes, and after a failure does not ask again for 60 seconds; the search itself always works.
+
+- **ΑΡΙΑΔΝΗ on another computer of the network:** the address the browsers use (e.g. `http://192.168.1.10:8088`)
+  normally works for the server too. Nothing to do.
+- **ΑΡΙΑΔΝΗ on the same computer, or an address the server cannot reach:** inside the `app` container `localhost` is
+  the container itself, so `http://localhost:8088` fails there. Set `ARIADNE_INTERNAL_URL` in `.env`
+  ([Configuration](configuration.md)), e.g. `http://host.docker.internal:8088` (`docker-compose.yml` maps
+  `host.docker.internal` to the computer), then `docker compose up -d` (a container made before this version gets
+  the name) and `docker compose restart app` (it reads `.env` again). The button *Αναζήτηση στην ΑΡΙΑΔΝΗ* still opens
+  the browsers' address.
+- **Check it** from the container, with the address the server uses:
+
+  ```bash
+  docker compose exec app curl -s "http://host.docker.internal:8088/search/count?q=test"
+  ```
+
+  A reply such as `{"format":1,"ready":true,…}` means the server reaches ΑΡΙΑΔΝΗ. Then search in the application for a
+  word you know is in an archived year. Still no box: with `LOG_LEVEL=info` for a while, the logs (`storage/logs`)
+  show `ARIADNE count unavailable` with the reason (never the search words).
+- **Privacy:** the search words travel in the address of each request, so they are written to **ΑΡΙΑΔΝΗ's access log**
+  (its web server's log), as for anyone who searches in ΑΡΙΑΔΝΗ directly. Guard that log as you guard the archive.
+  An ΑΡΙΑΔΝΗ older than this feature answers `404` and the box simply does not appear: update ΑΡΙΑΔΝΗ.
 
 ## Years moved to the archive, and restores
 
