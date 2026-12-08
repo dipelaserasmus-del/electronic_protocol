@@ -63,6 +63,10 @@ test('user: a new protocol', async ({ page }) => {
   await login(page, 'writer');
   await page.goto('/home');
   await shot(page, 'user-new-protocol');
+  // R1za: the sections' layout under ⚙ of the protocol page
+  await page.locator('#page-prefs').click();
+  await page.locator('.page-prefs-menu #layout-reset').waitFor();
+  await shot(page, 'user-protocol-layout');
 });
 
 test('user: a protocol and its attachments', async ({ page }) => {

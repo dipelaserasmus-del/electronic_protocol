@@ -131,6 +131,27 @@ class ProtocolFormTest extends FeatureTestCase
         $this->assertSame(\App\Support\UserPreferences::FORM_DEFAULT, $order($me));
     }
 
+    /**
+     * R1za (owner, 2026-12-08): Μία στήλη / Δύο στήλες and Επαναφορά διάταξης are under ⚙ of the protocol page, no longer
+     * a row above the sections; the menu shows which is on and is told after each change (it is not redrawn).
+     */
+    public function test_the_layout_choices_are_under_the_gear(): void
+    {
+        $me = $this->writer();
+        $html = $this->actingAs($me)->get('/home')->assertOk()->getContent();
+        $this->assertStringNotContainsString('id="layout-tools"', $html, 'no row above the sections');
+        $prefs = substr($html, strpos($html, 'class="dropdown page-prefs"'));
+        $prefs = substr($prefs, 0, strpos($prefs, 'id="form-sections"'));
+        $this->assertMatchesRegularExpression('~data-pref-tip="form" title="Πώς είναι τοποθετημένες[^"]*".*?Διάταξη ενοτήτων.*?class="form-columns-choice".*?id="layout-one" wire:click="setColumns\(1\)"\s+data-form-columns="1" aria-pressed="false".*?Μία στήλη'
+            .'.*?id="layout-two" wire:click="setColumns\(2\)"\s+data-form-columns="2" aria-pressed="true".*?Δύο στήλες.*?</div>\s*<button[^>]*id="layout-reset" wire:click="resetLayout".*?Επαναφορά διάταξης~s', $prefs);
+
+        $form = Livewire::actingAs($me)->test(ProtocolForm::class, ['protocol' => new Protocol()]);
+        $form->call('setColumns', 7)->assertDispatched('form-columns', columns: 2);   // not a choice: the default
+        $form->call('setColumns', 1)->assertDispatched('form-columns', columns: 1);
+        $this->assertMatchesRegularExpression('~data-form-columns="1" aria-pressed="true"~', $this->actingAs($me->fresh())->get('/home')->getContent());
+        $form->call('resetLayout')->assertDispatched('form-columns', columns: 2);
+    }
+
     /** R1i: a collapsed section opens by itself when one of its fields has an error */
     /** R1l (owner, 2026-11-25): a refused save keeps its errors at their fields and tells the browser to show the first */
     public function test_a_refused_save_tells_the_page_to_show_the_error(): void

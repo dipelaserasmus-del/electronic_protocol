@@ -31,7 +31,7 @@
             @if ($creator)
                 <small class="text-body-secondary form-head-changed">Τελευταία αλλαγή: {{ $creator->name }}, {{ $protocol->updated_at?->format('d/m/Y H:i') }}</small>
             @endif
-            <x-page-preferences />   {{-- R3l: the page's own choices (⚙), at the right end of the title line --}}
+            <x-page-preferences :form="$layout['columns']" />   {{-- R3l: the page's own choices (⚙), at the right end of the title line; R1za: the sections' layout --}}
         </div>
         <div class="card-body">
             @if ($emailNotice !== '' && ! $protocol->exists)
@@ -151,20 +151,8 @@
     </div>
 
     {{-- R1i (owner, 2026-11-18): each user arranges the sections: drag one by ⠿ to another place (two columns and a row
-         below them), ▴/▾ collapses it, one or two columns, back to the default. Saved with the account (UserPreferences).
-         R1q (owner, 2026-11-27): these buttons are not in the TAB order (TAB goes from the date to the first section's field) --}}
-    <div class="d-flex flex-wrap align-items-center gap-2 mb-2 small layout-tools" id="layout-tools">
-        <span class="text-body-secondary me-auto"><i class="bi bi-grip-vertical" aria-hidden="true"></i> Σύρετε μια ενότητα από τη λαβή της για να την μετακινήσετε.</span>
-        <div class="btn-group btn-group-sm" role="group" aria-label="Στήλες">
-            <button type="button" class="btn btn-outline-secondary @if ($layout['columns'] === 1) active @endif" wire:click="setColumns(1)" id="layout-one" tabindex="-1"
-                    aria-pressed="{{ $layout['columns'] === 1 ? 'true' : 'false' }}" title="Μία στήλη"><i class="bi bi-view-stacked" aria-hidden="true"></i> Μία στήλη</button>
-            <button type="button" class="btn btn-outline-secondary @if ($layout['columns'] === 2) active @endif" wire:click="setColumns(2)" id="layout-two" tabindex="-1"
-                    aria-pressed="{{ $layout['columns'] === 2 ? 'true' : 'false' }}" title="Δύο στήλες"><i class="bi bi-layout-split" aria-hidden="true"></i> Δύο στήλες</button>
-        </div>
-        <button type="button" class="btn btn-sm btn-outline-secondary" wire:click="resetLayout" id="layout-reset" tabindex="-1" title="Η αρχική διάταξη των ενοτήτων">
-            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Επαναφορά διάταξης</button>
-    </div>
-
+         below them), ▴/▾ collapses it. R1za (owner, 2026-12-08): Μία / Δύο στήλες and Επαναφορά διάταξης are under ⚙
+         (x-page-preferences :form), no longer a row here. Saved with the account (UserPreferences). --}}
     <div class="form-sections {{ $layout['columns'] === 1 ? 'one-column' : 'two-columns' }}" id="form-sections">
         @foreach (\App\Support\UserPreferences::FORM_ZONES as $zone)
             <div class="form-zone form-zone-{{ $zone }}" data-zone="{{ $zone }}" wire:key="zone-{{ $zone }}"
