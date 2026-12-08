@@ -69,7 +69,7 @@ class CheckTaskDocs(unittest.TestCase):
         self.assertTrue(problems)
 
     def test_ids_of_the_plan(self):
-        for branch, tid in (('task/Z14-docs', 'Z14'), ('task/FS04-rules', 'FS04'), ('task/R5z-x', 'R5z'),
+        for branch, tid in (('task/Z14-docs', 'Z14'), ('task/FS04-rules', 'FS04'), ('task/R5z-x', 'R5z'), ('task/R5za-envelope-once', 'R5za'),
                             ('task/P02-wsl-note', 'P02')):
             self.assertTrue(run(branch=branch, files=['OWNER-TODO.md'])[1].startswith(tid))
 

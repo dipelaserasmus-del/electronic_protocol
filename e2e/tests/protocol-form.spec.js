@@ -333,6 +333,14 @@ async function drag(page, handle, target) {
   await page.mouse.up();
 }
 
+// R1za: Μία στήλη / Δύο στήλες / Επαναφορά διάταξης are under ⚙: open it, choose, close it again
+async function layoutChoice(page, id) {
+  await page.locator('#page-prefs').click();
+  await page.locator(`.page-prefs-menu ${id}`).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.page-prefs-menu')).toBeHidden();
+}
+
 test('sections: drag to the other column, collapse, one column, kept for the user, reset (R1i)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await login(page, 'anathetis');
@@ -342,7 +350,7 @@ test('sections: drag to the other column, collapse, one column, kept for the use
   // start from the default (earlier runs); Z07: wait for the reset's answer, else the drag can start while Livewire
   // still re-renders the sections and the drop is lost (no moveSection, a 60 s time-out)
   const reset = page.waitForResponse((r) => r.url().includes('/livewire') && r.request().postData()?.includes('resetLayout'));
-  await page.locator('#layout-reset').click();
+  await layoutChoice(page, '#layout-reset');   // R1za: under ⚙
   await reset;
   await expect.poll(() => ids('left')).toEqual(['general', 'incoming']);
 
@@ -368,7 +376,7 @@ test('sections: drag to the other column, collapse, one column, kept for the use
   await evidence(page, 'sections-moved-collapsed', { fullPage: true });
 
   // one column: every section is as wide as the page
-  await page.locator('#layout-one').click();
+  await layoutChoice(page, '#layout-one');
   await expect(page.locator('#form-sections')).toHaveClass(/one-column/);
   const a = await page.locator('[data-section="attachments"]').boundingBox();
   const d = await page.locator('[data-section="done"]').boundingBox();
@@ -391,10 +399,89 @@ test('sections: drag to the other column, collapse, one column, kept for the use
   await page.context().clearCookies();
   await login(page, 'anathetis');
   await page.goto('/home');
-  await page.locator('#layout-reset').click();
+  await layoutChoice(page, '#layout-reset');
   await expect(page.locator('#form-sections')).toHaveClass(/two-columns/);
   await expect.poll(() => ids('left')).toEqual(['general', 'incoming']);
   await expect(page.locator('#f-in_num')).toBeVisible();
+});
+
+test('the layout choices under ⚙; Μία / Δύο στήλες only where two columns fit (R1za)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page, 'writer');
+  const width = async (value) => {
+    await Promise.all([page.waitForResponse((r) => r.url().endsWith('/preferences')), menu.locator(`[data-preference="width"][data-value="${value}"]`).click()]);
+  };
+  const menu = page.locator('.page-prefs-menu');
+  const columns = menu.locator('.form-columns-choice');
+  await page.goto('/home');
+  // start from the whole screen and the usual narrow width (earlier runs)
+  await page.evaluate(async () => {
+    const headers = { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Content-Type': 'application/json', Accept: 'application/json' };
+    for (const [key, value] of [['width', 'full'], ['narrowWidth', null]]) await fetch('/preferences', { method: 'POST', headers, body: JSON.stringify({ key, value }) });
+  });
+  await page.reload();
+  await expect(page.locator('#layout-tools')).toHaveCount(0);   // no row above the sections
+  await page.locator('#page-prefs').click();
+
+  // the whole screen: both, with the check on the form's own choice; the tooltip says how to drag
+  await expect(menu).toContainText('Διάταξη ενοτήτων');
+  await expect(columns).toBeVisible();
+  await expect(menu.locator('#layout-reset')).toBeVisible();
+  const two = (await page.locator('#form-sections').getAttribute('class')).includes('two-columns');
+  await expect(menu.locator(`[data-form-columns="${two ? 2 : 1}"]`)).toHaveAttribute('aria-pressed', 'true');
+  await menu.locator('[data-pref-tip="form"]').hover();
+  await expect(page.locator('.tooltip.page-prefs-tooltip.show')).toContainText('Σύρετε μια ενότητα');
+  await evidence(page, 'r1za-menu-full', { clip: { x: 640, y: 0, width: 800, height: 760 } });
+  await page.mouse.move(10, 600);
+
+  // a choice keeps the menu open, the sections change behind it and the check follows
+  await menu.locator('#layout-one').click();
+  await expect(page.locator('#form-sections')).toHaveClass(/one-column/);
+  await expect(menu).toBeVisible();
+  await expect(menu.locator('#layout-one')).toHaveAttribute('aria-pressed', 'true');
+  await expect(menu.locator('#layout-two')).toHaveAttribute('aria-pressed', 'false');
+  await menu.locator('#layout-reset').click();
+  await expect(page.locator('#form-sections')).toHaveClass(/two-columns/);
+  await expect(menu.locator('#layout-two')).toHaveAttribute('aria-pressed', 'true');
+
+  // «Στενό, στο κέντρο» at its usual width: two columns cannot be drawn, so they are not offered; Επαναφορά stays
+  await width('narrow');
+  await expect(columns).toBeHidden();
+  const [g1, d1] = [await page.locator('[data-section="general"]').boundingBox(), await page.locator('[data-section="done"]').boundingBox()];
+  expect(Math.abs(g1.x - d1.x)).toBeLessThan(2);   // one column on the page, whatever the choice
+  await expect(menu.locator('#layout-reset')).toBeVisible();
+  await evidence(page, 'r1za-menu-narrow', { clip: { x: 240, y: 0, width: 1000, height: 640 } });
+  // widened with + until the page holds two columns (1100px), the choice is back at once
+  const plus = menu.locator('[data-width-step="1"]');
+  await expect(async () => {
+    await plus.click();
+    // the container query measures <main>'s content box (without its padding), as the sections' own rule does
+    expect(await page.locator('main').evaluate((m) => { const c = getComputedStyle(m); return m.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); })).toBeGreaterThanOrEqual(1100);
+  }).toPass({ timeout: 15000 });
+  await expect(columns).toBeVisible();
+  await expect(page.locator('[data-section="done"]')).toBeVisible();
+  const [g, d] = [await page.locator('[data-section="general"]').boundingBox(), await page.locator('[data-section="done"]').boundingBox()];
+  expect(g.x).toBeLessThan(d.x);   // and the page really shows two columns then
+  await menu.locator('[data-width-step="0"]').click();
+  await expect(columns).toBeHidden();
+  await width('full');
+  await expect(columns).toBeVisible();
+
+  // a small window never draws two columns either
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.locator('#page-prefs').click();
+  await expect(menu).toContainText('Διάταξη ενοτήτων');
+  await expect(columns).toBeHidden();
+  await expect(menu.locator('#layout-reset')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // only the protocol page has this section
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/home/list');
+  await page.locator('#page-prefs').click();
+  await expect(menu).toContainText('Πλάτος σελίδας');
+  await expect(menu).not.toContainText('Διάταξη ενοτήτων');
 });
 
 test('one Αποθήκευση always at the bottom right; copy and receipt at the right; Λίστα of the top bar is a link (R1j, R1q)', async ({ page }) => {

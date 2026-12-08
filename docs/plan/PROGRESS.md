@@ -7,8 +7,8 @@
 
 | | |
 |---|---|
-| Tasks done | **274 / 274** `██████████████████████████████` 100% |
-| Effort done (PERT) | **112.8 / 112.8 h** `██████████████████████████████` 100% |
+| Tasks done | **275 / 275** `██████████████████████████████` 100% |
+| Effort done (PERT) | **113.1 / 113.1 h** `██████████████████████████████` 100% |
 | Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 0.5 h ± 0.1 |
 | In progress | — |
@@ -44,7 +44,7 @@
 | 14 | ✅R6p ✅R1z ✅LIC01 ✅R6q ✅R6r ✅P03 ✅P04 ✅R6w ✅R6x ✅R6y ✅R6z ✅P05 ✅N07 ✅N08 ✅R6s ✅R6u ✅R6v ✅Z20 ✅R6t ✅S07 ✅R7b | 21/21 | `██████████` |
 | 15 | ✅Z21 ✅Z22 ✅TH01 ✅TH02 ✅D13 ✅S08 ✅RD01 ✅LIC02 ✅V04 ✅RD02 ✅R7c ✅Z23 | 12/12 | `██████████` |
 | 16 | ✅R7d ✅PC01 ✅AR00 ✅AR01a ✅AR01c ✅AR01b ✅AR02 ✅AR04 ✅AR03 ✅Z24 | 10/10 | `██████████` |
-| 17 | ✅AR05 ✅R7e ✅R2x ✅R3o ✅R7f ✅R3p ✅P06 | 7/7 | `██████████` |
+| 17 | ✅AR05 ✅R7e ✅R2x ✅R3o ✅R7f ✅R3p ✅R1za ✅P06 | 8/8 | `██████████` |
 
 ## Dependency network
 
@@ -249,6 +249,7 @@ flowchart LR
     R3o["R3o<br/>Search results (/search): no «Σύνθετη αναζήτηση» / «Λίστα» pills; the search box's sliders button opens /find with the same search"]
     R7f["R7f<br/>An .eml dropped on the protocol list: a dialog offers «Νέο πρωτόκολλο»; Νέο opens filled in from it as a drop there (same checks, files, note, unsaved changes); only for users who may create protocols"]
     R3p["R3p<br/>Inbox: on a wide window the list on the left stays at any narrow-page width (no empty quarter); the e-mail's form laid out by the page's width beside it"]
+    R1za["R1za<br/>Protocol page: Μία / Δύο στήλες and Επαναφορά διάταξης under ⚙ (Διάταξη ενοτήτων), the columns choice only where two columns can be drawn"]
   end
   subgraph Z["5 Finish"]
     A01["A01<br/>Integrity-check engine + page"]
@@ -691,13 +692,15 @@ flowchart LR
   R1r --> R7f
   R1y --> R7f
   R3j --> R3p
+  R1i --> R1za
+  R3l --> R1za
   P05 --> P06
   classDef done fill:#d4edda,stroke:#28a745,color:#155724
   classDef inprogress fill:#cce5ff,stroke:#004085,color:#004085
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,P06 done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,P06 done
   class R4r,PC02 onhold
   class PC02 critical
 ```
@@ -1008,7 +1011,8 @@ gantt
   R3o Search results (/search)  no «Σύνθετη αναζήτηση» / «Λίστα» pills; the search box's sliders button opens /find with the same search :done, r3o, 2026-11-16 22:44, 19m
   R7f An .eml dropped on the protocol list  a dialog offers «Νέο πρωτόκολλο»; Νέο opens filled in from it as a drop there (same checks, files, note, unsaved changes); only for users who may create protocols :done, r7f, 2026-11-16 23:03, 19m
   R3p Inbox  on a wide window the list on the left stays at any narrow-page width (no empty quarter); the e-mail's form laid out by the page's width beside it :done, r3p, 2026-11-16 23:22, 19m
-  P06 Normal folders from a full backup without the system operator  a README.txt in every backup's folder and the full backups' folder, standalone converters next to the backups (convert-to-folders.cmd / .ps1 on Windows, .py elsewhere; no application, Docker or server; not for encrypted backups), and «Εξαγωγή σε φακέλους» on the backups page, written by the scheduler into full-backups/exports/<name> :done, p06, 2026-11-16 23:41, 33m
+  R1za Protocol page  Μία / Δύο στήλες and Επαναφορά διάταξης under ⚙ (Διάταξη ενοτήτων), the columns choice only where two columns can be drawn :done, r1za, 2026-11-16 23:41, 19m
+  P06 Normal folders from a full backup without the system operator  a README.txt in every backup's folder and the full backups' folder, standalone converters next to the backups (convert-to-folders.cmd / .ps1 on Windows, .py elsewhere; no application, Docker or server; not for encrypted backups), and «Εξαγωγή σε φακέλους» on the backups page, written by the scheduler into full-backups/exports/<name> :done, p06, 2026-11-17 00:00, 33m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -1053,19 +1057,19 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R2** | Protocol list rebuild | N04, D02 | 0.5 | 0.1 | 3.6 | 4.2 | 5.4 | 5.9 | 1.7 | #45 |
 | ✅ | **R4a** | Secure file handling | S02 | 0.3 | 0.1 | 2.0 | 2.3 | 6.4 | 6.7 | 4.4 | #46 |
 | ✅ | **R4b** | Attachment trash with retention | R4a, D03 | 0.5 | 0.1 | 2.3 | 2.8 | 6.7 | 7.3 | 4.4 | #47 |
-| ✅ | **R1e** | Form feedback: drop (Firefox), related tags, notices | R1c, R4b | 0.3 | 0.1 | 4.7 | 5.0 | 12.7 | 13.0 | 7.9 | #48 |
+| ✅ | **R1e** | Form feedback: drop (Firefox), related tags, notices | R1c, R4b | 0.3 | 0.1 | 4.7 | 5.0 | 12.3 | 12.7 | 7.6 | #48 |
 | ✅ | **R2b** | List feedback: user filter, detailed view, file names | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 13.0 | 13.5 | 8.8 | #49 |
 | ✅ | **R2c** | Missing numbers as rows in the list | R2b, A02 | 0.5 | 0.1 | 4.7 | 5.3 | 13.5 | 14.1 | 8.8 | #50 |
 | ✅ | **D06** | Folder description → TEXT | D05 | 0.3 | 0.1 | 1.2 | 1.5 | 10.3 | 10.6 | 9.1 | #51 |
-| ✅ | **R1f** | Form: checked tags (related, keywords), folder filter | R1e, D06 | 0.5 | 0.1 | 5.0 | 5.6 | 13.0 | 13.5 | 7.9 | #53 |
-| ✅ | **R1g** | Form layout: number in the centre, rarely used sections lower | R1f | 0.3 | 0.1 | 5.6 | 5.9 | 13.5 | 13.9 | 7.9 | #54 |
+| ✅ | **R1f** | Form: checked tags (related, keywords), folder filter | R1e, D06 | 0.5 | 0.1 | 5.0 | 5.6 | 12.7 | 13.2 | 7.6 | #53 |
+| ✅ | **R1g** | Form layout: number in the centre, rarely used sections lower | R1f | 0.3 | 0.1 | 5.6 | 5.9 | 13.2 | 13.5 | 7.6 | #54 |
 | ✅ | **R2d** | Missing-number rows: new look | R2c | 0.3 | 0.1 | 5.3 | 5.6 | 14.1 | 14.4 | 8.8 | #52 |
 | ✅ | **R3a** 🔴 | Advanced search screen | N04, D02 | 0.5 | 0.1 | 3.6 | 4.2 | 3.6 | 4.2 | -0.0 | #55 |
 | ✅ | **R3b** 🔴 | Gmail-style query parser | R3a | 0.5 | 0.1 | 4.2 | 4.7 | 4.2 | 4.7 | -0.0 | #56 |
 | ✅ | **R3c** 🔴 | Global search box + results page | R3b | 0.5 | 0.1 | 4.7 | 5.3 | 4.7 | 5.3 | -0.0 | #57 |
 | ✅ | **R1h** | Folder codes: φ11 = Φ.11 only, 12 → Φ12 first, list scrolled to the match | R3c | 0.3 | 0.1 | 5.3 | 5.6 | 14.1 | 14.4 | 8.8 | #59 |
 | ✅ | **R3d** 🔴 | Top bar: fewer items (Εκτύπωση, Διατήρηση under Διαχείριση), search in the box, icons, institution under the name; page width per user | R3c | 0.3 | 0.1 | 5.3 | 5.6 | 5.3 | 5.6 | -0.0 | #60 |
-| ✅ | **R1i** | Protocol page sections: collapsible, movable, one/two columns, saved per user | R1g, R3d | 0.5 | 0.1 | 5.9 | 6.5 | 13.9 | 14.4 | 7.9 | #61 |
+| ✅ | **R1i** | Protocol page sections: collapsible, movable, one/two columns, saved per user | R1g, R3d | 0.5 | 0.1 | 5.9 | 6.5 | 13.5 | 14.1 | 7.6 | #61 |
 | ✅ | **R5c** | Inbox screen (sidebar, collapsible) | R5a, N04 | 0.5 | 0.1 | 3.6 | 4.2 | 5.7 | 6.2 | 2.1 | #62 |
 | ✅ | **R5d** | Register-from-email flow, keywords | R5c, R1a | 0.5 | 0.1 | 4.2 | 4.7 | 8.5 | 9.1 | 4.3 | #63 |
 | ✅ | **R5b** | winmail.dat (TNEF) | R5a | 1.1 | 0.2 | 3.1 | 4.2 | 8.0 | 9.1 | 4.9 | #64 |
@@ -1289,6 +1293,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R3o** | Search results (/search): no «Σύνθετη αναζήτηση» / «Λίστα» pills; the search box's sliders button opens /find with the same search | R3n | 0.3 | 0.1 | 7.0 | 7.3 | 14.1 | 14.4 | 7.1 | #313 |
 | ✅ | **R7f** | An .eml dropped on the protocol list: a dialog offers «Νέο πρωτόκολλο»; Νέο opens filled in from it as a drop there (same checks, files, note, unsaved changes); only for users who may create protocols | R1r, R1y | 0.3 | 0.1 | 5.4 | 5.7 | 14.1 | 14.4 | 8.7 | #317 |
 | ✅ | **R3p** | Inbox: on a wide window the list on the left stays at any narrow-page width (no empty quarter); the e-mail's form laid out by the page's width beside it | R3j | 0.3 | 0.1 | 5.9 | 6.2 | 14.1 | 14.4 | 8.2 | #319 |
+| ✅ | **R1za** | Protocol page: Μία / Δύο στήλες and Επαναφορά διάταξης under ⚙ (Διάταξη ενοτήτων), the columns choice only where two columns can be drawn | R1i, R3l | 0.3 | 0.1 | 6.7 | 7.0 | 14.1 | 14.4 | 7.4 | #321 |
 | ✅ | **P06** | Normal folders from a full backup without the system operator: a README.txt in every backup's folder and the full backups' folder, standalone converters next to the backups (convert-to-folders.cmd / .ps1 on Windows, .py elsewhere; no application, Docker or server; not for encrypted backups), and «Εξαγωγή σε φακέλους» on the backups page, written by the scheduler into full-backups/exports/<name> | P05 | 0.5 | 0.1 | 7.8 | 8.3 | 13.9 | 14.4 | 6.1 | #320 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 14.1 | 14.4 | 14.1 | #169 |
 | ⏸️ | **R4r** | Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong) | R4c | 0.5 | 0.1 | 2.8 | 3.4 | 13.9 | 14.4 | 11.0 |  |
