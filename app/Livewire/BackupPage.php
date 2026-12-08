@@ -41,6 +41,9 @@ use Livewire\Component;
  */
 class BackupPage extends Component
 {
+    /** «Δοκιμαστική επαναφορά τώρα» with no backup it could load (P06, owner's question) */
+    public const NOTHING_TO_TEST = 'Δεν υπάρχει ακόμη πλήρες αντίγραφο για δοκιμή: κάντε πρώτα ένα («Πλήρες αντίγραφο τώρα»).';
+
     /** Z03 (security review): on every request, not only when the page opens (a demoted administrator's open page) */
     public function boot(): void
     {
@@ -109,6 +112,11 @@ class BackupPage extends Component
     public function requestTest(): void
     {
         self::authorizeAdmin();
+        if (RestoreTests::candidate() === null) {   // nothing to test: it would only fail (P06, owner's question)
+            $this->dispatch('toast', message: self::NOTHING_TO_TEST, type: 'warning');
+
+            return;
+        }
         $ok = app(RestoreTests::class)->request(auth()->id()) !== null;
         $this->dispatch('toast', message: $ok ? 'Η δοκιμαστική επαναφορά ξεκινά μέσα σε ένα λεπτό· η εφαρμογή δεν αλλάζει.'
             : 'Μια δοκιμαστική επαναφορά περιμένει ή γίνεται ήδη.', type: $ok ? 'success' : 'warning');
@@ -234,7 +242,7 @@ class BackupPage extends Component
                 || $tests->contains(fn (RestoreTest $t) => $t->busy()) || $exportBusy,
             // P06: the exports to folders, and whether one waits or runs (no second «Εξαγωγή σε φακέλους» meanwhile)
             'exports' => $exports, 'exportBusy' => $exportBusy,
-            'tests' => $tests, 'testBusy' => $tests->contains(fn (RestoreTest $t) => $t->busy()), 'testOn' => RestoreTests::enabled(),
+            'tests' => $tests, 'testable' => RestoreTests::candidate() !== null, 'testBusy' => $tests->contains(fn (RestoreTest $t) => $t->busy()), 'testOn' => RestoreTests::enabled(),
             'testNext' => RestoreTests::nextLabel($now), 'testTime' => RestoreTests::time(),
             'testReport' => RestoreTests::enabled() || $tests->isNotEmpty() ? RestoreTests::report($now) : [],
             'restores' => $restores, 'restoring' => $this->restoreId ? $full->firstWhere('id', $this->restoreId) : null,

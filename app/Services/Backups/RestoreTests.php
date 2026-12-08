@@ -191,6 +191,17 @@ final class RestoreTests
         return true;
     }
 
+    /**
+     * The backup a test loads: the newest good one (not one whose check found damage: that one is known bad already).
+     * Null when there is none; the page then greys out «Δοκιμαστική επαναφορά τώρα» (P06, owner's question).
+     */
+    public static function candidate(): ?FullBackup
+    {
+        return FullBackup::where('status', FullBackup::OK)->whereNotNull('name')
+            ->where(fn ($q) => $q->whereNull('verify_status')->orWhere('verify_status', '!=', FullBackup::FAILED))
+            ->orderByDesc('id')->first();
+    }
+
     /** «Δοκιμαστική επαναφορά τώρα» (or the scheduled one): null when one already waits or runs */
     public function request(?int $userId, string $kind = 'manual', ?CarbonImmutable $dueFor = null): ?RestoreTest
     {
@@ -268,10 +279,7 @@ final class RestoreTests
         $results = [];
         $scratch = null;
         try {
-            // the newest good backup (not one whose check found damage: that one is known bad already)
-            $backup = FullBackup::where('status', FullBackup::OK)->whereNotNull('name')
-                ->where(fn ($q) => $q->whereNull('verify_status')->orWhere('verify_status', '!=', FullBackup::FAILED))
-                ->orderByDesc('id')->first();
+            $backup = self::candidate();
             if ($backup === null) {
                 throw new RuntimeException('Δεν υπάρχει πλήρες αντίγραφο για δοκιμή. Κάντε πρώτα ένα («Πλήρες αντίγραφο τώρα»).');
             }

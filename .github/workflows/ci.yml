@@ -242,7 +242,7 @@ jobs:
   converters:
     # P06: the standalone converters copied next to the full backups (resources/backup-tools/), on synthetic backups:
     # python3 everywhere, PowerShell 7 on Linux, Windows PowerShell 5.1, PowerShell 7 and the .cmd on Windows. The
-    # Windows leg is not a required check of master unless the owner decides so (like the macOS leg of dev-sh, Z09).
+    # Windows leg is not a required check of master (owner, 2026-12-08, question 13; like the macOS leg of dev-sh, Z09).
     name: Full-backup converters (${{ matrix.os }})
     timeout-minutes: 10   # F09
     strategy:

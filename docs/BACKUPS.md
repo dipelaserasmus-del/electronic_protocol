@@ -644,6 +644,9 @@ Daily backup (`DailyBackupTest`):
   scheduler, then deleted), `daily-backup.spec.js` (settings, «Αντίγραφο τώρα», the zip, the e-mail in Mailpit).
 
 **The test restore (R6v).** What it may and may not do:
+- *Δοκιμαστική επαναφορά τώρα* is disabled, and `requestTest()` asks for nothing, while `RestoreTests::candidate()` (the
+  backup `perform()` loads: newest OK with a name, its check not failed) is null; the note shows
+  `BackupPage::NOTHING_TO_TEST` (P06, owner's question). The scheduled monthly test still runs and fails with what to do.
 - **Never the live data.** The scratch database's name is the live one's plus `_restore_test`, refused if equal. It is
   dropped before and after every run, and on a cancel. Its connection is built from the default one with a
   `DATABASE_URL` resolved into its parts and removed (Laravel prefers the URL over `database`: inherited, it pointed at

@@ -449,7 +449,7 @@
     <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mb-2">
         <h3 class="h6 mb-0 me-auto"><i class="bi bi-clipboard-check me-1" aria-hidden="true"></i>Δοκιμαστικές επαναφορές</h3>
         <x-pill-actions class="flex-grow-0">
-            <x-pill variant="secondary" wire:click="requestTest" wire:loading.attr="disabled" wire:target="requestTest" id="test-run" :disabled="$testBusy">
+            <x-pill variant="secondary" wire:click="requestTest" wire:loading.attr="disabled" wire:target="requestTest" id="test-run" :disabled="$testBusy || ! $testable">
                 <i class="bi bi-clipboard-check me-1" aria-hidden="true"></i>Δοκιμαστική επαναφορά τώρα
             </x-pill>
         </x-pill-actions>
@@ -458,6 +458,9 @@
         Η δοκιμή φορτώνει το νεότερο πλήρες αντίγραφο σε μια <strong>χωριστή βάση δοκιμής</strong> και το ελέγχει (κάθε αρχείο,
         η ενημέρωση στην τρέχουσα έκδοση, πρωτόκολλα, συνημμένα, χρήστες)· η εφαρμογή <strong>δεν αλλάζει</strong> και οι χρήστες
         δεν επηρεάζονται.
+        @unless ($testable)
+            <strong id="test-none">{{ \App\Livewire\BackupPage::NOTHING_TO_TEST }}</strong>
+        @endunless
         @if ($testOn)
             Γίνεται την <strong>πρώτη Κυριακή κάθε μήνα στις {{ $testTime }}</strong>, με e-mail στους Διαχειριστές
             {{ \App\Services\Backups\RestoreTests::NOTICE_DAYS }} μέρες πριν: ο διακομιστής πρέπει να είναι ανοιχτός (αν δεν είναι, γίνεται

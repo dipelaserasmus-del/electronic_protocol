@@ -218,6 +218,8 @@ Then the test database is deleted.
   Every administrator gets an e-mail **3 days before**, because the server must be on that evening. If it was off, the
   test runs at the same time on the next day it is on. The page and the settings show the next date.
 - **Now:** *Δοκιμαστική επαναφορά τώρα* under *Δοκιμαστικές επαναφορές*. It starts within a minute; *Ακύρωση* stops it.
+  While there is no full backup it could load (none yet, or only ones whose *Έλεγχος* found damage), the button is
+  greyed out and the note says «Δεν υπάρχει ακόμη πλήρες αντίγραφο για δοκιμή»: make one with *Πλήρες αντίγραφο τώρα*.
 - **The result:** a row with *Εντάξει* (how many protocols, attachments, users, files, and how long it took) or
   *Απέτυχε* with the reason. An e-mail goes out each time, and a red message on every page when it failed. The report
   has a row *Δοκιμαστική επαναφορά* with one mark per month.
@@ -352,7 +354,8 @@ When a year has been moved to the archive ΑΡΙΑΔΝΗ ([Old years](old-years.
 backups says so:
 
 - **Αποσπασμένα έτη**: the years removed for good. They are no longer in the application **nor in the full backups, the
-  older ones included**: the backups let go of their files, which are now only in the archive (the folder and
+  older ones included** (but not the [exports to normal folders](#normal-folders-from-a-full-backup) made before:
+  delete those yourself): the backups let go of their files, which are now only in the archive (the folder and
   ΑΡΙΑΔΝΗ's link are named). **The second copy of the archive is your job**; ΑΡΙΑΔΝΗ checks it (its *Κατάσταση*). The
   year archives (`year-…zip`) are kept as they are: delete one yourself if you wish.
 - **Κλειδωμένα**: years moved to the archive but still in the backups.
