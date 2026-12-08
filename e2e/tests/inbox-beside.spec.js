@@ -1,0 +1,244 @@
+// R5zb (owner, 2026-12-08): each user chooses under ⚙ whether the inbox shows the e-mail below its form (default, as
+// before) or beside it, in a pane on the right that follows the form being worked on, decided by how wide the page really
+// is. Tagged @firefox: the office's computers use Firefox, so these run in Firefox too (playwright.config.js).
+const { test, expect } = require('@playwright/test');
+const { login, evidence, openInbox } = require('./helpers');
+
+const prefer = (page, key, value) => page.evaluate(async ([key, value]) => {
+  const r = await fetch('/preferences', { method: 'POST', credentials: 'same-origin', body: JSON.stringify({ key, value }),
+    headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, Accept: 'application/json', 'Content-Type': 'application/json' } });
+  return r.ok;
+}, [key, value]);
+
+/** the page of the inbox with the e-mail whose text contains `text`, and its <article> */
+async function findEmail(page, text) {
+  for (const p of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    await openInbox(page, `/inbox?page=${p}`);
+    const message = page.locator('article.inbox-message', { hasText: text });
+    if (await message.count()) return message;
+  }
+  throw new Error(`e-mail "${text}" not found in the inbox`);
+}
+
+// reset after every test, also one stopped by its time limit (a «finally» is not reached then), so the tests that follow
+// see the inbox as a user who has not chosen
+test.afterEach(async ({ page }) => {
+  for (const [key, value] of [['inboxMail', 'below'], ['narrowWidth', null], ['width', 'full']]) await prefer(page, key, value).catch(() => {});
+});
+
+const visibleUid = (page) => page.locator('.inbox-pane-mail:visible').getAttribute('data-uid');
+
+test('the e-mail beside its form: it follows the form, goes green with the protocol\'s files to print (R5zb) @firefox', async ({ page }) => {
+  test.setTimeout(180_000);   // one walk through the whole feature
+  await page.setViewportSize({ width: 1920, height: 960 });   // the office's 1920×1080 screens, less Firefox's bars
+  await login(page, 'writer');
+  await openInbox(page, '/inbox');
+  expect(await prefer(page, 'inboxMail', 'below')).toBe(true);
+  // the development debug bar is not part of the app; it pads the page's end (the pane's place at the end is measured)
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+    const s = document.createElement('style'); s.textContent = '.phpdebugbar { display: none !important; } body { padding-bottom: 0 !important; }'; document.head.append(s);
+  }));   // as a user who has not chosen (a stopped run may have left it)
+  await openInbox(page, '/inbox');
+  try {
+    // the choice under ⚙, the old layout pressed until chosen
+    await expect(page.locator('#inbox-reading')).toHaveCount(0);
+    await page.locator('#page-prefs').click();
+    await expect(page.locator('[data-preference="inboxMail"][data-value="below"]')).toHaveAttribute('aria-pressed', 'true');
+    const saved = page.waitForResponse((r) => r.url().endsWith('/preferences') && r.request().method() === 'POST');
+    await page.locator('[data-preference="inboxMail"][data-value="beside"]').click();
+    expect((await saved).status()).toBe(200);
+    await expect(page.locator('#inbox-reading')).toBeVisible();   // drawn again at once
+    await expect(page.locator('.inbox-pane-mail:visible')).toHaveCount(1);   // review: an e-mail in it at once, not after a scroll
+    await expect(page.locator('#inbox-mail-nofit')).toBeHidden();   // it fits: no note
+    await page.locator('#page-prefs').click();
+
+    // 97-beside-pane for this test only; 96-beside-pane-firefox for its Firefox run (the two share the mock mailbox)
+    const firefox = test.info().project.name === 'firefox';
+    const [text, number] = firefox ? ['σεμινάριο ασφάλειας', '4472'] : ['σεμινάριο ψηφιακών', '4471'];
+    const message = await findEmail(page, text);
+    const uid = await message.getAttribute('data-uid');
+    const pane = page.locator(`#pane-${uid}`);
+    // three panes: the list, the forms, the e-mail; the e-mail no longer below its form
+    const [list, main, reading] = await Promise.all(['#inbox-sidebar', '.inbox-main', '#inbox-reading'].map((s) => page.locator(s).boundingBox()));
+    expect(list.width).toBeGreaterThan(200);
+    expect(main.width).toBeGreaterThan(640);   // the form's fields side by side (40rem)
+    expect(reading.width).toBeGreaterThan(24 * 16 - 1);
+    expect(reading.x).toBeGreaterThan(main.x + main.width - 20);
+    await expect(message.locator('.inbox-mail')).toBeHidden();
+
+    // the list on the left: the e-mail's form, and its e-mail in the pane at once
+    await page.locator(`.inbox-sidebar-item[href="#msg-${uid}"]`).click();
+    await expect(pane).toBeVisible();
+    await expect(pane).toContainText(`Αρ. Πρωτ. ${number}/01-12-2026`);
+    await expect(message).toHaveClass(/is-in-pane/);
+    // the form worked on keeps its e-mail beside it while it is on screen
+    await message.locator(`#f-${uid}-thema`).click();
+    await page.mouse.wheel(0, 250);
+    await page.waitForTimeout(400);
+    expect(await visibleUid(page)).toBe(uid);
+    // the pane stays in place, under the top bar
+    const bar = await page.locator('.app-topbar').boundingBox();
+    expect((await pane.boundingBox()).y).toBeGreaterThan(bar.y + bar.height - 1);
+    await message.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await page.waitForTimeout(400);
+    await evidence(page, 'r5zb-beside-1920');
+
+    // ✓ stay in the form; the pane follows them
+    const files = pane.locator('.inbox-attachment');
+    await expect(files).toHaveCount(2);
+    await expect(pane.locator('input[type=checkbox]')).toHaveCount(0);
+    await message.locator('.inbox-attachment input[type=checkbox]').nth(1).uncheck();
+    await expect(files.nth(1)).toHaveClass(/is-off/);
+    await expect(files.nth(1)).toContainText('δεν θα αποθηκευτεί');
+
+    // a file opened from the pane: over the pane, the form beside it still usable
+    await files.first().locator('[data-preview-kind]').click();
+    const modal = page.locator('#preview-modal');
+    await expect(modal).toBeVisible();
+    await expect(modal).toHaveClass(/preview-docked/);
+    await expect(page.locator('.modal-backdrop')).toHaveCount(0);
+    const [docked, paneBox] = await Promise.all([modal.boundingBox(), page.locator('#inbox-reading .inbox-pane').boundingBox()]);
+    expect(Math.abs(docked.x - paneBox.x)).toBeLessThan(3);
+    expect(Math.abs(docked.width - paneBox.width)).toBeLessThan(3);
+    await expect(page.locator('#preview-stamp-later')).toBeVisible();   // R5z: the stamp comes with the number
+    await evidence(page, 'r5zb-preview-in-pane');
+    await message.locator(`#f-${uid}-in_topos_ekdosis`).fill('Δοκιμή');   // the form beside it
+    await expect(message.locator(`#f-${uid}-in_topos_ekdosis`)).toHaveValue('Δοκιμή');
+    await modal.locator('#preview-title').click();
+    await page.keyboard.press('Escape');
+    await expect(modal).toBeHidden();
+    await expect(files.first().locator('[data-preview-kind]')).toBeFocused();   // review: the keyboard back at its 👁
+    // review: from the pane's preview to the form's 👁: the window opens with the file in it
+    await files.first().locator('[data-preview-kind]').click();
+    await expect(modal).toHaveClass(/preview-docked/);
+    await message.locator('.inbox-attachment [data-preview-kind]').first().click();
+    await expect(modal).not.toHaveClass(/preview-docked/);
+    await expect(modal).toBeVisible();   // Bootstrap shows the window after its backdrop has faded in
+    await expect(page.locator('#preview-body > *')).toHaveCount(1);
+    // the window fades in, and Bootstrap ignores Esc meanwhile: as a user would, again until it closes
+    await expect(async () => { await page.keyboard.press('Escape'); await expect(modal).toBeHidden({ timeout: 500 }); }).toPass();
+
+    // registered: the card short and green, the pane green with the protocol's files and «Με σφραγίδα»
+    await message.locator(`#f-${uid}-fakelos`).click();
+    await message.locator(`#folder-list-${uid} li[role=option]`).first().click();
+    await message.locator('[data-action="register"]').click();
+    const anyway = message.locator('[data-action="register-anyway"]');   // a run before left the same protocol
+    const done = message.locator('.inbox-done');
+    await expect(done.or(anyway)).toBeVisible();
+    if (await anyway.isVisible()) await anyway.click();
+    await expect(done).toContainText('Καταχωρίστηκε με αριθμό');
+    await expect(pane).toBeVisible();   // still this one, though its card is short now
+    await expect(pane).toHaveClass(/is-saved/);
+    await expect(pane).toHaveCSS('border-top-color', 'rgb(25, 135, 84)');   // --bs-success
+    await expect(pane.locator('.inbox-saved-files')).toContainText('Τα αρχεία του πρωτοκόλλου');
+    await expect(pane.locator('.inbox-saved-file')).toHaveCount(2);   // the e-mail itself and the ticked PDF
+    await expect(pane.locator('[data-stamp-toggle]')).toBeVisible();
+    await expect(message.locator('.inbox-saved-beside')).toBeVisible();
+    await expect(message.locator('.inbox-saved-files')).toBeHidden();
+    await expect(pane.locator('.inbox-pane-folded')).toBeHidden();   // R5l: folded
+    await evidence(page, 'r5zb-registered-1920');
+    await pane.locator('[data-preview-kind="pdf"]').click();
+    await expect(modal).toHaveClass(/preview-docked/);
+    await expect(page.locator('#preview-stamp')).toBeVisible();   // the real switch now
+    await evidence(page, 'r5zb-registered-preview');
+    await modal.locator('[data-bs-dismiss="modal"]').click();
+    await expect(modal).toBeHidden();
+    await pane.locator('[data-action="pane-show-mail"]').click();
+    await expect(pane.locator('.inbox-pane-folded')).toBeVisible();
+    // at the very end of the page the pane still stays whole below the top bar
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await expect.poll(async () => (await page.locator('#inbox-reading .inbox-pane').boundingBox()).y).toBeGreaterThan(bar.y + bar.height - 1);
+    await expect(pane.locator('.inbox-pane-folded')).toContainText(text);
+
+    // narrower windows: the list goes first, then the pane (the e-mail below its form, as before)
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(page.locator('#inbox-sidebar')).toBeHidden();
+    await expect(page.locator('#inbox-reading')).toBeVisible();
+    await evidence(page, 'r5zb-1280');
+    await page.setViewportSize({ width: 960, height: 900 });   // half of a 1920 screen
+    await expect(page.locator('#inbox-reading')).toBeHidden();
+    await openInbox(page, '/inbox');   // a page with e-mails still waiting (this one may hold only the registered one)
+    await expect(page.locator('#inbox-reading')).toBeHidden();
+    await expect(page.locator('#inbox-mail-nofit')).toHaveCSS('display', 'block');
+    const waiting = page.locator('article.inbox-message:not(.is-done)').first();
+    await expect(waiting.locator('.inbox-mail')).toBeVisible();
+    await expect(waiting.locator('[data-action="to-pane"]')).toBeHidden();
+    await waiting.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await evidence(page, 'r5zb-960-half-screen', { clip: { x: 0, y: 0, width: 960, height: 900 } });
+
+    // the narrow page: by how wide it really is (owner): 60rem below, 100rem beside
+    await page.setViewportSize({ width: 1920, height: 960 });
+    expect(await prefer(page, 'width', 'narrow')).toBe(true);
+    expect(await prefer(page, 'narrowWidth', 60)).toBe(true);
+    await openInbox(page, '/inbox');
+    await expect(page.locator('#inbox-reading')).toBeHidden();
+    expect(await prefer(page, 'narrowWidth', 100)).toBe(true);
+    await openInbox(page, '/inbox');
+    await expect(page.locator('#inbox-reading')).toBeVisible();
+    await expect(page.locator('#inbox-sidebar')).toBeVisible();
+  } finally {
+    await prefer(page, 'narrowWidth', null).catch(() => {});
+    await prefer(page, 'width', 'full').catch(() => {});
+    await prefer(page, 'inboxMail', 'below').catch(() => {});
+  }
+});
+
+test('Tab goes through a form in order, then to the pane only when asked (R5zb) @firefox', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 960 });
+  await login(page, 'writer');
+  await openInbox(page, '/inbox');
+  try {
+    expect(await prefer(page, 'inboxMail', 'beside')).toBe(true);
+    await openInbox(page, '/inbox');
+    const message = page.locator('article.inbox-message:not(.is-done):has(.inbox-attachment)').first();   // with a file to preview
+    const uid = await message.getAttribute('data-uid');
+    await message.locator(`#f-${uid}-fakelos`).focus();
+    await page.keyboard.press('Escape');   // the folder list closed, as after choosing
+    const seen = [];
+    for (let i = 0; i < 80; i++) {
+      await page.keyboard.press('Tab');
+      const at = await page.evaluate((uid) => {
+        const el = document.activeElement;
+        return { id: el.id || el.dataset.action || el.tagName, inForm: !!el.closest(`#msg-${uid}`), inPane: !!el.closest('#inbox-reading'),
+          article: el.closest('article.inbox-message')?.dataset.uid ?? null };
+      }, uid);
+      seen.push(at);
+      if (!at.inForm) break;
+    }
+    const ids = seen.map((s) => s.id);
+    // the fields in the order they are read, then the buttons, then the way to the e-mail beside
+    const order = ['thema', 'in_num', 'in_date', 'in_arxi_ekdosis', 'in_topos_ekdosis', 'in_paraliptis', 'in_perilipsi', 'keywords', 'keep']
+      .map((f) => `f-${uid}-${f}`).concat(['register', 'register-receipt', 'mark-read', 'to-pane']);
+    let from = 0;
+    for (const id of order) {
+      const at = ids.indexOf(id, from);
+      expect(at, `${id} after ${order[order.indexOf(id) - 1] ?? 'Φάκελος'} (${ids.join(' → ')})`).toBeGreaterThanOrEqual(from);
+      from = at + 1;
+    }
+    expect(seen.slice(0, -1).every((s) => s.inForm), 'nothing outside the form before its end').toBe(true);
+    // after it, the next e-mail's form, never the pane by itself
+    const after = seen[seen.length - 1];
+    expect(after.inPane).toBe(false);
+    expect(after.article).not.toBe(uid);
+
+    // «Μετάβαση στο email (δεξιά)»: the keyboard goes on in the pane; «στη φόρμα» comes back
+    await message.locator('[data-action="to-pane"]').focus();
+    await expect(message.locator('[data-action="to-pane"]')).toBeVisible();   // shown when it has the focus
+    await page.keyboard.press('Enter');
+    await expect(page.locator(`#pane-${uid} .inbox-pane-body`)).toBeFocused();   // ↓ / PgDn read the e-mail
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.locator(`#pane-${uid} [data-action="to-form"]`)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(message).toBeFocused();
+
+    // review: a preview over the pane closes when the e-mail goes back below its form
+    await page.locator(`#pane-${uid} [data-preview-kind]`).first().click();
+    await expect(page.locator('#preview-modal')).toHaveClass(/preview-docked/);
+    await page.locator('#page-prefs').click();
+    await page.locator('[data-preference="inboxMail"][data-value="below"]').click();
+    await expect(page.locator('#preview-modal')).toBeHidden();
+    await expect(page.locator('#inbox-reading')).toHaveCount(0);
+  } finally {
+    await prefer(page, 'inboxMail', 'below').catch(() => {});
+  }
+});

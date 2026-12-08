@@ -173,7 +173,7 @@ jobs:
         run: ./dev.sh up
       - name: Install Playwright + Chromium
         working-directory: e2e
-        run: npm ci && npx playwright install --with-deps chromium
+        run: npm ci && npx playwright install --with-deps chromium firefox
       - name: Run browser tests
         run: ./dev.sh e2e
       - name: nginx survives a recreated app container (F06)

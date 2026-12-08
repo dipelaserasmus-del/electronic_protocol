@@ -487,6 +487,7 @@ X01 can be moved earlier at any time (it is generic and doesn't depend on module
 | Whole-screen drag-and-drop attachments | R1c |
 | Inbox left sidebar with scroll-to | R5c |
 | Collapsible plain/HTML with memory | R5c |
+| The e-mail beside its form, as in a mail program (three panes; optional, each user's) | R5zb |
 | Search: optional year prefilled, Enter, Σχετικοί αριθμοί | R3a |
 | Date prev/next buttons + calendar for protocol date | N04, R1b |
 | "Number already used" indicator | R1b |

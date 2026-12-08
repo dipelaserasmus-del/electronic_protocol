@@ -4,8 +4,23 @@
     $last = min($total, $page * $perPage);
     $date = fn (?string $iso, string $format = 'd/m/Y H:i') => $iso ? (new \DateTimeImmutable($iso))->setTimezone($zone)->format($format) : '';
     $err = fn (int $uid, string $f) => $errors->first("forms.$uid.$f") ?: null;
+    // R5t: a registered e-mail's files, only for whoever may see its protocol (review of R5t); R5zb: asked by the card
+    // and by the pane, read once
+    $savedCache = [];
+    $savedFilesOf = function (array $state) use (&$savedCache) {
+        $id = $state['protocol_id'];
+        if (! array_key_exists($id, $savedCache)) {
+            $protocol = \App\Models\Protocol::find($id);
+            $savedCache[$id] = $protocol && auth()->user()->can('view', $protocol)
+                ? \App\Models\Attachment::where('protocol_id', $protocol->id)->whereNotNull('savedPath')->orderBy('id')->get()
+                : collect();
+        }
+        return $savedCache[$id];
+    };
 @endphp
-<div class="inbox-page" x-data="inboxPage" data-inbox-state="{{ $connecting ? 'connecting' : ($failure ? 'failed' : 'ready') }}"
+{{-- R5zb (owner, 2026-12-08): «inbox-beside»: the user wants each e-mail beside its form (⚙ «Το email»); app.scss shows
+     the pane only where the page is wide enough, otherwise the page is as before (the e-mail below its form) --}}
+<div class="inbox-page @if ($beside) inbox-beside @endif" x-data="inboxPage" data-inbox-state="{{ $connecting ? 'connecting' : ($failure ? 'failed' : 'ready') }}"
      @if ($connecting) wire:init="connect" @endif>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
         <h1 class="h4 mb-0"><i class="bi bi-inbox me-1" aria-hidden="true"></i>Εισερχόμενα email</h1>
@@ -90,7 +105,7 @@
     @if (! $failure && $total === 0 && ! $connecting)
         <x-notice type="info" id="inbox-empty">Δεν υπάρχουν εισερχόμενα email ({{ $account }}).</x-notice>
     @elseif ($uids !== [])
-        <div class="row g-3">
+        <div class="row g-3 inbox-layout">
             {{-- the page's messages: a click scrolls to the message --}}
             {{-- R3p (owner, 2026-12-08): on a wide window the list stays however narrow the page is set (app.scss) --}}
             <aside class="col-lg-3 d-none d-lg-block inbox-aside">
@@ -165,7 +180,8 @@
                     </div>
                     @endif
                     <article class="card shadow-sm inbox-message @if ($state) is-done @endif" id="msg-{{ $uid }}" wire:key="msg-{{ $uid }}" tabindex="-1"
-                             data-uid="{{ $uid }}" x-intersect.margin.-40%.0.-55%.0="current = {{ $uid }}" x-data="{ shown: false }" :class="{ 'mail-shown': shown }">
+                             data-uid="{{ $uid }}" x-intersect.margin.-40%.0.-55%.0="current = {{ $uid }}" x-intersect:leave="left({{ $uid }})"
+                             x-on:focusin="work({{ $uid }})" x-on:pointerdown="work({{ $uid }})" :class="{ 'mail-shown': mailShown[{{ $uid }}], 'is-in-pane': pane === {{ $uid }} }">
                         {{-- R5o (owner, 2026-11-23): lavender like the e-mail below, so the e-mails stand apart (done: green) --}}
                         <header class="card-header d-flex flex-wrap gap-2 align-items-baseline inbox-message-head">
                             {{-- R5za (owner, 2026-12-08): with an envelope «N από M» and the date are on its strip, so only
@@ -193,31 +209,14 @@
                                             </ul>
                                         @endif
                                     </x-notice>
-                                    {{-- R5t (owner, 2026-11-25): registered: now the files have a number, so they are previewed and printed
-                                         here, with the stamp if wanted (before registering there is no number to stamp) --}}
-                                    @php
-                                        // review of R5t: only for whoever may see the protocol (with «Περιορισμός λίστας», another user told
-                                        // «already registered» may not: no file names for them); none once it is in the trash
-                                        $savedProtocol = \App\Models\Protocol::find($state['protocol_id']);
-                                        $savedFiles = $savedProtocol && auth()->user()->can('view', $savedProtocol)
-                                            ? \App\Models\Attachment::where('protocol_id', $savedProtocol->id)->whereNotNull('savedPath')->orderBy('id')->get()
-                                            : collect();
-                                    @endphp
-                                    @if ($savedFiles->isNotEmpty())
-                                        <div class="mt-2 inbox-saved-files">
-                                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                                                <span class="small fw-semibold">Τα αρχεία του πρωτοκόλλου {{ $state['label'] }}</span>
-                                                <span class="ms-auto" wire:ignore><x-stamp-toggle :id="'saved-stamp-'.$uid" /></span>
-                                            </div>
-                                            @foreach ($savedFiles as $a)
-                                                <div class="d-flex flex-wrap align-items-center gap-2 py-1 border-bottom inbox-saved-file" wire:key="saved-{{ $uid }}-{{ $a->id }}">
-                                                    <x-file-badge :name="$a->name" :size="$a->size" :mime="$a->mimeType" />
-                                                    <x-preview-button :name="$a->name" :download="url('/download/'.$a->id)" :preview="url('/preview/'.$a->id)"
-                                                                      :group="'saved-'.$state['protocol_id']" :stamp-in-file="(bool) $a->stamp_in_file"
-                                                                      :stampable="\App\Services\Stamp\StampedCopy::applies($a)" :stamp-place="$a" />
-                                                    <a href="{{ url('/download/'.$a->id) }}" target="_blank" class="text-break small">{{ $a->name }}</a>
-                                                </div>
-                                            @endforeach
+                                    {{-- R5t: the protocol's files, with the stamp. R5zb: with the e-mail beside the form they are in the pane
+                                         (green, as the e-mail), and here a line says so --}}
+                                    <div class="inbox-beside-off">
+                                        @include('livewire.partials.inbox-saved-files', ['savedFiles' => $savedFilesOf($state), 'where' => 'card'])
+                                    </div>
+                                    @if ($beside && $savedFilesOf($state)->isNotEmpty())
+                                        <div class="inbox-beside-on small text-body-secondary mt-2 inbox-saved-beside">
+                                            <i class="bi bi-arrow-right-square me-1" aria-hidden="true"></i>Τα αρχεία του πρωτοκόλλου, για προβολή και εκτύπωση με τη σφραγίδα, είναι δεξιά.
                                         </div>
                                     @endif
                                 @else
@@ -231,9 +230,10 @@
                                     $next = collect(array_slice($keys, array_search($uid, $keys, true) + 1))->first(fn ($k) => ! isset($done[$k]));
                                 @endphp
                                 <div class="d-flex flex-wrap gap-2 mt-2 inbox-done-actions">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" x-on:click="shown = ! shown" :aria-expanded="shown.toString()"
-                                            aria-expanded="false" aria-controls="mail-{{ $uid }}" data-action="show-mail">
-                                        <span x-show="! shown">Εμφάνιση email ▾</span><span x-show="shown" x-cloak>Απόκρυψη ▴</span></button>
+                                    {{-- R5zb: the e-mail's state is the page's (inboxPage.mailShown), so that the pane beside opens it too --}}
+                                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" x-on:click="toggleMail({{ $uid }})" :aria-expanded="(!! mailShown[{{ $uid }}]).toString()"
+                                            aria-expanded="false" aria-controls="{{ $beside ? 'mail-'.$uid.' pane-mail-'.$uid : 'mail-'.$uid }}" data-action="show-mail">
+                                        <span x-show="! mailShown[{{ $uid }}]">Εμφάνιση email ▾</span><span x-show="mailShown[{{ $uid }}]" x-cloak>Απόκρυψη ▴</span></button>
                                     @if ($next)
                                         <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" x-on:click="go({{ $next }})" data-action="next-mail">
                                             Επόμενο email ↓</button>
@@ -516,48 +516,18 @@
                                         <i class="bi bi-envelope-open" aria-hidden="true"></i> Αναγνωσμένο
                                     </x-pill>
                                 </x-pill-actions>
+                                {{-- R5zb: from the form's last button, Tab reaches this (shown on focus), then the next e-mail's
+                                     Φάκελος; Enter goes to the e-mail in the pane, and «στη φόρμα» there comes back --}}
+                                @if ($beside)
+                                    <div class="inbox-beside-on"><button type="button" class="btn btn-sm btn-link visually-hidden-focusable inbox-to-pane"
+                                            x-on:click="toPane({{ $uid }})" data-action="to-pane">Μετάβαση στο email (δεξιά)</button></div>
+                                @endif
                             </form>
                         @endif
 
                         {{-- the e-mail itself; R5j: coloured apart from the form above (to glance at) --}}
                         <div class="card-body border-top inbox-mail small" id="mail-{{ $uid }}">
-                            <dl class="row mb-2 inbox-headers">
-                                <dt class="col-sm-2">Από</dt><dd class="col-sm-10 text-break mb-1">{{ \App\Support\Mail\MailContent::sender($m) }}</dd>
-                                @if (! empty($m['to']))<dt class="col-sm-2">Προς</dt>@include('livewire.partials.inbox-addresses', ['addresses' => $m['to'], 'kind' => 'to'])@endif
-                                @if (! empty($m['cc']))<dt class="col-sm-2">Κοιν.</dt>@include('livewire.partials.inbox-addresses', ['addresses' => $m['cc'], 'kind' => 'cc'])@endif
-                                {{-- R5j: as an e-mail program shows it --}}
-                                <dt class="col-sm-2">Θέμα</dt><dd class="col-sm-10 text-break mb-1 fw-semibold inbox-mail-subject">{{ $m['subject'] !== '' ? $m['subject'] : '(χωρίς θέμα)' }}</dd>
-                                @if (! empty($m['reply_to']))<dt class="col-sm-2">Απάντηση σε</dt><dd class="col-sm-10 text-break mb-1">{{ $m['reply_to'] }}</dd>@endif
-                            </dl>
-
-                            {{-- the files: above the buttons while the e-mail waits (R5j); here once it is registered or read --}}
-                            @if ($state)
-                                @include('livewire.partials.inbox-attachments')
-                            @endif
-
-                            @if (trim((string) ($m['text'] ?? '')) !== '')
-                                <section class="inbox-part" x-data="inboxPart('text')">
-                                    <button type="button" class="btn btn-sm btn-link px-0 text-reset fw-semibold inbox-part-toggle" x-on:click="toggle()" :aria-expanded="open" data-part-toggle="text">
-                                        <i class="bi" :class="open ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true"></i> Κείμενο
-                                    </button>
-                                    <div class="inbox-text" x-show="open" x-cloak>{{ $m['text'] }}</div>
-                                </section>
-                            @endif
-                            @if ($m['has_html'] ?? false)
-                                <section class="inbox-part" x-data="inboxPart('html')">
-                                    <button type="button" class="btn btn-sm btn-link px-0 text-reset fw-semibold inbox-part-toggle" x-on:click="toggle()" :aria-expanded="open" data-part-toggle="html">
-                                        <i class="bi" :class="open ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true"></i> Εμφάνιση HTML
-                                    </button>
-                                    {{-- R5o (owner, 2026-11-23): was the pill «HTML σε νέα καρτέλα» among the actions --}}
-                                    <a href="{{ url('/viewEmailHtml/'.$uid) }}" target="_blank" rel="noopener" class="btn btn-sm btn-link px-1 text-reset inbox-html-tab"
-                                       title="Άνοιγμα του HTML σε νέα καρτέλα" aria-label="Άνοιγμα του HTML σε νέα καρτέλα"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
-                                    <div x-show="open" x-cloak wire:ignore>
-                                        <iframe class="inbox-html w-100 border rounded" title="Το email ως HTML" loading="lazy"
-                                                sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-                                                src="{{ url('/viewEmailHtml/'.$uid) }}" x-on:load="fit($el)"></iframe>
-                                    </div>
-                                </section>
-                            @endif
+                            @include('livewire.partials.inbox-mail-body', ['where' => 'card'])
                         </div>
                     </article>
                     </div>
@@ -568,6 +538,14 @@
                     <x-list-pager :paginator="$paginator" position="bottom" class="justify-content-end inbox-pager" />
                 @endif
             </div>
+
+            {{-- R5zb (owner, 2026-12-08): the e-mail beside its form, for users who chose it (⚙ «Το email»), where the page
+                 is wide enough (app.scss); after the forms, so Tab goes from form to form --}}
+            @if ($beside)
+                <aside class="inbox-reading" id="inbox-reading" aria-label="Το email">
+                    @include('livewire.partials.inbox-pane')
+                </aside>
+            @endif
         </div>
     @endif
 </div>

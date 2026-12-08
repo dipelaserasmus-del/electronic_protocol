@@ -353,6 +353,30 @@ if ($preloadDir) {
         'subject' => b64h('Ενημέρωση για το πρόγραμμα εξετάσεων'), 'date' => date(DATE_RFC2822, $base - 86400),
         'parts' => [['type' => 'text/plain', 'charset' => 'UTF-8', 'cte' => '8bit', 'body' => "Σας στέλνουμε το πρόγραμμα των εξετάσεων.\n"]],
     ]));
+    // R5zb: registered by its browser test only (the e-mail beside its form): two files to open in the pane, one to print
+    // with the stamp; the newest, so the tests that take the first e-mail keep theirs (mock server only)
+    file_put_contents("$inbox/97-beside-pane.eml", buildEml([
+        'id' => 'beside', 'case' => 'beside-pane', 'fromAddr' => 'dipe@example.test',
+        'from' => b64h('Διεύθυνση Εκπαίδευσης Δοκιμών') . ' <dipe@example.test>', 'to' => $to,
+        'subject' => b64h('Πρόσκληση σε σεμινάριο ψηφιακών δεξιοτήτων'), 'date' => date(DATE_RFC2822, $base + 2 * 86400),
+        'parts' => [
+            ['type' => 'text/plain', 'charset' => 'UTF-8', 'cte' => '8bit',
+             'body' => "Σας προσκαλούμε στο σεμινάριο ψηφιακών δεξιοτήτων.\n\nΗ πρόσκληση (Αρ. Πρωτ. 4471/01-12-2026) και το πρόγραμμα επισυνάπτονται.\n"],
+            attachment('application/pdf', minimalPdf('Prosklisi seminariou'), 'Πρόσκληση σεμιναρίου.pdf'),
+            attachment('application/pdf', minimalPdf('Programma seminariou'), 'Πρόγραμμα σεμιναρίου.pdf'),
+        ],
+    ]));
+    file_put_contents("$inbox/96-beside-pane-firefox.eml", buildEml([   // R5zb: the same test, run in Firefox
+        'id' => 'beside-ff', 'case' => 'beside-pane-firefox', 'fromAddr' => 'dipe@example.test',
+        'from' => b64h('Διεύθυνση Εκπαίδευσης Δοκιμών') . ' <dipe@example.test>', 'to' => $to,
+        'subject' => b64h('Πρόσκληση σε σεμινάριο ασφάλειας στο διαδίκτυο'), 'date' => date(DATE_RFC2822, $base + 2 * 86400 + 3600),
+        'parts' => [
+            ['type' => 'text/plain', 'charset' => 'UTF-8', 'cte' => '8bit',
+             'body' => "Σας προσκαλούμε στο σεμινάριο ασφάλειας στο διαδίκτυο.\n\nΗ πρόσκληση (Αρ. Πρωτ. 4472/01-12-2026) και το πρόγραμμα επισυνάπτονται.\n"],
+            attachment('application/pdf', minimalPdf('Prosklisi asfaleias'), 'Πρόσκληση ασφάλειας.pdf'),
+            attachment('application/pdf', minimalPdf('Programma asfaleias'), 'Πρόγραμμα ασφάλειας.pdf'),
+        ],
+    ]));
     // R7c: a subfolder (GreenMail makes INBOX.Σχολεία of it), for choosing the inbox's folder in Ρυθμίσεις
     $sub = "$inbox/Σχολεία";
     @mkdir($sub, 0777, true);
@@ -363,5 +387,5 @@ if ($preloadDir) {
         'subject' => b64h('Αίτημα από τον υποφάκελο Σχολεία'), 'date' => date(DATE_RFC2822, $base),
         'parts' => [['type' => 'text/plain', 'charset' => 'UTF-8', 'cte' => '8bit', 'body' => "Μήνυμα που ταξινομήθηκε στον υποφάκελο Σχολεία.\n"]],
     ]));
-    echo 'Mock mailbox preloaded: ' . (count($sources) + 2) . " emails -> $inbox, 1 -> $sub\n";
+    echo 'Mock mailbox preloaded: ' . (count($sources) + 4) . " emails -> $inbox, 1 -> $sub\n";
 }

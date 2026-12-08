@@ -23,7 +23,19 @@ module.exports = defineConfig({
     timezoneId: 'Europe/Athens',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    // Claude Code cloud sandbox: use the preinstalled Chromium
-    launchOptions: process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
   },
+  // R5zb (owner, 2026-12-08): the office's computers use Firefox. Chromium runs every test; Firefox the ones tagged
+  // @firefox (layouts that browsers may draw differently: sticky panes, scrolling inside them)
+  projects: [
+    {
+      name: 'chromium',
+      use: {
+        browserName: 'chromium',
+        // Claude Code cloud sandbox: use the preinstalled Chromium
+        launchOptions: process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
+      },
+    },
+    // not in the Claude Code cloud sandbox, which has a Chromium only (PW_CHROMIUM)
+    ...(process.env.PW_CHROMIUM ? [] : [{ name: 'firefox', use: { browserName: 'firefox' }, grep: /@firefox/ }]),
+  ],
 });

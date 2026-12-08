@@ -19,16 +19,19 @@ use Carbon\CarbonInterface;
  *   envelopes off; the next period has another id, so they come back by themselves. Set through the key 'season' ('on'
  *   removes it, 'off' stores the current period); never set directly.
  * - backupMail (R6p, owner 2026-12-03): administrators only: 'on' (default) / 'off', the daily backup's e-mails to them
+ * - inboxMail (R5zb, owner 2026-12-08): where the inbox shows each e-mail: 'below' its form (default, as before) or
+ *   'beside' it, in a pane on the right that follows the form being worked on (only where the page is wide enough)
  */
 final class UserPreferences
 {
-    public const DEFAULTS = ['width' => 'full', 'stamped' => 'yes', 'backupMail' => 'on'];
+    public const DEFAULTS = ['width' => 'full', 'stamped' => 'yes', 'backupMail' => 'on', 'inboxMail' => 'below'];
 
     /** allowed values per key */
     public const VALUES = ['width' => ['full', 'narrow'], 'home' => ['all', 'd', 'e'], 'stamped' => ['yes', 'no'],   // R4f: files with the stamp or the original
         'envelope' => ['none', 'airmail', 'paper', 'plain'],   // R5q
         'inboxOrder' => ['newest', 'oldest'],   // R5v
-        'backupMail' => ['on', 'off']];   // R6p
+        'backupMail' => ['on', 'off'],   // R6p
+        'inboxMail' => ['below', 'beside']];   // R5zb
 
     /** R3j (owner, 2026-11-25): numeric choices: [min, max, step]; null clears the choice (back to the default) */
     public const RANGES = ['narrowWidth' => [40, 160, 5]];
@@ -70,6 +73,21 @@ final class UserPreferences
         'newest' => ['Νεότερα πρώτα', 'sort-down'],
         'oldest' => ['Παλαιότερα πρώτα', 'sort-up'],
     ];
+
+    /**
+     * R5zb (owner, 2026-12-08): where the inbox shows the e-mail, under ⚙ (key => [label, icon]). «Δίπλα» needs a wide
+     * page (app.scss: from 1100px of page, 1400px with the list too); on a narrower one the e-mail stays below the form.
+     */
+    public const INBOX_MAIL = [
+        'below' => ['Κάτω από τη φόρμα (όπως πριν)', 'layout-text-window-reverse'],
+        'beside' => ['Δίπλα στη φόρμα, όπου χωρά', 'layout-three-columns'],
+    ];
+
+    /** R5zb: does the user want the e-mail beside its form? (default: below, as before) */
+    public static function inboxMailBeside(?User $user): bool
+    {
+        return self::get($user, 'inboxMail') === 'beside';
+    }
 
     /** R3e (owner, 2026-11-20): the home pages a user can choose (key => [label, icon, address]) */
     public const HOMES = [

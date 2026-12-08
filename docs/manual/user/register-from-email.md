@@ -104,11 +104,35 @@ file.
 - The e-mail leaves the inbox of the mailbox (it moves to a separate mail folder) and the red number goes down.
 - *Εμφάνιση email ▾* opens the e-mail again; *Απόκρυψη ▴* folds it. *Επόμενο email ↓* goes to the next e-mail that
   waits.
+- With the e-mail beside the form (next section), the column on the right turns green too and lists the protocol's
+  files there, with 👁 and *Με σφραγίδα*, ready to print.
 
 ## An e-mail that is not a protocol
 
 Press *Αναγνωσμένο*. The e-mail leaves the inbox without a protocol and turns grey: *Μεταφέρθηκε στα αναγνωσμένα,
 χωρίς πρωτόκολλο.*
+
+## See the e-mail beside its form
+
+You can keep each e-mail in view while you fill in its form, as in a mail program: press **⚙** after *Ανανέωση* and,
+under *Το email*, choose *Δίπλα στη φόρμα, όπου χωρά*. To go back, choose *Κάτω από τη φόρμα (όπως πριν)*. The choice
+is yours only and follows you to every computer; at first the e-mail is below its form, as it always was.
+
+![The e-mail beside its form](../img/user-inbox-beside.png)
+
+- The forms are in the middle and the e-mail (sender, files, text) in a column on the right, which stays in place while
+  you scroll. It shows the e-mail of the form you are working in; when you only scroll, the e-mail of the form in the
+  middle of the screen. A click in the list on the left, or *στη φόρμα* at the top of the column, brings its form.
+- The files keep their ✓ in the form, above the buttons. On the right the same files open with 👁, in the column
+  itself, so you can still type in the form; a file without its ✓ says *δεν θα αποθηκευτεί*.
+- After *Καταχώριση* the column turns green: the number, and the protocol's files with *Με σφραγίδα* to print them at
+  once. The e-mail itself opens again with *Εμφάνιση email ▾*.
+- With the keyboard, Tab goes through a form's fields in order and then to the next e-mail's form. After the last
+  button it stops once at *Μετάβαση στο email (δεξιά)*: Enter takes you into the column, and *στη φόρμα* there takes you
+  back.
+- It needs a wide page: on a whole 1920 screen there is the list, the form and the e-mail; on a narrower window (from
+  1100 pixels) the list on the left is hidden; on half a screen, or a narrow page (⚙ → *Στενό, στο κέντρο*), the e-mail
+  stays below its form, and the menu under ⚙ says so. Widen the window and it comes back.
 
 ## Choose the look and the order of the e-mails
 

@@ -105,6 +105,30 @@ test('user: the inbox', async ({ page }) => {
   }
 });
 
+// R5zb: the e-mail beside its form (⚙ «Το email»), on a 1920 screen
+test('user: the inbox with the e-mail beside the form', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 960 });
+  await login(page, 'admin');
+  const previousSeasonal = await setSetting(page, 'inboxSeasonal', '0');
+  const prefer = (value) => page.evaluate(async (value) => {
+    const r = await fetch('/preferences', { method: 'POST', credentials: 'same-origin', body: JSON.stringify({ key: 'inboxMail', value }),
+      headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, Accept: 'application/json', 'Content-Type': 'application/json' } });
+    return r.ok;
+  }, value);
+  try {
+    expect(await prefer('beside')).toBe(true);
+    await openInbox(page);
+    const message = page.locator('article.inbox-message:has(.inbox-attachment)').first();
+    await message.locator('textarea[id$="-thema"]').click();   // its form worked on: its e-mail beside it
+    await message.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await expect(page.locator(`#pane-${await message.getAttribute('data-uid')}`)).toBeVisible();
+    await shot(page, 'user-inbox-beside');
+  } finally {
+    await prefer('below').catch(() => {});
+    await setSetting(page, 'inboxSeasonal', previousSeasonal ?? '1');
+  }
+});
+
 test('user: search', async ({ page }) => {
   await login(page, 'writer');
   await page.goto('/find');

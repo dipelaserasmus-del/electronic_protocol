@@ -3,7 +3,8 @@
     row (under the top bar), no longer in the user menu. Each page shows only the choices it can use:
     - Πλάτος σελίδας: every page (all of them are drawn in <main>, which the narrow width centres);
     - Αρχική σελίδα: the protocol list only (<x-page-preferences home />);
-    - Εμφάνιση των e-mail, the holiday switch (HD01) and Σειρά των e-mail (R3m): the inbox only (<x-page-preferences envelope />), right after its «Ανανέωση».
+    - Εμφάνιση των e-mail, the holiday switch (HD01), Σειρά των e-mail (R3m) and Το email (R5zb: below the form or beside
+      it): the inbox only (<x-page-preferences envelope />), right after its «Ανανέωση».
     - E-mail για τα αντίγραφα ασφαλείας (R6p): the backups page, administrators only (<x-page-preferences backups />).
     - Διάταξη ενοτήτων (R1za): the protocol page only (<x-page-preferences :form="$layout['columns']" />): Μία στήλη /
       Δύο στήλες and Επαναφορά διάταξης, which were a row above the sections. Μία / Δύο στήλες shows only while two
@@ -27,6 +28,7 @@
         'season' => 'Στις γιορτές (Χριστούγεννα, Πάσχα, καλοκαίρι) οι φάκελοι των e-mail αλλάζουν λίγο: ένα χρώμα και ένα μικρό σχέδιο. Με «Όχι» μένουν όπως πάντα ως την επόμενη περίοδο γιορτών. Αφορά μόνο εσάς.',
         'backupMail' => 'Αν θα λαμβάνετε στο e-mail σας το μήνυμα μετά από κάθε ημερήσιο αντίγραφο ασφαλείας (και για τα σφάλματα). Αφορά μόνο εσάς· οι άλλοι Διαχειριστές το επιλέγουν για τον εαυτό τους. Με «Όχι», ένα σφάλμα το βλέπετε ακόμη ως μήνυμα στην εφαρμογή.',
         'form' => 'Πώς είναι τοποθετημένες οι ενότητες της σελίδας του πρωτοκόλλου. Σύρετε μια ενότητα από τη λαβή της ⠿ για να τη μετακινήσετε και πατήστε ▴ / ▾ για να την κλείσετε ή να την ανοίξετε. Οι δύο στήλες χωρούν μόνο σε φαρδιά σελίδα· όταν δεν χωρούν, η επιλογή δεν εμφανίζεται. Ακολουθεί τον λογαριασμό σας σε κάθε υπολογιστή.',
+        'inboxMail' => 'Πού φαίνεται κάθε e-mail (κείμενο και συνημμένα): κάτω από τη φόρμα του, όπως πριν, ή δίπλα της, σε στήλη δεξιά που μένει στη θέση της και δείχνει το e-mail της φόρμας στην οποία γράφετε. Το «δίπλα» χρειάζεται φαρδιά σελίδα· σε στενότερη το e-mail φαίνεται κάτω από τη φόρμα. Ακολουθεί τον λογαριασμό σας σε κάθε υπολογιστή.',
         'inboxOrder' => 'Με ποια σειρά εμφανίζονται τα e-mail στα Εισερχόμενα: πρώτα τα πιο πρόσφατα ή πρώτα τα παλαιότερα. Αφορά μόνο εσάς· όσο δεν επιλέγετε, ισχύει η αρχική επιλογή των Ρυθμίσεων.',
     ];
     $tip = fn (string $key, string $title) => '<span class="d-inline-flex align-items-center gap-1" tabindex="0" role="button" data-bs-toggle="tooltip" data-bs-placement="left" '
@@ -98,6 +100,17 @@
                         aria-pressed="{{ ($key === 'newest') === $newestFirst ? 'true' : 'false' }}"><i class="bi bi-{{ $icon }} me-2" aria-hidden="true"></i>{{ $label }}
                     <i class="bi bi-check2 ms-auto ps-3 preference-check" aria-hidden="true"></i></button>
             @endforeach
+
+            {{-- R5zb (owner, 2026-12-08): the e-mail below its form (default, as before) or beside it; the old layout is
+                 always one click away. The note says when «δίπλα» does not fit the page as it is now (app.scss) --}}
+            <h6 class="dropdown-header">{!! $tip('inboxMail', 'Το email') !!}</h6>
+            @php $mailChoice = \App\Support\UserPreferences::get($user, 'inboxMail'); @endphp
+            @foreach (\App\Support\UserPreferences::INBOX_MAIL as $key => [$label, $icon])
+                <button type="button" class="dropdown-item d-flex align-items-center" data-preference="inboxMail" data-value="{{ $key }}" data-url="{{ $url }}"
+                        aria-pressed="{{ $mailChoice === $key ? 'true' : 'false' }}"><i class="bi bi-{{ $icon }} me-2" aria-hidden="true"></i>{{ $label }}
+                    <i class="bi bi-check2 ms-auto ps-3 preference-check" aria-hidden="true"></i></button>
+            @endforeach
+            <div class="px-3 pb-1 small text-body-secondary inbox-mail-nofit" id="inbox-mail-nofit">Σε αυτό το πλάτος δεν χωρά δίπλα: το email φαίνεται κάτω από τη φόρμα.</div>
         @endif
 
         @if ($form)
