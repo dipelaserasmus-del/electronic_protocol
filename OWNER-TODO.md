@@ -5,6 +5,7 @@ Kept up to date by Claude after every task. Most important first. Last update: 2
 ## ▶ Your next message
 **Batch 17 has begun: AR05 is done** (your request: *Αναζήτηση και στην ΑΡΙΑΔΝΗ*, the search results say how many
 protocols ΑΡΙΑΔΝΗ finds in the old years, with a button to them): **try step 203** after 198 and 202. **R7e:** your texts for ΑΡΙΑΔΝΗ in *Ρυθμίσεις*, from the planner: **step 204**.
+**R3o:** no *Σύνθετη αναζήτηση* / *Λίστα* buttons on the search results page: **step 206**.
 **Batch 16 is done: ΑΡΙΑΔΝΗ**, the read-only archive of old years: **[its summary](docs/reports/BATCH-16.md)** says
 what it did and what is left for you. To try, in order: **step 197** (*Παλαιά έτη (ΑΡΙΑΔΝΗ)* writes a closed year as a
 package that opens with no application, AR01a), **198** (ΑΡΙΑΔΝΗ itself, in its own repository
