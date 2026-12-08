@@ -4,3 +4,6 @@
 *.js linguist-vendored
 CHANGELOG.md export-ignore
 *.eml -text
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+resources/backup-tools/README.txt text eol=crlf

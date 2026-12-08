@@ -222,6 +222,7 @@ const ADMIN_PAGES = [
     await expect(page.locator('#app-toasts .toast', { hasText: 'ημερήσιο αντίγραφο' })).toBeVisible({ timeout: 60000 });
     for (const toast of await page.locator('#app-toasts .toast').all()) await toast.click();   // a click closes each (out of the picture)
     await expect(page.locator('#app-toasts .toast.show')).toHaveCount(0);
+    await page.evaluate(() => window.scrollTo(0, 0));   // P06: a longer page scrolls to «Αντίγραφο τώρα»: the top in the picture
   }],
   ['admin-settings-backups', '/settings?section=backups'],
   ['admin-settings-archive', '/settings?section=archive'],   // AR01c / AR05; R7e: retaken here (was taken by hand)

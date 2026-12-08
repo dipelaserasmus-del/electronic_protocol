@@ -221,6 +221,18 @@ It makes `<folder>/<backup name>/` with:
 - **Owner:** the folder is yours (your Ubuntu user), so you can move or delete it freely. It holds the protocols and
   their attachments, so keep it private.
 
+**Two other ways to the same result**, when you are not at hand
+([details](backups-and-restore.md#normal-folders-without-the-application)):
+
+- **An administrator, on the page:** *Εξαγωγή σε φακέλους* on the backup's row. The scheduler writes it into
+  `full-backups/exports/<backup name>` (next to the backups; an encrypted backup decrypted), and the page shows the
+  folder; it is deleted there too.
+- **Anyone with the backup disk, without the application:** the application keeps a `README.txt` and a converter in
+  the `full-backups` folder: on Windows double-click `convert-to-folders.cmd`, elsewhere
+  `python3 convert-to-folders.py [<backup name> <folder>]`. It writes what `export-full` writes, without Docker or the
+  server. Not for an encrypted backup (exit code 3): the key is only in `.env`. Each backup's folder holds a
+  `README.txt` with these commands for that backup.
+
 To put a backup back into the application, use *Επαναφορά* on the page or `./ops.sh restore-full`, not this folder.
 ## `restore-test`: check a full backup without changing anything
 
@@ -345,6 +357,8 @@ Put a setting in front of the command, on the same line:
 | The administrators want encrypted full backups | `./ops.sh backup-key`; write the key down; they turn on *Κρυπτογράφηση των πλήρων αντιγράφων* |
 | A new server, with encrypted full backups on the backup disk | put the written-down key into `.env` (`BACKUP_KEY=…`) before `restore-full` or `export-full` |
 | Look up a document as it was in a backup, or hand a backup over | `./ops.sh export-full <name> /mnt/e/exports`, then open `files/` or load `database.sql.gz` into a separate database (`README.txt`) |
+| An administrator wants a backup as ordinary folders | they click *Εξαγωγή σε φακέλους* on the page; the result is in `full-backups/exports/<name>`: copy it where they need it |
+| Someone has the backup disk but no application (another PC, the server lost) | on Windows double-click `convert-to-folders.cmd` in its `full-backups` folder; Linux / macOS `python3 convert-to-folders.py` there ([details](backups-and-restore.md#normal-folders-without-the-application)); an encrypted backup needs the key on a server: `export-full` |
 | Something looks wrong | `./ops.sh status`, then [Troubleshooting](troubleshooting.md) |
 | The disk is getting full | `./ops.sh status` → *Free space*; [Keep the data on another drive](data-on-another-drive.md) |
 

@@ -323,6 +323,12 @@
                                     <button type="button" class="btn btn-sm btn-outline-warning rounded-pill full-restore" wire:click="askRestore({{ $b->id }})"
                                             title="Η εφαρμογή γίνεται όπως ήταν τη στιγμή αυτού του αντιγράφου">Επαναφορά</button>
                                 @endif
+                                @if (! $exportBusy && \App\Services\Backups\FullExports::unavailable($b) === null)
+                                    {{-- P06: written out by the scheduler as ordinary folders (database.sql.gz, files/ under the real names) --}}
+                                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill full-export" wire:click="requestExport({{ $b->id }})"
+                                            title="Η βάση δεδομένων και τα αρχεία με τα πραγματικά τους ονόματα, σε κανονικούς φακέλους"
+                                            data-confirm="Να γραφτεί το αντίγραφο της {{ ($b->finished_at ?? $b->requested_at)->format('d/m/Y') }} ως κανονικοί φάκελοι στο {{ \App\Services\Backups\FullExports::folderOf((string) $b->directory) }}/{{ $b->name }}; Θα χρειαστούν περίπου {{ $size((int) $b->database_bytes + (int) $b->files_bytes) }}.{{ $b->key_fingerprint ? ' Η εξαγωγή ΔΕΝ θα είναι κρυπτογραφημένη: όποιος έχει τον φάκελο διαβάζει τα αρχεία.' : '' }}">Εξαγωγή σε φακέλους</button>
+                                @endif
                             @endif
                             @if ($b->busy())
                                 {{-- R6t: a backup or a check waiting or running --}}
@@ -342,6 +348,77 @@
         </table>
         </div>
     </div>
+
+    {{-- P06: the full backups written out as ordinary folders («Εξαγωγή σε φακέλους») --}}
+    @if ($exports->isNotEmpty())
+        <h3 class="h6 mt-3"><i class="bi bi-folder2-open me-1" aria-hidden="true"></i>Εξαγωγές σε φακέλους</h3>
+        {{-- P06 review: into <the backup's own folder>/exports (FullExports::request), which is not the folder chosen now
+             when the backups folder was changed since: the row's own folder is the exact one --}}
+        <p class="small text-body-secondary mb-2" id="exports-note">Οι φάκελοι γράφονται στον φάκελο <code>exports</code> δίπλα στο αντίγραφο
+            (για τα αντίγραφα του τωρινού φακέλου: <code>{{ \App\Services\Backups\FullExports::folderOf($fullRoot) }}</code>· ο ακριβής
+            φάκελος φαίνεται σε κάθε γραμμή) και μπορούν να αντιγραφούν οπουδήποτε (π.χ. σε δίσκο USB). Το ίδιο γίνεται και χωρίς την εφαρμογή: δείτε το README.txt
+            μέσα σε κάθε αντίγραφο και το convert-to-folders στον φάκελο <code>{{ $fullRoot }}</code>.</p>
+        <div class="card shadow-sm mb-4">
+            <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0" id="exports-table">
+                <thead class="table-light">
+                    <tr><th scope="col">Ζητήθηκε</th><th scope="col">Αντίγραφο</th><th scope="col">Αποτέλεσμα</th>
+                        <th scope="col" class="text-end"><span class="visually-hidden">Ενέργειες</span></th></tr>
+                </thead>
+                <tbody>
+                    @foreach ($exports as $e)
+                        <tr wire:key="e-{{ $e->id }}" class="export-row" data-id="{{ $e->id }}" data-status="{{ $e->status }}">
+                            <td class="small text-nowrap">{{ $e->requested_at->format('d/m/Y H:i') }}
+                                @if ($e->requester)<div class="text-body-secondary">{{ $e->requester->name }}</div>@endif</td>
+                            <td class="small text-break">{{ $e->backup_name }}</td>
+                            <td class="small">
+                                @switch ($e->status)
+                                    @case (\App\Models\FullExport::QUEUED)
+                                        <span class="badge text-bg-secondary">Σε αναμονή</span>
+                                        @if ($schedulerAlive)
+                                            <span class="text-body-secondary">ξεκινά μέσα σε ένα λεπτό</span>
+                                        @else
+                                            <span class="text-danger export-waiting">δεν ξεκινά: η υπηρεσία «scheduler» δεν λειτουργεί</span>
+                                        @endif
+                                        @break
+                                    @case (\App\Models\FullExport::RUNNING)
+                                        <span class="badge text-bg-info"><span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Σε εξέλιξη</span>
+                                        {{ $e->progress }}
+                                        @break
+                                    @case (\App\Models\FullExport::OK)
+                                        <span class="badge text-bg-success">Ολοκληρώθηκε</span>
+                                        <span class="text-body-secondary">{{ $e->files }} αρχεία ({{ $size($e->bytes) }})</span>
+                                        <div class="text-break export-folder"><code>{{ $e->folder }}</code></div>
+                                        @if ($e->renamed > 0)
+                                            <div class="text-body-secondary export-renamed">{{ $e->renamed }} {{ $e->renamed === 1 ? 'αρχείο γράφτηκε' : 'αρχεία γράφτηκαν' }} με άλλο όνομα (το ίδιο όνομα με άλλα κεφαλαία· δείτε το README.txt)</div>
+                                        @endif
+                                        @break
+                                    @case (\App\Models\FullExport::CANCELLED)
+                                        <span class="badge text-bg-light border">Ακυρώθηκε</span>
+                                        @if ($e->error)<div class="text-body-secondary text-break export-cancelled">{{ $e->error }}</div>@endif
+                                        @break
+                                    @default
+                                        <span class="badge text-bg-danger">Σφάλμα</span>
+                                        <div class="text-danger text-break export-error">{{ $e->error }}</div>
+                                @endswitch
+                            </td>
+                            <td class="text-end text-nowrap">
+                                @if ($e->busy())
+                                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill export-cancel" wire:click="cancelExport({{ $e->id }})"
+                                            @disabled($e->cancel_requested_at !== null)
+                                            data-confirm="Να ακυρωθεί η εξαγωγή; Ό,τι έχει γραφτεί ως τώρα διαγράφεται.">Ακύρωση</button>
+                                @else
+                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill export-delete" wire:click="deleteExport({{ $e->id }})"
+                                            data-confirm="Να διαγραφεί ο φάκελος της εξαγωγής; Το πλήρες αντίγραφο μένει.">Διαγραφή</button>
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+            </div>
+        </div>
+    @endif
 
     {{-- R6s: the restores --}}
     @if ($restores->isNotEmpty())
@@ -387,7 +464,7 @@
     <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mb-2">
         <h3 class="h6 mb-0 me-auto"><i class="bi bi-clipboard-check me-1" aria-hidden="true"></i>Δοκιμαστικές επαναφορές</h3>
         <x-pill-actions class="flex-grow-0">
-            <x-pill variant="secondary" wire:click="requestTest" wire:loading.attr="disabled" wire:target="requestTest" id="test-run" :disabled="$testBusy">
+            <x-pill variant="secondary" wire:click="requestTest" wire:loading.attr="disabled" wire:target="requestTest" id="test-run" :disabled="$testBusy || ! $testable">
                 <i class="bi bi-clipboard-check me-1" aria-hidden="true"></i>Δοκιμαστική επαναφορά τώρα
             </x-pill>
         </x-pill-actions>
@@ -396,6 +473,9 @@
         Η δοκιμή φορτώνει το νεότερο πλήρες αντίγραφο σε μια <strong>χωριστή βάση δοκιμής</strong> και το ελέγχει (κάθε αρχείο,
         η ενημέρωση στην τρέχουσα έκδοση, πρωτόκολλα, συνημμένα, χρήστες)· η εφαρμογή <strong>δεν αλλάζει</strong> και οι χρήστες
         δεν επηρεάζονται.
+        @unless ($testable)
+            <strong id="test-none">{{ \App\Livewire\BackupPage::NOTHING_TO_TEST }}</strong>
+        @endunless
         @if ($testOn)
             Γίνεται την <strong>πρώτη Κυριακή κάθε μήνα στις {{ $testTime }}</strong>, με e-mail στους Διαχειριστές
             {{ \App\Services\Backups\RestoreTests::NOTICE_DAYS }} μέρες πριν: ο διακομιστής πρέπει να είναι ανοιχτός (αν δεν είναι, γίνεται

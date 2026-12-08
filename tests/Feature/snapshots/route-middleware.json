@@ -270,6 +270,11 @@
         "auth",
         "web"
     ],
+    "POST fullExportSeen/{id}": [
+        "admin:home",
+        "auth",
+        "web"
+    ],
     "POST fullRestoreSeen/{id}": [
         "admin:home",
         "auth",

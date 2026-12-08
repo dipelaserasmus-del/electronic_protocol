@@ -443,6 +443,7 @@ depend on one application, and the attachments, which take too much space, go to
 | AR04 | **ΑΡΙΑΔΝΗ's documents**: its knowledge base and its manual for every role (user, administrator, system operator), English like ΘΗΣΕΑΣ's, translated with it; ΘΗΣΕΑΣ's manual and guide point to it | Docs | P3 | M | AR02 |
 | AR03 | **The archive's second copy checked** by ΑΡΙΑΔΝΗ: every package of both copies against its `SHA256SUMS` on a schedule and on request, a status page, what to do when one differs | Feature | P3 | M | AR02 |
 | AR05 | **Search in ΑΡΙΑΔΝΗ too** (owner, 2026-12-08, Batch 17): optional (*Αναζήτηση και στην ΑΡΙΑΔΝΗ*, off by default); the search results say how many protocols ΑΡΙΑΔΝΗ finds in the detached years, per year, with a button that opens the same search there, only when it finds something; ΘΗΣΕΑΣ's server asks ΑΡΙΑΔΝΗ's `/search/count` after the results are shown, at most 1 s, so the search never waits and works the same when ΑΡΙΑΔΝΗ is down ([SEARCH-AND-LIST.md](../SEARCH-AND-LIST.md)) | Feature | P3 | M | AR01b |
+| P06 | **Normal folders from a full backup, without the system operator** (owner, 2026-12-08, Batch 17; the owner chose both ways): a `README.txt` in every backup's folder and in the full backups' folder; standalone converters kept next to the backups (`convert-to-folders.cmd` + `.ps1` on Windows, `.py` on Linux / macOS: no application, Docker or server; not for encrypted backups); *Εξαγωγή σε φακέλους* on the backups page, written by the scheduler into `full-backups/exports/<name>`, cancelled or deleted there ([BACKUPS.md](../BACKUPS.md)) | Feature | P3 | M | P05 |
 
 ---
 
@@ -471,7 +472,7 @@ depend on one application, and the attachments, which take too much space, go to
 14. **Batch 14** (owner, 2026-12-03): R6p → R6q → R6r → R6s → R6t → R6u → R6v (backups) with P03, P04, P05, R6w–R6z, R1z, LIC01, S07, R7b, N07, N08; Z20 the docs audit
 15. **Batch 15** (owner, 2026-12-05 / 12-07): S08, RD01, RD02, V04, LIC02, Z21, R7c, Z22, TH01, TH02, D13; Z23 the docs audit
 16. **Batch 16** (owner, 2026-12-07): **ΑΡΙΑΔΝΗ** — AR00 → AR01a → AR02 → AR04 → AR03 → AR01c → AR01b; then the docs audit
-17. **Batch 17** (owner, 2026-12-08): AR05 the search counts what ΑΡΙΑΔΝΗ finds, with a button to it
+17. **Batch 17** (owner, 2026-12-08): AR05 the search counts what ΑΡΙΑΔΝΗ finds, with a button to it; P06 normal folders from a full backup without the system operator (README, converters, *Εξαγωγή σε φακέλους*)
 
 X01 can be moved earlier at any time (it is generic and doesn't depend on module rebuilds).
 
@@ -532,6 +533,7 @@ X01 can be moved earlier at any time (it is generic and doesn't depend on module
 | An .eml dropped in the new protocol form fills it in like the inbox (submit from any mail program) | R1r |
 | Daily backup of the day's protocols with their files (CSV, zip), to a folder off the server, e-mails, catch-up after power-off | R6p |
 | Full backup and restore in the app, tiered retention, the database-only copies replaced | R6q, R6r, R6s |
+| A full backup turned into normal folders by someone who is not the system operator (README, converter, button) | P05, P06 |
 | Optional encryption of the backups; a monthly test restore | R6u, R6v |
 | Fifth role «Υπεύθυνος Πρωτοκόλλου»: the administrator's powers over protocols, no administration | S08 |
 | Detach old years into ΑΡΙΑΔΝΗ, a separate read-only archive | AR00, AR01a, AR01b, AR01c, AR02, AR03, AR04, AR05 |

@@ -132,7 +132,7 @@ class LogRetentionTest extends TestCase
         }
     }
 
-    /** Z25, question 13 (owner: «yes, cap it»): each container's own output is capped, the oldest file dropped first */
+    /** Z25, question 14 (owner: «yes, cap it»): each container's own output is capped, the oldest file dropped first */
     public function test_every_container_caps_its_own_output(): void
     {
         $compose = (string) file_get_contents(base_path('docker-compose.yml'));

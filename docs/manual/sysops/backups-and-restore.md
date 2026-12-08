@@ -42,20 +42,28 @@ It is written in the backups' folder (`OFFSITE_BACKUP_DIR`, below), subfolder `f
 
 ```
 full-backups/
+├── README.txt                         what this folder is, how to get ordinary folders (Greek, then English)
+├── convert-to-folders.cmd             the converter: double-click on Windows (runs the .ps1)
+├── convert-to-folders.ps1             the converter in PowerShell (Windows PowerShell 5.1 or PowerShell 7)
+├── convert-to-folders.py              the same in Python 3.8+ (Linux, macOS)
 ├── copies/                            one folder per backup
 │   ├── full-2026-12-04_210000/
 │   │   ├── manifest.json              what this backup holds
-│   │   └── database.sql.gz            the whole database (mysqldump, compressed)
+│   │   ├── database.sql.gz            the whole database (mysqldump, compressed)
+│   │   └── README.txt                 what this folder is, the three ways to ordinary folders
 │   ├── full-2026-12-05_210000/
 │   │   ├── manifest.json
-│   │   └── database.sql.gz
+│   │   ├── database.sql.gz
+│   │   └── README.txt
 │   └── .full-….partial/               only while a backup is being written
 ├── store/                             the shared file store: each file once
 │   ├── 3f/
 │   │   └── 3fa94c…e1                  one file's content, named by its SHA-256 fingerprint (64 characters)
 │   └── …                              256 sub-folders 00–ff
-└── yearly/                            only with «Αρχείο κάθε έτους που κλείνει»
-    └── year-2025.zip                  one self-contained zip per closed year
+├── yearly/                            only with «Αρχείο κάθε έτους που κλείνει»
+│   └── year-2025.zip                  one self-contained zip per closed year
+└── exports/                           only after «Εξαγωγή σε φακέλους» on the page
+    └── full-2026-12-05_210000/        one backup as ordinary folders (below)
 ```
 
 | What | What it holds |
@@ -64,6 +72,8 @@ full-backups/
 | `store/` | the content of every file of `storage/app` (attachments, trash, stamp, logo; not the backups, the stamped copies or upload leftovers), **not** under its own name: under its fingerprint, once, however many backups have it. So the first backup copies everything and later ones add only what is new or changed |
 | `manifest.json` | the backup's table of contents: the application's version and last database change (a restore refuses a newer backup), the protocol years, counts, and for every file its original path (e.g. `arxeio/Φ12/2026/…pdf`), fingerprint, size, time and year. A restore rebuilds `storage/app` from it |
 | `.….partial`, `store/…/.tmp-…` | a backup or a file being written: renamed only when complete and checked, so nothing half-made looks finished |
+| `README.txt`, `convert-to-folders.*` | written by the application next to the backups and kept up to date (after each backup, and hourly): how to read a backup without the application, and the converter that does it ([below](#normal-folders-without-the-application)); in each backup's folder a `README.txt` with that backup's name in the commands. They hold no data |
+| `exports/<name>/` | a backup written out as ordinary folders by *Εξαγωγή σε φακέλους* on the page: `database.sql.gz`, `files/<original path>`, `manifest.json`, `README.txt`; independent of the backups (deleting the backup keeps it; in no backup itself). Delete it on the page when no longer needed |
 | `yearly/year-<year>.zip` | a closed year on its own, **under the real names**: `database.sql.gz`, `files/<original path>`, `manifest.json`; opens with any zip program |
 
 **Older names.** Backups made before 2026-12-05 had Greek folder names (`plires/antigrafa`, `plires/arxeia`,
@@ -79,12 +89,38 @@ which is only in `.env` (`BACKUP_KEY`, made with [`./ops.sh backup-key`](ops-sh.
 **Write the key down or keep it in a password manager, apart from the server and the backup disk.** On a new server,
 put it into `.env` before restoring. The application reads them with the key: *Λήψη βάσης* and the year archive's
 *Λήψη* give the readable file, and `restore-full`, `restore-test` and `export-full` work as before (`export-full`
-writes the backup out decrypted). The daily zips are not encrypted. Backups made before stay readable as they are.
+writes the backup out decrypted, and so does the page's *Εξαγωγή σε φακέλους*). The converter next to the backups
+cannot open them: it stops with exit code 3 and points to those two. The daily zips are not encrypted. Backups made
+before stay readable as they are.
 
-To look at one backup as ordinary folders (the database file and every file under its real name), write it out
-with `./ops.sh export-full <name> <folder>` ([the `ops.sh` tool](ops-sh.md#export-full-a-full-backup-as-normal-folders)).
+<a id="normal-folders-without-the-application"></a>
+**One backup as ordinary folders** (the database file and every file under its real name: `database.sql.gz`,
+`files/<path>`, `manifest.json`, `README.txt`). Three ways, the same result:
 
-Do not delete or rename anything in `full-backups` by hand: a file in `store` may be needed by every backup. Delete backups
+| Who | How | Where it goes |
+|---|---|---|
+| an administrator | *Εξαγωγή σε φακέλους* on the backup's row ([Backups](../admin/backups.md#normal-folders-from-a-full-backup)); the scheduler writes it within a minute | `full-backups/exports/<name>` |
+| anyone with the backup disk, no application, Docker or server | Windows: double-click `convert-to-folders.cmd` in `full-backups` (it asks which backup and where; the Desktop by default). Linux / macOS: `python3 convert-to-folders.py` there, or `python3 convert-to-folders.py <name> <folder>`; `--list` lists them | the folder chosen |
+| you, on the server | `./ops.sh export-full <name> <folder>` ([the `ops.sh` tool](ops-sh.md#export-full-a-full-backup-as-normal-folders)) | `<folder>/<name>` |
+
+The converter needs nothing installed on Windows (it uses Windows PowerShell, part of Windows 10 and 11) and Python 3.8
+or later elsewhere. It only reads the backup, checks each file against the backup's list while copying, never
+overwrites a folder, and removes what it wrote if it stops. Its exit codes: 0 done; 1 stopped, nothing left; 2 written,
+but some files were missing or damaged (listed in its `README.txt` under INCOMPLETE); 3 an encrypted backup (it cannot
+be read without the server's key). On Windows a file name Windows does not allow (`:`, `?`, `*`, … or `CON`) is written
+with `_` and listed in the README; two names that differ only in capitals become `name (2).ext`, as with `export-full`.
+
+If Windows warns or refuses to run it (files copied from another computer or the internet are marked): in the blue
+window «Windows protected your PC» click *More info* → *Run anyway*; or right-click `convert-to-folders.cmd` and
+`convert-to-folders.ps1` → *Properties* → tick *Unblock*, then double-click again. A PC whose
+organisation's policy forbids scripts altogether (a managed school PC, Group Policy *AllSigned* or *Restricted*) is
+told so by the `.cmd` itself (Unblock does not help there): it needs `python3 convert-to-folders.py`, another PC, or the
+page's button. Long file paths (past 260 characters) are written too; if an old Windows PowerShell still stops with a
+path *too long*, choose a short folder such as `D:\` or use the Python converter.
+Run from a command prompt: `cmd /d /s /c ""E:\full-backups\convert-to-folders.cmd" <name> <folder>"`.
+
+Do not delete or rename anything in `full-backups` by hand (`exports/` aside, though the page's *Διαγραφή* is
+simpler): a file in `store` may be needed by every backup. The converter and `export-full` only read it. Delete backups
 on the page (*Διαγραφή*): it removes only the files no other backup needs. Copying the whole `full-backups` folder to another
 disk copies all the backups.
 

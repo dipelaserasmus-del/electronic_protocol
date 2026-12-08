@@ -238,3 +238,38 @@ jobs:
         run: sh tests/shell/dev-sh.test.sh /bin/bash
       - name: Check ops.sh (the system operator's tool, P02) with a fake docker
         run: sh tests/shell/ops-sh.test.sh /bin/bash
+
+  converters:
+    # P06: the standalone converters copied next to the full backups (resources/backup-tools/), on synthetic backups:
+    # python3 everywhere, PowerShell 7 on Linux, Windows PowerShell 5.1, PowerShell 7 and the .cmd on Windows. The
+    # Windows leg is not a required check of master (owner, 2026-12-08, question 13; like the macOS leg of dev-sh, Z09).
+    name: Full-backup converters (${{ matrix.os }})
+    timeout-minutes: 10   # F09
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: convert-to-folders.py (python3)
+        env:
+          CONVERTER: py
+        run: python tests/converter/test_convert.py -v
+      - name: convert-to-folders.ps1 (PowerShell 7)
+        env:
+          CONVERTER: pwsh
+        run: python tests/converter/test_convert.py -v
+      - name: convert-to-folders.ps1 (Windows PowerShell 5.1)
+        if: runner.os == 'Windows'
+        env:
+          CONVERTER: powershell
+        run: python tests/converter/test_convert.py -v
+      - name: convert-to-folders.cmd (double-click entry point, runs Windows PowerShell)
+        if: runner.os == 'Windows'
+        env:
+          CONVERTER: cmd
+        run: python tests/converter/test_convert.py -v
