@@ -478,6 +478,8 @@ tasks = [
   { id = "AR03", title = "ΑΡΙΑΔΝΗ checks the archive's second copy against SHA256SUMS on a schedule and on request, with a status page", phase = "E", batch = 16, size = "M", deps = ["AR02"], status = "done", pr = 307 },
   { id = "Z24", title = "Batch 16 closed: BATCH-16.md; docs audit (40 findings: OWNER-TODO next message and ΑΡΙΑΔΝΗ decisions, Final deployment, HANDOFF, BACKLOG, task log, ARCHITECTURE, PITFALLS, ARCHIVE/BACKUPS/FILES guides, manual; ariadne DOC01)", phase = "Z", batch = 16, size = "S", deps = ["AR01b"], status = "done", pr = 311 },
   { id = "AR05", title = "Search in ΑΡΙΑΔΝΗ too: the results say how many protocols ΑΡΙΑΔΝΗ finds in the detached years, with a button to the same search there; optional, only when it finds something, never slower (ΑΡΙΑΔΝΗ /search/count)", phase = "E", batch = 17, size = "M", deps = ["AR01b"], status = "done", pr = 312 },
+  # owner, 2026-12-08: «apply the changes I just saved» (settings planner, version 11)
+  { id = "R7e", title = "ΑΡΙΑΔΝΗ's texts in Ρυθμίσεις from the owner's plan: the section's description, the address's line and ⓘ", phase = "R", batch = 17, size = "S", deps = ["AR01c"], status = "done" },
 ]
 
 [sizes]
