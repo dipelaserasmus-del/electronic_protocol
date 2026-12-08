@@ -7,8 +7,8 @@
 
 | | |
 |---|---|
-| Tasks done | **277 / 277** `██████████████████████████████` 100% |
-| Effort done (PERT) | **113.8 / 113.8 h** `██████████████████████████████` 100% |
+| Tasks done | **278 / 278** `██████████████████████████████` 100% |
+| Effort done (PERT) | **114.1 / 114.1 h** `██████████████████████████████` 100% |
 | Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 0.5 h ± 0.1 |
 | In progress | — |
@@ -44,7 +44,7 @@
 | 14 | ✅R6p ✅R1z ✅LIC01 ✅R6q ✅R6r ✅P03 ✅P04 ✅R6w ✅R6x ✅R6y ✅R6z ✅P05 ✅N07 ✅N08 ✅R6s ✅R6u ✅R6v ✅Z20 ✅R6t ✅S07 ✅R7b | 21/21 | `██████████` |
 | 15 | ✅Z21 ✅Z22 ✅TH01 ✅TH02 ✅D13 ✅S08 ✅RD01 ✅LIC02 ✅V04 ✅RD02 ✅R7c ✅Z23 | 12/12 | `██████████` |
 | 16 | ✅R7d ✅PC01 ✅AR00 ✅AR01a ✅AR01c ✅AR01b ✅AR02 ✅AR04 ✅AR03 ✅Z24 | 10/10 | `██████████` |
-| 17 | ✅AR05 ✅R7e ✅R2x ✅R3o ✅R7f ✅R3p ✅R1za ✅R5za ✅P06 ✅Z25 | 10/10 | `██████████` |
+| 17 | ✅AR05 ✅R7e ✅R2x ✅R3o ✅R7f ✅R3p ✅R1za ✅R5za ✅R7g ✅P06 ✅Z25 | 11/11 | `██████████` |
 
 ## Dependency network
 
@@ -251,6 +251,7 @@ flowchart LR
     R3p["R3p<br/>Inbox: on a wide window the list on the left stays at any narrow-page width (no empty quarter); the e-mail's form laid out by the page's width beside it"]
     R1za["R1za<br/>Protocol page: Μία / Δύο στήλες and Επαναφορά διάταξης under ⚙ (Διάταξη ενοτήτων), the columns choice only where two columns can be drawn"]
     R5za["R5za<br/>Inbox: with an envelope, «N από M» and the date only on its strip; the header keeps the subject (both for screen readers); «Καμία» unchanged"]
+    R7g["R7g<br/>Inbox: a folder gone before «Καταχώριση» / «Αναγνωσμένο» shows the folder message as the refresh does, nothing logged, no error code made up"]
   end
   subgraph Z["5 Finish"]
     A01["A01<br/>Integrity-check engine + page"]
@@ -698,6 +699,7 @@ flowchart LR
   R3l --> R1za
   R5q --> R5za
   HD01 --> R5za
+  R7c --> R7g
   P05 --> P06
   R6e --> Z25
   classDef done fill:#d4edda,stroke:#28a745,color:#155724
@@ -705,7 +707,7 @@ flowchart LR
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,P06,Z25 done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25 done
   class R4r,PC02 onhold
   class PC02 critical
 ```
@@ -1018,8 +1020,9 @@ gantt
   R3p Inbox  on a wide window the list on the left stays at any narrow-page width (no empty quarter); the e-mail's form laid out by the page's width beside it :done, r3p, 2026-11-16 23:22, 19m
   R1za Protocol page  Μία / Δύο στήλες and Επαναφορά διάταξης under ⚙ (Διάταξη ενοτήτων), the columns choice only where two columns can be drawn :done, r1za, 2026-11-16 23:41, 19m
   R5za Inbox  with an envelope, «N από M» and the date only on its strip; the header keeps the subject (both for screen readers); «Καμία» unchanged :done, r5za, 2026-11-17 00:00, 19m
-  P06 Normal folders from a full backup without the system operator  a README.txt in every backup's folder and the full backups' folder, standalone converters next to the backups (convert-to-folders.cmd / .ps1 on Windows, .py elsewhere; no application, Docker or server; not for encrypted backups), and «Εξαγωγή σε φακέλους» on the backups page, written by the scheduler into full-backups/exports/<name> :done, p06, 2026-11-17 00:19, 33m
-  Z25 Logs  kept 30 days (one file a day in every template, `stack` too, `logs prune` nightly); the scheduler's database jobs wait for `migrate` (SchemaGate, one warning an hour, no error a minute); a locked year's refusal not logged; the tests write no log; the containers' own output capped at 5 × 10 MB (question 14) :done, z25, 2026-11-17 00:52, 19m
+  R7g Inbox  a folder gone before «Καταχώριση» / «Αναγνωσμένο» shows the folder message as the refresh does, nothing logged, no error code made up :done, r7g, 2026-11-17 00:19, 19m
+  P06 Normal folders from a full backup without the system operator  a README.txt in every backup's folder and the full backups' folder, standalone converters next to the backups (convert-to-folders.cmd / .ps1 on Windows, .py elsewhere; no application, Docker or server; not for encrypted backups), and «Εξαγωγή σε φακέλους» on the backups page, written by the scheduler into full-backups/exports/<name> :done, p06, 2026-11-17 00:38, 33m
+  Z25 Logs  kept 30 days (one file a day in every template, `stack` too, `logs prune` nightly); the scheduler's database jobs wait for `migrate` (SchemaGate, one warning an hour, no error a minute); a locked year's refusal not logged; the tests write no log; the containers' own output capped at 5 × 10 MB (question 14) :done, z25, 2026-11-17 01:11, 19m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -1087,7 +1090,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R7** | Printing & exports | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 8.5 | 9.1 | 4.3 | #69 |
 | ✅ | **F09** | Docker build: apt retries + 30 s time-outs; CI jobs with time limits | F03 | 0.3 | 0.1 | 0.5 | 0.9 | 13.8 | 14.1 | 13.2 | #99 |
 | ✅ | **R2e** | List pager above the list too; previous / next; any page from a list | R2 | 0.3 | 0.1 | 4.2 | 4.5 | 5.9 | 6.2 | 1.7 | #71 |
-| ✅ | **R6d** | Settings: every setting explained (ⓘ), numbering settings framed together, settings without effect hidden; retention per setting in the form too; number always given on save | R6c | 0.5 | 0.1 | 4.2 | 4.7 | 12.3 | 12.9 | 8.2 | #72 |
+| ✅ | **R6d** | Settings: every setting explained (ⓘ), numbering settings framed together, settings without effect hidden; retention per setting in the form too; number always given on save | R6c | 0.5 | 0.1 | 4.2 | 4.7 | 12.1 | 12.7 | 7.9 | #72 |
 | ✅ | **R2f** | Dates out of order with the numbers, or in the future: flagged in the list (⚠ + explanation) and warned in the form | R2e, R1b | 0.5 | 0.1 | 4.5 | 5.0 | 13.2 | 13.8 | 8.7 | #73 |
 | ✅ | **R2g** | List pager on every paged screen (search, trash, users, clean-up); past the last page → the last page | R2e | 0.3 | 0.1 | 4.5 | 4.8 | 6.2 | 6.6 | 1.7 | #74 |
 | ✅ | **R2h** | List: the row actions (copy, receipt) under a ⋮ menu | R2 | 0.3 | 0.1 | 4.2 | 4.5 | 12.2 | 12.5 | 8.0 | #75 |
@@ -1141,7 +1144,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R5t** | Inbox: no «Με σφραγίδα» before registering; the registered protocol's files listed with 👁 and the stamp switch | R4f, R4i | 0.3 | 0.1 | 5.6 | 5.9 | 13.8 | 14.1 | 8.2 | #125 |
 | ✅ | **R2n** | List: a protocol without a folder flagged (⚠ Χωρίς, tinted row), as a wrong date | R2f | 0.3 | 0.1 | 5.0 | 5.4 | 13.8 | 14.1 | 8.7 | #126 |
 | ✅ | **R5u** | User menu: «Εμφάνιση των e-mail» only on the inbox page | R5q | 0.3 | 0.1 | 10.8 | 11.1 | 14.1 | 14.4 | 3.3 | #127 |
-| ✅ | **R6f** | Ρυθμίσεις as GitHub's settings: a menu of sections under headings, one section at a time, saved on its own | R6d | 0.5 | 0.1 | 4.7 | 5.3 | 12.9 | 13.4 | 8.2 | #128 |
+| ✅ | **R6f** | Ρυθμίσεις as GitHub's settings: a menu of sections under headings, one section at a time, saved on its own | R6d | 0.5 | 0.1 | 4.7 | 5.3 | 12.7 | 13.2 | 7.9 | #128 |
 | ✅ | **R6g** | Φάκελοι και διατήρηση: sort by Κωδικός / Πρωτ.; a folder's code shows its protocols | R6b | 0.3 | 0.1 | 4.2 | 4.5 | 14.1 | 14.4 | 9.9 | #129 |
 | ✅ | **R6h** | Fix: a folder stored without the dot (Φ12) and in use could not be saved («the code does not change») | R6b, D08 | 0.3 | 0.1 | 5.6 | 5.9 | 14.1 | 14.4 | 8.5 | #130 |
 | ✅ | **R6i** | A folder's automatic assignment applied to its existing protocols (chosen each time: open / all / this year; no e-mails) | R1d, R6b | 0.3 | 0.1 | 4.5 | 4.8 | 14.1 | 14.4 | 9.6 | #131 |
@@ -1175,7 +1178,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R2v** | The receipt restyled for paper, as the protocol book | R2s | 0.3 | 0.1 | 5.0 | 5.4 | 14.1 | 14.4 | 9.0 | #163 |
 | ✅ | **R1p** | Protocol form: keywords offered from the subject (on leaving Θέμα) and the files' names | R5d | 0.3 | 0.1 | 4.7 | 5.0 | 14.1 | 14.4 | 9.4 | #154 |
 | ✅ | **R5x** | Inbox: a registered e-mail's envelope gets a green stripe on the left | R5q | 0.3 | 0.1 | 10.8 | 11.1 | 13.8 | 14.1 | 2.9 | #155 |
-| ✅ | **R6m** | Ρυθμίσεις as the owner planned them (settings planner): new grouping and texts; mysqldump path and print limit to .env | R6f | 0.3 | 0.1 | 5.3 | 5.6 | 13.4 | 13.8 | 8.2 | #162 |
+| ✅ | **R6m** | Ρυθμίσεις as the owner planned them (settings planner): new grouping and texts; mysqldump path and print limit to .env | R6f | 0.3 | 0.1 | 5.3 | 5.6 | 13.2 | 13.5 | 7.9 | #162 |
 | ✅ | **A01** | Integrity-check engine + page | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 6.3 | 6.8 | 2.1 | #168 |
 | ✅ | **A03** | Rule: dates going backwards | A01 | 0.3 | 0.1 | 4.7 | 5.0 | 14.1 | 14.4 | 9.4 | #170 |
 | ✅ | **A04** | Rule: εκκρεμότητα | A01 | 0.3 | 0.1 | 4.7 | 5.0 | 14.1 | 14.4 | 9.4 | #171 |
@@ -1282,7 +1285,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **LIC02** | NOTICE: LICENSE applies from 2026-12-04 (PR #266); older versions keep the licence file they came with | LIC01 | 0.3 | 0.1 | 7.8 | 8.1 | 13.8 | 14.1 | 6.0 | #292 |
 | ✅ | **V04** | Versions report brought in line with the artifact page: state after V03 / S05, upgrades done / left / kept, rechecked 2026-12-05; PHPUnit 13.5.1, the one newer release, taken (owner) | V03 | 0.3 | 0.1 | 9.3 | 9.6 | 13.8 | 14.1 | 4.4 | #291 |
 | ✅ | **RD02** | Old files removed: docker-install.sh / .bat, .env-docker, server.php, public/web.config and .htaccess, config/ide-helper.php and broadcasting.php | RD01 | 0.3 | 0.1 | 8.1 | 8.4 | 14.1 | 14.4 | 6.0 | #290 |
-| ✅ | **R7c** | Inbox: the folder it reads chosen by an administrator (Ρυθμίσεις → Φάκελος εισερχομένων), for everyone, its name shown, a missing one said and never created; config/imapFolders.php and the sch / gmail accounts out, every value in .env (complete .env.example, CI check); the move carries the old code's mailbox settings over | R5c, R6m | 0.5 | 0.1 | 5.6 | 6.1 | 13.9 | 14.4 | 8.3 | #294 |
+| ✅ | **R7c** | Inbox: the folder it reads chosen by an administrator (Ρυθμίσεις → Φάκελος εισερχομένων), for everyone, its name shown, a missing one said and never created; config/imapFolders.php and the sch / gmail accounts out, every value in .env (complete .env.example, CI check); the move carries the old code's mailbox settings over | R5c, R6m | 0.5 | 0.1 | 5.6 | 6.1 | 13.5 | 14.1 | 7.9 | #294 |
 | ✅ | **Z23** | Batch 15 closed: BATCH-15.md; docs audit (S08 in Final deployment, Your next message, HANDOFF Next, execution order 12–16, ARCHITECTURE); Batch 16 (ΑΡΙΑΔΝΗ) scheduled with AR04 | D13 | 0.3 | 0.1 | 4.8 | 5.1 | 14.1 | 14.4 | 9.3 | #300 |
 | ✅ | **R7d** | Ρυθμίσεις → Αντίγραφα ασφαλείας in three parts under a line (daily, full, both); the daily part with the backups page's «Μόνο για αναφορά και εκτύπωση…» note | R6w | 0.3 | 0.1 | 6.1 | 6.5 | 14.1 | 14.4 | 7.9 | #302 |
 | ✅ | **PC01** | attachments:pdf-report: what compressing the PDF attachments would save (signed and other untouchable files counted, a sample re-encoded with GD, the rest projected, .eml copies, per year); reads only, totals only | — | 0.5 | 0.1 | 0.0 | 0.5 | 13.3 | 13.9 | 13.3 | #303 |
@@ -1302,6 +1305,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R3p** | Inbox: on a wide window the list on the left stays at any narrow-page width (no empty quarter); the e-mail's form laid out by the page's width beside it | R3j | 0.3 | 0.1 | 5.9 | 6.2 | 14.1 | 14.4 | 8.2 | #319 |
 | ✅ | **R1za** | Protocol page: Μία / Δύο στήλες and Επαναφορά διάταξης under ⚙ (Διάταξη ενοτήτων), the columns choice only where two columns can be drawn | R1i, R3l | 0.3 | 0.1 | 6.7 | 7.0 | 14.1 | 14.4 | 7.4 | #321 |
 | ✅ | **R5za** | Inbox: with an envelope, «N από M» and the date only on its strip; the header keeps the subject (both for screen readers); «Καμία» unchanged | R5q, HD01 | 0.3 | 0.1 | 11.1 | 11.5 | 14.1 | 14.4 | 2.9 | #318 |
+| ✅ | **R7g** | Inbox: a folder gone before «Καταχώριση» / «Αναγνωσμένο» shows the folder message as the refresh does, nothing logged, no error code made up | R7c | 0.3 | 0.1 | 6.1 | 6.5 | 14.1 | 14.4 | 7.9 | #323 |
 | ✅ | **P06** | Normal folders from a full backup without the system operator: a README.txt in every backup's folder and the full backups' folder, standalone converters next to the backups (convert-to-folders.cmd / .ps1 on Windows, .py elsewhere; no application, Docker or server; not for encrypted backups), and «Εξαγωγή σε φακέλους» on the backups page, written by the scheduler into full-backups/exports/<name> | P05 | 0.5 | 0.1 | 7.8 | 8.3 | 13.9 | 14.4 | 6.1 | #320 |
 | ✅ | **Z25** | Logs: kept 30 days (one file a day in every template, `stack` too, `logs:prune` nightly); the scheduler's database jobs wait for `migrate` (SchemaGate, one warning an hour, no error a minute); a locked year's refusal not logged; the tests write no log; the containers' own output capped at 5 × 10 MB (question 14) | R6e | 0.3 | 0.1 | 4.7 | 5.0 | 14.1 | 14.4 | 9.4 | #322 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 14.1 | 14.4 | 14.1 | #169 |
