@@ -9,6 +9,7 @@ use App\Services\Mail\InboxCount;
 use App\Services\Mail\MailFolders;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 use Livewire\Livewire;
 use Tests\Support\FakeMailbox;
 
@@ -118,6 +119,49 @@ class InboxFolderTest extends FeatureTestCase
 
         Cache::forget(InboxCount::KEY);
         $this->actingAs($this->writer())->getJson('/inbox/count')->assertExactJson(['count' => null]);
+    }
+
+    /**
+     * R7g (found in Z25's logs): the folder disappears between the list being shown and a click on «Καταχώριση» or
+     * «Αναγνωσμένο». The page says what the refresh says (the folder is gone), not a connection error with a code,
+     * and nothing is logged: an expected condition, as on the refresh (R7c)
+     */
+    public function test_a_folder_gone_before_an_action_is_said_and_not_logged(): void
+    {
+        foreach (['register', 'markRead'] as $action) {
+            $this->setting(MailFolders::SETTING, $this->schools);
+            $this->mailbox->folders[$this->schools] = ['\\HasNoChildren'];
+            $page = Livewire::actingAs($this->admin())->test(EmailInbox::class)->assertSee('data-uid="1"', false);
+            unset($this->mailbox->folders[$this->schools]);   // deleted on the server meanwhile
+            Exceptions::fake();
+            InboxCount::put(2);
+
+            $page->set('forms.1.fakelos', 'Φ.1')->set('forms.1.thema', "R7g $action")->call($action, 1)
+                ->assertSee('data-kind="folder"', false)
+                ->assertSee('Ο φάκελος «INBOX.Σχολεία» δεν βρέθηκε στον λογαριασμό email.')
+                ->assertDontSee('Η σύνδεση με τον λογαριασμό email απέτυχε')
+                ->assertDontSee('Το email δεν μεταφέρθηκε στα αναγνωσμένα')
+                ->assertDontSee('Κωδικός σφάλματος')
+                ->assertDontSee('data-uid="1"', false);   // its e-mails can no longer be registered or moved
+
+            Exceptions::assertNothingReported();
+            $this->assertSame([], $this->mailbox->moves, $action);
+            $this->assertSame(0, DB::table('protocols')->where('thema', "R7g $action")->count(), $action);
+            $this->assertNull(InboxCount::cached(), 'the count of the gone folder is forgotten');
+        }
+    }
+
+    /** R7g: the refresh that finds the folder gone neither logs it nor makes up an error code nobody can look up */
+    public function test_a_folder_gone_on_refresh_is_not_logged_and_has_no_error_code(): void
+    {
+        $this->setting(MailFolders::SETTING, 'INBOX.Παλιός');
+        Exceptions::fake();
+
+        $page = Livewire::actingAs($this->writer())->test(EmailInbox::class)->assertSee('data-kind="folder"', false);
+
+        Exceptions::assertNothingReported();
+        $this->assertStringNotContainsString('E-', (string) $page->get('failure'));
+        $this->assertFalse(request()->attributes->has('error_id'), 'no error code made up for a log entry that is never written');
     }
 
     public function test_the_settings_offer_the_servers_folders_but_not_the_done_sent_or_trash_ones(): void

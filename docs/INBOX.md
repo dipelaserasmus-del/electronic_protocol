@@ -1,6 +1,6 @@
 # Εισερχόμενα (inbox and e-mail)
 
-Last update: 2026-12-08 13:55 (R5za: with an envelope «N από M» and the date only on its strip, the header keeps them for screen readers; R3p: on a wide window the list on the left stays at any narrow-page width, the form laid out by the page's width; R7c: the folder read is the setting `inboxFolder` (any folder of the account, chosen by an administrator, shown to everyone, never created), the folders e-mails move to in `.env`, `config/imapFolders.php` removed; R7a: the receipt is `ReceiptMail` / `emails/receipt`; Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
+Last update: 2026-12-08 16:20 (R7g: a folder gone before *Καταχώριση* / *Αναγνωσμένο* is the folder message, not logged, no error code; R5za: with an envelope «N από M» and the date only on its strip, the header keeps them for screen readers; R3p: on a wide window the list on the left stays at any narrow-page width, the form laid out by the page's width; R7c: the folder read is the setting `inboxFolder` (any folder of the account, chosen by an administrator, shown to everyone, never created), the folders e-mails move to in `.env`, `config/imapFolders.php` removed; R7a: the receipt is `ReceiptMail` / `emails/receipt`; Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
 
 **Εισερχόμενα** (top bar → *Εισερχόμενα*, address `/inbox`) reads one folder of the organisation's mailbox over IMAP
 (INBOX, or the folder an administrator chose: *Φάκελος εισερχομένων*, R7c) and shows its e-mails, a page at a time, each with a form that registers it as an incoming protocol: the e-mail itself and the
@@ -159,6 +159,10 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
 - Review of R7c: *Καταχώριση* / *Αναγνωσμένο* act only when the mailbox opened is the page's (`id()` and UIDVALIDITY,
   `EmailInbox::otherMailbox()`): after the folder changed, a page's UID may name another e-mail there
   (`test_a_page_left_open_on_the_old_folder_neither_registers_nor_moves`).
+- R7g: a folder gone between the list and a click on *Καταχώριση* / *Αναγνωσμένο* shows the folder message as the
+  refresh does (`EmailInbox::folderMissing()`), nothing registered or moved, nothing logged; the refresh makes up no
+  error code for it (`test_a_folder_gone_before_an_action_is_said_and_not_logged`,
+  `test_a_folder_gone_on_refresh_is_not_logged_and_has_no_error_code`).
 - Receipt: needs an address; `alwaysSendReceitForEmails` is enforced on the server (`test_receipt_needs_an_address_and_is_sent_to_it`,
   `test_always_receipt_is_enforced_on_the_server`); a mail server that is down never breaks saving (`MailSendingTest`).
 - The number and date are given on save, also for users who may choose them in the protocol form
@@ -187,6 +191,9 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
   nginx allows 180 s (`fastcgi_read_timeout`, `docker/nginx/conf.d/app.conf`). Keep server calls out of `render()` and
   clicks (they read the cache); keep one search + one fetch per page; keep the page deferred. More round trips or a
   per-message fetch bring the old timeouts back.
+- **A missing folder is expected, not an error** (R7c, R7g): every path that opens the mailbox (`load()`, the actions,
+  `InboxCount::ask()`) catches `MailFolderMissing` *before* its `\Throwable` catch, shows the folder message
+  (`folderMissing()`) and calls no `report()`; a new path that opens the mailbox does the same.
 - **Cache keys** include the mailbox and UIDVALIDITY: a UID alone is not an e-mail. Change the summary's shape → bump
   `Inbox::SUMMARY_VERSION`.
 - **Moving e-mails:** use `MessageMover::move()` (re-selects the source; webklex's `Message::move()` expunged in the

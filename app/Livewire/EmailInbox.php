@@ -72,8 +72,7 @@ class EmailInbox extends Component
     #[Locked]
     public int $perPage = 1;
 
-    /** Reference code when the mail server could not be reached (shown instead of the messages) */
-    #[Locked]
+    /** Reference code when the mail server could not be reached (shown instead of the messages); R7g: «folder» when the folder is gone (nothing logged, no code) */
     public ?string $failure = null;
 
     /** R5m: App\Support\Mail\MailboxFailure::SLOW / LOGIN / OTHER, and how long the attempt took */
@@ -329,6 +328,9 @@ class EmailInbox extends Component
         try {
             $mailbox = $this->mailbox();
             $other = $this->otherMailbox($mailbox);
+        } catch (\App\Services\Mail\MailFolderMissing) {
+            $this->folderMissing();   // R7g: gone since the list was shown; said as the refresh says it, not logged
+            return;
         } catch (\Throwable $e) {
             report($e);
             $this->addError("forms.$uid.form", 'Η σύνδεση με τον λογαριασμό email απέτυχε: το email δεν καταχωρίστηκε. Κωδικός σφάλματος: '.\App\Exceptions\Handler::errorId());
@@ -385,6 +387,9 @@ class EmailInbox extends Component
                 return;
             }
             $mailbox->move($uid, MailFolders::read());
+        } catch (\App\Services\Mail\MailFolderMissing) {
+            $this->folderMissing();   // R7g
+            return;
         } catch (\Throwable $e) {
             report($e);
             $this->addError("forms.$uid.form", 'Το email δεν μεταφέρθηκε στα αναγνωσμένα. Κωδικός σφάλματος: '.\App\Exceptions\Handler::errorId());
@@ -461,6 +466,22 @@ class EmailInbox extends Component
         }
     }
 
+    /**
+     * R7c: the folder chosen in Ρυθμίσεις is gone from the server: said to everyone, never another folder shown instead
+     * (nor its last e-mails: they cannot be registered or moved any more). An expected condition (R7g): nothing is
+     * logged, so the page shows no error code either (one would lead nowhere in the log); $failure only marks the state.
+     */
+    private function folderMissing(): void
+    {
+        $this->failure = \App\Support\Mail\MailboxFailure::FOLDER;
+        $this->failureKind = \App\Support\Mail\MailboxFailure::FOLDER;
+        $this->failureSeconds = 0;
+        $this->uids = [];
+        $this->total = 0;
+        $this->stale = false;
+        \App\Services\Mail\InboxCount::forget();
+    }
+
     /** @return array{host: string, timeout: int} the mail server of the inbox and the seconds it is given */
     public static function serverFacts(): array
     {
@@ -489,14 +510,7 @@ class EmailInbox extends Component
                 $page = $inbox->page($mailbox, $since, 1, $perPage, $newest);
             }
         } catch (\App\Services\Mail\MailFolderMissing) {
-            // R7c: the folder chosen in Ρυθμίσεις is gone from the server: said to everyone, never another folder shown
-            // instead (nor its last e-mails: they cannot be registered or moved any more)
-            $this->failure = \App\Exceptions\Handler::errorId();
-            $this->failureKind = \App\Support\Mail\MailboxFailure::FOLDER;
-            $this->uids = [];
-            $this->total = 0;
-            $this->stale = false;
-            \App\Services\Mail\InboxCount::forget();
+            $this->folderMissing();
 
             return;
         } catch (\Throwable $e) {
