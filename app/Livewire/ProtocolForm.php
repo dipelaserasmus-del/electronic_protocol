@@ -759,11 +759,13 @@ class ProtocolForm extends Component
         $layout = UserPreferences::formLayout(Auth::user());
         $layout['columns'] = $columns;
         UserPreferences::setFormLayout(Auth::user(), $layout);
+        $this->dispatch('form-columns', columns: UserPreferences::formLayout(Auth::user())['columns']);   // R1za: the ⚙ menu's check
     }
 
     public function resetLayout(): void
     {
         UserPreferences::resetFormLayout(Auth::user());
+        $this->dispatch('form-columns', columns: UserPreferences::FORM_DEFAULT['columns']);   // R1za
     }
 
     public function render()

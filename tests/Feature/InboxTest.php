@@ -634,6 +634,39 @@ class InboxTest extends FeatureTestCase
         $this->assertMatchesRegularExpression('~<span class="inbox-envelope-date text-nowrap">\d{2}/\d{2}/\d{4} \d{2}:\d{2}</span>~', $html);
     }
 
+    /**
+     * R5za (owner, 2026-12-08): with an envelope look, «N από M» and the date are shown once, on the envelope's strip;
+     * the e-mail's header keeps them only for screen readers (the strip is aria-hidden). «none» has no strip: the header
+     * shows them.
+     */
+    public function test_an_envelope_shows_the_place_and_the_date_once(): void
+    {
+        $this->setting('emailNumFetch', 2);
+        $user = $this->writer();
+        $head = '~<header class="card-header[^"]*inbox-message-head">\s*(.*?)</header>~s';
+        foreach (['airmail', 'paper', 'plain'] as $look) {
+            $this->actingAs($user)->postJson('/preferences', ['key' => 'envelope', 'value' => $look])->assertOk();
+            $html = Livewire::actingAs($user->fresh())->test(EmailInbox::class)->html();
+            $this->assertSame(2, substr_count($html, '<span class="inbox-envelope-n">'), $look);
+            $this->assertSame(2, substr_count($html, 'inbox-envelope-date text-nowrap">'), $look);
+            preg_match_all($head, $html, $heads);
+            $this->assertCount(2, $heads[1], $look);
+            foreach ($heads[1] as $h) {
+                $this->assertMatchesRegularExpression('~<span class="visually-hidden">\d+ από 8</span>~', $h, $look);
+                $this->assertMatchesRegularExpression('~<small class="visually-hidden">\d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2}</small>~', $h, $look);
+                $this->assertStringNotContainsString('badge', $h, "$look: no visible «N από M» in the header");
+                $this->assertStringContainsString('inbox-subject', $h, $look);
+            }
+        }
+        $this->actingAs($user)->postJson('/preferences', ['key' => 'envelope', 'value' => 'none'])->assertOk();
+        $html = Livewire::actingAs($user->fresh())->test(EmailInbox::class)->html();
+        preg_match_all($head, $html, $heads);
+        $this->assertCount(2, $heads[1]);
+        $this->assertMatchesRegularExpression('~<span class="badge text-bg-primary">1 από 8</span>~', $heads[1][0], 'none: the header shows it');
+        $this->assertMatchesRegularExpression('~<small class="text-body-secondary text-nowrap">\d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2}</small>~', $heads[1][0]);
+        $this->assertStringNotContainsString('visually-hidden', $heads[1][0]);
+    }
+
     /** R5q (owner, 2026-11-25): each user's own look, from the user menu; «none» = R5o's thin line; the setting is the default */
     public function test_each_user_chooses_the_look_and_none_is_the_line(): void
     {
