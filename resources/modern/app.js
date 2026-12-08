@@ -13,6 +13,7 @@ import './inbox-count';   // R5f
 import './notes';   // N05
 import './preview';   // R4c
 import './checks-table';   // A07
+import './ariadne-hint';   // AR05
 
 window.bootstrap = bootstrap;
 

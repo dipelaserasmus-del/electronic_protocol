@@ -44,7 +44,7 @@ Daily work:
 
 Finding and checking:
 
-9. [Search](search.md): the search box, the search words, the advanced search, the pending check.
+9. [Search](search.md): the search box, the search words, the advanced search, what ΑΡΙΑΔΝΗ finds in the old years, the pending check.
 10. [Printing](printing.md): the protocol book, the attachments printout, Excel, the receipt.
 11. [Protocol checks](checks.md): missing numbers, wrong dates, possible duplicates and more.
 12. [The trash](trash.md): what happens to a deleted protocol or file and how to get it back.

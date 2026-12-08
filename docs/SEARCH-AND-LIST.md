@@ -1,6 +1,6 @@
 # Λίστα πρωτοκόλλων και αναζήτηση (protocol list and search)
 
-Last update: 2026-12-08 10:55 (R2x: «Μετάβαση σε» a protocol number or a date in the upper pager, `goTo()`, `?goto=`; A13: the checks' period, `gapCheckUnit`; A11: the gaps band and «ΚΕΝΟ» rows not for writers; R3n: the advanced search page titled «Σύνθετη αναζήτηση πρωτοκόλλων», no Λίστα / Νέο pills; Z17c: at most 500 characters and 12 words a search; folder codes read once a request; K01)
+Last update: 2026-12-08 10:55 (R2x: «Μετάβαση σε» a protocol number or a date in the upper pager, `goTo()`, `?goto=`); 2026-12-08 09:43 (AR05: the box «Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκαν …» under the results' count, setting `ariadneSearch`, `/search/ariadne`, which searches ΑΡΙΑΔΝΗ can run, the 1 s rule, the cache and the down flag, every user; the note «Το έτος 2015 βρίσκεται …» singular for one year); 2026-12-03 14:14 (A13: the checks' period, `gapCheckUnit`; A11: the gaps band and «ΚΕΝΟ» rows not for writers; R3n: the advanced search page titled «Σύνθετη αναζήτηση πρωτοκόλλων», no Λίστα / Νέο pills; Z17c: at most 500 characters and 12 words a search; folder codes read once a request; K01)
 
 The **protocol list** (`/home/list`, the landing page) shows the protocol book a page at a time, newest first, with
 filters (all / mine / registered by / to handle / to inform / handled), a user selector for administrators and
@@ -19,10 +19,12 @@ The user's manual: [the list](manual/user/the-list.md) and [search](manual/user/
 pills explain themselves on hover; a column title sorts (again: the other way); *Αναλυτικά* opens every row (the
 browser remembers it); ▾ opens one row, ⋮ has *Αντιγραφή ως νέο* and *Απόδειξη*. *Μετάβαση σε* in the upper pager
 (R2x) goes to a protocol number (`10600`, another year `10600/2025`) or, with *Αρ. ▾* switched to *Ημ/νία*, to a date
-(its most recent protocol): the list turns to that page and lights the row; on a phone a *Μετάβαση* button opens it. In the search box, words are found in
-any field, without accents or capitals; `=120` finds 120 only, not 1205; `/` puts the cursor in the box; the help on
+(its most recent protocol): the list turns to that page and lights the row; on a phone a *Μετάβαση* button opens it.
+In the search box, words are found in any field, without accents or capitals; `=120` finds 120 only, not 1205; `/` puts the cursor in the box; the help on
 `/search` lists every search word. With *Περιορισμός λίστας* on, writers and readers see (and find) only the protocols
-they registered or that are assigned to them.
+they registered or that are assigned to them. With *Αναζήτηση και στην ΑΡΙΑΔΝΗ* on (AR05), the results also say how many
+protocols ΑΡΙΑΔΝΗ, the archive of old years, finds for the same search, with a button that opens that search there
+([the box of ΑΡΙΑΔΝΗ](#the-box-of-αριαδνη-ar05)).
 
 ## For developers and AI assistants
 
@@ -47,7 +49,10 @@ they registered or that are assigned to them.
 | Text → criteria → query | `app/Services/Search/QueryParser.php`, `SearchCriteria.php`, `ProtocolSearch.php` |
 | Marking matches (escaped) | `app/Support/Highlight.php` (`html()`) |
 | Values offered while typing in the form and the inbox (not the search) | `app/Support/Suggestions.php` (`for()`, `keywords()`, `spellings()`, `folders()`), `app/Support/KeywordSuggestions.php` (`for()`) |
-| Settings | `showRowsInPage`, `maxRowsInFindPage`, `minutesRefreshInterval`, `gapCheckMonths` + `gapCheckUnit` (A13), `firstProtocolNum`, `yearInUse`, `limitProtocolAccessList` (`App\Support\SettingsCatalog`) |
+| The box of ΑΡΙΑΔΝΗ (AR05): the search → ΑΡΙΑΔΝΗ's parameters, the count asked from the server | `App\Support\Ariadne` (`enabled()`, `searchParams()`, `wordsAllowed()`, `searchUrl()`, `counts()`, `RULED`), `ProtocolSearch::exactFolder()` |
+| The box's route `/search/ariadne` (`search.ariadne`, `throttle:60,1,ariadne-count`) | `app/Http/Controllers/AriadneCountController.php`, `resources/views/search/ariadne-box.blade.php` |
+| The box's slot under the count line, and its script | `resources/views/search/ariadne.blade.php` (included by `search/results.blade.php`), `resources/modern/ariadne-hint.js` (Alpine `ariadneHint`) |
+| Settings | `showRowsInPage`, `maxRowsInFindPage`, `minutesRefreshInterval`, `gapCheckMonths` + `gapCheckUnit` (A13), `firstProtocolNum`, `yearInUse`, `limitProtocolAccessList`, `ariadneUrl` + `ariadneSearch` (AR05) (`App\Support\SettingsCatalog`); `ARIADNE_INTERNAL_URL` in `.env` (`config/services.php`, `services.ariadne.internal_url`) |
 
 ### How it works
 
@@ -141,6 +146,70 @@ latest `rowsToSearchGiaSimplirosi` protocols, `rowsToShowGiaSimplirosi` values e
 `folders()`; `KeywordSuggestions::for()` offers keywords for an e-mail being registered. All of them respect
 `isLimited()` through `ownOrAssigned`.
 
+### The box of ΑΡΙΑΔΝΗ (AR05)
+
+Owner, 2026-12-08. Under the results' count line (`#search-count`), on `/search` and `/find`, also when nothing was found
+here:
+
+> Στο αρχείο **ΑΡΙΑΔΝΗ** (παλαιά έτη) βρέθηκαν επίσης **23 πρωτόκολλα** (2015: 9 · 2016: 14). [Αναζήτηση στην ΑΡΙΑΔΝΗ ↗]
+
+«επίσης» only when ΘΗΣΕΑΣ found some (`found > 0`); «βρέθηκε 1 πρωτόκολλο» for one; the years oldest first. The button
+(`#search-ariadne-open`) opens the same search in ΑΡΙΑΔΝΗ in a new tab (`target="_blank" rel="noopener"`), limited to
+the detached years. **No box** at all when ΑΡΙΑΔΝΗ finds nothing, does not answer, or cannot run the search.
+
+**When the slot is drawn** (`Ariadne::searchParams($criteria, $ignored)`, called by `SearchResults` with
+`$parser->ignored` and by `SearchPage` with none, only after a search): `Ariadne::enabled()` — the setting
+`ariadneSearch` is `'1'` (off by default), `ariadneUrl` is an http(s) address, and `DetachedYears::hidden()` is not
+empty (a year being locked, `lock_requested`, is still ΘΗΣΕΑΣ's) — and the search maps to ΑΡΙΑΔΝΗ's `/search`
+parameters (`q`, `year`, `from`, `to`, `folder`, and always `years` = the hidden years, comma-separated):
+
+| Criterion | ΑΡΙΑΔΝΗ |
+|---|---|
+| free words (`words`) | into `q`; a leading `=` and a phrase's quotes dropped (ΑΡΙΑΔΝΗ finds each word from its start, AND). A number word `125` or `125/2019` as it is (ΑΡΙΑΔΝΗ reads it as a number or a word, as ΘΗΣΕΑΣ) |
+| a text field (`θέμα:`, `από:`, `αδα:` …, every one but `συνημμένο:`) | its words into `q`: found in **any** field there (broader; the count still equals the button's page). Only field text that looks like a number (`σχετ:5/2019`, `θέμα:125`): no box (it would be a protocol number there) |
+| `συνημμένο:` (attachment name) | no box |
+| `αρ:` a number or a range | no box (AR01c's notice already links an exact number of a detached year) |
+| `έτος:` | a detached year → `year`; a year still in ΘΗΣΕΑΣ → no box. **The advanced search fills in `yearInUse`**: no box until the year is cleared (or set to a detached one) |
+| `ημ:` / `πότε:` (protocol date, relative ones too) | `from` / `to` as `Y-m-d`; a range that touches no detached year → no box |
+| `ημεισ:`, `ημεξ:` (incoming / outgoing dates) | no box |
+| `φάκελος:` | exactly one folder of the list (`ProtocolSearch::exactFolder()`, «φ1.1» → «Φ.1.1») → `folder`; a prefix, a description or `κανένας` → no box. ΑΡΙΑΔΝΗ matches the code exactly: older spellings of a code there are not counted |
+| `κενό:`, `ανάθεση:`, `χρήστης:`, `είναι:εκκρεμές` (and the advanced search's menus, the pending check) | no box |
+| a part not used (`$ignored`) | no box |
+| final checks (`wordsAllowed()`) | at most 200 characters and 12 words (FTS signs dropped, folded), and **the last part of each word at least 2 characters**: ΑΡΙΑΔΝΗ's index splits «Υ.Α.» into «υ», «α» and matches the last part as a prefix, so «Υ.Α.» or a 1-letter word gives no box. A year alone (nothing in `q`, `from`, `to`, `folder`) → no box |
+
+Every public property of `SearchCriteria` is listed in `Ariadne::RULED`; a criterion added later without a rule gives
+no box, and `AriadneSearchParamsTest::test_every_criterion_has_a_rule` fails until it gets one.
+
+**How the box arrives** (the results never wait for ΑΡΙΑΔΝΗ; the page's render makes no network call):
+1. The slot `<div id="search-ariadne" wire:ignore wire:key="ariadne-…" x-data="ariadneHint" data-url="/search/ariadne?…&found=N" hidden>`
+   is drawn with the results. The key is the parameters + ΘΗΣΕΑΣ's total, so paging or sorting the same search keeps
+   the box and asks nothing again.
+2. `ariadne-hint.js` `fetch`es `data-url` (same origin; the CSP is unchanged) and puts the answer's HTML in the slot only
+   on a 200; anything else (204, an error, offline) leaves it hidden, silently.
+3. `AriadneCountController` (signed in, `throttle:60,1,ariadne-count`): `enabled()` again, then the parameters checked
+   again (only `q`, `year`, `from`, `to`, `folder`, `found`; each a string; `q` through `wordsAllowed()`; `year` a
+   hidden one; real `Y-m-d` dates; `folder` ≤ 50 characters; `found` digits; `years` always the hidden years, whatever
+   the address says). Wrong → 204 with no call.
+4. `Ariadne::counts()` asks ΑΡΙΑΔΝΗ's `/search/count` **from the server** (the contract: [ARCHIVE.md](ARCHIVE.md#the-searchcount-contract-ar05))
+   at `ARIADNE_INTERNAL_URL` if set (http(s)), else `ariadneUrl`: GET, `connectTimeout(0.5)`, **`timeout(1)`**, no
+   redirects, `Accept: application/json`, User-Agent `thiseas-ariadne-count`, the body read streamed and capped at 16 KB.
+   Any status but 200, a larger body, not JSON, `format` ≠ 1, `ready` / `complete` not `true`, or `years` not a map of
+   4-digit years to integers ≥ 0 is a failure.
+5. **Cache:** a good answer is kept 5 minutes (`ariadne:count:<sha1(address|parameters)>`). **Down flag:** on any
+   failure `ariadne:down` is set for 60 s (no call at all until then, cached answers neither) and one `Log::info('ARIADNE count unavailable', ['reason' => …])`
+   is written, never with the search words. A failure is not cached.
+6. Only the hidden years are kept (and only `year` if one was asked), years with 0 left out; none → 204; else 200 with
+   `search/ariadne-box.blade.php` and `Cache-Control: no-store`.
+
+**The box = the button's page:** the count is ΑΡΙΑΔΝΗ's own count for exactly the parameters the button opens
+(`Ariadne::searchUrl($params)`, with `years`), so the two agree; the button always uses `ariadneUrl` (the browsers'
+address), never `ARIADNE_INTERNAL_URL`. It can differ a little from what ΘΗΣΕΑΣ's own matching would find in those
+years: ΑΡΙΑΔΝΗ matches words from their start and in any field, has no attachment names, and matches a folder code
+exactly (the setting's help says so for the words).
+
+**Every user** gets the box, limited users (*Περιορισμός λίστας*) too (owner, 2026-12-08): ΑΡΙΑΔΝΗ has no sign-in and
+everyone may read it, so its counts are not limited to `ownOrAssigned` (an exception to «Limited users» below).
+
 ### The rules the code keeps (tests check them)
 - **A search uses at most `QueryParser::MAX_TEXT` (500) characters and `MAX_WORDS` (12) words**; the rest is listed
   under «Δεν χρησιμοποιήθηκαν» (Z17c: thousands of words, by a link, kept PHP and MySQL busy); `ProtocolSearch::allCodes()`
@@ -172,6 +241,13 @@ latest `rowsToSearchGiaSimplirosi` protocols, `rowsToShowGiaSimplirosi` values e
 - `parse(format($c))` round-trips (`QueryParserTest::test_format_and_parse_give_the_same_criteria`); unknown operators
   are words, bad values are reported (`test_unknown_operators_are_words_and_wrong_values_are_reported`).
 - The pending check keeps only the year and the dates (`test_pending_check_button_keeps_only_the_year_and_the_dates`).
+- AR05, the box of ΑΡΙΑΔΝΗ: searches ΑΡΙΑΔΝΗ can run map to its parameters, the others give no slot
+  (`AriadneSearchParamsTest::test_searches_ariadne_can_run_are_passed_on`, `test_searches_ariadne_cannot_run_give_no_box`,
+  `test_every_criterion_has_a_rule`); drawing the page asks nothing (`AriadneBoxTest::test_the_quick_search_draws_the_slot_without_asking_ariadne`,
+  `test_the_advanced_search_has_the_slot_only_without_the_prefilled_year`); the route re-checks its parameters and asks only
+  the hidden years (`test_wrong_parameters_ask_nothing`); limited users get it (`test_a_limited_user_gets_the_box`); at
+  most a second, no redirects, the answer checked, a failure marks ΑΡΙΑΔΝΗ down for a minute, an answer kept 5 minutes,
+  the server's own address asked and the browsers' opened (`AriadneCountTest`).
 - «Μετάβαση σε» (R2x) finds rows only through `query()`, so the filter, the chosen user and *Περιορισμός λίστας* hold;
   the «Όλα» link is offered only when the whole list the user may see has the number; anything but a number (`N`,
   `N/YYYY`) or a date is refused with a message (`ListGotoTest`).
@@ -188,7 +264,13 @@ latest `rowsToSearchGiaSimplirosi` protocols, `rowsToShowGiaSimplirosi` values e
   `sort` to asc/desc). A new sortable column goes in `SORTS` and gets a header in the view; never sort by a raw value.
 - **Limited users:** any new query that lists protocols (a filter, a search condition, a suggestion, a count naming
   protocols) must apply `ownOrAssigned` when `ProtocolPolicy::isLimited()`; a message about another protocol must check
-  `Gate::forUser($viewer)->allows('view', …)` as `DateOrder::message()` does. Add a limited-writer test.
+  `Gate::forUser($viewer)->allows('view', …)` as `DateOrder::message()` does. Add a limited-writer test. (The box of
+  ΑΡΙΑΔΝΗ is the one exception, by the owner's decision: it counts ΑΡΙΑΔΝΗ's protocols, which everyone may read.)
+- **The box of ΑΡΙΑΔΝΗ (AR05):** a new criterion of `SearchCriteria` or a new operator needs a rule in
+  `Ariadne::searchParams()` and a name in `Ariadne::RULED` (passed on only if ΑΡΙΑΔΝΗ's `/search` can run it exactly
+  enough, else no box). Keep the page's render free of network calls: ΑΡΙΑΔΝΗ is asked only by `/search/ariadne`, after
+  the results. Keep the count and the button on the same parameters. Never wait longer than ΑΡΙΑΔΝΗ's own budget
+  (0.8 s) plus a little: a slow ΑΡΙΑΔΝΗ must cost no PHP worker more than a second.
 - **Escaping/highlighting:** keep user text out of `LIKE` patterns except through `like()`, out of `REGEXP` except
   through `wordPattern()` or a digits-only value (`sxetiko`). In Blade, `{!! !!}` only for `Highlight::html()`;
   `suggest`'s `html` is rendered with `x-html`, so it must stay `Highlight` output.
@@ -208,4 +290,8 @@ latest `rowsToSearchGiaSimplirosi` protocols, `rowsToShowGiaSimplirosi` values e
   `tests/Unit/QueryParserTest.php`, `tests/Unit/KeywordSuggestionsTest.php`.
 - `tests/Feature/AccessControlTest.php` (the limit elsewhere), `tests/Feature/DateOrderTest.php`,
   `tests/Feature/IntegrityChecksTest.php` (the list's band and count).
-- e2e: `e2e/tests/protocol-list.spec.js`, `list-goto.spec.js` (R2x), `search.spec.js`, `global-search.spec.js`, `search-when-who.spec.js`.
+- AR05: `tests/Feature/AriadneSearchParamsTest.php` (the mapping), `AriadneCountTest.php` (the call, `Http::fake`),
+  `AriadneBoxTest.php` (the route, the box's texts, the slot); `DetachedYearsLinksTest` (the notes, singular for one year).
+- e2e: `e2e/tests/protocol-list.spec.js`, `list-goto.spec.js` (R2x), `search.spec.js`, `global-search.spec.js`, `search-when-who.spec.js`,
+  `ariadne-search.spec.js` (AR05: ΑΡΙΑΔΝΗ unreachable → no box, in CI; the box from a `page.route` answer, skipped
+  without a detached year; the evidence against a real ΑΡΙΑΔΝΗ only with `ARIADNE_E2E`).

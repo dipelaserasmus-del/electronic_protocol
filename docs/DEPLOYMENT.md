@@ -1,6 +1,6 @@
 # Moving to the new version (XAMPP → Docker on the same Windows 11 PC)
 
-Last update: 2026-12-07 16:04 (AR01c: `ops.sh restore`, `restore-full` and `import-old` run `archive:detach --heal` before the application opens; R7c: the old mailbox settings in its code (`config/imap.php`, `config/imapFolders.php`) → `.env` and *Φάκελος εισερχομένων*, §0, §3, §6; S08: give the role Υπεύθυνος Πρωτοκόλλου after the move, fill a gap on the rehearsal; Z20: §8 the scheduled full backups, the monthly test (`./ops.sh restore-test`), optional encryption (`./ops.sh backup-key`); R6q: the first full backup after the move, made by the scheduler; the database-only copies gone; R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
+Last update: 2026-12-08 09:43 (AR05: ΑΡΙΑΔΝΗ's address and the switch *Αναζήτηση και στην ΑΡΙΑΔΝΗ*; `ARIADNE_INTERNAL_URL` in §3, only if the server cannot reach the users' address); 2026-12-07 16:04 (AR01c: `ops.sh restore`, `restore-full` and `import-old` run `archive:detach --heal` before the application opens; R7c: the old mailbox settings in its code (`config/imap.php`, `config/imapFolders.php`) → `.env` and *Φάκελος εισερχομένων*, §0, §3, §6; S08: give the role Υπεύθυνος Πρωτοκόλλου after the move, fill a gap on the rehearsal; Z20: §8 the scheduled full backups, the monthly test (`./ops.sh restore-test`), optional encryption (`./ops.sh backup-key`); R6q: the first full backup after the move, made by the scheduler; the database-only copies gone; R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
 
 The step-by-step move of the production server from the old version (XAMPP: Apache, PHP 8.1, MariaDB 10.4) to the
 new one (Docker Desktop: nginx, PHP 8.5, MySQL 8.4), on the **same Windows 11 PC**. Every step has been rehearsed by
@@ -97,6 +97,7 @@ nano .env        # or open it from Windows with Notepad: \\wsl$\Ubuntu\home\<use
 | `AUDIT_KEEP_DAYS` | how long *Ιστορικό ενεργειών* keeps entries; empty = everything (X01) |
 | `SESSION_SECURE_COOKIE` | leave empty (Z02: automatic over HTTPS) |
 | `TRUSTED_PROXIES` | leave empty; only if another server in front of this one does HTTPS: its address or range (the application then sees the HTTPS; see the system operator's manual, *Security*). `*` is not accepted (Z17a) |
+| `ARIADNE_INTERNAL_URL` | AR05: leave empty (commented out, as in the template). Only if ΑΡΙΑΔΝΗ runs and the application's server cannot reach it at the address the users type (see *Searching ΑΡΙΑΔΝΗ too* at the end) |
 | `MYSQLDUMP_PATH`, `PRINT_MAX_ROWS` | leave as in the template |
 
 `APP_KEY` stays empty here: §4 creates a new one (the old key is not needed: owner, S04). From then on keep it (it is
@@ -270,3 +271,16 @@ power cut the application comes back once Windows has signed in.
 `php artisan archive:detach --heal` before the application opens: a year removed for good does not come back with an
 older database. A restore by hand (loading a dump yourself) must do the same before `artisan up`:
 `docker compose exec -u www-data app php artisan archive:detach --heal`.
+
+**Searching ΑΡΙΑΔΝΗ too (AR05).** Once ΑΡΙΑΔΝΗ runs (its own installation, [its manual](https://github.com/dipelaserasmus-del/ariadne/blob/master/docs/manual/README.md))
+and a year has been detached, as an administrator: *Ρυθμίσεις → Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)* → *Διεύθυνση της
+ΑΡΙΑΔΝΗΣ* = the address the users type for ΑΡΙΑΔΝΗ (e.g. `http://192.168.1.10:8088`), then tick *Αναζήτηση και στην
+ΑΡΙΑΔΝΗ* (off by default) and save. Check: a search of a word you know is in a detached year shows «Στο αρχείο ΑΡΙΑΔΝΗ
+(παλαιά έτη) βρέθηκαν …» under the results' count, and its button opens ΑΡΙΑΔΝΗ in a new tab. **No box although
+ΑΡΙΑΔΝΗ has such protocols:** the application's server asks ΑΡΙΑΔΝΗ itself, from inside its container, and cannot
+reach the users' address — typically one with `localhost` or `127.0.0.1`, which inside the container is the container
+itself. Then set `ARIADNE_INTERNAL_URL=http://host.docker.internal:8088` in `.env` (ΑΡΙΑΔΝΗ on the same PC; the
+compose file maps that name to the PC), `docker compose up -d` (it also applies that mapping) and search again after a
+minute (a failed call is not repeated for 60 s). With `LOG_LEVEL=info` for a while, `docker compose logs app` or *Αρχεία καταγραφής* show «ARIADNE count unavailable»
+with the reason.
+The search words go to ΑΡΙΑΔΝΗ in the address, so they are in ΑΡΙΑΔΝΗ's web-server log; only counts come back.

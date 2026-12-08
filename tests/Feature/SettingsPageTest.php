@@ -324,7 +324,7 @@ class SettingsPageTest extends FeatureTestCase
     /** AR01c: the address of ΑΡΙΑΔΝΗ, a setting of its own section, kept across a restore; only an http(s) address */
     public function test_the_ariadne_address(): void
     {
-        $this->assertSame(['ariadneUrl'], SettingsCatalog::SECTIONS['archive'][4]);
+        $this->assertSame(['ariadneUrl', 'ariadneSearch'], SettingsCatalog::SECTIONS['archive'][4]);   // AR05
         $def = SettingsCatalog::all()['ariadneUrl'];
         $this->assertNotEmpty($def['help']);
         $this->assertNotEmpty($def['more']);
@@ -336,6 +336,24 @@ class SettingsPageTest extends FeatureTestCase
         $page->set('values.ariadneUrl', 'http://192.168.1.10:8090')->call('save')->assertHasNoErrors();
         $this->assertSame('http://192.168.1.10:8090', Config::getConfigValueOf('ariadneUrl'));
         $this->assertSame('http://192.168.1.10:8090/2019/protocol/5', \App\Support\Ariadne::url(2019, 5));
+    }
+
+    /** AR05: the search in ΑΡΙΑΔΝΗ too: a switch of the same section, off until an administrator turns it on, kept across a restore */
+    public function test_the_ariadne_search_switch(): void
+    {
+        $def = SettingsCatalog::all()['ariadneSearch'];
+        $this->assertSame(['bool', '0', 'Αναζήτηση και στην ΑΡΙΑΔΝΗ'], [$def['kind'], $def['default'], $def['label']]);
+        $this->assertNotEmpty($def['help']);
+        $this->assertNotEmpty($def['more']);
+        $this->assertMatchesRegularExpression(\App\Services\Backups\FullRestores::KEPT_SETTINGS, 'ariadneSearch');
+        $this->assertSame('0', SettingsCatalog::values()['ariadneSearch'], 'off when never stored');
+
+        $page = Livewire::actingAs($this->admin())->test(SettingsPage::class)->call('show', 'archive')
+            ->assertSeeHtml('id="s-ariadneSearch"')->assertSee('Αναζήτηση και στην ΑΡΙΑΔΝΗ');
+        $page->set('values.ariadneSearch', '1')->call('save')->assertHasNoErrors();
+        $this->assertSame('1', (string) Config::getConfigValueOf('ariadneSearch'));
+        $page->set('values.ariadneSearch', '0')->call('save')->assertHasNoErrors();
+        $this->assertSame('0', (string) Config::getConfigValueOf('ariadneSearch'));
     }
 
     /** AR01c: the history's new action and type have their Greek label and colour */

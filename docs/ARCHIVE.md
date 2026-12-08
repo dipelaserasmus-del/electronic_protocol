@@ -1,6 +1,6 @@
 # The archive of old years (ΑΡΙΑΔΝΗ)
 
-Last update: 2026-12-08 09:30 (Z24: «Επαναφορά» from `remove_checking`, not `removing`; AR01b re-review: a proven removal merges when the archive is back, «Επαναφορά» and recovery refuse it; a file counted right before its deletion; AR01b review: `remove_checking`, the ledger's `removal_started_at`, counts kept across stops, the stamped copies, the backup gate; AR01b: detaching a year in two steps, `YearDetach`, the gates, the state machine, the scheduler's checks, the removal and its resume, the page's states, the e-mails; AR01c: ΘΗΣΕΑΣ knows the detached years: the record `detached_years`, the signed ledger, the Protocol scope and the explicit filters, the write guards, the links to ΑΡΙΑΔΝΗ, `YearRemover`, the backups and restores; AR03: ΑΡΙΑΔΝΗ checks the archive and its second copy; AR04: ΑΡΙΑΔΝΗ's manual for every role, ΘΗΣΕΑΣ's manual points to it; AR02: ΑΡΙΑΔΝΗ in its own repository, `ariadne`; AR01a: year packages written from *Παλαιά έτη (ΑΡΙΑΔΝΗ)* by the scheduler into `ARCHIVE_DIR`,
+Last update: 2026-12-08 09:43 (AR05: the search also counts what ΑΡΙΑΔΝΗ finds in the detached years, the box and its button in «Links to ΑΡΙΑΔΝΗ», the `/search/count` contract between the two applications, `ARIADNE_INTERNAL_URL`); 2026-12-08 09:30 (Z24: «Επαναφορά» from `remove_checking`, not `removing`; AR01b re-review: a proven removal merges when the archive is back, «Επαναφορά» and recovery refuse it; a file counted right before its deletion; AR01b review: `remove_checking`, the ledger's `removal_started_at`, counts kept across stops, the stamped copies, the backup gate; AR01b: detaching a year in two steps, `YearDetach`, the gates, the state machine, the scheduler's checks, the removal and its resume, the page's states, the e-mails; AR01c: ΘΗΣΕΑΣ knows the detached years: the record `detached_years`, the signed ledger, the Protocol scope and the explicit filters, the write guards, the links to ΑΡΙΑΔΝΗ, `YearRemover`, the backups and restores; AR03: ΑΡΙΑΔΝΗ checks the archive and its second copy; AR04: ΑΡΙΑΔΝΗ's manual for every role, ΘΗΣΕΑΣ's manual points to it; AR02: ΑΡΙΑΔΝΗ in its own repository, `ariadne`; AR01a: year packages written from *Παλαιά έτη (ΑΡΙΑΔΝΗ)* by the scheduler into `ARCHIVE_DIR`,
 checked there before they are put in place)
 
 Old protocol years leave ΘΗΣΕΑΣ for **ΑΡΙΑΔΝΗ**, a separate, read-only application in its own repository (`ariadne`)
@@ -17,6 +17,7 @@ is [ARCHIVE-PACKAGE.md](ARCHIVE-PACKAGE.md). This guide is ΘΗΣΕΑΣ's side.
 | ΑΡΙΑΔΝΗ checks the archive and its second copy (`ARCHIVE_COPY_DIR`, weekly at night, *Κατάσταση*) | AR03 | done |
 | ΘΗΣΕΑΣ knows the detached years (links, guards, backups) | AR01c | done |
 | Detaching a year in two steps (this page, «Detaching a year») | AR01b | done |
+| ΘΗΣΕΑΣ's search also counts what ΑΡΙΑΔΝΗ finds in the old years, with a button to the same search there (ΑΡΙΑΔΝΗ's `/search/count`; [SEARCH-AND-LIST.md](SEARCH-AND-LIST.md#the-box-of-αριαδνη-ar05)) | AR05 | done |
 
 ## The archive folder
 
@@ -159,7 +160,12 @@ for administrators too (before their fallback for a file whose protocol is not f
 `/home/{id}` and `/goto` of a hidden year show «Το έτος 2019 έχει μεταφερθεί στο αρχείο ΑΡΙΑΔΝΗ (μόνο για ανάγνωση)»
 and «Άνοιγμα στην ΑΡΙΑΔΝΗ» (`<url>/2019/protocol/5`, every role: ΑΡΙΑΔΝΗ has no sign-in), the same page whether or not
 the number existed; a related number of a hidden year is a grey tag linked there (form and list); a search
-`αρ:5/2019` says so; the list and the search name the hidden years.
+`αρ:5/2019` says so; the list and the search name the hidden years («Τα έτη 2015, 2016 βρίσκονται στο αρχείο ΑΡΙΑΔΝΗ»;
+AR05: «Το έτος 2015 βρίσκεται …» for one year). AR05: with *Αναζήτηση και στην ΑΡΙΑΔΝΗ* on (`ariadneSearch`), the
+search results also show «Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκαν [επίσης] N πρωτόκολλα (2015: 12).» with the button
+«Αναζήτηση στην ΑΡΙΑΔΝΗ» (`<url>/search?…&years=<the hidden years>`, a new tab), for every user, only when ΑΡΙΑΔΝΗ
+finds something; the server asks ΑΡΙΑΔΝΗ's `/search/count` (below) after the results are shown. Which searches can be
+passed on, the 1 s rule, the cache and the down flag: [SEARCH-AND-LIST.md](SEARCH-AND-LIST.md#the-box-of-αριαδνη-ar05).
 
 **`App\Services\Archive\YearRemover`**: `plan()` (the year's protocols, its deleted protocols — one whose id is live in
 another year left out —, all their attachments, history, and the files no other row refers to, each inside
@@ -337,6 +343,32 @@ folder (`ARCHIVE_DIR`, mounted read-only at `/archive`), never ΘΗΣΕΑΣ's co
 (`resources/archive-format/1/`, `docs/ARCHIVE-PACKAGE.md`) is compared with this repository's master by its CI: change
 the format here first, then copy it there. Its own rules: its `CLAUDE.md`.
 
+### The `/search/count` contract (AR05)
+
+The only call from ΘΗΣΕΑΣ to ΑΡΙΑΔΝΗ, made by ΘΗΣΕΑΣ's **server** (`App\Support\Ariadne::counts()`), never by the
+browsers (no CORS header on ΑΡΙΑΔΝΗ's side; browsers only follow the button to its `/search`).
+
+- **Request:** `GET <address>/search/count?q=…&year=…&from=…&to=…&folder=…&years=2015,2016` — the same parameters as
+  ΑΡΙΑΔΝΗ's `/search` page (empty ones left out). `<address>` is `ARIADNE_INTERNAL_URL` (`.env`, `config/services.php`)
+  when set, else the setting `ariadneUrl`. ΑΡΙΑΔΝΗ caps `q` at 200 characters and `folder` at 50; `years` (at most 50
+  entries, each `^\d{4}$`, others dropped; given but none valid → nothing) limits both `/search/count` and `/search`,
+  and its search form keeps it, so the button's page counts the same years as the box. ΘΗΣΕΑΣ always sends `years` =
+  its hidden years (a year ΑΡΙΑΔΝΗ holds but ΘΗΣΕΑΣ still shows, written but not detached, is never counted twice).
+- **Answer:** `200`, `{"format": 1, "ready": true, "complete": true, "years": {"2015": 9, "2016": 14}}`,
+  `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`. One `COUNT(*)` per year (no attachments, no order, no
+  2000-row cap), years with 0 left out; an empty search → `years: {}`. `ready: false` when ΑΡΙΑΔΝΗ's archive folder is
+  missing. `complete: false` when its time budget ran out (`archive.count_budget`, 0.8 s from the request's start,
+  opening the packages included: below ΘΗΣΕΑΣ's 1 s, so ΑΡΙΑΔΝΗ stops about when ΘΗΣΕΑΣ stops waiting).
+- **ΘΗΣΕΑΣ accepts** only a 200 of at most 16 KB with `format` 1, `ready` and `complete` `true`, and `years` a map of
+  4-digit years to integers ≥ 0; anything else (an older ΑΡΙΑΔΝΗ without the route answers 404) means no box and
+  ΑΡΙΑΔΝΗ marked down for 60 s. It waits at most 1 s (connect 0.5 s), follows no redirect, caches a good answer 5
+  minutes, and keeps only its hidden years.
+- **Privacy:** only counts per year come back, never a protocol. The search words travel to ΑΡΙΑΔΝΗ in the address, so
+  they are in ΑΡΙΑΔΝΗ's nginx access log (ΘΗΣΕΑΣ logs only the reason of a failure, never the words).
+- **Changing it:** a new key may be added to the answer; a change of meaning is a new `format`, which ΘΗΣΕΑΣ refuses
+  until it is taught it (so an older ΘΗΣΕΑΣ shows no box rather than a wrong one). Change ΑΡΙΑΔΝΗ first (its
+  `tests/Feature/SearchCountTest.php`), then `Ariadne::read()` here and `AriadneCountTest`.
+
 ## Rules for changes here
 
 - The package's format is the contract with ΑΡΙΑΔΝΗ: change [ARCHIVE-PACKAGE.md](ARCHIVE-PACKAGE.md) and
@@ -368,3 +400,5 @@ leaves; a file that differs blocks and «Συνέχεια» resumes; crashes aft
 work budget; a removed year stays closed), `OldYearsPageTest` (each state's action; the actions only write rows; the
 banner); fixture `tests/Support/DetachStepsFixture.php` (a real package and a checked backup). Browser:
 `e2e/tests/old-years-detach.spec.js` (step 1 and «Επαναφορά»; needs the `OldYearSeeder`, else skipped).
+AR05: `AriadneSearchParamsTest`, `AriadneCountTest`, `AriadneBoxTest` (see [SEARCH-AND-LIST.md](SEARCH-AND-LIST.md));
+browser `e2e/tests/ariadne-search.spec.js` (its evidence part needs a real ΑΡΙΑΔΝΗ with invented data, `ARIADNE_E2E`).
