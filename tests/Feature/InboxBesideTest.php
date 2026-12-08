@@ -188,6 +188,54 @@ class InboxBesideTest extends FeatureTestCase
         $this->assertStringContainsString('src="'.url('/viewEmailHtml/1').'"', $html);
     }
 
+    /**
+     * Livewire marks every @if / @foreach block with a pair of comments and redraws by them: a block that opens in one
+     * element and ends in another (an @if / @else each opening the same wrapper; `@endforeach.` with no end marker) made
+     * a later redraw fail half-way in the browser («reading 'before'»): after another user's registration, «Αναγνωσμένο»
+     * no longer followed the e-mail (R5l). Every element's own child comments must pair up, in every state and look.
+     */
+    public function test_livewire_block_markers_pair_up_in_every_state(): void
+    {
+        $this->setting('protocolValidate', 1);
+        $user = $this->writer();
+        foreach (['below', 'beside'] as $place) {
+            foreach (['airmail', 'none'] as $look) {
+                $this->actingAs($user)->postJson('/preferences', ['key' => 'inboxMail', 'value' => $place])->assertOk();
+                $this->actingAs($user)->postJson('/preferences', ['key' => 'envelope', 'value' => $look])->assertOk();
+                $page = Livewire::actingAs($user->fresh())->test(EmailInbox::class);
+                $this->assertBlocksPair($page->html(), "$place, $look, waiting");
+                if (! Protocol::query()->exists()) {
+                    $page->set('forms.1.fakelos', 'Φ.1')->set('forms.1.thema', 'Ημερίδα')->call('register', 1, false)->assertHasNoErrors();
+                    $page->call('markRead', 2);
+                }
+                $this->assertBlocksPair($page->html(), "$place, $look, done");
+                // another visit: the registered e-mail drawn done from the start, the same subject offered as «similar»
+                $this->assertBlocksPair(Livewire::actingAs($user->fresh())->test(EmailInbox::class)->set('forms.3.thema', 'Ημερίδα')->html(), "$place, $look, again");
+            }
+        }
+    }
+
+    private function assertBlocksPair(string $html, string $label): void
+    {
+        $doc = new \DOMDocument();
+        libxml_use_internal_errors(true);
+        $doc->loadHTML('<?xml encoding="utf-8"?>'.$html, LIBXML_NOERROR);
+        libxml_clear_errors();
+        $walk = function (\DOMNode $el, string $path) use (&$walk, $label) {
+            $open = 0;
+            foreach ($el->childNodes as $n) {
+                if ($n instanceof \DOMComment) {
+                    $open += trim($n->data) === '[if BLOCK]><![endif]' ? 1 : (trim($n->data) === '[if ENDBLOCK]><![endif]' ? -1 : 0);
+                }
+                if ($n instanceof \DOMElement) {
+                    $walk($n, $path.' > '.$n->nodeName.($n->getAttribute('id') ? '#'.$n->getAttribute('id') : ''));
+                }
+            }
+            $this->assertSame(0, $open, "$label: unpaired Livewire block markers in $path");
+        };
+        $walk($doc->documentElement, 'html');
+    }
+
     /** the element with that id (pane-1, msg-1), up to the next one of the same kind (pane-2, msg-2) */
     private function section(string $html, string $id, string $tag = 'section'): string
     {

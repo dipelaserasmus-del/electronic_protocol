@@ -33,17 +33,21 @@
         {{-- R5o (owner, 2026-11-23): was the pill «HTML σε νέα καρτέλα» among the actions --}}
         <a href="{{ url('/viewEmailHtml/'.$uid) }}" target="_blank" rel="noopener" class="btn btn-sm btn-link px-1 text-reset inbox-html-tab"
            title="Άνοιγμα του HTML σε νέα καρτέλα" aria-label="Άνοιγμα του HTML σε νέα καρτέλα"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
-        <div x-show="open" x-cloak wire:ignore>
-            @if ($beside)
-                {{-- R5zb: with the pane each e-mail is on the page twice (below its form and in the pane) and only one copy
-                     is shown: the frame loads when it comes into view, so the hidden copy loads nothing --}}
+        {{-- the frame in wire:ignore (fitted by the browser); the @if outside it: Livewire's markers of an @if inside an
+             ignored element break its redraw of the e-mail («reading 'before'», R5zb) --}}
+        @if ($beside)
+            {{-- R5zb: with the pane each e-mail is on the page twice (below its form and in the pane) and only one copy
+                 is shown: the frame loads when it comes into view, so the hidden copy loads nothing --}}
+            <div x-show="open" x-cloak wire:ignore>
                 <iframe class="inbox-html w-100 border rounded" title="Το email ως HTML" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
                         data-src="{{ url('/viewEmailHtml/'.$uid) }}" x-intersect.once="$el.src || ($el.src = $el.dataset.src)" x-on:load="fit($el)"></iframe>
-            @else
+            </div>
+        @else
+            <div x-show="open" x-cloak wire:ignore>
                 <iframe class="inbox-html w-100 border rounded" title="Το email ως HTML" loading="lazy"
                         sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
                         src="{{ url('/viewEmailHtml/'.$uid) }}" x-on:load="fit($el)"></iframe>
-            @endif
-        </div>
+            </div>
+        @endif
     </section>
 @endif

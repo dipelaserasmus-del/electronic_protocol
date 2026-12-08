@@ -219,6 +219,12 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   ~300 ms does nothing, and a test that clicks at once fails at random. The preview docked over the inbox's pane drops
   `fade` (R5zb). A PDF shown by the browser in a frame can also keep Esc from reaching Bootstrap: `preview.js` closes
   the docked preview on Esc itself.
+- **Livewire block markers must pair up per element** (R5zb, found in master's inbox): an `@if`/`@else` that opens the
+  same wrapper in each branch (closed after `@endif`), or `@endforeach.` (a character right after it), leaves the
+  `<!--[if BLOCK]>` / `<!--[if ENDBLOCK]>` comments of a block in two different elements, and a later redraw fails in
+  the browser with «Cannot read properties of undefined (reading 'before')», silently: the page stops updating half-way
+  (no PHP error). It showed only when a test needed the page to scroll after the redraw. Check pairing in PHPUnit by
+  walking the DOM (`InboxBesideTest`), and listen to `pageerror` in browser tests.
 - **A timed-out Playwright test never reaches its `finally`**: a preference it set stays for the tests after it, which
   then fail far from the cause (R5zb: the inbox left «beside» broke R5i, R5x and R5l). Reset in `test.afterEach`.
   And a Bootstrap modal is still `display: none` while its backdrop fades in: `toBeHidden()` right after `show()`

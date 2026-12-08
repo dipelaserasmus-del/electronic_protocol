@@ -10,6 +10,16 @@ const prefer = (page, key, value) => page.evaluate(async ([key, value]) => {
   return r.ok;
 }, [key, value]);
 
+/** the first waiting e-mail with a PDF, on whichever page (its page left open) */
+async function findWithPdf(page) {
+  for (const p of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    await openInbox(page, `/inbox?page=${p}`);
+    const message = page.locator('article.inbox-message:not(.is-done):has(.inbox-attachment [data-preview-kind="pdf"])').first();
+    if (await message.count()) return page.locator(`#msg-${await message.getAttribute('data-uid')}`);
+  }
+  throw new Error('no waiting e-mail with a PDF in the inbox');
+}
+
 /** the page of the inbox with the e-mail whose text contains `text`, and its <article> */
 async function findEmail(page, text) {
   for (const p of [1, 2, 3, 4, 5, 6, 7, 8]) {
@@ -22,8 +32,15 @@ async function findEmail(page, text) {
 
 // reset after every test, also one stopped by its time limit (a «finally» is not reached then), so the tests that follow
 // see the inbox as a user who has not chosen
+const pageErrors = [];
+test.beforeEach(async ({ page }) => {
+  pageErrors.length = 0;
+  page.on('pageerror', (e) => pageErrors.push(String(e)));
+});
 test.afterEach(async ({ page }) => {
   for (const [key, value] of [['inboxMail', 'below'], ['narrowWidth', null], ['width', 'full']]) await prefer(page, key, value).catch(() => {});
+  // a script error stops Livewire's redraw half-way (an @if inside wire:ignore did, R5zb): none may happen
+  expect(pageErrors, 'no script errors on the page').toEqual([]);
 });
 
 const visibleUid = (page) => page.locator('.inbox-pane-mail:visible').getAttribute('data-uid');
@@ -54,8 +71,8 @@ test('the e-mail beside its form: it follows the form, goes green with the proto
 
     // 97-beside-pane for this test only; 96-beside-pane-firefox for its Firefox run (the two share the mock mailbox)
     const firefox = test.info().project.name === 'firefox';
-    const [text, number] = firefox ? ['σεμινάριο ασφάλειας', '4472'] : ['σεμινάριο ψηφιακών', '4471'];
-    const message = await findEmail(page, text);
+    const message = await findEmail(page, firefox ? 'σεμινάριο ασφάλειας' : 'σεμινάριο ψηφιακών');
+    const text = (await message.locator('.inbox-subject').textContent()).trim();
     const uid = await message.getAttribute('data-uid');
     const pane = page.locator(`#pane-${uid}`);
     // three panes: the list, the forms, the e-mail; the e-mail no longer below its form
@@ -69,7 +86,7 @@ test('the e-mail beside its form: it follows the form, goes green with the proto
     // the list on the left: the e-mail's form, and its e-mail in the pane at once
     await page.locator(`.inbox-sidebar-item[href="#msg-${uid}"]`).click();
     await expect(pane).toBeVisible();
-    await expect(pane).toContainText(`Αρ. Πρωτ. ${number}/01-12-2026`);
+    await expect(pane).toContainText(`Αρ. Πρωτ. ${firefox ? 4472 : 4471}/01-12-2026`);
     await expect(message).toHaveClass(/is-in-pane/);
     // the form worked on keeps its e-mail beside it while it is on screen
     await message.locator(`#f-${uid}-thema`).click();
@@ -85,14 +102,20 @@ test('the e-mail beside its form: it follows the form, goes green with the proto
 
     // ✓ stay in the form; the pane follows them
     const files = pane.locator('.inbox-attachment');
-    await expect(files).toHaveCount(2);
+    const count = await message.locator('.inbox-attachment').count();
+    await expect(files).toHaveCount(count);
     await expect(pane.locator('input[type=checkbox]')).toHaveCount(0);
-    await message.locator('.inbox-attachment input[type=checkbox]').nth(1).uncheck();
-    await expect(files.nth(1)).toHaveClass(/is-off/);
-    await expect(files.nth(1)).toContainText('δεν θα αποθηκευτεί');
+    // the PDF first: the files to open over the pane; the last one, if another, left unticked
+    const pdfAt = await files.evaluateAll((rows) => rows.findIndex((r) => r.querySelector('[data-preview-kind="pdf"]')));
+    const off = count > 1 ? (pdfAt === count - 1 ? 0 : count - 1) : -1;
+    if (off >= 0) {
+      await message.locator('.inbox-attachment input[type=checkbox]').nth(off).uncheck();
+      await expect(files.nth(off)).toHaveClass(/is-off/);
+      await expect(files.nth(off)).toContainText('δεν θα αποθηκευτεί');
+    }
 
     // a file opened from the pane: over the pane, the form beside it still usable
-    await files.first().locator('[data-preview-kind]').click();
+    await files.nth(pdfAt).locator('[data-preview-kind]').click();
     const modal = page.locator('#preview-modal');
     await expect(modal).toBeVisible();
     await expect(modal).toHaveClass(/preview-docked/);
@@ -107,9 +130,9 @@ test('the e-mail beside its form: it follows the form, goes green with the proto
     await modal.locator('#preview-title').click();
     await page.keyboard.press('Escape');
     await expect(modal).toBeHidden();
-    await expect(files.first().locator('[data-preview-kind]')).toBeFocused();   // review: the keyboard back at its 👁
+    await expect(files.nth(pdfAt).locator('[data-preview-kind]')).toBeFocused();   // review: the keyboard back at its 👁
     // review: from the pane's preview to the form's 👁: the window opens with the file in it
-    await files.first().locator('[data-preview-kind]').click();
+    await files.nth(pdfAt).locator('[data-preview-kind]').click();
     await expect(modal).toHaveClass(/preview-docked/);
     await message.locator('.inbox-attachment [data-preview-kind]').first().click();
     await expect(modal).not.toHaveClass(/preview-docked/);
@@ -131,7 +154,7 @@ test('the e-mail beside its form: it follows the form, goes green with the proto
     await expect(pane).toHaveClass(/is-saved/);
     await expect(pane).toHaveCSS('border-top-color', 'rgb(25, 135, 84)');   // --bs-success
     await expect(pane.locator('.inbox-saved-files')).toContainText('Τα αρχεία του πρωτοκόλλου');
-    await expect(pane.locator('.inbox-saved-file')).toHaveCount(2);   // the e-mail itself and the ticked PDF
+    await expect(pane.locator('.inbox-saved-file')).toHaveCount(1 + count - (off >= 0 ? 1 : 0));   // the e-mail itself and the ticked files
     await expect(pane.locator('[data-stamp-toggle]')).toBeVisible();
     await expect(message.locator('.inbox-saved-beside')).toBeVisible();
     await expect(message.locator('.inbox-saved-files')).toBeHidden();
@@ -157,10 +180,9 @@ test('the e-mail beside its form: it follows the form, goes green with the proto
     await evidence(page, 'r5zb-1280');
     await page.setViewportSize({ width: 960, height: 900 });   // half of a 1920 screen
     await expect(page.locator('#inbox-reading')).toBeHidden();
-    await openInbox(page, '/inbox');   // a page with e-mails still waiting (this one may hold only the registered one)
+    const waiting = await findWithPdf(page);   // a page with an e-mail still waiting (this one may hold only the registered one)
     await expect(page.locator('#inbox-reading')).toBeHidden();
     await expect(page.locator('#inbox-mail-nofit')).toHaveCSS('display', 'block');
-    const waiting = page.locator('article.inbox-message:not(.is-done)').first();
     await expect(waiting.locator('.inbox-mail')).toBeVisible();
     await expect(waiting.locator('[data-action="to-pane"]')).toBeHidden();
     await waiting.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
@@ -190,12 +212,18 @@ test('Tab goes through a form in order, then to the pane only when asked (R5zb) 
   try {
     expect(await prefer(page, 'inboxMail', 'beside')).toBe(true);
     await openInbox(page, '/inbox');
-    // a waiting e-mail with a file to preview and another e-mail after it (after the page's last form comes the pane)
-    const uid = await page.evaluate(() => {
-      const all = [...document.querySelectorAll('article.inbox-message')];
-      return all.slice(0, -1).find((a) => !a.classList.contains('is-done') && a.querySelector('.inbox-attachment'))?.dataset.uid;
-    });
-    expect(uid, 'a waiting e-mail with a file, not the last on the page').toBeTruthy();
+    // a waiting e-mail with a file to preview and another e-mail after it (after the page's last form comes the pane),
+    // on whichever page (in Firefox, after Chromium's tests, the first pages may have none left)
+    let uid;
+    for (const p of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      await openInbox(page, `/inbox?page=${p}`);
+      uid = await page.evaluate(() => {
+        const all = [...document.querySelectorAll('article.inbox-message')];
+        return all.slice(0, -1).find((a) => !a.classList.contains('is-done') && a.querySelector('.inbox-attachment [data-preview-kind]'))?.dataset.uid;
+      });
+      if (uid) break;
+    }
+    expect(uid, 'a waiting e-mail with a file, not the last on its page').toBeTruthy();
     const message = page.locator(`#msg-${uid}`);
     await message.locator(`#f-${uid}-fakelos`).focus();
     await page.keyboard.press('Escape');   // the folder list closed, as after choosing

@@ -164,21 +164,22 @@
                          thin line with ↓ N από M ↓ between two e-mails, no envelope
                          HD01 (owner, 2026-12-02): in a holiday period the envelope gets season-<name> (app.scss): a colour and a
                          small drawing; a class only, so turning it off keeps what is typed in the forms --}}
-                    @if ($envelope === 'none')
-                        @unless ($loop->first)
-                            <div class="inbox-sep" role="separator" wire:key="sep-{{ $uid }}">
-                                <span class="inbox-sep-label"><i class="bi bi-arrow-down" aria-hidden="true"></i> {{ $n }} από {{ $total }} <i class="bi bi-arrow-down" aria-hidden="true"></i></span>
-                            </div>
-                        @endunless
-                        <div class="inbox-noenvelope{{ $mark }}" wire:key="env-{{ $uid }}">
-                    @else
-                    <div class="inbox-envelope inbox-envelope-{{ $envelope }}{{ $season ? ' season-'.$season : '' }}{{ $mark }}" wire:key="env-{{ $uid }}">
+                    {{-- R5zb: the wrapper opened by one tag for both looks, its strip in a block of its own: an @if / @else that
+                         opened the wrapper in each branch left Livewire's block markers unbalanced (the end marker inside the
+                         wrapper), and a later redraw of the page failed half-way («reading 'before'») --}}
+                    @if ($envelope === 'none' && ! $loop->first)
+                        <div class="inbox-sep" role="separator" wire:key="sep-{{ $uid }}">
+                            <span class="inbox-sep-label"><i class="bi bi-arrow-down" aria-hidden="true"></i> {{ $n }} από {{ $total }} <i class="bi bi-arrow-down" aria-hidden="true"></i></span>
+                        </div>
+                    @endif
+                    <div class="{{ $envelope === 'none' ? 'inbox-noenvelope'.$mark : 'inbox-envelope inbox-envelope-'.$envelope.($season ? ' season-'.$season : '').$mark }}" wire:key="env-{{ $uid }}">
+                    @unless ($envelope === 'none')
                     <div class="inbox-envelope-address" aria-hidden="true">
                         <span class="inbox-envelope-n">{{ $n }} από {{ $total }}</span>
                         <span class="inbox-envelope-from text-truncate">{{ $m['from_name'] ?: ($m['from_email'] ?: '—') }}@if ($m['from_name'] && $m['from_email']) <small>&lt;{{ $m['from_email'] }}&gt;</small>@endif</span>
                         <span class="inbox-envelope-date text-nowrap">{{ $date($m['date'], 'd/m/Y H:i') }}</span>
                     </div>
-                    @endif
+                    @endunless
                     <article class="card shadow-sm inbox-message @if ($state) is-done @endif" id="msg-{{ $uid }}" wire:key="msg-{{ $uid }}" tabindex="-1"
                              data-uid="{{ $uid }}" x-intersect.margin.-40%.0.-55%.0="current = {{ $uid }}" x-intersect:leave="left({{ $uid }})"
                              x-on:focusin="work({{ $uid }})" x-on:pointerdown="work({{ $uid }})" :class="{ 'mail-shown': mailShown[{{ $uid }}], 'is-in-pane': pane === {{ $uid }} }">
@@ -285,11 +286,11 @@
                                             <x-notice type="warning" class="mb-0">
                                                 @if ($x['similar'][0])
                                                     Υπάρχει ήδη πρωτόκολλο με το ίδιο θέμα:
-                                                    @foreach ($x['similar'][0] as $p)<a href="{{ url('/home/'.$p->id) }}" target="_blank">{{ $p->protocolnum }}/{{ $p->etos }}</a>@if (! $loop->last), @endif@endforeach.
+                                                    @foreach ($x['similar'][0] as $p)<a href="{{ url('/home/'.$p->id) }}" target="_blank">{{ $p->protocolnum }}/{{ $p->etos }}</a>{{ $loop->last ? '.' : ', ' }}@endforeach
                                                 @endif
                                                 @if ($x['similar'][1])
                                                     Υπάρχει ήδη πρωτόκολλο με τον ίδιο αριθμό και ημερομηνία εισερχομένου:
-                                                    @foreach ($x['similar'][1] as $p)<a href="{{ url('/home/'.$p->id) }}" target="_blank">{{ $p->protocolnum }}/{{ $p->etos }}</a>@if (! $loop->last), @endif@endforeach.
+                                                    @foreach ($x['similar'][1] as $p)<a href="{{ url('/home/'.$p->id) }}" target="_blank">{{ $p->protocolnum }}/{{ $p->etos }}</a>{{ $loop->last ? '.' : ', ' }}@endforeach
                                                 @endif
                                             </x-notice>
                                         </div>

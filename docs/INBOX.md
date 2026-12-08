@@ -253,6 +253,11 @@ protocol, for the card (`inbox-beside-off`, a narrow window) and the pane.
   of list + 40rem / 28rem of e-mail). Do not give `.inbox-main` a container of its own: the page has tens of thousands
   of elements and the browser tests ran short of memory with it. A new `col-md-*` / `col-sm-*` in the form follows
   these rules by itself.
+- **Livewire's block markers must pair up** (R5zb): every `@if` / `@foreach` in the view gets a start and an end
+  comment, which the redraw relies on. Never open a wrapper in each branch of an `@if` / `@else` and close it after
+  `@endif` (choose its class in one tag instead), never write a character right after `@endforeach` (`@endforeach.`
+  loses its end marker), and no `@if` inside a `wire:ignore` element. Unpaired markers break a later redraw half-way in
+  the browser («reading 'before'»); `InboxBesideTest::test_livewire_block_markers_pair_up_in_every_state` checks it.
 - **The e-mail beside its form (R5zb).** Anything shown of an e-mail goes in `inbox-mail-body` (both copies) or, if
   only for one, under `$where`; no ids in there (the two copies must not clash); an `<iframe>` with the pane drawn uses
   `data-src` + `x-intersect.once` (the hidden copy loads nothing). The ✓ of the files stay in the form only (one

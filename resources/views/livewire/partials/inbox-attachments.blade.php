@@ -31,7 +31,9 @@
                                       :preview="url('/previewEmailAttachment/'.$uid.'/'.$a['key'])" :group="($pane ? 'pane-' : 'mail-').$uid"
                                       :stamp-later="in_array(strtolower(pathinfo($a['name'], PATHINFO_EXTENSION)), \App\Services\Protocols\Stamp::STAMPABLE, true)" />
                     <a href="{{ url('/viewEmailAttachment/'.$uid.'/'.$a['key']) }}" target="_blank" class="text-break">{{ $a['name'] }}</a>
-                    @if ($pane && ! $state)<span class="small text-body-secondary text-nowrap inbox-not-kept">δεν θα αποθηκευτεί</span>@endif
+                    {{-- shown only on a file of the pane whose ✓ is off (app.scss); no @if here: a second @if block in the row
+                         broke Livewire's redraw of a done e-mail («reading 'before'») --}}
+                    <span class="small text-body-secondary text-nowrap inbox-not-kept">δεν θα αποθηκευτεί</span>
                 </li>
             @endforeach
         </ul>

@@ -92,6 +92,15 @@ choice.
   preview is now below the page's menus). Codex's review on #325: the page's width changed under ⚙ with a
   preview over the pane left the preview where the pane had been (it now follows the page's size and closes when the
   pane goes; tested).
+- **An older fault found on the way** (in master too): Livewire marks every `@if` / `@foreach` block with a pair of
+  comments and redraws the page by them. Two blocks were unpaired: the envelope's `@if ($envelope === 'none') … @else`
+  opened the e-mail's wrapper in each branch (its end marker fell inside the wrapper), and the «same subject / number»
+  notice ended with `@endforeach.` (no end marker). After a registration, the next redraw could fail half-way in the
+  browser («Cannot read properties of undefined (reading 'before')»): e.g. *Αναγνωσμένο* no longer brought the e-mail
+  into view (the browser test R5l failed in CI once the inbox had a second page). Both rewritten (one wrapper tag with
+  the look in its class, the strip in a block of its own; the comma / full stop inside the loop). A PHPUnit test checks
+  that every element's markers pair up in both layouts, both looks, waiting, done and «similar»; it fails on the old
+  markup. The new browser tests also fail on any script error on the page.
 - Manual: a section *See the e-mail beside its form* in [register-from-email.md](../manual/user/register-from-email.md)
   with a new picture *user-inbox-beside* (`manual-screens.spec.js`), and a line in *After registering*.
 
