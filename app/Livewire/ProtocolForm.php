@@ -108,11 +108,19 @@ class ProtocolForm extends Component
     #[Locked]
     public string $emailSource = '';
 
+    /**
+     * R7f: an e-mail file dropped on the list (ListEmailDrop), the name of its temporary file; the page takes it right
+     * after it opens (takeListEmail()), so that it fills the form as a drop here does and counts as a change not saved.
+     * Not named like mount()'s $listEmail: Livewire would copy that parameter into it unchecked.
+     */
+    #[Locked]
+    public string $listEmailFile = '';
+
     /** R1w: the saved «Διεκπεραιώθηκε την» (d/m/Y): only a new or changed one needs a folder */
     #[Locked]
     public string $storedDoneDate = '';
 
-    public function mount(?Protocol $protocol = null, bool $copy = false, ?int $prefillNum = null): void
+    public function mount(?Protocol $protocol = null, bool $copy = false, ?int $prefillNum = null, ?string $listEmail = null): void
     {
         $protocol ??= new Protocol();
         if ($protocol->exists) {
@@ -142,6 +150,9 @@ class ProtocolForm extends Component
         // new, or a copy: number and year are given on save; the copy keeps its date when the user may set it (R1a)
         $access = ProtocolAccess::for(Auth::user(), new Protocol());
         $this->copyOf = $copy && $protocol->exists ? $protocol->id : null;
+        if ($listEmail !== null && ! $this->copyOf && $access->canSave && ListEmailDrop::safeName($listEmail)) {
+            $this->listEmailFile = $listEmail;
+        }
         $this->form['etos'] = (string) $this->activeYear();
         $this->form['protocolnum'] = $prefillNum && $access->number ? (string) $prefillNum : '';
         $this->numberTouched = $this->form['protocolnum'] !== '';
@@ -437,6 +448,27 @@ class ProtocolForm extends Component
         if ($refused) {
             $this->addError('picked', implode(' ', $refused));
         }
+    }
+
+    /**
+     * R7f: the e-mail dropped on the list, taken as if it had been dropped here (the same checks, fields, attachments and
+     * note); once: the page asks for it right after it opens.
+     */
+    public function takeListEmail(): void
+    {
+        $name = $this->listEmailFile;
+        $this->listEmailFile = '';
+        if ($name === '' || $this->protocolId || $this->copyOf) {
+            return;
+        }
+        $file = ListEmailDrop::stored($name);
+        if ($file === null) {
+            $this->emailNotice = 'Το email που ρίξατε στη λίστα δεν βρέθηκε πια. Ρίξτε το ξανά εδώ, στα Συνημμένα.';
+            return;
+        }
+        $this->newSelection();
+        $this->picked = [$file];
+        $this->updatedPicked();
     }
 
     /**
