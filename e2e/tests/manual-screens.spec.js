@@ -204,6 +204,7 @@ const ADMIN_PAGES = [
     await expect(page.locator('#app-toasts .toast.show')).toHaveCount(0);
   }],
   ['admin-settings-backups', '/settings?section=backups'],
+  ['admin-settings-archive', '/settings?section=archive'],   // AR01c / AR05; R7e: retaken here (was taken by hand)
   ['admin-cleanup', '/arxeio'],
   ['admin-trash', '/trash'],
   // no picture of Αρχεία καταγραφής: a development computer's log may hold entries of the real-data copy
