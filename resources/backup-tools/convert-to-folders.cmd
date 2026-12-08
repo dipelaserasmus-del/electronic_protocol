@@ -12,8 +12,11 @@ if defined oldcp set "oldcp=%oldcp: =%"
 chcp 65001 >nul
 rem P06 review: "-ExecutionPolicy Bypass" is only this process's; a policy set by the organisation (Group Policy:
 rem MachinePolicy, then UserPolicy) wins over it. AllSigned or Restricted there: the script cannot run, say what can.
+rem Read from the registry, where Group Policy writes it (not Get-ExecutionPolicy: started from PowerShell 7, Windows
+rem PowerShell inherits PSModulePath and cannot load that command's module; P06, CI's Windows leg).
 set "policy="
-for /f "usebackq delims=" %%p in (`powershell -NoProfile -Command "$p = Get-ExecutionPolicy -Scope MachinePolicy; if ($p -eq 'Undefined') { $p = Get-ExecutionPolicy -Scope UserPolicy }; $p"`) do set "policy=%%p"
+call :gpo HKLM
+if not defined policy call :gpo HKCU
 if /i "%policy%"=="AllSigned" goto blocked
 if /i "%policy%"=="Restricted" goto blocked
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0convert-to-folders.ps1" %*
@@ -36,3 +39,12 @@ rem started without arguments (a double-click): keep the window open to read the
 if "%~1"=="" pause
 if defined oldcp chcp %oldcp% >nul 2>nul
 exit /b %rc%
+
+rem :gpo HKLM or HKCU: the PowerShell policy Group Policy set there, if any ("Turn on Script Execution": off is
+rem EnableScripts 0 = Restricted; on, ExecutionPolicy says which).
+:gpo
+set "gpkey=%~1\SOFTWARE\Policies\Microsoft\Windows\PowerShell"
+for /f "tokens=1,2,*" %%a in ('reg query "%gpkey%" /v EnableScripts 2^>nul') do if /i "%%a"=="EnableScripts" if "%%c"=="0x0" set "policy=Restricted"
+if defined policy exit /b 0
+for /f "tokens=1,2,*" %%a in ('reg query "%gpkey%" /v ExecutionPolicy 2^>nul') do if /i "%%a"=="ExecutionPolicy" set "policy=%%c"
+exit /b 0
