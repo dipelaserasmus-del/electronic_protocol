@@ -231,6 +231,17 @@ test('Tab goes through a form in order, then to the pane only when asked (R5zb) 
     await page.keyboard.press('Enter');
     await expect(message).toBeFocused();
 
+    // Codex review on #325: a preview over the pane closes when the page is made narrow (the pane goes)
+    await page.locator(`#pane-${uid} [data-preview-kind]`).first().click();
+    await expect(page.locator('#preview-modal')).toHaveClass(/preview-docked/);
+    await page.locator('#page-prefs').click();
+    await page.locator('[data-preference="width"][data-value="narrow"]').click();
+    await expect(page.locator('#inbox-reading')).toBeHidden();
+    await expect(page.locator('#preview-modal')).toBeHidden();
+    await page.locator('[data-preference="width"][data-value="full"]').click();
+    await page.locator('#page-prefs').click();   // closed
+    await expect(page.locator('#inbox-reading')).toBeVisible();
+
     // review: a preview over the pane closes when the e-mail goes back below its form
     await page.locator(`#pane-${uid} [data-preview-kind]`).first().click();
     await expect(page.locator('#preview-modal')).toHaveClass(/preview-docked/);

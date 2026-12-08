@@ -89,7 +89,9 @@ choice.
   keyboard's place (back to its 👁); *Εμφάνιση email*'s `aria-controls` named the hidden copy (both now); ↑ covered the
   pane's last line; with the notepad's strip or a classic scrollbar the fields could stay side by side in a column
   under 40rem (wider ranges). The browser runs found one more: the ⚙ menu opened under a preview over the pane (that
-  preview is now below the page's menus).
+  preview is now below the page's menus). Codex's review on #325: the page's width changed under ⚙ with a
+  preview over the pane left the preview where the pane had been (it now follows the page's size and closes when the
+  pane goes; tested).
 - Manual: a section *See the e-mail beside its form* in [register-from-email.md](../manual/user/register-from-email.md)
   with a new picture *user-inbox-beside* (`manual-screens.spec.js`), and a line in *After registering*.
 

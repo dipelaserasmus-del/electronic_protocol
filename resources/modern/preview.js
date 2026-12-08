@@ -177,6 +177,14 @@ const replace = () => {
 };
 window.addEventListener('resize', replace);
 window.addEventListener('scroll', replace, { passive: true });
+// Codex review on #325: the page's own width can change without the window's (⚙ → Πλάτος σελίδας, − / +): the pane
+// moves or goes, so the preview follows it or closes
+const pageSize = new ResizeObserver(replace);
+document.addEventListener('shown.bs.modal', (e) => {
+    if (e.target.id !== 'preview-modal' || !docked) return;
+    for (const el of [document.querySelector('main'), pane()].filter(Boolean)) pageSize.observe(el);
+});
+document.addEventListener('hidden.bs.modal', (e) => { if (e.target.id === 'preview-modal') pageSize.disconnect(); });
 // another e-mail in the pane: its files are not this one's
 window.addEventListener('inbox-pane', closeDocked);
 // Esc closes the docked preview from anywhere but a field being typed in (the form beside it): a PDF shown by the browser
