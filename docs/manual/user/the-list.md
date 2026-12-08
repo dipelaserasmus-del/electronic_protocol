@@ -1,7 +1,7 @@
 # The list of protocols
 
-This page explains the list of protocols (*Λίστα Πρωτοκόλλων*): how to filter it, sort it, read its warnings and
-open a protocol from it.
+This page explains the list of protocols (*Λίστα Πρωτοκόλλων*): how to filter it, sort it, go to a number or a date,
+read its warnings and open a protocol from it.
 
 ![The list of protocols](../img/user-list.png)
 
@@ -54,6 +54,28 @@ assigned to them.
   ▲ or ▼ shows the current order.
 - The page buttons are above and below the list: *‹ Προηγούμενη*, the page numbers, *Επόμενη ›*, and *Σελίδα [ ▾ ]*
   to jump to any page. At the bottom, *Σύνολο* shows the number of protocols in the list.
+
+## Go to a protocol number or a date
+
+To find your place in a long list, use *Μετάβαση σε* in the upper page buttons, after the thin line.
+
+- **A number**: type it and press Enter (or ➜), for example `10600`. Numbers of the current year are meant; for
+  another year add it: `10600/2025`.
+- **A date**: press *Αρ. ▾* and choose *Ημερομηνία*, then type the date as in the protocol form (`9` is enough for the
+  9th of this month) or pick it from the calendar. You go to the most recent protocol of that day.
+
+The list turns to the right page and the protocol's row lights up in yellow for a moment, in the middle of the screen.
+Your browser remembers whether you last used a number or a date.
+
+![Μετάβαση σε: the row found, lit](../img/user-list-goto.png)
+
+- The list stays as you have it (filter, user, order). When a date is asked while the list is sorted by another
+  column (for example *Θέμα*), it is sorted by *Αριθμός* first, and a message says so.
+- When the number is not in the list, you go to the nearest number, and a message says so. When a filter hides it,
+  the message also has *Εμφάνιση στα «Όλα»*, which opens the whole list at that number.
+- When there is no protocol on that day, you go to the nearest earlier day (or, if there is none, the nearest later
+  one), and a message names it.
+- On a phone, press *Μετάβαση* under the page buttons to open the box.
 
 ## More details
 

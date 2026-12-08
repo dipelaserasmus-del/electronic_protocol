@@ -78,6 +78,124 @@ class ProtocolList extends Component
             $this->who = $routeUser === null ? 'me' : ($routeUser === 'a' ? 'all' : $routeUser);
         }
         $this->normalise();
+
+        // R2x: ?goto=10600/2026 or ?goto=2026-11-10 (the link «Εμφάνιση στα «Όλα»» of a jump the filter hid)
+        $goto = request()->query('goto');
+        if (is_string($goto) && trim($goto) !== '') {
+            $iso = \DateTimeImmutable::createFromFormat('!Y-m-d', trim($goto));
+            $iso && $iso->format('Y-m-d') === trim($goto)
+                ? $this->goTo('date', $iso->format('d/m/Y'))
+                : $this->goTo('number', $goto);
+        }
+    }
+
+    /**
+     * R2x (owner, 2026-12-08): «Μετάβαση σε» in the upper pager. $mode 'number' («10600», «10600/2025»; without a year
+     * the year in use) or 'date' (as the date field takes it: «9», «9/4», «09/04/2026»). Finds the row in the list as it
+     * is now (filter, user, sort), goes to its page and tells the browser which row to scroll to and light
+     * ('list-goto'). Not found exactly: the nearest one (number: the closest of that year, the lower on a tie; date: the
+     * nearest earlier day, else the nearest later one; of that day the most recent protocol), said in a toast. A date
+     * needs the list in date order: sorted by anything but number or date, it is sorted by number (descending) first.
+     */
+    public function goTo(string $mode, string $value): void
+    {
+        $notes = [];
+        $link = null;
+        if ($mode === 'date') {
+            $text = \App\Support\DateInput::expand($value);
+            if (! $text) {
+                $this->dispatch('toast', message: 'Μη έγκυρη ημερομηνία (π.χ. 9, 9/4 ή 09/04/2026).', type: 'error');
+                return;
+            }
+            if (! in_array($this->field, ['protocolnum', 'protocoldate'], true)) {
+                $this->field = 'protocolnum';
+                $this->sort = 'desc';
+                $notes[] = 'Η λίστα ταξινομήθηκε ξανά κατά «Αριθμός», για να βρεθεί η ημερομηνία.';
+            }
+            [$id, $note] = $this->dateTarget(Carbon::createFromFormat('!d/m/Y', $text));
+        } elseif ($mode === 'number') {
+            if (! preg_match('~^\s*(\d{1,9})\s*(?:/\s*(\d{4})\s*)?$~', $value, $m)) {
+                $this->dispatch('toast', message: 'Γράψτε αριθμό πρωτοκόλλου, π.χ. 10600 ή 10600/2025.', type: 'error');
+                return;
+            }
+            $year = ($m[2] ?? '') !== '' ? (int) $m[2] : (int) (Config::getConfigValueOf('yearInUse') ?: Carbon::now()->year);
+            [$id, $note, $link] = $this->numberTarget((int) $m[1], $year);
+        } else {
+            return;
+        }
+        if ($note !== null) {
+            $notes[] = $note;
+        }
+
+        if ($id !== null) {
+            // its place in the list as the page shows it: the same query, the same order, ids only
+            $position = array_search($id, $this->query()->toBase()->pluck('protocols.id')->map(fn ($v) => (int) $v)->all(), true);
+            $this->setPage(intdiv((int) $position, $this->perPage()) + 1);
+            $this->dispatch('list-goto', id: $id);
+        }
+        if ($notes) {
+            $type = $id === null || $note !== null ? 'warning' : 'info';
+            $link
+                ? $this->dispatch('toast', message: implode(' ', $notes), type: $type, url: $link, label: 'Εμφάνιση στα «Όλα»')
+                : $this->dispatch('toast', message: implode(' ', $notes), type: $type);
+        }
+    }
+
+    /** R2x: [id or null, note or null, «Όλα» link or null] for number/year in the list as it is */
+    private function numberTarget(int $num, int $year): array
+    {
+        $inYear = fn () => $this->query()->toBase()->reorder()->where('protocols.etos', $year);
+        $id = $inYear()->where('protocols.protocolnum', $num)->value('protocols.id');
+        if ($id !== null) {
+            return [(int) $id, null, null];
+        }
+        // hidden by the filter or the user chosen? Then the whole list («Όλα») has it (within what this user may see)
+        $all = Protocol::query()->where('etos', $year)->where('protocolnum', $num);
+        if (ProtocolPolicy::isLimited(Auth::user())) {
+            $all->ownOrAssigned((int) Auth::id());
+        }
+        $hidden = ($this->filter !== '' || $this->who !== 'me') && $all->exists();
+        $link = $hidden ? url('/home/list').'?goto='.rawurlencode("$num/$year") : null;
+
+        $near = $inYear()->orderByRaw('ABS(CAST(protocols.protocolnum AS SIGNED) - ?)', [$num])->orderBy('protocols.protocolnum')
+            ->first(['protocols.id', 'protocols.protocolnum']);
+        if ($near === null) {
+            return [null, "Δεν υπάρχει πρωτόκολλο του $year σε αυτή τη λίστα.", $link];
+        }
+        $where = $hidden ? 'δεν είναι σε αυτή τη λίστα' : 'δεν υπάρχει';
+
+        return [(int) $near->id, "Ο αριθμός $num/$year {$where}· εμφανίζεται ο πλησιέστερος, {$near->protocolnum}/$year.", $link];
+    }
+
+    /** R2x: [id or null, note or null] for the most recent protocol of $day (or of the nearest day) in the list as it is */
+    private function dateTarget(Carbon $day): array
+    {
+        $base = fn () => $this->query()->toBase()->reorder();
+        $newest = fn ($q) => $q->orderByDesc('protocols.etos')->orderByDesc('protocols.protocolnum');
+        $iso = $day->format('Y-m-d');
+        $id = $newest($base()->where('protocols.protocoldate', $iso))->value('protocols.id');
+        if ($id !== null) {
+            return [(int) $id, null];
+        }
+        $found = $newest($base()->where('protocols.protocoldate', '<', $iso)->orderByDesc('protocols.protocoldate'))
+            ->first(['protocols.id', 'protocols.protocoldate']);
+        $which = 'προηγούμενη';
+        if ($found === null) {
+            $found = $newest($base()->where('protocols.protocoldate', '>', $iso)->orderBy('protocols.protocoldate'))
+                ->first(['protocols.id', 'protocols.protocoldate']);
+            $which = 'επόμενη';
+        }
+        if ($found === null) {
+            return [null, 'Η λίστα δεν έχει πρωτόκολλα.'];
+        }
+        $shown = Carbon::parse(substr((string) $found->protocoldate, 0, 10))->format('d/m/Y');
+
+        return [(int) $found->id, "Κανένα πρωτόκολλο στις {$day->format('d/m/Y')} σε αυτή τη λίστα· εμφανίζεται η πλησιέστερη $which ημερομηνία, $shown."];
+    }
+
+    private function perPage(): int
+    {
+        return (int) (Config::getConfigValueOf('showRowsInPage') ?: 25);
     }
 
     private function canSeeOthers(): bool
@@ -253,8 +371,7 @@ class ProtocolList extends Component
 
         $gaps = $seesGaps ? app(NumberGaps::class)->find() : [];
 
-        $perPage = (int) (Config::getConfigValueOf('showRowsInPage') ?: 25);
-        $protocols = $this->pageOf($this->query(), $perPage);   // review of R2e: past the end → the last page
+        $protocols = $this->pageOf($this->query(), $this->perPage());   // review of R2e: past the end → the last page
 
         return view('livewire.protocol-list', [
             'protocols' => $protocols,
