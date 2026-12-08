@@ -442,6 +442,7 @@ depend on one application, and the attachments, which take too much space, go to
 | AR02 | **ΑΡΙΑΔΝΗ**, new public repository `ariadne` (Laravel + Blade + a local Bootstrap stylesheet: no Livewire and no front-end build, AR02 — a read-only search and view needs neither; SQLite only, own Docker set-up and operator script): the archive mounted read-only, no sign-in, search over the register fields across years, a protocol's page, its files viewed and downloaded, printing, the year's register | Feature | P3 | L | AR00 |
 | AR04 | **ΑΡΙΑΔΝΗ's documents**: its knowledge base and its manual for every role (user, administrator, system operator), English like ΘΗΣΕΑΣ's, translated with it; ΘΗΣΕΑΣ's manual and guide point to it | Docs | P3 | M | AR02 |
 | AR03 | **The archive's second copy checked** by ΑΡΙΑΔΝΗ: every package of both copies against its `SHA256SUMS` on a schedule and on request, a status page, what to do when one differs | Feature | P3 | M | AR02 |
+| AR05 | **Search in ΑΡΙΑΔΝΗ too** (owner, 2026-12-08, Batch 17): optional (*Αναζήτηση και στην ΑΡΙΑΔΝΗ*, off by default); the search results say how many protocols ΑΡΙΑΔΝΗ finds in the detached years, per year, with a button that opens the same search there, only when it finds something; ΘΗΣΕΑΣ's server asks ΑΡΙΑΔΝΗ's `/search/count` after the results are shown, at most 1 s, so the search never waits and works the same when ΑΡΙΑΔΝΗ is down ([SEARCH-AND-LIST.md](../SEARCH-AND-LIST.md)) | Feature | P3 | M | AR01b |
 
 ---
 
@@ -470,6 +471,7 @@ depend on one application, and the attachments, which take too much space, go to
 14. **Batch 14** (owner, 2026-12-03): R6p → R6q → R6r → R6s → R6t → R6u → R6v (backups) with P03, P04, P05, R6w–R6z, R1z, LIC01, S07, R7b, N07, N08; Z20 the docs audit
 15. **Batch 15** (owner, 2026-12-05 / 12-07): S08, RD01, RD02, V04, LIC02, Z21, R7c, Z22, TH01, TH02, D13; Z23 the docs audit
 16. **Batch 16** (owner, 2026-12-07): **ΑΡΙΑΔΝΗ** — AR00 → AR01a → AR02 → AR04 → AR03 → AR01c → AR01b; then the docs audit
+17. **Batch 17** (owner, 2026-12-08): AR05 the search counts what ΑΡΙΑΔΝΗ finds, with a button to it
 
 X01 can be moved earlier at any time (it is generic and doesn't depend on module rebuilds).
 
@@ -532,7 +534,7 @@ X01 can be moved earlier at any time (it is generic and doesn't depend on module
 | Full backup and restore in the app, tiered retention, the database-only copies replaced | R6q, R6r, R6s |
 | Optional encryption of the backups; a monthly test restore | R6u, R6v |
 | Fifth role «Υπεύθυνος Πρωτοκόλλου»: the administrator's powers over protocols, no administration | S08 |
-| Detach old years into ΑΡΙΑΔΝΗ, a separate read-only archive | AR00, AR01a, AR01b, AR01c, AR02, AR03, AR04 |
+| Detach old years into ΑΡΙΑΔΝΗ, a separate read-only archive | AR00, AR01a, AR01b, AR01c, AR02, AR03, AR04, AR05 |
 | The data on a larger second drive (instead of the old junction), free space, compacting | P03 |
 | Compress the large scanned PDFs (not signed ones), at night; first measure it on the real copy | PC01, PC02 (on hold) |
 

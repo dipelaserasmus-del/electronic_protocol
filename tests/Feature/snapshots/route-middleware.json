@@ -187,6 +187,11 @@
         "auth",
         "web"
     ],
+    "GET search/ariadne": [
+        "auth",
+        "throttle:60,1,ariadne-count",
+        "web"
+    ],
     "GET search/suggest": [
         "auth",
         "throttle:120,1,suggest",

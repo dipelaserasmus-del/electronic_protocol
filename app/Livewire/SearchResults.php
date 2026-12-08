@@ -45,6 +45,8 @@ class SearchResults extends Component
             'terms' => $criteria->text + (in_array($criteria->folder, ['', \App\Services\Search\SearchCriteria::NO_FOLDER], true) ? [] : ['fakelos' => $criteria->folder]),
             'names' => User::pluck('name', 'id'),
             'folders' => Keepvalue::pluck('describe', 'fakelos'),
+            // AR05: the slot of what ΑΡΙΑΔΝΗ finds in the old years (asked by the page afterwards)
+            'ariadne' => $protocols !== null ? \App\Support\Ariadne::searchParams($criteria, $parser->ignored) : null,
         ]);
     }
 }

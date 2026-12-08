@@ -16,6 +16,10 @@ services:
       - ${OFFSITE_BACKUP_DIR:-./storage/offsite}:/mnt/offsite
       # AR01a: the archive of old years (ΑΡΙΑΔΝΗ reads it): another drive or a share, chosen in .env
       - ${ARCHIVE_DIR:-./storage/archive}:/mnt/archive
+    # AR05: host.docker.internal is this computer, e.g. a ΑΡΙΑΔΝΗ running here (ARIADNE_INTERNAL_URL in .env); inside
+    # the container «localhost» is the container itself
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       db:
         condition: service_healthy

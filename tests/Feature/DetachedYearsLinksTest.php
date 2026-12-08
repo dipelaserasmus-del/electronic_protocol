@@ -72,10 +72,10 @@ class DetachedYearsLinksTest extends FeatureTestCase
             ->assertSeeHtml('href="http://archive.example.test/2019/protocol/5"');
         Livewire::actingAs($this->y['admin'])->test(ProtocolList::class)->set('who', 'all')
             ->assertSeeHtml('related-archive')->assertSeeHtml('href="http://archive.example.test/2019/protocol/5"')
-            ->assertSeeHtml('/goto/2025/1?find=1')->assertSee('Τα έτη 2019 βρίσκονται στο αρχείο ΑΡΙΑΔΝΗ');
+            ->assertSeeHtml('/goto/2025/1?find=1')->assertSee('Το έτος 2019 βρίσκεται στο αρχείο ΑΡΙΑΔΝΗ');
         Livewire::actingAs($this->y['admin'])->withQueryParams(['q' => 'αρ:5/2019'])->test(SearchResults::class)
             ->assertSee('Το έτος 2019 έχει μεταφερθεί στο αρχείο ΑΡΙΑΔΝΗ')->assertSeeHtml('href="http://archive.example.test/2019/protocol/5"');
         Livewire::actingAs($this->y['admin'])->withQueryParams(['q' => 'θέμα'])->test(SearchResults::class)
-            ->assertSee('Τα έτη 2019 βρίσκονται στο αρχείο ΑΡΙΑΔΝΗ');
+            ->assertSee('Το έτος 2019 βρίσκεται στο αρχείο ΑΡΙΑΔΝΗ');
     }
 }

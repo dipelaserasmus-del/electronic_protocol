@@ -22,6 +22,8 @@ abstract class FeatureTestCase extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
+        // AR05: no test reaches the network (ΑΡΙΑΔΝΗ's count is the application's first outgoing call): Http::fake it
+        \Illuminate\Support\Facades\Http::preventStrayRequests();
         // all mailers write to memory (the internal-notification mailer is SMTP in real use)
         config(['mail.default' => 'array', 'mail.mailers.intra-mail' => ['transport' => 'array']]);
         // the "check for updates" call goes to GitHub on page load; never in tests

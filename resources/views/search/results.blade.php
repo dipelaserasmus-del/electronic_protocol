@@ -1,7 +1,8 @@
 {{--
     R3: search results (advanced search R3a, results page R3c). A click on a row opens the protocol.
     $protocols paginator · $terms field => text(s) to mark in that field · $words (optional) marked in every field ·
-    $names user id => name · $folders code => description · $showPending badges saying why a protocol is pending
+    $names user id => name · $folders code => description · $showPending badges saying why a protocol is pending ·
+    $ariadne (optional, AR05) ΑΡΙΑΔΝΗ's parameters for the same search (App\Support\Ariadne::searchParams)
 --}}
 @php
     $words ??= [];
@@ -21,6 +22,7 @@
     <x-list-pager :paginator="$protocols" position="top" class="justify-content-end" />
 </div>
 @endif
+@include('search.ariadne', ['ariadne' => $ariadne ?? null])   {{-- AR05: also when nothing was found here --}}
 
 @if ($protocols->total() > 0)
     <div class="card shadow-sm">

@@ -28,4 +28,4 @@ search box and the *Λίστα* menu. The same was done for the advanced search 
   are now; its picture `user-search-results.png` retaken with the demo data.
 
 ## Owner actions
-- Step 203 in [OWNER-TODO.md](../../OWNER-TODO.md).
+- Step 204 in [OWNER-TODO.md](../../OWNER-TODO.md).
