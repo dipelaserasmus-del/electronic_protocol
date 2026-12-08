@@ -43,7 +43,8 @@ class GlobalSearchTest extends FeatureTestCase
         $q = 'αίτηση φάκελος:Φ.1 αρ:5-9 ανάθεση:κανένας ημ:1/1/2024..31/12/2024 από:"Δήμος Α"';
 
         $page = $this->actingAs($this->reader())->get('/search?q=' . urlencode($q));
-        preg_match('~<a href="([^"]+)"[^>]*id="to-advanced"~', $page->getContent(), $m);
+        // R3o: the search box's «Σύνθετη αναζήτηση» button (the page's own pill is gone)
+        preg_match('~<a href="([^"]+)"[^>]*id="app-search-advanced"~', $page->getContent(), $m);
         $this->assertNotEmpty($m, 'link to the advanced screen');
         $url = html_entity_decode($m[1]);
         parse_str(parse_url($url, PHP_URL_QUERY), $params);
@@ -78,6 +79,21 @@ class GlobalSearchTest extends FeatureTestCase
         $this->actingAs($writer)->getJson('/search/suggest?q=' . urlencode('έτος:πέρσι'))->assertExactJson(['items' => [], 'more' => false]);
         auth()->logout();
         $this->getJson('/search/suggest?q=εκδρομη')->assertUnauthorized();
+    }
+
+    /** Owner, 2026-12-08 (R3o): no «Σύνθετη αναζήτηση» / «Λίστα» pills on the results page; the box's button is plain elsewhere */
+    public function test_the_results_page_has_no_pills_and_the_box_button_carries_the_search(): void
+    {
+        $page = $this->actingAs($this->reader())->get('/search?q=' . urlencode('αίτηση'))->assertOk()->getContent();
+        $this->assertStringNotContainsString('id="to-advanced"', $page);
+        $this->assertStringNotContainsString('pill-actions', $page);
+        $this->assertDoesNotMatchRegularExpression('~<a [^>]*>\s*Λίστα\s*</a>~u', $page);
+        $this->assertMatchesRegularExpression('~href="[^"]*/find\?[^"]*w=[^"]*"[^>]*id="app-search-advanced"~', $page);
+
+        foreach (['/search?q=', '/home/list'] as $url) {
+            $html = $this->actingAs($this->reader())->get($url)->assertOk()->getContent();
+            $this->assertMatchesRegularExpression('~href="[^"]*/find"[^>]*id="app-search-advanced"~', $html, $url);
+        }
     }
 
     /** review of R3c: a quoted word that looks like a search word stays a word on the advanced screen */
