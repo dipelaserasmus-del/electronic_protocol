@@ -49,8 +49,11 @@ test('suggestions while typing, results page, advanced screen with the same sear
   await expect(page.locator('#app-search-q')).toHaveValue(`${stamp} φάκελος:φ.1.1`);
   await evidence(page, 'results-page', { clip: { x: 0, y: 0, width: 1440, height: 700 } });
 
-  // the advanced screen with the same search
-  await page.locator('#to-advanced').click();
+  // R3o: no «Σύνθετη αναζήτηση» / «Λίστα» pills in the title row
+  await expect(page.locator('.search-results-page .pill-actions, #to-advanced')).toHaveCount(0);
+
+  // the advanced screen with the same search: the box's own button (R3o)
+  await page.locator('#app-search-advanced').click();
   await page.waitForURL(/\/find\?/);
   await expect(page.locator('#s-words')).toHaveValue(String(stamp));
   await expect(page.locator('#s-folder')).toHaveValue(/^Φ\.1\.1/);
