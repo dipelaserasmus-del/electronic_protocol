@@ -478,6 +478,10 @@ tasks = [
   { id = "AR03", title = "ΑΡΙΑΔΝΗ checks the archive's second copy against SHA256SUMS on a schedule and on request, with a status page", phase = "E", batch = 16, size = "M", deps = ["AR02"], status = "done", pr = 307 },
   { id = "Z24", title = "Batch 16 closed: BATCH-16.md; docs audit (40 findings: OWNER-TODO next message and ΑΡΙΑΔΝΗ decisions, Final deployment, HANDOFF, BACKLOG, task log, ARCHITECTURE, PITFALLS, ARCHIVE/BACKUPS/FILES guides, manual; ariadne DOC01)", phase = "Z", batch = 16, size = "S", deps = ["AR01b"], status = "done", pr = 311 },
   { id = "AR05", title = "Search in ΑΡΙΑΔΝΗ too: the results say how many protocols ΑΡΙΑΔΝΗ finds in the detached years, with a button to the same search there; optional, only when it finds something, never slower (ΑΡΙΑΔΝΗ /search/count)", phase = "E", batch = 17, size = "M", deps = ["AR01b"], status = "done", pr = 312 },
+  # owner, 2026-12-08: «if a user with permission to create new protocols drags-n-drops an eml file in the main list
+  # screen, display a pop-up and offer to create a new protocol with that email … the new protocol screen should open
+  # with the form prefilled as if the user had clicked Νέο and then dragged-n-dropped an eml file there»
+  { id = "R7f", title = "An .eml dropped on the protocol list: a dialog offers «Νέο πρωτόκολλο»; Νέο opens filled in from it as a drop there (same checks, files, note, unsaved changes); only for users who may create protocols", phase = "R", batch = 17, size = "S", deps = ["R1r", "R1y"], status = "done" },
 ]
 
 [sizes]

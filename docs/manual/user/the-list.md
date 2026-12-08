@@ -102,6 +102,11 @@ Each file shows its type (for example *PDF*), 👁, its name and its size. Press
 it. *+N* means more files: press it to see them all. A file with only an *ΑΔΑ* shows the pill *ΑΔΑ* and its code,
 a link to Διαύγεια. See [Attachments](attachments.md).
 
+## Drop an e-mail on the list
+
+Drop an e-mail saved as a file (`.eml`), or dragged from your mail program, anywhere on the list to make a new
+protocol from it: see [Register an e-mail from your own mail program](register-from-email.md#or-drop-it-on-the-list).
+
 ## See also
 - [Register a protocol](register-a-protocol.md)
 - [Assignments](assignments.md)

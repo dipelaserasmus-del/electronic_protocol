@@ -1,6 +1,6 @@
 # Λίστα πρωτοκόλλων και αναζήτηση (protocol list and search)
 
-Last update: 2026-12-08 09:43 (AR05: the box «Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκαν …» under the results' count, setting `ariadneSearch`, `/search/ariadne`, which searches ΑΡΙΑΔΝΗ can run, the 1 s rule, the cache and the down flag, every user; the note «Το έτος 2015 βρίσκεται …» singular for one year); 2026-12-03 14:14 (A13: the checks' period, `gapCheckUnit`; A11: the gaps band and «ΚΕΝΟ» rows not for writers; R3n: the advanced search page titled «Σύνθετη αναζήτηση πρωτοκόλλων», no Λίστα / Νέο pills; Z17c: at most 500 characters and 12 words a search; folder codes read once a request; K01)
+Last update: 2026-12-08 11:39 (R7f: a .eml dropped on the list → «Νέο πρωτόκολλο από email», guide PROTOCOLS.md; AR05: the box «Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκαν …» under the results' count, setting `ariadneSearch`, `/search/ariadne`, which searches ΑΡΙΑΔΝΗ can run, the 1 s rule, the cache and the down flag, every user; the note «Το έτος 2015 βρίσκεται …» singular for one year); 2026-12-03 14:14 (A13: the checks' period, `gapCheckUnit`; A11: the gaps band and «ΚΕΝΟ» rows not for writers; R3n: the advanced search page titled «Σύνθετη αναζήτηση πρωτοκόλλων», no Λίστα / Νέο pills; Z17c: at most 500 characters and 12 words a search; folder codes read once a request; K01)
 
 The **protocol list** (`/home/list`, the landing page) shows the protocol book a page at a time, newest first, with
 filters (all / mine / registered by / to handle / to inform / handled), a user selector for administrators and
@@ -17,7 +17,8 @@ read, and both show only the protocols the user may see.
 
 The user's manual: [the list](manual/user/the-list.md) and [search](manual/user/search.md). In short: the filters'
 pills explain themselves on hover; a column title sorts (again: the other way); *Αναλυτικά* opens every row (the
-browser remembers it); ▾ opens one row, ⋮ has *Αντιγραφή ως νέο* and *Απόδειξη*. In the search box, words are found in
+browser remembers it); ▾ opens one row, ⋮ has *Αντιγραφή ως νέο* and *Απόδειξη*. An e-mail file (`.eml`) dropped
+on the list offers a new protocol from it (R7f; [PROTOCOLS.md](PROTOCOLS.md)). In the search box, words are found in
 any field, without accents or capitals; `=120` finds 120 only, not 1205; `/` puts the cursor in the box; the help on
 `/search` lists every search word. With *Περιορισμός λίστας* on, writers and readers see (and find) only the protocols
 they registered or that are assigned to them. With *Αναζήτηση και στην ΑΡΙΑΔΝΗ* on (AR05), the results also say how many
@@ -32,6 +33,7 @@ protocols ΑΡΙΑΔΝΗ, the archive of old years, finds for the same search, w
 |---|---|
 | List routes `/home/list`, `/home/list/{filter?}/{userId?}` → page | `routes/web.php`, `ProtocolFormController::list()`, `resources/views/protocols/list.blade.php` |
 | The list: filters, user selector, sorting, pages, gap rows, poll | `app/Livewire/ProtocolList.php`, `resources/views/livewire/protocol-list.blade.php` |
+| R7f: a `.eml` dropped on the list → dialog → *Νέο* filled in (its own component, apart from the list's poll; rules in [PROTOCOLS.md](PROTOCOLS.md)) | `app/Livewire/ListEmailDrop.php`, `resources/views/livewire/list-email-drop.blade.php` |
 | A page past the last one → the last page (list and both searches) | `app/Livewire/Concerns/PagesWithinRange.php` (`pageOf()`) |
 | Missing numbers for the list (A02, R2c): `find()`, `runs()`, `compact()` | `app/Services/NumberGaps.php` (`between()` is the `/checks` page's, see [CHECKS.md](CHECKS.md)) |
 | ⚠ dates out of order / in the future | `App\Services\DateOrder` (`flags()`, `message()`) |
