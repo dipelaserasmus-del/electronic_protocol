@@ -6,5 +6,9 @@
 
 @section('content')
     <livewire:protocol-list :route-filter="$filter" :route-user="$userId" />
+    {{-- R7f: an e-mail file (.eml) dropped on the list → a new protocol from it; only for users who may create protocols --}}
+    @if (\App\Livewire\ListEmailDrop::allowed())
+        <livewire:list-email-drop />
+    @endif
     @include('partials.scroll-top')
 @endsection

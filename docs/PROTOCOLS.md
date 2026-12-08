@@ -1,6 +1,6 @@
 # Πρωτόκολλα: the form, saving, numbering, access
 
-Last update: 2026-12-07 16:04 (AR01c: nothing registered into, moved into or out of, or changed in a year locked or detached to ΑΡΙΑΔΝΗ; the number check says so; R7b: the receiver starts as the user's name on a new protocol and a copy; «Αποστολή» of the receipt saves unsaved changes first, after asking; S07: being assigned for διεκπεραίωση only adds, the creator keeps the whole form; R1z: the edit time limit in minutes, hours or days; R7a: the receipt e-mail laid out as the printable receipt, the stamp inside it, the receiver; Z17b, Z17e, stamped by the Z18 audit: the form's files (readers cannot upload, another protocol's file never replaced, uploads in batches): see FILES.md; R1x: the receipt note shows in Παρατηρήσεις at once and survives a save; Z17c: a chosen number at most 999,999; receipts 30 an hour per user; delete follows the button; R1w: a folder only for a new or changed done date, by who can choose it; the button without a folder; R1v: allowEmptyProtocol removed; R1u: the folder question only with attachments; a new protocol needs a subject; R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
+Last update: 2026-12-08 11:39 (R7f: a .eml dropped on the list offers a new protocol and opens Νέο filled in from it; AR01c: nothing registered into, moved into or out of, or changed in a year locked or detached to ΑΡΙΑΔΝΗ; the number check says so; R7b: the receiver starts as the user's name on a new protocol and a copy; «Αποστολή» of the receipt saves unsaved changes first, after asking; S07: being assigned for διεκπεραίωση only adds, the creator keeps the whole form; R1z: the edit time limit in minutes, hours or days; R7a: the receipt e-mail laid out as the printable receipt, the stamp inside it, the receiver; Z17b, Z17e, stamped by the Z18 audit: the form's files (readers cannot upload, another protocol's file never replaced, uploads in batches): see FILES.md; R1x: the receipt note shows in Παρατηρήσεις at once and survives a save; Z17c: a chosen number at most 999,999; receipts 30 an hour per user; delete follows the button; R1w: a folder only for a new or changed done date, by who can choose it; the button without a folder; R1v: allowEmptyProtocol removed; R1u: the folder question only with attachments; a new protocol needs a subject; R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
 
 A **protocol** (`protocols` row, `App\Models\Protocol`) is one entry of the registry: a number in a numbering year
 (`protocolnum`/`etos`, unique together), the protocol date, a folder (`fakelos`), a subject (`thema`), the incoming and
@@ -43,6 +43,8 @@ automatic assignments and receipts. The list (`/home/list`), search, trash, chec
 - **An e-mail file (`.eml`) in a new protocol** (R1r, owner 2026-12-01): an e-mail saved from any mail program, chosen or
   dropped in *Συνημμένα*, fills the form in as the inbox does and its attachments become new files; the user checks the
   form, changes what they want and saves. Lets an office register e-mails from its own mail program.
+  **Dropped on the list** (R7f, owner 2026-12-08), a `.eml` opens a dialog «Νέο πρωτόκολλο από email»; on *Νέο
+  πρωτόκολλο* the page *Νέο* opens filled in from it exactly as if it had been dropped there.
 - The user manual has the details: [registering a protocol](manual/user/register-a-protocol.md) (`manual/user/`).
 - What the settings do: [SETTINGS.md](SETTINGS.md); folders and their automatic assignments: [FOLDERS.md](FOLDERS.md).
 
@@ -61,6 +63,7 @@ automatic assignments and receipts. The list (`/home/list`), search, trash, chec
 | Roles and gates (`role()`, `isLimited()`, `isAssigned()`, `view`, `update`, `create`, `delete`, `assign`, `complete`) | `app/Policies/ProtocolPolicy.php` |
 | The form (Livewire): `mount()`, `save()`, `assignOnly()`, `markDone()`, `sendReceipt()`, `deleteProtocol()`, tags, sections | `app/Livewire/ProtocolForm.php`, `resources/views/livewire/protocol-form.blade.php` |
 | An e-mail file filling in a new form (R1r): `is()`, `read()` (the inbox's `EmailRegistration::defaults()`, its attachments as Livewire temporary uploads); the form's `fillFromEmail()`, `useEmailReplyTo()` | `app/Services/Mail/EmailUpload.php`, `ProtocolForm` |
+| R7f: an e-mail dropped on the list: the dialog and upload (`allowed()`, `updatedEmail()`, `key()`, `take()`, `stored()`, `discard()`, `safeName()`); the hand-over in `ProtocolFormController::create()`; the form's `$listEmailFile`, `takeListEmail()` | `app/Livewire/ListEmailDrop.php`, `resources/views/livewire/list-email-drop.blade.php`, `ProtocolForm` |
 | Pages and links | `app/Http/Controllers/ProtocolFormController.php` (`create`, `show`, `link`), `ProtocolController::gotonum()`, `PrintController::receipt()` |
 | Assignments (table `protocol_assignments`, `d` = διεκπεραίωση, `e` = ενημέρωση): `parse()`, `replace()`, `asText()` | `app/Support/Assignments.php` |
 | Assignment e-mail, noted in Παρατηρήσεις | `app/Services/Protocols/AssignmentMail.php` |
@@ -170,6 +173,24 @@ and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail c
   address (the fields stay). A file named `.eml` that is not an e-mail is attached with a note
   (`tests/Feature/EmailUploadFormTest.php`; e2e `email-upload.spec.js`). The page then scrolls to the note
   (`form-email-filled` → `resources/modern/app.js`, R1s).
+- **A `.eml` dropped on the list** (R7f): `ListEmailDrop` (on `/home/list`, only for users who may create a protocol,
+  `ProtocolPolicy::create`; its `_startUpload()` and `updatedEmail()` refuse anyone else) catches a drop of files from
+  outside the page (the form's detection, R1e) and asks in a dialog; only one file that is a `.eml` is offered, other
+  drops are explained there (never opened by the browser). On *Νέο πρωτόκολλο* it is uploaded like any file, refused
+  in the dialog as on *Νέο* (`SafeFile`, R1y), and the temporary file's name is kept **for that user in the cache**
+  (`ListEmailDrop::key()`, a day, as long as Livewire keeps the file; a later drop not taken yet replaces it and removes
+  its file). Not in the session (review of R7f): every request writes the session back whole when it ends, so the list's
+  refresh running at the same moment could lose the name. `/home` takes it **once** (`ListEmailDrop::take()`, an atomic
+  `Cache::pull`, a name with no folders only, in `ProtocolFormController::create()`); a copy or a protocol's own page
+  leave it. While it goes up the dialog cannot be closed and ignores further drops (the first upload would open *Νέο*
+  anyway); a file dropped on the open dialog only replaces its content (Bootstrap sends no event for `show()` on a shown
+  dialog); a drag that began on the page whose element the list's refresh removed no longer blocks drops. The form keeps it locked (`$listEmailFile`: not named `listEmail`, or Livewire would copy mount()'s parameter
+  into it unchecked) and **asks for it right after the page opens** (`takeListEmail()`, from an `x-init`): the same
+  `updatedPicked()` as a drop here, so the fields, files, refusals and note are the same and the filled-in fields count as
+  unsaved changes (`unsaved.js` noted the empty form first; filling them in `mount()` would have made them the saved
+  state, with no question on leaving). A temporary file gone meanwhile (Livewire removes them after a day) is said in
+  the note. In tests Livewire's temporary-file constructor touches its path, so `ListEmailDrop::stored()` looks for the
+  file before making one (`tests/Feature/ListEmailDropTest.php`; e2e `list-email-drop.spec.js`).
 - The sections that are a `<fieldset class="card">` with a `<legend>` header stay `display: block` (`app.scss`, R1s): as a
   flex box (Bootstrap's card) Safari draws the legend on the top border. CI runs Chromium only, which never shows it.
 
@@ -267,6 +288,7 @@ and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail c
 |---|---|
 | `tests/Feature/ProtocolWriterTest.php` | cleaning, locked parts, time limit, placeholder, files (store, move, fail), assignments and their e-mails, lengths, checks on/off |
 | `tests/Feature/EmailUploadFormTest.php` | an e-mail file filling in the new form (R1r) |
+| `tests/Feature/ListEmailDropTest.php` | an e-mail file dropped on the list opening Νέο filled in (R7f) |
 | `tests/Feature/ProtocolFormTest.php` | the Livewire form: number status, layout and sections, tags, notices, date warning, copy, upload, trash, delete, receipt, readers |
 | `tests/Feature/ReceiptMailTest.php` | the receipt e-mail: receiver, inline stamp or empty box (R7a) |
 | `tests/Feature/ProtocolNumberingTest.php` | next number, lock, concurrent insert retry, taken manual number |

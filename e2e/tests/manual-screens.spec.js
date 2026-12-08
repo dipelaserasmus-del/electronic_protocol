@@ -44,6 +44,22 @@ test('user: the list', async ({ page }) => {
   await shot(page, 'user-list');
 });
 
+test('user: an e-mail dropped on the list', async ({ page }) => {
+  await login(page, 'writer');
+  await page.goto('/home/list');
+  // R7f: an invented e-mail, dropped as from the mail program
+  const raw = fs.readFileSync(path.join(__dirname, '..', '..', 'tests', 'fixtures', 'emails', 'synthetic', '04-multiple-attachments.eml')).toString('base64');
+  await page.evaluate((b64) => {
+    const data = new DataTransfer();
+    data.items.add(new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], 'Αποστολή στοιχείων.eml', { type: 'message/rfc822' }));
+    for (const type of ['dragenter', 'dragover', 'drop']) {
+      document.body.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }));
+    }
+  }, raw);
+  await expect(page.locator('#list-email-create')).toBeFocused();   // opened in full
+  await shot(page, 'user-list-email-drop');
+});
+
 test('user: go to a number (R2x)', async ({ page }) => {
   await login(page, 'writer');
   await page.goto('/home/list?page=2');
