@@ -2,10 +2,6 @@
 <div class="search-page search-results-page">
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
         <h1 class="h4 mb-0 me-auto">Αποτελέσματα για <span class="text-break" id="results-query">«{{ $q }}»</span></h1>
-        <x-pill-actions class="flex-grow-0">
-            <x-pill :href="$advanced" id="to-advanced">Σύνθετη αναζήτηση</x-pill>
-            <x-pill :href="url('/home/list')">Λίστα</x-pill>
-        </x-pill-actions>
         <x-page-preferences />   {{-- R3l: the page's own choices (⚙) --}}
     </div>
 
