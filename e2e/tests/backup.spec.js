@@ -288,3 +288,55 @@ test('encrypted full backups: turned on in the settings, the fingerprint, the lo
     await setSetting(page, 'fullBackupEncrypt', previous);
   }
 });
+
+// P06 (owner, 2026-12-08): «Εξαγωγή σε φακέλους» on a backup's row: the scheduler writes it out as ordinary folders
+// (database.sql.gz, files/ under the real names) into <backups folder>/exports/<name>; listed, then deleted
+test('a full backup written out as normal folders from the page (P06)', async ({ page }) => {
+  test.setTimeout(600000);   // the scheduler checks once a minute: the backup, then the export
+  await login(page, 'admin');
+  await page.goto('/backups');
+  const before = await page.locator('.full-row').count();
+  await page.locator('#full-run').click();
+  await expect(page.locator('.full-row')).toHaveCount(before + 1);
+  const row = page.locator('.full-row').first();
+  await expect(row).toHaveAttribute('data-status', 'ok', { timeout: 240000 });
+  for (const toast of await page.locator('#app-toasts .toast').all()) await toast.click();
+
+  const exportsBefore = await page.locator('.export-row').count();
+  await row.getByRole('button', { name: 'Εξαγωγή σε φακέλους' }).click();
+  await expect(page.locator('#app-confirm')).toContainText('ως κανονικοί φάκελοι στο');
+  await expect(page.locator('#app-confirm')).toContainText(/\/exports\/full-\d{4}-\d{2}-\d{2}_\d{6}(-\d+)?; Θα χρειαστούν περίπου/);
+  await expect(page.locator('#app-confirm')).toHaveCSS('opacity', '1');   // the dialog faded in, not only the backdrop
+  await evidence(page, 'p06-export-confirm');
+  await page.locator('#app-confirm [data-confirm-yes]').click();
+  await expect(page.locator('#app-toasts .toast', { hasText: 'Η εξαγωγή σε φακέλους ξεκινά μέσα σε ένα λεπτό' })).toBeVisible();
+  await expect(page.locator('.export-row')).toHaveCount(exportsBefore + 1);
+  const exported = page.locator('.export-row').first();
+  await expect(exported).toContainText(/Σε αναμονή|Σε εξέλιξη/);
+  await expect(row.getByRole('button', { name: 'Εξαγωγή σε φακέλους' })).toHaveCount(0);   // one at a time
+  await expect(page.locator('#exports-note')).toContainText('README.txt');
+
+  // the page refreshes itself (wire:poll) until the scheduler has written it
+  await expect(exported).toHaveAttribute('data-status', 'ok', { timeout: 240000 });
+  await expect(exported).toContainText('Ολοκληρώθηκε');
+  await expect(exported.locator('.export-folder')).toContainText(/\/exports\/full-/);
+  for (const toast of await page.locator('#app-toasts .toast').all()) await toast.click();
+  await evidence(page, 'p06-export-done', { clip: await page.locator('#exports-table').boundingBox() });
+  await evidence(page, 'p06-backups-page', { fullPage: true });
+
+  // a second export of the same backup waits until the first is deleted
+  await row.getByRole('button', { name: 'Εξαγωγή σε φακέλους' }).click();
+  await page.locator('#app-confirm [data-confirm-yes]').click();
+  await expect(page.locator('#app-toasts .toast', { hasText: 'υπάρχει ήδη' })).toBeVisible();
+
+  await exported.getByRole('button', { name: 'Διαγραφή' }).click();
+  await expect(page.locator('#app-confirm')).toContainText('Να διαγραφεί ο φάκελος της εξαγωγής; Το πλήρες αντίγραφο μένει.');
+  await page.locator('#app-confirm [data-confirm-yes]').click();
+  await expect(page.locator('#app-toasts .toast', { hasText: 'Διαγράφηκε η εξαγωγή.' })).toBeVisible();
+  await expect(page.locator('.export-row')).toHaveCount(exportsBefore);
+  await expect(page.locator('.full-row')).toHaveCount(before + 1);   // the full backup stays
+
+  await row.getByRole('button', { name: 'Διαγραφή' }).click();
+  await page.locator('#app-confirm [data-confirm-yes]').click();
+  await expect(page.locator('.full-row')).toHaveCount(before);
+});

@@ -89,13 +89,23 @@ class BackupEncryptionTest extends TestCase
         $b = $this->backup();
 
         $folder = $b->folder();
-        $this->assertSame([FullBackups::DATABASE.Sealed::SUFFIX, FullBackups::MANIFEST.Sealed::SUFFIX],
+        // P06: and its README.txt (how to get ordinary folders from it), which holds no data
+        $this->assertSame([\App\Services\Backups\BackupTools::README, FullBackups::DATABASE.Sealed::SUFFIX, FullBackups::MANIFEST.Sealed::SUFFIX],
             array_values(array_diff(scandir($folder), ['.', '..'])), 'only encrypted files in the backup\'s folder');
+        $tools = array_map(fn ($f) => $f->getFilename(), File::files(\App\Services\Backups\BackupTools::source()));
         $this->assertSame(BackupKey::current()->fingerprint, $b->key_fingerprint);
         $this->assertTrue($b->encrypted());
         foreach ($this->backupFiles($b) as $path) {
             $bytes = file_get_contents($path);
-            $this->assertTrue(Sealed::isSealed($path), "$path is encrypted");
+            if (dirname($path) === rtrim($b->directory, '/') && in_array(basename($path), $tools, true)) {
+                // P06: the conversion tools next to the backups, exactly as the application ships them (no data)
+                $this->assertFileEquals(\App\Services\Backups\BackupTools::source().'/'.basename($path), $path);
+
+                continue;
+            }
+            if ($path !== $folder.'/'.\App\Services\Backups\BackupTools::README) {
+                $this->assertTrue(Sealed::isSealed($path), "$path is encrypted");
+            }
             foreach (['SECRET-CONTENT', 'SECRET-EMBLEM', 'Απόρρητο', 'CREATE TABLE', 'arxeio/', 'sha256'] as $plain) {
                 $this->assertStringNotContainsString($plain, $bytes, "$plain readable in $path");
             }

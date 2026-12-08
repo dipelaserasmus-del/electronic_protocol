@@ -15,6 +15,7 @@ use Illuminate\Console\Command;
  * and after a good scheduled one applies the tiers and makes the year archives (ScheduledFullBackups::run()). --now: one now, in this process (the system
  * operator; ops.sh); it waits for one being made. --list: the last five, for `ops.sh status`.
  * R6v: then the monthly test restore when due, or one asked for on the page (RestoreTests::run()).
+ * P06: then a full backup written out as folders, asked for on the page («Εξαγωγή σε φακέλους», FullExports::work()).
  */
 class FullBackupCommand extends Command
 {
@@ -56,6 +57,11 @@ class FullBackupCommand extends Command
                 $test->status === \App\Models\RestoreTest::OK
                     ? $this->info('Δοκιμαστική επαναφορά: εντάξει ('.$test->backup_name.')')
                     : $this->error('Δοκιμαστική επαναφορά: '.$test->status.': '.$test->error);
+            }
+            // P06: a backup written out as folders, asked for on the page (holds the lock: after everything else)
+            if (($export = app(\App\Services\Backups\FullExports::class)->work()) !== null) {
+                $this->info('Εξαγωγή σε φακέλους ('.$export->backup_name.'): '.$export->status
+                    .($export->folder ? ': '.$export->folder : '').($export->error ? ': '.strtok($export->error, "\n") : ''));
             }
         }
         $failed = false;

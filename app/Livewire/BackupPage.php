@@ -6,6 +6,8 @@ use App\Models\DailyBackup;
 use App\Services\Backups\BackupDestination;
 use App\Services\Backups\DailyBackups;
 use App\Models\FullBackup;
+use App\Models\FullExport;
+use App\Services\Backups\FullExports;
 use App\Models\FullRestore;
 use App\Models\RestoreTest;
 use App\Services\Backups\RestoreTests;
@@ -34,6 +36,8 @@ use Livewire\Component;
  * run for a few minutes (SchedulerHeartbeat), so a backup asked for never waits without a word.
  * R6v (owner, 2026-12-04): the test restores: the next monthly one, «Δοκιμαστική επαναφορά τώρα», their results, a row in
  * the report of the tiers.
+ * P06 (owner, 2026-12-08): «Εξαγωγή σε φακέλους» on a backup's row: the scheduler writes it out as ordinary folders into
+ * <backups folder>/exports (App\Services\Backups\FullExports); their rows under the full backups, cancelled or deleted.
  */
 class BackupPage extends Component
 {
@@ -153,6 +157,31 @@ class BackupPage extends Component
         $this->dispatch('toast', message: $problem ?? 'Διαγράφηκε το πλήρες αντίγραφο.', type: $problem === null ? 'success' : 'error');
     }
 
+    /** P06: «Εξαγωγή σε φακέλους»: the scheduler writes the backup out as ordinary folders within a minute */
+    public function requestExport(int $id): void
+    {
+        self::authorizeAdmin();
+        $problem = app(FullExports::class)->request(FullBackup::findOrFail($id), auth()->user());
+        $this->dispatch('toast', message: $problem ?? 'Η εξαγωγή σε φακέλους ξεκινά μέσα σε ένα λεπτό. Η σελίδα δείχνει την πρόοδό της.',
+            type: $problem === null ? 'success' : 'warning');
+    }
+
+    /** P06: an export waiting (cancelled now) or being written (stops before its next file) */
+    public function cancelExport(int $id): void
+    {
+        self::authorizeAdmin();
+        $message = app(FullExports::class)->cancel(FullExport::findOrFail($id)->id, auth()->user());
+        $this->dispatch('toast', message: $message ?? 'Δεν γίνεται τίποτα για να ακυρωθεί.', type: $message === null ? 'warning' : 'success');
+    }
+
+    /** P06: an export that ended: its folder and its row (the full backup stays) */
+    public function deleteExport(int $id): void
+    {
+        self::authorizeAdmin();
+        $problem = app(FullExports::class)->delete(FullExport::findOrFail($id)->id);
+        $this->dispatch('toast', message: $problem ?? 'Διαγράφηκε η εξαγωγή.', type: $problem === null ? 'success' : 'error');
+    }
+
     /** R6r: a year archive's zip deleted (the year counts as made: it is not made again) */
     public function deleteYear(int $id): void
     {
@@ -197,10 +226,14 @@ class BackupPage extends Component
         $full = FullBackup::with('canceller')->orderByDesc('id')->limit(120)->get();
         $restores = FullRestore::with('requester')->orderByDesc('id')->limit(20)->get();
         $tests = RestoreTest::with('requester')->orderByDesc('id')->limit(12)->get();
+        $exports = FullExport::with('requester')->orderByDesc('id')->limit(20)->get();
+        $exportBusy = $exports->contains(fn (FullExport $e) => $e->busy());
 
         return view('livewire.backup-page', ['full' => $full, 'fullRoot' => BackupDestination::fullRoot(),
             'fullBusy' => $full->contains(fn (FullBackup $b) => $b->busy()) || $restores->contains(fn (FullRestore $r) => $r->busy())
-                || $tests->contains(fn (RestoreTest $t) => $t->busy()),
+                || $tests->contains(fn (RestoreTest $t) => $t->busy()) || $exportBusy,
+            // P06: the exports to folders, and whether one waits or runs (no second «Εξαγωγή σε φακέλους» meanwhile)
+            'exports' => $exports, 'exportBusy' => $exportBusy,
             'tests' => $tests, 'testBusy' => $tests->contains(fn (RestoreTest $t) => $t->busy()), 'testOn' => RestoreTests::enabled(),
             'testNext' => RestoreTests::nextLabel($now), 'testTime' => RestoreTests::time(),
             'testReport' => RestoreTests::enabled() || $tests->isNotEmpty() ? RestoreTests::report($now) : [],

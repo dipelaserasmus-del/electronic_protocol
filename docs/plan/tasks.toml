@@ -478,6 +478,8 @@ tasks = [
   { id = "AR03", title = "ΑΡΙΑΔΝΗ checks the archive's second copy against SHA256SUMS on a schedule and on request, with a status page", phase = "E", batch = 16, size = "M", deps = ["AR02"], status = "done", pr = 307 },
   { id = "Z24", title = "Batch 16 closed: BATCH-16.md; docs audit (40 findings: OWNER-TODO next message and ΑΡΙΑΔΝΗ decisions, Final deployment, HANDOFF, BACKLOG, task log, ARCHITECTURE, PITFALLS, ARCHIVE/BACKUPS/FILES guides, manual; ariadne DOC01)", phase = "Z", batch = 16, size = "S", deps = ["AR01b"], status = "done", pr = 311 },
   { id = "AR05", title = "Search in ΑΡΙΑΔΝΗ too: the results say how many protocols ΑΡΙΑΔΝΗ finds in the detached years, with a button to the same search there; optional, only when it finds something, never slower (ΑΡΙΑΔΝΗ /search/count)", phase = "E", batch = 17, size = "M", deps = ["AR01b"], status = "done", pr = 312 },
+  # owner, 2026-12-08: «include some information pertaining to ./ops.sh export-full <backup-name> <folder> along with the full backup so an user who is not necessarily the sysops can "convert" the full backup to regular folders»; the owner chose both: a README and a standalone converter, and a button on the page
+  { id = "P06", title = "Normal folders from a full backup without the system operator: a README.txt in every backup's folder and the full backups' folder, standalone converters next to the backups (convert-to-folders.cmd / .ps1 on Windows, .py elsewhere; no application, Docker or server; not for encrypted backups), and «Εξαγωγή σε φακέλους» on the backups page, written by the scheduler into full-backups/exports/<name>", phase = "Z", batch = 17, size = "M", deps = ["P05"], status = "done" },
 ]
 
 [sizes]

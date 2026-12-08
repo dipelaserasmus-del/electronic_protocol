@@ -125,6 +125,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/yearArchiveSeen/{id}', [ConfigController::class, 'yearArchiveSeen'])->whereNumber('id');   // R6r
     Route::post('/fullRestoreSeen/{id}', [ConfigController::class, 'fullRestoreSeen'])->whereNumber('id');   // R6s
     Route::post('/restoreTestSeen/{id}', [ConfigController::class, 'restoreTestSeen'])->whereNumber('id');   // R6v
+    Route::post('/fullExportSeen/{id}', [ConfigController::class, 'fullExportSeen'])->whereNumber('id');   // P06
     Route::post('/detachedYearSeen/{id}', [ConfigController::class, 'detachedYearSeen'])->whereNumber('id');   // AR01b
     Route::get('/downloadDailyBackup/{id}', [ConfigController::class, 'downloadDailyBackup'])->whereNumber('id');   // R6p
     Route::post('/dailyBackupSeen/{id}', [ConfigController::class, 'dailyBackupSeen'])->whereNumber('id');   // R6p

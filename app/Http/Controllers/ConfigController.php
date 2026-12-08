@@ -101,6 +101,14 @@ class ConfigController extends Controller implements HasMiddleware
         return back();
     }
 
+    /** P06: «Το είδα» on the banner of a failed export to folders */
+    public function fullExportSeen(int $id)
+    {
+        \App\Models\FullExport::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
+
+        return back();
+    }
+
     /** R6r: «Το είδα» on the banner of a failed year archive */
     public function yearArchiveSeen(int $id)
     {

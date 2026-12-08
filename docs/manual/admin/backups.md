@@ -65,13 +65,68 @@ for example importing a folder list or applying rules to existing protocols.
 Under the table: the space all the full backups take in their folder.
 
 - *Λήψη βάσης* downloads the database of that backup (one `.sql.gz` file). The files are not downloaded through the
-  browser; they stay in the backups' folder.
+  browser; they stay in the backups' folder. To have them as ordinary folders, use *Εξαγωγή σε φακέλους*.
+- *Εξαγωγή σε φακέλους* writes the backup out as ordinary folders: the database and every file under its real name
+  ([below](#normal-folders-from-a-full-backup)).
 - *Έλεγχος* reads every file of the backup again and compares it with what was recorded when it was made. It runs in the
   background like the backup. *εντάξει* means the backup can be used; a red text lists the files that are missing or
   damaged, and you get an e-mail. A damaged backup should not be used: make a new one and tell the system operator
   (the disk may be failing).
 - *Διαγραφή* deletes the backup. Files that other backups still need are kept; only files no backup needs any more are
   removed.
+
+<a id="normal-folders-from-a-full-backup"></a>
+### Normal folders from a full backup
+
+In the backups' folder the files of a full backup are kept under coded names (each file once for every backup), so
+the folder cannot be read by just opening it. To look something up in a backup, or to hand one over, have it written
+out as **ordinary folders**:
+
+| What | What it holds |
+|---|---|
+| `database.sql.gz` | the whole database |
+| `files/` | every file under its real path and name (the attachments are in `files/arxeio/…`) |
+| `manifest.json` | the backup's list |
+| `README.txt` | what each one is, and how to read the database |
+
+**From the page:**
+
+1. Click *Εξαγωγή σε φακέλους* on the backup's row. The confirmation says where it will be written and about how much
+   space it needs; click *Ναι*.
+2. A section *Εξαγωγές σε φακέλους* appears under the full backups. Within a minute the row becomes *Σε εξέλιξη*
+   (*Αρχεία … από …*); you can leave the page.
+3. When it says *Ολοκληρώθηκε*, it shows the number of files, their size and the folder:
+   `…/full-backups/exports/<backup name>` in the folder where that backup was made (normally the backups folder of
+   the settings; if that was changed since, the old one: the row shows the exact folder). From there it can be copied anywhere, for example to a
+   USB disk. Ask the system operator if you cannot reach that folder.
+
+- One export at a time; the button shows only on a backup that ended well, is not being checked, and whose check (if
+  any) found nothing wrong. A backup exported already must have its export deleted first.
+- *Ακύρωση* stops it; what it had written is removed. *Διαγραφή* deletes the export's folder; the full backup stays.
+  Deleting the full backup leaves its exports.
+- Every file is checked against the backup's list while it is copied. If one is damaged, the export stops with
+  *Σφάλμα* and the reason, and a red message at the top of every page until someone clicks *Το είδα*.
+- An **encrypted** backup is written out **decrypted**: the confirmation says so. Whoever has that folder can read
+  everything; keep it as safely as the backups, and delete it when no longer needed.
+- An export holds everything as it was in the backup, also a year removed to ΑΡΙΑΔΝΗ after the export was made: delete
+  the export if that year must be gone from it too.
+
+**Without the application.** Every backup's folder holds a `README.txt` (Greek, then English) that says what the
+folder is and how to get ordinary folders from it. The full backups' folder itself holds a `README.txt` and a small
+converter, so **anyone who has the backup disk** (a USB disk, a copy of the folder) can do the same on their own
+computer, without the application or the server:
+
+- **Windows:** double-click `convert-to-folders.cmd` in the folder `full-backups`. It lists the backups, asks which
+  one and where (it suggests the Desktop), and writes it there. If Windows refuses to run it, see the
+  [system operator's note](../sysops/backups-and-restore.md#normal-folders-without-the-application).
+- **Linux or macOS:** in that folder, `python3 convert-to-folders.py` (it asks), or
+  `python3 convert-to-folders.py <backup name> <folder>`.
+
+The converter only reads the backup; it never changes it. If a file is missing or damaged, it writes the others and
+its `README.txt` lists what is missing. It **cannot open an encrypted backup** (the key is only on the server): for
+those use *Εξαγωγή σε φακέλους*, or ask the system operator (`./ops.sh export-full`).
+
+To put a backup back into the application use [Restore](#restore), never these folders.
 
 ### Scheduled full backups and what is kept
 
@@ -141,6 +196,8 @@ cannot read anything, and the file names in the folder say nothing about their c
   backups; the old one stays on the server, so the older backups can still be read. After turning encryption on, or a
   new key, the next full backup copies every file once more (encrypted).
 - The **daily backups** (zip) are **not** encrypted: they open on any computer.
+- *Εξαγωγή σε φακέλους* writes an encrypted backup out decrypted; the converter next to the backups cannot open it
+  ([Normal folders](#normal-folders-from-a-full-backup)).
 
 ### Test restores
 
@@ -185,6 +242,8 @@ When a test fails, make a new full backup and test again; if it fails again, ask
   row says *δεν ξεκινά*; the scheduled and the daily backups are not made either. Tell the system operator
   ([Troubleshooting](../sysops/troubleshooting.md)); you can cancel the waiting backup. The message goes away by itself
   within a minute of the service being started.
+- *Η εξαγωγή σε φακέλους του αντιγράφου … απέτυχε: …* (red, on every page): an export to folders failed; the reason
+  follows. Nothing half-written is left; ask again, or tell the system operator if it says a file is damaged.
 
 ## Daily backups
 
@@ -279,6 +338,8 @@ copies every file again into the new folder; the old backups stay in the old one
 Copies kept only on the server are lost together with it if its disk breaks or it is stolen. So:
 
 - Use a folder on another disk for the backups, or download the daily ones regularly.
+- Whoever holds the backup disk can turn a backup into ordinary folders with the converter on it, without the
+  application ([Normal folders](#normal-folders-from-a-full-backup)); an encrypted backup stays unreadable to them.
 - Keep at least one copy in another building.
 - Keep several copies from different days, not only the latest. A mistake may be noticed days later.
 - A copy contains personal data (names, e-mail addresses, the subjects of protocols). Keep it as safely as the paper

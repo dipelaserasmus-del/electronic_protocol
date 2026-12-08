@@ -19,6 +19,8 @@ use RuntimeException;
  * differs stops the export and nothing is left (written as «.<name>.partial», renamed when complete). Held under the
  * full backups' lock, so no backup is written and the store is not cleaned meanwhile. Nothing in the application
  * changes. `./ops.sh export-full <name> <folder>` runs it in a container that sees that folder as /export.
+ * P06: also the page's «Εξαγωγή σε φακέλους» (FullExports, by the scheduler, into <backups folder>/exports), through
+ * exportLocked() with a cancel callback.
  */
 final class FullBackupExport
 {
@@ -37,7 +39,35 @@ final class FullBackupExport
      */
     public function export(FullBackup $backup, string $target, ?callable $say = null): array
     {
-        $say ??= fn () => null;
+        [$target, $out] = $this->prepare($backup, $target);
+
+        $done = $this->backups->exclusively(fn () => $this->write($backup, $target, $out, $say ?? fn () => null, fn () => null));
+        if ($done === null) {
+            throw new RuntimeException('Γίνεται ένα αντίγραφο, ένας έλεγχος ή μια επαναφορά· δοκιμάστε ξανά όταν τελειώσει.');
+        }
+
+        return $done;
+    }
+
+    /**
+     * P06: the same, for a caller that already holds the full backups' lock (FullExports::work(), the page's «Εξαγωγή σε
+     * φακέλους»: the cache lock is not re-entrant). $stop is called before the database and before each file; it throws
+     * Cancelled to stop, and nothing is left (the partial folder is removed).
+     *
+     * @param  callable(string): void|null  $say  progress lines
+     * @param  callable(): void|null  $stop
+     * @return array{folder: string, files: int, bytes: int, renamed: array<string, string>}
+     */
+    public function exportLocked(FullBackup $backup, string $target, ?callable $say = null, ?callable $stop = null): array
+    {
+        [$target, $out] = $this->prepare($backup, $target);
+
+        return $this->write($backup, $target, $out, $say ?? fn () => null, $stop ?? fn () => null);
+    }
+
+    /** @return array{0: string, 1: string} the target folder and the export's folder in it */
+    private function prepare(FullBackup $backup, string $target): array
+    {
         $target = rtrim($target, '/');
         if (! is_dir($target)) {
             throw new RuntimeException("Ο φάκελος $target δεν υπάρχει.");
@@ -50,16 +80,11 @@ final class FullBackupExport
             throw new RuntimeException("Ο φάκελος $out υπάρχει ήδη: διαλέξτε άλλον ή διαγράψτε τον.");
         }
 
-        $done = $this->backups->exclusively(fn () => $this->write($backup, $target, $out, $say));
-        if ($done === null) {
-            throw new RuntimeException('Γίνεται ένα αντίγραφο, ένας έλεγχος ή μια επαναφορά· δοκιμάστε ξανά όταν τελειώσει.');
-        }
-
-        return $done;
+        return [$target, $out];
     }
 
-    /** @return array{folder: string, files: int, bytes: int} */
-    private function write(FullBackup $backup, string $target, string $out, callable $say): array
+    /** @return array{folder: string, files: int, bytes: int, renamed: array<string, string>} */
+    private function write(FullBackup $backup, string $target, string $out, callable $say, callable $stop): array
     {
         $folder = (string) $backup->folder();
         $manifest = FullBackups::readManifest($folder);
@@ -77,6 +102,7 @@ final class FullBackupExport
             throw new RuntimeException("Δεν δημιουργείται ο φάκελος $partial.");
         }
         try {
+            $stop();
             $say('Βάση δεδομένων…');
             // R6u: an encrypted backup is written out decrypted (that is what the export is for)
             $this->copyChecked(Sealed::readable($folder.'/'.$manifest['database']['file']), $partial.'/'.FullBackups::DATABASE,
@@ -98,6 +124,7 @@ final class FullBackupExport
             $renamed = [];
             $total = count($manifest['files']);
             foreach ($manifest['files'] as $i => $f) {
+                $stop();   // P06: «Ακύρωση» on the page, between files
                 if (! self::safePath((string) $f['path'])) {
                     throw new RuntimeException('Μη αποδεκτή διαδρομή στο manifest: '.$f['path']);
                 }
@@ -123,6 +150,7 @@ final class FullBackupExport
                 $say(count($renamed).' αρχεία γράφτηκαν με άλλο όνομα (το ίδιο όνομα με άλλα κεφαλαία· δείτε το README.txt).');
             }
             file_put_contents($partial.'/README.txt', $this->readme($backup, $manifest, $bytes, $renamed));
+            $stop();
             if (! @rename($partial, $out)) {
                 throw new RuntimeException("Δεν ολοκληρώθηκε η εγγραφή του $out.");
             }
