@@ -1,6 +1,6 @@
 # Εισερχόμενα (inbox and e-mail)
 
-Last update: 2026-12-05 16:35 (R7c: the folder read is the setting `inboxFolder` (any folder of the account, chosen by an administrator, shown to everyone, never created), the folders e-mails move to in `.env`, `config/imapFolders.php` removed; R7a: the receipt is `ReceiptMail` / `emails/receipt`; Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
+Last update: 2026-12-08 12:25 (R5za: with an envelope «N από M» and the date only on its strip, the header keeps them for screen readers; R7c: the folder read is the setting `inboxFolder` (any folder of the account, chosen by an administrator, shown to everyone, never created), the folders e-mails move to in `.env`, `config/imapFolders.php` removed; R7a: the receipt is `ReceiptMail` / `emails/receipt`; Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
 
 **Εισερχόμενα** (top bar → *Εισερχόμενα*, address `/inbox`) reads one folder of the organisation's mailbox over IMAP
 (INBOX, or the folder an administrator chose: *Φάκελος εισερχομένων*, R7c) and shows its e-mails, a page at a time, each with a form that registers it as an incoming protocol: the e-mail itself and the
@@ -208,6 +208,9 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
 - **Never connect tests to a real mailbox.** PHPUnit uses `FakeMailbox::install($this->app)`; the real-data copy talks
   to GreenMail, and its outgoing mail goes to Mailpit or through `TestMailRedirect`.
 - **Outgoing mail** must stay non-fatal: a protocol is saved before any e-mail is sent (`ProtocolWriter::afterCommit()`).
+- **«N από M» and the date once (R5za):** with an envelope they are on its strip (`aria-hidden`), so the header
+  keeps them only as `visually-hidden` for screen readers; with «none» (no strip) the header shows them. A new element
+  that repeats the strip's data follows the same rule.
 - **The holiday touch (HD01)** is a class on the envelope (`season-<name>`), never a different markup: turning it off
   redraws the page from the cache (`envelope-changed`) and keeps what is typed in the forms. A period's id names the
   year it *starts* (`christmas-2026` lasts into January 2027), so «Όχι» holds across the new year and the next period
