@@ -190,8 +190,13 @@ test('Tab goes through a form in order, then to the pane only when asked (R5zb) 
   try {
     expect(await prefer(page, 'inboxMail', 'beside')).toBe(true);
     await openInbox(page, '/inbox');
-    const message = page.locator('article.inbox-message:not(.is-done):has(.inbox-attachment)').first();   // with a file to preview
-    const uid = await message.getAttribute('data-uid');
+    // a waiting e-mail with a file to preview and another e-mail after it (after the page's last form comes the pane)
+    const uid = await page.evaluate(() => {
+      const all = [...document.querySelectorAll('article.inbox-message')];
+      return all.slice(0, -1).find((a) => !a.classList.contains('is-done') && a.querySelector('.inbox-attachment'))?.dataset.uid;
+    });
+    expect(uid, 'a waiting e-mail with a file, not the last on the page').toBeTruthy();
+    const message = page.locator(`#msg-${uid}`);
     await message.locator(`#f-${uid}-fakelos`).focus();
     await page.keyboard.press('Escape');   // the folder list closed, as after choosing
     const seen = [];
