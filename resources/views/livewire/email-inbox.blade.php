@@ -168,9 +168,11 @@
                              data-uid="{{ $uid }}" x-intersect.margin.-40%.0.-55%.0="current = {{ $uid }}" x-data="{ shown: false }" :class="{ 'mail-shown': shown }">
                         {{-- R5o (owner, 2026-11-23): lavender like the e-mail below, so the e-mails stand apart (done: green) --}}
                         <header class="card-header d-flex flex-wrap gap-2 align-items-baseline inbox-message-head">
-                            <span class="badge text-bg-primary">{{ $n }} από {{ $total }}</span>
+                            {{-- R5za (owner, 2026-12-08): with an envelope «N από M» and the date are on its strip, so only
+                                 once on screen; here they stay for screen readers (the strip is aria-hidden) --}}
+                            <span class="{{ $envelope === 'none' ? 'badge text-bg-primary' : 'visually-hidden' }}">{{ $n }} από {{ $total }}</span>
                             <h2 class="h6 mb-0 flex-grow-1 text-break inbox-subject">{{ $m['subject'] !== '' ? $m['subject'] : '(χωρίς θέμα)' }}</h2>
-                            <small class="text-body-secondary text-nowrap">{{ $date($m['date'], 'd/m/Y H:i:s') }}</small>
+                            <small class="{{ $envelope === 'none' ? 'text-body-secondary text-nowrap' : 'visually-hidden' }}">{{ $date($m['date'], 'd/m/Y H:i:s') }}</small>
                         </header>
 
                         @if ($state)
