@@ -338,6 +338,28 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 // R2g: the lower pager brings the upper one into view: not under the sticky top bar
 .list-pager { scroll-margin-top: 5rem; }
 
+// R2x (owner, 2026-12-08): «Μετάβαση σε» after a thin separator; on a phone a «Μετάβαση» button opens it on its own line
+.list-goto { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.list-goto-separator { align-self: stretch; margin: .2rem .25rem; opacity: .4; }
+.list-goto-form { display: flex; align-items: center; gap: .4rem; }
+.input-group > .list-goto-input { width: 6.5rem; flex: 0 0 auto; }   // Bootstrap's input-group would stretch it
+.list-goto-toggle { display: none; }
+@include media-breakpoint-down(md) {
+    .list-goto { width: 100%; }
+    .list-goto-toggle { display: inline-block; }
+    .list-goto-form { display: none; width: 100%; }
+    .list-goto-form.show { display: flex; }
+    .list-goto-form .input-group { flex: 1 1 auto; }
+    .input-group > .list-goto-input { flex: 1 1 auto; width: 1%; }
+}
+// the row the jump found: lit for a moment (an inset shadow, as Bootstrap paints its table rows)
+@keyframes list-goto-flash {
+    0%, 60% { box-shadow: inset 0 0 0 9999px rgba(var(--bs-warning-rgb), .45); }
+    100% { box-shadow: inset 0 0 0 9999px rgba(var(--bs-warning-rgb), 0); }
+}
+.protocol-table > tbody > tr.protocol-row.goto-flash > td { animation: list-goto-flash 3s ease-out; }
+.protocol-table > tbody > tr.protocol-row.goto-flash > td:first-child { border-left: 4px solid var(--bs-warning); }
+
 // R2h: the row's actions under ⋮ (narrow column)
 .row-actions-cell { width: 4.75rem; }   // R2i: ▾ and ⋮
 

@@ -93,7 +93,41 @@
     </div>
 
     {{-- R2e: the pager above the list too; both on the right (owner, 2026-11-19) --}}
-    <x-list-pager :paginator="$protocols" position="top" class="mb-2 justify-content-end" />
+    <x-list-pager :paginator="$protocols" position="top" class="mb-2 justify-content-end">
+        {{-- R2x (owner, 2026-12-08): «Μετάβαση σε» a protocol number or a date (ProtocolList::goTo), after a separator; the
+             mode is kept in the browser; on a phone a «Μετάβαση» button opens the form. wire:ignore: what is typed stays. --}}
+        <div class="list-goto" wire:ignore
+             x-data="{ mode: (() => { try { return localStorage.getItem('protocolList.gotoMode') === 'date' ? 'date' : 'number' } catch (e) { return 'number' } })(), open: false }"
+             x-init="$watch('mode', v => { try { localStorage.setItem('protocolList.gotoMode', v) } catch (e) {} })">
+            <span class="vr list-goto-separator d-none d-md-inline-block" aria-hidden="true"></span>
+            <button type="button" class="btn btn-sm btn-outline-primary list-goto-toggle" x-on:click="open = ! open; open && $nextTick(() => (mode === 'date' ? $refs.date : $refs.number).focus())"
+                    :aria-expanded="open" aria-controls="list-goto-form"><i class="bi bi-search me-1" aria-hidden="true"></i>Μετάβαση</button>
+            <form id="list-goto-form" class="list-goto-form small" :class="{ 'show': open }" data-date-input
+                  x-on:submit.prevent="$wire.goTo(mode, mode === 'date' ? $refs.date.value : $refs.number.value)">
+                <label :for="mode === 'date' ? 'list-goto-date' : 'list-goto-number'" for="list-goto-number" class="text-nowrap mb-0">Μετάβαση σε</label>
+                <div class="input-group input-group-sm flex-nowrap">
+                    <button type="button" class="btn btn-outline-secondary dropdown-toggle list-goto-mode" data-bs-toggle="dropdown" aria-expanded="false"
+                            title="Τρόπος μετάβασης" x-text="mode === 'date' ? 'Ημ/νία' : 'Αρ.'">Αρ.</button>
+                    <ul class="dropdown-menu">
+                        <li><button type="button" class="dropdown-item" data-goto-mode="number" :class="{ active: mode === 'number' }"
+                                    x-on:click="mode = 'number'; $nextTick(() => $refs.number.focus())">Αριθμό πρωτοκόλλου</button></li>
+                        <li><button type="button" class="dropdown-item" data-goto-mode="date" :class="{ active: mode === 'date' }"
+                                    x-on:click="mode = 'date'; $nextTick(() => $refs.date.focus())">Ημερομηνία</button></li>
+                    </ul>
+                    <input type="text" class="form-control list-goto-input" id="list-goto-number" x-ref="number" x-show="mode === 'number'"
+                           inputmode="numeric" autocomplete="off" maxlength="16" placeholder="π.χ. 10600"
+                           title="Αριθμός πρωτοκόλλου του τρέχοντος έτους· για άλλο έτος π.χ. 10600/2025">
+                    <input type="text" class="form-control list-goto-input" id="list-goto-date" x-ref="date" x-show="mode === 'date'" x-cloak
+                           data-date-value inputmode="numeric" autocomplete="off" maxlength="10" placeholder="ηη/μμ/εεεε"
+                           title="Ημερομηνία (αρκεί η ημέρα, π.χ. 9): το πιο πρόσφατο πρωτόκολλό της">
+                    <button type="button" class="btn btn-outline-secondary" x-show="mode === 'date'" x-cloak data-date-action="calendar" tabindex="-1"
+                            title="Ημερολόγιο" aria-label="Ημερολόγιο"><i class="bi bi-calendar3" aria-hidden="true"></i></button>
+                    <input type="date" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                    <button type="submit" class="btn btn-primary" data-goto-submit title="Μετάβαση" aria-label="Μετάβαση"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                </div>
+            </form>
+        </div>
+    </x-list-pager>
     </div>
 
     @if (($hiddenYears = \App\Services\Archive\DetachedYears::hidden()) !== [])
