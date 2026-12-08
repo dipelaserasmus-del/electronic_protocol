@@ -1,6 +1,6 @@
 # Λίστα πρωτοκόλλων και αναζήτηση (protocol list and search)
 
-Last update: 2026-12-08 11:13 (R3o: the results page has no «Σύνθετη αναζήτηση» / «Λίστα» pills, the search box's sliders button carries the search to /find; AR05: the box «Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκαν …» under the results' count, setting `ariadneSearch`, `/search/ariadne`, which searches ΑΡΙΑΔΝΗ can run, the 1 s rule, the cache and the down flag, every user; the note «Το έτος 2015 βρίσκεται …» singular for one year); 2026-12-03 14:14 (A13: the checks' period, `gapCheckUnit`; A11: the gaps band and «ΚΕΝΟ» rows not for writers; R3n: the advanced search page titled «Σύνθετη αναζήτηση πρωτοκόλλων», no Λίστα / Νέο pills; Z17c: at most 500 characters and 12 words a search; folder codes read once a request; K01)
+Last update: 2026-12-08 12:04 (R3o: the results page has no «Σύνθετη αναζήτηση» / «Λίστα» pills, the search box's sliders button carries the search to /find; R2x: «Μετάβαση σε» a protocol number or a date in the upper pager, `goTo()`, `?goto=`); 2026-12-08 09:43 (AR05: the box «Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκαν …» under the results' count, setting `ariadneSearch`, `/search/ariadne`, which searches ΑΡΙΑΔΝΗ can run, the 1 s rule, the cache and the down flag, every user; the note «Το έτος 2015 βρίσκεται …» singular for one year); 2026-12-03 14:14 (A13: the checks' period, `gapCheckUnit`; A11: the gaps band and «ΚΕΝΟ» rows not for writers; R3n: the advanced search page titled «Σύνθετη αναζήτηση πρωτοκόλλων», no Λίστα / Νέο pills; Z17c: at most 500 characters and 12 words a search; folder codes read once a request; K01)
 
 The **protocol list** (`/home/list`, the landing page) shows the protocol book a page at a time, newest first, with
 filters (all / mine / registered by / to handle / to inform / handled), a user selector for administrators and
@@ -17,8 +17,10 @@ read, and both show only the protocols the user may see.
 
 The user's manual: [the list](manual/user/the-list.md) and [search](manual/user/search.md). In short: the filters'
 pills explain themselves on hover; a column title sorts (again: the other way); *Αναλυτικά* opens every row (the
-browser remembers it); ▾ opens one row, ⋮ has *Αντιγραφή ως νέο* and *Απόδειξη*. In the search box, words are found in
-any field, without accents or capitals; `=120` finds 120 only, not 1205; `/` puts the cursor in the box; the help on
+browser remembers it); ▾ opens one row, ⋮ has *Αντιγραφή ως νέο* and *Απόδειξη*. *Μετάβαση σε* in the upper pager
+(R2x) goes to a protocol number (`10600`, another year `10600/2025`) or, with *Αρ. ▾* switched to *Ημ/νία*, to a date
+(its most recent protocol): the list turns to that page and lights the row; on a phone a *Μετάβαση* button opens it.
+In the search box, words are found in any field, without accents or capitals; `=120` finds 120 only, not 1205; `/` puts the cursor in the box; the help on
 `/search` lists every search word. With *Περιορισμός λίστας* on, writers and readers see (and find) only the protocols
 they registered or that are assigned to them. With *Αναζήτηση και στην ΑΡΙΑΔΝΗ* on (AR05), the results also say how many
 protocols ΑΡΙΑΔΝΗ, the archive of old years, finds for the same search, with a button that opens that search there
@@ -32,6 +34,7 @@ protocols ΑΡΙΑΔΝΗ, the archive of old years, finds for the same search, w
 |---|---|
 | List routes `/home/list`, `/home/list/{filter?}/{userId?}` → page | `routes/web.php`, `ProtocolFormController::list()`, `resources/views/protocols/list.blade.php` |
 | The list: filters, user selector, sorting, pages, gap rows, poll | `app/Livewire/ProtocolList.php`, `resources/views/livewire/protocol-list.blade.php` |
+| «Μετάβαση σε» (R2x): the box in the upper pager's slot; finding the row; scrolling to it and lighting it | `ProtocolList::goTo()`, `numberTarget()`, `dateTarget()`, `mount()` (`?goto=`); the box in `protocol-list.blade.php`, the slot in `components/list-pager.blade.php`; the `list-goto` listener in `resources/modern/app.js`; `.list-goto*`, `.goto-flash` in `resources/modern/app.scss` |
 | A page past the last one → the last page (list and both searches) | `app/Livewire/Concerns/PagesWithinRange.php` (`pageOf()`) |
 | Missing numbers for the list (A02, R2c): `find()`, `runs()`, `compact()` | `app/Services/NumberGaps.php` (`between()` is the `/checks` page's, see [CHECKS.md](CHECKS.md)) |
 | ⚠ dates out of order / in the future | `App\Services\DateOrder` (`flags()`, `message()`) |
@@ -82,6 +85,24 @@ protocols ΑΡΙΑΔΝΗ, the archive of old years, finds for the same search, w
    `to + 1`; asc: `from − 1`, or for a year's first run the nearest existing number below). The button
    *Καταχώριση με αριθμό N* (`/home?num=N`) appears only if `canCreate` and the run's year is `yearInUse`.
 8. ↻ next to *Λίστα* in the top bar dispatches `list-refresh` (`resources/modern/app.js`); `refreshList()` just re-renders.
+
+**«Μετάβαση σε» (R2x, owner 2026-12-08).** The upper pager (`<x-list-pager>`) has a slot after «Σελίδα … από N»; the
+list fills it with a thin separator (`.vr`) and a small form: *Αρ. ▾* / *Ημ/νία ▾* (Alpine `mode`, `localStorage` key
+`protocolList.gotoMode`), a text field (the date one is a `data-date-input` field, so the date input's script expands
+«9» and opens the calendar), ➜. `wire:ignore` keeps what was typed across renders. Below `md` the form hides behind a
+*Μετάβαση* button. Enter or ➜ calls `goTo($mode, $value)`:
+1. number: `N` or `N/YYYY` (no year: `yearInUse`). `numberTarget()` looks in `query()` (same filter, user, limit) for
+   that year: the exact row, else the nearest number of that year (the lower on a tie). When the filter or user choice
+   hid it but the whole list has it (within what a limited user may see), the toast says «δεν είναι σε αυτή τη λίστα»
+   with a link «Εμφάνιση στα «Όλα»» to `/home/list?goto=N/YYYY`.
+2. date: `DateInput::expand()` (the form's rules). A list sorted by anything but number or date is first sorted by
+   number, descending (an info toast says so). `dateTarget()`: the highest `etos`/`protocolnum` of that day; none →
+   the nearest earlier day's, else the nearest later day's (a warning toast names the day shown).
+3. The page: the row's place in `query()->toBase()->pluck('protocols.id')` (the same ORDER BY as the page, ids only)
+   ÷ `perPage()`; `setPage()`; then `dispatch('list-goto', id:)`. `app.js` waits for the row to be drawn,
+   `scrollIntoView({block: 'center'})` (clear of the sticky head), adds `.goto-flash` (3 s), focuses the row's link and
+   removes `goto` from the address (`?goto=` is used once).
+4. `mount()` runs the same for `?goto=10600/2026` or `?goto=2026-11-10`.
 
 **A search from the top box:** typing calls `/search/suggest?q=` after 250 ms (`search.js`, earlier request aborted;
 route throttled `120,1,suggest`). `SearchController::suggest()` cuts the text to 200 characters, parses it with
@@ -227,12 +248,18 @@ everyone may read it, so its counts are not limited to `ownOrAssigned` (an excep
   the hidden years (`test_wrong_parameters_ask_nothing`); limited users get it (`test_a_limited_user_gets_the_box`); at
   most a second, no redirects, the answer checked, a failure marks ΑΡΙΑΔΝΗ down for a minute, an answer kept 5 minutes,
   the server's own address asked and the browsers' opened (`AriadneCountTest`).
+- «Μετάβαση σε» (R2x) finds rows only through `query()`, so the filter, the chosen user and *Περιορισμός λίστας* hold;
+  the «Όλα» link is offered only when the whole list the user may see has the number; anything but a number (`N`,
+  `N/YYYY`) or a date is refused with a message (`ListGotoTest`).
 
 ### Before changing it
 - **Performance:** `ProtocolList::render()` runs on every load, click and auto-refresh poll for every open list.
   It runs `NumberGaps::find()` (all numbers of each year in the checks' period, `CheckPeriod`, A13), `DateOrder::flags()` (all
   dates of each numbering year on the page), `Checks::listCount()` (the checks' period of rules, 6 months by default since A13) and `userGroups()`. Anything
   added there multiplies by users × polls; measure on a book-sized dataset and keep it per year or per range.
+- **«Μετάβαση σε» counts the rows** by plucking the ids of the whole filtered list (one query of ids, on a click, not
+  on polls). If `query()`'s ORDER BY changes, the jump follows it; keep the last tie-breaker unique (`etos`,
+  `protocolnum`), or the page the jump computes and the page shown may differ.
 - **The sort whitelist:** `orderBy($this->field)` is safe only because `normalise()` limits `field` to `SORTS` (and
   `sort` to asc/desc). A new sortable column goes in `SORTS` and gets a header in the view; never sort by a raw value.
 - **Limited users:** any new query that lists protocols (a filter, a search condition, a suggestion, a count naming
@@ -256,7 +283,7 @@ everyone may read it, so its counts are not limited to `ownOrAssigned` (an excep
 
 ### Tests
 - `tests/Feature/ProtocolListTest.php`: filters, old addresses, user selector, limit, sorting, pager, ⚠ and folder
-  flags, row actions, detailed view, title and ↻.
+  flags, row actions, detailed view, title and ↻. `tests/Feature/ListGotoTest.php`: «Μετάβαση σε» (R2x).
 - `tests/Feature/NumberGapsTest.php`: `find()`, the band, gap rows and their button, the settings.
 - `tests/Feature/SearchTest.php` (`/find`, `ProtocolSearch`), `tests/Feature/SearchWhenAndWhoTest.php` (relative dates,
   registrar, quick dates), `tests/Feature/GlobalSearchTest.php` (box, `/search`, `/search/suggest`),
@@ -265,6 +292,6 @@ everyone may read it, so its counts are not limited to `ownOrAssigned` (an excep
   `tests/Feature/IntegrityChecksTest.php` (the list's band and count).
 - AR05: `tests/Feature/AriadneSearchParamsTest.php` (the mapping), `AriadneCountTest.php` (the call, `Http::fake`),
   `AriadneBoxTest.php` (the route, the box's texts, the slot); `DetachedYearsLinksTest` (the notes, singular for one year).
-- e2e: `e2e/tests/protocol-list.spec.js`, `search.spec.js`, `global-search.spec.js`, `search-when-who.spec.js`,
+- e2e: `e2e/tests/protocol-list.spec.js`, `list-goto.spec.js` (R2x), `search.spec.js`, `global-search.spec.js`, `search-when-who.spec.js`,
   `ariadne-search.spec.js` (AR05: ΑΡΙΑΔΝΗ unreachable → no box, in CI; the box from a `page.route` answer, skipped
   without a detached year; the evidence against a real ΑΡΙΑΔΝΗ only with `ARIADNE_E2E`).

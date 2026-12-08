@@ -44,6 +44,21 @@ test('user: the list', async ({ page }) => {
   await shot(page, 'user-list');
 });
 
+test('user: go to a number (R2x)', async ({ page }) => {
+  await login(page, 'writer');
+  await page.goto('/home/list?page=2');
+  const num = (await page.locator('.protocol-row').nth(8).locator('a.stretched-link-row').innerText()).split('/')[0].trim();
+  await page.goto('/home/list');
+  await page.evaluate(() => localStorage.removeItem('protocolList.gotoMode'));
+  await page.reload();
+  await page.locator('#list-goto-number').fill(num);
+  await page.locator('#list-goto-number').press('Enter');
+  await page.locator('.protocol-row.goto-flash').waitFor();
+  // the jump scrolls smoothly: wait until the page stands still
+  await page.waitForFunction(() => new Promise(r => { const y = scrollY; setTimeout(() => r(scrollY === y), 150); }));
+  await shot(page, 'user-list-goto');
+});
+
 test('user: a new protocol', async ({ page }) => {
   await login(page, 'writer');
   await page.goto('/home');

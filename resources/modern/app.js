@@ -149,6 +149,29 @@ window.appToast = function (message, type = 'success', link = null) {
 window.addEventListener('toast', e => window.appToast(e.detail?.message ?? '', e.detail?.type ?? 'success',
     e.detail?.url ? { url: e.detail.url, label: e.detail.label } : null));
 
+/* ---------- R2x: the list's «Μετάβαση σε»: the row ProtocolList::goTo found is scrolled into view (clear of the fixed
+   head) and lit for a moment; its link gets the focus. A ?goto= address is used once. ---------- */
+window.addEventListener('list-goto', e => {
+    const id = String(e.detail?.id ?? '');
+    const show = (tries = 0) => {
+        const row = document.querySelector(`.protocol-row[data-id="${CSS.escape(id)}"]`);
+        if (!row) { if (tries < 60) requestAnimationFrame(() => show(tries + 1)); return; }   // the new page not drawn yet
+        row.scrollIntoView({ block: 'center' });
+        row.classList.remove('goto-flash');
+        void row.offsetWidth;   // the same row again: restart the light
+        row.classList.add('goto-flash');
+        row.querySelector('a.stretched-link-row')?.focus({ preventScroll: true });
+        clearTimeout(row.gotoTimer);
+        row.gotoTimer = setTimeout(() => row.classList.remove('goto-flash'), 3500);
+    };
+    show();
+    const address = new URL(location.href);
+    if (address.searchParams.has('goto')) {
+        address.searchParams.delete('goto');
+        history.replaceState(history.state, '', address);
+    }
+});
+
 /* ---------- confirm dialog: any button/link/form with data-confirm="question" ---------- */
 let pendingConfirm = null;
 
