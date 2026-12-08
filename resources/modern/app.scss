@@ -219,6 +219,28 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 /* R5c: the inbox. The list on the left stays in view; a message scrolled to stops below the top bar. */
 .inbox-sidebar { position: sticky; top: calc(var(--app-topbar-height, 3.2rem) + .75rem); max-height: calc(100vh - var(--app-topbar-height, 3.2rem) - 1.5rem); overflow-y: auto; }
 .inbox-sidebar-item.is-done { opacity: .65; }
+/* R3p (owner, 2026-12-08): the narrow page hides .d-lg-block when the content is under 992px (above): the inbox's list
+   went away below about 58% of a 1700px screen and left an empty quarter beside the e-mail. On a wide window the list
+   now stays however narrow the page is set; it keeps a readable width (16rem) and the e-mail takes the rest. On a small
+   window it is hidden as before (no room beside the e-mail).
+   Beside the list the e-mail's column is narrower than the window says, so its form is laid out by the page's width
+   (main, the narrow page's container) instead of Bootstrap's col-md-* / col-sm-*: with the list at 16rem the e-mail's
+   column is the page minus 16rem, so 56rem of page = 40rem of e-mail (below it the form's fields go one under the
+   other: side by side the date was cut) and 44rem = 28rem (below it the sender's lines too). No container of its own:
+   the inbox page is large. The full page is unchanged. */
+@media (min-width: 992px) {
+    .layout-narrow .inbox-aside { width: max(16rem, 25%); }
+    .layout-narrow .inbox-main { flex: 1 1 0; width: auto; min-width: 0; }
+    @container (max-width: 991.98px) {
+        .layout-narrow .inbox-aside.d-lg-block { display: block !important; }
+    }
+    @container (max-width: 55.98rem) {
+        .layout-narrow .inbox-main [class*="col-md-"] { flex: 0 0 auto; width: 100%; }
+    }
+    @container (max-width: 43.98rem) {
+        .layout-narrow .inbox-main [class*="col-sm-"] { flex: 0 0 auto; width: 100%; }
+    }
+}
 .inbox-message { scroll-margin-top: calc(var(--app-topbar-height, 3.2rem) + .75rem); }
 .inbox-message:focus { outline: none; }   // R5h: focused when reached from the list (for the keyboard)
 .inbox-message:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 2px; }

@@ -34,6 +34,11 @@
             <x-page-preferences :form="$layout['columns']" />   {{-- R3l: the page's own choices (⚙), at the right end of the title line; R1za: the sections' layout --}}
         </div>
         <div class="card-body">
+            @if ($listEmailFile !== '')
+                {{-- R7f: the e-mail dropped on the list, taken once the page is open (after unsavedChanges noted the empty
+                     form, so the filled-in fields are changes not saved, as after a drop here) --}}
+                <div hidden data-list-email x-init="setTimeout(() => $wire.takeListEmail())"></div>
+            @endif
             @if ($emailNotice !== '' && ! $protocol->exists)
                 {{-- R1r: what an e-mail file (.eml) filled in; nothing is saved until Αποθήκευση --}}
                 <div class="alert alert-info d-flex align-items-start gap-2 py-2" role="status" id="email-filled">

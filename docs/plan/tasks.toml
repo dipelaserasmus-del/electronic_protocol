@@ -485,6 +485,14 @@ tasks = [
   { id = "R2x", title = "List: «Μετάβαση σε» a protocol number or a date in the upper pager (after a separator): its page, the row scrolled to and lit; the nearest when not exact; ?goto=", phase = "R", batch = 17, size = "S", deps = ["R2e"], status = "done", pr = 314 },
   # owner, 2026-12-08 (on 8081): «remove buttons Σύνθετη Αναζήτηση & Λίστα from page /search?q= as they are not needed here»
   { id = "R3o", title = "Search results (/search): no «Σύνθετη αναζήτηση» / «Λίστα» pills; the search box's sliders button opens /find with the same search", phase = "R", batch = 17, size = "S", deps = ["R3n"], status = "done", pr = 313 },
+
+  # owner, 2026-12-08: «if a user with permission to create new protocols drags-n-drops an eml file in the main list
+  # screen, display a pop-up and offer to create a new protocol with that email … the new protocol screen should open
+  # with the form prefilled as if the user had clicked Νέο and then dragged-n-dropped an eml file there»
+  { id = "R7f", title = "An .eml dropped on the protocol list: a dialog offers «Νέο πρωτόκολλο»; Νέο opens filled in from it as a drop there (same checks, files, note, unsaved changes); only for users who may create protocols", phase = "R", batch = 17, size = "S", deps = ["R1r", "R1y"], status = "done", pr = 317 },
+
+  # owner, 2026-12-08: «if they shrink to less than 58% the left side of the emails list dissapears. should it? I think not. shall we make sure it's always visibale?»
+  { id = "R3p", title = "Inbox: on a wide window the list on the left stays at any narrow-page width (no empty quarter); the e-mail's form laid out by the page's width beside it", phase = "R", batch = 17, size = "S", deps = ["R3j"], status = "done", pr = 319 },
   # owner, 2026-12-08: «place these controls [Μία στήλη / Δύο στήλες / Επαναφορά διάταξης] under the gear button … only the relevant settings based on the preferences the users set»
   { id = "R1za", title = "Protocol page: Μία / Δύο στήλες and Επαναφορά διάταξης under ⚙ (Διάταξη ενοτήτων), the columns choice only where two columns can be drawn", phase = "R", batch = 17, size = "S", deps = ["R1i", "R3l"], status = "done", pr = 321 },
 ]
