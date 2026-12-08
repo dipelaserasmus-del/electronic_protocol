@@ -147,6 +147,17 @@ who can register: an e-mail you received in your own mailbox becomes a protocol 
 A receipt is not sent by itself: under *Αποστολή απόδειξης στο email*, press *Στον αποστολέα του email: …* to fill
 in the sender's address, then save.
 
+### Or drop it on the list
+
+You can also drop the e-mail on the list of protocols, without opening *Νέο* first. A window
+*Νέο πρωτόκολλο από email* asks *Να γίνει νέο πρωτόκολλο από αυτό το email;*. Press *Νέο πρωτόκολλο*: the form
+*Νέο πρωτόκολλο* opens, filled in from the e-mail as in step 3. Go on from step 4. *Άκυρο* leaves the list as it was.
+
+![The question after an e-mail is dropped on the list](../img/user-list-email-drop.png)
+
+Drop one e-mail at a time. Other files cannot be dropped on the list: open *Νέο* and drop them in *Συνημμένα*.
+Readers (*Αναγνώστης*) do not get the question.
+
 ## See also
 - [Register a protocol](register-a-protocol.md)
 - [Attachments](attachments.md)

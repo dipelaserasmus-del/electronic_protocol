@@ -33,4 +33,4 @@ the envelopes existed.
   [register-from-email.md](../manual/user/register-from-email.md) says where the number is.
 
 ## Owner actions
-- Step 207 in [OWNER-TODO.md](../../OWNER-TODO.md): *Update*, open *Εισερχόμενα*, try each look under ⚙.
+- Step 208 in [OWNER-TODO.md](../../OWNER-TODO.md): *Update*, open *Εισερχόμενα*, try each look under ⚙.

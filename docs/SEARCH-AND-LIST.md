@@ -1,6 +1,6 @@
 # Λίστα πρωτοκόλλων και αναζήτηση (protocol list and search)
 
-Last update: 2026-12-08 12:04 (R3o: the results page has no «Σύνθετη αναζήτηση» / «Λίστα» pills, the search box's sliders button carries the search to /find; R2x: «Μετάβαση σε» a protocol number or a date in the upper pager, `goTo()`, `?goto=`); 2026-12-08 09:43 (AR05: the box «Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκαν …» under the results' count, setting `ariadneSearch`, `/search/ariadne`, which searches ΑΡΙΑΔΝΗ can run, the 1 s rule, the cache and the down flag, every user; the note «Το έτος 2015 βρίσκεται …» singular for one year); 2026-12-03 14:14 (A13: the checks' period, `gapCheckUnit`; A11: the gaps band and «ΚΕΝΟ» rows not for writers; R3n: the advanced search page titled «Σύνθετη αναζήτηση πρωτοκόλλων», no Λίστα / Νέο pills; Z17c: at most 500 characters and 12 words a search; folder codes read once a request; K01)
+Last update: 2026-12-08 12:30 (R7f: a .eml dropped on the list → «Νέο πρωτόκολλο από email», guide PROTOCOLS.md); 2026-12-08 12:04 (R3o: the results page has no «Σύνθετη αναζήτηση» / «Λίστα» pills, the search box's sliders button carries the search to /find; R2x: «Μετάβαση σε» a protocol number or a date in the upper pager, `goTo()`, `?goto=`); 2026-12-08 09:43 (AR05: the box «Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκαν …» under the results' count, setting `ariadneSearch`, `/search/ariadne`, which searches ΑΡΙΑΔΝΗ can run, the 1 s rule, the cache and the down flag, every user; the note «Το έτος 2015 βρίσκεται …» singular for one year); 2026-12-03 14:14 (A13: the checks' period, `gapCheckUnit`; A11: the gaps band and «ΚΕΝΟ» rows not for writers; R3n: the advanced search page titled «Σύνθετη αναζήτηση πρωτοκόλλων», no Λίστα / Νέο pills; Z17c: at most 500 characters and 12 words a search; folder codes read once a request; K01)
 
 The **protocol list** (`/home/list`, the landing page) shows the protocol book a page at a time, newest first, with
 filters (all / mine / registered by / to handle / to inform / handled), a user selector for administrators and
@@ -20,6 +20,7 @@ pills explain themselves on hover; a column title sorts (again: the other way); 
 browser remembers it); ▾ opens one row, ⋮ has *Αντιγραφή ως νέο* and *Απόδειξη*. *Μετάβαση σε* in the upper pager
 (R2x) goes to a protocol number (`10600`, another year `10600/2025`) or, with *Αρ. ▾* switched to *Ημ/νία*, to a date
 (its most recent protocol): the list turns to that page and lights the row; on a phone a *Μετάβαση* button opens it.
+An e-mail file (`.eml`) dropped on the list offers a new protocol from it (R7f; [PROTOCOLS.md](PROTOCOLS.md)).
 In the search box, words are found in any field, without accents or capitals; `=120` finds 120 only, not 1205; `/` puts the cursor in the box; the help on
 `/search` lists every search word. With *Περιορισμός λίστας* on, writers and readers see (and find) only the protocols
 they registered or that are assigned to them. With *Αναζήτηση και στην ΑΡΙΑΔΝΗ* on (AR05), the results also say how many
@@ -34,6 +35,7 @@ protocols ΑΡΙΑΔΝΗ, the archive of old years, finds for the same search, w
 |---|---|
 | List routes `/home/list`, `/home/list/{filter?}/{userId?}` → page | `routes/web.php`, `ProtocolFormController::list()`, `resources/views/protocols/list.blade.php` |
 | The list: filters, user selector, sorting, pages, gap rows, poll | `app/Livewire/ProtocolList.php`, `resources/views/livewire/protocol-list.blade.php` |
+| R7f: a `.eml` dropped on the list → dialog → *Νέο* filled in (its own component, apart from the list's poll; rules in [PROTOCOLS.md](PROTOCOLS.md)) | `app/Livewire/ListEmailDrop.php`, `resources/views/livewire/list-email-drop.blade.php` |
 | «Μετάβαση σε» (R2x): the box in the upper pager's slot; finding the row; scrolling to it and lighting it | `ProtocolList::goTo()`, `numberTarget()`, `dateTarget()`, `mount()` (`?goto=`); the box in `protocol-list.blade.php`, the slot in `components/list-pager.blade.php`; the `list-goto` listener in `resources/modern/app.js`; `.list-goto*`, `.goto-flash` in `resources/modern/app.scss` |
 | A page past the last one → the last page (list and both searches) | `app/Livewire/Concerns/PagesWithinRange.php` (`pageOf()`) |
 | Missing numbers for the list (A02, R2c): `find()`, `runs()`, `compact()` | `app/Services/NumberGaps.php` (`between()` is the `/checks` page's, see [CHECKS.md](CHECKS.md)) |
