@@ -90,7 +90,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
   `AriadneCountController`, [SEARCH-AND-LIST.md](../SEARCH-AND-LIST.md)); tests refuse unfaked HTTP
   (`Http::preventStrayRequests`).
 - **Next:** the owner's next requests (Batch 17); nothing else is planned (R4r and PC02 on hold). The owner's open
-  steps (Batch 17: 203; Batch 16: 196–200, 202, 201 ok; Batch 15: 190–195; Batch 14: 169, 171–173, 175–188; Batch 13: 154, 155, 158, 160–163; 159, 164, 165, 166, 168, 170, 174 and 189 ok); then the rehearsal on port 8090 and the move
+  steps (Batch 17: 203, 204, 205 ok; Batch 16: 196–200, 202, 201 ok; Batch 15: 190–195; Batch 14: 169, 171–173, 175–188; Batch 13: 154, 155, 158, 160–163; 159, 164, 165, 166, 168, 170, 174 and 189 ok); then the rehearsal on port 8090 and the move
   ([DEPLOYMENT.md](../DEPLOYMENT.md)), when the owner chooses.
 - **Follow-ups**: Z05 and Z06 did the small ones (owner, 2026-11-30); left:
   - the owner's real copy: after each update *Real data: start* (`./dev.sh real up`), which since N08 rebuilds the
