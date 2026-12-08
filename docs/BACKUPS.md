@@ -277,7 +277,8 @@ conditional update and writes it, progress «Αρχεία: 500 από 3.000…»
 before its next file (the `$stop` callback throws `Cancelled`, the partial folder is removed), at once when nobody holds
 the lock. *Διαγραφή* removes only the folder its own finished row wrote (`<directory>/exports/<backup name>`, the name
 pattern, not a link) and a partial one no other export is writing; deleting the backup leaves its exports. A failure
-raises a red banner until «Το είδα». The section *Εξαγωγές σε φακέλους* (`#exports-table`) lists the last 20.
+raises a red banner until «Το είδα». The section *Εξαγωγές σε φακέλους* (`#exports-table`) lists the last 20 and every
+finished one older than them (its folder stays until its *Διαγραφή*; Codex review).
 `exports/` is in no backup (`listFiles()` leaves the backups' folder out; `ops.sh backup` leaves `full-backups` out) and
 nothing that cleans the backups looks into it (`collect()` reads `copies/` and `store/`, `closeStale()` only
 `copies/.*.partial`, `BackupLayout` renames `plires` only), so a restore leaves it. A year removed after an export was

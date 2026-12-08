@@ -234,7 +234,10 @@ class BackupPage extends Component
         $full = FullBackup::with('canceller')->orderByDesc('id')->limit(120)->get();
         $restores = FullRestore::with('requester')->orderByDesc('id')->limit(20)->get();
         $tests = RestoreTest::with('requester')->orderByDesc('id')->limit(12)->get();
-        $exports = FullExport::with('requester')->orderByDesc('id')->limit(20)->get();
+        // the last 20, and every finished one older than that: its folder stays until its «Διαγραφή» (Codex review of P06)
+        $recent = FullExport::orderByDesc('id')->limit(20)->pluck('id')->all();
+        $exports = FullExport::with('requester')->where(fn ($q) => $q->whereIn('id', $recent)->orWhere('status', FullExport::OK))
+            ->orderByDesc('id')->get();
         $exportBusy = $exports->contains(fn (FullExport $e) => $e->busy());
 
         return view('livewire.backup-page', ['full' => $full, 'fullRoot' => BackupDestination::fullRoot(),

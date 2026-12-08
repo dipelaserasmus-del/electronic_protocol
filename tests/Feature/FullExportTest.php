@@ -349,6 +349,23 @@ class FullExportTest extends FeatureTestCase
         $this->assertContains('full_exports', FullRestores::KEPT_TABLES, 'the record of the exports survives a restore');
     }
 
+    public function test_a_finished_export_older_than_the_last_twenty_stays_on_the_page_for_its_delete(): void
+    {
+        // Codex review of P06: past 20 requests an older finished export left the page while its folder stayed on disk
+        $b = $this->backupWithFiles();
+        $row = fn (string $status) => FullExport::create(['full_backup_id' => $b->id, 'backup_name' => $b->name,
+            'directory' => $b->directory, 'status' => $status, 'requested_at' => now(), 'finished_at' => now()]);
+        $old = $row(FullExport::OK);
+        $oldCancelled = $row(FullExport::CANCELLED);
+        foreach (range(1, 20) as $i) {
+            $row(FullExport::CANCELLED);
+        }
+
+        Livewire::actingAs($this->admin())->test(BackupPage::class)
+            ->assertSeeHtml('data-id="'.$old->id.'" data-status="ok"')
+            ->assertDontSeeHtml('data-id="'.$oldCancelled->id.'"');
+    }
+
     public function test_only_administrators(): void
     {
         $b = $this->backupWithFiles();
