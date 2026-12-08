@@ -699,7 +699,7 @@ test('the inbox list stays on the left however narrow the page is set (R3p)', as
       expect(await first.locator('input[id$="-in_date"]').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
       await page.locator('.inbox-sidebar-item').nth(1).click();   // still takes you to the e-mail
       await expect(page.locator('.inbox-sidebar-item').nth(1)).toHaveClass(/active/);
-      await page.waitForTimeout(800);   // the smooth scroll to the e-mail ends first
+      await page.mouse.wheel(0, -200);   // as a user would: inbox.js stops holding the e-mail in place (hold()), then up
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await evidence(page, `r3p-narrow-${rem}rem`, { clip: { x: 0, y: 0, width: 1700, height: 700 } });
     }
