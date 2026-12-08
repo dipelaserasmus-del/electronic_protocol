@@ -7,8 +7,8 @@
 
 | | |
 |---|---|
-| Tasks done | **269 / 269** `██████████████████████████████` 100% |
-| Effort done (PERT) | **111.2 / 111.2 h** `██████████████████████████████` 100% |
+| Tasks done | **273 / 273** `██████████████████████████████` 100% |
+| Effort done (PERT) | **112.5 / 112.5 h** `██████████████████████████████` 100% |
 | Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 0.5 h ± 0.1 |
 | In progress | — |
@@ -44,7 +44,7 @@
 | 14 | ✅R6p ✅R1z ✅LIC01 ✅R6q ✅R6r ✅P03 ✅P04 ✅R6w ✅R6x ✅R6y ✅R6z ✅P05 ✅N07 ✅N08 ✅R6s ✅R6u ✅R6v ✅Z20 ✅R6t ✅S07 ✅R7b | 21/21 | `██████████` |
 | 15 | ✅Z21 ✅Z22 ✅TH01 ✅TH02 ✅D13 ✅S08 ✅RD01 ✅LIC02 ✅V04 ✅RD02 ✅R7c ✅Z23 | 12/12 | `██████████` |
 | 16 | ✅R7d ✅PC01 ✅AR00 ✅AR01a ✅AR01c ✅AR01b ✅AR02 ✅AR04 ✅AR03 ✅Z24 | 10/10 | `██████████` |
-| 17 | ✅AR05 ✅P06 | 2/2 | `██████████` |
+| 17 | ✅AR05 ✅R7e ✅R2x ✅R3o ✅R7f ✅P06 | 6/6 | `██████████` |
 
 ## Dependency network
 
@@ -244,6 +244,10 @@ flowchart LR
     R7b["R7b<br/>Παραλήπτης starts as the user's full name on a new protocol and a copy; «Αποστολή» of the receipt with unsaved changes asks, saves and sends what the form shows"]
     R7c["R7c<br/>Inbox: the folder it reads chosen by an administrator (Ρυθμίσεις → Φάκελος εισερχομένων), for everyone, its name shown, a missing one said and never created; config/imapFolders.php and the sch / gmail accounts out, every value in .env (complete .env.example, CI check); the move carries the old code's mailbox settings over"]
     R7d["R7d<br/>Ρυθμίσεις → Αντίγραφα ασφαλείας in three parts under a line (daily, full, both); the daily part with the backups page's «Μόνο για αναφορά και εκτύπωση…» note"]
+    R7e["R7e<br/>ΑΡΙΑΔΝΗ's texts in Ρυθμίσεις from the owner's plan: the section's description, the address's line and ⓘ"]
+    R2x["R2x<br/>List: «Μετάβαση σε» a protocol number or a date in the upper pager (after a separator): its page, the row scrolled to and lit; the nearest when not exact; ?goto="]
+    R3o["R3o<br/>Search results (/search): no «Σύνθετη αναζήτηση» / «Λίστα» pills; the search box's sliders button opens /find with the same search"]
+    R7f["R7f<br/>An .eml dropped on the protocol list: a dialog offers «Νέο πρωτόκολλο»; Νέο opens filled in from it as a drop there (same checks, files, note, unsaved changes); only for users who may create protocols"]
   end
   subgraph Z["5 Finish"]
     A01["A01<br/>Integrity-check engine + page"]
@@ -680,13 +684,18 @@ flowchart LR
   AR02 --> AR03
   AR01b --> Z24
   AR01b --> AR05
+  AR01c --> R7e
+  R2e --> R2x
+  R3n --> R3o
+  R1r --> R7f
+  R1y --> R7f
   P05 --> P06
   classDef done fill:#d4edda,stroke:#28a745,color:#155724
   classDef inprogress fill:#cce5ff,stroke:#004085,color:#004085
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,P06 done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,P06 done
   class R4r,PC02 onhold
   class PC02 critical
 ```
@@ -992,7 +1001,11 @@ gantt
   Z24 Batch 16 closed  BATCH-16.md; docs audit (40 findings  OWNER-TODO next message and ΑΡΙΑΔΝΗ decisions, Final deployment, HANDOFF, BACKLOG, task log, ARCHITECTURE, PITFALLS, ARCHIVE/BACKUPS/FILES guides, manual; ariadne DOC01) :done, z24, 2026-11-16 21:14, 19m
   section Batch 17
   AR05 Search in ΑΡΙΑΔΝΗ too  the results say how many protocols ΑΡΙΑΔΝΗ finds in the detached years, with a button to the same search there; optional, only when it finds something, never slower (ΑΡΙΑΔΝΗ /search/count) :done, ar05, 2026-11-16 21:33, 33m
-  P06 Normal folders from a full backup without the system operator  a README.txt in every backup's folder and the full backups' folder, standalone converters next to the backups (convert-to-folders.cmd / .ps1 on Windows, .py elsewhere; no application, Docker or server; not for encrypted backups), and «Εξαγωγή σε φακέλους» on the backups page, written by the scheduler into full-backups/exports/<name> :done, p06, 2026-11-16 22:06, 33m
+  R7e ΑΡΙΑΔΝΗ's texts in Ρυθμίσεις from the owner's plan  the section's description, the address's line and ⓘ :done, r7e, 2026-11-16 22:06, 19m
+  R2x List  «Μετάβαση σε» a protocol number or a date in the upper pager (after a separator)  its page, the row scrolled to and lit; the nearest when not exact; ?goto= :done, r2x, 2026-11-16 22:25, 19m
+  R3o Search results (/search)  no «Σύνθετη αναζήτηση» / «Λίστα» pills; the search box's sliders button opens /find with the same search :done, r3o, 2026-11-16 22:44, 19m
+  R7f An .eml dropped on the protocol list  a dialog offers «Νέο πρωτόκολλο»; Νέο opens filled in from it as a drop there (same checks, files, note, unsaved changes); only for users who may create protocols :done, r7f, 2026-11-16 23:03, 19m
+  P06 Normal folders from a full backup without the system operator  a README.txt in every backup's folder and the full backups' folder, standalone converters next to the backups (convert-to-folders.cmd / .ps1 on Windows, .py elsewhere; no application, Docker or server; not for encrypted backups), and «Εξαγωγή σε φακέλους» on the backups page, written by the scheduler into full-backups/exports/<name> :done, p06, 2026-11-16 23:22, 33m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -1194,7 +1207,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **W01** | First page = sign-in form under the banner, room for about/manual; optional logo top left on every page | D12 | 0.3 | 0.1 | 6.8 | 7.1 | 12.5 | 12.8 | 5.7 | #202 |
 | ✅ | **W02** | Πληροφορίες open to every visitor; manual:build (HTML manual), not run until the owner says | W01 | 0.3 | 0.1 | 7.1 | 7.4 | 12.8 | 13.1 | 5.7 | #205 |
 | ✅ | **W03** | Διαχείριση → Λογότυπο και banner: what pictures are needed; the administrator uploads their own (WebP made on the server), restore | W01 | 0.5 | 0.1 | 7.1 | 7.7 | 13.2 | 13.8 | 6.1 | #208 |
-| ✅ | **R1r** | Protocol form: an e-mail file (.eml) chosen or dropped in a new protocol fills the form in as the inbox does; its attachments become new files | R1c, R5c | 0.3 | 0.1 | 4.7 | 5.0 | 13.8 | 14.1 | 9.1 | #211 |
+| ✅ | **R1r** | Protocol form: an e-mail file (.eml) chosen or dropped in a new protocol fills the form in as the inbox does; its attachments become new files | R1c, R5c | 0.3 | 0.1 | 4.7 | 5.0 | 13.4 | 13.8 | 8.7 | #211 |
 | ✅ | **R1s** | Protocol form: legend headers inside the card in Safari (fieldset.card a block); the .eml note scrolled into view | R1r | 0.3 | 0.1 | 5.0 | 5.4 | 14.1 | 14.4 | 9.0 | #214 |
 | ✅ | **P02** | ops.sh (backup, restore, import-old, export-old) and legacy:export: the way back to the old version with the latest data; manual pages | P01, Z04 | 0.5 | 0.1 | 9.6 | 10.2 | 13.5 | 14.1 | 3.9 | #213 |
 | ✅ | **R1t** | Protocol form: no folder → a warning with the suggestion and «Καταχώριση χωρίς φάκελο» (not for pending/placeholder); «Διεκπεραιώθηκε την» needs a folder; suggestion follows Θέμα as typed | FS03 | 0.3 | 0.1 | 7.8 | 8.1 | 9.9 | 10.2 | 2.1 | #222 |
@@ -1223,7 +1236,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R7a** | Receipt e-mail laid out as the printable receipt: the stamp (number, date) as an inline picture, the receiver, one view for both receipts | R7, R4e | 0.3 | 0.1 | 4.7 | 5.0 | 13.8 | 14.1 | 9.1 | #248 |
 | ✅ | **A13** | One period for every check (gaps, the list's Έλεγχοι line, the checks page's default): the gaps setting with a unit, ημέρες / εβδομάδες / μήνες (gapCheckUnit) | A11 | 0.3 | 0.1 | 6.7 | 7.0 | 13.8 | 14.1 | 7.1 | #251 |
 | ✅ | **R4t** | Trash: opens on the tab that has something when the usual one is empty | R4s | 0.3 | 0.1 | 3.7 | 4.0 | 14.1 | 14.4 | 10.4 | #260 |
-| ✅ | **R1y** | An e-mail saved by Thunderbird (X-Mozilla-Status lines, HTML early) accepted as an e-mail, not refused as a web page | R1r | 0.3 | 0.1 | 5.0 | 5.4 | 14.1 | 14.4 | 9.0 | #261 |
+| ✅ | **R1y** | An e-mail saved by Thunderbird (X-Mozilla-Status lines, HTML early) accepted as an e-mail, not refused as a web page | R1r | 0.3 | 0.1 | 5.0 | 5.4 | 13.8 | 14.1 | 8.7 | #261 |
 | ✅ | **R6p** | Daily backup: zip with a CSV of the day's protocols and their files (and the database), at a chosen time, to a folder off the server; catch-up after power-off, retries, e-mails and a banner; scheduler container; «Αντίγραφα ασφαλείας» | R6c | 0.5 | 0.1 | 4.2 | 4.7 | 7.8 | 8.4 | 3.6 | #259 |
 | ✅ | **R1z** | The edit time limit in λεπτά / ώρες / ημέρες, as the checks' period (allowWriterUpdateProtocolTimeUnit) | A13 | 0.3 | 0.1 | 7.0 | 7.3 | 14.1 | 14.4 | 7.1 | #264 |
 | ✅ | **LIC01** | Licence: «Άδεια Μη Εμπορικής Χρήσης» (Greek) for the new work, the original MIT notice in NOTICE; Πληροφορίες rewritten (licence, disclaimer, no support, history), no donation button | W02 | 0.3 | 0.1 | 7.4 | 7.8 | 13.1 | 13.4 | 5.7 | #266 |
@@ -1268,6 +1281,10 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **AR03** | ΑΡΙΑΔΝΗ checks the archive's second copy against SHA256SUMS on a schedule and on request, with a status page | AR02 | 0.5 | 0.1 | 8.0 | 8.6 | 11.7 | 12.2 | 3.6 | #307 |
 | ✅ | **Z24** | Batch 16 closed: BATCH-16.md; docs audit (40 findings: OWNER-TODO next message and ΑΡΙΑΔΝΗ decisions, Final deployment, HANDOFF, BACKLOG, task log, ARCHITECTURE, PITFALLS, ARCHIVE/BACKUPS/FILES guides, manual; ariadne DOC01) | AR01b | 0.3 | 0.1 | 10.2 | 10.5 | 14.1 | 14.4 | 3.9 | #311 |
 | ✅ | **AR05** | Search in ΑΡΙΑΔΝΗ too: the results say how many protocols ΑΡΙΑΔΝΗ finds in the detached years, with a button to the same search there; optional, only when it finds something, never slower (ΑΡΙΑΔΝΗ /search/count) | AR01b | 0.5 | 0.1 | 10.2 | 10.8 | 13.9 | 14.4 | 3.6 | #312 |
+| ✅ | **R7e** | ΑΡΙΑΔΝΗ's texts in Ρυθμίσεις from the owner's plan: the section's description, the address's line and ⓘ | AR01c | 0.3 | 0.1 | 9.1 | 9.4 | 14.1 | 14.4 | 5.0 | #315 |
+| ✅ | **R2x** | List: «Μετάβαση σε» a protocol number or a date in the upper pager (after a separator): its page, the row scrolled to and lit; the nearest when not exact; ?goto= | R2e | 0.3 | 0.1 | 4.5 | 4.8 | 14.1 | 14.4 | 9.6 | #314 |
+| ✅ | **R3o** | Search results (/search): no «Σύνθετη αναζήτηση» / «Λίστα» pills; the search box's sliders button opens /find with the same search | R3n | 0.3 | 0.1 | 7.0 | 7.3 | 14.1 | 14.4 | 7.1 | #313 |
+| ✅ | **R7f** | An .eml dropped on the protocol list: a dialog offers «Νέο πρωτόκολλο»; Νέο opens filled in from it as a drop there (same checks, files, note, unsaved changes); only for users who may create protocols | R1r, R1y | 0.3 | 0.1 | 5.4 | 5.7 | 14.1 | 14.4 | 8.7 | #317 |
 | ✅ | **P06** | Normal folders from a full backup without the system operator: a README.txt in every backup's folder and the full backups' folder, standalone converters next to the backups (convert-to-folders.cmd / .ps1 on Windows, .py elsewhere; no application, Docker or server; not for encrypted backups), and «Εξαγωγή σε φακέλους» on the backups page, written by the scheduler into full-backups/exports/<name> | P05 | 0.5 | 0.1 | 7.8 | 8.3 | 13.9 | 14.4 | 6.1 | #320 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 14.1 | 14.4 | 14.1 | #169 |
 | ⏸️ | **R4r** | Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong) | R4c | 0.5 | 0.1 | 2.8 | 3.4 | 13.9 | 14.4 | 11.0 |  |

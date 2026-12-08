@@ -44,6 +44,37 @@ test('user: the list', async ({ page }) => {
   await shot(page, 'user-list');
 });
 
+test('user: an e-mail dropped on the list', async ({ page }) => {
+  await login(page, 'writer');
+  await page.goto('/home/list');
+  // R7f: an invented e-mail, dropped as from the mail program
+  const raw = fs.readFileSync(path.join(__dirname, '..', '..', 'tests', 'fixtures', 'emails', 'synthetic', '04-multiple-attachments.eml')).toString('base64');
+  await page.evaluate((b64) => {
+    const data = new DataTransfer();
+    data.items.add(new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], 'Αποστολή στοιχείων.eml', { type: 'message/rfc822' }));
+    for (const type of ['dragenter', 'dragover', 'drop']) {
+      document.body.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }));
+    }
+  }, raw);
+  await expect(page.locator('#list-email-create')).toBeFocused();   // opened in full
+  await shot(page, 'user-list-email-drop');
+});
+
+test('user: go to a number (R2x)', async ({ page }) => {
+  await login(page, 'writer');
+  await page.goto('/home/list?page=2');
+  const num = (await page.locator('.protocol-row').nth(8).locator('a.stretched-link-row').innerText()).split('/')[0].trim();
+  await page.goto('/home/list');
+  await page.evaluate(() => localStorage.removeItem('protocolList.gotoMode'));
+  await page.reload();
+  await page.locator('#list-goto-number').fill(num);
+  await page.locator('#list-goto-number').press('Enter');
+  await page.locator('.protocol-row.goto-flash').waitFor();
+  // the jump scrolls smoothly: wait until the page stands still
+  await page.waitForFunction(() => new Promise(r => { const y = scrollY; setTimeout(() => r(scrollY === y), 150); }));
+  await shot(page, 'user-list-goto');
+});
+
 test('user: a new protocol', async ({ page }) => {
   await login(page, 'writer');
   await page.goto('/home');
@@ -190,6 +221,7 @@ const ADMIN_PAGES = [
     await page.evaluate(() => window.scrollTo(0, 0));   // P06: a longer page scrolls to «Αντίγραφο τώρα»: the top in the picture
   }],
   ['admin-settings-backups', '/settings?section=backups'],
+  ['admin-settings-archive', '/settings?section=archive'],   // AR01c / AR05; R7e: retaken here (was taken by hand)
   ['admin-cleanup', '/arxeio'],
   ['admin-trash', '/trash'],
   // no picture of Αρχεία καταγραφής: a development computer's log may hold entries of the real-data copy

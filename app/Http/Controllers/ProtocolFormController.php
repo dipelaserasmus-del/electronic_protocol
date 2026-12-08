@@ -17,7 +17,9 @@ class ProtocolFormController extends Controller
     {
         $num = request('num');
         $prefill = ctype_digit((string) $num) && app(ProtocolNumbering::class)->userMayChooseNumber(Auth::user()) ? (int) $num : null;
-        return view('protocols.form', ['protocol' => new Protocol(), 'copy' => false, 'prefillNum' => $prefill]);
+        // R7f: an e-mail dropped on the list (ListEmailDrop): taken once, by the next new protocol page
+        $listEmail = \App\Livewire\ListEmailDrop::take();
+        return view('protocols.form', ['protocol' => new Protocol(), 'copy' => false, 'prefillNum' => $prefill, 'listEmail' => $listEmail]);
     }
 
     /** R2: the protocol list (App\Livewire\ProtocolList); /home/list/{d|e|f|m}/{userId|a} as before */
