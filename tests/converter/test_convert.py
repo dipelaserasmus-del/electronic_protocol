@@ -265,7 +265,8 @@ class ConverterTest(unittest.TestCase):
 
     def test_long_paths(self):
         # P06 review: a file whose whole path is past Windows' 260 characters (each name under 255 bytes)
-        deep = 'arxeio/%s/%s/%s.pdf' % ('Φ' * 60, 'ΣΥΝΗΜΜΕΝΟ ' * 6, 'απάντηση στο αίτημα ' * 5)
+        # (no name ends in a space: Windows trims those, which test_windows_invalid_names covers, not this test)
+        deep = 'arxeio/%s/%s/%s.pdf' % ('Φ' * 60, ' '.join(['ΣΥΝΗΜΜΕΝΟ'] * 6), ' '.join(['απάντηση στο αίτημα'] * 5))
         b = Backup(self.root).add(deep, 'deep').add('arxeio/short.pdf', 'short')
         b.write()
         out, said = self.convert()
