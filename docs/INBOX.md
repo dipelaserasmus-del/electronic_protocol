@@ -1,6 +1,6 @@
 # Εισερχόμενα (inbox and e-mail)
 
-Last update: 2026-12-08 16:20 (R7g: a folder gone before *Καταχώριση* / *Αναγνωσμένο* is the folder message, not logged, no error code; R5za: with an envelope «N από M» and the date only on its strip, the header keeps them for screen readers; R3p: on a wide window the list on the left stays at any narrow-page width, the form laid out by the page's width; R7c: the folder read is the setting `inboxFolder` (any folder of the account, chosen by an administrator, shown to everyone, never created), the folders e-mails move to in `.env`, `config/imapFolders.php` removed; R7a: the receipt is `ReceiptMail` / `emails/receipt`; Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
+Last update: 2026-12-08 21:40 (R5zb: the e-mail beside its form, each user's choice under ⚙ «Το email»: a pane on the right that follows the form worked on, green with the protocol's files to print once registered, previews over the pane, decided by the page's real width, Tab order); 2026-12-08 16:20 (R7g: a folder gone before *Καταχώριση* / *Αναγνωσμένο* is the folder message, not logged, no error code; R5za: with an envelope «N από M» and the date only on its strip, the header keeps them for screen readers; R3p: on a wide window the list on the left stays at any narrow-page width, the form laid out by the page's width; R7c: the folder read is the setting `inboxFolder` (any folder of the account, chosen by an administrator, shown to everyone, never created), the folders e-mails move to in `.env`, `config/imapFolders.php` removed; R7a: the receipt is `ReceiptMail` / `emails/receipt`; Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
 
 **Εισερχόμενα** (top bar → *Εισερχόμενα*, address `/inbox`) reads one folder of the organisation's mailbox over IMAP
 (INBOX, or the folder an administrator chose: *Φάκελος εισερχομένων*, R7c) and shows its e-mails, a page at a time, each with a form that registers it as an incoming protocol: the e-mail itself and the
@@ -26,6 +26,12 @@ under ⚙ right after *Ανανέωση* (R3l; `components/page-preferences.blad
 Orthodox Easter −15 days to Easter Monday, summer 1/6–30/8) the envelopes get a small seasonal touch, which each user
 turns off under ⚙ until the next period and an administrator turns off for everyone (HD01).
 
+**The e-mail beside its form** (R5zb): each user chooses under ⚙ → *Το email* *Κάτω από τη φόρμα (όπως πριν)*
+(default) or *Δίπλα στη φόρμα, όπου χωρά*: the e-mail (sender, files, text, HTML) in a column on the right that stays in
+place and shows the e-mail of the form being worked on, as in a mail program; after *Καταχώριση* it turns green with the
+protocol's files and *Με σφραγίδα*. Only where the page is wide enough (from 1400px with the list, from 1100px without
+it); narrower, the e-mail stays below its form.
+
 Step by step, with pictures: [the user manual](manual/user/register-from-email.md).
 
 ## For developers and AI assistants
@@ -35,7 +41,8 @@ Step by step, with pictures: [the user manual](manual/user/register-from-email.m
 | Part | File |
 |---|---|
 | Page (Livewire): load, pages, order, register, *Αναγνωσμένο*, tags, «register anyway» | `app/Livewire/EmailInbox.php`, `resources/views/livewire/email-inbox.blade.php`, wrapper `resources/views/inbox.blade.php` |
-| Browser side: waiting counter, scrolling to a refused field / a done e-mail | `resources/modern/inbox.js`; the badge: `resources/modern/inbox-count.js` (every minute and on tab return) |
+| Browser side: waiting counter, scrolling to a refused field / a done e-mail; R5zb: which e-mail the pane shows (`inboxPage`: `pane`, `working`, `mailShown`), the ✓ mirrored in the pane | `resources/modern/inbox.js`; the badge: `resources/modern/inbox-count.js` (every minute and on tab return) |
+| The e-mail beside its form (R5zb): the choice (`UserPreferences::inboxMailBeside()`, key `inboxMail`, under ⚙ `components/page-preferences.blade.php`), the pane, the shared parts, the widths, the preview over the pane | `partials/inbox-pane.blade.php`, `partials/inbox-mail-body.blade.php` (the e-mail itself, below the form and in the pane), `partials/inbox-saved-files.blade.php` (a registered e-mail's files, card and pane), `partials/inbox-attachments.blade.php` (`$pane`); `app.scss` («R5zb» mixins); `resources/modern/preview.js` (`openModal(dock)`) |
 | Routes `/inbox`, `/inbox/count`, `/viewEmailAttachment/{uid}/{key}`, `/previewEmailAttachment/{uid}/{key}`, `/viewEmailHtml/{uid}`, old `/viewEmails` (301) | `routes/web.php`, `app/Http/Controllers/InboxController.php` (middleware `auth`, `writer:home/list`, `email`) |
 | Who may open it (route middleware, top bar, every Livewire call) | `app/Support/InboxAccess.php`; middleware `App\Http\Middleware\ProtocolEmail` (alias `email`); menu `Navigation` |
 | A mailbox folder (interface), the IMAP one, opening it (bound in the container) | `app/Services/Mail/Mailbox.php`, `ImapMailbox.php`, `MailboxConnector.php` |
@@ -183,6 +190,19 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
   the page's width (`main`, the narrow page's container), not the window's (e2e `inbox.spec.js`, «… however narrow the
   page is set (R3p)»).
 
+**The e-mail beside its form** (R5zb): with `inboxMail` = `beside` the page root has `inbox-beside` and the view
+draws, after the forms' column, `<aside class="inbox-reading">` with one `<section id="pane-<uid>">` per e-mail
+(`x-show="pane === uid"`). Each e-mail stays drawn below its form too: `app.scss` shows one copy by the page's width
+(`@media` for the full page, `@container` on `<main>` for the narrow one; mixins `inbox-beside-fits` / `-list` /
+`-stack`). `inboxPage.pane` = `working` (the article that had the last focus or click, `x-on:focusin` /
+`x-on:pointerdown`, cleared by `x-intersect:leave` when it leaves the screen) else `current` (the article crossing the
+middle, `x-intersect`), applied 150 ms later (no flicker while scrolling); `go()`, `toggleMail()`, `toPane()` at once.
+The pane's attachments have no ✓ (`$pane`): `data-tick` names the form's checkbox, the server draws `is-off` from
+`forms.<uid>.files` and `inbox.js` follows a change at once. A 👁 inside the pane opens the preview modal docked over
+the pane (`preview.js`: no backdrop, no fade, no focus trap, the page still scrolls; `--dock-*` from the pane's box,
+closed when the pane shows another e-mail or goes). A registered e-mail's files: `$savedFilesOf()` in the view, once per
+protocol, for the card (`inbox-beside-off`, a narrow window) and the pane.
+
 ### Before changing it
 - **Greek charsets.** Always parse through `MailParser::parse()`, never `Message::from()` directly; never decode
   header pieces one by one ("??"). Keep `HeaderDecoder` in `config/imap.php` (ext-imap is not installed). Add a
@@ -233,6 +253,19 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
   of list + 40rem / 28rem of e-mail). Do not give `.inbox-main` a container of its own: the page has tens of thousands
   of elements and the browser tests ran short of memory with it. A new `col-md-*` / `col-sm-*` in the form follows
   these rules by itself.
+- **Livewire's block markers must pair up** (R5zb): every `@if` / `@foreach` in the view gets a start and an end
+  comment, which the redraw relies on. Never open a wrapper in each branch of an `@if` / `@else` and close it after
+  `@endif` (choose its class in one tag instead), never write a character right after `@endforeach` (`@endforeach.`
+  loses its end marker), and no `@if` inside a `wire:ignore` element. Unpaired markers break a later redraw half-way in
+  the browser («reading 'before'»); `InboxBesideTest::test_livewire_block_markers_pair_up_in_every_state` checks it.
+- **The e-mail beside its form (R5zb).** Anything shown of an e-mail goes in `inbox-mail-body` (both copies) or, if
+  only for one, under `$where`; no ids in there (the two copies must not clash); an `<iframe>` with the pane drawn uses
+  `data-src` + `x-intersect.once` (the hidden copy loads nothing). The ✓ of the files stay in the form only (one
+  `wire:model` per file). The pane is after the forms in the page: Tab goes form to form (owner: keyboard users); keep
+  `to-pane` the form's last stop. The pane is held by its column: nothing may sit below the columns inside
+  `.inbox-page` (it would push the pane up under the top bar; `padding-bottom: 0` there, the room for ↑ in
+  `.inbox-main`). The widths: change the four thresholds together (`app.scss`), and the e2e test's 1920/1280/960.
+  A new form field follows the order rule by itself if it is in reading order in the markup.
 - Fields added to the inbox form: add them to `EmailInbox::FIELDS` (else errors go above the form), to the input list
   in `registerChecked()` and to `EmailRegistration::defaults()`.
 
@@ -244,6 +277,9 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
   `tests/Unit/EnvTemplateTest.php`.
 - `tests/Feature/EmailRegistrationTest.php`: `EmailRegistration::register()` (decoding, long values, emoji, all or nothing).
 - `tests/Feature/Legacy/MailSendingTest.php`: receipts and assignment mails, mail server down.
+- `tests/Feature/InboxBesideTest.php` (R5zb): the choice, the pane's sections, ✓ once, the frames waiting, the green /
+  grey pane, access to the files; browser: `e2e/tests/inbox-beside.spec.js` (Chromium and Firefox: widths, the pane
+  following the form, the preview over it, registering, Tab order).
 - `tests/Feature/SeasonalEnvelopesTest.php` (HD01): the periods' first and last days, Orthodox Easter 2024–2031, Greek
   time, the class per look, «Καμία» unchanged, off until the next period (across the new year), the ⚙ switch, the setting.
 - `tests/Feature/TestMailboxAccountTest.php`: the `test` account and `TestMailRedirect` (L03).

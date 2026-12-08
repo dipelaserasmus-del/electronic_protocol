@@ -32,10 +32,74 @@ export function fit(frame) {
 function inboxPage() {
     return {
         current: null,
+        // R5zb (owner, 2026-12-08): the e-mail beside its form (partials/inbox-pane). `pane`: the e-mail shown there;
+        // `working`: the e-mail whose form is being worked on (focus or click in it), kept while it is on screen;
+        // `mailShown`: done e-mails opened with «Εμφάνιση email» (R5l), the same in the card and in the pane
+        pane: null,
+        working: null,
+        mailShown: {},
+        paneTimer: null,
+        init() {
+            this.pane = this.firstUid();
+            // scrolling past several e-mails quickly: the pane follows when the page settles, without flickering
+            this.$watch('current', () => this.follow());
+            this.$watch('working', () => this.follow());
+        },
+        firstUid() {
+            const section = this.$root.querySelector('.inbox-pane-mail');
+            return section ? Number(section.dataset.uid) : null;
+        },
+        /** the e-mail the pane should show: the one worked on, else the one in the middle of the screen */
+        wanted() {
+            const has = (uid) => uid !== null && document.getElementById('pane-' + uid) !== null;
+            if (has(this.working)) return this.working;
+            if (has(this.current)) return this.current;
+            return has(this.pane) ? this.pane : this.firstUid();
+        },
+        follow(now = false) {
+            clearTimeout(this.paneTimer);
+            const apply = () => this.show(this.wanted());
+            if (now) apply(); else this.paneTimer = setTimeout(apply, 150);
+        },
+        show(uid) {
+            if (uid === null || uid === this.pane) return;
+            this.pane = uid;
+            window.dispatchEvent(new CustomEvent('inbox-pane', { detail: { uid } }));
+            // an HTML part open in that e-mail: its frame was hidden, measure it now
+            this.$nextTick(() => document.getElementById('pane-' + uid)?.querySelectorAll('iframe').forEach(fit));
+        },
+        work(uid) {
+            this.working = uid;
+        },
+        /** the form worked on has left the screen: the pane follows the scrolling again (not while the keyboard is in it) */
+        left(uid) {
+            if (this.working === uid && !document.getElementById('pane-' + uid)?.contains(document.activeElement)) this.working = null;
+        },
+        /** a pane section drawn (the choice switched on, another page, the first connection): show the right one */
+        paneAdded() {
+            if (this.pane === null || !document.getElementById('pane-' + this.pane)) this.$nextTick(() => this.follow(true));
+        },
+        toggleMail(uid) {
+            this.mailShown[uid] = !this.mailShown[uid];
+            this.working = uid;
+            this.follow(true);
+        },
+        /** «Μετάβαση στο email (δεξιά)»: the keyboard goes on in the pane; «στη φόρμα» there comes back */
+        toPane(uid) {
+            this.working = uid;
+            this.follow(true);
+            // the part that scrolls takes the focus, so ↓ / PgDn read the e-mail, not the page
+            this.$nextTick(() => document.getElementById('pane-' + uid)?.querySelector('.inbox-pane-body')?.focus({ preventScroll: true }));
+        },
+        paneLabel() {
+            return this.pane === null ? '' : (document.getElementById('pane-' + this.pane)?.dataset.label ?? '');
+        },
         go(uid) {
             const el = document.getElementById('msg-' + uid);
             if (!el) return;
             this.current = uid;
+            this.working = uid;   // R5zb: the pane shows it at once
+            this.follow(true);
             el.scrollIntoView({ behavior: 'smooth', block: 'start' });
             history.replaceState(null, '', '#msg-' + uid);
             // R5h: the e-mail itself takes the focus (keyboard users start there). Its first field was the folder
@@ -183,6 +247,14 @@ const register = () => {
 document.addEventListener('livewire:init', catchUnreachable);
 if (window.Alpine) register();
 else document.addEventListener('alpine:init', register);
+
+// R5zb (owner, 2026-12-08): the pane's copy of an attachment says «δεν θα αποθηκευτεί» while its ✓ in the form is off
+// (the ✓ stay in the form only; Livewire draws the pane again from the same state after each request)
+document.addEventListener('change', (e) => {
+    const box = e.target;
+    if (!box.id?.match?.(/^f-\d+-file-/)) return;
+    document.querySelectorAll(`[data-tick="${CSS.escape(box.id)}"]`).forEach((row) => row.classList.toggle('is-off', !box.checked));
+});
 
 // R5r (owner, 2026-11-25): «Καταχώριση» refused (e.g. no Φάκελος): bring the reason into view, since the field can be
 // far above the button. The first field marked wrong gets the cursor; a hidden one (a folded section) or an error

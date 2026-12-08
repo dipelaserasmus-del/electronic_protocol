@@ -106,6 +106,102 @@ function step(by) {
     show();
 }
 
+/*
+ * R5zb (owner, 2026-12-08): a 👁 in the inbox's pane (the e-mail beside its form) opens the preview over the pane, not
+ * over the page: no backdrop, the page still scrolls and the form beside it can be filled in; ← → and Esc as before.
+ * The same window (one Bootstrap Modal, made again when the way changes); its place follows the pane.
+ */
+const pane = () => document.querySelector('.inbox-reading .inbox-pane');
+let docked = false;
+let opener = null;   // the 👁 that opened the docked preview: the keyboard goes back there when it closes
+
+function placeDock() {
+    const box = pane()?.getBoundingClientRect();
+    const modal = $('preview-modal');
+    if (!box || !modal || box.width === 0) return;
+    for (const [k, v] of Object.entries({ left: box.left, top: box.top, width: box.width, height: box.height })) {
+        modal.style.setProperty(`--dock-${k}`, `${Math.round(v)}px`);
+    }
+}
+
+/** Bootstrap stops the page scrolling under a modal (and pads it for the scrollbar): not under the docked one */
+function freeScroll() {
+    document.body.classList.remove('modal-open');
+    for (const el of [document.body, ...document.querySelectorAll('.fixed-top, .fixed-bottom, .is-fixed, .sticky-top')]) {
+        for (const [prop, key] of [['overflow', 'bsOverflow'], ['padding-right', 'bsPaddingRight'], ['margin-right', 'bsMarginRight']]) {
+            if (key in el.dataset) { el.style.setProperty(prop, el.dataset[key]); delete el.dataset[key]; } else el.style.removeProperty(prop);
+        }
+    }
+}
+
+function openModal(dock) {
+    const el = $('preview-modal');
+    const shown = el.classList.contains('show');
+    if (shown && docked !== dock) {   // the other way while open: close, then open again
+        // after the page's own «hidden» handler has emptied the window: draw the file again, then open the other way
+        el.addEventListener('hidden.bs.modal', () => setTimeout(() => { show(); openModal(dock); }), { once: true });
+        Modal.getInstance(el)?.hide();
+        return;
+    }
+    if (!shown && el.dataset.mode !== (dock ? 'docked' : 'window')) {
+        Modal.getInstance(el)?.dispose();
+        el.dataset.mode = dock ? 'docked' : 'window';
+    }
+    docked = dock;
+    el.classList.toggle('preview-docked', dock);
+    el.classList.toggle('fade', !dock);   // over the pane: at once (a close during the fade-in is ignored by Bootstrap)
+    if (dock) placeDock();
+    const modal = Modal.getOrCreateInstance(el, dock ? { backdrop: false, focus: false } : {});
+    modal.show();
+    if (dock) {
+        freeScroll();
+        el.removeAttribute('aria-modal');
+        el.focus({ preventScroll: true });   // Esc and ← → from the keyboard; a click in the form takes the focus back
+    }
+}
+
+function closeDocked() {
+    const el = $('preview-modal');
+    if (docked && el?.classList.contains('show')) Modal.getInstance(el)?.hide();
+}
+
+let placing = false;
+const replace = () => {
+    if (!docked || placing) return;
+    placing = true;
+    requestAnimationFrame(() => {
+        placing = false;
+        if (!pane() || pane().offsetParent === null) closeDocked();   // the pane went (a narrower window): close
+        else placeDock();
+    });
+};
+window.addEventListener('resize', replace);
+window.addEventListener('scroll', replace, { passive: true });
+// Codex review on #325: the page's own width can change without the window's (⚙ → Πλάτος σελίδας, − / +): the pane
+// moves or goes, so the preview follows it or closes
+const pageSize = new ResizeObserver(replace);
+document.addEventListener('shown.bs.modal', (e) => {
+    if (e.target.id !== 'preview-modal' || !docked) return;
+    for (const el of [document.querySelector('main'), pane()].filter(Boolean)) pageSize.observe(el);
+});
+document.addEventListener('hidden.bs.modal', (e) => { if (e.target.id === 'preview-modal') pageSize.disconnect(); });
+// another e-mail in the pane: its files are not this one's
+window.addEventListener('inbox-pane', closeDocked);
+// Esc closes the docked preview from anywhere but a field being typed in (the form beside it): a PDF shown by the browser
+// can keep the keys from Bootstrap's own Esc
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !docked || !$('preview-modal')?.classList.contains('show')) return;
+    const typing = document.activeElement?.matches?.('input, textarea, select, [contenteditable]') && !$('preview-modal').contains(document.activeElement);
+    if (!typing) closeDocked();
+});
+document.addEventListener('shown.bs.modal', (e) => { if (e.target.id === 'preview-modal' && docked) freeScroll(); });
+document.addEventListener('hidden.bs.modal', (e) => {
+    if (e.target.id !== 'preview-modal' || !docked) return;
+    if (opener?.isConnected && opener.offsetParent !== null && (!document.activeElement || document.activeElement === document.body || e.target.contains(document.activeElement))) {
+        opener.focus({ preventScroll: true });
+    }
+});
+
 document.addEventListener('click', (e) => {
     const stepper = e.target.closest?.('[data-preview-step]');
     if (stepper) { step(Number(stepper.dataset.previewStep)); return; }
@@ -116,8 +212,10 @@ document.addEventListener('click', (e) => {
     const buttons = group ? [...document.querySelectorAll('[data-preview-group]')].filter((b) => b.dataset.previewGroup === group) : [button];
     items = buttons.map(read);
     index = Math.max(0, buttons.indexOf(button));
+    opener = button;
     show();
-    Modal.getOrCreateInstance($('preview-modal')).show();
+    const inPane = button.closest('.inbox-reading');
+    openModal(Boolean(inPane && inPane.offsetParent !== null));
 });
 
 // R4n: a place chosen (R4p: or see-through / opaque): saved for the file (for every user), shown again with it
@@ -171,6 +269,8 @@ document.addEventListener('click', async (e) => {
 
 document.addEventListener('keydown', (e) => {
     if (!$('preview-modal')?.classList.contains('show') || e.altKey || e.ctrlKey || e.metaKey) return;
+    // R5zb: beside the docked preview the form can be typed in: the arrows move in its fields there, Esc closes only from the preview
+    if (docked && !$('preview-modal').contains(document.activeElement)) return;
     if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
     if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
 });

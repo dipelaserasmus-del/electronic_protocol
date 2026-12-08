@@ -644,6 +644,12 @@ class EmailInbox extends Component
     {
     }
 
+    /** R5zb: the user chose the e-mail below or beside its form (⚙): draw the page again, with or without the pane */
+    #[On('inbox-mail-changed')]
+    public function mailPlaceChanged(): void
+    {
+    }
+
     public function render(Inbox $inbox)
     {
         $messages = [];
@@ -688,6 +694,8 @@ class EmailInbox extends Component
             'envelope' => \App\Support\UserPreferences::envelope($user),
             // HD01 (owner, 2026-12-02): a holiday period's small touch on the envelopes ('christmas'…), null = none
             'season' => \App\Support\UserPreferences::season($user),
+            // R5zb (owner, 2026-12-08): the e-mail beside its form, in a pane on the right (where the page is wide enough)
+            'beside' => \App\Support\UserPreferences::inboxMailBeside($user),
             'lastPage' => max(1, (int) ceil($this->total / max(1, $this->perPage))),
             // R5g: for the list pager above and below the e-mails
             'paginator' => new \Illuminate\Pagination\LengthAwarePaginator(array_fill(0, count($this->uids), null), $this->total, max(1, $this->perPage), $this->page),

@@ -335,6 +335,81 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 .inbox-more > summary { cursor: pointer; color: var(--bs-secondary-color); }
 .inbox-part-toggle { text-decoration: none; }
 
+/* R5zb (owner, 2026-12-08): the e-mail beside its form, for users who chose it (⚙ «Το email»: .inbox-beside). Decided by
+   how wide the page really is (owner): the whole window for the full page, <main> (a container since R3d) for the narrow
+   one; no new container in the inbox (R3p: memory). From 1400px of page: the list, the forms, the e-mail (three panes);
+   from 1100px: the forms and the e-mail, the list hidden (the pagers and the scrolling still go everywhere); narrower:
+   as before, the e-mail below its form. .inbox-beside-on / -off: shown only with / without the pane. */
+.inbox-reading, .inbox-beside-on { display: none; }
+.inbox-mail-nofit { display: none; }
+.inbox-beside .inbox-mail-nofit { display: block; }
+@mixin inbox-beside-fits {
+    .inbox-beside .inbox-mail-nofit { display: none; }
+    .inbox-beside .inbox-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(24rem, 42%); align-items: stretch; }
+    .inbox-beside .inbox-layout > * { width: auto; max-width: none; min-width: 0; }
+    .inbox-beside .inbox-aside { display: none !important; }
+    .inbox-beside .inbox-reading { display: block; }
+    .inbox-beside .inbox-beside-on { display: block; }
+    .inbox-beside .inbox-beside-off, .inbox-beside .inbox-message > .inbox-mail { display: none !important; }
+    // the last form can reach the middle of the screen too (its e-mail then shows in the pane); the room for ↑ (R5w)
+    // is in there, so none below the columns: the pane is held by its column and would be pushed up under the top bar
+    .inbox-beside .inbox-main { padding-bottom: 35vh; }
+    .inbox-page.inbox-beside { padding-bottom: 0; }
+    // the form whose e-mail the pane shows: a lavender frame (green when registered, grey when read)
+    .inbox-beside .inbox-message.is-in-pane { box-shadow: 0 0 0 3px rgba(111, 66, 193, .5); }
+    .inbox-beside :is(.is-saved, .is-read) > .inbox-message.is-in-pane { box-shadow: 0 0 0 3px rgba(var(--inbox-mark-rgb), .45); }
+}
+@mixin inbox-beside-list {
+    .inbox-beside .inbox-layout { grid-template-columns: 16rem minmax(0, 1fr) minmax(24rem, 40%); }
+    .inbox-beside .inbox-aside { display: block !important; }
+}
+// beside the pane the forms' column is narrower than the window says: their fields one under the other below 40rem of
+// column (as R3p for the narrow page: side by side the date was cut). The column is about 58% of the page (with the
+// list: 60% less 16rem), so: pages under 1150px, and under 1520px with the list; on the full page the window also holds
+// the notepad's strip (N05: <main> 2.5rem a side) and maybe a classic scrollbar, so there up to 1190px and 1580px
+@mixin inbox-beside-stack {
+    .inbox-beside .inbox-main [class*="col-md-"] { flex: 0 0 auto; width: 100%; }
+}
+@media (min-width: 1100px) { body:not(.layout-narrow) { @include inbox-beside-fits; } }
+@media (min-width: 1400px) { body:not(.layout-narrow) { @include inbox-beside-list; } }
+@media (min-width: 1100px) and (max-width: 1189.98px), (min-width: 1400px) and (max-width: 1579.98px) {
+    body:not(.layout-narrow) { @include inbox-beside-stack; }
+}
+@container (min-width: 1100px) { .layout-narrow { @include inbox-beside-fits; } }
+@container (min-width: 1400px) { .layout-narrow { @include inbox-beside-list; } }
+@container (min-width: 1100px) and (max-width: 1149.98px) { .layout-narrow { @include inbox-beside-stack; } }
+@container (min-width: 1400px) and (max-width: 1519.98px) { .layout-narrow { @include inbox-beside-stack; } }
+// the pane: in place under the top bar, as tall as the window, scrolling on its own
+.inbox-pane { position: sticky; top: calc(var(--app-topbar-height, 3.2rem) + .75rem);
+    height: calc(100vh - var(--app-topbar-height, 3.2rem) - 1.75rem); display: flex; flex-direction: column; }   // <main>'s 1rem below
+.inbox-pane-mail { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border-color: rgba(111, 66, 193, .35); }
+.inbox-pane-mail:focus { outline: none; }
+.inbox-pane-mail:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 2px; }
+.inbox-pane-head { background: rgba(111, 66, 193, .12); }
+// the e-mail tinted as below the form (R5j / R5o: lavender)
+.inbox-pane-body { flex: 1; min-height: 0; overflow-y: auto; background: rgba(111, 66, 193, .05); box-shadow: inset 4px 0 0 rgba(111, 66, 193, .45); }
+.inbox-pane .inbox-text { max-height: none; }   // the pane scrolls, not the text
+.inbox-pane-body { padding-bottom: 3.5rem; }   // its end clear of ↑ (R5w), which sits over the pane's corner
+.inbox-pane-body:focus { outline: none; }
+.inbox-pane .inbox-attachments { margin-bottom: .75rem !important; }
+.inbox-pane .inbox-headers dt { font-weight: 500; color: var(--bs-secondary-color); }
+// registered: green as its card (R5y), moved to «Αναγνωσμένα»: grey
+.inbox-pane-mail:is(.is-saved, .is-read) { border: 2px solid var(--inbox-mark); }
+.inbox-pane-mail:is(.is-saved, .is-read) > .inbox-pane-head { background: rgba(var(--inbox-mark-rgb), .18); }
+.inbox-pane-mail:is(.is-saved, .is-read) > .inbox-pane-body { background: var(--inbox-tint); box-shadow: inset 4px 0 0 var(--inbox-mark); }
+.inbox-pane .inbox-saved-files { background: var(--bs-body-bg); border: 1px solid var(--bs-border-color); border-radius: .5rem; padding: .5rem .75rem; }
+// an attachment whose ✓ is off in the form
+.inbox-not-kept { display: none; }
+.inbox-attachment.is-off { opacity: .6; }
+.inbox-attachment.is-off a { text-decoration: line-through; }
+.inbox-attachment.is-off .inbox-not-kept { display: inline; }
+// R5zb: the preview of a file opened from the pane: over the pane only (preview.js sets --dock-*), no backdrop
+// below the page's menus (Bootstrap's dropdowns are 1000): ⚙ and the top bar's menus open over it
+.modal.preview-docked { left: var(--dock-left); top: var(--dock-top); width: var(--dock-width); height: var(--dock-height); overflow: hidden; z-index: 990; }
+.modal.preview-docked .modal-dialog { max-width: none; width: 100%; height: 100%; min-height: 0; margin: 0; transform: none; }
+.modal.preview-docked .modal-content { height: 100%; box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .25); }
+.modal.preview-docked .modal-header { flex-wrap: wrap; row-gap: .4rem; }
+
 // R6d: the fuller explanation of a setting (its ⓘ in "Ρυθμίσεις")
 .setting-popover {
   --bs-popover-max-width: 26rem;

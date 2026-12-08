@@ -30,6 +30,13 @@ const apply = {
     season: () => window.Livewire?.dispatch('envelope-changed'),
     // R3m: an open inbox is listed again in the chosen order, from the first page
     inboxOrder: () => window.Livewire?.dispatch('inbox-order-changed'),
+    // R5zb: the e-mail below or beside its form: the page marks the choice at once (the note under ⚙ follows it) and
+    // the inbox is drawn again (from the cache) with or without the pane
+    inboxMail: (value) => {
+        document.querySelector('.inbox-page')?.classList.toggle('inbox-beside', value === 'beside');
+        window.dispatchEvent(new CustomEvent('inbox-pane', { detail: { uid: null } }));   // a preview over the pane closes
+        window.Livewire?.dispatch('inbox-mail-changed');
+    },
 };
 
 document.addEventListener('click', async e => {
