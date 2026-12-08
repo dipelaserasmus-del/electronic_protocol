@@ -125,7 +125,9 @@ To see whether every database change of the version has been applied:
 docker compose exec app php artisan migrate:status
 ```
 
-Every line must say *Ran*. A line with *Pending* means that `migrate --force` was not run after the update.
+Every line must say *Ran*. A line with *Pending* means that `migrate --force` was not run after the update. Until it
+is, the timed jobs that use the database (backups, archive, clean-ups) are paused, with one warning an hour in the log
+([Timed jobs paused after an update](daily-operation.md#timed-jobs-paused-after-an-update)).
 
 ## If an update goes wrong
 

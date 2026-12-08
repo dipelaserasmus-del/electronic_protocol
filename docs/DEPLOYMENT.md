@@ -93,7 +93,7 @@ nano .env        # or open it from Windows with Notepad: \\wsl$\Ubuntu\home\<use
 | `MAIL_…` | from the old `.env`: outgoing mail (receipts, assignment notices) |
 | `IMAP_…` | the mailbox of *Εισερχόμενα*: from the old `.env`, or (R7c) from the old `config/imap.php` account noted in §0: `IMAP_HOST`, `IMAP_PORT`, `IMAP_ENCRYPTION`, `IMAP_USERNAME`, `IMAP_PASSWORD`; a setting that named `sch` / `gmail` names this account after the move (migration `2026_12_05_000005`, written back by the way back) |
 | `IMAP_FOLDER_REGISTERED`, `IMAP_FOLDER_READ` | R7c: the old `config/imapFolders.php`'s `inProtocol` and `beenRead`, the very same names (defaults `INBOX.inProtocol`, `INBOX.beenRead`), or new empty folders are started next to the old ones |
-| `LOG_CHANNEL` | `daily` (one log file per day, R6e); `LOG_DAILY_DAYS=30` keeps 30 days (default 14) |
+| `LOG_CHANNEL` | `daily` (one log file per day, R6e) with `LOG_DAILY_DAYS=30`: the retention policy, 30 days (Z25; both the template's values, and the default) |
 | `AUDIT_KEEP_DAYS` | how long *Ιστορικό ενεργειών* keeps entries; empty = everything (X01) |
 | `SESSION_SECURE_COOKIE` | leave empty (Z02: automatic over HTTPS) |
 | `TRUSTED_PROXIES` | leave empty; only if another server in front of this one does HTTPS: its address or range (the application then sees the HTTPS; see the system operator's manual, *Security*). `*` is not accepted (Z17a) |
@@ -223,6 +223,9 @@ power cut the application comes back once Windows has signed in.
 
 ## 8. Every day after: backups, updates
 
+- **The logs** (Z25): the application's log keeps 30 days by itself (`LOG_DAILY_DAYS`, §3); each container's own
+  output is capped at 5 files of 10 MB by `docker-compose.yml`. Nothing to set up
+  ([how long the logs are kept](manual/sysops/daily-operation.md#how-long-the-logs-are-kept)).
 - **The daily backup** (R6p): choose a folder outside the PC (external disk, NAS, cloud-sync folder), put it in `.env`
   as `OFFSITE_BACKUP_DIR=/mnt/<drive>/protocol-backups`, `docker compose up -d`; then the administrator turns on
   *Ρυθμίσεις → Αντίγραφα ασφαλείας* with the folder `/mnt/offsite`, and gets an e-mail after each backup (the system

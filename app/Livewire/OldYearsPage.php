@@ -160,6 +160,7 @@ class OldYearsPage extends Component
             'gates' => $this->locking !== null ? $detach->lockProblems($this->locking) : [],
             'cardRow' => $card !== null ? collect($years)->firstWhere('year', $card) : null,
             'schedulerAlive' => SchedulerHeartbeat::alive(),
+            'schedulerPaused' => SchedulerHeartbeat::paused(),   // Z25
         ]);
     }
 }

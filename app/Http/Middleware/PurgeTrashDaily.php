@@ -26,6 +26,14 @@ class PurgeTrashDaily
         }
         $today = now()->toDateString();
         try {
+            if (Config::where('key', 'trashLastPurge')->value('value') === $today) {
+                return;
+            }
+            // Z25: not with a migration still to run (new code before `migrate`): the date is left unclaimed, so the
+            // first request after it does the clean-up; SchemaGate says why once an hour instead of an error here
+            if (! \App\Support\SchemaGate::ready()) {
+                return;
+            }
             Config::getConfigValueOf('trashLastPurge');   // makes sure the row exists
             $claimed = Config::where('key', 'trashLastPurge')
                 ->where(fn ($q) => $q->whereNull('value')->orWhere('value', '!=', $today))

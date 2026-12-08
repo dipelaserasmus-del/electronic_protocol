@@ -140,7 +140,11 @@ class DetachedYearsGuardTest extends FeatureTestCase
         $this->refused(fn () => $files->trash($live, $admin));
         $this->refused(fn () => $files->restore($trashed));
         $this->refused(fn () => $files->purge($trashed));
-        $this->actingAs($admin)->postJson('/attachments/'.$live->id.'/stamp-place', ['place' => 'top-left'])->assertStatus(409);
+        // Z25: a refusal, not a fault: the 409 is not reported (it was logged as an ERROR with a stack trace)
+        \Illuminate\Support\Facades\Exceptions::fake();
+        $this->actingAs($admin)->postJson('/attachments/'.$live->id.'/stamp-place', ['place' => 'top-left'])->assertStatus(409)
+            ->assertJson(['message' => DetachedYears::message(2019)]);
+        \Illuminate\Support\Facades\Exceptions::assertNothingReported();
         $this->assertNull($live->fresh()->stamp_place);
 
         // related numbers: never written into a frozen protocol

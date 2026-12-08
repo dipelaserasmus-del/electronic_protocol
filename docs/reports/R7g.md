@@ -1,7 +1,7 @@
 # R7g — A folder gone before «Καταχώριση» or «Αναγνωσμένο» is said as the refresh says it, and not logged
 
 Date: 2026-12-08 16:20 (Greek time). Found by Claude while analysing the owner's logs in task Z25
-(its PR #322, not merged yet), where the related refusal for a detached year (`YearDetached`) was made `ShouldntReport`.
+([Z25.md](Z25.md), #322), where the related refusal for a detached year (`YearDetached`) was made `ShouldntReport`.
 
 ## What was wrong
 

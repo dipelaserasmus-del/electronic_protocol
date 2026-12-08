@@ -251,6 +251,7 @@ class BackupPage extends Component
             'restores' => $restores, 'restoring' => $this->restoreId ? $full->firstWhere('id', $this->restoreId) : null,
             'restoreBusy' => $restores->contains(fn (FullRestore $r) => $r->busy()),
             'schedulerAlive' => SchedulerHeartbeat::alive(), 'schedulerLast' => SchedulerHeartbeat::last(),
+            'schedulerPaused' => SchedulerHeartbeat::paused(),   // Z25
             'scheduledOn' => ScheduledFullBackups::enabled(), 'scheduledTime' => ScheduledFullBackups::time(),
             'tiers' => ScheduledFullBackups::tiersOf(ScheduledFullBackups::kept()),
             'report' => ScheduledFullBackups::enabled() || ScheduledFullBackups::kept()->isNotEmpty() ? ScheduledFullBackups::report($now) : [],

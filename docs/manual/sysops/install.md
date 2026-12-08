@@ -75,7 +75,7 @@ Change at least these lines:
 | `APP_PORT` | `80` (or another port, if port 80 is taken). |
 | `APP_DEBUG` | `false` (as in the template). |
 | `DB_PASSWORD`, `DB_ROOT_PASSWORD` | The two new passwords. |
-| `LOG_CHANNEL` | `daily` (one log file per day). Add `LOG_DAILY_DAYS=30` to keep 30 days. |
+| `LOG_CHANNEL` | `daily` (one log file per day), with `LOG_DAILY_DAYS=30`: the logs are kept 30 days. Both are the template's values. |
 | `MAIL_…` | The outgoing mail account. |
 | `IMAP_…` | The mailbox of *Εισερχόμενα*. |
 

@@ -7,7 +7,7 @@
     $size = fn ($b) => \App\Services\Archive\YearPackages::size((int) $b);
     $n = fn ($v) => number_format((int) $v, 0, ',', '.');
 @endphp
-<div class="old-years-page" @if ($busy || $detaching) wire:poll.5s @endif>
+<div class="old-years-page" @if ($busy || $detaching) wire:poll.5s @elseif ($schedulerPaused) wire:poll.15s @endif>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
         <h1 class="h4 mb-0 me-auto">Παλαιά έτη (ΑΡΙΑΔΝΗ)</h1>
         @if ($ariadne)
@@ -48,6 +48,19 @@
             μέχρι να ξεκινήσει. Ζητήστε από τον υπεύθυνο του διακομιστή να την ξεκινήσει (<code>docker compose up -d</code>).
         </x-notice>
     @endunless
+    {{-- Z25: the scheduler runs, but its jobs wait for the database to be brought up to date (SchemaGate) --}}
+    @if ($schedulerAlive && $schedulerPaused)
+        <x-notice type="error" id="scheduler-paused">
+            <strong>Οι προγραμματισμένες εργασίες έχουν σταματήσει προσωρινά</strong>:
+            @if ($schedulerPaused === 'migrations')
+                η εφαρμογή ενημερώθηκε, αλλά η βάση δεδομένων όχι ακόμη.
+            @else
+                η βάση δεδομένων δεν απαντά.
+            @endif
+            Τα πακέτα και τα βήματα απόσπασης που ζητάτε μένουν <em>Σε αναμονή</em> και ξεκινούν μόνα τους μόλις ο υπεύθυνος του διακομιστή ολοκληρώσει την ενημέρωση
+            (<code>php artisan migrate --force</code>).
+        </x-notice>
+    @endif
 
     <p class="mb-2" id="archive-folder">
         <i class="bi bi-hdd me-1" aria-hidden="true"></i>Φάκελος του αρχείου: <code>{{ $folder['path'] }}</code>

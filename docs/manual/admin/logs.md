@@ -33,7 +33,8 @@ The page shows one day at a time. It opens with the latest day that has entries.
 - *Ανανέωση κάθε 10″*: while it is on, the page reloads by itself every 10 seconds. Use it while you watch what happens,
   for example while a user tries an action again.
 
-How many days the log keeps is decided by the system operator. See the [system operator's manual](../sysops/index.md).
+The log keeps the last 30 days; older days are deleted by themselves. The system operator can change the number of
+days ([How long the logs are kept](../sysops/daily-operation.md#how-long-the-logs-are-kept)).
 
 ## The levels
 
