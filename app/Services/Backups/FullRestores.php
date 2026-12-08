@@ -42,7 +42,8 @@ final class FullRestores
 {
     /** The backups' own records: kept as they are now across a restore */
     public const KEPT_TABLES = ['full_backups', 'full_restores', 'daily_backups', 'year_archives', 'restore_tests',   // R6v: the test restores
-        'detached_years', 'year_packages'];   // AR01c: the record of the detached years, and the packages (they describe the archive disk)
+        'detached_years', 'year_packages',   // AR01c: the record of the detached years, and the packages (they describe the archive disk)
+        'full_exports'];   // P06: the exports to folders (they describe the backups' disk)
 
     /** The backups' settings: kept as they are now (the backups' folder, schedules, tiers) */
     public const KEPT_SETTINGS = '/^(dailyBackup|fullBackup|fullKeep|yearArchive|restoreTest|ariadne)/';   // AR01c: ariadneUrl

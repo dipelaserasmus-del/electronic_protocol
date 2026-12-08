@@ -323,8 +323,33 @@ class RestoreTestTest extends TestCase
         $this->assertNull(app(RestoreTests::class)->due(CarbonImmutable::parse('2026-12-07 23:00')));
     }
 
+    public function test_with_no_backup_to_test_the_page_greys_out_the_button_and_asks_for_none(): void
+    {
+        // P06, owner's question: the button was enabled with no full backup, and the test could only fail
+        $this->actingAs($this->admin);
+        Livewire::test(BackupPage::class)
+            ->assertSeeHtml('id="test-none"')->assertSee(BackupPage::NOTHING_TO_TEST)
+            ->assertSeeHtml('id="test-run" disabled')
+            ->call('requestTest')
+            ->assertDispatched('toast', message: BackupPage::NOTHING_TO_TEST, type: 'warning');
+        $this->assertSame(0, RestoreTest::count(), 'nothing asked for');
+
+        // a backup whose check found damage is not tested either
+        $b = $this->backup();
+        $b->update(['verify_status' => FullBackup::FAILED]);
+        $this->assertNull(RestoreTests::candidate());
+        Livewire::test(BackupPage::class)->call('requestTest');
+        $this->assertSame(0, RestoreTest::count());
+
+        $b->update(['verify_status' => null]);
+        $this->assertTrue($b->is(RestoreTests::candidate()));
+        Livewire::test(BackupPage::class)->assertDontSeeHtml('id="test-none"')->assertDontSeeHtml('id="test-run" disabled');
+    }
+
     public function test_the_page_asks_for_one_and_cancels_it_and_the_setting_counts_from_now(): void
     {
+        $this->backup();
+        $this->travelTo(CarbonImmutable::parse('2026-12-04 10:00'));   // the setting below counts from this minute
         $this->actingAs($this->admin);
         Livewire::test(BackupPage::class)
             ->assertSee('Δοκιμαστικές επαναφορές')

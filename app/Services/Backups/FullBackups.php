@@ -40,6 +40,9 @@ use RuntimeException;
  * Nothing is written unencrypted on the backup disk (the dump is made in storage/framework and encrypted from there).
  * Backups made before, or with the setting off, stay as they were and readable.
  *
+ * P06 (owner, 2026-12-08): each backup's folder holds a README.txt (BackupTools: how to get ordinary folders from it),
+ * and the root the conversion tools (convert-to-folders.*); exports/ (FullExports) holds backups written out as folders.
+ *
  * Shaped for later (BACKLOG AR01/AR02, owner 2026-12-04): the manifest lists the protocol years it holds and each
  * file's year, so old years can be moved to a read-only archive warehouse from a checked backup.
  */
@@ -171,6 +174,11 @@ final class FullBackups
         try {
             // R6z: folders of the old layout (a chosen disk not available at the update) renamed when it is here again
             BackupLayout::adoptAll();
+            // P06: the conversion tools kept up to date in every backups' folder, and a README.txt in each backup made
+            // before them; at most once an hour (a USB disk is not read every minute); never stops a backup
+            if (Cache::add('backup-tools-refreshed', true, 3600)) {
+                BackupTools::refresh();
+            }
             $this->closeStale();
             $done = [];
             while ($next = FullBackup::where('status', FullBackup::QUEUED)->orderBy('id')->first()) {
@@ -487,6 +495,12 @@ final class FullBackups
             } elseif (@file_put_contents($partial.'/'.self::MANIFEST, $json) !== strlen($json)) {
                 throw new RuntimeException('Δεν γράφτηκε το manifest.json (γεμάτος δίσκος;).');
             }
+            // P06: what this folder is and how to get ordinary folders from it; no data in it, so an encrypted backup has it
+            // too; in the partial folder, so it appears with the backup (a README not written never stops the backup)
+            $readme = BackupTools::readme($name, CarbonImmutable::now(), $key !== null);
+            if (@file_put_contents($partial.'/'.BackupTools::README, $readme) !== strlen($readme)) {
+                Log::warning('Full backup: its README.txt was not written', ['folder' => $partial]);
+            }
             $this->stopIfCancelled($backup);
             if (! @rename($partial, $dir.'/'.$name)) {
                 throw new RuntimeException('Δεν ολοκληρώθηκε η εγγραφή του αντιγράφου στον φάκελο '.$dir.'.');
@@ -503,6 +517,7 @@ final class FullBackups
             // R6t: a cancel that came after the last step (by query: not in this model's memory)
             FullBackup::whereKey($backup->id)->update(['cancel_requested_at' => null, 'cancelled_by' => null]);
             \App\Services\Archive\DetachedLedger::sync();   // AR01c: the ledger in this backups' folder too
+            BackupTools::install($root);   // P06: the conversion tools next to the backups (never throws)
         } catch (Cancelled) {
             // R6t: cancelled on the page: nothing half-written stays, no e-mail, no banner
             if ($plainDump !== null) {

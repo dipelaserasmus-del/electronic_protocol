@@ -497,6 +497,9 @@ tasks = [
   { id = "R1za", title = "Protocol page: Μία / Δύο στήλες and Επαναφορά διάταξης under ⚙ (Διάταξη ενοτήτων), the columns choice only where two columns can be drawn", phase = "R", batch = 17, size = "S", deps = ["R1i", "R3l"], status = "done", pr = 321 },
   # owner, 2026-12-08: «selecting any decoration (other than no-decoration) results in showing two times the N out of M as well as the datetime … we only need once this information»
   { id = "R5za", title = "Inbox: with an envelope, «N από M» and the date only on its strip; the header keeps the subject (both for screen readers); «Καμία» unchanged", phase = "R", batch = 17, size = "S", deps = ["R5q", "HD01"], status = "done", pr = 318 },
+
+  # owner, 2026-12-08: «include some information pertaining to ./ops.sh export-full <backup-name> <folder> along with the full backup so an user who is not necessarily the sysops can "convert" the full backup to regular folders»; the owner chose both: a README and a standalone converter, and a button on the page
+  { id = "P06", title = "Normal folders from a full backup without the system operator: a README.txt in every backup's folder and the full backups' folder, standalone converters next to the backups (convert-to-folders.cmd / .ps1 on Windows, .py elsewhere; no application, Docker or server; not for encrypted backups), and «Εξαγωγή σε φακέλους» on the backups page, written by the scheduler into full-backups/exports/<name>", phase = "Z", batch = 17, size = "M", deps = ["P05"], status = "done", pr = 320 },
 ]
 
 [sizes]

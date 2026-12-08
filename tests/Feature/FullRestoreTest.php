@@ -92,6 +92,9 @@ class FullRestoreTest extends TestCase
         $later = $this->backup();   // a newer backup: still listed after the restore
         // R6v: a test restore's record, newer than the backup, is kept too
         $test = \App\Models\RestoreTest::create(['kind' => 'manual', 'status' => 'ok', 'requested_at' => CarbonImmutable::now()]);
+        // P06: and an export to folders
+        $export = \App\Models\FullExport::create(['full_backup_id' => $later->id, 'backup_name' => $later->name, 'directory' => $later->directory,
+            'status' => 'ok', 'requested_at' => CarbonImmutable::now()]);
 
         $this->assertNull(app(FullRestores::class)->request($b, $this->admin, 'password', FullRestores::dateOf($b)));
         $this->assertSame(FullRestore::QUEUED, FullRestore::sole()->status);
@@ -106,6 +109,7 @@ class FullRestoreTest extends TestCase
         $this->assertSame('3', (string) Config::getConfigValueOf('fullKeepDaily'), 'the backups\' settings stay as they were');
         $this->assertNotNull(FullBackup::find($later->id), 'the newer backup is still listed');
         $this->assertNotNull(\App\Models\RestoreTest::find($test->id), 'and the test restores');
+        $this->assertNotNull(\App\Models\FullExport::find($export->id), 'and the exports to folders');
         $safety = FullBackup::find($r->safety_backup_id);
         $this->assertSame([FullBackup::OK, 'before-restore'], [$safety->status, $safety->kind]);
         $this->assertArrayHasKey('arxeio/Φ.1/2-b.pdf', collect(FullBackups::readManifest($safety->folder())['files'])->keyBy('path')->all(),
