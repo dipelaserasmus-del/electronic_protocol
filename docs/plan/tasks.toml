@@ -484,7 +484,7 @@ tasks = [
   # owner, 2026-12-08: «goto specific date … goto specific protocol number … switching pages and scrolling»; of two mock-ups the single box, «but add a small separator just before the text "Μετάβαση σε"»
   { id = "R2x", title = "List: «Μετάβαση σε» a protocol number or a date in the upper pager (after a separator): its page, the row scrolled to and lit; the nearest when not exact; ?goto=", phase = "R", batch = 17, size = "S", deps = ["R2e"], status = "done", pr = 314 },
   # owner, 2026-12-08: «selecting any decoration (other than no-decoration) results in showing two times the N out of M as well as the datetime … we only need once this information»
-  { id = "R5za", title = "Inbox: with an envelope, «N από M» and the date only on its strip; the header keeps the subject (both for screen readers); «Καμία» unchanged", phase = "R", batch = 17, size = "S", deps = ["R5q", "HD01"], status = "done" },
+  { id = "R5za", title = "Inbox: with an envelope, «N από M» and the date only on its strip; the header keeps the subject (both for screen readers); «Καμία» unchanged", phase = "R", batch = 17, size = "S", deps = ["R5q", "HD01"], status = "done", pr = 318 },
 ]
 
 [sizes]
