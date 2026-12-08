@@ -479,7 +479,7 @@ tasks = [
   { id = "Z24", title = "Batch 16 closed: BATCH-16.md; docs audit (40 findings: OWNER-TODO next message and ΑΡΙΑΔΝΗ decisions, Final deployment, HANDOFF, BACKLOG, task log, ARCHITECTURE, PITFALLS, ARCHIVE/BACKUPS/FILES guides, manual; ariadne DOC01)", phase = "Z", batch = 16, size = "S", deps = ["AR01b"], status = "done", pr = 311 },
 
   # owner, 2026-12-08 (on 8081): «remove buttons Σύνθετη Αναζήτηση & Λίστα from page /search?q= as they are not needed here»
-  { id = "R3o", title = "Search results (/search): no «Σύνθετη αναζήτηση» / «Λίστα» pills; the search box's sliders button opens /find with the same search", phase = "R", batch = 17, size = "S", deps = ["R3n"], status = "done" },
+  { id = "R3o", title = "Search results (/search): no «Σύνθετη αναζήτηση» / «Λίστα» pills; the search box's sliders button opens /find with the same search", phase = "R", batch = 17, size = "S", deps = ["R3n"], status = "done", pr = 313 },
 ]
 
 [sizes]
