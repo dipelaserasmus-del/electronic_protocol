@@ -50,16 +50,50 @@ it: if it is stopped, no backup is made and the administrators see a yellow mess
 | Log | Where | How to read it |
 |---|---|---|
 | The application's errors and warnings | `storage/logs` | *Διαχείριση → Αρχεία καταγραφής* in the browser (one day at a time, filters, search), or the files |
-| PHP and the start of the `app` container | the container's output | `docker compose logs app` |
+| PHP and the start of the `app` container | the container's output (5 × 10 MB, [kept](#how-long-the-logs-are-kept)) | `docker compose logs app` |
 | Each request to the web server | the `nginx` container's output | `docker compose logs nginx` |
 | MySQL | the `db` container's output | `docker compose logs db` |
 | Slow database queries (over 1 second) | `/var/lib/mysql/slow.log` in the `db` container | `docker compose exec db tail -n 50 /var/lib/mysql/slow.log` |
 
-The application's log files:
+The application's log files: one file per day, `storage/logs/laravel-2026-11-29.log` (`LOG_CHANNEL=daily`, the
+templates' value; the older value `stack` now writes the same daily files).
 
-- with `LOG_CHANNEL=daily` (recommended): one file per day, `storage/logs/laravel-2026-11-29.log`; files older than
-  `LOG_DAILY_DAYS` (default 14) are deleted by themselves;
-- with `LOG_CHANNEL=stack` (the template's value): one file, `storage/logs/laravel.log`, that keeps growing.
+### How long the logs are kept
+
+The application's log is kept for **30 days** (`LOG_DAILY_DAYS=30`), then deleted by itself:
+
+- A day's file is deleted when it is more than 30 days old: by the logging itself when a new day starts, and by the
+  `scheduler` container every night at 03:17 (`php artisan logs:prune`), which also catches the days the first way
+  misses.
+- An old single `storage/logs/laravel.log` (from the `stack` setting of earlier versions) is deleted by the same
+  nightly job once nothing has been written to it for 30 days.
+- Nothing else in `storage/logs` is touched.
+- Each day's file is created readable and writable for every process (`0666`), so a command run as `root`
+  (`docker compose exec app php artisan …`, `ops.sh`) that writes the day's first line does not lock the web server
+  and the `scheduler` out of the log for the rest of that day.
+
+Why 30 days: long enough to look up a *Κωδικός σφάλματος* that a user reports a few weeks later, and short enough
+that the log, which holds user numbers, addresses of pages and the subjects of e-mails, is not kept longer than it is
+useful. To keep more or fewer days, change `LOG_DAILY_DAYS` in `.env` and restart the `app` and `scheduler`
+containers. Keep `LOG_LEVEL=warning`: `debug` writes much more.
+
+The containers' own output (`docker compose logs app`, `nginx`, `db`, `scheduler`: for example nginx's line for every
+page visited) is kept by Docker, not by the application: each container keeps at most **5 files of 10 MB**, and the
+oldest goes first (`logging` in `docker-compose.yml`). How many days that is depends on how busy the server is; with
+a few users it is weeks. The limit applies to a container when it is created again, which `docker compose up -d`
+does by itself after an update that changes `docker-compose.yml`.
+
+The other records have their own rules: the history of actions keeps its entries for `AUDIT_KEEP_DAYS` (below); the
+database's slow-query log (`/var/lib/mysql/slow.log`) is small and is not part of this policy.
+
+### Timed jobs paused after an update
+
+If the code is newer than the database (an update whose `migrate --force` has not run yet), or the database cannot
+be reached, the `scheduler` container does not run the jobs that use the database: the backups, the archive of old
+years, the clean-ups. Once an hour it writes one warning to the log, *Scheduled jobs skipped: migrations pending* (or
+*database unavailable*), and *Αντίγραφα ασφαλείας* and *Παλαιά έτη (ΑΡΙΑΔΝΗ)* say «Οι προγραμματισμένες εργασίες
+έχουν σταματήσει προσωρινά». In the first minute after `migrate --force` the jobs run again by themselves and the
+notice goes. Run the missing step ([Updates](updates.md)); nothing else is needed.
 
 To follow the newest log lines in the Ubuntu window:
 
@@ -104,7 +138,7 @@ To free space:
   ([how](data-on-another-drive.md#free-space-and-getting-it-back)). Keeping the backups on another drive
   (`OFFSITE_BACKUP_DIR`) avoids most of this.
 - Empty the trash, or shorten *Ρυθμίσεις → Κάδος* (see the [administrator manual](../admin/index.md)).
-- Use `LOG_CHANNEL=daily` so that old logs go away.
+- The logs go by themselves after 30 days ([How long the logs are kept](#how-long-the-logs-are-kept)).
 - Remove old images after updates: `docker image prune -f`. Remove the build cache: `docker builder prune -f`.
 - Never remove volumes (`docker volume prune`, `docker compose down -v`): the database is a volume.
 

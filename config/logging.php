@@ -35,9 +35,11 @@ return [
     */
 
     'channels' => [
+        // Z25: `stack` (the old templates' value) writes the daily files too, so a copy whose .env still says `stack`
+        // keeps LOG_DAILY_DAYS days as well instead of one laravel.log growing without end
         'stack' => [
             'driver' => 'stack',
-            'channels' => ['single'],
+            'channels' => ['daily'],
             'ignore_exceptions' => false,
         ],
 
@@ -45,13 +47,19 @@ return [
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),   // Z05: the lowest level written (the .env templates set it)
+            'permission' => 0666,   // Z25 review: as `daily`
         ],
 
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),   // Z05: the lowest level written (the .env templates set it)
-            'days' => (int) env('LOG_DAILY_DAYS', 14),   // R6e: how many days' files are kept
+            // R6e, Z25: how many days' files are kept (the retention policy: 30); empty or 0 is 30 too, never «for ever»
+            // (Monolog's 0), so the logging and `logs:prune` (LogRetention::days()) keep the same days
+            'days' => (int) env('LOG_DAILY_DAYS', 30) ?: 30,
+            // Z25 review: a new file every day, made by whichever process writes first; one made by a root `artisan`
+            // (ops.sh, `docker compose exec app php artisan …`) must stay writable for PHP-FPM and the scheduler (www-data)
+            'permission' => 0666,
         ],
 
         'slack' => [

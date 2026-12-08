@@ -33,6 +33,25 @@ final class SchedulerHeartbeat
     public static function beat(): void
     {
         Cache::forever(self::key(), CarbonImmutable::now()->getTimestamp());
+        // Z25 review: the scheduler runs, but SchemaGate may hold its database jobs back (a migration pending); the pages
+        // that trust the heartbeat must say so, not «starts within a minute». Kept as long as the heartbeat counts.
+        $state = SchemaGate::state();
+        if ($state['ready']) {
+            Cache::forget(self::key().':paused');
+        } else {
+            Cache::put(self::key().':paused', $state['pending'] !== [] ? 'migrations' : 'database', self::STALE_MINUTES * 60);
+        }
+    }
+
+    /**
+     * Z25: why the scheduler, though running, holds back the jobs that use the database: 'migrations' (the code is newer
+     * than the database: `migrate --force` not run yet) or 'database' (it could not reach it); null when they run
+     */
+    public static function paused(): ?string
+    {
+        $reason = Cache::get(self::key().':paused');
+
+        return is_string($reason) && self::alive() ? $reason : null;
     }
 
     public static function last(): ?CarbonImmutable

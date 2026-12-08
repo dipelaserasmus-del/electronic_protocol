@@ -55,7 +55,7 @@ All paths are inside the **code folder**, normally `~/electronic_protocol` in Ub
 | The daily backups | `storage/app/arxeio/backups/daily`, or the folder of `OFFSITE_BACKUP_DIR` | `daily-<day>_<time>.zip`, made by the `scheduler` container. See [Backups and restore](backups-and-restore.md#the-daily-backup-in-the-application). |
 | The archive of old years | the folder of `ARCHIVE_DIR` (empty: `storage/archive`) | One folder per year, written from *Παλαιά έτη (ΑΡΙΑΔΝΗ)* by the `scheduler` container; opens with no application. Not in the backups: keep a second copy. See [The archive of old years](old-years-archive.md). |
 | The stamp's picture | `storage/app/stamp` | |
-| The logs | `storage/logs` | `laravel.log` or one file per day. |
+| The logs | `storage/logs` | One file per day, kept 30 days ([how long](daily-operation.md#how-long-the-logs-are-kept)). |
 | The database itself | the Docker volume `dbdata` | Its full name is `electronic_protocol_dbdata` (the folder name + `_dbdata`). It is not a folder you can open. |
 | The web server's settings | `docker/nginx/conf.d/app.conf` | |
 | PHP's limits | `docker/php/local.ini` | Upload size 64 MB. |

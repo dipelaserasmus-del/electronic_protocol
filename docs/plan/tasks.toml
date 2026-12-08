@@ -493,6 +493,8 @@ tasks = [
 
   # owner, 2026-12-08: «if they shrink to less than 58% the left side of the emails list dissapears. should it? I think not. shall we make sure it's always visibale?»
   { id = "R3p", title = "Inbox: on a wide window the list on the left stays at any narrow-page width (no empty quarter); the e-mail's form laid out by the page's width beside it", phase = "R", batch = 17, size = "S", deps = ["R3j"], status = "done", pr = 319 },
+  # owner, 2026-12-08: the logs of 5, 7 and 8 December (from *Αρχεία καταγραφής*): «analyze them … even improve or fix»; then «fix 1–3 and switch the templates to daily logs … a retention policy … not more than 30 days»; question 13: «yes, cap it» (the containers' output)
+  { id = "Z25", title = "Logs: kept 30 days (one file a day in every template, `stack` too, `logs:prune` nightly); the scheduler's database jobs wait for `migrate` (SchemaGate, one warning an hour, no error a minute); a locked year's refusal not logged; the tests write no log; the containers' own output capped at 5 × 10 MB (question 13)", phase = "Z", batch = 17, size = "S", deps = ["R6e"], status = "done" },
 ]
 
 [sizes]

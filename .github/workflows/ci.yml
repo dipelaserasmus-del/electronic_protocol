@@ -189,7 +189,7 @@ jobs:
       - name: Diagnostics on failure
         if: failure()
         run: |
-          echo "--- error lines in the app log"; grep -E '[.](ERROR|CRITICAL)' storage/logs/laravel.log | cut -c1-300 | tail -n 30 || true
+          echo "--- error lines in the app log"; grep -hE '[.](ERROR|CRITICAL)' storage/logs/laravel*.log 2>/dev/null | cut -c1-300 | tail -n 30 || true   # Z25: one file a day
           echo "--- mock mailbox"; docker logs --tail 60 ep-dev-imap 2>&1 || true
           echo "--- containers"; docker ps -a
 

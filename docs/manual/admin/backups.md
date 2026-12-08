@@ -185,6 +185,10 @@ When a test fails, make a new full backup and test again; if it fails again, ask
   row says *δεν ξεκινά*; the scheduled and the daily backups are not made either. Tell the system operator
   ([Troubleshooting](../sysops/troubleshooting.md)); you can cancel the waiting backup. The message goes away by itself
   within a minute of the service being started.
+- *Οι προγραμματισμένες εργασίες έχουν σταματήσει προσωρινά* (red, at the top of the full backups): the application was
+  updated but its database not yet, so the server holds the backups back (a row says *δεν ξεκινά ακόμη: εκκρεμεί η
+  ενημέρωση της βάσης δεδομένων*). Tell the system operator: the update has one step left
+  ([Updates](../sysops/updates.md)). The backups start by themselves within a minute after it, and the message goes.
 
 ## Daily backups
 
