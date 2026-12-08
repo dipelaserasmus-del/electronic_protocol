@@ -99,6 +99,34 @@ class AriadneCountTest extends FeatureTestCase
         }
     }
 
+    /** PR review: an answer sent slowly stops at the time limit too (a streamed body's reads each have their own timeout) */
+    public function test_an_answer_sent_slowly_stops_at_the_time_limit(): void
+    {
+        $slow = new class(\GuzzleHttp\Psr7\Utils::streamFor(json_encode(self::answer(['2019' => 4])))) implements \Psr\Http\Message\StreamInterface
+        {
+            use \GuzzleHttp\Psr7\StreamDecoratorTrait;
+
+            public function read($length): string
+            {
+                usleep(50000);   // one byte every 50 ms
+
+                return $this->stream->read(1);
+            }
+        };
+        Http::fake(['*' => \GuzzleHttp\Promise\Create::promiseFor(new \GuzzleHttp\Psr7\Response(200, [], $slow))]);
+        Log::spy();
+        Ariadne::$timeLimit = 0.2;
+        try {
+            $start = microtime(true);
+            $this->assertNull(Ariadne::counts(self::PARAMS));
+            $this->assertLessThan(1.0, microtime(true) - $start, 'it stopped at the limit, not at the end of the answer');
+        } finally {
+            Ariadne::$timeLimit = 1.0;
+        }
+        $this->assertTrue(Cache::has(Ariadne::DOWN));
+        Log::shouldHaveReceived('info')->with('ARIADNE count unavailable', ['reason' => 'too slow']);
+    }
+
     public function test_the_servers_own_address_is_asked_and_the_button_opens_the_browsers(): void
     {
         config(['services.ariadne.internal_url' => 'http://host.docker.internal:8088/']);
@@ -111,7 +139,7 @@ class AriadneCountTest extends FeatureTestCase
         $this->assertSame([2019 => 4], Ariadne::counts(self::PARAMS));
         Http::assertSent(fn (Request $r) => str_starts_with($r->url(), 'http://host.docker.internal:8088/search/count?')
             && $r->hasHeader('User-Agent', 'thiseas-ariadne-count') && $r->hasHeader('Accept', 'application/json'));
-        $this->assertSame([1, 0.5, false, true], [$options['timeout'], $options['connect_timeout'], $options['allow_redirects'], $options['stream']]);
+        $this->assertSame([1, 0.5, false, true, 0.5], [$options['timeout'], $options['connect_timeout'], $options['allow_redirects'], $options['stream'], $options['read_timeout']]);
         $this->assertStringStartsWith('http://archive.example.test/search?', Ariadne::searchUrl(self::PARAMS));
 
         config(['services.ariadne.internal_url' => 'host.docker.internal:8088']);   // not an http(s) address: the setting's

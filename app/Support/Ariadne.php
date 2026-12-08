@@ -34,6 +34,9 @@ final class Ariadne
     /** the largest answer accepted from /search/count (a few years of counts are far less) */
     private const MAX_BODY = 16384;
 
+    /** The whole call's time limit, the answer's reading included, in seconds (tests make it shorter) */
+    public static float $timeLimit = 1.0;
+
     /** what ΑΡΙΑΔΝΗ's search drops from the words (FTS5 signs; its Search::words()) */
     private const FTS_SIGNS = '/["*^():{}\[\]+]/u';
 
@@ -219,11 +222,12 @@ final class Ariadne
     /** @return array<int, int>|null ΑΡΙΑΔΝΗ's answer, year => count; null (and ΑΡΙΑΔΝΗ marked down) on any failure */
     private static function ask(string $base, array $params): ?array
     {
+        $deadline = microtime(true) + self::$timeLimit;
         try {
             $response = Http::connectTimeout(0.5)->timeout(1)->withoutRedirecting()->acceptJson()
-                ->withHeaders(['User-Agent' => 'thiseas-ariadne-count'])->withOptions(['stream' => true])
+                ->withHeaders(['User-Agent' => 'thiseas-ariadne-count'])->withOptions(['stream' => true, 'read_timeout' => 0.5])
                 ->get($base.'/search/count', $params);
-            [$years, $reason] = self::read($response->status(), self::capped($response));
+            [$years, $reason] = self::read($response->status(), self::capped($response, $deadline));
         } catch (\Throwable $e) {
             [$years, $reason] = [null, class_basename($e)];
         }
@@ -239,7 +243,7 @@ final class Ariadne
      * AR05 review: the answer read up to MAX_BODY + 1 bytes only (streamed), so a wrong address that answers with a large
      * body never fills the memory; a declared Content-Length over the limit is not read at all.
      */
-    private static function capped(\Illuminate\Http\Client\Response $response): string
+    private static function capped(\Illuminate\Http\Client\Response $response, float $deadline): ?string
     {
         if ((int) $response->header('Content-Length') > self::MAX_BODY) {
             return str_repeat(' ', self::MAX_BODY + 1);
@@ -250,6 +254,11 @@ final class Ariadne
         }
         $body = '';
         while (! $stream->eof() && strlen($body) <= self::MAX_BODY) {
+            // PR review: a streamed body has no total time limit of its own (timeout applies to each read): an answer
+            // sent slowly stops at the same 1 s as the rest, so a slow ΑΡΙΑΔΝΗ never holds a worker
+            if (microtime(true) > $deadline) {
+                return null;   // too slow
+            }
             $chunk = $stream->read(self::MAX_BODY + 1 - strlen($body));
             if ($chunk === '') {
                 break;
@@ -261,8 +270,11 @@ final class Ariadne
     }
 
     /** @return array{0: array<int, int>|null, 1: string} the years, or null and why */
-    private static function read(int $status, string $body): array
+    private static function read(int $status, ?string $body): array
     {
+        if ($body === null) {
+            return [null, 'too slow'];
+        }
         if ($status !== 200) {
             return [null, 'status '.$status];
         }
