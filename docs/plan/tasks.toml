@@ -487,7 +487,7 @@ tasks = [
   { id = "R3o", title = "Search results (/search): no «Σύνθετη αναζήτηση» / «Λίστα» pills; the search box's sliders button opens /find with the same search", phase = "R", batch = 17, size = "S", deps = ["R3n"], status = "done", pr = 313 },
 
   # owner, 2026-12-08: «if they shrink to less than 58% the left side of the emails list dissapears. should it? I think not. shall we make sure it's always visibale?»
-  { id = "R3p", title = "Inbox: on a wide window the list on the left stays at any narrow-page width (no empty quarter); the e-mail's form laid out by the page's width beside it", phase = "R", batch = 17, size = "S", deps = ["R3j"], status = "done" },
+  { id = "R3p", title = "Inbox: on a wide window the list on the left stays at any narrow-page width (no empty quarter); the e-mail's form laid out by the page's width beside it", phase = "R", batch = 17, size = "S", deps = ["R3j"], status = "done", pr = 319 },
 ]
 
 [sizes]
