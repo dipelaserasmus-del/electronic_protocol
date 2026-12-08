@@ -280,6 +280,8 @@ class ModernLayoutTest extends FeatureTestCase
             $this->assertSame($list, str_contains($html, 'data-preference="home"'), "Αρχική σελίδα only on the list ($page)");
             $this->assertSame($list, str_contains($html, 'data-pref-tip="home"'), $page);
             $this->assertStringNotContainsString('data-preference="envelope"', $html, $page);
+            // R1za: Διάταξη ενοτήτων only on the protocol page
+            $this->assertSame($page === '/home', str_contains($prefs, 'data-pref-tip="form"'), "Διάταξη ενοτήτων only on the protocol page ($page)");
         }
         // the list: the home choices with their tooltip
         $this->assertMatchesRegularExpression('~data-pref-tip="home" title="Ποια λίστα ανοίγει[^"]*".*?Αρχική σελίδα.*?data-value="all".*?data-value="d".*?data-value="e"~s',

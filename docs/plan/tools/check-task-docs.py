@@ -52,7 +52,8 @@ def task_entry(task_id):
 
 def check(branch, base, pr=None, draft=False, skip=False, files=None, added=None, entry=None, exists=None):
     """Returns (problems, note). The keyword arguments after `skip` replace git / the file system in tests."""
-    m = re.match(r'^task/([A-Za-z]+[0-9]+[a-z]?)-', branch)
+    # R5za: two letters once an area's 26 are used up (R5z → R5za)
+    m = re.match(r'^task/([A-Za-z]+[0-9]+[a-z]{0,2})-', branch)
     if not m:
         return [], f'not a task branch ({branch}): not checked'
     if draft:

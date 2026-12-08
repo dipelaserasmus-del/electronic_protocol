@@ -199,6 +199,11 @@ body:not(.layout-narrow) .width-steps { display: none !important; }
     .layout-narrow .form-sections.two-columns { grid-template-columns: minmax(0, 1fr); }
     .layout-narrow .form-sections.two-columns .form-zone-bottom { display: block; }
 }
+/* R1za (owner, 2026-12-08): «Μία / Δύο στήλες» under ⚙ only where two columns can be drawn: the same limits as above (a
+   window under 1200px; a narrow page under 1100px, «Στενό, στο κέντρο» at its usual width). It follows the width at
+   once (− / +, Όλη η οθόνη / Στενό), the menu being inside <main>. */
+@media (max-width: 1199.98px) { .form-columns-choice { display: none; } }
+@container (max-width: 1099.98px) { .layout-narrow .form-columns-choice { display: none; } }
 .section-head { cursor: default; }
 /* R1s (owner, 2026-12-01): a section that is a <fieldset class="card"> with its <legend> as the header. Bootstrap's card
    makes the fieldset a flex box; Safari (WebKit) then ignores the legend's float (Bootstrap's reboot) and draws the
