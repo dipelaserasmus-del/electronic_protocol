@@ -246,6 +246,10 @@ When a test fails, make a new full backup and test again; if it fails again, ask
   within a minute of the service being started.
 - *Η εξαγωγή σε φακέλους του αντιγράφου … απέτυχε: …* (red, on every page): an export to folders failed; the reason
   follows. Nothing half-written is left; ask again, or tell the system operator if it says a file is damaged.
+- *Οι προγραμματισμένες εργασίες έχουν σταματήσει προσωρινά* (red, at the top of the full backups): the application was
+  updated but its database not yet, so the server holds the backups back (a row says *δεν ξεκινά ακόμη: εκκρεμεί η
+  ενημέρωση της βάσης δεδομένων*). Tell the system operator: the update has one step left
+  ([Updates](../sysops/updates.md)). The backups start by themselves within a minute after it, and the message goes.
 
 ## Daily backups
 

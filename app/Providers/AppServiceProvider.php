@@ -44,6 +44,9 @@ class AppServiceProvider extends ServiceProvider
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Lockout::class, [\App\Listeners\AuditAuthEvents::class, 'lockout']);
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\PasswordReset::class, [\App\Listeners\AuditAuthEvents::class, 'passwordReset']);
 
+        // Z25: SchemaGate keeps its answer for the process; a `migrate` in the same process (tests, a fresh install) makes it stale
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Database\Events\MigrationsEnded::class, fn () => \App\Support\SchemaGate::reset());
+
         error_reporting(E_ALL ^ E_NOTICE);
         try {
             // the e-mail templates (receipts, assignments) write the institution's name; Z01b: the old layout's other
@@ -53,9 +56,12 @@ class AppServiceProvider extends ServiceProvider
             View::share('ipiresiasName', Config::where('key', 'ipiresiasName')->value('value'));
 
         } catch (\Throwable $e) {
-            report($e);
-            // καμία ενέργεια απλά πιάνει το λάθος
-            // γιατί χτύπαγε στη δημιουργία των πινάκων με php artisan:migrate
+            // Z25: no database yet (it is starting) or one not migrated yet (a fresh install, new code before `migrate`):
+            // every request and every scheduler minute came here, an ERROR each; SchemaGate writes one warning an hour
+            // for it instead. Reported only when the database is there and up to date, i.e. something else is wrong.
+            if (\App\Support\SchemaGate::ready()) {
+                report($e);
+            }
         }
 
 

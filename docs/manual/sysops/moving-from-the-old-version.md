@@ -80,7 +80,7 @@ nano .env
 | `MAIL_…` | From the old `.env`: outgoing mail (receipts, assignment notices). |
 | `IMAP_…` | The mailbox of *Εισερχόμενα*: from the old `.env`, **or**, if the old `config/imap.php` had an account (`sch`, `gmail`) with its user name and password filled in, from there (step 0): `IMAP_HOST`, `IMAP_PORT`, `IMAP_ENCRYPTION`, `IMAP_USERNAME`, `IMAP_PASSWORD`. A setting that named `sch` or `gmail` names this account after the move. |
 | `IMAP_FOLDER_REGISTERED`, `IMAP_FOLDER_READ` | The old `config/imapFolders.php`'s `inProtocol` and `beenRead` (the template has the old defaults, `INBOX.inProtocol` and `INBOX.beenRead`). They must be the same names, or the new version starts new empty folders next to the old ones. |
-| `LOG_CHANNEL` | `daily`; add `LOG_DAILY_DAYS=30` to keep 30 days (default 14). |
+| `LOG_CHANNEL` | `daily` with `LOG_DAILY_DAYS=30` (the template's values: the logs are kept 30 days). |
 | `AUDIT_KEEP_DAYS` | How long *Ιστορικό ενεργειών* keeps entries; empty = everything. |
 | `SESSION_SECURE_COOKIE` | Leave empty. `true` only if another server in front of this one does HTTPS. |
 | `MYSQLDUMP_PATH`, `PRINT_MAX_ROWS` | Leave as in the template. |

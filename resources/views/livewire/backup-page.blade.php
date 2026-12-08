@@ -2,8 +2,8 @@
      itself while one waits, runs or is checked. R6p: the daily backups under them (App\Services\Backups\DailyBackups).
      The database-only copies (R6c) are gone. --}}
 @php $size = fn ($b) => \App\Support\FileBadge::size((int) $b); @endphp
-{{-- R6t: also while the scheduler is not running, so the warning goes away by itself once it is started --}}
-<div class="backup-page" @if ($fullBusy) wire:poll.5s @elseif (! $schedulerAlive) wire:poll.15s @endif>
+{{-- R6t: also while the scheduler is not running (Z25: or holds its jobs back), so the warning goes away by itself once it is started --}}
+<div class="backup-page" @if ($fullBusy) wire:poll.5s @elseif (! $schedulerAlive || $schedulerPaused) wire:poll.15s @endif>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
         <h1 class="h4 mb-0 me-auto">Αντίγραφα ασφαλείας</h1>
         <x-page-preferences backups />   {{-- R3l: the page's own choices (⚙); R6p: the backup e-mails to me --}}
@@ -39,6 +39,19 @@
             (<code>docker compose up -d</code> στον φάκελο της εφαρμογής). Ένα αντίγραφο σε αναμονή μπορείτε να το ακυρώσετε.
         </x-notice>
     @endunless
+    {{-- Z25: the scheduler runs, but its jobs wait for the database to be brought up to date (SchemaGate) --}}
+    @if ($schedulerAlive && $schedulerPaused)
+        <x-notice type="error" id="scheduler-paused">
+            <strong>Οι προγραμματισμένες εργασίες έχουν σταματήσει προσωρινά</strong>:
+            @if ($schedulerPaused === 'migrations')
+                η εφαρμογή ενημερώθηκε, αλλά η βάση δεδομένων όχι ακόμη.
+            @else
+                η βάση δεδομένων δεν απαντά.
+            @endif
+            Τα πλήρη αντίγραφα, οι έλεγχοί τους, το προγραμματισμένο και το ημερήσιο αντίγραφο μένουν <em>Σε αναμονή</em> και ξεκινούν μόνα τους μόλις ο υπεύθυνος του διακομιστή ολοκληρώσει την ενημέρωση
+            (<code>php artisan migrate --force</code>).
+        </x-notice>
+    @endif
     {{-- owner, 2026-12-04 (R6w): the three notes always shown, side by side on a wide screen, one under the other on a
          narrow one --}}
     <div class="row row-cols-1 row-cols-lg-3 gx-2" id="full-notes">
@@ -258,7 +271,9 @@
                                 @unless ($b->databasePath())<div class="small text-danger">δεν βρίσκεται στον φάκελο</div>@endunless
                             @elseif ($b->status === \App\Models\FullBackup::QUEUED)
                                 <span class="badge text-bg-secondary">Σε αναμονή</span>
-                                @if ($schedulerAlive)
+                                @if ($schedulerAlive && $schedulerPaused)
+                                    <div class="small text-danger full-waiting">δεν ξεκινά ακόμη: εκκρεμεί η ενημέρωση της βάσης δεδομένων</div>
+                                @elseif ($schedulerAlive)
                                     <div class="small text-body-secondary">ξεκινά μέσα σε ένα λεπτό</div>
                                 @else
                                     <div class="small text-danger full-waiting">δεν ξεκινά: η υπηρεσία «scheduler» δεν λειτουργεί</div>

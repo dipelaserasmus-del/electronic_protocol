@@ -57,8 +57,8 @@ The column *Production* says what to do on the office server: **set** = you must
 
 | Key | Default | Production | Meaning |
 |---|---|---|---|
-| `LOG_CHANNEL` | `stack` | **set `daily`** | `stack` writes everything to one file, `storage/logs/laravel.log`, that grows without end. `daily` writes one file per day, `laravel-YYYY-MM-DD.log`, and deletes old ones. |
-| `LOG_DAILY_DAYS` | `14` | check | With `daily`: how many days of log files are kept, for example `30`. |
+| `LOG_CHANNEL` | `daily` | keep | One file per day, `storage/logs/laravel-YYYY-MM-DD.log`; old ones are deleted. The older value `stack` writes the same daily files. |
+| `LOG_DAILY_DAYS` | `30` | keep | How many days of log files are kept: the retention policy ([How long the logs are kept](daily-operation.md#how-long-the-logs-are-kept)). |
 | `LOG_LEVEL` | `debug` (`warning` in the template) | keep `warning` | The lowest level written: `warning` keeps warnings and errors, which is almost all the application itself writes (`info` adds a few notes, e.g. why ΑΡΙΑΔΝΗ's count was unavailable); `debug` keeps everything. |
 
 ## Database

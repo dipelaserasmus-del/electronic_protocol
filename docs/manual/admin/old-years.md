@@ -154,6 +154,9 @@ ask the system operator, then click *Συνέχεια…* and give your password
 *Το είδα* hides the banner.
 
 If the server stops in the middle (a power cut), the removal goes on by itself when the scheduler runs again.
+If the page says *Οι προγραμματισμένες εργασίες έχουν σταματήσει προσωρινά*, the application was updated but its
+database not yet: packages and detach steps wait until the system operator finishes the update
+([Updates](../sysops/updates.md)), then go on by themselves.
 
 ## What the application does with a detached year
 
