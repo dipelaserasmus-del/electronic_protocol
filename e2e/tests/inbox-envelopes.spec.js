@@ -90,3 +90,43 @@ test('each user chooses the envelope in the user menu, also «Καμία» (R5q)
     await setSetting(page, 'emailNumFetch', previousCount);
   }
 });
+
+// R5za (owner, 2026-12-08): with an envelope (any look, with or without the holiday touch) «N από M» and the date show
+// once, on the envelope's strip; the e-mail's header keeps only the subject on screen. «Καμία»: the header shows them.
+test('an envelope shows «N από M» and the date once (R5za)', async ({ page }) => {
+  await login(page, 'admin');
+  const previousLook = await setSetting(page, 'inboxEnvelope', 'airmail');
+  const previousCount = await setSetting(page, 'emailNumFetch', 3);
+  try {
+    for (const look of ['airmail', 'paper', 'plain']) {
+      await setSetting(page, 'inboxEnvelope', look);
+      await openInbox(page);
+      const second = page.locator(`.inbox-envelope.inbox-envelope-${look}`).nth(1);
+      await expect(second.locator('.inbox-envelope-n')).toHaveText(/^2 από \d+$/);
+      await expect(second.locator('.inbox-envelope-date')).toHaveText(/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/);
+      const head = second.locator('.inbox-message-head');
+      await expect(head.locator('.inbox-subject')).toBeVisible();
+      await expect(head.locator('.badge')).toHaveCount(0);
+      // still there for screen readers (the strip is aria-hidden), not on screen: Bootstrap's 1px visually-hidden
+      for (const text of [/^2 από \d+$/, /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}$/]) {
+        const sr = head.getByText(text);
+        await expect(sr).toHaveClass('visually-hidden');
+        expect((await sr.boundingBox()).width).toBeLessThanOrEqual(1);
+      }
+      await second.evaluate((el) => { el.scrollIntoView({ block: 'start', behavior: 'instant' }); window.scrollBy({ top: -40, behavior: 'instant' }); });
+      const box = await second.boundingBox();
+      await evidence(page, `r5za-${look}`, { clip: { x: box.x - 12, y: Math.max(0, box.y - 20), width: box.width + 24, height: 160 } });
+    }
+    await setSetting(page, 'inboxEnvelope', 'none');
+    await openInbox(page);
+    const head = page.locator('.inbox-noenvelope').nth(1).locator('.inbox-message-head');
+    await expect(head.locator('.badge')).toHaveText(/^2 από \d+$/);
+    await expect(head.getByText(/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}$/)).toBeVisible();
+    await head.evaluate((el) => { el.scrollIntoView({ block: 'center', behavior: 'instant' }); });
+    const box = await head.boundingBox();
+    await evidence(page, 'r5za-none', { clip: { x: box.x - 12, y: Math.max(0, box.y - 60), width: box.width + 24, height: 130 } });
+  } finally {
+    await setSetting(page, 'inboxEnvelope', previousLook || 'airmail');
+    await setSetting(page, 'emailNumFetch', previousCount);
+  }
+});

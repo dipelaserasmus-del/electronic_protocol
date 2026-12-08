@@ -36,7 +36,8 @@ At the top right:
   The list stays when you make the page narrow (⚙ → *Στενό, στο κέντρο*, then −); only on a small window, such as a
   phone, it is hidden.
 - The page buttons above the e-mails work as in the list of protocols.
-- Each e-mail has a number, for example *3 από 14*.
+- Each e-mail has a number, for example *3 από 14*: on its envelope's top strip, next to the sender and the date;
+  with *Καμία (μόνο μια γραμμή)*, in its header, next to the subject.
 
 ## Read an e-mail
 

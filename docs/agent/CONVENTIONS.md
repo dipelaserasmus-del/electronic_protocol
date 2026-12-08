@@ -1,6 +1,6 @@
 # Conventions
 
-Last update: 2026-12-05 14:25 (RD01: the README is a front page; S08: role rules through Roles::writes / assigns / managesProtocols; Z14: update-manual, docs-audit, Task documents check; Z12: the close-task skill; K01)
+Last update: 2026-12-08 12:25 (R5za: task IDs with two letters after R5z; RD01: the README is a front page; S08: role rules through Roles::writes / assigns / managesProtocols; Z14: update-manual, docs-audit, Task documents check; Z12: the close-task skill; K01)
 
 How code and documents are written in this repository, and why. The working rules (branches, PRs, evidence, the
 hard rules on real data) are in [`CLAUDE.md`](../../CLAUDE.md) and are not repeated here.
@@ -54,6 +54,8 @@ The whole closing procedure (documents, PR, CI, review, merge) as one checklist:
 [`.claude/skills/close-task/SKILL.md`](../../.claude/skills/close-task/SKILL.md) (Z12); the manual with `update-manual`, a
 sweep of all documents with `docs-audit` (Z14). CI's *Task documents* check enforces the task's own documents.
 
+- **Task IDs:** area letter(s), the area's number, one letter (`R5q`); once the 26 letters are used, two (`R5za`,
+  R5za). CI's *Task documents* check reads the ID from the branch `task/<ID>-<slug>`.
 - Each task: a report `docs/reports/<ID>.md` (what was asked, what was there, what changed, how it was verified,
   owner actions), and in the same PR: `tasks.toml` (status, pr), `python3 docs/plan/tools/pert.py`, HANDOFF (state +
   task log), OWNER-TODO (try-it step, `Last update:`), and the area's guide.

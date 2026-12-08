@@ -495,6 +495,8 @@ tasks = [
   { id = "R3p", title = "Inbox: on a wide window the list on the left stays at any narrow-page width (no empty quarter); the e-mail's form laid out by the page's width beside it", phase = "R", batch = 17, size = "S", deps = ["R3j"], status = "done", pr = 319 },
   # owner, 2026-12-08: «place these controls [Μία στήλη / Δύο στήλες / Επαναφορά διάταξης] under the gear button … only the relevant settings based on the preferences the users set»
   { id = "R1za", title = "Protocol page: Μία / Δύο στήλες and Επαναφορά διάταξης under ⚙ (Διάταξη ενοτήτων), the columns choice only where two columns can be drawn", phase = "R", batch = 17, size = "S", deps = ["R1i", "R3l"], status = "done", pr = 321 },
+  # owner, 2026-12-08: «selecting any decoration (other than no-decoration) results in showing two times the N out of M as well as the datetime … we only need once this information»
+  { id = "R5za", title = "Inbox: with an envelope, «N από M» and the date only on its strip; the header keeps the subject (both for screen readers); «Καμία» unchanged", phase = "R", batch = 17, size = "S", deps = ["R5q", "HD01"], status = "done", pr = 318 },
 ]
 
 [sizes]

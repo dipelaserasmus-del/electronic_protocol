@@ -591,10 +591,15 @@ test('opening Κείμενο / HTML keeps the clicked e-mail in place; form sect
     await first.scrollIntoViewIfNeeded();
     await evidence(page, 'r5o-form-sections', { clip: await first.boundingBox() });
 
-    // the list on the left: each e-mail's place, as in its (lavender) header
+    // the list on the left: each e-mail's place, as on its envelope (R5za: with an envelope only on its strip, the
+    // lavender header keeps it for screen readers)
     const side = page.locator('#inbox-sidebar');
     await expect(side.locator('.inbox-sidebar-n').first()).toHaveText(/^\d+ από \d+$/);
-    await expect(side.locator('.inbox-sidebar-n').first()).toHaveText((await first.locator('header .badge').innerText()).trim());
+    const strip = first.locator('xpath=..').locator('.inbox-envelope-n');
+    const enveloped = (await strip.count()) > 0;
+    const place = (await (enveloped ? strip : first.locator('header .badge')).innerText()).trim();
+    await expect(side.locator('.inbox-sidebar-n').first()).toHaveText(place);
+    if (enveloped) await expect(first.locator('header .visually-hidden').first()).toHaveText(place);
     expect(await first.locator('header').evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await evidence(page, 'r5o-list-and-headers', { fullPage: false });
