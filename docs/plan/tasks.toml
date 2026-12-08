@@ -486,7 +486,7 @@ tasks = [
   # owner, 2026-12-08 (on 8081): «remove buttons Σύνθετη Αναζήτηση & Λίστα from page /search?q= as they are not needed here»
   { id = "R3o", title = "Search results (/search): no «Σύνθετη αναζήτηση» / «Λίστα» pills; the search box's sliders button opens /find with the same search", phase = "R", batch = 17, size = "S", deps = ["R3n"], status = "done", pr = 313 },
   # owner, 2026-12-08: «place these controls [Μία στήλη / Δύο στήλες / Επαναφορά διάταξης] under the gear button … only the relevant settings based on the preferences the users set»
-  { id = "R1za", title = "Protocol page: Μία / Δύο στήλες and Επαναφορά διάταξης under ⚙ (Διάταξη ενοτήτων), the columns choice only where two columns can be drawn", phase = "R", batch = 17, size = "S", deps = ["R1i", "R3l"], status = "done" },
+  { id = "R1za", title = "Protocol page: Μία / Δύο στήλες and Επαναφορά διάταξης under ⚙ (Διάταξη ενοτήτων), the columns choice only where two columns can be drawn", phase = "R", batch = 17, size = "S", deps = ["R1i", "R3l"], status = "done", pr = 321 },
 ]
 
 [sizes]

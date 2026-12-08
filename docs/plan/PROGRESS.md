@@ -1281,7 +1281,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R7e** | ΑΡΙΑΔΝΗ's texts in Ρυθμίσεις from the owner's plan: the section's description, the address's line and ⓘ | AR01c | 0.3 | 0.1 | 9.1 | 9.4 | 14.1 | 14.4 | 5.0 | #315 |
 | ✅ | **R2x** | List: «Μετάβαση σε» a protocol number or a date in the upper pager (after a separator): its page, the row scrolled to and lit; the nearest when not exact; ?goto= | R2e | 0.3 | 0.1 | 4.5 | 4.8 | 14.1 | 14.4 | 9.6 | #314 |
 | ✅ | **R3o** | Search results (/search): no «Σύνθετη αναζήτηση» / «Λίστα» pills; the search box's sliders button opens /find with the same search | R3n | 0.3 | 0.1 | 7.0 | 7.3 | 14.1 | 14.4 | 7.1 | #313 |
-| ✅ | **R1za** | Protocol page: Μία / Δύο στήλες and Επαναφορά διάταξης under ⚙ (Διάταξη ενοτήτων), the columns choice only where two columns can be drawn | R1i, R3l | 0.3 | 0.1 | 6.7 | 7.0 | 14.1 | 14.4 | 7.4 |  |
+| ✅ | **R1za** | Protocol page: Μία / Δύο στήλες and Επαναφορά διάταξης under ⚙ (Διάταξη ενοτήτων), the columns choice only where two columns can be drawn | R1i, R3l | 0.3 | 0.1 | 6.7 | 7.0 | 14.1 | 14.4 | 7.4 | #321 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 14.1 | 14.4 | 14.1 | #169 |
 | ⏸️ | **R4r** | Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong) | R4c | 0.5 | 0.1 | 2.8 | 3.4 | 13.9 | 14.4 | 11.0 |  |
 | ⏸️ | **PC02** | Compress the PDF attachments at night: never signed / encrypted / forms / PDF/A, conservative settings, kept only when clearly smaller, checked, originals kept for a while, audit | PC01 | 0.5 | 0.1 | 0.5 | 1.1 | 13.9 | 14.4 | 13.3 |  |
