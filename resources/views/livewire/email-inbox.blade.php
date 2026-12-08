@@ -92,7 +92,8 @@
     @elseif ($uids !== [])
         <div class="row g-3">
             {{-- the page's messages: a click scrolls to the message --}}
-            <aside class="col-lg-3 d-none d-lg-block">
+            {{-- R3p (owner, 2026-12-08): on a wide window the list stays however narrow the page is set (app.scss) --}}
+            <aside class="col-lg-3 d-none d-lg-block inbox-aside">
                 <nav class="inbox-sidebar list-group shadow-sm" aria-label="Email της σελίδας" id="inbox-sidebar">
                     {{-- R5g: the list on the left is one page of the inbox: which, and the way to the others --}}
                     @if ($lastPage > 1)
@@ -134,7 +135,7 @@
                 </nav>
             </aside>
 
-            <div class="col-lg-9">
+            <div class="col-lg-9 inbox-main">
                 {{-- R5q: the look in the key: another look replaces the whole list (Livewire would mix old and new e-mails) --}}
                 <div wire:key="inbox-look-{{ $envelope }}">
                 @foreach ($messages as $uid => $m)

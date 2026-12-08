@@ -1,6 +1,6 @@
 # Εισερχόμενα (inbox and e-mail)
 
-Last update: 2026-12-08 12:25 (R5za: with an envelope «N από M» and the date only on its strip, the header keeps them for screen readers; R7c: the folder read is the setting `inboxFolder` (any folder of the account, chosen by an administrator, shown to everyone, never created), the folders e-mails move to in `.env`, `config/imapFolders.php` removed; R7a: the receipt is `ReceiptMail` / `emails/receipt`; Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
+Last update: 2026-12-08 13:55 (R5za: with an envelope «N από M» and the date only on its strip, the header keeps them for screen readers; R3p: on a wide window the list on the left stays at any narrow-page width, the form laid out by the page's width; R7c: the folder read is the setting `inboxFolder` (any folder of the account, chosen by an administrator, shown to everyone, never created), the folders e-mails move to in `.env`, `config/imapFolders.php` removed; R7a: the receipt is `ReceiptMail` / `emails/receipt`; Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
 
 **Εισερχόμενα** (top bar → *Εισερχόμενα*, address `/inbox`) reads one folder of the organisation's mailbox over IMAP
 (INBOX, or the folder an administrator chose: *Φάκελος εισερχομένων*, R7c) and shows its e-mails, a page at a time, each with a form that registers it as an incoming protocol: the e-mail itself and the
@@ -174,6 +174,10 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
 - The badge: one count for everybody, at most once a minute, one request at a time, recounted after an action
   (`test_the_top_bar_badge_counts_the_inbox_for_everybody`, `test_the_badge_count_is_asked_once_at_a_time`,
   `test_the_badge_after_an_action_is_counted_not_worked_out`).
+- The list on the left (R3p): on a window from 992px it stays at any width of the narrow page (16rem at least, the
+  e-mail takes the rest, nothing empty on the right); below 992px it is hidden. Beside it, the form's columns follow
+  the page's width (`main`, the narrow page's container), not the window's (e2e `inbox.spec.js`, «… however narrow the
+  page is set (R3p)»).
 
 ### Before changing it
 - **Greek charsets.** Always parse through `MailParser::parse()`, never `Message::from()` directly; never decode
@@ -217,6 +221,11 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
   comes back by itself. Tests that compare the envelopes' classes either turn `inboxSeasonal` off (`InboxTest`) or fix
   the date (`SeasonalEnvelopesTest`); the ⚙ menu is part of the inbox component, so «season-» appears there too.
   New drawings go in `resources/modern/seasons/` (inlined into the stylesheet, no extra download).
+- **Layout beside the list (R3p).** `.inbox-aside` / `.inbox-main` (`app.scss`) undo the narrow page's general
+  «hide `.d-lg-block` under 992px of content» for the list, and lay the form out by `main`'s width (thresholds = 16rem
+  of list + 40rem / 28rem of e-mail). Do not give `.inbox-main` a container of its own: the page has tens of thousands
+  of elements and the browser tests ran short of memory with it. A new `col-md-*` / `col-sm-*` in the form follows
+  these rules by itself.
 - Fields added to the inbox form: add them to `EmailInbox::FIELDS` (else errors go above the form), to the input list
   in `registerChecked()` and to `EmailRegistration::defaults()`.
 

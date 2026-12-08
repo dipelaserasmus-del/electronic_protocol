@@ -666,3 +666,58 @@ test('the inbox has the back-to-top button (R5w)', async ({ page }) => {
   await up.click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
+
+// R3p (owner, 2026-12-08): «Στενό, στο κέντρο» narrower than about 58% of the screen hid the list on the left (the
+// narrow page hides what Bootstrap hides on a window that size) and left an empty quarter beside the e-mail. On a wide
+// window the list now stays at any width of the page; on a small window it is hidden as before.
+test('the inbox list stays on the left however narrow the page is set (R3p)', async ({ page }) => {
+  const prefer = (key, value) => page.evaluate(async ([key, value]) => {
+    const r = await fetch('/preferences', { method: 'POST', credentials: 'same-origin', body: JSON.stringify({ key, value }),
+      headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, Accept: 'application/json', 'Content-Type': 'application/json' } });
+    return r.ok;
+  }, [key, value]);
+  const box = (selector) => page.locator(selector).first().boundingBox();
+
+  await page.setViewportSize({ width: 1700, height: 1000 });
+  await login(page, 'writer');
+  await openInbox(page, '/inbox');
+  try {
+    expect(await prefer('width', 'narrow')).toBe(true);
+    for (const rem of [55, 40]) {   // 55rem: 52% of the screen, where the list went away; 40rem: the narrowest − gives
+      expect(await prefer('narrowWidth', rem)).toBe(true);
+      await openInbox(page, '/inbox');
+      await expect(page.locator('body')).toHaveClass(/layout-narrow/);
+      expect(Math.abs((await box('main')).width - rem * 16)).toBeLessThan(5);
+      await expect(page.locator('#inbox-sidebar')).toBeVisible();
+      await expect(page.locator('.inbox-sidebar-item').first()).toBeVisible();
+      const [row, aside, message] = await Promise.all([box('.row:has(> .inbox-aside)'), box('.inbox-aside'), box('.inbox-main')]);
+      expect(aside.width).toBeGreaterThanOrEqual(16 * 16 - 1);   // readable: «N από M», the sender, the time
+      expect(message.x).toBeGreaterThanOrEqual(aside.x + aside.width - 1);   // beside it, not under it
+      expect(Math.abs(message.x + message.width - (row.x + row.width))).toBeLessThan(2);   // no empty space on the right
+      // the e-mail's form by its column's width: the time and the date are not cut, ◀ the date ▶ stay on one line
+      const first = page.locator('article.inbox-message').first();
+      const time = first.locator('input[id$="-in_num"]');
+      await expect(time).not.toHaveValue('');
+      expect(await time.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      const [prev, next] = await Promise.all(['prev', 'next'].map((a) => first.locator(`[data-section="incoming"] [data-date-action="${a}"]`).boundingBox()));
+      expect(Math.abs(prev.y - next.y)).toBeLessThan(2);
+      expect(await first.locator('input[id$="-in_date"]').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      await page.locator('.inbox-sidebar-item').nth(1).click();   // still takes you to the e-mail
+      await expect(page.locator('.inbox-sidebar-item').nth(1)).toHaveClass(/active/);
+      await page.mouse.wheel(0, -200);   // as a user would: inbox.js stops holding the e-mail in place (hold()), then up
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await evidence(page, `r3p-narrow-${rem}rem`, { clip: { x: 0, y: 0, width: 1700, height: 700 } });
+    }
+
+    // a small window: no room beside the e-mail, the list is hidden and the e-mail takes the whole width, as before
+    await page.setViewportSize({ width: 900, height: 900 });
+    await openInbox(page, '/inbox');
+    await expect(page.locator('.inbox-main')).toBeVisible();
+    await expect(page.locator('#inbox-sidebar')).toBeHidden();
+    const [main, message] = await Promise.all([box('main'), box('.inbox-main')]);
+    expect(message.width).toBeGreaterThan(main.width - 40);
+  } finally {   // as the other tests expect; a failure above stays the error reported
+    await prefer('narrowWidth', null).catch(() => {});
+    await prefer('width', 'full').catch(() => {});
+  }
+});

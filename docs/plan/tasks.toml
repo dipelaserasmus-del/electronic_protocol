@@ -490,6 +490,9 @@ tasks = [
   # screen, display a pop-up and offer to create a new protocol with that email … the new protocol screen should open
   # with the form prefilled as if the user had clicked Νέο and then dragged-n-dropped an eml file there»
   { id = "R7f", title = "An .eml dropped on the protocol list: a dialog offers «Νέο πρωτόκολλο»; Νέο opens filled in from it as a drop there (same checks, files, note, unsaved changes); only for users who may create protocols", phase = "R", batch = 17, size = "S", deps = ["R1r", "R1y"], status = "done", pr = 317 },
+
+  # owner, 2026-12-08: «if they shrink to less than 58% the left side of the emails list dissapears. should it? I think not. shall we make sure it's always visibale?»
+  { id = "R3p", title = "Inbox: on a wide window the list on the left stays at any narrow-page width (no empty quarter); the e-mail's form laid out by the page's width beside it", phase = "R", batch = 17, size = "S", deps = ["R3j"], status = "done", pr = 319 },
   # owner, 2026-12-08: «selecting any decoration (other than no-decoration) results in showing two times the N out of M as well as the datetime … we only need once this information»
   { id = "R5za", title = "Inbox: with an envelope, «N από M» and the date only on its strip; the header keeps the subject (both for screen readers); «Καμία» unchanged", phase = "R", batch = 17, size = "S", deps = ["R5q", "HD01"], status = "done", pr = 318 },
 ]
