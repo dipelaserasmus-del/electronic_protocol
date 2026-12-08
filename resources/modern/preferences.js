@@ -44,6 +44,13 @@ document.addEventListener('click', async e => {
     apply[key]?.(value, btn);
 });
 
+// R1za (owner, 2026-12-08): Μία / Δύο στήλες of the protocol page are under ⚙ (Livewire actions of the form); the menu is
+// wire:ignore, so the check moves when the form says which is on (after setColumns or resetLayout)
+window.addEventListener('form-columns', e => {
+    const columns = String(e.detail?.columns ?? '');
+    document.querySelectorAll('[data-form-columns]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.formColumns === columns)));
+});
+
 // R3j (owner, 2026-11-25): under «Στενό, στο κέντρο», − / + make the narrow page narrower or wider (steps of
 // data-step rem, data-min…data-max) and ↺ goes back to the default (about half the screen); saved with the account
 // (narrowWidth; null = the default). The label says how much of the window the page takes. The menu stays open.

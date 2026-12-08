@@ -83,8 +83,13 @@ You can arrange the form as you like. Your arrangement is saved with your accoun
 
 - Drag a section by its handle ⠿ (left of its title) to another place.
 - Press ▴ at the right of a title to fold a section; ▾ opens it again.
-- *Μία στήλη* or *Δύο στήλες*: one or two columns.
-- *Επαναφορά διάταξης*: back to the original arrangement.
+- Press **⚙** at the right end of the title line. Under *Διάταξη ενοτήτων*:
+  - *Μία στήλη* or *Δύο στήλες*: one or two columns. Two columns need a wide page: a window of about 1200 pixels or
+    more and, with *Στενό, στο κέντρο*, a page made wider with +. When the page is too narrow for them, the form
+    shows one column and these two choices are not shown.
+  - *Επαναφορά διάταξης*: back to the original arrangement.
+
+![Διάταξη ενοτήτων under ⚙ of the protocol page](../img/user-protocol-layout.png)
 
 ## Save
 
