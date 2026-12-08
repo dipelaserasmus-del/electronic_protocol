@@ -19,7 +19,12 @@ more.
 - While the administrators lock a year (it is checked against the archive for a while, up to some hours), its
   protocols are still shown, but nothing of them can be registered or changed: a save says «Το έτος 2019 είναι
   κλειδωμένο ή έχει αποσπαστεί στο αρχείο ΑΡΙΑΔΝΗ …».
-- A note under the list and the search says which years are in the archive.
+- A note under the list and the search says which years are in the archive («Το έτος 2015 βρίσκεται στο αρχείο
+  ΑΡΙΑΔΝΗ»).
+- If the administrators have turned on *Αναζήτηση και στην ΑΡΙΑΔΝΗ*, a search also says how many protocols ΑΡΙΑΔΝΗ
+  finds in those years («Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκαν επίσης 12 πρωτόκολλα (2015: 12).»), with the button
+  **Αναζήτηση στην ΑΡΙΑΔΝΗ**: the same search there, in a new tab. Not every search can be counted there, and the
+  number may differ a little: see [Search](search.md#ariadne).
 - A link to one of its protocols (`/protocol/5/2019`), or a search for its number (`αρ:5/2019`), says «Το έτος 2019 έχει
   μεταφερθεί στο αρχείο ΑΡΙΑΔΝΗ (μόνο για ανάγνωση)» with the button **Άνοιγμα στην ΑΡΙΑΔΝΗ**: it opens that protocol in
   ΑΡΙΑΔΝΗ, in a new tab. If the administrators have not set ΑΡΙΑΔΝΗ's address yet, the page only says that the year is

@@ -175,6 +175,9 @@ See [Backups](backups.md): [full backups](backups.md#full-backups), [daily backu
 | Setting | What it does | Default |
 |---|---|---|
 | *Διεύθυνση της ΑΡΙΑΔΝΗΣ* | The address where ΑΡΙΑΔΝΗ, the archive of old years, opens, e.g. `http://192.168.1.10:8088` (the system operator gives it). A protocol number of a year moved to the archive then opens there («Άνοιγμα στην ΑΡΙΑΔΝΗ»), for every user. Only an `http://` or `https://` address. Kept as it is when a backup is restored. | Empty: the page only says the year is in the archive |
+| *Αναζήτηση και στην ΑΡΙΑΔΝΗ* | The search results also say how many protocols ΑΡΙΑΔΝΗ finds in the years moved to the archive, with the button *Αναζήτηση στην ΑΡΙΑΔΝΗ* for the same search there (in a new tab). For every user, also users who see only some protocols: ΑΡΙΑΔΝΗ is read by everyone, with no sign-in. Needs the address above. The application asks ΑΡΙΑΔΝΗ only for counts per year and waits at most a second; if ΑΡΙΑΔΝΗ does not answer, the search works as always, without the box. Some searches give no box (assignment, registered by, pending, a protocol number, a year still in the application, …): see [Search](../user/search.md#ariadne). Kept as it is when a backup is restored. If the box never appears, the server may not reach the address: ask the system operator ([ΑΡΙΑΔΝΗ's address](../sysops/old-years-archive.md#ariadnes-address)). | Off |
+
+![The section Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ) of Ρυθμίσεις](../img/admin-settings-archive.png)
 
 See [Old years (ΑΡΙΑΔΝΗ)](old-years.md).
 
