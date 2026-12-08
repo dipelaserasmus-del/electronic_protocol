@@ -32,7 +32,7 @@ Start here:
 
 1. [Signing in and out](sign-in.md): how to sign in, what to do if you forgot your password.
 2. [The screen](the-screen.md): the top bar, the user menu, your preferences.
-3. [The list of protocols](the-list.md): filters, sorting, pages, warnings, and a row's actions.
+3. [The list of protocols](the-list.md): filters, sorting, pages, going to a number or a date, warnings, and a row's actions.
 
 Daily work:
 

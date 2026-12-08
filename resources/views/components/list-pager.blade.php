@@ -2,7 +2,8 @@
     R2e (owner, 2026-11-19): the list's pager, above and below the list; R2g: on every paged screen (protocol list,
     search results, trash, users, clean-up). One paged list per page (ids pager-top / pager-bottom).
     ‹ Προηγούμενη · page numbers (first, last, two either side of the current one, … between) · Επόμενη ›,
-    then "Σελίδα [any page] από N" and the rows shown. On a phone only the buttons and the page choice.
+    then "Σελίδα [any page] από N", what the page puts in the slot (R2x: the protocol list's «Μετάβαση σε») and the rows
+    shown. On a phone only the buttons and the page choice (and the slot's own phone form).
     Uses the Livewire pagination methods (WithPagination): previousPage, nextPage, gotoPage.
 --}}
 @props(['paginator', 'position'])
@@ -57,6 +58,8 @@
             </select>
             από {{ $last }}
         </label>
+        {{-- R2x: what the page adds after the page choice (the protocol list's «Μετάβαση σε», upper pager only) --}}
+        {{ $slot }}
         <small class="text-body-secondary text-nowrap">Εμφάνιση {{ $paginator->firstItem() }}–{{ $paginator->lastItem() }} από {{ $paginator->total() }}</small>
     </nav>
 @endif

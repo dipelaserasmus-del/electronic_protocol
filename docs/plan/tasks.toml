@@ -480,6 +480,9 @@ tasks = [
   { id = "AR05", title = "Search in ΑΡΙΑΔΝΗ too: the results say how many protocols ΑΡΙΑΔΝΗ finds in the detached years, with a button to the same search there; optional, only when it finds something, never slower (ΑΡΙΑΔΝΗ /search/count)", phase = "E", batch = 17, size = "M", deps = ["AR01b"], status = "done", pr = 312 },
   # owner, 2026-12-08: «apply the changes I just saved» (settings planner, version 11)
   { id = "R7e", title = "ΑΡΙΑΔΝΗ's texts in Ρυθμίσεις from the owner's plan: the section's description, the address's line and ⓘ", phase = "R", batch = 17, size = "S", deps = ["AR01c"], status = "done", pr = 315 },
+
+  # owner, 2026-12-08: «goto specific date … goto specific protocol number … switching pages and scrolling»; of two mock-ups the single box, «but add a small separator just before the text "Μετάβαση σε"»
+  { id = "R2x", title = "List: «Μετάβαση σε» a protocol number or a date in the upper pager (after a separator): its page, the row scrolled to and lit; the nearest when not exact; ?goto=", phase = "R", batch = 17, size = "S", deps = ["R2e"], status = "done", pr = 314 },
 ]
 
 [sizes]
