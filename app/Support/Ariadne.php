@@ -154,12 +154,18 @@ final class Ariadne
         if (mb_strlen($q) > self::MAX_Q) {
             return false;
         }
+        if (preg_match('~^\s*\d{1,9}(/\d{4})?\s*$~', $q)) {
+            return true;   // a protocol number (N or N/YYYY): ΑΡΙΑΔΝΗ looks it up as a number
+        }
         $words = preg_split('/\s+/u', trim((string) preg_replace(self::FTS_SIGNS, ' ', TagList::fold($q))), -1, PREG_SPLIT_NO_EMPTY) ?: [];
         if ($words === [] || count($words) > self::MAX_WORDS) {
             return false;
         }
         foreach ($words as $w) {
-            if (mb_strlen($w) < 2) {
+            // AR05 review: ΑΡΙΑΔΝΗ's index splits a word into letters and digits (unicode61) and matches only its last
+            // part as a prefix: «Υ.Α.» would be «υ» then any word starting with «α». That last part needs 2 characters.
+            $parts = preg_split('/[^\p{L}\p{N}]+/u', $w, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            if ($parts === [] || mb_strlen((string) end($parts)) < 2) {
                 return false;
             }
         }
@@ -215,8 +221,9 @@ final class Ariadne
     {
         try {
             $response = Http::connectTimeout(0.5)->timeout(1)->withoutRedirecting()->acceptJson()
-                ->withHeaders(['User-Agent' => 'thiseas-ariadne-count'])->get($base.'/search/count', $params);
-            [$years, $reason] = self::read($response->status(), $response->body());
+                ->withHeaders(['User-Agent' => 'thiseas-ariadne-count'])->withOptions(['stream' => true])
+                ->get($base.'/search/count', $params);
+            [$years, $reason] = self::read($response->status(), self::capped($response));
         } catch (\Throwable $e) {
             [$years, $reason] = [null, class_basename($e)];
         }
@@ -226,6 +233,31 @@ final class Ariadne
         }
 
         return $years;
+    }
+
+    /**
+     * AR05 review: the answer read up to MAX_BODY + 1 bytes only (streamed), so a wrong address that answers with a large
+     * body never fills the memory; a declared Content-Length over the limit is not read at all.
+     */
+    private static function capped(\Illuminate\Http\Client\Response $response): string
+    {
+        if ((int) $response->header('Content-Length') > self::MAX_BODY) {
+            return str_repeat(' ', self::MAX_BODY + 1);
+        }
+        $stream = $response->toPsrResponse()->getBody();
+        if ($stream->isSeekable()) {
+            $stream->rewind();
+        }
+        $body = '';
+        while (! $stream->eof() && strlen($body) <= self::MAX_BODY) {
+            $chunk = $stream->read(self::MAX_BODY + 1 - strlen($body));
+            if ($chunk === '') {
+                break;
+            }
+            $body .= $chunk;
+        }
+
+        return $body;
     }
 
     /** @return array{0: array<int, int>|null, 1: string} the years, or null and why */

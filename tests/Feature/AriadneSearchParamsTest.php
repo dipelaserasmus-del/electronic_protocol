@@ -99,6 +99,17 @@ class AriadneSearchParamsTest extends FeatureTestCase
         $this->assertNull($this->params('άδεια'), 'a year being locked is still in ΘΗΣΕΑΣ: no detached year');
     }
 
+    /** AR05 review: ΑΡΙΑΔΝΗ matches a word's last part (letters and digits) as a prefix: that part needs 2 characters */
+    public function test_words_are_counted_as_ariadne_splits_them(): void
+    {
+        foreach (['Υ.Α. άδεια', 'Φ.1', 'α-β', 'x', '...'] as $q) {
+            $this->assertFalse(Ariadne::wordsAllowed($q), $q);
+        }
+        foreach (['άδεια μετάθεσης', 'Φ.12 άδεια', '125', '125/2015', 'ΥΑ-2019'] as $q) {
+            $this->assertTrue(Ariadne::wordsAllowed($q), $q);
+        }
+    }
+
     public function test_every_year_detached_is_named(): void
     {
         $this->detach(2018);

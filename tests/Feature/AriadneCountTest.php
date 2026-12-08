@@ -89,6 +89,7 @@ class AriadneCountTest extends FeatureTestCase
             'a list' => Http::response(self::answer([4, 5])),
             'no years' => Http::response(['format' => 1, 'ready' => true, 'complete' => true]),
             'too large' => Http::response(self::answer(['2019' => 4], ['padding' => str_repeat('x', 17000)])),
+            'a declared length too large' => Http::response(self::answer(['2019' => 4]), 200, ['Content-Length' => '99999999']),
         ];
         foreach ($wrong as $what => $response) {
             Cache::flush();
@@ -110,7 +111,7 @@ class AriadneCountTest extends FeatureTestCase
         $this->assertSame([2019 => 4], Ariadne::counts(self::PARAMS));
         Http::assertSent(fn (Request $r) => str_starts_with($r->url(), 'http://host.docker.internal:8088/search/count?')
             && $r->hasHeader('User-Agent', 'thiseas-ariadne-count') && $r->hasHeader('Accept', 'application/json'));
-        $this->assertSame([1, 0.5, false], [$options['timeout'], $options['connect_timeout'], $options['allow_redirects']]);
+        $this->assertSame([1, 0.5, false, true], [$options['timeout'], $options['connect_timeout'], $options['allow_redirects'], $options['stream']]);
         $this->assertStringStartsWith('http://archive.example.test/search?', Ariadne::searchUrl(self::PARAMS));
 
         config(['services.ariadne.internal_url' => 'host.docker.internal:8088']);   // not an http(s) address: the setting's
