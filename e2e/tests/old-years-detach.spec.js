@@ -61,7 +61,7 @@ test('old years: a year locked and hidden after its check, then back with «Επ
     const results = await search(page, { year: String(YEAR), thema: 'Ανεμόμυλου' });
     await expect(results).not.toContainText('Φάρος Ανεμόμυλου');
     await page.goto('/home/list');
-    await expect(page.locator('#list-detached-note')).toContainText(`Τα έτη ${YEAR} βρίσκονται στο αρχείο ΑΡΙΑΔΝΗ`);
+    await expect(page.locator('#list-detached-note')).toContainText(`Το έτος ${YEAR} βρίσκεται στο αρχείο ΑΡΙΑΔΝΗ`);
     // a related number 1/2015 of a current protocol is the archive tag, linked to ΑΡΙΑΔΝΗ
     const related = await search(page, { year: '', sxetiko: `1/${YEAR}` });
     await related.locator('#search-results a[href*="/home/"]').first().click();

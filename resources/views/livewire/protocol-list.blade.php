@@ -98,7 +98,7 @@
 
     @if (($hiddenYears = \App\Services\Archive\DetachedYears::hidden()) !== [])
         {{-- AR01c --}}
-        <div class="small text-body-secondary mb-1" id="list-detached-note"><i class="bi bi-archive me-1" aria-hidden="true"></i>Τα έτη {{ implode(', ', $hiddenYears) }} βρίσκονται στο αρχείο ΑΡΙΑΔΝΗ@if ($ariadneBase = \App\Support\Ariadne::url()) (<a href="{{ $ariadneBase }}" target="_blank" rel="noopener">άνοιγμα</a>)@endif.</div>
+        <div class="small text-body-secondary mb-1" id="list-detached-note"><i class="bi bi-archive me-1" aria-hidden="true"></i>{{ count($hiddenYears) === 1 ? 'Το έτος' : 'Τα έτη' }} {{ implode(', ', $hiddenYears) }} {{ count($hiddenYears) === 1 ? 'βρίσκεται' : 'βρίσκονται' }} στο αρχείο ΑΡΙΑΔΝΗ@if ($ariadneBase = \App\Support\Ariadne::url()) (<a href="{{ $ariadneBase }}" target="_blank" rel="noopener">άνοιγμα</a>)@endif.</div>
     @endif
     <div class="card shadow-sm">
         {{-- R2i (owner, 2026-11-20): rows in alternating colours; fixed column widths; each row short (subject and sender in two

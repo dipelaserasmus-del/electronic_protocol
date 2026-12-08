@@ -49,8 +49,8 @@ class AriadneBoxTest extends FeatureTestCase
         $this->fakeAriadne(['2019' => 14, '2018' => 9, '2025' => 5]);
         $link = Ariadne::searchUrl(['q' => 'άδεια', 'years' => '2018,2019']);
         $this->box(['q' => 'άδεια', 'years' => '2025', 'found' => 30])->assertOk()
-            ->assertSee('Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκαν επίσης 23 πρωτόκολλα (2018: 9 · 2019: 14).')
-            ->assertSee('id="search-ariadne-open"', false)->assertSee('Αναζήτηση στην ΑΡΙΑΔΝΗ ↗')
+            ->assertSeeText('Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκαν επίσης 23 πρωτόκολλα (2018: 9 · 2019: 14).')
+            ->assertSee('id="search-ariadne-open"', false)->assertSeeText('Αναζήτηση στην ΑΡΙΑΔΝΗ')
             ->assertSee('href="'.e($link).'" target="_blank" rel="noopener"', false)
             ->assertHeader('Cache-Control');
         $this->assertStringContainsString('no-store', $this->box(['q' => 'άδεια'])->headers->get('Cache-Control'));
@@ -59,9 +59,9 @@ class AriadneBoxTest extends FeatureTestCase
         Http::assertSent(fn (Request $r) => ($r->data()['years'] ?? null) === '2018,2019' && ($r->data()['q'] ?? null) === 'άδεια');
 
         $this->box(['q' => 'άδεια', 'found' => 0])->assertOk()
-            ->assertSee('Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκαν 23 πρωτόκολλα (2018: 9 · 2019: 14).')->assertDontSee('επίσης');
+            ->assertSeeText('Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκαν 23 πρωτόκολλα (2018: 9 · 2019: 14).')->assertDontSee('επίσης');
         $this->box(['q' => 'άδεια', 'year' => 2019])->assertOk()
-            ->assertSee('βρέθηκαν 14 πρωτόκολλα (2019: 14).')
+            ->assertSeeText('βρέθηκαν 14 πρωτόκολλα (2019: 14).')
             ->assertSee('href="'.e(Ariadne::searchUrl(['q' => 'άδεια', 'year' => 2019, 'years' => '2018,2019'])).'"', false);
         $this->box(['from' => '2018-01-01', 'to' => '2018-12-31', 'folder' => 'Φ.1', 'found' => 2])->assertOk();
         Http::assertSent(fn (Request $r) => array_intersect_key($r->data(), array_flip(['q', 'from', 'to', 'folder', 'years']))
@@ -72,9 +72,9 @@ class AriadneBoxTest extends FeatureTestCase
     {
         $this->fakeAriadne(['2019' => 1]);
         $this->box(['q' => 'άδεια', 'found' => 1])->assertOk()
-            ->assertSee('Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκε επίσης 1 πρωτόκολλο (2019: 1).');
+            ->assertSeeText('Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκε επίσης 1 πρωτόκολλο (2019: 1).');
         $this->box(['q' => 'άλλο'])->assertOk()
-            ->assertSee('Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκε 1 πρωτόκολλο (2019: 1).');
+            ->assertSeeText('Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκε 1 πρωτόκολλο (2019: 1).');
     }
 
     public function test_nothing_found_there_or_ariadne_down_gives_no_box(): void
@@ -131,7 +131,7 @@ class AriadneBoxTest extends FeatureTestCase
         $writer = $this->writer();
         $this->assertTrue(\App\Policies\ProtocolPolicy::isLimited($writer));
         $this->fakeAriadne(['2019' => 3]);
-        $this->actingAs($writer)->get('/search/ariadne?q=άδεια')->assertOk()->assertSee('βρέθηκαν 3 πρωτόκολλα (2019: 3).');
+        $this->actingAs($writer)->get('/search/ariadne?q=άδεια')->assertOk()->assertSeeText('βρέθηκαν 3 πρωτόκολλα (2019: 3).');
         Livewire::actingAs($writer)->withQueryParams(['q' => 'θέμα'])->test(SearchResults::class)->assertSeeHtml('id="search-ariadne"');
     }
 
