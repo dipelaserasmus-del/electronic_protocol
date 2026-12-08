@@ -30,4 +30,10 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // AR05: the address at which the application's server (not the browsers) reaches ΑΡΙΑΔΝΗ, to count what a search
+    // finds in the old years; empty: the setting ariadneUrl (the browsers' address) is used (App\Support\Ariadne::counts)
+    'ariadne' => [
+        'internal_url' => env('ARIADNE_INTERNAL_URL'),
+    ],
+
 ];

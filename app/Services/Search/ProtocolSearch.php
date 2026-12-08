@@ -206,8 +206,14 @@ final class ProtocolSearch
     /** R3c: the folder's code when the text names exactly one folder ("φ.1.1" → "Φ.1.1"); otherwise the text */
     public static function folderCode(string $typed): string
     {
+        return self::exactFolder($typed) ?? $typed;
+    }
+
+    /** AR05: the folder's code when the text names exactly one folder of the list ("φ.1.1" → "Φ.1.1"); otherwise null */
+    public static function exactFolder(string $typed): ?string
+    {
         $exact = self::exactFolders($typed, Keepvalue::pluck('fakelos')->all());
-        return count($exact) === 1 ? $exact[0] : $typed;
+        return count($exact) === 1 ? $exact[0] : null;
     }
 
     /**
