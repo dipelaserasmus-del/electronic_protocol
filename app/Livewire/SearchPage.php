@@ -163,7 +163,7 @@ class SearchPage extends Component
     }
 
     /**
-     * R3c: the advanced screen's address for these criteria ("Σύνθετη αναζήτηση" on the results page). What has no
+     * R3c: the advanced screen's address for these criteria (the search box's «Σύνθετη αναζήτηση» button on the results page, R3o). What has no
      * field of its own (free words, an assignee by name) goes to «Οπουδήποτε» as search words.
      *
      * @return array<string, mixed>

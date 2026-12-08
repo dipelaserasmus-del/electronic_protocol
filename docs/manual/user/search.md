@@ -58,7 +58,8 @@ A value with spaces goes in quotes: `από:"Δήμος Πατρέων"`.
   shown under the subject.
 - If a search word could not be used (for example `έτος:abc`), a note *Δεν χρησιμοποιήθηκαν* says which.
 - *Λέξεις αναζήτησης* at the bottom opens the list of search words.
-- *Σύνθετη αναζήτηση* opens the advanced search with the same search. *Λίστα* goes back to the list.
+- The sliders button at the right of the search box opens the advanced search with the same search filled in.
+  *Λίστα* in the top menu goes back to the list.
 
 Click a row to open the protocol.
 

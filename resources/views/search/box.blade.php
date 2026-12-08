@@ -13,7 +13,14 @@
                role="combobox" aria-autocomplete="list" aria-controls="app-search-list" :aria-expanded="open"
                x-ref="input" x-on:input="typed()" x-on:keydown="key($event)" x-on:focus="if (items.length || hints.length) open = true">
         <button type="submit" class="btn btn-light" title="Αναζήτηση" aria-label="Αναζήτηση"><i class="bi bi-search" aria-hidden="true"></i></button>
-        <a href="{{ url('/find') }}" class="btn btn-light border-start" id="app-search-advanced" title="Σύνθετη αναζήτηση"
+        {{-- R3o: on the results page it opens the advanced screen with the same search (the page has no pill for it) --}}
+        @php
+            $advancedCriteria = request()->is('search') ? (new \App\Services\Search\QueryParser())->parse((string) request('q')) : null;
+            $advancedUrl = $advancedCriteria && ! $advancedCriteria->isEmpty()
+                ? url('/find') . '?' . http_build_query(\App\Livewire\SearchPage::paramsFor($advancedCriteria))
+                : url('/find');
+        @endphp
+        <a href="{{ $advancedUrl }}" class="btn btn-light border-start" id="app-search-advanced" title="Σύνθετη αναζήτηση"
            aria-label="Σύνθετη αναζήτηση"><i class="bi bi-sliders2" aria-hidden="true"></i></a>
     </div>
     <div class="list-group shadow app-search-list" id="app-search-list" role="listbox" x-show="open" x-cloak>

@@ -15,7 +15,8 @@ use Livewire\WithPagination;
 /**
  * R3c: the results page of the search box in the top bar (/search?q=…), separate from the advanced screen (owner's
  * decision). The text is read by QueryParser (R3b); every year unless έτος: is given; newest first; only the
- * protocols the user may see. "Σύνθετη αναζήτηση" opens the advanced screen with the same search filled in.
+ * protocols the user may see. No «Σύνθετη αναζήτηση» / «Λίστα» pills in its title row (owner, 2026-12-08, R3o): the
+ * search box's «Σύνθετη αναζήτηση» button (with the same search filled in) and the top menu lead there.
  */
 class SearchResults extends Component
 {
@@ -41,7 +42,6 @@ class SearchResults extends Component
             'criteria' => $criteria,
             'ignored' => $parser->ignored,
             'protocols' => $protocols,
-            'advanced' => url('/find') . '?' . http_build_query(SearchPage::paramsFor($criteria)),
             'terms' => $criteria->text + (in_array($criteria->folder, ['', \App\Services\Search\SearchCriteria::NO_FOLDER], true) ? [] : ['fakelos' => $criteria->folder]),
             'names' => User::pluck('name', 'id'),
             'folders' => Keepvalue::pluck('describe', 'fakelos'),
