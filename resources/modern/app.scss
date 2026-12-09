@@ -334,6 +334,9 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 .inbox-html { min-height: 3rem; height: 16rem; background: #fff; }
 .inbox-more > summary { cursor: pointer; color: var(--bs-secondary-color); }
 .inbox-part-toggle { text-decoration: none; }
+// R5zc: an e-mail without text says so, in the place its text would be (a dashed box: something meant to be empty)
+.inbox-no-body { display: flex; gap: .6rem; align-items: flex-start; margin: .5rem 0; padding: .75rem; border: 1px dashed var(--bs-border-color); border-radius: .375rem; background: var(--bs-tertiary-bg); }
+.inbox-no-body > .bi { font-size: 1.5rem; line-height: 1; color: var(--bs-secondary-color); }
 
 /* R5zb (owner, 2026-12-08): the e-mail beside its form, for users who chose it (⚙ «Το email»: .inbox-beside). Decided by
    how wide the page really is (owner): the whole window for the full page, <main> (a container since R3d) for the narrow
