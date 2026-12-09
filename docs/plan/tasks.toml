@@ -508,6 +508,8 @@ tasks = [
   { id = "R5zb", title = "Inbox: the e-mail beside its form (each user's choice under ⚙ «Το email», below as before by default): a pane on the right that follows the form worked on, its files to open (✓ stay in the form), a preview over the pane; registered: green with the protocol's files and «Με σφραγίδα»; three columns from 1400px of page, two from 1100px, else as before; Tab form to form; browser tests in Firefox too", phase = "R", batch = 17, size = "M", deps = ["R5za", "R3p"], status = "done", pr = 325 },
   # owner, 2026-12-09: «whenever a user copies an existing protocol offer as a suggestion for the new-copied protocol the Σχετικός αριθμός to be the number of the original protocol. just a suggestion as we do with the keywords»
   { id = "R1zb", title = "Protocol form: a copy offers the original's number under Σχετικοί αριθμοί, one click adds it (nothing added unasked)", phase = "R", batch = 17, size = "S", deps = ["R1e", "R1p"], status = "done", pr = 326 },
+  # owner, 2026-12-09: «allow the admin to choose an IMAP_TIMEOUT in Ρυθμίσεις > Εισερχόμενα between 30, 60 and 120 seconds. default = 60. remove the setting from the .env file.»
+  { id = "R7i", title = "Ρυθμίσεις → Εισερχόμενα: «Χρόνος αναμονής του διακομιστή email» 30 / 60 / 120 s (60 by default), for every account; IMAP_TIMEOUT out of .env", phase = "R", batch = 17, size = "S", deps = ["R5m", "R7c"], status = "done" },
 ]
 
 [sizes]

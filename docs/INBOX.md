@@ -1,6 +1,6 @@
 # Εισερχόμενα (inbox and e-mail)
 
-Last update: 2026-12-08 21:40 (R5zb: the e-mail beside its form, each user's choice under ⚙ «Το email»: a pane on the right that follows the form worked on, green with the protocol's files to print once registered, previews over the pane, decided by the page's real width, Tab order); 2026-12-08 16:20 (R7g: a folder gone before *Καταχώριση* / *Αναγνωσμένο* is the folder message, not logged, no error code; R5za: with an envelope «N από M» and the date only on its strip, the header keeps them for screen readers; R3p: on a wide window the list on the left stays at any narrow-page width, the form laid out by the page's width; R7c: the folder read is the setting `inboxFolder` (any folder of the account, chosen by an administrator, shown to everyone, never created), the folders e-mails move to in `.env`, `config/imapFolders.php` removed; R7a: the receipt is `ReceiptMail` / `emails/receipt`; Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
+Last update: 2026-12-09 10:04 (R7i: the seconds given to the mail server are the setting `imapTimeout`, no longer `IMAP_TIMEOUT`); 2026-12-08 21:40 (R5zb: the e-mail beside its form, each user's choice under ⚙ «Το email»: a pane on the right that follows the form worked on, green with the protocol's files to print once registered, previews over the pane, decided by the page's real width, Tab order); 2026-12-08 16:20 (R7g: a folder gone before *Καταχώριση* / *Αναγνωσμένο* is the folder message, not logged, no error code; R5za: with an envelope «N από M» and the date only on its strip, the header keeps them for screen readers; R3p: on a wide window the list on the left stays at any narrow-page width, the form laid out by the page's width; R7c: the folder read is the setting `inboxFolder` (any folder of the account, chosen by an administrator, shown to everyone, never created), the folders e-mails move to in `.env`, `config/imapFolders.php` removed; R7a: the receipt is `ReceiptMail` / `emails/receipt`; Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
 
 **Εισερχόμενα** (top bar → *Εισερχόμενα*, address `/inbox`) reads one folder of the organisation's mailbox over IMAP
 (INBOX, or the folder an administrator chose: *Φάκελος εισερχομένων*, R7c) and shows its e-mails, a page at a time, each with a form that registers it as an incoming protocol: the e-mail itself and the
@@ -63,7 +63,8 @@ Step by step, with pictures: [the user manual](manual/user/register-from-email.m
 | Receipt and all outgoing mail | `ProtocolWriter::sendReceipt()` (`ReceiptMail`, view `emails/receipt`, R7a), `app/Services/OutgoingMail.php`; assignment notices `App\Services\Protocols\AssignmentMail` (mailer `intra-mail`) |
 | Stored copy as a page (`saveEmailAs` empty) | `resources/views/viewEmail.blade.php` |
 | Local real-data copy: test mailbox and SMTP redirect (L03) | `config/imap.php` account `test` (`TEST_IMAP_*`), `app/Support/Mail/TestMailRedirect.php` |
-| IMAP account | `config/imap.php` ← `IMAP_HOST`, `IMAP_PORT`, `IMAP_ENCRYPTION` (`tls` on a port other than 993 = STARTTLS), `IMAP_VALIDATE_CERT`, `IMAP_USERNAME`, `IMAP_PASSWORD`, `IMAP_DEFAULT_ACCOUNT`, `IMAP_PROTOCOL`, `IMAP_TIMEOUT` (default 30); `imap.deferred_inbox` |
+| IMAP account | `config/imap.php` ← `IMAP_HOST`, `IMAP_PORT`, `IMAP_ENCRYPTION` (`tls` on a port other than 993 = STARTTLS), `IMAP_VALIDATE_CERT`, `IMAP_USERNAME`, `IMAP_PASSWORD`, `IMAP_DEFAULT_ACCOUNT`, `IMAP_PROTOCOL`; `imap.deferred_inbox` |
+| Seconds the server is given (R7i) | the setting `imapTimeout` (*Ρυθμίσεις → Εισερχόμενα*: 30 / 60 / 120, default 60; was `IMAP_TIMEOUT` of `.env`): `MailboxFailure::timeout()`, set on the client by `MailboxConnector` before every connect, for every account |
 | Dev mock mailbox | `docker/dev/make-emails.php` (synthetic `.eml` → `tests/fixtures/emails/synthetic`, preload `docker/dev/mail-preload`), GreenMail service `imap` in `docker-compose.dev.yml` (`protocol@school.test` / `secret`, port 3143; R7c: also the subfolder `INBOX.Σχολεία` with one e-mail), `./dev.sh mail` |
 
 Settings read (see [SETTINGS.md](SETTINGS.md)): `defaultImapEmail` (the account; empty = no inbox), `inboxFolder` (R7c: the folder; empty = INBOX), `allowedEmailUsers`,
@@ -207,8 +208,8 @@ protocol, for the card (`inbox-beside-off`, a narrow window) and the pane.
 - **Greek charsets.** Always parse through `MailParser::parse()`, never `Message::from()` directly; never decode
   header pieces one by one ("??"). Keep `HeaderDecoder` in `config/imap.php` (ext-imap is not installed). Add a
   synthetic case to `make-emails.php` (and a test) for any new kind of broken header.
-- **Slow servers.** The organisation's server is often slow in the mornings. Each IMAP step gets `IMAP_TIMEOUT`;
-  nginx allows 180 s (`fastcgi_read_timeout`, `docker/nginx/conf.d/app.conf`). Keep server calls out of `render()` and
+- **Slow servers.** The organisation's server is often slow in the mornings. Each IMAP step gets the setting `imapTimeout`
+  (`MailboxFailure::timeout()`, at most 120 s, R7i); nginx allows 180 s (`fastcgi_read_timeout`, `docker/nginx/conf.d/app.conf`). Keep server calls out of `render()` and
   clicks (they read the cache); keep one search + one fetch per page; keep the page deferred. More round trips or a
   per-message fetch bring the old timeouts back.
 - **A missing folder is expected, not an error** (R7c, R7g): every path that opens the mailbox (`load()`, the actions,
