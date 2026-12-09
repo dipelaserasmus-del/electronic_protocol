@@ -456,6 +456,10 @@ EOF
       fi
       bk=$(abs "$bk")
       [ -f "$bk/database.sql.gz" ] && [ -f "$bk/README.txt" ] || die "$bk is not a backup made by ./ops.sh (database.sql.gz, README.txt)."
+      # review of P11: checked before anything changes (restore checks it too, but only after the code went back)
+      gunzip -t "$bk/database.sql.gz" 2>/dev/null || die "$bk/database.sql.gz is damaged: nothing was changed. Choose another backup: ./ops.sh update --back <folder>"
+      [ ! -f "$bk/files.tar.gz" ] || gzip -t "$bk/files.tar.gz" 2>/dev/null \
+        || die "$bk/files.tar.gz is damaged: nothing was changed. Choose another backup: ./ops.sh update --back <folder>"
       version=$(sed -n 's/^code version: //p' "$bk/README.txt" | sed -n 1p)
       target=$(git rev-parse --verify --quiet "${version:-none}^{commit}") \
         || die "the backup does not name a version this code folder has («code version: ${version:-?}» in $bk/README.txt)."

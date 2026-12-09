@@ -292,6 +292,13 @@ if [ -n "$bk" ] && out=$(upd update --back "$bk" --yes 2>&1) && [ "$(head_of srv
 if out=$(upd update --yes 2>&1) && ! printf '%s' "$out" | grep -q "Already the newest" && [ "$(head_of srv)" = "$(head_of dev)" ] \
    && grep -q "artisan migrate --force" "$LOG"; then
   ok "update after --back: the new version is new again, every step runs"; else printf '%s\n' "$out"; fail "update after --back"; fi
+# review of P11: a damaged backup is refused before the application closes or the code moves
+dmg="$WORK/upd/backups/before-update-2026-01-01_000000"; mkdir -p "$dmg"; cp "$bk/README.txt" "$dmg/"
+echo "not gzip" > "$dmg/database.sql.gz"; h=$(head_of srv); : > "$LOG"
+if out=$(upd update --back "$dmg" --yes 2>&1); then st=0; else st=1; fi
+if [ $st = 1 ] && printf '%s' "$out" | grep -q "database.sql.gz is damaged" && [ "$(head_of srv)" = "$h" ] && ! grep -q "artisan down" "$LOG"; then
+  ok "update --back: a damaged backup is refused before anything changes"; else printf '%s\n' "$out"; fail "update --back with a damaged backup"; fi
+rm -rf "$dmg"
 if ! upd update --back "$WORK/upd" --yes >/dev/null 2>&1 && ! upd update --bak --yes >/dev/null 2>&1; then
   ok "update --back: a folder that is not a backup, or a wrong option, stops it"; else fail "update --back checks"; fi
 rm -rf "$WORK"/upd/srv/storage/app-before-restore-*
