@@ -117,12 +117,14 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
 ## Tests
 - **A browser test that fails «now and then» depends on what earlier tests left** (Z29). The suite shares one database
   and one mock mailbox (`workers: 1`), so which e-mails are waiting, and where on their page, depends on the specs before
-  it. Reproduce with the same earlier specs (`./dev.sh e2e tests/a.spec.js tests/b.spec.js …`), not `--repeat-each`
+  it; a test must not depend on rows other tests leave (unique subjects with `Date.now()`, look things up by id). Reproduce with the same earlier specs (`./dev.sh e2e tests/a.spec.js tests/b.spec.js …`), not `--repeat-each`
   alone (a test that registers its e-mail cannot repeat on the same mailbox), and look for the cause; never add retries.
 - **The development debug bar went into documents with a rule of their own** (Z29): it injects into every HTML response,
   also an e-mail's HTML in its sandboxed frame (`style-src 'unsafe-inline'` only), where its stylesheet link is blocked
   and the bar shows as text; Z02's page-rule test reported it as `/inbox` breaking its rule whenever such a frame
   scrolled into view. `SecurityHeaders` now disables the bar on a response that carries its own CSP.
+- **A regex can give up silently** (R5zc): on PCRE's backtrack limit `preg_replace` returns null; decide what null
+  means (`MailContent`: not empty) and test it by lowering `pcre.backtrack_limit`.
 - **`x-intersect:leave` fires during a redraw** (Z29): an element that shrinks or moves in a Livewire update can leave
   the screen for a moment before a script scrolls it back. Do not treat that as the user scrolling away (the inbox's
   `done()` holds the registered e-mail for a second).
@@ -193,8 +195,6 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   `timeout-minutes`; the Intel leg (`macos-15-intel`) usually gets a runner at once (Z13), so since Z15 it is the only
   macOS leg. When GitHub retires its Intel runners, go back to `macos-latest`.
 
-- **One database for all browser tests**: they share the demo database and run one at a time; a test must not depend
-  on rows other tests leave (unique subjects with `Date.now()`, look things up by id).
 - **Livewire's HTML has `<!--[if BLOCK]>…-->` markers** between elements: assert on text, or allow `<!--.*?-->` in
   patterns.
 - **Times**: the browser and Node run in Europe/Athens (`playwright.config.js`); between 00:00 and 02:00/03:00 Greek
@@ -238,7 +238,7 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   `<!--[if BLOCK]>` / `<!--[if ENDBLOCK]>` comments of a block in two different elements, and a later redraw fails in
   the browser with «Cannot read properties of undefined (reading 'before')», silently: the page stops updating half-way
   (no PHP error). It showed only when a test needed the page to scroll after the redraw. Check pairing in PHPUnit by
-  walking the DOM (`InboxBesideTest`), and listen to `pageerror` in browser tests.
+  `Tests\Support\LivewireBlocks::assertBlocksPair()` (R5zc; `InboxBesideTest` uses it), and listen to `pageerror` in browser tests.
 - **A timed-out Playwright test never reaches its `finally`**: a preference it set stays for the tests after it, which
   then fail far from the cause (R5zb: the inbox left «beside» broke R5i, R5x and R5l). Reset in `test.afterEach`.
   And a Bootstrap modal is still `display: none` while its backdrop fades in: `toBeHidden()` right after `show()`

@@ -24,8 +24,10 @@ All four must be *running* (`db` also *healthy*).
 ## What runs once a day by itself
 
 The container `scheduler` runs the application's timed jobs (Laravel's scheduler, checked every minute). The daily
-clean-up runs at midnight; and, as a second way in, the **first page that a signed-in user opens each day** starts it
-too, after the page has been sent (the user does not wait). It does three things:
+clean-up runs at midnight, and once an hour after that until it has run that day, but never during the
+[working hours](../admin/settings.md#working-hours) (*Ρυθμίσεις → Αντίγραφα ασφαλείας → Ωράριο λειτουργίας*, by default
+Monday to Friday 07:00–17:00, and the hour before). As a second way in, the **first page that a signed-in user opens
+outside the working hours** starts it too, after the page has been sent (the user does not wait). It does three things:
 
 1. Deletes for good the **protocols** that have been in the trash longer than *Ρυθμίσεις → Κάδος* allows, with their
    files.
@@ -34,16 +36,19 @@ too, after the page has been sent (the user does not wait). It does three things
 3. Removes the **history entries** (*Ιστορικό ενεργειών*) older than `AUDIT_KEEP_DAYS` (empty or 0 = keep
    everything).
 
-It runs only once per day, even if many users sign in at the same moment. If nobody signs in on a day, it runs on
-the next day that someone does. What it deletes is written in the history as an automatic action.
+It runs only once per day, even if many users sign in at the same moment. If the server was off, it runs at the first
+hour outside the working hours once it is on again. What it deletes is written in the history as an automatic action.
 
 You can also run the same work by hand: see [Command-line tools](commands.md) (`attachments:purge-trash`, `audit:purge`).
 
 **The daily backup** (when an administrator has turned it on in *Ρυθμίσεις → Αντίγραφα ασφαλείας*) is made by the
-`scheduler` container at the chosen time, or as soon as the PC is on again if it was off then. Only that container makes
+`scheduler` container at the chosen time or, if the PC was off then, when it is on again, but not during the working
+hours (then when they end). Only that container makes
 it: if it is stopped, no backup is made and the administrators see a yellow message after two hours. See
 [Backups and restore](backups-and-restore.md#the-daily-backup-in-the-application). The full backups of
-*Διαχείριση → Αντίγραφα ασφαλείας* are made by the same container, when an administrator clicks *Πλήρες αντίγραφο τώρα*.
+*Διαχείριση → Αντίγραφα ασφαλείας* are made by the same container at the time set in *Ρυθμίσεις → Αντίγραφα
+ασφαλείας* (*Προγραμματισμένο πλήρες αντίγραφο*, outside the working hours), or when an administrator clicks
+*Πλήρες αντίγραφο τώρα*.
 
 ## The logs
 
