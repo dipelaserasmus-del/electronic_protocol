@@ -509,7 +509,7 @@ tasks = [
   # owner, 2026-12-09: «whenever a user copies an existing protocol offer as a suggestion for the new-copied protocol the Σχετικός αριθμός to be the number of the original protocol. just a suggestion as we do with the keywords»
   { id = "R1zb", title = "Protocol form: a copy offers the original's number under Σχετικοί αριθμοί, one click adds it (nothing added unasked)", phase = "R", batch = 17, size = "S", deps = ["R1e", "R1p"], status = "done", pr = 326 },
   # owner, 2026-12-09: «Κάτω από τη φόρμα (όπως πριν) -> Κάτω από τη φόρμα. "Δίπλα στη φόρμα, όπου χωρά" -> "Δίπλα στη φόρμα, εφόσον υπάρχει χώρος"», the tooltip in the owner's words, «To email» -> «Περιεχόμενο των email»
-  { id = "R5zd", title = "Inbox ⚙: the e-mail's place in the owner's words (heading «Περιεχόμενο των email», «Κάτω από τη φόρμα», «Δίπλα στη φόρμα, εφόσον υπάρχει χώρος», the tooltip)", phase = "R", batch = 17, size = "S", deps = ["R5zb"], status = "done" },
+  { id = "R5zd", title = "Inbox ⚙: the e-mail's place in the owner's words (heading «Περιεχόμενο των email», «Κάτω από τη φόρμα», «Δίπλα στη φόρμα, εφόσον υπάρχει χώρος», the tooltip)", phase = "R", batch = 17, size = "S", deps = ["R5zb"], status = "done", pr = 328 },
 ]
 
 [sizes]
