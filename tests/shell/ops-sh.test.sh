@@ -29,6 +29,7 @@ case "$*" in
     if [ -n "${FAKE_EXPORT_BAD:-}" ]; then echo "damaged: stamp/emblem.png" >&2; exit 1; fi
     mkdir -p "$src/$n/files/arxeio"; echo db > "$src/$n/database.sql.gz" ;;
   *"ps -q app"*) [ -n "${FAKE_DOWN:-}" ] || echo 0123abcd ;;
+  *"artisan migrate --force"*) [ -z "${FAKE_MIGRATE_BAD:-}" ] || { echo "SQLSTATE[42S01]: table exists" >&2; exit 1; } ;;
   *"_restore_test"*) [ -z "${FAKE_GRANT_BAD:-}" ] || echo "ERROR 1045 (28000): Access denied" ;;
   *mysqldump*) echo "CREATE TABLE x;"; [ -n "${FAKE_DUMP_BAD:-}" ] || echo "-- Dump completed on 2026-12-01" ;;
   *"--default-character-set=utf8mb4 \"\$MYSQL_DATABASE\""*) cat > /dev/null; [ -z "${FAKE_LOAD_BAD:-}" ] || echo "ERROR 1064 at line 3" ;;
@@ -217,6 +218,64 @@ if grep -q "artisan config:clear" "$LOG" && before "config:clear" "backups:key";
 rm -f "$WORK/repo/bootstrap/cache/config.php"
 # review of R6u: that copy of .env (passwords, keys) is never committed by a «git add .»
 if git -C "$ROOT" check-ignore -q .env.before-backup-key-2026-12-05_101500; then ok "backup-key: its copy of .env is git-ignored"; else fail "backup-key copy not ignored"; fi
+
+# P09: update. A real git set-up: GitHub (a bare repository), the server's clone, a developer's clone that pushes
+G() { git -c user.name=test -c user.email=test@example.invalid -c init.defaultBranch=master -c advice.detachedHead=false "$@"; }
+mkdir -p "$WORK/upd" && G init -q --bare "$WORK/upd/origin.git"
+G clone -q "$WORK/upd/origin.git" "$WORK/upd/dev" 2>/dev/null
+cp "$ROOT/ops.sh" "$WORK/upd/dev/"; mkdir -p "$WORK/upd/dev/docker"; echo "FROM x" > "$WORK/upd/dev/Dockerfile"; echo a > "$WORK/upd/dev/app.txt"
+(cd "$WORK/upd/dev" && G add -A && G commit -qm "v1" && G push -q origin HEAD:master 2>/dev/null)
+G clone -q "$WORK/upd/origin.git" "$WORK/upd/srv"
+mkdir -p "$WORK/upd/srv/storage/app/arxeio"; echo "DB_PASSWORD=secret" > "$WORK/upd/srv/.env"
+push() {   # push <file> <text> <message>: a new version on «GitHub»
+  (cd "$WORK/upd/dev" && printf '%s\n' "$2" >> "$1" && G add -A && G commit -qm "$3" && G push -q origin HEAD:master 2>/dev/null)
+}
+upd() { (cd "$WORK/upd/srv" && env PATH="$WORK/bin:$PATH" FAKE_LOG="$LOG" OPS_BACKUP_DIR="$WORK/upd/backups" "$BASH_BIN" ./ops.sh "$@"); }
+head_of() { git -C "$WORK/upd/$1" rev-parse HEAD; }
+: > "$LOG"
+if out=$(upd update 2>&1) && printf '%s' "$out" | grep -q "Already the newest version" && ! grep -q "artisan down" "$LOG"; then
+  ok "update: nothing new → says so, changes nothing"; else printf '%s\n' "$out"; fail "update with nothing new"; fi
+push app.txt b "v2: a change"
+: > "$LOG"; h=$(head_of srv)
+if ! echo no | upd update >/dev/null 2>&1 && [ "$(head_of srv)" = "$h" ] && ! grep -q "artisan down" "$LOG" && ! grep -q mysqldump "$LOG"; then
+  ok "update: nothing without yes"; else fail "update without yes"; fi
+: > "$LOG"
+if out=$(echo yes | upd update 2>&1) && [ "$(head_of srv)" = "$(head_of dev)" ] && printf '%s' "$out" | grep -q "v2: a change" \
+   && before "artisan down" "mysqldump" && before "mysqldump" "compose up -d" && before "compose up -d" "composer install --no-dev" \
+   && before "composer install" "artisan migrate --force" && before "artisan migrate --force" "restart app scheduler" \
+   && before "restart app scheduler" "artisan up" && ! grep -q -- "--build" "$LOG" \
+   && ls -d "$WORK"/upd/backups/before-update-*/database.sql.gz >/dev/null 2>&1; then
+  ok "update: what is new shown, down → backup → code → up -d → composer → migrate → restart → up"; else printf '%s\n' "$out"; fail "update order"; fi
+# the steps after the pull come from the NEW ops.sh: a version that adds a step brings it
+sed 's/say "5\/5 Open"/echo "NEW-STEP-RAN"; say "5\/5 Open"/' "$WORK/upd/dev/ops.sh" > "$WORK/upd/ops.new" && cat "$WORK/upd/ops.new" > "$WORK/upd/dev/ops.sh"
+push docker/entrypoint.sh "echo hi" "v3: ops.sh and docker/ changed"
+: > "$LOG"
+if out=$(upd update --yes 2>&1) && printf '%s' "$out" | grep -q "NEW-STEP-RAN" && grep -q "compose up -d --build" "$LOG" \
+   && before "up -d --build" "composer install"; then
+  ok "update: the new ops.sh runs the steps after the pull; docker/ changed → image rebuilt"; else printf '%s\n' "$out"; fail "update with a new ops.sh"; fi
+# a code file changed by hand on the server: stops before anything
+push app.txt c "v4"
+echo "edited on the server" >> "$WORK/upd/srv/app.txt"; : > "$LOG"; h=$(head_of srv)
+if out=$(upd update --yes 2>&1); then st=0; else st=1; fi
+if [ $st = 1 ] && printf '%s' "$out" | grep -q "app.txt" && printf '%s' "$out" | grep -q "git checkout -- <file>" \
+   && [ "$(head_of srv)" = "$h" ] && ! grep -q "artisan down" "$LOG"; then
+  ok "update: a code file changed on the server → stops, names it, nothing done"; else printf '%s\n' "$out"; fail "update with a changed file"; fi
+git -C "$WORK/upd/srv" checkout -q -- app.txt
+# a step fails: the application stays closed, the message says how to go on or go back
+: > "$LOG"
+if out=$( (FAKE_MIGRATE_BAD=1 upd update --yes) 2>&1); then st=0; else st=1; fi
+if [ $st = 1 ] && ! grep -q "restart app scheduler" "$LOG" && [ "$(grep -c "artisan up" "$LOG")" = 0 ] \
+   && printf '%s' "$out" | grep -q "update --again" && printf '%s' "$out" | grep -q "ops.sh restore .*before-update-"; then
+  ok "update: a failed migrate leaves it closed, with --again and the way back"; else printf '%s\n' "$out"; fail "update with a failed migrate"; fi
+# --again: the steps once more on the same code
+: > "$LOG"
+if out=$(upd update --again --yes 2>&1) && grep -q "artisan migrate --force" "$LOG" && grep -q "artisan up" "$LOG" \
+   && grep -q -- "up -d --build" "$LOG"; then
+  ok "update --again: the steps again, the image rebuilt"; else printf '%s\n' "$out"; fail "update --again"; fi
+# an older version chosen by hand (the way back of updates.md): says how to come back
+git -C "$WORK/upd/srv" checkout -q HEAD~1; : > "$LOG"
+if ! upd update --yes 2>&1 | grep -q "git checkout master" || grep -q "artisan down" "$LOG"; then
+  fail "update on a detached HEAD"; else ok "update: on an older version by hand → says git checkout master"; fi
 
 echo "bash: $("$BASH_BIN" -c 'echo $BASH_VERSION') · $(uname -s 2>/dev/null)"
 [ "$fails" -eq 0 ] || { echo "$fails failure(s)"; exit 1; }
