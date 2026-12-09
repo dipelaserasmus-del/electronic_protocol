@@ -23,7 +23,6 @@ test('working hours: explained, Monday to Friday 07:00–17:00 by default, the a
   await expect(page.locator('#s-workEnd')).toHaveValue('17:00');
   for (const n of [1, 2, 3, 4, 5]) await expect(page.locator(`#s-workDays-${n}`)).toBeChecked();
   for (const n of [6, 7]) await expect(page.locator(`#s-workDays-${n}`)).not.toBeChecked();
-  await part.scrollIntoViewIfNeeded();
   await evidence(page, 'p09-working-hours', { fullPage: true });
 
   // Saturday added and an earlier end, saved and read back; then the defaults again

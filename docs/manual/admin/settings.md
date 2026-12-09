@@ -180,6 +180,8 @@ when the server comes on in the morning. What you ask for yourself with the *…
 | *Ωράριο: από* | When the users start. Jobs do not start from an hour before (with 07:00, from 06:00). | 07:00 |
 | *Ωράριο: έως* | When the last user leaves; the jobs that waited are made from then. An end before the start means hours past midnight. | 17:00 |
 
+![Ωράριο λειτουργίας in the section Αντίγραφα ασφαλείας of Ρυθμίσεις](../img/admin-settings-working-hours.png)
+
 ![The section Αντίγραφα ασφαλείας of Ρυθμίσεις](../img/admin-settings-backups.png)
 
 See [Backups](backups.md): [full backups](backups.md#full-backups), [daily backups](backups.md#daily-backups).
