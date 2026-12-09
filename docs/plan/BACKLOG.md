@@ -369,6 +369,24 @@ application's own rules.
   a public office (the data protection officer's opinion first). The options: (a) accept it, after that opinion;
   (b) tools that return only counts, numbers and dates, never subjects, names or text; (c) a model that runs on the
   office's own hardware. Nothing below starts before this is answered.
+- **Option (c), a model on the office's own hardware** (owner, 2026-12-09: «what kind of LLM that I can download could
+  handle something like this?»; also deferred, nothing bought or installed now). The model does not connect to the
+  MCP server itself: a client program on an office PC runs it, talks to the server and gives the chat window (for
+  example LM Studio, which speaks MCP, or Open WebUI on Ollama with an MCP adapter), all offline, so nothing leaves the
+  office. The tools do the work (search, filters, access); the model only reads a Greek question, picks the tool,
+  fills its fields (a user, «last week» as two dates) and answers in Greek: reliable **tool calling** and **Greek**
+  matter more than size.
+  - **Hardware**, on a separate office PC, not the protocol server (a model keeps the graphics card or processor busy):
+    a card with 16 GB runs a ~14–20B model, compressed (examples as of mid-2026: gpt-oss-20b, Qwen3-14B); 24 GB or a
+    Mac with 32 GB+ a ~24–32B one (Qwen3-30B-A3B, Mistral Small, Gemma 3 27B); 80 GB+ the large open models
+    (gpt-oss-120b), close to the cloud. An office PC without a graphics card runs a ~8B model, a minute or more per
+    answer and less reliable with tools: for a trial only. The names will be out of date by then: choose among the
+    current ones.
+  - **Greek**: Qwen, Gemma and Mistral read and write it reasonably; the Greek-tuned models of ILSP (Meltemi, Krikri)
+    are better at Greek but weaker at tools: tried, not assumed.
+  - **Chosen by a test**, as Z28's for the documents assistant: about 20 real questions in Greek, each with the tool and
+    fields it should give, run against two or three candidates; the one that picks the right tool most often wins.
+  - **Fewer, plainer tools** (clear names, dates in one format, small results) help a small model more than a larger one.
 - **Not a database connection.** A generic MySQL MCP server would skip the access rules, show the trash and the
   detached years as if they were current, and answer from raw column names. The tools sit on the application's own
   code instead: `ProtocolSearch` / `SearchCriteria` for search, `ProtocolPolicy` and `Roles::writes()` /
@@ -400,7 +418,7 @@ application's own rules.
 
 | ID | Task | Cat | Pri | Size | Depends |
 |----|------|-----|-----|------|---------|
-| MC01 | **The owner's decisions** (on hold): where the data may go (cloud with the DPO's opinion / counts only / a local model); what «handled» means for a file; which roles may use it | Decision | P3 | S | — |
+| MC01 | **The owner's decisions** (on hold): where the data may go (cloud with the DPO's opinion / counts only / a local model: hardware, candidates and the test as above); what «handled» means for a file; which roles may use it | Decision | P3 | S | — |
 | MC02 | **Read-only MCP server** (on hold): the route behind nginx, a PHP MCP library behind a thin layer, the tools above on `ProtocolSearch` / `ProtocolPolicy` / `AuditEntry`, results capped | Feature | P3 | M | MC01 |
 | MC03 | **Per-user tokens** (on hold): made and revoked under ⚙, an expiry, administrators see and revoke any; the tools answer as that user | Feature | P3 | S | MC02 |
 | MC04 | **Every call in the history, tests per role, security review, manual and guide** (on hold) | Feature | P3 | M | MC02, MC03 |

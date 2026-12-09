@@ -1212,7 +1212,8 @@ Open *Εισερχόμενα*.
   answers «what did X change last week», «which files did X handle» from the data, as each user's own screens allow,
   every question recorded in the history. The plan is in [BACKLOG.md](docs/plan/BACKLOG.md) («Later»). When you want
   it, the first decision is yours: protocol content sent to a cloud model needs your data protection officer's opinion;
-  the alternatives are answers with counts and numbers only, or a model on the office's own computer.
+  the alternatives are answers with counts and numbers only, or a model on the office's own computer (a separate PC
+  with a 16 GB graphics card at least; what to buy and how to choose the model are in the plan, MC01).
 - Preview of Word / Excel files (2026-12-03, question 5, R4r): the preview is for deciding whether to print, so it
   should show real pages: later (not in this development cycle) a separate converter service will make a PDF of each
   Word / Excel file; today's preview stays until then. The plan is in [BACKLOG.md](docs/plan/BACKLOG.md) («Later»).
