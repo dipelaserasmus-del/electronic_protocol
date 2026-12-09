@@ -30,6 +30,7 @@ case "$*" in
     mkdir -p "$src/$n/files/arxeio"; echo db > "$src/$n/database.sql.gz" ;;
   *"ps -q app"*) [ -n "${FAKE_DOWN:-}" ] || echo 0123abcd ;;
   *"artisan migrate --force"*) [ -z "${FAKE_MIGRATE_BAD:-}" ] || { echo "SQLSTATE[42S01]: table exists" >&2; exit 1; } ;;
+  *"composer install"*) [ -z "${FAKE_COMPOSER_BAD:-}" ] || { echo "Your requirements could not be resolved" >&2; exit 1; } ;;
   *"_restore_test"*) [ -z "${FAKE_GRANT_BAD:-}" ] || echo "ERROR 1045 (28000): Access denied" ;;
   *mysqldump*) echo "CREATE TABLE x;"; [ -n "${FAKE_DUMP_BAD:-}" ] || echo "-- Dump completed on 2026-12-01" ;;
   *"--default-character-set=utf8mb4 \"\$MYSQL_DATABASE\""*) cat > /dev/null; [ -z "${FAKE_LOAD_BAD:-}" ] || echo "ERROR 1064 at line 3" ;;
@@ -272,6 +273,15 @@ if [ $st = 1 ] && ! grep -q "restart app scheduler" "$LOG" && [ "$(grep -c "arti
 # that version and a restart before the old ops.sh's restore; then a plain update finds the new version new again
 bk=$(printf '%s' "$out" | sed -n 's/.*update --back \([^ ]*before-update-[^ ]*\).*/\1/p' | sed -n 1p)
 v3=$(git -C "$WORK/upd/srv" rev-parse HEAD~1); : > "$LOG"
+# review of P11: a step that fails after the code went back prints the rest as commands the older ops.sh need not
+# know (an ops.sh before P11 took «update --back» for a forward update); nothing is restored yet
+: > "$LOG"
+if out=$( (FAKE_COMPOSER_BAD=1 upd update --back "$bk" --yes) 2>&1); then st=0; else st=1; fi
+if [ $st = 1 ] && [ "$(head_of srv)" = "$v3" ] && ! grep -q "DROP DATABASE" "$LOG" && ! grep -q "artisan up" "$LOG" \
+   && printf '%s' "$out" | grep -q "git reset --hard $v3" && printf '%s' "$out" | grep -q "composer install --no-dev" \
+   && printf '%s' "$out" | grep -q "^  ./ops.sh restore $bk$" && ! printf '%s' "$out" | grep -q "update --back"; then
+  ok "update --back: a failed step after the code went back prints commands that need no new ops.sh"; else printf '%s\n' "$out"; fail "update --back failing after the reset"; fi
+: > "$LOG"
 if [ -n "$bk" ] && out=$(upd update --back "$bk" --yes 2>&1) && [ "$(head_of srv)" = "$v3" ] \
    && [ "$(git -C "$WORK/upd/srv" symbolic-ref --short HEAD)" = master ] \
    && [ "$(first "artisan down")" -lt "$(first "compose up -d")" ] && before "compose up -d" "composer install --no-dev" \

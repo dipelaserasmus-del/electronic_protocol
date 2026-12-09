@@ -460,25 +460,43 @@ EOF
       target=$(git rev-parse --verify --quiet "${version:-none}^{commit}") \
         || die "the backup does not name a version this code folder has («code version: ${version:-?}» in $bk/README.txt)."
       cur=$(git rev-parse HEAD)
+      build=""; [ -z "$(git diff --name-only "$cur" "$target" -- Dockerfile docker/ 2>/dev/null)" ] || build=" --build"
+      # review of P11: once the code is moved back, ./ops.sh is that version's, which may not know «update --back» (an
+      # older one would take it for a forward update): a failure prints the rest as commands that need no new ops.sh
+      back_failed() {
+        printf '\nSTOPPED: %s\n' "$1" >&2
+        cat >&2 <<EOF
+
+The application stays CLOSED. The code goes back to $version, whose ./ops.sh may be older than this way back.
+After fixing the cause, finish the way back with these commands, in the code folder:
+  git reset --hard $target
+  docker compose up -d$build
+  docker compose exec -u "\$(id -u):\$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
+  docker compose restart app scheduler
+  ./ops.sh restore $bk
+Manual: docs/manual/sysops/updates.md («If an update goes wrong»).
+EOF
+        exit 1
+      }
       confirm "BACK to the version before the update ($(git log -1 --format='%h %cd %s' --date=short "$target")), with the database and the files of $bk: what was registered after that backup leaves the application (a backup of now is made first). The application closes for a few minutes."
       artisan down || true
       if [ "$target" = "$cur" ]; then
         say "1/4 The code is at that version already"
       else
         say "1/4 The code of that version"
-        git reset --hard --quiet "$target" || die "the code could not be moved back (above). The application stays closed; again: ./ops.sh update --back $bk"
+        git reset --hard --quiet "$target" || back_failed "the code could not be moved back (above)."
       fi
-      if [ -n "$(git diff --name-only "$cur" "$target" -- Dockerfile docker/ 2>/dev/null)" ]; then
+      if [ -n "$build" ]; then
         say "2/4 The containers, the app image rebuilt as that version had it (this can take some minutes)"
-        compose up -d --build || die "the image could not be built (above). The application stays closed; again: ./ops.sh update --back $bk"
+        compose up -d --build || back_failed "the image could not be built (above)."
       else
         say "2/4 The containers"
-        compose up -d || die "the containers did not start (above). The application stays closed; again: ./ops.sh update --back $bk"
+        compose up -d || back_failed "the containers did not start (above)."
       fi
       say "3/4 The PHP libraries of that version, and a restart"
       compose exec -T -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction \
-        || die "the PHP libraries could not be installed (above). The application stays closed; again: ./ops.sh update --back $bk"
-      compose restart app scheduler || die "the containers did not restart (above). The application stays closed; again: ./ops.sh update --back $bk"
+        || back_failed "the PHP libraries could not be installed (above)."
+      compose restart app scheduler || back_failed "the containers did not restart (above)."
       say "4/4 The data of that backup (./ops.sh restore $bk)"
       echo "Later, to try the newest version again: ./ops.sh update"
       # the restore of the version just put back (its ops.sh, read from the start): it backs up now, loads, opens

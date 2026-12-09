@@ -101,7 +101,9 @@ steps as `./dev.sh real load` and DEPLOYMENT §5.
   `master` on the new commit, so a later `update` said «newest» and skipped `migrate`), then `up -d` (`--build` when
   the image differs), `composer install`, `restart app scheduler`, and `exec` of the old version's `ops.sh restore
   <backup> --yes` (its own `restore`, arguments unchanged since P02: keep them so). The list of new commits is cut by
-  `git log --max-count`, never `| head` (SIGPIPE under `pipefail`).
+  `git log --max-count`, never `| head` (SIGPIPE under `pipefail`). After the move back `./ops.sh` is the older
+  version's (before P11 it took `--back` for a forward update): a failure from then on prints plain commands
+  (`back_failed`), never «again: `./ops.sh update --back`».
 - **`cleanup` (P10)** deletes only what `ops.sh` itself leaves: `before-*` backups beyond the newest `--keep` (3), by
   the date-time at the end of the name (`stamp_of`, which also reads the `-YYYYMMDD-HHMM` of a restore by hand);
   `storage/app-before-restore-*` and `.env.before-backup-key-*` older than a week by that date; `local-data/server-files`
