@@ -509,7 +509,7 @@ tasks = [
   # owner, 2026-12-09: «whenever a user copies an existing protocol offer as a suggestion for the new-copied protocol the Σχετικός αριθμός to be the number of the original protocol. just a suggestion as we do with the keywords»
   { id = "R1zb", title = "Protocol form: a copy offers the original's number under Σχετικοί αριθμοί, one click adds it (nothing added unasked)", phase = "R", batch = 17, size = "S", deps = ["R1e", "R1p"], status = "done", pr = 326 },
   # owner, 2026-12-09: the dialog of an e-mail dropped on the list: «Να δημιουργηθεί νέο πρωτόκολλο με βάση αυτό το email; …»
-  { id = "R7h", title = "The dialog of an .eml dropped on the list in the owner's words (question and note)", phase = "R", batch = 17, size = "S", deps = ["R7f"], status = "done" },
+  { id = "R7h", title = "The dialog of an .eml dropped on the list in the owner's words (question and note)", phase = "R", batch = 17, size = "S", deps = ["R7f"], status = "done", pr = 327 },
 ]
 
 [sizes]
