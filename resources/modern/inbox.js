@@ -37,6 +37,8 @@ function inboxPage() {
         // `mailShown`: done e-mails opened with «Εμφάνιση email» (R5l), the same in the card and in the pane
         pane: null,
         working: null,
+        held: null,
+        heldTimer: null,
         mailShown: {},
         paneTimer: null,
         init() {
@@ -73,7 +75,21 @@ function inboxPage() {
         },
         /** the form worked on has left the screen: the pane follows the scrolling again (not while the keyboard is in it) */
         left(uid) {
+            if (this.held === uid) return;   // just registered: it left only while the page was redrawn (done() below)
             if (this.working === uid && !document.getElementById('pane-' + uid)?.contains(document.activeElement)) this.working = null;
+        },
+        /**
+         * Z29: registered or moved to «Αναγνωσμένα» (R5y's «inbox-done»): the e-mail is still the one worked on. Its form
+         * goes at once, so for a moment its short card is above the screen, until the page follows it (followDone): that
+         * «left» is not the user scrolling away. Without this, an e-mail near the end of its page lost the pane to the
+         * next one (the browser tests saw it now and then, depending on which e-mails earlier tests had left waiting).
+         */
+        done(uid) {
+            this.working = uid;
+            this.held = uid;
+            this.follow(true);
+            clearTimeout(this.heldTimer);
+            this.heldTimer = setTimeout(() => { this.held = null; }, 1000);   // the page's smooth scroll is over by then
         },
         /** a pane section drawn (the choice switched on, another page, the first connection): show the right one */
         paneAdded() {

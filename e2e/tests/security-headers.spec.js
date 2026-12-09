@@ -21,7 +21,9 @@ test('no page breaks the page rule (Z02)', async ({ page }) => {
   }
   // a protocol (the form: Livewire and Alpine at work)
   await page.goto('/home/list');
-  await page.locator('.protocol-row').first().click();
+  // Z29: by its number (a click on the row's middle hit the sender's link when the newest row had a long one: a tooltip,
+  // no protocol opened)
+  await page.locator('.protocol-row a.fw-bold').first().click();
   await expect(page).toHaveURL(/\/home\/\d+/);
   await page.waitForLoadState('networkidle');
 
