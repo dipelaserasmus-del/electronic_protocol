@@ -15,7 +15,12 @@ test('the mail server\'s waiting time: three choices in Ρυθμίσεις → �
   await evidence(page, 'r7i-setting', { clip: await field.boundingBox() });
 
   try {
-    for (const seconds of ['120', '30']) {
+    // 120 is stored (PHPUnit checks the client gets it); the inbox is not used with it here: a request left waiting
+    // on the mock mail server for up to 2 minutes would still hold the mailbox when the next spec starts (seen in CI)
+    await setSetting(page, 'imapTimeout', '120');
+    await page.goto('/settings?section=inbox');
+    await expect(page.locator('#s-imapTimeout')).toHaveValue('120');
+    for (const seconds of ['30', '60']) {
       await setSetting(page, 'imapTimeout', seconds);
       await page.goto('/settings?section=inbox');
       await expect(page.locator('#s-imapTimeout')).toHaveValue(seconds);   // stored

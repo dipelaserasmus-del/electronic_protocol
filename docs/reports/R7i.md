@@ -39,8 +39,11 @@ Until now the seconds the application gives the mail server (to connect, and for
     port);
   - neither `config/imap.php` nor `.env.example` reads `IMAP_TIMEOUT` any longer.
   - `InboxLoadingTest` and `TestMailboxAccountTest` were adjusted to match. The full suite is green in CI.
-- Browser (`e2e/tests/imap-timeout.spec.js`), demo data with the invented test mailbox: the three choices are shown.
-  With 120 and then with 30 the inbox loads and moves to the next page.
+- Browser (`e2e/tests/imap-timeout.spec.js`), demo data with the invented test mailbox: the three choices are shown,
+  120 is saved, and with 30 and with 60 the inbox loads and moves to the next page. A first version also used the inbox
+  with 120: in CI the next spec (R5zb, the e-mail beside its form) then failed every time, and passed when either the
+  spec or the client's timeout was left out (two probe runs). Most likely a request waited up to 120 s on the mock mail
+  server and still held the mailbox when the next spec began; the spec no longer uses the inbox with 120.
 
   ![The setting](img/R7i/r7i-setting.png)
 
