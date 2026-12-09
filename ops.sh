@@ -29,6 +29,8 @@
 #   ./ops.sh update [--again]                the newest version from GitHub: what is new, «yes», a backup, the
 #                                            application closed, the code, the containers (image rebuilt if needed), PHP
 #                                            libraries, database changes, restart, open; --again: the steps once more
+#   ./ops.sh update --back [backup folder]   back to the version before an update with its data (default: the newest
+#                                            before-update-… backup): code, image, libraries, restart, then restore
 #   ./ops.sh cleanup [--keep <n>]            deletes what piles up: the backups made before changes (all but the newest
 #                                            3, or <n>), a restore's old files and the copies of .env after a week, the
 #                                            old server's copied files after a month, Docker's unused images and old
@@ -207,8 +209,14 @@ case "${1:-help}" in
     running || die "the application is not running: docker compose up -d"
     confirm "RESTORE $src: the database$([ -f "$src/files.tar.gz" ] && echo ' and the files') are replaced by the backup's. Everything registered after it is lost (a backup of the present state is made first)."
     artisan down || true
-    say "1/4 Backup of the present state"
-    before=$(do_backup "$BACKUPS" "before-restore-$STAMP" | tail -n 1); echo "  $before"
+    if [ -n "${OPS_BACKUP_MADE:-}" ] && [ -f "$OPS_BACKUP_MADE/database.sql.gz" ]; then
+      # review of P11: update --back backed up the present state before it moved the code back (with the version that
+      # ran then); a second backup here would name the older version for the newer data
+      say "1/4 Backup of the present state: made already"; echo "  $OPS_BACKUP_MADE"
+    else
+      say "1/4 Backup of the present state"
+      before=$(do_backup "$BACKUPS" "before-restore-$STAMP" | tail -n 1); echo "  $before"
+    fi
     say "2/4 The database"
     load_db "$src/database.sql.gz"
     artisan migrate --force
@@ -424,7 +432,13 @@ EOF
     # P09 (owner, 2026-12-09): the update of docs/manual/sysops/updates.md in one command. This part checks, backs up,
     # closes and pulls; the steps after the pull run in the NEW ops.sh (_update-steps), so a version that needs one more
     # step brings it with itself
-    again=""; [ "${2:-}" = "--again" ] && again=1
+    again=""; back=""
+    case "${2:-}" in
+      --again) again=1 ;;
+      --back) back=1 ;;
+      "") ;;
+      *) die "unknown option «$2»: ./ops.sh update [--again | --back [backup folder]]" ;;
+    esac
     [ -f .env ] || die "there is no .env in $PWD (run it in the code folder)."
     running || die "the application is not running: docker compose up -d"
     git rev-parse --git-dir >/dev/null 2>&1 || die "$PWD is not the code's git folder."
@@ -436,6 +450,77 @@ EOF
     if [ -n "$changed" ]; then
       printf '%s\n' "$changed" | sed 's/^/  /' >&2
       die "files of the code were changed on the server (above), and an update would overwrite or refuse them. Settings belong in .env. To take the official file back: git checkout -- <file> (docs/manual/sysops/updates.md, «If the update stops before it starts»)."
+    fi
+    if [ -n "$back" ]; then
+      # P11 (review of P09): back to the version before an update, with that update's backup. The branch itself is moved
+      # back (not a detached checkout), so a later `./ops.sh update` finds the new version new again and does every step
+      bk=${3:-}
+      if [ -z "$bk" ]; then
+        bk=$(for d in "$BACKUPS"/before-update-*; do [ -f "$d/README.txt" ] && [ -n "$(stamp_of "$d")" ] && printf '%s\t%s\n' "$(stamp_of "$d")" "$d"; done \
+          | sort -r | sed -n 1p | cut -f2- || true)
+        [ -n "$bk" ] || die "no backup made before an update in $BACKUPS: give its folder: ./ops.sh update --back <folder>"
+      fi
+      bk=$(abs "$bk")
+      [ -f "$bk/database.sql.gz" ] && [ -f "$bk/README.txt" ] || die "$bk is not a backup made by ./ops.sh (database.sql.gz, README.txt)."
+      # review of P11: checked before anything changes (restore checks it too, but only after the code went back)
+      gunzip -t "$bk/database.sql.gz" 2>/dev/null || die "$bk/database.sql.gz is damaged: nothing was changed. Choose another backup: ./ops.sh update --back <folder>"
+      [ ! -f "$bk/files.tar.gz" ] || gzip -t "$bk/files.tar.gz" 2>/dev/null \
+        || die "$bk/files.tar.gz is damaged: nothing was changed. Choose another backup: ./ops.sh update --back <folder>"
+      version=$(sed -n 's/^code version: //p' "$bk/README.txt" | sed -n 1p)
+      target=$(git rev-parse --verify --quiet "${version:-none}^{commit}") \
+        || die "the backup does not name a version this code folder has («code version: ${version:-?}» in $bk/README.txt)."
+      cur=$(git rev-parse HEAD)
+      build=""; [ -z "$(git diff --name-only "$cur" "$target" -- Dockerfile docker/ 2>/dev/null)" ] || build=" --build"
+      # review of P11: once the code is moved back, ./ops.sh is that version's, which may not know «update --back» (an
+      # older one would take it for a forward update): a failure prints the rest as commands that need no new ops.sh
+      back_failed() {
+        printf '\nSTOPPED: %s\n' "$1" >&2
+        cat >&2 <<EOF
+
+The application stays CLOSED. The data of before the way back is saved in $now
+(with the version that ran then). The code goes back to $version, whose ./ops.sh may be older than this way back.
+After fixing the cause, finish the way back with these commands, in the code folder:
+  git reset --hard $target
+  docker compose up -d$build
+  docker compose exec -u "\$(id -u):\$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
+  docker compose restart app scheduler
+  OPS_BACKUP_MADE=$now ./ops.sh restore $bk
+Manual: docs/manual/sysops/updates.md («If an update goes wrong»).
+EOF
+        exit 1
+      }
+      confirm "BACK to the version before the update ($(git log -1 --format='%h %cd %s' --date=short "$target")), with the database and the files of $bk: what was registered after that backup leaves the application (a backup of now is made first). The application closes for a few minutes."
+      artisan down || true
+      # review of P11: the backup of now is made before the code moves, so its README names the version that runs now
+      # (a backup made by restore after the move would name the older version for the newer data)
+      say "1/5 A backup of now (database, files, .env), with the version running now ($(git rev-parse --short HEAD))"
+      now=$(do_backup "$BACKUPS" "before-back-$STAMP" | tail -n 1) || {
+        artisan up || true
+        die "the backup of now failed (above): nothing was changed, the application is open again."
+      }
+      echo "  $now"
+      if [ "$target" = "$cur" ]; then
+        say "2/5 The code is at that version already"
+      else
+        say "2/5 The code of that version"
+        git reset --hard --quiet "$target" || back_failed "the code could not be moved back (above)."
+      fi
+      if [ -n "$build" ]; then
+        say "3/5 The containers, the app image rebuilt as that version had it (this can take some minutes)"
+        compose up -d --build || back_failed "the image could not be built (above)."
+      else
+        say "3/5 The containers"
+        compose up -d || back_failed "the containers did not start (above)."
+      fi
+      say "4/5 The PHP libraries of that version, and a restart"
+      compose exec -T -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction \
+        || back_failed "the PHP libraries could not be installed (above)."
+      compose restart app scheduler || back_failed "the containers did not restart (above)."
+      say "5/5 The data of that backup (./ops.sh restore $bk)"
+      echo "Later, to try the newest version again: ./ops.sh update"
+      # the restore of the version just put back (its ops.sh, read from the start): loads, opens. OPS_BACKUP_MADE tells it
+      # the backup of now is made; an ops.sh older than that makes one more (before-restore-*, naming the older version)
+      OPS_BACKUP_MADE="$now" exec "${BASH:-bash}" ./ops.sh restore "$bk" --yes
     fi
     say "Looking for a new version ($upstream)"
     git fetch --quiet || die "the new version could not be downloaded (internet? GitHub?). Nothing was changed."
@@ -451,7 +536,8 @@ EOF
       git merge-base --is-ancestor HEAD "$upstream" \
         || die "the code on the server has its own commits that GitHub's version lacks: ask the developer. Nothing was changed."
       echo "New changes ($(git rev-list --count "HEAD..$upstream")), newest first:"
-      git log --format='  %h %cd %s' --date=short "HEAD..$upstream" | head -n 20
+      # review of P09: limited by git, not by `head`: a closed pipe ended git with SIGPIPE and, under pipefail, the update
+      git log --max-count=20 --format='  %h %cd %s' --date=short "HEAD..$upstream"
       plan="UPDATE to the newest version ($(git log -1 --format='%h %cd' --date=short "$upstream"))."
     fi
     confirm "$plan The application CLOSES for a few minutes (the pages say it is under maintenance; nobody can register); first a backup of the database, the files and .env. Do it outside office hours."
@@ -480,10 +566,9 @@ EOF
 
 The application stays CLOSED (the pages say it is under maintenance). Either:
   - fix the cause (the message above) and run the steps again:  ./ops.sh update --again
-  - or go back to the version before the update, with its data:
-      git checkout $old
-      ./ops.sh restore $before
-    (restore opens the application). Later, to try the newest version again: git checkout master, then ./ops.sh update
+  - or go back to the version before the update, with its data (code, libraries, database, files):
+      ./ops.sh update --back $before
+    Later, to try the newest version again: ./ops.sh update
 Manual: docs/manual/sysops/updates.md («If an update goes wrong»).
 EOF
       exit 1
