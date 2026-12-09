@@ -30,7 +30,7 @@ test('an .eml dropped on the list asks, then opens Νέο filled in from it, as 
   const dialog = page.locator('#list-email-dialog');
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('Αποστολή στοιχείων.eml');
-  await expect(dialog).toContainText('Να γίνει νέο πρωτόκολλο από αυτό το email;');
+  await expect(dialog).toContainText('Να δημιουργηθεί νέο πρωτόκολλο με βάση αυτό το email;');
   await expect(page.locator('#list-email-create')).toBeFocused();
   await evidence(page, 'list-email-dialog');
 
