@@ -247,7 +247,9 @@ final class SettingsCatalog
             'backups' => ['title' => 'Αντίγραφα ασφαλείας', 'icon' => 'database-down',
                 'parts' => ['daily' => ['title' => 'Έντυπα ημερήσια αντίγραφα', 'icon' => 'calendar-check', 'notice' => 'partials.daily-backup-reference-only'],
                     'full' => ['title' => 'Πλήρη αντίγραφα', 'icon' => 'safe'],
-                    'common' => ['title' => 'Και για τα δύο', 'icon' => 'sliders']],
+                    'common' => ['title' => 'Και για τα δύο', 'icon' => 'sliders'],
+                    // Z26 (owner, 2026-12-09)
+                    'hours' => ['title' => 'Ωράριο λειτουργίας', 'icon' => 'clock', 'notice' => 'partials.working-hours-notice']],
                 'settings' => [
                 'dailyBackup' => ['label' => 'Ημερήσιο αντίγραφο ασφαλείας', 'kind' => 'bool', 'default' => '0', 'part' => 'daily',
                     'help' => 'Κάθε μέρα ένα αρχείο zip με τα πρωτόκολλα της ημέρας (σε αρχείο CSV, με όλα τα πεδία τους) και τα συνημμένα τους, '
@@ -255,15 +257,16 @@ final class SettingsCatalog
                     'more' => 'Στο αρχείο μπαίνουν όσα πρωτόκολλα καταχωρίστηκαν, άλλαξαν ή διαγράφηκαν από το προηγούμενο αντίγραφο, '
                         .'με όλα τα συνημμένα τους. Το CSV ανοίγει στο Excel. Αν ο διακομιστής ήταν κλειστός την ώρα του αντιγράφου, '
                         .'το αντίγραφο γίνεται μόλις ανοίξει ξανά (ένα για κάθε μέρα που χάθηκε)· αν κάτι αποτύχει, ξαναδοκιμάζει '
-                        .'μετά από μισή ώρα και ό,τι δεν αποθηκεύτηκε μπαίνει στο επόμενο αντίγραφο. Για κάθε αντίγραφο ειδοποιούνται '
+                        .'μετά από μισή ώρα και ό,τι δεν αποθηκεύτηκε μπαίνει στο επόμενο αντίγραφο. Ποτέ μέσα στο ωράριο λειτουργίας. Για κάθε αντίγραφο ειδοποιούνται '
                         .'με e-mail οι Διαχειριστές, και για ένα σφάλμα βλέπουν και μήνυμα στην εφαρμογή.'],
                 'dailyBackupTime' => ['label' => 'Ώρα του ημερήσιου αντιγράφου', 'kind' => 'select', 'default' => \App\Services\Backups\DailyBackups::DEFAULT_TIME,
                     'options' => \App\Services\Backups\DailyBackups::times(),
                     'rules' => ['required', 'in:'.implode(',', array_keys(\App\Services\Backups\DailyBackups::times()))],
                     'help' => 'Αφού φύγει και ο τελευταίος χρήστης (προεπιλογή 20:00).',
                     'more' => 'Ό,τι καταχωριστεί μετά από αυτή την ώρα μπαίνει στο αντίγραφο της επόμενης μέρας, οπότε δεν χάνεται τίποτα. '
-                        .'Αν ο διακομιστής κλείνει το απόγευμα, το αντίγραφο γίνεται το επόμενο πρωί μόλις ανοίξει· αν προτιμάτε να '
-                        .'γίνεται την ίδια μέρα, διαλέξτε ώρα πριν τον κλείνετε (π.χ. 16:00).'],
+                        .'Αν ο διακομιστής κλείνει το απόγευμα, το αντίγραφο γίνεται την επόμενη μέρα που θα είναι ανοιχτός, μόλις τελειώσει '
+                        .'το ωράριο λειτουργίας (ή αμέσως, αν δεν είναι εργάσιμη)· αν προτιμάτε να γίνεται την ίδια μέρα, διαλέξτε ώρα πριν '
+                        .'τον κλείνετε και μετά το ωράριο.'],
                 'dailyBackupDir' => ['label' => 'Φάκελος για τα αντίγραφα', 'kind' => 'text', 'rules' => ['nullable', 'string', 'max:1000'], 'part' => 'common',
                     'help' => 'Για τα ημερήσια και τα πλήρη αντίγραφα (αυτά στον υποφάκελο full-backups). Κενό: στον φάκελο της εφαρμογής '
                         .'(storage/app/arxeio/backups). Για φύλαξη εκτός διακομιστή: /mnt/offsite.',
@@ -290,7 +293,9 @@ final class SettingsCatalog
                     'rules' => ['required', 'in:'.implode(',', array_keys(\App\Services\Backups\DailyBackups::times()))],
                     'help' => 'Προεπιλογή 21:00, μία ώρα μετά το ημερήσιο, ώστε να μη γίνονται μαζί.',
                     'more' => 'Αν ο διακομιστής είναι κλειστός εκείνη την ώρα, το αντίγραφο γίνεται μόλις ανοίξει ξανά (ένα, όσες μέρες κι '
-                        .'αν χάθηκαν: κάθε πλήρες αντίγραφο περιέχει τα πάντα). Αν αποτύχει, ξαναδοκιμάζει μετά από μισή ώρα, έως τρεις φορές.'],
+                        .'αν χάθηκαν: κάθε πλήρες αντίγραφο περιέχει τα πάντα), εκτός ωραρίου λειτουργίας· αν όμως το επόμενο κανονικό '
+                        .'έρχεται μέσα σε '.\App\Services\Backups\ScheduledFullBackups::CATCH_UP_SKIP_HOURS.' ώρες, περιμένει εκείνο (π.χ. ο '
+                        .'διακομιστής άνοιξε το πρωί: γίνεται το βράδυ στην ώρα του). Αν αποτύχει, ξαναδοκιμάζει μετά από μισή ώρα, έως τρεις φορές.'],
                 'fullKeepDaily' => ['label' => 'Διατήρηση: ημερήσια πλήρη αντίγραφα', 'kind' => 'int', 'rules' => ['nullable', 'integer', 'min:1', 'max:365'],
                     'help' => 'Των τελευταίων Ν ημερών. Κενό = 7.',
                     'more' => 'Από κάθε διάστημα κρατιέται το νεότερο αντίγραφο· ένα αντίγραφο μπορεί να μετρά σε περισσότερα είδη '
@@ -345,6 +350,29 @@ final class SettingsCatalog
                     'rules' => ['required', 'in:'.implode(',', array_keys(\App\Services\Backups\DailyBackups::times()))],
                     'help' => 'Προεπιλογή 23:00, μετά το προγραμματισμένο πλήρες αντίγραφο των 21:00, ώστε να δοκιμάζεται εκείνο.',
                     'more' => 'Αν τότε γίνεται ακόμη ένα αντίγραφο, η δοκιμή περιμένει να τελειώσει.'],
+                // Z26 (owner, 2026-12-09): the scheduler's jobs never start during the working hours (App\Support\WorkingHours)
+                'workDays' => ['label' => 'Εργάσιμες μέρες', 'kind' => 'days', 'default' => \App\Support\WorkingHours::DEFAULT_DAYS, 'part' => 'hours',
+                    'rules' => ['nullable', 'regex:/^[1-7](,[1-7])*$/'],
+                    'help' => 'Τις μέρες και τις ώρες αυτές δεν ξεκινά καμία προγραμματισμένη εργασία, ώστε η εφαρμογή να μένει γρήγορη για τους χρήστες. '
+                        .'Χωρίς καμία μέρα: χωρίς ωράριο.',
+                    'more' => 'Οι προγραμματισμένες εργασίες είναι το ημερήσιο και το πλήρες αντίγραφο, η μηνιαία δοκιμαστική επαναφορά και '
+                        .'οι εκκαθαρίσεις (κάδος, ιστορικό, αρχεία καταγραφής). Δεν ξεκινούν μέσα στο ωράριο ούτε την τελευταία ώρα πριν αρχίσει '
+                        .'(μια μεγάλη εργασία θα έμπαινε μέσα σε αυτό). Μια εργασία που έπεφτε τότε, ή που χάθηκε επειδή ο διακομιστής ήταν '
+                        .'κλειστός, γίνεται μόλις τελειώσει το ωράριο. Ό,τι ζητά ένας Διαχειριστής με τα κουμπιά «… τώρα» της σελίδας '
+                        .'Αντίγραφα ασφαλείας γίνεται αμέσως, και μέσα στο ωράριο.'],
+                'workStart' => ['label' => 'Ωράριο: από', 'kind' => 'select', 'default' => \App\Support\WorkingHours::DEFAULT_START,
+                    'options' => \App\Support\WorkingHours::times(),
+                    'rules' => ['required', 'in:'.implode(',', array_keys(\App\Support\WorkingHours::times()))],
+                    'help' => 'Προεπιλογή 07:00. Οι εργασίες δεν ξεκινούν ούτε την προηγούμενη ώρα.',
+                    'more' => 'Η ώρα που αρχίζουν να εργάζονται οι χρήστες. Μια προγραμματισμένη εργασία δεν ξεκινά από μία ώρα πριν '
+                        .'(με 07:00, από τις 06:00), ώστε μια μεγάλη, όπως το πλήρες αντίγραφο, να έχει τελειώσει όταν έρθουν.'],
+                'workEnd' => ['label' => 'Ωράριο: έως', 'kind' => 'select', 'default' => \App\Support\WorkingHours::DEFAULT_END,
+                    'options' => \App\Support\WorkingHours::times(),
+                    'rules' => ['required', 'in:'.implode(',', array_keys(\App\Support\WorkingHours::times())), 'different:values.workStart'],
+                    'help' => 'Προεπιλογή 17:00. Μια ώρα πριν την αρχή σημαίνει ωράριο που περνά τα μεσάνυχτα.',
+                    'more' => 'Η ώρα που φεύγει και ο τελευταίος χρήστης. Από αυτή την ώρα γίνονται όσες εργασίες περίμεναν (π.χ. ένα '
+                        .'ημερήσιο αντίγραφο που χάθηκε τη νύχτα). Οι ώρες των αντιγράφων και της δοκιμαστικής επαναφοράς καλό είναι να '
+                        .'είναι μετά από αυτή.'],
                 'dailyBackupNotify' => ['label' => 'Ειδοποίηση των Διαχειριστών με e-mail', 'kind' => 'select', 'default' => 'all',
                     'options' => ['all' => 'Για κάθε αντίγραφο', 'errors' => 'Μόνο για σφάλματα'], 'rules' => ['required', 'in:all,errors'],
                     'help' => 'Στη διεύθυνση e-mail κάθε ενεργού Διαχειριστή (Χρήστες) που δεν το έχει κλείσει για τον εαυτό του.',
@@ -468,7 +496,7 @@ final class SettingsCatalog
             // R7d: three parts (the settings' 'part'): the daily backups, the full ones, the folder and the e-mails of both
             ['dailyBackup', 'dailyBackupTime', 'dailyBackupKeepDays', 'fullBackup', 'fullBackupTime',
                 'fullKeepDaily', 'fullKeepWeekly', 'fullKeepMonthly', 'fullKeepYearly', 'yearArchive', 'fullBackupEncrypt', 'restoreTest', 'restoreTestTime',
-                'dailyBackupDir', 'dailyBackupNotify']],
+                'dailyBackupDir', 'dailyBackupNotify', 'workDays', 'workStart', 'workEnd']],
         // AR01c (owner, 2026-12-07)
         // R7e (owner, 2026-12-08): the owner's description from the settings planner
         'archive' => ['Αρχεία', 'Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)', 'archive', 'Εάν έχετε εγκαταστήσει το βοηθητικό λογισμικό ΑΡΙΑΔΝΗ, δηλώνετε τη '
