@@ -27,7 +27,7 @@ final class MailContent
 
     /**
      * @return array{from_name: ?string, from_email: ?string, to: list<string>, cc: list<string>, reply_to: ?string,
-     *     date: ?string, subject: string, text: string, has_html: bool,
+     *     date: ?string, subject: string, text: string, has_html: bool, empty: bool,
      *     attachments: list<array{key: string, name: string, mime: string, size: int}>, winmail: ?array{class: string, report: bool}}
      */
     public static function summary(Message $mail): array
@@ -39,8 +39,10 @@ final class MailContent
         foreach ($files as $key => $file) {
             $attachments[] = ['key' => (string) $key, 'name' => $file['shown'], 'mime' => $file['mime'], 'size' => $file['size']()];
         }
-        $html = strlen((string) $mail->getHtmlContent()) > 0;
+        $htmlBody = (string) $mail->getHtmlContent();
+        $html = $htmlBody !== '';
         $subject = self::clean((string) $mail->getHeaderValue(HeaderConsts::SUBJECT));
+        $text = mb_substr(self::bodyText($mail, $tnef), 0, self::TEXT_MAX);
 
         return [
             'from_name' => $from ? (self::clean($from->getName()) ?: null) : null,
@@ -50,8 +52,11 @@ final class MailContent
             'reply_to' => $replyTo ? (self::clean($replyTo->getEmail()) ?: null) : null,
             'date' => self::date($mail)?->format(DATE_ATOM),
             'subject' => $subject !== '' ? $subject : self::clean($tnef['subject'] ?? ''),
-            'text' => mb_substr(self::bodyText($mail, $tnef), 0, self::TEXT_MAX),
+            'text' => $text,
             'has_html' => $html || ($tnef['html'] ?? null) !== null,
+            // R5zc (owner, 2026-12-09): nothing to read in the e-mail itself, so the page says so (not a blank that
+            // looks like a fault)
+            'empty' => trim($text) === '' && ! self::htmlShowsSomething($html ? $htmlBody : (string) ($tnef['html'] ?? '')),
             'attachments' => $attachments,
             'winmail' => $tnef === null ? null : ['class' => $tnef['class'], 'report' => $tnef['report']],
         ];
@@ -68,6 +73,24 @@ final class MailContent
         $text = (string) $mail->getTextContent();
 
         return trim($text) !== '' ? $text : (string) ($tnef['text'] ?? '');
+    }
+
+    /**
+     * R5zc: whether an HTML body has anything to see: text, or a picture, table cell background, object or form field.
+     * Blank lines, &nbsp; and empty tags (as some programs send for an "empty" e-mail) are nothing; when unsure: something.
+     */
+    public static function htmlShowsSomething(string $html): bool
+    {
+        if (trim($html) === '') {
+            return false;
+        }
+        if (preg_match('~<(img|svg|object|embed|video|audio|iframe|input|textarea|select|canvas)\b|background(-image)?\s*[=:]~i', $html)) {
+            return true;
+        }
+        $body = (string) preg_replace('~<(head|style|script|title)\b[^>]*>.*?</\1\s*>|<!--.*?-->~is', '', $html);
+        $text = html_entity_decode(strip_tags($body), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return preg_replace('~[\s\x{00A0}\x{200B}-\x{200D}\x{FEFF}]+~u', '', $text) !== '';
     }
 
     /** "Name <email>", or the address alone (Αρχή έκδοσης, as the old inbox filled it in). */

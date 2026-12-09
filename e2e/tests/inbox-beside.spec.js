@@ -286,3 +286,37 @@ test('Tab goes through a form in order, then to the pane only when asked (R5zb) 
     await prefer(page, 'inboxMail', 'below').catch(() => {});
   }
 });
+
+// R5zc (owner, 2026-12-09): an e-mail with no text (95-no-text: a file only) says so where its text would be, in the pane
+// and below its form, so an empty space is not taken for an e-mail that did not show
+test('an e-mail without text says so, in the pane and below its form (R5zc) @firefox', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 960 });
+  await login(page, 'writer');
+  await openInbox(page, '/inbox');
+  expect(await prefer(page, 'inboxMail', 'beside')).toBe(true);
+  const message = await findEmail(page, 'Βεβαίωση παρακολούθησης σεμιναρίου');
+  const uid = await message.getAttribute('data-uid');
+  const pane = page.locator(`#pane-${uid}`);
+  await page.locator(`.inbox-sidebar-item[href="#msg-${uid}"]`).click();
+  await expect(pane).toBeVisible();
+  const note = pane.locator('[data-empty-body]');
+  await expect(note).toBeVisible();
+  await expect(note).toContainText('Το email δεν έχει κείμενο.');
+  await expect(note).toContainText('Ο αποστολέας έστειλε μόνο τα συνημμένα του.');
+  await expect(note).toContainText('Δεν πρόκειται για σφάλμα εμφάνισης.');
+  await expect(note).toHaveAttribute('role', 'note');
+  await expect(pane.locator('.inbox-attachment')).toHaveCount(1);   // its file, above the note
+  await expect(pane.locator('.inbox-text, iframe.inbox-html')).toHaveCount(0);
+  await message.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await page.waitForTimeout(400);
+  await evidence(page, 'r5zc-no-text-beside');
+
+  // as before (below the form): the same note in the e-mail under its form
+  expect(await prefer(page, 'inboxMail', 'below')).toBe(true);
+  const below = await findEmail(page, 'Βεβαίωση παρακολούθησης σεμιναρίου');
+  const belowNote = below.locator('.inbox-mail [data-empty-body]');
+  await expect(belowNote).toBeVisible();
+  await expect(belowNote).toContainText('Το email δεν έχει κείμενο.');
+  await belowNote.scrollIntoViewIfNeeded();
+  await evidence(page, 'r5zc-no-text-below');
+});

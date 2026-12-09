@@ -19,7 +19,7 @@ final class Inbox
     private const LOCK_WAIT = 60;
 
     /** Changes when MailContent::summary changes, so older cached summaries are not used. */
-    private const SUMMARY_VERSION = 2;   // 2: R5b, winmail.dat opened
+    private const SUMMARY_VERSION = 3;   // 2: R5b, winmail.dat opened; 3: R5zc, «empty»
 
     public function __construct(private MailCache $cache) {}
 
@@ -133,7 +133,7 @@ final class Inbox
             report($e);
             $summary = ['from_name' => null, 'from_email' => null, 'to' => [], 'cc' => [], 'reply_to' => null, 'date' => null,
                 'subject' => '(Το e-mail δεν μπορεί να διαβαστεί: ανοίξτε το στο webmail)', 'text' => '', 'has_html' => false,
-                'attachments' => [], 'winmail' => null];
+                'empty' => false, 'attachments' => [], 'winmail' => null];   // R5zc: not «no text»: its subject says why
         }
         Cache::put($key, $summary, now()->addDays(7));
 

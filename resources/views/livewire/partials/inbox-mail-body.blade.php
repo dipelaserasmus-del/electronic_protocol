@@ -17,6 +17,23 @@
     @include('livewire.partials.inbox-attachments')
 @endif
 
+{{-- R5zc (owner, 2026-12-09): an e-mail with no text (some arrive so, often with files only) says so, or the empty
+     space would look like an e-mail that did not show (one that could not be read is not «empty»: Inbox::summary) --}}
+@if ($m['empty'] ?? false)
+    <div class="inbox-no-body" role="note" data-empty-body>
+        <i class="bi bi-envelope-dash" aria-hidden="true"></i>
+        <div>
+            <strong>Το email δεν έχει κείμενο.</strong>
+            {{ ! empty($m['attachments']) ? 'Ο αποστολέας έστειλε μόνο τα συνημμένα του.' : 'Ο αποστολέας το έστειλε κενό.' }}
+            <span class="d-block text-body-secondary">Δεν πρόκειται για σφάλμα εμφάνισης.</span>
+            @if ($m['has_html'] ?? false)
+                {{-- its HTML part is there but shows nothing: still one click away, in case --}}
+                <a href="{{ url('/viewEmailHtml/'.$uid) }}" target="_blank" rel="noopener" class="d-inline-block mt-1 inbox-html-tab">
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Άνοιγμα του (κενού) HTML σε νέα καρτέλα</a>
+            @endif
+        </div>
+    </div>
+@endif
 @if (trim((string) ($m['text'] ?? '')) !== '')
     <section class="inbox-part" x-data="inboxPart('text')">
         <button type="button" class="btn btn-sm btn-link px-0 text-reset fw-semibold inbox-part-toggle" x-on:click="toggle()" :aria-expanded="open" data-part-toggle="text">
@@ -25,7 +42,7 @@
         <div class="inbox-text" x-show="open" x-cloak>{{ $m['text'] }}</div>
     </section>
 @endif
-@if ($m['has_html'] ?? false)
+@if (($m['has_html'] ?? false) && ! ($m['empty'] ?? false))
     <section class="inbox-part" x-data="inboxPart('html')">
         <button type="button" class="btn btn-sm btn-link px-0 text-reset fw-semibold inbox-part-toggle" x-on:click="toggle()" :aria-expanded="open" data-part-toggle="html">
             <i class="bi" :class="open ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true"></i> Εμφάνιση HTML
