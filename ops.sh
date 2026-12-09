@@ -542,8 +542,14 @@ EOF
       && abs local-data/server-files >> "$list"
     say "To delete (your own ./ops.sh backup folders and the application's data are never touched)"
     if [ -s "$list" ]; then
-      while IFS= read -r p; do du -sh "$p" 2>/dev/null | sed 's/^/  /'; done < "$list"
-      tr '\n' '\0' < "$list" | xargs -0 du -sch 2>/dev/null | tail -n 1 | awk '{print "  total: " $1}'
+      # review of P10: a folder with a part you cannot read makes du fail (with what it could count): sizes are only
+      # shown, never a reason to stop before the deleting, which has its own way in through the container
+      while IFS= read -r p; do
+        size=$(du -sh "$p" 2>/dev/null | cut -f1 || true)
+        printf '  %s\t%s\n' "${size:-?}" "$p"
+      done < "$list"
+      total=$(tr '\n' '\0' < "$list" | xargs -0 du -sch 2>/dev/null | tail -n 1 | cut -f1 || true)
+      echo "  total: ${total:-?} (at least, where a folder could not be read)"
     else
       echo "  nothing: at most $keep backups made before changes, nothing older than a week from a restore or a new key."
     fi

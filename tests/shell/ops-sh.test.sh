@@ -309,6 +309,22 @@ if ops cleanup --keep 1 --yes >/dev/null 2>&1 && [ ! -e "$WORK/backups/before-up
    && [ -d "$WORK/backups/protocol-backup-2020-01-01_000000" ]; then
   ok "cleanup --keep 1: only the newest backup made before a change stays"; else ls "$WORK/backups"; fail "cleanup --keep 1"; fi
 
+# review of P10: a restore's old folder with a part only the containers can read (mode 000 for this user) does not
+# stop the clean-up: its size is not fully known, the rest is deleted, it is named «NOT deleted» (the fake container
+# deletes nothing); as root everything is readable, so only as a normal user
+if [ "$(id -u)" != 0 ]; then
+  rm -rf "$WORK/backups"/*
+  for d in before-update-2026-01-01_120000 before-update-2026-01-02_120000 before-update-2026-01-03_120000 before-update-2026-01-04_120000; do
+    mkdir -p "$WORK/backups/$d"; done
+  locked="$WORK/repo/storage/app-before-restore-2020-02-02_000000"; mkdir -p "$locked/www/inner"; echo f > "$locked/www/inner/f"
+  chmod 000 "$locked/www"; : > "$LOG"
+  if out=$(ops cleanup --yes 2>&1) && [ ! -e "$WORK/backups/before-update-2026-01-01_120000" ] \
+     && printf '%s' "$out" | grep -q "NOT deleted.*app-before-restore-2020-02-02_000000" \
+     && grep -q "exec -T app rm -rf /var/www/html/storage/app-before-restore-2020-02-02_000000" "$LOG"; then
+    ok "cleanup: an unreadable folder does not stop it; tried in the container, named NOT deleted"; else printf '%s\n' "$out"; fail "cleanup with an unreadable folder"; fi
+  chmod 755 "$locked/www"; rm -rf "$locked"
+fi
+
 # an older version chosen by hand (the way back of updates.md): says how to come back
 git -C "$WORK/upd/srv" checkout -q HEAD~1; : > "$LOG"
 if ! upd update --yes 2>&1 | grep -q "git checkout master" || grep -q "artisan down" "$LOG"; then
