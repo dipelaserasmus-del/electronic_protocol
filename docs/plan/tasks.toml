@@ -525,7 +525,7 @@ tasks = [
   # owner, 2026-12-09: «yes, make a missed full backup wait for the evening. allow the admin to set "working hours" and days (normally all weekdays expect weekends) and make sure that no scheduled jobs from the scheduler run during working hours. this assures server and app availability.» «make sure you add text to inform the admin what's this setting about and default to 07:00 to 17:00 every weekday.»
   { id = "Z26", title = "Working hours (Ρυθμίσεις → Αντίγραφα ασφαλείας → Ωράριο λειτουργίας, default Monday–Friday 07:00–17:00, with a note on what it is for): no scheduled job (backups, test restore, clean-ups) starts in them or the hour before; a missed one waits for their end, a missed full backup for that evening's", phase = "Z", batch = 17, size = "M", deps = ["R6r", "R6p", "R6v", "P08"], status = "done", pr = 334 },
   # owner, 2026-12-09: «yes, turn off the binary logs after P09»
-  { id = "Z27", title = "MySQL's binary logs off (docker/mysql/my.cnf skip-log-bin; nothing read them, 30 days of every write, a whole copy per restore or test restore); a unit test on my.cnf and a check of the running server in CI; the sysops manual deletes the old binlog files once", phase = "Z", batch = 17, size = "S", deps = ["Z26"], status = "done" },
+  { id = "Z27", title = "MySQL's binary logs off (docker/mysql/my.cnf skip-log-bin; nothing read them, 30 days of every write, a whole copy per restore or test restore); a unit test on my.cnf and a check of the running server in CI; the sysops manual deletes the old binlog files once", phase = "Z", batch = 17, size = "S", deps = ["Z26"], status = "done", pr = 338 },
 ]
 
 [sizes]
