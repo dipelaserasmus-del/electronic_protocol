@@ -248,7 +248,7 @@ final class SettingsCatalog
                 'parts' => ['daily' => ['title' => 'Έντυπα ημερήσια αντίγραφα', 'icon' => 'calendar-check', 'notice' => 'partials.daily-backup-reference-only'],
                     'full' => ['title' => 'Πλήρη αντίγραφα', 'icon' => 'safe'],
                     'common' => ['title' => 'Και για τα δύο', 'icon' => 'sliders'],
-                    // P09 (owner, 2026-12-09)
+                    // P10 (owner, 2026-12-09)
                     'hours' => ['title' => 'Ωράριο λειτουργίας', 'icon' => 'clock', 'notice' => 'partials.working-hours-notice']],
                 'settings' => [
                 'dailyBackup' => ['label' => 'Ημερήσιο αντίγραφο ασφαλείας', 'kind' => 'bool', 'default' => '0', 'part' => 'daily',
@@ -350,7 +350,7 @@ final class SettingsCatalog
                     'rules' => ['required', 'in:'.implode(',', array_keys(\App\Services\Backups\DailyBackups::times()))],
                     'help' => 'Προεπιλογή 23:00, μετά το προγραμματισμένο πλήρες αντίγραφο των 21:00, ώστε να δοκιμάζεται εκείνο.',
                     'more' => 'Αν τότε γίνεται ακόμη ένα αντίγραφο, η δοκιμή περιμένει να τελειώσει.'],
-                // P09 (owner, 2026-12-09): the scheduler's jobs never start during the working hours (App\Support\WorkingHours)
+                // P10 (owner, 2026-12-09): the scheduler's jobs never start during the working hours (App\Support\WorkingHours)
                 'workDays' => ['label' => 'Εργάσιμες μέρες', 'kind' => 'days', 'default' => \App\Support\WorkingHours::DEFAULT_DAYS, 'part' => 'hours',
                     'rules' => ['nullable', 'regex:/^[1-7](,[1-7])*$/'],
                     'help' => 'Τις μέρες και τις ώρες αυτές δεν ξεκινά καμία προγραμματισμένη εργασία, ώστε η εφαρμογή να μένει γρήγορη για τους χρήστες. '

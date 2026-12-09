@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
  * R4b: the trash's daily clean-up without a scheduler. The stack has no cron container, so the first request of each
  * day runs it, after the response has been sent (the user doesn't wait). The date is claimed with one UPDATE, so two
  * requests at the same moment don't both run it. Where a scheduler runs, routes/console.php does the same.
- * P09 (owner, 2026-12-09): not during the working hours (App\Support\WorkingHours): the date is left unclaimed, and the
+ * P10 (owner, 2026-12-09): not during the working hours (App\Support\WorkingHours): the date is left unclaimed, and the
  * scheduler (every hour, runOnce()) or the first request after them does it.
  */
 class PurgeTrashDaily

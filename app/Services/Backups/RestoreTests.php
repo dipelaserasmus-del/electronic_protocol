@@ -27,7 +27,7 @@ use RuntimeException;
  *
  * When (owner, 2026-12-04): the first Sunday of each month at restoreTestTime (default 23:00, after the scheduled full
  * backup at 21:00). The server may be off at weekends: a missed test runs at the same time on the next day the server
- * is on (until the next month's); P09: never during the working hours (App\Support\WorkingHours), it then waits for
+ * is on (until the next month's); P10: never during the working hours (App\Support\WorkingHours), it then waits for
  * them to end. The administrators are told in advance: the next date on the backups page and in
  * Ρυθμίσεις, and an e-mail NOTICE_DAYS days before. «Δοκιμαστική επαναφορά τώρα» on the page asks for one at once.
  * The result: a row in the list, an e-mail, a banner when it failed, a row in the report of the tiers.

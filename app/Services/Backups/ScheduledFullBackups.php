@@ -18,7 +18,7 @@ use Illuminate\Support\Collection;
  * backup is asked for; the scheduler's `backups:full` makes it (FullBackups::work()). A server off at that time makes
  * one when it is on again (one is enough: each full backup holds everything); a failure is tried again after
  * RETRY_MINUTES, at most MAX_TRIES times.
- * P09 (owner, 2026-12-09): never during the working hours (App\Support\WorkingHours): a backup due or missed then waits
+ * P10 (owner, 2026-12-09): never during the working hours (App\Support\WorkingHours): a backup due or missed then waits
  * until they end; and a missed one is not made up when the next scheduled one comes within CATCH_UP_SKIP_HOURS (the
  * server back on in the morning: tonight's covers it), so the HDD is not read through twice in one evening.
  *
@@ -48,7 +48,7 @@ final class ScheduledFullBackups
 
     public const RETRY_MINUTES = 30;
 
-    /** P09: a missed backup is left to the next scheduled one when that comes within this many hours */
+    /** P10: a missed backup is left to the next scheduled one when that comes within this many hours */
     public const CATCH_UP_SKIP_HOURS = 12;
 
     /** A scheduled backup not even asked for this long after its time: the scheduler is not running */
@@ -102,7 +102,7 @@ final class ScheduledFullBackups
         return $now->greaterThanOrEqualTo($today) ? $today : self::scheduledAt($now->subDay());
     }
 
-    /** P09: the next backup time after $now */
+    /** P10: the next backup time after $now */
     public static function nextAt(CarbonImmutable $now): CarbonImmutable
     {
         $today = self::scheduledAt($now);
@@ -110,7 +110,7 @@ final class ScheduledFullBackups
         return $today->greaterThan($now) ? $today : self::scheduledAt($now->addDay());
     }
 
-    /** P09: a missed backup waits for the next scheduled one, which comes soon (see CATCH_UP_SKIP_HOURS) */
+    /** P10: a missed backup waits for the next scheduled one, which comes soon (see CATCH_UP_SKIP_HOURS) */
     public static function leftToNext(CarbonImmutable $now): bool
     {
         return self::nextAt($now)->lessThanOrEqualTo($now->addHours(self::CATCH_UP_SKIP_HOURS));
@@ -155,13 +155,13 @@ final class ScheduledFullBackups
             return 'scheduled';
         }
 
-        // P09: a retry of tonight's that failed is made; one missed while the server was off is left to the next
+        // P10: a retry of tonight's that failed is made; one missed while the server was off is left to the next
         // scheduled one when that comes soon
         return (clone $failed)->exists() || ! self::leftToNext($now) ? 'catch-up' : null;
     }
 
     /**
-     * The scheduler's minute (`backups:full`): asks for the scheduled backup when due (P09: not during the working hours),
+     * The scheduler's minute (`backups:full`): asks for the scheduled backup when due (P10: not during the working hours),
      * makes what waits, then, after a good scheduled one, applies the tiers and makes the year archives due.
      *
      * @return list<FullBackup> the backups made or checked
@@ -348,7 +348,7 @@ final class ScheduledFullBackups
             return null;
         }
         $expected = self::latestDue($now->subMinutes(self::OVERDUE_MINUTES));
-        // P09: with the scheduler running, a backup that waits for the end of the working hours or for the next scheduled
+        // P10: with the scheduler running, a backup that waits for the end of the working hours or for the next scheduled
         // one is not «not made»
         $waits = SchedulerHeartbeat::alive() && (WorkingHours::holds($now) || self::leftToNext($now));
         if ($expected->greaterThan($since) && ! $waits

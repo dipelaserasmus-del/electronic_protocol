@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Schedule;
 // of an error every minute; it runs again by itself once the database is migrated
 $databaseReady = fn (): bool => SchemaGate::ready();
 
-// P09 (owner, 2026-12-09): the clean-ups never run during the working hours (App\Support\WorkingHours, Ρυθμίσεις); the
+// P10 (owner, 2026-12-09): the clean-ups never run during the working hours (App\Support\WorkingHours, Ρυθμίσεις); the
 // backups and the test restore keep the same rule in their services, so what an administrator asks for runs at once
 $outsideWorkingHours = fn (): bool => ! WorkingHours::holds();
 
@@ -39,7 +39,7 @@ Artisan::command('audit:purge', function () {
 })->describe('Remove audit log entries older than AUDIT_KEEP_DAYS');
 Schedule::command('audit:purge')->daily()->when($databaseReady)->when($outsideWorkingHours);
 
-// P09: the day's clean-up of the trash and the audit log once a day outside the working hours, also when the server was
+// P10: the day's clean-up of the trash and the audit log once a day outside the working hours, also when the server was
 // off at midnight (the date claimed: App\Http\Middleware\PurgeTrashDaily::runOnce())
 Schedule::call(fn () => \App\Http\Middleware\PurgeTrashDaily::runOnce())->hourly()->name('daily-cleanup')
     ->when($databaseReady)->when($outsideWorkingHours);

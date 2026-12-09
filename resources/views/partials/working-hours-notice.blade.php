@@ -1,4 +1,4 @@
-{{-- P09 (owner, 2026-12-09): what the working hours are for, above them in Ρυθμίσεις → Αντίγραφα ασφαλείας
+{{-- P10 (owner, 2026-12-09): what the working hours are for, above them in Ρυθμίσεις → Αντίγραφα ασφαλείας
      (App\Support\WorkingHours) --}}
 <x-notice type="info" :id="$id ?? 'working-hours-notice'">
     <strong>Τι είναι το ωράριο λειτουργίας.</strong>

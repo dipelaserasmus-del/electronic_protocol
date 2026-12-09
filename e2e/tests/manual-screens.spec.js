@@ -249,7 +249,7 @@ const ADMIN_PAGES = [
     await page.evaluate(() => window.scrollTo(0, 0));   // P06: a longer page scrolls to «Αντίγραφο τώρα»: the top in the picture
   }],
   ['admin-settings-backups', '/settings?section=backups'],
-  // P09: the last part, Ωράριο λειτουργίας, with its note (scrolled to, under the sticky top bar)
+  // P10: the last part, Ωράριο λειτουργίας, with its note (scrolled to, under the sticky top bar)
   ['admin-settings-working-hours', '/settings?section=backups', async (page) => {
     await page.locator('#part-hours').evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 90));
   }],
