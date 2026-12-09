@@ -88,6 +88,8 @@ behind the application's back breaks its protocol. To remove files, use the appl
 **Watch it** with `./ops.sh status` (*Free space*: every Windows drive, and which one holds Ubuntu's disk), or in
 Ubuntu `df -h /mnt/e` for drive `E:`. Not `df -h ~`: inside Ubuntu that shows the virtual disk's maximum size (1 TB),
 not the drive's real free space. The administrators see on *Αντίγραφα ασφαλείας* how much the backups take.
+**Free it** with `./ops.sh cleanup` (old backups made before changes, leftovers, old Docker images; it lists them with
+sizes and asks first: [details](ops-sh.md#cleanup-what-piles-up)).
 
 **A virtual disk only grows.** Files deleted inside Ubuntu (old backups, a detached year) free space *inside* the disk,
 but `ext4.vhdx` on the Windows drive keeps its size until it is compacted. The same holds for Docker's disk. Compact

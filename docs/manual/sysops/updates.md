@@ -31,7 +31,11 @@ cd ~/electronic_protocol
    - installs the PHP libraries of the new version (`composer install`);
    - changes the database tables for the new version (`migrate`; it never deletes protocols);
    - restarts `app` and `scheduler`, so that PHP reads the new code, also for the timed jobs;
-   - **opens** the application and prints the version it now runs and the backup it made.
+   - **opens** the application and prints the version it now runs and the backup it made; after a rebuild it removes
+     the image the rebuild replaced (it has no name and is never used again).
+
+Each update leaves its backup in `~/protocol-backups`. When there are more than 3 of them it says so:
+`./ops.sh cleanup` deletes all but the newest 3 (and other leftovers, after asking).
 
 **The pages' styles and scripts are rebuilt by themselves** when the `app` container starts, if their sources
 changed. The first page after such an update takes a minute or two longer. To follow it:
@@ -117,11 +121,13 @@ docker compose build --pull --no-cache app
 docker compose up -d
 ```
 
-Old images stay on the disk after an update. To remove the ones no container uses:
+Old images stay on the disk after a security update. To remove the ones no container uses, and the old build cache:
 
 ```bash
-docker image prune -f
+./ops.sh cleanup
 ```
+
+(`./ops.sh update` removes by itself the image its own rebuild replaced.)
 
 ## Docker Desktop and Windows
 
