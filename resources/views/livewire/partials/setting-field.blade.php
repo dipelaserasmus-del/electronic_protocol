@@ -32,6 +32,16 @@
                     <option value="{{ $v }}">{{ $label }}</option>
                 @endforeach
             </select>
+        @elseif ($def['kind'] === 'days')
+            {{-- Z26: the working days, a box for each; saved as «1,2,3,4,5» (ISO numbers, Monday first) --}}
+            @php $chosen = \App\Support\WorkingHours::parseDays($values[$key]); @endphp
+            <div id="{{ $fid }}" class="d-flex flex-wrap gap-2 setting-days" role="group" aria-label="{{ $def['label'] }}"
+                 x-data x-on:change="$wire.set('values.{{ $key }}', [...$el.querySelectorAll('input:checked')].map(i => i.value).join(','), false)">
+                @foreach (\App\Support\WorkingHours::DAY_NAMES as $n => $name)
+                    <input type="checkbox" class="btn-check" id="{{ $fid }}-{{ $n }}" value="{{ $n }}" autocomplete="off" @checked(in_array($n, $chosen, true))>
+                    <label class="btn btn-sm btn-outline-primary rounded-pill" for="{{ $fid }}-{{ $n }}" title="{{ $name }}">{{ \App\Support\WorkingHours::DAY_SHORT[$n] }}</label>
+                @endforeach
+            </div>
         @elseif ($def['kind'] === 'mailfolder')
             {{-- R7c: the account's folders, read from the mail server once the section is drawn (SettingsPage::loadMailFolders) --}}
             @php

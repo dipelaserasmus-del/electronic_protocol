@@ -4,6 +4,8 @@ namespace App\Services\Backups;
 
 use App\Models\Config;
 use App\Models\DailyBackup;
+use App\Support\SchedulerHeartbeat;
+use App\Support\WorkingHours;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -17,6 +19,8 @@ use Illuminate\Support\Facades\Log;
  * registered after the backup's time, not the days the server was off (each missed day gets its own archive when the
  * server is on again, up to MAX_CATCH_UP days; older changes go into the first of them), not a day that failed (its
  * changes go into the next good run). A failure is tried again after RETRY_MINUTES, at most MAX_TRIES times a day.
+ * Z26 (owner, 2026-12-09): never during the working hours (App\Support\WorkingHours): a backup due or missed then is
+ * made when they end.
  */
 final class DailyBackups
 {
@@ -157,7 +161,7 @@ final class DailyBackups
     public function runDue(?CarbonImmutable $now = null): array
     {
         $now ??= CarbonImmutable::now();
-        if (! self::enabled()) {
+        if (! self::enabled() || WorkingHours::holds($now)) {
             return [];
         }
         $lock = Cache::lock('daily-backup', self::STALE_MINUTES * 60);
@@ -316,7 +320,8 @@ final class DailyBackups
         }
         $expected = self::latestDue($now->subMinutes(self::OVERDUE_MINUTES));
         $since = Config::getConfigValueOf('dailyBackupSince');
-        if ($since && $expected->greaterThan(CarbonImmutable::parse($since))
+        // Z26: with the scheduler running, one that waits for the end of the working hours is not «not made»
+        if ($since && $expected->greaterThan(CarbonImmutable::parse($since)) && ! (WorkingHours::holds($now) && SchedulerHeartbeat::alive())
             && ! DailyBackup::where('window_to', '>=', $expected)->exists()) {
             return ['type' => 'warning', 'id' => null,
                 'message' => 'Δεν έγινε το αντίγραφο ασφαλείας της '.$expected->format('d/m/Y H:i').'. Ελέγξτε ότι λειτουργεί '

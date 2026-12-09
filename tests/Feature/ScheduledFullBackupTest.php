@@ -71,6 +71,8 @@ class ScheduledFullBackupTest extends FeatureTestCase
 
     public function test_a_time_missed_while_the_server_was_off_is_made_once_when_it_is_on_again(): void
     {
+        // Z26: with no working hours (with them it waits for the evening: WorkingHoursTest); tonight's is over 12 hours away
+        $this->setting('workDays', '');
         Protocol::factory()->create();
         $runs = $this->minuteAt('2026-12-07 08:15');   // off from the 4th to the 7th
         $this->assertCount(1, $runs, 'one is enough: each holds everything');
