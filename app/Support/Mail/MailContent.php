@@ -56,7 +56,7 @@ final class MailContent
             'has_html' => $html || ($tnef['html'] ?? null) !== null,
             // R5zc (owner, 2026-12-09): nothing to read in the e-mail itself, so the page says so (not a blank that
             // looks like a fault)
-            'empty' => trim($text) === '' && ! self::htmlShowsSomething($html ? $htmlBody : (string) ($tnef['html'] ?? '')),
+            'empty' => self::blank($text) && ! self::htmlShowsSomething($html ? $htmlBody : (string) ($tnef['html'] ?? '')),
             'attachments' => $attachments,
             'winmail' => $tnef === null ? null : ['class' => $tnef['class'], 'report' => $tnef['report']],
         ];
@@ -93,7 +93,14 @@ final class MailContent
         }
         $text = html_entity_decode(strip_tags($body), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        return preg_replace('~[\s\x{00A0}\x{200B}-\x{200D}\x{FEFF}]+~u', '', $text) !== '';
+        return ! self::blank($text);
+    }
+
+    /** R5zc: nothing to read: spaces, line ends, no-break and zero-width spaces only (Codex review: not only trim()'s) */
+    public static function blank(string $text): bool
+    {
+        // a text the regex cannot read (not UTF-8): null, so not blank
+        return preg_replace('~[\s\x{00A0}\x{200B}-\x{200D}\x{2060}\x{FEFF}]+~u', '', $text) === '';
     }
 
     /** "Name <email>", or the address alone (Αρχή έκδοσης, as the old inbox filled it in). */

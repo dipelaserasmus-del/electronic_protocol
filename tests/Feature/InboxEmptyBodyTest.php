@@ -57,6 +57,13 @@ class InboxEmptyBodyTest extends FeatureTestCase
         $this->assertFalse($empty(4), 'a picture is something to see');
         $this->assertFalse($empty(5));
 
+        // Codex review: a text part of a no-break space and an HTML part of &nbsp; (multipart/alternative) is empty too
+        $alternative = $this->eml('Εναλλακτικό κενό', 'multipart/alternative; boundary="a1"', implode("\r\n", ['--a1',
+            'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: 8bit', '', "\u{00A0}\u{200B}\r\n", '--a1',
+            'Content-Type: text/html; charset=utf-8', '', '<p>&nbsp;</p>', '--a1--']));
+        $this->assertTrue(MailContent::summary(MailParser::parse($alternative))['empty']);
+        $this->assertTrue(MailContent::blank(" \u{00A0}\t\u{200B}\u{FEFF}\n"));
+        $this->assertFalse(MailContent::blank("\u{00A0}Ναι"));
         $this->assertFalse(MailContent::htmlShowsSomething(" \n"));
         $this->assertFalse(MailContent::htmlShowsSomething('<div>&nbsp;&#8203;</div><p></p>'));
         $this->assertTrue(MailContent::htmlShowsSomething('<td background="x.png"></td>'));

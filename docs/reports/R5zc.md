@@ -32,6 +32,9 @@ An HTML part with only empty tags was worse: an empty frame.
   blank HTML, the link instead; block markers paired. It fails on the view before the change (0 notes instead of 3).
 - Codex review: when the regex that removes the head, styles and comments gives up (PCRE's backtrack limit, a very
   large head), the HTML counts as something instead of empty; a test lowers the limit and checks it.
+- Codex review: a text part of only no-break or zero-width spaces is blank too (`MailContent::blank()`, used for the
+  text and the HTML alike); a multipart/alternative of `U+00A0` and `<p>&nbsp;</p>` is empty, and its blank text box
+  is not drawn under the note.
 - `InboxBesideTest` still passes (9 tests together).
 - Browser (`e2e/tests/inbox-beside.spec.js`, «an e-mail without text says so», `@firefox`, Chromium and Firefox): a
   new mock e-mail `95-no-text` (a PDF and no text, invented); in the pane at 1920 the note is visible with its three

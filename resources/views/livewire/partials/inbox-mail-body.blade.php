@@ -34,7 +34,7 @@
         </div>
     </div>
 @endif
-@if (trim((string) ($m['text'] ?? '')) !== '')
+@if (trim((string) ($m['text'] ?? '')) !== '' && ! ($m['empty'] ?? false))
     <section class="inbox-part" x-data="inboxPart('text')">
         <button type="button" class="btn btn-sm btn-link px-0 text-reset fw-semibold inbox-part-toggle" x-on:click="toggle()" :aria-expanded="open" data-part-toggle="text">
             <i class="bi" :class="open ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true"></i> Κείμενο
