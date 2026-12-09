@@ -523,7 +523,7 @@ tasks = [
   # owner, 2026-12-09: check Codex's comments on #333 (P09) and fix the real ones
   { id = "P11", title = "ops.sh update --back [backup]: the version before an update from its backup's README, the branch moved back, image, composer, restart, then restore; a later update finds the new version new again; git log --max-count instead of | head (SIGPIPE under pipefail)", phase = "Z", batch = 17, size = "S", deps = ["P09", "P10"], status = "done", pr = 337 },
   # owner, 2026-12-09: «If I provide access to the whole docs folder … would they be able to get answers for questions pertaining to the devops, sysops, admin, user, etc. roles?»; then «write the ASSISTANT.md and test questions and document this move»
-  { id = "Z26", title = "An assistant over the documents: docs/assistant/ASSISTANT.md (which files to give it and which to leave out, its instructions, the limits: the new version only, no data, no installation facts) and test-questions.md (10 per role and 7 traps, each with the manual's answer and page); the sysops index's containers table with scheduler", phase = "Z", batch = 17, size = "S", deps = [], status = "done", pr = 336 },
+  { id = "Z27", title = "An assistant over the documents: docs/assistant/ASSISTANT.md (which files to give it and which to leave out, its instructions, the limits: the new version only, no data, no installation facts) and test-questions.md (10 per role and 7 traps, each with the manual's answer and page); the sysops index's containers table with scheduler", phase = "Z", batch = 17, size = "S", deps = [], status = "done", pr = 336 },
 ]
 
 [sizes]

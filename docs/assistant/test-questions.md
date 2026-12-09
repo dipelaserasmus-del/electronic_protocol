@@ -1,6 +1,6 @@
 # Test questions for the assistant
 
-Last update: 2026-12-09 14:19 (Z26: first version)
+Last update: 2026-12-09 14:19 (Z27: first version)
 
 Questions to ask an assistant set up as [ASSISTANT.md](ASSISTANT.md) says, each in a new conversation, **in Greek**
 (they are written here in English so that the expected answer is easy to compare). Each has the answer the manual

@@ -71,7 +71,7 @@ stop.
 
 ## 5. Record
 
-The assistant's test questions ([docs/assistant/test-questions.md](../../../docs/assistant/test-questions.md), Z26):
+The assistant's test questions ([docs/assistant/test-questions.md](../../../docs/assistant/test-questions.md), Z27):
 an expected answer the change makes wrong, or a page they link that was renamed or removed, is changed in the same PR.
 
 In the task's report, under *What changed*: «Manual: <pages>, pictures <names>», or «Manual: no change». The pages go in
