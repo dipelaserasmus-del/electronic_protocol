@@ -118,7 +118,7 @@ class StampDesigner extends Component
         $t->emblem = $t->emblem && StampTemplate::emblemPath() !== null;
         $t->save();
         $this->tpl = $t->toArray();
-        $this->dispatch('toast', message: 'Η σφραγίδα αποθηκεύτηκε. Ισχύει για τα αρχεία που προστίθενται από τώρα.', type: 'success');
+        $this->dispatch('toast', message: 'Η σφραγίδα αποθηκεύτηκε. Ισχύει για κάθε αρχείο την επόμενη φορά που θα ανοιχτεί με σφραγίδα.', type: 'success');
     }
 
     public function render()

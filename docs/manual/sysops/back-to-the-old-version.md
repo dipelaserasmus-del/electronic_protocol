@@ -98,9 +98,9 @@ Protocols registered in the old version in the meantime come along, with their a
    ./ops.sh import-old /mnt/c/move/protocol.sql "/mnt/c/xampp/htdocs/<old folder>/storage/app"
    ```
    (Not `./ops.sh update` here: it would open the new version before the old data is in.)
-   `import-old` asks for `yes`, backs up the new version as it is, then does the steps of the first move: the database, the
-   changes for the new version (`migrate`), the files by the database, their sizes, the folder list, the stamp. A
-   step that fails stops it and says what to do; the application then stays closed.
+   `import-old` asks for `yes`, backs up the new version as it is, then does the steps of the first move: the
+   database, the changes for the new version (`migrate`), the files by the database, their sizes, the folder list, the
+   stamp. A step that fails stops it and says what to do; the application then stays closed.
 4. **Check** as in [Move from the old version](moving-from-the-old-version.md#6-checks-in-the-application), step 6.
 
 The history and the other things the old version could not show are there again. What the old version changed in the

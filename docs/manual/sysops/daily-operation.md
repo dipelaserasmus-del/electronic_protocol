@@ -183,8 +183,9 @@ seconds and run it again). A new installation never has them.
 
 1. `docker compose ps`: four containers *running* (`app`, `db`, `nginx`, `scheduler`).
 2. *Διαχείριση → Αρχεία καταγραφής*: any errors (red) of the week?
-3. The week's backup e-mails all say *ολοκληρώθηκε* (or *Διαχείριση → Αντίγραφα ασφαλείας*: a green row for each
-   day's daily backup and each scheduled full backup, and the last test restore *Εντάξει*). If
+3. The week's backup e-mails all say *ολοκληρώθηκε* (a test restore's: *εντάξει*), or *Διαχείριση → Αντίγραφα
+   ασφαλείας* shows a green row for each day's daily backup and each scheduled full backup, and the last test restore
+   *Εντάξει*. If
    *Προγραμματισμένο πλήρες αντίγραφο* is off, make one there with *Πλήρες αντίγραφο τώρα*. Then `./ops.sh backup`
    onto a disk off the PC ([Backups and restore](backups-and-restore.md)).
 4. `./ops.sh status`: enough free space on every drive under *Free space* (or `df -h /mnt/c /mnt/d`; not `df -h ~`,
