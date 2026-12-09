@@ -66,8 +66,9 @@ It changes nothing and says why:
   ```
 
   (Use the file name the message showed.) Then `./ops.sh update` again.
-- **«the code is on an older version chosen by hand»**: after a [way back](#if-an-update-goes-wrong) the code is on
-  an older commit. `git checkout master`, then `./ops.sh update`.
+- **«the code is on an older version chosen by hand»**: someone ran `git checkout <commit>`, so the code is on an
+  older commit and not on a branch. `git checkout master`, then `./ops.sh update`. (The way back of
+  `./ops.sh update --back` keeps the branch and never leads here.)
 - **«could not be downloaded»**: no internet, or GitHub cannot be reached. Try again later.
 
 ### If a step fails
@@ -80,8 +81,8 @@ The application stays **closed** and the message says what failed (above it) and
   ```
   (`--again` runs every step once more, the image rebuilt, after a new backup; also useful when an update was
   interrupted, for example by a power cut.)
-- or go back to the version before, with its data: the message prints the two commands, as in
-  [If an update goes wrong](#if-an-update-goes-wrong).
+- or go back to the version before, with its data: `./ops.sh update --back` (the message prints it with the
+  backup's folder), as in [If an update goes wrong](#if-an-update-goes-wrong).
 
 ### By hand
 
@@ -163,18 +164,20 @@ is, the timed jobs that use the database (backups, archive, clean-ups) are pause
 ## If an update goes wrong
 
 1. Look at the error: the update's message, `docker compose logs app` and *Διαχείριση → Αρχεία καταγραφής*.
-2. To go back to the version before the update, with its data, use the two commands the failed update printed (the
-   commit and the backup are in them), or find them yourself:
+2. To go back to the version before the update, with its data:
    ```bash
-   git log --oneline -5                                   # the commit before the update
-   ls -1dt ~/protocol-backups/before-update-* | head -1   # the backup the update made
-   git checkout <the previous commit>
-   ./ops.sh restore ~/protocol-backups/before-update-<date>_<time>
+   ./ops.sh update --back
    ```
-   `restore` puts the database and the files back as they were before the update and opens the application
-   ([Backups and restore](backups-and-restore.md)). If the new version changed the image (`Dockerfile`, `docker/`),
-   also `docker compose up -d --build`.
-3. To return to the newest version later: `git checkout master`, then `./ops.sh update`.
+   It takes the newest `~/protocol-backups/before-update-…` (or the folder you give:
+   `./ops.sh update --back ~/protocol-backups/before-update-<date>_<time>`, as the failed update printed it), reads
+   in its `README.txt` which version of the code it was made with, and asks `yes`. Then it closes the application,
+   moves the code back to that version, rebuilds the image if that version had another, installs that version's PHP
+   libraries, restarts `app` and `scheduler`, and runs `./ops.sh restore` with the backup: the database and the
+   files as they were before the update (a backup of now is made first), and the application opens
+   ([Backups and restore](backups-and-restore.md)). What was registered after the update is not in that backup.
+3. To try the newest version again later (after a fix on GitHub, or the cause fixed on the server):
+   `./ops.sh update`. The way back moved the code's branch back too, so the update finds the new version new again
+   and does every step.
 
 ## See also
 

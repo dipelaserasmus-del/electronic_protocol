@@ -96,7 +96,12 @@ steps as `./dev.sh real load` and DEPLOYMENT §5.
   in `_update-steps` and takes effect on the update that brings it. Both branches end in `exit` / `exec`: bash reads a
   script as it goes, and nothing after the `case` may be read from a file `git` just replaced. Keep `_update-steps`'s
   arguments stable (an older `update` calls the newer one). A failed step leaves the application closed and prints
-  `update --again` and the way back (`git checkout <old>`, `ops.sh restore <backup>`).
+  `update --again` and the way back, `update --back <backup>` (P11): the version comes from the backup's
+  `README.txt` («code version:»), the **branch** is moved back with `git reset --hard` (a detached checkout left
+  `master` on the new commit, so a later `update` said «newest» and skipped `migrate`), then `up -d` (`--build` when
+  the image differs), `composer install`, `restart app scheduler`, and `exec` of the old version's `ops.sh restore
+  <backup> --yes` (its own `restore`, arguments unchanged since P02: keep them so). The list of new commits is cut by
+  `git log --max-count`, never `| head` (SIGPIPE under `pipefail`).
 - **`cleanup` (P10)** deletes only what `ops.sh` itself leaves: `before-*` backups beyond the newest `--keep` (3), by
   the date-time at the end of the name (`stamp_of`, which also reads the `-YYYYMMDD-HHMM` of a restore by hand);
   `storage/app-before-restore-*` and `.env.before-backup-key-*` older than a week by that date; `local-data/server-files`

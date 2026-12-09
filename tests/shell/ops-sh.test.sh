@@ -266,13 +266,37 @@ git -C "$WORK/upd/srv" checkout -q -- app.txt
 : > "$LOG"
 if out=$( (FAKE_MIGRATE_BAD=1 upd update --yes) 2>&1); then st=0; else st=1; fi
 if [ $st = 1 ] && ! grep -q "restart app scheduler" "$LOG" && [ "$(grep -c "artisan up" "$LOG")" = 0 ] \
-   && printf '%s' "$out" | grep -q "update --again" && printf '%s' "$out" | grep -q "ops.sh restore .*before-update-"; then
+   && printf '%s' "$out" | grep -q "update --again" && printf '%s' "$out" | grep -q "update --back .*before-update-"; then
   ok "update: a failed migrate leaves it closed, with --again and the way back"; else printf '%s\n' "$out"; fail "update with a failed migrate"; fi
+# P11 (review of P09): the way back the message gives. The branch moves back (no detached checkout), the libraries of
+# that version and a restart before the old ops.sh's restore; then a plain update finds the new version new again
+bk=$(printf '%s' "$out" | sed -n 's/.*update --back \([^ ]*before-update-[^ ]*\).*/\1/p' | sed -n 1p)
+v3=$(git -C "$WORK/upd/srv" rev-parse HEAD~1); : > "$LOG"
+if [ -n "$bk" ] && out=$(upd update --back "$bk" --yes 2>&1) && [ "$(head_of srv)" = "$v3" ] \
+   && [ "$(git -C "$WORK/upd/srv" symbolic-ref --short HEAD)" = master ] \
+   && [ "$(first "artisan down")" -lt "$(first "compose up -d")" ] && before "compose up -d" "composer install --no-dev" \
+   && before "composer install" "restart app scheduler" && before "restart app scheduler" "DROP DATABASE" \
+   && before "DROP DATABASE" "artisan migrate --force" && before "artisan migrate --force" "artisan up" && ! grep -q -- "--build" "$LOG"; then
+  ok "update --back: master moved back, libraries, restart, then restore of that backup"; else printf '%s\n' "$out"; fail "update --back"; fi
+: > "$LOG"
+if out=$(upd update --yes 2>&1) && ! printf '%s' "$out" | grep -q "Already the newest" && [ "$(head_of srv)" = "$(head_of dev)" ] \
+   && grep -q "artisan migrate --force" "$LOG"; then
+  ok "update after --back: the new version is new again, every step runs"; else printf '%s\n' "$out"; fail "update after --back"; fi
+if ! upd update --back "$WORK/upd" --yes >/dev/null 2>&1 && ! upd update --bak --yes >/dev/null 2>&1; then
+  ok "update --back: a folder that is not a backup, or a wrong option, stops it"; else fail "update --back checks"; fi
+rm -rf "$WORK"/upd/srv/storage/app-before-restore-*
 # --again: the steps once more on the same code
 : > "$LOG"
 if out=$(upd update --again --yes 2>&1) && grep -q "artisan migrate --force" "$LOG" && grep -q "artisan up" "$LOG" \
    && grep -q -- "up -d --build" "$LOG"; then
   ok "update --again: the steps again, the image rebuilt"; else printf '%s\n' "$out"; fail "update --again"; fi
+# review of P09: far behind (more than a pipe holds of `git log`), the list is cut by git: no SIGPIPE stops the update
+long=$(printf 'x%.0s' $(seq 1 3000))
+(cd "$WORK/upd/dev" && for i in $(seq 1 40); do G commit -q --allow-empty -m "v5-$i $long"; done && G push -q origin HEAD:master 2>/dev/null)
+: > "$LOG"
+out=$(echo no | upd update 2>&1) || true
+if printf '%s' "$out" | grep -q "you did not type yes" && [ "$(printf '%s\n' "$out" | grep -c ' v5-')" = 20 ] && ! grep -q "artisan down" "$LOG"; then
+  ok "update: far behind, the 20 newest listed and the question asked (no SIGPIPE)"; else printf '%s\n' "$out" | cut -c1-80 | tail -5; fail "update far behind"; fi
 # P10: cleanup. Backups made before changes beyond the newest 3 (by the date in the name), a restore's old files and
 # .env copies after a week, the old server's copied files after a month; never the operator's own backups
 rm -rf "$WORK/backups"/* "$WORK"/repo/storage/app-before-restore-* "$WORK"/repo/.env.before-backup-key-*

@@ -29,6 +29,8 @@
 #   ./ops.sh update [--again]                the newest version from GitHub: what is new, «yes», a backup, the
 #                                            application closed, the code, the containers (image rebuilt if needed), PHP
 #                                            libraries, database changes, restart, open; --again: the steps once more
+#   ./ops.sh update --back [backup folder]   back to the version before an update with its data (default: the newest
+#                                            before-update-… backup): code, image, libraries, restart, then restore
 #   ./ops.sh cleanup [--keep <n>]            deletes what piles up: the backups made before changes (all but the newest
 #                                            3, or <n>), a restore's old files and the copies of .env after a week, the
 #                                            old server's copied files after a month, Docker's unused images and old
@@ -424,7 +426,13 @@ EOF
     # P09 (owner, 2026-12-09): the update of docs/manual/sysops/updates.md in one command. This part checks, backs up,
     # closes and pulls; the steps after the pull run in the NEW ops.sh (_update-steps), so a version that needs one more
     # step brings it with itself
-    again=""; [ "${2:-}" = "--again" ] && again=1
+    again=""; back=""
+    case "${2:-}" in
+      --again) again=1 ;;
+      --back) back=1 ;;
+      "") ;;
+      *) die "unknown option «$2»: ./ops.sh update [--again | --back [backup folder]]" ;;
+    esac
     [ -f .env ] || die "there is no .env in $PWD (run it in the code folder)."
     running || die "the application is not running: docker compose up -d"
     git rev-parse --git-dir >/dev/null 2>&1 || die "$PWD is not the code's git folder."
@@ -436,6 +444,45 @@ EOF
     if [ -n "$changed" ]; then
       printf '%s\n' "$changed" | sed 's/^/  /' >&2
       die "files of the code were changed on the server (above), and an update would overwrite or refuse them. Settings belong in .env. To take the official file back: git checkout -- <file> (docs/manual/sysops/updates.md, «If the update stops before it starts»)."
+    fi
+    if [ -n "$back" ]; then
+      # P11 (review of P09): back to the version before an update, with that update's backup. The branch itself is moved
+      # back (not a detached checkout), so a later `./ops.sh update` finds the new version new again and does every step
+      bk=${3:-}
+      if [ -z "$bk" ]; then
+        bk=$(for d in "$BACKUPS"/before-update-*; do [ -f "$d/README.txt" ] && [ -n "$(stamp_of "$d")" ] && printf '%s\t%s\n' "$(stamp_of "$d")" "$d"; done \
+          | sort -r | sed -n 1p | cut -f2- || true)
+        [ -n "$bk" ] || die "no backup made before an update in $BACKUPS: give its folder: ./ops.sh update --back <folder>"
+      fi
+      bk=$(abs "$bk")
+      [ -f "$bk/database.sql.gz" ] && [ -f "$bk/README.txt" ] || die "$bk is not a backup made by ./ops.sh (database.sql.gz, README.txt)."
+      version=$(sed -n 's/^code version: //p' "$bk/README.txt" | sed -n 1p)
+      target=$(git rev-parse --verify --quiet "${version:-none}^{commit}") \
+        || die "the backup does not name a version this code folder has («code version: ${version:-?}» in $bk/README.txt)."
+      cur=$(git rev-parse HEAD)
+      confirm "BACK to the version before the update ($(git log -1 --format='%h %cd %s' --date=short "$target")), with the database and the files of $bk: what was registered after that backup leaves the application (a backup of now is made first). The application closes for a few minutes."
+      artisan down || true
+      if [ "$target" = "$cur" ]; then
+        say "1/4 The code is at that version already"
+      else
+        say "1/4 The code of that version"
+        git reset --hard --quiet "$target" || die "the code could not be moved back (above). The application stays closed; again: ./ops.sh update --back $bk"
+      fi
+      if [ -n "$(git diff --name-only "$cur" "$target" -- Dockerfile docker/ 2>/dev/null)" ]; then
+        say "2/4 The containers, the app image rebuilt as that version had it (this can take some minutes)"
+        compose up -d --build || die "the image could not be built (above). The application stays closed; again: ./ops.sh update --back $bk"
+      else
+        say "2/4 The containers"
+        compose up -d || die "the containers did not start (above). The application stays closed; again: ./ops.sh update --back $bk"
+      fi
+      say "3/4 The PHP libraries of that version, and a restart"
+      compose exec -T -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction \
+        || die "the PHP libraries could not be installed (above). The application stays closed; again: ./ops.sh update --back $bk"
+      compose restart app scheduler || die "the containers did not restart (above). The application stays closed; again: ./ops.sh update --back $bk"
+      say "4/4 The data of that backup (./ops.sh restore $bk)"
+      echo "Later, to try the newest version again: ./ops.sh update"
+      # the restore of the version just put back (its ops.sh, read from the start): it backs up now, loads, opens
+      exec "${BASH:-bash}" ./ops.sh restore "$bk" --yes
     fi
     say "Looking for a new version ($upstream)"
     git fetch --quiet || die "the new version could not be downloaded (internet? GitHub?). Nothing was changed."
@@ -451,7 +498,8 @@ EOF
       git merge-base --is-ancestor HEAD "$upstream" \
         || die "the code on the server has its own commits that GitHub's version lacks: ask the developer. Nothing was changed."
       echo "New changes ($(git rev-list --count "HEAD..$upstream")), newest first:"
-      git log --format='  %h %cd %s' --date=short "HEAD..$upstream" | head -n 20
+      # review of P09: limited by git, not by `head`: a closed pipe ended git with SIGPIPE and, under pipefail, the update
+      git log --max-count=20 --format='  %h %cd %s' --date=short "HEAD..$upstream"
       plan="UPDATE to the newest version ($(git log -1 --format='%h %cd' --date=short "$upstream"))."
     fi
     confirm "$plan The application CLOSES for a few minutes (the pages say it is under maintenance; nobody can register); first a backup of the database, the files and .env. Do it outside office hours."
@@ -480,10 +528,9 @@ EOF
 
 The application stays CLOSED (the pages say it is under maintenance). Either:
   - fix the cause (the message above) and run the steps again:  ./ops.sh update --again
-  - or go back to the version before the update, with its data:
-      git checkout $old
-      ./ops.sh restore $before
-    (restore opens the application). Later, to try the newest version again: git checkout master, then ./ops.sh update
+  - or go back to the version before the update, with its data (code, libraries, database, files):
+      ./ops.sh update --back $before
+    Later, to try the newest version again: ./ops.sh update
 Manual: docs/manual/sysops/updates.md («If an update goes wrong»).
 EOF
       exit 1

@@ -342,6 +342,7 @@ copied; Docker stopped; Apache started). To open the new version again instead:
 ```bash
 ./ops.sh update            # shows what is new, asks yes, then does it all
 ./ops.sh update --again    # the steps once more on the same code (after a failed update)
+./ops.sh update --back     # back to the version before the last update, with its backup's data
 ```
 
 Checks that no code file was edited on the server, downloads the new version and lists what is new (with nothing new:
@@ -350,7 +351,9 @@ Checks that no code file was edited on the server, downloads the new version and
 the new version changed the `Dockerfile` or `docker/`), installs the PHP libraries, changes the database tables
 (`migrate`), restarts `app` and `scheduler` and opens the application. The steps after the new code come from the new
 `ops.sh`. A step that fails stops it with the application closed and prints the two ways on: `./ops.sh update --again`
-after fixing the cause, or the commit and the backup to go back to. Everything in [Updates](updates.md).
+after fixing the cause, or `./ops.sh update --back <the backup>`: the code, the image, the PHP libraries and a restart
+as the version before the update had them, then `restore` with that backup (`yes` first). Everything in
+[Updates](updates.md).
 
 ## `cleanup`: what piles up
 
@@ -395,7 +398,7 @@ Put a setting in front of the command, on the same line:
 |---|---|
 | Every week or month | plug in the external disk; `./ops.sh backup /mnt/e/protocol-backups`; unplug it and keep it elsewhere |
 | A new version | `./ops.sh update` outside office hours ([Updates](updates.md)); it makes its own backup first |
-| An update went wrong | fix the cause and `./ops.sh update --again`; or go back: `git checkout <the commit before>`, `./ops.sh restore ~/protocol-backups/before-update-…` (the failed update prints both) |
+| An update went wrong | fix the cause and `./ops.sh update --again`; or go back with its data: `./ops.sh update --back` (later `./ops.sh update` tries the newest again) |
 | An administrator asks to go back to yesterday's full backup | they can do it on the page (*Επαναφορά*); or `./ops.sh restore-full`, then `./ops.sh restore-full <name>` |
 | The application stays closed after a failed restore | the command in the message: `./ops.sh restore-full --recover <folder>` |
 | The move from the old version | [Move from the old version](moving-from-the-old-version.md), with `./ops.sh import-old` |
@@ -421,7 +424,8 @@ Put a setting in front of the command, on the same line:
 | `STOPPED: some files could not be copied` (`import-old`) | a file name too long or not readable | rename that file on the old server; nothing was loaded |
 | `STOPPED: files of the code were changed on the server` (`update`) | a code file was edited by hand; nothing was changed | `git checkout -- <file>` for each file listed (settings belong in `.env`), then again |
 | `STOPPED: the code is on an older version chosen by hand` (`update`) | after a way back, the code is on an older commit | `git checkout master`, then `./ops.sh update` |
-| `STOPPED: the database could not be changed for the new version` (`update`) | `migrate` failed (above); the application stays closed | fix the cause, `./ops.sh update --again`; or the way back the message prints |
+| `STOPPED: the database could not be changed for the new version` (`update`) | `migrate` failed (above); the application stays closed | fix the cause, `./ops.sh update --again`; or `./ops.sh update --back` |
+| `STOPPED: the backup does not name a version this code folder has` (`update --back`) | the backup's `README.txt` has no `code version:`, or one this folder does not know | give the right `before-update-…` folder; else by hand: `git reset --hard <version>`, the steps of [By hand](updates.md#by-hand), `./ops.sh restore <folder>` |
 | `a file changed while it was copied` (`backup`) | someone was working | nothing: the archive is still usable |
 | `κρυπτογραφημένο με το κλειδί …, που δεν υπάρχει στο .env` (`restore-full`, `export-full`, `restore-test`) | the backup is encrypted and `.env` lacks its key | put that key into `.env` (`BACKUP_KEY`, or `BACKUP_OLD_KEYS` for an older one), then again |
 | `δοκιμάστε ξανά` (`restore-full`) | a backup or a check of the application is running | wait a few minutes, then again |

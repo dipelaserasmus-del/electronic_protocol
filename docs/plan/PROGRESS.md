@@ -7,8 +7,8 @@
 
 | | |
 |---|---|
-| Tasks done | **286 / 286** `██████████████████████████████` 100% |
-| Effort done (PERT) | **116.9 / 116.9 h** `██████████████████████████████` 100% |
+| Tasks done | **287 / 287** `██████████████████████████████` 100% |
+| Effort done (PERT) | **117.2 / 117.2 h** `██████████████████████████████` 100% |
 | Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 0.5 h ± 0.1 |
 | In progress | — |
@@ -44,7 +44,7 @@
 | 14 | ✅R6p ✅R1z ✅LIC01 ✅R6q ✅R6r ✅P03 ✅P04 ✅R6w ✅R6x ✅R6y ✅R6z ✅P05 ✅N07 ✅N08 ✅R6s ✅R6u ✅R6v ✅Z20 ✅R6t ✅S07 ✅R7b | 21/21 | `██████████` |
 | 15 | ✅Z21 ✅Z22 ✅TH01 ✅TH02 ✅D13 ✅S08 ✅RD01 ✅LIC02 ✅V04 ✅RD02 ✅R7c ✅Z23 | 12/12 | `██████████` |
 | 16 | ✅R7d ✅PC01 ✅AR00 ✅AR01a ✅AR01c ✅AR01b ✅AR02 ✅AR04 ✅AR03 ✅Z24 | 10/10 | `██████████` |
-| 17 | ✅AR05 ✅R7e ✅R2x ✅R3o ✅R7f ✅R3p ✅R1za ✅R5za ✅R7g ✅P06 ✅Z25 ✅R5zb ✅R1zb ✅R5zd ✅P07 ✅R7h ✅P08 ✅P09 ✅P10 | 19/19 | `██████████` |
+| 17 | ✅AR05 ✅R7e ✅R2x ✅R3o ✅R7f ✅R3p ✅R1za ✅R5za ✅R7g ✅P06 ✅Z25 ✅R5zb ✅R1zb ✅R5zd ✅P07 ✅R7h ✅P08 ✅P09 ✅P10 ✅P11 | 20/20 | `██████████` |
 
 ## Dependency network
 
@@ -332,6 +332,7 @@ flowchart LR
     P08["P08<br/>A whole new PC from the application's full backups: ./ops.sh restore-full --recover on an empty installation (tested: no table, no file, the full-backups folder copied in), the manual's section with what to keep beside the backups (.env, APP_KEY, BACKUP_KEY) and the steps, Windows or Linux"]
     P09["P09<br/>ops.sh update: the update to a new version in one command (what is new, yes, close, backup, fast-forward, the new ops.sh runs the steps: containers, --build when the image changed, composer, migrate, restart, open; --again; the way back printed on a failure); manual and guides"]
     P10["P10<br/>ops.sh cleanup [--keep n]: the backups made before changes beyond the newest 3, a restore's old files and .env copies after a week, the old server's copied files after a month, Docker's unused images and old build cache; listed with sizes, «yes» first; update prunes the image its rebuild replaced"]
+    P11["P11<br/>ops.sh update --back [backup]: the version before an update from its backup's README, the branch moved back, image, composer, restart, then restore; a later update finds the new version new again; git log --max-count instead of | head (SIGPIPE under pipefail)"]
   end
   subgraph E["6 Extensions"]
     FS01["FS01<br/>Folder suggestions: the learning model and folders:suggest-eval (accuracy, timings on the real copy)"]
@@ -721,12 +722,14 @@ flowchart LR
   P07 --> P08
   P04 --> P09
   P09 --> P10
+  P09 --> P11
+  P10 --> P11
   classDef done fill:#d4edda,stroke:#28a745,color:#155724
   classDef inprogress fill:#cce5ff,stroke:#004085,color:#004085
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10 done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11 done
   class R4r,PC02 onhold
   class PC02 critical
 ```
@@ -1050,6 +1053,7 @@ gantt
   P08 A whole new PC from the application's full backups  ./ops.sh restore-full --recover on an empty installation (tested  no table, no file, the full-backups folder copied in), the manual's section with what to keep beside the backups (.env, APP_KEY, BACKUP_KEY) and the steps, Windows or Linux :done, p08, 2026-11-17 03:19, 19m
   P09 ops.sh update  the update to a new version in one command (what is new, yes, close, backup, fast-forward, the new ops.sh runs the steps  containers, --build when the image changed, composer, migrate, restart, open; --again; the way back printed on a failure); manual and guides :done, p09, 2026-11-17 03:38, 19m
   P10 ops.sh cleanup [--keep n]  the backups made before changes beyond the newest 3, a restore's old files and .env copies after a week, the old server's copied files after a month, Docker's unused images and old build cache; listed with sizes, «yes» first; update prunes the image its rebuild replaced :done, p10, 2026-11-17 03:57, 19m
+  P11 ops.sh update --back [backup]  the version before an update from its backup's README, the branch moved back, image, composer, restart, then restore; a later update finds the new version new again; git log --max-count instead of | head (SIGPIPE under pipefail) :done, p11, 2026-11-17 04:16, 19m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -1090,7 +1094,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **D04** | Integer dates → DATE columns | F04 | 0.5 | 0.1 | 0.9 | 1.4 | 13.9 | 14.4 | 13.0 | #40 |
 | ✅ | **R1a** | Protocol service (sanitation, copy date…) | D01, D02 | 0.5 | 0.1 | 1.7 | 2.3 | 4.5 | 5.0 | 2.7 | #42 |
 | ✅ | **R1b** | Protocol form screen | R1a, N04 | 0.5 | 0.1 | 3.6 | 4.2 | 5.0 | 5.6 | 1.4 | #43 |
-| ✅ | **R1c** | Attachments panel, drag & drop | R1b, D03 | 0.5 | 0.1 | 4.2 | 4.7 | 8.0 | 8.5 | 3.8 | #44 |
+| ✅ | **R1c** | Attachments panel, drag & drop | R1b, D03 | 0.5 | 0.1 | 4.2 | 4.7 | 7.6 | 8.2 | 3.5 | #44 |
 | ✅ | **R2** | Protocol list rebuild | N04, D02 | 0.5 | 0.1 | 3.6 | 4.2 | 5.4 | 5.9 | 1.7 | #45 |
 | ✅ | **R4a** | Secure file handling | S02 | 0.3 | 0.1 | 2.0 | 2.3 | 6.4 | 6.7 | 4.4 | #46 |
 | ✅ | **R4b** | Attachment trash with retention | R4a, D03 | 0.5 | 0.1 | 2.3 | 2.8 | 6.7 | 7.3 | 4.4 | #47 |
@@ -1108,13 +1112,13 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R3d** 🔴 | Top bar: fewer items (Εκτύπωση, Διατήρηση under Διαχείριση), search in the box, icons, institution under the name; page width per user | R3c | 0.3 | 0.1 | 5.3 | 5.6 | 5.3 | 5.6 | -0.0 | #60 |
 | ✅ | **R1i** | Protocol page sections: collapsible, movable, one/two columns, saved per user | R1g, R3d | 0.5 | 0.1 | 5.9 | 6.5 | 13.5 | 14.1 | 7.6 | #61 |
 | ✅ | **R5c** | Inbox screen (sidebar, collapsible) | R5a, N04 | 0.5 | 0.1 | 3.6 | 4.2 | 5.7 | 6.2 | 2.1 | #62 |
-| ✅ | **R5d** | Register-from-email flow, keywords | R5c, R1a | 0.5 | 0.1 | 4.2 | 4.7 | 8.0 | 8.5 | 3.8 | #63 |
-| ✅ | **R5b** | winmail.dat (TNEF) | R5a | 1.1 | 0.2 | 3.1 | 4.2 | 7.4 | 8.5 | 4.3 | #64 |
-| ✅ | **R6a** | Users & roles screens | N04 | 0.5 | 0.1 | 3.6 | 4.2 | 8.0 | 8.5 | 4.3 | #65 |
-| ✅ | **R6b** | Folders + auto-assignment rules | N04, D02 | 0.5 | 0.1 | 3.6 | 4.2 | 7.6 | 8.2 | 4.0 | #66 |
-| ✅ | **R1d** | Apply auto-assignment on save | R1a, R6b | 0.3 | 0.1 | 4.2 | 4.5 | 8.2 | 8.5 | 4.0 | #67 |
+| ✅ | **R5d** | Register-from-email flow, keywords | R5c, R1a | 0.5 | 0.1 | 4.2 | 4.7 | 7.6 | 8.2 | 3.5 | #63 |
+| ✅ | **R5b** | winmail.dat (TNEF) | R5a | 1.1 | 0.2 | 3.1 | 4.2 | 7.1 | 8.2 | 4.0 | #64 |
+| ✅ | **R6a** | Users & roles screens | N04 | 0.5 | 0.1 | 3.6 | 4.2 | 7.6 | 8.2 | 4.0 | #65 |
+| ✅ | **R6b** | Folders + auto-assignment rules | N04, D02 | 0.5 | 0.1 | 3.6 | 4.2 | 7.3 | 7.9 | 3.7 | #66 |
+| ✅ | **R1d** | Apply auto-assignment on save | R1a, R6b | 0.3 | 0.1 | 4.2 | 4.5 | 7.9 | 8.2 | 3.7 | #67 |
 | ✅ | **R6c** | Settings, backups, archive screens | N04, R4b | 0.5 | 0.1 | 3.6 | 4.2 | 7.3 | 7.8 | 3.6 | #68 |
-| ✅ | **R7** | Printing & exports | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 8.0 | 8.5 | 3.8 | #69 |
+| ✅ | **R7** | Printing & exports | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 7.6 | 8.2 | 3.5 | #69 |
 | ✅ | **F09** | Docker build: apt retries + 30 s time-outs; CI jobs with time limits | F03 | 0.3 | 0.1 | 0.5 | 0.9 | 13.8 | 14.1 | 13.2 | #99 |
 | ✅ | **R2e** | List pager above the list too; previous / next; any page from a list | R2 | 0.3 | 0.1 | 4.2 | 4.5 | 5.9 | 6.2 | 1.7 | #71 |
 | ✅ | **R6d** | Settings: every setting explained (ⓘ), numbering settings framed together, settings without effect hidden; retention per setting in the form too; number always given on save | R6c | 0.5 | 0.1 | 4.2 | 4.7 | 12.1 | 12.7 | 7.9 | #72 |
@@ -1192,7 +1196,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R2s** | Printed protocol book laid out for paper (sheet on screen, page numbers, cleaner table) | R7 | 0.3 | 0.1 | 4.7 | 5.0 | 13.8 | 14.1 | 9.1 | #146 |
 | ✅ | **R4m** | Old server never stamped: the migration marks no file when putStamp is off; stamp:old --none-stamped | R4g | 0.3 | 0.1 | 5.6 | 5.9 | 14.1 | 14.4 | 8.5 | #149 |
 | ✅ | **R5w** | Inbox: the round ↑ «back to the top» of the list | R2m | 0.3 | 0.1 | 7.9 | 8.2 | 14.1 | 14.4 | 6.2 | #150 |
-| ✅ | **V01** | Versions report: original / current / newest, flagged (docs/reports/VERSIONS.md) | — | 0.3 | 0.1 | 0.0 | 0.3 | 11.4 | 11.7 | 11.4 | #148 |
+| ✅ | **V01** | Versions report: original / current / newest, flagged (docs/reports/VERSIONS.md) | — | 0.3 | 0.1 | 0.0 | 0.3 | 11.1 | 11.4 | 11.1 | #148 |
 | ✅ | **V01b** | Versions report: a description of each component (tooltips + list) and the forecast for after Batch 10 | V01 | 0.3 | 0.1 | 0.3 | 0.6 | 14.1 | 14.4 | 13.8 | #164 |
 | ✅ | **R4n** | Stamp place per file: top left / centre / right from the preview, for every user | R4f | 0.3 | 0.1 | 5.3 | 5.6 | 13.8 | 14.1 | 8.5 | #151 |
 | ✅ | **R4o** | The stamp on JPG and PNG pictures (as an A4 page; EXIF orientation; per-file place) | R4n | 0.3 | 0.1 | 5.6 | 5.9 | 14.1 | 14.4 | 8.5 | #153 |
@@ -1213,20 +1217,20 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **A06** | Rule: missing attachment | A01 | 0.3 | 0.1 | 4.7 | 5.0 | 6.8 | 7.1 | 2.1 | #173 |
 | ✅ | **X01** | Audit log — recording | N02 | 0.5 | 0.1 | 2.5 | 3.1 | 13.3 | 13.9 | 10.8 | #174 |
 | ✅ | **X02** | Audit log — viewing | X01 | 0.5 | 0.1 | 3.1 | 3.6 | 13.9 | 14.4 | 10.8 | #175 |
-| ✅ | **Z01a** | Legacy: remove what nothing uses (files, routes, methods) | R1c, R1d, R2, R3c, R4b, R5b, R5d, R6a, R6c, R7 | 0.3 | 0.1 | 5.3 | 5.6 | 8.5 | 8.8 | 3.2 | #176 |
-| ✅ | **Z01b** | Legacy: sign-in pages rebuilt, old layout and libraries removed | Z01a | 0.5 | 0.1 | 5.6 | 6.1 | 8.8 | 9.4 | 3.2 | #177 |
-| ✅ | **Z01c** | Legacy: tests off the old form post, its routes removed | Z01b | 0.5 | 0.1 | 6.1 | 6.7 | 9.4 | 9.9 | 3.2 | #178 |
-| ✅ | **Z01d** | Legacy: real dates (LegacyYmdDate cast removed) | Z01c | 0.5 | 0.1 | 6.7 | 7.2 | 9.9 | 10.5 | 3.3 | #179 |
-| ✅ | **Z01** | Remove legacy code (Z01a–Z01d) | Z01d | 0.3 | 0.1 | 7.2 | 7.6 | 10.5 | 10.8 | 3.3 | #179 |
-| ✅ | **Z02** | Auth hardening, security headers | Z01 | 0.3 | 0.1 | 7.6 | 7.9 | 10.8 | 11.1 | 3.3 | #180 |
-| ✅ | **Z03** | Final security review | Z02 | 0.5 | 0.1 | 7.9 | 8.4 | 11.1 | 11.7 | 3.2 | #181 |
+| ✅ | **Z01a** | Legacy: remove what nothing uses (files, routes, methods) | R1c, R1d, R2, R3c, R4b, R5b, R5d, R6a, R6c, R7 | 0.3 | 0.1 | 5.3 | 5.6 | 8.2 | 8.5 | 2.9 | #176 |
+| ✅ | **Z01b** | Legacy: sign-in pages rebuilt, old layout and libraries removed | Z01a | 0.5 | 0.1 | 5.6 | 6.1 | 8.5 | 9.1 | 2.9 | #177 |
+| ✅ | **Z01c** | Legacy: tests off the old form post, its routes removed | Z01b | 0.5 | 0.1 | 6.1 | 6.7 | 9.1 | 9.6 | 2.9 | #178 |
+| ✅ | **Z01d** | Legacy: real dates (LegacyYmdDate cast removed) | Z01c | 0.5 | 0.1 | 6.7 | 7.2 | 9.6 | 10.2 | 2.9 | #179 |
+| ✅ | **Z01** | Remove legacy code (Z01a–Z01d) | Z01d | 0.3 | 0.1 | 7.2 | 7.6 | 10.2 | 10.5 | 2.9 | #179 |
+| ✅ | **Z02** | Auth hardening, security headers | Z01 | 0.3 | 0.1 | 7.6 | 7.9 | 10.5 | 10.8 | 2.9 | #180 |
+| ✅ | **Z03** | Final security review | Z02 | 0.5 | 0.1 | 7.9 | 8.4 | 10.8 | 11.4 | 2.9 | #181 |
 | ✅ | **R2w** | List: one band for missing numbers and the checks | A06 | 0.3 | 0.1 | 5.0 | 5.4 | 14.1 | 14.4 | 9.0 | #185 |
-| ✅ | **P01** | Deployment guide: XAMPP → Docker on the same PC | V02 | 0.3 | 0.1 | 8.8 | 9.1 | 12.0 | 12.3 | 3.2 | #183 |
-| ✅ | **Z04** | Manual: user, administrator, sysops (English; Greek later) | P01 | 0.5 | 0.1 | 9.1 | 9.6 | 12.3 | 12.9 | 3.2 | #186 |
+| ✅ | **P01** | Deployment guide: XAMPP → Docker on the same PC | V02 | 0.3 | 0.1 | 8.8 | 9.1 | 11.7 | 12.0 | 2.9 | #183 |
+| ✅ | **Z04** | Manual: user, administrator, sysops (English; Greek later) | P01 | 0.5 | 0.1 | 9.1 | 9.6 | 12.0 | 12.6 | 2.9 | #186 |
 | ✅ | **K01** | Knowledge base for agents: docs/agent/, five feature guides, HANDOFF split from the task log | Z04 | 0.3 | 0.1 | 9.6 | 10.0 | 13.4 | 13.8 | 3.8 | #187 |
 | ✅ | **Z05** | The .env values LOG_LEVEL and CACHE_STORE read by the application | K01 | 0.3 | 0.1 | 10.0 | 10.3 | 13.8 | 14.1 | 3.8 | #189 |
 | ✅ | **Z06** | Access checks: Livewire endpoints and view routes in the route test, components refuse by themselves, the print page checks the list limit | Z05 | 0.3 | 0.1 | 10.3 | 10.6 | 14.1 | 14.4 | 3.8 | #190 |
-| ✅ | **V02** | Versions report updated with the release versions | Z03, V01 | 0.3 | 0.1 | 8.4 | 8.8 | 11.7 | 12.0 | 3.2 | #182 |
+| ✅ | **V02** | Versions report updated with the release versions | Z03, V01 | 0.3 | 0.1 | 8.4 | 8.8 | 11.4 | 11.7 | 2.9 | #182 |
 | ✅ | **A07** | Checks: a table per protocol (tooltips, sorting, a new window) | A06 | 0.3 | 0.1 | 5.0 | 5.4 | 7.1 | 7.5 | 2.1 | #191 |
 | ✅ | **A08** | Checks table: a missing number is a row (Καταχώριση με το N); columns tinted, rows striped | A07 | 0.3 | 0.1 | 5.4 | 5.7 | 7.5 | 7.8 | 2.1 | #192 |
 | ✅ | **A09** | Checks: «Χωρίς φάκελο», a table column for every check, collapsible boxes, 10 ημέρες, a spinner | A08 | 0.3 | 0.1 | 5.7 | 6.0 | 7.8 | 8.1 | 2.1 | #193 |
@@ -1253,7 +1257,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **W03** | Διαχείριση → Λογότυπο και banner: what pictures are needed; the administrator uploads their own (WebP made on the server), restore | W01 | 0.5 | 0.1 | 7.1 | 7.7 | 13.2 | 13.8 | 6.1 | #208 |
 | ✅ | **R1r** | Protocol form: an e-mail file (.eml) chosen or dropped in a new protocol fills the form in as the inbox does; its attachments become new files | R1c, R5c | 0.3 | 0.1 | 4.7 | 5.0 | 13.1 | 13.4 | 8.4 | #211 |
 | ✅ | **R1s** | Protocol form: legend headers inside the card in Safari (fieldset.card a block); the .eml note scrolled into view | R1r | 0.3 | 0.1 | 5.0 | 5.4 | 14.1 | 14.4 | 9.0 | #214 |
-| ✅ | **P02** | ops.sh (backup, restore, import-old, export-old) and legacy:export: the way back to the old version with the latest data; manual pages | P01, Z04 | 0.5 | 0.1 | 9.6 | 10.2 | 12.9 | 13.4 | 3.2 | #213 |
+| ✅ | **P02** | ops.sh (backup, restore, import-old, export-old) and legacy:export: the way back to the old version with the latest data; manual pages | P01, Z04 | 0.5 | 0.1 | 9.6 | 10.2 | 12.6 | 13.1 | 2.9 | #213 |
 | ✅ | **R1t** | Protocol form: no folder → a warning with the suggestion and «Καταχώριση χωρίς φάκελο» (not for pending/placeholder); «Διεκπεραιώθηκε την» needs a folder; suggestion follows Θέμα as typed | FS03 | 0.3 | 0.1 | 7.8 | 8.1 | 9.9 | 10.2 | 2.1 | #222 |
 | ✅ | **R1u** | Protocol form: the folder question only for a new protocol with attachments (files or ΑΔΑ), not by the subject; a new protocol always needs Θέμα (allowEmptyProtocol only for saved ones) | R1t | 0.3 | 0.1 | 8.1 | 8.4 | 10.2 | 10.5 | 2.1 | #224 |
 | ✅ | **R1v** | Settings: Επιτρέπεται πρωτόκολλο χωρίς θέμα (allowEmptyProtocol) removed; a saved protocol without a subject gets one while the checks are on | R1u | 0.3 | 0.1 | 8.4 | 8.7 | 10.5 | 10.8 | 2.1 | #228 |
@@ -1287,7 +1291,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R6q** | Full backup: database + every file in a shared file store (each file once), a manifest per backup; made in the scheduler on request, checked, deleted; the database-only copies and the daily backup's database option removed; .env not included (said on the page) | R6p | 1.1 | 0.2 | 4.7 | 5.8 | 8.4 | 9.5 | 3.6 | #265 |
 | ✅ | **R6r** | Scheduled full backups with tiered retention (7 daily, 4 weekly, 12 monthly, one a year kept for ever; numbers in Ρυθμίσεις) and an optional self-contained year archive | R6q | 0.5 | 0.1 | 5.8 | 6.4 | 9.5 | 10.0 | 3.6 | #268 |
 | ✅ | **P03** | The data on a larger second drive: Ubuntu's virtual disk moved there (instead of the old junction), free space per drive in ops.sh status, a script to compact the virtual disks; sysops page | R6r | 0.3 | 0.1 | 6.4 | 6.7 | 13.4 | 13.8 | 7.1 | #269 |
-| ✅ | **P04** | ops.sh and dev.sh: --help with every command and examples, a mistyped command an error; the sysops guide to ops.sh (every command step by step, settings, everyday situations, messages) | P02, R6s | 0.3 | 0.1 | 10.2 | 10.5 | 13.4 | 13.8 | 3.2 | #278 |
+| ✅ | **P04** | ops.sh and dev.sh: --help with every command and examples, a mistyped command an error; the sysops guide to ops.sh (every command step by step, settings, everyday situations, messages) | P02, R6s | 0.3 | 0.1 | 10.2 | 10.5 | 13.1 | 13.4 | 2.9 | #278 |
 | ✅ | **R6w** | The backups page: «Έντυπα ημερήσια αντίγραφα» with a note that they are for reference and printing only, not a restore point; the full backups' three notes side by side | R6p, R6q | 0.3 | 0.1 | 5.8 | 6.1 | 13.8 | 14.1 | 8.0 | #277 |
 | ✅ | **R6x** | The scheduler container releases the overlap locks of jobs a restart killed (schedule:clear-cache before schedule:work): a full backup no longer stays «Σε αναμονή» for up to 12 hours | R6q | 0.3 | 0.1 | 5.8 | 6.1 | 14.1 | 14.4 | 8.3 | #276 |
 | ✅ | **R6y** | The page shown while the application is closed (restore, ops.sh, updates) in Greek, in the application's error layout: «Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη. Εκτελούνται εργασίες συντήρησης.» | R6s | 0.3 | 0.1 | 6.9 | 7.2 | 14.1 | 14.4 | 7.2 | #279 |
@@ -1341,8 +1345,9 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **P07** | Where to put the data on an SSD + HDD server: a worked example in the sysops manual (four layouts compared, why not C, backups on the same HDD, why not XAMPP, a checklist); the owner's choice B in DEPLOYMENT.md (Ubuntu's disk on D:, the backups in a plain folder on D:, a weekly USB copy) | P03 | 0.3 | 0.1 | 6.7 | 7.0 | 13.8 | 14.1 | 7.1 | #331 |
 | ✅ | **R7h** | The dialog of an .eml dropped on the list in the owner's words (question and note) | R7f | 0.3 | 0.1 | 5.7 | 6.0 | 14.1 | 14.4 | 8.4 | #327 |
 | ✅ | **P08** | A whole new PC from the application's full backups: ./ops.sh restore-full --recover on an empty installation (tested: no table, no file, the full-backups folder copied in), the manual's section with what to keep beside the backups (.env, APP_KEY, BACKUP_KEY) and the steps, Windows or Linux | R6s, P07 | 0.3 | 0.1 | 7.0 | 7.3 | 14.1 | 14.4 | 7.1 | #332 |
-| ✅ | **P09** | ops.sh update: the update to a new version in one command (what is new, yes, close, backup, fast-forward, the new ops.sh runs the steps: containers, --build when the image changed, composer, migrate, restart, open; --again; the way back printed on a failure); manual and guides | P04 | 0.3 | 0.1 | 10.5 | 10.8 | 13.8 | 14.1 | 3.2 | #333 |
-| ✅ | **P10** | ops.sh cleanup [--keep n]: the backups made before changes beyond the newest 3, a restore's old files and .env copies after a week, the old server's copied files after a month, Docker's unused images and old build cache; listed with sizes, «yes» first; update prunes the image its rebuild replaced | P09 | 0.3 | 0.1 | 10.8 | 11.2 | 14.1 | 14.4 | 3.2 | #335 |
+| ✅ | **P09** | ops.sh update: the update to a new version in one command (what is new, yes, close, backup, fast-forward, the new ops.sh runs the steps: containers, --build when the image changed, composer, migrate, restart, open; --again; the way back printed on a failure); manual and guides | P04 | 0.3 | 0.1 | 10.5 | 10.8 | 13.4 | 13.8 | 2.9 | #333 |
+| ✅ | **P10** | ops.sh cleanup [--keep n]: the backups made before changes beyond the newest 3, a restore's old files and .env copies after a week, the old server's copied files after a month, Docker's unused images and old build cache; listed with sizes, «yes» first; update prunes the image its rebuild replaced | P09 | 0.3 | 0.1 | 10.8 | 11.2 | 13.8 | 14.1 | 2.9 | #335 |
+| ✅ | **P11** | ops.sh update --back [backup]: the version before an update from its backup's README, the branch moved back, image, composer, restart, then restore; a later update finds the new version new again; git log --max-count instead of | head (SIGPIPE under pipefail) | P09, P10 | 0.3 | 0.1 | 11.2 | 11.5 | 14.1 | 14.4 | 2.9 |  |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 14.1 | 14.4 | 14.1 | #169 |
 | ⏸️ | **R4r** | Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong) | R4c | 0.5 | 0.1 | 2.8 | 3.4 | 13.9 | 14.4 | 11.0 |  |
 | ⏸️ | **PC02** | Compress the PDF attachments at night: never signed / encrypted / forms / PDF/A, conservative settings, kept only when clearly smaller, checked, originals kept for a while, audit | PC01 | 0.5 | 0.1 | 0.5 | 1.1 | 13.9 | 14.4 | 13.3 |  |
