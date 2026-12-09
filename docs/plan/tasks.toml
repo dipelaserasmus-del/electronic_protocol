@@ -543,7 +543,7 @@ tasks = [
   # owner, 2026-12-09: «make a task for the flaky inbox browser tests» (run 48350921377 on #339 failed twice, passed on a re-run)
   { id = "Z29", title = "Flaky inbox browser tests: find and fix why, now and then in chromium, the R5zb Tab test's click times out (60 s) and the debugbar's stylesheet is loaded as a link on /inbox (_debugbar/assets?type=css, blocked by the page rule, so Z02's security-headers test fails); the cause fixed, the tests kept as they are (never weakened, skipped or retried more)", phase = "Z", batch = 17, size = "S", deps = ["R5zb", "Z02"], status = "done", pr = 341 },
   # owner, 2026-12-09: «run a docs-audit», «also close the batch and do the write up we usually do»
-  { id = "Z30", title = "Batch 17 closed: BATCH-17.md; docs audit (OWNER-TODO Final deployment with layout B and the server's upkeep, Your next message, HANDOFF, the sysops manual and working hours, ARCHITECTURE, README, PITFALLS, four guides)", phase = "Z", batch = 17, size = "S", deps = ["Z29"], status = "done", pr = PRNUM },
+  { id = "Z30", title = "Batch 17 closed: BATCH-17.md; docs audit (OWNER-TODO Final deployment with layout B and the server's upkeep, Your next message, HANDOFF, the sysops manual and working hours, ARCHITECTURE, README, PITFALLS, four guides)", phase = "Z", batch = 17, size = "S", deps = ["Z29"], status = "done", pr = 342 },
 ]
 
 [sizes]
