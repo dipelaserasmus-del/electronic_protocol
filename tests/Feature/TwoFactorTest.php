@@ -302,13 +302,16 @@ class TwoFactorTest extends FeatureTestCase
 
         $this->get('/two-factor/setup')->assertOk()->assertDontSee('Ο Διαχειριστής ζήτησε');
         $secret = session(TwoFactor::PENDING);
-        $this->post('/two-factor/setup', ['code' => TwoFactor::currentCode($secret)])
+        // the same code sent again below: asking the clock twice gave a new, unused code when a 30-second step ended
+        // between the two lines (seen in CI on #335)
+        $setupCode = TwoFactor::currentCode($secret);
+        $this->post('/two-factor/setup', ['code' => $setupCode])
             ->assertRedirect(route('two-factor.settings'))->assertSessionHas('status');
         $this->assertTrue($user->fresh()->hasTwoFactor());
         $this->get('/home/list')->assertOk();   // this session already gave the code
 
         $this->post('/account/two-factor/disable', ['code' => '000000'])->assertSessionHasErrors('code');
-        $this->post('/account/two-factor/disable', ['code' => TwoFactor::currentCode($secret)])->assertSessionHasErrors('code');   // used already
+        $this->post('/account/two-factor/disable', ['code' => $setupCode])->assertSessionHasErrors('code');   // used already
         $this->post('/account/two-factor/disable', ['code' => $this->codeAt(1, $secret)])->assertRedirect(route('two-factor.settings'));
         $this->assertFalse($user->fresh()->hasTwoFactor());
         $this->assertTrue(AuditEntry::where('action', 'two_factor_disabled')->where('entity_id', $user->id)->exists());

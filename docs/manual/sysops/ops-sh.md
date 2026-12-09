@@ -73,6 +73,7 @@ sudo mount -t drvfs E: /mnt/e
 | [`import-old <dump> <old files>`](#import-old-the-old-versions-data-into-the-new-one) | the move from the old version; forward again after a way back | **yes**: replaces |
 | [`export-old [folder]`](#export-old-the-way-back-to-the-old-version) | the new version has a bug that stops the work | no, but **closes** the application |
 | [`update [--again]`](#update-a-new-version) | a new version of the application exists | no, but **closes** the application for a few minutes (a backup first) |
+| [`cleanup [--keep <n>]`](#cleanup-what-piles-up) | every few months, or when `status` shows little free space | **yes**: deletes old backups made before changes and other leftovers |
 | [`help`](#before-you-start) | the list with examples | no |
 
 ## `status`: is everything all right?
@@ -351,6 +352,31 @@ the new version changed the `Dockerfile` or `docker/`), installs the PHP librari
 `ops.sh`. A step that fails stops it with the application closed and prints the two ways on: `./ops.sh update --again`
 after fixing the cause, or the commit and the backup to go back to. Everything in [Updates](updates.md).
 
+## `cleanup`: what piles up
+
+```bash
+./ops.sh cleanup             # lists what it would delete, with sizes; asks yes
+./ops.sh cleanup --keep 5    # keeps the newest 5 backups made before changes instead of 3
+```
+
+What `ops.sh` and the updates leave behind, which nothing else deletes:
+
+| What | Deleted when | Made by |
+|---|---|---|
+| `~/protocol-backups/before-update-…`, `before-restore-…`, `before-import-old-…`, `before-export-old-…` | all but the newest 3 (by the date in the name), or `--keep <n>` | `update`, `restore`, `import-old`, `export-old` |
+| `storage/app-before-restore-…` (the files as they were before a restore) | a week old | `restore`, or a restore by hand |
+| `.env.before-backup-key-…` (the `.env` before a new key: passwords) | a week old | `backup-key` |
+| `local-data/server-files` (the old server's files, copied in by the move) | a month old | `import-old` |
+| Docker's unused images, and its build cache unused for 30 days | always | updates, security updates |
+
+**Never touched:** your own `./ops.sh backup` folders (`protocol-backup-…`: delete the ones you no longer need by
+hand), the application's data, its in-app backups (the scheduler keeps them by their tiers, and the administrators
+delete them on the page) and the database's volume. A folder the containers wrote is deleted from inside the `app`
+container; one it still cannot delete is listed as *NOT deleted*.
+
+On Windows the space returns to the drive only after the virtual disks are compacted
+([Free space, and getting it back](data-on-another-drive.md#free-space-and-getting-it-back)).
+
 ## Settings for the command
 
 Put a setting in front of the command, on the same line:
@@ -361,6 +387,7 @@ Put a setting in front of the command, on the same line:
 | `--yes` or `OPS_YES=1` | answers `yes` for you: only for scripts, never by hand | `./ops.sh restore … --yes` |
 | `OPS_WIN_DRIVES` | where `status` looks for the Windows drives (default `/mnt`) | rarely needed |
 | `OPS_COMPOSE` | another `docker compose` command | developers only |
+| `OPS_DOCKER` | another `docker` command (`cleanup`, the image clean-up of `update`) | developers only |
 
 ## Everyday situations
 
@@ -379,7 +406,8 @@ Put a setting in front of the command, on the same line:
 | An administrator wants a backup as ordinary folders | they click *Εξαγωγή σε φακέλους* on the page; the result is in `full-backups/exports/<name>`: copy it where they need it |
 | Someone has the backup disk but no application (another PC, the server lost) | on Windows double-click `convert-to-folders.cmd` in its `full-backups` folder; Linux / macOS `python3 convert-to-folders.py` there ([details](backups-and-restore.md#normal-folders-without-the-application)); an encrypted backup needs the key on a server: `export-full` |
 | Something looks wrong | `./ops.sh status`, then [Troubleshooting](troubleshooting.md) |
-| The disk is getting full | `./ops.sh status` → *Free space*; [Keep the data on another drive](data-on-another-drive.md) |
+| The disk is getting full | `./ops.sh status` → *Free space*; `./ops.sh cleanup`; [Keep the data on another drive](data-on-another-drive.md) |
+| Every few months | `./ops.sh cleanup`: old backups made before changes, leftovers, old Docker images |
 
 ## Messages and what they mean
 
