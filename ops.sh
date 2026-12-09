@@ -26,6 +26,9 @@
 #   ./ops.sh export-old [folder]             NEW → OLD (the way back): closes the new version, backs it up, writes the
 #                                            database for the old version (XAMPP) and copies the files, in
 #                                            <folder>/for-old-version-<date> (default local-data); prints the Windows steps
+#   ./ops.sh update [--again]                the newest version from GitHub: what is new, «yes», a backup, the
+#                                            application closed, the code, the containers (image rebuilt if needed), PHP
+#                                            libraries, database changes, restart, open; --again: the steps once more
 #   ./ops.sh help                            this text (also -h, --help)
 #
 # Commands that replace data ask «yes» first; --yes (or OPS_YES=1) answers it (for scripts).
@@ -45,6 +48,7 @@
 #   ./ops.sh import-old /mnt/c/move/protocol.sql "/mnt/c/xampp/htdocs/protocol/storage/app"
 #                                                            the move: the old version's data into the new one
 #   ./ops.sh export-old /mnt/c/move                          the way back: the data for the old version, on C:
+#   ./ops.sh update                                          a new version: shows what is new, asks yes, does it all
 set -euo pipefail
 # errexit also inside $(…) (bash 4.4+, as on the server); every step of a backup is checked explicitly as well
 shopt -s inherit_errexit 2>/dev/null || true
@@ -400,6 +404,100 @@ EOF
     echo "From Windows: \\\\wsl\$\\Ubuntu$(echo "$out" | tr '/' '\\')"
     echo "Next: the steps in $out/README-for-old-version.txt. The new version stays CLOSED; to open it again instead:"
     echo "  docker compose exec app php artisan up"
+    ;;
+
+  update)
+    # P09 (owner, 2026-12-09): the update of docs/manual/sysops/updates.md in one command. This part checks, backs up,
+    # closes and pulls; the steps after the pull run in the NEW ops.sh (_update-steps), so a version that needs one more
+    # step brings it with itself
+    again=""; [ "${2:-}" = "--again" ] && again=1
+    [ -f .env ] || die "there is no .env in $PWD (run it in the code folder)."
+    running || die "the application is not running: docker compose up -d"
+    git rev-parse --git-dir >/dev/null 2>&1 || die "$PWD is not the code's git folder."
+    branch=$(git symbolic-ref --quiet --short HEAD) \
+      || die "the code is on an older version chosen by hand (git checkout <commit>), not on a branch. To come back to the newest: git checkout master, then ./ops.sh update"
+    upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null) \
+      || die "the branch $branch does not follow GitHub's (no upstream): git branch --set-upstream-to=origin/master"
+    changed=$(git status --porcelain --untracked-files=no)
+    if [ -n "$changed" ]; then
+      printf '%s\n' "$changed" | sed 's/^/  /' >&2
+      die "files of the code were changed on the server (above), and an update would overwrite or refuse them. Settings belong in .env. To take the official file back: git checkout -- <file> (docs/manual/sysops/updates.md, «If the update stops before it starts»)."
+    fi
+    say "Looking for a new version ($upstream)"
+    git fetch --quiet || die "the new version could not be downloaded (internet? GitHub?). Nothing was changed."
+    old=$(git rev-parse HEAD)
+    if git merge-base --is-ancestor "$upstream" HEAD; then
+      if [ -z "$again" ]; then
+        echo "Already the newest version: $(git log -1 --format='%h %cd %s' --date=short)."
+        echo "Nothing was changed. (To run the update's steps again, e.g. after a failed update: ./ops.sh update --again)"
+        exit 0
+      fi
+      plan="The code is the newest already; the update's steps run again (--again)."
+    else
+      git merge-base --is-ancestor HEAD "$upstream" \
+        || die "the code on the server has its own commits that GitHub's version lacks: ask the developer. Nothing was changed."
+      echo "New changes ($(git rev-list --count "HEAD..$upstream")), newest first:"
+      git log --format='  %h %cd %s' --date=short "HEAD..$upstream" | head -n 20
+      plan="UPDATE to the newest version ($(git log -1 --format='%h %cd' --date=short "$upstream"))."
+    fi
+    confirm "$plan The application CLOSES for a few minutes (the pages say it is under maintenance; nobody can register); first a backup of the database, the files and .env. Do it outside office hours."
+    artisan down || true
+    say "1/2 Backup of the present state"
+    before=$(do_backup "$BACKUPS" "before-update-$STAMP" | tail -n 1) \
+      || { artisan up || true; die "the backup failed (above), so nothing was updated; the application is open again."; }
+    echo "  $before"
+    say "2/2 The new code"
+    if [ -z "$again" ] && ! git merge --ff-only --quiet "$upstream"; then
+      artisan up || true
+      die "the new code could not be taken (above); the application is open again on the version it had."
+    fi
+    git log -1 --format='  now: %h %cd %s' --date=short
+    # the steps from the new ops.sh, read from the start: this one may have been replaced under it
+    exec "${BASH:-bash}" ./ops.sh _update-steps "$old" "$before" ${again:+--again}
+    ;;
+
+  _update-steps)
+    # P09: the update's steps after the pull, run by `./ops.sh update` (from the new code); <old commit> <backup folder>
+    old=${2:-}; before=${3:-}; again=""; [ "${4:-}" = "--again" ] && again=1
+    [ -n "$old" ] && [ -n "$before" ] || die "this is a part of ./ops.sh update; run that instead."
+    update_failed() {
+      printf '\nSTOPPED: %s\n' "$1" >&2
+      cat >&2 <<EOF
+
+The application stays CLOSED (the pages say it is under maintenance). Either:
+  - fix the cause (the message above) and run the steps again:  ./ops.sh update --again
+  - or go back to the version before the update, with its data:
+      git checkout $old
+      ./ops.sh restore $before
+    (restore opens the application). Later, to try the newest version again: git checkout master, then ./ops.sh update
+Manual: docs/manual/sysops/updates.md («If an update goes wrong»).
+EOF
+      exit 1
+    }
+    # the image again when the new version changed what it is built from (its PHP, the start scripts), or with --again
+    if [ -n "$again" ] || [ -n "$(git diff --name-only "$old" HEAD -- Dockerfile docker/ 2>/dev/null)" ]; then
+      say "1/5 The containers, the app image rebuilt (Dockerfile or docker/ changed: this can take some minutes)"
+      compose up -d --build || update_failed "the image could not be built or the containers did not start (above)."
+    else
+      say "1/5 The containers (one the new version added starts too)"
+      compose up -d || update_failed "the containers did not start (above)."
+    fi
+    say "2/5 The PHP libraries of the new version"
+    compose exec -T -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction \
+      || update_failed "the PHP libraries could not be installed (above)."
+    say "3/5 The database's tables for the new version (nothing is deleted)"
+    artisan migrate --force || update_failed "the database could not be changed for the new version (above)."
+    say "4/5 Restart: PHP reads the new code (the pages' styles are rebuilt if they changed: a minute or two more)"
+    compose restart app scheduler || update_failed "the containers did not restart (above)."
+    say "5/5 Open"
+    artisan up || update_failed "the application could not be opened (above)."
+    pending=$(artisan migrate:status 2>/dev/null | grep -i pending || true)
+    [ -z "$pending" ] || echo "WARNING: database changes still not applied (docker compose exec app php artisan migrate:status)." >&2
+    echo
+    echo "Updated: $(git log -1 --format='%h %cd %s' --date=short)"
+    echo "Check: sign in, Λίστα, open one protocol. The first page may take a minute while the styles are built."
+    echo "The backup made before: $before"
+    exit 0
     ;;
 
   help|-h|--help)

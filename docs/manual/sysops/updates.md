@@ -3,15 +3,9 @@
 This page updates the application to a new version, applies the security updates of PHP, MySQL and nginx, and
 shows how to check which versions are running.
 
-Do updates outside office hours, and make a full backup first (database, files and `.env`):
-
-```bash
-cd ~/electronic_protocol
-./ops.sh backup
-```
-
-See [Backups and restore](backups-and-restore.md). If a new version has a bug that stops the work, the way back to
-the last good state is `./ops.sh restore` with that backup; the way back to the old XAMPP version is
+Do updates outside office hours: the application closes for a few minutes. The update makes its own backup first;
+if a new version has a bug that stops the work, the way back to the last good state is in
+[If an update goes wrong](#if-an-update-goes-wrong), and the way back to the old XAMPP version is
 [Back to the old version](back-to-the-old-version.md).
 
 ## Update the application
@@ -20,21 +14,27 @@ In the Ubuntu window:
 
 ```bash
 cd ~/electronic_protocol
-git pull
-docker compose exec -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
-docker compose exec app php artisan migrate --force
-docker compose up -d
-docker compose restart app scheduler
+./ops.sh update
 ```
 
-- `git pull` brings the new code.
-- `composer install` brings the PHP libraries of the new version.
-- `migrate --force` changes the database tables for the new version. It never deletes protocols.
-- `up -d` starts a container that the new version added (for example `scheduler`); it changes nothing otherwise.
-- `restart app scheduler` makes PHP read the new code and settings, also for the timed jobs.
+1. It checks that no code file was changed by hand on the server (see [below](#if-the-update-stops-before-it-starts)),
+   downloads the new version and lists what is new, newest first. With nothing new it says
+   «Already the newest version» and changes nothing.
+2. It asks you to type `yes`.
+3. It **closes** the application (the pages say it is under maintenance) and makes a **backup** of the database, the
+   files and `.env` in `~/protocol-backups/before-update-<date>_<time>`, as `./ops.sh backup` does
+   ([Backups and restore](backups-and-restore.md)). If the backup fails, nothing is updated and the application opens
+   again.
+4. It takes the new code, then:
+   - starts the containers, also one the new version added (for example `scheduler`); if the new version changed the
+     `Dockerfile` or the files in `docker/`, it first **rebuilds the image** (this can take some minutes);
+   - installs the PHP libraries of the new version (`composer install`);
+   - changes the database tables for the new version (`migrate`; it never deletes protocols);
+   - restarts `app` and `scheduler`, so that PHP reads the new code, also for the timed jobs;
+   - **opens** the application and prints the version it now runs and the backup it made.
 
 **The pages' styles and scripts are rebuilt by themselves** when the `app` container starts, if their sources
-changed. The first start after such an update takes a minute or two longer. To follow it:
+changed. The first page after such an update takes a minute or two longer. To follow it:
 
 ```bash
 docker compose logs -f app
@@ -43,30 +43,55 @@ docker compose logs -f app
 The line «Building the frontend (public/build)...» appears while it works. Press *Ctrl+C* to stop following the log
 (the container keeps running).
 
-If the new version changed the `Dockerfile` or the files in `docker/`, rebuild the image as well:
-
-```bash
-docker compose up -d --build
-```
-
 Then open the application and check *Λίστα* and one protocol.
 
-### If `git pull` refuses
+`./ops.sh update` takes its steps after the new code from the **new** `ops.sh`: a version that needs one more step
+brings that step with itself. (The first time, the server needs a version of the code that has the command: one that
+came with the move, or after one update by hand, below.)
 
-`git pull` refuses when a file of the code was changed by hand on the server. See which files:
+### If the update stops before it starts
+
+It changes nothing and says why:
+
+- **«files of the code were changed on the server»**: a file was edited by hand on the server, and the new version
+  would overwrite it or refuse to come in. It lists the files. Settings belong in `.env`, which the update never
+  touches. To throw away a change to one file and take the official one:
+
+  ```bash
+  git checkout -- docker/nginx/conf.d/app.conf
+  ```
+
+  (Use the file name the message showed.) Then `./ops.sh update` again.
+- **«the code is on an older version chosen by hand»**: after a [way back](#if-an-update-goes-wrong) the code is on
+  an older commit. `git checkout master`, then `./ops.sh update`.
+- **«could not be downloaded»**: no internet, or GitHub cannot be reached. Try again later.
+
+### If a step fails
+
+The application stays **closed** and the message says what failed (above it) and the two ways on:
+
+- fix the cause (for example free space: `./ops.sh status`) and run the steps again on the same code:
+  ```bash
+  ./ops.sh update --again
+  ```
+  (`--again` runs every step once more, the image rebuilt, after a new backup; also useful when an update was
+  interrupted, for example by a power cut.)
+- or go back to the version before, with its data: the message prints the two commands, as in
+  [If an update goes wrong](#if-an-update-goes-wrong).
+
+### By hand
+
+What `./ops.sh update` does, step by step (for a server whose `ops.sh` does not have the command yet):
 
 ```bash
-git status
+cd ~/electronic_protocol
+./ops.sh backup
+git pull
+docker compose up -d                  # add --build if the Dockerfile or docker/ changed
+docker compose exec -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
+docker compose exec app php artisan migrate --force
+docker compose restart app scheduler
 ```
-
-Do not change files of the code on the server; settings belong in `.env`, which `git` does not touch. To throw away a
-change to one file and take the official one:
-
-```bash
-git checkout -- docker/nginx/conf.d/app.conf
-```
-
-(Use the file name that `git status` showed.)
 
 ## Security updates of PHP, MySQL and nginx
 
@@ -125,23 +150,25 @@ To see whether every database change of the version has been applied:
 docker compose exec app php artisan migrate:status
 ```
 
-Every line must say *Ran*. A line with *Pending* means that `migrate --force` was not run after the update. Until it
+Every line must say *Ran*. A line with *Pending* means that `migrate --force` did not run after the update (`./ops.sh update --again` runs it). Until it
 is, the timed jobs that use the database (backups, archive, clean-ups) are paused, with one warning an hour in the log
 ([Timed jobs paused after an update](daily-operation.md#timed-jobs-paused-after-an-update)).
 
 ## If an update goes wrong
 
-1. Look at the error: `docker compose logs app` and *Διαχείριση → Αρχεία καταγραφής*.
-2. To go back to the previous version of the code, find it and check it out:
+1. Look at the error: the update's message, `docker compose logs app` and *Διαχείριση → Αρχεία καταγραφής*.
+2. To go back to the version before the update, with its data, use the two commands the failed update printed (the
+   commit and the backup are in them), or find them yourself:
    ```bash
-   git log --oneline -5
+   git log --oneline -5                                   # the commit before the update
+   ls -1dt ~/protocol-backups/before-update-* | head -1   # the backup the update made
    git checkout <the previous commit>
-   docker compose exec -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
-   docker compose restart app
+   ./ops.sh restore ~/protocol-backups/before-update-<date>_<time>
    ```
-3. If `migrate` had already changed the database, restore the backup made before the update
-   ([Backups and restore](backups-and-restore.md)).
-4. To return to the newest version later: `git checkout master`, then the update steps again.
+   `restore` puts the database and the files back as they were before the update and opens the application
+   ([Backups and restore](backups-and-restore.md)). If the new version changed the image (`Dockerfile`, `docker/`),
+   also `docker compose up -d --build`.
+3. To return to the newest version later: `git checkout master`, then `./ops.sh update`.
 
 ## See also
 
