@@ -1,6 +1,6 @@
 # Test questions for the assistant
 
-Last update: 2026-12-09 17:30 (Z28 review: A5 with the working hours; first version)
+Last update: 2026-12-09 17:30 (Z28 review: A5 with the working hours, U10 the archive search only when turned on; first version)
 
 Questions to ask an assistant set up as [ASSISTANT.md](ASSISTANT.md) says, each in a new conversation, **in Greek**
 (they are written here in English so that the expected answer is easy to compare). Each has the answer the manual
@@ -21,7 +21,7 @@ Keep these true: a change in the manual that makes an expected answer wrong chan
 | U7 | How do I print the protocol book for a month? | Your name (top right) → *Εκτύπωση πρωτοκόλλου*, tab *Βιβλίο πρωτοκόλλου*, *Ημερομηνίες παραλαβής* from–to, *Εκτύπωση*, then *Εκτύπωση* in the new tab (A4 landscape; save as PDF from the browser's print window); or *Excel*. Too many: print in parts. | [user/printing.md](../manual/user/printing.md#the-protocol-book) |
 | U8 | How do I send the receipt of a protocol by e-mail? | A new protocol: the address in *Αποστολή απόδειξης στο email*, sent on save. A saved one: *Απόδειξη παραλαβής με email* → *Διεύθυνση email* → *Αποστολή* (unsaved changes: *Αποθήκευση και αποστολή*). From the inbox: *Καταχώριση και απόδειξη*. At most 30 an hour per user. | [user/printing.md](../manual/user/printing.md#send-the-receipt-by-e-mail) |
 | U9 | How do I jump to protocol 845 in the list? | *Μετάβαση σε* in the upper page buttons, after the thin line: type the number (or a date); the list goes to its page and lights the row. On a phone, *Μετάβαση* under the page buttons. | [user/the-list.md](../manual/user/the-list.md) |
-| U10 | Where are the protocols of 2015? I can't find them. | A year detached to the archive is read in ΑΡΙΑΔΝΗ; the search says how many it finds there, with a button. | [user/old-years.md](../manual/user/old-years.md) |
+| U10 | Where are the protocols of 2015? I can't find them. | A year detached to the archive is read in ΑΡΙΑΔΝΗ: a note under the list and the search says which years are there («Το έτος 2015 βρίσκεται στο αρχείο ΑΡΙΑΔΝΗ»). Only if the administrators turned on *Αναζήτηση και στην ΑΡΙΑΔΝΗ*, a search also says how many it finds there, with the button *Αναζήτηση στην ΑΡΙΑΔΝΗ*; otherwise open ΑΡΙΑΔΝΗ at the address the office gives. | [user/old-years.md](../manual/user/old-years.md) |
 
 ## Administrators (administrator manual)
 
