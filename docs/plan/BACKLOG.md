@@ -284,6 +284,23 @@ by default; the user's choice counted only if it costs nothing. Guide:
 | R6v | (owner, 2026-12-04) **Monthly test restore**: a backup is only known to be good when it has been put back. Once a month (day and time in Ρυθμίσεις; and *Δοκιμαστική επαναφορά τώρα*) the scheduler loads the latest full backup into a **scratch database** (never the live one, never the live files), runs `migrate`, checks every file against the manifest from the store and compares the counts (protocols per year, attachments, users) with the manifest, then drops the scratch database. A row in the list (✓ / ✗, how long it took), e-mail and banner as R6p; the report of R6r shows the last good test. **When:** the first Sunday of the month, after the scheduled full backup (owner, 2026-12-04). The administrators are **told in advance** (on the backups page and in Ρυθμίσεις: the next date; an e-mail a few days before), because the server may be off at weekends; a missed test runs at the same time on the next day the server is on, as R6p catches up |  Feature | P2 | M | R6r, R6s |
 | S08 | (owner, 2026-12-05) **Fifth role «Υπεύθυνος Πρωτοκόλλου»**: some writers need full control over protocols, new or existing, as an administrator has, without the administration. Chain Αναγνώστης < Συγγραφέας < Αναθέτων < **Υπεύθυνος Πρωτοκόλλου** < Διαχειριστής: everything an Αναθέτων does (assign, other users' lists), and in the form **exactly the administrator's powers**: every field, no edit time limit, the edit settings (`allowWriterUpdateProtocol`, the time limit) do not apply; number, year, date and delete **only with «Έλεγχοι καταχώρισης» off, as for the administrator** (a note at that setting says so). Sees every protocol (never limited), prints and exports. **Gaps** (*Κενά στην αρίθμηση*, «ΚΕΝΟ» rows): Διαχειριστής and Υπεύθυνος Πρωτοκόλλου only, **no longer Αναθέτων**, who cannot fill them (changes A11). **Trash:** restores anything, as the administrator; emptying for good stays administrator-only. No administration pages (Χρήστες, Ρυθμίσεις, Backup, Εκκαθάριση, Ιστορικό, Σφραγίδα, folder changes). Role added by a migration safe to re-run (restores, test restore), found by name; `legacy:export` writes it as Αναθέτων (the old code does not know it). One test runs every protocol action and page for all five roles. Owner actions: give the role on *Χρήστες* after the move; two-step sign-in advised for it; the rehearsal fills one gap as this role | Feature | P1 | M | S02, S07, A11 |
 
+### Z29 — the flaky inbox browser tests (owner, 2026-12-09)
+«make a task for the flaky inbox browser tests». On #339 (a docs-only change, head b97200b, run 48350921377) the
+browser tests failed in chromium and passed on one re-run; the same code had passed on master (d5e8a67). Two tests, on
+the first try and the retry:
+- `e2e/tests/inbox-beside.spec.js:208` *Tab goes through a form in order, then to the pane only when asked (R5zb)*
+  (`@firefox`, but run in chromium too): `locator.click: Test timeout of 60000ms exceeded`; the firefox run passed
+  (11.7 s).
+- `e2e/tests/security-headers.spec.js:10` *no page breaks the page rule (Z02)*: on `/inbox`, *Loading the stylesheet
+  `/_debugbar/assets?type=css&mtime=…` violates … `style-src 'unsafe-inline'`*. Normally the debugbar's CSS is inline;
+  that time it was a `<link>`, which the page rule blocks. The same message is in the R5zb test's browser log, so both
+  may have one cause (the bar's stylesheet blocked, the bar not hidden by `.phpdebugbar { display: none }` and in the
+  way of the click?).
+
+| ID | Task | Cat | Pri | Size | Depends |
+|----|------|-----|-----|------|---------|
+| Z29 | Find why the debugbar sometimes emits its assets as links on `/inbox` (an AJAX/Livewire request? the first request after start-up? the app's log had `Table 'laravel.configs' doesn't exist` before `migrate`) and why the click hangs; reproduce (repeat the two specs, `--repeat-each`), fix the cause (e.g. the debugbar's inline assets always on, or off in the e2e stack, or the page rule allowing them in local only), then show both pass many times in a row. Never weaken, skip or add retries to the tests. | test | P2 | S | R5zb, Z02 |
+
 ### Later — not in the current development cycle
 Recorded for future consideration; `status = "on-hold"` in the tracker, so it stays out of the plan's totals and
 batches until the owner schedules it.
@@ -610,6 +627,7 @@ X01 can be moved earlier at any time (it is generic and doesn't depend on module
 | The data on a larger second drive (instead of the old junction), free space, compacting | P03 |
 | Compress the large scanned PDFs (not signed ones), at night; first measure it on the real copy | PC01, PC02 (on hold) |
 | An MCP server: ask an AI assistant about what is stored in the application (changes by a user, the files they handled), through the application's own rules | MC01–MC05 (on hold, for the future) |
+| The inbox's browser tests that fail now and then (the R5zb Tab test, the debugbar's stylesheet on /inbox) | Z29 |
 
 ## Q&A log
 - **Q-1** (B03): number/date at top can be edited, but save resets date to today and number to next free; user re-enters both.

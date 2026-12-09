@@ -540,6 +540,8 @@ tasks = [
   { id = "Z28", title = "An assistant over the documents: docs/assistant/ASSISTANT.md (which files to give it and which to leave out, its instructions, the limits: the new version only, no data, no installation facts) and test-questions.md (10 per role and 7 traps, each with the manual's answer and page); the sysops index's containers table with scheduler", phase = "Z", batch = 17, size = "S", deps = [], status = "done", pr = 336 },
   # owner, 2026-12-09: «allow the admin to choose an IMAP_TIMEOUT in Ρυθμίσεις > Εισερχόμενα between 30, 60 and 120 seconds. default = 60. remove the setting from the .env file.»
   { id = "R7i", title = "Ρυθμίσεις → Εισερχόμενα: «Χρόνος αναμονής του διακομιστή email» 30 / 60 / 120 s (60 by default), for every account; IMAP_TIMEOUT out of .env", phase = "R", batch = 17, size = "S", deps = ["R5m", "R7c"], status = "done", pr = 330 },
+  # owner, 2026-12-09: «make a task for the flaky inbox browser tests» (run 48350921377 on #339 failed twice, passed on a re-run)
+  { id = "Z29", title = "Flaky inbox browser tests: find and fix why, now and then in chromium, the R5zb Tab test's click times out (60 s) and the debugbar's stylesheet is loaded as a link on /inbox (_debugbar/assets?type=css, blocked by the page rule, so Z02's security-headers test fails); the cause fixed, the tests kept as they are (never weakened, skipped or retried more)", phase = "Z", batch = 17, size = "S", deps = ["R5zb", "Z02"], status = "todo", pr = 340 },
 ]
 
 [sizes]
