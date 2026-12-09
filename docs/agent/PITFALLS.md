@@ -368,6 +368,9 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
 - **A script that `git pull`s itself** (`ops.sh update`, P09): bash reads the file as it runs, so after the pull it may
   read the new file at the old offset. End the branch with `exec` of the new script (or `exit`) inside the `case`, and
   put the steps after the pull in the new script (`_update-steps`), never after `esac`.
+- **`| head` under `set -o pipefail`** (P11): the writer gets SIGPIPE once `head` has its lines, the pipeline
+  returns 141 and `set -e` ends the script, but only when the output passes the pipe's buffer (a long `git log`). Limit
+  at the source (`git log --max-count`), or read everything (`sed -n 1p`).
 - **A scheduler test that passes at night and fails by day** (Z26): the scheduled jobs wait during the working hours
   (`App\Support\WorkingHours::holds()`, default Monday–Friday 06:00–17:00 with the hour before). A test that reads the
   real clock (`filtersPass()`, the first-request clean-up, `run()` without `travelTo`) must pin a time outside them
