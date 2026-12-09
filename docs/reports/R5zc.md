@@ -30,6 +30,8 @@ An HTML part with only empty tags was worse: an empty frame.
   blank HTML part are empty; a picture-only HTML and a normal e-mail are not; the page shows the note once per copy
   (below; and below plus the pane with *Δίπλα στη φόρμα*), the right sentence for files / no files, no frame for the
   blank HTML, the link instead; block markers paired. It fails on the view before the change (0 notes instead of 3).
+- Codex review: when the regex that removes the head, styles and comments gives up (PCRE's backtrack limit, a very
+  large head), the HTML counts as something instead of empty; a test lowers the limit and checks it.
 - `InboxBesideTest` still passes (9 tests together).
 - Browser (`e2e/tests/inbox-beside.spec.js`, «an e-mail without text says so», `@firefox`, Chromium and Firefox): a
   new mock e-mail `95-no-text` (a PDF and no text, invented); in the pane at 1920 the note is visible with its three

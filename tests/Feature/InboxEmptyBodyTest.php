@@ -83,4 +83,20 @@ class InboxEmptyBodyTest extends FeatureTestCase
             $this->assertStringContainsString('Καλημέρα σας, στέλνουμε την αίτηση.', $html);
         }
     }
+
+    /** Codex review on #329: a regex that gives up (PCRE's backtrack limit) leaves the HTML «something», never hidden */
+    public function test_html_too_large_for_the_regex_still_counts_as_something(): void
+    {
+        $html = '<html><head><style>'.str_repeat('p{color:red} ', 2000).'</style></head><body><p>Η αίτηση επισυνάπτεται.</p></body></html>';
+        $limits = [ini_get('pcre.backtrack_limit'), ini_get('pcre.jit')];
+        ini_set('pcre.jit', '0');
+        ini_set('pcre.backtrack_limit', '100');
+        try {
+            $this->assertNull(@preg_replace('~<(head|style|script|title)\b[^>]*>.*?</\1\s*>|<!--.*?-->~is', '', $html), 'the limit is reached');
+            $this->assertTrue(MailContent::htmlShowsSomething($html));
+        } finally {
+            ini_set('pcre.backtrack_limit', $limits[0]);
+            ini_set('pcre.jit', $limits[1]);
+        }
+    }
 }

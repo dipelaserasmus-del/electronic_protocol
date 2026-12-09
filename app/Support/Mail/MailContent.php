@@ -87,7 +87,10 @@ final class MailContent
         if (preg_match('~<(img|svg|object|embed|video|audio|iframe|input|textarea|select|canvas)\b|background(-image)?\s*[=:]~i', $html)) {
             return true;
         }
-        $body = (string) preg_replace('~<(head|style|script|title)\b[^>]*>.*?</\1\s*>|<!--.*?-->~is', '', $html);
+        $body = preg_replace('~<(head|style|script|title)\b[^>]*>.*?</\1\s*>|<!--.*?-->~is', '', $html);
+        if ($body === null) {
+            return true;   // the regex gave up (a large head or comment: PCRE's limits): unsure, so something (Codex review)
+        }
         $text = html_entity_decode(strip_tags($body), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
         return preg_replace('~[\s\x{00A0}\x{200B}-\x{200D}\x{FEFF}]+~u', '', $text) !== '';
