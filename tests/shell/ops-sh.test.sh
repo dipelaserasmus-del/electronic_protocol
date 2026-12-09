@@ -246,12 +246,13 @@ if out=$(echo yes | upd update 2>&1) && [ "$(head_of srv)" = "$(head_of dev)" ] 
    && before "restart app scheduler" "artisan up" && ! grep -q -- "--build" "$LOG" \
    && ls -d "$WORK"/upd/backups/before-update-*/database.sql.gz >/dev/null 2>&1; then
   ok "update: what is new shown, down → backup → code → up -d → composer → migrate → restart → up"; else printf '%s\n' "$out"; fail "update order"; fi
+if ! grep -q "image prune" "$LOG"; then ok "update: no image clean-up when the image was not rebuilt (P10)"; else fail "update pruned without a rebuild"; fi
 # the steps after the pull come from the NEW ops.sh: a version that adds a step brings it
 sed 's/say "5\/5 Open"/echo "NEW-STEP-RAN"; say "5\/5 Open"/' "$WORK/upd/dev/ops.sh" > "$WORK/upd/ops.new" && cat "$WORK/upd/ops.new" > "$WORK/upd/dev/ops.sh"
 push docker/entrypoint.sh "echo hi" "v3: ops.sh and docker/ changed"
 : > "$LOG"
 if out=$(upd update --yes 2>&1) && printf '%s' "$out" | grep -q "NEW-STEP-RAN" && grep -q "compose up -d --build" "$LOG" \
-   && before "up -d --build" "composer install"; then
+   && before "up -d --build" "composer install" && before "artisan up" "docker image prune -f"; then
   ok "update: the new ops.sh runs the steps after the pull; docker/ changed → image rebuilt"; else printf '%s\n' "$out"; fail "update with a new ops.sh"; fi
 # a code file changed by hand on the server: stops before anything
 push app.txt c "v4"
@@ -272,6 +273,42 @@ if [ $st = 1 ] && ! grep -q "restart app scheduler" "$LOG" && [ "$(grep -c "arti
 if out=$(upd update --again --yes 2>&1) && grep -q "artisan migrate --force" "$LOG" && grep -q "artisan up" "$LOG" \
    && grep -q -- "up -d --build" "$LOG"; then
   ok "update --again: the steps again, the image rebuilt"; else printf '%s\n' "$out"; fail "update --again"; fi
+# P10: cleanup. Backups made before changes beyond the newest 3 (by the date in the name), a restore's old files and
+# .env copies after a week, the old server's copied files after a month; never the operator's own backups
+rm -rf "$WORK/backups"/* "$WORK"/repo/storage/app-before-restore-* "$WORK"/repo/.env.before-backup-key-*
+now=$(date +%Y-%m-%d_%H%M%S)
+for d in before-update-2026-01-01_120000 before-update-2026-01-02_120000 before-update-2026-01-03_120000 \
+         before-restore-2026-01-04_120000 before-update-2026-01-05_120000 before-import-old-2025-12-01_100000 \
+         protocol-backup-2020-01-01_000000; do mkdir -p "$WORK/backups/$d"; echo x > "$WORK/backups/$d/database.sql.gz"; done
+mkdir -p "$WORK/repo/storage/app-before-restore-2020-01-01_000000/arxeio" "$WORK/repo/storage/app-before-restore-$now"
+mkdir -p "$WORK/repo/storage/app-before-restore-20200101-0930"   # a restore by hand (backups-and-restore.md)
+echo k > "$WORK/repo/.env.before-backup-key-2020-01-01_000000"; echo k > "$WORK/repo/.env.before-backup-key-$now"
+mkdir -p "$WORK/repo/local-data/server-files/arxeio"; touch -t 202001010000 "$WORK/repo/local-data/server-files"
+cleaned() {   # every one of the expected deletions done, every kept thing still there
+  [ ! -e "$WORK/backups/before-update-2026-01-01_120000" ] && [ ! -e "$WORK/backups/before-update-2026-01-02_120000" ] \
+  && [ ! -e "$WORK/backups/before-import-old-2025-12-01_100000" ] && [ -d "$WORK/backups/before-update-2026-01-03_120000" ] \
+  && [ -d "$WORK/backups/before-restore-2026-01-04_120000" ] && [ -d "$WORK/backups/before-update-2026-01-05_120000" ] \
+  && [ -d "$WORK/backups/protocol-backup-2020-01-01_000000" ] \
+  && [ ! -e "$WORK/repo/storage/app-before-restore-2020-01-01_000000" ] && [ ! -e "$WORK/repo/storage/app-before-restore-20200101-0930" ] && [ -d "$WORK/repo/storage/app-before-restore-$now" ] \
+  && [ ! -e "$WORK/repo/.env.before-backup-key-2020-01-01_000000" ] && [ -f "$WORK/repo/.env.before-backup-key-$now" ] \
+  && [ ! -e "$WORK/repo/local-data/server-files" ] && [ -f "$WORK/repo/.env" ] && [ -f "$WORK/repo/storage/app/arxeio/Φ.1/new.pdf" ]
+}
+: > "$LOG"
+if ! out=$(echo no | ops cleanup 2>&1) && [ -d "$WORK/backups/before-update-2026-01-01_120000" ] && [ -d "$WORK/repo/local-data/server-files" ] \
+   && printf '%s' "$out" | grep -q "before-update-2026-01-01_120000" && ! printf '%s' "$out" | grep -q "before-update-2026-01-05" \
+   && ! printf '%s' "$out" | grep -q "protocol-backup-2020" && ! grep -q "prune" "$LOG"; then
+  ok "cleanup: lists what it would delete, nothing without yes"; else printf '%s\n' "$out"; fail "cleanup without yes"; fi
+if ! ops cleanup --keep x >/dev/null 2>&1 && ! ops cleanup --kep 2 >/dev/null 2>&1; then ok "cleanup: a wrong option or number stops it"; else fail "cleanup options"; fi
+: > "$LOG"
+if out=$(echo yes | ops cleanup 2>&1) && cleaned && grep -q "docker image prune -f" "$LOG" && grep -q "docker builder prune -f --filter until=720h" "$LOG"; then
+  ok "cleanup: keeps the newest 3 and your own backups, deletes the old ones, prunes Docker"; else printf '%s\n' "$out"; ls "$WORK/backups"; fail "cleanup"; fi
+if out=$(ops cleanup --yes 2>&1) && printf '%s' "$out" | grep -q "nothing:"; then ok "cleanup: again, nothing left to delete"; else fail "cleanup twice"; fi
+: > "$LOG"
+if ops cleanup --keep 1 --yes >/dev/null 2>&1 && [ ! -e "$WORK/backups/before-update-2026-01-03_120000" ] \
+   && [ ! -e "$WORK/backups/before-restore-2026-01-04_120000" ] && [ -d "$WORK/backups/before-update-2026-01-05_120000" ] \
+   && [ -d "$WORK/backups/protocol-backup-2020-01-01_000000" ]; then
+  ok "cleanup --keep 1: only the newest backup made before a change stays"; else ls "$WORK/backups"; fail "cleanup --keep 1"; fi
+
 # an older version chosen by hand (the way back of updates.md): says how to come back
 git -C "$WORK/upd/srv" checkout -q HEAD~1; : > "$LOG"
 if ! upd update --yes 2>&1 | grep -q "git checkout master" || grep -q "artisan down" "$LOG"; then
