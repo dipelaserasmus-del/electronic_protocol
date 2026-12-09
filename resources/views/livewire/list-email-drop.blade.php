@@ -96,9 +96,10 @@
                         <i class="bi bi-file-earmark-text me-1" aria-hidden="true"></i><strong x-text="name"></strong>
                     </p>
                     <div x-show="state === 'ask' || state === 'sending'" id="list-email-question">
-                        <p class="mb-1">Να γίνει νέο πρωτόκολλο από αυτό το email;</p>
-                        <p class="small text-body-secondary mb-0">Θα ανοίξει η φόρμα «Νέο» συμπληρωμένη από το email, με το email και τα
-                            συνημμένα του στα Συνημμένα. Τίποτα δεν αποθηκεύεται μέχρι να πατήσετε Αποθήκευση.</p>
+                        <p class="mb-1">Να δημιουργηθεί νέο πρωτόκολλο με βάση αυτό το email;</p>
+                        <p class="small text-body-secondary mb-0">Θα ανοίξει η φόρμα «Νέο» προσυμπληρωμένη με στοιχεία από το email και θα
+                            περιλαμβάνει ως συνημμένο το παρόν email και ξεχωριστά τα συνημμένα του που αυτό περιέχει. Τίποτα δεν
+                            αποθηκεύεται μέχρι να πατήσετε Αποθήκευση.</p>
                     </div>
                     <div class="progress mt-3" role="progressbar" aria-label="Ανέβασμα του email" x-show="state === 'sending'" x-cloak
                          x-bind:aria-valuenow="progress ?? 0" aria-valuemin="0" aria-valuemax="100">
