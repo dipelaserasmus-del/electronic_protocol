@@ -2,6 +2,7 @@
 
 namespace App\Services\Mail;
 
+use App\Support\Mail\MailboxFailure;
 use Webklex\IMAP\Facades\Client;
 
 /** Opens a folder of a configured IMAP account. Bound in the container so tests can use an in-memory mailbox. */
@@ -11,6 +12,7 @@ class MailboxConnector
     public function open(string $account, string $folder): Mailbox
     {
         $client = Client::account($account);
+        $client->timeout = MailboxFailure::timeout();   // R7i: the setting, for every account (was IMAP_TIMEOUT)
         $client->connect();
 
         return new ImapMailbox($client, $account, $folder);
@@ -26,6 +28,7 @@ class MailboxConnector
     public function folders(string $account): array
     {
         $client = Client::account($account);
+        $client->timeout = MailboxFailure::timeout();   // R7i: the setting, for every account (was IMAP_TIMEOUT)
         $client->connect();
         try {
             $folders = [];

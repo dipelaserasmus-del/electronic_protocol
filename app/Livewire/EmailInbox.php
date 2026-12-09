@@ -487,7 +487,7 @@ class EmailInbox extends Component
     {
         $account = (string) Config::getConfigValueOf('defaultImapEmail');
 
-        return ['host' => (string) config("imap.accounts.$account.host", ''), 'timeout' => \App\Support\Mail\MailboxFailure::timeout($account)];
+        return ['host' => (string) config("imap.accounts.$account.host", ''), 'timeout' => \App\Support\Mail\MailboxFailure::timeout()];
     }
 
     private function load(): void

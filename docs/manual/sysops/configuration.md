@@ -123,7 +123,7 @@ The column *Production* says what to do on the office server: **set** = you must
 | `IMAP_USERNAME`, `IMAP_PASSWORD` | empty | **set** | The mailbox account. |
 | `IMAP_PROTOCOL` | `imap` | keep | |
 | `IMAP_DEFAULT_ACCOUNT` | `default` | keep | The account name used inside the application. |
-| `IMAP_TIMEOUT` | `30` | check | Seconds the mail server is given to connect and for each reply. Raise it a little (for example `60`) if the server is often slow. Keep it well below 180 seconds (see [Troubleshooting](troubleshooting.md#error-502-or-504)). |
+| ~~`IMAP_TIMEOUT`~~ | — | remove | No longer read. How long the application waits for the mail server is chosen by an administrator in *Ρυθμίσεις* → *Εισερχόμενα* (30, 60 or 120 seconds; default 60). A line left in an old `.env` does nothing. |
 
 | `IMAP_FOLDER_REGISTERED` | `INBOX.inProtocol` | check | The folder a registered e-mail moves to. Created the first time it is needed. |
 | `IMAP_FOLDER_READ` | `INBOX.beenRead` | check | The folder an e-mail marked *Αναγνωσμένο* moves to. Created the first time it is needed. |

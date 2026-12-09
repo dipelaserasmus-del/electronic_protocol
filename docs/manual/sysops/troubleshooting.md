@@ -38,8 +38,10 @@ docker compose ps
   says that `vendor/autoload.php` is missing, run `composer install` (see [Updates](updates.md)).
 - **504 Gateway Time-out**: a request took longer than **180 seconds** (the limit in
   `docker/nginx/conf.d/app.conf`). This happens almost only in *Εισερχόμενα*, when the mail server is very slow. The
-  application waits `IMAP_TIMEOUT` seconds (default 30) for each step of the mail server, and there are several steps.
-  Keep `IMAP_TIMEOUT` between 30 and 60. When the mail server is slow, the inbox page itself says so; try again later.
+  application waits for each step of the mail server as long as an administrator chose in *Ρυθμίσεις* →
+  *Εισερχόμενα* → *Χρόνος αναμονής του διακομιστή email* (30, 60 or 120 seconds; default 60), and there are several
+  steps. With 120 seconds two slow steps in a row can reach the 180 seconds: if 504 appears often, ask an
+  administrator to choose 60. When the mail server is slow, the inbox page itself says so; try again later.
 
 ## An error page with «Κωδικός σφάλματος»
 
@@ -79,7 +81,8 @@ Receipts, assignment notices and password-reset e-mails use `MAIL_…` in `.env`
 2. Check `IMAP_HOST`, `IMAP_PORT`, `IMAP_ENCRYPTION`, `IMAP_USERNAME`, `IMAP_PASSWORD`, then
    `docker compose restart app`.
 3. The inbox page says what went wrong:
-   - the server was **slow**: try again later, or raise `IMAP_TIMEOUT` a little;
+   - the server was **slow**: try again later, or ask an administrator to choose a longer *Χρόνος αναμονής του
+     διακομιστή email* (*Ρυθμίσεις* → *Εισερχόμενα*);
    - the server **refused the user name or password**: check the account;
    - **other** (name not found, connection refused, certificate): search the log for the error code it shows;
    - the **folder** was not found: the folder chosen in *Ρυθμίσεις → Λογαριασμός εισερχομένων → Φάκελος

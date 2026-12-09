@@ -530,6 +530,8 @@ tasks = [
   { id = "Z27", title = "MySQL's binary logs off (docker/mysql/my.cnf skip-log-bin; nothing read them, 30 days of every write, a whole copy per restore or test restore); a unit test on my.cnf and a check of the running server in CI; the sysops manual deletes the old binlog files once", phase = "Z", batch = 17, size = "S", deps = ["Z26"], status = "done", pr = 338 },
   # owner, 2026-12-09: «If I provide access to the whole docs folder … would they be able to get answers for questions pertaining to the devops, sysops, admin, user, etc. roles?»; then «write the ASSISTANT.md and test questions and document this move»
   { id = "Z28", title = "An assistant over the documents: docs/assistant/ASSISTANT.md (which files to give it and which to leave out, its instructions, the limits: the new version only, no data, no installation facts) and test-questions.md (10 per role and 7 traps, each with the manual's answer and page); the sysops index's containers table with scheduler", phase = "Z", batch = 17, size = "S", deps = [], status = "done", pr = 336 },
+  # owner, 2026-12-09: «allow the admin to choose an IMAP_TIMEOUT in Ρυθμίσεις > Εισερχόμενα between 30, 60 and 120 seconds. default = 60. remove the setting from the .env file.»
+  { id = "R7i", title = "Ρυθμίσεις → Εισερχόμενα: «Χρόνος αναμονής του διακομιστή email» 30 / 60 / 120 s (60 by default), for every account; IMAP_TIMEOUT out of .env", phase = "R", batch = 17, size = "S", deps = ["R5m", "R7c"], status = "done", pr = 330 },
 ]
 
 [sizes]
