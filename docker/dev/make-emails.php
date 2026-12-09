@@ -377,6 +377,13 @@ if ($preloadDir) {
             attachment('application/pdf', minimalPdf('Programma asfaleias'), 'Πρόγραμμα ασφάλειας.pdf'),
         ],
     ]));
+    // R5zc: an e-mail with a file and no text at all (some arrive so): the page says it has no text (mock server only)
+    file_put_contents("$inbox/95-no-text.eml", buildEml([
+        'id' => 'notext', 'case' => 'no-text', 'fromAddr' => 'scanner@example.test',
+        'from' => b64h('Σαρωτής Γραφείου') . ' <scanner@example.test>', 'to' => $to,
+        'subject' => b64h('Βεβαίωση παρακολούθησης σεμιναρίου'), 'date' => date(DATE_RFC2822, $base + 2 * 86400 + 7200),
+        'parts' => [attachment('application/pdf', minimalPdf('Vevaiosi'), 'Βεβαίωση παρακολούθησης.pdf')],
+    ]));
     // R7c: a subfolder (GreenMail makes INBOX.Σχολεία of it), for choosing the inbox's folder in Ρυθμίσεις
     $sub = "$inbox/Σχολεία";
     @mkdir($sub, 0777, true);
@@ -387,5 +394,5 @@ if ($preloadDir) {
         'subject' => b64h('Αίτημα από τον υποφάκελο Σχολεία'), 'date' => date(DATE_RFC2822, $base),
         'parts' => [['type' => 'text/plain', 'charset' => 'UTF-8', 'cte' => '8bit', 'body' => "Μήνυμα που ταξινομήθηκε στον υποφάκελο Σχολεία.\n"]],
     ]));
-    echo 'Mock mailbox preloaded: ' . (count($sources) + 4) . " emails -> $inbox, 1 -> $sub\n";
+    echo 'Mock mailbox preloaded: ' . (count($sources) + 5) . " emails -> $inbox, 1 -> $sub\n";
 }
