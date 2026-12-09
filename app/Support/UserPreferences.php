@@ -79,8 +79,8 @@ final class UserPreferences
      * page (app.scss: from 1100px of page, 1400px with the list too); on a narrower one the e-mail stays below the form.
      */
     public const INBOX_MAIL = [
-        'below' => ['Κάτω από τη φόρμα (όπως πριν)', 'layout-text-window-reverse'],
-        'beside' => ['Δίπλα στη φόρμα, όπου χωρά', 'layout-three-columns'],
+        'below' => ['Κάτω από τη φόρμα', 'layout-text-window-reverse'],
+        'beside' => ['Δίπλα στη φόρμα, εφόσον υπάρχει χώρος', 'layout-three-columns'],
     ];
 
     /** R5zb: does the user want the e-mail beside its form? (default: below, as before) */

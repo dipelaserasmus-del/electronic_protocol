@@ -115,7 +115,7 @@ Press *Αναγνωσμένο*. The e-mail leaves the inbox without a protocol a
 ## See the e-mail beside its form
 
 You can keep each e-mail in view while you fill in its form, as in a mail program: press **⚙** after *Ανανέωση* and,
-under *Το email*, choose *Δίπλα στη φόρμα, όπου χωρά*. To go back, choose *Κάτω από τη φόρμα (όπως πριν)*. The choice
+under *Περιεχόμενο των email*, choose *Δίπλα στη φόρμα, εφόσον υπάρχει χώρος*. To go back, choose *Κάτω από τη φόρμα*. The choice
 is yours only and follows you to every computer; at first the e-mail is below its form, as it always was.
 
 ![The e-mail beside its form](../img/user-inbox-beside.png)
