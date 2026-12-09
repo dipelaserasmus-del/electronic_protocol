@@ -33,6 +33,9 @@ version's `storage` is inside Ubuntu, not a Windows folder. Moving Ubuntu's disk
 - Ubuntu's disk (the code and all the files) goes to `E:`.
 - The backups' folder (`OFFSITE_BACKUP_DIR`) on a **third** place: a USB disk or a NAS. Not on `E:` as well: one broken
   drive must not take the data and its backups together.
+- No third place, and the backups must stay on the large drive? Put them in a plain Windows folder there (outside
+  Ubuntu's disk) and copy them to a USB disk at least weekly. The layouts compared, with an example:
+  [Where to put the data: an example](drive-layout-example.md).
 
 ## Move Ubuntu's disk (recommended)
 
@@ -135,5 +138,6 @@ they are declared stable; the compaction above is proven.
 ## See also
 
 - [Install a new server](install.md) · [Move from the old version](moving-from-the-old-version.md)
+- [Where to put the data: an example](drive-layout-example.md) (four layouts compared, one chosen)
 - [Backups and restore](backups-and-restore.md) · [Daily operation → Disk space](daily-operation.md#disk-space)
 - Microsoft: [WSL disk space](https://learn.microsoft.com/en-us/windows/wsl/disk-space)

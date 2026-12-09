@@ -1,6 +1,6 @@
 # R7i — How long the inbox waits for the mail server, chosen in Ρυθμίσεις
 
-Date: 2026-12-09 10:07 (Greek time). Asked by the owner on 2026-12-09.
+Date: 2026-12-09 12:11 (Greek time). Asked by the owner on 2026-12-09.
 
 ## What was asked
 
@@ -50,5 +50,5 @@ Until now the seconds the application gives the mail server (to connect, and for
 
 ## Owner actions
 
-Try step 218 in [OWNER-TODO.md](../../OWNER-TODO.md). If your `.env` (real copy, or the server after the move) has an
+Try step 219 in [OWNER-TODO.md](../../OWNER-TODO.md). If your `.env` (real copy, or the server after the move) has an
 `IMAP_TIMEOUT` line, you can delete it: it is no longer read.

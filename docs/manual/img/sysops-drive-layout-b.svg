@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-label="The database stays on the SSD; files and backups grow on the HDD" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#8a8a84"/>
+    </marker>
+  </defs>
+  <rect width="760" height="360" fill="#ffffff"/>
+  <text x="24" y="34" font-size="15" font-weight="600" fill="#1f1f1f">The database stays on the SSD; files and backups grow on the HDD</text>
+  <text x="24" y="56" font-size="11.5" fill="#5f5f5a">Layout B, the one chosen in the example</text>
+
+  <!-- zones -->
+  <rect x="24" y="76" width="232" height="232" rx="8" fill="#f2f1ee" stroke="#c9c8c2"/>
+  <text x="40" y="100" font-weight="600" fill="#1f1f1f">SSD (C:), 500 GB</text>
+  <rect x="280" y="76" width="280" height="232" rx="8" fill="#f2f1ee" stroke="#c9c8c2"/>
+  <text x="296" y="100" font-weight="600" fill="#1f1f1f">HDD (D:), 2 TB</text>
+  <rect x="584" y="76" width="152" height="232" rx="8" fill="#f2f1ee" stroke="#c9c8c2"/>
+  <text x="600" y="100" font-weight="600" fill="#1f1f1f">Off the PC</text>
+
+  <!-- SSD -->
+  <rect x="40" y="116" width="200" height="56" rx="8" fill="none" stroke="#8a8a84" stroke-width="1.25"/>
+  <text x="52" y="140" font-weight="600" fill="#1f1f1f">Windows, Docker Desktop</text>
+  <text x="52" y="156" font-size="11.5" fill="#5f5f5a">images, PHP itself</text>
+  <rect x="40" y="188" width="200" height="72" rx="8" fill="#2f6fd6" fill-opacity="0.12" stroke="#2f6fd6" stroke-width="2"/>
+  <text x="52" y="212" font-weight="600" fill="#1f1f1f">Docker's disk</text>
+  <text x="52" y="228" font-size="11.5" fill="#1f1f1f">MySQL database</text>
+  <text x="52" y="244" font-size="11.5" fill="#1f1f1f">a session write per page</text>
+
+  <!-- HDD -->
+  <rect x="296" y="116" width="248" height="72" rx="8" fill="none" stroke="#8a8a84" stroke-width="1.25"/>
+  <text x="308" y="140" font-weight="600" fill="#1f1f1f">Ubuntu's disk (ext4.vhdx)</text>
+  <text x="308" y="156" font-size="11.5" fill="#5f5f5a">code, vendor/</text>
+  <text x="308" y="172" font-size="11.5" fill="#5f5f5a">attachments, trash, stamp</text>
+  <rect x="296" y="220" width="248" height="72" rx="8" fill="none" stroke="#8a8a84" stroke-width="1.25"/>
+  <text x="308" y="244" font-weight="600" fill="#1f1f1f">Backups folder on D:</text>
+  <text x="308" y="260" font-size="11.5" fill="#5f5f5a">plain NTFS folder</text>
+  <text x="308" y="276" font-size="11.5" fill="#5f5f5a">daily and full backups</text>
+
+  <!-- off the PC -->
+  <rect x="600" y="116" width="120" height="72" rx="8" fill="#2f6fd6" fill-opacity="0.12" stroke="#2f6fd6" stroke-width="2"/>
+  <text x="612" y="140" font-weight="600" fill="#1f1f1f">USB disk</text>
+  <text x="612" y="156" font-size="11.5" fill="#1f1f1f">at least weekly</text>
+  <text x="612" y="172" font-size="11.5" fill="#1f1f1f">ops.sh backup</text>
+
+  <!-- connectors -->
+  <g fill="none" stroke="#8a8a84" stroke-width="1.25">
+    <path d="M240 240H296" marker-end="url(#arrow)"/>
+    <path d="M420 188V220" marker-end="url(#arrow)"/>
+    <path d="M544 256H572V152H600" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+  </g>
+  <text x="24" y="336" font-size="11.5" fill="#5f5f5a">Solid arrows: nightly backups by the scheduler (daily 20:00, full 21:00). Dashed: by hand.</text>
+</svg>

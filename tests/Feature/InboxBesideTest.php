@@ -49,7 +49,12 @@ class InboxBesideTest extends FeatureTestCase
         $menu = substr($html, strpos($html, 'id="page-prefs"'));
         $this->assertMatchesRegularExpression('~data-preference="inboxMail" data-value="below"[^>]*aria-pressed="true"~', $menu);
         $this->assertMatchesRegularExpression('~data-preference="inboxMail" data-value="beside"[^>]*aria-pressed="false"~', $menu);
-        $this->assertStringContainsString('Κάτω από τη φόρμα (όπως πριν)', $menu);
+        // R5zd: the owner's words (heading, both choices, the tooltip)
+        $this->assertStringContainsString('Περιεχόμενο των email', $menu);
+        $this->assertStringContainsString('Κάτω από τη φόρμα</button>', preg_replace('~\s*<i [^>]*preference-check[^>]*></i>~', '</button>', $menu) ?? '');
+        $this->assertStringContainsString('Δίπλα στη φόρμα, εφόσον υπάρχει χώρος', $menu);
+        $this->assertStringNotContainsString('όπως πριν', $menu);
+        $this->assertStringContainsString('Καθορίζει το μέρος της οθόνης όπου εμφανίζεται το περιεχόμενο ενός email', $menu);
         $this->assertStringContainsString('id="inbox-mail-nofit"', $menu);
         $this->assertLessThan(strpos($menu, 'data-preference="inboxMail"'), strpos($menu, 'data-preference="inboxOrder"'));
         $this->actingAs($user)->postJson('/preferences', ['key' => 'inboxMail', 'value' => 'right'])->assertStatus(422);

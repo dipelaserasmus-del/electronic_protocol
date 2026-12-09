@@ -105,7 +105,7 @@ test('user: the inbox', async ({ page }) => {
   }
 });
 
-// R5zb: the e-mail beside its form (⚙ «Το email»), on a 1920 screen
+// R5zb: the e-mail beside its form (⚙ «Περιεχόμενο των email»), on a 1920 screen
 test('user: the inbox with the e-mail beside the form', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 960 });
   await login(page, 'admin');
