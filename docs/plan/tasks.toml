@@ -521,7 +521,7 @@ tasks = [
   # owner, 2026-12-09: «does the ops.sh also do house keeping?» → «yes, build ops.sh cleanup»
   { id = "P10", title = "ops.sh cleanup [--keep n]: the backups made before changes beyond the newest 3, a restore's old files and .env copies after a week, the old server's copied files after a month, Docker's unused images and old build cache; listed with sizes, «yes» first; update prunes the image its rebuild replaced", phase = "Z", batch = 17, size = "S", deps = ["P09"], status = "done", pr = 335 },
   # owner, 2026-12-09: check Codex's comments on #333 (P09) and fix the real ones
-  { id = "P11", title = "ops.sh update --back [backup]: the version before an update from its backup's README, the branch moved back, image, composer, restart, then restore; a later update finds the new version new again; git log --max-count instead of | head (SIGPIPE under pipefail)", phase = "Z", batch = 17, size = "S", deps = ["P09", "P10"], status = "done" },
+  { id = "P11", title = "ops.sh update --back [backup]: the version before an update from its backup's README, the branch moved back, image, composer, restart, then restore; a later update finds the new version new again; git log --max-count instead of | head (SIGPIPE under pipefail)", phase = "Z", batch = 17, size = "S", deps = ["P09", "P10"], status = "done", pr = 337 },
 ]
 
 [sizes]
