@@ -30,6 +30,7 @@ case "$*" in
     mkdir -p "$src/$n/files/arxeio"; echo db > "$src/$n/database.sql.gz" ;;
   *"ps -q app"*) [ -n "${FAKE_DOWN:-}" ] || echo 0123abcd ;;
   *"artisan migrate --force"*) [ -z "${FAKE_MIGRATE_BAD:-}" ] || { echo "SQLSTATE[42S01]: table exists" >&2; exit 1; } ;;
+  *"composer install"*) [ -z "${FAKE_COMPOSER_BAD:-}" ] || { echo "Your requirements could not be resolved" >&2; exit 1; } ;;
   *"_restore_test"*) [ -z "${FAKE_GRANT_BAD:-}" ] || echo "ERROR 1045 (28000): Access denied" ;;
   *mysqldump*) echo "CREATE TABLE x;"; [ -n "${FAKE_DUMP_BAD:-}" ] || echo "-- Dump completed on 2026-12-01" ;;
   *"--default-character-set=utf8mb4 \"\$MYSQL_DATABASE\""*) cat > /dev/null; [ -z "${FAKE_LOAD_BAD:-}" ] || echo "ERROR 1064 at line 3" ;;
@@ -266,13 +267,65 @@ git -C "$WORK/upd/srv" checkout -q -- app.txt
 : > "$LOG"
 if out=$( (FAKE_MIGRATE_BAD=1 upd update --yes) 2>&1); then st=0; else st=1; fi
 if [ $st = 1 ] && ! grep -q "restart app scheduler" "$LOG" && [ "$(grep -c "artisan up" "$LOG")" = 0 ] \
-   && printf '%s' "$out" | grep -q "update --again" && printf '%s' "$out" | grep -q "ops.sh restore .*before-update-"; then
+   && printf '%s' "$out" | grep -q "update --again" && printf '%s' "$out" | grep -q "update --back .*before-update-"; then
   ok "update: a failed migrate leaves it closed, with --again and the way back"; else printf '%s\n' "$out"; fail "update with a failed migrate"; fi
+# P11 (review of P09): the way back the message gives. The branch moves back (no detached checkout), the libraries of
+# that version and a restart before the old ops.sh's restore; then a plain update finds the new version new again
+bk=$(printf '%s' "$out" | sed -n 's/.*update --back \([^ ]*before-update-[^ ]*\).*/\1/p' | sed -n 1p)
+v3=$(git -C "$WORK/upd/srv" rev-parse HEAD~1); : > "$LOG"
+# review of P11: a step that fails after the code went back prints the rest as commands the older ops.sh need not
+# know (an ops.sh before P11 took «update --back» for a forward update); nothing is restored yet
+: > "$LOG"
+if out=$( (FAKE_COMPOSER_BAD=1 upd update --back "$bk" --yes) 2>&1); then st=0; else st=1; fi
+if [ $st = 1 ] && [ "$(head_of srv)" = "$v3" ] && ! grep -q "DROP DATABASE" "$LOG" && ! grep -q "artisan up" "$LOG" \
+   && printf '%s' "$out" | grep -q "git reset --hard $v3" && printf '%s' "$out" | grep -q "composer install --no-dev" \
+   && printf '%s' "$out" | grep -q "^  OPS_BACKUP_MADE=[^ ]*/before-back-[^ ]* ./ops.sh restore $bk$" && ! printf '%s' "$out" | grep -q "update --back"; then
+  ok "update --back: a failed step after the code went back prints commands that need no new ops.sh"; else printf '%s\n' "$out"; fail "update --back failing after the reset"; fi
+# review of P11: the backup of now is made before the code moves, so it names the version that ran then; a backup
+# that fails leaves the code where it is and opens the application again
+git -C "$WORK/upd/srv" reset -q --hard "$(head_of dev)"; h=$(head_of srv); : > "$LOG"
+if out=$( (FAKE_DUMP_BAD=1 upd update --back "$bk" --yes) 2>&1); then st=0; else st=1; fi
+if [ $st = 1 ] && [ "$(head_of srv)" = "$h" ] && printf '%s' "$out" | grep -q "backup of now failed" \
+   && before "artisan down" "artisan up" && ! grep -q "compose up -d" "$LOG"; then
+  ok "update --back: a failed backup of now changes nothing and opens again"; else printf '%s\n' "$out"; fail "update --back with a failed backup"; fi
+rm -rf "$WORK"/upd/backups/before-back-* "$WORK"/upd/backups/before-restore-*
+now_v=$(git -C "$WORK/upd/srv" rev-parse --short HEAD)
+: > "$LOG"
+if [ -n "$bk" ] && out=$(upd update --back "$bk" --yes 2>&1) && [ "$(head_of srv)" = "$v3" ] \
+   && nb=$(ls -d "$WORK"/upd/backups/before-back-* 2>/dev/null | sed -n 1p) && [ -n "$nb" ] \
+   && grep -qx "code version: $now_v" "$nb/README.txt" && [ -z "$(ls -d "$WORK"/upd/backups/before-restore-* 2>/dev/null)" ] \
+   && [ "$(first mysqldump)" -lt "$(first "compose up -d")" ] && [ "$(grep -c mysqldump "$LOG")" = 1 ] \
+   && [ "$(git -C "$WORK/upd/srv" symbolic-ref --short HEAD)" = master ] \
+   && [ "$(first "artisan down")" -lt "$(first "compose up -d")" ] && before "compose up -d" "composer install --no-dev" \
+   && before "composer install" "restart app scheduler" && before "restart app scheduler" "DROP DATABASE" \
+   && before "DROP DATABASE" "artisan migrate --force" && before "artisan migrate --force" "artisan up" && ! grep -q -- "--build" "$LOG"; then
+  ok "update --back: master moved back, libraries, restart, then restore of that backup"; else printf '%s\n' "$out"; fail "update --back"; fi
+: > "$LOG"
+if out=$(upd update --yes 2>&1) && ! printf '%s' "$out" | grep -q "Already the newest" && [ "$(head_of srv)" = "$(head_of dev)" ] \
+   && grep -q "artisan migrate --force" "$LOG"; then
+  ok "update after --back: the new version is new again, every step runs"; else printf '%s\n' "$out"; fail "update after --back"; fi
+# review of P11: a damaged backup is refused before the application closes or the code moves
+dmg="$WORK/upd/backups/before-update-2026-01-01_000000"; mkdir -p "$dmg"; cp "$bk/README.txt" "$dmg/"
+echo "not gzip" > "$dmg/database.sql.gz"; h=$(head_of srv); : > "$LOG"
+if out=$(upd update --back "$dmg" --yes 2>&1); then st=0; else st=1; fi
+if [ $st = 1 ] && printf '%s' "$out" | grep -q "database.sql.gz is damaged" && [ "$(head_of srv)" = "$h" ] && ! grep -q "artisan down" "$LOG"; then
+  ok "update --back: a damaged backup is refused before anything changes"; else printf '%s\n' "$out"; fail "update --back with a damaged backup"; fi
+rm -rf "$dmg"
+if ! upd update --back "$WORK/upd" --yes >/dev/null 2>&1 && ! upd update --bak --yes >/dev/null 2>&1; then
+  ok "update --back: a folder that is not a backup, or a wrong option, stops it"; else fail "update --back checks"; fi
+rm -rf "$WORK"/upd/srv/storage/app-before-restore-*
 # --again: the steps once more on the same code
 : > "$LOG"
 if out=$(upd update --again --yes 2>&1) && grep -q "artisan migrate --force" "$LOG" && grep -q "artisan up" "$LOG" \
    && grep -q -- "up -d --build" "$LOG"; then
   ok "update --again: the steps again, the image rebuilt"; else printf '%s\n' "$out"; fail "update --again"; fi
+# review of P09: far behind (more than a pipe holds of `git log`), the list is cut by git: no SIGPIPE stops the update
+long=$(printf 'x%.0s' $(seq 1 3000))
+(cd "$WORK/upd/dev" && for i in $(seq 1 40); do G commit -q --allow-empty -m "v5-$i $long"; done && G push -q origin HEAD:master 2>/dev/null)
+: > "$LOG"
+out=$(echo no | upd update 2>&1) || true
+if printf '%s' "$out" | grep -q "you did not type yes" && [ "$(printf '%s\n' "$out" | grep -c ' v5-')" = 20 ] && ! grep -q "artisan down" "$LOG"; then
+  ok "update: far behind, the 20 newest listed and the question asked (no SIGPIPE)"; else printf '%s\n' "$out" | cut -c1-80 | tail -5; fail "update far behind"; fi
 # P10: cleanup. Backups made before changes beyond the newest 3 (by the date in the name), a restore's old files and
 # .env copies after a week, the old server's copied files after a month; never the operator's own backups
 rm -rf "$WORK/backups"/* "$WORK"/repo/storage/app-before-restore-* "$WORK"/repo/.env.before-backup-key-*
