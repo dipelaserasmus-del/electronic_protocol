@@ -54,7 +54,7 @@ Text you paste comes in as plain text, without its colours or fonts. Click a lin
 
 Every title and heading has a small arrow on its left. Click the arrow to fold the text under the heading, up to the
 next heading of the same size or larger. Click it again to open the section. Your browser remembers which sections
-are folded (on another computer they are all open).
+are folded (in another browser or on another computer they are all open).
 
 ## Two windows at the same time
 

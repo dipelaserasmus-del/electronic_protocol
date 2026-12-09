@@ -49,8 +49,8 @@ every protocol, with no time limit. The usual rules for writers and assigners ar
 - Being assigned never takes anything away: if you registered the protocol yourself and it is assigned to you (for
   example by its folder), you change all of it, as any protocol you registered.
 
-Administrators can always change a protocol. Readers never can. A reader assigned the protocol for *Διεκπεραίωση* has
-only *Διεκπεραιώθηκε την* and the button *Διεκπεραιώθηκε*, which records the done date (today, if the field is
+Administrators can always change a protocol. Readers cannot, with one exception: a reader assigned the protocol for
+*Διεκπεραίωση* has only *Διεκπεραιώθηκε την* and the button *Διεκπεραιώθηκε*, which records the done date (today, if the field is
 empty). Once the date is set, the button goes and the reader can no longer change the date. See [Assignments](assignments.md).
 
 ## Go to the previous or next protocol

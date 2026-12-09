@@ -149,8 +149,8 @@ docker compose restart app
   set a new password there.
 - **Lost phone (*Έλεγχος δύο βημάτων*)**: an administrator clicks *Επεξεργασία* on that user in *Διαχείριση →
   Χρήστες*, then *Επαναφορά (χάθηκε το κινητό)*. If it is the only administrator:
-  `docker compose exec app php artisan users:reset-2fa <username>`. After a new `APP_KEY` no stored code can be read:
-  `users:reset-2fa --all` ([Command-line tools](commands.md#users)).
+  `docker compose exec app php artisan users:reset-2fa <username>`. After a new `APP_KEY` the phones' keys stored before can no
+  longer be read: `users:reset-2fa --all` ([Command-line tools](commands.md#users)).
 - **«Ξεχάσατε τον κωδικό;»** sends an e-mail with a link. The link is built from `APP_URL`: if it points to a wrong
   address, correct `APP_URL` and restart `app`. The forms accept 5 requests a minute per computer. The e-mail needs
   working outgoing mail (above).

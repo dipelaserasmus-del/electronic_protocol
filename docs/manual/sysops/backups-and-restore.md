@@ -445,8 +445,8 @@ first image build); the restore itself takes a few minutes, longer for many giga
 1. Install the server as in [Install a new server](install.md), steps 1–4 (**not** step 5: no `migrate --seed`). For
    `.env`, start from the old one if you have it, before step 4, and **leave out its `key:generate` line** (it would
    replace the old key); otherwise fill in a new one as in step 3 (with the old `BACKUP_KEY` for encrypted backups)
-   and run step 4 as written. Where the data goes on
-   the new PC: [Keep the data on another drive](data-on-another-drive.md).
+   and run step 4 as written. Where the data goes on the new PC:
+   [Keep the data on another drive](data-on-another-drive.md).
 2. Point the application at the backups: in `.env`, `OFFSITE_BACKUP_DIR` = the folder that **holds** `full-backups`
    (as Ubuntu sees it, for example `/mnt/d/protocol-backups` for `D:\protocol-backups`, or a folder on a USB disk);
    then `docker compose up -d`. Inside the application that folder is `/mnt/offsite`.

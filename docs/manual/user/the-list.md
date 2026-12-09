@@ -116,10 +116,10 @@ checks off) see the button
 
 ## A row's actions ⋮
 
-Press ⋮ at the end of a row:
+Press ⋮ at the end of a row (readers have no ⋮: neither action is for them):
 
-- *Αντιγραφή ως νέο*: a new protocol with the content of this one. Not for readers.
-- *Απόδειξη*: the receipt of the protocol, in a new tab. Not for readers. See [Printing](printing.md).
+- *Αντιγραφή ως νέο*: a new protocol with the content of this one.
+- *Απόδειξη*: the receipt of the protocol, in a new tab. See [Printing](printing.md).
 
 ## Files in the list
 

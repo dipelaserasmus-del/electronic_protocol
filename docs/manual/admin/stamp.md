@@ -60,7 +60,7 @@ Nothing is saved until you click *Αποθήκευση*.
 An emblem (for example the Greek coat of arms) can go at the top centre of the stamp.
 
 1. Under *Εικόνα* (*Αλλαγή εικόνας* once there is one), choose a picture: PNG, JPG or WEBP, up to 5 MB and about
-   36 megapixels (6000 × 6000). A larger one is refused with
+   36 megapixels (6000 × 6000). A picture with more pixels, or one that cannot be read, is refused with
    «Η εικόνα δεν διαβάζεται ή είναι πολύ μεγάλη (έως 6000 × 6000).» A high-resolution PNG with a transparent
    background looks best.
 2. Set its *Ύψος (mm)*.

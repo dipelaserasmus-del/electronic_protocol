@@ -63,15 +63,15 @@ When you remove a file, the message *Το «…» μεταφέρθηκε στο�
 
 *Επαναφορά* appears only while you may still edit that protocol. Otherwise, or for a file someone else removed, ask
 an administrator or the protocol manager (*Υπεύθυνος Πρωτοκόλλου*), and say the protocol number and the name of the
-file. Only an administrator can delete a file for
-good.
+file. Only an administrator can delete a file for good.
 
 ## How long things stay
 
 After the days set by the administrator (30 unless changed), protocols and files are deleted for good, automatically.
-In the tab *Συνημμένα*, the column *Οριστική διαγραφή* shows the date for each file. If the administrator has turned
-automatic deletion off, they stay until an administrator deletes them: the column then says *χειροκίνητα*, and the
-note says *Τα αρχεία μένουν στον κάδο μέχρι να τον αδειάσετε.* The administrator can also delete them for good
+The date is shown for each one: in the tab *Πρωτόκολλα* under the time of deletion (*οριστικά: …*), in the tab
+*Συνημμένα* in the column *Οριστική διαγραφή*. If the administrator has turned automatic deletion off, they stay until
+an administrator deletes them: the column *Οριστική διαγραφή* then says *χειροκίνητα*, and the note of the tab
+*Συνημμένα* says *Τα αρχεία μένουν στον κάδο μέχρι να τον αδειάσετε.* The administrator can also delete them for good
 earlier. After that, they cannot be restored.
 
 ## See also

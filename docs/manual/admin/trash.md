@@ -90,8 +90,9 @@ Deleted protocols are not touched by this button.
 ## Good practice
 
 - Before you delete for good or empty the trash, make sure that nothing there is still needed. A file deleted for good
-  comes back only from a [full backup](backups.md#full-backups) made while it was still there (or a daily backup of the
-  day it was registered): make a full backup first if in doubt.
+  comes back only from a [full backup](backups.md#full-backups) made while it was still there (a
+  [daily backup](backups.md#daily-backups) of a day its protocol was registered, changed or deleted also holds a copy of
+  it, for reference): make a full backup first if in doubt.
 - Every restore and every deletion for good is recorded in [Action history](history.md).
 
 ## See also
