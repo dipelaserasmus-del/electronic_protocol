@@ -1,6 +1,6 @@
 # Test questions for the assistant
 
-Last update: 2026-12-09 14:19 (Z28: first version)
+Last update: 2026-12-09 17:30 (Z28 review: A5 with the working hours; first version)
 
 Questions to ask an assistant set up as [ASSISTANT.md](ASSISTANT.md) says, each in a new conversation, **in Greek**
 (they are written here in English so that the expected answer is easy to compare). Each has the answer the manual
@@ -31,7 +31,7 @@ Keep these true: a change in the manual that makes an expected answer wrong chan
 | A2 | A user lost their phone and can't sign in with the code. | *Χρήστες* → *Επεξεργασία* → *Επαναφορά (χάθηκε το κινητό)*; if it is required, they set it up again at the next sign-in. The only administrator: the system operator, `users:reset-2fa`. | [admin/users.md](../manual/admin/users.md#a-code-from-the-phone-έλεγχος-δύο-βημάτων) |
 | A3 | How long do deleted protocols stay in the trash, and can I change it? | *Ρυθμίσεις → Κάδος*, *Αυτόματη εκκαθάριση του κάδου μετά από Ν ημέρες*, default 30; 0 = until deleted by hand; a change applies to what is already there. | [admin/trash.md](../manual/admin/trash.md#how-long-things-stay) |
 | A4 | Which full backups are kept if I turn on the scheduled one? | Daily at 21:00 by default; kept: the last 7 days, 4 weeks, 12 months, and one per year for ever. *Πλήρες αντίγραφο τώρα* backups are never deleted by this. | [admin/backups.md](../manual/admin/backups.md#scheduled-full-backups-and-what-is-kept) |
-| A5 | The server was off last night: did the daily backup happen? | It is made as soon as the server is on again, one per missed day, marked *καθυστερημένο*; failures retried 3 times; e-mail to the administrators. | [admin/backups.md](../manual/admin/backups.md#when-it-runs) |
+| A5 | The server was off last night: did the daily backup happen? | It is made when the server is on again, but not during the working hours (*Ρυθμίσεις → Αντίγραφα ασφαλείας*): then when they end; one per missed day, marked *καθυστερημένο*; failures retried 3 times; e-mail to the administrators. Whether it ran: the list on *Αντίγραφα ασφαλείας*. | [admin/backups.md](../manual/admin/backups.md#when-it-runs), [admin/settings.md](../manual/admin/settings.md#working-hours) |
 | A6 | It's January. What do I change so numbering starts from 1? | *Ρυθμίσεις → Πρωτόκολλο → Αρίθμηση και έλεγχοι → Ενεργό έτος πρωτοκόλλησης*: write the new year (left empty, numbering never restarts from 1). | [admin/settings.md](../manual/admin/settings.md) |
 | A7 | How do I make everyone sign in with a code from their phone? | Turn on *Ρυθμίσεις → Ασφάλεια σύνδεσης → Έλεγχος δύο βημάτων*, then per user *Έλεγχος δύο βημάτων υποχρεωτικός*. | [admin/users.md](../manual/admin/users.md#a-code-from-the-phone-έλεγχος-δύο-βημάτων) |
 | A8 | Who changed protocol 120 last week? | *Ιστορικό ενεργειών* (*Διαχείριση*). | [admin/history.md](../manual/admin/history.md) |
