@@ -134,6 +134,33 @@ class SecurityHeadersTest extends FeatureTestCase
         $this->assertNotSame(429, $this->getJson('/inbox/count')->status(), 'the badge (30 a minute) is not refused because of the search box');
     }
 
+    /**
+     * Z29: the development debug bar is not written into a document with its own rule (an e-mail's HTML in its sandboxed
+     * frame): its stylesheet is blocked there, so it showed as text inside the e-mail and the browser tests saw the
+     * blocked stylesheet now and then. Pages with the application's rule keep it.
+     */
+    public function test_the_debug_bar_stays_out_of_documents_with_their_own_rule(): void
+    {
+        $bar = new class
+        {
+            public bool $enabled = true;
+
+            public function disable(): void
+            {
+                $this->enabled = false;
+            }
+        };
+        $this->app->instance('debugbar', $bar);
+        \Illuminate\Support\Facades\Route::middleware('web')->get('/z29-own-rule', fn () => response('<p>email</p>')
+            ->header('Content-Type', 'text/html; charset=utf-8')->header('Content-Security-Policy', "sandbox; default-src 'none'"));
+        \Illuminate\Support\Facades\Route::middleware('web')->get('/z29-page', fn () => response('<p>page</p>'));
+
+        $this->get('/z29-page')->assertOk()->assertHeader('Content-Security-Policy', SecurityHeaders::policy());
+        $this->assertTrue($bar->enabled, 'a page of the application keeps the bar');
+        $this->get('/z29-own-rule')->assertOk()->assertHeader('Content-Security-Policy', "sandbox; default-src 'none'");
+        $this->assertFalse($bar->enabled, 'a document with its own rule gets no bar');
+    }
+
     public function test_the_saved_copy_of_an_e_mail_asks_no_other_site(): void
     {
         $this->assertStringNotContainsString('maxcdn', file_get_contents(resource_path('views/viewEmail.blade.php')));

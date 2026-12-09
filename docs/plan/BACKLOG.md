@@ -627,7 +627,7 @@ X01 can be moved earlier at any time (it is generic and doesn't depend on module
 | The data on a larger second drive (instead of the old junction), free space, compacting | P03 |
 | Compress the large scanned PDFs (not signed ones), at night; first measure it on the real copy | PC01, PC02 (on hold) |
 | An MCP server: ask an AI assistant about what is stored in the application (changes by a user, the files they handled), through the application's own rules | MC01–MC05 (on hold, for the future) |
-| The inbox's browser tests that fail now and then (the R5zb Tab test, the debugbar's stylesheet on /inbox) | Z29 |
+| The inbox's browser tests that fail now and then (the R5zb Tab test, the debugbar's stylesheet on /inbox) | Z29 (done) |
 
 ## Q&A log
 - **Q-1** (B03): number/date at top can be edited, but save resets date to today and number to next free; user re-enters both.

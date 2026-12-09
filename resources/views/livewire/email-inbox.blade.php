@@ -20,7 +20,7 @@
 @endphp
 {{-- R5zb (owner, 2026-12-08): «inbox-beside»: the user wants each e-mail beside its form (⚙ «Περιεχόμενο των email»); app.scss shows
      the pane only where the page is wide enough, otherwise the page is as before (the e-mail below its form) --}}
-<div class="inbox-page @if ($beside) inbox-beside @endif" x-data="inboxPage" data-inbox-state="{{ $connecting ? 'connecting' : ($failure ? 'failed' : 'ready') }}"
+<div class="inbox-page @if ($beside) inbox-beside @endif" x-data="inboxPage" x-on:inbox-done.window="done(Number($event.detail.uid))" data-inbox-state="{{ $connecting ? 'connecting' : ($failure ? 'failed' : 'ready') }}"
      @if ($connecting) wire:init="connect" @endif>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
         <h1 class="h4 mb-0"><i class="bi bi-inbox me-1" aria-hidden="true"></i>Εισερχόμενα email</h1>
