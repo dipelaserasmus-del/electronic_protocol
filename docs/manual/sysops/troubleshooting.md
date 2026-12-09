@@ -114,7 +114,7 @@ request's own packaging: Z17e):
   means nginx's limit is below the application's.
 - A Greek message next to the file comes from the application: the file is too large, or of a type that is never
   accepted (programs and scripts such as `.exe`, `.bat`, `.js`, `.php`, `.html`, `.svg`). This is on purpose.
-- Changing the first two files makes `git pull` refuse later (see [Updates](updates.md)). Prefer to keep 64 MB.
+- Changing the first two files makes `./ops.sh update` stop later (see [Updates](updates.md)). Prefer to keep 64 MB.
 
 ## Permission errors on `storage`
 
@@ -189,7 +189,7 @@ The administrators get an e-mail with *ΣΦΑΛΜΑ*, or see a message on every 
 - *Σε αναμονή* for more than two minutes, and the page says *Η υπηρεσία «scheduler» δεν λειτουργεί*: the `scheduler`
   container makes it, and it is not running. `docker compose ps scheduler` must say *running*; if it is not listed at
   all, the installation was updated without starting the new container: `docker compose up -d` creates it (updating
-  the code with `git pull` alone never does). The log shows a line for `backups:full` and `scheduler-heartbeat` every
+  the code with `git pull` alone never does; `./ops.sh update` does). The log shows a line for `backups:full` and `scheduler-heartbeat` every
   minute (`docker compose logs --tail 20 scheduler`); the page's message goes away within a minute. The waiting backup
   starts then, or the administrator cancels it (*Ακύρωση*).
 - *Σε αναμονή* for more than two minutes while the scheduler **runs** (no red message), and the log has no

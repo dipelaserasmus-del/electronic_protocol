@@ -26,6 +26,15 @@
 #   ./ops.sh export-old [folder]             NEW → OLD (the way back): closes the new version, backs it up, writes the
 #                                            database for the old version (XAMPP) and copies the files, in
 #                                            <folder>/for-old-version-<date> (default local-data); prints the Windows steps
+#   ./ops.sh update [--again]                the newest version from GitHub: what is new, «yes», a backup, the
+#                                            application closed, the code, the containers (image rebuilt if needed), PHP
+#                                            libraries, database changes, restart, open; --again: the steps once more
+#   ./ops.sh update --back [backup folder]   back to the version before an update with its data (default: the newest
+#                                            before-update-… backup): code, image, libraries, restart, then restore
+#   ./ops.sh cleanup [--keep <n>]            deletes what piles up: the backups made before changes (all but the newest
+#                                            3, or <n>), a restore's old files and the copies of .env after a week, the
+#                                            old server's copied files after a month, Docker's unused images and old
+#                                            build cache; lists it with sizes and asks «yes» first
 #   ./ops.sh help                            this text (also -h, --help)
 #
 # Commands that replace data ask «yes» first; --yes (or OPS_YES=1) answers it (for scripts).
@@ -45,12 +54,15 @@
 #   ./ops.sh import-old /mnt/c/move/protocol.sql "/mnt/c/xampp/htdocs/protocol/storage/app"
 #                                                            the move: the old version's data into the new one
 #   ./ops.sh export-old /mnt/c/move                          the way back: the data for the old version, on C:
+#   ./ops.sh update                                          a new version: shows what is new, asks yes, does it all
+#   ./ops.sh cleanup                                         what piles up over the months, with sizes; asks yes
 set -euo pipefail
 # errexit also inside $(…) (bash 4.4+, as on the server); every step of a backup is checked explicitly as well
 shopt -s inherit_errexit 2>/dev/null || true
 cd "$(dirname "$0")"
 
 COMPOSE=${OPS_COMPOSE:-docker compose}
+DOCKER=${OPS_DOCKER:-docker}           # P10: docker itself (image and build-cache clean-up)
 BACKUPS=${OPS_BACKUP_DIR:-$HOME/protocol-backups}   # backups, and the ones made before each change
 compose() { $COMPOSE "$@"; }            # word splitting of $COMPOSE intended
 in_app() { compose exec -T app "$@"; }
@@ -86,6 +98,14 @@ set_env() {   # set_env <NAME> <value>
 }
 abs() { case "$1" in /*) echo "$1" ;; *) echo "$PWD/$1" ;; esac; }
 running() { [ -n "$(compose ps -q app 2>/dev/null)" ]; }
+# P10: the date-time a folder or file carries at the end of its name (…-2026-12-04_210000), or nothing
+# (also …-20261204-2130, the form of a restore done by hand in backups-and-restore.md, as 2026-12-04_213000)
+stamp_of() {
+  printf '%s\n' "$1" | sed -n -e 's/.*\([0-9]\{4\}-[0-9][0-9]-[0-9][0-9]_[0-9]\{6\}\)$/\1/p' \
+    -e 's/.*-\([0-9]\{4\}\)\([0-9][0-9]\)\([0-9][0-9]\)-\([0-9][0-9]\)\([0-9][0-9]\)$/\1-\2-\3_\4\500/p'
+}
+# P10: the date-time <n> days ago in the same form (GNU date on the server; BSD date on a Mac)
+days_ago() { date -d "$1 days ago" +%Y-%m-%d_%H%M%S 2>/dev/null || date -v-"$1"d +%Y-%m-%d_%H%M%S; }
 WIN_DRIVES=${OPS_WIN_DRIVES:-/mnt}   # where WSL shows the Windows drives (tests point it elsewhere)
 # P03: the Windows folder of this Ubuntu's disk (from WSL's registry entry), or nothing outside WSL
 wsl_disk_folder() {
@@ -189,8 +209,14 @@ case "${1:-help}" in
     running || die "the application is not running: docker compose up -d"
     confirm "RESTORE $src: the database$([ -f "$src/files.tar.gz" ] && echo ' and the files') are replaced by the backup's. Everything registered after it is lost (a backup of the present state is made first)."
     artisan down || true
-    say "1/4 Backup of the present state"
-    before=$(do_backup "$BACKUPS" "before-restore-$STAMP" | tail -n 1); echo "  $before"
+    if [ -n "${OPS_BACKUP_MADE:-}" ] && [ -f "$OPS_BACKUP_MADE/database.sql.gz" ]; then
+      # review of P11: update --back backed up the present state before it moved the code back (with the version that
+      # ran then); a second backup here would name the older version for the newer data
+      say "1/4 Backup of the present state: made already"; echo "  $OPS_BACKUP_MADE"
+    else
+      say "1/4 Backup of the present state"
+      before=$(do_backup "$BACKUPS" "before-restore-$STAMP" | tail -n 1); echo "  $before"
+    fi
     say "2/4 The database"
     load_db "$src/database.sql.gz"
     artisan migrate --force
@@ -400,6 +426,234 @@ EOF
     echo "From Windows: \\\\wsl\$\\Ubuntu$(echo "$out" | tr '/' '\\')"
     echo "Next: the steps in $out/README-for-old-version.txt. The new version stays CLOSED; to open it again instead:"
     echo "  docker compose exec app php artisan up"
+    ;;
+
+  update)
+    # P09 (owner, 2026-12-09): the update of docs/manual/sysops/updates.md in one command. This part checks, backs up,
+    # closes and pulls; the steps after the pull run in the NEW ops.sh (_update-steps), so a version that needs one more
+    # step brings it with itself
+    again=""; back=""
+    case "${2:-}" in
+      --again) again=1 ;;
+      --back) back=1 ;;
+      "") ;;
+      *) die "unknown option «$2»: ./ops.sh update [--again | --back [backup folder]]" ;;
+    esac
+    [ -f .env ] || die "there is no .env in $PWD (run it in the code folder)."
+    running || die "the application is not running: docker compose up -d"
+    git rev-parse --git-dir >/dev/null 2>&1 || die "$PWD is not the code's git folder."
+    branch=$(git symbolic-ref --quiet --short HEAD) \
+      || die "the code is on an older version chosen by hand (git checkout <commit>), not on a branch. To come back to the newest: git checkout master, then ./ops.sh update"
+    upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null) \
+      || die "the branch $branch does not follow GitHub's (no upstream): git branch --set-upstream-to=origin/master"
+    changed=$(git status --porcelain --untracked-files=no)
+    if [ -n "$changed" ]; then
+      printf '%s\n' "$changed" | sed 's/^/  /' >&2
+      die "files of the code were changed on the server (above), and an update would overwrite or refuse them. Settings belong in .env. To take the official file back: git checkout -- <file> (docs/manual/sysops/updates.md, «If the update stops before it starts»)."
+    fi
+    if [ -n "$back" ]; then
+      # P11 (review of P09): back to the version before an update, with that update's backup. The branch itself is moved
+      # back (not a detached checkout), so a later `./ops.sh update` finds the new version new again and does every step
+      bk=${3:-}
+      if [ -z "$bk" ]; then
+        bk=$(for d in "$BACKUPS"/before-update-*; do [ -f "$d/README.txt" ] && [ -n "$(stamp_of "$d")" ] && printf '%s\t%s\n' "$(stamp_of "$d")" "$d"; done \
+          | sort -r | sed -n 1p | cut -f2- || true)
+        [ -n "$bk" ] || die "no backup made before an update in $BACKUPS: give its folder: ./ops.sh update --back <folder>"
+      fi
+      bk=$(abs "$bk")
+      [ -f "$bk/database.sql.gz" ] && [ -f "$bk/README.txt" ] || die "$bk is not a backup made by ./ops.sh (database.sql.gz, README.txt)."
+      # review of P11: checked before anything changes (restore checks it too, but only after the code went back)
+      gunzip -t "$bk/database.sql.gz" 2>/dev/null || die "$bk/database.sql.gz is damaged: nothing was changed. Choose another backup: ./ops.sh update --back <folder>"
+      [ ! -f "$bk/files.tar.gz" ] || gzip -t "$bk/files.tar.gz" 2>/dev/null \
+        || die "$bk/files.tar.gz is damaged: nothing was changed. Choose another backup: ./ops.sh update --back <folder>"
+      version=$(sed -n 's/^code version: //p' "$bk/README.txt" | sed -n 1p)
+      target=$(git rev-parse --verify --quiet "${version:-none}^{commit}") \
+        || die "the backup does not name a version this code folder has («code version: ${version:-?}» in $bk/README.txt)."
+      cur=$(git rev-parse HEAD)
+      build=""; [ -z "$(git diff --name-only "$cur" "$target" -- Dockerfile docker/ 2>/dev/null)" ] || build=" --build"
+      # review of P11: once the code is moved back, ./ops.sh is that version's, which may not know «update --back» (an
+      # older one would take it for a forward update): a failure prints the rest as commands that need no new ops.sh
+      back_failed() {
+        printf '\nSTOPPED: %s\n' "$1" >&2
+        cat >&2 <<EOF
+
+The application stays CLOSED. The data of before the way back is saved in $now
+(with the version that ran then). The code goes back to $version, whose ./ops.sh may be older than this way back.
+After fixing the cause, finish the way back with these commands, in the code folder:
+  git reset --hard $target
+  docker compose up -d$build
+  docker compose exec -u "\$(id -u):\$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
+  docker compose restart app scheduler
+  OPS_BACKUP_MADE=$now ./ops.sh restore $bk
+Manual: docs/manual/sysops/updates.md («If an update goes wrong»).
+EOF
+        exit 1
+      }
+      confirm "BACK to the version before the update ($(git log -1 --format='%h %cd %s' --date=short "$target")), with the database and the files of $bk: what was registered after that backup leaves the application (a backup of now is made first). The application closes for a few minutes."
+      artisan down || true
+      # review of P11: the backup of now is made before the code moves, so its README names the version that runs now
+      # (a backup made by restore after the move would name the older version for the newer data)
+      say "1/5 A backup of now (database, files, .env), with the version running now ($(git rev-parse --short HEAD))"
+      now=$(do_backup "$BACKUPS" "before-back-$STAMP" | tail -n 1) || {
+        artisan up || true
+        die "the backup of now failed (above): nothing was changed, the application is open again."
+      }
+      echo "  $now"
+      if [ "$target" = "$cur" ]; then
+        say "2/5 The code is at that version already"
+      else
+        say "2/5 The code of that version"
+        git reset --hard --quiet "$target" || back_failed "the code could not be moved back (above)."
+      fi
+      if [ -n "$build" ]; then
+        say "3/5 The containers, the app image rebuilt as that version had it (this can take some minutes)"
+        compose up -d --build || back_failed "the image could not be built (above)."
+      else
+        say "3/5 The containers"
+        compose up -d || back_failed "the containers did not start (above)."
+      fi
+      say "4/5 The PHP libraries of that version, and a restart"
+      compose exec -T -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction \
+        || back_failed "the PHP libraries could not be installed (above)."
+      compose restart app scheduler || back_failed "the containers did not restart (above)."
+      say "5/5 The data of that backup (./ops.sh restore $bk)"
+      echo "Later, to try the newest version again: ./ops.sh update"
+      # the restore of the version just put back (its ops.sh, read from the start): loads, opens. OPS_BACKUP_MADE tells it
+      # the backup of now is made; an ops.sh older than that makes one more (before-restore-*, naming the older version)
+      OPS_BACKUP_MADE="$now" exec "${BASH:-bash}" ./ops.sh restore "$bk" --yes
+    fi
+    say "Looking for a new version ($upstream)"
+    git fetch --quiet || die "the new version could not be downloaded (internet? GitHub?). Nothing was changed."
+    old=$(git rev-parse HEAD)
+    if git merge-base --is-ancestor "$upstream" HEAD; then
+      if [ -z "$again" ]; then
+        echo "Already the newest version: $(git log -1 --format='%h %cd %s' --date=short)."
+        echo "Nothing was changed. (To run the update's steps again, e.g. after a failed update: ./ops.sh update --again)"
+        exit 0
+      fi
+      plan="The code is the newest already; the update's steps run again (--again)."
+    else
+      git merge-base --is-ancestor HEAD "$upstream" \
+        || die "the code on the server has its own commits that GitHub's version lacks: ask the developer. Nothing was changed."
+      echo "New changes ($(git rev-list --count "HEAD..$upstream")), newest first:"
+      # review of P09: limited by git, not by `head`: a closed pipe ended git with SIGPIPE and, under pipefail, the update
+      git log --max-count=20 --format='  %h %cd %s' --date=short "HEAD..$upstream"
+      plan="UPDATE to the newest version ($(git log -1 --format='%h %cd' --date=short "$upstream"))."
+    fi
+    confirm "$plan The application CLOSES for a few minutes (the pages say it is under maintenance; nobody can register); first a backup of the database, the files and .env. Do it outside office hours."
+    artisan down || true
+    say "1/2 Backup of the present state"
+    before=$(do_backup "$BACKUPS" "before-update-$STAMP" | tail -n 1) \
+      || { artisan up || true; die "the backup failed (above), so nothing was updated; the application is open again."; }
+    echo "  $before"
+    say "2/2 The new code"
+    if [ -z "$again" ] && ! git merge --ff-only --quiet "$upstream"; then
+      artisan up || true
+      die "the new code could not be taken (above); the application is open again on the version it had."
+    fi
+    git log -1 --format='  now: %h %cd %s' --date=short
+    # the steps from the new ops.sh, read from the start: this one may have been replaced under it
+    exec "${BASH:-bash}" ./ops.sh _update-steps "$old" "$before" ${again:+--again}
+    ;;
+
+  _update-steps)
+    # P09: the update's steps after the pull, run by `./ops.sh update` (from the new code); <old commit> <backup folder>
+    old=${2:-}; before=${3:-}; again=""; [ "${4:-}" = "--again" ] && again=1
+    [ -n "$old" ] && [ -n "$before" ] || die "this is a part of ./ops.sh update; run that instead."
+    update_failed() {
+      printf '\nSTOPPED: %s\n' "$1" >&2
+      cat >&2 <<EOF
+
+The application stays CLOSED (the pages say it is under maintenance). Either:
+  - fix the cause (the message above) and run the steps again:  ./ops.sh update --again
+  - or go back to the version before the update, with its data (code, libraries, database, files):
+      ./ops.sh update --back $before
+    Later, to try the newest version again: ./ops.sh update
+Manual: docs/manual/sysops/updates.md («If an update goes wrong»).
+EOF
+      exit 1
+    }
+    # the image again when the new version changed what it is built from (its PHP, the start scripts), or with --again
+    if [ -n "$again" ] || [ -n "$(git diff --name-only "$old" HEAD -- Dockerfile docker/ 2>/dev/null)" ]; then
+      say "1/5 The containers, the app image rebuilt (Dockerfile or docker/ changed: this can take some minutes)"
+      compose up -d --build || update_failed "the image could not be built or the containers did not start (above)."
+      rebuilt=1
+    else
+      say "1/5 The containers (one the new version added starts too)"
+      compose up -d || update_failed "the containers did not start (above)."
+    fi
+    say "2/5 The PHP libraries of the new version"
+    compose exec -T -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction \
+      || update_failed "the PHP libraries could not be installed (above)."
+    say "3/5 The database's tables for the new version (nothing is deleted)"
+    artisan migrate --force || update_failed "the database could not be changed for the new version (above)."
+    say "4/5 Restart: PHP reads the new code (the pages' styles are rebuilt if they changed: a minute or two more)"
+    compose restart app scheduler || update_failed "the containers did not restart (above)."
+    say "5/5 Open"
+    artisan up || update_failed "the application could not be opened (above)."
+    pending=$(artisan migrate:status 2>/dev/null | grep -i pending || true)
+    [ -z "$pending" ] || echo "WARNING: database changes still not applied (docker compose exec app php artisan migrate:status)." >&2
+    echo
+    echo "Updated: $(git log -1 --format='%h %cd %s' --date=short)"
+    echo "Check: sign in, Λίστα, open one protocol. The first page may take a minute while the styles are built."
+    # P10: the image the rebuild replaced is left with no name (a «dangling» image): removed, it is never used again
+    if [ -n "${rebuilt:-}" ]; then $DOCKER image prune -f >/dev/null 2>&1 || true; fi
+    echo "The backup made before: $before"
+    n=$(ls -1d "$(dirname "$before")"/before-* 2>/dev/null | wc -l | tr -d ' ')
+    [ "$n" -le 3 ] || echo "There are $n backups made before changes in $(dirname "$before"): ./ops.sh cleanup keeps the newest 3."
+    exit 0
+    ;;
+
+  cleanup)
+    # P10 (owner, 2026-12-09): what ops.sh and the updates leave behind and nothing else deletes. The application's own
+    # data, its in-app backups (thinned by the scheduler) and your own `backup` folders are never touched
+    keep=3
+    if [ "${2:-}" = "--keep" ]; then keep=${3:-}; elif [ -n "${2:-}" ]; then die "unknown option «$2»: ./ops.sh cleanup [--keep <n>]"; fi
+    case "$keep" in ''|*[!0-9]*) die "--keep needs a number: ./ops.sh cleanup --keep 5" ;; esac
+    week=$(days_ago 7); month=$(days_ago 30)
+    list=$(mktemp); trap 'rm -f "$list"' EXIT
+    # 1. the backups made before a change (update, restore, import-old, export-old), newest first by the date in the name
+    if [ -d "$BACKUPS" ]; then
+      for d in "$BACKUPS"/before-*; do [ -d "$d" ] && [ -n "$(stamp_of "$d")" ] && printf '%s\t%s\n' "$(stamp_of "$d")" "$d"; done \
+        | sort -r | tail -n +$((keep + 1)) | cut -f2- >> "$list" || true
+    fi
+    # 2. the files as they were before a restore, and 3. the copies of .env before a new key: older than a week
+    for p in storage/app-before-restore-* .env.before-backup-key-*; do
+      [ -e "$p" ] || continue
+      st=$(stamp_of "$p"); [ -n "$st" ] && [[ "$st" < "$week" ]] && abs "$p" >> "$list"
+    done
+    # 4. the old server's files copied in by import-old (the application has its own copy): after a month
+    [ -d local-data/server-files ] && [ -n "$(find local-data -maxdepth 1 -name server-files -mtime +30 2>/dev/null)" ] \
+      && abs local-data/server-files >> "$list"
+    say "To delete (your own ./ops.sh backup folders and the application's data are never touched)"
+    if [ -s "$list" ]; then
+      # review of P10: a folder with a part you cannot read makes du fail (with what it could count): sizes are only
+      # shown, never a reason to stop before the deleting, which has its own way in through the container
+      while IFS= read -r p; do
+        size=$(du -sh "$p" 2>/dev/null | cut -f1 || true)
+        printf '  %s\t%s\n' "${size:-?}" "$p"
+      done < "$list"
+      total=$(tr '\n' '\0' < "$list" | xargs -0 du -sch 2>/dev/null | tail -n 1 | cut -f1 || true)
+      echo "  total: ${total:-?} (at least, where a folder could not be read)"
+    else
+      echo "  nothing: at most $keep backups made before changes, nothing older than a week from a restore or a new key."
+    fi
+    echo "  and Docker's unused images and build cache older than 30 days; now (RECLAIMABLE):"
+    $DOCKER system df 2>/dev/null | grep -E '^(TYPE|Images|Build Cache)' | sed 's/^/    /' || true
+    confirm "CLEAN UP: the folders and files above are DELETED (keep the newest $keep backups made before changes; ./ops.sh cleanup --keep <n> keeps more), and Docker's unused images and old build cache."
+    say "Deleting"
+    while IFS= read -r p; do
+      rm -rf "$p" 2>/dev/null || true
+      if [ -e "$p" ]; then   # a folder the containers wrote (owned by www-data or root): deleted from inside
+        case "$p" in "$PWD"/*) running && in_app rm -rf "/var/www/html/${p#"$PWD"/}" || true ;; esac
+      fi
+      if [ -e "$p" ]; then echo "  NOT deleted (no right to): $p" >&2; else echo "  deleted: $p"; fi
+    done < "$list"
+    $DOCKER image prune -f 2>/dev/null | tail -n 1 | sed 's/^/  images: /' || true
+    $DOCKER builder prune -f --filter until=720h 2>/dev/null | tail -n 1 | sed 's/^/  build cache: /' || true
+    echo
+    echo "Done. On Windows the space returns to the drive only after the virtual disks are compacted (rarely needed):"
+    echo "docs/manual/sysops/data-on-another-drive.md, «Free space, and getting it back»."
     ;;
 
   help|-h|--help)

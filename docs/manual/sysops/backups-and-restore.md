@@ -232,7 +232,8 @@ deleted since the previous one, and their attached files (no database: the full 
 
 **What runs it.** The container `scheduler` (the same image as `app`, as the user `www-data`) runs Laravel's
 scheduler, which checks every minute whether a backup is due. If the PC was off at the time, the missed days are made
-as soon as it is on again. Check that it runs:
+when it is on again, outside the working hours the administrators set (*Ρυθμίσεις → Αντίγραφα ασφαλείας → Ωράριο
+λειτουργίας*, default Monday to Friday 07:00–17:00): no scheduled job starts during them or in the hour before. Check that it runs:
 
 ```bash
 docker compose ps scheduler            # State: running

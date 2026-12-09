@@ -594,10 +594,13 @@ class DailyBackupTest extends FeatureTestCase
                 'Προσοχή! Μόνο για αναφορά και εκτύπωση. Δεν χρησιμοποιούνται για επαναφορά συστήματος.',
                 'id="s-dailyBackup"', 'id="s-dailyBackupTime"', 'id="s-dailyBackupKeepDays"',
                 'settings-part-rule', 'id="part-full"', 'Πλήρη αντίγραφα', 'id="s-fullBackup"', 'id="s-restoreTestTime"',
-                'settings-part-rule', 'id="part-common"', 'id="s-dailyBackupDir"', 'id="s-dailyBackupNotify"', 'id="settings-save"'], false)
+                'settings-part-rule', 'id="part-common"', 'id="s-dailyBackupDir"', 'id="s-dailyBackupNotify"',
+                // Z26: the working hours, with what they are for
+                'settings-part-rule', 'id="part-hours"', 'Ωράριο λειτουργίας', 'id="part-hours-notice"', 'id="s-workDays"',
+                'id="s-workStart"', 'id="s-workEnd"', 'id="settings-save"'], false)
             ->getContent();
         // a line between the parts, none above the first (the section's own line is there)
-        $this->assertSame(2, substr_count($html, 'settings-part-rule'));
+        $this->assertSame(3, substr_count($html, '<hr class="settings-part-rule'));
         // the other sections have no parts
         $this->get('/settings?section=trash')->assertOk()->assertDontSee('settings-part', false);
     }

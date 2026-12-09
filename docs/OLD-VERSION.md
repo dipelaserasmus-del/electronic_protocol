@@ -1,6 +1,6 @@
 # The old version and the new one: data both ways, backup, restore
 
-Last update: 2026-12-07 16:04 (AR01c: a locked year is still exported, a removed one has no rows; `import-old` runs `archive:detach --heal`; S08: a role the old code does not know, its users written as Αναθέτων; Z15: the CI job way-back required; P02; the rehearsal on a developer's PC)
+Last update: 2026-12-09 14:01 (P10: `ops.sh cleanup`, what it deletes and never deletes); 2026-12-09 13:08 (P09: `ops.sh update`, the update to a new version in one command; how it stays safe while `git` replaces `ops.sh` under it); 2026-12-07 16:04 (AR01c: a locked year is still exported, a removed one has no rows; `import-old` runs `archive:detach --heal`; S08: a role the old code does not know, its users written as Αναθέτων; Z15: the CI job way-back required; P02; the rehearsal on a developer's PC)
 
 The system operator's tool `ops.sh` and the command `legacy:export`: moving all the data from the old version (XAMPP,
 PHP 8.1, MariaDB 10.4, upstream code `2f06ea6`) to the new one and **back**, and a backup / restore of everything. None
@@ -12,7 +12,9 @@ new version stop the work).
 The manual explains it: [Back to the old version](manual/sysops/back-to-the-old-version.md),
 [Move from the old version](manual/sysops/moving-from-the-old-version.md),
 [Backups and restore](manual/sysops/backups-and-restore.md), [Command-line tools](manual/sysops/commands.md).
-In short: `./ops.sh backup | restore <folder> | import-old <dump> <old storage/app> | export-old [folder] | status`.
+In short: `./ops.sh backup | restore <folder> | import-old <dump> <old storage/app> | export-old [folder] | status`;
+and `./ops.sh update` for a new version ([Updates](manual/sysops/updates.md), P09), `./ops.sh cleanup` for what piles
+up ([ops-sh.md](manual/sysops/ops-sh.md#cleanup-what-piles-up), P10).
 
 ## For developers and AI assistants
 
@@ -87,8 +89,31 @@ steps as `./dev.sh real load` and DEPLOYMENT §5.
   forward again the role is back (its migration) and an administrator gives it to them again.
 - `ops.sh` runs on the production server (WSL Ubuntu); keep it free of developer assumptions (no `.env.development`,
   no `local-data/db`).
+- **`update` (P09) replaces `ops.sh` while it runs.** The `update` branch checks (no tracked change, on a branch with
+  an upstream, fast-forward only), asks `yes`, closes, backs up, `git merge --ff-only @{u}`, then `exec`s the **new**
+  `ops.sh _update-steps <old commit> <backup>`: everything after the pull (containers, `--build` when `Dockerfile` or
+  `docker/` changed between the two commits, composer, `migrate`, restart, `up`) lives there, so a new step belongs
+  in `_update-steps` and takes effect on the update that brings it. Both branches end in `exit` / `exec`: bash reads a
+  script as it goes, and nothing after the `case` may be read from a file `git` just replaced. Keep `_update-steps`'s
+  arguments stable (an older `update` calls the newer one). A failed step leaves the application closed and prints
+  `update --again` and the way back, `update --back <backup>` (P11): the version comes from the backup's
+  `README.txt` («code version:»), a backup of now (`before-back-*`) is made **before** the code moves (its README names
+  the version that ran with that data; one made by `restore` after the move named the older one), the **branch** is moved back with `git reset --hard` (a detached checkout left
+  `master` on the new commit, so a later `update` said «newest» and skipped `migrate`), then `up -d` (`--build` when
+  the image differs), `composer install`, `restart app scheduler`, and `exec` of the old version's `ops.sh restore
+  <backup> --yes` with `OPS_BACKUP_MADE=<before-back folder>` (its own `restore`, arguments unchanged since P02: keep
+  them so; a `restore` that knows `OPS_BACKUP_MADE` skips its own backup, an older one makes a second, harmless one). The list of new commits is cut by
+  `git log --max-count`, never `| head` (SIGPIPE under `pipefail`). After the move back `./ops.sh` is the older
+  version's (before P11 it took `--back` for a forward update): a failure from then on prints plain commands
+  (`back_failed`), never «again: `./ops.sh update --back`».
+- **`cleanup` (P10)** deletes only what `ops.sh` itself leaves: `before-*` backups beyond the newest `--keep` (3), by
+  the date-time at the end of the name (`stamp_of`, which also reads the `-YYYYMMDD-HHMM` of a restore by hand);
+  `storage/app-before-restore-*` and `.env.before-backup-key-*` older than a week by that date; `local-data/server-files`
+  by its modification time after 30 days; `docker image prune -f` and `docker builder prune -f --filter until=720h`.
+  Never `protocol-backup-*` (the operator's own), the in-app backups or a volume. A new kind of leftover a command
+  makes belongs in its list, with a test; `update` prunes only after its own `--build`.
 
 ### Tests
 
 `tests/Feature/LegacyExportTest.php` (DDL, round trip through the mysql client), `tests/shell/ops-sh.test.sh` (fake
-docker; CI `dev-sh` job), CI job `way-back` (MariaDB 10.4; a required check of `master` since Z15, owner 2026-12-02). The check with the real old code: [P02 report](reports/P02.md).
+docker, and for `update` a bare repository as GitHub with a server's and a developer's clone; CI `dev-sh` job), CI job `way-back` (MariaDB 10.4; a required check of `master` since Z15, owner 2026-12-02). The check with the real old code: [P02 report](reports/P02.md).

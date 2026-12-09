@@ -6,6 +6,8 @@ use App\Models\Config;
 use App\Models\DailyBackup;
 use App\Models\FullBackup;
 use App\Models\YearArchive;
+use App\Support\SchedulerHeartbeat;
+use App\Support\WorkingHours;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -14,8 +16,11 @@ use Illuminate\Support\Collection;
  *
  * Off by default (setting fullBackup). Every day at fullBackupTime (default 21:00, an hour after the daily backup) a full
  * backup is asked for; the scheduler's `backups:full` makes it (FullBackups::work()). A server off at that time makes
- * one as soon as it is on again (one is enough: each full backup holds everything); a failure is tried again after
+ * one when it is on again (one is enough: each full backup holds everything); a failure is tried again after
  * RETRY_MINUTES, at most MAX_TRIES times.
+ * Z26 (owner, 2026-12-09): never during the working hours (App\Support\WorkingHours): a backup due or missed then waits
+ * until they end; and a missed one is not made up when the next scheduled one comes within CATCH_UP_SKIP_HOURS (the
+ * server back on in the morning: tonight's covers it), so the HDD is not read through twice in one evening.
  *
  * Kept (owner's choice): the newest backup of each of the last 7 days, 4 weeks, 12 months, and of every year for ever
  * (numbers in Ρυθμίσεις). A backup may count for several tiers; one no tier needs is deleted after the next scheduled
@@ -42,6 +47,9 @@ final class ScheduledFullBackups
     public const MAX_TRIES = 3;
 
     public const RETRY_MINUTES = 30;
+
+    /** Z26: a missed backup is left to the next scheduled one when that comes within this many hours */
+    public const CATCH_UP_SKIP_HOURS = 12;
 
     /** A scheduled backup not even asked for this long after its time: the scheduler is not running */
     public const OVERDUE_MINUTES = 120;
@@ -94,6 +102,20 @@ final class ScheduledFullBackups
         return $now->greaterThanOrEqualTo($today) ? $today : self::scheduledAt($now->subDay());
     }
 
+    /** Z26: the next backup time after $now */
+    public static function nextAt(CarbonImmutable $now): CarbonImmutable
+    {
+        $today = self::scheduledAt($now);
+
+        return $today->greaterThan($now) ? $today : self::scheduledAt($now->addDay());
+    }
+
+    /** Z26: a missed backup waits for the next scheduled one, which comes soon (see CATCH_UP_SKIP_HOURS) */
+    public static function leftToNext(CarbonImmutable $now): bool
+    {
+        return self::nextAt($now)->lessThanOrEqualTo($now->addHours(self::CATCH_UP_SKIP_HOURS));
+    }
+
     /**
      * The backup time a scheduled backup was made for (a late one: the time it made up for). Kept when it is asked for
      * (review of R6r: recalculated from the setting, a later time moved old backups to the day before); older rows
@@ -129,19 +151,25 @@ final class ScheduledFullBackups
             return null;
         }
 
-        return $latest->addMinutes(15)->lessThan($now) ? 'catch-up' : 'scheduled';
+        if (! $latest->addMinutes(15)->lessThan($now)) {
+            return 'scheduled';
+        }
+
+        // Z26: a retry of tonight's that failed is made; one missed while the server was off is left to the next
+        // scheduled one when that comes soon
+        return (clone $failed)->exists() || ! self::leftToNext($now) ? 'catch-up' : null;
     }
 
     /**
-     * The scheduler's minute (`backups:full`): asks for the scheduled backup when due, makes what waits, then, after a
-     * good scheduled one, applies the tiers and makes the year archives due.
+     * The scheduler's minute (`backups:full`): asks for the scheduled backup when due (Z26: not during the working hours),
+     * makes what waits, then, after a good scheduled one, applies the tiers and makes the year archives due.
      *
      * @return list<FullBackup> the backups made or checked
      */
     public function run(?CarbonImmutable $now = null): array
     {
         $now ??= CarbonImmutable::now();
-        if (($kind = $this->due($now)) !== null) {
+        if (! WorkingHours::holds($now) && ($kind = $this->due($now)) !== null) {
             $this->backups->request(null, $kind, self::latestDue($now));
         }
         $done = $this->backups->work();
@@ -320,7 +348,10 @@ final class ScheduledFullBackups
             return null;
         }
         $expected = self::latestDue($now->subMinutes(self::OVERDUE_MINUTES));
-        if ($expected->greaterThan($since)
+        // Z26: with the scheduler running, a backup that waits for the end of the working hours or for the next scheduled
+        // one is not «not made»
+        $waits = SchedulerHeartbeat::alive() && (WorkingHours::holds($now) || self::leftToNext($now));
+        if ($expected->greaterThan($since) && ! $waits
             && ! FullBackup::whereIn('kind', self::SCHEDULED)->where('requested_at', '>=', $expected)->exists()) {
             return ['type' => 'warning', 'id' => null, 'kind' => 'full',
                 'message' => 'Δεν έγινε το πλήρες αντίγραφο ασφαλείας της '.$expected->format('d/m/Y H:i').'. Ελέγξτε ότι λειτουργεί '

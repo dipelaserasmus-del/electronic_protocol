@@ -133,6 +133,9 @@ is yours only and follows you to every computer; at first the e-mail is below it
 - It needs a wide page: on a whole 1920 screen there is the list, the form and the e-mail; on a narrower window (from
   1100 pixels) the list on the left is hidden; on half a screen, or a narrow page (⚙ → *Στενό, στο κέντρο*), the e-mail
   stays below its form, and the menu under ⚙ says so. Widen the window and it comes back.
+- Some e-mails arrive with no text at all, often only with a file (from a scanner or a phone). Where the text would be,
+  a dashed box then says *Το email δεν έχει κείμενο* and *Δεν πρόκειται για σφάλμα εμφάνισης*: nothing is missing, the
+  sender wrote nothing. The same box is shown below the form.
 
 ## Choose the look and the order of the e-mails
 

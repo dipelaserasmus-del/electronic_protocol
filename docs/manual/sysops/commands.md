@@ -9,7 +9,7 @@ cd ~/electronic_protocol
 
 | Tool | For | Example |
 |---|---|---|
-| [`./ops.sh`](#opssh-the-system-operators-tool) | whole jobs in one command: backup, restore, the moves between the old and the new version, status | `./ops.sh backup` |
+| [`./ops.sh`](#opssh-the-system-operators-tool) | whole jobs in one command: backup, restore, the update to a new version, the moves between the old and the new version, status | `./ops.sh backup` |
 | [`php artisan …`](#the-applications-commands-php-artisan) | the application's own commands, one step each (through the `app` container) | `docker compose exec app php artisan migrate:status` |
 | [`docker compose …`](#docker-compose-the-containers) | the four containers: start, stop, logs | `docker compose ps` |
 | [`mysql`, `mysqldump`](#the-database-directly) | the database directly (inside the `db` container) | see below |
@@ -31,6 +31,8 @@ Every command step by step, with examples and what its messages mean: [The `ops.
 | `./ops.sh restore <backup folder>` | puts a backup back: database and files; backs up the present state first | **yes** (replaces) |
 | `./ops.sh restore-full [name]` | puts an in-app full backup back (as *Επαναφορά* on the page): checked first, a safety backup, put back on a failure; without a name, the list. `--recover <folder>`: the emergency restore the failure's message gives when the roll-back failed too | **yes** (replaces) |
 | `./ops.sh export-full [name] [folder]` | a full backup of the application written out as normal folders: `database.sql.gz` and `files/` with every file under its real name, each checked; without a name, the list (the same as *Εξαγωγή σε φακέλους* on the page, or the converter next to the backups: [details](backups-and-restore.md#normal-folders-without-the-application)) | no |
+| `./ops.sh update [--again \| --back [folder]]` | a new version: shows what is new, asks «yes», closes the application, backs up, takes the code, the containers (image rebuilt if needed), PHP libraries, `migrate`, restart, opens ([Updates](updates.md)); `--again`: the steps once more after a failure; `--back [folder]`: back to the version before an update with that backup's data | no (closes the application for a few minutes); `--back` **yes** (replaces the data) |
+| `./ops.sh cleanup [--keep <n>]` | deletes what piles up: the backups made before changes (all but the newest 3), a restore's old files and the `.env` copies after a week, the old server's copied files after a month, Docker's unused images and old build cache; lists it with sizes first ([details](ops-sh.md#cleanup-what-piles-up)) | **yes** (deletes) |
 | `./ops.sh backup-key [--new]` | the key of the encrypted full backups: made, written into `.env` (`BACKUP_KEY`) and shown once with its fingerprint; already there: only the fingerprint; `--new` replaces it (asks «yes»; the old one kept in `BACKUP_OLD_KEYS`) | writes `.env` |
 | `./ops.sh restore-test` | gives the database user the right to create the test database (once), then checks the newest full backup in it (as *Δοκιμαστική επαναφορά τώρα*); the application does not change | no |
 | `./ops.sh import-old <dump> <old storage/app>` | **old → new**: the old version's database (phpMyAdmin export: `.sql`, `.sql.gz` or `.zip`) and files replace the new version's; backs up first | **yes** (replaces) |

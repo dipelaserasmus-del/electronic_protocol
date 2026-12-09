@@ -131,6 +131,14 @@ docker system df         # images, containers and the database volume
 
 To free space:
 
+- **`./ops.sh cleanup`** (P10): deletes what piles up outside the application. It lists each item with its size and
+  asks `yes` first; details in [The `ops.sh` tool](ops-sh.md#cleanup-what-piles-up):
+  - the backups made before changes (`~/protocol-backups/before-update-…`, `before-restore-…`, …), all but the newest
+    3 (`--keep 5` keeps more); your own `./ops.sh backup` folders (`protocol-backup-…`) are never touched;
+  - `storage/app-before-restore-…` (the files as they were before a restore) and `.env.before-backup-key-…`, once a
+    week old;
+  - `local-data/server-files` (the old server's files copied in by the move), once a month old;
+  - Docker's unused images, and its build cache unused for 30 days.
 - Delete old backups in *Διαχείριση → Αντίγραφα ασφαλείας*, after they have been copied off the PC; the daily ones go
   by themselves after the days set in *Ρυθμίσεις → Αντίγραφα ασφαλείας*, the scheduled full ones by their tiers.
 - Space freed inside Ubuntu does not go back to the Windows drive by itself: a virtual disk only grows. After a large
@@ -139,10 +147,32 @@ To free space:
   (`OFFSITE_BACKUP_DIR`) avoids most of this.
 - Empty the trash, or shorten *Ρυθμίσεις → Κάδος* (see the [administrator manual](../admin/index.md)).
 - The logs go by themselves after 30 days ([How long the logs are kept](#how-long-the-logs-are-kept)).
-- Remove old images after updates: `docker image prune -f`. Remove the build cache: `docker builder prune -f`.
+- Old images after updates: `./ops.sh update` removes the one a rebuild replaced, `./ops.sh cleanup` the rest and the
+  old build cache (by hand: `docker image prune -f`, `docker builder prune -f`).
 - Never remove volumes (`docker volume prune`, `docker compose down -v`): the database is a volume.
 
 Also keep free space on `C:` in Windows (*Settings → System → Storage*).
+
+### MySQL's binary logs
+
+MySQL runs **without binary logs** (Z27, `skip-log-bin` in `docker/mysql/my.cnf`). Before, it kept a copy of every
+change to the database for 30 days (files `binlog.000001`, `binlog.000002`, … in its volume): nothing used them (the
+backups are dumps, there is no second database server), and a restore or the monthly test restore wrote one more
+copy of the whole database there. A server that ran an older version still has those files; they are no longer
+written, and MySQL does not delete them. Once, after the update that brought Z27 (the restart makes MySQL read the
+new setting: `./ops.sh update` does not restart the database; outside office hours, the application is unavailable
+for a few seconds):
+
+```bash
+cd ~/electronic_protocol
+docker compose restart db
+docker compose exec db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N -e "SELECT @@log_bin" 2>/dev/null'   # 0: off
+docker compose exec db sh -c 'du -ch /var/lib/mysql/binlog.* 2>/dev/null | tail -1'                     # their size
+docker compose exec db sh -c 'rm -f /var/lib/mysql/binlog.[0-9]* /var/lib/mysql/binlog.index'
+```
+
+Delete them only when the `SELECT @@log_bin` line prints `0` (if it prints an error, MySQL is still starting: wait a few
+seconds and run it again). A new installation never has them.
 
 ## A short weekly routine
 

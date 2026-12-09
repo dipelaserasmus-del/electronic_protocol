@@ -1,7 +1,7 @@
 # `ops.sh`: the system operator's tool
 
 `ops.sh` does the server's big jobs in one command each: back up everything, put a backup back, restore one of the
-application's full backups, and move the data between the old version (XAMPP) and the new one. It checks each step,
+application's full backups, update to a new version, and move the data between the old version (XAMPP) and the new one. It checks each step,
 stops at the first problem, and makes a backup of the present state before it replaces anything.
 
 This page explains every command: when to use it, what it does step by step, what you will see, and what to check
@@ -49,8 +49,8 @@ sudo mount -t drvfs E: /mnt/e
 
 - **It asks first.** A command that replaces data says what will happen and waits for you to type `yes`. Anything
   else changes nothing.
-- **It backs up first.** `restore`, `import-old` and `export-old` first make a backup of the present state in
-  `~/protocol-backups` (`before-restore-…`, `before-import-old-…`, `before-export-old-…`). If something goes wrong, you
+- **It backs up first.** `restore`, `update --back`, `import-old` and `export-old` first make a backup of the present state in
+  `~/protocol-backups` (`before-restore-…`, `before-back-…`, `before-import-old-…`, `before-export-old-…`). If something goes wrong, you
   have the state of just before.
 - **It stops at the first problem.** The message starts with `STOPPED:` and says what was done, what was not, and what
   to do. The next steps do not run.
@@ -72,6 +72,8 @@ sudo mount -t drvfs E: /mnt/e
 | [`backup-key [--new]`](#backup-key-the-key-of-the-encrypted-full-backups) | once, before the administrators turn on encrypted full backups; `--new` if the key may have leaked | writes `.env` |
 | [`import-old <dump> <old files>`](#import-old-the-old-versions-data-into-the-new-one) | the move from the old version; forward again after a way back | **yes**: replaces |
 | [`export-old [folder]`](#export-old-the-way-back-to-the-old-version) | the new version has a bug that stops the work | no, but **closes** the application |
+| [`update [--again]`](#update-a-new-version) | a new version of the application exists | no, but **closes** the application for a few minutes (a backup first) |
+| [`cleanup [--keep <n>]`](#cleanup-what-piles-up) | every few months, or when `status` shows little free space | **yes**: deletes old backups made before changes and other leftovers |
 | [`help`](#before-you-start) | the list with examples | no |
 
 ## `status`: is everything all right?
@@ -335,6 +337,50 @@ copied; Docker stopped; Apache started). To open the new version again instead:
 `docker compose exec app php artisan up`. The whole way, and forward again, is in
 [Back to the old version](back-to-the-old-version.md).
 
+## `update`: a new version
+
+```bash
+./ops.sh update            # shows what is new, asks yes, then does it all
+./ops.sh update --again    # the steps once more on the same code (after a failed update)
+./ops.sh update --back     # back to the version before the last update, with its backup's data
+```
+
+Checks that no code file was edited on the server, downloads the new version and lists what is new (with nothing new:
+«Already the newest version», nothing changes). After `yes` it closes the application, makes a backup like `backup`
+(`~/protocol-backups/before-update-<date>_<time>`), takes the new code, starts the containers (the image rebuilt when
+the new version changed the `Dockerfile` or `docker/`), installs the PHP libraries, changes the database tables
+(`migrate`), restarts `app` and `scheduler` and opens the application. The steps after the new code come from the new
+`ops.sh`. A step that fails stops it with the application closed and prints the two ways on: `./ops.sh update --again`
+after fixing the cause, or `./ops.sh update --back <the backup>`: a backup of now (`before-back-<date>_<time>`, made
+before the code moves, so it names the version running now), then the code, the image, the PHP libraries and a
+restart as the version before the update had them, then `restore` with that backup (`yes` first). Everything in
+[Updates](updates.md).
+
+## `cleanup`: what piles up
+
+```bash
+./ops.sh cleanup             # lists what it would delete, with sizes; asks yes
+./ops.sh cleanup --keep 5    # keeps the newest 5 backups made before changes instead of 3
+```
+
+What `ops.sh` and the updates leave behind, which nothing else deletes:
+
+| What | Deleted when | Made by |
+|---|---|---|
+| `~/protocol-backups/before-update-…`, `before-back-…`, `before-restore-…`, `before-import-old-…`, `before-export-old-…` | all but the newest 3 (by the date in the name), or `--keep <n>` | `update`, `update --back`, `restore`, `import-old`, `export-old` |
+| `storage/app-before-restore-…` (the files as they were before a restore) | a week old | `restore`, or a restore by hand |
+| `.env.before-backup-key-…` (the `.env` before a new key: passwords) | a week old | `backup-key` |
+| `local-data/server-files` (the old server's files, copied in by the move) | a month old | `import-old` |
+| Docker's unused images, and its build cache unused for 30 days | always | updates, security updates |
+
+**Never touched:** your own `./ops.sh backup` folders (`protocol-backup-…`: delete the ones you no longer need by
+hand), the application's data, its in-app backups (the scheduler keeps them by their tiers, and the administrators
+delete them on the page) and the database's volume. A folder the containers wrote is deleted from inside the `app`
+container; one it still cannot delete is listed as *NOT deleted*.
+
+On Windows the space returns to the drive only after the virtual disks are compacted
+([Free space, and getting it back](data-on-another-drive.md#free-space-and-getting-it-back)).
+
 ## Settings for the command
 
 Put a setting in front of the command, on the same line:
@@ -345,14 +391,15 @@ Put a setting in front of the command, on the same line:
 | `--yes` or `OPS_YES=1` | answers `yes` for you: only for scripts, never by hand | `./ops.sh restore … --yes` |
 | `OPS_WIN_DRIVES` | where `status` looks for the Windows drives (default `/mnt`) | rarely needed |
 | `OPS_COMPOSE` | another `docker compose` command | developers only |
+| `OPS_DOCKER` | another `docker` command (`cleanup`, the image clean-up of `update`) | developers only |
 
 ## Everyday situations
 
 | Situation | What to do |
 |---|---|
 | Every week or month | plug in the external disk; `./ops.sh backup /mnt/e/protocol-backups`; unplug it and keep it elsewhere |
-| Before an update | `./ops.sh backup`, then the [update](updates.md) |
-| An update went wrong | `./ops.sh restore ~/protocol-backups/<the backup from before the update>` |
+| A new version | `./ops.sh update` outside office hours ([Updates](updates.md)); it makes its own backup first |
+| An update went wrong | fix the cause and `./ops.sh update --again`; or go back with its data: `./ops.sh update --back` (later `./ops.sh update` tries the newest again) |
 | An administrator asks to go back to yesterday's full backup | they can do it on the page (*Επαναφορά*); or `./ops.sh restore-full`, then `./ops.sh restore-full <name>` |
 | The application stays closed after a failed restore | the command in the message: `./ops.sh restore-full --recover <folder>` |
 | The move from the old version | [Move from the old version](moving-from-the-old-version.md), with `./ops.sh import-old` |
@@ -363,7 +410,8 @@ Put a setting in front of the command, on the same line:
 | An administrator wants a backup as ordinary folders | they click *Εξαγωγή σε φακέλους* on the page; the result is in `full-backups/exports/<name>`: copy it where they need it |
 | Someone has the backup disk but no application (another PC, the server lost) | on Windows double-click `convert-to-folders.cmd` in its `full-backups` folder; Linux / macOS `python3 convert-to-folders.py` there ([details](backups-and-restore.md#normal-folders-without-the-application)); an encrypted backup needs the key on a server: `export-full` |
 | Something looks wrong | `./ops.sh status`, then [Troubleshooting](troubleshooting.md) |
-| The disk is getting full | `./ops.sh status` → *Free space*; [Keep the data on another drive](data-on-another-drive.md) |
+| The disk is getting full | `./ops.sh status` → *Free space*; `./ops.sh cleanup`; [Keep the data on another drive](data-on-another-drive.md) |
+| Every few months | `./ops.sh cleanup`: old backups made before changes, leftovers, old Docker images |
 
 ## Messages and what they mean
 
@@ -375,6 +423,10 @@ Put a setting in front of the command, on the same line:
 | `STOPPED: the database copy is incomplete` | the backup's database copy did not finish | check the free space (`./ops.sh status`), then again |
 | `STOPPED: the database did not load` | the file given has an error (shown above the message) | the application stays closed; fix the file, or restore the backup made before (`./ops.sh restore ~/protocol-backups/before-…`) |
 | `STOPPED: some files could not be copied` (`import-old`) | a file name too long or not readable | rename that file on the old server; nothing was loaded |
+| `STOPPED: files of the code were changed on the server` (`update`) | a code file was edited by hand; nothing was changed | `git checkout -- <file>` for each file listed (settings belong in `.env`), then again |
+| `STOPPED: the code is on an older version chosen by hand` (`update`) | after a way back, the code is on an older commit | `git checkout master`, then `./ops.sh update` |
+| `STOPPED: the database could not be changed for the new version` (`update`) | `migrate` failed (above); the application stays closed | fix the cause, `./ops.sh update --again`; or `./ops.sh update --back` |
+| `STOPPED: the backup does not name a version this code folder has` (`update --back`) | the backup's `README.txt` has no `code version:`, or one this folder does not know | give the right `before-update-…` folder; else by hand: `git reset --hard <version>`, the steps of [By hand](updates.md#by-hand), `./ops.sh restore <folder>` |
 | `a file changed while it was copied` (`backup`) | someone was working | nothing: the archive is still usable |
 | `κρυπτογραφημένο με το κλειδί …, που δεν υπάρχει στο .env` (`restore-full`, `export-full`, `restore-test`) | the backup is encrypted and `.env` lacks its key | put that key into `.env` (`BACKUP_KEY`, or `BACKUP_OLD_KEYS` for an older one), then again |
 | `δοκιμάστε ξανά` (`restore-full`) | a backup or a check of the application is running | wait a few minutes, then again |

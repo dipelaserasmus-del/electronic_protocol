@@ -1,6 +1,6 @@
 # Moving to the new version (XAMPP → Docker on the same Windows 11 PC)
 
-Last update: 2026-12-09 11:11 (P07: the owner's drive layout B, Ubuntu's disk on D:, the backups in a plain folder on D:, a weekly USB copy; the worked example in the sysops manual); 2026-12-08 09:43 (AR05: ΑΡΙΑΔΝΗ's address and the switch *Αναζήτηση και στην ΑΡΙΑΔΝΗ*; `ARIADNE_INTERNAL_URL` in §3, only if the server cannot reach the users' address); 2026-12-07 16:04 (AR01c: `ops.sh restore`, `restore-full` and `import-old` run `archive:detach --heal` before the application opens; R7c: the old mailbox settings in its code (`config/imap.php`, `config/imapFolders.php`) → `.env` and *Φάκελος εισερχομένων*, §0, §3, §6; S08: give the role Υπεύθυνος Πρωτοκόλλου after the move, fill a gap on the rehearsal; Z20: §8 the scheduled full backups, the monthly test (`./ops.sh restore-test`), optional encryption (`./ops.sh backup-key`); R6q: the first full backup after the move, made by the scheduler; the database-only copies gone; R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
+Last update: 2026-12-09 16:11 (Z27: §8 MySQL's binary logs off, delete the rehearsal's old files); 2026-12-09 14:01 (P10: §8 `./ops.sh cleanup`); 2026-12-09 13:08 (P09: §8 updates with `./ops.sh update`); 2026-12-09 11:11 (P07: the owner's drive layout B, Ubuntu's disk on D:, the backups in a plain folder on D:, a weekly USB copy; the worked example in the sysops manual); 2026-12-08 09:43 (AR05: ΑΡΙΑΔΝΗ's address and the switch *Αναζήτηση και στην ΑΡΙΑΔΝΗ*; `ARIADNE_INTERNAL_URL` in §3, only if the server cannot reach the users' address); 2026-12-07 16:04 (AR01c: `ops.sh restore`, `restore-full` and `import-old` run `archive:detach --heal` before the application opens; R7c: the old mailbox settings in its code (`config/imap.php`, `config/imapFolders.php`) → `.env` and *Φάκελος εισερχομένων*, §0, §3, §6; S08: give the role Υπεύθυνος Πρωτοκόλλου after the move, fill a gap on the rehearsal; Z20: §8 the scheduled full backups, the monthly test (`./ops.sh restore-test`), optional encryption (`./ops.sh backup-key`); R6q: the first full backup after the move, made by the scheduler; the database-only copies gone; R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
 
 The step-by-step move of the production server from the old version (XAMPP: Apache, PHP 8.1, MariaDB 10.4) to the
 new one (Docker Desktop: nginx, PHP 8.5, MySQL 8.4), on the **same Windows 11 PC**. Every step has been rehearsed by
@@ -229,6 +229,9 @@ power cut the application comes back once Windows has signed in.
 - **The logs** (Z25): the application's log keeps 30 days by itself (`LOG_DAILY_DAYS`, §3); each container's own
   output is capped at 5 files of 10 MB by `docker-compose.yml`. Nothing to set up
   ([how long the logs are kept](manual/sysops/daily-operation.md#how-long-the-logs-are-kept)).
+- **MySQL's binary logs** (Z27): off (`docker/mysql/my.cnf`), nothing to set up. A rehearsal that ran a version before
+  Z27 left `binlog.*` files in the database's volume: after updating it, restart `db` and delete them once
+  ([how](manual/sysops/daily-operation.md#mysqls-binary-logs)).
 - **The daily backup** (R6p): the backups' folder of §1 (on this server the plain folder on the HDD; elsewhere an
   external disk, a NAS or a cloud-sync folder), in `.env` as `OFFSITE_BACKUP_DIR=/mnt/d/protocol-backups`,
   `docker compose up -d`; then the administrator turns on *Ρυθμίσεις → Αντίγραφα ασφαλείας* with
@@ -247,16 +250,20 @@ power cut the application comes back once Windows has signed in.
   **Encrypted** (optional, R6u): `./ops.sh backup-key` first, write the key down apart from the server, then
   *Κρυπτογράφηση των πλήρων αντιγράφων*
   ([ops-sh.md](manual/sysops/ops-sh.md#backup-key-the-key-of-the-encrypted-full-backups)).
-- **Updates of the application** (when there is a new version):
+- **Updates of the application** (when there is a new version), outside office hours (P09):
   ```bash
   cd ~/electronic_protocol
-  git pull
-  docker compose exec -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
-  docker compose exec app php artisan migrate --force
-  docker compose up -d                  # a container the new version added starts too
-  docker compose restart app scheduler
+  ./ops.sh update
   ```
-  (The pages' styles are rebuilt by themselves at the restart when they changed.)
+  It shows what is new and asks `yes`; then it closes the application, backs it up (`~/protocol-backups/before-update-…`),
+  takes the new code, starts the containers (the image rebuilt if `Dockerfile` or `docker/` changed), installs the PHP
+  libraries, changes the database (`migrate`), restarts `app` and `scheduler` and opens the application. A failed step
+  leaves it closed and prints `./ops.sh update --again` and the way back. The steps by hand and what to do when it
+  stops: [updates.md](manual/sysops/updates.md).
+- **Clean-up** (every few months, P10): `./ops.sh cleanup` deletes the backups made before changes but the newest 3,
+  a restore's old files, the old server's copied files a month after the move, and Docker's unused images and old
+  build cache; it lists them with sizes and asks `yes`. Your own `./ops.sh backup` folders stay
+  ([ops-sh.md](manual/sysops/ops-sh.md#cleanup-what-piles-up)).
 - **Security updates of PHP, MySQL, nginx** (every few months): `docker compose build --pull && docker compose pull db nginx && docker compose up -d`.
 - **The log:** *Διαχείριση → Αρχεία καταγραφής*; **who did what:** *Διαχείριση → Ιστορικό ενεργειών*.
 

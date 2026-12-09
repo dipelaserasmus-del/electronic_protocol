@@ -1,6 +1,6 @@
 # Εισερχόμενα (inbox and e-mail)
 
-Last update: 2026-12-09 12:11 (R7i: the seconds given to the mail server are the setting `imapTimeout`, no longer `IMAP_TIMEOUT`); 2026-12-09 09:48 (R5zd: the ⚙ choice in the owner's words: «Περιεχόμενο των email», «Κάτω από τη φόρμα», «Δίπλα στη φόρμα, εφόσον υπάρχει χώρος»); 2026-12-08 21:40 (R5zb: the e-mail beside its form, each user's choice under ⚙ «Το email»: a pane on the right that follows the form worked on, green with the protocol's files to print once registered, previews over the pane, decided by the page's real width, Tab order); 2026-12-08 16:20 (R7g: a folder gone before *Καταχώριση* / *Αναγνωσμένο* is the folder message, not logged, no error code; R5za: with an envelope «N από M» and the date only on its strip, the header keeps them for screen readers; R3p: on a wide window the list on the left stays at any narrow-page width, the form laid out by the page's width; R7c: the folder read is the setting `inboxFolder` (any folder of the account, chosen by an administrator, shown to everyone, never created), the folders e-mails move to in `.env`, `config/imapFolders.php` removed; R7a: the receipt is `ReceiptMail` / `emails/receipt`; Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
+Last update: 2026-12-09 12:11 (R7i: the seconds given to the mail server are the setting `imapTimeout`, no longer `IMAP_TIMEOUT`); 2026-12-09 11:02 (R5zc: an e-mail without text says so, in both copies); 2026-12-09 09:48 (R5zd: the ⚙ choice in the owner's words: «Περιεχόμενο των email», «Κάτω από τη φόρμα», «Δίπλα στη φόρμα, εφόσον υπάρχει χώρος»); 2026-12-08 21:40 (R5zb: the e-mail beside its form, each user's choice under ⚙ «Το email»: a pane on the right that follows the form worked on, green with the protocol's files to print once registered, previews over the pane, decided by the page's real width, Tab order); 2026-12-08 16:20 (R7g: a folder gone before *Καταχώριση* / *Αναγνωσμένο* is the folder message, not logged, no error code; R5za: with an envelope «N από M» and the date only on its strip, the header keeps them for screen readers; R3p: on a wide window the list on the left stays at any narrow-page width, the form laid out by the page's width; R7c: the folder read is the setting `inboxFolder` (any folder of the account, chosen by an administrator, shown to everyone, never created), the folders e-mails move to in `.env`, `config/imapFolders.php` removed; R7a: the receipt is `ReceiptMail` / `emails/receipt`; Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
 
 **Εισερχόμενα** (top bar → *Εισερχόμενα*, address `/inbox`) reads one folder of the organisation's mailbox over IMAP
 (INBOX, or the folder an administrator chose: *Φάκελος εισερχομένων*, R7c) and shows its e-mails, a page at a time, each with a form that registers it as an incoming protocol: the e-mail itself and the
@@ -254,6 +254,11 @@ protocol, for the card (`inbox-beside-off`, a narrow window) and the pane.
   of list + 40rem / 28rem of e-mail). Do not give `.inbox-main` a container of its own: the page has tens of thousands
   of elements and the browser tests ran short of memory with it. A new `col-md-*` / `col-sm-*` in the form follows
   these rules by itself.
+- **An e-mail without text says so** (R5zc, owner 2026-12-09): `MailContent::summary()['empty']` (no text, and no HTML
+  that shows anything: `MailContent::htmlShowsSomething()`, which says «something» when unsure) makes
+  `inbox-mail-body` show `.inbox-no-body` where the text would be, in both copies, and no frame for a blank HTML part
+  (a link to it instead). An e-mail that could not be read is never «empty» (its subject says why). A new key in the
+  summary needs `Inbox::SUMMARY_VERSION` raised: the summaries are cached for 7 days.
 - **Livewire's block markers must pair up** (R5zb): every `@if` / `@foreach` in the view gets a start and an end
   comment, which the redraw relies on. Never open a wrapper in each branch of an `@if` / `@else` and close it after
   `@endif` (choose its class in one tag instead), never write a character right after `@endforeach` (`@endforeach.`
@@ -278,6 +283,7 @@ protocol, for the card (`inbox-beside-off`, a narrow window) and the pane.
   `tests/Unit/EnvTemplateTest.php`.
 - `tests/Feature/EmailRegistrationTest.php`: `EmailRegistration::register()` (decoding, long values, emoji, all or nothing).
 - `tests/Feature/Legacy/MailSendingTest.php`: receipts and assignment mails, mail server down.
+- `tests/Feature/InboxEmptyBodyTest.php` (R5zc): which e-mails are «empty», the note in both copies, no blank frame.
 - `tests/Feature/InboxBesideTest.php` (R5zb): the choice, the pane's sections, ✓ once, the frames waiting, the green /
   grey pane, access to the files; browser: `e2e/tests/inbox-beside.spec.js` (Chromium and Firefox: widths, the pane
   following the form, the preview over it, registering, Tab order).

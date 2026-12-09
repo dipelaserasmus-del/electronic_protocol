@@ -7,6 +7,7 @@ use App\Models\Attachment;
 use App\Models\Protocol;
 use Livewire\Livewire;
 use Tests\Support\FakeMailbox;
+use Tests\Support\LivewireBlocks;
 
 /**
  * R5zb (owner, 2026-12-08): each user chooses under ⚙ whether the inbox shows the e-mail below its form (default, as
@@ -16,6 +17,8 @@ use Tests\Support\FakeMailbox;
  */
 class InboxBesideTest extends FeatureTestCase
 {
+    use LivewireBlocks;
+
     private FakeMailbox $mailbox;
 
     protected function setUp(): void
@@ -218,27 +221,6 @@ class InboxBesideTest extends FeatureTestCase
                 $this->assertBlocksPair(Livewire::actingAs($user->fresh())->test(EmailInbox::class)->set('forms.3.thema', 'Ημερίδα')->html(), "$place, $look, again");
             }
         }
-    }
-
-    private function assertBlocksPair(string $html, string $label): void
-    {
-        $doc = new \DOMDocument();
-        libxml_use_internal_errors(true);
-        $doc->loadHTML('<?xml encoding="utf-8"?>'.$html, LIBXML_NOERROR);
-        libxml_clear_errors();
-        $walk = function (\DOMNode $el, string $path) use (&$walk, $label) {
-            $open = 0;
-            foreach ($el->childNodes as $n) {
-                if ($n instanceof \DOMComment) {
-                    $open += trim($n->data) === '[if BLOCK]><![endif]' ? 1 : (trim($n->data) === '[if ENDBLOCK]><![endif]' ? -1 : 0);
-                }
-                if ($n instanceof \DOMElement) {
-                    $walk($n, $path.' > '.$n->nodeName.($n->getAttribute('id') ? '#'.$n->getAttribute('id') : ''));
-                }
-            }
-            $this->assertSame(0, $open, "$label: unpaired Livewire block markers in $path");
-        };
-        $walk($doc->documentElement, 'html');
     }
 
     /** the element with that id (pane-1, msg-1), up to the next one of the same kind (pane-2, msg-2) */
