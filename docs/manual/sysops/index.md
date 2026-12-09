@@ -24,6 +24,7 @@ application (*Διαχείριση*: users, settings, backups, logs) are in the 
 | How does someone get a full backup's files as normal folders, with or without the application (no system operator at hand)? | [Backups and restore → One backup as ordinary folders](backups-and-restore.md#normal-folders-without-the-application) (the page's *Εξαγωγή σε φακέλους*, `convert-to-folders.cmd` / `.py` next to the backups, `./ops.sh export-full`) |
 | The administrators want the full backups encrypted: how do I make the key, and where do I keep it? | [The `ops.sh` tool → backup-key](ops-sh.md#backup-key-the-key-of-the-encrypted-full-backups) (`./ops.sh backup-key`) |
 | How do I put a backup back? | [Backups and restore → Restore with one command](backups-and-restore.md#restore-with-one-command) (`./ops.sh restore`) |
+| The server is lost: how do I set everything up again on another PC (Windows or Linux) from a backup? | [Backups and restore → A whole new PC](backups-and-restore.md#a-whole-new-pc) (`./ops.sh backup` folder) or [from the application's full backups](backups-and-restore.md#a-whole-new-pc-from-the-applications-full-backups) (`./ops.sh restore-full --recover`) |
 | What does `./ops.sh` do, command by command, and what do its messages mean? | [The `ops.sh` tool](ops-sh.md) |
 | Which command-line tools are there, and how are they used? | [Command-line tools](commands.md) |
 | How do I install a new version of the application? | [Updates](updates.md) |

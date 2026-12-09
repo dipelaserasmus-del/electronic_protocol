@@ -50,5 +50,5 @@ Until now the seconds the application gives the mail server (to connect, and for
 
 ## Owner actions
 
-Try step 219 in [OWNER-TODO.md](../../OWNER-TODO.md). If your `.env` (real copy, or the server after the move) has an
+Try step 220 in [OWNER-TODO.md](../../OWNER-TODO.md). If your `.env` (real copy, or the server after the move) has an
 `IMAP_TIMEOUT` line, you can delete it: it is no longer read.
