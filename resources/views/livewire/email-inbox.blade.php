@@ -18,7 +18,7 @@
         return $savedCache[$id];
     };
 @endphp
-{{-- R5zb (owner, 2026-12-08): «inbox-beside»: the user wants each e-mail beside its form (⚙ «Το email»); app.scss shows
+{{-- R5zb (owner, 2026-12-08): «inbox-beside»: the user wants each e-mail beside its form (⚙ «Περιεχόμενο των email»); app.scss shows
      the pane only where the page is wide enough, otherwise the page is as before (the e-mail below its form) --}}
 <div class="inbox-page @if ($beside) inbox-beside @endif" x-data="inboxPage" data-inbox-state="{{ $connecting ? 'connecting' : ($failure ? 'failed' : 'ready') }}"
      @if ($connecting) wire:init="connect" @endif>
@@ -540,7 +540,7 @@
                 @endif
             </div>
 
-            {{-- R5zb (owner, 2026-12-08): the e-mail beside its form, for users who chose it (⚙ «Το email»), where the page
+            {{-- R5zb (owner, 2026-12-08): the e-mail beside its form, for users who chose it (⚙ «Περιεχόμενο των email»), where the page
                  is wide enough (app.scss); after the forms, so Tab goes from form to form --}}
             @if ($beside)
                 <aside class="inbox-reading" id="inbox-reading" aria-label="Το email">
