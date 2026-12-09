@@ -131,7 +131,7 @@ class TrashTest extends FeatureTestCase
 
     public function test_the_first_request_of_the_day_runs_the_clean_up_once(): void
     {
-        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-07 18:00'));   // P10: after the working hours (WorkingHoursTest)
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-07 18:00'));   // Z26: after the working hours (WorkingHoursTest)
         $p = Protocol::factory()->number(1)->create();
         $old = $this->file($p, 'παλιό.pdf');
         $this->trash()->trash($old);

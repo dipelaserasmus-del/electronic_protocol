@@ -33,7 +33,7 @@
                 @endforeach
             </select>
         @elseif ($def['kind'] === 'days')
-            {{-- P10: the working days, a box for each; saved as «1,2,3,4,5» (ISO numbers, Monday first) --}}
+            {{-- Z26: the working days, a box for each; saved as «1,2,3,4,5» (ISO numbers, Monday first) --}}
             @php $chosen = \App\Support\WorkingHours::parseDays($values[$key]); @endphp
             <div id="{{ $fid }}" class="d-flex flex-wrap gap-2 setting-days" role="group" aria-label="{{ $def['label'] }}"
                  x-data x-on:change="$wire.set('values.{{ $key }}', [...$el.querySelectorAll('input:checked')].map(i => i.value).join(','), false)">

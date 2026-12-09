@@ -1,6 +1,6 @@
 # Ρυθμίσεις: what every setting does
 
-Last update: 2026-12-09 12:40 (P10: the working hours, `workDays`, `workStart`, `workEnd`, in a fourth part of «Αντίγραφα ασφαλείας»; no scheduled job starts in them); 2026-12-08 10:58 (R7e: the section «Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)» and `ariadneUrl` in the owner's words); 2026-12-08 09:43 (AR05: `ariadneSearch`, «Αναζήτηση και στην ΑΡΙΑΔΝΗ», next to `ariadneUrl`; `ARIADNE_INTERNAL_URL` in `.env`); 2026-12-07 17:35 (AR01b: `ariadneUrl` also on *Παλαιά έτη*; the detach's limits are constants, not settings; AR01c: section «Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)», `ariadneUrl`; `yearInUse` never a locked or detached year; R7d: the section «Αντίγραφα ασφαλείας» in three parts under a line, the daily part with the reference-only note; R7c: `inboxFolder`, the accounts `sch` / `gmail` removed; Z20: `fullBackupEncrypt`, R6u; R6v: `restoreTest`, `restoreTestTime`, the monthly test restore; R6z: English names in the backups' folders and files, older ones renamed once; R6r: `fullBackup`, `fullBackupTime`, `fullKeep*`, `yearArchive`, `fullBackupSince`; R6q: `dailyBackupDatabase` removed, the folder and the e-mails serve the full backups too; R1z: `allowWriterUpdateProtocolTimeUnit`, the edit time limit in minutes, hours or days; R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
+Last update: 2026-12-09 12:40 (Z26: the working hours, `workDays`, `workStart`, `workEnd`, in a fourth part of «Αντίγραφα ασφαλείας»; no scheduled job starts in them); 2026-12-08 10:58 (R7e: the section «Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)» and `ariadneUrl` in the owner's words); 2026-12-08 09:43 (AR05: `ariadneSearch`, «Αναζήτηση και στην ΑΡΙΑΔΝΗ», next to `ariadneUrl`; `ARIADNE_INTERNAL_URL` in `.env`); 2026-12-07 17:35 (AR01b: `ariadneUrl` also on *Παλαιά έτη*; the detach's limits are constants, not settings; AR01c: section «Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)», `ariadneUrl`; `yearInUse` never a locked or detached year; R7d: the section «Αντίγραφα ασφαλείας» in three parts under a line, the daily part with the reference-only note; R7c: `inboxFolder`, the accounts `sch` / `gmail` removed; Z20: `fullBackupEncrypt`, R6u; R6v: `restoreTest`, `restoreTestTime`, the monthly test restore; R6z: English names in the backups' folders and files, older ones renamed once; R6r: `fullBackup`, `fullBackupTime`, `fullKeep*`, `yearArchive`, `fullBackupSince`; R6q: `dailyBackupDatabase` removed, the folder and the e-mails serve the full backups too; R1z: `allowWriterUpdateProtocolTimeUnit`, the edit time limit in minutes, hours or days; R6p: section «Αντίγραφα ασφαλείας», `dailyBackup*`, `OFFSITE_BACKUP_DIR`; A13: `gapCheckMonths` + `gapCheckUnit`, the period of every check; Z17a, stamped by the Z18 audit: `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `TRUSTED_PROXIES` without `*`; S06: `twoFactor` in its own section «Ασφάλεια σύνδεσης»; HD01: `inboxSeasonal`; R6o: the title row and the menu stay while a section scrolls; R1v: allowEmptyProtocol removed; R6n: three pages of the user menu are sections; R1u: allowEmptyProtocol only for saved protocols; FS04: rules in folderSuggestMode; W01: `showLogo`; FS02: Προτεινόμενος φάκελος; X01: `AUDIT_KEEP_DAYS`; R6m). Feature guide for `/settings`, and the source for the future administrator and end-user
 manual (Z04). Each entry says what the setting really does in the code, its allowed values, what an empty value means,
 who it affects, its limits and the settings it works with. **Keep it true:** whoever changes a setting's behaviour or
 text updates this file in the same PR (CLAUDE.md).
@@ -311,7 +311,7 @@ the backups page's yellow note «Μόνο για αναφορά και εκτύ�
 ### Ώρα του ημερήσιου αντιγράφου — `dailyBackupTime`
 - **Values:** 12:00 – 23:30, every half hour. Fresh installation: 20:00.
 - **Does:** when the day's backup is made; later changes go into the next day's. A server off at that time makes it
-  when it is on again (one archive per missed day), outside the working hours (`workDays`; P10).
+  when it is on again (one archive per missed day), outside the working hours (`workDays`; Z26).
 
 ### Φάκελος για τα αντίγραφα — `dailyBackupDir`
 - **Values:** empty or an absolute path as the server sees it; checked on save (created if missing, a test file
@@ -337,7 +337,7 @@ the backups page's yellow note «Μόνο για αναφορά και εκτύ�
 ### Ώρα του πλήρους αντιγράφου — `fullBackupTime`
 - **Values:** 12:00 – 23:30, every half hour. Fresh installation: 21:00 (owner: an hour after the daily one).
 - **Does:** when it is asked for; a server off then makes one when it is on again, outside the working hours
-  (`workDays`), unless the next scheduled one comes within `CATCH_UP_SKIP_HOURS` (12): then that one covers it (P10).
+  (`workDays`), unless the next scheduled one comes within `CATCH_UP_SKIP_HOURS` (12): then that one covers it (Z26).
 
 ### Διατήρηση: ημερήσια / εβδομαδιαία / μηνιαία / ετήσια πλήρη αντίγραφα — `fullKeepDaily`, `fullKeepWeekly`, `fullKeepMonthly`, `fullKeepYearly`
 - **Values:** empty or a number (1–365 / 520 / 240 / 100). Empty: 7 days, 4 weeks, 12 months, every year for ever
@@ -531,7 +531,7 @@ e-mail needs a folder), `mysqldumpPath`, `maxRowsInXlsExport`, `timeZone` (R6m, 
 4. Removing a setting: take it out of the catalog, decide what reads it (`.env`, fixed value, nothing), leave or
    annotate its `configs` row with a migration (as `2026_11_27_000002`), and list it above.
 
-## Ωράριο λειτουργίας (P10, owner 2026-12-09)
+## Ωράριο λειτουργίας (Z26, owner 2026-12-09)
 
 `App\Support\WorkingHours`. During the working hours and the `LEAD_MINUTES` (60) before them, no scheduled job starts:
 `DailyBackups::runDue()`, `ScheduledFullBackups::run()` (its request), `RestoreTests::run()` (its request), the clean-ups

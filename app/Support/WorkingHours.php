@@ -6,7 +6,7 @@ use App\Models\Config;
 use Carbon\CarbonImmutable;
 
 /**
- * P10 (owner, 2026-12-09): the office's working hours. The scheduler's own jobs (the daily and the scheduled full backup,
+ * Z26 (owner, 2026-12-09): the office's working hours. The scheduler's own jobs (the daily and the scheduled full backup,
  * the monthly test restore, the clean-ups of the trash, the audit log and the log files) never start during them, nor in
  * the LEAD_MINUTES before they begin, so the server and the application stay quick for the users: a job due then, or
  * missed while the server was off, waits until they end. What an administrator asks for on a page («… τώρα») runs at once.

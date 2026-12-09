@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Log;
  * registered after the backup's time, not the days the server was off (each missed day gets its own archive when the
  * server is on again, up to MAX_CATCH_UP days; older changes go into the first of them), not a day that failed (its
  * changes go into the next good run). A failure is tried again after RETRY_MINUTES, at most MAX_TRIES times a day.
- * P10 (owner, 2026-12-09): never during the working hours (App\Support\WorkingHours): a backup due or missed then is
+ * Z26 (owner, 2026-12-09): never during the working hours (App\Support\WorkingHours): a backup due or missed then is
  * made when they end.
  */
 final class DailyBackups
@@ -320,7 +320,7 @@ final class DailyBackups
         }
         $expected = self::latestDue($now->subMinutes(self::OVERDUE_MINUTES));
         $since = Config::getConfigValueOf('dailyBackupSince');
-        // P10: with the scheduler running, one that waits for the end of the working hours is not «not made»
+        // Z26: with the scheduler running, one that waits for the end of the working hours is not «not made»
         if ($since && $expected->greaterThan(CarbonImmutable::parse($since)) && ! (WorkingHours::holds($now) && SchedulerHeartbeat::alive())
             && ! DailyBackup::where('window_to', '>=', $expected)->exists()) {
             return ['type' => 'warning', 'id' => null,

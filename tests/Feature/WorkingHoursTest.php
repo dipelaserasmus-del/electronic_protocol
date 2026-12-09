@@ -19,7 +19,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Livewire\Livewire;
 
 /**
- * P10 (owner, 2026-12-09): no scheduled job starts during the working hours (default Monday to Friday 07:00–17:00) or in
+ * Z26 (owner, 2026-12-09): no scheduled job starts during the working hours (default Monday to Friday 07:00–17:00) or in
  * the hour before them; a missed full backup waits for the evening; the administrator sets the days and hours.
  */
 class WorkingHoursTest extends FeatureTestCase

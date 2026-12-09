@@ -595,7 +595,7 @@ class DailyBackupTest extends FeatureTestCase
                 'id="s-dailyBackup"', 'id="s-dailyBackupTime"', 'id="s-dailyBackupKeepDays"',
                 'settings-part-rule', 'id="part-full"', 'Πλήρη αντίγραφα', 'id="s-fullBackup"', 'id="s-restoreTestTime"',
                 'settings-part-rule', 'id="part-common"', 'id="s-dailyBackupDir"', 'id="s-dailyBackupNotify"',
-                // P10: the working hours, with what they are for
+                // Z26: the working hours, with what they are for
                 'settings-part-rule', 'id="part-hours"', 'Ωράριο λειτουργίας', 'id="part-hours-notice"', 'id="s-workDays"',
                 'id="s-workStart"', 'id="s-workEnd"', 'id="settings-save"'], false)
             ->getContent();
