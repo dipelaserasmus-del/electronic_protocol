@@ -1,6 +1,6 @@
 # The old version and the new one: data both ways, backup, restore
 
-Last update: 2026-12-09 13:08 (P09: `ops.sh update`, the update to a new version in one command; how it stays safe while `git` replaces `ops.sh` under it); 2026-12-07 16:04 (AR01c: a locked year is still exported, a removed one has no rows; `import-old` runs `archive:detach --heal`; S08: a role the old code does not know, its users written as Αναθέτων; Z15: the CI job way-back required; P02; the rehearsal on a developer's PC)
+Last update: 2026-12-09 14:01 (P10: `ops.sh cleanup`, what it deletes and never deletes); 2026-12-09 13:08 (P09: `ops.sh update`, the update to a new version in one command; how it stays safe while `git` replaces `ops.sh` under it); 2026-12-07 16:04 (AR01c: a locked year is still exported, a removed one has no rows; `import-old` runs `archive:detach --heal`; S08: a role the old code does not know, its users written as Αναθέτων; Z15: the CI job way-back required; P02; the rehearsal on a developer's PC)
 
 The system operator's tool `ops.sh` and the command `legacy:export`: moving all the data from the old version (XAMPP,
 PHP 8.1, MariaDB 10.4, upstream code `2f06ea6`) to the new one and **back**, and a backup / restore of everything. None
@@ -13,7 +13,8 @@ The manual explains it: [Back to the old version](manual/sysops/back-to-the-old-
 [Move from the old version](manual/sysops/moving-from-the-old-version.md),
 [Backups and restore](manual/sysops/backups-and-restore.md), [Command-line tools](manual/sysops/commands.md).
 In short: `./ops.sh backup | restore <folder> | import-old <dump> <old storage/app> | export-old [folder] | status`;
-and `./ops.sh update` for a new version ([Updates](manual/sysops/updates.md), P09).
+and `./ops.sh update` for a new version ([Updates](manual/sysops/updates.md), P09), `./ops.sh cleanup` for what piles
+up ([ops-sh.md](manual/sysops/ops-sh.md#cleanup-what-piles-up), P10).
 
 ## For developers and AI assistants
 
@@ -96,6 +97,12 @@ steps as `./dev.sh real load` and DEPLOYMENT §5.
   script as it goes, and nothing after the `case` may be read from a file `git` just replaced. Keep `_update-steps`'s
   arguments stable (an older `update` calls the newer one). A failed step leaves the application closed and prints
   `update --again` and the way back (`git checkout <old>`, `ops.sh restore <backup>`).
+- **`cleanup` (P10)** deletes only what `ops.sh` itself leaves: `before-*` backups beyond the newest `--keep` (3), by
+  the date-time at the end of the name (`stamp_of`, which also reads the `-YYYYMMDD-HHMM` of a restore by hand);
+  `storage/app-before-restore-*` and `.env.before-backup-key-*` older than a week by that date; `local-data/server-files`
+  by its modification time after 30 days; `docker image prune -f` and `docker builder prune -f --filter until=720h`.
+  Never `protocol-backup-*` (the operator's own), the in-app backups or a volume. A new kind of leftover a command
+  makes belongs in its list, with a test; `update` prunes only after its own `--build`.
 
 ### Tests
 
