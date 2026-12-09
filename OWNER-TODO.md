@@ -25,6 +25,8 @@ package that opens with no application, AR01a), **198** (ΑΡΙΑΔΝΗ itself, 
 [ariadne](https://github.com/dipelaserasmus-del/ariadne), reading that package, AR02), **199** (its manual for every
 role, AR04), **200** (ΑΡΙΑΔΝΗ checks the archive and its second copy, AR03) and **202** (detaching a year in two steps,
 on the demo with an invented 2015, AR01b). Open question: **12** only when you want to look at the PDFs again.
+**Suggested next prompt:** «Walk me through the rehearsal on port 8090 with my real data (steps 218–222)» (or send
+new requests, which start Batch 18).
 **Your next decision:** new requests (Batch 18), or the rehearsal on port 8090 and the move (item 7); detach a real
 year only after the move, once ΑΡΙΑΔΝΗ and the archive's second copy are set up. Older, still valid:
 [Batch 15](docs/reports/BATCH-15.md), [Batch 14](docs/reports/BATCH-14.md), [Batch 13](docs/reports/BATCH-13.md),
