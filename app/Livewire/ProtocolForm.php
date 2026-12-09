@@ -65,6 +65,9 @@ class ProtocolForm extends Component
     public ?int $protocolId = null;
     #[Locked]
     public ?int $copyOf = null;
+    /** R1zb: the copied protocol's number (N/YYYY), offered under «Σχετικοί αριθμοί» */
+    #[Locked]
+    public string $copyOfNumber = '';
 
     /** @var array<string, string> the form's fields, as typed */
     public array $form = [];
@@ -150,6 +153,7 @@ class ProtocolForm extends Component
         // new, or a copy: number and year are given on save; the copy keeps its date when the user may set it (R1a)
         $access = ProtocolAccess::for(Auth::user(), new Protocol());
         $this->copyOf = $copy && $protocol->exists ? $protocol->id : null;
+        $this->copyOfNumber = $this->copyOf ? $protocol->protocolnum.'/'.$protocol->etos : '';
         if ($listEmail !== null && ! $this->copyOf && $access->canSave && ListEmailDrop::safeName($listEmail)) {
             $this->listEmailFile = $listEmail;
         }
@@ -581,6 +585,20 @@ class ProtocolForm extends Component
     }
 
     /**
+     * R1zb (owner, 2026-12-09): a copy offers the original's number for «Σχετικοί αριθμοί», as the keywords are offered:
+     * one click adds it; nothing is added unasked. Gone once the field has that number (however it was written).
+     */
+    private function suggestedRelated(): ?string
+    {
+        if ($this->copyOfNumber === '') {
+            return null;
+        }
+        $year = (int) ($this->form['etos'] ?: $this->activeYear());
+        $have = \App\Services\Protocols\RelatedNumbers::numbers(implode(', ', \App\Support\TagList::related($year)->tokens($this->form['sxetiko'])));
+        return in_array($this->copyOfNumber, $have, true) ? null : $this->copyOfNumber;
+    }
+
+    /**
      * FS03: the folder suggested for a new protocol, from its subject (or the one its file gives), Αρχή έκδοσης and the
      * files being added; none while editing a saved one.
      *
@@ -803,6 +821,7 @@ class ProtocolForm extends Component
             'creator' => $protocol->exists ? User::find($protocol->user_id) : null,
             'attachments' => $attachments = ($protocol->exists ? $protocol->attachments : collect()),
             'suggestedKeywords' => $this->suggestedKeywords($access, $attachments),   // R1p
+            'suggestedRelated' => $this->suggestedRelated(),   // R1zb
             'canComplete' => $protocol->exists && ! $access->canSave && $access->doneDate && $user->can('complete', $protocol),
             'isReader' => $isReader,
             'canEmailReceipt' => $protocol->exists && ! $isReader,

@@ -57,7 +57,9 @@ Use this when a new document is very similar to an old one.
 
 1. Open the old protocol.
 2. Press *Αντιγραφή ως νέο* (at the right of the number). You can also choose it from the ⋮ menu of a row in the list.
-3. The page *Αντιγραφή ως νέο πρωτόκολλο* opens with the content of the old protocol.
+3. The page *Αντιγραφή ως νέο πρωτόκολλο* opens with the content of the old protocol. Under *Σχετικοί αριθμοί*,
+   *Πρόταση από το αρχικό πρωτόκολλο* offers the old protocol's number (for example *+ 121/2026*): click it to add it,
+   so the two protocols are linked. Nothing is added unless you click.
 4. Change what is different and press *Αποθήκευση*. The copy gets a new number.
 
 Readers cannot copy protocols.

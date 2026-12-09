@@ -448,6 +448,26 @@ class ProtocolFormTest extends FeatureTestCase
         $this->assertSame(4, Protocol::max('protocolnum'));
     }
 
+    /** R1zb (owner, 2026-12-09): a copy offers the original's number for «Σχετικοί αριθμοί»; nothing is added unasked */
+    public function test_a_copy_suggests_the_original_number_as_related(): void
+    {
+        $p = Protocol::factory()->number(3)->create(['thema' => 'Αρχικό', 'fakelos' => 'Φ.1', 'sxetiko' => '1/2020']);
+        $number = "3/{$p->etos}";
+
+        Livewire::actingAs($this->writer())->test(ProtocolForm::class, ['protocol' => $p, 'copy' => true])
+            ->assertSet('form.sxetiko', '1/2020')->assertSet('copyOfNumber', $number)
+            ->assertSeeHtml('id="related-suggestions"')->assertSeeHtml('data-suggest="'.$number.'"')
+            ->call('addTag', 'sxetiko', $number)
+            ->assertSet('form.sxetiko', "1/2020, {$number}")->assertDontSeeHtml('id="related-suggestions"')
+            ->call('removeTag', 'sxetiko', 1)->assertSeeHtml('id="related-suggestions"')
+            ->call('addTag', 'sxetiko', '03')   // a bare number of the same year is the same protocol
+            ->assertDontSeeHtml('id="related-suggestions"');
+
+        // not when editing the protocol itself, nor on a new one
+        Livewire::actingAs($this->admin())->test(ProtocolForm::class, ['protocol' => $p])->assertDontSeeHtml('id="related-suggestions"');
+        Livewire::actingAs($this->admin())->test(ProtocolForm::class)->assertSet('copyOfNumber', '')->assertDontSeeHtml('id="related-suggestions"');
+    }
+
     public function test_files_are_uploaded_with_the_save(): void
     {
         $writer = $this->writer();

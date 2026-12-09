@@ -957,3 +957,29 @@ test('a receipt by e-mail is noted in Παρατηρήσεις at once, and a sa
   await expect(page.locator('#f-paratiriseis')).toHaveValue(noted);
   await expect(page.locator('#f-thema')).toHaveValue(`${subject} διορθωμένο`);
 });
+
+test('a copy offers the original\'s number for Σχετικοί αριθμοί, one click adds it (R1zb)', async ({ page }) => {
+  await login(page, 'admin');
+  await page.goto('/home');
+  await fillProtocol(page, { fakelos: 'first', thema: `R1zb αρχικό ${Date.now()}` });
+  await saveProtocol(page);
+  const id = page.url().match(/\/home\/(\d+)$/)[1];
+  const number = (await notice(page)).match(/(\d+\/\d{4})/)[1];
+
+  await page.goto(`/home/${id}/1`);   // Αντιγραφή ως νέο
+  const offer = page.locator('#related-suggestions');
+  await expect(offer).toContainText(`+ ${number}`);
+  await expect(page.locator('#related-box .related-pill')).toHaveCount(0);   // only offered, nothing added unasked
+  await evidence(page, 'r1zb-copy-offers-number', { clip: await page.locator('#related-box').evaluate((el) => {
+    const r = el.closest('.row').getBoundingClientRect();
+    return { x: r.x, y: r.y - 10, width: r.width, height: r.height + 30 };
+  }) });
+
+  await offer.locator(`[data-suggest="${number}"]`).click();
+  await expect(page.locator(`#related-box .related-pill[data-tag="${number}"]`)).toBeVisible();
+  await expect(offer).toHaveCount(0);
+  await evidence(page, 'r1zb-copy-number-added', { clip: await page.locator('#related-box').evaluate((el) => {
+    const r = el.closest('.row').getBoundingClientRect();
+    return { x: r.x, y: r.y - 10, width: r.width, height: r.height + 30 };
+  }) });
+});

@@ -266,6 +266,15 @@
                                        x-on:keydown="key($event)" x-on:input="typed($event)" x-on:blur="left($event)">
                             </div>
                             @if ($e('sxetiko'))<div class="invalid-feedback d-block">{{ $e('sxetiko') }}</div>@endif
+                            {{-- R1zb (owner, 2026-12-09): a copy offers the original's number, as the keywords are offered --}}
+                            @if ($suggestedRelated)
+                                <div class="d-flex flex-wrap align-items-center gap-1 mt-1 related-suggestions" id="related-suggestions">
+                                    <small class="text-body-secondary me-1">Πρόταση από το αρχικό πρωτόκολλο:</small>
+                                    <button type="button" class="btn btn-sm rounded-pill py-0 btn-outline-primary"
+                                            wire:click="addTag('sxetiko', @js($suggestedRelated))" data-suggest="{{ $suggestedRelated }}"
+                                            title="Ο αριθμός του πρωτοκόλλου από το οποίο έγινε η αντιγραφή">+ {{ $suggestedRelated }}</button>
+                                </div>
+                            @endif
                             <div class="form-text" id="sxetiko-help">Αριθμός (π.χ. 12/2026 ή 12) και Enter ή κόμμα. Κλικ σε ετικέτα για αλλαγή.</div>
                         </div>
                         {{-- R1f: keywords as tags, with suggestions from the keywords already used (most used first) --}}
