@@ -33,15 +33,16 @@ application (*Διαχείριση*: users, settings, backups, logs) are in the 
 ## What the server is made of
 
 The application runs with **Docker** on one PC of the office. On Windows 11 this is **Docker Desktop** with the
-**WSL 2** back end and an **Ubuntu** system inside WSL. Three containers work together:
+**WSL 2** back end and an **Ubuntu** system inside WSL. Four containers work together:
 
 | Container | What it does | Image |
 |---|---|---|
 | `nginx` | The web server. It receives the browsers' requests on port 80 (or `APP_PORT`) and passes them to `app`. | `nginx:stable` |
 | `app` | The application: PHP 8.5 (PHP-FPM) with Laravel. It also builds the pages' styles and scripts when they change. | `electronic-protocol-app`, built from the `Dockerfile` (Ubuntu 26.04) |
 | `db` | The database: MySQL 8.4. Only `app` can reach it; it has no port open to the network. | `mysql:8.4` |
+| `scheduler` | The timed jobs: the daily and the full backups, the nightly clean-ups, the year packages. The same code and folders as `app`. | `electronic-protocol-app` (the same image as `app`) |
 
-All three restart by themselves (`restart: unless-stopped`) when Docker Desktop starts.
+All four restart by themselves (`restart: unless-stopped`) when Docker Desktop starts.
 
 ## Where things live
 
