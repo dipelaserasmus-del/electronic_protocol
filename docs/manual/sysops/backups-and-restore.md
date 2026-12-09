@@ -276,7 +276,11 @@ separated by commas), then `docker compose restart app scheduler`. A subject wit
 ## How often
 
 - The daily backup: on, with its folder on another disk (it then runs by itself; check its e-mails).
-- A full backup: before every update, and every week (*Πλήρες αντίγραφο τώρα*), with the folder on another disk.
+- The full backups: *Προγραμματισμένο πλήρες αντίγραφο* on (one a day, kept by tiers), with the folder on another
+  disk, and *Μηνιαία δοκιμαστική επαναφορά* on (after `./ops.sh restore-test` once). Without the schedule:
+  *Πλήρες αντίγραφο τώρα* every week.
+- Before an update: `./ops.sh update` makes its own backup; an update [by hand](updates.md#by-hand) needs one first
+  (`./ops.sh backup`).
 - `./ops.sh backup` onto a disk that is kept outside the PC: every week or month (or two disks, used in turn). A backup
   on the same PC does not survive the PC.
 - A copy of `.env` in a safe place, once, and again after every change: the application's backups do not hold it.
@@ -410,7 +414,9 @@ The archive holds `app/…`, so it goes back into `storage/app`. Use the databas
 
 1. Install the server as in [Install a new server](install.md), steps 1–4 (not step 5: no `migrate --seed`). For
    `.env`, start from the backup's `env.txt` (`cp /mnt/e/protocol-backup-…/env.txt .env`) **before** step 4: the
-   database passwords are then the old ones; `key:generate` is not needed (the key is in it).
+   database passwords are then the old ones. In step 4, **leave out the `key:generate` line**: the old `APP_KEY` is in
+   `env.txt`, and `key:generate --force` would replace it (the users' two-step sign-in and the signed record of the
+   years moved to the archive depend on it).
 2. Copy the backup folder into the PC (for example to `~/protocol-backups/`) and run
    `./ops.sh restore ~/protocol-backups/protocol-backup-<date>_<time>`.
 3. Set `APP_URL` in `.env` to the address the users type, if it changed, and restart: `docker compose restart app`.
@@ -437,8 +443,9 @@ first image build); the restore itself takes a few minutes, longer for many giga
 **Steps:**
 
 1. Install the server as in [Install a new server](install.md), steps 1–4 (**not** step 5: no `migrate --seed`). For
-   `.env`, start from the old one if you have it, before step 4 (`key:generate` is then not needed: the key is in it);
-   otherwise fill in a new one as in step 3, with the old `BACKUP_KEY` for encrypted backups. Where the data goes on
+   `.env`, start from the old one if you have it, before step 4, and **leave out its `key:generate` line** (it would
+   replace the old key); otherwise fill in a new one as in step 3 (with the old `BACKUP_KEY` for encrypted backups)
+   and run step 4 as written. Where the data goes on
    the new PC: [Keep the data on another drive](data-on-another-drive.md).
 2. Point the application at the backups: in `.env`, `OFFSITE_BACKUP_DIR` = the folder that **holds** `full-backups`
    (as Ubuntu sees it, for example `/mnt/d/protocol-backups` for `D:\protocol-backups`, or a folder on a USB disk);

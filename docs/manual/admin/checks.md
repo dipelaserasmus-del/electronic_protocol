@@ -101,8 +101,9 @@ register it with that number.
 
 1. In *Ρυθμίσεις* → *Καταχώριση*, turn **off** *Έλεγχοι-περιορισμοί καταχώρισης* and save. Only then may an
    administrator or a protocol manager choose a number.
-2. On this page, in *Κενά στην αρίθμηση*, click *Καταχώριση με το N* on the line of the gap. Or, in the *Λίστα*, click
-   *Καταχώριση με αριθμό N* on a green «ΚΕΝΟ» row (only for gaps of the active year).
+2. On this page, in *Κενά στην αρίθμηση* (or in the table *Ανά πρωτόκολλο*), click *Καταχώριση με το N* on the line of
+   the gap. Or, in the *Λίστα*, click *Καταχώριση με αριθμό N* on a green «ΚΕΝΟ» row. Both appear only for gaps of the
+   active year.
 3. A new protocol opens with that number. Fill it in and save it.
 4. Turn *Έλεγχοι-περιορισμοί καταχώρισης* on again, if you use it.
 

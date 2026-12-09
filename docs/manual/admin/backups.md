@@ -55,14 +55,14 @@ for example importing a folder list or applying rules to existing protocols.
 
 | Column | What it shows |
 |---|---|
-| *Δημιουργήθηκε* | Date and time; *χειροκίνητο* (made with the button); the version of the application that made it. |
+| *Δημιουργήθηκε* | Date and time; how it was made: *χειροκίνητο* (with the button), *προγραμματισμένο*, *καθυστερημένο* (a scheduled one made later) or *πριν από επαναφορά* (made by a restore); the version of the application that made it. |
 | *Αποτέλεσμα* | *Σε αναμονή*, *Σε εξέλιξη*, *Ολοκληρώθηκε* (green), *Ακυρώθηκε* (and by whom) or *Σφάλμα* (red, with the reason). |
 | *Πρωτόκολλα* | How many protocols it holds, and their years. |
 | *Αρχεία* | How many files and their size; *νέα*: the files this backup copied (the others were already kept). |
 | *Βάση* | The size of the database copy. |
 | *Έλεγχος* | The result of the last check (below). |
 
-Under the table: the space all the full backups take in their folder.
+The space the backups take is under [Space](#space).
 
 - *Λήψη βάσης* downloads the database of that backup (one `.sql.gz` file). The files are not downloaded through the
   browser; they stay in the backups' folder. To have them as ordinary folders, use *Εξαγωγή σε φακέλους*.
@@ -219,7 +219,8 @@ Then the test database is deleted.
 - **Every month:** turn on *Μηνιαία δοκιμαστική επαναφορά* in *Ρυθμίσεις → Αντίγραφα ασφαλείας*. It runs on the
   **first Sunday of each month** at *Ώρα της δοκιμαστικής επαναφοράς* (default 23:00, after the scheduled full backup).
   Every administrator gets an e-mail **3 days before**, because the server must be on that evening. If it was off, the
-  test runs at the same time on the next day it is on. The page and the settings show the next date.
+  test runs at the same time on the next day it is on, never during the [working hours](settings.md#working-hours). The
+  page and the settings show the next date.
 - **Now:** *Δοκιμαστική επαναφορά τώρα* under *Δοκιμαστικές επαναφορές*. It starts within a minute; *Ακύρωση* stops it.
   While there is no full backup it could load (none yet, or only ones whose *Έλεγχος* found damage), the button is
   greyed out and the note says «Δεν υπάρχει ακόμη πλήρες αντίγραφο για δοκιμή»: make one with *Πλήρες αντίγραφο τώρα*.
@@ -304,6 +305,7 @@ The table shows one row for each backup, newest first:
 | *Πρωτόκολλα* | New / changed / deleted protocols in the archive. |
 | *Συνημμένα* | How many files and their size. *N λείπουν*: files that are missing from the server's disk; the CSV names them. |
 | *Αρχείο* | The file's name; *διαγράφηκε* when the archive was deleted (the row stays as the day's record). |
+| *Μέγεθος* | The size of the archive. |
 
 Click *Λήψη* to download an archive, *Διαγραφή* to delete it. Archives older than
 *Διατήρηση των ημερήσιων αντιγράφων για Ν ημέρες* (default 90) are deleted by themselves.

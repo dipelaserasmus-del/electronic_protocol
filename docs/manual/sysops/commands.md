@@ -40,8 +40,8 @@ Every command step by step, with examples and what its messages mean: [The `ops.
 | `./ops.sh help` | this list, with examples (also `-h`, `--help`); a mistyped command stops with «unknown command» | no |
 
 - A command that replaces data asks you to type `yes`. Adding `--yes` answers it (only for scripts).
-- Every command that replaces or closes makes a backup **first**, in `~/protocol-backups` (`before-restore-…`,
-  `before-import-old-…`, `before-export-old-…`). Another folder: `OPS_BACKUP_DIR=/mnt/e ./ops.sh …`.
+- Every command that replaces or closes makes a backup **first**, in `~/protocol-backups` (`before-update-…`,
+  `before-back-…`, `before-restore-…`, `before-import-old-…`, `before-export-old-…`). Another folder: `OPS_BACKUP_DIR=/mnt/e ./ops.sh …`.
 - A step that fails stops the command with a message that says what was done and what to do; the next steps do not
   run.
 
@@ -65,7 +65,7 @@ themselves). Changes no data. Options `-Distro <name>`, `-DockerDisk <path>`.
 | `docker compose ps` | are `app`, `db`, `nginx`, `scheduler` running |
 | `docker compose up -d` | start them (and create them after an update) |
 | `docker compose stop` / `docker compose start` | stop / start them, keeping everything |
-| `docker compose restart app` | restart the application (after a change of `.env`) |
+| `docker compose restart app scheduler` | restart the application and the timed jobs (after a change of `.env`) |
 | `docker compose logs --tail 100 app` | the last lines of the application's output (`-f` to follow) |
 | `docker compose exec app php artisan …` | an application command (below) |
 
@@ -133,6 +133,11 @@ Make a backup before any command marked **changes data** ([Backups and restore](
 | `folders:suggest-eval` | no | to measure the folder suggestions on this database |
 | `attachments:pdf-report` | no | to see how much compressing the PDF attachments would save |
 | `manual:build` | no (writes `public/manual`) | to publish this manual as web pages |
+| `backups:full --now` | no (writes a backup) | a full backup now; without options the scheduler's work, every minute |
+| `backups:daily --now` | no (writes a backup) | a daily backup now |
+| `backups:key` | no | the fingerprint of the backups' key |
+| `backups:restore`, `backups:export`, `backups:restore-test` | `backups:restore` **yes** (replaces) | run by `./ops.sh restore-full`, `export-full`, `restore-test`: use those |
+| `archive:packages` | no (writes the year packages) | run by the `scheduler` container every minute |
 | `attachments:purge-trash` | **yes** (deletes for good) | runs by itself daily; by hand if needed |
 | `audit:purge` | **yes** (deletes old history) | runs by itself daily; by hand if needed |
 | `logs:prune` | **yes** (deletes log files older than `LOG_DAILY_DAYS`, 30 days) | runs by itself nightly; by hand if needed ([how long the logs are kept](daily-operation.md#how-long-the-logs-are-kept)) |
@@ -159,8 +164,8 @@ Make a backup before any command marked **changes data** ([Backups and restore](
 
 - **`migrate --force`** — applies the database changes of a new version. It never deletes protocols. `--force` is
   needed because the server is in `production`.
-- **`migrate --force --seed`** — on an **empty** database only: creates the tables, the four roles and the default
-  settings. Never on a database with data.
+- **`migrate --force --seed`** — on an **empty** database only: creates the tables, the five roles (*Διαχειριστής*,
+  *Υπεύθυνος Πρωτοκόλλου*, *Αναθέτων*, *Συγγραφέας*, *Αναγνώστης*) and the default settings. Never on a database with data.
 - **`migrate:adopt-legacy`** — for the old version's database, which was made without the list of applied changes.
   It marks the existing tables as already created, so that `migrate` adds only what is new. It does nothing on a
   database that already has that list, or on an empty one.
@@ -208,16 +213,19 @@ These commands are used once, in the order of [Move from the old version](moving
   administrator's page.
 - **`folders:suggest-eval [--test=25] [--from=…] [--to=…]`** — how often the suggestion would have been right on this
   database, and how long it takes. Totals only; changes nothing.
-- **`manual:build`** — makes the web pages of this manual in `public/manual` (the link in *Πληροφορίες*).
+- **`manual:build`** — makes the web pages of this manual in `public/manual`. The first page (sign-in) then links to
+  them: *Εγχειρίδιο χρήσης*, next to *Πληροφορίες* (until then it shows *σύντομα*).
 
 ## Clean-ups and the backups
 
 These run by themselves (see [Daily operation](daily-operation.md)). Run them by hand only to see their result at once.
 
 - **`backups:full --now`** — makes a full backup now (the database and every file, each file once), in the folder of
-  the backups, with the e-mail to the administrators; it may take long the first time. Without options it makes the full
-  backups and checks asked for on *Αντίγραφα ασφαλείας*, then a test restore that is due and an *Εξαγωγή σε φακέλους*
-  asked for there (into `full-backups/exports/<name>`), as the `scheduler` container does every minute; it also keeps
+  the backups, with the e-mail to the administrators; it may take long the first time. Without options it does, in this order:
+  a restore asked for on the page (*Επαναφορά*); the scheduled full backup when it is due (*Προγραμματισμένο πλήρες
+  αντίγραφο*, never during the working hours) and the full backups and checks asked for on *Αντίγραφα ασφαλείας*; a
+  test restore that is due; an *Εξαγωγή σε φακέλους* asked for there (into `full-backups/exports/<name>`). The
+  `scheduler` container runs this every minute; it also keeps
   the `README.txt` and the converters (`convert-to-folders.*`) next to the backups up to date. `--list`: the
   last five. As `www-data`: `docker compose exec -u www-data app php artisan backups:full --now`.
 

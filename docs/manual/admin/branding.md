@@ -24,7 +24,8 @@ KB each, so the pages open fast). It does not keep the file that you upload.
 
 ## Put your own picture
 
-1. Under *Λογότυπο* or *Banner*, click *Choose File* (*Επιλογή αρχείου*) and choose the picture.
+1. Under *Λογότυπο* or *Banner*, in *Δική σας εικόνα* (*Αλλαγή εικόνας* once you have your own), click *Choose File*
+   (*Επιλογή αρχείου*) and choose the picture.
 2. The application checks it at once. If it cannot use it, it says why under the field, for example «Το banner πρέπει
    να είναι οριζόντια λωρίδα…». Choose another picture.
 3. If the picture is right, *Το νέο, όπως θα φαίνεται* shows it next to the one in use.
@@ -41,6 +42,7 @@ logo and the banner are separate: you can go back for one and keep the other.
 
 To show no logo and no banner, turn off *Λογότυπο και banner της υπηρεσίας* in [Settings](settings.md) →
 *Υπηρεσία/Οργανισμός*. The pages then show only the application's name. Your pictures stay saved for when you turn it
-on again.
+on again. While it is off, the section *Λογότυπο και banner* says so at the top («Αυτή τη στιγμή
+δεν φαίνονται»), with a link to that setting.
 
 Each change of a picture is recorded in the [action history](history.md) («Λογότυπο (εικόνα)», «Banner (εικόνα)»).

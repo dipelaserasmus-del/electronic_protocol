@@ -9,14 +9,16 @@ This page explains how to sign in to the application, how to get a new password,
 1. Open the address of the application in your browser. The office administrator gives you this address.
 2. The first page opens at once with the sign-in form *Είσοδος*, under the banner of your office. There is
    nothing else to press first. At the bottom of the page, *Πληροφορίες* opens information about the application
-   and its licence (also without signing in); *Εγχειρίδιο χρήσης* is marked «σύντομα» (coming soon).
+   and its licence (also without signing in); *Εγχειρίδιο χρήσης* opens this manual in a new tab once the system
+   operator has published it as web pages, and until then it is marked «σύντομα» (coming soon).
 3. In *Όνομα χρήστη*, type your user name.
 4. In *Κωδικός*, type your password.
 5. Optional: tick *Να με θυμάσαι* (see below).
 6. Press *Είσοδος*.
 
-The application opens your home page. By default this is the list of protocols. You can choose another home page
-under ⚙ of the list: see [The screen](the-screen.md).
+The application opens your home page. By default it is the list of protocols (*Όλα τα πρωτόκολλα*); for writers
+(*Συγγραφέας*) and readers (*Αναγνώστης*) it is *προς Διεκπεραίωση*, the protocols assigned to you for handling. You can
+choose another home page under ⚙ of the list: see [The screen](the-screen.md).
 
 If the user name or the password is wrong, a message in red appears under the field. Type them again. Passwords
 are case-sensitive: check that Caps Lock is off.

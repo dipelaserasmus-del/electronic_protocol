@@ -93,7 +93,8 @@ docker compose exec app php artisan key:generate --force
 docker compose exec app chmod -R a+rwX storage bootstrap/cache public/tmp
 ```
 
-- The first command builds the image and starts `app`, `db`, `nginx` and `scheduler` (timed jobs: the daily backup).
+- The first command builds the image and starts `app`, `db`, `nginx` and `scheduler` (the timed jobs: the daily and
+  the full backups, the test restores, the year packages, the nightly clean-ups).
 - `composer install` downloads the PHP libraries into the code folder (`vendor`). It runs as your Ubuntu user, so
   the files stay yours.
 - `key:generate` writes a new `APP_KEY` into `.env`.
@@ -144,8 +145,11 @@ How registration works:
 - As the administrator, fill in *Ρυθμίσεις* (the school's name, the mailbox account, the trash) and the stamp
   (*Ρυθμίσεις → Έντυπη σφραγίδα*). See the [administrator manual](../admin/index.md).
 - Set a folder off the PC (`OFFSITE_BACKUP_DIR`), make a first full backup (*Διαχείριση → Αντίγραφα ασφαλείας →
-  Πλήρες αντίγραφο τώρα*), turn on the daily backup, keep a copy of `.env` in a safe place (the application's backups do
-  not hold it), and plan copies off the PC: [Backups and restore](backups-and-restore.md).
+  Πλήρες αντίγραφο τώρα*), and in *Ρυθμίσεις → Αντίγραφα ασφαλείας* turn on the daily backup and the *Προγραμματισμένο
+  πλήρες αντίγραφο* and check the *Ωράριο λειτουργίας*. Run `./ops.sh restore-test` once: it gives the database user the
+  right the test restore needs, then checks that first full backup (after a move with `./ops.sh import-old` the right is
+  already given). Keep a copy of `.env` in a safe place (the application's backups do not hold it), and plan copies off
+  the PC: [Backups and restore](backups-and-restore.md).
 - After a restart of Windows, someone must sign in to Windows: Docker Desktop starts at sign-in, and then the
   containers start by themselves.
 

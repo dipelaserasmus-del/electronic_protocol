@@ -64,7 +64,7 @@ Receipts, assignment notices and password-reset e-mails use `MAIL_…` in `.env`
 1. Check `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM_ADDRESS` ([Configuration](configuration.md)).
    Port `465` means SSL; `587` means STARTTLS. Many mail servers accept only the account's own address as
    `MAIL_FROM_ADDRESS`.
-2. After a change: `docker compose restart app`.
+2. After a change: `docker compose restart app scheduler` (the backups' e-mails are sent by `scheduler`).
 3. Send a test e-mail (use your own address):
    ```bash
    docker compose exec app php artisan tinker --execute="Illuminate\Support\Facades\Mail::raw('Test', fn(\$m) => \$m->to('you@school.example')->subject('Test'));"
@@ -101,7 +101,7 @@ Receipts, assignment notices and password-reset e-mails use `MAIL_…` in `.env`
 ## Uploads are refused
 
 The largest file is **64 MB**, set in three places that must agree (nginx and `post_max_size` 2 MB more, for the
-request's own packaging: Z17e):
+request's own packaging):
 
 | Where | Line | After a change |
 |---|---|---|
@@ -147,6 +147,10 @@ docker compose restart app
   [Security](security.md)).
 - **The user cannot sign in at all**: in *Διαχείριση → Χρήστες* the user must be *Ενεργός*. An administrator can also
   set a new password there.
+- **Lost phone (*Έλεγχος δύο βημάτων*)**: an administrator clicks *Επεξεργασία* on that user in *Διαχείριση →
+  Χρήστες*, then *Επαναφορά (χάθηκε το κινητό)*. If it is the only administrator:
+  `docker compose exec app php artisan users:reset-2fa <username>`. After a new `APP_KEY` no stored code can be read:
+  `users:reset-2fa --all` ([Command-line tools](commands.md#users)).
 - **«Ξεχάσατε τον κωδικό;»** sends an e-mail with a link. The link is built from `APP_URL`: if it points to a wrong
   address, correct `APP_URL` and restart `app`. The forms accept 5 requests a minute per computer. The e-mail needs
   working outgoing mail (above).
@@ -180,9 +184,14 @@ The administrators get an e-mail with *ΣΦΑΛΜΑ*, or see a message on every 
 - *… δεν γράφτηκε στον φάκελο που ορίσατε* (yellow): the folder of `OFFSITE_BACKUP_DIR` was not available (disk
   unplugged, NAS off, no permission). The archive is in `storage/app/arxeio/backups/daily`. Connect the disk, then
   `ls -ld <folder>` (the containers write as `www-data`: `chmod a+rwx <folder>` if needed).
+- *Στο αντίγραφο ασφαλείας της … λείπουν N συνημμένα* (yellow): some attachment files the database names are not on
+  the server's disk; their names are in the backup's CSV file. Look for them (a restore by hand, a disk error) before
+  they are needed.
 - *… απέτυχε: …* (red): the reason follows; the details are in [Log files](../admin/logs.md) at that time. A full disk is
   the most common cause ([Daily operation](daily-operation.md#disk-space)). It is tried again after half an hour, three
   times; what was not saved goes into the next good backup.
+- A backup whose time falls in the working hours (*Ρυθμίσεις → Αντίγραφα ασφαλείας → Ωράριο λειτουργίας*) is made
+  when they end; that is not an error.
 
 ## A full backup stays «Σε αναμονή», or failed
 
@@ -225,7 +234,8 @@ A failed test never changes the application or its data.
   newer version, a full disk for the safety backup). The application is as before.
 - *Επέστρεψε όπως ήταν*: something failed while the data was being replaced, and the state before was put back. The
   reason follows; the application is open.
-- The application **stays closed** («be right back») and the message says the roll-back failed too: the data may be
+- The application **stays closed** (every page says «Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη. Εκτελούνται
+  εργασίες συντήρησης.») and the message says the roll-back failed too: the data may be
   half-replaced. Run the command the message gives: `./ops.sh restore-full --recover <folder>` (the safety backup's
   folder; it needs no table of the database). It reopens the application when done. Only if that is impossible: `docker compose exec app php
   artisan up` opens it as it is; then restore by hand ([Backups and restore](backups-and-restore.md)).

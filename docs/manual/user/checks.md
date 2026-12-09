@@ -74,7 +74,8 @@ They then leave the list.
 Protocols with no file and no ΑΔΑ, that do not say why. Upload the document (see [Attachments](attachments.md)), or
 write in *Σχετικοί αριθμοί* the protocol where the document is.
 
-A protocol is not listed here when it has *Σχετικοί αριθμοί*, the word «εκκρεμότητα» in the subject, or no folder.
+A protocol is not listed here when it has *Σχετικοί αριθμοί*, the word «εκκρεμότητα» in the subject, or no folder,
+or when it is an «ΕΛΕΥΘΕΡΟ» placeholder.
 
 ### Εκκρεμότητες (pending)
 

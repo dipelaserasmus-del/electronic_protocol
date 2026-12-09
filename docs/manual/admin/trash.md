@@ -29,13 +29,17 @@ administrator deletes for good (*Οριστική διαγραφή*, *Άδεια
 The setting *Αυτόματη εκκαθάριση του κάδου μετά από Ν ημέρες* (in *Ρυθμίσεις* → *Κάδος*) decides it. The default is
 30 days.
 
-- After N days from its deletion, an item is deleted for good, automatically. The check runs once a day.
+- After N days from its deletion, an item is deleted for good, automatically. The check runs once a day, outside the
+  [working hours](settings.md#working-hours).
 - With 0, items stay until you delete them yourself.
 - A change of the setting applies also to the items already in the trash.
 
 The note at the top of each tab says how many days apply. In each row you see the date when the item will be deleted
-for good (*οριστικά* in the protocols tab, *Οριστική διαγραφή* in the files tab, or «χειροκίνητα» when there is no
-automatic deletion).
+for good (*οριστικά* in the protocols tab, *Οριστική διαγραφή* in the files tab). With 0 there is no date: the files
+tab says «χειροκίνητα», the protocols tab shows nothing.
+
+A row of a year being locked for the archive says «Κλειδωμένο έτος (ΑΡΙΑΔΝΗ)» instead of the buttons: nothing of that
+year can be restored or deleted for good. Once the year is locked it leaves the trash ([Old years](old-years.md)).
 
 ## Deleted protocols (tab Πρωτόκολλα)
 
@@ -85,8 +89,9 @@ Deleted protocols are not touched by this button.
 
 ## Good practice
 
-- Before you delete for good or empty the trash, make sure that nothing there is still needed. The database backup
-  (see [Backups](backups.md)) does not contain the files themselves.
+- Before you delete for good or empty the trash, make sure that nothing there is still needed. A file deleted for good
+  comes back only from a [full backup](backups.md#full-backups) made while it was still there (or a daily backup of the
+  day it was registered): make a full backup first if in doubt.
 - Every restore and every deletion for good is recorded in [Action history](history.md).
 
 ## See also

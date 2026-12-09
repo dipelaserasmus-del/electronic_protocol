@@ -178,7 +178,7 @@ In the browser, at `APP_URL`, as an administrator:
 1. ***Διαχείριση → Χρήστες***: no administrator you do not know; everyone who works with the protocol is *Ενεργός*
    (inactive users cannot sign in, R6a). Give the role ***Υπεύθυνος Πρωτοκόλλου*** (S08) to the few users who handle
    protocols as you do (the old version had no such role: nobody has it yet); with two-step sign-in on, tick
-   *Απαιτείται* for them.
+   *Έλεγχος δύο βημάτων υποχρεωτικός* for them.
 2. ***Λίστα***: the newest protocols, their dates and attachments (open two or three with 👁).
 3. ***Ρυθμίσεις***:
    - *Αρίθμηση και έλεγχοι → Αριθμός πρωτοκόλλου για ξεκίνημα*: the first number to check for missing numbers (R2c);
@@ -250,6 +250,12 @@ power cut the application comes back once Windows has signed in.
   **Encrypted** (optional, R6u): `./ops.sh backup-key` first, write the key down apart from the server, then
   *Κρυπτογράφηση των πλήρων αντιγράφων*
   ([ops-sh.md](manual/sysops/ops-sh.md#backup-key-the-key-of-the-encrypted-full-backups)).
+- **The working hours** (Z26): *Ρυθμίσεις → Αντίγραφα ασφαλείας → Ωράριο λειτουργίας* (default Monday to Friday
+  07:00–17:00): the administrator sets the office's real days and hours. No scheduled job (the daily and full backups,
+  the test restore, the clean-ups) starts during them or in the hour before; one due then, or missed while the PC was
+  off, runs when they end. What an administrator asks for on a page (*… τώρα*) runs at once
+  ([settings](manual/admin/settings.md#working-hours),
+  [daily operation](manual/sysops/daily-operation.md#what-runs-once-a-day-by-itself)).
 - **Updates of the application** (when there is a new version), outside office hours (P09):
   ```bash
   cd ~/electronic_protocol

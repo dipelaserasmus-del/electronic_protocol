@@ -70,6 +70,10 @@ It changes nothing and says why:
   older commit and not on a branch. `git checkout master`, then `./ops.sh update`. (The way back of
   `./ops.sh update --back` keeps the branch and never leads here.)
 - **«could not be downloaded»**: no internet, or GitHub cannot be reached. Try again later.
+- **«does not follow GitHub's (no upstream)»**: the code folder was not made with `git clone`, or its branch was
+  changed by hand. Run `git branch --set-upstream-to=origin/master`, then `./ops.sh update`.
+- **«the code on the server has its own commits that GitHub's version lacks»**: someone committed on the server.
+  Nothing was changed; ask the developer before going on.
 
 ### If a step fails
 

@@ -12,7 +12,8 @@ Open it from the user menu: *Φάκελοι και αρχεία* → *Εκκαθ
 Each folder has a retention time, *Διατήρηση*, set on the page *Φάκελοι και διατήρηση* (see
 [Folders and retention](folders.md)). When a user adds a file to a protocol, the file gets an end date:
 
-- the protocol date plus the folder's years, for example 5 years;
+- the protocol date plus the folder's years, for example 5 years (with *Ελεύθερη επιλογή χρόνου διατήρησης* on in
+  [Settings](settings.md), the years the user chose for the file);
 - no end date, if the retention is a text such as «Μόνιμα», or empty.
 
 A file appears on this page the day after its end date. A file without an end date never appears here.
@@ -22,7 +23,7 @@ their end date.
 
 ## What you see
 
-- A blue note says how many attachments have passed their retention, and how many items are in the trash (click
+- A blue note says how many attachments have passed their retention, and how many files are in the trash (click
   *κάδο* to open it).
 - If there are expired files, a table lists them, sorted by folder and protocol number:
   - *Φάκελος*: the protocol's folder;
@@ -40,7 +41,8 @@ their end date.
 3. Click *Μεταφορά στον κάδο* and confirm.
 4. A message says how many files moved, with the button *Άνοιγμα κάδου*.
 
-The button moves **all** the files in the table. You cannot choose some of them here.
+The table shows 100 files a page. The button moves **all** the expired files, on every page. You cannot choose some of
+them here.
 
 ## What happens to the files
 
@@ -53,8 +55,8 @@ The button moves **all** the files in the table. You cannot choose some of them 
 
 ## Good practice
 
-- Make a backup and ask the system operator for a copy of the files before a large clean-up. See
-  [Backups](backups.md).
+- Make a full backup (*Πλήρες αντίγραφο τώρα*) before a large clean-up: it holds every file. See
+  [Backups](backups.md#make-a-full-backup).
 - Clean up at a fixed time, for example once a year after the school year ends.
 
 ## See also

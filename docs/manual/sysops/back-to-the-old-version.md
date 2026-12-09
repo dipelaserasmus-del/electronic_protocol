@@ -40,7 +40,8 @@ Time: about 30 minutes. From the first command on, nobody can register in the ne
    ```
    It asks you to type `yes`, then:
    - closes the new version (its pages say «Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη…»), so nothing is registered after the export;
-   - makes a full backup of the new version in `~/protocol-backups` ([Backups and restore](backups-and-restore.md));
+   - backs up the new version (database, files and `.env`, as `./ops.sh backup` does) into
+     `~/protocol-backups/before-export-old-<date>` ([Backups and restore](backups-and-restore.md));
    - writes `protocol-for-old-version.sql` (the database for the old version) and copies the files
      (`storage-app\arxeio`, `storage-app\trash`) into `C:\move-back\for-old-version-<date>`;
    - writes the Windows steps below into `README-for-old-version.txt` in the same folder.
@@ -91,9 +92,12 @@ Protocols registered in the old version in the meantime come along, with their a
    ```bash
    cd ~/electronic_protocol
    git pull                  # the fixed version
-   docker compose start      # or: docker compose up -d
+   docker compose up -d      # add --build if the Dockerfile or docker/ changed
+   docker compose exec -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
+   docker compose restart app scheduler
    ./ops.sh import-old /mnt/c/move/protocol.sql "/mnt/c/xampp/htdocs/<old folder>/storage/app"
    ```
+   (Not `./ops.sh update` here: it would open the new version before the old data is in.)
    It asks for `yes`, backs up the new version as it is, then does the steps of the first move: the database, the
    changes for the new version (`migrate`), the files by the database, their sizes, the folder list, the stamp. A
    step that fails stops it and says what to do; the application then stays closed.

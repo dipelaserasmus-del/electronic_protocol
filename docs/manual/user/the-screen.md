@@ -13,8 +13,9 @@ The blue bar at the top stays in view while you scroll. From left to right:
   with the name of your school or office under it. Press them to go to your home page.
 - ***Νέο***: opens an empty form for a new protocol. See [Register a protocol](register-a-protocol.md). Readers do
   not have it.
-- ***Λίστα***: press the word to go to your home page (usually the list of protocols). Press the small arrow ▾ next
-  to it to open the other lists:
+- ***Λίστα***: press the word to go to your home page: the list of protocols, or *προς Διεκπεραίωση* for writers and
+  readers, unless you chose another one under ⚙ (*Αρχική σελίδα*, below). Press the small arrow ▾ next to it to open
+  the other lists:
   - *Όλα τα πρωτόκολλα*.
   - Under *Δικά μου*: *προς Διεκπεραίωση*, *προς Ενημέρωση*, *Διεκπεραιώθηκε* (your own assignments).
   - Administrators, protocol managers and assigners also see *Όλοι οι χρήστες* (the same three lists for everybody) and *Ανά χρήστη*
@@ -79,7 +80,8 @@ On the right edge of every page there is a tab *Σημειώσεις*. It opens 
 
 ## Back to the top
 
-When you scroll down a long page, a round button with ↑ appears at the bottom right. Press it to go back to the top.
+On the lists of protocols and on *Εισερχόμενα*, a round button with ↑ stays at the bottom right. Press it to go back
+to the top.
 
 ## Messages
 

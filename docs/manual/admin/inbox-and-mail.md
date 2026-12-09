@@ -91,8 +91,8 @@ Section *Ρυθμίσεις* → *Εισερχόμενα*:
   choose their own.
 - *Εποχικός στολισμός των φακέλων στα Εισερχόμενα*: on (the default), the envelopes change a little in the holidays
   (Christmas 1 December – 15 January, Easter from 15 days before Orthodox Easter to Easter Monday, summer 1 June –
-  30 August); each user can turn it off for themselves until the next holidays. Off: nobody sees it, and the choice is
-  not in the users' menu.
+  30 August); each user can turn it off for themselves, with the ⚙ of the *Εισερχόμενα* page, until the next holidays.
+  Off: nobody sees it, and the choice is not under the ⚙ of the Inbox.
 - *Χρόνος αναμονής του διακομιστή email*: how long the Inbox waits for the mail server at each step (connecting, and
   each reply) before it says the server did not answer: 30, 60 (the default) or 120 seconds. It applies when the Inbox
   opens, on every change of page and refresh, to the count next to *Εισερχόμενα* in the menu and to the folder list of

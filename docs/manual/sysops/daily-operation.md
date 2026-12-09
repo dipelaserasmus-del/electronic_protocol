@@ -183,10 +183,12 @@ seconds and run it again). A new installation never has them.
 
 1. `docker compose ps`: four containers *running* (`app`, `db`, `nginx`, `scheduler`).
 2. *Διαχείριση → Αρχεία καταγραφής*: any errors (red) of the week?
-3. The week's daily-backup e-mails all say *ολοκληρώθηκε* (or *Διαχείριση → Αντίγραφα ασφαλείας*: a green row for
-   each day); a full backup of the week there (*Πλήρες αντίγραφο τώρα*); then `./ops.sh backup` onto a disk off the PC
-   ([Backups and restore](backups-and-restore.md)).
-4. `df -h ~`: enough free space.
+3. The week's backup e-mails all say *ολοκληρώθηκε* (or *Διαχείριση → Αντίγραφα ασφαλείας*: a green row for each
+   day's daily backup and each scheduled full backup, and the last test restore *Ολοκληρώθηκε*). If
+   *Προγραμματισμένο πλήρες αντίγραφο* is off, make one there with *Πλήρες αντίγραφο τώρα*. Then `./ops.sh backup`
+   onto a disk off the PC ([Backups and restore](backups-and-restore.md)).
+4. `./ops.sh status`: enough free space on every drive under *Free space* (or `df -h /mnt/c /mnt/d`; not `df -h ~`,
+   which shows Ubuntu's virtual disk at its maximum size).
 
 ## See also
 

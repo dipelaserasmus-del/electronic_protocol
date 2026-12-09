@@ -23,6 +23,12 @@ This page says what the application protects by itself, and what the operator of
 - **Registration** is open only on a new installation, for the first administrator. It closes when that
   administrator exists, and stays closed while any active administrator exists.
 - Passwords are stored only as hashes. The history records that a password changed, never the password.
+- **Two-step sign-in (optional).** When an administrator turns on *Ρυθμίσεις → Ασφάλεια σύνδεσης → Έλεγχος δύο
+  βημάτων*, users can add a 6-digit code from a phone app after the password, and an administrator can require it per
+  user (*Διαχείριση → Χρήστες*). A computer can be remembered for 5 days. The codes' keys are stored encrypted with
+  `APP_KEY`; a lost phone is reset on *Χρήστες*, or for the only administrator with `users:reset-2fa`
+  ([Command-line tools](commands.md#users)). Recommended for administrators, and for everyone if the application is
+  reached from outside the office.
 
 ### Pages and cookies
 
@@ -40,8 +46,7 @@ This page says what the application protects by itself, and what the operator of
 
 The pages load nothing from the internet: no fonts, styles or scripts from other sites. The HTML of incoming e-mails
 is shown without its pictures and styles from the internet, so a sender cannot learn when or where an e-mail was
-opened. No page sends anything to another site (the original author's donation button was removed from
-*Πληροφορίες* in LIC01).
+opened. No page sends anything to another site.
 
 ### Files
 
@@ -79,7 +84,7 @@ reached only by the other containers.
 - **Long random passwords** for `DB_PASSWORD` and `DB_ROOT_PASSWORD`, chosen before the first start.
 - Keep `.env` private: it holds the database and mail passwords. Keep one copy in a safe place, off the PC.
 
-After a change: `docker compose restart app`.
+After a change: `docker compose restart app scheduler`.
 
 ### The PC and the network
 
@@ -94,13 +99,13 @@ After a change: `docker compose restart app`.
 
 ### Reaching it from outside the office (only if the owner decides so)
 
-The application is built for the office network. If staff must sign in from home (Z17d):
+The application is built for the office network. If staff must sign in from home:
 
 1. **Best: a VPN**, not an open port. The office router's VPN, or a VPN program on the server PC (for example
    WireGuard or Tailscale), lets the staff's computers join the office network; the application stays unreachable
    for everyone else, and nothing below is needed.
 2. **Otherwise, HTTPS first, never plain HTTP over the internet.** Over HTTP every password and every page travels
-   readable. Put a reverse proxy with a certificate in front of `nginx` (see *HTTPS* above; Caddy for Windows gets a
+   readable. Put a reverse proxy with a certificate in front of `nginx` (see [HTTPS](#https-optional) below; Caddy for Windows gets a
    free certificate by itself for a domain name that points to the office), and forward from the router **only port
    443, to the proxy**. Then `APP_URL=https://…`, `TRUSTED_PROXIES` = the proxy's address (not `*`), and the firewall
    rule for `APP_PORT` stays *Private* only.
@@ -114,7 +119,7 @@ The application is built for the office network. If staff must sign in from home
 
 PHP runs 12 workers at a time; a request that takes more than 200 seconds is stopped (nginx waits 180). nginx runs
 only the application's `index.php`, never another `.php` file, never serves hidden files (`.env`, `.git`), and does not
-tell its version; PHP does not either (Z17d). These are part of the image and the shipped nginx configuration: nothing
+tell its version; PHP does not either. These are part of the image and the shipped nginx configuration: nothing
 to set.
 
 ### HTTPS (optional)
@@ -139,9 +144,12 @@ If HTTPS reaches the application directly (no proxy), leave both empty: it is au
 
 ### Backups off the PC
 
-A backup on the same PC does not survive a broken disk, a theft or a virus. Copy the database backups **and** the
-attachment files (`storage/app`) to a disk outside the PC every week, and keep that disk in a safe place
-([Backups and restore](backups-and-restore.md)).
+A backup on the same PC does not survive a broken disk, a theft or a virus. Let the application write its backups to
+a folder off the PC (`OFFSITE_BACKUP_DIR`), and copy an `./ops.sh backup` to a disk kept elsewhere
+([Backups and restore](backups-and-restore.md)). If others can reach that folder or disk (a NAS, a cloud-sync folder,
+a USB disk that may be lost), have the full backups encrypted: `./ops.sh backup-key`, then *Ρυθμίσεις → Αντίγραφα
+ασφαλείας → Κρυπτογράφηση των πλήρων αντιγράφων*; keep the key apart from the server and never on the backup disk. An
+`./ops.sh backup` folder holds `.env` with every password: keep it private.
 
 ### Check from time to time
 

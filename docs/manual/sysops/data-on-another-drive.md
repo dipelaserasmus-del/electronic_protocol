@@ -122,8 +122,9 @@ exit
 
 and the same for Docker's disk (its path: *Docker Desktop → Settings → Resources → Advanced*).
 
-After deleting many rows (detaching old years), the database's own files also keep their size until the tables are
-rebuilt; that step comes with the detaching task, before the compaction.
+After deleting many rows (removing an old year), the database's own files keep their size: MySQL reuses the space for
+new rows but does not give it back. The database is small (tens to hundreds of MB), so this rarely matters; compacting
+Docker's disk does not shrink them.
 
 **Not yet:** WSL's «sparse» disks, which give space back by themselves. Recent WSL versions marked them unsafe after
 reports of damaged disks, and reports differ on whether they reclaim space at all. Leave them off on this server until

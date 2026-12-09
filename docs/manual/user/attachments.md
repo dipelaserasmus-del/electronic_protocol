@@ -48,6 +48,9 @@ Press 👁 next to a file. The file opens in a large window on the same page.
 - You can preview PDF files, pictures (JPG, PNG, GIF, WEBP), text files (TXT, CSV), Word and LibreOffice text files
   (DOCX, ODT), Excel and LibreOffice sheets (XLSX, XLS, ODS) and saved e-mails (EML).
 - For Word, Excel and text files, a yellow note says that the layout is approximate. Press *Λήψη* for the exact file.
+- A sheet shows its first 500 rows and 50 columns, and a text file only its start. A Word, sheet or text file larger
+  than 10 MB (the default; a saved e-mail larger than 40 MB) is not shown: the window says *Το αρχείο είναι πολύ μεγάλο
+  για προεπισκόπηση. Κατεβάστε το για να το δείτε.* Use *Λήψη*.
 - ‹ and › (or the keys ← and →) go to the protocol's other files.
 - *Λήψη* downloads the file.
 - A grey 👁 means that this kind of file has no preview. Press the file's name to open it instead.

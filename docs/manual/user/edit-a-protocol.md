@@ -15,9 +15,13 @@ The colour and the title of the form tell you what you can do:
 | Title | Colour | Meaning |
 |---|---|---|
 | *Επεξεργασία πρωτοκόλλου* | green | You can change it and save. |
+| *Επεξεργασία πρωτοκόλλου* | red | Administrators and protocol managers, while the registration checks are off: you can also change the number, the year and the date, and delete the protocol. |
 | *Πρωτόκολλο* | grey | You can only read it. |
 
-At the top right, *Τελευταία αλλαγή* shows who changed it last, and when.
+At the top right, *Τελευταία αλλαγή* shows who changed the protocol last, and when (*Τελευταία αλλαγή: …, 12/03/2026
+10:15*): the newest change by a person in the action history. A protocol with no such change shows the time and who
+registered it: *Τελευταία αλλαγή: 12/03/2026 10:15 · Καταχώριση: …*. Who changed what is in *Ιστορικό*, at
+the right of the number (administrators only; see the [Administrator manual](../admin/history.md)).
 
 ## Change and save
 
@@ -25,7 +29,7 @@ At the top right, *Τελευταία αλλαγή* shows who changed it last, a
 2. Press *Αποθήκευση* at the bottom right.
 3. The message *Οι αλλαγές αποθηκεύτηκαν.* appears.
 
-The number of a saved protocol does not change.
+The number of a saved protocol does not change, except in the red form, where it is typed by hand.
 
 ## Who may change a protocol, and for how long
 
@@ -45,7 +49,9 @@ every protocol, with no time limit. The usual rules for writers and assigners ar
 - Being assigned never takes anything away: if you registered the protocol yourself and it is assigned to you (for
   example by its folder), you change all of it, as any protocol you registered.
 
-Administrators can always change a protocol. Readers never can.
+Administrators can always change a protocol. Readers never can. A reader assigned the protocol for *Διεκπεραίωση* has
+only *Διεκπεραιώθηκε την* and the button *Διεκπεραιώθηκε*, which records the done date (today, if the field is
+empty). Once the date is set, the button goes and the reader can no longer change the date. See [Assignments](assignments.md).
 
 ## Go to the previous or next protocol
 
