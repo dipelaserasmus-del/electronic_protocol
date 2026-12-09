@@ -414,6 +414,53 @@ The archive holds `app/…`, so it goes back into `storage/app`. Use the databas
    `./ops.sh restore ~/protocol-backups/protocol-backup-<date>_<time>`.
 3. Set `APP_URL` in `.env` to the address the users type, if it changed, and restart: `docker compose restart app`.
 
+## A whole new PC from the application's full backups
+
+Use this when the server is lost and what is left is the application's **full backups**, the `full-backups` folder:
+the drive that held it, or its copy on a USB disk. With a `./ops.sh backup` folder, the
+[section above](#a-whole-new-pc) is simpler (it also holds `.env`). About an hour, most of it the installation (the
+first image build); the restore itself takes a few minutes, longer for many gigabytes on a slow disk.
+
+**Before you start, have:**
+
+- the **whole** `full-backups` folder: the backups (`copies/`) and the shared `store/` beside them. One backup's folder
+  alone holds the database and the list of files, not the files;
+- the old **`.env`**, if you kept a copy (the full backups do not hold it): its `APP_KEY` keeps the users' two-step
+  sign-in working (without it, those users set it up again), and it holds the mail and inbox accounts. If the backups
+  are **encrypted**, its `BACKUP_KEY` is required: without it they cannot be read at all;
+- the **same version** of the application or a newer one: the emergency restore does not check this itself, and a
+  backup made by a newer version does not load into older code;
+- the year archive's second copy, if years were moved to ΑΡΙΑΔΝΗ: it is not in the full backups
+  ([The archive of old years](old-years-archive.md)).
+
+**Steps:**
+
+1. Install the server as in [Install a new server](install.md), steps 1–4 (**not** step 5: no `migrate --seed`). For
+   `.env`, start from the old one if you have it, before step 4 (`key:generate` is then not needed: the key is in it);
+   otherwise fill in a new one as in step 3, with the old `BACKUP_KEY` for encrypted backups. Where the data goes on
+   the new PC: [Keep the data on another drive](data-on-another-drive.md).
+2. Point the application at the backups: in `.env`, `OFFSITE_BACKUP_DIR` = the folder that **holds** `full-backups`
+   (as Ubuntu sees it, for example `/mnt/d/protocol-backups` for `D:\protocol-backups`, or a folder on a USB disk);
+   then `docker compose up -d`. Inside the application that folder is `/mnt/offsite`.
+3. Find the newest backup: `ls /mnt/d/protocol-backups/full-backups/copies` (names `full-<date>_<time>`).
+4. Restore it, naming its folder **as the application sees it**:
+   ```bash
+   ./ops.sh restore-full --recover /mnt/offsite/full-backups/copies/full-2026-12-08_210000
+   ```
+   It asks «yes», checks every file of the backup against its list, loads the database, brings it up to this version,
+   puts the files back and opens the application. `./ops.sh restore-full` without `--recover` lists nothing on a new
+   PC: its list comes from the database, which is still empty.
+5. Set `APP_URL` in `.env` to the address the users type, if it changed: `docker compose restart app`. Everyone signs
+   in again.
+6. Check: sign in, *Λίστα*, open two attachments; *Διαχείριση → Αντίγραφα ασφαλείας* lists the restored backup and the
+   backups' settings as they were; `./ops.sh status`.
+
+On **Linux** the steps are the same with Docker Engine and its `compose` plugin instead of Docker Desktop and WSL: the
+code in a folder of the Linux system, `OFFSITE_BACKUP_DIR` an ordinary Linux path.
+
+**Try it once** before you need it, for example at the rehearsal on port 8090: an empty installation, your newest full
+backup, and the time it took.
+
 ## See also
 
 - [Command-line tools](commands.md)

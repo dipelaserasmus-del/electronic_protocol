@@ -66,7 +66,7 @@ sudo mount -t drvfs E: /mnt/e
 | [`backup [folder]`](#backup-everything-in-one-folder) | every week or month onto an external disk; before every update | no (writes a backup) |
 | [`restore <backup folder>`](#restore-put-a-backup-back) | after an update gone wrong, a disk failure, a new PC | **yes**: replaces |
 | [`restore-full [name]`](#restore-full-put-back-a-full-backup-of-the-application) | to put back one of the application's full backups from the command line | **yes**: replaces |
-| [`restore-full --recover <folder>`](#restore-full---recover-the-emergency-restore) | only when a restore's message tells you to | **yes**: replaces |
+| [`restore-full --recover <folder>`](#restore-full---recover-the-emergency-restore) | only when a restore's message tells you to, or to rebuild a new PC from the full backups | **yes**: replaces |
 | [`export-full [name] [folder]`](#export-full-a-full-backup-as-normal-folders) | to look something up in a backup, or hand it over, without the application | no |
 | [`restore-test`](#restore-test-check-a-full-backup-without-changing-anything) | once on the server (it gives the right the monthly test needs); any time to check the newest full backup | no |
 | [`backup-key [--new]`](#backup-key-the-key-of-the-encrypted-full-backups) | once, before the administrators turn on encrypted full backups; `--new` if the key may have leaked | writes `.env` |
@@ -188,6 +188,9 @@ the application. It makes no safety backup, because the present state is the bro
 one stay in their folder but are no longer listed on the page.
 
 First fix what caused the failure, for example a full disk (`./ops.sh status` → *Free space*).
+
+The same command rebuilds a **whole new PC** from the application's full backups, on an empty installation:
+[Backups and restore → A whole new PC from the application's full backups](backups-and-restore.md#a-whole-new-pc-from-the-applications-full-backups).
 
 ## `export-full`: a full backup as normal folders
 
