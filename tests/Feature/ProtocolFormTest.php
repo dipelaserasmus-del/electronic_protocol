@@ -389,11 +389,13 @@ class ProtocolFormTest extends FeatureTestCase
         $this->assertStringNotContainsString('data-form-actions', $new);
         $this->assertStringNotContainsString('data-action="previous"', $new);
 
-        // readers only view: no copy as new, no delete; the receipt stays
+        // readers only view: no copy as new, no delete; Z34: no receipt either (its route is for writers: it sent them
+        // to the list)
         $read = $this->actingAs($this->reader())->get('/home/'.$p->id)->assertOk()->getContent();
         $this->assertStringNotContainsString('data-action="copy"', $read);
         $this->assertStringNotContainsString('data-action="delete"', $read);
-        $this->assertStringContainsString('data-action="receipt"', $read);
+        $this->assertStringNotContainsString('data-action="receipt"', $read);
+        $this->get('/receipt/'.$p->id)->assertRedirect('home/list');
         $this->assertStringNotContainsString('id="form-save"', $read);
         $this->assertFalse($this->reader()->can('create', Protocol::class));
         $this->assertTrue($this->writer()->can('create', Protocol::class));

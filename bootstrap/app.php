@@ -25,6 +25,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         // R6a: EnsureActiveUser; S06: TwoFactorGate right after it (an inactive user is signed out first)
         $middleware->web(append: [EnsureActiveUser::class, \App\Http\Middleware\TwoFactorGate::class, TouchUserActivity::class, PurgeTrashDaily::class]);
         $middleware->prepend(\App\Http\Middleware\SecurityHeaders::class);   // Z02: every response; before the session starts
+        $middleware->prepend(\App\Http\Middleware\RequestId::class);   // Z31 (B07): the request's code on its log lines
         // review of Z04: HTTPS done by another server in front (a reverse proxy) is seen only when that server is
         // trusted: TRUSTED_PROXIES in .env, addresses / ranges separated by commas; empty (default) trusts none.
         // Z17a (second security review): «*» is no longer accepted (trusts none): it trusted every sender, so anyone could

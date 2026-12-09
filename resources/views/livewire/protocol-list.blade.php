@@ -307,20 +307,26 @@
                                     :title="open ? 'Σύντμηση' : 'Όλα τα στοιχεία'" title="Όλα τα στοιχεία"
                                     aria-label="Όλα τα στοιχεία του {{ $p->protocolnum }}/{{ $p->etos }}">
                                 <i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                            @php $rowReceipt ??= \App\Support\Roles::writes(auth()->user()); $mayCreate ??= (bool) auth()->user()?->can('create', \App\Models\Protocol::class); @endphp
+                            {{-- Z34: a reader has neither action (the receipt is for writers, PrintController): no empty ⋮ --}}
+                            @if ($mayCreate || $rowReceipt)
                             <div class="dropdown d-inline-block position-relative z-2">
                                 <button type="button" class="btn btn-sm btn-link text-body-secondary row-actions" data-bs-toggle="dropdown"
                                         data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false"
                                         aria-label="Ενέργειες για το {{ $p->protocolnum }}/{{ $p->etos }}" title="Ενέργειες">
                                     <i class="bi bi-three-dots-vertical" aria-hidden="true"></i></button>
                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                                    @if ($mayCreate ??= (bool) auth()->user()?->can('create', \App\Models\Protocol::class))   {{-- R1j: not for readers --}}
+                                    @if ($mayCreate)   {{-- R1j: not for readers --}}
                                     <li><a class="dropdown-item" href="{{ url('/home/'.$p->id.'/1') }}" data-action="copy">
                                         <i class="bi bi-copy me-2" aria-hidden="true"></i>Αντιγραφή ως νέο</a></li>
                                     @endif
+                                    @if ($rowReceipt)
                                     <li><a class="dropdown-item" href="{{ url('/receipt/'.$p->id) }}" target="_blank" data-action="receipt">
                                         <i class="bi bi-receipt me-2" aria-hidden="true"></i>Απόδειξη</a></li>
+                                    @endif
                                 </ul>
                             </div>
+                            @endif
                         </td>
                     </tr>
                     @php $gap = $gapRows[$p->etos.':'.$p->protocolnum] ?? null; @endphp

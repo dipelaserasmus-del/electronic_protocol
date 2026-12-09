@@ -314,12 +314,15 @@ class ProtocolListTest extends FeatureTestCase
         $this->assertMatchesRegularExpression('~class="dropdown-item" href="[^"]*/receipt/'.$p->id.'" target="_blank" data-action="receipt"~', $row);
         $this->assertStringNotContainsString('rounded-pill', $row, 'no buttons in the row any more');
 
-        // R1j (owner, 2026-11-20): readers only view: no copy as new, the receipt stays
+        // R1j (owner, 2026-11-20): readers only view: no copy as new; Z34: no receipt either (its route is for writers),
+        // so no ⋮ at all
         $html = $this->actingAs($this->reader())->get('/home/list')->assertOk()->getContent();
         $row = substr($html, strpos($html, 'data-id="'.$p->id.'"'));
         $row = substr($row, 0, strpos($row, '</tr>'));
         $this->assertStringNotContainsString('data-action="copy"', $row);
-        $this->assertStringContainsString('data-action="receipt"', $row);
+        $this->assertStringNotContainsString('data-action="receipt"', $row);
+        $this->assertStringNotContainsString('bi-three-dots-vertical', $row);
+        $this->assertStringContainsString('row-toggle', $row, 'the ▾ stays');
     }
 
     /** R2i (owner, 2026-11-20): fixed columns; a short row with ▾ to open it; R2k: more than one file: "+N". */

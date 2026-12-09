@@ -819,6 +819,9 @@ class ProtocolForm extends Component
             'keepWords' => Keepvalue::whereNotNull('keep_alt')->distinct()->orderBy('keep_alt')->pluck('keep_alt'),
             'users' => User::get_writers_and_admins(),
             'creator' => $protocol->exists ? User::find($protocol->user_id) : null,
+            // Z34: «Τελευταία αλλαγή» names who changed it last (the history's newest entry by a user), not the registrant;
+            // without one (older than the history, or its entries cleaned up) only the time and who registered it
+            'lastEditor' => $protocol->exists ? $this->lastEditor($protocol) : null,
             'attachments' => $attachments = ($protocol->exists ? $protocol->attachments : collect()),
             'suggestedKeywords' => $this->suggestedKeywords($access, $attachments),   // R1p
             'suggestedRelated' => $this->suggestedRelated(),   // R1zb
@@ -833,5 +836,17 @@ class ProtocolForm extends Component
             'doneNeedsFolder' => ProtocolWriter::doneNeedsFolder($this->form['fakelos'], DateInput::expand((string) $this->form['diekp_date']) ?? $this->form['diekp_date'],
                 $this->storedDoneDate, $access->head),
         ]);
+    }
+
+    /** Z34: the name of who changed $protocol last, from the history (Ιστορικό ενεργειών); null when it has no such entry */
+    private function lastEditor(Protocol $protocol): ?string
+    {
+        $entry = \App\Models\AuditEntry::where('protocol_id', $protocol->id)->where('entity_type', 'protocol')
+            ->whereNotNull('username')->orderByDesc('id')->first(['user_id', 'username']);
+        if (! $entry) {
+            return null;
+        }
+
+        return User::whereKey($entry->user_id)->value('name') ?? $entry->username;
     }
 }

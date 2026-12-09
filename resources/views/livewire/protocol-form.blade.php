@@ -28,8 +28,11 @@
                     <x-pill :href="url('/goto/'.$protocol->etos.'/'.$protocol->protocolnum.'/f')" title="Επόμενο" data-action="next">Επόμενο ▶</x-pill>
                 </div>
             @endif
-            @if ($creator)
-                <small class="text-body-secondary form-head-changed">Τελευταία αλλαγή: {{ $creator->name }}, {{ $protocol->updated_at?->format('d/m/Y H:i') }}</small>
+            @if ($lastEditor)
+                <small class="text-body-secondary form-head-changed">Τελευταία αλλαγή: {{ $lastEditor }}, {{ $protocol->updated_at?->format('d/m/Y H:i') }}</small>
+            @elseif ($protocol->exists && $protocol->updated_at)
+                {{-- Z34: no entry in the history: the time, and who registered it (not «who changed it») --}}
+                <small class="text-body-secondary form-head-changed">Τελευταία αλλαγή: {{ $protocol->updated_at->format('d/m/Y H:i') }}@if ($creator) · Καταχώριση: {{ $creator->name }}@endif</small>
             @endif
             <x-page-preferences :form="$layout['columns']" />   {{-- R3l: the page's own choices (⚙), at the right end of the title line; R1za: the sections' layout --}}
         </div>
@@ -57,8 +60,10 @@
                             <x-pill :href="url('/home/'.$protocol->id.'/1')" data-action="copy" title="Νέο πρωτόκολλο με το περιεχόμενο αυτού">
                                 <i class="bi bi-copy me-1" aria-hidden="true"></i>Αντιγραφή ως νέο</x-pill>
                         @endif
-                        <x-pill :href="url('/receipt/'.$protocol->id)" target="_blank" data-action="receipt" title="Απόδειξη παραλαβής, σε νέα καρτέλα">
-                            <i class="bi bi-receipt me-1" aria-hidden="true"></i>Απόδειξη</x-pill>
+                        @if (\App\Support\Roles::writes(auth()->user()))   {{-- Z34: the receipt's route is for writers (PrintController), not readers --}}
+                            <x-pill :href="url('/receipt/'.$protocol->id)" target="_blank" data-action="receipt" title="Απόδειξη παραλαβής, σε νέα καρτέλα">
+                                <i class="bi bi-receipt me-1" aria-hidden="true"></i>Απόδειξη</x-pill>
+                        @endif
                         @if (\App\Livewire\AuditHistory::allowed(auth()->user()))   {{-- X02: administrators --}}
                             <x-pill :href="url('/history').'?protocol='.urlencode($protocol->protocolnum.'/'.$protocol->etos)" data-action="history"
                                     title="Ποιος άλλαξε τι σε αυτό το πρωτόκολλο και πότε">
@@ -128,7 +133,6 @@
                     <x-date-input name="protocoldate" label="Ημερομηνία παραλαβής" :value="$form['protocoldate']"
                                   wire:model.live.change="form.protocoldate" id="f-protocoldate" :readonly="! $access->date"
                                   :help="$access->date ? null : 'Η σημερινή, όπως ορίζουν οι ρυθμίσεις.'" />
-                    @if ($e('protocoldate'))<div class="text-danger small">{{ $e('protocoldate') }}</div>@endif
                     {{-- R2f: out of order with the numbers around it, or after today: a warning, it can be saved --}}
                     @if ($dateWarning)
                         <div class="small mt-1 text-warning-emphasis" id="date-warning" role="status">
@@ -339,7 +343,6 @@
                         <div class="col-md-7 mb-2">
                             <x-date-input name="in_date" label="Ημ/νία εισερχομένου" :value="$form['in_date']" id="f-in_date"
                                           wire:model.live.change="form.in_date" :readonly="! $access->in" help="" />
-                            @if ($e('in_date'))<div class="text-danger small">{{ $e('in_date') }}</div>@endif
                         </div>
                     </div>
                     @if ($sameIncoming)
@@ -387,7 +390,6 @@
                         <div class="col-md-6 mb-2">
                             <x-date-input name="out_date" label="Ημ/νία εξερχομένου" :value="$form['out_date']" id="f-out_date"
                                           wire:model.change="form.out_date" :readonly="! $access->out" help="" />
-                            @if ($e('out_date'))<div class="text-danger small">{{ $e('out_date') }}</div>@endif
                         </div>
                     </div>
                     <x-form.text name="out_perilipsi" :value="$form['out_perilipsi']" label="Περίληψη" rows="2" :error="$e('out_perilipsi')" />
@@ -614,7 +616,6 @@
                         <div class="col-md-6 mb-2">
                             <x-date-input name="diekp_eos" label="Διεκπεραίωση έως" :value="$form['diekp_eos']" id="f-diekp_eos"
                                           wire:model.change="form.diekp_eos" :readonly="! $access->canAssign" help="" />
-                            @if ($e('diekp_eos'))<div class="text-danger small">{{ $e('diekp_eos') }}</div>@endif
                         </div>
                     </div>
                 </div>

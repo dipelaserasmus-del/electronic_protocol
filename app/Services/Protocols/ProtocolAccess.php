@@ -66,11 +66,10 @@ final class ProtocolAccess
             $a->tone = 'readonly';
             // a reader assigned for διεκπεραίωση may only set the done date ("Διεκπεραιώθηκε", own action, not a
             // save of the form), within the time limit on own entries
-            if ($isHandler) {
+            // Z34: only until it is set: a reader has no Αποθήκευση, and the button goes once there is a date, so a field
+            // left open (with «Μπορείτε να αλλάξετε…») offered a change that nothing could save
+            if ($isHandler && ! $protocol->diekp_date) {
                 $a->doneDate = ! ($minutes && (int) $protocol->user_id === (int) $user->id && ! $inTimeLast);
-                if ($a->doneDate && $protocol->diekp_date) {
-                    $a->secondsLeft = $minutes * 60 - $secondsSinceEdit;
-                }
             }
         }
 

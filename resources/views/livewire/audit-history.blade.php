@@ -48,7 +48,7 @@
                        wire:model="protocol" inputmode="numeric">
                 @error('protocol')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
-            <div class="col-sm-6 col-lg-2 d-flex gap-2">
+            <div class="col-sm-6 col-lg-2 d-flex flex-wrap gap-2">   {{-- Z34: on a 1440px page the column is narrower than both buttons --}}
                 <button type="submit" class="btn btn-primary" id="history-apply"><i class="bi bi-search me-1" aria-hidden="true"></i>Αναζήτηση</button>
                 <button type="button" class="btn btn-outline-secondary" wire:click="clear" id="history-clear">Καθαρισμός</button>
             </div>
