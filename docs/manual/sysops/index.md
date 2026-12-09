@@ -13,6 +13,7 @@ application (*Διαχείριση*: users, settings, backups, logs) are in the 
 | How do I install the new version on a new PC? | [Install a new server](install.md) |
 | Do I need Ubuntu (WSL)? Is Docker Desktop alone enough? | Both are needed: [Install → Why Ubuntu](install.md#1-docker-desktop-and-ubuntu) |
 | How do I keep the data on a larger second drive (the old version's junction), and get disk space back? | [Keep the data on another drive](data-on-another-drive.md) |
+| SSD or HDD: which layout is faster, which is safer, and what does it cost? A worked example | [Where to put the data: an example](drive-layout-example.md) |
 | How do I move the data (database, files, settings) from the old version to the new one? | [Move from the old version](moving-from-the-old-version.md) (step by step, or `./ops.sh import-old` in one command) |
 | How do I go back to the old version with the latest data, if the new one has a bug that stops the work? | [Back to the old version](back-to-the-old-version.md) (`./ops.sh export-old`) |
 | And forward again when it is fixed? | [Back to the old version → Old → new](back-to-the-old-version.md#old--new-forward-again) (`./ops.sh import-old`) |
@@ -101,6 +102,7 @@ docker compose ps
 11. [The `ops.sh` tool](ops-sh.md): every command step by step, with examples, the settings, everyday situations and what its messages mean.
 12. [Security](security.md): what the application does by itself and what the operator must do.
 13. [The archive of old years](old-years-archive.md): the folder of the year packages (`ARCHIVE_DIR`), checking a package from the command line, ΑΡΙΑΔΝΗ and its address (also the address the server uses for the search), years moved to the archive and restores, the second copy.
+14. [Where to put the data: an example](drive-layout-example.md): one server with an SSD and an HDD, four layouts compared (speed, backups, a failing drive), the one chosen and why, a checklist.
 
 ## See also
 
