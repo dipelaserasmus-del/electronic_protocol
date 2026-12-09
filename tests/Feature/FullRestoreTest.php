@@ -263,6 +263,66 @@ class FullRestoreTest extends TestCase
      * unchanged since an earlier backup), is made again from the file before the restore removes that file
      */
     /**
+     * P08 (owner, 2026-12-09): a whole new machine rebuilt from a full backup alone. The full-backups folder is copied
+     * in from elsewhere (a USB disk, the old HDD) to a folder outside storage, as OFFSITE_BACKUP_DIR would be; the new
+     * installation has an empty database (no table) and no attachment. The emergency restore by folder needs neither,
+     * and brings the protocols, their files and the backup's own record back.
+     */
+    public function test_a_whole_new_machine_is_rebuilt_from_a_copy_of_the_full_backups_folder(): void
+    {
+        $b = $this->scenario();
+        $usb = sys_get_temp_dir().'/new-machine-'.uniqid();
+        $this->copyTree((string) $b->directory, $usb.'/full-backups');
+        try {
+            // the new machine: no attachment, no backup in its own storage, an empty database
+            foreach (Storage::allDirectories() as $dir) {
+                Storage::deleteDirectory($dir);
+            }
+            foreach (Storage::allFiles() as $file) {
+                Storage::delete($file);
+            }
+            DB::statement('SET FOREIGN_KEY_CHECKS=0');
+            foreach (DB::select("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'") as $row) {
+                DB::statement('DROP TABLE `'.array_values((array) $row)[0].'`');
+            }
+            DB::statement('SET FOREIGN_KEY_CHECKS=1');
+            $this->assertSame([], Storage::allFiles());
+
+            $this->artisan('backups:restore', ['--recover' => $usb.'/full-backups/copies/'.$b->name])->assertSuccessful();
+
+            $this->assertSame(['Πριν από το αντίγραφο'], Protocol::pluck('thema')->all(), 'the protocols as at the backup');
+            $this->assertSame('version one', Storage::get('arxeio/Φ.1/1-a.pdf'), 'the files from the copied store');
+            $this->assertSame($usb.'/full-backups', FullBackup::where('name', $b->name)->value('directory'), 'listed in its new place');
+            $this->assertSame(FullBackup::OK, FullBackup::where('name', $b->name)->value('status'));
+            $this->assertFalse(app()->isDownForMaintenance(), 'open');
+        } finally {
+            $this->removeTree($usb);
+        }
+    }
+
+    private function copyTree(string $from, string $to): void
+    {
+        @mkdir($to, 0777, true);
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($from, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::SELF_FIRST) as $item) {
+            $target = $to.'/'.substr($item->getPathname(), strlen($from) + 1);
+            $item->isDir() ? @mkdir($target, 0777, true) : copy($item->getPathname(), $target);
+        }
+    }
+
+    private function removeTree(string $dir): void
+    {
+        if (! is_dir($dir)) {
+            return;
+        }
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::CHILD_FIRST) as $item) {
+            $item->isDir() ? rmdir($item->getPathname()) : unlink($item->getPathname());
+        }
+        rmdir($dir);
+    }
+
+    /**
      * R6z: the emergency restore given a folder of the old layout (…/plires/antigrafa/plires-…, as an e-mail sent before
      * the update named it): the folders are renamed first, the backup loaded from its new place, the rows moved.
      */

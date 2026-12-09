@@ -7,8 +7,8 @@
 
 | | |
 |---|---|
-| Tasks done | **282 / 282** `██████████████████████████████` 100% |
-| Effort done (PERT) | **115.6 / 115.6 h** `██████████████████████████████` 100% |
+| Tasks done | **283 / 283** `██████████████████████████████` 100% |
+| Effort done (PERT) | **115.9 / 115.9 h** `██████████████████████████████` 100% |
 | Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 0.5 h ± 0.1 |
 | In progress | — |
@@ -44,7 +44,7 @@
 | 14 | ✅R6p ✅R1z ✅LIC01 ✅R6q ✅R6r ✅P03 ✅P04 ✅R6w ✅R6x ✅R6y ✅R6z ✅P05 ✅N07 ✅N08 ✅R6s ✅R6u ✅R6v ✅Z20 ✅R6t ✅S07 ✅R7b | 21/21 | `██████████` |
 | 15 | ✅Z21 ✅Z22 ✅TH01 ✅TH02 ✅D13 ✅S08 ✅RD01 ✅LIC02 ✅V04 ✅RD02 ✅R7c ✅Z23 | 12/12 | `██████████` |
 | 16 | ✅R7d ✅PC01 ✅AR00 ✅AR01a ✅AR01c ✅AR01b ✅AR02 ✅AR04 ✅AR03 ✅Z24 | 10/10 | `██████████` |
-| 17 | ✅AR05 ✅R7e ✅R2x ✅R3o ✅R7f ✅R3p ✅R1za ✅R5za ✅R7g ✅P06 ✅Z25 ✅R5zb ✅R1zb ✅R5zd ✅P07 | 15/15 | `██████████` |
+| 17 | ✅AR05 ✅R7e ✅R2x ✅R3o ✅R7f ✅R3p ✅R1za ✅R5za ✅R7g ✅P06 ✅Z25 ✅R5zb ✅R1zb ✅R5zd ✅P07 ✅P08 | 16/16 | `██████████` |
 
 ## Dependency network
 
@@ -328,6 +328,7 @@ flowchart LR
     P06["P06<br/>Normal folders from a full backup without the system operator: a README.txt in every backup's folder and the full backups' folder, standalone converters next to the backups (convert-to-folders.cmd / .ps1 on Windows, .py elsewhere; no application, Docker or server; not for encrypted backups), and «Εξαγωγή σε φακέλους» on the backups page, written by the scheduler into full-backups/exports/<name>"]
     Z25["Z25<br/>Logs: kept 30 days (one file a day in every template, `stack` too, `logs:prune` nightly); the scheduler's database jobs wait for `migrate` (SchemaGate, one warning an hour, no error a minute); a locked year's refusal not logged; the tests write no log; the containers' own output capped at 5 × 10 MB (question 14)"]
     P07["P07<br/>Where to put the data on an SSD + HDD server: a worked example in the sysops manual (four layouts compared, why not C, backups on the same HDD, why not XAMPP, a checklist); the owner's choice B in DEPLOYMENT.md (Ubuntu's disk on D:, the backups in a plain folder on D:, a weekly USB copy)"]
+    P08["P08<br/>A whole new PC from the application's full backups: ./ops.sh restore-full --recover on an empty installation (tested: no table, no file, the full-backups folder copied in), the manual's section with what to keep beside the backups (.env, APP_KEY, BACKUP_KEY) and the steps, Windows or Linux"]
   end
   subgraph E["6 Extensions"]
     FS01["FS01<br/>Folder suggestions: the learning model and folders:suggest-eval (accuracy, timings on the real copy)"]
@@ -712,12 +713,14 @@ flowchart LR
   R1p --> R1zb
   R5zb --> R5zd
   P03 --> P07
+  R6s --> P08
+  P07 --> P08
   classDef done fill:#d4edda,stroke:#28a745,color:#155724
   classDef inprogress fill:#cce5ff,stroke:#004085,color:#004085
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07 done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,P08 done
   class R4r,PC02 onhold
   class PC02 critical
 ```
@@ -1037,6 +1040,7 @@ gantt
   R1zb Protocol form  a copy offers the original's number under Σχετικοί αριθμοί, one click adds it (nothing added unasked) :done, r1zb, 2026-11-17 02:03, 19m
   R5zd Inbox ⚙  the e-mail's place in the owner's words (heading «Περιεχόμενο των email», «Κάτω από τη φόρμα», «Δίπλα στη φόρμα, εφόσον υπάρχει χώρος», the tooltip) :done, r5zd, 2026-11-17 02:22, 19m
   P07 Where to put the data on an SSD + HDD server  a worked example in the sysops manual (four layouts compared, why not C, backups on the same HDD, why not XAMPP, a checklist); the owner's choice B in DEPLOYMENT.md (Ubuntu's disk on D , the backups in a plain folder on D , a weekly USB copy) :done, p07, 2026-11-17 02:41, 19m
+  P08 A whole new PC from the application's full backups  ./ops.sh restore-full --recover on an empty installation (tested  no table, no file, the full-backups folder copied in), the manual's section with what to keep beside the backups (.env, APP_KEY, BACKUP_KEY) and the steps, Windows or Linux :done, p08, 2026-11-17 03:00, 19m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -1273,7 +1277,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **LIC01** | Licence: «Άδεια Μη Εμπορικής Χρήσης» (Greek) for the new work, the original MIT notice in NOTICE; Πληροφορίες rewritten (licence, disclaimer, no support, history), no donation button | W02 | 0.3 | 0.1 | 7.4 | 7.8 | 13.1 | 13.4 | 5.7 | #266 |
 | ✅ | **R6q** | Full backup: database + every file in a shared file store (each file once), a manifest per backup; made in the scheduler on request, checked, deleted; the database-only copies and the daily backup's database option removed; .env not included (said on the page) | R6p | 1.1 | 0.2 | 4.7 | 5.8 | 8.4 | 9.5 | 3.6 | #265 |
 | ✅ | **R6r** | Scheduled full backups with tiered retention (7 daily, 4 weekly, 12 monthly, one a year kept for ever; numbers in Ρυθμίσεις) and an optional self-contained year archive | R6q | 0.5 | 0.1 | 5.8 | 6.4 | 9.5 | 10.0 | 3.6 | #268 |
-| ✅ | **P03** | The data on a larger second drive: Ubuntu's virtual disk moved there (instead of the old junction), free space per drive in ops.sh status, a script to compact the virtual disks; sysops page | R6r | 0.3 | 0.1 | 6.4 | 6.7 | 13.8 | 14.1 | 7.4 | #269 |
+| ✅ | **P03** | The data on a larger second drive: Ubuntu's virtual disk moved there (instead of the old junction), free space per drive in ops.sh status, a script to compact the virtual disks; sysops page | R6r | 0.3 | 0.1 | 6.4 | 6.7 | 13.4 | 13.8 | 7.1 | #269 |
 | ✅ | **P04** | ops.sh and dev.sh: --help with every command and examples, a mistyped command an error; the sysops guide to ops.sh (every command step by step, settings, everyday situations, messages) | P02, R6s | 0.3 | 0.1 | 10.2 | 10.5 | 14.1 | 14.4 | 3.9 | #278 |
 | ✅ | **R6w** | The backups page: «Έντυπα ημερήσια αντίγραφα» with a note that they are for reference and printing only, not a restore point; the full backups' three notes side by side | R6p, R6q | 0.3 | 0.1 | 5.8 | 6.1 | 13.8 | 14.1 | 8.0 | #277 |
 | ✅ | **R6x** | The scheduler container releases the overlap locks of jobs a restart killed (schedule:clear-cache before schedule:work): a full backup no longer stays «Σε αναμονή» for up to 12 hours | R6q | 0.3 | 0.1 | 5.8 | 6.1 | 14.1 | 14.4 | 8.3 | #276 |
@@ -1325,7 +1329,8 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R5zb** | Inbox: the e-mail beside its form (each user's choice under ⚙ «Το email», below as before by default): a pane on the right that follows the form worked on, its files to open (✓ stay in the form), a preview over the pane; registered: green with the protocol's files and «Με σφραγίδα»; three columns from 1400px of page, two from 1100px, else as before; Tab form to form; browser tests in Firefox too | R5za, R3p | 0.5 | 0.1 | 11.5 | 12.0 | 13.5 | 14.1 | 2.1 | #325 |
 | ✅ | **R1zb** | Protocol form: a copy offers the original's number under Σχετικοί αριθμοί, one click adds it (nothing added unasked) | R1e, R1p | 0.3 | 0.1 | 5.0 | 5.4 | 14.1 | 14.4 | 9.0 | #326 |
 | ✅ | **R5zd** | Inbox ⚙: the e-mail's place in the owner's words (heading «Περιεχόμενο των email», «Κάτω από τη φόρμα», «Δίπλα στη φόρμα, εφόσον υπάρχει χώρος», the tooltip) | R5zb | 0.3 | 0.1 | 12.0 | 12.3 | 14.1 | 14.4 | 2.1 | #328 |
-| ✅ | **P07** | Where to put the data on an SSD + HDD server: a worked example in the sysops manual (four layouts compared, why not C, backups on the same HDD, why not XAMPP, a checklist); the owner's choice B in DEPLOYMENT.md (Ubuntu's disk on D:, the backups in a plain folder on D:, a weekly USB copy) | P03 | 0.3 | 0.1 | 6.7 | 7.0 | 14.1 | 14.4 | 7.4 | #331 |
+| ✅ | **P07** | Where to put the data on an SSD + HDD server: a worked example in the sysops manual (four layouts compared, why not C, backups on the same HDD, why not XAMPP, a checklist); the owner's choice B in DEPLOYMENT.md (Ubuntu's disk on D:, the backups in a plain folder on D:, a weekly USB copy) | P03 | 0.3 | 0.1 | 6.7 | 7.0 | 13.8 | 14.1 | 7.1 | #331 |
+| ✅ | **P08** | A whole new PC from the application's full backups: ./ops.sh restore-full --recover on an empty installation (tested: no table, no file, the full-backups folder copied in), the manual's section with what to keep beside the backups (.env, APP_KEY, BACKUP_KEY) and the steps, Windows or Linux | R6s, P07 | 0.3 | 0.1 | 7.0 | 7.3 | 14.1 | 14.4 | 7.1 |  |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 14.1 | 14.4 | 14.1 | #169 |
 | ⏸️ | **R4r** | Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong) | R4c | 0.5 | 0.1 | 2.8 | 3.4 | 13.9 | 14.4 | 11.0 |  |
 | ⏸️ | **PC02** | Compress the PDF attachments at night: never signed / encrypted / forms / PDF/A, conservative settings, kept only when clearly smaller, checked, originals kept for a while, audit | PC01 | 0.5 | 0.1 | 0.5 | 1.1 | 13.9 | 14.4 | 13.3 |  |
