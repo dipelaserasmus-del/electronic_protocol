@@ -132,7 +132,10 @@ To put a backup back into the application use [Restore](#restore), never these f
 
 Turn on *Προγραμματισμένο πλήρες αντίγραφο* in [Settings](settings.md#backups). Then a full backup is made every day at
 *Ώρα του πλήρους αντιγράφου* (default 21:00, an hour after the daily backup). If the server is off at that time, one is
-made as soon as it is on again; if one fails, it is tried again after half an hour, up to three times.
+made when it is on again, but never during the [working hours](settings.md#working-hours): if the server comes on in
+the morning, that evening's backup at its usual time covers the missed one (one is enough: each holds everything); if it
+comes on late in the evening, after the usual time, one is made at once. If one fails, it is tried again after half an
+hour, up to three times.
 
 Not every one is kept. By default the application keeps:
 
@@ -285,8 +288,8 @@ The first daily backup is made at the next chosen time. To make one at once, cli
 
 - Every day at the chosen time, also on weekends and holidays (a day without changes gives a small archive).
 - A protocol registered **after** the time is in the next day's backup. Nothing is left out.
-- **If the server is switched off** at the time, the backup is made as soon as the server is on again: one archive for
-  each day that was missed. In the list these say *καθυστερημένο*.
+- **If the server is switched off** at the time, the backup is made when the server is on again, but not during the
+  [working hours](settings.md#working-hours): then when they end. One archive for each day that was missed. In the list these say *καθυστερημένο*.
 - **If a backup fails**, the application tries again after half an hour, up to three times. What could not be saved
   goes into the next good backup.
 

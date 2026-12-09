@@ -24,6 +24,8 @@ class SchemaGateTest extends FeatureTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Z26: a Saturday, outside the working hours, so the clean-ups' own rule does not hide this one
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-12 10:00'));
         SchemaGate::reset();
         Cache::forget(SchemaGate::warnKey());
     }

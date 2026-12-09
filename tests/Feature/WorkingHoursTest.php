@@ -1,0 +1,209 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Middleware\PurgeTrashDaily;
+use App\Livewire\SettingsPage;
+use App\Models\Config;
+use App\Models\DailyBackup;
+use App\Models\FullBackup;
+use App\Models\Protocol;
+use App\Models\RestoreTest;
+use App\Services\Backups\DailyBackups;
+use App\Services\Backups\RestoreTests;
+use App\Services\Backups\ScheduledFullBackups;
+use App\Support\SchedulerHeartbeat;
+use App\Support\WorkingHours;
+use Carbon\CarbonImmutable;
+use Illuminate\Console\Scheduling\Schedule;
+use Livewire\Livewire;
+
+/**
+ * Z26 (owner, 2026-12-09): no scheduled job starts during the working hours (default Monday to Friday 07:00–17:00) or in
+ * the hour before them; a missed full backup waits for the evening; the administrator sets the days and hours.
+ */
+class WorkingHoursTest extends FeatureTestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['database.mysqldump_path' => '/usr/bin/mysqldump']);
+    }
+
+    private function at(string $when): CarbonImmutable
+    {
+        $this->travelTo($t = CarbonImmutable::parse($when));
+
+        return $t;
+    }
+
+    public function test_the_defaults_are_monday_to_friday_seven_to_five_with_an_hour_before(): void
+    {
+        $this->assertSame([1, 2, 3, 4, 5], WorkingHours::days());
+        $this->assertSame('Δευτέρα–Παρασκευή 07:00–17:00', WorkingHours::label());
+        // 2026-12-07 is a Monday
+        $this->assertFalse(WorkingHours::holds(CarbonImmutable::parse('2026-12-07 05:59')));
+        $this->assertTrue(WorkingHours::holds(CarbonImmutable::parse('2026-12-07 06:00')), 'the hour before');
+        $this->assertTrue(WorkingHours::holds(CarbonImmutable::parse('2026-12-07 16:59')));
+        $this->assertFalse(WorkingHours::holds(CarbonImmutable::parse('2026-12-07 17:00')));
+        $this->assertFalse(WorkingHours::holds(CarbonImmutable::parse('2026-12-12 10:00')), 'Saturday');
+        $this->assertFalse(WorkingHours::holds(CarbonImmutable::parse('2026-12-13 10:00')), 'Sunday');
+        $this->assertSame('2026-12-07 17:00', WorkingHours::nextFree(CarbonImmutable::parse('2026-12-07 08:20'))->format('Y-m-d H:i'));
+        $this->assertSame('2026-12-07 21:00', WorkingHours::nextFree(CarbonImmutable::parse('2026-12-07 21:00'))->format('Y-m-d H:i'));
+    }
+
+    public function test_other_days_and_hours_none_and_hours_past_midnight(): void
+    {
+        $this->setting('workDays', '1,3');
+        $this->setting('workStart', '09:00');
+        $this->setting('workEnd', '13:30');
+        $this->assertSame('Δευτέρα, Τετάρτη 09:00–13:30', WorkingHours::label());
+        $this->assertTrue(WorkingHours::holds(CarbonImmutable::parse('2026-12-09 08:00')), 'Wednesday, the hour before');
+        $this->assertFalse(WorkingHours::holds(CarbonImmutable::parse('2026-12-08 10:00')), 'Tuesday');
+        $this->assertFalse(WorkingHours::holds(CarbonImmutable::parse('2026-12-09 13:30')));
+
+        $this->setting('workDays', '5');
+        $this->setting('workStart', '22:00');
+        $this->setting('workEnd', '06:00');
+        $this->assertTrue(WorkingHours::holds(CarbonImmutable::parse('2026-12-12 03:00')), 'Friday night into Saturday');
+        $this->assertTrue(WorkingHours::holds(CarbonImmutable::parse('2026-12-11 21:00')), 'the hour before');
+        $this->assertFalse(WorkingHours::holds(CarbonImmutable::parse('2026-12-12 06:00')));
+
+        $this->setting('workDays', '');
+        $this->assertNull(WorkingHours::label());
+        $this->assertFalse(WorkingHours::holds(CarbonImmutable::parse('2026-12-07 10:00')), 'no working hours');
+    }
+
+    public function test_a_full_backup_missed_overnight_waits_for_the_evening_not_the_morning(): void
+    {
+        $this->setting('fullBackup', '1');
+        $this->setting('fullBackupSince', '2026-12-04 09:00:00');
+        Protocol::factory()->create();
+        SchedulerHeartbeat::beat();
+        // off from Friday afternoon to Monday morning: Saturday's and Sunday's 21:00 missed
+        $this->at('2026-12-07 08:15');
+        $this->assertSame([], app(ScheduledFullBackups::class)->run(CarbonImmutable::now()), 'not in the working hours');
+        $this->assertNull(ScheduledFullBackups::alert(), 'waiting is not «not made»: the scheduler runs');
+        $this->at('2026-12-07 17:00');
+        $this->assertSame([], app(ScheduledFullBackups::class)->run(CarbonImmutable::now()), 'tonight\'s comes within 12 hours');
+        $this->assertSame(0, FullBackup::count());
+        $this->at('2026-12-07 21:00');
+        [$b] = app(ScheduledFullBackups::class)->run(CarbonImmutable::now());
+        $this->assertSame([FullBackup::OK, 'scheduled'], [$b->status, $b->kind], (string) $b->error);
+        $this->assertSame(1, FullBackup::count(), 'one backup that evening, not two');
+    }
+
+    public function test_a_full_backup_missed_with_the_server_back_at_night_is_made_at_once(): void
+    {
+        $this->setting('fullBackup', '1');
+        $this->setting('fullBackupSince', '2026-12-04 09:00:00');
+        Protocol::factory()->create();
+        $this->at('2026-12-07 23:30');   // the server back on after 21:00: the next one is tomorrow evening
+        [$b] = app(ScheduledFullBackups::class)->run(CarbonImmutable::now());
+        $this->assertSame([FullBackup::OK, 'catch-up'], [$b->status, $b->kind], (string) $b->error);
+    }
+
+    public function test_a_full_backup_time_inside_the_working_hours_waits_for_their_end(): void
+    {
+        $this->setting('fullBackup', '1');
+        $this->setting('fullBackupTime', '13:00');
+        $this->setting('fullBackupSince', '2026-12-04 09:00:00');
+        Protocol::factory()->create();
+        $this->at('2026-12-07 13:00');
+        $this->assertSame([], app(ScheduledFullBackups::class)->run(CarbonImmutable::now()));
+        $this->at('2026-12-07 17:00');
+        [$b] = app(ScheduledFullBackups::class)->run(CarbonImmutable::now());
+        $this->assertSame(FullBackup::OK, $b->status, (string) $b->error);
+        $this->assertSame('2026-12-07 13:00', ScheduledFullBackups::coveredAt($b)->format('Y-m-d H:i'));
+    }
+
+    public function test_with_no_working_hours_a_missed_backup_is_made_when_the_server_is_on_as_before(): void
+    {
+        $this->setting('workDays', '');
+        $this->setting('fullBackup', '1');
+        $this->setting('fullBackupSince', '2026-12-04 09:00:00');
+        Protocol::factory()->create();
+        $this->at('2026-12-07 08:15');   // tonight's is more than 12 hours away
+        [$b] = app(ScheduledFullBackups::class)->run(CarbonImmutable::now());
+        $this->assertSame('catch-up', $b->kind);
+    }
+
+    public function test_a_daily_backup_missed_overnight_is_made_when_the_working_hours_end(): void
+    {
+        $this->setting('dailyBackup', '1');
+        $this->setting('dailyBackupSince', '2026-12-04 08:00:00');
+        SchedulerHeartbeat::beat();
+        Protocol::factory()->create();
+        $this->at('2026-12-07 09:00');
+        $this->assertSame([], app(DailyBackups::class)->runDue(CarbonImmutable::now()));
+        $this->assertNull(DailyBackups::alert(), 'waiting is not «not made»');
+        $this->at('2026-12-07 17:00');
+        $runs = app(DailyBackups::class)->runDue(CarbonImmutable::now());
+        $this->assertNotEmpty($runs);
+        $this->assertSame(DailyBackup::OK, end($runs)->status, (string) end($runs)->error);
+    }
+
+    public function test_without_the_scheduler_a_backup_not_made_is_still_told(): void
+    {
+        $this->setting('dailyBackup', '1');
+        $this->setting('dailyBackupSince', '2026-12-04 08:00:00');
+        $this->at('2026-12-07 09:00');
+        $this->assertNotNull(DailyBackups::alert(), 'no heartbeat: the scheduler is not running');
+    }
+
+    public function test_a_test_restore_missed_waits_for_the_working_hours_to_end(): void
+    {
+        $this->setting('restoreTest', '1');
+        $this->setting('restoreTestSince', '2026-11-01 00:00:00');
+        $this->setting('restoreTestTime', '12:00');
+        // the first Sunday of December 2026 is the 6th; the server was off; Monday at 12:00 is in the working hours
+        $this->at('2026-12-07 12:00');
+        app(RestoreTests::class)->run(CarbonImmutable::now());
+        $this->assertSame(0, RestoreTest::count());
+        $this->at('2026-12-07 17:00');
+        app(RestoreTests::class)->run(CarbonImmutable::now());
+        $this->assertSame('catch-up', RestoreTest::first()?->kind);
+    }
+
+    public function test_the_clean_ups_wait_and_run_once_a_day_after_the_working_hours(): void
+    {
+        Config::setConfigValueOf('trashLastPurge', '2026-12-06');
+        $this->at('2026-12-07 10:00');
+        $this->assertFalse(PurgeTrashDaily::runOnce(), 'not during the working hours');
+        $this->assertSame('2026-12-06', Config::getConfigValueOf('trashLastPurge'), 'the day left unclaimed');
+        $this->at('2026-12-07 17:30');
+        $this->assertTrue(PurgeTrashDaily::runOnce());
+        $this->assertFalse(PurgeTrashDaily::runOnce(), 'once a day');
+
+        $events = collect(app(Schedule::class)->events());
+        foreach (['attachments:purge-trash', 'audit:purge', 'logs:prune'] as $command) {
+            $event = $events->first(fn ($e) => str_contains((string) $e->command, $command));
+            $this->at('2026-12-07 10:00');
+            $this->assertFalse($event->filtersPass($this->app), $command.' waits in the working hours');
+            $this->at('2026-12-07 23:00');
+            $this->assertTrue($event->filtersPass($this->app), $command.' runs after them');
+        }
+        $cleanup = $events->first(fn ($e) => $e->description === 'daily-cleanup');
+        $this->assertNotNull($cleanup, 'the hourly clean-up of the day');
+    }
+
+    public function test_the_administrator_sets_the_days_and_hours_with_an_explanation(): void
+    {
+        $page = Livewire::actingAs($this->admin())->test(SettingsPage::class, ['section' => 'backups'])
+            ->assertSee('Ωράριο λειτουργίας')
+            ->assertSee('Τι είναι το ωράριο λειτουργίας.')
+            ->assertSee('Προεπιλογή: Δευτέρα έως Παρασκευή, 07:00–17:00.')
+            ->assertSet('values.workDays', '1,2,3,4,5')
+            ->assertSet('values.workStart', '07:00')
+            ->assertSet('values.workEnd', '17:00');
+
+        $page->set('values.workDays', '1,2,3,4,5,6')->set('values.workEnd', '15:00')->call('save')->assertHasNoErrors();
+        $this->assertSame([1, 2, 3, 4, 5, 6], WorkingHours::days());
+        $this->assertSame('15:00', WorkingHours::end());
+
+        $page->set('values.workEnd', '07:00')->call('save')->assertHasErrors('values.workEnd');
+        $page->set('values.workEnd', '15:00')->set('values.workDays', '8')->call('save')->assertHasErrors('values.workDays');
+        $page->set('values.workDays', '')->call('save')->assertHasNoErrors();
+        $this->assertSame([], WorkingHours::days(), 'no day: no working hours');
+    }
+}
