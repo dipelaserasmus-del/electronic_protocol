@@ -509,7 +509,7 @@ tasks = [
   # owner, 2026-12-09: «whenever a user copies an existing protocol offer as a suggestion for the new-copied protocol the Σχετικός αριθμός to be the number of the original protocol. just a suggestion as we do with the keywords»
   { id = "R1zb", title = "Protocol form: a copy offers the original's number under Σχετικοί αριθμοί, one click adds it (nothing added unasked)", phase = "R", batch = 17, size = "S", deps = ["R1e", "R1p"], status = "done", pr = 326 },
   # owner, 2026-12-09: «allow the admin to choose an IMAP_TIMEOUT in Ρυθμίσεις > Εισερχόμενα between 30, 60 and 120 seconds. default = 60. remove the setting from the .env file.»
-  { id = "R7i", title = "Ρυθμίσεις → Εισερχόμενα: «Χρόνος αναμονής του διακομιστή email» 30 / 60 / 120 s (60 by default), for every account; IMAP_TIMEOUT out of .env", phase = "R", batch = 17, size = "S", deps = ["R5m", "R7c"], status = "done" },
+  { id = "R7i", title = "Ρυθμίσεις → Εισερχόμενα: «Χρόνος αναμονής του διακομιστή email» 30 / 60 / 120 s (60 by default), for every account; IMAP_TIMEOUT out of .env", phase = "R", batch = 17, size = "S", deps = ["R5m", "R7c"], status = "done", pr = 330 },
 ]
 
 [sizes]
