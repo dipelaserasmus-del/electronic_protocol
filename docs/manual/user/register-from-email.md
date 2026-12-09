@@ -176,7 +176,7 @@ in the sender's address, then save.
 ### Or drop it on the list
 
 You can also drop the e-mail on the list of protocols, without opening *Νέο* first. A window
-*Νέο πρωτόκολλο από email* asks *Να γίνει νέο πρωτόκολλο από αυτό το email;*. Press *Νέο πρωτόκολλο*: the form
+*Νέο πρωτόκολλο από email* asks *Να δημιουργηθεί νέο πρωτόκολλο με βάση αυτό το email;*. Press *Νέο πρωτόκολλο*: the form
 *Νέο πρωτόκολλο* opens, filled in from the e-mail as in step 3. Go on from step 4. *Άκυρο* leaves the list as it was.
 
 ![The question after an e-mail is dropped on the list](../img/user-list-email-drop.png)
