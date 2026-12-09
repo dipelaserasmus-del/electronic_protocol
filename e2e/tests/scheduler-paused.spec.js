@@ -10,6 +10,20 @@ const { login, evidence } = require('./helpers');
 
 const PENDING = path.join(__dirname, '..', '..', 'database', 'migrations', '2099_12_31_235959_e2e_z25_pending.php');
 
+// Z30: the warning is written once an hour (SchemaGate::warnOncePerHour, a mark in the file cache). The stack's own start
+// (its first minute before `migrate`) can have written it already: then this test's pause writes none, and after midnight
+// the log page opens on a day without it (CI, 2026-12-10 00:07). Remove the mark, as an hour gone by would, so the
+// warning checked below is the one this test causes. The key and the path as Laravel's FileStore makes them.
+function clearHourlyWarningMark() {
+  const root = path.join(__dirname, '..', '..');
+  const envFile = ['.env.development', '.env.development.example'].map((f) => path.join(root, f)).find((f) => fs.existsSync(f));
+  const env = Object.fromEntries((envFile ? fs.readFileSync(envFile, 'utf8') : '').split('\n')
+    .map((l) => l.match(/^(DB_HOST|DB_DATABASE)=(.*)$/)).filter(Boolean).map((m) => [m[1], m[2].trim()]));
+  const key = `scheduler:schema-gate-warned:${env.DB_HOST ?? 'db'}/${env.DB_DATABASE ?? 'laravel'}`;
+  const hash = require('crypto').createHash('sha1').update(key).digest('hex');
+  fs.rmSync(path.join(root, 'storage', 'framework', 'cache', 'data', hash.slice(0, 2), hash.slice(2, 4), hash), { force: true });
+}
+
 test('the scheduler waits for migrate: the backups page and the log say so (Z25)', async ({ page }) => {
   test.setTimeout(600000);   // the scheduler beats once a minute, up to three times here
   await login(page, 'admin');
@@ -20,6 +34,7 @@ test('the scheduler waits for migrate: the backups page and the log say so (Z25)
   }).toPass({ timeout: 150000, intervals: [10000] });
   await expect(page.locator('#scheduler-down')).toHaveCount(0);
 
+  clearHourlyWarningMark();
   fs.writeFileSync(PENDING, "<?php\n\n// Z25 e2e: a migration not yet run, removed by the spec\nreturn new class extends Illuminate\\Database\\Migrations\\Migration\n{\n    public function up(): void {}\n};\n");
   fs.chmodSync(PENDING, 0o644);
   try {

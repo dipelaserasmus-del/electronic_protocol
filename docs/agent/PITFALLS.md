@@ -123,6 +123,9 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   also an e-mail's HTML in its sandboxed frame (`style-src 'unsafe-inline'` only), where its stylesheet link is blocked
   and the bar shows as text; Z02's page-rule test reported it as `/inbox` breaking its rule whenever such a frame
   scrolled into view. `SecurityHeaders` now disables the bar on a response that carries its own CSP.
+- **A test that checks a once-an-hour message may find an older one** (Z30): `SchemaGate` warns once an hour; the dev
+  stack's start had written it, so `scheduler-paused.spec.js` found that one before midnight and nothing after. A test
+  that checks such a message clears its mark first (`clearHourlyWarningMark()`).
 - **A regex can give up silently** (R5zc): on PCRE's backtrack limit `preg_replace` returns null; decide what null
   means (`MailContent`: not empty) and test it by lowering `pcre.backtrack_limit`.
 - **`x-intersect:leave` fires during a redraw** (Z29): an element that shrinks or moves in a Livewire update can leave
