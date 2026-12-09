@@ -527,7 +527,7 @@ tasks = [
   # owner, 2026-12-09: «especially for the email body text in the three pane layout, if an email has no body text (some emails do unfortunatelly) display something relevant that shows the user that the body text is empty so they won't think that the email did not render correctly»
   { id = "R5zc", title = "Inbox: an e-mail without text says so where its text would be (in the pane and below the form): «Το email δεν έχει κείμενο», files only or sent empty, «Δεν πρόκειται για σφάλμα εμφάνισης»; a blank HTML part draws no empty frame", phase = "R", batch = 17, size = "S", deps = ["R5zb"], status = "done", pr = 329 },
   # owner, 2026-12-09: «If I provide access to the whole docs folder … would they be able to get answers for questions pertaining to the devops, sysops, admin, user, etc. roles?»; then «write the ASSISTANT.md and test questions and document this move»
-  { id = "Z27", title = "An assistant over the documents: docs/assistant/ASSISTANT.md (which files to give it and which to leave out, its instructions, the limits: the new version only, no data, no installation facts) and test-questions.md (10 per role and 7 traps, each with the manual's answer and page); the sysops index's containers table with scheduler", phase = "Z", batch = 17, size = "S", deps = [], status = "done", pr = 336 },
+  { id = "Z28", title = "An assistant over the documents: docs/assistant/ASSISTANT.md (which files to give it and which to leave out, its instructions, the limits: the new version only, no data, no installation facts) and test-questions.md (10 per role and 7 traps, each with the manual's answer and page); the sysops index's containers table with scheduler", phase = "Z", batch = 17, size = "S", deps = [], status = "done", pr = 336 },
 ]
 
 [sizes]

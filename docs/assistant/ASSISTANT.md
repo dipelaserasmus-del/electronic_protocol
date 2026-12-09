@@ -1,6 +1,6 @@
 # A question-answering assistant over the documents
 
-Last update: 2026-12-09 14:19 (Z27: first version; the owner asked whether the `docs` folder is enough for an
+Last update: 2026-12-09 14:19 (Z28: first version; the owner asked whether the `docs` folder is enough for an
 assistant that answers questions about the application for every role)
 
 This page is for whoever sets up an AI assistant (for example a Claude Project, or a chat with this repository
