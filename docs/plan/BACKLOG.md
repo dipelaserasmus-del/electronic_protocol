@@ -356,6 +356,56 @@ start with a report command you run on the real copy and decide what to do later
 | PC02 | **Compress the PDF attachments** (on hold: not needed now, owner 2026-12-07 after PC01's numbers): nightly, never signed files, originals kept for a while, as above | Feature | P3 | M | PC01 |
 | R4r | **Word / Excel preview as a PDF** (owner, 2026-12-03; later, not this cycle): a separate converter service on an internal network (Gotenberg first, OnlyOffice compared), PDF cached and shown in the PDF viewer, HTML preview as the fallback; recommendation above | Feature | P3 | M | R4c |
 
+**MC01–MC05 — An MCP server: asking an AI assistant about what is stored in the application** (owner, 2026-12-09:
+«would it be feasible to setup an MCP server that controls this app and is able to answer questions pertaining to the
+content stored within the app? e.g. show me changes that user X did last week … and show me a list of the PDFs he
+handled»; then «write up the MCP server plan in the backlog but flag it for future implementation»). **On hold, for
+the future.** Z28's assistant answers from the documents; this one would answer from the data, through the
+application's own rules.
+
+- **The first decision is the owner's, before any code: where the data goes.** An assistant on a cloud model sends
+  what the tools return (subjects, names, senders, e-mail text, file names) to the model's provider. That runs
+  against this repository's hard rule that real data never reaches Claude, and it is a data-protection question for
+  a public office (the data protection officer's opinion first). The options: (a) accept it, after that opinion;
+  (b) tools that return only counts, numbers and dates, never subjects, names or text; (c) a model that runs on the
+  office's own hardware. Nothing below starts before this is answered.
+- **Not a database connection.** A generic MySQL MCP server would skip the access rules, show the trash and the
+  detached years as if they were current, and answer from raw column names. The tools sit on the application's own
+  code instead: `ProtocolSearch` / `SearchCriteria` for search, `ProtocolPolicy` and `Roles::writes()` /
+  `assigns()` / `managesProtocols()` for who may see what, `AuditEntry` for the history, `Attachment` and
+  `ProtocolAssignment` for files and assignments.
+- **Who is asking.** Each user signs in with their own token (made on their ⚙ page, revocable, with an expiry), and
+  every tool answers as that user: a writer gets what the writer's screens show, the history only for administrators
+  (as `/history` today). No shared service account.
+- **Read-only first** (MC02), the tools mirroring screens that exist:
+  - `search_protocols` (the search box's words, a year, dates, a folder);
+  - `get_protocol` (one protocol, as its page shows it);
+  - `user_activity` (user, from, to, kind of action: the history's filters, administrators only);
+  - `files` (a protocol's files, or the files a user registered, was assigned or downloaded in a period: «handled» is
+    defined in MC01 with the owner);
+  - `my_assignments` and `checks` (the missing numbers and the other checks, for who sees them today).
+  Results capped (as the search and the CSV export are), dates in Greek time, links to the protocol's page.
+- **Recorded.** Every call is an entry in *Ιστορικό ενεργειών* (who, which tool, the question's parameters), so an
+  administrator sees what was asked through the assistant as they see the rest.
+- **The office network only** (question 7, 2026-12-03): the MCP endpoint is a route of the application behind nginx,
+  not a new open port; the assistant's client runs on an office PC.
+- **Writing later, maybe never** (MC05): «register this e-mail», «assign to …» only after the read tools have been
+  used for a while, each with a confirmation on screen and through `ProtocolWriter`, the only write path.
+- **Library**: an MCP server package for PHP / Laravel, chosen when the work starts (Laravel's own, if there is one
+  then, or the official PHP SDK); behind a thin layer so it can be changed.
+- **Costs**: a token table and its page, a route with its own rate limit, tests per tool and per role (a writer never
+  sees what the writer's screens do not show; a detached year answered as on the list), the security review of the
+  new way in, the manual (a user page for the token, an administrator page for what is recorded, a sysops line), the
+  guide USERS-AND-ACCESS.md.
+
+| ID | Task | Cat | Pri | Size | Depends |
+|----|------|-----|-----|------|---------|
+| MC01 | **The owner's decisions** (on hold): where the data may go (cloud with the DPO's opinion / counts only / a local model); what «handled» means for a file; which roles may use it | Decision | P3 | S | — |
+| MC02 | **Read-only MCP server** (on hold): the route behind nginx, a PHP MCP library behind a thin layer, the tools above on `ProtocolSearch` / `ProtocolPolicy` / `AuditEntry`, results capped | Feature | P3 | M | MC01 |
+| MC03 | **Per-user tokens** (on hold): made and revoked under ⚙, an expiry, administrators see and revoke any; the tools answer as that user | Feature | P3 | S | MC02 |
+| MC04 | **Every call in the history, tests per role, security review, manual and guide** (on hold) | Feature | P3 | M | MC02, MC03 |
+| MC05 | **Writing tools** (on hold, maybe never): register / assign with a confirmation, through `ProtocolWriter` | Feature | P4 | M | MC04 |
+
 **AR00–AR04 — Old years detached into ΑΡΙΑΔΝΗ, a separate read-only archive** (owner, 2026-12-04 for later;
 designed with the owner 2026-12-07; all done in Batch 16). After some years a protocol year is no longer used day to day but must stay
 searchable, viewable and printable **for ever** (years are never destroyed). An administrator detaches such years from
@@ -541,6 +591,7 @@ X01 can be moved earlier at any time (it is generic and doesn't depend on module
 | Detach old years into ΑΡΙΑΔΝΗ, a separate read-only archive | AR00, AR01a, AR01b, AR01c, AR02, AR03, AR04, AR05 |
 | The data on a larger second drive (instead of the old junction), free space, compacting | P03 |
 | Compress the large scanned PDFs (not signed ones), at night; first measure it on the real copy | PC01, PC02 (on hold) |
+| An MCP server: ask an AI assistant about what is stored in the application (changes by a user, the files they handled), through the application's own rules | MC01–MC05 (on hold, for the future) |
 
 ## Q&A log
 - **Q-1** (B03): number/date at top can be edited, but save resets date to today and number to next free; user re-enters both.
