@@ -279,10 +279,22 @@ v3=$(git -C "$WORK/upd/srv" rev-parse HEAD~1); : > "$LOG"
 if out=$( (FAKE_COMPOSER_BAD=1 upd update --back "$bk" --yes) 2>&1); then st=0; else st=1; fi
 if [ $st = 1 ] && [ "$(head_of srv)" = "$v3" ] && ! grep -q "DROP DATABASE" "$LOG" && ! grep -q "artisan up" "$LOG" \
    && printf '%s' "$out" | grep -q "git reset --hard $v3" && printf '%s' "$out" | grep -q "composer install --no-dev" \
-   && printf '%s' "$out" | grep -q "^  ./ops.sh restore $bk$" && ! printf '%s' "$out" | grep -q "update --back"; then
+   && printf '%s' "$out" | grep -q "^  OPS_BACKUP_MADE=[^ ]*/before-back-[^ ]* ./ops.sh restore $bk$" && ! printf '%s' "$out" | grep -q "update --back"; then
   ok "update --back: a failed step after the code went back prints commands that need no new ops.sh"; else printf '%s\n' "$out"; fail "update --back failing after the reset"; fi
+# review of P11: the backup of now is made before the code moves, so it names the version that ran then; a backup
+# that fails leaves the code where it is and opens the application again
+git -C "$WORK/upd/srv" reset -q --hard "$(head_of dev)"; h=$(head_of srv); : > "$LOG"
+if out=$( (FAKE_DUMP_BAD=1 upd update --back "$bk" --yes) 2>&1); then st=0; else st=1; fi
+if [ $st = 1 ] && [ "$(head_of srv)" = "$h" ] && printf '%s' "$out" | grep -q "backup of now failed" \
+   && before "artisan down" "artisan up" && ! grep -q "compose up -d" "$LOG"; then
+  ok "update --back: a failed backup of now changes nothing and opens again"; else printf '%s\n' "$out"; fail "update --back with a failed backup"; fi
+rm -rf "$WORK"/upd/backups/before-back-* "$WORK"/upd/backups/before-restore-*
+now_v=$(git -C "$WORK/upd/srv" rev-parse --short HEAD)
 : > "$LOG"
 if [ -n "$bk" ] && out=$(upd update --back "$bk" --yes 2>&1) && [ "$(head_of srv)" = "$v3" ] \
+   && nb=$(ls -d "$WORK"/upd/backups/before-back-* 2>/dev/null | sed -n 1p) && [ -n "$nb" ] \
+   && grep -qx "code version: $now_v" "$nb/README.txt" && [ -z "$(ls -d "$WORK"/upd/backups/before-restore-* 2>/dev/null)" ] \
+   && [ "$(first mysqldump)" -lt "$(first "compose up -d")" ] && [ "$(grep -c mysqldump "$LOG")" = 1 ] \
    && [ "$(git -C "$WORK/upd/srv" symbolic-ref --short HEAD)" = master ] \
    && [ "$(first "artisan down")" -lt "$(first "compose up -d")" ] && before "compose up -d" "composer install --no-dev" \
    && before "composer install" "restart app scheduler" && before "restart app scheduler" "DROP DATABASE" \

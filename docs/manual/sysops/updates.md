@@ -171,9 +171,10 @@ is, the timed jobs that use the database (backups, archive, clean-ups) are pause
    It takes the newest `~/protocol-backups/before-update-…` (or the folder you give:
    `./ops.sh update --back ~/protocol-backups/before-update-<date>_<time>`, as the failed update printed it), reads
    in its `README.txt` which version of the code it was made with, and asks `yes`. Then it closes the application,
-   moves the code back to that version, rebuilds the image if that version had another, installs that version's PHP
+   backs up the present state first (`~/protocol-backups/before-back-<date>_<time>`, with the version running now, so
+   `./ops.sh update --back` with that folder would bring this state back too), moves the code back to that version, rebuilds the image if that version had another, installs that version's PHP
    libraries, restarts `app` and `scheduler`, and runs `./ops.sh restore` with the backup: the database and the
-   files as they were before the update (a backup of now is made first), and the application opens
+   files as they were before the update, and the application opens
    ([Backups and restore](backups-and-restore.md)). What was registered after the update is not in that backup.
 3. To try the newest version again later (after a fix on GitHub, or the cause fixed on the server):
    `./ops.sh update`. The way back moved the code's branch back too, so the update finds the new version new again

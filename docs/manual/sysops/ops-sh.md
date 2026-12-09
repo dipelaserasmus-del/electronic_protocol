@@ -49,8 +49,8 @@ sudo mount -t drvfs E: /mnt/e
 
 - **It asks first.** A command that replaces data says what will happen and waits for you to type `yes`. Anything
   else changes nothing.
-- **It backs up first.** `restore`, `import-old` and `export-old` first make a backup of the present state in
-  `~/protocol-backups` (`before-restore-…`, `before-import-old-…`, `before-export-old-…`). If something goes wrong, you
+- **It backs up first.** `restore`, `update --back`, `import-old` and `export-old` first make a backup of the present state in
+  `~/protocol-backups` (`before-restore-…`, `before-back-…`, `before-import-old-…`, `before-export-old-…`). If something goes wrong, you
   have the state of just before.
 - **It stops at the first problem.** The message starts with `STOPPED:` and says what was done, what was not, and what
   to do. The next steps do not run.
@@ -351,8 +351,9 @@ Checks that no code file was edited on the server, downloads the new version and
 the new version changed the `Dockerfile` or `docker/`), installs the PHP libraries, changes the database tables
 (`migrate`), restarts `app` and `scheduler` and opens the application. The steps after the new code come from the new
 `ops.sh`. A step that fails stops it with the application closed and prints the two ways on: `./ops.sh update --again`
-after fixing the cause, or `./ops.sh update --back <the backup>`: the code, the image, the PHP libraries and a restart
-as the version before the update had them, then `restore` with that backup (`yes` first). Everything in
+after fixing the cause, or `./ops.sh update --back <the backup>`: a backup of now (`before-back-<date>_<time>`, made
+before the code moves, so it names the version running now), then the code, the image, the PHP libraries and a
+restart as the version before the update had them, then `restore` with that backup (`yes` first). Everything in
 [Updates](updates.md).
 
 ## `cleanup`: what piles up
@@ -366,7 +367,7 @@ What `ops.sh` and the updates leave behind, which nothing else deletes:
 
 | What | Deleted when | Made by |
 |---|---|---|
-| `~/protocol-backups/before-update-…`, `before-restore-…`, `before-import-old-…`, `before-export-old-…` | all but the newest 3 (by the date in the name), or `--keep <n>` | `update`, `restore`, `import-old`, `export-old` |
+| `~/protocol-backups/before-update-…`, `before-back-…`, `before-restore-…`, `before-import-old-…`, `before-export-old-…` | all but the newest 3 (by the date in the name), or `--keep <n>` | `update`, `update --back`, `restore`, `import-old`, `export-old` |
 | `storage/app-before-restore-…` (the files as they were before a restore) | a week old | `restore`, or a restore by hand |
 | `.env.before-backup-key-…` (the `.env` before a new key: passwords) | a week old | `backup-key` |
 | `local-data/server-files` (the old server's files, copied in by the move) | a month old | `import-old` |
