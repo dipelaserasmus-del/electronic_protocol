@@ -201,7 +201,8 @@ middle, `x-intersect`), applied 150 ms later (no flicker while scrolling); `go()
 Registered or moved to *Αναγνωσμένα* (`inbox-done`, R5y): `done()` makes it `working` and holds it for a second
 (`held`), because its form goes at once and its short card is above the screen for a moment, which fires
 `x-intersect:leave` before `followDone()` scrolls it back; without the hold an e-mail near the end of its page lost the
-pane to the next one (Z29).
+pane to the next one (Z29). When the hold ends, a card that is off the screen by then (the user scrolled away meanwhile)
+is let go as by `left()`, else the pane would stay on it (Codex review on #341).
 The pane's attachments have no ✓ (`$pane`): `data-tick` names the form's checkbox, the server draws `is-off` from
 `forms.<uid>.files` and `inbox.js` follows a change at once. A 👁 inside the pane opens the preview modal docked over
 the pane (`preview.js`: no backdrop, no fade, no focus trap, the page still scrolls; `--dock-*` from the pane's box,
@@ -290,7 +291,7 @@ protocol, for the card (`inbox-beside-off`, a narrow window) and the pane.
 - `tests/Feature/InboxEmptyBodyTest.php` (R5zc): which e-mails are «empty», the note in both copies, no blank frame.
 - `tests/Feature/InboxBesideTest.php` (R5zb): the choice, the pane's sections, ✓ once, the frames waiting, the green /
   grey pane, access to the files; browser: `e2e/tests/inbox-beside.spec.js` (Chromium and Firefox: widths, the pane
-  following the form, the preview over it, registering, Tab order).
+  following the form, the preview over it, registering, Tab order, a done e-mail's hold, Z29).
 - `tests/Feature/SeasonalEnvelopesTest.php` (HD01): the periods' first and last days, Orthodox Easter 2024–2031, Greek
   time, the class per look, «Καμία» unchanged, off until the next period (across the new year), the ⚙ switch, the setting.
 - `tests/Feature/TestMailboxAccountTest.php`: the `test` account and `TestMailRedirect` (L03).

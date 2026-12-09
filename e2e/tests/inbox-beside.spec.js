@@ -287,6 +287,27 @@ test('Tab goes through a form in order, then to the pane only when asked (R5zb) 
   }
 });
 
+// Z29: registered or moved to «Αναγνωσμένα» (inbox-done), the e-mail keeps the pane while the page is redrawn (its card
+// leaves the screen for a moment); scrolled away by the user meanwhile, the pane follows the scrolling once that second
+// is over (Codex review on #341: it stayed on the done e-mail for good)
+test('a done e-mail keeps the pane for a moment, then the pane follows the scrolling (Z29) @firefox', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 960 });
+  await login(page, 'writer');
+  await openInbox(page, '/inbox');
+  expect(await prefer(page, 'inboxMail', 'beside')).toBe(true);
+  await openInbox(page, '/inbox');
+  const uids = await page.locator('article.inbox-message').evaluateAll((all) => all.map((a) => a.dataset.uid));
+  expect(uids.length, 'two e-mails on the first page').toBeGreaterThan(1);
+  const [first, last] = [uids[0], uids[uids.length - 1]];
+  await page.locator(`#msg-${first}`).scrollIntoViewIfNeeded();
+  // as Livewire's «inbox-done» after a registration, then the user scrolls to the page's last e-mail at once
+  await page.evaluate((uid) => window.dispatchEvent(new CustomEvent('inbox-done', { detail: { uid } })), first);
+  await page.locator(`#msg-${last}`).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForTimeout(300);
+  expect(await visibleUid(page), 'held during the redraw').toBe(first);
+  await expect.poll(() => visibleUid(page), { timeout: 3000 }).not.toBe(first);   // then it follows the scrolling
+});
+
 // R5zc (owner, 2026-12-09): an e-mail with no text (95-no-text: a file only) says so where its text would be, in the pane
 // and below its form, so an empty space is not taken for an e-mail that did not show
 test('an e-mail without text says so, in the pane and below its form (R5zc) @firefox', async ({ page }) => {

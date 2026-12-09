@@ -89,7 +89,15 @@ function inboxPage() {
             this.held = uid;
             this.follow(true);
             clearTimeout(this.heldTimer);
-            this.heldTimer = setTimeout(() => { this.held = null; }, 1000);   // the page's smooth scroll is over by then
+            this.heldTimer = setTimeout(() => {   // the page's smooth scroll is over by then
+                this.held = null;
+                // Codex review on #341: scrolled away meanwhile, its «left» was ignored and will not come again: do it now
+                const box = document.getElementById('msg-' + uid)?.getBoundingClientRect();
+                if (!box || box.bottom <= 0 || box.top >= window.innerHeight) {
+                    this.left(uid);
+                    this.follow(true);
+                }
+            }, 1000);
         },
         /** a pane section drawn (the choice switched on, another page, the first connection): show the right one */
         paneAdded() {
