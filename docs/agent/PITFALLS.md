@@ -307,6 +307,8 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   code. A second code in one test is the next step's (`TwoFactorTest::codeAt(1)`, accepted within ±1 step). The
   «remembered computer» cookie does use Carbon (`now()`), so its 5 days can be travelled. The test client encrypts
   the cookies it sends: give it the decrypted value of a response cookie (`TwoFactorTest::trustCookie()`).
+  Ask the clock **once** for a code a test sends twice (a replay): two `currentCode()` calls straddle a 30-second
+  step now and then and give a fresh, valid code (P10's CI, `test_a_user_turns_it_on_and_off_from_the_own_page`).
 - **A Greek character right after a variable in a PHP string (R2x).** PHP's names take any byte above 127, so in
   `"… $where· εμφανίζεται"` the variable is `$where·` (undefined: an empty string and a warning). Write `{$where}·`
   whenever `·`, `…`, a Greek letter or «» follows a variable directly.

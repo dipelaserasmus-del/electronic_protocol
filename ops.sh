@@ -29,6 +29,10 @@
 #   ./ops.sh update [--again]                the newest version from GitHub: what is new, «yes», a backup, the
 #                                            application closed, the code, the containers (image rebuilt if needed), PHP
 #                                            libraries, database changes, restart, open; --again: the steps once more
+#   ./ops.sh cleanup [--keep <n>]            deletes what piles up: the backups made before changes (all but the newest
+#                                            3, or <n>), a restore's old files and the copies of .env after a week, the
+#                                            old server's copied files after a month, Docker's unused images and old
+#                                            build cache; lists it with sizes and asks «yes» first
 #   ./ops.sh help                            this text (also -h, --help)
 #
 # Commands that replace data ask «yes» first; --yes (or OPS_YES=1) answers it (for scripts).
@@ -49,12 +53,14 @@
 #                                                            the move: the old version's data into the new one
 #   ./ops.sh export-old /mnt/c/move                          the way back: the data for the old version, on C:
 #   ./ops.sh update                                          a new version: shows what is new, asks yes, does it all
+#   ./ops.sh cleanup                                         what piles up over the months, with sizes; asks yes
 set -euo pipefail
 # errexit also inside $(…) (bash 4.4+, as on the server); every step of a backup is checked explicitly as well
 shopt -s inherit_errexit 2>/dev/null || true
 cd "$(dirname "$0")"
 
 COMPOSE=${OPS_COMPOSE:-docker compose}
+DOCKER=${OPS_DOCKER:-docker}           # P10: docker itself (image and build-cache clean-up)
 BACKUPS=${OPS_BACKUP_DIR:-$HOME/protocol-backups}   # backups, and the ones made before each change
 compose() { $COMPOSE "$@"; }            # word splitting of $COMPOSE intended
 in_app() { compose exec -T app "$@"; }
@@ -90,6 +96,14 @@ set_env() {   # set_env <NAME> <value>
 }
 abs() { case "$1" in /*) echo "$1" ;; *) echo "$PWD/$1" ;; esac; }
 running() { [ -n "$(compose ps -q app 2>/dev/null)" ]; }
+# P10: the date-time a folder or file carries at the end of its name (…-2026-12-04_210000), or nothing
+# (also …-20261204-2130, the form of a restore done by hand in backups-and-restore.md, as 2026-12-04_213000)
+stamp_of() {
+  printf '%s\n' "$1" | sed -n -e 's/.*\([0-9]\{4\}-[0-9][0-9]-[0-9][0-9]_[0-9]\{6\}\)$/\1/p' \
+    -e 's/.*-\([0-9]\{4\}\)\([0-9][0-9]\)\([0-9][0-9]\)-\([0-9][0-9]\)\([0-9][0-9]\)$/\1-\2-\3_\4\500/p'
+}
+# P10: the date-time <n> days ago in the same form (GNU date on the server; BSD date on a Mac)
+days_ago() { date -d "$1 days ago" +%Y-%m-%d_%H%M%S 2>/dev/null || date -v-"$1"d +%Y-%m-%d_%H%M%S; }
 WIN_DRIVES=${OPS_WIN_DRIVES:-/mnt}   # where WSL shows the Windows drives (tests point it elsewhere)
 # P03: the Windows folder of this Ubuntu's disk (from WSL's registry entry), or nothing outside WSL
 wsl_disk_folder() {
@@ -478,6 +492,7 @@ EOF
     if [ -n "$again" ] || [ -n "$(git diff --name-only "$old" HEAD -- Dockerfile docker/ 2>/dev/null)" ]; then
       say "1/5 The containers, the app image rebuilt (Dockerfile or docker/ changed: this can take some minutes)"
       compose up -d --build || update_failed "the image could not be built or the containers did not start (above)."
+      rebuilt=1
     else
       say "1/5 The containers (one the new version added starts too)"
       compose up -d || update_failed "the containers did not start (above)."
@@ -496,8 +511,64 @@ EOF
     echo
     echo "Updated: $(git log -1 --format='%h %cd %s' --date=short)"
     echo "Check: sign in, Λίστα, open one protocol. The first page may take a minute while the styles are built."
+    # P10: the image the rebuild replaced is left with no name (a «dangling» image): removed, it is never used again
+    if [ -n "${rebuilt:-}" ]; then $DOCKER image prune -f >/dev/null 2>&1 || true; fi
     echo "The backup made before: $before"
+    n=$(ls -1d "$(dirname "$before")"/before-* 2>/dev/null | wc -l | tr -d ' ')
+    [ "$n" -le 3 ] || echo "There are $n backups made before changes in $(dirname "$before"): ./ops.sh cleanup keeps the newest 3."
     exit 0
+    ;;
+
+  cleanup)
+    # P10 (owner, 2026-12-09): what ops.sh and the updates leave behind and nothing else deletes. The application's own
+    # data, its in-app backups (thinned by the scheduler) and your own `backup` folders are never touched
+    keep=3
+    if [ "${2:-}" = "--keep" ]; then keep=${3:-}; elif [ -n "${2:-}" ]; then die "unknown option «$2»: ./ops.sh cleanup [--keep <n>]"; fi
+    case "$keep" in ''|*[!0-9]*) die "--keep needs a number: ./ops.sh cleanup --keep 5" ;; esac
+    week=$(days_ago 7); month=$(days_ago 30)
+    list=$(mktemp); trap 'rm -f "$list"' EXIT
+    # 1. the backups made before a change (update, restore, import-old, export-old), newest first by the date in the name
+    if [ -d "$BACKUPS" ]; then
+      for d in "$BACKUPS"/before-*; do [ -d "$d" ] && [ -n "$(stamp_of "$d")" ] && printf '%s\t%s\n' "$(stamp_of "$d")" "$d"; done \
+        | sort -r | tail -n +$((keep + 1)) | cut -f2- >> "$list" || true
+    fi
+    # 2. the files as they were before a restore, and 3. the copies of .env before a new key: older than a week
+    for p in storage/app-before-restore-* .env.before-backup-key-*; do
+      [ -e "$p" ] || continue
+      st=$(stamp_of "$p"); [ -n "$st" ] && [[ "$st" < "$week" ]] && abs "$p" >> "$list"
+    done
+    # 4. the old server's files copied in by import-old (the application has its own copy): after a month
+    [ -d local-data/server-files ] && [ -n "$(find local-data -maxdepth 1 -name server-files -mtime +30 2>/dev/null)" ] \
+      && abs local-data/server-files >> "$list"
+    say "To delete (your own ./ops.sh backup folders and the application's data are never touched)"
+    if [ -s "$list" ]; then
+      # review of P10: a folder with a part you cannot read makes du fail (with what it could count): sizes are only
+      # shown, never a reason to stop before the deleting, which has its own way in through the container
+      while IFS= read -r p; do
+        size=$(du -sh "$p" 2>/dev/null | cut -f1 || true)
+        printf '  %s\t%s\n' "${size:-?}" "$p"
+      done < "$list"
+      total=$(tr '\n' '\0' < "$list" | xargs -0 du -sch 2>/dev/null | tail -n 1 | cut -f1 || true)
+      echo "  total: ${total:-?} (at least, where a folder could not be read)"
+    else
+      echo "  nothing: at most $keep backups made before changes, nothing older than a week from a restore or a new key."
+    fi
+    echo "  and Docker's unused images and build cache older than 30 days; now (RECLAIMABLE):"
+    $DOCKER system df 2>/dev/null | grep -E '^(TYPE|Images|Build Cache)' | sed 's/^/    /' || true
+    confirm "CLEAN UP: the folders and files above are DELETED (keep the newest $keep backups made before changes; ./ops.sh cleanup --keep <n> keeps more), and Docker's unused images and old build cache."
+    say "Deleting"
+    while IFS= read -r p; do
+      rm -rf "$p" 2>/dev/null || true
+      if [ -e "$p" ]; then   # a folder the containers wrote (owned by www-data or root): deleted from inside
+        case "$p" in "$PWD"/*) running && in_app rm -rf "/var/www/html/${p#"$PWD"/}" || true ;; esac
+      fi
+      if [ -e "$p" ]; then echo "  NOT deleted (no right to): $p" >&2; else echo "  deleted: $p"; fi
+    done < "$list"
+    $DOCKER image prune -f 2>/dev/null | tail -n 1 | sed 's/^/  images: /' || true
+    $DOCKER builder prune -f --filter until=720h 2>/dev/null | tail -n 1 | sed 's/^/  build cache: /' || true
+    echo
+    echo "Done. On Windows the space returns to the drive only after the virtual disks are compacted (rarely needed):"
+    echo "docs/manual/sysops/data-on-another-drive.md, «Free space, and getting it back»."
     ;;
 
   help|-h|--help)
