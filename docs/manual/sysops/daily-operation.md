@@ -153,6 +153,27 @@ To free space:
 
 Also keep free space on `C:` in Windows (*Settings → System → Storage*).
 
+### MySQL's binary logs
+
+MySQL runs **without binary logs** (Z27, `skip-log-bin` in `docker/mysql/my.cnf`). Before, it kept a copy of every
+change to the database for 30 days (files `binlog.000001`, `binlog.000002`, … in its volume): nothing used them (the
+backups are dumps, there is no second database server), and a restore or the monthly test restore wrote one more
+copy of the whole database there. A server that ran an older version still has those files; they are no longer
+written, and MySQL does not delete them. Once, after the update that brought Z27 (the restart makes MySQL read the
+new setting: `./ops.sh update` does not restart the database; outside office hours, the application is unavailable
+for a few seconds):
+
+```bash
+cd ~/electronic_protocol
+docker compose restart db
+docker compose exec db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N -e "SELECT @@log_bin" 2>/dev/null'   # 0: off
+docker compose exec db sh -c 'du -ch /var/lib/mysql/binlog.* 2>/dev/null | tail -1'                     # their size
+docker compose exec db sh -c 'rm -f /var/lib/mysql/binlog.[0-9]* /var/lib/mysql/binlog.index'
+```
+
+Delete them only when the `SELECT @@log_bin` line prints `0` (if it prints an error, MySQL is still starting: wait a few
+seconds and run it again). A new installation never has them.
+
 ## A short weekly routine
 
 1. `docker compose ps`: four containers *running* (`app`, `db`, `nginx`, `scheduler`).
