@@ -19,10 +19,34 @@ final class MailboxFailure
     public const OTHER = 'other';
     public const FOLDER = 'folder';
 
-    /** Seconds the mail server is given (connection and each reply), config imap.accounts.<account>.timeout */
-    public static function timeout(string $account): int
+    /** R7i (owner, 2026-12-09): the setting (Ρυθμίσεις → Εισερχόμενα) that replaced IMAP_TIMEOUT of .env */
+    public const TIMEOUT_SETTING = 'imapTimeout';
+
+    /** the seconds an administrator may choose, and the default (was 30 in .env) */
+    public const TIMEOUTS = [30, 60, 120];
+
+    public const DEFAULT_TIMEOUT = 60;
+
+    /**
+     * Seconds the mail server is given to connect and for each reply (MailboxConnector sets it on every account's
+     * client): the setting, or the default when it was never chosen or holds something else
+     */
+    public static function timeout(): int
     {
-        return max(1, (int) (config("imap.accounts.$account.timeout") ?? 30));
+        $seconds = (int) \App\Models\Config::getConfigValueOf(self::TIMEOUT_SETTING);
+
+        return in_array($seconds, self::TIMEOUTS, true) ? $seconds : self::DEFAULT_TIMEOUT;
+    }
+
+    /** @return array<string, string> the choices as Ρυθμίσεις shows them */
+    public static function timeoutChoices(): array
+    {
+        $choices = [];
+        foreach (self::TIMEOUTS as $seconds) {
+            $choices[(string) $seconds] = $seconds.' δευτερόλεπτα'.($seconds === self::DEFAULT_TIMEOUT ? ' (προεπιλογή)' : '');
+        }
+
+        return $choices;
     }
 
     /**

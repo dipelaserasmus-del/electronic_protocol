@@ -58,7 +58,8 @@ return [
     |
     | Every value comes from .env (IMAP_…): nothing here is edited for an installation. R7c removed the old
     | 'gmail' and 'sch' accounts, whose server and password had to be written into this file; a setting that named
-    | one of them now names 'default' (migration 2026_12_05_000005).
+    | one of them now names 'default' (migration 2026_12_05_000005). The seconds the server is given are not here:
+    | a setting since R7i (Ρυθμίσεις → Εισερχόμενα, MailboxFailure::timeout()), no longer IMAP_TIMEOUT.
     |
     */
     'accounts' => array_filter([
@@ -71,8 +72,6 @@ return [
             'validate_cert' => env('IMAP_VALIDATE_CERT', true),
             'username' => env('IMAP_USERNAME', ''),
             'password' => env('IMAP_PASSWORD', ''),
-            // R5m: seconds the server is given to connect and for each reply (busy mornings: raise it, e.g. 60)
-            'timeout' => (int) env('IMAP_TIMEOUT', 30),
         ],
 
         /*
@@ -89,7 +88,6 @@ return [
             'validate_cert' => env('TEST_IMAP_VALIDATE_CERT', true),
             'username' => env('TEST_IMAP_USERNAME', ''),
             'password' => env('TEST_IMAP_PASSWORD', ''),
-            'timeout' => (int) env('TEST_IMAP_TIMEOUT', env('IMAP_TIMEOUT', 30)),
         ] : null,
 
     ]),

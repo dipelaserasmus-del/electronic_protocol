@@ -25,7 +25,7 @@ class InboxLoadingTest extends FeatureTestCase
         $this->setting('emailNumFetch', 3);
         $this->mailbox = FakeMailbox::install($this->app);
         $this->mailbox->messages[1] = file_get_contents(glob(base_path('tests/fixtures/emails/synthetic/*.eml'))[0]);
-        config(['imap.accounts.default.host' => 'imap.example.org', 'imap.accounts.default.timeout' => 45]);
+        config(['imap.accounts.default.host' => 'imap.example.org']);
         config(['imap.deferred_inbox' => false]);   // the loaded page; the tests of the first view switch it on
     }
 
@@ -226,8 +226,5 @@ class InboxLoadingTest extends FeatureTestCase
         $this->assertSame(MailboxFailure::OTHER, MailboxFailure::kind(new \RuntimeException('empty response'), 0.4, 30));
         $this->assertSame(MailboxFailure::OTHER, MailboxFailure::kind(new \RuntimeException('connection refused'), 0.1, 30));
 
-        config(['imap.accounts.default.timeout' => null]);
-        $this->assertSame(30, MailboxFailure::timeout('default'));
-        $this->assertSame(30, MailboxFailure::timeout('no-such-account'));
     }
 }

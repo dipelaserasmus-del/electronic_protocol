@@ -411,6 +411,16 @@ final class SettingsCatalog
                     'help' => 'Ρύθμιση για το πόσα emails εμφανίζονται ανά σελίδα στην οθόνη των Εισερχομένων (κενό = 1).',
                     'more' => 'Ο αριθμός των email ανά σελίδα επηρεάζει άμεσα τον χρόνο φόρτωσης (και άρα αναμονής) της σελίδας των '
                         .'Εισερχομένων. Προτεινόμενο εύρος: 5 έως 10.'],
+                // R7i (owner, 2026-12-09): was IMAP_TIMEOUT in .env (30); a choice of three, 60 by default
+                'imapTimeout' => ['label' => 'Χρόνος αναμονής του διακομιστή email', 'kind' => 'select',
+                    'default' => (string) \App\Support\Mail\MailboxFailure::DEFAULT_TIMEOUT,
+                    'options' => \App\Support\Mail\MailboxFailure::timeoutChoices(),
+                    'rules' => ['required', 'in:'.implode(',', \App\Support\Mail\MailboxFailure::TIMEOUTS)],
+                    'help' => 'Πόσο περιμένουν τα Εισερχόμενα τον διακομιστή email σε κάθε βήμα (σύνδεση, κάθε απάντηση) πριν πουν ότι δεν απάντησε.',
+                    'more' => 'Ισχύει όταν ανοίγουν τα Εισερχόμενα, σε κάθε αλλαγή σελίδας και ανανέωση, στον αριθμό δίπλα στα Εισερχόμενα '
+                        .'στο μενού και στη λίστα φακέλων του «Λογαριασμός εισερχομένων». Ο χρόνος μετρά για κάθε βήμα χωριστά, οπότε μια '
+                        .'σελίδα μπορεί να αργήσει περισσότερο. Αν ο διακομιστής αργεί συχνά (π.χ. τα πρωινά), διαλέξτε 120· με μικρότερο '
+                        .'χρόνο τα Εισερχόμενα λένε νωρίτερα ότι ο διακομιστής δεν απάντησε.'],
                 'emailFetchOrderDesc' => ['label' => 'Ταξινόμηση email στα Εισερχόμενα', 'kind' => 'select', 'options' => ['1' => 'Νεότερα πρώτα', '0' => 'Παλαιότερα πρώτα'], 'rules' => ['required', 'in:0,1'],
                     'help' => 'Η αρχική σειρά των e-mail στα Εισερχόμενα· κάθε χρήστης την αλλάζει για τον εαυτό του με το ↑/↓ στα Εισερχόμενα.',
                     'more' => 'Παλαιότερα πρώτα: καταχωρίζετε με τη σειρά που ήρθαν. Νεότερα πρώτα: βλέπετε αμέσως τα τελευταία.'],
@@ -504,8 +514,8 @@ final class SettingsCatalog
             ['ariadneUrl', 'ariadneSearch']],   // AR05: ariadneSearch
         'mailbox' => ['E-mail', 'Λογαριασμός εισερχομένων', 'inbox', 'Από ποιον λογαριασμό και φάκελο έρχονται τα εισερχόμενα και ποιοι τα καταχωρίζουν.',
             ['defaultImapEmail', \App\Services\Mail\MailFolders::SETTING, 'allowedEmailUsers']],
-        'inbox' => ['E-mail', 'Εισερχόμενα', 'envelope', 'Πόσο πίσω φαίνονται τα e-mail, πόσα ανά σελίδα, με ποια σειρά και πώς ξεχωρίζουν.',
-            ['daysToCheckEmailBack', 'emailNumFetch', 'emailFetchOrderDesc', 'inboxEnvelope', 'inboxSeasonal']],
+        'inbox' => ['E-mail', 'Εισερχόμενα', 'envelope', 'Πόσο πίσω φαίνονται τα e-mail, πόσα ανά σελίδα, με ποια σειρά, πώς ξεχωρίζουν και πόσο περιμένουν τον διακομιστή.',
+            ['daysToCheckEmailBack', 'emailNumFetch', 'emailFetchOrderDesc', 'inboxEnvelope', 'inboxSeasonal', 'imapTimeout']],
         'notifications' => ['E-mail', 'Ειδοποιήσεις', 'bell', 'Τα e-mail που στέλνει η εφαρμογή: στους χρήστες για τις αναθέσεις και στον αποστολέα ως απόδειξη.',
             ['sendEmailOnDiekperaiosiChange', 'alwaysSendReceitForEmails']],
     ];
