@@ -1,6 +1,6 @@
 # Συνημμένα και αρχεία (attachments and files)
 
-Last update: 2026-12-08 09:30 (Z24: AR01c's frozen and hidden years in the files and the trash; PC02 on hold; AR01c: files of years locked or detached to ΑΡΙΑΔΝΗ (404, the trash leaves them); #308: PC02 on hold, not needed now; PC01: `attachments:pdf-report`, how much compressing the PDFs would save, reads only; R6z: English names in the backups' folders and files, older ones renamed once; R6r: the year archives in full-backups/yearly; R6q: the full backups' store under arxeio/backups/full-backups; the database copies gone; R6p: the daily backup with the files, guide BACKUPS.md; *Backup* is *Αντίγραφα ασφαλείας*; R1y: a .eml sniffed as HTML but starting with mail headers (From and Date) is an e-mail, message/rfc822; R4t: the trash opens on the tab that has something; V03: markpdf kept only as the PDF stamp's fail-over; Z17e: files go up in batches of at most 64 MB and 20 files, a file over the limit named in Greek, nginx/PHP 2 MB headroom; R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
+Last update: 2026-12-10 03:42 (Z33: shared files in the trash, re-uploads, folder moves, stamped copies of deleted files, PDF reader limits; Z24: AR01c's frozen and hidden years in the files and the trash; PC02 on hold; AR01c: files of years locked or detached to ΑΡΙΑΔΝΗ (404, the trash leaves them); #308: PC02 on hold, not needed now; PC01: `attachments:pdf-report`, how much compressing the PDFs would save, reads only; R6z: English names in the backups' folders and files, older ones renamed once; R6r: the year archives in full-backups/yearly; R6q: the full backups' store under arxeio/backups/full-backups; the database copies gone; R6p: the daily backup with the files, guide BACKUPS.md; *Backup* is *Αντίγραφα ασφαλείας*; R1y: a .eml sniffed as HTML but starting with mail headers (From and Date) is an e-mail, message/rfc822; R4t: the trash opens on the tab that has something; V03: markpdf kept only as the PDF stamp's fail-over; Z17e: files go up in batches of at most 64 MB and 20 files, a file over the limit named in Greek, nginx/PHP 2 MB headroom; R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
 
 Every protocol can carry files (and ΑΔΑ rows without a file). The file is stored **as it came**, under
 `storage/app/arxeio/<folder>/`, and the database row (`attachments`) points to it. The stamp is put on a **copy** when a
@@ -105,9 +105,11 @@ unchanged; jpg/png → drawn with GD (A4-sized, EXIF applied, ≤ `MAX_PIXELS`);
 (docx with external pictures: unchanged). Any failure leaves the copy as the original.
 
 **Trash and restore.** `Trash::trash()` moves the file `arxeio/` → `trash/`, sets `trashed_from`, `protocol_label`,
-`deleted_by`, `deleted_at`, saved quietly and audited. `restore()` (protocol must exist) moves it back to
-`trashed_from` or a free name next to it. `purge()` deletes the file (never one another live row points to) and
-force-deletes the row. Deleting a protocol (`ProtocolWriter::delete()` → `ProtocolTrash::trash()`) snapshots the row,
+`deleted_by`, `deleted_at`, saved quietly and audited; a file another live row also points to (old rows sharing a
+path) is **copied** to `trash/`, not moved, so that row keeps its file (Z33). `restore()` (protocol must exist) moves it
+back to `trashed_from` or a free name next to it. `purge()` deletes the file (never one another live row points to) and
+force-deletes the row; a trashed file that a live row still expects at its `trashed_from` (shared and moved before Z33)
+is moved back there instead of deleted (Z33). Deleting a protocol (`ProtocolWriter::delete()` → `ProtocolTrash::trash()`) snapshots the row,
 assignments and the ids of the attachments trashed with it into `trashed_protocols`, then deletes the `protocols` row
 (number free). `ProtocolTrash::restore()` gives back the same id, the original number if free, else the next number
 of the year in use dated today, a note in *Παρατηρήσεις*; files that cannot come back stay in the trash with
@@ -196,7 +198,10 @@ any error while reading one file makes it «not understood», never stops the re
   or `.//backups` (compared after `.` and empty segments are dropped, as the disk does: Z17b)
   (`ProtocolWriterTest::test_folder_can_not_lead_out_of_the_archive`, `SecurityReviewTest::test_the_backups_folder_is_not_a_protocol_folder`).
 - Trashing never overwrites a file in `trash/`; purging never deletes a file a live row points to; rows trashed
-  before R4b are looked for in `trash/` only (`TrashTest`).
+  before R4b are looked for in `trash/` only (`TrashTest`). Trashing a file another live row shares copies it, and the
+  purge gives a shared file moved before Z33 back to the live row's path (Z33,
+  `TrashTest::test_trashing_a_file_another_live_row_shares_leaves_that_rows_file`,
+  `test_purging_a_shared_file_moved_before_z33_gives_it_back_to_the_live_row`).
 - The daily clean-up runs once a day however many requests arrive (`TrashTest`) and is recorded as the system, not the
   user whose request ran it (`AuditLogTest`).
 - Restoring a protocol: original number if free, else a new one; who may restore: administrators any, writers and
