@@ -91,7 +91,7 @@ in_real() { compose_real exec -T app "$@"; }
 
 real_cmd() {
   [ -f "$REAL_ENV" ] || cp .env.real.example "$REAL_ENV"
-  mkdir -p local-data/db local-data/storage/app local-data/mail-preload local-data/tmp local-data/archive   # AR01a: the real years' packages
+  mkdir -p local-data/db local-data/storage/app local-data/mail-preload local-data/archive   # AR01a: the real years' packages
   # L03: login of the optional test mailbox (left empty = no test account)
   [ -f local-data/test-mailbox.env ] || cp docker/dev/test-mailbox.env.example local-data/test-mailbox.env
   # an older file: add the (empty) outgoing-mail lines, nothing else is changed
@@ -108,7 +108,7 @@ real_cmd() {
       [ -f vendor/autoload.php ] || compose_real exec -T -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-interaction --no-progress
       build_assets compose_real   # only when the frontend sources changed (e.g. after a git pull)
       grant_restore_test compose_real   # R6v: a copy loaded before R6v gets the right too
-      in_real chmod -R a+rwX storage bootstrap/cache public/tmp
+      in_real chmod -R a+rwX storage bootstrap/cache
       in_real chmod a+rwx /mnt/archive   # AR01a: the scheduler writes the year packages there
       grep -q '^APP_KEY=base64' "$REAL_ENV" || in_real php artisan key:generate --force
       # N08: after an update the copy is brought up to date by this command alone (the frontend above, the database
@@ -211,7 +211,7 @@ case "${1:-help}" in
     # as your own user, so vendor/ stays yours (not root's) on the host
     compose exec -T -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-interaction --no-progress
     build_assets compose
-    in_app chmod -R a+rwX storage bootstrap/cache public/tmp
+    in_app chmod -R a+rwX storage bootstrap/cache
     grep -q '^APP_KEY=base64' "$ENV_FILE" || in_app php artisan key:generate --force
     dev_backup_key
     if [ "$(in_app php artisan tinker --execute='echo \Schema::hasTable("roles") ? 1 : 0;' 2>/dev/null | tail -1 | tr -d "[:space:]")" != "1" ]; then
@@ -236,7 +236,7 @@ case "${1:-help}" in
     compose up -d
     in_app php artisan package:discover >/dev/null
     [ -f public/build/manifest.json ] || build_assets compose
-    in_app chmod -R a+rwX storage bootstrap/cache public/tmp
+    in_app chmod -R a+rwX storage bootstrap/cache
     grep -q '^APP_KEY=base64' "$ENV_FILE" || in_app php artisan key:generate --force
     dev_backup_key
     for _ in $(seq 1 30); do in_app php artisan migrate:status >/dev/null 2>&1 && break; sleep 2; done

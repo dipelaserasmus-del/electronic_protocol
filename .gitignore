@@ -14,8 +14,8 @@ yarn-error.log
 /docker/dev/mail-preload
 /.phpunit.cache
 /storage/conf/.denyregister
-/public/tmp/*
-!/public/tmp/.gitignore
+# Z35: what the old inbox left in public/tmp (removed by the application, never served)
+/public/tmp/
 /storage/debugbar
 /storage/offsite
 /storage/archive

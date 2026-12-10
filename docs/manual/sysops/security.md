@@ -36,8 +36,9 @@ This page says what the application protects by itself, and what the operator of
 ### Pages and cookies
 
 - Every response carries security headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`,
-  `Referrer-Policy: same-origin`, and a `Permissions-Policy` that turns off the camera, the microphone, the location
-  and payments.
+  `Referrer-Policy: same-origin`, and on the application's pages a `Permissions-Policy` that turns off the camera, the
+  microphone, the location and payments. The files the web server sends by itself (styles, scripts, fonts, pictures,
+  the manual's web pages) carry the first three too.
 - Every page has a content rule (Content-Security-Policy): scripts, styles, pictures, fonts and requests only from
   this server.
 - Cookies are encrypted, *HttpOnly* and *SameSite=Lax*. **Over HTTPS every cookie is also marked *Secure*** by itself,
@@ -124,8 +125,9 @@ The application is built for the office network. If staff must sign in from home
 ### The server's own limits
 
 PHP runs 12 workers at a time; a request that takes more than 200 seconds is stopped (nginx waits 180). nginx runs
-only the application's `index.php`, never another `.php` file, never serves hidden files (`.env`, `.git`), and does not
-tell its version; PHP does not either. These are part of the image and the shipped nginx configuration: nothing
+only the application's `index.php`, never another `.php` file, never serves hidden files (`.env`, `.git`) or anything
+under `/tmp/`, and does not tell its version; PHP does not either. Nothing users send or e-mails bring is ever written
+under `public/` (the folder the web server shows), and no folder there is opened for writing. These are part of the image and the shipped nginx configuration: nothing
 to set.
 
 ### HTTPS (optional)

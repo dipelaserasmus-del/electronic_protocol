@@ -25,11 +25,7 @@ class InboxController extends Controller implements HasMiddleware
     public function show()
     {
         // copies left in public/tmp/u<id> by the old inbox (before R5a, of every user) could be opened without logging in
-        foreach (\Illuminate\Support\Facades\Storage::disk('tmp')->directories() as $oldCopies) {
-            if (preg_match('/^u\d+$/', $oldCopies)) {
-                \Illuminate\Support\Facades\Storage::disk('tmp')->deleteDirectory($oldCopies);
-            }
-        }
+        \App\Support\OldInboxCopies::remove();
 
         return view('inbox');
     }

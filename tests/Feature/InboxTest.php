@@ -141,20 +141,58 @@ class InboxTest extends FeatureTestCase
         $user = $this->writer();
         $old = public_path('tmp/u'.$user->id);
         $othersOld = public_path('tmp/u'.($user->id + 1000));   // another user's, never visiting again
+        $other = public_path('tmp/other-z35.txt');
         foreach ([$old, $othersOld] as $dir) {
             @mkdir($dir, 0777, true);
             file_put_contents("$dir/1.eml", 'copy left by the old inbox');
         }
+        file_put_contents($other, 'not a copy of the old inbox');
 
-        $page = $this->actingAs($user)->get('/inbox')->assertOk();
+        try {
+            $page = $this->actingAs($user)->get('/inbox')->assertOk();
 
-        $page->assertSee('Διεύθυνση Π.Ε. Δοκιμής');   // 01: UTF-8 sender
-        $page->assertSee('Πρόσκληση σε επιμορφωτική ημερίδα εκπαιδευτικών');
-        $page->assertDontSee('??');
-        $this->assertDirectoryDoesNotExist($old, 'the old public copies are removed');
-        $this->assertDirectoryDoesNotExist($othersOld, 'also those of other users');
-        $this->assertFileExists(public_path('tmp/dummy'), 'other files are left alone');
-        $this->assertSame([], Storage::disk('tmp')->directories(), 'no per-user copies in public/tmp');
+            $page->assertSee('Διεύθυνση Π.Ε. Δοκιμής');   // 01: UTF-8 sender
+            $page->assertSee('Πρόσκληση σε επιμορφωτική ημερίδα εκπαιδευτικών');
+            $page->assertDontSee('??');
+            $this->assertDirectoryDoesNotExist($old, 'the old public copies are removed');
+            $this->assertDirectoryDoesNotExist($othersOld, 'also those of other users');
+            $this->assertFileExists($other, 'other files are left alone');
+            $this->assertSame([], glob(public_path('tmp/*'), GLOB_ONLYDIR), 'no per-user copies in public/tmp');
+        } finally {
+            @unlink($other);
+            @rmdir(public_path('tmp'));
+        }
+    }
+
+    /**
+     * Z35 (P3, P10, penetration test): the «tmp» disk under the web root is gone; the old copies are still removed (on
+     * opening the inbox, and the user's own on signing out), then public/tmp itself once nothing else is in it, so no
+     * world-writable folder stays under public/ (nginx refuses /tmp/ anyway: ServerConfigTest).
+     */
+    public function test_the_old_public_copies_and_then_their_folder_are_removed(): void
+    {
+        $this->assertNull(config('filesystems.disks.tmp'), 'no disk under public/');
+        [$user, $other] = [$this->writer(), $this->writer()];
+        foreach ([$user, $other] as $u) {
+            @mkdir(public_path("tmp/u{$u->id}"), 0777, true);
+            file_put_contents(public_path("tmp/u{$u->id}/1.html"), '<script>copy left by the old inbox</script>');
+        }
+
+        try {
+            $this->actingAs($user)->post('/logout')->assertRedirect();
+            $this->assertDirectoryDoesNotExist(public_path("tmp/u{$user->id}"), 'signing out removes the own copies');
+            $this->assertDirectoryExists(public_path("tmp/u{$other->id}"), 'not the other user\'s');
+
+            $this->actingAs($other)->get('/inbox')->assertOk();
+            $this->assertDirectoryDoesNotExist(public_path('tmp'), 'nothing left: the folder goes too');
+            $this->actingAs($other)->get('/inbox')->assertOk();   // and nothing fails without it
+        } finally {
+            foreach ([$user, $other] as $u) {
+                @unlink(public_path("tmp/u{$u->id}/1.html"));
+                @rmdir(public_path("tmp/u{$u->id}"));
+            }
+            @rmdir(public_path('tmp'));
+        }
     }
 
     /** Owner's "??" case: the synthetic e-mail 09 has its sender name split inside the letter "ί". */
