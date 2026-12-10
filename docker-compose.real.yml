@@ -5,6 +5,9 @@
 # Safety: outgoing mail goes to Mailpit, the mailbox connection goes to the mock IMAP server,
 # so a local copy can never e-mail real people or touch the real mailbox. The one exception is opt-in (L03):
 # a temporary test mailbox whose login the owner puts in local-data/test-mailbox.env, chosen in Ρυθμίσεις.
+# Z33 (C40): every port is published on this computer only (127.0.0.1). Docker otherwise listens on every network
+# interface, past ufw/firewalld, and the database's passwords are this public repository's: anyone on the same Wi-Fi
+# or LAN could dump the production database. Needs Docker Compose 2.24.4 or newer (!override).
 services:
   app:
     container_name: ep-real-app
@@ -15,6 +18,8 @@ services:
     environment:
       APP_ENV: real          # Laravel reads .env.real (created from .env.real.example)
       ASSETS_AUTO_BUILD: "0"   # ./dev.sh builds the frontend as your user (files stay yours)
+      # Z33 (C40): the debug bar stays, its list of stored requests (with their SQL and the real data in it) does not
+      DEBUGBAR_OPEN_STORAGE: "false"
       APP_CONFIG_CACHE: /tmp/ep-real-config.php
       APP_ROUTES_CACHE: /tmp/ep-real-routes.php
       APP_SERVICES_CACHE: /tmp/ep-real-services.php
@@ -49,6 +54,9 @@ services:
 
   nginx:
     container_name: ep-real-nginx
+    # replaces the base file's list (Compose adds two files' ports together): this computer only
+    ports: !override
+      - 127.0.0.1:${APP_PORT:-8081}:80
     volumes:
       - ./local-data/tmp:/var/www/html/public/tmp:ro,z
 
@@ -57,7 +65,7 @@ services:
     volumes:
       - realdbdata:/var/lib/mysql
     ports:
-      - ${DB_FORWARD_PORT:-33061}:3306
+      - 127.0.0.1:${DB_FORWARD_PORT:-33061}:3306
 
   imap:
     image: greenmail/standalone:2.1.16
@@ -76,7 +84,7 @@ services:
     image: axllent/mailpit:latest
     container_name: ep-real-mailpit
     ports:
-      - ${MAILPIT_UI_PORT:-8026}:8025
+      - 127.0.0.1:${MAILPIT_UI_PORT:-8026}:8025
     networks:
       - app-network
 
