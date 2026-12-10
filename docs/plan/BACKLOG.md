@@ -473,6 +473,90 @@ application's own rules.
 | MC04 | **Every call in the history, tests per role, security review, manual and guide** (on hold) | Feature | P3 | M | MC02, MC03 |
 | MC05 | **Writing tools** (on hold, maybe never): register / assign with a confirmation, through `ProtocolWriter` | Feature | P4 | M | MC04 |
 
+**FR01–FR07 — Forwarding an e-mail to the right people, with suggested recipients and a directory of contacts**
+(owner, 2026-12-10: «with the same logic that the suggested folders feature learns from previous user actions, do the
+same with suggesting groups of contacts that an email will be forwarded to … we shall not implement it in this
+development cycle»). **On hold, for the future.** No code now.
+
+- **How the office works today** (owner): almost every e-mail in the inbox gets a protocol number, and many must also
+  reach people or schools that are to be informed or act on it (what *Διεκπεραίωση* is for). This is done in a
+  **separate e-mail client**: browse, pick, forward to contacts or groups, and only afterwards register the protocol,
+  because registering first takes time. Who receives it depends on **who sent it and what it is about**:
+  - from the Ministry of Education → **all school units**;
+  - from a school, on a given subject (schools rarely word their subjects the same way) → **a department** of the
+    office;
+  - outgoing from a department of the office → **a group of schools or teachers**.
+- **What the application would offer**, on each e-mail in *Εισερχόμενα*, three ways, chosen by the user:
+  1. *Καταχώριση και προώθηση*: register it and forward it, the protocol number in the forwarded subject and text
+     (optional, a tick);
+  2. *Προώθηση*: forward it only and move it out as *Αναγνωσμένο*, no protocol;
+  3. *Καταχώριση*: register only, as today.
+  The recipients field under the form is filled with a **suggestion** (groups first, then single contacts), which the
+  user ticks, removes from or adds to; nothing is sent without the user's click.
+- **The suggestion learns as the folder suggestion does** ([FOLDER-SUGGESTIONS.md](../FOLDER-SUGGESTIONS.md), FS01–FS04):
+  - the administrator's **rules** first («sender's address ends in `@minedu.gov.gr` → *Όλες οι σχολικές μονάδες*»,
+    «subject contains … → *Τμήμα …*»), the same conditions and checks as FS04 but with a list of recipients as the
+    result;
+  - then what was **learned**: features as FS01's (the subject's words, the attachments' names, the sender) plus the
+    sender's **contact and its groups** (a school, a ministry, a department), so «any primary school» can be learned
+    and not one rule per school; the result is a set of groups / contacts, each above a minimum confidence, no
+    percentage shown (FS01's measurement: the model is over-confident);
+  - **learned from what users do in the application**: each forward stored as (protocol or e-mail, recipients), as
+    FS03 counts shown / taken / changed;
+  - **before the application has any forwards of its own**, the past can only come from the mailbox's **sent folder**,
+    where today's forwards from the other client are (`Fwd:` / `ΠΡΘ:` subjects, their recipients, matched to protocols
+    by subject, date and `References` / `In-Reply-To`). FR01's report measures whether that is good enough to start
+    from; the owner runs it on the real copy, as FS01 (real data never reaches Claude, totals only in the
+    repository).
+- **A directory of recipients, with the office's own names** (FR02, FR03). Contacts (a school, a department, a
+  teacher, an authority) and **groups** of them (all school units, primary / secondary, a group of teachers, a
+  department's list), each with:
+  - the **correct name**, the office's pattern, e.g. *1ο Δημοτικό Σχολείο Αγίου Νικολάου*, and its address(es);
+  - **labels / nicknames** (aliases): how the contact names itself in its e-mails, e.g. `1o DHMOTIKO SCHOLEIO AG.
+    NIKOLAOU`, short names users type («1ο ΔΣ Αγ. Νικολάου»); a school's code (κωδικός σχολικής μονάδας) where known;
+  - a kind (school unit, department, person, authority) and the groups it belongs to.
+  **Recognised by the address, not the name**: the sender's address picks the contact (the display name is whatever
+  the sender typed and is never trusted alone); the inbox then shows and the form fills *Αρχή έκδοσης*
+  (`in_arxi_ekdosis`) with the **correct name**, so protocols are found later under one name. An unknown sender
+  offers «Προσθήκη ως …» with the nearest contacts, compared after removing accents, case, dots and Greeklish
+  (`DHMOTIKO` → `ΔΗΜΟΤΙΚΟ`, `1o` → `1ο`, `AG.` → `ΑΓΙΟΥ`), the way `Suggestions` already offers earlier values.
+  Old protocols are not renamed by themselves: a report first of how many would change; rewriting them is the
+  owner's decision (FR03).
+- **Where the directory comes from** (FR01, the owner's decision):
+  - **an LDAP server** (owner's suggestion), read only: the school network's directory, if the office has read
+    access to it, or an LDAP of the office's own; synchronised when an administrator asks (no background process
+    unless the owner wants one), with a library such as LdapRecord (MIT) behind a thin layer; entries from LDAP are
+    not edited in the application, but labels and groups of the office's own can be added on top of them;
+  - or **kept in the application** (an administrator's page, import from CSV / the old client's address book), which
+    needs no server and no credentials;
+  - or both: LDAP for the schools, the application for departments, people and labels.
+- **Sending**: through `OutgoingMail` (the one way out, as the receipt), from the office's account; the e-mail forwarded
+  as it came (its text and attachments, or the original `.eml` attached: decided in FR01); **groups in Bcc**, so
+  schools do not see each other's addresses; sent in batches within the mail server's limits, with a queue so the
+  page does not wait for 300 recipients; each forward recorded in *Ιστορικό ενεργειών* and on the protocol (whom, when;
+  *Αποστολή* `out_to` / `out_date` filled from it, the owner decides), failures shown with *Ξανά*. The protocol is
+  registered **before** the send (the number exists to put in the subject); a failed send never undoes it.
+- **Outgoing from a department** (FR06): the same recipients field on a new protocol's form (an outgoing document
+  sent to a group of schools or teachers), suggested from the user, the folder and the subject.
+- **Who may send to whom**: forwarding to a large group (all school units) is a role's right, not everyone's
+  (decided in FR01); a rate limit per user; the security review covers the application becoming a way to mass-mail.
+- **Costs and risks**: the largest feature since the inbox: a directory with its page and import, possibly an LDAP
+  connection (credentials in `.env`, the office network only), a model and rules page like FS02–FS04, a sending queue
+  (the `scheduler` / a worker), bounces (a report of addresses that failed), the mail server's sending limits and the
+  office domain's SPF / DKIM for mass sending; personal data of teachers in the directory (the DPO's opinion if people,
+  not only schools, are kept); tests per role and with Mailpit / GreenMail for hundreds of recipients; the manual (a
+  user page, an administrator page for the directory and rules, a sysops line for LDAP) and a feature guide.
+
+| ID | Task | Cat | Pri | Size | Depends |
+|----|------|-----|-----|------|---------|
+| FR01 | **The owner's decisions and a measurement** (on hold): the directory's source (LDAP: which server, read access; the application; both); forwarded as it came or as `.eml`; who may send to large groups; whether `out_to` / `out_date` are filled; the DPO on teachers' addresses; a read-only report on the real copy (owner runs it, totals only) of how well the **sent folder**'s past forwards can be matched to protocols and predicted (as FS01) | Decision | P3 | M | FS04 |
+| FR02 | **The directory** (on hold): contacts (correct name, addresses, labels / nicknames, kind, school code) and groups; an administrator's page; import from CSV; read-only synchronisation from LDAP when asked, behind a thin layer | Feature | P3 | L | FR01 |
+| FR03 | **Senders recognised by their address** (on hold): the correct name shown in the inbox and filled into *Αρχή έκδοσης*; «Προσθήκη ως …» for an unknown sender with the nearest contacts (accents, case, Greeklish); a report of old protocols whose sender would be renamed, the rewrite only if the owner wants it | Feature | P3 | M | FR02 |
+| FR04 | **Forwarding from the inbox** (on hold): *Καταχώριση και προώθηση* / *Προώθηση* (+ *Αναγνωσμένο*) / *Καταχώριση*, the recipients field (groups and contacts), the number optional in the subject, Bcc for groups, a queue in batches, failures with *Ξανά*, the history and the protocol record each forward | Feature | P3 | L | FR02 |
+| FR05 | **Suggested recipients** (on hold): rules (FS04's conditions → a list of recipients), then learning (FS01's features + the sender's contact and groups) from the application's forwards and, to start with, the sent folder; shown / taken / changed counted as FS03; settings and minimum confidence as FS02 | Feature | P3 | L | FR03, FR04 |
+| FR06 | **Outgoing protocols to a group** (on hold): the recipients field on a new protocol's form, its file sent to the chosen groups; suggested from the user, the folder and the subject | Feature | P3 | M | FR05 |
+| FR07 | **Security review, tests per role, manual and guide** (on hold): mass-mailing limits and rights, LDAP credentials, personal data; the manual's user / administrator / sysops pages; a feature guide `docs/FORWARDING.md` | Feature | P3 | M | FR04, FR05, FR06 |
+
 **AR00–AR04 — Old years detached into ΑΡΙΑΔΝΗ, a separate read-only archive** (owner, 2026-12-04 for later;
 designed with the owner 2026-12-07; all done in Batch 16). After some years a protocol year is no longer used day to day but must stay
 searchable, viewable and printable **for ever** (years are never destroyed). An administrator detaches such years from
