@@ -46,6 +46,20 @@ test('the history under «Τελευταία αλλαγή»: by click, keyboard 
   await expect(pop).toBeHidden();
   await expect(page.locator('#f-thema')).toBeEditable();
 
+  // review of X03: read again at each opening (an attachment renamed or removed writes history, not the protocol)
+  await page.keyboard.press('Escape');
+  const again = page.waitForRequest((r) => r.url().includes('/protocol-history/'));
+  await trigger.click();
+  await again;
+  // and a redirect (a session that expired: the sign-in page) is not shown as the history
+  await page.keyboard.press('Escape');
+  await page.route('**/protocol-history/**', (route) => route.fulfill({ status: 302, headers: { location: '/login' } }));
+  await trigger.click();
+  await expect(pop).toContainText('Το ιστορικό δεν είναι διαθέσιμο');
+  await expect(pop.locator('input[name=password]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.unroute('**/protocol-history/**');
+
   // the administrator's link opens the history page for this protocol
   await trigger.click();
   await Promise.all([page.waitForURL(/\/history\?protocol=/), pop.locator('[data-history-all]').click()]);

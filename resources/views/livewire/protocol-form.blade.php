@@ -37,7 +37,7 @@
                 @if ($historyPopover)
                     {{-- X03: Διαχειριστής and Υπεύθυνος Πρωτοκόλλου open the protocol's history below the line (loaded on demand) --}}
                     <div class="form-head-changed protocol-history" wire:key="protocol-history-{{ $protocol->id }}" data-protocol-history
-                         data-history-url="{{ url('/protocol-history/'.$protocol->id).'?v='.$protocol->updated_at?->timestamp }}"
+                         data-history-url="{{ url('/protocol-history/'.$protocol->id) }}"
                          x-data="protocolHistory" x-on:keydown.escape.window="close(true)" x-on:click.outside="close()">
                         <button type="button" class="btn btn-link btn-sm p-0 text-body-secondary small protocol-history-trigger" x-ref="trigger"
                                 x-on:click="toggle()" x-bind:aria-expanded="open" aria-controls="protocol-history-pop" aria-haspopup="dialog"
