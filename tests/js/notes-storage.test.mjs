@@ -55,7 +55,35 @@ test("another user's unsaved draft is never shown or saved", async () => {
     await b.load();
     assert.equal(b.body, 'του Β');
     assert.deepEqual(b.saves, [], "nothing of A's saved into B's note");
-    assert.ok(![...storage.values()].some((v) => v.includes('ιδιωτικό')), "A's text no longer in the browser");
+    b.body = 'του Β, αλλαγμένο';
+    b.leaving();
+    const kept = [...storage.entries()].filter(([, v]) => v.includes('ιδιωτικό'));
+    assert.ok(kept.every(([, v]) => JSON.parse(v).user === 7), "A's text kept only as A's: " + JSON.stringify(kept));
+});
+
+// review of Z33 (R3): one place for every user's draft, emptied by whoever opened the notepad next: A's unsaved text
+// was lost when B opened the notepad first, while the manual says it comes back the next time A signs in
+test("another user's notepad does not lose a user's unsaved draft", async () => {
+    const a = pad(7, { body: 'του Α', version: 3, saved: '08:00' });
+    await a.load();
+    a.body = 'ιδιωτικό κείμενο του Α';   // the save failed (no connection), the page left
+    a.leaving();
+
+    const b = pad(8, { body: 'του Β', version: 3, saved: '08:30' });
+    await b.load();
+    b.body = 'του Β, αλλαγμένο';
+    b.leaving();   // B's own draft too
+    assert.equal(b.body, 'του Β, αλλαγμένο');
+
+    const again = pad(7, { body: 'του Α', version: 3, saved: '08:00' });
+    await again.load();
+    assert.equal(again.body, 'ιδιωτικό κείμενο του Α', 'A gets the draft back');
+    assert.deepEqual(again.saves.map((s) => s.body), ['ιδιωτικό κείμενο του Α'], 'and it is saved');
+    assert.ok(![...storage.values()].some((v) => v.includes('ιδιωτικό')), 'then no longer kept in the browser');
+
+    const bAgain = pad(8, { body: 'του Β', version: 3, saved: '08:30' });
+    await bAgain.load();
+    assert.equal(bAgain.body, 'του Β, αλλαγμένο', "and B's comes back to B");
 });
 
 test('their own draft comes back to the same user', async () => {
@@ -81,7 +109,7 @@ test('signing out saves the last changes first and keeps no draft', async () => 
     assert.deepEqual(a.saves.map((s) => s.body), ['τελευταία αλλαγή']);
     assert.equal(sent, 1, 'then the sign-out goes on');
     a.leaving();   // the page goes
-    assert.equal(storage.get('notes.draft'), undefined);
+    assert.deepEqual([...storage.keys()].filter((k) => k.startsWith('notes.draft')), []);
 });
 
 test('a draft kept by an older version (no owner) is dropped', async () => {
@@ -90,6 +118,20 @@ test('a draft kept by an older version (no owner) is dropped', async () => {
     await b.load();
     assert.equal(b.body, '');
     assert.deepEqual(b.saves, []);
+    assert.equal(storage.get('notes.draft'), undefined, 'and removed');
+});
+
+// review of Z33 (R4): before Z33 the folded headings were kept as {title: true}; that older copy was ignored but never
+// removed, so the previous user's heading titles stayed in the browser
+test('folded headings kept by an older version (their titles) are removed', () => {
+    storage.set('notes.folded', JSON.stringify({ 'Μισθοδοσία Ιανουαρίου': true }));
+    const b = pad(8);
+    assert.equal(storage.get('notes.folded'), undefined, 'the titles are gone');
+    assert.ok(!b.isFolded('Μισθοδοσία Ιανουαρίου'));
+
+    storage.set('notes.folded', JSON.stringify({ user: 7, keys: {} }));
+    pad(8);
+    assert.ok(storage.has('notes.folded'), "another user's fingerprints are not titles: left alone");
 });
 
 test('folded headings: kept for their user, their titles never stored', async () => {

@@ -23,8 +23,8 @@ time. *Μη αποθηκευμένες αλλαγές…* means that saving is i
 
 If you leave a page or press *Έξοδος* right after typing, your last changes are saved first. If they could not be
 saved (for example, no connection), the browser keeps them for you only: the next time you sign in on this computer
-and open the notepad, they come back and are saved. Another person who signs in on the same computer never sees
-them.
+and open the notepad, they come back and are saved, even if another person has used the notepad on this computer in
+the meantime. Another person who signs in on the same computer never sees them.
 
 ## Formatting
 
