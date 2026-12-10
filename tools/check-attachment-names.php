@@ -12,7 +12,7 @@
  *   php tools/check-attachment-names.php <folder> --list      also lists the files (keep that list to yourself)
  *   ./dev.sh real check-names                                   the same, on local-data/storage/app
  *
- * Z40: also counts what a plain copy to a Windows disk would break: paths (below the folder given) longer than 160
+ * Z41: also counts what a plain copy to a Windows disk would break: paths (below the folder given) longer than 160
  * characters, which leave too little room in Windows' 260 for the folder copied into, and names in one folder that
  * differ only in capitals, which are one file on Windows. Files made on Windows (the old server) have no such pairs.
  *
@@ -36,9 +36,9 @@ if ($dir === null || ! is_dir($dir)) {
 $files = 0;
 $tooLong = [];
 $longest = 0;
-$maxPath = 160;   // Z40: App\Support\FileNames::PORTABLE_PATH_CHARS
+$maxPath = 160;   // Z41: App\Support\FileNames::PORTABLE_PATH_CHARS
 $longPaths = [];
-$byFolder = [];   // Z40: folder => [name as Windows compares it => names]
+$byFolder = [];   // Z41: folder => [name as Windows compares it => names]
 $upper = fn (string $s): string => function_exists('mb_convert_case') ? mb_convert_case($s, MB_CASE_UPPER_SIMPLE, 'UTF-8') : strtoupper($s);
 $items = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST);
 foreach ($items as $item) {

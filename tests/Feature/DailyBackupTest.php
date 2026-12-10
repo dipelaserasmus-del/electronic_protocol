@@ -150,7 +150,7 @@ class DailyBackupTest extends FeatureTestCase
     }
 
     /**
-     * Z40: two files of one protocol whose names differ only in capitals or in their Unicode form (a Mac's NFD) are one
+     * Z41: two files of one protocol whose names differ only in capitals or in their Unicode form (a Mac's NFD) are one
      * name on Windows, where the archive is opened: the second is «(2)» (it was only for the same capitals and form).
      */
     public function test_names_one_on_windows_are_kept_apart_in_the_archive(): void

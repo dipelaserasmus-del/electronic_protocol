@@ -50,7 +50,7 @@ final class KeywordSuggestions
      */
     public static function for(string $subject, string $text, array $known, array $chosen = [], array $fileNames = [], array $spellings = []): array
     {
-        // Z40: a Mac's names and texts come decomposed (NFD); the words were cut at each accent («βεβαι»)
+        // Z41: a Mac's names and texts come decomposed (NFD); the words were cut at each accent («βεβαι»)
         if (class_exists(\Normalizer::class)) {
             $nfc = fn (string $s): string => \Normalizer::normalize($s, \Normalizer::FORM_C) ?: $s;
             [$subject, $text, $fileNames] = [$nfc($subject), $nfc($text), array_map(fn ($n) => $nfc((string) $n), $fileNames)];

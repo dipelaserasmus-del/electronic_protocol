@@ -104,7 +104,7 @@ class FileNamesTest extends TestCase
     }
 
     /**
-     * Z40 (owner, 2026-12-10: «the same no matter the file system and OS»): Windows drops dots and spaces at the end of a
+     * Z41 (owner, 2026-12-10: «the same no matter the file system and OS»): Windows drops dots and spaces at the end of a
      * name, so «Αίτηση.» stored on Linux could not be copied to a Windows disk as it is (copied as «Αίτηση», or refused).
      * A name never ends in a dot or a space, also after shortening; a name of dots only gets a name of its own.
      */
@@ -126,7 +126,7 @@ class FileNamesTest extends TestCase
     }
 
     /**
-     * Z40: a name typed on a Mac (or sent by its Mail) often comes decomposed (NFD: «ί» as ι + a combining accent). Kept
+     * Z41: a name typed on a Mac (or sent by its Mail) often comes decomposed (NFD: «ί» as ι + a combining accent). Kept
      * so, it was another name than the same one typed on Windows or Linux (NFC): two files «Αίτηση.pdf» side by side, a
      * search by name that missed it, a copy that depends on the file system's own normalization. Names are stored NFC.
      */
@@ -142,7 +142,7 @@ class FileNamesTest extends TestCase
         $this->assertTrue(\Normalizer::isNormalized(FileNames::fit(self::PREFIX, FileNames::clean(\Normalizer::normalize($long, \Normalizer::FORM_D)))));
     }
 
-    /** Z40: names compared as Windows compares them: capitals ignored, Greek too (final ς as σ, ά as Ά), NFC. */
+    /** Z41: names compared as Windows compares them: capitals ignored, Greek too (final ς as σ, ά as Ά), NFC. */
     public function test_names_are_compared_as_windows_compares_them(): void
     {
         $this->assertSame(FileNames::windowsKey('arxeio/Φ.1/Report.pdf'), FileNames::windowsKey('arxeio/φ.1/REPORT.PDF'));
@@ -153,7 +153,7 @@ class FileNamesTest extends TestCase
     }
 
     /**
-     * Codex review on #353: with the shorter Z40 budget more names are cut, and two names cut alike became one stored
+     * Codex review on #353: with the shorter Z41 budget more names are cut, and two names cut alike became one stored
      * name (the second upload «replaced» the first, R4f). A cut name ends in a mark of the whole name («~3fa9c1»): two
      * names stay two, the same name gives the same stored name again.
      */
@@ -183,9 +183,9 @@ class FileNamesTest extends TestCase
     }
 
     /**
-     * Codex review on #353: a folder code accepted before Z40 can be very long (up to 255 characters). There the stored
-     * path is never longer than before Z40, and never past the 255-character column: a short name is kept whole when it
-     * fits the column, and when nothing else fits, the rule before Z40 is used.
+     * Codex review on #353: a folder code accepted before Z41 can be very long (up to 255 characters). There the stored
+     * path is never longer than before Z41, and never past the 255-character column: a short name is kept whole when it
+     * fits the column, and when nothing else fits, the rule before Z41 is used.
      */
     public function test_a_very_long_old_folder_is_never_worse_than_before(): void
     {
@@ -194,7 +194,7 @@ class FileNamesTest extends TestCase
             foreach (['a.pdf', 'Πρόσκληση σε ημερίδα.pdf', str_repeat('β', 120).'.pdf'] as $name) {
                 $now = FileNames::fit('1-20261210_', $name, $dir);
                 $before = FileNames::fit('1-20261210_', $name, $dir, FileNames::MAX_PATH_CHARS, false);
-                if (mb_strlen("$dir/$before") <= FileNames::MAX_PATH_CHARS) {   // it fitted the column before Z40: it still does
+                if (mb_strlen("$dir/$before") <= FileNames::MAX_PATH_CHARS) {   // it fitted the column before Z41: it still does
                     $this->assertLessThanOrEqual(FileNames::MAX_PATH_CHARS, mb_strlen("$dir/$now"), "$letters: $name → $now");
                 }
             }

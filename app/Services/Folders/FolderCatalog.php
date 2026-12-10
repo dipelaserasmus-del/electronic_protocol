@@ -24,7 +24,7 @@ use Illuminate\Validation\ValidationException;
 final class FolderCatalog
 {
     /** The old page's rule: "Φ." then a letter or digit; letters, digits, space, dot, dash, underscore */
-    /** Z40: not ending in a dot or a space: the code is its files' folder on the disk, and Windows drops them */
+    /** Z41: not ending in a dot or a space: the code is its files' folder on the disk, and Windows drops them */
     public const CODE_PATTERN = '/^Φ\.\w(?:[\w ._-]*[\w-])?$/u';
 
     /** Codex review on #353: a new code leaves room for its files' names in FileNames::PORTABLE_PATH_CHARS */
@@ -274,7 +274,7 @@ final class FolderCatalog
                 $clean = $this->clean($row);
                 Validator::make($clean, [
                     // Codex review on #353: an existing folder keeps its code as written (as save() does), so a code
-                    // accepted before Z40 (ending in a dot) still gets its other cells; a new one follows the rule
+                    // accepted before Z41 (ending in a dot) still gets its other cells; a new one follows the rule
                     'fakelos' => $old ? ['required', 'max:255'] : ['required', 'max:'.self::CODE_MAX_CHARS, 'regex:'.self::CODE_PATTERN],
                     'keep' => ['nullable', 'integer', 'min:1', 'max:1000'],
                     'keep_alt' => ['nullable', 'max:255'],

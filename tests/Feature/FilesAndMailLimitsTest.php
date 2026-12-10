@@ -316,7 +316,7 @@ class FilesAndMailLimitsTest extends FeatureTestCase
     }
 
     /**
-     * Codex review on #353 (Z40): another protocol owns «Report.pdf», this one «report (2).pdf»: uploading «report.pdf»
+     * Codex review on #353 (Z41): another protocol owns «Report.pdf», this one «report (2).pdf»: uploading «report.pdf»
      * again replaces this protocol's «(2)», as for the same capitals (Z17b), and does not add «(3)», «(4)» each time.
      */
     public function test_a_file_uploaded_again_in_other_capitals_replaces_its_own_numbered_copy(): void
@@ -339,7 +339,7 @@ class FilesAndMailLimitsTest extends FeatureTestCase
     }
 
     /**
-     * Codex review on #353 (Z40): the protocol's own file is found by its name as well as by its path, so a file stored
+     * Codex review on #353 (Z41): the protocol's own file is found by its name as well as by its path, so a file stored
      * under an older rule is still replaced when uploaded again: a «(2)» that had to be shortened to fit 160 characters,
      * a name with a dot at its end, a Mac's decomposed name (both cleaned differently now).
      */
@@ -363,7 +363,7 @@ class FilesAndMailLimitsTest extends FeatureTestCase
         $this->assertSame('δεύτερο', Storage::get($own->savedPath));
         $this->assertSame('του 2025', Storage::get($taken));
 
-        // stored before Z40 with a dot at its end, and decomposed: uploaded again, each is replaced, no second row
+        // stored before Z41 with a dot at its end, and decomposed: uploaded again, each is replaced, no second row
         foreach (['invoice.pdf.' => 'invoice.pdf.', \Normalizer::normalize('Αίτηση.pdf', \Normalizer::FORM_D) => 'Αίτηση.pdf'] as $old => $upload) {
             Storage::put("arxeio/Φ.1/5-20260102_$old", 'παλιό');
             $row = Attachment::factory()->create(['protocol_id' => $second->id, 'name' => $old, 'savedPath' => "arxeio/Φ.1/5-20260102_$old"]);

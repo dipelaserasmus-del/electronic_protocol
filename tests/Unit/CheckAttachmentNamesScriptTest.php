@@ -62,7 +62,7 @@ class CheckAttachmentNamesScriptTest extends TestCase
     }
 
     /**
-     * Z40: what a plain copy to a Windows disk breaks is counted too: a path longer than 160 characters, and names in one
+     * Z41: what a plain copy to a Windows disk breaks is counted too: a path longer than 160 characters, and names in one
      * folder that differ only in capitals (Greek too); listed only on request.
      */
     public function test_long_paths_and_names_differing_only_in_capitals_are_counted(): void

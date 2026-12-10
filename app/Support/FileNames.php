@@ -24,7 +24,7 @@ final class FileNames
     public const MAX_PATH_CHARS = 255;
 
     /**
-     * Z40: the longest new stored path ("arxeio/<folder>/<name>"). Windows refuses a whole path past 260 characters
+     * Z41: the longest new stored path ("arxeio/<folder>/<name>"). Windows refuses a whole path past 260 characters
      * (Explorer, copy, older programs), so a copy must leave room for the folder it goes into: 99 characters, e.g.
      * «D:\protocol-backups\full-2026-12-10_0300\files\» (the export to folders) or a whole storage\app folder.
      */
@@ -46,7 +46,7 @@ final class FileNames
      * e-mail whose attachment had one was not registered and a file picked in Νέο was not stored; a right-to-left
      * override also showed «Report<RLO>cod.pdf» as «Reportfdp.doc».
      *
-     * Z40 (owner, 2026-12-10: the same name on any file system and OS, a plain copy keeps it): the name is Unicode NFC (a
+     * Z41 (owner, 2026-12-10: the same name on any file system and OS, a plain copy keeps it): the name is Unicode NFC (a
      * Mac writes «ί» as ι + a combining accent, NFD: another name than the same one typed on Windows or Linux), and it
      * never ends in a dot or a space (Windows drops them, so «Αίτηση.» was copied as «Αίτηση» or refused).
      */
@@ -92,13 +92,13 @@ final class FileNames
 
     /**
      * $prefix + $name, shortened so that it fits in MAX_BYTES bytes and, together with "$dir/", in $maxPath characters
-     * (Z40: PORTABLE_PATH_CHARS; before, the MAX_PATH_CHARS-character savedPath column). The extension is kept and a
+     * (Z41: PORTABLE_PATH_CHARS; before, the MAX_PATH_CHARS-character savedPath column). The extension is kept and a
      * character is never cut in half.
      *
      * Codex review on #353: a shortened name ends in a mark of the whole name («~3fa9c1»), so two names cut alike stay
      * two stored names (the second upload «replaced» the first, R4f) and the same name gives the same stored name. A
      * folder that leaves (almost) no room still keeps MIN_BASE_CHARS of the name, within the column. $mark false: the
-     * name as it was stored before Z40 (with $maxPath MAX_PATH_CHARS), to find a file stored then.
+     * name as it was stored before Z41 (with $maxPath MAX_PATH_CHARS), to find a file stored then.
      */
     public static function fit(string $prefix, string $name, string $dir = '', int $maxPath = self::PORTABLE_PATH_CHARS, bool $mark = true): string
     {
@@ -116,7 +116,7 @@ final class FileNames
         $bytes = self::MAX_BYTES - strlen($prefix) - strlen($extension) - strlen($tag);
         $chars -= mb_strlen($prefix) + mb_strlen($extension) + mb_strlen($tag);
         if ($mark && $chars < self::MIN_BASE_CHARS) {
-            // Codex review on #353: a folder that leaves the budget (almost) no room (a long code accepted before Z40):
+            // Codex review on #353: a folder that leaves the budget (almost) no room (a long code accepted before Z41):
             // the column is the limit, as before; a name that fits it stays whole
             if (strlen($full) <= self::MAX_BYTES && mb_strlen($full) <= self::MAX_PATH_CHARS - $dirChars) {
                 return $full;
@@ -127,7 +127,7 @@ final class FileNames
         $base = rtrim(mb_substr($base, 0, max(0, $chars)), ' .-');
 
         $fitted = $prefix.($base === '' ? self::FALLBACK : $base).$tag.$extension;
-        // never past the column where the rule before Z40 fitted (Codex review on #353): that rule, then
+        // never past the column where the rule before Z41 fitted (Codex review on #353): that rule, then
         if ($mark && mb_strlen($fitted) > self::MAX_PATH_CHARS - $dirChars) {
             return self::fit($prefix, $name, $dir, self::MAX_PATH_CHARS, false);
         }
@@ -136,7 +136,7 @@ final class FileNames
     }
 
     /**
-     * Z40: a path as Windows compares it: capitals ignored (its simple upper case of each letter: «ς» and «σ» are «Σ»,
+     * Z41: a path as Windows compares it: capitals ignored (its simple upper case of each letter: «ς» and «σ» are «Σ»,
      * «ά» is «Ά»), Unicode NFC.
      */
     public static function windowsKey(string $path): string
@@ -149,7 +149,7 @@ final class FileNames
     }
 
     /**
-     * Z40: another path already in use that is $path in other capitals («…_Report.pdf» for «…_report.pdf»), so the two
+     * Z41: another path already in use that is $path in other capitals («…_Report.pdf» for «…_report.pdf»), so the two
      * would be one file on a Windows disk: one of $others (this save's), or an attachment's (also in the trash). Null
      * when there is none; $path itself does not count.
      *
@@ -176,7 +176,7 @@ final class FileNames
     /**
      * $path in the storage disk, or "name (2).ext", "name (3).ext" … when a file is already there: nothing is
      * overwritten (R4b's trash; D07's folder merge). The suffix fits too: MAX_BYTES per name, MAX_PATH_CHARS per path,
-     * and Z40's PORTABLE_PATH_CHARS. Z40: a path in other capitals counts as taken (one name on Windows).
+     * and Z41's PORTABLE_PATH_CHARS. Z41: a path in other capitals counts as taken (one name on Windows).
      *
      * @param  iterable<string>  $others  paths taken but maybe not stored yet (this save's)
      */

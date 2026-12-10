@@ -918,15 +918,15 @@ final class ProtocolWriter
      * The name a file of this save is stored under in $dir ($fitted: FileNames::fit()).
      *
      * R4f: a file uploaded again replaces the protocol's own file: the one stored under that name, or else (Codex review
-     * on #353, Z40) the one whose name, as shown, is this file's. Names compared as Windows does (capitals, Unicode form:
-     * FileNames::windowsKey()). So a file stored under an older rule is still found: a longer path (before Z40's 160
+     * on #353, Z41) the one whose name, as shown, is this file's. Names compared as Windows does (capitals, Unicode form:
+     * FileNames::windowsKey()). So a file stored under an older rule is still found: a longer path (before Z41's 160
      * characters), a name with a dot at its end or decomposed (a Mac's) that is cleaned now, its «(2)» shortened to fit,
-     * or a «(2)» because another protocol has the name (Z17b; in other capitals, Z40). Never a file of this save (two files
+     * or a «(2)» because another protocol has the name (Z17b; in other capitals, Z41). Never a file of this save (two files
      * of one name in one save are both kept, review of R1r), and never a file another protocol's row points to too (old
      * rows of 5/2025 and 5/2026 of one date and folder, Z17b).
      *
      * Otherwise a name already taken by a row (also another protocol's, also trashed) or by this save, also
-     * in other capitals (Z40: one file on Windows), becomes «name (2).ext» (FileNames::available()).
+     * in other capitals (Z41: one file on Windows), becomes «name (2).ext» (FileNames::available()).
      *
      * @param  array<string, true>  $stored  the paths this save has written so far
      */
@@ -995,7 +995,7 @@ final class ProtocolWriter
             if (! Storage::exists($path)) {
                 continue;
             }
-            if (Storage::exists($newPath) || FileNames::sameOnWindows($newPath) !== null) {   // Z40: also in other capitals
+            if (Storage::exists($newPath) || FileNames::sameOnWindows($newPath) !== null) {   // Z41: also in other capitals
                 foreach ($names as $name) {
                     $result->warnings[] = "Το αρχείο «{$name}» έμεινε στον παλιό φάκελο: υπάρχει ήδη αρχείο με το ίδιο όνομα στον νέο.";
                 }

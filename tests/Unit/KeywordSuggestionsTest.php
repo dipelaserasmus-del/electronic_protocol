@@ -62,7 +62,7 @@ class KeywordSuggestionsTest extends TestCase
     }
 
     /**
-     * Z40: a file name from a Mac comes decomposed (NFD: «ί» as ι + a combining accent); the words were cut or lost their
+     * Z41: a file name from a Mac comes decomposed (NFD: «ί» as ι + a combining accent); the words were cut or lost their
      * accents («βεβαιωση», «υπηρεσιας» offered for «Βεβαίωση υπηρεσίας.pdf»). Read as the same name typed on Windows.
      */
     public function test_a_name_from_a_mac_gives_the_same_words(): void

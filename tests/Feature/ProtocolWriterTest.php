@@ -473,7 +473,7 @@ class ProtocolWriterTest extends FeatureTestCase
     }
 
     /**
-     * Z40 (owner, 2026-12-10: «both seem kind of serious»): Linux tells «Report.pdf» from «report.pdf», Windows does not.
+     * Z41 (owner, 2026-12-10: «both seem kind of serious»): Linux tells «Report.pdf» from «report.pdf», Windows does not.
      * Two such files in one folder were two files here and one on a Windows disk (a copy overwrote one with the other).
      * No two stored names in a folder differ only in capitals (Greek too, final ς as σ): a second one is «name (2).ext»,
      * as the export to folders writes it; uploading the protocol's own file again in other capitals replaces it (R4f),
@@ -521,7 +521,7 @@ class ProtocolWriterTest extends FeatureTestCase
     }
 
     /**
-     * Z40: Windows refuses a path longer than 260 characters (Explorer, copy, older programs). A copy of the files to
+     * Z41: Windows refuses a path longer than 260 characters (Explorer, copy, older programs). A copy of the files to
      * «D:\protocol-backups\…» could not be made. A stored path (folder + name) keeps to FileNames::PORTABLE_PATH_CHARS,
      * which leaves room for the folder copied into; the name shown in the application stays whole.
      */
@@ -542,7 +542,7 @@ class ProtocolWriterTest extends FeatureTestCase
     }
 
     /**
-     * Codex review on #353: a file stored before Z40 under a path over 160 characters is still the protocol's own file
+     * Codex review on #353: a file stored before Z41 under a path over 160 characters is still the protocol's own file
      * when uploaded again under its name: it is replaced (R4f), not kept next to a second, shorter copy.
      */
     public function test_a_file_stored_before_the_shorter_paths_is_still_replaced(): void

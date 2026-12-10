@@ -118,7 +118,7 @@ class FolderAdminTest extends FeatureTestCase
     }
 
     /**
-     * Z40: a folder's code is the name of its files' folder on the disk (arxeio/<code>). Windows drops a dot or space at the
+     * Z41: a folder's code is the name of its files' folder on the disk (arxeio/<code>). Windows drops a dot or space at the
      * end of a folder's name, so «Φ.12.» could not be copied to a Windows disk as it is: such a new code is refused.
      */
     public function test_a_new_code_does_not_end_in_a_dot_or_a_space(): void
@@ -135,7 +135,7 @@ class FolderAdminTest extends FeatureTestCase
     }
 
     /**
-     * Codex review on #353: an existing folder whose code ends in a dot (accepted before Z40) keeps its code, so a re-import
+     * Codex review on #353: an existing folder whose code ends in a dot (accepted before Z41) keeps its code, so a re-import
      * of the catalogue still updates its other cells; a new code ending in a dot is refused there too, saying why.
      */
     public function test_an_import_still_updates_an_existing_code_ending_in_a_dot(): void
