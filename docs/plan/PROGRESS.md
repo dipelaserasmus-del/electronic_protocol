@@ -7,8 +7,8 @@
 
 | | |
 |---|---|
-| Tasks done | **310 / 310** `██████████████████████████████` 100% |
-| Effort done (PERT) | **128.8 / 128.8 h** `██████████████████████████████` 100% |
+| Tasks done | **311 / 311** `██████████████████████████████` 100% |
+| Effort done (PERT) | **129.2 / 129.2 h** `██████████████████████████████` 100% |
 | Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 2.3 h ± 0.2 |
 | In progress | — |
@@ -47,7 +47,7 @@
 | 17 | ✅AR05 ✅R7e ✅R2x ✅R3o ✅R7f ✅R3p ✅R1za ✅R5za ✅R7g ✅P06 ✅Z25 ✅R5zb ✅R1zb ✅R5zd ✅P07 ✅R7h ✅P08 ✅P09 ✅P10 ✅P11 ✅Z26 ✅R5zc ✅Z27 ✅Z28 ✅R7i ✅Z29 ✅Z30 | 27/27 | `██████████` |
 | 18 | ✅Z34 ✅Z31 ✅Z32 ✅Z33 ✅Z35 ✅Z36 | 6/6 | `██████████` |
 | 19 | ✅P13 ✅GR01 ✅GR02 ✅GR03 ✅W04 ✅Z37 | 6/6 | `██████████` |
-| 20 | ✅X03 ✅Z38 ✅V05 ✅Z39 | 4/4 | `██████████` |
+| 20 | ✅X03 ✅Z38 ✅V05 ✅V06 ✅Z39 | 5/5 | `██████████` |
 
 ## Dependency network
 
@@ -357,6 +357,7 @@ flowchart LR
     Z37["Z37<br/>Question 18 answered: readers may not move the stamp or change its opacity on a file (Z35 P1): refused on the server, no buttons in their preview"]
     Z38["Z38<br/>Encrypted year archives without twice the year's free space: the archive streamed with maennchen/zipstream-php, encrypted as it is written (SealWriterStream), the free-space refusal gone"]
     V05["V05<br/>Patch releases of 2026-12-10: Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; VERSIONS.md and the versions page in line (google2fa, bacon-qr-code, zipstream rows)"]
+    V06["V06<br/>Guzzle checked again: 8.6.5 still the newest, its advisory GHSA-q8xj-qg45-4pvq (low) noted in VERSIONS.md and the versions page; filp/whoops 2.19.4"]
     Z39["Z39<br/>An e-mail body whose declared charset cannot read it (UTF-8 Greek labelled windows-1253, an unknown charset name) read as UTF-8, else Windows-1253, else ISO-8859-1: no longer «unreadable» in the inbox, a 500 in its HTML frame or a failed registration"]
   end
   subgraph E["6 Extensions"]
@@ -790,13 +791,14 @@ flowchart LR
   S08 --> X03
   Z33 --> Z38
   V04 --> V05
+  V05 --> V06
   Z33 --> Z39
   classDef done fill:#d4edda,stroke:#28a745,color:#155724
   classDef inprogress fill:#cce5ff,stroke:#004085,color:#004085
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,P13,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37,X03,Z38,V05,Z39 done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,P13,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37,X03,Z38,V05,V06,Z39 done
   class R4r,PC02,MC01,MC02,MC03,MC04,MC05 onhold
   class MC01,MC02,MC03,MC04,MC05 critical
 ```
@@ -1146,7 +1148,8 @@ gantt
   X03 The protocol's history under «Τελευταία αλλαγή»  a popover loaded on demand for Διαχειριστής and Υπεύθυνος Πρωτοκόλλου (403 for the others), newest 15 entries, «Όλο το ιστορικό» for administrators; the owner's answers to questions 16–20 recorded :done, x03, 2026-11-17 14:21, 33m
   Z38 Encrypted year archives without twice the year's free space  the archive streamed with maennchen/zipstream-php, encrypted as it is written (SealWriterStream), the free-space refusal gone :done, z38, 2026-11-17 14:54, 33m
   V05 Patch releases of 2026-12-10  Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; VERSIONS.md and the versions page in line (google2fa, bacon-qr-code, zipstream rows) :done, v05, 2026-11-17 15:27, 19m
-  Z39 An e-mail body whose declared charset cannot read it (UTF-8 Greek labelled windows-1253, an unknown charset name) read as UTF-8, else Windows-1253, else ISO-8859-1  no longer «unreadable» in the inbox, a 500 in its HTML frame or a failed registration :done, z39, 2026-11-17 15:46, 19m
+  V06 Guzzle checked again  8.6.5 still the newest, its advisory GHSA-q8xj-qg45-4pvq (low) noted in VERSIONS.md and the versions page; filp/whoops 2.19.4 :done, v06, 2026-11-17 15:46, 19m
+  Z39 An e-mail body whose declared charset cannot read it (UTF-8 Greek labelled windows-1253, an unknown charset name) read as UTF-8, else Windows-1253, else ISO-8859-1  no longer «unreadable» in the inbox, a 500 in its HTML frame or a failed registration :done, z39, 2026-11-17 16:05, 19m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -1371,7 +1374,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R1x** | Form: the receipt note shows in Παρατηρήσεις at once and a later save keeps it (was overwritten) | R1w | 0.3 | 0.1 | 9.1 | 9.4 | 15.3 | 15.6 | 6.3 | #250 |
 | ✅ | **R4s** | Trash: writers and assigners see, download and restore the files they removed (restore while they may edit the protocol); the message links to the trash | R4h | 0.3 | 0.1 | 3.4 | 3.7 | 15.3 | 15.6 | 11.9 | #243 |
 | ✅ | **R3n** | Advanced search (/find): title «Σύνθετη αναζήτηση πρωτοκόλλων», no «Λίστα» / «Νέο» pills in its title row | R3l | 0.3 | 0.1 | 6.7 | 7.0 | 15.3 | 15.6 | 8.6 | #245 |
-| ✅ | **V03** | Upgrades: Node 26, Vite 8, Guzzle 8, Playwright 1.65, GitHub Actions, newest patches; CI on PHP 8.6; markpdf kept only as the fail-over | V02 | 0.5 | 0.1 | 8.8 | 9.3 | 15.1 | 15.6 | 6.3 | #241 |
+| ✅ | **V03** | Upgrades: Node 26, Vite 8, Guzzle 8, Playwright 1.65, GitHub Actions, newest patches; CI on PHP 8.6; markpdf kept only as the fail-over | V02 | 0.5 | 0.1 | 8.8 | 9.3 | 14.8 | 15.3 | 6.0 | #241 |
 | ✅ | **S05** | Sign-in, passwords and registration without laravel/ui (Laravel's Auth, RateLimiter, password broker); package removed | Z17a | 0.3 | 0.1 | 12.0 | 12.3 | 15.4 | 15.7 | 3.4 | #253 |
 | ✅ | **S06** | Two-step sign-in: TOTP code from a phone app, off by default; required per user by the administrator; reset; 5-day remembered computer | S05 | 0.5 | 0.1 | 12.3 | 12.9 | 15.7 | 16.3 | 3.4 | #254 |
 | ✅ | **R7a** | Receipt e-mail laid out as the printable receipt: the stamp (number, date) as an inline picture, the receiver, one view for both receipts | R7, R4e | 0.3 | 0.1 | 4.7 | 5.0 | 15.6 | 16.0 | 10.9 | #248 |
@@ -1407,7 +1410,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **S08** | Fifth role «Υπεύθυνος Πρωτοκόλλου»: the administrator's powers over protocols (all fields, number / date / delete with the checks off, gaps, restore from the trash), above Αναθέτων, no administration; gaps no longer for Αναθέτων | S02, S07, A11 | 0.5 | 0.1 | 6.7 | 7.2 | 14.8 | 15.3 | 8.1 | #287 |
 | ✅ | **RD01** | README rewritten for the new version: features, the manual, Docker quick start and links to the guides, the licence unchanged, Συντελεστές (Claude Code too, and on Πληροφορίες); the old XAMPP / SQLite steps out | S08, LIC01 | 0.3 | 0.1 | 7.8 | 8.1 | 15.3 | 15.6 | 7.5 | #288 |
 | ✅ | **LIC02** | NOTICE: LICENSE applies from 2026-12-04 (PR #266); older versions keep the licence file they came with | LIC01 | 0.3 | 0.1 | 7.8 | 8.1 | 15.6 | 16.0 | 7.9 | #292 |
-| ✅ | **V04** | Versions report brought in line with the artifact page: state after V03 / S05, upgrades done / left / kept, rechecked 2026-12-05; PHPUnit 13.5.1, the one newer release, taken (owner) | V03 | 0.3 | 0.1 | 9.3 | 9.6 | 15.6 | 16.0 | 6.3 | #291 |
+| ✅ | **V04** | Versions report brought in line with the artifact page: state after V03 / S05, upgrades done / left / kept, rechecked 2026-12-05; PHPUnit 13.5.1, the one newer release, taken (owner) | V03 | 0.3 | 0.1 | 9.3 | 9.6 | 15.3 | 15.6 | 6.0 | #291 |
 | ✅ | **RD02** | Old files removed: docker-install.sh / .bat, .env-docker, server.php, public/web.config and .htaccess, config/ide-helper.php and broadcasting.php | RD01 | 0.3 | 0.1 | 8.1 | 8.4 | 16.0 | 16.3 | 7.9 | #290 |
 | ✅ | **R7c** | Inbox: the folder it reads chosen by an administrator (Ρυθμίσεις → Φάκελος εισερχομένων), for everyone, its name shown, a missing one said and never created; config/imapFolders.php and the sch / gmail accounts out, every value in .env (complete .env.example, CI check); the move carries the old code's mailbox settings over | R5c, R6m | 0.5 | 0.1 | 5.6 | 6.1 | 15.4 | 16.0 | 9.8 | #294 |
 | ✅ | **Z23** | Batch 15 closed: BATCH-15.md; docs audit (S08 in Final deployment, Your next message, HANDOFF Next, execution order 12–16, ARCHITECTURE); Batch 16 (ΑΡΙΑΔΝΗ) scheduled with AR04 | D13 | 0.3 | 0.1 | 4.8 | 5.1 | 16.0 | 16.3 | 11.1 | #300 |
@@ -1462,7 +1465,8 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z37** | Question 18 answered: readers may not move the stamp or change its opacity on a file (Z35 P1): refused on the server, no buttons in their preview | Z35 | 0.3 | 0.1 | 16.0 | 16.3 | 16.0 | 16.3 | 0.0 | #346 |
 | ✅ | **X03** | The protocol's history under «Τελευταία αλλαγή»: a popover loaded on demand for Διαχειριστής and Υπεύθυνος Πρωτοκόλλου (403 for the others), newest 15 entries, «Όλο το ιστορικό» for administrators; the owner's answers to questions 16–20 recorded | X02, S08 | 0.5 | 0.1 | 7.2 | 7.8 | 15.7 | 16.3 | 8.5 | #347 |
 | ✅ | **Z38** | Encrypted year archives without twice the year's free space: the archive streamed with maennchen/zipstream-php, encrypted as it is written (SealWriterStream), the free-space refusal gone | Z33 | 0.5 | 0.1 | 14.9 | 15.4 | 15.7 | 16.3 | 0.9 | #348 |
-| ✅ | **V05** | Patch releases of 2026-12-10: Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; VERSIONS.md and the versions page in line (google2fa, bacon-qr-code, zipstream rows) | V04 | 0.3 | 0.1 | 9.6 | 10.0 | 16.0 | 16.3 | 6.3 | #352 |
+| ✅ | **V05** | Patch releases of 2026-12-10: Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; VERSIONS.md and the versions page in line (google2fa, bacon-qr-code, zipstream rows) | V04 | 0.3 | 0.1 | 9.6 | 10.0 | 15.6 | 16.0 | 6.0 | #352 |
+| ✅ | **V06** | Guzzle checked again: 8.6.5 still the newest, its advisory GHSA-q8xj-qg45-4pvq (low) noted in VERSIONS.md and the versions page; filp/whoops 2.19.4 | V05 | 0.3 | 0.1 | 10.0 | 10.3 | 16.0 | 16.3 | 6.0 | #354 |
 | ✅ | **Z39** | An e-mail body whose declared charset cannot read it (UTF-8 Greek labelled windows-1253, an unknown charset name) read as UTF-8, else Windows-1253, else ISO-8859-1: no longer «unreadable» in the inbox, a 500 in its HTML frame or a failed registration | Z33 | 0.3 | 0.1 | 14.9 | 15.2 | 16.0 | 16.3 | 1.1 | #351 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 16.0 | 16.3 | 16.0 | #169 |
 | ⏸️ | **R4r** | Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong) | R4c | 0.5 | 0.1 | 2.8 | 3.4 | 15.7 | 16.3 | 12.9 |  |
