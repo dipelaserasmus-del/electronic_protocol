@@ -6,6 +6,7 @@ use App\Models\Config;
 use App\Models\FullBackup;
 use App\Models\YearArchive;
 use App\Support\AppVersion;
+use App\Support\FileBadge;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -32,6 +33,9 @@ final class YearArchives
 
     /** R6u: year-<y>.zip.enc when encrypted */
     public const NAME_PATTERN = '/^(year|etos)-\d{4}\.zip(\.enc)?$/';
+
+    /** Z33 (C28): tests give the free space of a folder (null: disk_free_space) */
+    public static ?\Closure $freeSpace = null;
 
     /** Already compressed: stored as they are */
     private const STORED = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'zip', 'gz', '7z', 'rar', 'docx', 'xlsx', 'pptx', 'odt', 'ods', 'odp', 'mp3', 'mp4'];
@@ -110,6 +114,19 @@ final class YearArchives
                 return $copy;
             };
             $files = array_values(array_filter($manifest['files'], fn ($f) => ($f['year'] ?? null) === $year));
+            if ($key !== null) {
+                // Z33 (C28): the decrypted copies of the whole year and the zip made from them are all on the server's disk
+                // until the zip is closed (ZipArchive reads its files only then): about twice the year, on the disk the
+                // application, its uploads and its sessions need. Not started without that room (tried again later)
+                $need = 2 * (array_sum(array_column($files, 'size')) + (int) ($manifest['database']['size'] ?? 0)) + (256 << 20);
+                $where = storage_path('framework');
+                $free = self::$freeSpace !== null ? (self::$freeSpace)($where) : @disk_free_space($where);
+                if ($free !== false && $free < $need) {
+                    throw new RuntimeException('Δεν υπάρχει αρκετός χώρος στον διακομιστή για το κρυπτογραφημένο αρχείο του '.$year
+                        .': χρειάζονται περίπου '.FileBadge::size($need).' ελεύθερα στον δίσκο της εφαρμογής, υπάρχουν '
+                        .FileBadge::size((int) $free).'. Θα ξαναδοκιμαστεί μετά το επόμενο πλήρες αντίγραφο.');
+                }
+            }
             $zip = new ZipArchive;
             if ($zip->open($partial, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
                 throw new RuntimeException("Δεν δημιουργείται το $partial.");
