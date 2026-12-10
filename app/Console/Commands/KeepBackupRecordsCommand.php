@@ -23,7 +23,8 @@ class KeepBackupRecordsCommand extends Command
     {
         $file = (string) $this->argument('file');
         if (! $this->option('put-back')) {
-            $json = json_encode($restores->keep(), JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
+            $kept = $restores->keep();
+            $json = json_encode($kept, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
             $old = umask(0077);   // the backups' records name folders and people: readable only by whoever wrote them
             try {
                 if (@file_put_contents($file, $json) !== strlen($json)) {
@@ -34,7 +35,8 @@ class KeepBackupRecordsCommand extends Command
             } finally {
                 umask($old);
             }
-            $this->line('Κρατήθηκαν οι εγγραφές των αντιγράφων ασφαλείας: '.$file);
+            $this->line($kept['tables'] === [] ? 'Η βάση δεν έχει εγγραφές αντιγράφων ασφαλείας: μετά τη φόρτωση μένουν όπως στη βάση που φορτώνεται.'
+                : 'Κρατήθηκαν οι εγγραφές των αντιγράφων ασφαλείας: '.$file);
 
             return self::SUCCESS;
         }
@@ -44,7 +46,19 @@ class KeepBackupRecordsCommand extends Command
 
             return self::FAILURE;
         }
-        $restores->putBack($kept);
+        if ($kept['tables'] === [] && $kept['settings'] === []) {
+            // Z33 (R5): the database before the load had none (a new PC): the loaded database's records stay
+            $this->line('Η βάση πριν από τη φόρτωση δεν είχε εγγραφές αντιγράφων ασφαλείας: μένουν όπως στη βάση που φορτώθηκε.');
+
+            return self::SUCCESS;
+        }
+        try {
+            $restores->putBack($kept);   // Z33 (R6): one transaction
+        } catch (\Throwable $e) {
+            $this->error('Οι εγγραφές των αντιγράφων ασφαλείας δεν επανήλθαν ('.$e->getMessage().'): έμειναν όπως στη βάση που φορτώθηκε.');
+
+            return self::FAILURE;
+        }
         $this->line('Οι εγγραφές των αντιγράφων ασφαλείας επανήλθαν όπως ήταν πριν από τη φόρτωση.');
 
         return self::SUCCESS;

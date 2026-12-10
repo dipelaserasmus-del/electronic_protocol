@@ -65,6 +65,10 @@ storage/app`, `artisan up` — the same steps as `./dev.sh real load` and DEPLOY
 records and settings (`FullRestores::KEPT_TABLES`, `KEPT_SETTINGS`) are kept as they are now, as a restore from the
 page keeps them: `backups:keep-records <file>` before `load_db`, `--put-back` after `migrate` (`KeepBackupRecordsTest`);
 the in-app backups' folders stay too, so rows and folders agree (before, the full backups made since lost their rows).
+A database with no backups' records at all (a new PC: install steps 1–4, or step 5's empty tables) keeps nothing, so
+the old server's records in the loaded dump stay (R5); a missing table is left out. The put-back is one transaction and
+takes only the columns each table has now (`update --back` runs the older code with a newer version's rows): a failure
+leaves the loaded records, never an emptied table (R6).
 
 - **Detached years (AR01c).** `legacy:export` still exports a year locked for ΑΡΙΑΔΝΗ (it is not removed: it exists
   only in this application and the archive); a year removed for good has no rows left, so the old version never sees
