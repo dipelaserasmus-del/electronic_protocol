@@ -1,6 +1,6 @@
 # V01–V04 — Versions of the platform, frameworks and libraries
 
-Last update: 2026-12-05 15:50 (Greek time). **V04 (2026-12-05): checked again against `master` and brought in line with the
+Last update: 2026-12-10 14:00 (Z38: maennchen/zipstream-php 3.2.2 a direct requirement, MIT). 2026-12-05 15:50 (Greek time). **V04 (2026-12-05): checked again against `master` and brought in line with the
 [artifact page](https://claude.ai/artifact/RcJieW2JyUHXu2b8sJsnrB)** (same rows, flags and upgrade lists). Current rows:
 🔴 0, 🟠 1 (document-watermark, kept on purpose), 🟢 the rest. PHPUnit, the one newer release found, was upgraded to 13.5.1 (owner).
 **V03 (2026-12-03): everything brought to the current versions** except
@@ -70,6 +70,7 @@ Laravel 13 upgrade of 2026-11-10; that upgrade never reached the production serv
 | [phpoffice/phpword](#c-phpoffice-phpword "Reads and writes Word documents. The app uses it to put the protocol stamp into .docx attachments and to show the in-app preview of Word files.") | 0.18.3 | 1.4.0 | 1.4.0 | 🟢 | Word stamp and preview (R4c, R4e). Z03: a picture linked outside the file is never loaded (`App\Support\OfficeImages`). |
 | [webklex/laravel-imap + php-imap](#c-webklex-laravel-imap-php-imap "Connects to the mailbox over IMAP for the Εισερχόμενα page: lists the e-mails, reads their text and attachments, and marks them as read, so they can be registered as protocols.") | 🔴 2.4.0 / 2.7.2 | 6.2.0 | 6.2.0 (2025-04-25) | 🔴 original / 🟢 current | Original: 1 critical advisory each. Upstream releases are slow (last 2025-04); watch it. |
 | [zbateson/mail-mime-parser](#c-zbateson-mail-mime-parser "Takes a raw e-mail apart: sender, subject, text in any encoding (Greek included), and each attachment. Used when inbox e-mails are shown and registered.") | 🔴 2.4.0 | 4.0.9 | 4.0.9 | 🔴 original / 🟢 current | Original: 2 high advisories. |
+| [maennchen/zipstream-php](#c-maennchen-zipstream-php "Writes a zip file a piece at a time, without holding it or its files on disk. The app uses it for the full backups' year archives (Z38), so an encrypted one is encrypted as it is written. It came already with phpspreadsheet; a direct requirement since Z38.") | — | 3.2.2 | 3.2.2 | 🟢 current | MIT. Added 2026-12-10 (Z38). |
 | [yasapurnama/document-watermark](#c-yasapurnama-document-watermark "The original app's tool for putting the stamp on PDF files (through the markpdf program). Since R4e the app has its own PDF stamper; this library is kept only as a fallback for PDFs the new stamper cannot read.") | 1.0.1 | `dev-main` of the fork `g-theodoroy/document-watermark` (da116bc, 2026-11-10) | upstream 1.0.1 (2022) | 🟠 | Unmaintained upstream. **Kept on purpose, only as the fail-over** (markpdf) for the rare PDF the app's own stamper cannot read (owner, 2026-12-03, V03): not a candidate for removal. The pin stays at da116bc: the fork's newer commit (2538f18) changes how it stamps (first page only, position, new binaries); moving it is a task of its own. |
 | [guzzlehttp/guzzle (via Laravel)](#c-guzzlehttp-guzzle-via-laravel "An HTTP client: lets PHP code call other web services. Laravel uses it for outgoing web requests; the app itself makes few or none.") | — (only `guzzlehttp/psr7` 2.5.0 🔴) | **8.6.2** (V03; with psr7 3.6, promises 3.2) | 8.6.2 | 🟢 | Required directly since V03 so that Laravel takes version 8. The app makes no HTTP calls of its own. Original `guzzlehttp/psr7` 2.5.0: 4 medium advisories. |
 | [league/commonmark (via Laravel)](#c-league-commonmark-via-laravel "Turns Markdown text into HTML. Laravel uses it for its own formatted messages, for example in e-mails written in Markdown.") | 🔴 2.4.0 | **2.10.11** | 2.10.11 | 🔴 original / 🟢 current | Original: 15 advisories (9 high). |
@@ -238,6 +239,8 @@ Point at a component's name in the tables above to read this as a tooltip; on a 
 <a id="c-webklex-laravel-imap-php-imap"></a>**webklex/laravel-imap + php-imap** — Connects to the mailbox over IMAP for the Εισερχόμενα page: lists the e-mails, reads their text and attachments, and marks them as read, so they can be registered as protocols.
 
 <a id="c-zbateson-mail-mime-parser"></a>**zbateson/mail-mime-parser** — Takes a raw e-mail apart: sender, subject, text in any encoding (Greek included), and each attachment. Used when inbox e-mails are shown and registered.
+
+<a id="c-maennchen-zipstream-php"></a>**maennchen/zipstream-php** — Writes a zip file a piece at a time, without holding it or its files on disk. The app uses it for the full backups' year archives (Z38), so an encrypted one is encrypted as it is written. It came already with phpspreadsheet; a direct requirement since Z38.
 
 <a id="c-yasapurnama-document-watermark"></a>**yasapurnama/document-watermark** — The original app's tool for putting the stamp on PDF files (through the markpdf program). Since R4e the app has its own PDF stamper; this library is kept only as a fallback for PDFs the new stamper cannot read.
 

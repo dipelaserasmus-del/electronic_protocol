@@ -230,6 +230,38 @@ class ScheduledFullBackupTest extends FeatureTestCase
         $this->assertSame(YearArchive::OK, YearArchive::where('year', 2025)->where('status', YearArchive::OK)->sole()->status);
     }
 
+    /**
+     * review of Z38: ZipStream turns \\ : * ? " < > | in an entry's name into «_», and a folder code is the stored path as
+     * typed. Each file is still in the archive, under a name of its own: the manifest keeps the stored path and says
+     * where the file is in the zip («entry») when that differs; two paths that would meet get different names.
+     */
+    public function test_a_stored_path_the_zip_writer_would_change_keeps_its_file_and_says_where(): void
+    {
+        $this->setting('yearInUse', '2026');
+        $files = ['arxeio/Φ.1:2/1-a.pdf' => 'colon', 'arxeio/Φ.1_2/1-a.pdf' => 'underscore', 'arxeio/Φ.1/2-b.pdf' => 'plain'];
+        foreach ($files as $path => $content) {
+            Storage::put($path, $content);
+            Attachment::create(['protocol_id' => Protocol::factory()->create(['etos' => 2025])->id, 'name' => basename($path),
+                'savedPath' => $path, 'mimeType' => 'application/pdf']);
+        }
+        [$b] = $this->minuteAt('2026-12-04 21:00');
+        $this->setting('yearArchive', '1');
+        [$archive] = app(YearArchives::class)->makeDue($b);
+        $this->assertSame(YearArchive::OK, $archive->status, (string) $archive->error);
+
+        $zip = new \ZipArchive;
+        $this->assertTrue($zip->open($archive->path(), \ZipArchive::CHECKCONS) === true);
+        $manifest = collect(json_decode($zip->getFromName('manifest.json'), true)['files'])->keyBy('path');
+        $this->assertSame(5, $zip->numFiles);
+        foreach ($files as $path => $content) {
+            $entry = $manifest[$path]['entry'] ?? 'files/'.$path;
+            $this->assertSame($content, $zip->getFromName($entry), $path);
+        }
+        $this->assertArrayNotHasKey('entry', $manifest['arxeio/Φ.1/2-b.pdf'], 'only where it differs');
+        $this->assertArrayHasKey('entry', $manifest['arxeio/Φ.1:2/1-a.pdf']);
+        $zip->close();
+    }
+
     /** review of R6r: a backup whose check failed never wins a period, and is not pruned by the tiers */
     public function test_a_damaged_backup_does_not_win_a_tier(): void
     {

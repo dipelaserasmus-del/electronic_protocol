@@ -7,12 +7,12 @@
 
 | | |
 |---|---|
-| Tasks done | **307 / 308** `██████████████████████████████` 100% |
-| Effort done (PERT) | **127.6 / 128.2 h** `██████████████████████████████` 100% |
-| Remaining effort, one agent in sequence | **0.5 h ± 0.1** of agent working time (calendar time depends on plan usage limits and your reviews) |
+| Tasks done | **308 / 308** `██████████████████████████████` 100% |
+| Effort done (PERT) | **128.2 / 128.2 h** `██████████████████████████████` 100% |
+| Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 2.3 h ± 0.2 |
 | In progress | — |
-| Next task | **Z38** — Encrypted year archives without twice the year's free space: the archive streamed with maennchen/zipstream-php |
+| Next task | **—** |
 | On hold | R4r (Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong)), PC02 (Compress the PDF attachments at night: never signed / encrypted / forms / PDF/A, conservative settings, kept only when clearly smaller, checked, originals kept for a while, audit), MC01 (MCP server, the owner's decisions: where the data may go (cloud with the DPO's opinion / counts only / a local model), what «handled» means for a file, which roles), MC02 (Read-only MCP server: a route behind nginx, tools on ProtocolSearch / ProtocolPolicy / AuditEntry (search, one protocol, a user's activity, files, assignments, checks), results capped), MC03 (MCP server: per-user tokens under ⚙ (expiry, revocable, administrators see all); every tool answers as that user), MC04 (MCP server: every call in Ιστορικό ενεργειών, tests per tool and role, security review, manual and guide), MC05 (MCP server: writing tools (register, assign) with a confirmation, through ProtocolWriter; maybe never) |
 
 **Critical path (remaining):** MC01 → MC02 → MC03 → MC04 → MC05
@@ -47,7 +47,7 @@
 | 17 | ✅AR05 ✅R7e ✅R2x ✅R3o ✅R7f ✅R3p ✅R1za ✅R5za ✅R7g ✅P06 ✅Z25 ✅R5zb ✅R1zb ✅R5zd ✅P07 ✅R7h ✅P08 ✅P09 ✅P10 ✅P11 ✅Z26 ✅R5zc ✅Z27 ✅Z28 ✅R7i ✅Z29 ✅Z30 | 27/27 | `██████████` |
 | 18 | ✅Z34 ✅Z31 ✅Z32 ✅Z33 ✅Z35 ✅Z36 | 6/6 | `██████████` |
 | 19 | ✅P12 ✅GR01 ✅GR02 ✅GR03 ✅W04 ✅Z37 | 6/6 | `██████████` |
-| 20 | ✅X03 ⬜Z38 | 1/2 | `█████░░░░░` |
+| 20 | ✅X03 ✅Z38 | 2/2 | `██████████` |
 
 ## Dependency network
 
@@ -355,7 +355,7 @@ flowchart LR
     GR03["GR03<br/>ΑΡΙΑΔΝΗ's manual in Greek (its docs/manual/el, 14 pages, the same glossary and parity check) and its wiki, both editions (ariadne PR #6); ΘΗΣΕΑΣ's Greek pages link ΑΡΙΑΔΝΗ's Greek ones"]
     W04["W04<br/>The manual built as web pages (public/manual, both editions; the first page opens the Greek one), kept current by ManualBuiltTest; #section links stop below the sticky bar"]
     Z37["Z37<br/>Question 18 answered: readers may not move the stamp or change its opacity on a file (Z35 P1): refused on the server, no buttons in their preview"]
-    Z38["Z38<br/>Encrypted year archives without twice the year's free space: the archive streamed with maennchen/zipstream-php"]
+    Z38["Z38<br/>Encrypted year archives without twice the year's free space: the archive streamed with maennchen/zipstream-php, encrypted as it is written (SealWriterStream), the free-space refusal gone"]
   end
   subgraph E["6 Extensions"]
     FS01["FS01<br/>Folder suggestions: the learning model and folders:suggest-eval (accuracy, timings on the real copy)"]
@@ -792,8 +792,7 @@ flowchart LR
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,P12,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37,X03 done
-  class Z38 todo
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,P12,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37,X03,Z38 done
   class R4r,PC02,MC01,MC02,MC03,MC04,MC05 onhold
   class MC01,MC02,MC03,MC04,MC05 critical
 ```
@@ -1141,7 +1140,7 @@ gantt
   Z37 Question 18 answered  readers may not move the stamp or change its opacity on a file (Z35 P1)  refused on the server, no buttons in their preview :done, z37, 2026-11-17 14:02, 19m
   section Batch 20
   X03 The protocol's history under «Τελευταία αλλαγή»  a popover loaded on demand for Διαχειριστής and Υπεύθυνος Πρωτοκόλλου (403 for the others), newest 15 entries, «Όλο το ιστορικό» for administrators; the owner's answers to questions 16–20 recorded :done, x03, 2026-11-17 14:21, 33m
-  Z38 Encrypted year archives without twice the year's free space  the archive streamed with maennchen/zipstream-php :z38, 2026-11-17 14:54, 33m
+  Z38 Encrypted year archives without twice the year's free space  the archive streamed with maennchen/zipstream-php, encrypted as it is written (SealWriterStream), the free-space refusal gone :done, z38, 2026-11-17 14:54, 33m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -1456,7 +1455,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **W04** | The manual built as web pages (public/manual, both editions; the first page opens the Greek one), kept current by ManualBuiltTest; #section links stop below the sticky bar | GR01, W02 | 0.3 | 0.1 | 14.9 | 15.2 | 16.0 | 16.3 | 1.1 | #346 |
 | ✅ | **Z37** | Question 18 answered: readers may not move the stamp or change its opacity on a file (Z35 P1): refused on the server, no buttons in their preview | Z35 | 0.3 | 0.1 | 16.0 | 16.3 | 16.0 | 16.3 | 0.0 | #346 |
 | ✅ | **X03** | The protocol's history under «Τελευταία αλλαγή»: a popover loaded on demand for Διαχειριστής and Υπεύθυνος Πρωτοκόλλου (403 for the others), newest 15 entries, «Όλο το ιστορικό» for administrators; the owner's answers to questions 16–20 recorded | X02, S08 | 0.5 | 0.1 | 7.2 | 7.8 | 15.7 | 16.3 | 8.5 | #347 |
-| ⬜ | **Z38** | Encrypted year archives without twice the year's free space: the archive streamed with maennchen/zipstream-php | Z33 | 0.5 | 0.1 | 14.9 | 15.4 | 15.7 | 16.3 | 0.9 |  |
+| ✅ | **Z38** | Encrypted year archives without twice the year's free space: the archive streamed with maennchen/zipstream-php, encrypted as it is written (SealWriterStream), the free-space refusal gone | Z33 | 0.5 | 0.1 | 14.9 | 15.4 | 15.7 | 16.3 | 0.9 | #348 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 16.0 | 16.3 | 16.0 | #169 |
 | ⏸️ | **R4r** | Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong) | R4c | 0.5 | 0.1 | 2.8 | 3.4 | 15.7 | 16.3 | 12.9 |  |
 | ⏸️ | **PC02** | Compress the PDF attachments at night: never signed / encrypted / forms / PDF/A, conservative settings, kept only when clearly smaller, checked, originals kept for a while, audit | PC01 | 0.5 | 0.1 | 0.5 | 1.1 | 15.7 | 16.3 | 15.2 |  |

@@ -21,6 +21,7 @@
         "laravel/tinker": "^3.0",
         "livewire/livewire": "^4.4",
         "maatwebsite/excel": "^4.0",
+        "maennchen/zipstream-php": "^3.2",
         "phpoffice/phpspreadsheet": "^5.9",
         "phpoffice/phpword": "^1.1.0",
         "pragmarx/google2fa": "^9.1",
