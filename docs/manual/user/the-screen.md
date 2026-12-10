@@ -60,9 +60,10 @@ shows only the choices it can use. Point at the ⓘ next to a heading (or tap it
   the middle. With the narrow page, the buttons − and + make it narrower or wider, and ↺ brings back the usual width.
 - *Αρχική σελίδα* (only on the list pages): the page that opens after you sign in, and when you press the
   application's name or *Λίστα*: *Όλα τα πρωτόκολλα*, *προς Διεκπεραίωση* or *προς Ενημέρωση*.
-- *Εμφάνιση των e-mail*, *Σειρά των e-mail* and, in the holidays, the holiday decoration (for example
-  *Χριστουγεννιάτικος στολισμός*): only on the *Εισερχόμενα* page, after *Ανανέωση*. See
-  [Register an e-mail](register-from-email.md).
+- *Εμφάνιση των e-mail*, *Σειρά των e-mail*, *Περιεχόμενο των email* (*Κάτω από τη φόρμα* or *Δίπλα στη φόρμα,
+  εφόσον υπάρχει χώρος*) and, in the holidays, the holiday decoration (for example *Χριστουγεννιάτικος στολισμός*):
+  only on the *Εισερχόμενα* page, after *Ανανέωση*. See [Register an e-mail](register-from-email.md) and
+  [the e-mail beside its form](register-from-email.md#see-the-e-mail-beside-its-form).
 - *Διάταξη ενοτήτων* (only on the protocol page): one or two columns and *Επαναφορά διάταξης*. See
   [Register a protocol](register-a-protocol.md#arrange-the-sections).
 - *E-mail για τα αντίγραφα ασφαλείας* (administrators, only on *Αντίγραφα ασφαλείας*): whether the daily backup's

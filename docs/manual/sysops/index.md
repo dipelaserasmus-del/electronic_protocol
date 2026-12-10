@@ -27,7 +27,7 @@ application (*Διαχείριση*: users, settings, backups, logs) are in the 
 | The server is lost: how do I set everything up again on another PC (Windows or Linux) from a backup? | [Backups and restore → A whole new PC](backups-and-restore.md#a-whole-new-pc) (`./ops.sh backup` folder) or [from the application's full backups](backups-and-restore.md#a-whole-new-pc-from-the-applications-full-backups) (`./ops.sh restore-full --recover`) |
 | What does `./ops.sh` do, command by command, and what do its messages mean? | [The `ops.sh` tool](ops-sh.md) |
 | Which command-line tools are there, and how are they used? | [Command-line tools](commands.md) |
-| How do I install a new version of the application? | [Updates](updates.md) |
+| How do I install a new version of the application, or go back if it went wrong? | [Updates](updates.md) (`./ops.sh update`, `./ops.sh update --back`) |
 | Something does not work. | [Troubleshooting](troubleshooting.md) |
 
 ## What the server is made of
@@ -55,7 +55,7 @@ All paths are inside the **code folder**, normally `~/electronic_protocol` in Ub
 | The settings of the server | `.env` in the code folder | Passwords, addresses, mail accounts. Never share it. See [Configuration](configuration.md). |
 | The attachment files | `storage/app/arxeio` | One folder per protocol folder. |
 | Deleted files (the trash) | `storage/app/trash` | Kept for the days set in *Ρυθμίσεις → Κάδος*. |
-| The full backups | `storage/app/arxeio/backups/full-backups`, or `full-backups` in the folder of `OFFSITE_BACKUP_DIR` | The database and every file, each file once; made by the `scheduler` container when an administrator asks; a `README.txt` and the converters `convert-to-folders.*` next to them, the page's exports in `exports/`. Not `.env`. See [Backups and restore](backups-and-restore.md#the-full-backup-in-the-application). |
+| The full backups | `storage/app/arxeio/backups/full-backups`, or `full-backups` in the folder of `OFFSITE_BACKUP_DIR` | The database and every file, each file once; made by the `scheduler` container on schedule or when an administrator asks; a `README.txt` and the converters `convert-to-folders.*` next to them, the page's exports in `exports/`. Not `.env`. See [Backups and restore](backups-and-restore.md#the-full-backup-in-the-application). |
 | The daily backups | `storage/app/arxeio/backups/daily`, or the folder of `OFFSITE_BACKUP_DIR` | `daily-<day>_<time>.zip`, made by the `scheduler` container. See [Backups and restore](backups-and-restore.md#the-daily-backup-in-the-application). |
 | The archive of old years | the folder of `ARCHIVE_DIR` (empty: `storage/archive`) | One folder per year, written from *Παλαιά έτη (ΑΡΙΑΔΝΗ)* by the `scheduler` container; opens with no application. Not in the backups: keep a second copy. See [The archive of old years](old-years-archive.md). |
 | The stamp's picture | `storage/app/stamp` | |
