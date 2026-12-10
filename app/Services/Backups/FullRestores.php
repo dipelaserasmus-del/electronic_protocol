@@ -402,6 +402,12 @@ final class FullRestores
      * after a failed load would be the old backup's and lose this restore's own row and the newer backups).
      *
      * Z33 (C27): also `./ops.sh restore` (backups:keep-records), before it loads an older database.
+     * Z33 (R5): only what exists is kept. A table that is missing is left out (putBack() leaves the loaded one as it is),
+     * and a database with no backups' records at all keeps **nothing**, settings included: that is a new PC (install.md
+     * steps 1–4, no tables; or step 5's `migrate --seed`, empty ones) about to load the old server's dump, whose records
+     * (its full backups on the NAS, the years moved to ΑΡΙΑΔΝΗ) must stay, not be replaced by empty tables. A server in
+     * use has rows (the daily backups; a restore from the page has its own `full_restores` row); one that has none is
+     * no worse off than before C27 (the loaded records stay).
      *
      * @return array{tables: array<string, list<array>>, settings: list<array>}
      */
@@ -409,10 +415,15 @@ final class FullRestores
     {
         $tables = [];
         foreach (self::KEPT_TABLES as $table) {
-            $tables[$table] = Schema::hasTable($table) ? DB::table($table)->get()->map(fn ($r) => (array) $r)->all() : [];
+            if (Schema::hasTable($table)) {
+                $tables[$table] = DB::table($table)->get()->map(fn ($r) => (array) $r)->all();
+            }
+        }
+        if (array_filter($tables) === []) {
+            return ['tables' => [], 'settings' => []];
         }
         if (! Schema::hasTable('configs')) {
-            return ['tables' => $tables, 'settings' => []];   // Z33: ops.sh restore into an empty database
+            return ['tables' => $tables, 'settings' => []];
         }
         $settings = DB::table('configs')->get()->filter(fn ($r) => preg_match(self::KEPT_SETTINGS, (string) $r->key))
             ->map(fn ($r) => (array) $r)->values()->all();
@@ -440,25 +451,32 @@ final class FullRestores
     /**
      * The records and settings of keep() put back after a load and `migrate` (the tables as they were, the settings by
      * key). Z33 (C27): also `./ops.sh restore` (backups:keep-records --put-back).
+     * Z33 (R6): only the tables in $kept are replaced; each row narrowed to the columns the table has now (`update --back`
+     * runs the older code's put-back with the rows a newer version kept, with its added columns); all of it one
+     * transaction, so a failure leaves the loaded records as they were instead of an emptied table.
      *
      * @param  array{tables: array<string, list<array>>, settings: list<array>}  $kept
      */
     public function putBack(array $kept): void
     {
-        foreach ($kept['tables'] as $table => $rows) {
-            if (! in_array($table, self::KEPT_TABLES, true) || ! Schema::hasTable($table)) {
-                continue;
+        DB::transaction(function () use ($kept) {
+            foreach ($kept['tables'] as $table => $rows) {
+                if (! in_array($table, self::KEPT_TABLES, true) || ! Schema::hasTable($table)) {
+                    continue;
+                }
+                $columns = array_flip(Schema::getColumnListing($table));
+                DB::table($table)->delete();
+                foreach (array_chunk($rows, 200) as $chunk) {
+                    DB::table($table)->insert(array_map(fn ($row) => array_intersect_key((array) $row, $columns), $chunk));
+                }
             }
-            DB::table($table)->delete();
-            foreach (array_chunk($rows, 200) as $chunk) {
-                DB::table($table)->insert($chunk);
+            $columns = array_flip(Schema::getColumnListing('configs'));
+            foreach ($kept['settings'] as $row) {
+                if (preg_match(self::KEPT_SETTINGS, (string) ($row['key'] ?? ''))) {
+                    DB::table('configs')->updateOrInsert(['key' => $row['key']], array_diff_key(array_intersect_key($row, $columns), ['id' => true]));
+                }
             }
-        }
-        foreach ($kept['settings'] as $row) {
-            if (preg_match(self::KEPT_SETTINGS, (string) ($row['key'] ?? ''))) {
-                DB::table('configs')->updateOrInsert(['key' => $row['key']], array_diff_key($row, ['id' => true]));
-            }
-        }
+        });
     }
 
     /** After a load: everyone signs in again, and the cache's marks that point into the old database forgotten */

@@ -652,6 +652,12 @@ Daily backup (`DailyBackupTest`):
 - Restore: `DatabaseBackup::load()` drops every table of the application's connection before loading; a check that
   loads a backup elsewhere (R6v's test restore) must use a scratch database and connection. A new table that belongs
   to the backups themselves goes into `FullRestores::KEPT_TABLES`, a new backup setting must match `KEPT_SETTINGS`.
+- `keep()` / `putBack()` are also `./ops.sh restore`'s (`backups:keep-records`, Z33 C27), which may run them on a
+  database with no tables yet (a new PC) and, after `update --back`, as the older code with a newer version's rows.
+  So: «nothing to keep» (no backups' row in any table, or no table) is not «keep empty tables» — it keeps nothing and
+  the loaded records stay (R5); a missing table is left out; `putBack()` replaces only the tables in the file, narrows
+  each row to the table's current columns and runs as one transaction, so a failure leaves the loaded records (R6;
+  `KeepBackupRecordsTest`). Keep these when changing either.
 - The window logic is what guarantees nothing is lost: a change to `due()` or `run()` must keep `window_from` = the
   last good `window_to`.
 - Timestamps are compared in the app's time zone (`APP_TIMEZONE`, the DB stores local times).
