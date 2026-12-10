@@ -261,6 +261,37 @@ class ProtocolWriterTest extends FeatureTestCase
         $this->assertSame(0, Attachment::count());
     }
 
+    /**
+     * Z33 (C35): a row changes folder only once its file has moved, as a folder merge does. A file missing from the disk
+     * keeps its path (the same name in the new folder can be another protocol's file), and a move that fails leaves
+     * the row where the file still is, with a warning.
+     */
+    public function test_changing_the_folder_repoints_a_row_only_when_its_file_moved(): void
+    {
+        $this->setting('protocolValidate', 0);
+        $admin = $this->admin();
+        $p = $this->writer_()->create($admin, $this->protocolForm(['fakelos' => 'Φ.1']),
+            [['file' => UploadedFile::fake()->createWithContent('έκθεση.pdf', 'ΔΙΚΟ ΤΟΥ'), 'ada' => null]])->protocol;
+        $old = $p->attachments()->value('savedPath');
+        Storage::delete($old);                                                     // removed outside the application
+        $other = 'arxeio/Φ.2/' . basename($old);
+        Storage::put($other, 'ΑΛΛΟΥ ΠΡΩΤΟΚΟΛΛΟΥ');                                  // the same name, another protocol's file
+
+        $this->writer_()->update($admin, $p->fresh(), $this->protocolForm(['protocolnum' => $p->protocolnum, 'etos' => $p->etos, 'fakelos' => 'Φ.2']));
+        $this->assertSame($old, $p->attachments()->value('savedPath'), 'before Z33 it pointed at the other protocol\'s file');
+        $this->assertSame('ΑΛΛΟΥ ΠΡΩΤΟΚΟΛΛΟΥ', Storage::get($other));
+
+        // the new folder can not be made: the move fails and the row stays with its file
+        $q = $this->writer_()->create($admin, $this->protocolForm(['fakelos' => 'Φ.1']),
+            [['file' => UploadedFile::fake()->createWithContent('έκθεση.pdf', 'ΔΙΚΟ ΤΟΥ'), 'ada' => null]])->protocol;
+        $old = $q->attachments()->value('savedPath');
+        Storage::put('arxeio/Φ.3', 'a file where the folder should be');
+        $result = $this->writer_()->update($admin, $q->fresh(), $this->protocolForm(['protocolnum' => $q->protocolnum, 'etos' => $q->etos, 'fakelos' => 'Φ.3']));
+        $this->assertSame($old, $q->attachments()->value('savedPath'), 'before Z33 it pointed where no file was written');
+        $this->assertSame('ΔΙΚΟ ΤΟΥ', Storage::get($old));
+        $this->assertSame(['Το αρχείο «έκθεση.pdf» έμεινε στον παλιό φάκελο: δεν μετακινήθηκε.'], $result->warnings);
+    }
+
     public function test_folder_can_not_lead_out_of_the_archive(): void
     {
         $this->setting('protocolValidate', 0);

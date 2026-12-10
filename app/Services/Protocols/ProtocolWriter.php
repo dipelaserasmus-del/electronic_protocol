@@ -823,12 +823,24 @@ final class ProtocolWriter
                 continue;
             }
             $newPath = $to . substr($path, strlen($from));
-            if (Storage::exists($path)) {
-                if (Storage::exists($newPath)) {
-                    $result->warnings[] = "Το αρχείο «{$attachment->name}» έμεινε στον παλιό φάκελο: υπάρχει ήδη αρχείο με το ίδιο όνομα στον νέο.";
-                    continue;
-                }
-                Storage::move($path, $newPath);
+            // Z33 (C35): a row changes only once its file has moved, as FolderMerge does. A file not found keeps its
+            // path (the new one could be another protocol's file); a failed move leaves the row where the file is.
+            if (! Storage::exists($path)) {
+                continue;
+            }
+            if (Storage::exists($newPath)) {
+                $result->warnings[] = "Το αρχείο «{$attachment->name}» έμεινε στον παλιό φάκελο: υπάρχει ήδη αρχείο με το ίδιο όνομα στον νέο.";
+                continue;
+            }
+            try {
+                $moved = Storage::move($path, $newPath);   // false, or a throw when the new folder can not be made
+            } catch (\Throwable $e) {
+                report($e);
+                $moved = false;
+            }
+            if (! $moved) {
+                $result->warnings[] = "Το αρχείο «{$attachment->name}» έμεινε στον παλιό φάκελο: δεν μετακινήθηκε.";
+                continue;
             }
             $attachment->savedPath = $newPath;
             $attachment->save();
