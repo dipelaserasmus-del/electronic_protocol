@@ -222,9 +222,17 @@ case "${1:-help}" in
       before=$(do_backup "$BACKUPS" "before-restore-$STAMP" | tail -n 1); echo "  $before"
     fi
     say "2/4 The database"
+    # Z33 (C27): the in-app backups' records and settings stay as they are now (their folders stay too, step 3), as a
+    # restore from the page keeps them: else the full backups made since vanish from the page and are never pruned
+    kept="storage/framework/kept-backup-records-$STAMP.json"
+    artisan backups:keep-records "$kept" --no-ansi || { kept=""; echo "WARNING: the backups' records could not be kept (above): the backups page shows them as the backup has them." >&2; }
     load_db "$src/database.sql.gz"
     artisan migrate --force
     open_cache
+    if [ -n "$kept" ]; then
+      artisan backups:keep-records "$kept" --put-back --no-ansi || echo "WARNING: the backups' records were not put back (above): the backups page shows them as the backup has them." >&2
+      in_app rm -f "$kept" || true
+    fi
     if [ -f "$src/files.tar.gz" ]; then
       say "3/4 The files (the present ones are moved to storage/app-before-restore-$STAMP)"
       mv storage/app "storage/app-before-restore-$STAMP"

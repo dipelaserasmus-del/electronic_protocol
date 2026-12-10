@@ -136,7 +136,9 @@ What it does, after you type `yes`:
 
 1. Checks that the backup's database file is not damaged, then closes the application.
 2. **1/4** Makes a backup of the present state (`~/protocol-backups/before-restore-<date>_<time>`).
-3. **2/4** Replaces the database with the backup's and brings it to the code's version.
+3. **2/4** Replaces the database with the backup's and brings it to the code's version. The list of the application's
+   own backups (*Αντίγραφα ασφαλείας*) and their settings stay as they are now, as a restore from that page keeps them:
+   the full backups made after that backup are still listed and can still be restored.
 4. **3/4** Moves the present files aside to `storage/app-before-restore-<date>_<time>` and unpacks the backup's.
    The application's own backups (daily and full) stay as they are now, since they are newer.
 5. **4/4** Opens the application.

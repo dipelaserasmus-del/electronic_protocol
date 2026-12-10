@@ -116,6 +116,11 @@ if before "artisan migrate --force" "archive:detach --heal" && before "archive:d
 # Z33 (C22): the root migrate's cache folders (the full backups' lock) opened for www-data before it opens
 if before "artisan migrate --force" "app chmod -R a+rwX storage/framework/cache" && before "storage/framework/cache" "artisan up"; then
   ok "restore: the cache's folders opened after the root migrate (C22)"; else fail "restore without opening the cache"; fi
+# Z33 (C27): the in-app backups' records kept before the load and put back after migrate, as the page's restore does
+if before "kept-backup-records-[0-9_-]*.json --no-ansi" "DROP DATABASE" \
+   && before "artisan migrate --force" "backups:keep-records storage/framework/kept-backup-records-.* --put-back" \
+   && before "--put-back" "artisan up"; then
+  ok "restore: the backups' records kept across the load (C27)"; else fail "restore without keeping the backups' records"; fi
 rm -rf "$WORK"/repo/storage/app-before-restore-*
 
 # restore-full (R6s): without a name the list; with one, «yes» first, then backups:restore as www-data
