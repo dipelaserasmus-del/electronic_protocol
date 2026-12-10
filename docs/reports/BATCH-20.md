@@ -2,7 +2,7 @@
 
 Date: 2026-12-10 14:00 · Owner, 2026-12-10: the answers to questions 16–20, the M3 tag pushed, and «let's add a feature
 where the user clicks the "Τελευταία αλλαγή" and a small popup under it shows» the protocol's history. PRs #347 (X03)
-and Z38's.
+and #348 (Z38).
 
 | Task | What | Report |
 |---|---|---|
