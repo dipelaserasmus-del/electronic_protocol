@@ -4,11 +4,16 @@ Kept up to date by Claude after every task. Most important first. Last update: 2
 
 ## ▶ Your next message
 **Batch 20 is done: your answers of 2026-12-10** ([summary](docs/reports/BATCH-20.md)). Questions 16–20 are recorded
-(16, 17, 19: no change; 18 done in Z37; 20 → Z38) and the M3 tag (233) is ticked. **To try:** step **239**: as
-administrator, then as *Υπεύθυνος Πρωτοκόλλου*, open a protocol and click *Τελευταία αλλαγή*: its history opens below
-it (dates and times, who, what changed). Step **240** only if you use encryption: a closed year's archive no longer
-needs twice the space on the server; nothing to do. Step **241** only if an e-mail in *Εισερχόμενα* said it «δεν
-μπορεί να διαβαστεί»: such e-mails (Greek text marked with the wrong encoding) now show and register (Z39). Step **192**, if you like: the versions report (or its coloured page) now shows the patch releases of 10 December; Guzzle 8.6.5 also closes a low security advisory (V05, V06). Nothing looks different.
+(16, 17, 19: no change; 18 done in Z37; 20 → Z38) and the M3 tag (233) is ticked. Since then, after your next *Update*:
+- Step **239** (X03): as administrator, then as *Υπεύθυνος Πρωτοκόλλου*, open a protocol and click *Τελευταία αλλαγή*:
+  its history opens below it (dates and times, who, what changed).
+- Step **241** (Z39), only if an e-mail in *Εισερχόμενα* said it «δεν μπορεί να διαβαστεί»: such e-mails (Greek text
+  marked with the wrong encoding) now show and register.
+- Step **240** (Z38), only if you use encryption: a closed year's archive no longer needs twice the space on the
+  server. Nothing to do.
+- Step **192** (V05, V06), if you like: the [versions report](docs/reports/VERSIONS.md) (or its coloured page) has the
+  patch releases of 10 December; Guzzle 8.6.5 also closes a low security advisory. Nothing looks different.
+
 **Suggested next prompt:** your notes on step 239, or «Walk me through the rehearsal on port 8090 (steps 218–222)».
 
 **Batch 19 is done: the manuals in Greek and in the wikis** ([summary](docs/reports/BATCH-19.md)). ΘΗΣΕΑΣ's
