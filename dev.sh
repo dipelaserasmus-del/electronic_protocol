@@ -295,7 +295,9 @@ case "${1:-help}" in
     in_app php artisan db:wipe --env=testing --force >/dev/null
     in_app php vendor/bin/phpunit "$@" ;;
   assets) build_assets compose && echo "Frontend built: public/build" ;;
-  reset) in_app php artisan migrate:fresh --force --seed && in_app php artisan db:seed --force --class=DevSeeder ;;
+  # the seeders run as root and make the demo's folders 0700: opened again, as up does (the scheduler is www-data)
+  reset) in_app php artisan migrate:fresh --force --seed && in_app php artisan db:seed --force --class=DevSeeder \
+           && in_app chmod -R a+rwX storage ;;
   artisan) shift; in_app php artisan "$@" ;;
   shell) compose exec app bash ;;
   logs) compose logs -f ;;
