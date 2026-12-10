@@ -18,8 +18,12 @@ final class Inbox
     /** Longest wait for another user's download, in seconds (then this user downloads too: correct, just slower). */
     private const LOCK_WAIT = 60;
 
-    /** Changes when MailContent::summary changes, so older cached summaries are not used. */
-    private const SUMMARY_VERSION = 3;   // 2: R5b, winmail.dat opened; 3: R5zc, «empty»
+    /**
+     * Changes when what MailContent::summary returns changes (its keys or how it reads an e-mail), so older cached
+     * summaries are not used. 2: R5b, winmail.dat opened; 3: R5zc, «empty»; 4: Z33 (C14), a body without a charset read
+     * as UTF-8 or Windows-1253, no longer ISO-8859-1 (review R18: the older «ÊáëçìÝñá» stayed for 7 days, into Περίληψη).
+     */
+    private const SUMMARY_VERSION = 4;
 
     public function __construct(private MailCache $cache) {}
 

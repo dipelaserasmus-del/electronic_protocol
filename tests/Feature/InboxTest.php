@@ -217,6 +217,28 @@ class InboxTest extends FeatureTestCase
         $this->assertStringContainsString('<b>σύσκεψη</b>', $body);
     }
 
+    /**
+     * Z33 review (R18): the summaries are cached for 7 days. Z33 (C14) reads a body without a charset as UTF-8 or
+     * Windows-1253 (before: ISO-8859-1, «ÊáëçìÝñá»), so a summary cached before it is not used: the e-mail is read
+     * again, and «Κείμενο» and Περίληψη get the right text, not what the older version cached.
+     */
+    public function test_summaries_cached_before_the_body_charset_fix_are_not_used(): void
+    {
+        $text = 'Καλημέρα σας, στέλνουμε τον πίνακα.';
+        $bytes = iconv('UTF-8', 'WINDOWS-1253', $text);
+        $this->mailbox->messages = [4 => implode("\r\n", ['From: grafeio@example.org', 'To: protocol@example.org', 'Subject: Πίνακας',
+            'Date: Thu, 05 Mar 2026 10:15:00 +0200', 'MIME-Version: 1.0', 'Content-Type: text/plain', 'Content-Transfer-Encoding: 8bit',
+            '', $bytes, ''])];
+        $mojibake = iconv('ISO-8859-1', 'UTF-8', $bytes);
+        $old = \App\Support\Mail\MailContent::summary(\App\Support\Mail\MailParser::parse($this->mailbox->messages[4]));
+        $old['text'] = $mojibake;   // what the version before C14 cached
+        \Illuminate\Support\Facades\Cache::put('inbox-summary:3:'.sha1($this->mailbox->id()).':'.$this->mailbox->uidValidity().':4', $old, now()->addDays(7));
+
+        $page = Livewire::actingAs($this->writer())->test(EmailInbox::class)->assertSet('uids', [4]);
+
+        $page->assertSee($text)->assertDontSee($mojibake);
+    }
+
     public function test_attachment_is_served_with_its_greek_name_to_inbox_users_only(): void
     {
         $user = $this->writer();
