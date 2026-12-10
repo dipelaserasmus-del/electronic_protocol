@@ -21,13 +21,17 @@ the protocol has. You can add, rename or remove files only when you may save the
 
 If dropping files does not work in your browser, use *επιλέξτε*.
 
-A file added again with the same name in a later save (a corrected version) replaces the saved one: the protocol keeps
-one line for it, with the *ΑΔΑ* it had unless you type a new one.
+A file added again with the same name in a later save (a corrected version), even if its capitals differ (`report.pdf`
+for `Report.pdf`), replaces the saved one: the protocol keeps one line for it, with the *ΑΔΑ* it had unless you type a
+new one.
 
 A file is saved under its own name, with a few changes so that every computer can keep it: characters a file name may
 not have (such as `/ \ : * ? " < > |`) become `-`, and invisible characters are left out (for example a zero-width space
-or a text-direction mark copied with the name from another program or an e-mail). The same holds for the files of an
-e-mail registered from the *Εισερχόμενα*.
+or a text-direction mark copied with the name from another program or an e-mail), and a dot or a space at the end of the
+name is removed (Windows drops them; `Αίτηση.` is saved as `Αίτηση`). The application always shows the name like this.
+The copy on the disk can have a shorter name, or a «(2)» added when another file in the same folder has that name (also
+in other capitals). This keeps every file on a Windows disk. The same holds for the files of an e-mail registered from
+the *Εισερχόμενα*.
 
 In a new form, an e-mail saved as a file (`.eml`) also fills the form in, and its attachments are added as new files.
 See [Register an e-mail from your own mail program](register-from-email.md#register-an-e-mail-from-your-own-mail-program).
@@ -79,7 +83,8 @@ file you uploaded does not change: the stamp is added when you open, download or
   the top right. Use this when the stamp hides something. The change is for this file and for everyone, so readers
   (*Αναγνώστης*) do not have these buttons.
 - Two more buttons there make the stamp see-through (what is under it shows; the number and the date stay on white)
-  or opaque (all of it on white). This is also for this file and for everyone.
+  or opaque (all of it on white). This is also for this file and for everyone, so readers do not have these buttons
+  either.
 - Some older files say *η σφραγίδα είναι μέσα στο αρχείο*: they were saved with the stamp inside. They open as they
   are, with or without *Με σφραγίδα*.
 

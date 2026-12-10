@@ -1,6 +1,6 @@
 # The year package (format 1)
 
-Last update: 2026-12-08 09:30 (Z24: this stamp caught up; AR01a: `missing_files` and `counts.missing_files`,
+Last update: 2026-12-11 00:25 (Z43 docs audit: Z41 caught up: stored file names in Unicode NFC); 2026-12-08 09:30 (Z24: this stamp caught up; AR01a: `missing_files` and `counts.missing_files`,
 `register/deleted.html`, history's Greek `label` and `deleted_protocol` (a deleted protocol's history kept apart), a
 protocol dated in another year allowed; AR02: the backlog link absolute, so ΑΡΙΑΔΝΗ's copy works; AR00: format 1
 written: the folder, year.sqlite, manifest.json, SHA256SUMS, the pages, the search rule; the checker `archive:check`)
@@ -49,8 +49,9 @@ of that folder and of this page, unchanged; a change of the format starts here.
 ```
 
 - **Names.** `protocols/` and `files/` use the number with at least five digits (`00123`). A stored file's name is
-  `<order>-<name>`, made safe on Windows, macOS and Linux (`PackageFormat::fileName()`: no `\ / : * ? " < > |` or
-  control characters, no trailing dot or space, not `CON`, `NUL`, …; at most 80 characters, the extension kept), so a
+  `<order>-<name>`, made safe on Windows, macOS and Linux (`PackageFormat::fileName()`, through `FileNames::clean()`:
+  Unicode NFC (Z41: a Mac's decomposed name and the same name typed on Windows or Linux are one form), no
+  `\ / : * ? " < > |` or control characters, no trailing dot or space, not `CON`, `NUL`, …; at most 80 characters, the extension kept), so a
   path stays well within Windows' 260 characters. The name the users saw is in `attachments.name`.
 - **Months**: 60,000 files in one folder are very slow in Windows Explorer.
 - **Files in the trash** (an attachment removed from a protocol, or a whole protocol deleted) are kept too: the

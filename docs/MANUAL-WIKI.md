@@ -1,6 +1,6 @@
 # Το εγχειρίδιο στο wiki (the manual in the repository's wiki)
 
-Last update: 2026-12-10 10:26 (GR03: ΑΡΙΑΔΝΗ's wiki, the same tool); 2026-12-10 09:55 (GR02: first version)
+Last update: 2026-12-11 00:25 (Z43 docs audit: GR03 follow-up caught up: the repository from `GITHUB_REPOSITORY` or `origin`); 2026-12-10 10:26 (GR03: ΑΡΙΑΔΝΗ's wiki, the same tool); 2026-12-10 09:55 (GR02: first version)
 
 The manual, in both editions (English, `docs/manual/`, and Greek, `docs/manual/el/`), is published as the GitHub
 wiki of this repository: <https://github.com/dipelaserasmus-del/electronic_protocol/wiki>. ΑΡΙΑΔΝΗ's manual the same
@@ -38,7 +38,9 @@ own editor is lost at the next publish (the footer of every wiki page says so).
 - Links between the manual's pages become wiki links, anchors kept (`Search#search-words`; the Greek pages carry the
   English ids as `<a id>`, GR01). Pictures are shown from the repository (`raw.githubusercontent.com/…/master/
   docs/manual/img/…`): the wiki holds no pictures. Links to other repository files go to GitHub; other sites are
-  untouched; code blocks are left as they are.
+  untouched; code blocks are left as they are. The repository is `GITHUB_REPOSITORY` (in CI), else the checkout's
+  `origin` remote, else ΘΗΣΕΑΣ's (GR03 follow-up: the same file in ΑΡΙΑΔΝΗ links its own repository; tested in
+  `tests/wiki/test_manual_wiki.py`).
 - `Home` (both editions side by side), `_Sidebar` (each edition's first page and its three parts, Greek first) and
   `_Footer` (where the pages come from) are written by the tool.
 - The output folder is emptied first, except `.git`: a page removed from the manual disappears from the wiki.

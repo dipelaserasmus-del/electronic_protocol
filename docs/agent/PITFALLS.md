@@ -1,6 +1,6 @@
 # Pitfalls
 
-Last update: 2026-12-10 19:58 (Z41: the database ignores capitals in attachments.savedPath and name); 2026-12-10 19:48 (Z40: waitForURL on the address already open); 2026-12-10 16:40 (Z39: the inbox's pane shows the e-mail in focus, else the one in the middle of the screen: a test that clicks in a pane after a reflow gives the e-mail the focus first); 2026-12-10 14:16 (P13: a junction is a link in WSL, `cp -rL`); 2026-12-10 14:02 (P12: artisan's errors go to stdout); 2026-12-10 05:41 (Z36 docs audit: the raw-query and `dev.sh reset` entries once each); 2026-12-10 05:28 (Batch 18: never `nginx-reconnect.test.sh` from a worktree; `./dev.sh reset` and root-owned seeded folders; `refreshApplication()` and Vite; no DDL in a feature test; the remember-limited provider); 2026-12-10 03:20 (Batch 18: two `./dev.sh test` at once; parallel Playwright runs; a raw query on `protocols` and the hidden years' allow-list); 2026-12-09 22:40 (Z29: the debug bar in documents with their own CSP; x-intersect:leave during a redraw; flaky ≠ random); 2026-12-09 16:11 (Z27: my.cnf needs a restart of db); 2026-12-09 14:26 (Z26: scheduler tests and the working hours); 2026-12-09 13:08 (P09: a script that `git pull`s itself); 2026-12-08 21:40 (R5zb: the browser tests run in Firefox too for tests tagged `@firefox`; a Bootstrap modal ignores a close during its fade-in; Livewire tests share one signed-in user); 2026-12-08 14:10 (Z25: new code in the scheduler before `migrate`, `SchemaGate`; a refusal implements ShouldntReport); 2026-12-08 13:45 (P06: a .cmd started from PowerShell 7 cannot autoload Windows PowerShell modules; the full-backup converters re-read the backup format in Python and PowerShell: keep them in step; CRLF, PowerShell 5.1); 2026-12-08 12:01 (R7f: Livewire copies mount() parameters into same-named public properties; its temporary file touches its path in tests; data that must outlive concurrent requests not in the session); 2026-12-08 10:57 (R2x: a Greek character right after a PHP variable in a string; 2026-12-08 17:10 (AR05: the contract's files copied byte for byte into ariadne; `localhost` inside the app container; `dev.sh e2e` passes only the env vars it names; `Http::preventStrayRequests()`; `page.route` sees only the browser's calls; a faked response's body read twice); 2026-12-08 09:30 (Z24: the AR01a entries on a copied vendor/ and on a git merge's stale files merged into «Testing from a worktree» and «Edited files stay old inside the container»); 2026-12-07 17:35 (AR01b: an audit entry of a frozen year breaks its digest; trait helper names; AR01c: Protocol's global scope and its bypasses; NOT EXISTS with IS NULL, never NOT IN; DetachedYears is memoised (forget()); a manifest's FORMAT stays 1; the raw-SQL allow-list; AR01a: a copied vendor/ needs dump-autoload; a git merge leaves stale files in the container; a list rebuilt on «change» loses the click); 2026-12-07 12:56 (AR00: SQLite FTS5 does not fold Greek; an immutable read-only SQLite; PHPUnit for a worktree in a one-off container; TH01: the cloud sandbox stops dockerd between commands; public/build built on the host; R7c: IMAP folder paths in modified UTF-7, GreenMail's preload of a subfolder; Z21: the cloud sandbox's npm certificate goes to the image build as a secret; RD01: PW_CHROMIUM in the sandbox; R6u: encrypted backup files are read through a stream wrapper gzopen and ZipArchive cannot use; N08: the real copy shares public/build, rebuilt only at a container start; N07: the Playwright container draws no bold Greek in Chromium; a contenteditable is tested in WebKit too; R6v: PHPUnit and a branch app in the same worktree share storage/framework/down; R6x: a killed `withoutOverlapping` job keeps its lock up to its expiry, and the scheduler skips it silently; R6s: a restore cannot be tested inside a transaction; the 503 page reloads a browser tab by itself; R6t: a new container needs `up`, not only `git pull`; R6q: a feature run by the scheduler needs a scheduler container of your own when testing from a worktree; a `.first()` row check after a click can match an older row; R6p: the dev nginx keeps an old config until reloaded; `Storage::put()` onto a folder fails silently; the scheduler runs as www-data; A13: `LegacyExportTest` keeps its rows: remove the settings it writes; Z18: PHP drops files past 20 a request, nginx/PHP headroom over the file limit, the upload throttle counts requests, empty env values read as 0, parallel sessions' OWNER-TODO step numbers, old assets in browser tests; V03: markpdf kept only as the fail-over, its pin; Node from the official image; S06: worktree caches and own app container; 2FA codes in tests; 2FA keys depend on APP_KEY; Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
+Last update: 2026-12-11 00:25 (Z43 docs audit: parallel sessions take the same task ID; one rule for tests that fail now and then; merging master, never one side of a document whole (V06); the cloud sandbox's known failures (X03/Z40/P13); GreenMail 2.1.17 garbles 8-bit headers (V05); a directory listing has no fixed order (Z41); wire:ignore on HTML a script fills (X03 review); npm of the official `node:26` image (V03/V05); the year archive streams through Sealed::readable() since Z38); 2026-12-10 19:58 (Z41: the database ignores capitals in attachments.savedPath and name); 2026-12-10 19:48 (Z40: waitForURL on the address already open); 2026-12-10 16:40 (Z39: the inbox's pane shows the e-mail in focus, else the one in the middle of the screen: a test that clicks in a pane after a reflow gives the e-mail the focus first); 2026-12-10 14:16 (P13: a junction is a link in WSL, `cp -rL`); 2026-12-10 14:02 (P12: artisan's errors go to stdout); 2026-12-10 05:41 (Z36 docs audit: the raw-query and `dev.sh reset` entries once each); 2026-12-10 05:28 (Batch 18: never `nginx-reconnect.test.sh` from a worktree; `./dev.sh reset` and root-owned seeded folders; `refreshApplication()` and Vite; no DDL in a feature test; the remember-limited provider); 2026-12-10 03:20 (Batch 18: two `./dev.sh test` at once; parallel Playwright runs; a raw query on `protocols` and the hidden years' allow-list); 2026-12-09 22:40 (Z29: the debug bar in documents with their own CSP; x-intersect:leave during a redraw; flaky ≠ random); 2026-12-09 16:11 (Z27: my.cnf needs a restart of db); 2026-12-09 14:26 (Z26: scheduler tests and the working hours); 2026-12-09 13:08 (P09: a script that `git pull`s itself); 2026-12-08 21:40 (R5zb: the browser tests run in Firefox too for tests tagged `@firefox`; a Bootstrap modal ignores a close during its fade-in; Livewire tests share one signed-in user); 2026-12-08 14:10 (Z25: new code in the scheduler before `migrate`, `SchemaGate`; a refusal implements ShouldntReport); 2026-12-08 13:45 (P06: a .cmd started from PowerShell 7 cannot autoload Windows PowerShell modules; the full-backup converters re-read the backup format in Python and PowerShell: keep them in step; CRLF, PowerShell 5.1); 2026-12-08 12:01 (R7f: Livewire copies mount() parameters into same-named public properties; its temporary file touches its path in tests; data that must outlive concurrent requests not in the session); 2026-12-08 10:57 (R2x: a Greek character right after a PHP variable in a string; 2026-12-08 17:10 (AR05: the contract's files copied byte for byte into ariadne; `localhost` inside the app container; `dev.sh e2e` passes only the env vars it names; `Http::preventStrayRequests()`; `page.route` sees only the browser's calls; a faked response's body read twice); 2026-12-08 09:30 (Z24: the AR01a entries on a copied vendor/ and on a git merge's stale files merged into «Testing from a worktree» and «Edited files stay old inside the container»); 2026-12-07 17:35 (AR01b: an audit entry of a frozen year breaks its digest; trait helper names; AR01c: Protocol's global scope and its bypasses; NOT EXISTS with IS NULL, never NOT IN; DetachedYears is memoised (forget()); a manifest's FORMAT stays 1; the raw-SQL allow-list; AR01a: a copied vendor/ needs dump-autoload; a git merge leaves stale files in the container; a list rebuilt on «change» loses the click); 2026-12-07 12:56 (AR00: SQLite FTS5 does not fold Greek; an immutable read-only SQLite; PHPUnit for a worktree in a one-off container; TH01: the cloud sandbox stops dockerd between commands; public/build built on the host; R7c: IMAP folder paths in modified UTF-7, GreenMail's preload of a subfolder; Z21: the cloud sandbox's npm certificate goes to the image build as a secret; RD01: PW_CHROMIUM in the sandbox; R6u: encrypted backup files are read through a stream wrapper gzopen and ZipArchive cannot use; N08: the real copy shares public/build, rebuilt only at a container start; N07: the Playwright container draws no bold Greek in Chromium; a contenteditable is tested in WebKit too; R6v: PHPUnit and a branch app in the same worktree share storage/framework/down; R6x: a killed `withoutOverlapping` job keeps its lock up to its expiry, and the scheduler skips it silently; R6s: a restore cannot be tested inside a transaction; the 503 page reloads a browser tab by itself; R6t: a new container needs `up`, not only `git pull`; R6q: a feature run by the scheduler needs a scheduler container of your own when testing from a worktree; a `.first()` row check after a click can match an older row; R6p: the dev nginx keeps an old config until reloaded; `Storage::put()` onto a folder fails silently; the scheduler runs as www-data; A13: `LegacyExportTest` keeps its rows: remove the settings it writes; Z18: PHP drops files past 20 a request, nginx/PHP headroom over the file limit, the upload throttle counts requests, empty env values read as 0, parallel sessions' OWNER-TODO step numbers, old assets in browser tests; V03: markpdf kept only as the fail-over, its pin; Node from the official image; S06: worktree caches and own app container; 2FA codes in tests; 2FA keys depend on APP_KEY; Z17a: listeners run twice in feature tests; Z16: no CI during a GitHub Actions outage; R1w: `wire:model.change` sends nothing by itself; HD01: the inbox's envelopes change with the date; R1u: the folder question only with attachments, a subject always; Z15: macOS on Intel only; R1t: a new protocol without a folder is asked about first; Z13: VAR=x before a function on macOS sh; the Intel macOS leg; Z11: `gh pr checks --watch` right after a push; P02; R1s: CI is Chromium only; Safari's legend; testing from a worktree)
 
 What has cost time before, one item each: the symptom, then what to do. Add a line when something new bites.
 
@@ -79,6 +79,15 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   runs the browser tests with the sandbox's own Playwright.
   If its browser is another build than `e2e`'s Playwright expects («Executable doesn't exist at /opt/pw-browsers/…»),
   add `PW_CHROMIUM=$(ls /opt/pw-browsers/chromium-*/chrome-linux*/chrome | head -1)` (the config's `executablePath`, RD01).
+- **Known failures in the cloud sandbox, not in CI** (X03, Z40, P13): the browser tests R1e's native drag, R7's print
+  page and Z17e's 70 MB upload (the file over the limit) fail there because the sandbox's Chromium is older than CI's.
+  `tests/shell/ops-sh.test.sh`'s `backup` check fails without a UTF-8 locale (its Greek file name), so run it with
+  `LC_ALL=C.UTF-8`. All of these fail on `master` too. Check a failure on `master` before digging; CI is the proof for
+  these.
+- **`package.json` / `package-lock.json` are updated with the npm of the official `node:26` image** (V03, V05): the
+  same Node 26 the app image copies (`ARG NODE_VERSION=26` in the `Dockerfile`), not the cloud sandbox's or a host's
+  npm, so the lock keeps its format and the diff shows only the packages that changed. Example:
+  `docker run --rm -v "$PWD":/app -w /app node:26-trixie-slim npm update <pkg>`.
 - **A change to `docker/mysql/my.cnf` needs `docker compose restart db`** (Z27): the file is bind-mounted, so
   `docker compose up -d` sees no change, and `./ops.sh update` restarts only `app` and `scheduler`; say so in the
   manual for the owner's server (the binary logs' section of `sysops/daily-operation.md` does).
@@ -108,17 +117,34 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   PR was opened (comment `@codex review` to review later pushes).
 - **Stacked PRs**: retarget with `gh pr edit N --base master` after the lower one merges; the tracker files conflict
   mechanically (keep both lines).
+- **Merging `master` into a branch: never take one side of a document whole** (V06): Z39 merged `master` with V05 and
+  kept V05's side of `docs/reports/VERSIONS.md`, losing its own note of the Guzzle advisory, and V06 had to put it
+  back. A lock file may come from one side (then re-run the update), but resolve documents (VERSIONS.md, the tracker,
+  HANDOFF and TASK-LOG, OWNER-TODO, the reports) line by line, keeping both sides. After the merge, run
+  `git diff origin/master...HEAD -- docs OWNER-TODO.md` to check your own lines are still there.
 - **Parallel sessions take the same OWNER-TODO step number (Z17e: 155 → 158 → 159 → 160).** Whoever merges later
   renumbers: after merging `master`, give your step the next free number and fix it in the report, the summary line and
   the batch summary; `grep -oE '\*\*[0-9]+\.\*\*' OWNER-TODO.md | sort | uniq -d` finds duplicates. When several
   green PRs wait, agree an order with the other sessions (each merge makes the others conflict and re-run CI).
+- **Parallel sessions take the same task ID** (Batch 20: the junction task went from P12 to P13 because PR #349 opened
+  first as P12; the file-names task went from Z40 to Z41 because PR #355 merged first as Z40). Before naming a branch
+  `task/<ID>-<slug>`, check `docs/plan/tasks.toml` on `origin/master` and the branches of the open PRs
+  (`gh pr list --json headRefName`). Whoever merges later renames everything that carries the ID: the
+  branch-independent files (the report, `docs/reports/img/<ID>/`, the tracker, the TASK-LOG and HANDOFF rows,
+  OWNER-TODO, the guide) and the code and test comments (`grep -rn '<old ID>'`). Task IDs in commit messages that are
+  already pushed stay as they are.
 
 ## Tests
 - **The database ignores capitals** (`utf8mb4_general_ci`, every text column, `attachments.savedPath` and `name`
   too): `where('savedPath', 'x/Report.pdf')` also finds `x/report.pdf`, and `updateOrCreate` merged two such files into
   one row (Z41). Compare exactly in PHP after the query (`->get()->sole(fn ($a) => $a->name === …)`), or use
   `FileNames::sameOnWindows()` for paths; a test that looks a file up by name the same way.
-- **A browser test that fails «now and then» depends on what earlier tests left** (Z29). The suite shares one database
+- **A directory listing has no fixed order** (Z41): `RecursiveDirectoryIterator`, `scandir(..., SCANDIR_SORT_NONE)`,
+  `readdir` and `find` return files in whatever order the disk gives, and that order differs between machines
+  (`CheckAttachmentNamesScriptTest` passed locally and failed in CI). Sort before you print or compare
+  (`tools/check-attachment-names.php` sorts each group with `sort($group, SORT_STRING)`).
+- **A browser test that fails «now and then» has a cause** (Z29, Z39, Z40): what earlier tests left, or a wait that
+  returns before the page's own work ends (Z40, `waitForURL` on the address already open, below). The suite shares one database
   and one mock mailbox (`workers: 1`), so which e-mails are waiting, and where on their page, depends on the specs before
   it; a test must not depend on rows other tests leave (unique subjects with `Date.now()`, look things up by id). Reproduce with the same earlier specs (`./dev.sh e2e tests/a.spec.js tests/b.spec.js …`), not `--repeat-each`
   alone (a test that registers its e-mail cannot repeat on the same mailbox), and look for the cause; never add retries.
@@ -138,6 +164,10 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
 - **`x-intersect:leave` fires during a redraw** (Z29): an element that shrinks or moves in a Livewire update can leave
   the screen for a moment before a script scrolls it back. Do not treat that as the user scrolling away (the inbox's
   `done()` holds the registered e-mail for a second).
+- **HTML that a script puts into a Livewire component is undone by the next re-render** (X03 review): Livewire morphs
+  the element back to what the server drew, so the history popover's fetched entries vanished when the form re-rendered
+  while it was open. Mark such an element `wire:ignore` (`#protocol-history-pop` in `protocol-form.blade.php`) and test
+  a re-render while it is open (`protocol-history.spec.js` calls `$wire.$refresh()`).
 
 - **IMAP folder names are kept as the server lists them (R7c).** A Greek folder is modified UTF-7
   (`INBOX.&A6MDxwO,A7sDtQOvA7E-`). webklex's `getFolderByPath($path)` (utf7 = false) encodes it once more and never
@@ -146,6 +176,11 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
 - **GreenMail's preload (R7c):** it needs `-Dgreenmail.setup.test.smtp` too, or it stops at start («Requires enabled
   SMTP(S)»); a subfolder is a directory inside `INBOX/` (`INBOX/Σχολεία/` → `INBOX.Σχολεία`), a top-level one other
   than INBOX is refused. Docker Desktop mounts only the project's folders (not the scratchpad under `/tmp`).
+- **GreenMail 2.1.17 garbles 8-bit headers** (V05): it loads the preloaded test e-mails as Latin-1, so the raw Greek
+  headers of `08-raw-8bit-headers.eml` reach the app as mojibake and the browser test that registers it fails (CI,
+  twice). Stay on 2.1.16 until a later release passes with that e-mail. The version is written in three places, and
+  nothing checks that they agree: `docker-compose.dev.yml`, `docker-compose.real.yml` and the image list in
+  `docker/dev/cloud-setup.sh`. Change all three together (VERSIONS.md, «Mail test servers»).
 
 - **SQLite's full-text search does not fold Greek (AR00).** FTS5's `unicode61` tokenizer, even with `remove_diacritics 2`,
   found none of «εκπαιδευτικου», «ΑΙΤΗΣΗ», «αδεια» in «Αίτηση ΕΚΠΑΙΔΕΥΤΙΚΟΎ για άδεια» (SQLite 3.46). The year package
@@ -209,8 +244,8 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   patterns.
 - **Times**: the browser and Node run in Europe/Athens (`playwright.config.js`); between 00:00 and 02:00/03:00 Greek
   time UTC is still the day before.
-- **A timing flake under load**: the R1i section drag test failed once in a full run and passed alone; rerun before
-  digging.
+- **A test that fails in a full run and passes alone** (the R1i section drag test once): a rerun only shows whether it
+  reproduces; it is not a fix. Look for the cause («now and then», above).
 - **Livewire fills a public property from a mount() parameter of the same name** before `mount()` runs (R7f): a check
   in `mount()` does not stop it. Give a property that `mount()` validates another name (`$listEmailFile` for
   `?string $listEmail`).
@@ -294,7 +329,8 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
 - **Encrypted backup files are read through a stream wrapper** (R6u): `Sealed::readable()` gives `epsealed://<path>`,
   which `hash_file`, `copy`, `fopen`, `readfile` read decrypted, but **`gzopen` and `ZipArchive::addFile` cannot**
   (they need a real file descriptor / path): decrypt into `storage/framework` with `Sealed::unsealTo()` first, as
-  `DatabaseBackup::load()` and `YearArchives::make()` do, and remove it. A decryption failure is a `RuntimeException`
+  `DatabaseBackup::load()` does, and remove it; or avoid them: `YearArchives::make()` streams each file through
+  `Sealed::readable()` into zipstream-php (Z38), so nothing decrypted is written. A decryption failure is a `RuntimeException`
   thrown out of the PHP call that reads (not a `false`): catch it where a bool is expected (`Sealed::hashFile()`).
   Never compare a stored file's size with the manifest's directly: an encrypted one is `Sealed::sealedSize()` of it
   (`FileStore::has()`); and never build a store path from a hash by hand: `FileStore::for($root, $manifest)->path()`.

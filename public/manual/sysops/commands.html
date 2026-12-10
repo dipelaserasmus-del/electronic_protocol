@@ -318,7 +318,7 @@ server:</p>
 <tr>
 <td><code>manual:build</code></td>
 <td>no (writes <code>public/manual</code>)</td>
-<td>to publish this manual as web pages</td>
+<td>not needed on the server: the web pages of this manual come with each update (developers run it after a manual change)</td>
 </tr>
 <tr>
 <td><code>backups:full --now</code></td>
@@ -460,8 +460,8 @@ protocols (the last 360 days unless told otherwise) and stores what it learned. 
 administrator's page.</li>
 <li><strong><code>folders:suggest-eval [--test=25] [--from=…] [--to=…]</code></strong> — how often the suggestion would have been right on this
 database, and how long it takes. Totals only; changes nothing.</li>
-<li><strong><code>manual:build</code></strong> — makes the web pages of this manual in <code>public/manual</code>. The first page (sign-in) then links to
-them: <em>Εγχειρίδιο χρήσης</em>, next to <em>Πληροφορίες</em> (until then it shows <em>σύντομα</em>).</li>
+<li><strong><code>manual:build</code></strong> — makes the web pages of this manual in <code>public/manual</code>. They are already built and come with the
+code at each <em>Update</em>; the first page's (sign-in) <em>Εγχειρίδιο χρήσης</em>, next to <em>Πληροφορίες</em>, opens them.</li>
 </ul>
 <h2 id="clean-ups-and-the-backups">Clean-ups and the backups<a href="#clean-ups-and-the-backups" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <p>These run by themselves (see <a href="daily-operation.html">Daily operation</a>). Run them by hand only to see their result at once.</p>

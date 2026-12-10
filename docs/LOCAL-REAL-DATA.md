@@ -103,7 +103,7 @@ Then open **http://localhost:8081** and log in with your usual production userna
 | `./dev.sh real wipe` | delete the copy's database (your files in `local-data/` are kept) |
 | `./dev.sh real logs` | follow the copy's container logs |
 | `./dev.sh real artisan …` | run an artisan command in the copy (an *Update* needs only `./dev.sh real up`) |
-| `./dev.sh real check-names` | count attachment files whose names are over Linux's 255 bytes (F08; Greek letters take 2 bytes each) |
+| `./dev.sh real check-names [--list]` | count attachment files whose names are over Linux's 255 bytes (F08; Greek letters take 2 bytes each), whose paths are over 160 characters, and names in one folder that differ only in capitals (Z41; problems on Windows); counts only, `--list` also shows the names |
 
 ## A temporary test mailbox (optional)
 To try the inbox with real e-mails as they arrive, connect a mailbox made **only for testing** (never the
