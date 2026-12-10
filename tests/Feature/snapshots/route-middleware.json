@@ -175,6 +175,11 @@
         "web",
         "writer:home/list"
     ],
+    "GET protocol-history/{protocol}": [
+        "auth",
+        "throttle:60,1,protocol-history",
+        "web"
+    ],
     "GET protocol/{num}/{year?}": [
         "auth",
         "web"

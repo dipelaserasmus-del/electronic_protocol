@@ -76,6 +76,9 @@ Route::middleware('auth')->group(function () {
             return ProtocolFormController::detached((int) $row->etos, (int) $row->protocolnum);
         });
     Route::get('/protocol/{num}/{year?}', [ProtocolFormController::class, 'link']);   // R3h: direct link
+    // X03: the protocol's history under «Τελευταία αλλαγή» (Διαχειριστής, Υπεύθυνος Πρωτοκόλλου: the controller checks)
+    Route::get('/protocol-history/{protocol}', \App\Http\Controllers\ProtocolHistoryController::class)
+        ->where('protocol', '[0-9]{1,18}')->middleware('throttle:60,1,protocol-history');
     Route::get('/goto/{etos}/{protocolnum}/{step?}', [ProtocolController::class, 'gotonum']);
     Route::get('/download/{attachment}', [ProtocolController::class, 'download']);
     Route::get('/preview/{attachment}', [ProtocolController::class, 'preview'])->where('attachment', '[0-9]{1,18}');   // R4c
