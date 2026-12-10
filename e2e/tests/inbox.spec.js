@@ -45,6 +45,24 @@ test('HTML preview comes from a logged-in route in a sandbox; no public copies (
   }
 });
 
+// Z39 (found in the Z33 review): bodies that say windows-1253 but are UTF-8 (94-mislabelled-charset, mock server only)
+// made the parser throw: listed as «δεν μπορεί να διαβαστεί», the HTML frame a server error. Read as UTF-8 now.
+test('an e-mail whose bodies say windows-1253 but are UTF-8 is shown with its text and HTML (Z39)', async ({ page }) => {
+  await login(page, 'admin');
+  const message = await findEmail(page, 'Μεταφορά σύσκεψης Κ.Ε.Σ.Υ.');
+  await expect(message).toContainText('Καλημέρα σας, η σύσκεψη του Κ.Ε.Σ.Υ. μεταφέρεται για την Πέμπτη.');
+  expect(await message.innerText()).not.toContain('δεν μπορεί να διαβαστεί');
+  const frame = message.locator('iframe.inbox-html');
+  await expect(frame).toHaveAttribute('src', /\/viewEmailHtml\/\d+$/);
+  const preview = await page.request.get(await frame.getAttribute('src'));
+  expect(preview.status()).toBe(200);
+  await frame.scrollIntoViewIfNeeded();   // the frame loads when it comes into view (loading="lazy")
+  await expect(message.frameLocator('iframe.inbox-html').locator('b')).toHaveText('σύσκεψη');
+  await expect(message.frameLocator('iframe.inbox-html').locator('p')).toContainText('του Κ.Ε.Σ.Υ. μεταφέρεται');
+  await message.scrollIntoViewIfNeeded();
+  await evidence(page, 'z39-mislabelled-charset', { clip: await message.boundingBox() });   // this e-mail only
+});
+
 test('attachment name cut inside a Greek letter is shown and downloaded correctly (R5a)', async ({ page }) => {
   await login(page, 'admin');
   const message = await findEmail(page, 'Διαβιβαστικό αίτησης άδειας');   // synthetic e-mail 10

@@ -172,7 +172,7 @@ for years); CI runs the tests on PHP 8.6 too, so the code is ready when the imag
 |---|---|---|
 | Node.js (image, CI) | Ubuntu's 22.22, npm 9.2 | **26.14** from the official image, npm 11.21 |
 | Vite, laravel-vite-plugin | 7.3.8, 2.1.0 | **8.4.1, 3.2.1** |
-| Guzzle (psr7, promises) | 7.16.1 (2.13, 2.6) | **8.6.2** (3.6, 3.2) |
+| Guzzle (psr7, promises) | 7.16.1 (2.13, 2.6) | **8.6.5** (3.6.1, 3.2) |
 | Laravel, Livewire, commonmark, Carbon … | 13.44.1, 4.4.10 … | 13.45.0, 4.4.11 … (newest patches) |
 | Playwright, GreenMail | 1.63.0, 2.1.3 | 1.65.2, 2.1.16 |
 | GitHub Actions | `@v4` / `@v5` | `@v7` (cache `@v6`) |
