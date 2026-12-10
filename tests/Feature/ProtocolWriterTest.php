@@ -355,4 +355,18 @@ class ProtocolWriterTest extends FeatureTestCase
             $this->assertSame(['in_num', 'thema'], array_values(array_intersect(['in_num', 'thema'], array_keys($e->errors()))));
         }
     }
+
+    /**
+     * Z33 (C38): Παρατηρήσεις takes up to 1,000,000 characters on every installation. On a fresh one the column was
+     * TEXT (64 KB, about 32,000 Greek letters; only a database converted from the old utf8 one had MEDIUMTEXT), so a
+     * longer text was an SQL error page instead of being saved.
+     */
+    public function test_long_notes_are_saved_on_a_fresh_installation_too(): void
+    {
+        $notes = str_repeat('Παρατήρηση ', 4000);   // 44,000 Greek characters, about 84 KB
+
+        $result = $this->writer_()->create($this->writer(), $this->protocolForm(['thema' => 'μεγάλες παρατηρήσεις', 'paratiriseis' => $notes]));
+
+        $this->assertSame(trim($notes), $result->protocol->fresh()->paratiriseis);
+    }
 }
