@@ -63,7 +63,7 @@ services:
       - 127.0.0.1:${DB_FORWARD_PORT:-33061}:3306
 
   imap:
-    image: greenmail/standalone:2.1.17
+    image: greenmail/standalone:2.1.16
     container_name: ep-real-imap
     environment:
       GREENMAIL_OPTS: >-
