@@ -27,6 +27,41 @@ final class MailParser
 
     public static function parse(string $raw): Message
     {
+        return self::bodyCharsets(self::message($raw));
+    }
+
+    /**
+     * Z33 (C14): a text or HTML body without a charset (older Greek systems, scripts using mail()) is read as UTF-8 when
+     * it is valid UTF-8, else as Windows-1253: the rule of the headers (HeaderDecoder). The parser's own default,
+     * ISO-8859-1, turned Greek into «ÊáëçìÝñá» (the inbox, Περίληψη, the HTML frame, the .html copy). A charset that is
+     * given is followed. Attachments are read as bytes anyway (MailContent).
+     */
+    private static function bodyCharsets(Message $mail): Message
+    {
+        $parts = [];
+        for ($i = 0, $n = $mail->getTextPartCount(); $i < $n; $i++) {
+            $parts[] = $mail->getTextPart($i);
+        }
+        for ($i = 0, $n = $mail->getHtmlPartCount(); $i < $n; $i++) {
+            $parts[] = $mail->getHtmlPart($i);
+        }
+        foreach ($parts as $part) {
+            if (! $part instanceof \ZBateson\MailMimeParser\Message\IMimePart) {
+                continue;
+            }
+            $charset = $part->getHeaderParameter('Content-Type', 'charset');
+            if ($charset !== null && strcasecmp($charset, 'binary') !== 0) {
+                continue;
+            }
+            $bytes = (string) $part->getBinaryContentStream()?->getContents();
+            $part->setCharsetOverride(mb_check_encoding($bytes, 'UTF-8') ? 'UTF-8' : \App\Support\Imap\HeaderDecoder::LEGACY_CHARSET);
+        }
+
+        return $mail;
+    }
+
+    private static function message(string $raw): Message
+    {
         if (! self::mayNeedJoining($raw)) {
             return Message::from($raw, false);
         }
