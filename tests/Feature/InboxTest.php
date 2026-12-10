@@ -250,6 +250,38 @@ class InboxTest extends FeatureTestCase
     }
 
     /**
+     * Z39 (found in the Z33 review): an e-mail whose bodies say `charset=windows-1253` but hold UTF-8 Greek (bytes such
+     * as 0x9A that Windows-1253 lacks) made the parser throw: the inbox listed it as «δεν μπορεί να διαβαστεί», its
+     * HTML frame (/viewEmailHtml) gave a 500 and registering it failed. It is read as UTF-8: listed with its text,
+     * shown in the frame, registered with its text in the copy kept as a page.
+     */
+    public function test_an_email_whose_bodies_are_mislabelled_is_shown_and_registered(): void
+    {
+        $this->setting('saveEmailAs', '');
+        $this->mailbox->messages = [7 => implode("\r\n", ['From: grafeio@example.org', 'To: protocol@example.org',
+            'Subject: =?windows-1253?B?'.base64_encode(iconv('UTF-8', 'WINDOWS-1253', 'Σύσκεψη')).'?=',
+            'Date: Thu, 05 Mar 2026 10:15:00 +0200', 'MIME-Version: 1.0', 'Content-Type: multipart/alternative; boundary="b"', '',
+            '--b', 'Content-Type: text/plain; charset=windows-1253', 'Content-Transfer-Encoding: 8bit', '',
+            'Καλημέρα, η σύσκεψη του Κ.Ε.Σ.Υ. είναι αύριο.', '--b', 'Content-Type: text/html; charset="windows-1253"',
+            'Content-Transfer-Encoding: 8bit', '', '<html><head><meta charset="windows-1253"></head><body><p>Καλημέρα, η <b>σύσκεψη</b> του Κ.Ε.Σ.Υ. είναι αύριο.</p></body></html>',
+            '--b--', ''])];
+        $user = $this->writer();
+
+        $this->actingAs($user)->get('/inbox')->assertOk()->assertSee('Σύσκεψη')
+            ->assertSee('Καλημέρα, η σύσκεψη του Κ.Ε.Σ.Υ. είναι αύριο.')->assertDontSee('δεν μπορεί να διαβαστεί')
+            ->assertSee('/viewEmailHtml/7', false);
+
+        $html = $this->actingAs($user)->get('/viewEmailHtml/7')->assertOk();
+        $this->assertStringContainsString('<p>Καλημέρα, η <b>σύσκεψη</b> του Κ.Ε.Σ.Υ. είναι αύριο.</p>', $html->getContent());
+        $this->assertSame('text/html; charset=utf-8', $html->headers->get('Content-Type'));
+
+        Livewire::actingAs($user)->test(EmailInbox::class)->set('forms.7.fakelos', 'Φ.1')->call('register', 7, false)->assertHasNoErrors();
+        $page = \App\Models\Attachment::where('mimeType', 'text/html')->sole();
+        $this->assertStringContainsString('Καλημέρα, η σύσκεψη του Κ.Ε.Σ.Υ. είναι αύριο.', Storage::get($page->savedPath));
+        $this->assertSame([[7, 'INBOX.inProtocol']], $this->mailbox->moves);
+    }
+
+    /**
      * Z33 (C19): the frame's CSP does not cover DNS prefetching and preconnect hints, nor a refresh: a sender's
      * `<link rel="dns-prefetch" href="//u123.track.example">` made the browser look the name up when the e-mail was
      * drawn, telling the sender when it was opened. They are removed from the HTML (as the .eml preview does), and the

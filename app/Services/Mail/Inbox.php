@@ -21,9 +21,10 @@ final class Inbox
     /**
      * Changes when what MailContent::summary returns changes (its keys or how it reads an e-mail), so older cached
      * summaries are not used. 2: R5b, winmail.dat opened; 3: R5zc, «empty»; 4: Z33 (C14), a body without a charset read
-     * as UTF-8 or Windows-1253, no longer ISO-8859-1 (review R18: the older «ÊáëçìÝñá» stayed for 7 days, into Περίληψη).
+     * as UTF-8 or Windows-1253, no longer ISO-8859-1 (review R18: the older «ÊáëçìÝñá» stayed for 7 days, into Περίληψη);
+     * 5: Z39, a body its declared charset cannot read (UTF-8 labelled windows-1253) no longer cached as unreadable.
      */
-    private const SUMMARY_VERSION = 4;
+    private const SUMMARY_VERSION = 5;
 
     public function __construct(private MailCache $cache) {}
 
