@@ -289,4 +289,35 @@ class FilesAndMailLimitsTest extends FeatureTestCase
         $page->set('forms.7.fakelos', 'Φ.1')->call('register', 7, false)->assertHasErrors('forms.7.form');
         $this->assertSame(0, Protocol::count());
     }
+
+    /**
+     * Z33 (C44): the upload endpoint takes 20 requests a minute per user, and a file over half the limit goes up alone:
+     * the 21st large file of a minute was refused with «ίσως είναι πολύ μεγάλο ή διακόπηκε η σύνδεση», which was wrong,
+     * and was missing from the protocol. Refused by the throttle, the form now says how long to wait (the page waits and
+     * sends that batch again) instead of the misleading message; what the page finally gives up on is named.
+     */
+    public function test_a_batch_refused_by_the_upload_throttle_waits_and_is_not_called_too_large(): void
+    {
+        $writer = $this->writer();
+        // the endpoint's own throttle (config/livewire.php), on a route of its own, as the upload requests use it
+        \Illuminate\Support\Facades\Route::middleware(['web', ...(array) config('livewire.temporary_file_upload.middleware')])
+            ->post('/z33-upload-probe', fn () => 'ok');
+        for ($i = 0; $i < 20; $i++) {
+            $this->actingAs($writer)->post('/z33-upload-probe')->assertOk();
+        }
+        $this->actingAs($writer)->post('/z33-upload-probe')->assertStatus(429);
+
+        $this->assertGreaterThan(0, ProtocolForm::uploadWaitFor($writer));
+        $this->assertSame(0, ProtocolForm::uploadWaitFor($this->writer()), 'per user');
+        Livewire::actingAs($writer)->test(ProtocolForm::class)
+            ->call('newSelection')
+            ->call('_uploadErrored', 'picked', null, true)->assertHasNoErrors('picked')
+            ->call('uploadWait')->assertReturned(fn ($seconds) => $seconds > 0 && $seconds <= 60)
+            ->call('uploadGaveUp', ['σάρωση 21.pdf', 'σάρωση 22.pdf'])->assertHasErrors('picked')
+            ->assertSee('Δεν ανέβηκαν, γιατί στάλθηκαν πολλά αρχεία σε λίγο χρόνο: «σάρωση 21.pdf», «σάρωση 22.pdf».');
+
+        // any other failure keeps its message
+        Livewire::actingAs($this->writer())->test(ProtocolForm::class)
+            ->call('_uploadErrored', 'picked', null, true)->assertHasErrors('picked');
+    }
 }

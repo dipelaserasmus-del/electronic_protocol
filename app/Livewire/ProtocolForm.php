@@ -33,6 +33,7 @@ class ProtocolForm extends Component
 {
     use WithFileUploads {
         _startUpload as private traitStartUpload;
+        _uploadErrored as private traitUploadErrored;
     }
 
     /**
@@ -435,6 +436,56 @@ class ProtocolForm extends Component
     {
         $this->resetErrorBag('picked');
         $this->pickedBatches = true;
+    }
+
+    /**
+     * Z33 (C44): the upload endpoint takes 20 requests a minute per user (config/livewire.php, Z17b), and a file over half
+     * the size limit goes up alone. A batch the throttle refused came back as «ίσως είναι πολύ μεγάλο ή διακόπηκε η
+     * σύνδεση», which was wrong, and its files were missing. Now the page asks how long to wait (uploadWait()), waits and
+     * sends that batch again; nothing is said here meanwhile. Any other failure keeps Livewire's message.
+     */
+    public function _uploadErrored($name, $errorsInJson, $isMultiple)
+    {
+        if ($errorsInJson === null && self::uploadWaitFor(Auth::user()) > 0) {
+            $this->dispatch('upload:errored', name: $name)->self();
+            return;
+        }
+
+        return $this->traitUploadErrored($name, $errorsInJson, $isMultiple);
+    }
+
+    /** Z33 (C44): seconds until the upload throttle takes this user's files again (0: now) */
+    public function uploadWait(): int
+    {
+        return self::uploadWaitFor(Auth::user());
+    }
+
+    /** Z33 (C44): the files the page gave up on after waiting for the upload throttle, named under the drop zone */
+    public function uploadGaveUp(array $names): void
+    {
+        $names = array_map(fn ($n) => '«' . mb_substr((string) $n, 0, 200) . '»', array_slice(array_filter($names, 'is_string'), 0, 50));
+        if ($names) {
+            $this->addError('picked', 'Δεν ανέβηκαν, γιατί στάλθηκαν πολλά αρχεία σε λίγο χρόνο: ' . implode(', ', $names)
+                . '. Επιλέξτε τα ξανά σε ένα λεπτό.');
+        }
+    }
+
+    /**
+     * Z33 (C44): the upload throttle's state for $user, read from its own middleware («throttle:N,M,prefix»): its key is
+     * the prefix and the hashed user id, as Laravel's ThrottleRequests makes it
+     */
+    public static function uploadWaitFor(?User $user): int
+    {
+        foreach ((array) config('livewire.temporary_file_upload.middleware') as $middleware) {
+            if ($user && preg_match('/^throttle:(\d+),\d+,(.+)$/', (string) $middleware, $m)) {
+                $key = $m[2] . sha1((string) $user->getAuthIdentifier());
+
+                return \Illuminate\Support\Facades\RateLimiter::tooManyAttempts($key, (int) $m[1])
+                    ? max(1, \Illuminate\Support\Facades\RateLimiter::availableIn($key)) : 0;
+            }
+        }
+
+        return 0;
     }
 
     public function updatedPicked(): void

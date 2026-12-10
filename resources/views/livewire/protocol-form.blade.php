@@ -405,7 +405,7 @@
                           and the drop uploads only when it really carries files --}}
                      {{-- Z17e: files go up one at a time (several together could pass nginx's limit as one request, and all
                           were refused); one over the limit is named here and not sent --}}
-                     x-data="{ over: false, depth: 0, inside: false, tooLarge: [], maxBytes: {{ (int) config('attachments.max_kb', 65536) * 1024 }},
+                     x-data="{ over: false, depth: 0, inside: false, tooLarge: [], waiting: 0, maxBytes: {{ (int) config('attachments.max_kb', 65536) * 1024 }},
                                async send(files) {
                                    this.tooLarge = files.filter(f => f.size > this.maxBytes).map(f => f.name);
                                    const ok = files.filter(f => f.size <= this.maxBytes);
@@ -423,10 +423,22 @@
                                    let sent = 0;
                                    this.progress = 0;
                                    await this.$wire.newSelection();
+                                   {{-- Z33 (C44): a batch the upload throttle refused (20 requests a minute; a large file goes
+                                        up alone) is sent again when the server says it may (uploadWait), up to 5 times; the
+                                        files of one it still refuses are named (uploadGaveUp). Any other failure: its message --}}
                                    for (const b of batches) {
                                        const bytes = b.reduce((n, f) => n + f.size, 0);
-                                       await new Promise(done => this.$wire.uploadMultiple('picked', b, done, done,
-                                           (p) => this.progress = Math.round((sent + bytes * p.detail.progress / 100) * 100 / total)));
+                                       for (let tries = 0; ; tries++) {
+                                           const ok = await new Promise(done => this.$wire.uploadMultiple('picked', b, () => done(true), () => done(false),
+                                               (p) => this.progress = Math.round((sent + bytes * p.detail.progress / 100) * 100 / total)));
+                                           if (ok) break;
+                                           const wait = await this.$wire.uploadWait();
+                                           if (! wait) break;
+                                           if (tries >= 5) { await this.$wire.uploadGaveUp(b.map(f => f.name)); break; }
+                                           this.waiting = wait;
+                                           await new Promise(r => setTimeout(r, wait * 1000 + 500));
+                                           this.waiting = 0;
+                                       }
                                        sent += bytes;
                                    }
                                    this.progress = null;
@@ -552,6 +564,9 @@
                         <div class="progress mt-2" role="progressbar" aria-label="Ανέβασμα αρχείων" x-show="progress !== null" x-cloak
                              :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100">
                             <div class="progress-bar" :style="'width: ' + progress + '%'" x-text="progress + '%'"></div>
+                        </div>
+                        <div class="text-body-secondary small" id="upload-waiting" x-show="waiting" x-cloak>
+                            {{-- Z33 (C44) --}}<span x-text="'Πολλά αρχεία σε λίγο χρόνο: τα επόμενα ανεβαίνουν σε ' + waiting + ' δευτερόλεπτα…'"></span>
                         </div>
                         <div class="text-danger small" id="upload-too-large" x-show="tooLarge.length" x-cloak>
                             <template x-for="name in tooLarge" :key="name"><div x-text="'Το «' + name + '» είναι μεγαλύτερο από {{ \App\Support\FileBadge::size(config('attachments.max_kb') * 1024) }} και δεν ανέβηκε.'"></div></template>
