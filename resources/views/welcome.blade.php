@@ -71,10 +71,12 @@
                                class="form-control @error('password') is-invalid @enderror">
                         @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
+                    @if ((int) config('auth.remember_days') > 0) {{-- Z35 (P8): AUTH_REMEMBER_DAYS=0 turns it off --}}
                     <div class="form-check mb-3">
                         <input class="form-check-input" type="checkbox" name="remember" id="remember" @checked(old('remember'))>
                         <label class="form-check-label" for="remember">Να με θυμάσαι</label>
                     </div>
+                    @endif
                     <button type="submit" class="btn btn-primary w-100">Είσοδος</button>
                 </form>
                 <div class="text-center small mt-3">

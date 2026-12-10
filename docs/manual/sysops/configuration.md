@@ -95,6 +95,7 @@ The column *Production* says what to do on the office server: **set** = you must
 | `LOGIN_MAX_PER_USER` | `20` | keep | Wrong passwords for one user name, from any computers, before its sign-ins wait. `0` = off. |
 | `LOGIN_MAX_PER_IP` | `50` | keep | Wrong passwords from one computer, for any user names, before its sign-ins wait. `0` = off: only if every sign-in in *Ιστορικό ενεργειών* shows the same address (then one person's mistakes would make everybody wait). |
 | `LOGIN_LIMIT_MINUTES` | `15` | keep | How long the two counters above remember a wrong password. |
+| `AUTH_REMEMBER_DAYS` | `30` | check | How many days a sign-in with *Να με θυμάσαι* lasts on that browser, also after it is closed and after `SESSION_LIFETIME` (it signs the browser in again by itself). `0` hides *Να με θυμάσαι*: everyone signs in again after `SESSION_LIFETIME` without activity. The owner's choice: 30 suits each user's own office PC; shorter (or `0`) if PCs are shared. A browser keeps the length it was given until its user signs out (*Έξοδος*), the password changes or the user is deactivated. After a change `docker compose restart app`. Laravel's own default was 400 days. |
 | `SESSION_DOMAIN` | empty | keep empty | |
 | `CACHE_STORE` | `file` | keep | Files in `storage/framework/cache`. An older `.env` with `CACHE_DRIVER` instead still works. |
 | `QUEUE_CONNECTION` | `sync` | keep `sync` | Work is done at once. There is no background worker, so do not change it. |
