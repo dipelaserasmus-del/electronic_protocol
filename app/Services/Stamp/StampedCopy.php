@@ -112,6 +112,33 @@ final class StampedCopy
         }
     }
 
+    /**
+     * Z33 (C10): removes the stamped copies of attachments that are no longer live (in the trash, or deleted for good):
+     * before Z33 the trash kept them, so a document deleted by the retention clean-up stayed on the disk as its copy.
+     * Returns how many files went.
+     */
+    public static function forgetOrphans(): int
+    {
+        $byId = [];
+        foreach (glob(Storage::path(self::DIR) . '/*') ?: [] as $file) {
+            if (preg_match('/^(\d+)-/', basename($file), $m)) {
+                $byId[(int) $m[1]][] = $file;
+            }
+        }
+        $count = 0;
+        foreach (array_chunk(array_keys($byId), 1000) as $ids) {
+            $live = array_flip(Attachment::whereIn('id', $ids)->pluck('id')->all());   // the trashed are left out
+            foreach ($ids as $id) {
+                if (! isset($live[$id])) {
+                    foreach ($byId[$id] as $file) {
+                        $count += (int) @unlink($file);
+                    }
+                }
+            }
+        }
+        return $count;
+    }
+
     /** what the stamped copy depends on */
     private function key(Attachment $a, string $stored): string
     {

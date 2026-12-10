@@ -93,6 +93,7 @@ final class Trash
         $a->deleted_by = $by?->id ?? auth()->id();
         $a->deleted_at = $a->freshTimestamp();
         $a->saveQuietly();   // the model's soft-delete event would set deleted_by from the session
+        \App\Services\Stamp\StampedCopy::forget($a);   // Z33 (C10): that event forgot the stamped copy; saved quietly, it never ran
         \App\Services\Audit\AuditLog::record('trashed', 'attachment', (int) $a->id, $a->auditProtocolId(), null, $a->auditContext(), $by);   // X01: saved quietly
     }
 
@@ -133,6 +134,7 @@ final class Trash
             // never a file another (live) attachment points to (review of R4b: rows trashed before R4b can share a name)
             Storage::delete($path);
         }
+        \App\Services\Stamp\StampedCopy::forget($a);   // Z33 (C10): deleted for good, its stamped copy too
         $a->forceDelete();
     }
 
@@ -152,6 +154,8 @@ final class Trash
     /** The daily clean-up: attachments in the trash for longer than the retention. Returns how many. */
     public function purgeExpired(?Carbon $now = null): int
     {
+        // Z33 (C10): stamped copies left by files trashed or deleted before Z33 (only live files have one now)
+        \App\Services\Stamp\StampedCopy::forgetOrphans();
         $days = $this->retentionDays();
         if ($days === 0) {
             return 0;

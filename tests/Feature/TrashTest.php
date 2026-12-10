@@ -349,6 +349,35 @@ class TrashTest extends FeatureTestCase
         Storage::assertMissing('trash/Φ.1/κοινό.pdf');
     }
 
+    /**
+     * Z33 (C10): a trashed or purged file leaves no stamped copy behind (the soft-delete event that forgot it never
+     * fires: the trash saves quietly), and the daily clean-up removes the copies such files left before Z33.
+     */
+    public function test_trash_and_purge_remove_the_stamped_copies(): void
+    {
+        $p = Protocol::factory()->number(1)->create();
+        [$a, $live] = [$this->file($p, 'α.pdf'), $this->file($p, 'β.pdf')];
+        Storage::put("stamped/{$a->id}-0123456789abcdef.pdf", 'ΣΦΡΑΓΙΣΜΕΝΟ');
+        Storage::put("stamped/{$live->id}-0123456789abcdef.pdf", 'ΣΦΡΑΓΙΣΜΕΝΟ');
+
+        $this->trash()->trash($a);
+        Storage::assertMissing("stamped/{$a->id}-0123456789abcdef.pdf");   // before Z33 kept
+
+        Storage::put("stamped/{$a->id}-fedcba9876543210.pdf", 'ΣΦΡΑΓΙΣΜΕΝΟ');   // made before Z33, the row still in the trash
+        $this->trash()->purge(Attachment::withTrashed()->find($a->id));
+        Storage::assertMissing("stamped/{$a->id}-fedcba9876543210.pdf");
+
+        // left by files trashed or purged before Z33: the daily clean-up removes them, never a live file's copy
+        Storage::put('stamped/999999-0123456789abcdef.pdf', 'ΣΦΡΑΓΙΣΜΕΝΟ');
+        $gone = $this->file($p, 'γ.pdf');
+        DB::table('attachments')->where('id', $gone->id)->update(['deleted_at' => now()]);
+        Storage::put("stamped/{$gone->id}-0123456789abcdef.pdf", 'ΣΦΡΑΓΙΣΜΕΝΟ');
+        $this->trash()->purgeExpired();
+        Storage::assertMissing('stamped/999999-0123456789abcdef.pdf');
+        Storage::assertMissing("stamped/{$gone->id}-0123456789abcdef.pdf");
+        Storage::assertExists("stamped/{$live->id}-0123456789abcdef.pdf");
+    }
+
     /** Review of R4b: a name at the length limit still gets a free name that fits. */
     public function test_same_long_name_twice_still_fits(): void
     {

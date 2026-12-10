@@ -133,7 +133,7 @@ message. *Άδειασμα κάδου* and the daily purge leave a locked year's
 **Daily purge.** Two ways in: the `scheduler` container (R6p) runs `attachments:purge-trash` and `audit:purge` at
 midnight, and `PurgeTrashDaily::terminate()` (after the response, signed-in requests only)
 claims today in config `trashLastPurge` with one UPDATE, then runs `ProtocolTrash::purgeExpired()`,
-`Trash::purgeExpired()` and `AuditLog::purgeExpired()`. `trashRetentionDays` empty = 30, 0 = never; files trashed
+`Trash::purgeExpired()` (first removing the stamped copies of files no longer live, Z33) and `AuditLog::purgeExpired()`. `trashRetentionDays` empty = 30, 0 = never; files trashed
 before R4b count from `trashRetentionStart`. Same work: `attachments:purge-trash` (scheduled daily in
 `routes/console.php`). *Εκκαθάριση* (`Expired::trashAll()`) only moves expired files to the trash.
 
@@ -205,6 +205,8 @@ any error while reading one file makes it «not understood», never stops the re
   purge gives a shared file moved before Z33 back to the live row's path (Z33,
   `TrashTest::test_trashing_a_file_another_live_row_shares_leaves_that_rows_file`,
   `test_purging_a_shared_file_moved_before_z33_gives_it_back_to_the_live_row`).
+- A trashed or purged file keeps no stamped copy in `stamped/`; the daily clean-up removes those of files no longer
+  live (Z33, `TrashTest::test_trash_and_purge_remove_the_stamped_copies`).
 - The daily clean-up runs once a day however many requests arrive (`TrashTest`) and is recorded as the system, not the
   user whose request ran it (`AuditLogTest`).
 - Restoring a protocol: original number if free, else a new one; who may restore: administrators any, writers and
@@ -221,7 +223,10 @@ any error while reading one file makes it «not understood», never stops the re
   `Attachment::fileCandidates()`, `FolderMerge` and `ServerFiles` all rewrite that prefix. Changing the layout means
   a migration of every row and of the production copy (`attachments:import` copies by the row's path).
 - Old rows can share a path, and old trashed rows still say `arxeio/…`: keep the "never delete a live file" checks.
-- `StampedCopy::forget()` must run whenever what the stamp shows changes outside the key (soft delete does it).
+- `StampedCopy::forget()` must run whenever what the stamp shows changes outside the key, and when a file leaves
+  (`Trash::trash()` and `purge()` call it: the trash saves quietly, so the soft-delete event that did it never runs;
+  Z33). The daily clean-up (`Trash::purgeExpired()`) also runs `StampedCopy::forgetOrphans()`: copies of attachments
+  no longer live, such as those left before Z33.
   Bump `StampRenderer::REVISION` when the drawing changes so old copies are made again. `stamped/` can be emptied.
 - `size`/`sha256` feed the duplicate check (docs/CHECKS.md) and the stamp key; old files need
   `attachments:fill-metadata` at migration. Production was never stamped: run `stamp:old --none-stamped`, never `--apply`.
