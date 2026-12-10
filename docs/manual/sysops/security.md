@@ -18,7 +18,9 @@ This page says what the application protects by itself, and what the operator of
   account, so the counter is the same). Every try is counted before the password is checked, so a program that sends
   many tries at the same moment gets no more than one that sends them one by one.
 - The password-reset forms (*Ξεχάσατε τον κωδικό;*) accept 5 requests a minute per computer. They give the same answer
-  whether or not an e-mail has an account, and whether or not a user name exists.
+  whether or not an e-mail has an account, and whether or not a user name exists, and in the same time: the e-mail is
+  looked up and the link sent only after the answer has gone (a slow mail server cannot tell who has an account
+  either; if it fails, the log says so).
 - The password-reset link is always built from `APP_URL`, never from the address in the request. Each link works
   only for the account it was sent for (several accounts may share one e-mail: each gets its own link). A new password
   set this way signs the user out on every other computer.
