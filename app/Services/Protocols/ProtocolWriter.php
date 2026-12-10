@@ -869,28 +869,8 @@ final class ProtocolWriter
                 if ($file && $mime === 'text/html' && \App\Support\SafeFile::sniff($file) === 'message/rfc822') {
                     $mime = 'message/rfc822';   // R1y: an e-mail saved by Thunderbird, not a page
                 }
-                $storeAs = FileNames::fit($protocol->protocolnum . '-' . $date?->format('Ymd') . '_' . ($row['prefix'] ?? ''), $name, $dir);
-                // review of R1r: two files of one save with the same name (an e-mail's «image001.png» twice, or two dropped
-                // files) are both kept: the second becomes «name (2).ext». A file uploaded in a later save still replaces
-                // the one stored under its name (R4f), as before.
-                if (isset($stored["$dir/$storeAs"])) {
-                    $storeAs = basename(FileNames::available("$dir/$storeAs"));
-                }
-                // Z17b (second security review): the name starts with the number and the date, not the year: 5/2025 and
-                // 5/2026 of one date in one folder share it. Replacing applies to this protocol's own file only, never
-                // to another protocol's (it was overwritten on the disk, its row pointing at this one's content)
-                elseif (Attachment::withTrashed()->where('savedPath', "$dir/$storeAs")->where('protocol_id', '!=', $protocol->id)->exists()) {
-                    // review of Z17b: this protocol's own earlier «name (N).ext» of the same file is replaced, as R4f
-                    // replaces a file uploaded again (not a new «(N+1)» and a second row)
-                    $info = pathinfo($storeAs);
-                    $own = Attachment::where('protocol_id', $protocol->id)->where('name', $name)->pluck('savedPath')
-                        ->first(fn ($p) => str_starts_with((string) $p, "$dir/{$info['filename']} ("));
-                    $storeAs = $own !== null ? basename($own) : basename(FileNames::available("$dir/$storeAs"));
-                    // review of Z17b: that name may be one this save has just written (two files «a.pdf» in one save)
-                    if (isset($stored["$dir/$storeAs"])) {
-                        $storeAs = basename(FileNames::available("$dir/$storeAs"));
-                    }
-                }
+                $prefix = $protocol->protocolnum . '-' . $date?->format('Ymd') . '_' . ($row['prefix'] ?? '');
+                $storeAs = $this->storedName($protocol, $dir, $name, FileNames::fit($prefix, $name, $dir), $stored);
                 try {
                     $path = $file
                         ? ($file->isValid() ? $file->storeAs($dir, $storeAs) : false)
@@ -934,6 +914,46 @@ final class ProtocolWriter
         }
     }
 
+    /**
+     * The name a file of this save is stored under in $dir ($fitted: FileNames::fit()).
+     *
+     * R4f: a file uploaded again replaces the protocol's own file: the one stored under that name, or else (Codex review
+     * on #353, Z41) the one whose name, as shown, is this file's. Names compared as Windows does (capitals, Unicode form:
+     * FileNames::windowsKey()). So a file stored under an older rule is still found: a longer path (before Z41's 160
+     * characters), a name with a dot at its end or decomposed (a Mac's) that is cleaned now, its «(2)» shortened to fit,
+     * or a «(2)» because another protocol has the name (Z17b; in other capitals, Z41). Never a file of this save (two files
+     * of one name in one save are both kept, review of R1r), and never a file another protocol's row points to too (old
+     * rows of 5/2025 and 5/2026 of one date and folder, Z17b).
+     *
+     * Otherwise a name already taken by a row (also another protocol's, also trashed) or by this save, also
+     * in other capitals (Z41: one file on Windows), becomes «name (2).ext» (FileNames::available()).
+     *
+     * @param  array<string, true>  $stored  the paths this save has written so far
+     */
+    private function storedName(Protocol $protocol, string $dir, string $name, string $fitted, array $stored): string
+    {
+        $target = "$dir/$fitted";
+        $key = FileNames::windowsKey($target);
+        $nameKey = FileNames::windowsKey($name);
+        $mine = Attachment::where('protocol_id', $protocol->id)->orderBy('id')->get(['id', 'name', 'savedPath'])
+            ->filter(fn ($a) => dirname((string) $a->savedPath) === $dir && ! isset($stored[(string) $a->savedPath]));
+        $own = $mine->first(fn ($a) => FileNames::windowsKey((string) $a->savedPath) === $key)
+            ?? $mine->first(fn ($a) => FileNames::windowsKey(FileNames::clean((string) $a->name)) === $nameKey);
+        if ($own !== null) {
+            $path = (string) $own->savedPath;
+            $shared = Attachment::withTrashed()->where('savedPath', $path)->where('protocol_id', '!=', $protocol->id)->pluck('savedPath')
+                ->contains(fn ($p) => FileNames::windowsKey((string) $p) === FileNames::windowsKey($path));
+            if (! $shared) {
+                return basename($path);
+            }
+        }
+        // the rows say what is taken (a file on the disk that no row points to is written over, as before)
+        $taken = isset($stored[$target]) || FileNames::sameOnWindows($target, array_keys($stored)) !== null
+            || Attachment::withTrashed()->where('savedPath', $target)->exists();
+
+        return $taken ? basename(FileNames::available($target, array_keys($stored))) : $fitted;
+    }
+
     /** R5c: remove a protocol whose files could not all be stored: its files, attachment rows, assignments, the row. */
     private function undoCreate(Protocol $protocol, array $written): void
     {
@@ -975,7 +995,7 @@ final class ProtocolWriter
             if (! Storage::exists($path)) {
                 continue;
             }
-            if (Storage::exists($newPath)) {
+            if (Storage::exists($newPath) || FileNames::sameOnWindows($newPath) !== null) {   // Z41: also in other capitals
                 foreach ($names as $name) {
                     $result->warnings[] = "Το αρχείο «{$name}» έμεινε στον παλιό φάκελο: υπάρχει ήδη αρχείο με το ίδιο όνομα στον νέο.";
                 }

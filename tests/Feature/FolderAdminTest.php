@@ -117,6 +117,39 @@ class FolderAdminTest extends FeatureTestCase
         $this->assertSame('Φ.971', Keepvalue::where('fakelos', 'Φ.971')->value('fakelos'));   // written as the folders are
     }
 
+    /**
+     * Z41: a folder's code is the name of its files' folder on the disk (arxeio/<code>). Windows drops a dot or space at the
+     * end of a folder's name, so «Φ.12.» could not be copied to a Windows disk as it is: such a new code is refused.
+     */
+    public function test_a_new_code_does_not_end_in_a_dot_or_a_space(): void
+    {
+        $page = $this->page($this->admin())->call('create');
+        foreach (['Φ.12.', 'Φ.12 .', 'Φ.12.3.', 'Φ.'.str_repeat('α', 39)] as $bad) {   // Codex review on #353: room for the names
+            $page->set('form.fakelos', $bad)->call('save')->assertHasErrors('form.fakelos');
+        }
+        foreach (['Φ.12.3', 'Φ.12-α', 'Φ.12_β', 'Φ.7'] as $good) {
+            $this->assertMatchesRegularExpression(\App\Services\Folders\FolderCatalog::CODE_PATTERN, $good);
+        }
+        $page->set('form.fakelos', 'Φ.973.1')->call('save')->assertHasNoErrors();
+        $this->assertTrue(Keepvalue::where('fakelos', 'Φ.973.1')->exists());
+    }
+
+    /**
+     * Codex review on #353: an existing folder whose code ends in a dot (accepted before Z41) keeps its code, so a re-import
+     * of the catalogue still updates its other cells; a new code ending in a dot is refused there too, saying why.
+     */
+    public function test_an_import_still_updates_an_existing_code_ending_in_a_dot(): void
+    {
+        Keepvalue::create(['fakelos' => 'Φ.12.', 'describe' => 'Παλιά περιγραφή']);
+        $rows = app(FolderCatalog::class)->parseImport("Φ.12.\tΝέα περιγραφή\nΦ.13.\tΝέος\n");
+        $this->assertSame(['update', 'error'], array_column($rows, 'status'));
+        $this->assertStringContainsString('όχι όμως τελεία ή κενό στο τέλος', $rows[1]['error']);
+
+        $this->page($this->admin())->call('openImport')->set('importText', "Φ.12.\tΝέα περιγραφή\n")->call('checkImport')->call('runImport');
+        $this->assertSame('Νέα περιγραφή', Keepvalue::where('fakelos', 'Φ.12.')->value('describe'));
+        $this->assertFalse(Keepvalue::where('fakelos', 'Φ.13.')->exists());
+    }
+
     public function test_a_code_in_use_is_neither_renamed_nor_deleted(): void
     {
         $used = Keepvalue::create(['fakelos' => 'Φ.980']);

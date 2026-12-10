@@ -60,4 +60,18 @@ class KeywordSuggestionsTest extends TestCase
 
         $this->assertSame([['Γνωμάτευση', true], ['ιατρικη', false]], $out, 'in its usual spelling, first');
     }
+
+    /**
+     * Z41: a file name from a Mac comes decomposed (NFD: «ί» as ι + a combining accent); the words were cut or lost their
+     * accents («βεβαιωση», «υπηρεσιας» offered for «Βεβαίωση υπηρεσίας.pdf»). Read as the same name typed on Windows.
+     */
+    public function test_a_name_from_a_mac_gives_the_same_words(): void
+    {
+        $nfd = fn (string $s) => \Normalizer::normalize($s, \Normalizer::FORM_D);
+        $expected = KeywordSuggestions::for('Μετακίνηση', 'Σας στέλνουμε τη βεβαίωση', [['Μετακίνηση εκπαιδευτικών', 3]], [], ['Βεβαίωση υπηρεσίας.pdf']);
+        $this->assertSame([['μετακίνηση', false], ['βεβαίωση', false], ['υπηρεσίας', false]], $expected);
+
+        $this->assertSame($expected, KeywordSuggestions::for($nfd('Μετακίνηση'), $nfd('Σας στέλνουμε τη βεβαίωση'),
+            [['Μετακίνηση εκπαιδευτικών', 3]], [], [$nfd('Βεβαίωση υπηρεσίας.pdf')]));
+    }
 }

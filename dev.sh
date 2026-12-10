@@ -24,7 +24,7 @@
 #                          + the folder glossary; replaces the copy's database
 #     real down            stop it              real wipe    delete its database volume (local-data/ untouched)
 #     real logs            follow its logs      real artisan ...   an artisan command in its app container
-#     real check-names [--list]   attachment file names longer than Linux allows (counts only)
+#     real check-names [--list]   attachment names too long for Linux, paths too long and names differing only in capitals for Windows (counts only)
 #
 # Examples:
 #   ./dev.sh up && ./dev.sh doctor                      start, then check that everything answers

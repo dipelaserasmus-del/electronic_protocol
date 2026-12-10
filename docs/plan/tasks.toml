@@ -579,6 +579,8 @@ tasks = [
   { id = "Z42", title = "OWNER-TODO: Your next message in two parts — the application (239, 241, 240, 192) and the rehearsal on 8090 in order (242, 243, 218–222)", phase = "Z", batch = 20, size = "S", deps = ["V06"], status = "done", pr = 356 },
   # owner, 2026-12-10: the rehearsal's `./ops.sh status` on an empty database printed artisan's SQLSTATE page under the full backups, and «none» for the database changes
   { id = "P12", title = "ops.sh status on a new server's empty database: «still empty» instead of artisan's SQLSTATE page (Laravel renders a console exception on stdout, so 2>/dev/null hid nothing) and instead of a misleading «none» for the database changes; any other error shown in full", phase = "Z", batch = 20, size = "S", deps = ["P04"], status = "done", pr = 349 },
+  # owner, 2026-12-10: «the filenames … saved in the same way no matter the filesystem type and OS», then «Fix filename gaps Z40» (became Z41: Z40 was taken by PR #355)
+  { id = "Z41", title = "File names the same on Windows, Linux and macOS: a stored name in Unicode NFC and never ending in a dot or a space, a new folder code neither; no two names in a folder differing only in capitals (two files in one save had one row); new stored paths within 160 characters; the names checker counts both; keyword suggestions read a Mac's names whole", phase = "Z", batch = 20, size = "S", deps = ["Z39"], status = "done", pr = 353 },
 ]
 
 [sizes]
