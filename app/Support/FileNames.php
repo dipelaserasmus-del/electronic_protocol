@@ -30,6 +30,9 @@ final class FileNames
      */
     public const PORTABLE_PATH_CHARS = 160;
 
+    /** Codex review on #353: the least of a name a shortened stored name keeps, even when its folder leaves no room. */
+    public const MIN_BASE_CHARS = 20;
+
     /** Name shown for an attachment that has no usable name of its own. */
     public const FALLBACK = 'συνημμένο';
 
@@ -88,13 +91,19 @@ final class FileNames
     }
 
     /**
-     * $prefix + $name, shortened so that it fits in MAX_BYTES bytes and, together with "$dir/", in the
-     * MAX_PATH_CHARS-character savedPath column (review finding: folders can be long). The extension is kept and a
+     * $prefix + $name, shortened so that it fits in MAX_BYTES bytes and, together with "$dir/", in $maxPath characters
+     * (Z40: PORTABLE_PATH_CHARS; before, the MAX_PATH_CHARS-character savedPath column). The extension is kept and a
      * character is never cut in half.
+     *
+     * Codex review on #353: a shortened name ends in a mark of the whole name («~3fa9c1»), so two names cut alike stay
+     * two stored names (the second upload «replaced» the first, R4f) and the same name gives the same stored name. A
+     * folder that leaves (almost) no room still keeps MIN_BASE_CHARS of the name, within the column. $mark false: the
+     * name as it was stored before Z40 (with $maxPath MAX_PATH_CHARS), to find a file stored then.
      */
-    public static function fit(string $prefix, string $name, string $dir = ''): string
+    public static function fit(string $prefix, string $name, string $dir = '', int $maxPath = self::PORTABLE_PATH_CHARS, bool $mark = true): string
     {
-        $chars = self::PORTABLE_PATH_CHARS - ($dir === '' ? 0 : mb_strlen(rtrim($dir, '/')) + 1);   // Z40: was MAX_PATH_CHARS
+        $dirChars = $dir === '' ? 0 : mb_strlen(rtrim($dir, '/')) + 1;
+        $chars = $maxPath - $dirChars;
         $full = $prefix.$name;
         if (strlen($full) <= self::MAX_BYTES && mb_strlen($full) <= $chars) {
             return $full;
@@ -102,13 +111,17 @@ final class FileNames
         $extension = pathinfo($name, PATHINFO_EXTENSION);
         $extension = ($extension !== '' && strlen($extension) <= 10) ? '.'.$extension : '';
         $base = $extension === '' ? $name : substr($name, 0, -strlen($extension));
+        $tag = $mark ? '~'.substr(sha1($name), 0, 6) : '';
 
-        $bytes = self::MAX_BYTES - strlen($prefix) - strlen($extension);
-        $chars -= mb_strlen($prefix) + mb_strlen($extension);
+        $bytes = self::MAX_BYTES - strlen($prefix) - strlen($extension) - strlen($tag);
+        $chars -= mb_strlen($prefix) + mb_strlen($extension) + mb_strlen($tag);
+        if ($mark && $chars < self::MIN_BASE_CHARS) {
+            $chars = min(self::MIN_BASE_CHARS, self::MAX_PATH_CHARS - $dirChars - mb_strlen($prefix) - mb_strlen($extension) - mb_strlen($tag));
+        }
         $base = mb_strcut($base, 0, max(0, $bytes), 'UTF-8');                 // bytes, whole characters
         $base = rtrim(mb_substr($base, 0, max(0, $chars)), ' .-');
 
-        return $prefix.($base === '' ? self::FALLBACK : $base).$extension;
+        return $prefix.($base === '' ? self::FALLBACK : $base).$tag.$extension;
     }
 
     /**

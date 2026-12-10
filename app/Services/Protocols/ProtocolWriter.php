@@ -869,7 +869,15 @@ final class ProtocolWriter
                 if ($file && $mime === 'text/html' && \App\Support\SafeFile::sniff($file) === 'message/rfc822') {
                     $mime = 'message/rfc822';   // R1y: an e-mail saved by Thunderbird, not a page
                 }
-                $storeAs = FileNames::fit($protocol->protocolnum . '-' . $date?->format('Ymd') . '_' . ($row['prefix'] ?? ''), $name, $dir);
+                $prefix = $protocol->protocolnum . '-' . $date?->format('Ymd') . '_' . ($row['prefix'] ?? '');
+                $storeAs = FileNames::fit($prefix, $name, $dir);
+                // Codex review on #353: a file stored before Z40 under its longer name is still this protocol's own
+                // file, replaced when uploaded again (R4f), not kept next to a second, shorter copy
+                $legacy = FileNames::fit($prefix, $name, $dir, FileNames::MAX_PATH_CHARS, false);
+                if ($legacy !== $storeAs && ! isset($stored["$dir/$legacy"]) && Attachment::where('protocol_id', $protocol->id)
+                    ->where('savedPath', "$dir/$legacy")->pluck('savedPath')->contains(fn ($p) => (string) $p === "$dir/$legacy")) {
+                    $storeAs = $legacy;
+                }
                 // Z40: the same name in other capitals is one file on Windows. This protocol's own file (not one of this
                 // save) is replaced, as the same name is (R4f): it was a second file no row pointed to. Any other
                 // («Report.pdf» and «report.pdf» in one save, another protocol's) is kept next to it: «name (2).ext».

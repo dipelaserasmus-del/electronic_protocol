@@ -124,7 +124,7 @@ class FolderAdminTest extends FeatureTestCase
     public function test_a_new_code_does_not_end_in_a_dot_or_a_space(): void
     {
         $page = $this->page($this->admin())->call('create');
-        foreach (['Φ.12.', 'Φ.12 .', 'Φ.12.3.'] as $bad) {
+        foreach (['Φ.12.', 'Φ.12 .', 'Φ.12.3.', 'Φ.'.str_repeat('α', 39)] as $bad) {   // Codex review on #353: room for the names
             $page->set('form.fakelos', $bad)->call('save')->assertHasErrors('form.fakelos');
         }
         foreach (['Φ.12.3', 'Φ.12-α', 'Φ.12_β', 'Φ.7'] as $good) {

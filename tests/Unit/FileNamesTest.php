@@ -151,4 +151,35 @@ class FileNamesTest extends TestCase
         $this->assertSame(FileNames::windowsKey('έγγραφο'), FileNames::windowsKey(\Normalizer::normalize('έγγραφο', \Normalizer::FORM_D)));
         $this->assertNotSame(FileNames::windowsKey('Αίτηση.pdf'), FileNames::windowsKey('Αιτηση.pdf'), 'accents count, as on Windows');
     }
+
+    /**
+     * Codex review on #353: with the shorter Z40 budget more names are cut, and two names cut alike became one stored
+     * name (the second upload «replaced» the first, R4f). A cut name ends in a mark of the whole name («~3fa9c1»): two
+     * names stay two, the same name gives the same stored name again.
+     */
+    public function test_two_long_names_cut_alike_stay_two_stored_names(): void
+    {
+        $start = str_repeat('Πρόσκληση σε επιμορφωτική ημερίδα ', 5);
+        $a = FileNames::fit(self::PREFIX, FileNames::clean($start.'Α.pdf'), 'arxeio/Φ.12');
+        $b = FileNames::fit(self::PREFIX, FileNames::clean($start.'Β.pdf'), 'arxeio/Φ.12');
+        $this->assertNotSame($a, $b);
+        $this->assertSame($a, FileNames::fit(self::PREFIX, FileNames::clean($start.'Α.pdf'), 'arxeio/Φ.12'));
+        foreach ([$a, $b] as $fitted) {
+            $this->assertLessThanOrEqual(FileNames::PORTABLE_PATH_CHARS, mb_strlen('arxeio/Φ.12/'.$fitted));
+            $this->assertMatchesRegularExpression('/~[0-9a-f]{6}\.pdf$/', $fitted);
+        }
+        $this->assertSame(self::PREFIX.'Πρόσκληση.pdf', FileNames::fit(self::PREFIX, 'Πρόσκληση.pdf', 'arxeio/Φ.12'), 'a name that fits is kept as it is');
+    }
+
+    /** Codex review on #353: a folder that leaves no room still keeps part of each name: two files never share one. */
+    public function test_a_folder_that_leaves_no_room_still_keeps_names_apart(): void
+    {
+        $dir = 'arxeio/Φ.'.str_repeat('a', 140);
+        $invoice = FileNames::fit('1-20261210_', 'invoice.pdf', $dir);
+        $contract = FileNames::fit('1-20261210_', 'contract.pdf', $dir);
+        $this->assertNotSame($invoice, $contract);
+        $this->assertStringContainsString('invoice', $invoice);
+        $this->assertLessThanOrEqual(FileNames::MAX_PATH_CHARS, mb_strlen("$dir/$invoice"));
+    }
+
 }

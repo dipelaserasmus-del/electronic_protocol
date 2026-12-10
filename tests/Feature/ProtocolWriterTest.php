@@ -538,4 +538,29 @@ class ProtocolWriterTest extends FeatureTestCase
         }
         $this->assertCount(2, array_unique($p->attachments->pluck('savedPath')->all()));
     }
+
+    /**
+     * Codex review on #353: a file stored before Z40 under a path over 160 characters is still the protocol's own file
+     * when uploaded again under its name: it is replaced (R4f), not kept next to a second, shorter copy.
+     */
+    public function test_a_file_stored_before_the_shorter_paths_is_still_replaced(): void
+    {
+        $this->setting('protocolValidate', 0);
+        $admin = $this->admin();
+        $p = $this->writer_()->create($admin, $this->protocolForm(['fakelos' => 'Φ.1']))->protocol;
+        $name = str_repeat('a', 180).'.pdf';
+        $prefix = $p->protocolnum.'-'.$p->dateOf('protocoldate')->format('Ymd').'_';   // as ProtocolWriter names it
+        $old = 'arxeio/Φ.1/'.\App\Support\FileNames::fit($prefix, $name, 'arxeio/Φ.1', \App\Support\FileNames::MAX_PATH_CHARS, false);
+        $this->assertGreaterThan(\App\Support\FileNames::PORTABLE_PATH_CHARS, mb_strlen($old));
+        Storage::put($old, "%PDF-1.4\nOLD");
+        $row = Attachment::create(['protocol_id' => $p->id, 'name' => $name, 'mimeType' => 'application/pdf', 'savedPath' => $old]);
+
+        $input = $this->protocolForm(['protocolnum' => $p->protocolnum, 'etos' => $p->etos, 'fakelos' => 'Φ.1']);
+        $this->writer_()->update($admin, $p->fresh(), $input, [['file' => UploadedFile::fake()->createWithContent($name, "%PDF-1.4\nNEW")]]);
+
+        $this->assertSame([$row->id], $p->attachments()->pluck('id')->all());
+        $this->assertSame("%PDF-1.4\nNEW", Storage::get($old));
+        $this->assertSame([$old], Storage::allFiles('arxeio/Φ.1'));
+    }
+
 }

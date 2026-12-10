@@ -20,8 +20,9 @@ administrators see the buttons that change it.
 ## Folder codes
 
 A code starts with «Φ.» and a number or a letter, for example `Φ.12` or `Φ.11.2`. It may also have letters, digits,
-spaces, dots, dashes and underscores, but it does not end in a dot or a space: the code is also the name of the
-folder its files are kept in, and Windows drops a dot or a space at the end of a folder's name.
+spaces, dots, dashes and underscores, but it does not end in a dot or a space, and it has at most 40 characters: the
+code is also the name of the folder its files are kept in, and Windows drops a dot or a space at the end of a folder's
+name and limits how long a whole path may be.
 
 The dot right after Φ does not count: `Φ12`, `Φ.12` and `φ12` are the same folder, in the search and in the folder
 list of the form. The dots inside the number do count: `Φ.1.1` is not `Φ.11`.
