@@ -905,6 +905,7 @@ class ProtocolForm extends Component
             // Z34: «Τελευταία αλλαγή» names who changed it last (the history's newest entry by a user), not the registrant;
             // without one (older than the history, or its entries cleaned up) only the time and who registered it
             'lastEditor' => $protocol->exists ? $this->lastEditor($protocol) : null,
+            'historyPopover' => $protocol->exists && \App\Support\Roles::managesProtocols($user),   // X03 (ProtocolHistoryController checks it again)
             'attachments' => $attachments = ($protocol->exists ? $protocol->attachments : collect()),
             'suggestedKeywords' => $this->suggestedKeywords($access, $attachments),   // R1p
             'suggestedRelated' => $this->suggestedRelated(),   // R1zb

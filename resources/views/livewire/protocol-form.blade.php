@@ -28,11 +28,33 @@
                     <x-pill :href="url('/goto/'.$protocol->etos.'/'.$protocol->protocolnum.'/f')" title="Επόμενο" data-action="next">Επόμενο ▶</x-pill>
                 </div>
             @endif
-            @if ($lastEditor)
-                <small class="text-body-secondary form-head-changed">Τελευταία αλλαγή: {{ $lastEditor }}, {{ $protocol->updated_at?->format('d/m/Y H:i') }}</small>
-            @elseif ($protocol->exists && $protocol->updated_at)
-                {{-- Z34: no entry in the history: the time, and who registered it (not «who changed it») --}}
-                <small class="text-body-secondary form-head-changed">Τελευταία αλλαγή: {{ $protocol->updated_at->format('d/m/Y H:i') }}@if ($creator) · Καταχώριση: {{ $creator->name }}@endif</small>
+            @if ($protocol->exists && ($lastEditor || $protocol->updated_at))
+                @php
+                    // Z34: without an entry in the history, the time and who registered it (not «who changed it»)
+                    $changed = $lastEditor ? 'Τελευταία αλλαγή: '.$lastEditor.', '.$protocol->updated_at?->format('d/m/Y H:i')
+                        : 'Τελευταία αλλαγή: '.$protocol->updated_at->format('d/m/Y H:i').($creator ? ' · Καταχώριση: '.$creator->name : '');
+                @endphp
+                @if ($historyPopover)
+                    {{-- X03: Διαχειριστής and Υπεύθυνος Πρωτοκόλλου open the protocol's history below the line (loaded on demand) --}}
+                    <div class="form-head-changed protocol-history" wire:key="protocol-history-{{ $protocol->id }}" data-protocol-history
+                         data-history-url="{{ url('/protocol-history/'.$protocol->id).'?v='.$protocol->updated_at?->timestamp }}"
+                         x-data="protocolHistory" x-on:keydown.escape.window="close(true)" x-on:click.outside="close()">
+                        <button type="button" class="btn btn-link btn-sm p-0 text-body-secondary small protocol-history-trigger" x-ref="trigger"
+                                x-on:click="toggle()" x-bind:aria-expanded="open" aria-controls="protocol-history-pop" aria-haspopup="dialog"
+                                title="Ιστορικό του πρωτοκόλλου">{{ $changed }} <i class="bi bi-clock-history" aria-hidden="true"></i></button>
+                        <div id="protocol-history-pop" class="popover bs-popover-bottom protocol-history-pop" role="dialog" aria-label="Ιστορικό του πρωτοκόλλου"
+                             x-show="open" x-cloak x-transition.opacity>
+                            <div class="popover-arrow"></div>
+                            <div class="popover-header">Ιστορικό του πρωτοκόλλου</div>
+                            <div class="popover-body small">
+                                <div x-show="loading" class="text-body-secondary"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Φόρτωση…</div>
+                                <div x-show="! loading" x-html="html"></div>
+                            </div>
+                        </div>
+                    </div>
+                @else
+                    <small class="text-body-secondary form-head-changed">{{ $changed }}</small>
+                @endif
             @endif
             <x-page-preferences :form="$layout['columns']" />   {{-- R3l: the page's own choices (⚙), at the right end of the title line; R1za: the sections' layout --}}
         </div>
