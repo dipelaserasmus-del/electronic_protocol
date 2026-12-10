@@ -60,6 +60,6 @@ class ForgotPasswordController extends Controller implements HasMiddleware
             AuditLog::record('password_reset_requested', 'user', null, context: ['typed' => mb_substr($typed, 0, 100)], asSignedIn: false);
         }
 
-        return back()->with('status', self::SAME_ANSWER);
+        return \App\Support\SafeBack::redirect('/password/resetForm')->with('status', self::SAME_ANSWER);   // Z33 (C43)
     }
 }

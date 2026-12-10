@@ -65,9 +65,12 @@ class NotepadTest extends FeatureTestCase
 
     public function test_every_page_has_the_tab(): void
     {
-        $html = $this->actingAs($this->reader())->get('/home/list')->assertOk()->getContent();
+        $reader = $this->reader();
+        $html = $this->actingAs($reader)->get('/home/list')->assertOk()->getContent();
         $this->assertSame(1, substr_count($html, 'id="notepad-tab"'));
         $this->assertStringContainsString('notepad({ url: ', $html);
+        // Z33 (C42): what the notepad keeps in the browser is marked with its user (tests/js/notes-storage.test.mjs)
+        $this->assertStringContainsString("user: {$reader->id} })", $html);
         $this->assertStringNotContainsString('id="notepad"', $this->get('/login')->getContent());
     }
 }

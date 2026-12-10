@@ -71,8 +71,16 @@ final class SecurityHeaders
         if ($headers->has('Content-Security-Policy') && app()->bound('debugbar')) {
             app('debugbar')->disable();
         }
-        if (! $headers->has('Content-Security-Policy') && str_starts_with(strtolower((string) $headers->get('Content-Type', 'text/html')), 'text/html')) {
+        $html = str_starts_with(strtolower((string) $headers->get('Content-Type', 'text/html')), 'text/html');
+        if (! $headers->has('Content-Security-Policy') && $html) {
             $headers->set('Content-Security-Policy', self::policy());
+        }
+        // Z33 (C45, third security review): a signed-in user's pages are not kept by the browser, so on a shared PC the
+        // Back button after «Έξοδος» asks the server (the sign-in page) instead of showing the previous user's protocol,
+        // printout or inbox. Livewire marks its own pages so; the printouts and other plain pages were only «no-cache».
+        if ($html && $request->hasSession() && $request->user() !== null) {
+            $headers->addCacheControlDirective('no-store');
+            $headers->addCacheControlDirective('private');
         }
 
         return $response;

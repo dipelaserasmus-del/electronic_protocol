@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\AuditEntry;
 use App\Models\User;
 use App\Notifications\ResetPasswordNotification;
+use App\Services\Auth\SignInCounters;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
@@ -72,6 +73,95 @@ class SignInLimitsTest extends FeatureTestCase
 
         $this->right($victim)->assertSessionHasErrors('username');   // 3 wrong from one address in 15 minutes: full
         $this->assertGuest();
+    }
+
+    /**
+     * Z33 (C2, third security review): MySQL's collation finds the account «sysadm» for the typed name «ßysadm» (ß = s),
+     * while the counter's key turned ß into «ss»: each spelling had a counter of its own for the same password. The
+     * counter now belongs to the account the name finds.
+     */
+    public function test_another_spelling_of_the_same_account_counts_on_the_same_counter(): void
+    {
+        config(['auth.login_limits.per_user' => 4]);
+        $victim = User::factory()->writer()->create(['username' => 'sysadm', 'password' => bcrypt('σωστός-κωδικός')]);
+        $this->assertSame($victim->id, User::where('username', 'ßyßadm')->value('id'), 'the database takes ß for s');
+        foreach (['sysadm' => '10.0.0.1', 'ßysadm' => '10.0.0.2', 'syßadm' => '10.0.0.3', 'ßyßadm' => '10.0.0.4'] as $name => $ip) {
+            $this->wrong($name, $ip)->assertSessionHasErrors('username');
+        }
+
+        $this->right($victim, '10.0.0.9')->assertSessionHasErrors('username');   // 4 wrong for this account: full
+        $this->assertGuest();
+    }
+
+    /**
+     * Z33 (C1, third security review): a try is counted before the password is checked, so tries sent at the same
+     * moment cannot all pass a counter that none of them has raised yet; a right password then takes its try back.
+     */
+    public function test_a_try_is_counted_before_the_password_is_checked(): void
+    {
+        $victim = $this->account();
+        $seen = [];
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Attempting::class, function () use (&$seen) {
+            $seen[] = array_map(fn ($key) => \Illuminate\Support\Facades\RateLimiter::attempts($key), array_keys(SignInCounters::for(request())));
+        });
+
+        $this->wrong($victim->username);
+        $this->assertSame([[1, 1, 1]], $seen, 'counted while the password is being checked');
+
+        $this->right($victim)->assertRedirect();
+        $this->assertSame([2, 2, 2], $seen[1]);
+        $after = array_map(fn ($key) => \Illuminate\Support\Facades\RateLimiter::attempts($key),
+            array_keys(SignInCounters::for(\Illuminate\Http\Request::create('/login', 'POST', ['username' => $victim->username], server: ['REMOTE_ADDR' => '10.0.0.1']))));
+        $this->assertSame([0, 1, 1], $after, 'the right password counts nothing; the «name + address» minute is cleared');
+    }
+
+    /**
+     * Z33 (C1): the file cache's increment is a read and then a write, so parallel tries overwrote each other's count.
+     * Six processes at once, each counting 40 tries on one key of a file cache: every try is counted.
+     */
+    public function test_tries_counted_at_the_same_moment_are_all_counted(): void
+    {
+        $dir = sys_get_temp_dir().'/ep-counters-'.bin2hex(random_bytes(4));
+        mkdir($dir);
+        try {
+            $base = base_path();
+            file_put_contents("$dir/count.php", <<<PHP
+                <?php
+                require '$base/vendor/autoload.php';
+                \$app = require '$base/bootstrap/app.php';
+                \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+                config(['cache.default' => 'file', 'cache.stores.file.path' => '$dir/cache', 'cache.stores.file.lock_path' => '$dir/cache']);
+                foreach (['cache', 'cache.store', Illuminate\Cache\RateLimiter::class] as \$bound) { \$app->forgetInstance(\$bound); }
+                Illuminate\Support\Facades\Facade::clearResolvedInstances();
+                touch('$dir/ready-'.getmypid());
+                while (! file_exists('$dir/go')) { usleep(1000); }
+                for (\$i = 0; \$i < 40; \$i++) {
+                    App\Services\Auth\SignInCounters::reserve(['parallel' => [100000, 900]]);
+                }
+                PHP);
+            $env = ['APP_ENV' => 'testing', 'APP_CONFIG_CACHE' => "$dir/config.php"];
+            $processes = [];
+            for ($p = 0; $p < 6; $p++) {
+                $processes[] = $process = new \Symfony\Component\Process\Process([PHP_BINARY, "$dir/count.php"], $base, $env, timeout: 120);
+                $process->start();
+            }
+            for ($wait = 0; count(glob("$dir/ready-*")) < 6 && $wait < 600; $wait++) {
+                usleep(100000);   // all six started and waiting
+            }
+            touch("$dir/go");
+            foreach ($processes as $process) {
+                $process->wait();
+                $this->assertTrue($process->isSuccessful(), $process->getErrorOutput().$process->getOutput());
+            }
+            config(['cache.default' => 'file', 'cache.stores.file.path' => "$dir/cache", 'cache.stores.file.lock_path' => "$dir/cache"]);
+            foreach (['cache', 'cache.store', \Illuminate\Cache\RateLimiter::class] as $bound) {
+                app()->forgetInstance($bound);
+            }
+            \Illuminate\Support\Facades\Facade::clearResolvedInstances();
+            $this->assertSame(240, \Illuminate\Support\Facades\RateLimiter::attempts('parallel'));
+        } finally {
+            \Illuminate\Support\Facades\File::deleteDirectory($dir);
+        }
     }
 
     /** Review of Z17a: the token's key must fit password_resets.email (255) for the longest user name allowed */
@@ -149,12 +239,13 @@ class SignInLimitsTest extends FeatureTestCase
             $_ENV['TRUSTED_PROXIES'] = $_SERVER['TRUSTED_PROXIES'] = $env;
             try {
                 $this->refreshApplication();
-                $property = new \ReflectionProperty(\Illuminate\Http\Middleware\TrustProxies::class, 'alwaysTrustProxies');
-                $this->assertNull($property->getValue(), $env);
+                $this->assertSame([], config('trustedproxy.proxies'), $env);   // Z33 (C41): configuration, not bootstrap
+                $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.9'])->withHeaders(['X-Forwarded-For' => '203.0.113.7'])
+                    ->get('/login')->assertOk();
+                $this->assertSame('10.0.0.9', request()->ip(), "$env: the forwarded address is not believed");
             } finally {
                 putenv('TRUSTED_PROXIES');
                 unset($_ENV['TRUSTED_PROXIES'], $_SERVER['TRUSTED_PROXIES']);
-                \Illuminate\Http\Middleware\TrustProxies::flushState();
             }
         }
         $this->refreshApplication();

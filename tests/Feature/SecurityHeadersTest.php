@@ -58,6 +58,56 @@ class SecurityHeadersTest extends FeatureTestCase
         $this->assertTrue(collect($plain->headers->getCookies())->firstWhere(fn ($c) => str_contains($c->getName(), 'session'))->isHttpOnly());
     }
 
+    /**
+     * Z33 (C45): a signed-in user's pages are not kept by the browser (no-store), so after «Έξοδος» the Back button on a
+     * shared PC asks the server (and gets the sign-in page) instead of showing the previous user's page; the sign-out
+     * also tells the browser to drop what it cached of this site. Livewire marks its own pages so; the printouts and
+     * the other plain pages were «no-cache» only, which the Back button does not ask about.
+     */
+    public function test_signed_in_pages_are_not_kept_and_the_sign_out_clears_the_cache(): void
+    {
+        $user = $this->admin();
+        $protocol = $this->saveProtocol($user, ['thema' => 'Απόρρητο θέμα'])->protocol;
+        foreach (['/home/list', '/printed?etosForMany='.$protocol->etos, '/receipt/'.$protocol->id, '/about'] as $url) {
+            $cache = (string) $this->actingAs($user)->get($url)->assertOk()->headers->get('Cache-Control');
+            $this->assertStringContainsString('no-store', $cache, $url);
+            $this->assertStringContainsString('private', $cache, $url);
+        }
+        $this->assertStringNotContainsString('no-store', (string) $this->get('/up')->headers->get('Cache-Control'), 'only signed-in pages');
+
+        $this->post('/logout')->assertRedirect('/')->assertHeader('Clear-Site-Data', '"cache"');
+        $this->assertGuest();
+        $this->get('/home/list')->assertRedirect('/login');
+    }
+
+    /** Z33 (C3): «SESSION_SECURE_COOKIE=» written empty, as the guides say, is automatic too (env() reads it as '') */
+    public function test_an_empty_secure_cookie_setting_is_automatic(): void
+    {
+        foreach (['' => null, 'true' => true, 'false' => false] as $env => $expected) {
+            putenv("SESSION_SECURE_COOKIE=$env");
+            $_ENV['SESSION_SECURE_COOKIE'] = $_SERVER['SESSION_SECURE_COOKIE'] = $env;
+            try {
+                $this->refreshApplication();
+                $this->assertSame($expected, config('session.secure'), "«{$env}»");
+            } finally {
+                putenv('SESSION_SECURE_COOKIE');
+                unset($_ENV['SESSION_SECURE_COOKIE'], $_SERVER['SESSION_SECURE_COOKIE']);
+            }
+        }
+
+        putenv('SESSION_SECURE_COOKIE=');
+        $_ENV['SESSION_SECURE_COOKIE'] = $_SERVER['SESSION_SECURE_COOKIE'] = '';
+        try {
+            $this->refreshApplication();
+            $secure = $this->get('https://localhost/login')->assertOk();
+            $this->assertTrue(collect($secure->headers->getCookies())->every(fn ($c) => $c->isSecure()), 'every cookie Secure over HTTPS');
+        } finally {
+            putenv('SESSION_SECURE_COOKIE');
+            unset($_ENV['SESSION_SECURE_COOKIE'], $_SERVER['SESSION_SECURE_COOKIE']);
+        }
+        $this->refreshApplication();
+    }
+
     /** Review of Z04: HTTPS done by a reverse proxy is seen only when the proxy is trusted (TRUSTED_PROXIES) */
     public function test_https_at_a_trusted_proxy_is_seen_and_an_untrusted_one_is_ignored(): void
     {
@@ -76,28 +126,58 @@ class SecurityHeadersTest extends FeatureTestCase
         }
     }
 
-    public function test_trusted_proxies_are_read_from_the_env_at_start(): void
+    /** Z33 (C41): the list is configuration (`config/trustedproxy.php`), read when a request is handled */
+    public function test_trusted_proxies_are_read_from_the_env_into_the_configuration(): void
     {
-        $read = function (): mixed {
-            $property = new \ReflectionProperty(\Illuminate\Http\Middleware\TrustProxies::class, 'alwaysTrustProxies');
+        $this->assertSame([], config('trustedproxy.proxies'), 'empty by default: no proxy trusted');
 
-            return $property->getValue();
-        };
-        $this->assertNull($read(), 'empty by default: no proxy trusted');
-
-        foreach (['*' => null, '10.0.0.1, 172.16.0.0/12' => ['10.0.0.1', '172.16.0.0/12']] as $env => $expected) {   // Z17a: «*» trusts none
+        foreach (['*' => [], '10.0.0.1, 172.16.0.0/12' => ['10.0.0.1', '172.16.0.0/12']] as $env => $expected) {   // Z17a: «*» trusts none
             putenv("TRUSTED_PROXIES=$env");
             $_ENV['TRUSTED_PROXIES'] = $_SERVER['TRUSTED_PROXIES'] = $env;
             try {
                 $this->refreshApplication();
-                $this->assertSame($expected, $read());
+                $this->assertSame($expected, config('trustedproxy.proxies'));
             } finally {
                 putenv('TRUSTED_PROXIES');
                 unset($_ENV['TRUSTED_PROXIES'], $_SERVER['TRUSTED_PROXIES']);
-                \Illuminate\Http\Middleware\TrustProxies::flushState();
             }
         }
         $this->refreshApplication();
+    }
+
+    /**
+     * Z33 (C41): the value written only in the .env file reaches a web request. bootstrap/app.php read it with env()
+     * while the HTTP kernel was being made, before the kernel loads .env, so on PHP-FPM it was always empty: the
+     * tests above put it in the process's environment, which hid that. Here a separate PHP process does what
+     * public/index.php does, with TRUSTED_PROXIES only in an .env file.
+     */
+    public function test_trusted_proxies_in_the_env_file_apply_to_a_web_request(): void
+    {
+        $dir = sys_get_temp_dir().'/ep-proxy-'.bin2hex(random_bytes(4));
+        mkdir($dir);
+        try {
+            file_put_contents("$dir/.env", "TRUSTED_PROXIES=10.9.8.7\n");
+            $base = base_path();
+            file_put_contents("$dir/index.php", <<<PHP
+                <?php
+                require '$base/vendor/autoload.php';
+                \$app = require '$base/bootstrap/app.php';
+                \$app->useEnvironmentPath('$dir');
+                \$kernel = \$app->make(Illuminate\Contracts\Http\Kernel::class);   // as public/index.php: before .env is read
+                \$request = Illuminate\Http\Request::create('http://school.test/up', 'GET', server: [
+                    'REMOTE_ADDR' => '10.9.8.7', 'HTTP_X_FORWARDED_FOR' => '203.0.113.5', 'HTTP_X_FORWARDED_PROTO' => 'https',
+                ]);
+                \$response = \$kernel->handle(\$request);
+                echo json_encode(['status' => \$response->getStatusCode(), 'ip' => \$request->ip(), 'secure' => \$request->isSecure()]);
+                PHP);
+            $env = ['TRUSTED_PROXIES' => false, 'APP_ENV' => 'testing', 'APP_CONFIG_CACHE' => "$dir/config.php"];
+            $process = new \Symfony\Component\Process\Process([PHP_BINARY, "$dir/index.php"], $base, $env);
+            $process->mustRun();
+            $this->assertSame(['status' => 200, 'ip' => '203.0.113.5', 'secure' => true],
+                json_decode($process->getOutput(), true), $process->getOutput().$process->getErrorOutput());
+        } finally {
+            \Illuminate\Support\Facades\File::deleteDirectory($dir);
+        }
     }
 
     public function test_a_user_name_is_locked_after_five_wrong_passwords(): void

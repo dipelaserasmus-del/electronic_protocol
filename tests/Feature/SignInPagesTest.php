@@ -63,6 +63,25 @@ class SignInPagesTest extends FeatureTestCase
             ->assertSee('name="password_confirmation"', false);
     }
 
+    /** Z33 (C4): a crafted link or form with lists (token[]=, username[]=) is refused, not a server error */
+    public function test_the_reset_pages_refuse_lists_instead_of_failing(): void
+    {
+        $user = User::factory()->writer()->create();
+        $token = Password::broker()->createToken($user);
+
+        $this->get('/password/reset?token[]=1&username[]=a')->assertOk()->assertSee('name="token" value=""', false);
+
+        $password = ['password' => '12345678', 'password_confirmation' => '12345678'];
+        foreach ([
+            ['token' => 'x', 'username' => [$user->username, 'other']],
+            ['token' => [$token], 'username' => $user->username],
+        ] as $fields) {
+            $this->from('/password/reset')->post('/password/reset', $fields + $password)
+                ->assertRedirect('/password/reset')->assertSessionHasErrors();
+        }
+        $this->assertGuest();
+    }
+
     public function test_the_old_layout_and_its_files_are_gone(): void
     {
         $this->assertFileDoesNotExist(resource_path('views/layouts/app.blade.php'));

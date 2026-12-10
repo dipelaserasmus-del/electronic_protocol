@@ -35,7 +35,11 @@ final class PrintRange
     {
         $r = new self();
         foreach (self::NUMBERS as $field => $label) {
-            $v = trim((string) ($input[$field] ?? ''));
+            $v = self::text($input, $field);
+            if ($v === null) {
+                $r->ignored[] = "$label «…»";
+                continue;
+            }
             if ($v === '') {
                 continue;
             }
@@ -46,7 +50,11 @@ final class PrintRange
             match ($field) { 'etosForMany' => $r->year = (int) $v, 'aponum' => $r->from = (int) $v, 'eosnum' => $r->to = (int) $v };
         }
         foreach (self::DATES as $field => $label) {
-            $v = trim((string) ($input[$field] ?? ''));
+            $v = self::text($input, $field);
+            if ($v === null) {
+                $r->ignored[] = "$label «…»";
+                continue;
+            }
             if ($v === '') {
                 continue;
             }
@@ -60,6 +68,14 @@ final class PrintRange
         }
 
         return $r;
+    }
+
+    /** The trimmed text of a field; null for a list (aponum[]=…: Z33, a cast of it was a server error) */
+    private static function text(array $input, string $field): ?string
+    {
+        $v = $input[$field] ?? '';
+
+        return is_scalar($v) ? trim((string) $v) : null;
     }
 
     /** Nothing chosen: the old page went back without a word; the new page asks for a year or a range */

@@ -15,7 +15,7 @@ class LimitProtocolAccessList
     public function handle($request, Closure $next)
     {
         if (ProtocolPolicy::isLimited($request->user())) {
-            return redirect()->back();
+            return \App\Support\SafeBack::redirect();   // Z33 (C43): never to another site
         }
 
         return $next($request);

@@ -128,7 +128,7 @@ class ProtocolController extends Controller implements HasMiddleware
             'alert-type' => 'warning'
         );
         session()->flash('notification', $notification);
-        return back();
+        return \App\Support\SafeBack::redirect();   // Z33 (C43): never to another site
     }
 
     /**
@@ -157,7 +157,7 @@ class ProtocolController extends Controller implements HasMiddleware
             'message' => 'Το αρχείο «' . e($attachment->name) . '» δεν υπάρχει στον δίσκο. Πιθανόν να διαγράφηκε από άλλο πρόγραμμα.',
             'alert-type' => 'info',
         ]);
-        return back();
+        return \App\Support\SafeBack::redirect();   // Z33 (C43): never to another site
     }
 
     /** R4c: an attachment converted for the preview (Word, spreadsheets, text); same access as the download */
