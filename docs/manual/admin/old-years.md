@@ -110,7 +110,8 @@ Then:
 2. A card lists what is needed, each with ✓ or ✗ and, for a ✗, what is wrong and a link to fix it (the backups page,
    the package's *Έλεγχος*). The button *Κλείδωμα* works only when all are ✓.
 3. Tick «Η ΑΡΙΑΔΝΗ δείχνει το έτος …» (the link opens the year in ΑΡΙΑΔΝΗ) and «Το αρχείο έχει δεύτερο αντίγραφο».
-4. Type the year and your password, and click *Κλείδωμα*.
+4. Type the year and your password, and click *Κλείδωμα*. (After 5 wrong passwords in a minute, or 20 in 15 minutes
+   counting the restore's box on *Αντίγραφα ασφαλείας* too, it answers *Πολλές λανθασμένες προσπάθειες κωδικού* and waits.)
 
 From that moment **nothing of the year can be registered, moved or changed** (also for administrators); the year is
 still shown. The row says *Κλειδώνεται…* with its progress: the package is read again, file by file, and every record

@@ -390,7 +390,9 @@ again, with the users and passwords of the backup's moment. Tell the users first
 
 1. In the row of the full backup, click *Επαναφορά*. (It is not offered for a backup whose *Έλεγχος* found problems.)
 2. A red box says what will happen. Type **your password** and **the backup's date** as shown (e.g. `04/12/2026`), then
-   click *Επαναφορά*. *Άκυρο* closes the box.
+   click *Επαναφορά*. *Άκυρο* closes the box. After 5 wrong passwords in a minute (or 20 in 15 minutes, counting the
+   password typed on *Παλαιά έτη* too) the box answers *Πολλές λανθασμένες προσπάθειες κωδικού* and waits, even for
+   the right one.
 3. Under the list, *Επαναφορές* shows it *Σε αναμονή*; a yellow message on every page tells the administrators that the
    application will close. Until it starts (within a minute) you can still click *Ακύρωση* there.
 4. The application closes; the users see a «be right back» page. In order, the part of the server that makes backups:
