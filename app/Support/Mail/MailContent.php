@@ -146,10 +146,10 @@ final class MailContent
         $files = [];
         $found = null;
         foreach (self::parts($mail) as $i => $part) {
-            $tnef = self::isTnef($part) ? Tnef::decode((string) $part->getContent(), self::zone()) : null;
+            $tnef = self::isTnef($part) ? Tnef::decode(self::bytes($part), self::zone()) : null;
             if ($tnef === null) {
                 $files[(string) $i] = ['name' => (string) $part->getFilename(), 'shown' => self::name($part),
-                    'mime' => strtolower((string) $part->getContentType()), 'content' => fn () => (string) $part->getContent(),
+                    'mime' => strtolower((string) $part->getContentType()), 'content' => fn () => self::bytes($part),
                     'size' => fn () => self::size($part)];
                 continue;
             }
@@ -202,6 +202,16 @@ final class MailContent
         $name = self::clean((string) $part->getFilename());
 
         return $name !== '' ? $name : \App\Support\FileNames::clean(null, $part->getContentType());
+    }
+
+    /**
+     * Z33 (C13): a file as it was sent: its bytes, decoded from base64 / quoted-printable only. getContent() also turned
+     * text files (text/plain, text/html, with any charset or none: then read as ISO-8859-1) into UTF-8, so a UTF-8 CSV
+     * without a charset was stored as mojibake and a Windows-1253 one changed.
+     */
+    private static function bytes(IMessagePart $part): string
+    {
+        return (string) $part->getBinaryContentStream()?->getContents();
     }
 
     /** Size of the decoded content in bytes (what will be stored), without keeping it in memory. */
