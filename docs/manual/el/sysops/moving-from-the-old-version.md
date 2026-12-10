@@ -137,11 +137,13 @@ docker compose exec app chmod -R a+rwX storage bootstrap/cache
    *Export* → *Quick*, *SQL* → *Export*. Μη χρησιμοποιήσετε το *Backup* της παλιάς εφαρμογής: δημιουργεί κενά αρχεία.
    Αποθηκεύστε το αρχείο ως `C:\move\protocol.sql`.
 2. **Αντιγράψτε τα συνημμένα αρχεία**: ολόκληρο τον φάκελο `storage\app` της παλιάς εφαρμογής (με τα `arxeio` και
-   `trash`), από τον φάκελο της παλιάς εγκατάστασης κάτω από το `C:\xampp\htdocs\…` (αν το `storage` εκεί είναι σύνδεσμος
-   φακέλου, η διαδρομή εξακολουθεί να λειτουργεί: οδηγεί στη δεύτερη μονάδα δίσκου):
+   `trash`), από τον φάκελο της παλιάς εγκατάστασης: κάτω από το `C:\xampp\htdocs\…`, ή όπου αλλού εγκαταστάθηκε (για
+   παράδειγμα `C:\electronic_protocol`, που εδώ είναι `/mnt/c/electronic_protocol/storage/app`). Αν το `storage` ή το
+   `arxeio` εκεί είναι σύνδεσμος φακέλου (junction) προς δεύτερη μονάδα δίσκου, η διαδρομή εξακολουθεί να λειτουργεί, και
+   το `-L` αντιγράφει τα αρχεία στα οποία οδηγεί, όχι τον σύνδεσμο (χωρίς αυτό τα επόμενα βήματα δεν βρίσκουν `arxeio`):
    ```bash
    mkdir -p local-data/server-files
-   cp -r "/mnt/c/xampp/htdocs/<old folder>/storage/app/." local-data/server-files/ 2> local-data/copy-errors.txt
+   cp -rL "/mnt/c/xampp/htdocs/<old folder>/storage/app/." local-data/server-files/ 2> local-data/copy-errors.txt
    cat local-data/copy-errors.txt       # πρέπει να είναι κενό
    ```
    Ένα σφάλμα «File name too long» αναφέρει ένα αρχείο με όνομα μεγαλύτερο από 255 byte (το όριο του Linux).

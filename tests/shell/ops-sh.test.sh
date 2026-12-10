@@ -200,6 +200,24 @@ if before "stamp:import local-data/stamp" "app chmod -R a+rwX storage/app" && be
    && before "artisan migrate --force" "app chmod -R a+rwx storage/framework/cache"; then
   ok "import-old: storage/app opened after the stamp, the cache after migrate (C30, C22)"; else fail "import-old permissions"; fi
 rm -rf "$WORK/repo/local-data/stamp"
+# P12 (the owner's rehearsal, 2026-12-10): the old arxeio is a Windows junction to another drive, which WSL shows as a
+# symbolic link; the copy must hold the files, not the link (the container cannot follow a link to /mnt/d)
+mkdir -p "$WORK/old2/storage/app/trash" "$WORK/drive-d/data/Φ.45"
+echo "a pdf on D:" > "$WORK/drive-d/data/Φ.45/linked.pdf"
+ln -s "$WORK/drive-d/data" "$WORK/old2/storage/app/arxeio"
+: > "$LOG"
+if ops import-old "$WORK/old/protocol.sql" "$WORK/old2/storage/app" --yes >/dev/null 2>&1 \
+   && [ -d "$WORK/repo/local-data/server-files/arxeio" ] && [ ! -L "$WORK/repo/local-data/server-files/arxeio" ] \
+   && [ -f "$WORK/repo/local-data/server-files/arxeio/Φ.45/linked.pdf" ] && [ -L "$WORK/old2/storage/app/arxeio" ]; then
+  ok "import-old: a linked arxeio (a junction) is copied as a folder with its files (P12)"; else fail "import-old with a linked arxeio"; fi
+# a folder inside the code folder is used in place: a link there is refused before anything changes
+rm -rf "$WORK/repo/local-data/server-files"; mkdir -p "$WORK/repo/local-data/server-files/trash"
+ln -s "$WORK/drive-d/data" "$WORK/repo/local-data/server-files/arxeio"
+: > "$LOG"
+if ! ops import-old "$WORK/old/protocol.sql" "$WORK/repo/local-data/server-files" --yes 2>&1 | grep -q "cp -rL" \
+   || grep -q "DROP" "$LOG" || grep -q "artisan down" "$LOG"; then
+  fail "import-old with a link inside the code folder"; else ok "import-old: a link inside the code folder is refused, nothing done (P12)"; fi
+rm -rf "$WORK/repo/local-data/server-files"
 # a database that does not load stops before the files are touched
 : > "$LOG"
 if ! (FAKE_LOAD_BAD=1 ops import-old "$WORK/old/protocol.sql" "$WORK/old/storage/app" --yes >/dev/null 2>&1) \

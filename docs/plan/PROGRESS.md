@@ -7,8 +7,8 @@
 
 | | |
 |---|---|
-| Tasks done | **305 / 305** `██████████████████████████████` 100% |
-| Effort done (PERT) | **126.8 / 126.8 h** `██████████████████████████████` 100% |
+| Tasks done | **306 / 306** `██████████████████████████████` 100% |
+| Effort done (PERT) | **127.1 / 127.1 h** `██████████████████████████████` 100% |
 | Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 2.3 h ± 0.2 |
 | In progress | — |
@@ -46,7 +46,7 @@
 | 16 | ✅R7d ✅PC01 ✅AR00 ✅AR01a ✅AR01c ✅AR01b ✅AR02 ✅AR04 ✅AR03 ✅Z24 | 10/10 | `██████████` |
 | 17 | ✅AR05 ✅R7e ✅R2x ✅R3o ✅R7f ✅R3p ✅R1za ✅R5za ✅R7g ✅P06 ✅Z25 ✅R5zb ✅R1zb ✅R5zd ✅P07 ✅R7h ✅P08 ✅P09 ✅P10 ✅P11 ✅Z26 ✅R5zc ✅Z27 ✅Z28 ✅R7i ✅Z29 ✅Z30 | 27/27 | `██████████` |
 | 18 | ✅Z34 ✅Z31 ✅Z32 ✅Z33 ✅Z35 ✅Z36 | 6/6 | `██████████` |
-| 19 | ✅GR01 ✅GR02 ✅GR03 ✅W04 ✅Z37 | 5/5 | `██████████` |
+| 19 | ✅P12 ✅GR01 ✅GR02 ✅GR03 ✅W04 ✅Z37 | 6/6 | `██████████` |
 
 ## Dependency network
 
@@ -337,6 +337,7 @@ flowchart LR
     P09["P09<br/>ops.sh update: the update to a new version in one command (what is new, yes, close, backup, fast-forward, the new ops.sh runs the steps: containers, --build when the image changed, composer, migrate, restart, open; --again; the way back printed on a failure); manual and guides"]
     P10["P10<br/>ops.sh cleanup [--keep n]: the backups made before changes beyond the newest 3, a restore's old files and .env copies after a week, the old server's copied files after a month, Docker's unused images and old build cache; listed with sizes, «yes» first; update prunes the image its rebuild replaced"]
     P11["P11<br/>ops.sh update --back [backup]: the version before an update from its backup's README, the branch moved back, image, composer, restart, then restore; a later update finds the new version new again; git log --max-count instead of | head (SIGPIPE under pipefail)"]
+    P12["P12<br/>ops.sh import-old copies the files a junction points to (cp -rL), refuses a link in a folder used in place; the steps by hand and ops-sh.md (both editions): cp -rL, the old installation outside htdocs"]
     Z26["Z26<br/>Working hours (Ρυθμίσεις → Αντίγραφα ασφαλείας → Ωράριο λειτουργίας, default Monday–Friday 07:00–17:00, with a note on what it is for): no scheduled job (backups, test restore, clean-ups) starts in them or the hour before; a missed one waits for their end, a missed full backup for that evening's"]
     Z27["Z27<br/>MySQL's binary logs off (docker/mysql/my.cnf skip-log-bin; nothing read them, 30 days of every write, a whole copy per restore or test restore); a unit test on my.cnf and a check of the running server in CI; the sysops manual deletes the old binlog files once"]
     Z28["Z28<br/>An assistant over the documents: docs/assistant/ASSISTANT.md (which files to give it and which to leave out, its instructions, the limits: the new version only, no data, no installation facts) and test-questions.md (10 per role and 7 traps, each with the manual's answer and page); the sysops index's containers table with scheduler"]
@@ -754,6 +755,7 @@ flowchart LR
   P09 --> P10
   P09 --> P11
   P10 --> P11
+  P02 --> P12
   R6r --> Z26
   R6p --> Z26
   R6v --> Z26
@@ -784,7 +786,7 @@ flowchart LR
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37 done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,P12,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37 done
   class R4r,PC02,MC01,MC02,MC03,MC04,MC05 onhold
   class MC01,MC02,MC03,MC04,MC05 critical
 ```
@@ -1124,11 +1126,12 @@ gantt
   Z35 Penetration test of the running application (access control, files, injection, e-mail, server and configuration, sign-in and sessions), each finding reproduced by a second tester; mitigations with tests; report  14 low or informational findings, 13 mitigated, P1 an owner question; a review of the mitigations found 5 gaps, all fixed :done, z35, 2026-11-17 09:47, 66m
   Z36 Batch 18 closed  the review of the pentest mitigations (5 gaps fixed, one medium), BATCH-18.md, the last docs audit (27 findings fixed), OWNER-TODO :done, z36, 2026-11-17 10:53, 19m
   section Batch 19
-  GR01 The manual in Greek (docs/manual/el, 46 pages)  a glossary from the app's own words, translated and reviewed group by group, kept equal to the English by tools/manual_parity.py (CI); <a id> anchors in the HTML manual :done, gr01, 2026-11-17 11:12, 66m
-  GR02 The manual, English and Greek, published to the repository's wiki after each merge (tools/manual_wiki.py, the Wiki workflow) :done, gr02, 2026-11-17 12:18, 33m
-  GR03 ΑΡΙΑΔΝΗ's manual in Greek (its docs/manual/el, 14 pages, the same glossary and parity check) and its wiki, both editions (ariadne PR #6); ΘΗΣΕΑΣ's Greek pages link ΑΡΙΑΔΝΗ's Greek ones :done, gr03, 2026-11-17 12:51, 33m
-  W04 The manual built as web pages (public/manual, both editions; the first page opens the Greek one), kept current by ManualBuiltTest; #section links stop below the sticky bar :done, w04, 2026-11-17 13:24, 19m
-  Z37 Question 18 answered  readers may not move the stamp or change its opacity on a file (Z35 P1)  refused on the server, no buttons in their preview :done, z37, 2026-11-17 13:43, 19m
+  P12 ops.sh import-old copies the files a junction points to (cp -rL), refuses a link in a folder used in place; the steps by hand and ops-sh.md (both editions)  cp -rL, the old installation outside htdocs :done, p12, 2026-11-17 11:12, 19m
+  GR01 The manual in Greek (docs/manual/el, 46 pages)  a glossary from the app's own words, translated and reviewed group by group, kept equal to the English by tools/manual_parity.py (CI); <a id> anchors in the HTML manual :done, gr01, 2026-11-17 11:31, 66m
+  GR02 The manual, English and Greek, published to the repository's wiki after each merge (tools/manual_wiki.py, the Wiki workflow) :done, gr02, 2026-11-17 12:37, 33m
+  GR03 ΑΡΙΑΔΝΗ's manual in Greek (its docs/manual/el, 14 pages, the same glossary and parity check) and its wiki, both editions (ariadne PR #6); ΘΗΣΕΑΣ's Greek pages link ΑΡΙΑΔΝΗ's Greek ones :done, gr03, 2026-11-17 13:10, 33m
+  W04 The manual built as web pages (public/manual, both editions; the first page opens the Greek one), kept current by ManualBuiltTest; #section links stop below the sticky bar :done, w04, 2026-11-17 13:43, 19m
+  Z37 Question 18 answered  readers may not move the stamp or change its opacity on a file (Z35 P1)  refused on the server, no buttons in their preview :done, z37, 2026-11-17 14:02, 19m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -1436,6 +1439,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z33** 🔴 | Third security review and bug hunt over the whole code (nine areas, each finding refuted or confirmed by independent reviewers); the confirmed ones fixed with tests: 45 findings (2 high), 42 fixed, C8 deferred and C28/C29 partly (owner decisions); a review of the fixes found 18 more, all fixed | Z32 | 1.1 | 0.2 | 13.8 | 14.9 | 13.8 | 14.9 | 0.0 | #343 |
 | ✅ | **Z35** 🔴 | Penetration test of the running application (access control, files, injection, e-mail, server and configuration, sign-in and sessions), each finding reproduced by a second tester; mitigations with tests; report: 14 low or informational findings, 13 mitigated, P1 an owner question; a review of the mitigations found 5 gaps, all fixed | Z33 | 1.1 | 0.2 | 14.9 | 16.0 | 14.9 | 16.0 | 0.0 | #343 |
 | ✅ | **Z36** 🔴 | Batch 18 closed: the review of the pentest mitigations (5 gaps fixed, one medium), BATCH-18.md, the last docs audit (27 findings fixed), OWNER-TODO | Z35 | 0.3 | 0.1 | 16.0 | 16.3 | 16.0 | 16.3 | 0.0 | #343 |
+| ✅ | **P12** | ops.sh import-old copies the files a junction points to (cp -rL), refuses a link in a folder used in place; the steps by hand and ops-sh.md (both editions): cp -rL, the old installation outside htdocs | P02 | 0.3 | 0.1 | 10.2 | 10.5 | 16.0 | 16.3 | 5.8 |  |
 | ✅ | **GR01** | The manual in Greek (docs/manual/el, 46 pages): a glossary from the app's own words, translated and reviewed group by group, kept equal to the English by tools/manual_parity.py (CI); <a id> anchors in the HTML manual | Z32 | 1.1 | 0.2 | 13.8 | 14.9 | 14.1 | 15.2 | 0.3 | #344 |
 | ✅ | **GR02** | The manual, English and Greek, published to the repository's wiki after each merge (tools/manual_wiki.py, the Wiki workflow) | GR01 | 0.5 | 0.1 | 14.9 | 15.4 | 15.2 | 15.7 | 0.3 | #344 |
 | ✅ | **GR03** | ΑΡΙΑΔΝΗ's manual in Greek (its docs/manual/el, 14 pages, the same glossary and parity check) and its wiki, both editions (ariadne PR #6); ΘΗΣΕΑΣ's Greek pages link ΑΡΙΑΔΝΗ's Greek ones | GR01, GR02 | 0.5 | 0.1 | 15.4 | 16.0 | 15.7 | 16.3 | 0.3 | #344 |
