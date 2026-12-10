@@ -1,6 +1,6 @@
 # Ιστορικό ενεργειών (audit log)
 
-Last update: 2026-12-10 05:41 (Z36 docs audit: the backups' entries written by hand, Z33 C36); 2026-12-10 04:50 (Z33: the CSV streamed from its own address, C37; backups downloaded or deleted on the page, type `backup`, C36); 2026-12-07 17:35 (AR01b: the detach steps' actions; a download from a frozen year recorded without its protocol; AR01c: `year_reapplied`, type `year`; a detached year's history leaves with it, a second query-level exception; S06: the two-step sign-in's entries; Z17e: reset requests and failed resets; Z17c: the CSV keeps formulas as text; Z17a: login_locked, password_reset; FS04: folder_suggest_rule; FS02: folders_learned; X02: the page; X01: recording)
+Last update: 2026-12-10 13:40 (X03: the protocol's history under «Τελευταία αλλαγή», also for the Υπεύθυνος Πρωτοκόλλου); 2026-12-10 05:41 (Z36 docs audit: the backups' entries written by hand, Z33 C36); 2026-12-10 04:50 (Z33: the CSV streamed from its own address, C37; backups downloaded or deleted on the page, type `backup`, C36); 2026-12-07 17:35 (AR01b: the detach steps' actions; a download from a frozen year recorded without its protocol; AR01c: `year_reapplied`, type `year`; a detached year's history leaves with it, a second query-level exception; S06: the two-step sign-in's entries; Z17e: reset requests and failed resets; Z17c: the CSV keeps formulas as text; Z17a: login_locked, password_reset; FS04: folder_suggest_rule; FS02: folders_learned; X02: the page; X01: recording)
 
 The application writes down **who did what and when**: every protocol, attachment, assignment, folder, user and
 setting created, changed or deleted, every sign-in, download and e-mail registration. Nothing in the log can be changed
@@ -20,6 +20,10 @@ or deleted from the application; old entries leave only by the retention you cho
 - A protocol's **Ιστορικό** (in its column of actions on the right, next to *Απόδειξη*) opens the page for that protocol:
   its own changes and those of its attachments and assignments, and what was written when it had that number (moved to
   the trash and deleted for good, or brought back with a new number).
+- **Τελευταία αλλαγή** at the top right of a protocol (X03): administrators and the Υπεύθυνος Πρωτοκόλλου click it
+  (or Tab + Enter) and its 15 newest entries open in a popover below it, newest first, with date and time, user and
+  changes; the administrators' «Όλο το ιστορικό» opens the page above for it. The Υπεύθυνος Πρωτοκόλλου gets this
+  protocol's entries only, not the page; for the other roles the line is plain text.
 - Each line: when, who and from which computer, the action, what it is about (a link to the protocol), and each change
   as *field: ~~old~~ → new* (a user as their user name, a date as 28/11/2026, yes / no). Long values are cut on the page.
 - **Εξαγωγή CSV**: everything the filters show (all pages), whole, for Excel (Greek letters kept, «;» between columns).
@@ -72,8 +76,9 @@ does on its own, like the trash's daily clean-up, is recorded **without a user**
 | Written by hand | `Attachments\Trash::trash()` (saved quietly), `Protocols\ProtocolTrash` (trash, restore, purge: queries), `ProtocolController::download()`, `Mail\EmailRegistration::register()`, `Folders\FolderMerge::apply()` (a query for all protocols), `Folders\Suggestions\FolderSuggester::learn()` (`folders_learned`), `Livewire\FolderSuggestions` (FS04: the rules, kind `folder_suggest_rule`: created / updated / deleted with every field (conditions in words), a move with each rule's old and new place), `StampPlaceController::update()` (a file's stamp place, saved quietly: no re-hashing), `ConfigController` (Z33 C36: a full backup's database, a daily backup's zip or a year archive downloaded) and `Livewire\BackupPage` (a full backup, a daily backup's file, a year archive or an export to folders deleted), type `backup` with `name` and `kind` in the context |
 | Retention | `config('app.audit_keep_days')` ← `AUDIT_KEEP_DAYS`; daily in `PurgeTrashDaily` (with the trash) and `php artisan audit:purge` (scheduled in `routes/console.php`) |
 | Page (X02): filters, pages, CSV; administrators (`AuditHistory::allowed`) | `app/Livewire/AuditHistory.php`, `resources/views/livewire/audit-history.blade.php`, route `/history`, the CSV's route `/history/export` (`AuditExportController`, Z33), menu in `Navigation::manage()`, the form's `data-action="history"` pill |
+| The popover under «Τελευταία αλλαγή» (X03): Διαχειριστής and Υπεύθυνος Πρωτοκόλλου, a protocol they may open, `LIMIT` (15) newest entries of `audit_log.protocol_id`, loaded on demand | `app/Http/Controllers/ProtocolHistoryController.php`, route `/protocol-history/{protocol}` (`throttle:60,1,protocol-history`), `resources/views/protocols/history-popover.blade.php`, `resources/modern/protocol-history.js` (Alpine `protocolHistory`, read at each opening; a redirect is shown as «not available»), the line in `livewire/protocol-form.blade.php` (`historyPopover`) |
 | An entry in Greek (actions, what it is about, field labels per kind, names for ids, dates) | `app/Services/Audit/AuditPresenter.php` |
-| Tests | `tests/Feature/AuditLogTest.php`, `AuditHistoryTest.php`, `e2e/tests/history.spec.js`; also `EmailRegistrationTest` (e-mail), `FolderGlossaryTest` (merge), `BackupAuditTest` (backups, Z33) |
+| Tests | `tests/Feature/AuditLogTest.php`, `AuditHistoryTest.php`, `ProtocolHistoryPopoverTest.php` (X03), `e2e/tests/history.spec.js`, `protocol-history.spec.js` (X03); also `EmailRegistrationTest` (e-mail), `FolderGlossaryTest` (merge), `BackupAuditTest` (backups, Z33) |
 
 ### An entry
 
@@ -96,6 +101,10 @@ field; a deleted one: `[value, null]`), `context` (what helps to read it: `ref` 
   change). The second exception (AR01c): `YearRemover::purgeRows()` deletes, with a query, the entries of a year removed
   to ΑΡΙΑΔΝΗ (they are in its package's history, without IP addresses); the page and its CSV leave out a hidden year's
   entries (`DetachedYears::excludeAudit()`: an entry with no protocol, a sign-in, always stays).
+- **The popover is the page's rule for one protocol** (X03): `ProtocolHistoryController` answers 403 unless
+  `Roles::managesProtocols()` and the user may view the protocol; it reads only `protocol_id = id` (minus a detached
+  year, `excludeAudit`) and words entries with `AuditPresenter`, as the page does; only an administrator gets the link to
+  `/history`, which stays `AuditHistory::allowed()` (`ProtocolHistoryPopoverTest`).
 - **Never a secret:** `User::auditMasked()` = password (`***`); a failed sign-in keeps only the typed user name.
 - **Only real changes:** an update records only changed fields; `id`, `created_at`, `updated_at` never; a save that
   changes nothing writes nothing.

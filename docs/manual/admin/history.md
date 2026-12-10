@@ -64,6 +64,11 @@ The filters are kept in the page's address, so you can add a filtered view to yo
 The history page opens for that protocol only: its own changes, those of its attachments and assignments, and what
 happened to that number before (for example a protocol that had the number and was deleted).
 
+A shorter way: click *Τελευταία αλλαγή* at the top right of the protocol. Its newest 15 entries open in a small window
+below the line, with *Όλο το ιστορικό* at the end for the whole list
+([Edit, copy or delete a protocol](../user/edit-a-protocol.md#the-protocols-history)). The Υπεύθυνος Πρωτοκόλλου sees that window
+too, with this protocol's entries only; the *Ιστορικό ενεργειών* page stays the administrators'.
+
 ## Export to a file (CSV)
 
 1. Set the filters that you want.

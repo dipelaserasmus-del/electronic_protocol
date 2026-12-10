@@ -237,6 +237,7 @@ organisation's official stamp (the owner's image is in git-ignored `local-data/`
 | A06 | Rule: no attachment and none of `sxetiko` / "εκκρεμότητα" / "ΕΛΕΥΘΕΡΟ" / no folder. 👤 Owner (2026-11-18): a protocol without a folder is on hold or a placeholder until the actual content reaches the department: not an error here; A04 may list them as pending | AUTO | P2 | S | A01 |
 | X01 | **Audit log — recording**: append-only `audit_log` table (user, action, entity, old→new values, IP, time); automatic capture of create/update/delete on protocols, attachments, assignments, users, folders, settings; logins / logouts / failed logins; attachment downloads; email registrations; retention setting | AUDIT | P3 | M | N02 |
 | X02 | **Audit log — viewing**: admin page with filters (user, action, date, protocol), per-protocol "History" tab, CSV export; not editable from UI | AUDIT | P3 | M | X01 |
+| X03 | **The protocol's history under «Τελευταία αλλαγή»** (owner, 2026-12-10): a click on the line opens a small popover below it with the protocol's entries, newest first, date/time, user, change; only Διαχειριστής and Υπεύθυνος Πρωτοκόλλου (enforced on the server; the manager sees only this protocol's entries, not the history page); capped, «Όλο το ιστορικό» for administrators | AUDIT | P2 | M | X02, S08 |
 | Z01 | Remove legacy code: old layout, jQuery 1.9, Bootstrap 3, old plugins/controllers/views; Vue 2; D04 transitional cast `LegacyYmdDate` → `date`. **Split (owner, 2026-11-28):** Z01a unused files / routes / methods; Z01b the 4 sign-in pages rebuilt, then the old layout (Bootstrap 3, jQuery 3.1 + Vue 1 in `public/js/app.js`, plugins) removed; Z01c tests moved off the old form post (`POST /home`, `/getValues`), then those removed; Z01d real dates (receipt e-mails, factories first) | MOD | P2 | M | R1–R7 |
 | Z02 | Auth hardening: rate limiting login/reset, secure cookies, security headers/CSP (🔎 S07) | SEC | P2 | S | Z01 |
 | Z03 | Final security review of whole app + dependency audit; final evidence report | SEC | P1 | M | Z02 |
@@ -329,6 +330,7 @@ we can also upload it to the repository's wiki»; «publish the wiki too, Englis
 | GR02 | The manual, both editions, as the repository's GitHub wiki, published after each merge | docs | P2 | M | GR01 |
 | Z37 | Question 18 (owner, 2026-12-10: «no, readers may not move the stamp»): a reader may not choose a file's stamp place or opacity | security | P2 | S | Z35 |
 | W04 | The manual built as web pages and committed (owner, 2026-12-10: «build the manual»), both editions, kept current by a test | docs | P2 | S | GR01, W02 |
+| Z38 | Question 20 (owner, 2026-12-10: «add it», Z33 C28): an encrypted year archive no longer needs about twice the year's size free on the server; streamed with `maennchen/zipstream-php` (MIT) | security | P2 | M | Z33 |
 | GR03 | ΑΡΙΑΔΝΗ's manual in Greek (its repository), with the same glossary; its wiki too, both editions (owner, 2026-12-10: «publish ΑΡΙΑΔΝΗ's wiki too, English and Greek») | docs | P3 | M | GR01, GR02 |
 
 ### Later — not in the current development cycle
