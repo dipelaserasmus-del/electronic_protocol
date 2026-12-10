@@ -17,7 +17,7 @@ fi
 
 # Images from the Google mirror of Docker Hub, re-tagged with the names the compose files and the Dockerfile use
 # (tests/shell/dev-sh.test.sh checks that this list has every one of them: V03)
-for img in library/mysql:8.4 library/nginx:stable library/ubuntu:26.04 library/node:26-trixie-slim greenmail/standalone:2.1.16 axllent/mailpit:latest; do
+for img in library/mysql:8.4 library/nginx:stable library/ubuntu:26.04 library/node:26-trixie-slim greenmail/standalone:2.1.17 axllent/mailpit:latest; do
   docker image inspect "${img#library/}" >/dev/null 2>&1 && continue
   docker pull -q "mirror.gcr.io/$img"
   docker tag "mirror.gcr.io/$img" "${img#library/}"
