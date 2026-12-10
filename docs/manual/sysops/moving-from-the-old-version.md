@@ -130,11 +130,13 @@ with step 6. The steps by hand, which do the same:
    *Export* → *Quick*, *SQL* → *Export*. Do not use the old application's *Backup*: it creates empty files. Save the
    file as `C:\move\protocol.sql`.
 2. **Copy the attachment files**: the old application's whole `storage\app` folder (with `arxeio` and `trash`), from
-   the folder of the old installation under `C:\xampp\htdocs\…` (if `storage` there is a junction, the path still works:
-   it is followed to the second drive):
+   the folder of the old installation: under `C:\xampp\htdocs\…`, or wherever it was installed (for example
+   `C:\electronic_protocol`, which is `/mnt/c/electronic_protocol/storage/app` here). If `storage` or `arxeio` there is a
+   junction to a second drive, the path still works, and `-L` copies the files it points to, not the link (without
+   it the next steps find no `arxeio`):
    ```bash
    mkdir -p local-data/server-files
-   cp -r "/mnt/c/xampp/htdocs/<old folder>/storage/app/." local-data/server-files/ 2> local-data/copy-errors.txt
+   cp -rL "/mnt/c/xampp/htdocs/<old folder>/storage/app/." local-data/server-files/ 2> local-data/copy-errors.txt
    cat local-data/copy-errors.txt       # must be empty
    ```
    An error «File name too long» names a file whose name is longer than 255 bytes (Linux's limit). Rename it on the
