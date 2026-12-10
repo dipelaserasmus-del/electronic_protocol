@@ -411,7 +411,8 @@ class ProtocolFormTest extends FeatureTestCase
 
         foreach (['https://elsewhere.example/x', '//elsewhere.example/x', '/\\elsewhere.example', 'javascript:alert(1)', '/a b', ''] as $bad) {
             $this->assertNull(ProtocolForm::sameSite($bad), $bad);
-            Livewire::actingAs($this->admin())->test(ProtocolForm::class, ['protocol' => $p])
+            // the page opened now (fresh): Z33 (C31) refuses once a form opened before another save changed Θέμα
+            Livewire::actingAs($this->admin())->test(ProtocolForm::class, ['protocol' => $p->fresh()])
                 ->set('form.thema', 'Ξανά')->call('save', $bad)->assertRedirect(url('/home/'.$p->id));
         }
         $this->assertSame('/home/3', ProtocolForm::sameSite('/home/3'));

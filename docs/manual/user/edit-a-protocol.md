@@ -31,6 +31,12 @@ the right of the number (administrators only; see the [Administrator manual](../
 
 The number of a saved protocol does not change, except in the red form, where it is typed by hand.
 
+**Someone else changed it while you had it open.** *Αποθήκευση* saves only the fields you changed. What another
+user changed meanwhile stays: for example the done date and its note in *Παρατηρήσεις* («… διεκπεραιώθηκε από …»), a
+new assignment, the note of a receipt sent by e-mail, or another field. If you and the other user changed the **same**
+field, nothing is saved and the field says *Άλλος χρήστης το άλλαξε αφού ανοίξατε τη σελίδα· τώρα έχει: «…».* Press
+*Αποθήκευση* again to keep your value, or copy what you typed and open the protocol again to see the other changes.
+
 ## Who may change a protocol, and for how long
 
 The administrator decides. The administrator and the *Υπεύθυνος Πρωτοκόλλου* (protocol manager) may change every field of

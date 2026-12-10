@@ -1,6 +1,6 @@
 # Πρωτόκολλα: the form, saving, numbering, access
 
-Last update: 2026-12-10 03:55 (Z33: legacy numbering continues from the highest number, C32; Παρατηρήσεις MEDIUMTEXT everywhere, C38; only the form's own fields reach the writer, C6; receipts on save limited, C17; the save's notice escaped once, C20; notes and links keep updated_at, C34); 2026-12-09 09:20 (R7h: the list's e-mail dialog in the owner's words; R1zb: a copy offers the original's number under Σχετικοί αριθμοί; R1za: the layout choices under ⚙, the columns choice only where two columns fit; R7f: a .eml dropped on the list offers a new protocol and opens Νέο filled in from it; AR01c: nothing registered into, moved into or out of, or changed in a year locked or detached to ΑΡΙΑΔΝΗ; the number check says so; R7b: the receiver starts as the user's name on a new protocol and a copy; «Αποστολή» of the receipt saves unsaved changes first, after asking; S07: being assigned for διεκπεραίωση only adds, the creator keeps the whole form; R1z: the edit time limit in minutes, hours or days; R7a: the receipt e-mail laid out as the printable receipt, the stamp inside it, the receiver; Z17b, Z17e, stamped by the Z18 audit: the form's files (readers cannot upload, another protocol's file never replaced, uploads in batches): see FILES.md; R1x: the receipt note shows in Παρατηρήσεις at once and survives a save; Z17c: a chosen number at most 999,999; receipts 30 an hour per user; delete follows the button; R1w: a folder only for a new or changed done date, by who can choose it; the button without a folder; R1v: allowEmptyProtocol removed; R1u: the folder question only with attachments; a new protocol needs a subject; R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
+Last update: 2026-12-10 03:55 (Z33: legacy numbering continues from the highest number, C32; Παρατηρήσεις MEDIUMTEXT everywhere, C38; only the form's own fields reach the writer, C6; receipts on save limited, C17; the save's notice escaped once, C20; notes and links keep updated_at, C34; a save writes only what the user changed, two users on one protocol, C31); 2026-12-09 09:20 (R7h: the list's e-mail dialog in the owner's words; R1zb: a copy offers the original's number under Σχετικοί αριθμοί; R1za: the layout choices under ⚙, the columns choice only where two columns fit; R7f: a .eml dropped on the list offers a new protocol and opens Νέο filled in from it; AR01c: nothing registered into, moved into or out of, or changed in a year locked or detached to ΑΡΙΑΔΝΗ; the number check says so; R7b: the receiver starts as the user's name on a new protocol and a copy; «Αποστολή» of the receipt saves unsaved changes first, after asking; S07: being assigned for διεκπεραίωση only adds, the creator keeps the whole form; R1z: the edit time limit in minutes, hours or days; R7a: the receipt e-mail laid out as the printable receipt, the stamp inside it, the receiver; Z17b, Z17e, stamped by the Z18 audit: the form's files (readers cannot upload, another protocol's file never replaced, uploads in batches): see FILES.md; R1x: the receipt note shows in Παρατηρήσεις at once and survives a save; Z17c: a chosen number at most 999,999; receipts 30 an hour per user; delete follows the button; R1w: a folder only for a new or changed done date, by who can choose it; the button without a folder; R1v: allowEmptyProtocol removed; R1u: the folder question only with attachments; a new protocol needs a subject; R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
 
 A **protocol** (`protocols` row, `App\Models\Protocol`) is one entry of the registry: a number in a numbering year
 (`protocolnum`/`etos`, unique together), the protocol date, a folder (`fakelos`), a subject (`thema`), the incoming and
@@ -66,6 +66,7 @@ automatic assignments and receipts. The list (`/home/list`), search, trash, chec
 |---|---|
 | The only write path: `create()`, `update()`, `markDone()`, `assign()`, `delete()`, `removeAttachment()`, `renameAttachment()`, `emailReceipt()` (private `sendReceipt()`), `clean()`, `isPlaceholder()`, `PLACEHOLDER`, `SECTIONS`, `DATES` | `app/Services/Protocols/ProtocolWriter.php` |
 | What a save did (`messages`, `warnings`, `attachmentsAdded`, `replacedPlaceholder`) | `app/Services/Protocols/SaveResult.php` |
+| Z33 (C31): a field changed meanwhile by someone else too (`current`); the values a form starts from (`ProtocolWriter::formValues()`) | `app/Services/Protocols/ProtocolChanged.php` |
 | R1t: the folder on save: `ProtocolWriter::asksForFolder()`, `create(…, askFolder: true)` throws `FolderNotChosen`; `DONE_NEEDS_FOLDER*` messages; the form's `$noFolderWarned`, `save($then, $withoutFolder)` | `app/Services/Protocols/FolderNotChosen.php`, `ProtocolWriter`, `ProtocolForm` |
 | All-or-nothing failure of an e-mail registration | `app/Services/Protocols/AttachmentsNotSaved.php` (caller `App\Services\Mail\EmailRegistration`) |
 | Numbers: `next()`, `isManual()`, `userMayChooseNumber()`, `create()`, `locked()`, `LOCK` | `app/Services/ProtocolNumbering.php`, exception `app/Services/ProtocolNumberTaken.php` |
@@ -210,6 +211,18 @@ and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail c
 - The sections that are a `<fieldset class="card">` with a `<legend>` header stay `display: block` (`app.scss`, R1s): as a
   flex box (Bootstrap's card) Safari draws the legend on the top border. CI runs Chromium only, which never shows it.
 
+- **Two users on one protocol** (Z33, C31; `ProtocolConcurrentEditTest`): the form keeps what it loaded
+  (`#[Locked] $loaded` = `ProtocolWriter::formValues()`) and passes it to `update(..., $loaded)`, which merges three
+  ways (`merge()`, before `clean()`/`pick()`): a field posted as loaded takes what the protocol holds **now**; changed
+  only here → the posted value; changed here and meanwhile elsewhere to something else → `ProtocolChanged` (a
+  `ValidationException` per field, «Άλλος χρήστης το άλλαξε… τώρα έχει: «…»», nothing saved) whose `current` values the
+  form takes as its new `$loaded`, so «Αποθήκευση» again keeps the user's value. Assignments: this save's additions and
+  removals (posted vs loaded) applied to the ones now, so an «Ανάθεση» made meanwhile stays and its e-mail is not
+  undone. Only the fields the user may change are compared (`MERGED` + `SECTIONS` against `ProtocolAccess`). A receipt
+  sent from the form moves `$loaded['paratiriseis']` to the saved note (R1x). `update()` without `$loaded` (tests'
+  `saveProtocol()`, scripts) writes every posted field as before. Known limit: the protocol is read when the request
+  starts, not under a row lock, so a change landing in the same few milliseconds can still be overwritten; `markDone()`,
+  `assign()` and the notes save without the numbering lock anyway.
 - **One write path.** Every protocol save, from the form, the inbox and the tests (`FeatureTestCase::saveProtocol()`),
   goes through `ProtocolWriter`; the form only shows the rules, the writer applies them again.
 - **Locked parts keep their stored values whatever is posted** (`test_locked_parts_keep_their_stored_values_whatever_is_posted`);
@@ -319,7 +332,8 @@ and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail c
 | `tests/Feature/ListEmailDropTest.php` | an e-mail file dropped on the list opening Νέο filled in (R7f) |
 | `tests/Feature/ProtocolFormTest.php` | the Livewire form: number status, layout and sections, tags, notices, date warning, copy, upload, trash, delete, receipt, readers |
 | `tests/Feature/ReceiptMailTest.php` | the receipt e-mail: receiver, inline stamp or empty box (R7a) |
-| `tests/Feature/ProtocolNumberingTest.php` | next number, lock, concurrent insert retry, taken manual number |
+| `tests/Feature/ProtocolNumberingTest.php` | next number, lock, concurrent insert retry, taken manual number, the legacy mode (Z33) |
+| `tests/Feature/ProtocolConcurrentEditTest.php` | two users on one protocol: a save writes only what its user changed (Z33, C31) |
 | `tests/Feature/AccessControlTest.php` | the policy, «Περιορισμός λίστας», assign/complete gates, prints and receipts |
 | `tests/Feature/AssignmentsTest.php` | `protocol_assignments` kept in step by the form, `assign()`, the legacy text form, list filters |
 | `tests/Feature/FolderRulesTest.php` | automatic assignments |
