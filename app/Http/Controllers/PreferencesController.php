@@ -11,7 +11,7 @@ class PreferencesController extends Controller
 {
     public function update(): JsonResponse
     {
-        $key = (string) request('key');
+        $key = is_string(request('key')) ? request('key') : '';   // Z33 (C5): key[]=… is an unknown key (422), not a server error
         $saved = UserPreferences::set(Auth::user(), $key, request('value'));
         return response()->json(['saved' => $saved, 'value' => UserPreferences::get(Auth::user(), $key)], $saved ? 200 : 422);
     }

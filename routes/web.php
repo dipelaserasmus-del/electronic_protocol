@@ -54,11 +54,13 @@ Route::middleware('auth')->group(function () {
     Route::get('account/two-factor', [\App\Http\Controllers\Auth\TwoFactorController::class, 'settings'])->name('two-factor.settings');
     Route::post('account/two-factor/disable', [\App\Http\Controllers\Auth\TwoFactorController::class, 'disable'])->name('two-factor.disable');
 
+    // Z33 (C5): ids are at most 18 digits ([0-9]{1,18}, not whereNumber()): a longer number does not fit PHP's integer, and
+    // a controller taking `int` answered it with a server error (TypeError) instead of «not found»
     Route::get('users', [UserController::class, 'index']);   // R6a: App\Livewire\UserAdmin (save/delete are its actions)
-    Route::get('users/{user}', [UserController::class, 'index'])->whereNumber('user');
+    Route::get('users/{user}', [UserController::class, 'index'])->where('user', '[0-9]{1,18}');
 
     Route::get('keep', [KeepvalueController::class, 'index']);   // R6b: App\Livewire\FolderAdmin (changes are its actions)
-    Route::get('keep/{keepvalue}', [KeepvalueController::class, 'index'])->whereNumber('keepvalue');
+    Route::get('keep/{keepvalue}', [KeepvalueController::class, 'index'])->where('keepvalue', '[0-9]{1,18}');
 
     Route::get('/home', [ProtocolFormController::class, 'create']);   // R1b
     Route::get('/chkForUpdates', [ProtocolController::class, 'chkForUpdates']);
@@ -76,11 +78,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/protocol/{num}/{year?}', [ProtocolFormController::class, 'link']);   // R3h: direct link
     Route::get('/goto/{etos}/{protocolnum}/{step?}', [ProtocolController::class, 'gotonum']);
     Route::get('/download/{attachment}', [ProtocolController::class, 'download']);
-    Route::get('/preview/{attachment}', [ProtocolController::class, 'preview'])->whereNumber('attachment');   // R4c
+    Route::get('/preview/{attachment}', [ProtocolController::class, 'preview'])->where('attachment', '[0-9]{1,18}');   // R4c
     Route::post('/attachments/{attachment}/stamp-place', [\App\Http\Controllers\StampPlaceController::class, 'update'])
-        ->whereNumber('attachment')->middleware('throttle:60,1,stamp-place');   // R4n: the stamp's place on one file
+        ->where('attachment', '[0-9]{1,18}')->middleware('throttle:60,1,stamp-place');   // R4n: the stamp's place on one file
     Route::get('/trash', [ProtocolFormController::class, 'trash']);   // R4b, R4h (writers, assigners: their own)
-    Route::get('/trash/{attachment}/download', [ProtocolFormController::class, 'trashDownload'])->whereNumber('attachment');
+    Route::get('/trash/{attachment}/download', [ProtocolFormController::class, 'trashDownload'])->where('attachment', '[0-9]{1,18}');
 
     Route::view('/checks', 'checks');   // A01: App\Livewire\IntegrityChecks (its mount checks the role)
     // R6n (owner, 2026-12-02): these pages are sections of Ρυθμίσεις now (App\Support\SettingsCatalog::PAGES); old links
@@ -119,16 +121,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/backups', [ConfigController::class, 'backups']);
     Route::view('/old-years', 'old-years');   // AR01a: App\Livewire\OldYearsPage (administrators: its boot checks the role)
     Route::get('/logs', [ConfigController::class, 'logs']);   // R6e: log viewer (administrators)
-    Route::get('/downloadFullBackup/{id}', [ConfigController::class, 'downloadFullBackup'])->whereNumber('id');   // R6q
-    Route::post('/fullBackupSeen/{id}', [ConfigController::class, 'fullBackupSeen'])->whereNumber('id');   // R6q
-    Route::get('/downloadYearArchive/{id}', [ConfigController::class, 'downloadYearArchive'])->whereNumber('id');   // R6r
-    Route::post('/yearArchiveSeen/{id}', [ConfigController::class, 'yearArchiveSeen'])->whereNumber('id');   // R6r
-    Route::post('/fullRestoreSeen/{id}', [ConfigController::class, 'fullRestoreSeen'])->whereNumber('id');   // R6s
-    Route::post('/restoreTestSeen/{id}', [ConfigController::class, 'restoreTestSeen'])->whereNumber('id');   // R6v
-    Route::post('/fullExportSeen/{id}', [ConfigController::class, 'fullExportSeen'])->whereNumber('id');   // P06
-    Route::post('/detachedYearSeen/{id}', [ConfigController::class, 'detachedYearSeen'])->whereNumber('id');   // AR01b
-    Route::get('/downloadDailyBackup/{id}', [ConfigController::class, 'downloadDailyBackup'])->whereNumber('id');   // R6p
-    Route::post('/dailyBackupSeen/{id}', [ConfigController::class, 'dailyBackupSeen'])->whereNumber('id');   // R6p
+    Route::get('/downloadFullBackup/{id}', [ConfigController::class, 'downloadFullBackup'])->where('id', '[0-9]{1,18}');   // R6q
+    Route::post('/fullBackupSeen/{id}', [ConfigController::class, 'fullBackupSeen'])->where('id', '[0-9]{1,18}');   // R6q
+    Route::get('/downloadYearArchive/{id}', [ConfigController::class, 'downloadYearArchive'])->where('id', '[0-9]{1,18}');   // R6r
+    Route::post('/yearArchiveSeen/{id}', [ConfigController::class, 'yearArchiveSeen'])->where('id', '[0-9]{1,18}');   // R6r
+    Route::post('/fullRestoreSeen/{id}', [ConfigController::class, 'fullRestoreSeen'])->where('id', '[0-9]{1,18}');   // R6s
+    Route::post('/restoreTestSeen/{id}', [ConfigController::class, 'restoreTestSeen'])->where('id', '[0-9]{1,18}');   // R6v
+    Route::post('/fullExportSeen/{id}', [ConfigController::class, 'fullExportSeen'])->where('id', '[0-9]{1,18}');   // P06
+    Route::post('/detachedYearSeen/{id}', [ConfigController::class, 'detachedYearSeen'])->where('id', '[0-9]{1,18}');   // AR01b
+    Route::get('/downloadDailyBackup/{id}', [ConfigController::class, 'downloadDailyBackup'])->where('id', '[0-9]{1,18}');   // R6p
+    Route::post('/dailyBackupSeen/{id}', [ConfigController::class, 'dailyBackupSeen'])->where('id', '[0-9]{1,18}');   // R6p
     Route::get('/arxeio', [ConfigController::class, 'arxeio']);
     Route::get('/expired/{deleted?}', [ConfigController::class, 'expired']);
 });

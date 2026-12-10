@@ -47,6 +47,14 @@ class StampPlaceTest extends FeatureTestCase
         $this->fail('no stamp');
     }
 
+    /** Z33 (C5): a place sent as a list is an unknown place (422), not a server error */
+    public function test_a_place_sent_as_a_list_is_refused(): void
+    {
+        $a = $this->attachment();
+        $this->actingAs($this->reader())->postJson('/attachments/' . $a->id . '/stamp-place', ['place' => ['top-left']])->assertStatus(422);
+        $this->assertNull($a->fresh()->stamp_place);
+    }
+
     public function test_any_user_who_sees_the_protocol_moves_the_stamp_on_one_file(): void
     {
         $a = $this->attachment();

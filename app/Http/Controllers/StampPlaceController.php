@@ -27,7 +27,8 @@ class StampPlaceController extends Controller
         abort_unless(StampedCopy::applies($a), 422, 'Αυτό το αρχείο δεν παίρνει σφραγίδα.');
         // R4p (owner, 2026-11-27): «opaque» (true / false) as well, or instead: the whole stamp on white
         abort_unless(request()->has('place') || request()->has('opaque'), 422, 'Τίποτα προς αλλαγή.');
-        $place = request()->has('place') ? (string) request('place') : $a->stamp_place;
+        // Z33 (C5): a list (place[]=…) is an unknown place, not a server error
+        $place = request()->has('place') ? (is_string(request('place')) ? request('place') : '') : $a->stamp_place;
         abort_unless($place === null || isset(Stamp::PLACES[$place]), 422, 'Άγνωστη θέση σφραγίδας.');
         $opaque = request()->has('opaque') ? filter_var(request('opaque'), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) : (bool) $a->stamp_opaque;
         abort_if($opaque === null, 422, 'Άγνωστη επιλογή σφραγίδας.');
