@@ -113,4 +113,62 @@ class MailParserTest extends TestCase
         $latin = MailParser::parse("Content-Type: text/plain; charset=iso-8859-1\r\n\r\ncaf\xE9\r\n");
         $this->assertSame('café', trim($latin->getTextContent()));
     }
+
+    /**
+     * Z39: a body that declares a charset its bytes do not fit (UTF-8 Greek labelled windows-1253: UTF-8 «Κ» is CE 9A
+     * and «Ϊ» CE AA, and 0x9A, 0xAA are not Windows-1253 characters) made the parser throw UnsupportedCharsetException
+     * («Charset CP1253 is not supported»: glibc's iconv refuses the whole text, //IGNORE or not): the inbox listed it as
+     * unreadable, /viewEmailHtml gave a 500, registering failed. Such a body is read as UTF-8 when it is valid UTF-8,
+     * else as Windows-1253 when it converts, else as ISO-8859-1 (every byte a character): never an exception.
+     */
+    public function test_bodies_whose_bytes_do_not_fit_their_declared_charset_are_read_anyway(): void
+    {
+        $text = 'Καλημέρα σας, ο πίνακας της Ϊοκάστης.';
+        $this->assertFalse(@iconv('WINDOWS-1253', 'UTF-8', $text), 'the bytes are not Windows-1253');
+        $headers = "From: a@example.org\r\nSubject: test\r\nMIME-Version: 1.0\r\n";
+        foreach (['windows-1253', 'Windows-1253', 'cp1253', 'x-unknown-8bit'] as $declared) {
+            $plain = MailParser::parse($headers."Content-Type: text/plain; charset=$declared\r\nContent-Transfer-Encoding: 8bit\r\n\r\n$text\r\n");
+            $this->assertSame($text, trim($plain->getTextContent()), "$declared text/plain");
+
+            $html = MailParser::parse($headers."Content-Type: text/html; charset=\"$declared\"\r\n\r\n<p>$text</p>\r\n");
+            $this->assertSame("<p>$text</p>", trim($html->getHtmlContent()), "$declared text/html");
+
+            $alternative = MailParser::parse($headers."Content-Type: multipart/alternative; boundary=\"a\"\r\n\r\n"
+                ."--a\r\nContent-Type: text/plain; charset=$declared\r\nContent-Transfer-Encoding: base64\r\n\r\n".chunk_split(base64_encode($text))
+                ."--a\r\nContent-Type: text/html; charset=$declared\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n"
+                .quoted_printable_encode("<p>$text</p>")."\r\n--a--\r\n");
+            $this->assertSame($text, trim($alternative->getTextContent()), "$declared text part");
+            $this->assertSame("<p>$text</p>", trim($alternative->getHtmlContent()), "$declared HTML part");
+        }
+
+        // an unknown charset over Windows-1253 bytes: read as Windows-1253, as a body without a charset
+        $greek = iconv('UTF-8', 'WINDOWS-1253', 'Καλημέρα σας, ο πίνακας.');
+        $unknown = MailParser::parse("Content-Type: text/plain; charset=x-unknown-8bit\r\n\r\n$greek\r\n");
+        $this->assertSame('Καλημέρα σας, ο πίνακας.', trim($unknown->getTextContent()));
+
+        // neither UTF-8 nor Windows-1253 (Greek with 0xFF, which Windows-1253 lacks): ISO-8859-1, never an exception
+        $bytes = iconv('UTF-8', 'WINDOWS-1253', 'Γειά')."\xFF";
+        $broken = MailParser::parse("Content-Type: text/html; charset=windows-1253\r\n\r\n<p>$bytes</p>\r\n");
+        $this->assertSame('<p>'.mb_convert_encoding($bytes, 'UTF-8', 'ISO-8859-1').'</p>', trim($broken->getHtmlContent()));
+    }
+
+    /**
+     * Z39: a declared charset the bytes fit is followed as before: Windows-1253 stays Windows-1253 (also where the same
+     * bytes would be valid UTF-8 by chance), and a UTF-8 body with a stray byte stays UTF-8 (mbstring reads it with one
+     * replacement character), never the whole text taken for Windows-1253.
+     */
+    public function test_bodies_that_fit_their_declared_charset_are_read_as_declared(): void
+    {
+        $text = 'Καλημέρα σας, ο πίνακας «Ά».';
+        $greek = MailParser::parse("Content-Type: text/plain; charset=windows-1253\r\n\r\n".iconv('UTF-8', 'WINDOWS-1253', $text)."\r\n");
+        $this->assertSame($text, trim($greek->getTextContent()));
+
+        // D3 B6 is «Σ¶» in Windows-1253 and «Ӷ» in UTF-8: the declared charset decides
+        $both = MailParser::parse("Content-Type: text/plain; charset=windows-1253\r\n\r\n\xD3\xB6\r\n");
+        $this->assertSame('Σ¶', trim($both->getTextContent()));
+
+        $stray = MailParser::parse("Content-Type: text/plain; charset=utf-8\r\n\r\nΚαλημέρα \xFF σας\r\n");
+        $this->assertStringStartsWith('Καλημέρα ', $stray->getTextContent());
+        $this->assertStringEndsWith(" σας\r\n", $stray->getTextContent());
+    }
 }

@@ -384,6 +384,19 @@ if ($preloadDir) {
         'subject' => b64h('Βεβαίωση παρακολούθησης σεμιναρίου'), 'date' => date(DATE_RFC2822, $base + 2 * 86400 + 7200),
         'parts' => [attachment('application/pdf', minimalPdf('Vevaiosi'), 'Βεβαίωση παρακολούθησης.pdf')],
     ]));
+    // Z39: bodies that say windows-1253 but are UTF-8 (UTF-8 «Κ» holds 0x9A, which Windows-1253 lacks): the parser
+    // threw, the inbox listed it as unreadable and its HTML frame gave a 500 (mock server only)
+    $mislabelled = 'Καλημέρα σας, η σύσκεψη του Κ.Ε.Σ.Υ. μεταφέρεται για την Πέμπτη.';
+    file_put_contents("$inbox/94-mislabelled-charset.eml", buildEml([
+        'id' => 'mislabelled', 'case' => 'utf8-labelled-windows-1253', 'multipart' => 'alternative', 'fromAddr' => 'kesy@example.test',
+        'from' => b64h('Κ.Ε.Σ.Υ. Δοκιμής') . ' <kesy@example.test>', 'to' => $to,
+        'subject' => b64h('Μεταφορά σύσκεψης Κ.Ε.Σ.Υ.'), 'date' => date(DATE_RFC2822, $base + 2 * 86400 + 5400),
+        'parts' => [
+            ['type' => 'text/plain', 'charset' => 'windows-1253', 'cte' => '8bit', 'body' => "$mislabelled\n"],
+            ['type' => 'text/html', 'charset' => 'windows-1253', 'cte' => 'quoted-printable',
+                'body' => "<html><head><meta charset=\"windows-1253\"></head><body><p>Καλημέρα σας, η <b>σύσκεψη</b> του Κ.Ε.Σ.Υ. μεταφέρεται για την Πέμπτη.</p></body></html>\n"],
+        ],
+    ]));
     // R7c: a subfolder (GreenMail makes INBOX.Σχολεία of it), for choosing the inbox's folder in Ρυθμίσεις
     $sub = "$inbox/Σχολεία";
     @mkdir($sub, 0777, true);
@@ -394,5 +407,5 @@ if ($preloadDir) {
         'subject' => b64h('Αίτημα από τον υποφάκελο Σχολεία'), 'date' => date(DATE_RFC2822, $base),
         'parts' => [['type' => 'text/plain', 'charset' => 'UTF-8', 'cte' => '8bit', 'body' => "Μήνυμα που ταξινομήθηκε στον υποφάκελο Σχολεία.\n"]],
     ]));
-    echo 'Mock mailbox preloaded: ' . (count($sources) + 5) . " emails -> $inbox, 1 -> $sub\n";
+    echo 'Mock mailbox preloaded: ' . (count($sources) + 6) . " emails -> $inbox, 1 -> $sub\n";
 }

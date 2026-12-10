@@ -276,6 +276,11 @@ test('Tab goes through a form in order, then to the pane only when asked (R5zb) 
     await expect(page.locator('#inbox-reading')).toBeVisible();
 
     // review: a preview over the pane closes when the e-mail goes back below its form
+    // Z39: back to the e-mail first. After narrow → full the page has reflowed and the focus is in ⚙, so the pane shows
+    // the e-mail in the middle of the screen, which was another one in CI (master at 88a61ec, Chromium): #pane-<uid>
+    // stayed hidden and the click timed out
+    await message.focus();
+    await expect(page.locator(`#pane-${uid}`)).toBeVisible();
     await page.locator(`#pane-${uid} [data-preview-kind]`).first().click();
     await expect(page.locator('#preview-modal')).toHaveClass(/preview-docked/);
     await page.locator('#page-prefs').click();
