@@ -884,6 +884,21 @@ final class ProtocolWriter
 
     public const RECEIPT_ON_SAVE_LIMITED = 'Η απόδειξη παραλαβής δεν στάλθηκε: πολλές αποδείξεις σε λίγο χρόνο. Στείλτε τη αργότερα από το πρωτόκολλο («Αποστολή απόδειξης»).';
 
+    /**
+     * Z33 (C34): a note or link another action adds to a protocol (a receipt, an assignment e-mail, a related number)
+     * is saved without moving «updated_at»: the writers' edit time limit counts from the last edit (ProtocolAccess),
+     * and a receipt sent to oneself reopened a protocol past the limit, as often as one liked. Still in the audit log.
+     */
+    public static function saveNote(Protocol $protocol): void
+    {
+        $protocol->timestamps = false;
+        try {
+            $protocol->save();
+        } finally {
+            $protocol->timestamps = true;
+        }
+    }
+
     /** "Απόδειξη παραλαβής" to the sender's e-mail, noted in Παρατηρήσεις (legacy rule). */
     private function sendReceipt(SaveResult $result, ?string $to, ?string $emaildate = null): void
     {
@@ -897,7 +912,7 @@ final class ProtocolWriter
         if ($this->outgoing->sendHtml($to, $mail['subject'], $mail['html'], null, $mail['inline'])) {
             $note = Carbon::now()->format('d/m/Y H:i:s') . " απόδειξη παραλαβής σε $to";
             $protocol->paratiriseis = ($protocol->paratiriseis ? $protocol->paratiriseis . ', ' : '') . $note;
-            $protocol->save();
+            self::saveNote($protocol);
             $result->messages[] = $note;
         } else {
             $result->warnings[] = "Μη δυνατή αποστολή βεβαίωσης καταχώρισης με email σε $to.";

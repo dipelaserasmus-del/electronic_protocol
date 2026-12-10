@@ -40,7 +40,8 @@ every protocol, with no time limit. The usual rules for writers and assigners ar
   protocols, or nobody.)
 - There may be a time limit. A blue note shows the time left, for example
   *Μπορείτε να αλλάξετε το πρωτόκολλο για ακόμη 4 μέρες, 2 ώρες, 56 λεπτά.* After that, the form becomes grey.
-  Each change starts the time again.
+  Each change starts the time again. A receipt sent by e-mail, an assignment e-mail or a related number that another
+  protocol writes into this one adds a note or a number, but is not a change: it does not start the time again.
 - If the protocol was registered before the time limit but changed recently, some sections lock. For example,
   *Γενικά* and *Εισερχόμενο* lock, while *Εξερχόμενο* and the done date stay open.
 - A protocol without *Θέμα* stays open to every writer and assigner.
