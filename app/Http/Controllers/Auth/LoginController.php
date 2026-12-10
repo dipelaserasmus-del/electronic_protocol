@@ -11,7 +11,6 @@ use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -111,12 +110,12 @@ class LoginController extends Controller implements HasMiddleware
         ])->status(429);
     }
 
-    /** Signing out also deletes the user's copies of inbox e-mails in the tmp disk (u<id>) */
+    /** Signing out also deletes the user's copies of inbox e-mails the old inbox left in public/tmp/u<id> */
     public function logout(Request $request)
     {
         // Z17a: a sign-out without a signed-in user (session expired, a second tab) ended in a 500 on the missing user
         if ($id = Auth::id()) {
-            Storage::disk('tmp')->deleteDirectory('u' . $id);
+            \App\Support\OldInboxCopies::remove($id);
         }
 
         Auth::guard()->logout();

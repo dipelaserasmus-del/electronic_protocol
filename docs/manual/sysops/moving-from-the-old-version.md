@@ -99,7 +99,7 @@ depends on it too ([The archive of old years](old-years-archive.md)). Details: [
 docker compose up -d --build
 docker compose exec -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
 docker compose exec app php artisan key:generate --force
-docker compose exec app chmod -R a+rwX storage bootstrap/cache public/tmp
+docker compose exec app chmod -R a+rwX storage bootstrap/cache
 ```
 
 The first start builds the image (10–20 minutes). `docker compose ps` shows `app`, `db`, `nginx` and `scheduler` *running*. The

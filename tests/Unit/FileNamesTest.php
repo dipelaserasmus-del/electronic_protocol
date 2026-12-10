@@ -73,6 +73,27 @@ class FileNamesTest extends TestCase
         $this->assertSame('Αίτηση 📎 άδειας.pdf', FileNames::clean('Αίτηση 📎 άδειας.pdf'));
     }
 
+    /**
+     * Z35 (P2, P5, penetration test): no \p{C} code point (control, format, private use, unassigned) is left, so the name
+     * always passes Flysystem's path check and no bidi control reorders it on screen. Controls become "-" as before; the
+     * invisible ones are dropped. Greek, emoji and normal spaces stay.
+     */
+    public function test_clean_leaves_no_invisible_or_control_character(): void
+    {
+        $this->assertSame('Reportcod.pdf', FileNames::clean("Report\u{202E}cod.pdf"));
+        $this->assertSame('Αίτηση άδειας.pdf', FileNames::clean("\u{FEFF}Αίτηση\u{200B} \u{200E}άδειας\u{200F}.pdf"));
+        $this->assertSame('a-b.pdf', FileNames::clean("a\u{0085}b.pdf"), 'a C1 control, as the C0 ones');
+        $this->assertSame('συνημμένο.pdf', FileNames::clean("\u{202E}\u{2066}.pdf"), 'nothing visible left');
+        foreach (['200B', '200C', '200D', '200E', '200F', '202A', '202B', '202C', '202D', '202E', '2060', '2066', '2067', '2068',
+            '2069', 'FEFF', '061C', '00AD', 'E000', 'F8FF', '0378', 'FFF9', '0080', '009F'] as $hex) {
+            $char = mb_chr(hexdec($hex), 'UTF-8');
+            $clean = FileNames::clean("Αίτηση{$char}σχολείου 2026.pdf");
+            $this->assertDoesNotMatchRegularExpression('/\p{C}/u', $clean, "U+$hex");
+            $this->assertMatchesRegularExpression('/^Αίτηση-?σχολείου 2026\.pdf$/u', $clean, "U+$hex");
+        }
+        $this->assertSame('Αίτηση 👩💼.pdf', FileNames::clean('Αίτηση 👩‍💼.pdf'), 'an emoji loses only its joiner');
+    }
+
     public function test_names_without_usable_characters_get_a_name_and_keep_or_get_an_extension(): void
     {
         $this->assertSame('συνημμένο.pdf', FileNames::clean('???.pdf'));

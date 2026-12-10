@@ -130,7 +130,7 @@ the container (commands run there as the administrator `root`, and the web serve
 created). Give the rights back:
 
 ```bash
-docker compose exec app chmod -R a+rwX storage bootstrap/cache public/tmp
+docker compose exec app chmod -R a+rwX storage bootstrap/cache
 ```
 
 ## Pages without style

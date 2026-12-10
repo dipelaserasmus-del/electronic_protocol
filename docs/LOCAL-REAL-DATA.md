@@ -172,7 +172,7 @@ nano .env        # APP_PORT=8090, APP_URL=http://localhost:8090, two DB password
 docker compose up -d --build
 docker compose exec -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
 docker compose exec app php artisan key:generate --force
-docker compose exec app chmod -R a+rwX storage bootstrap/cache public/tmp
+docker compose exec app chmod -R a+rwX storage bootstrap/cache
 
 # 3. The rehearsal
 ./ops.sh import-old ~/electronic_protocol/local-data/db/<the dump>.sql ~/electronic_protocol/local-data/server-files

@@ -24,6 +24,11 @@ If dropping files does not work in your browser, use *επιλέξτε*.
 A file added again with the same name in a later save (a corrected version) replaces the saved one: the protocol keeps
 one line for it, with the *ΑΔΑ* it had unless you type a new one.
 
+A file is saved under its own name, with a few changes so that every computer can keep it: characters a file name may
+not have (such as `/ \ : * ? " < > |`) become `-`, and invisible characters are left out (for example a zero-width space
+or a text-direction mark copied with the name from another program or an e-mail). The same holds for the files of an
+e-mail registered from the *Εισερχόμενα*.
+
 In a new form, an e-mail saved as a file (`.eml`) also fills the form in, and its attachments are added as new files.
 See [Register an e-mail from your own mail program](register-from-email.md#register-an-e-mail-from-your-own-mail-program).
 

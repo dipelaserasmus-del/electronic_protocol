@@ -91,7 +91,7 @@ them before step 4. Changing them later in `.env` does not change the database's
 docker compose up -d --build
 docker compose exec -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
 docker compose exec app php artisan key:generate --force
-docker compose exec app chmod -R a+rwX storage bootstrap/cache public/tmp
+docker compose exec app chmod -R a+rwX storage bootstrap/cache
 ```
 
 - The first command builds the image and starts `app`, `db`, `nginx` and `scheduler` (the timed jobs: the daily and
@@ -99,7 +99,8 @@ docker compose exec app chmod -R a+rwX storage bootstrap/cache public/tmp
 - `composer install` downloads the PHP libraries into the code folder (`vendor`). It runs as your Ubuntu user, so
   the files stay yours.
 - `key:generate` writes a new `APP_KEY` into `.env`.
-- `chmod` lets the web server write into `storage` (files, logs), `bootstrap/cache` and `public/tmp`.
+- `chmod` lets the web server write into `storage` (files, logs) and `bootstrap/cache`. Nothing under `public/` (the
+  folder the web server shows) needs to be writable.
 
 Check that the four containers are *running*:
 

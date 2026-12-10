@@ -29,14 +29,21 @@ final class FileNames
     /**
      * The name without characters that are illegal or unsafe in file names (as before: replaced by "-"). A name
      * without any usable character keeps its extension; a missing name becomes "συνημμένο" + the extension of its type.
+     *
+     * Z35 (P2, P5, penetration test): no \p{C} code point is left: controls (C0 and C1) become "-", and the invisible
+     * ones (format characters such as the zero-width space, LRM / RLM, the bidi overrides and isolates, the byte-order
+     * mark; private-use and unassigned code points) are dropped. Flysystem refuses a path with any of them, so an
+     * e-mail whose attachment had one was not registered and a file picked in Νέο was not stored; a right-to-left
+     * override also showed «Report<RLO>cod.pdf» as «Reportfdp.doc».
      */
     public static function clean(?string $name, ?string $mimeType = null): string
     {
         $name = preg_replace(
-            '~[<>:"/\\\\|?*]|[\x00-\x1F]|[\x7F\xA0\xAD]|[#\[\]@!$&\'()+,;=]|[{}^\~`]~u',
+            '~[<>:"/\\\\|?*]|\p{Cc}|[\xA0\xAD]|[#\[\]@!$&\'()+,;=]|[{}^\~`]~u',
             '-',
             (string) $name
         ) ?? '';
+        $name = preg_replace('~\p{C}+~u', '', $name) ?? '';
         $name = trim($name);
         $dot = strrpos($name, '.');
         $extension = $dot === false ? '' : trim(substr($name, $dot + 1), ' -');

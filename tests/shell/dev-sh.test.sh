@@ -60,6 +60,9 @@ run "up (existing database)"        "artisan migrate --force"            up
 last() { grep -n -- "$1" "$LOG" | tail -1 | cut -d: -f1; }
 if [ "$(last 'chmod -R a+rwX storage')" -gt "$(last 'artisan migrate')" ]; then echo "ok   up: storage writable after seeding"
 else echo "FAIL up: chmod of storage must come after migrate/seed"; fails=$((fails+1)); fi
+# Z35 (P3, P10): nothing under public/ is made world-writable (public/tmp is gone)
+if ! grep -q "public/" "$LOG"; then echo "ok   up: nothing under public/ made writable"
+else echo "FAIL up: a chmod under public/"; fails=$((fails+1)); fi
 run "mail"                          "force-recreate imap"                mail
 run "down"                          "compose -p electronic-protocol-dev" down
 run "e2e on Linux: host network"    "--network=host"                     e2e

@@ -74,6 +74,10 @@ class ProtocolWriterTest extends FeatureTestCase
         $this->assertSame("γραμμή 1\nγραμμή 2\tτέλος", TextInput::clean("γραμμή 1\r\nγραμμή 2\tτέλος\x07", multiline: true));
         $this->assertSame("ά", TextInput::clean("α\u{0301}"), 'NFC: letter + accent becomes one letter');
         $this->assertSame('👩‍💼', TextInput::clean('👩‍💼'), 'emoji sequences keep their joiner');
+        // Z35 (P2, P5): the bidi controls and marks, which reorder a text on screen («Report<RLO>cod.pdf» read as
+        // «Reportfdp.doc»), go too; Greek text and its spaces stay
+        $this->assertSame('Αίτηση exe.pdf άδειας', TextInput::clean("Αίτηση\u{202E} exe.pdf\u{202C} \u{200E}άδειας\u{200F}\u{061C}"));
+        $this->assertSame('α β γ δ', TextInput::clean("\u{202A}α\u{202B} β\u{202D} \u{2066}γ\u{2067} \u{2068}δ\u{2069}\u{2061}"));
         $this->assertSame('ab', TextInput::clean("a\xC3b"), 'invalid UTF-8 removed');
         $this->assertNull(TextInput::clean(" \u{00A0}\t"));
         $this->assertSame('α, β, γ', TextInput::list('α,β ,, γ,'));

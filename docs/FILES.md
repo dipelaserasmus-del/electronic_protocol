@@ -1,6 +1,6 @@
 # Συνημμένα και αρχεία (attachments and files)
 
-Last update: 2026-12-10 05:05 (Z33: a batch refused by the upload throttle waits and goes again, C44; shared files in the trash, re-uploads, folder moves, stamped copies of deleted files, PDF reader limits; the .eml preview's HTML through MailHtml::strip(), shared with the inbox's frame); 2026-12-08 09:30 (Z24: AR01c's frozen and hidden years in the files and the trash; PC02 on hold; AR01c: files of years locked or detached to ΑΡΙΑΔΝΗ (404, the trash leaves them); #308: PC02 on hold, not needed now; PC01: `attachments:pdf-report`, how much compressing the PDFs would save, reads only; R6z: English names in the backups' folders and files, older ones renamed once; R6r: the year archives in full-backups/yearly; R6q: the full backups' store under arxeio/backups/full-backups; the database copies gone; R6p: the daily backup with the files, guide BACKUPS.md; *Backup* is *Αντίγραφα ασφαλείας*; R1y: a .eml sniffed as HTML but starting with mail headers (From and Date) is an e-mail, message/rfc822; R4t: the trash opens on the tab that has something; V03: markpdf kept only as the PDF stamp's fail-over; Z17e: files go up in batches of at most 64 MB and 20 files, a file over the limit named in Greek, nginx/PHP 2 MB headroom; R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
+Last update: 2026-12-10 04:40 (Z35: no disk under `public/`, `OldInboxCopies`, P3/P10; a stored name has no invisible character, P2/P5); 2026-12-10 05:05 (Z33: a batch refused by the upload throttle waits and goes again, C44; shared files in the trash, re-uploads, folder moves, stamped copies of deleted files, PDF reader limits; the .eml preview's HTML through MailHtml::strip(), shared with the inbox's frame); 2026-12-08 09:30 (Z24: AR01c's frozen and hidden years in the files and the trash; PC02 on hold; AR01c: files of years locked or detached to ΑΡΙΑΔΝΗ (404, the trash leaves them); #308: PC02 on hold, not needed now; PC01: `attachments:pdf-report`, how much compressing the PDFs would save, reads only; R6z: English names in the backups' folders and files, older ones renamed once; R6r: the year archives in full-backups/yearly; R6q: the full backups' store under arxeio/backups/full-backups; the database copies gone; R6p: the daily backup with the files, guide BACKUPS.md; *Backup* is *Αντίγραφα ασφαλείας*; R1y: a .eml sniffed as HTML but starting with mail headers (From and Date) is an e-mail, message/rfc822; R4t: the trash opens on the tab that has something; V03: markpdf kept only as the PDF stamp's fail-over; Z17e: files go up in batches of at most 64 MB and 20 files, a file over the limit named in Greek, nginx/PHP 2 MB headroom; R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
 
 Every protocol can carry files (and ΑΔΑ rows without a file). The file is stored **as it came**, under
 `storage/app/arxeio/<folder>/`, and the database row (`attachments`) points to it. The stamp is put on a **copy** when a
@@ -70,8 +70,10 @@ Default disk `local` = `storage/app` (`config/filesystems.php`). In the Docker s
 | `arxeio/backups/full-backups/` | Full backups when no folder is chosen (`BackupDestination::FULL_DEFAULT_DIR`, R6q): `copies/<name>/` (manifest, database), `store/<ab>/<sha256>` (each file once), `yearly/year-<year>.zip` (R6r: a closed year's files and the database, self-contained). [BACKUPS.md](BACKUPS.md) |
 | `arxeio/backups/daily/daily-<Y-m-d>_<Hi>.zip` | Daily backups when no folder is chosen (`BackupDestination::DEFAULT_DIR`, R6p). |
 
-The `tmp` disk (`public/tmp`) is only the old inbox's per-user copies, deleted on logout (`LoginController::logout()`) and when the inbox opens; nothing new
-is written there. The row: `attachments.savedPath` (path on the default disk, VARCHAR 255), `name` (shown, renamed
+No disk is rooted under `public/` (Z35, P3/P10 of the penetration test: the `tmp` disk on `public/tmp` was removed, so
+no code can write a file that nginx would serve without sign-in). What the old inbox (before R5a) left in
+`public/tmp/u<id>` is still deleted, by `App\Support\OldInboxCopies`, on logout (the user's own) and when the inbox opens
+(everyone's), then `public/tmp` itself once it is empty; nginx answers 404 for anything under `/tmp/`. The row: `attachments.savedPath` (path on the default disk, VARCHAR 255), `name` (shown, renamed
 freely), `mimeType` (sent by the browser; used only for downloads of non-inline types), `trashed_from` (where to go back).
 
 ### How it works
@@ -208,6 +210,13 @@ ending the request (Z33,
   sub-folders), `FilesAndMailLimitsTest`.
 - A stored name fits 255 bytes and `savedPath` 255 characters, keeps its extension, never cuts a character
   (`FileNamesTest`, `TrashTest::test_same_long_name_twice_still_fits`).
+- A stored and shown name has no `\p{C}` code point (Z35, P2/P5 of the penetration test): `FileNames::clean()` turns
+  controls (C0, C1) into «-» and drops the invisible ones (zero-width space, LRM / RLM, the bidi overrides and isolates,
+  the byte-order mark, private-use and unassigned code points; an emoji loses only its joiner). Flysystem refuses a path
+  with any of them (`CorruptedPathDetected`): before, an e-mail whose attachment had one was not registered at all and a
+  file picked in Νέο was dropped; a right-to-left override also showed «Report(U+202E)cod.pdf» as «Reportfdp.doc». A rename
+  goes through `TextInput::clean()` (which drops the bidi controls too) and `FileNames::clean()`. Names stored before
+  keep their characters (`FileNamesTest::test_clean_leaves_no_invisible_or_control_character`, `InvisibleCharactersTest`).
 - A change of folder re-points a row only when its file has moved (Z33,
   `ProtocolWriterTest::test_changing_the_folder_repoints_a_row_only_when_its_file_moved`).
 - A folder cannot leave `arxeio/` (`..`, leading `/`, `\`, NUL) and cannot be `backups`, also written `./backups`

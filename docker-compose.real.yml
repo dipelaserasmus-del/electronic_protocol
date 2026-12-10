@@ -28,8 +28,6 @@ services:
     volumes:
       # the real attachments are used from local-data/, never copied into the project folder
       - ./local-data/storage/app:/var/www/html/storage/app:z
-      # own temporary e-mail folder: the demo stack uses public/tmp, the copy must not share it
-      - ./local-data/tmp:/var/www/html/public/tmp:z
       # AR01a: the real years' packages stay with the real data, never in the project's storage/archive
       - ./local-data/archive:/mnt/archive:z
 
@@ -49,7 +47,6 @@ services:
       APP_EVENTS_CACHE: /tmp/ep-real-events.php
     volumes:
       - ./local-data/storage/app:/var/www/html/storage/app:z
-      - ./local-data/tmp:/var/www/html/public/tmp:z
       - ./local-data/archive:/mnt/archive:z
 
   nginx:
@@ -57,8 +54,6 @@ services:
     # replaces the base file's list (Compose adds two files' ports together): this computer only
     ports: !override
       - 127.0.0.1:${APP_PORT:-8081}:80
-    volumes:
-      - ./local-data/tmp:/var/www/html/public/tmp:ro,z
 
   db:
     container_name: ep-real-db
