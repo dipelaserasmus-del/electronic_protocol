@@ -229,7 +229,10 @@ file takes its name: every byte ZipStream wrote went in and the zip's end record
 (`YearArchives::entries()`, Zip64 too); after, the file is read back decrypted and authenticated whole against the
 content's SHA-256. An unencrypted archive is written to `.year-<y>.zip.partial` beside it, its size compared, opened
 with `ZipArchive::CHECKCONS` and renamed. Entries use data descriptors (ZipStream's zero header); `ZipArchive`, Python's
-`zipfile` and the usual unzip tools read them. The manifest keeps the **content's** SHA-256 and size (also
+`zipfile` and the usual unzip tools read them. ZipStream turns `\ : * ? " < > |` in an entry's name into `_` (not
+optional) and a folder code is part of the stored path as typed: such a file is stored under that name, made unique
+with « (2)» before the extension where two would meet (`YearArchives::entryNames()`), and its manifest row adds
+`entry` (where it is in the zip); `path` stays the stored path (review of Z38). The manifest keeps the **content's** SHA-256 and size (also
 of the database), so every check compares the decrypted content: `FullBackups::verify()`, the restore's checks
 (`verifyContents()`, `secure()`), the test restore, the export, the year archive. `FileStore::for($root, $manifest)`
 gives the store with the manifest's key (`BackupKey::require()`: the message names the fingerprint and `BACKUP_KEY` /

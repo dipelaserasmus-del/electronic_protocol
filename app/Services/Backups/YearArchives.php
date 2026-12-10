@@ -103,7 +103,8 @@ final class YearArchives
             // nothing unencrypted is written anywhere and the server's disk needs no room for it (it needed about twice
             // the year's size, ZipArchive reading its files only when it closes)
             $key = FullBackups::encryptionKey() ?? $store->key();
-            $fill = function ($out) use ($files, $store, $database, $from, $manifest, $year, $protocols): int {
+            $entries = self::entryNames(array_column($files, 'path'));
+            $fill = function ($out) use ($files, $store, $database, $from, $manifest, $year, $protocols, $entries): int {
                 $zip = new ZipStream(outputStream: $out, sendHttpHeaders: false, defaultEnableZeroHeader: true);
                 $this->addStream($zip, FullBackups::DATABASE, $database, CompressionMethod::STORE);
                 foreach ($files as $f) {
@@ -114,7 +115,7 @@ final class YearArchives
                         throw new RuntimeException('Το αρχείο '.$f['path'].' λείπει ή έχει αλλοιωθεί στα αντίγραφα· θα ξαναδοκιμαστεί μετά το επόμενο αντίγραφο.');
                     }
                     $ext = strtolower(pathinfo($f['path'], PATHINFO_EXTENSION));
-                    $this->addStream($zip, 'files/'.$f['path'], $store->path($f['sha256']),
+                    $this->addStream($zip, $entries[$f['path']], $store->path($f['sha256']),
                         in_array($ext, self::STORED, true) ? CompressionMethod::STORE : CompressionMethod::DEFLATE);
                 }
                 $zip->addFile('manifest.json', json_encode([
@@ -123,20 +124,22 @@ final class YearArchives
                     'app_commit' => $manifest['app_commit'] ?? AppVersion::commit(), 'last_migration' => $manifest['last_migration'] ?? null,
                     'env_included' => false, 'database' => FullBackups::DATABASE,
                     'counts' => ['protocols' => $protocols, 'files' => count($files), 'bytes' => array_sum(array_column($files, 'size'))],
-                    'files' => array_map(fn ($f) => ['path' => $f['path'], 'sha256' => $f['sha256'], 'size' => (int) $f['size']], $files),
+                    // review of Z38: «entry» only for a file the zip writer could not keep under files/<path>
+                    'files' => array_map(fn ($f) => ['path' => $f['path'], 'sha256' => $f['sha256'], 'size' => (int) $f['size']]
+                        + ($entries[$f['path']] !== 'files/'.$f['path'] ? ['entry' => $entries[$f['path']]] : []), $files),
                 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), compressionMethod: CompressionMethod::DEFLATE);
 
                 return $zip->finish();
             };
-            $entries = count($files) + 2;
+            $count = count($files) + 2;
             if ($key !== null) {
                 $name .= Sealed::SUFFIX;
                 $sink = null;
-                $content = Sealed::write($dir.'/'.$name, $key, function (SealWriter $w) use ($fill, &$sink, $entries) {
+                $content = Sealed::write($dir.'/'.$name, $key, function (SealWriter $w) use ($fill, &$sink, $count) {
                     $sink = new SealWriterStream($w);
                     $written = $fill($sink);
                     // checked before the file takes its name: every byte went in, and the zip's end records count its entries
-                    if ($written !== $sink->written() || self::entries($sink->tail()) !== $entries) {
+                    if ($written !== $sink->written() || self::entries($sink->tail()) !== $count) {
                         throw new RuntimeException('Το αρχείο zip δεν ελέγχθηκε σωστά.');
                     }
                 });
@@ -164,7 +167,7 @@ final class YearArchives
                     throw new RuntimeException('Το αρχείο zip δεν ολοκληρώθηκε (γεμάτος δίσκος;).');
                 }
                 $check = new ZipArchive;
-                if ($check->open($partial, ZipArchive::CHECKCONS) !== true || $check->numFiles !== $entries) {
+                if ($check->open($partial, ZipArchive::CHECKCONS) !== true || $check->numFiles !== $count) {
                     throw new RuntimeException('Το αρχείο zip δεν ελέγχθηκε σωστά.');
                 }
                 $check->close();
@@ -184,6 +187,41 @@ final class YearArchives
         $this->notifier->sendYear($archive);
 
         return $archive;
+    }
+
+    /**
+     * review of Z38: each file's name in the zip, files/<path>, as ZipStream will write it: it turns \\ : * ? " < > | into
+     * «_» (File::filterFilename, not optional), and a folder code is part of the stored path as typed. A name it would
+     * change, or one two paths would share, gets « (2)», « (3)» … before its extension; the manifest says where («entry»)
+     *
+     * @param  list<string>  $paths
+     * @return array<string, string> path => entry
+     */
+    public static function entryNames(array $paths): array
+    {
+        $plain = fn (string $path) => str_replace(['\\', ':', '*', '?', '"', '<', '>', '|'], '_', 'files/'.$path);
+        $taken = [FullBackups::DATABASE => true, 'manifest.json' => true];
+        foreach ($paths as $path) {   // the paths ZipStream keeps as they are take their own names first
+            if ($plain($path) === 'files/'.$path) {
+                $taken['files/'.$path] = true;
+            }
+        }
+        $names = [];
+        foreach ($paths as $path) {
+            $name = $plain($path);
+            if ($name !== 'files/'.$path) {
+                $dot = strrpos($name, '.');
+                $stem = $dot !== false && $dot > strrpos($name, '/') ? substr($name, 0, $dot) : $name;
+                $ext = substr($name, strlen($stem));
+                for ($n = 2; isset($taken[$name]); $n++) {
+                    $name = "$stem ($n)$ext";
+                }
+                $taken[$name] = true;
+            }
+            $names[$path] = $name;
+        }
+
+        return $names;
     }
 
     /** Z38: a stored file into the zip, decrypted on the way when it is encrypted (SealedStream), its size given */
