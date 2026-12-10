@@ -26,6 +26,10 @@ docker compose ps
      → Advanced settings → Inbound rules → New rule → Port → TCP 80 → Allow the connection*, for *Private* networks.
    - Check that the PC's address has not changed (`ipconfig` in *PowerShell*). Ask whoever manages the office network
      to give the PC a fixed address, and keep `APP_URL` equal to it.
+5. **«400 Bad Request: this server does not answer to that name»** (a short text, no page): the address typed is not
+   the server's name in `APP_URL` nor one of `APP_EXTRA_HOSTS`. Add it to `APP_EXTRA_HOSTS` in `.env` (for example the
+   PC's new IP address, or its name), then `docker compose restart app`
+   ([Configuration](configuration.md#the-application)).
 
 ## Error 502 or 504
 

@@ -29,6 +29,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
         // review of Z04: HTTPS done by another server in front (a reverse proxy) is seen only when that server is
         // trusted: TRUSTED_PROXIES in .env. Z33 (C41): read in config/trustedproxy.php (Laravel's TrustProxies reads
         // it for each request); an env() here ran before .env was loaded, so the setting never applied on the server.
+        // Z35 (P7): the server answers only to its own names (APP_URL, APP_EXTRA_HOSTS, localhost); appended, so after
+        // TrustProxies. Not Laravel's trustHosts(): see the class.
+        $middleware->append(\App\Http\Middleware\TrustedHosts::class);
         $middleware->alias([
             'admin' => MustBeAdmin::class,
             'writer' => MustBeWriterOrAdmin::class,

@@ -74,6 +74,15 @@ folders, users, settings, sign-ins (also failed ones), downloads. The applicatio
 change or delete one from the application. Old entries leave only through `AUDIT_KEEP_DAYS`
 ([Configuration](configuration.md)).
 
+### The server's names
+
+The application answers only to the names it is told it has: the name in `APP_URL`, the names in `APP_EXTRA_HOSTS`
+and the server's own `localhost` / `127.0.0.1` (the port does not matter). Any other name in the address gets
+*400 Bad Request*, before any page or sign-in form. Without this, a page on the internet that an office user opens
+could point a name of its own at the office server («DNS rebinding») and then read and use the application as a page
+of its own site: try passwords from that user's PC, read every page that needs no sign-in. So list **every** address
+the users type, the IP address and the name alike (see [In `.env`](#in-env)).
+
 ### The containers
 
 Only `nginx` has a port open to the network (`APP_PORT`, default 80). The database (`db`) and PHP (`app`) can be
@@ -85,6 +94,10 @@ reached only by the other containers.
 
 - **`APP_URL` = the address the users type**, for example `http://192.168.1.10` or
   `https://protocol.school.example`. A wrong value sends wrong links in password-reset e-mails.
+- **`APP_EXTRA_HOSTS` = the other names the users type** for the server, separated by commas: if some PCs open
+  `http://192.168.1.10` and others `http://protocol.school.local` (or the PC's Windows name), one goes in `APP_URL` and
+  the others here. A name in neither gets *400 Bad Request* ([The server's names](#the-servers-names)). After the
+  switch, open the application from a PC the way each user does.
 - **`APP_DEBUG=false`.** With `true`, every error page shows technical details to everyone.
 - **`APP_ENV=production`.**
 - **Long random passwords** for `DB_PASSWORD` and `DB_ROOT_PASSWORD`, chosen before the first start.
@@ -143,7 +156,8 @@ with the certificate) in front of `nginx`. Then:
    inside `https://` pages, which browsers block.
 4. With `TRUSTED_PROXIES` set, `SESSION_SECURE_COOKIE` can stay empty (the application now sees HTTPS and marks the
    cookies *Secure* by itself); `true` also works.
-5. Let the proxy answer only to that address, and let only the proxy reach the application's port.
+5. Let the proxy answer only to that address, and let only the proxy reach the application's port. The name the
+   proxy forwards (`X-Forwarded-Host`, else the `Host` it sends) must be `APP_URL`'s or in `APP_EXTRA_HOSTS`.
 6. `docker compose restart app`.
 
 If HTTPS reaches the application directly (no proxy), leave both empty: it is automatic.

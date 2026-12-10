@@ -27,7 +27,9 @@ unless the step says *PowerShell* or *the browser*.
   - in `config/imapFolders.php`, the three folder names (`inbox`, `inProtocol`, `beenRead`).
 
   The new version reads all of them from `.env` and *Ρυθμίσεις* (steps 3 and 6).
-- **The address the users type**, for example `http://192.168.1.10`. It goes into `APP_URL` (step 3).
+- **The addresses the users type**, for example `http://192.168.1.10` and/or the PC's name (look at the shortcuts and
+  bookmarks on a few PCs). One goes into `APP_URL`, every other one into `APP_EXTRA_HOSTS` (step 3): the new version
+  answers to no name it is not given.
 
 ## 1. Docker Desktop and the code
 
@@ -74,6 +76,7 @@ nano .env
 | Line | Value |
 |---|---|
 | `APP_URL` | The address the users type, for example `http://192.168.1.10` (rehearsal: `http://localhost:8090`). |
+| `APP_EXTRA_HOSTS` | The other names the users type, separated by commas: the PC's name when `APP_URL` has the IP address, the IP address when it has the name, e.g. `192.168.1.10,protocol.school.local`. A name in neither gets *400 Bad Request* ([Security](security.md#the-servers-names)). Rehearsal: empty, or the IP address to open it from another PC. |
 | `APP_PORT` | `80` (rehearsal: `8090`). |
 | `APP_DEBUG` | `false` (as in the template). |
 | `DB_PASSWORD`, `DB_ROOT_PASSWORD` | The two new passwords. |
@@ -193,12 +196,14 @@ In the browser, at `APP_URL`, as an administrator:
 
 ## 7. The switch: old off, new on port 80
 
-After the rehearsal on 8090: set `APP_PORT=80` and `APP_URL` to the real address in `.env`, then
-`docker compose up -d`.
+After the rehearsal on 8090: set `APP_PORT=80`, `APP_URL` to the real address and `APP_EXTRA_HOSTS` to the other
+names the users type in `.env`, then `docker compose up -d`.
 
 1. **XAMPP Control Panel**: *Stop* Apache and MySQL. *Config → Autostart*: untick both, so they do not start with
    Windows. Do not uninstall XAMPP: it is the way back.
-2. `docker compose up -d` (if it was not running on 80 yet), and open `APP_URL` from another PC of the office.
+2. `docker compose up -d` (if it was not running on 80 yet), and open `APP_URL` from another PC of the office, then
+   each other address the users type. *400 Bad Request* = that name is missing from `APP_EXTRA_HOSTS`: add it,
+   `docker compose restart app`.
 3. **Windows firewall**: if the other PCs cannot open it, *Windows Defender Firewall → Advanced settings → Inbound
    rules → New rule → Port → TCP 80 → Allow*, for *Private* networks.
 4. Tell the users: the same address (or the new one), the same user names and passwords. The sign-in page looks new.
