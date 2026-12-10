@@ -71,6 +71,7 @@ final class AuditPresenter
         'user' => 'Χρήστης',
         'setting' => 'Ρύθμιση',
         'year' => 'Έτος',   // AR01c: a year detached to ΑΡΙΑΔΝΗ
+        'backup' => 'Αντίγραφο ασφαλείας',   // Z33 (C36): downloaded or deleted on the backups page
     ];
 
     /** Fields without a label elsewhere */
@@ -121,6 +122,7 @@ final class AuditPresenter
             'folder_suggest_rule' => ($c['name'] ?? ('#'.$e->entity_id)).(isset($c['folder']) ? ' → '.$c['folder'] : ''),
             'user' => $c['username'] ?? self::userName($e->entity_id) ?? $c['typed'] ?? '',
             'year' => $e->entity_id ? (string) $e->entity_id : implode(', ', (array) ($c['years'] ?? [])),   // AR01c
+            'backup' => $c['name'] ?? ('#'.$e->entity_id),   // Z33
             default => $e->entity_id ? '#'.$e->entity_id : '',
         };
         if ($e->action === 'folders_merged') {

@@ -45,6 +45,8 @@ class ConfigController extends Controller implements HasMiddleware
         $backup = \App\Models\FullBackup::findOrFail($id);
         $path = $backup->databasePath();
         abort_unless($path !== null && preg_match(\App\Services\Backups\FullBackups::NAME_PATTERN, (string) $backup->name), 404);
+        // Z33 (C36): the whole database leaves the server: recorded, as a single attachment's download is
+        \App\Services\Audit\AuditLog::record('downloaded', 'backup', $backup->id, null, null, ['name' => $backup->name, 'kind' => 'full']);
 
         return self::sendBackupFile($path, $backup->name.'-database.sql.gz', 'application/gzip');
     }
@@ -73,6 +75,7 @@ class ConfigController extends Controller implements HasMiddleware
         $archive = \App\Models\YearArchive::findOrFail($id);
         $path = $archive->path();
         abort_unless($path !== null && preg_match(\App\Services\Backups\YearArchives::NAME_PATTERN, (string) $archive->file), 404);
+        \App\Services\Audit\AuditLog::record('downloaded', 'backup', $archive->id, null, null, ['name' => $archive->file, 'kind' => 'year']);   // Z33 (C36)
 
         return self::sendBackupFile($path, preg_replace('/\.enc$/', '', (string) $archive->file), 'application/zip');
     }
@@ -131,6 +134,7 @@ class ConfigController extends Controller implements HasMiddleware
         $run = \App\Models\DailyBackup::findOrFail($id);
         $path = $run->archivePath();
         abort_unless($path !== null && preg_match(\App\Services\Backups\DailyArchive::NAME_PATTERN, (string) $run->archive), 404);
+        \App\Services\Audit\AuditLog::record('downloaded', 'backup', $run->id, null, null, ['name' => $run->archive, 'kind' => 'daily']);   // Z33 (C36)
 
         return response()->download($path, $run->archive, ['Content-Type' => 'application/zip']);
     }
