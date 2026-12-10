@@ -1,6 +1,6 @@
 # Εισερχόμενα (inbox and e-mail)
 
-Last update: 2026-12-09 22:40 (Z29: a registered e-mail keeps the pane while the page redraws; the debug bar stays out of the e-mail's frame); 2026-12-09 12:11 (R7i: the seconds given to the mail server are the setting `imapTimeout`, no longer `IMAP_TIMEOUT`); 2026-12-09 11:02 (R5zc: an e-mail without text says so, in both copies); 2026-12-09 09:48 (R5zd: the ⚙ choice in the owner's words: «Περιεχόμενο των email», «Κάτω από τη φόρμα», «Δίπλα στη φόρμα, εφόσον υπάρχει χώρος»); 2026-12-08 21:40 (R5zb: the e-mail beside its form, each user's choice under ⚙ «Το email»: a pane on the right that follows the form worked on, green with the protocol's files to print once registered, previews over the pane, decided by the page's real width, Tab order); 2026-12-08 16:20 (R7g: a folder gone before *Καταχώριση* / *Αναγνωσμένο* is the folder message, not logged, no error code; R5za: with an envelope «N από M» and the date only on its strip, the header keeps them for screen readers; R3p: on a wide window the list on the left stays at any narrow-page width, the form laid out by the page's width; R7c: the folder read is the setting `inboxFolder` (any folder of the account, chosen by an administrator, shown to everyone, never created), the folders e-mails move to in `.env`, `config/imapFolders.php` removed; R7a: the receipt is `ReceiptMail` / `emails/receipt`; Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
+Last update: 2026-12-10 04:01 (Z33: a page of large e-mails read one at a time, the parser keeps no extra copies of an e-mail); 2026-12-09 22:40 (Z29: a registered e-mail keeps the pane while the page redraws; the debug bar stays out of the e-mail's frame); 2026-12-09 12:11 (R7i: the seconds given to the mail server are the setting `imapTimeout`, no longer `IMAP_TIMEOUT`); 2026-12-09 11:02 (R5zc: an e-mail without text says so, in both copies); 2026-12-09 09:48 (R5zd: the ⚙ choice in the owner's words: «Περιεχόμενο των email», «Κάτω από τη φόρμα», «Δίπλα στη φόρμα, εφόσον υπάρχει χώρος»); 2026-12-08 21:40 (R5zb: the e-mail beside its form, each user's choice under ⚙ «Το email»: a pane on the right that follows the form worked on, green with the protocol's files to print once registered, previews over the pane, decided by the page's real width, Tab order); 2026-12-08 16:20 (R7g: a folder gone before *Καταχώριση* / *Αναγνωσμένο* is the folder message, not logged, no error code; R5za: with an envelope «N από M» and the date only on its strip, the header keeps them for screen readers; R3p: on a wide window the list on the left stays at any narrow-page width, the form laid out by the page's width; R7c: the folder read is the setting `inboxFolder` (any folder of the account, chosen by an administrator, shown to everyone, never created), the folders e-mails move to in `.env`, `config/imapFolders.php` removed; R7a: the receipt is `ReceiptMail` / `emails/receipt`; Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
 
 **Εισερχόμενα** (top bar → *Εισερχόμενα*, address `/inbox`) reads one folder of the organisation's mailbox over IMAP
 (INBOX, or the folder an administrator chose: *Φάκελος εισερχομένων*, R7c) and shows its e-mails, a page at a time, each with a form that registers it as an incoming protocol: the e-mail itself and the
@@ -90,11 +90,17 @@ order; `UserPreferences::inboxNewestFirst()`; each user changes it under ⚙ «�
    is downloaded; one over `TOO_LARGE` (48 MB) is not downloaded: `ImapMailbox::tooLarge()` keeps its headers, a
    `X-Protocol-Too-Large` header and a note, and `EmailInbox` refuses to register it; then
    `MailCache::keepOnly()` drops what left the folder and older UIDVALIDITYs. Within the page, e-mails sort by Date.
+   `load()` returns nothing: `page()` reads each raw e-mail from `MailCache` only when its summary is not cached, one at
+   a time (Z33: it held the page's raw e-mails all together, on every visit, and a page of large e-mails ran the request
+   out of memory, a fatal error no catch sees, so on every visit).
 4. Summaries: `Inbox::summary()` = `MailContent::summary(MailParser::parse($raw))`, cached 7 days under
    `SUMMARY_VERSION` (bump it when the summary's shape changes). Renders read only these. An e-mail that cannot be
    parsed is cached with the subject «(Το e-mail δεν μπορεί να διαβαστεί…)» (Z17b: it was parsed again, and failed, on
    every visit). `MailParser::joinContinuations()` joins RFC 2231 sections in one pass (Z17b: one pass per parameter
-   took minutes for thousands of parameters).
+   took minutes for thousands of parameters). Z33: `MailParser` joins without copying the e-mail: the header blocks are
+   found with `strpos` / anchored regexes, the bodies are never split into lines, and `parse()` writes the joined e-mail
+   into a `php://temp` stream in pieces of 256 KB (the line-by-line walk held about 2.7 times the e-mail); a «header
+   block» over 1 MB is passed on as it is.
 5. After success: `rememberSnapshot()`, `InboxCount::put($total)`, event `inbox-count` for the badge, `show()` builds
    each form with `EmailRegistration::defaults()` (a form already typed in keeps its text) and puts
    `session('inbox')` = mailbox + UIDVALIDITY: the attachment / HTML routes serve only messages of that session's
@@ -213,6 +219,10 @@ protocol, for the card (`inbox-beside-off`, a narrow window) and the pane.
 - **Greek charsets.** Always parse through `MailParser::parse()`, never `Message::from()` directly; never decode
   header pieces one by one ("??"). Keep `HeaderDecoder` in `config/imap.php` (ext-imap is not installed). Add a
   synthetic case to `make-emails.php` (and a test) for any new kind of broken header.
+- **Memory** (Z33): a request may hold one raw e-mail at a time, up to `ImapMailbox::TOO_LARGE` (48 MB), with
+  `memory_limit` 256M. Never collect a page's raw e-mails in an array, never `preg_split` / `explode` a whole e-mail;
+  parse through `MailParser::parse()` (a stream) (`FilesAndMailLimitsTest::test_a_page_of_large_e_mails_holds_one_at_a_time`,
+  `test_a_large_e_mail_is_parsed_without_copies_of_it_in_memory`).
 - **Slow servers.** The organisation's server is often slow in the mornings. Each IMAP step gets the setting `imapTimeout`
   (`MailboxFailure::timeout()`, at most 120 s, R7i); nginx allows 180 s (`fastcgi_read_timeout`, `docker/nginx/conf.d/app.conf`). Keep server calls out of `render()` and
   clicks (they read the cache); keep one search + one fetch per page; keep the page deferred. More round trips or a
