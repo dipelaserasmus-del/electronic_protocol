@@ -569,7 +569,7 @@ tasks = [
   { id = "Z38", title = "Encrypted year archives without twice the year's free space: the archive streamed with maennchen/zipstream-php, encrypted as it is written (SealWriterStream), the free-space refusal gone", phase = "Z", batch = 20, size = "M", deps = ["Z33"], status = "done", pr = 348 },
   # owner, 2026-12-10: «Update the patches» (the patch releases found when rechecking the versions page)
   { id = "V05", title = "Patch releases of 2026-12-10: Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; VERSIONS.md and the versions page in line (google2fa, bacon-qr-code, zipstream rows)", phase = "Z", batch = 20, size = "S", deps = ["V04"], status = "done", pr = 352 },
-  { id = "V06", title = "Guzzle checked again: 8.6.5 still the newest, its advisory GHSA-q8xj-qg45-4pvq (low) noted in VERSIONS.md and the versions page; filp/whoops 2.19.4", phase = "Z", batch = 20, size = "S", deps = ["V05"], status = "done" },
+  { id = "V06", title = "Guzzle checked again: 8.6.5 still the newest, its advisory GHSA-q8xj-qg45-4pvq (low) noted in VERSIONS.md and the versions page; filp/whoops 2.19.4", phase = "Z", batch = 20, size = "S", deps = ["V05"], status = "done", pr = 354 },
   # owner, 2026-12-10: found in the Z33 review (branch z33/e), not fixed there
   { id = "Z39", title = "An e-mail body whose declared charset cannot read it (UTF-8 Greek labelled windows-1253, an unknown charset name) read as UTF-8, else Windows-1253, else ISO-8859-1: no longer «unreadable» in the inbox, a 500 in its HTML frame or a failed registration", phase = "Z", batch = 20, size = "S", deps = ["Z33"], status = "done", pr = 351 },
 ]
