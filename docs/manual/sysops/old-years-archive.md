@@ -32,13 +32,13 @@ The containers always see the folder as `/mnt/archive`, whatever `ARCHIVE_DIR` i
 
 ```
 E:\protocol-archive\
-  index.html            the list of the years (open it in a browser)
-  2019\                 one package per year: never change, rename or add anything inside
-    index.html          search, protocols, files, the register by month
-    README.txt          the same, in Greek, and how to check the folder
-    SHA256SUMS          the fingerprint of every file of the package
+  index.html            # the list of the years (open it in a browser)
+  2019\                 # one package per year: never change, rename or add anything inside
+    index.html          # search, protocols, files, the register by month
+    README.txt          # the same, in Greek, and how to check the folder
+    SHA256SUMS          # the fingerprint of every file of the package
     ...
-  .2020.partial\        a package being written (removed if it fails)
+  .2020.partial\        # a package being written (removed if it fails)
 ```
 
 ## Check a package from the command line

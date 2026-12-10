@@ -633,3 +633,65 @@ In `docs/manual/el/README.md`, the line "This is the English edition, written to
 - ΑΡΙΑΔΝΗ is declined as the app does: η ΑΡΙΑΔΝΗ, της ΑΡΙΑΔΝΗΣ, στην ΑΡΙΑΔΝΗ. "ΑΡΙΑΔΝΗ's manual" → «το εγχειρίδιο της ΑΡΙΑΔΝΗΣ».
 
 ---
+
+---
+
+## 5. Settled during the translation (GR01)
+
+The translators' and reviewers' open points, decided, and the words they added. Use them like the rest.
+
+- **Buttons and chips:** «πατήστε» for every button, link, list item and suggestion chip (the keyword chips, the
+  related-number chip, the 💡 folder suggestion); «κάντε κλικ σε» only for clicking into an area (a panel, a round
+  box). A label after an article: prefer a classifier («το κουμπί *Αποστολή*»); «το *Αποστολή*» is tolerated when the
+  noun was just named.
+- **Roles that would need an oblique case:** «όσοι έχουν τον ρόλο *Συγγραφέας*», «από όποιον έχει τον ρόλο *Υπεύθυνος
+  Πρωτοκόλλου*»: the label stays undeclined.
+- **Κλειδί (amends §3.11):** also the two-step set-up key, where the app says so («Γράψτε στην εφαρμογή αυτό το κλειδί»).
+- **The scheduler:** «το container `scheduler`» in the sysops pages; in the administrator's pages, inside the app's own
+  notice, «η υπηρεσία «scheduler»» as the app writes it.
+- **Labels the English splits over two lines** are written on one line in Greek (the parity check reads a label on one
+  line only).
+- **Tree listings in code blocks** carry their descriptions as `# comments`, so they can be translated.
+- **No history in the manual:** «since Batch …» and the like are reworded in both editions (the manual describes the
+  application as it is).
+
+| English | Ελληνικά |
+|---|---|
+| 6-digit code | 6ψήφιος κωδικός (the app's spelling) |
+| seasonal / holiday decoration | εποχικός στολισμός (setting *Εποχικός στολισμός …*); «στις γιορτές και το καλοκαίρι» |
+| envelope (the e-mail's look), its top strip, stripes | φάκελος αλληλογραφίας, πάνω λωρίδα, ρίγες |
+| drag and drop (an e-mail, a file) | σύρετε … και αφήστε το πάνω σε …; not «απόθεση» |
+| IMAP subscribe / subscribed | κάνω συνδρομή (subscribe) σε φάκελο · χωρίς συνδρομή; never «εγγραφή» |
+| sliders button (opens *Σύνθετη αναζήτηση*) | το κουμπί με τα ρυθμιστικά |
+| tooltip | το κείμενο που εμφανίζεται όταν αφήνετε τον δείκτη του ποντικιού πάνω σε … |
+| badge, pill, tag | ετικέτα |
+| panel (notepad), frame (a settings box) | πλαίσιο |
+| preview window | το παράθυρο της προεπισκόπησης |
+| spreadsheet | υπολογιστικό φύλλο |
+| see-through / opaque (stamp, background) | διάφανη / αδιαφανής · διάφανο φόντο |
+| done date | ημερομηνία διεκπεραίωσης |
+| mark as done (heading) | Δήλωση διεκπεραίωσης |
+| learning (folder suggestions) | εκμάθηση (*Εκμάθηση*) |
+| condition, regular expression | συνθήκη, κανονική έκφραση |
+| test copy of the application | δοκιμαστική εγκατάσταση (not «αντίγραφο») |
+| the "be right back" page | σελίδα συντήρησης |
+| archive made by tar/zip | συμπιεσμένο αρχείο · αρχείο zip |
+| decrypted; put together | αποκρυπτογραφημένο; συναρμολογείται |
+| let go of space / files | αποδέσμευση του χώρου · αποδεσμεύουν τα αρχεία τους |
+| the full backups' store (`store/`) | η αποθήκη των πλήρων αντιγράφων |
+| self-contained | αυτοτελές |
+| password reset (an event in the history) | ορισμός νέου κωδικού |
+| administrators are told | ειδοποιούνται (not «ενημερώνονται») |
+| the automated tests (CI) | οι αυτοματοποιημένες δοκιμές |
+| developer | προγραμματιστής |
+| HTTP header; domain name; IP range | κεφαλίδα; όνομα τομέα (domain); περιοχή διευθύνσεων |
+| web site; web page | ιστότοπος; ιστοσελίδα |
+| process (PHP worker) | διεργασία |
+| build cache (Docker) | η cache της δημιουργίας (build) |
+| mount (a drive); unpack | προσαρτώ; αποσυμπιέζω |
+| virtualization; distribution (WSL); back end (WSL 2) | εικονικοποίηση; διανομή; υπόστρωμα |
+| Windows Notepad | Σημειωματάριο (Notepad), the Windows program only |
+| PowerShell as administrator | *PowerShell* ως διαχειριστής των Windows |
+| SSD / HDD | ο SSD, ο HDD |
+| reader (ΑΡΙΑΔΝΗ) | η εφαρμογή ανάγνωσης |
+| detach steps | βήματα απόσπασης |

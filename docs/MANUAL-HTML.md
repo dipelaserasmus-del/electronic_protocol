@@ -36,7 +36,7 @@ Markdown is followed by a new build in the same PR.
 - Each page: its first `#` heading is the title; a bar on top with *Εγχειρίδιο χρήσης* (the manual's first page) and
   *Η εφαρμογή →* (the site's root, by relative links: works under any address).
 - Raw HTML inside the Markdown is escaped (shown as text, never run), except a named place written exactly
-  `<a id="name"></a>` (letters, digits, `-`, `_`): it becomes an anchor (`App\Services\Manual\Anchor`), so the Greek
+  `<a id="name"></a>` (letters of any alphabet, digits, `-`, `_`): it becomes an anchor (`App\Services\Manual\Anchor`), so the Greek
   pages, whose headings have Greek ids, keep the English sections' ids for `page.md#section` links.
 - nginx sends the pages with `nosniff`, `SAMEORIGIN`, the `same-origin` referrer and a page rule (Z35, P10 of the
   penetration test: `location /manual/` in `docker/nginx/conf.d/app.conf`): `default-src 'none'; style-src

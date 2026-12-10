@@ -112,11 +112,13 @@ class ManualBuildTest extends FeatureTestCase
     {
         // GR01: the Greek edition keeps the English sections' ids as `<a id="…"></a>` lines
         file_put_contents($this->src.'/user/sign-in.md', "# Είσοδος\n\n<a id=\"for-users\"></a>\n## Για χρήστες\n\n"
+            ."<a id=\"the-ενότητα-2\"></a>\n## Ενότητα\n\n"
             ."<a id=\"x\" onclick=\"alert(1)\"></a>\n\n<a id=\"two words\"></a>\n\n<a id=\"open\">text</a>\n");
         (new ManualBuilder())->build($this->src, $this->out);
 
         $page = file_get_contents($this->out.'/user/sign-in.html');
         $this->assertStringContainsString('<a id="for-users"></a>', $page);
+        $this->assertStringContainsString('<a id="the-ενότητα-2"></a>', $page, 'Greek letters in an id (a GitHub id of a heading with a label)');
         $this->assertStringNotContainsString('<a id="x"', $page, 'another attribute: escaped');
         $this->assertStringContainsString('&lt;a id="x" onclick="alert(1)"&gt;', $page, 'shown as text');
         $this->assertStringNotContainsString('<a id="two words">', $page, 'not a plain name: escaped');

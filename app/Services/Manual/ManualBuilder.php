@@ -133,7 +133,7 @@ final class ManualBuilder
     {
         $found = [];
         foreach ($event->getDocument()->iterator() as $node) {
-            if ($node instanceof HtmlInline && preg_match('/^<a id="([A-Za-z0-9][A-Za-z0-9_-]*)">$/D', $node->getLiteral(), $m)) {
+            if ($node instanceof HtmlInline && preg_match('/^<a id="([\p{L}\p{N}][\p{L}\p{N}_-]*)">$/Du', $node->getLiteral(), $m)) {
                 $close = $node->next();
                 if ($close instanceof HtmlInline && $close->getLiteral() === '</a>') {
                     $found[] = [$node, $close, $m[1]];

@@ -34,13 +34,13 @@
 
 ```
 E:\protocol-archive\
-  index.html            the list of the years (open it in a browser)
-  2019\                 one package per year: never change, rename or add anything inside
-    index.html          search, protocols, files, the register by month
-    README.txt          the same, in Greek, and how to check the folder
-    SHA256SUMS          the fingerprint of every file of the package
+  index.html            # η λίστα των ετών (ανοίξτε τη σε φυλλομετρητή)
+  2019\                 # ένα πακέτο ανά έτος: μην αλλάζετε, μη μετονομάζετε και μην προσθέτετε τίποτα μέσα του
+    index.html          # αναζήτηση, πρωτόκολλα, αρχεία, το βιβλίο πρωτοκόλλου ανά μήνα
+    README.txt          # τα ίδια, στα ελληνικά, και πώς ελέγχεται ο φάκελος
+    SHA256SUMS          # το αποτύπωμα κάθε αρχείου του πακέτου
     ...
-  .2020.partial\        a package being written (removed if it fails)
+  .2020.partial\        # ένα πακέτο που γράφεται τώρα (αφαιρείται αν αποτύχει)
 ```
 
 <a id="check-a-package-from-the-command-line"></a>

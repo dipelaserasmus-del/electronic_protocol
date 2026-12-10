@@ -317,7 +317,17 @@ No batch had tasks left (Batch 17 closed by Z30; R4r, PC02, MC01–MC05 on hold 
 | Z33 | **Third security review and bug hunt** over the whole code (authentication, access per route and per Livewire action, files, e-mail, injection, backups and operations, business logic, configuration and front end), after Z03 and Z17; each finding tried to refute by independent reviewers; the confirmed ones fixed with tests | security | P1 | L | Z32 |
 | Z35 | **Penetration test** of the running application with an account of every role: access control, files, injection / XSS, hostile e-mail, server and configuration, sign-in and sessions; each finding reproduced by a second tester; mitigations with tests; a report | security | P1 | L | Z33 |
 | Z36 | Batch 18 closed: `BATCH-18.md`, the last docs audit, OWNER-TODO | docs | P2 | S | Z35 |
-| GR01 | *(on hold)* The manual in Greek, once, after the owner has read the English edition (owner, 2026-11-29: «English first, Greek once final»); then ΑΡΙΑΔΝΗ's (AR04) | docs | P3 | L | Z32 |
+
+### Batch 19 — the manual in Greek and in the wiki (owner, 2026-12-10)
+
+Owner, 2026-12-10: «let's start GR01, the Greek manual»; «concerning the multi-role user manual, we need it in greek and
+we can also upload it to the repository's wiki»; «publish the wiki too, English and Greek».
+
+| ID | Task | Area | Pri | Size | Deps |
+|---|---|---|---|---|---|
+| GR01 | The manual in Greek (`docs/manual/el/`, the same pages and pictures), with a glossary taken from the application's own words; both editions kept alike by a CI check | docs | P2 | L | Z32 |
+| GR02 | The manual, both editions, as the repository's GitHub wiki, published after each merge | docs | P2 | M | GR01 |
+| GR03 | ΑΡΙΑΔΝΗ's manual in Greek (its repository), with the same glossary | docs | P3 | M | GR01 |
 
 ### Later — not in the current development cycle
 Recorded for future consideration; `status = "on-hold"` in the tracker, so it stays out of the plan's totals and
