@@ -667,7 +667,9 @@ Daily backup (`DailyBackupTest`):
   by whichever process comes first: a root `artisan migrate` (install.md step 5, ops.sh) takes `full-backup` through
   R6z's migration. `config/cache.php` gives the file store `'permission' => 0777` (folders and files open to www-data,
   as the logs' 0666, Z25), and ops.sh `open_cache` opens folders made before it after every root migrate (Z33, C22;
-  `CacheLockPermissionsTest`, `ops-sh.test.sh`). Without it the scheduler could never take the lock again: every full
+  `CacheLockPermissionsTest`, `ops-sh.test.sh`). `open_cache` is `chmod -R a+rwx`, not `a+rwX` (R7): with
+  `'permission'` set, the store chmods a file whose mode is not exactly 0777 after every write, and only the owner may;
+  a root file left at 0666 made www-data's `Cache::lock('full-backup')->get()` throw on every try. Without it the scheduler could never take the lock again: every full
   backup stayed *Σε αναμονή*, with no banner. Do not remove the setting or lower it below 0777 (folders need the x bits).
 - A new protocol column: add it to `DailyArchive::COLUMNS` (and a date column to `DATES`).
 - No change to the production server before the move (CLAUDE.md): the container and `OFFSITE_BACKUP_DIR` come with the

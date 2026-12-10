@@ -208,6 +208,11 @@ The administrators get an e-mail with *ΣΦΑΛΜΑ*, or see a message on every 
   `backups:full` line: the scheduler still holds the lock of a backup that was cut off (the PC or Docker restarted in
   the middle). `docker compose restart scheduler` releases it as it starts; within a minute the backup starts.
   `docker compose exec scheduler php artisan schedule:list` shows *Has Mutex* next to `backups:full` while it is held.
+- *Σε αναμονή* while the scheduler runs, and the logs (`grep -rn "framework/cache" storage/logs/`) say «Permission
+  denied» or «Operation not permitted» for a file under `storage/framework/cache`: a command run as `root` left it
+  there. `./ops.sh restore`, `update` and `import-old` fix this by themselves; by hand:
+  `docker compose exec app chmod -R a+rwx storage/framework/cache` (with a small `x`: the files must be open to
+  everyone exactly as the application makes them).
 - *Σφάλμα* (red, also by e-mail and as a message on every page): the reason follows. *Φάκελος …*: the folder of
   `OFFSITE_BACKUP_DIR` was not available (connect the disk; `chmod a+rwx <folder>` if the containers cannot write). A
   full disk is the other common cause ([Daily operation](daily-operation.md#disk-space)): the first full backup needs
