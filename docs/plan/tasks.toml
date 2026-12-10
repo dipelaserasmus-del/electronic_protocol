@@ -568,7 +568,7 @@ tasks = [
   # owner, 2026-12-10 (question 20, Z33 C28): «add it»
   { id = "Z38", title = "Encrypted year archives without twice the year's free space: the archive streamed with maennchen/zipstream-php, encrypted as it is written (SealWriterStream), the free-space refusal gone", phase = "Z", batch = 20, size = "M", deps = ["Z33"], status = "done", pr = 348 },
   # owner, 2026-12-10: found in the Z33 review (branch z33/e), not fixed there
-  { id = "Z39", title = "An e-mail body whose declared charset cannot read it (UTF-8 Greek labelled windows-1253, an unknown charset name) read as UTF-8, else Windows-1253, else ISO-8859-1: no longer «unreadable» in the inbox, a 500 in its HTML frame or a failed registration", phase = "Z", batch = 20, size = "S", deps = ["Z33"], status = "done" },
+  { id = "Z39", title = "An e-mail body whose declared charset cannot read it (UTF-8 Greek labelled windows-1253, an unknown charset name) read as UTF-8, else Windows-1253, else ISO-8859-1: no longer «unreadable» in the inbox, a 500 in its HTML frame or a failed registration", phase = "Z", batch = 20, size = "S", deps = ["Z33"], status = "done", pr = 351 },
 ]
 
 [sizes]
