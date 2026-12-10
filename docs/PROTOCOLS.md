@@ -1,6 +1,6 @@
 # Πρωτόκολλα: the form, saving, numbering, access
 
-Last update: 2026-12-10 04:25 (Z35: `TextInput` drops the bidi controls, P2/P5); 2026-12-10 03:55 (Z33: legacy numbering continues from the highest number, C32; Παρατηρήσεις MEDIUMTEXT everywhere, C38; only the form's own fields reach the writer, C6; receipts on save limited, C17; the save's notice escaped once, C20; notes and links keep updated_at, C34; a save writes only what the user changed, two users on one protocol, C31); 2026-12-09 09:20 (R7h: the list's e-mail dialog in the owner's words; R1zb: a copy offers the original's number under Σχετικοί αριθμοί; R1za: the layout choices under ⚙, the columns choice only where two columns fit; R7f: a .eml dropped on the list offers a new protocol and opens Νέο filled in from it; AR01c: nothing registered into, moved into or out of, or changed in a year locked or detached to ΑΡΙΑΔΝΗ; the number check says so; R7b: the receiver starts as the user's name on a new protocol and a copy; «Αποστολή» of the receipt saves unsaved changes first, after asking; S07: being assigned for διεκπεραίωση only adds, the creator keeps the whole form; R1z: the edit time limit in minutes, hours or days; R7a: the receipt e-mail laid out as the printable receipt, the stamp inside it, the receiver; Z17b, Z17e, stamped by the Z18 audit: the form's files (readers cannot upload, another protocol's file never replaced, uploads in batches): see FILES.md; R1x: the receipt note shows in Παρατηρήσεις at once and survives a save; Z17c: a chosen number at most 999,999; receipts 30 an hour per user; delete follows the button; R1w: a folder only for a new or changed done date, by who can choose it; the button without a folder; R1v: allowEmptyProtocol removed; R1u: the folder question only with attachments; a new protocol needs a subject; R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
+Last update: 2026-12-10 04:50 (Z33 review: a receipt from the form keeps another user's note, R10; the refusal shows where a long value differs, R11; the form keeps fingerprints, not a second copy, R12; the receipt-limit warning names the saved form's button, R13); 2026-12-10 04:25 (Z35: `TextInput` drops the bidi controls, P2/P5); 2026-12-10 03:55 (Z33: legacy numbering continues from the highest number, C32; Παρατηρήσεις MEDIUMTEXT everywhere, C38; only the form's own fields reach the writer, C6; receipts on save limited, C17; the save's notice escaped once, C20; notes and links keep updated_at, C34; a save writes only what the user changed, two users on one protocol, C31); 2026-12-09 09:20 (R7h: the list's e-mail dialog in the owner's words; R1zb: a copy offers the original's number under Σχετικοί αριθμοί; R1za: the layout choices under ⚙, the columns choice only where two columns fit; R7f: a .eml dropped on the list offers a new protocol and opens Νέο filled in from it; AR01c: nothing registered into, moved into or out of, or changed in a year locked or detached to ΑΡΙΑΔΝΗ; the number check says so; R7b: the receiver starts as the user's name on a new protocol and a copy; «Αποστολή» of the receipt saves unsaved changes first, after asking; S07: being assigned for διεκπεραίωση only adds, the creator keeps the whole form; R1z: the edit time limit in minutes, hours or days; R7a: the receipt e-mail laid out as the printable receipt, the stamp inside it, the receiver; Z17b, Z17e, stamped by the Z18 audit: the form's files (readers cannot upload, another protocol's file never replaced, uploads in batches): see FILES.md; R1x: the receipt note shows in Παρατηρήσεις at once and survives a save; Z17c: a chosen number at most 999,999; receipts 30 an hour per user; delete follows the button; R1w: a folder only for a new or changed done date, by who can choose it; the button without a folder; R1v: allowEmptyProtocol removed; R1u: the folder question only with attachments; a new protocol needs a subject; R1t: a folder asked for on a new protocol's save, required with «Διεκπεραιώθηκε την»; the suggestion follows Θέμα as typed; R1s: Safari headers; the e-mail note scrolled into view)
 
 A **protocol** (`protocols` row, `App\Models\Protocol`) is one entry of the registry: a number in a numbering year
 (`protocolnum`/`etos`, unique together), the protocol date, a folder (`fakelos`), a subject (`thema`), the incoming and
@@ -159,7 +159,8 @@ and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail c
   receipt sent with a save (`create()` → `receiptOnSave()`: the form's `reply_to_email`, the inbox's «Καταχώριση και
   απόδειξη») at most `RECEIPTS_ON_SAVE_PER_HOUR` (120, key `receipt-save:<id>`; higher because the inbox may require a
   receipt for every e-mail), over it the protocol is saved and the warning `RECEIPT_ON_SAVE_LIMITED` says to send it
-  later; `deleteProtocol`
+  later with what the saved protocol shows, «Απόδειξη παραλαβής με email» → «Αποστολή» (review R13: every «…» it names
+  is on the saved form, `test_the_receipt_limit_warning_names_what_the_saved_protocol_shows`); `deleteProtocol`
   checks `ProtocolAccess::$canDelete` (number unlocked) as the button does (`AccessAndLimitsTest`).
 - R1x (owner, 2026-12-03): a receipt sent from a saved protocol (`ProtocolForm::sendReceipt()`) appends the same note
   `ProtocolWriter::sendReceipt()` stored («d/m/Y H:i:s απόδειξη παραλαβής σε <address>») to the form's
@@ -213,14 +214,26 @@ and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail c
   flex box (Bootstrap's card) Safari draws the legend on the top border. CI runs Chromium only, which never shows it.
 
 - **Two users on one protocol** (Z33, C31; `ProtocolConcurrentEditTest`): the form keeps what it loaded
-  (`#[Locked] $loaded` = `ProtocolWriter::formValues()`) and passes it to `update(..., $loaded)`, which merges three
-  ways (`merge()`, before `clean()`/`pick()`): a field posted as loaded takes what the protocol holds **now**; changed
-  only here → the posted value; changed here and meanwhile elsewhere to something else → `ProtocolChanged` (a
-  `ValidationException` per field, «Άλλος χρήστης το άλλαξε… τώρα έχει: «…»», nothing saved) whose `current` values the
-  form takes as its new `$loaded`, so «Αποθήκευση» again keeps the user's value. Assignments: this save's additions and
-  removals (posted vs loaded) applied to the ones now, so an «Ανάθεση» made meanwhile stays and its e-mail is not
-  undone. Only the fields the user may change are compared (`MERGED` + `SECTIONS` against `ProtocolAccess`). A receipt
-  sent from the form moves `$loaded['paratiriseis']` to the saved note (R1x). `update()` without `$loaded` (tests'
+  (`#[Locked] $loaded` = `ProtocolWriter::fingerprints(formValues())`) and passes it to `update(..., $loaded)`, which
+  merges three ways (`merge()`, before `clean()`/`pick()`): a field posted as loaded takes what the protocol holds
+  **now**; changed only here → the posted value; changed here and meanwhile elsewhere to something else →
+  `ProtocolChanged` (a `ValidationException` per field, «Άλλος χρήστης το άλλαξε… τώρα έχει: «…»», nothing saved) whose
+  `current` values the form takes (as fingerprints) into `$loaded`, so «Αποθήκευση» again keeps the user's value. A
+  value over 150 characters is shown from a little before where it starts to differ from the user's (R11: notes are
+  appended at the end, the beginning is what the user had seen). Assignments: this save's additions and removals
+  (posted vs loaded) applied to the ones now, so an «Ανάθεση» made meanwhile stays and its e-mail is not undone. Only
+  the fields the user may change are compared (`MERGED` + `SECTIONS` against `ProtocolAccess`).
+  - `$loaded` holds a **fingerprint** per field (xxh128 of the `clean()`ed value; the number trimmed as typed; the
+    assignments as `["d14", "e10"]`), not a copy (review R12): the browser sends the snapshot back with every request
+    and Livewire refuses one over `livewire.payload.max_size` (1 MB, about 7 bytes per Greek character), so a copy of
+    Παρατηρήσεις halved how long the notes could grow before every request of the form failed
+    (`test_long_notes_do_not_stop_the_form` measures the request as the browser builds it; Livewire's test requests
+    post a form, so its guard never runs in tests).
+  - A receipt sent from the form (R1x) moves the starting point of Παρατηρήσεις to what the field showed before the
+    user typed plus the note (review R10; `ProtocolForm::sendReceipt()`): nothing typed → the field as it now shows
+    (a note someone else added since stays at the save); typed, nobody else → the notes saved now; typed here and
+    changed elsewhere → `ProtocolWriter::UNKNOWN_START`, so the save is refused once, as when both typed. Before, it
+    moved to the whole stored notes, and the next save wrote the field over another user's «διεκπεραιώθηκε» note. `update()` without `$loaded` (tests'
   `saveProtocol()`, scripts) writes every posted field as before. Known limit: the protocol is read when the request
   starts, not under a row lock, so a change landing in the same few milliseconds can still be overwritten; `markDone()`,
   `assign()` and the notes save without the numbering lock anyway.

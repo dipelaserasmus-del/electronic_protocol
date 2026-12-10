@@ -34,8 +34,11 @@ The number of a saved protocol does not change, except in the red form, where it
 **Someone else changed it while you had it open.** *Αποθήκευση* saves only the fields you changed. What another
 user changed meanwhile stays: for example the done date and its note in *Παρατηρήσεις* («… διεκπεραιώθηκε από …»), a
 new assignment, the note of a receipt sent by e-mail, or another field. If you and the other user changed the **same**
-field, nothing is saved and the field says *Άλλος χρήστης το άλλαξε αφού ανοίξατε τη σελίδα· τώρα έχει: «…».* Press
-*Αποθήκευση* again to keep your value, or copy what you typed and open the protocol again to see the other changes.
+field, nothing is saved and the field says *Άλλος χρήστης το άλλαξε αφού ανοίξατε τη σελίδα· τώρα έχει: «…».* For a
+long text, such as many notes, it shows the part that differs from yours (what was added at the end), not the
+beginning. Press *Αποθήκευση* again to keep your value, or copy what you typed and open the protocol again to see the
+other changes. The same happens if you typed in *Παρατηρήσεις* and sent a receipt with *Αποστολή* while someone else
+added a note there.
 
 ## Who may change a protocol, and for how long
 
