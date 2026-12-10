@@ -19,7 +19,10 @@ Time: about one hour. The first build of the image takes 10–20 minutes.
 
 ## 1. Docker Desktop and Ubuntu
 
-1. Install **Docker Desktop** for Windows from docker.com. Keep the **WSL 2** back end (the installer's default).
+1. Install **Docker Desktop** for Windows from docker.com. The installer's *Configuration* page: **All-users
+   installation** (it asks for the administrator's password), with **WSL 2**; leave *Allow Windows Containers*
+   unticked. Not *Per-user installation*, even if it says *Recommended*: on a server it would belong to one Windows
+   account only.
 2. In Docker Desktop:
    - *Settings → General → Start Docker Desktop when you sign in*: **on**.
    - *Settings → Resources → WSL integration*: **on** for *Ubuntu* (after step 3).

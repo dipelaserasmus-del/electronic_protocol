@@ -80,8 +80,11 @@ answers to no name it is not given.</p>
 </ul>
 <h2 id="1-docker-desktop-and-the-code">1. Docker Desktop and the code<a href="#1-docker-desktop-and-the-code" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <ol>
-<li>Install <strong>Docker Desktop</strong> for Windows with the <strong>WSL 2</strong> back end. Then <em>Settings → General → Start Docker
-Desktop when you sign in</em>: <strong>on</strong>; <em>Settings → Resources → WSL integration</em>: <strong>on</strong> for <em>Ubuntu</em>.</li>
+<li>Install <strong>Docker Desktop</strong> for Windows. The installer's <em>Configuration</em> page: <strong>All-users installation</strong> (it asks
+for the administrator's password), with <strong>WSL 2</strong>; leave <em>Allow Windows Containers</em> unticked. Not <em>Per-user
+installation</em>, even if it says <em>Recommended</em>: on a server it would belong to one Windows account only. Then
+<em>Settings → General → Start Docker Desktop when you sign in</em>: <strong>on</strong>; <em>Settings → Resources → WSL integration</em>:
+<strong>on</strong> for <em>Ubuntu</em>.</li>
 <li>Install <strong>Ubuntu</strong>: in <em>PowerShell</em> as administrator <code>wsl --install -d Ubuntu</code>, restart if asked, open <em>Ubuntu</em>
 from the Start menu and choose a user name and a password.
 <strong>If the old <code>storage</code> is on a second drive through a folder junction</strong> (e.g. a 2 TB HDD): the junction does not carry
