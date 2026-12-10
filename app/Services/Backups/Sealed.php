@@ -170,8 +170,13 @@ final class Sealed
         return self::write($target, $key, fn (SealWriter $w) => $w->write($content));
     }
 
-    /** @return array{sha256: string, size: int} */
-    private static function write(string $target, BackupKey $key, callable $fill): array
+    /**
+     * Z38: $fill writes the content to the SealWriter it is given, a piece at a time; $target is written whole or not at
+     * all (a temporary name beside it, renamed), encrypted on the way
+     *
+     * @return array{sha256: string, size: int} of the content
+     */
+    public static function write(string $target, BackupKey $key, callable $fill): array
     {
         $tmp = dirname($target).'/.seal-'.bin2hex(random_bytes(6));
         $out = @fopen($tmp, 'xb');

@@ -272,9 +272,8 @@ restore them: if the server is lost with its <code>.env</code> and nobody kept t
 with the key.</li>
 <li>Each encrypted backup has a 🔒 <em>κρυπτογραφημένο</em> mark in the list. Everything works as before: <em>Λήψη βάσης</em> and
 <em>Λήψη</em> of a year archive give the readable file, <em>Έλεγχος</em>, <em>Επαναφορά</em> and the test restores read them with the key.</li>
-<li>An encrypted year archive is put together on the server's own disk first: it needs free room there for about twice
-the year's files. Without it the archive is not started: its row says <em>Δεν υπάρχει αρκετός χώρος στον διακομιστή…</em>
-with the sizes, and it is tried again after the next full backup once there is room.</li>
+<li>An encrypted year archive is encrypted as it is written, straight into the backups' folder: nothing readable is put
+on the server's own disk, so it needs no free room there.</li>
 <li>If the key of a backup is missing from the server, its row says «λείπει το κλειδί …» and has no <em>Λήψη βάσης</em> or
 <em>Επαναφορά</em>: ask the system operator to put the key back.</li>
 <li>Backups made before stay as they were and readable. A new key (<code>./ops.sh backup-key --new</code>) applies to the new
