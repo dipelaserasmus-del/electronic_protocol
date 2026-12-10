@@ -89,6 +89,53 @@ class EmailRegistrationTest extends FeatureTestCase
         $this->assertStringContainsString('<b>σύσκεψη</b>', $page, 'HTML part rendered');
     }
 
+    /**
+     * Z33 (C15): with «σελίδα html» an e-mail without a Date or a From header (a scanner, a monitoring device), or with a
+     * From that names no address (`undisclosed-recipients:;`), is registered too: the page's header lines are null-safe
+     * (they ended in a server error, and the e-mail could never be registered from the inbox).
+     */
+    public function test_email_without_date_or_sender_can_be_stored_as_html_page(): void
+    {
+        $this->setting('saveEmailAs', '');
+        $user = $this->writer();
+        $cases = [
+            'χωρίς ημερομηνία' => ['From: Σαρωτής <scanner@example.org>'],
+            'χωρίς αποστολέα' => ['Date: Thu, 05 Mar 2026 10:15:00 +0200'],
+            'ομάδα χωρίς διευθύνσεις' => ['From: undisclosed-recipients:;', 'Date: Thu, 05 Mar 2026 10:15:00 +0200'],
+        ];
+        foreach (array_keys($cases) as $n => $subject) {
+            $this->putEml($user->id, implode("\r\n", array_merge($cases[$subject], ['To: protocol@example.org',
+                'Subject: =?UTF-8?B?'.base64_encode("Σάρωση $subject").'?=', 'MIME-Version: 1.0',
+                'Content-Type: text/plain; charset=utf-8', '', "Έγγραφο $subject.", ''])));
+
+            // without a sender the writer types Αρχή έκδοσης (required, as for any protocol)
+            $this->register($user, ['fakelos' => 'Φ.1', 'in_num' => (string) ($n + 1), 'in_arxi_ekdosis' => 'Τμήμα Δοκιμής'])->assertHasNoErrors();
+
+            $page = Storage::get(Attachment::where('protocol_id', Protocol::where('thema', "Σάρωση $subject")->sole()->id)->sole()->savedPath);
+            $this->assertStringContainsString("Έγγραφο $subject.", $page, $subject);
+        }
+        $this->assertStringContainsString('scanner@example.org', $page = Storage::get(Attachment::orderBy('id')->first()->savedPath));
+    }
+
+    /**
+     * Z33 (C16): the stored e-mail's name (shown in the list as its date and time, EmailFile::label) is in the
+     * application's time zone, as its incoming number and date are: a Date in UTC (Exchange Online, automated senders)
+     * gave the sender's clock, 2 to 3 hours off and here on another day and year.
+     */
+    public function test_stored_email_is_named_by_its_time_in_the_apps_time_zone(): void
+    {
+        $user = $this->writer();
+        $this->putEml($user->id, str_replace('Date: Thu, 05 Mar 2026 10:15:00 +0200', 'Date: Thu, 31 Dec 2026 23:30:00 +0000', $this->sampleEml()));
+
+        $this->register($user)->assertHasNoErrors();
+
+        $p = Protocol::firstOrFail();
+        $this->assertSame('email_20270101_013000.eml', Attachment::where('protocol_id', $p->id)->sole()->name);
+        $this->assertSame('01:30:00', $p->in_num, 'the incoming number, as before');
+        $this->assertSame('2027-01-01', $p->in_date->toDateString());
+        $this->assertSame('01/01/2027 · 01:30:00', \App\Support\EmailFile::label('email_20270101_013000.eml'));
+    }
+
     public function test_missing_saved_email_is_reported_and_nothing_is_created(): void
     {
         $user = $this->writer();
@@ -312,6 +359,37 @@ class EmailRegistrationTest extends FeatureTestCase
         $pdf = Attachment::where('mimeType', 'application/pdf')->sole();
         $this->assertSame('συνημμένο.pdf', $pdf->name, 'extension from the attachment type');
         $this->assertStringEndsWith('_0_συνημμένο.pdf', $pdf->savedPath);
+    }
+
+    /**
+     * Z33 (C13): text files attached to an e-mail are stored and served as they were sent, byte for byte: a UTF-8 CSV
+     * without a charset was turned into mojibake (read as ISO-8859-1, written as UTF-8) and a Windows-1253 one into
+     * UTF-8, because the attachment was read as text (getContent) instead of as the bytes sent.
+     */
+    public function test_text_attachments_are_stored_as_they_were_sent(): void
+    {
+        $utf8 = "Επώνυμο;Όνομα\nΔοκιμής;Μαρία\n";
+        $greek = iconv('UTF-8', 'WINDOWS-1253', $utf8);
+        $part = fn (string $type, string $name, string $bytes) => ['--b', "Content-Type: $type; name=\"$name\"",
+            "Content-Disposition: attachment; filename=\"$name\"", 'Content-Transfer-Encoding: base64', '', chunk_split(base64_encode($bytes))];
+        $eml = implode("\r\n", array_merge(['From: grafeio@example.org', 'To: protocol@example.org', 'Subject: Πίνακες',
+            'Date: Thu, 05 Mar 2026 10:15:00 +0200', 'MIME-Version: 1.0', 'Content-Type: multipart/mixed; boundary="b"', '',
+            '--b', 'Content-Type: text/plain; charset=utf-8', '', 'Σας στέλνω τους πίνακες.'],
+            $part('text/plain', 'stoixeia.csv', $utf8), $part('text/plain; charset=windows-1253', 'palia.csv', $greek),
+            $part('text/html', 'selida.html', '<p>Καλημέρα</p>'), ['--b--', '']));
+        $user = $this->writer();
+        $this->putEml($user->id, $eml);
+
+        $this->register($user, ['fakelos' => 'Φ.1'], ['0', '1', '2'])->assertHasNoErrors();
+
+        $stored = fn (string $name) => Storage::get(Attachment::where('name', $name)->sole()->savedPath);
+        $this->assertSame($utf8, $stored('stoixeia.csv'), 'UTF-8 without a charset: as sent');
+        $this->assertSame($greek, $stored('palia.csv'), 'Windows-1253: as sent');
+        $this->assertSame('<p>Καλημέρα</p>', $stored('selida.html'));
+        // the inbox serves it the same way (open / download), and its size is the size stored
+        $this->putEml($user->id, $eml);   // back in the inbox (FakeMailbox moved it out)
+        $this->actingAs($user)->get('/inbox')->assertOk();
+        $this->assertSame($greek, $this->actingAs($user)->get('/viewEmailAttachment/'.self::UID.'/1')->assertOk()->getContent());
     }
 
     /** Invented plain message with one small PDF; null = attachment without a file name. */

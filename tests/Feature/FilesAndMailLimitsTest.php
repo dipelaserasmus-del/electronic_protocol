@@ -362,4 +362,64 @@ class FilesAndMailLimitsTest extends FeatureTestCase
         Livewire::actingAs($this->writer())->test(ProtocolForm::class)
             ->call('_uploadErrored', 'picked', null, true)->assertHasErrors('picked');
     }
+
+    /**
+     * Z33 (C12): an e-mail of several MB with its file, an encoded subject (as almost every e-mail has), invented.
+     * $size: bytes of the attached file.
+     */
+    private static function largeEml(int $size, string $subject): string
+    {
+        return "From: =?UTF-8?B?".base64_encode('Σχολείο Δοκιμής')."?= <school@example.org>\r\nSubject: =?UTF-8?B?".base64_encode($subject)."?=\r\n"
+            ."Date: Thu, 05 Mar 2026 10:15:00 +0200\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"b\"\r\n\r\n"
+            ."--b\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nΣας στέλνω το αρχείο.\r\n"
+            ."--b\r\nContent-Type: application/pdf; name=\"scan.pdf\"\r\nContent-Disposition: attachment; filename=\"scan.pdf\"\r\n"
+            ."Content-Transfer-Encoding: base64\r\n\r\n".chunk_split(base64_encode(str_repeat('%PDF-1.4 scan ', intdiv($size, 14))))."--b--\r\n";
+    }
+
+    /**
+     * Z33 (C12): parsing a large e-mail keeps no second and third copy of it in memory (the line-by-line walk of
+     * MailParser::normalize() held about 2.7 times the e-mail: with the page's other e-mails, past memory_limit, a fatal
+     * error no catch sees, on every visit).
+     */
+    public function test_a_large_e_mail_is_parsed_without_copies_of_it_in_memory(): void
+    {
+        $raw = self::largeEml(6 << 20, 'Σάρωση');
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+
+        $summary = \App\Support\Mail\MailContent::summary(MailParser::parse($raw));
+
+        $this->assertLessThan(strlen($raw), memory_get_peak_usage() - $before, 'bytes held beyond the e-mail itself (was 2.7 times it)');
+        $this->assertSame('Σάρωση', $summary['subject']);
+        $this->assertSame('scan.pdf', $summary['attachments'][0]['name']);
+    }
+
+    /**
+     * Z33 (C12): a page of large e-mails is read one e-mail at a time (Inbox::load() returned every raw e-mail of the
+     * page, also when their summaries were cached already), and a visit with the summaries cached reads none of them.
+     */
+    public function test_a_page_of_large_e_mails_holds_one_at_a_time(): void
+    {
+        $mailbox = FakeMailbox::install($this->app);
+        $size = 4 << 20;
+        foreach (range(1, 4) as $uid) {
+            $mailbox->messages[$uid] = self::largeEml($size, "Σάρωση $uid");
+        }
+        $one = strlen($mailbox->messages[1]);
+        $inbox = app(\App\Services\Mail\Inbox::class);
+        $open = fn () => $inbox->page($mailbox, now()->subDays(30), 1, 4, false);
+
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+        $page = $open();
+        $this->assertLessThan(2.5 * $one, memory_get_peak_usage() - $before, 'first visit: one e-mail at a time (was 7 times one)');
+        $this->assertSame(['Σάρωση 1', 'Σάρωση 2', 'Σάρωση 3', 'Σάρωση 4'], array_map(fn ($m) => $m->summary['subject'], $page->messages));
+
+        unset($page);
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+        $page = $open();
+        $this->assertLessThan(0.5 * $one, memory_get_peak_usage() - $before, 'summaries cached: no e-mail read');
+        $this->assertCount(4, $page->messages);
+    }
 }

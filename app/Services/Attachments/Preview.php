@@ -190,8 +190,8 @@ final class Preview
         }
         preg_match_all('~<style\b[^>]*>.*?</style>~is', $html, $styles);
         $body = preg_match('~<body\b[^>]*>(.*)</body>~is', $html, $m) ? $m[1] : preg_replace('~<head\b.*?</head>~is', '', $html);
-        // what the page's sandbox would block anyway, removed as well
-        $body = preg_replace('~<(script|iframe|object|embed|frameset|frame|noscript|template)\b.*?</\1\s*>|<(script|iframe|object|embed|frame|meta|base|link)\b[^>]*>~is', '', (string) $body);
+        // what the page's sandbox would block anyway, and the hints it would not (Z33: one helper with the inbox's frame)
+        $body = \App\Support\Mail\MailHtml::strip((string) $body);
         $body = preg_replace('~</?(html|head|body)\b[^>]*>~i', '', (string) $body);
         return implode('', $styles[0]) . $head . '<div class="mail-body">' . self::embedded($mail, $body) . '</div>';
     }

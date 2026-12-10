@@ -189,6 +189,34 @@ class InboxTest extends FeatureTestCase
         $this->get('/viewEmailHtml/7')->assertRedirect('/login');
     }
 
+    /**
+     * Z33 (C19): the frame's CSP does not cover DNS prefetching and preconnect hints, nor a refresh: a sender's
+     * `<link rel="dns-prefetch" href="//u123.track.example">` made the browser look the name up when the e-mail was
+     * drawn, telling the sender when it was opened. They are removed from the HTML (as the .eml preview does), and the
+     * response turns DNS prefetching off.
+     */
+    public function test_html_preview_asks_nothing_from_outside_through_hints(): void
+    {
+        $this->mailbox->messages = [7 => iconv('UTF-8', 'WINDOWS-1253', implode("\r\n", ['From: grafeio@example.org', 'To: protocol@example.org', 'Subject: HTML',
+            'Date: Thu, 05 Mar 2026 10:15:00 +0200', 'MIME-Version: 1.0', 'Content-Type: text/html; charset=windows-1253', '',
+            '<html><head><meta charset="windows-1253"><link rel="dns-prefetch" href="//u123.track.example">',
+            '<LINK REL=preconnect HREF="https://u123.track.example"><link rel="prefetch" href="https://track.example/p.gif"/>',
+            '<meta http-equiv="refresh" content="0;url=https://track.example/o"><base href="https://track.example/">',
+            '<style>p { color: navy }</style></head><body><p>Καλημέρα, <b>σύσκεψη</b></p>',
+            '<iframe src="https://track.example/f"></iframe><object data="https://track.example/o.swf"></object></body></html>', '']))];
+        $user = $this->writer();
+        $this->actingAs($user)->get('/inbox')->assertOk();
+
+        $html = $this->actingAs($user)->get('/viewEmailHtml/7')->assertOk();
+
+        $this->assertSame('off', $html->headers->get('X-DNS-Prefetch-Control'));
+        $body = $html->getContent();
+        $this->assertStringNotContainsStringIgnoringCase('track.example', $body, 'no link, meta refresh, base, frame or object left');
+        $this->assertStringNotContainsStringIgnoringCase('<link', $body);
+        $this->assertStringContainsString('<style>p { color: navy }</style>', $body, 'the e-mail\'s own styles stay');
+        $this->assertStringContainsString('<b>σύσκεψη</b>', $body);
+    }
+
     public function test_attachment_is_served_with_its_greek_name_to_inbox_users_only(): void
     {
         $user = $this->writer();
@@ -570,6 +598,34 @@ class InboxTest extends FeatureTestCase
         // and it is still never registered again
         Livewire::actingAs($this->writer())->test(EmailInbox::class)->set('forms.2.files', [])->set('forms.2.fakelos', 'Φ.1')->call('register', 2, false, true);
         $this->assertSame(1, \App\Models\Protocol::count());
+    }
+
+    /**
+     * Z33 (C18): «registered once» does not wait for the mail server. The claim is recorded as soon as the protocol is
+     * saved, before the e-mail is moved: a request killed during a slow move (nginx 180 s, PHP-FPM 200 s) left a protocol,
+     * the e-mail in the inbox and no claim, so it could be registered again. And the claim's lock outlives the request.
+     */
+    public function test_an_email_is_claimed_as_registered_before_it_is_moved(): void
+    {
+        $this->setting('protocolValidate', 0);
+        $page = Livewire::actingAs($this->writer())->test(EmailInbox::class)->set('forms.2.files', []);
+        $claims = app(\App\Services\Mail\InboxClaims::class);
+        $atMove = null;
+        $this->mailbox->beforeMove = function () use (&$atMove, $claims, $page) {
+            $atMove = $claims->done($page->get('mailboxId'), $page->get('uidValidity'), 2);
+        };
+
+        $page->set('forms.2.fakelos', 'Φ.1')->call('register', 2, false)->assertHasNoErrors();
+
+        $p = \App\Models\Protocol::sole();
+        $this->assertSame('registered', $atMove['type'] ?? null, 'claimed before the move');
+        $this->assertSame("{$p->protocolnum}/{$p->etos}", $atMove['label']);
+        $this->assertNotSame('', $atMove['user']);
+
+        $fpm = preg_match('/request_terminate_timeout = (\d+)s/', file_get_contents(base_path('Dockerfile')), $m) ? (int) $m[1] : 0;
+        $this->assertGreaterThan(0, $fpm);
+        $this->assertGreaterThan($fpm, (new \ReflectionClassConstant(\App\Services\Mail\InboxClaims::class, 'LOCK_SECONDS'))->getValue(),
+            'the lock lasts longer than any request may run');
     }
 
     /** R5m: while one user's registration runs, another's click on the same e-mail is told to wait */

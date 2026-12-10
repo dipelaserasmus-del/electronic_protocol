@@ -30,12 +30,13 @@ final class EmailRegistration
      * @param array<string, mixed> $input the form's fields (ProtocolWriter names; assignments as ["d14", "e10"])
      * @param list<string> $keys attachment keys to store (MailContent::summary)
      * @param string|null $receiptTo send the receipt ("απόδειξη παραλαβής") to this address
+     * @param \Closure(SaveResult): void|null $saved called once the protocol is saved, before the e-mail is moved (Z33)
      *
      * @throws ValidationException fields the user can fix (keys as in the form)
      * @throws \App\Services\Protocols\AttachmentsNotSaved nothing was registered
      * @throws \Illuminate\Auth\Access\AuthorizationException the user may not register protocols
      */
-    public function register(User $user, string $raw, array $input, array $keys, ?string $receiptTo, ?Mailbox $mailbox = null, ?int $uid = null): SaveResult
+    public function register(User $user, string $raw, array $input, array $keys, ?string $receiptTo, ?Mailbox $mailbox = null, ?int $uid = null, ?\Closure $saved = null): SaveResult
     {
         $mail = MailParser::parse($raw);
         $date = MailContent::date($mail);
@@ -68,6 +69,15 @@ final class EmailRegistration
 
         if ($missing) {
             $result->warnings[] = "Δεν βρέθηκαν $missing από τα συνημμένα του email: επισυνάψτε τα στο πρωτόκολλο από τον δίσκο σας.";
+        }
+        if ($saved !== null) {
+            // Z33 (C18): the inbox records «registered» now, not after the move: a request killed while the mail server
+            // is slow to move it (nginx 180 s, PHP-FPM 200 s) left a protocol, the e-mail in the inbox and no record
+            try {
+                $saved($result);
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
         if ($mailbox !== null && $uid !== null) {
             try {
@@ -103,7 +113,9 @@ final class EmailRegistration
     /** The e-mail itself, stored with the protocol: as received (.eml), or as a page (.html) when saveEmailAs is empty. */
     private function copyOfEmail(string $raw, \ZBateson\MailMimeParser\Message $mail, ?\DateTimeImmutable $date): array
     {
-        $stamp = ($date ?? new \DateTimeImmutable())->format('Ymd_His');
+        // Z33 (C16): in the application's time zone, as email_date and the incoming number / date: the list shows this
+        // name as the e-mail's date and time (EmailFile::label), and a Date in UTC gave the sender's clock
+        $stamp = ($date ?? new \DateTimeImmutable())->setTimezone(self::zone())->format('Ymd_His');
         $as = (string) Config::getConfigValueOf('saveEmailAs');
         $row = $as !== ''
             ? ['content' => $raw, 'name' => "email_$stamp.$as", 'mime' => 'message/rfc822']

@@ -35,11 +35,13 @@ final class Inbox
         $page = max(1, $page);
         $uids = $this->slice($all, $page, $perPage, $newestFirst);
 
-        $raw = $this->load($mailbox, $validity, $uids, $all);
+        $this->load($mailbox, $validity, $uids, $all);
 
+        // Z33 (C12): one e-mail at a time, read only when its summary is not cached yet (load() returned the page's raw
+        // e-mails all together, on every visit: a page of large e-mails ran the request out of memory, every time)
         $messages = [];
         foreach ($uids as $uid) {
-            if (isset($raw[$uid]) && ($summary = $this->summary($mailbox->id(), $validity, $uid, $raw[$uid])) !== null) {
+            if ($this->cache->has($mailbox->id(), $validity, $uid) && ($summary = $this->summary($mailbox->id(), $validity, $uid)) !== null) {
                 $messages[] = new InboxMessage($uid, $summary);
             }
         }
@@ -149,9 +151,9 @@ final class Inbox
     /**
      * Downloads what is missing and expires the rest, under the mailbox's lock (one request at a time per mailbox).
      *
-     * @param list<int> $uids the page @param list<int> $all every UID in the folder @return array<int, string>
+     * @param list<int> $uids the page @param list<int> $all every UID in the folder
      */
-    private function load(Mailbox $mailbox, string $validity, array $uids, array $all): array
+    private function load(Mailbox $mailbox, string $validity, array $uids, array $all): void
     {
         $missing = fn () => array_values(array_filter($uids, fn (int $uid) => ! $this->cache->has($mailbox->id(), $validity, $uid)));
 
@@ -172,14 +174,5 @@ final class Inbox
                 $this->cache->put($mailbox->id(), $validity, (int) $uid, $raw);
             }
         }
-
-        $raw = [];
-        foreach ($uids as $uid) {
-            if (($message = $this->cache->get($mailbox->id(), $validity, $uid)) !== null) {
-                $raw[$uid] = $message;
-            }
-        }
-
-        return $raw;
     }
 }

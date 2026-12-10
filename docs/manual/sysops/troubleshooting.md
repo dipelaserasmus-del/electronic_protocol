@@ -41,7 +41,10 @@ docker compose ps
   application waits for each step of the mail server as long as an administrator chose in *Ρυθμίσεις* →
   *Εισερχόμενα* → *Χρόνος αναμονής του διακομιστή email* (30, 60 or 120 seconds; default 60), and there are several
   steps. With 120 seconds two slow steps in a row can reach the 180 seconds: if 504 appears often, ask an
-  administrator to choose 60. When the mail server is slow, the inbox page itself says so; try again later.
+  administrator to choose 60. When the mail server is slow, the inbox page itself says so; try again later. A 504
+  after *Καταχώριση* may come after the protocol was saved, while the mail server was still moving the e-mail: it can
+  then stay in *Εισερχόμενα*, but it is not registered twice. Another click on *Καταχώριση* (by anyone) only says
+  «Το email είχε ήδη καταχωριστεί …» with the number, and *Αναγνωσμένο* moves it out of the inbox.
 
 ## An error page with «Κωδικός σφάλματος»
 
