@@ -76,7 +76,7 @@ class ResetPasswordController extends Controller implements HasMiddleware
             AuditLog::record('password_reset_failed', 'user', $user?->id, context: ['typed' => mb_substr($typed, 0, 100)], asSignedIn: false);
         }
 
-        return redirect()->back()
+        return \App\Support\SafeBack::redirect('/password/reset')   // Z33 (C43): never to another site
             ->withInput($request->only('username'))
             ->withErrors(['username' => $message]);
     }

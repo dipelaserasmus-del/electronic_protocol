@@ -1,6 +1,6 @@
 # Χρήστες, ρόλοι και πρόσβαση (users and access)
 
-Last update: 2026-12-10 03:19 (Z33: `TRUSTED_PROXIES` read in `config/trustedproxy.php`; an empty `SESSION_SECURE_COOKIE=` is automatic; the reset pages refuse lists; route ids at most 18 digits, request values checked as strings); 2026-12-09 23:50 (Z30 audit: Z29, `SecurityHeaders` and the debug bar); 2026-12-05 13:13 (S08: the fifth role «Υπεύθυνος Πρωτοκόλλου», the administrator's powers over protocols, gaps no longer for assigners; S07: being assigned only adds the outgoing fields; LIC01: the CSP allows no other site, PayPal removed; R1z: the edit time limit has a unit; Z18 audit: the role table for R4s (files in the trash) and A11 / A12 (the checks); Z17b: uploads need a signed-in non-reader, their own throttle; S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
+Last update: 2026-12-10 03:19 (Z33: `TRUSTED_PROXIES` read in `config/trustedproxy.php`; an empty `SESSION_SECURE_COOKIE=` is automatic; the reset pages refuse lists; route ids at most 18 digits, request values checked as strings; `SafeBack` instead of `back()`); 2026-12-09 23:50 (Z30 audit: Z29, `SecurityHeaders` and the debug bar); 2026-12-05 13:13 (S08: the fifth role «Υπεύθυνος Πρωτοκόλλου», the administrator's powers over protocols, gaps no longer for assigners; S07: being assigned only adds the outgoing fields; LIC01: the CSP allows no other site, PayPal removed; R1z: the edit time limit has a unit; Z18 audit: the role table for R4s (files in the trash) and A11 / A12 (the checks); Z17b: uploads need a signed-in non-reader, their own throttle; S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
 
 Every page except the sign-in pages needs a signed-in, **active** user. What that user may see and do depends on
 one of five **roles** (Διαχειριστής, Υπεύθυνος Πρωτοκόλλου, Αναθέτων, Συγγραφέας, Αναγνώστης) and on a few settings, above all
@@ -100,7 +100,7 @@ Checks that concern protocols ask `Roles::writes()` (A M As W), `Roles::assigns(
 4. **Controller** (`HasMiddleware`): `admin:home` (`UserController`, `ConfigController`), `writer:home/list`
    (`InboxController`, most of `ProtocolController`, `PrintController` for attachments and receipt), `email`
    (`InboxController`), `limitList` (`PrintController` page/book/attachments). `admin` and `writer` **redirect** to
-   their argument; `limitList` and `email` redirect back. Some controllers check inline: `StampController::show()`,
+   their argument; `limitList` and `email` redirect back (`App\Support\SafeBack`: only to a page of this site, Z33). Some controllers check inline: `StampController::show()`,
    `ProtocolFormController::trash()` / `trashDownload()`, `ProtocolController::download()` / `preview()`.
 5. **Livewire page:** a page's own check, in `boot()` (every request, also `/livewire/update`) for `UserAdmin`,
    `SettingsPage`, `BackupPage`, `ArchivePage`, `LogViewer`, `AuditHistory`, `StampDesigner`, `PrintPage` (the list
@@ -191,6 +191,9 @@ session's row (Z17a: all rows kept forgotten sessions alive).
 - **Printing:** at most `PrintRange::limit()` rows, and the printout says when the range had more; invalid range
   values are listed, not guessed (`PrintTest::test_the_limit_is_said_not_hidden`, `test_range_rules`).
 - **Error pages:** a reference code for everyone, technical details only for administrators (`ErrorPagesTest`).
+- **«Back» never leaves the site** (Z33): `SafeBack::redirect()` instead of `back()` (which takes the Referer as it
+  is): a previous page on another site (or a look-alike `http://localhost.evil…`) gives the user's home page or the
+  form's own page (`RedirectBackTest`).
 - **A crafted address is never a server error** (Z33): a route id is at most 18 digits (`->where('id', '[0-9]{1,18}')`, not
   `whereNumber()`: a longer number does not fit PHP's `int` and a controller taking `int` threw a TypeError), so a
   longer one is 404; a query or form value sent as a list (`q[]=…`) is read only when it is a string (`is_string`):
@@ -214,6 +217,8 @@ session's row (Z17a: all rows kept forgotten sessions alive).
   prefix written `livewire-*`). `update` and preview have no login middleware by design: `update` needs Livewire's headers,
   preview a signed address, and each component checks the user itself (`LivewireAccessTest`); `upload-file` has
   `auth` and its own throttle since Z17b (`config/livewire.php`).
+- **No `back()` / `redirect()->back()`** (Z33): `\App\Support\SafeBack::redirect($fallback)`; a GET page that sends
+  back is reachable from a link on another site.
 - **Route ids and request values (Z33):** a numeric route parameter gets `->where('<name>', '[0-9]{1,18}')`; a value
   from the query or a form is checked with `is_string()` (or validated `string`) before `(string)`, `trim()` or
   `ctype_digit()`: PHP turns «Array to string conversion» into an error page and a logged ERROR.

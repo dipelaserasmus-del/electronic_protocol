@@ -82,7 +82,7 @@ class ConfigController extends Controller implements HasMiddleware
     {
         \App\Models\FullRestore::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
 
-        return back();
+        return \App\Support\SafeBack::redirect();   // Z33 (C43)
     }
 
     /** AR01b: «Το είδα» on the banner of a year's removal that stopped (it comes back with a new stop) */
@@ -90,7 +90,7 @@ class ConfigController extends Controller implements HasMiddleware
     {
         \App\Models\DetachedYear::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
 
-        return back();
+        return \App\Support\SafeBack::redirect();   // Z33 (C43)
     }
 
     /** R6v: «Το είδα» on the banner of a failed test restore */
@@ -98,7 +98,7 @@ class ConfigController extends Controller implements HasMiddleware
     {
         \App\Models\RestoreTest::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
 
-        return back();
+        return \App\Support\SafeBack::redirect();   // Z33 (C43)
     }
 
     /** P06: «Το είδα» on the banner of a failed export to folders */
@@ -106,7 +106,7 @@ class ConfigController extends Controller implements HasMiddleware
     {
         \App\Models\FullExport::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
 
-        return back();
+        return \App\Support\SafeBack::redirect();   // Z33 (C43)
     }
 
     /** R6r: «Το είδα» on the banner of a failed year archive */
@@ -114,7 +114,7 @@ class ConfigController extends Controller implements HasMiddleware
     {
         \App\Models\YearArchive::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
 
-        return back();
+        return \App\Support\SafeBack::redirect();   // Z33 (C43)
     }
 
     /** R6q: «Το είδα» on the banner of a failed full backup or check */
@@ -122,7 +122,7 @@ class ConfigController extends Controller implements HasMiddleware
     {
         \App\Models\FullBackup::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
 
-        return back();
+        return \App\Support\SafeBack::redirect();   // Z33 (C43)
     }
 
     /** R6p: a daily backup's zip, by its row (the path comes from the row, never from the address) */
@@ -140,7 +140,7 @@ class ConfigController extends Controller implements HasMiddleware
     {
         \App\Models\DailyBackup::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
 
-        return back();
+        return \App\Support\SafeBack::redirect();   // Z33 (C43)
     }
 
     public function arxeio()
