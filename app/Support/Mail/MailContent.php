@@ -246,11 +246,16 @@ final class MailContent
         return $name !== '' ? trim("$name <$email>") : $email;
     }
 
-    /** One line, valid UTF-8, without control characters. */
+    /**
+     * One line, valid UTF-8, without control characters. Z35 (P5, penetration test): nor the invisible ones that reorder
+     * a text on screen (bidi controls, zero-width spaces: TextInput::INVISIBLE), so a sender's name, a subject or an
+     * attachment's name is shown as it reads.
+     */
     private static function clean(?string $text): string
     {
         $text = mb_scrub((string) $text, 'UTF-8');
+        $text = preg_replace('/['.\App\Support\TextInput::INVISIBLE.']+/u', '', $text) ?? '';
 
-        return trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $text) ?? '');
+        return trim(preg_replace('/[\x00-\x1F\x7F-\x{9F}]+/u', ' ', $text) ?? '');
     }
 }
