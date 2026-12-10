@@ -89,6 +89,8 @@ Route::middleware('auth')->group(function () {
     Route::redirect('/folder-suggestions', '/settings?section=suggestions');   // FS02: App\Livewire\FolderSuggestions
     Route::redirect('/stamp', '/settings?section=stamp');   // R4e: App\Livewire\StampDesigner
     Route::view('/history', 'history');   // X02: App\Livewire\AuditHistory (administrators: its boot checks the role)
+    // Z33 (C37): its «Εξαγωγή CSV», streamed (administrators: the controller checks the role)
+    Route::get('/history/export', \App\Http\Controllers\AuditExportController::class)->middleware('throttle:10,1,history-export');
     Route::get('/find', [ProtocolFormController::class, 'search']);   // R3a (old /getFindData removed)
     Route::get('/search', [SearchController::class, 'results']);   // R3c: results of the top-bar box
     Route::get('/search/suggest', [SearchController::class, 'suggest'])->middleware('throttle:120,1,suggest');
