@@ -158,14 +158,14 @@ class TwoFactorController extends Controller
     {
         $request->validate(['code' => 'required|string|max:20'], ['code.required' => 'Γράψτε τον κωδικό της εφαρμογής.']);
 
-        if ($wait = TwoFactor::waitSeconds($user)) {
+        // Z33 (C1): counted before the check (TwoFactor::reserveTry), so codes sent at the same moment cannot all pass
+        if ($wait = TwoFactor::reserveTry($user)) {
             $this->recordLock($user);
             $this->fail($wait);
         }
 
         $step = TwoFactor::verify($secret, (string) $request->input('code'), $lastStep);
-        if ($step === null) {
-            TwoFactor::countFailure($user);
+        if ($step === null) {   // a wrong code: its try stays counted
             AuditLog::record('two_factor_failed', 'user', $user->id, context: ['username' => $user->username], user: $user);
             if ($wait = TwoFactor::waitSeconds($user)) {
                 $this->recordLock($user);

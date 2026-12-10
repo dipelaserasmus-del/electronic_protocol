@@ -1,6 +1,6 @@
 # Χρήστες, ρόλοι και πρόσβαση (users and access)
 
-Last update: 2026-12-10 03:19 (Z33: `TRUSTED_PROXIES` read in `config/trustedproxy.php`; an empty `SESSION_SECURE_COOKIE=` is automatic; the reset pages refuse lists; route ids at most 18 digits, request values checked as strings; `SafeBack` instead of `back()`; signed-in pages no-store, sign-out clears the cache; the notepad's browser copies per user); 2026-12-09 23:50 (Z30 audit: Z29, `SecurityHeaders` and the debug bar); 2026-12-05 13:13 (S08: the fifth role «Υπεύθυνος Πρωτοκόλλου», the administrator's powers over protocols, gaps no longer for assigners; S07: being assigned only adds the outgoing fields; LIC01: the CSP allows no other site, PayPal removed; R1z: the edit time limit has a unit; Z18 audit: the role table for R4s (files in the trash) and A11 / A12 (the checks); Z17b: uploads need a signed-in non-reader, their own throttle; S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
+Last update: 2026-12-10 03:19 (Z33: `TRUSTED_PROXIES` read in `config/trustedproxy.php`; an empty `SESSION_SECURE_COOKIE=` is automatic; the reset pages refuse lists; route ids at most 18 digits, request values checked as strings; `SafeBack` instead of `back()`; signed-in pages no-store, sign-out clears the cache; the notepad's browser copies per user; sign-in counters counted first, under a lock, per account); 2026-12-09 23:50 (Z30 audit: Z29, `SecurityHeaders` and the debug bar); 2026-12-05 13:13 (S08: the fifth role «Υπεύθυνος Πρωτοκόλλου», the administrator's powers over protocols, gaps no longer for assigners; S07: being assigned only adds the outgoing fields; LIC01: the CSP allows no other site, PayPal removed; R1z: the edit time limit has a unit; Z18 audit: the role table for R4s (files in the trash) and A11 / A12 (the checks); Z17b: uploads need a signed-in non-reader, their own throttle; S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
 
 Every page except the sign-in pages needs a signed-in, **active** user. What that user may see and do depends on
 one of five **roles** (Διαχειριστής, Υπεύθυνος Πρωτοκόλλου, Αναθέτων, Συγγραφέας, Αναγνώστης) and on a few settings, above all
@@ -39,6 +39,7 @@ closes after that.
 | Routes: public sign-in routes, then one `auth` group; throttles with their own prefix | `routes/web.php` |
 | Per-controller guards (`HasMiddleware::middleware()`) | `app/Http/Controllers/*.php` |
 | Sign-in, register, forgotten / reset password (Laravel's Auth, RateLimiter and password broker; laravel/ui removed in S05) | `app/Http/Controllers/Auth/*.php`, `resources/views/auth/*`; the sign-in form is the first page (`/` and `/login`, `resources/views/welcome.blade.php`, W01: [BRANDING.md](BRANDING.md)) |
+| The counters against guessing (sign-in and 2FA codes): counted first, under a lock, per account (Z33) | `app/Services/Auth/SignInCounters.php` |
 | Two-step sign-in (S06): the rules (setting, who, codes, counters, the 5-day cookie), the gate, the pages, the server command | `app/Services/Auth/TwoFactor.php`, `app/Http/Middleware/TwoFactorGate.php`, `app/Http/Controllers/Auth/TwoFactorController.php`, `resources/views/auth/two-factor/*`, `app/Console/Commands/ResetTwoFactor.php` (`users:reset-2fa`); columns `users.two_factor_*` |
 | Reset e-mail (link from `APP_URL`) | `app/Notifications/ResetPasswordNotification.php` |
 | Registration open only until an active administrator exists | `app/Support/Registration.php` (`isOpen()`, `close()`, marker `storage/conf/.denyregister`) |
@@ -119,10 +120,16 @@ Checks that concern protocols ask `Roles::writes()` (A M As W), `Roles::assigns(
 
 Sign-in: `LoginController::login()` signs in by `username` with `Auth::attempt()`; `credentials()` adds `active` NOT NULL;
 after 5 wrong attempts for one user name and IP the name waits a minute (`MAX_ATTEMPTS`, `DECAY_MINUTES`: laravel/ui's
-numbers and key, kept when S05 removed the package);
+numbers, kept when S05 removed the package);
 Z17a adds two counters over `auth.login_limits.minutes` (15): per user name from any address (`per_user`, 20) and per
 address for any user name (`per_ip`, 50), `.env` `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`
-(0 = off; empty = default). `LoginController::loginCounters()`; a right password clears only the «user name + address» counter; a
+(0 = off; empty = default). The counters: `App\Services\Auth\SignInCounters` (Z33). `for()`: a user name counts for the
+**account** it finds with the database's own comparison (MySQL takes «ß» for «s», ignores case and trailing spaces), a
+name without an account as typed (C2: another spelling of one account had a counter of its own). `reserve()` counts
+the try **before** the password is checked, each change of a counter under a cache lock of its own (`Cache::lock`), and
+`release()` gives back a try that does not count (a right password, a try refused while waiting) (C1: checked first
+and raised after, on the file cache's read-then-write increment, tries sent in parallel all passed and overwrote each
+other's counts). A right password also clears the «user name + address» counter; a
 refused try fires `Lockout` → `login_locked` in the audit log once per name + address and period. The address is
 `$request->ip()`: real only when nginx sees the visitors (a proxy must be in `TRUSTED_PROXIES`; `*` is ignored; read in
 `config/trustedproxy.php`, never with `env()` in `bootstrap/app.php`, which runs before `.env` is loaded: Z33).
@@ -168,7 +175,9 @@ session's row (Z17a: all rows kept forgotten sessions alive).
   one route's throttle does not use up another's (`SecurityHeadersTest`).
 - **Password guessing by scripts** (Z17a): one address trying many user names, or one name from many addresses, is
   stopped; the real user's sign-in does not reset those counters; refused tries are audited once; `*` in
-  `TRUSTED_PROXIES` trusts nobody; Z33: the value in the `.env` file reaches a web request (a separate PHP process does
+  `TRUSTED_PROXIES` trusts nobody; Z33: another spelling of the same account («ßysadm» for «sysadm») is the same
+  counter, a try is counted before the password is checked, and tries counted by six processes at once on a file cache
+  are all counted (`test_tries_counted_at_the_same_moment_are_all_counted`); Z33: the value in the `.env` file reaches a web request (a separate PHP process does
   what `public/index.php` does: `SecurityHeadersTest::test_trusted_proxies_in_the_env_file_apply_to_a_web_request`); a reset link works only for its account, ends other sessions, never for an inactive
   one, and does not tell which user names exist; since Z17e asking for a link and a refused reset are audited too,
   once per name and address in 15 minutes (`SignInLimitsTest`).
@@ -203,7 +212,8 @@ session's row (Z17a: all rows kept forgotten sessions alive).
   (`… «…»`) (`CraftedParametersTest`, `StampPlaceTest::test_a_place_sent_as_a_list_is_refused`).
 - **Two-step sign-in (S06, owner 2026-12-03):** off by default; when on, required per user by an administrator
   (*Χρήστες*), optional for the others; TOTP (RFC 6238, 6 digits, 30 s, SHA-1, ±1 step); a code is accepted once
-  (`two_factor_last_step`, `verifyKeyNewer`); wrong codes 5 a minute and 20 in 15 minutes per user, the right one waits
+  (`two_factor_last_step`, `verifyKeyNewer`); wrong codes 5 a minute and 20 in 15 minutes per user (counted before the check, `TwoFactor::reserveTry()`
+  on `SignInCounters`, Z33), the right one waits
   too, each wrong one and one wait per period in the audit log; the key is stored encrypted with `APP_KEY` (cast
   `encrypted`), hidden from arrays and never in the audit log (`auditIgnored`); a key that cannot be decrypted (a new
   `APP_KEY`) never breaks a page, it only cannot give a code (`TwoFactor::secretOf()`), `users:reset-2fa --all`; a

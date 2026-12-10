@@ -14,6 +14,9 @@ This page says what the application protects by itself, and what the operator of
   `.env` (`LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`; `0` turns one off): see
   [Configuration](configuration.md). The history (*Ιστορικό ενεργειών*) shows each such wait as *Αναμονή σύνδεσης
   (πολλές αποτυχίες)*, once per user name and computer.
+- A user name counts for its account however it is typed (capitals, accents, «ß» for «s»: the database finds the same
+  account, so the counter is the same). Every try is counted before the password is checked, so a program that sends
+  many tries at the same moment gets no more than one that sends them one by one.
 - The password-reset forms (*Ξεχάσατε τον κωδικό;*) accept 5 requests a minute per computer. They give the same answer
   whether or not an e-mail has an account, and whether or not a user name exists.
 - The password-reset link is always built from `APP_URL`, never from the address in the request. Each link works
