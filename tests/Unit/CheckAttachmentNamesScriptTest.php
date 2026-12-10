@@ -84,6 +84,6 @@ class CheckAttachmentNamesScriptTest extends TestCase
         $this->assertStringNotContainsString('Πρόσκληση', $out, 'no file names without --list');
 
         [, $listed] = $this->check($this->dir, '--list');
-        $this->assertStringContainsString('arxeio/Φ.1/12-20261116_Πρόσκληση.pdf  =  arxeio/Φ.1/12-20261116_ΠΡΌΣΚΛΗΣΗ.pdf', $listed);
+        $this->assertStringContainsString('arxeio/Φ.1/12-20261116_ΠΡΌΣΚΛΗΣΗ.pdf  =  arxeio/Φ.1/12-20261116_Πρόσκληση.pdf', $listed, 'sorted');
     }
 }

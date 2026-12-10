@@ -60,6 +60,7 @@ $sameButCapitals = [];
 foreach ($byFolder as $names) {
     foreach ($names as $group) {
         if (count($group) > 1) {
+            sort($group, SORT_STRING);   // the same output whatever order the disk lists the files in
             $sameButCapitals[] = implode('  =  ', $group);
         }
     }
