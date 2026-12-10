@@ -28,7 +28,8 @@ This page says what the application protects by itself, and what the operator of
 - *Να με θυμάσαι* keeps a browser signed in for **30 days** (`AUTH_REMEMBER_DAYS`; `0` removes the box), not for
   ever: see [Configuration](configuration.md). The server counts the days from when the sign-in was remembered, so a
   copied cookie stops too. It ends earlier when the user signs out, the password changes or the user is deactivated.
-  Browsers remembered before this check (before Batch 18's last update) sign in once more.
+  A browser remembered by an earlier version of the application, before the server counted the days, signs in once
+  more.
 - Inactive users (not *Ενεργός*) cannot sign in.
 - **Registration** is open only on a new installation, for the first administrator. It closes when that
   administrator exists, and stays closed while any active administrator exists.

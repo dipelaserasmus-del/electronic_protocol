@@ -140,7 +140,7 @@ mailbox's server, user name and password in `config/imap.php` (the accounts `sch
 
 The application creates the two folders above without subscribing to them. On the mail server of the Πανελλήνιο
 Σχολικό Δίκτυο (sch.gr) they are created unsubscribed, so webmail and mail programs do not show them until someone
-subscribes to them (see [Troubleshooting](troubleshooting.md), *Εισερχόμενα is empty or slow*).
+subscribes to them (see [Troubleshooting](troubleshooting.md), «*Εισερχόμενα* is empty or slow»).
 
 ## Keys for development only
 

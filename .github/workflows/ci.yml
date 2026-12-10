@@ -151,6 +151,12 @@ jobs:
           python-version: '3.12'
       - name: PROGRESS.md matches tasks.toml
         run: python3 docs/plan/tools/pert.py --check
+      - name: The Greek manual matches the English one (GR01)
+        run: python3 tools/manual_parity.py
+      - name: The manual converts to wiki pages (GR02)
+        run: |
+          python3 tests/wiki/test_manual_wiki.py -v
+          python3 tools/manual_wiki.py --check
       - name: No user data committed (stored files, local-data/, real .env files)
         run: |
           bad=$(git ls-files storage/app local-data .env .env.development .env.real \

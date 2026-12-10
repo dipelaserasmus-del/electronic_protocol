@@ -1,0 +1,50 @@
+# Το εγχειρίδιο στο wiki (the manual in the repository's wiki)
+
+Last update: 2026-12-10 10:26 (GR03: ΑΡΙΑΔΝΗ's wiki, the same tool); 2026-12-10 09:55 (GR02: first version)
+
+The manual, in both editions (English, `docs/manual/`, and Greek, `docs/manual/el/`), is published as the GitHub
+wiki of this repository: <https://github.com/dipelaserasmus-del/electronic_protocol/wiki>. ΑΡΙΑΔΝΗ's manual the same
+way, in its own repository's wiki (GR03: copies of `tools/manual_wiki.py` and the workflow; keep the copies equal). The repository stays the
+source: the wiki is **rewritten after every merge to master** that changes the manual, so an edit made in the wiki's
+own editor is lost at the next publish (the footer of every wiki page says so).
+
+## For the owner
+
+- **Once**: the wiki has to exist before anything can be published to it. On GitHub: the repository's *Wiki* tab →
+  *Create the first page* → any text → *Save page*. (If there is no *Wiki* tab: *Settings* → *General* → *Features* →
+  tick *Wikis*.) Then *Actions* → *Wiki* → *Run workflow* publishes the manual at once; after that it follows every
+  merge by itself.
+- The repository is public, so the wiki is public too: it holds the same pages as `docs/manual/`, invented demo data
+  only.
+- To change a page: change `docs/manual/…` (both editions, the `update-manual` skill), not the wiki.
+
+## For developers and AI assistants
+
+### Where the code is
+
+| What | Where |
+|---|---|
+| The conversion | `tools/manual_wiki.py` (Python 3, no packages): `--out <folder>` writes the pages, `--check` builds in a temporary folder and reports problems |
+| Publishing | `.github/workflows/wiki.yml`: on a push to master touching `docs/manual/**` (or by hand, *Run workflow*): clone `<repo>.wiki.git` with the job's `GITHUB_TOKEN` (`contents: write`), write the pages, commit, push |
+| Tests | `tests/wiki/test_manual_wiki.py` (an invented little manual in both editions) and `--check` on the real one: CI's *Progress tracker & data hygiene* |
+
+### How it works
+
+- A wiki has no folders: each page is named after its first heading, in its own language (`Αναζήτηση`, `Search`);
+  `:` and brackets become ` – `, other punctuation is dropped, spaces become `-` (GitHub shows them as spaces). Two
+  pages with the same title get their part after a dash: `Ο κάδος – Χρήστης`, `The trash – Administrator`. Two names
+  still equal stop the build.
+- The page's first heading is dropped (the wiki shows the page's name as its title).
+- Links between the manual's pages become wiki links, anchors kept (`Search#search-words`; the Greek pages carry the
+  English ids as `<a id>`, GR01). Pictures are shown from the repository (`raw.githubusercontent.com/…/master/
+  docs/manual/img/…`): the wiki holds no pictures. Links to other repository files go to GitHub; other sites are
+  untouched; code blocks are left as they are.
+- `Home` (both editions side by side), `_Sidebar` (each edition's first page and its three parts, Greek first) and
+  `_Footer` (where the pages come from) are written by the tool.
+- The output folder is emptied first, except `.git`: a page removed from the manual disappears from the wiki.
+
+### Before changing it
+
+- A new page in the manual needs nothing here: it gets its name from its heading. A page whose heading changes gets a
+  new wiki address (the old one disappears).
+- If the job fails at «Clone the wiki», the wiki does not exist yet (see *For the owner*).

@@ -1,6 +1,6 @@
 # A question-answering assistant over the documents
 
-Last update: 2026-12-09 14:19 (Z28: first version; the owner asked whether the `docs` folder is enough for an
+Last update: 2026-12-10 09:55 (GR01: the Greek edition of the manual); 2026-12-09 14:19 (Z28: first version; the owner asked whether the `docs` folder is enough for an
 assistant that answers questions about the application for every role)
 
 This page is for whoever sets up an AI assistant (for example a Claude Project, or a chat with this repository
@@ -26,7 +26,7 @@ application, and this page is not for the staff.
 
 | Give | Why | Size (about) |
 |---|---|---|
-| `docs/manual/` (all of it, pictures optional) | The answers for every role: [user](../manual/user/index.md), [administrator](../manual/admin/index.md), [system operator](../manual/sysops/index.md). Written as «how do I …» pages. | 61,000 words |
+| `docs/manual/` (all of it, pictures optional) | The answers for every role: [user](../manual/user/index.md), [administrator](../manual/admin/index.md), [system operator](../manual/sysops/index.md). Written as «how do I …» pages. Two editions with the same pages: the Greek one in [`docs/manual/el/`](../manual/el/README.md), the English one around it. For an assistant that answers in Greek, the Greek edition alone is enough; give both if there is room. | 61,000 words each |
 | The feature guides `docs/*.md` | «What is what» and «why does it do that»: each has a section for administrators and one for developers. | 61,000 words |
 | `docs/agent/` | Only for an assistant that answers **developers**. | 10,000 words |
 
@@ -48,7 +48,8 @@ You answer questions about «Ηλεκτρονικό Πρωτόκολλο ΘΗΣ�
 The people who ask are office staff, administrators of the application, and the system operator of its server.
 
 Where the answers are, in this order:
-1. The manual (docs/manual): user/ for everyday work, admin/ for the administration pages, sysops/ for the server.
+1. The manual (docs/manual, in Greek in docs/manual/el; the two say the same): user/ for everyday work, admin/ for
+   the administration pages, sysops/ for the server.
 2. The feature guides (docs/*.md, e.g. PROTOCOLS.md, INBOX.md, BACKUPS.md): what a feature does and why.
 3. The private note about this installation, if there is one: it wins over the documents for this office's facts.
 If you were given reports (docs/reports) or plans (docs/plan): they are history. Use them only when asked when or why
@@ -58,7 +59,8 @@ How to answer:
 - Answer in the language of the question (usually Greek). Quote the application's Greek labels exactly as the manual
   writes them (Νέο, Αποθήκευση, Διαχείριση → Χρήστες); do not translate them back from English.
 - Give the steps, numbered, as the manual does, and say who may do it (the role) when it matters.
-- End with the manual page you used, by its path (for example docs/manual/user/printing.md).
+- End with the manual page you used, by its path (for example docs/manual/el/user/printing.md, or
+  docs/manual/user/printing.md in English).
 - Answer for the role of the person asking. If it is not clear and the answer differs by role (a user, an
   administrator, the system operator), ask, or give the user's answer first and say the rest is for the administrator.
   Do not send an office user to the server's commands.
@@ -92,4 +94,4 @@ passwords, no `.env`, no real protocols.
 
 - A manual page that is added, renamed or removed, or a change that makes an expected answer of
   [test-questions.md](test-questions.md) wrong: change them in the same PR (the `update-manual` skill says so).
-- The sizes above: `cat docs/manual/*/*.md | wc -w` and `cat docs/*.md | wc -w`, rounded; no need to keep them exact.
+- The sizes above: `cat docs/manual/*/*.md | wc -w` (the English edition) and `cat docs/*.md | wc -w`, rounded; no need to keep them exact.

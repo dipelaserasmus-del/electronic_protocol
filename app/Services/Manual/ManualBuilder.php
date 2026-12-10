@@ -7,12 +7,14 @@ use League\CommonMark\Environment\Environment;
 use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\CommonMark\Node\Block\Heading;
+use League\CommonMark\Extension\CommonMark\Node\Inline\HtmlInline;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
 use League\CommonMark\Extension\HeadingPermalink\HeadingPermalinkExtension;
 use League\CommonMark\MarkdownConverter;
 use League\CommonMark\Node\StringContainerHelper;
+use App\Support\Manual;
 use RuntimeException;
 
 /**
@@ -24,6 +26,8 @@ use RuntimeException;
  *   `page.md#for-users` keeps working). Links to repository files outside the manual go to GitHub.
  * - Each page: its first heading as the title, a bar with «Εγχειρίδιο» (the manual's first page) and «Η εφαρμογή».
  * - The Markdown is ours (the repository), but raw HTML in it is still escaped: a page shows text, never runs code.
+ *   The one exception is a named place, exactly `<a id="name"></a>` (GR01: the Greek edition keeps the English
+ *   sections' ids this way, so every `page.md#section` link works in both editions).
  * - The target is emptied first, but only when it is a folder this builder made (marker file): a wrong --target
  *   never wipes anything else.
  */
@@ -99,7 +103,9 @@ final class ManualBuilder
         $environment->addExtension(new CommonMarkCoreExtension());
         $environment->addExtension(new GithubFlavoredMarkdownExtension());
         $environment->addExtension(new HeadingPermalinkExtension());
+        $environment->addRenderer(Anchor::class, new AnchorRenderer());
         $environment->addEventListener(DocumentParsedEvent::class, function (DocumentParsedEvent $event) use (&$title, $relative, $repoPath) {
+            self::anchors($event);
             foreach ($event->getDocument()->iterator() as $node) {
                 if ($node instanceof Link || $node instanceof Image) {
                     $node->setUrl($this->rewrite($node->getUrl(), $relative, $repoPath, $node instanceof Image));
@@ -110,13 +116,34 @@ final class ManualBuilder
         });
         $body = (string) (new MarkdownConverter($environment))->convert($markdown);
         $depth = substr_count($relative, '/');
+        // GR01: the Greek edition (el/) is a manual of its own: its pages lead to its own first page
+        $greek = str_starts_with($relative, Manual::GREEK.'/');
 
         return view('manual.page', [
             'title' => $title ?: basename($relative, '.md'),
             'body' => $body,
-            'home' => str_repeat('../', $depth).'index.html',
+            'lang' => $greek ? 'el' : 'en',
+            'home' => str_repeat('../', $depth - ($greek ? 1 : 0)).'index.html',
             'app' => str_repeat('../', $depth + 1),
         ])->render();
+    }
+
+    /** `<a id="name">` directly followed by `</a>` becomes an Anchor; any other raw HTML stays (and is escaped). */
+    private static function anchors(DocumentParsedEvent $event): void
+    {
+        $found = [];
+        foreach ($event->getDocument()->iterator() as $node) {
+            if ($node instanceof HtmlInline && preg_match('/^<a id="([\p{L}\p{N}][\p{L}\p{N}_-]*)">$/Du', $node->getLiteral(), $m)) {
+                $close = $node->next();
+                if ($close instanceof HtmlInline && $close->getLiteral() === '</a>') {
+                    $found[] = [$node, $close, $m[1]];
+                }
+            }
+        }
+        foreach ($found as [$open, $close, $id]) {
+            $open->replaceWith(new Anchor($id));
+            $close->detach();
+        }
     }
 
     /** A relative link of the page at $relative: to the .html page, or (outside the manual) to GitHub. */
