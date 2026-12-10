@@ -89,6 +89,34 @@ class EmailRegistrationTest extends FeatureTestCase
         $this->assertStringContainsString('<b>σύσκεψη</b>', $page, 'HTML part rendered');
     }
 
+    /**
+     * Z33 (C15): with «σελίδα html» an e-mail without a Date or a From header (a scanner, a monitoring device), or with a
+     * From that names no address (`undisclosed-recipients:;`), is registered too: the page's header lines are null-safe
+     * (they ended in a server error, and the e-mail could never be registered from the inbox).
+     */
+    public function test_email_without_date_or_sender_can_be_stored_as_html_page(): void
+    {
+        $this->setting('saveEmailAs', '');
+        $user = $this->writer();
+        $cases = [
+            'χωρίς ημερομηνία' => ['From: Σαρωτής <scanner@example.org>'],
+            'χωρίς αποστολέα' => ['Date: Thu, 05 Mar 2026 10:15:00 +0200'],
+            'ομάδα χωρίς διευθύνσεις' => ['From: undisclosed-recipients:;', 'Date: Thu, 05 Mar 2026 10:15:00 +0200'],
+        ];
+        foreach (array_keys($cases) as $n => $subject) {
+            $this->putEml($user->id, implode("\r\n", array_merge($cases[$subject], ['To: protocol@example.org',
+                'Subject: =?UTF-8?B?'.base64_encode("Σάρωση $subject").'?=', 'MIME-Version: 1.0',
+                'Content-Type: text/plain; charset=utf-8', '', "Έγγραφο $subject.", ''])));
+
+            // without a sender the writer types Αρχή έκδοσης (required, as for any protocol)
+            $this->register($user, ['fakelos' => 'Φ.1', 'in_num' => (string) ($n + 1), 'in_arxi_ekdosis' => 'Τμήμα Δοκιμής'])->assertHasNoErrors();
+
+            $page = Storage::get(Attachment::where('protocol_id', Protocol::where('thema', "Σάρωση $subject")->sole()->id)->sole()->savedPath);
+            $this->assertStringContainsString("Έγγραφο $subject.", $page, $subject);
+        }
+        $this->assertStringContainsString('scanner@example.org', $page = Storage::get(Attachment::orderBy('id')->first()->savedPath));
+    }
+
     public function test_missing_saved_email_is_reported_and_nothing_is_created(): void
     {
         $user = $this->writer();
