@@ -1,11 +1,12 @@
 {{--
     W02: one page of the HTML manual (App\Services\Manual\ManualBuilder, `php artisan manual:build`). Self-contained:
     its styles are here, no script, so the folder opens from the web server or straight from a disk.
-    $title (the page's first heading), $body (the converted Markdown, raw HTML in it escaped), $home (relative link to
-    the manual's first page), $app (relative link to the application, the site's root).
+    $title (the page's first heading), $body (the converted Markdown, raw HTML in it escaped), $lang (el for the Greek
+    edition, en for the English one), $home (relative link to the edition's first page), $app (relative link to the
+    application, the site's root).
 --}}
 <!DOCTYPE html>
-<html lang="el">
+<html lang="{{ $lang }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -23,6 +24,7 @@
         h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
         h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
         a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
         .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
         h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
         img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }

@@ -50,7 +50,8 @@ branches).
 ## 5. The manual
 
 For each user-visible task since the last audit (report has a try-it step or screenshots): its pages in `docs/manual/`
-describe the current screen. Use the `update-manual` skill for every gap; run its link check over the whole manual.
+describe the current screen. Use the `update-manual` skill for every gap; run its link check over the whole manual,
+and `python3 tools/manual_parity.py` (the Greek edition, `docs/manual/el/`, says the same as the English one).
 
 ## 6. Close
 

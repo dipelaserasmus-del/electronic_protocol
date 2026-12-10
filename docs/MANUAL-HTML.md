@@ -1,6 +1,6 @@
 # Το εγχειρίδιο σε HTML (the manual as web pages)
 
-Last update: 2026-12-10 04:40 (Z35: nginx's headers and page rule for `/manual/`, P10); 2026-12-01 12:34 (W02)
+Last update: 2026-12-10 10:02 (GR01: the Greek edition `manual/el/`, the first page's link opens it, `<a id>` anchors); 2026-12-10 04:40 (Z35: nginx's headers and page rule for `/manual/`, P10); 2026-12-01 12:34 (W02)
 
 The manual is written in Markdown in [docs/manual/](manual/README.md). `php artisan manual:build` turns it into a
 folder of web pages, `public/manual/`, which the web server sends to anyone (no sign-in): the first page's
@@ -27,12 +27,17 @@ Markdown is followed by a new build in the same PR.
 ### How it works
 
 - Same tree: `README.md` → `index.html`, `user/sign-in.md` → `user/sign-in.html`; pictures (`img/`) copied as they are.
+- **Two editions** (GR01): the Greek one, `docs/manual/el/`, becomes `manual/el/` (its pages' *Εγχειρίδιο χρήσης*
+  leads to `el/index.html`, `lang="el"`); the English pages are `lang="en"`. The first page's link opens the Greek
+  edition when it is built, the English one otherwise (`Manual::url()`).
 - Links between pages go to the `.html` pages, anchors kept: headings get GitHub-style ids (`## For users` →
   `#for-users`). Links to repository files outside the manual (e.g. `../DEPLOYMENT.md`) go to the file on GitHub.
   Other sites are untouched.
 - Each page: its first `#` heading is the title; a bar on top with *Εγχειρίδιο χρήσης* (the manual's first page) and
   *Η εφαρμογή →* (the site's root, by relative links: works under any address).
-- Raw HTML inside the Markdown is escaped (shown as text, never run).
+- Raw HTML inside the Markdown is escaped (shown as text, never run), except a named place written exactly
+  `<a id="name"></a>` (letters of any alphabet, digits, `-`, `_`): it becomes an anchor (`App\Services\Manual\Anchor`), so the Greek
+  pages, whose headings have Greek ids, keep the English sections' ids for `page.md#section` links.
 - nginx sends the pages with `nosniff`, `SAMEORIGIN`, the `same-origin` referrer and a page rule (Z35, P10 of the
   penetration test: `location /manual/` in `docker/nginx/conf.d/app.conf`): `default-src 'none'; style-src
   'unsafe-inline'; img-src 'self'`, no forms, framed only by this site. A page that needs a script, a style file or
@@ -49,5 +54,6 @@ Markdown is followed by a new build in the same PR.
 
 - `tests/Feature/ManualBuildTest.php`: an invented little manual in a temporary folder (pages, links, anchors, a
   picture, a table, escaped HTML, rebuild, a foreign folder kept, the command), and the first page's link
-  («σύντομα» while not built, a link once built) on a temporary public folder: the tests hold whether the real
+  («σύντομα» while not built, a link once built, to the Greek edition when there is one; GR01: named places, the
+  Greek edition's first page and language) on a temporary public folder: the tests hold whether the real
   `public/manual` is built or not. `e2e/tests/welcome.spec.js` accepts both states too.

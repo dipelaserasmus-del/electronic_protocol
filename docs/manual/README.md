@@ -17,4 +17,6 @@ The manual of the electronic protocol registry, in three parts. Each part is a s
 - The pictures show invented demo data. They are taken by a browser test from the running application:
   `./dev.sh reset && MANUAL=1 ./dev.sh e2e manual-screens.spec.js` (on a development computer) takes them all again
   after the screens change.
-- This is the English edition, written to be translated into Greek once, when it is final.
+- Two editions with the same pages: this one in English, and the Greek one in `el/`
+  ([Ελληνική έκδοση](el/README.md)). A change is made in both. The repository's wiki shows both, generated from this
+  folder.

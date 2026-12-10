@@ -1,0 +1,49 @@
+# GR02: the manual (docs/manual, English, and docs/manual/el, Greek) published as the repository's wiki after each
+# merge to master that changes it. The repository is the source; the wiki is overwritten. Guide: docs/MANUAL-WIKI.md.
+name: Wiki
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'docs/manual/**'
+      - 'tools/manual_wiki.py'
+      - '.github/workflows/wiki.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # the wiki is a git repository of its own; this token may push to it
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish the manual to the wiki
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Clone the wiki
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki; then
+            echo "::error::The wiki cannot be cloned. Turn on Wiki (Settings → General → Features) and create its first page once (Wiki → Create the first page, any text): only then does the wiki exist. Then re-run this job."
+            exit 1
+          fi
+      - name: Write the pages
+        run: python3 tools/manual_wiki.py --out wiki
+      - name: Publish
+        working-directory: wiki
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "The wiki is already up to date."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "The manual from ${GITHUB_SHA::8} (docs/manual)"
+          git push -q origin HEAD
+          echo "Published: https://github.com/${GITHUB_REPOSITORY}/wiki"
