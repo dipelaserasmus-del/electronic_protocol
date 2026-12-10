@@ -562,8 +562,13 @@ tasks = [
   { id = "GR03", title = "ΑΡΙΑΔΝΗ's manual in Greek (its docs/manual/el, 14 pages, the same glossary and parity check) and its wiki, both editions (ariadne PR #6); ΘΗΣΕΑΣ's Greek pages link ΑΡΙΑΔΝΗ's Greek ones", phase = "Z", batch = 19, size = "M", deps = ["GR01", "GR02"], status = "done", pr = 344 },
   { id = "W04", title = "The manual built as web pages (public/manual, both editions; the first page opens the Greek one), kept current by ManualBuiltTest; #section links stop below the sticky bar", phase = "Z", batch = 19, size = "S", deps = ["GR01", "W02"], status = "done", pr = 346 },
   { id = "Z37", title = "Question 18 answered: readers may not move the stamp or change its opacity on a file (Z35 P1): refused on the server, no buttons in their preview", phase = "Z", batch = 19, size = "S", deps = ["Z35"], status = "done", pr = 346 },
+  # ---------------- Batch 20: the owner's answers of 2026-12-10 ----------------
+  # owner, 2026-12-10: «the user clicks "Τελευταία αλλαγή" and a small popup under it shows» the protocol's history, admins and Υπεύθυνος Πρωτοκόλλου only
+  { id = "X03", title = "The protocol's history under «Τελευταία αλλαγή»: a popover loaded on demand for Διαχειριστής and Υπεύθυνος Πρωτοκόλλου (403 for the others), newest 15 entries, «Όλο το ιστορικό» for administrators; the owner's answers to questions 16–20 recorded", phase = "E", batch = 20, size = "M", deps = ["X02", "S08"], status = "done", pr = 347 },
+  # owner, 2026-12-10 (question 20, Z33 C28): «add it»
+  { id = "Z38", title = "Encrypted year archives without twice the year's free space: the archive streamed with maennchen/zipstream-php", phase = "Z", batch = 20, size = "M", deps = ["Z33"], status = "todo" },
   # owner, 2026-12-10: the rehearsal's `./ops.sh status` on an empty database printed artisan's SQLSTATE page under the full backups, and «none» for the database changes
-  { id = "P12", title = "ops.sh status on a new server's empty database: «still empty» instead of artisan's SQLSTATE page (Laravel renders a console exception on stdout, so 2>/dev/null hid nothing) and instead of a misleading «none» for the database changes; any other error shown in full", phase = "Z", batch = 19, size = "S", deps = ["P04"], status = "done", pr = 349 },
+  { id = "P12", title = "ops.sh status on a new server's empty database: «still empty» instead of artisan's SQLSTATE page (Laravel renders a console exception on stdout, so 2>/dev/null hid nothing) and instead of a misleading «none» for the database changes; any other error shown in full", phase = "Z", batch = 20, size = "S", deps = ["P04"], status = "done", pr = 349 },
 ]
 
 [sizes]

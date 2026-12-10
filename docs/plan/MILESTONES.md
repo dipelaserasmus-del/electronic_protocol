@@ -52,8 +52,8 @@ Where the project stands:
 - Production still runs the old version and is untouched until the migration.
 
 ## M3 — Every batch done, before the finishing touches of Batch 18 (2026-12-10 03:12)
-Tag: `milestone-M3-batch-17` on `1a0335ab` (`master` after PR #342, Batch 17 closed and its docs audit), to be pushed
-from the owner's computer (tags cannot be pushed from the cloud sandbox):
+Tag: `milestone-M3-batch-17` on `1a0335ab` (`master` after PR #342, Batch 17 closed and its docs audit), pushed by the
+owner from their computer on 2026-12-10 (`git ls-remote --tags origin`; tags cannot be pushed from the cloud sandbox):
 
 ```bash
 git fetch origin && git tag -a milestone-M3-batch-17 1a0335ab -m "M3: every batch done, before Batch 18" && git push origin milestone-M3-batch-17

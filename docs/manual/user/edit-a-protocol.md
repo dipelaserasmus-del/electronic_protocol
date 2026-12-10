@@ -23,6 +23,16 @@ At the top right, *Τελευταία αλλαγή* shows who changed the protoc
 registered it: *Τελευταία αλλαγή: 12/03/2026 10:15 · Καταχώριση: …*. Who changed what is in *Ιστορικό*, at
 the right of the number (administrators only; see the [Administrator manual](../admin/history.md)).
 
+<a id="the-protocols-history"></a>
+**The protocol's history (Διαχειριστής and Υπεύθυνος Πρωτοκόλλου).** For these two roles *Τελευταία αλλαγή* can be
+clicked (or reached with Tab and opened with Enter): a small window below it lists what happened to this protocol,
+newest first, each with its date and time (dd/mm/yyyy HH:MM), the user and what changed: the registration, changes to
+fields, attachments, assignments, deletion and restoring. It shows the 15 newest entries and says how many older ones
+there are; administrators also get *Όλο το ιστορικό*, which opens *Ιστορικό ενεργειών* for this protocol. Esc, a click
+elsewhere or the line again closes it. For the other roles the line is plain text.
+
+![The protocol's history under «Τελευταία αλλαγή»](../img/user-history-popover.png)
+
 ## Change and save
 
 1. Change the fields you need. Fields that you may not change are grey.
