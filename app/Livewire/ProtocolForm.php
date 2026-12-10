@@ -123,7 +123,8 @@ class ProtocolForm extends Component
     /**
      * Z33 (C31): the saved protocol's values when the page opened (ProtocolWriter::formValues()): a save writes only what
      * the user changed from them, so what someone else changed meanwhile stays. A field both changed is refused once;
-     * its value now then becomes the starting point, so saving again keeps the user's.
+     * its value now then becomes the starting point, so saving again keeps the user's. Z33 review (R12): their
+     * fingerprints (ProtocolWriter::fingerprints()), not a second copy of the texts in every request.
      */
     #[Locked]
     public array $loaded = [];
@@ -156,7 +157,7 @@ class ProtocolForm extends Component
 
         if ($protocol->exists && ! $copy) {
             $this->protocolId = $protocol->id;
-            $this->loaded = ProtocolWriter::formValues($protocol);   // Z33 (C31)
+            $this->loaded = app(ProtocolWriter::class)->fingerprints(ProtocolWriter::formValues($protocol));   // Z33 (C31, R12)
             $this->storedDoneDate = $this->form['diekp_date'];
             return;
         }
@@ -330,7 +331,7 @@ class ProtocolForm extends Component
         } catch (\App\Services\Protocols\ProtocolChanged $e) {
             // Z33 (C31): changed meanwhile by someone else too: said at the field once; its value now is the new starting
             // point, so «Αποθήκευση» again keeps what the user typed
-            $this->loaded = array_merge($this->loaded, $e->current);
+            $this->loaded = array_merge($this->loaded, $writer->fingerprints($e->current));
             $this->setErrorBag(new \Illuminate\Support\MessageBag($e->errors()));
             $this->dispatch('form-refused');
             return null;
@@ -358,8 +359,10 @@ class ProtocolForm extends Component
 
     public function sendReceipt(ProtocolWriter $writer): void
     {
+        $protocol = $this->protocol();
+        $before = (string) $protocol->paratiriseis;
         try {
-            $result = $writer->emailReceipt(Auth::user(), $this->protocol(), $this->receiptEmail);
+            $result = $writer->emailReceipt(Auth::user(), $protocol, $this->receiptEmail);
         } catch (AuthorizationException $e) {
             $this->dispatch('toast', message: $e->getMessage(), type: 'error');
             return;
@@ -373,10 +376,18 @@ class ProtocolForm extends Component
         // what the field holds (text typed and not yet saved stays); before, the field kept its old text and a later
         // save wrote it back over the note
         if ($note = $result->messages[0] ?? null) {
-            // Z33 (C31): the note is saved: Παρατηρήσεις starts from it now (text typed and not saved is still a change)
-            $this->loaded['paratiriseis'] = (string) $result->protocol->paratiriseis;
             $current = $this->form['paratiriseis'];
             $this->form['paratiriseis'] = ($current !== '' ? $current . ', ' : '') . $note;
+            // Z33 (C31): the note is saved: Παρατηρήσεις starts from what it showed before the user typed plus the note
+            // (text typed and not saved is still a change). Review (R10): not simply the notes saved now: a note
+            // someone else added since the page opened is in them, and the save, seeing the field differ, wrote over it
+            $print = fn (string $v) => $writer->fingerprints(['paratiriseis' => $v])['paratiriseis'];
+            $was = $this->loaded['paratiriseis'] ?? null;
+            $this->loaded['paratiriseis'] = match ($was) {
+                $print($current) => $print($this->form['paratiriseis']),            // nothing typed: the field as it shows now
+                $print($before) => $print((string) $result->protocol->paratiriseis),  // nobody else: the notes saved now
+                default => ProtocolWriter::UNKNOWN_START,   // typed here and changed elsewhere: refused once at the save
+            };
             $this->dispatch('saved-note', field: 'paratiriseis', note: $note);   // already saved: not an unsaved change
         }
         $this->dispatch('toast', message: 'Στάλθηκε η απόδειξη: ' . ($result->messages[0] ?? ''), type: 'success');

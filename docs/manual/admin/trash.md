@@ -87,6 +87,14 @@ Click *Οριστική διαγραφή* in the row and confirm. **This cannot 
 Click *Άδειασμα κάδου* (only in the *Συνημμένα* tab) and confirm. **All** the files of the tab are deleted for good.
 Deleted protocols are not touched by this button.
 
+### A file that stays in the trash
+
+In very old records two protocols can share one file. If the trash holds the only copy of a file that another protocol
+still uses, deleting it for good first gives the file back to that protocol's folder. If this cannot be done (for
+example, the folder cannot be created on the server's disk), the file stays in the trash and you see the message
+«έμεινε στον κάδο: ανήκει και σε άλλο πρωτόκολλο και δεν μπόρεσε να επιστρέψει στον φάκελό του». The daily clean-up tries
+again every day; ask the [system operator](../sysops/index.md) to check the folder's permissions on the server.
+
 ## Good practice
 
 - Before you delete for good or empty the trash, make sure that nothing there is still needed. A file deleted for good

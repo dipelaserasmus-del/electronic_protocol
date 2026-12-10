@@ -566,7 +566,7 @@
                             <div class="progress-bar" :style="'width: ' + progress + '%'" x-text="progress + '%'"></div>
                         </div>
                         <div class="text-body-secondary small" id="upload-waiting" x-show="waiting" x-cloak>
-                            {{-- Z33 (C44) --}}<span x-text="'Πολλά αρχεία σε λίγο χρόνο: τα επόμενα ανεβαίνουν σε ' + waiting + ' δευτερόλεπτα…'"></span>
+                            {{-- Z33 (C44); review (R14): «1 δευτερόλεπτο» --}}<span x-text="'Πολλά αρχεία σε λίγο χρόνο: τα επόμενα ανεβαίνουν σε ' + waiting + (waiting === 1 ? ' δευτερόλεπτο…' : ' δευτερόλεπτα…')"></span>
                         </div>
                         <div class="text-danger small" id="upload-too-large" x-show="tooLarge.length" x-cloak>
                             <template x-for="name in tooLarge" :key="name"><div x-text="'Το «' + name + '» είναι μεγαλύτερο από {{ \App\Support\FileBadge::size(config('attachments.max_kb') * 1024) }} και δεν ανέβηκε.'"></div></template>

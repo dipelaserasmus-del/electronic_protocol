@@ -94,6 +94,51 @@ class SignInLimitsTest extends FeatureTestCase
     }
 
     /**
+     * Review of Z33 (R2): a name with an account counted for the account (the database's comparison: «ß» = «s»), a name
+     * without one as transliterated («ß» = «ss»): five wrong tries for «sfoo» and one for «ßfoo» were refused only when
+     * «sfoo» existed, so the answer told a script which user names exist. Every name now counts the database's way.
+     */
+    public function test_the_counters_do_not_tell_whether_a_user_name_exists(): void
+    {
+        $this->freezeTime();   // the same seconds in both answers
+        User::factory()->writer()->create(['username' => 'sfoo']);
+        $answers = [];
+        foreach (['sfoo' => '10.0.0.1', 'sbar' => '10.0.0.2'] as $name => $ip) {   // «sbar» has no account
+            for ($i = 0; $i < SignInCounters::MAX_ATTEMPTS; $i++) {
+                $this->wrong($name, $ip);
+            }
+            $this->wrong('ß'.substr($name, 1), $ip)->assertSessionHasErrors('username');
+            $answers[$name] = session('errors')->first('username');
+        }
+
+        $this->assertStringContainsString('δευτερόλεπτα', $answers['sfoo'], 'the sixth try for the account waits');
+        $this->assertSame($answers['sfoo'], $answers['sbar'], 'the same answer for a name without an account');
+    }
+
+    /**
+     * Review of Z33 (R1): a counter another request held too long was not raised, yet the refused try was given back on
+     * every counter, that one too: a wrong try recorded by another request was lost (the counters got looser). Only
+     * what this try counted is given back.
+     */
+    public function test_a_counter_held_by_another_request_loses_no_try(): void
+    {
+        $victim = $this->account();
+        $this->wrong($victim->username, '10.0.0.1');
+        $this->wrong($victim->username, '10.0.0.2');
+        $keys = array_keys(SignInCounters::for(\Illuminate\Http\Request::create('/login', 'POST', ['username' => $victim->username], server: ['REMOTE_ADDR' => '10.0.0.3'])));
+        $counts = fn () => array_map(fn ($key) => \Illuminate\Support\Facades\RateLimiter::attempts($key), $keys);
+        $this->assertSame([0, 2, 0], $counts(), '«name + address», name, address');
+
+        // another request stopped (stalled, killed) inside its change of the per-name counter: its lock lives 5 seconds
+        \Illuminate\Support\Facades\Cache::lock('counter:'.sha1($keys[1]), 5)->get();
+        \Illuminate\Support\Sleep::fake(syncWithCarbon: true);   // the waits for the lock pass the clock on
+        $this->right($victim, '10.0.0.3')->assertSessionHasErrors('username');
+        $this->assertGuest();
+
+        $this->assertSame([0, 2, 0], $counts(), 'the refused try is given back where it was counted, nowhere else');
+    }
+
+    /**
      * Z33 (C1, third security review): a try is counted before the password is checked, so tries sent at the same
      * moment cannot all pass a counter that none of them has raised yet; a right password then takes its try back.
      */

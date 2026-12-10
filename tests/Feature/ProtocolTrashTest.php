@@ -169,6 +169,26 @@ class ProtocolTrashTest extends FeatureTestCase
         Storage::assertMissing($file->savedPath);
     }
 
+    /**
+     * Z33 (R8): a file of the deleted protocol that is another protocol's only copy (shared and moved to the trash
+     * before Z33) and can not go back to its folder stays in the files' trash, and the administrator is told.
+     */
+    public function test_purging_a_protocol_keeps_a_shared_file_that_can_not_go_back(): void
+    {
+        $t = $this->toTrash($p = $this->protocol(52));
+        $file = Attachment::onlyTrashed()->where('protocol_id', $p->id)->sole();
+        $other = Protocol::factory()->number(53)->create();
+        Attachment::create(['protocol_id' => $other->id, 'name' => 'κοινό.pdf', 'savedPath' => 'arxeio/Φ.7/52-αρχείο.pdf']);
+        DB::table('attachments')->where('id', $file->id)->update(['trashed_from' => 'arxeio/Φ.7/52-αρχείο.pdf']);   // as before Z33
+        Storage::put('arxeio/Φ.7', 'a file where the folder should be');
+
+        Livewire::actingAs($this->admin())->test(TrashPage::class, ['tab' => 'protocols'])->call('purgeProtocol', $t->id)
+            ->assertDispatched('toast', type: 'warning', message: "Το πρωτόκολλο 52/{$p->etos} διαγράφηκε οριστικά. Έμεινε 1 αρχείο: ανήκει και σε άλλο πρωτόκολλο και δεν μπόρεσε να επιστρέψει στον φάκελό του. Είναι στον Κάδο → Συνημμένα.");
+        $this->assertNull(TrashedProtocol::find($t->id));
+        $this->assertTrue(Attachment::withTrashed()->find($file->id)->trashed(), 'before Z33 deleted, its file left in trash/ with no row');
+        Storage::assertExists($file->savedPath);
+    }
+
     public function test_the_daily_clean_up_and_folder_merges_include_the_trash(): void
     {
         $old = $this->toTrash($this->protocol(60));

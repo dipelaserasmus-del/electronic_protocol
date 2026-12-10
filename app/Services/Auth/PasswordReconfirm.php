@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\RateLimiter;
  * password at several a second, unnoticed, and keep it after the session ended. YearDetach had its own limit; both now
  * share this one: 5 wrong a minute per action, and 20 in 15 minutes per user for every action together (as the sign-in
  * form's per-user counter, Z17a). Counted before the check on SignInCounters (Z33 C1: tries sent at the same moment
- * cannot all pass); a right password or a refused try is given back, so only wrong ones count. Wrong ones are not
+ * cannot all pass); a right password is given back here and a refused try by SignInCounters::reserve(), so only wrong
+ * ones count. Wrong ones are not
  * audited (neither were YearDetach's).
  */
 final class PasswordReconfirm
@@ -34,9 +35,7 @@ final class PasswordReconfirm
     public static function check(User $user, string $password, string $action): ?string
     {
         $counters = self::counters($user, $action);
-        if ($wait = SignInCounters::reserve($counters)) {
-            SignInCounters::release($counters);
-
+        if ($wait = SignInCounters::reserve($counters)) {   // a refused try is given back by reserve() itself (R1)
             return 'Πολλές λανθασμένες προσπάθειες κωδικού: δοκιμάστε σε '.$wait.' δευτερόλεπτα.';
         }
         if (! Hash::check($password, (string) $user->password)) {

@@ -71,8 +71,9 @@ artisan() { in_app php artisan "$@"; }
 artisan_www() { compose exec -T -u www-data app php artisan "$@"; }
 # Z33 (C22): a root `artisan migrate` takes the full backups' lock (R6z's migration), and the file cache's folders it
 # made were root's: the scheduler (www-data) could never take that lock again. config/cache.php opens new ones; this
-# opens those made before, after every root migrate
-open_cache() { in_app chmod -R a+rwX storage/framework/cache || true; }
+# opens those made before, after every root migrate. Z33 (R7): files too exactly 0777 (a+rwx, not a+rwX's 0666): with
+# 'permission' set the store chmods a file of another mode after every write, which only its owner (root) may
+open_cache() { in_app chmod -R a+rwx storage/framework/cache || true; }
 # a command in the db container with its own passwords ($MYSQL_ROOT_PASSWORD, $MYSQL_DATABASE never leave it)
 in_db() { compose exec -T db sh -c "$1"; }
 STAMP=$(date +%Y-%m-%d_%H%M%S)
