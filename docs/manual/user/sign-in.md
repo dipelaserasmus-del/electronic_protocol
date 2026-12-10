@@ -95,7 +95,8 @@ the administrator to activate it again.
 1. At the top right, press your name.
 2. In the menu, press *Έξοδος*.
 
-Sign out when you leave a shared computer.
+Sign out when you leave a shared computer. After you sign out, the browser's Back button shows the sign-in page,
+not your pages.
 
 ## See also
 - [The screen](the-screen.md)

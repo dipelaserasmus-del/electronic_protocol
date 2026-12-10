@@ -39,6 +39,9 @@ This page says what the application protects by itself, and what the operator of
   this server.
 - Cookies are encrypted, *HttpOnly* and *SameSite=Lax*. **Over HTTPS every cookie is also marked *Secure*** by itself,
   and the browser is told to keep using HTTPS for one year (HSTS). Over plain HTTP nothing of this is sent.
+- A signed-in user's pages are marked *no-store*: the browser does not keep them, so after *Έξοδος* the Back button
+  on a shared computer shows the sign-in page, not the previous user's protocols or printouts. Signing out also
+  tells the browser to drop what it cached of this site (`Clear-Site-Data`; browsers act on it over HTTPS only).
 - Error pages show technical details only to administrators; everyone else sees a code to look up in the log.
 - `APP_DEBUG` is off unless `.env` says `true`.
 

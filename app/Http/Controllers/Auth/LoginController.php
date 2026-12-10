@@ -172,6 +172,11 @@ class LoginController extends Controller implements HasMiddleware
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return $request->wantsJson() ? new JsonResponse([], 204) : redirect('/');
+        // Z33 (C45): the browser drops what it cached of this site (the pages it may show with the Back button); not
+        // "storage", which would also forget each browser's screen choices (the notepad keeps nothing for another user)
+        $response = $request->wantsJson() ? new JsonResponse([], 204) : redirect('/');
+        $response->headers->set('Clear-Site-Data', '"cache"');
+
+        return $response;
     }
 }

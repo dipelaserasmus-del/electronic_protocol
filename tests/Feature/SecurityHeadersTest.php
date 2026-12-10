@@ -58,6 +58,28 @@ class SecurityHeadersTest extends FeatureTestCase
         $this->assertTrue(collect($plain->headers->getCookies())->firstWhere(fn ($c) => str_contains($c->getName(), 'session'))->isHttpOnly());
     }
 
+    /**
+     * Z33 (C45): a signed-in user's pages are not kept by the browser (no-store), so after «Έξοδος» the Back button on a
+     * shared PC asks the server (and gets the sign-in page) instead of showing the previous user's page; the sign-out
+     * also tells the browser to drop what it cached of this site. Livewire marks its own pages so; the printouts and
+     * the other plain pages were «no-cache» only, which the Back button does not ask about.
+     */
+    public function test_signed_in_pages_are_not_kept_and_the_sign_out_clears_the_cache(): void
+    {
+        $user = $this->admin();
+        $protocol = $this->saveProtocol($user, ['thema' => 'Απόρρητο θέμα'])->protocol;
+        foreach (['/home/list', '/printed?etosForMany='.$protocol->etos, '/receipt/'.$protocol->id, '/about'] as $url) {
+            $cache = (string) $this->actingAs($user)->get($url)->assertOk()->headers->get('Cache-Control');
+            $this->assertStringContainsString('no-store', $cache, $url);
+            $this->assertStringContainsString('private', $cache, $url);
+        }
+        $this->assertStringNotContainsString('no-store', (string) $this->get('/up')->headers->get('Cache-Control'), 'only signed-in pages');
+
+        $this->post('/logout')->assertRedirect('/')->assertHeader('Clear-Site-Data', '"cache"');
+        $this->assertGuest();
+        $this->get('/home/list')->assertRedirect('/login');
+    }
+
     /** Z33 (C3): «SESSION_SECURE_COOKIE=» written empty, as the guides say, is automatic too (env() reads it as '') */
     public function test_an_empty_secure_cookie_setting_is_automatic(): void
     {
