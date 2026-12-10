@@ -31,7 +31,7 @@ The text under the box shows the largest size allowed per file (64 MB). A larger
 box names it, *Το «…» είναι μεγαλύτερο από 64 MB και δεν ανέβηκε.* Several files chosen or dropped together go up one
 after the other; the bar shows the progress of all of them. If a file still does not go up (a broken connection), the
 message is *Το αρχείο δεν ανέβηκε: ίσως είναι πολύ μεγάλο ή διακόπηκε η σύνδεση. Δοκιμάστε ξανά.* Many large files at
-once (more than about 20 in a minute) wait: the line *Πολλά αρχεία σε λίγο χρόνο: τα επόμενα ανεβαίνουν σε … δευτερόλεπτα…*
+once (more than about 20 in a minute) wait: the line *Πολλά αρχεία σε λίγο χρόνο: τα επόμενα ανεβαίνουν σε … δευτερόλεπτα…* (or *σε 1 δευτερόλεπτο…*)
 shows, and they go up by themselves; wait for the bar before saving. Files that still could not go up are named in
 *Δεν ανέβηκαν, γιατί στάλθηκαν πολλά αρχεία σε λίγο χρόνο: …*: choose them again a minute later. Files that run code (for example `.exe`, `.bat`, `.js`,
 `.html`) are not accepted.
