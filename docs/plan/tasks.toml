@@ -564,7 +564,7 @@ tasks = [
   { id = "Z37", title = "Question 18 answered: readers may not move the stamp or change its opacity on a file (Z35 P1): refused on the server, no buttons in their preview", phase = "Z", batch = 19, size = "S", deps = ["Z35"], status = "done", pr = 346 },
   # ---------------- Batch 20: the owner's answers of 2026-12-10 ----------------
   # owner, 2026-12-10: «the user clicks "Τελευταία αλλαγή" and a small popup under it shows» the protocol's history, admins and Υπεύθυνος Πρωτοκόλλου only
-  { id = "X03", title = "The protocol's history under «Τελευταία αλλαγή»: a popover loaded on demand for Διαχειριστής and Υπεύθυνος Πρωτοκόλλου (403 for the others), newest 15 entries, «Όλο το ιστορικό» for administrators; the owner's answers to questions 16–20 recorded", phase = "E", batch = 20, size = "M", deps = ["X02", "S08"], status = "done" },
+  { id = "X03", title = "The protocol's history under «Τελευταία αλλαγή»: a popover loaded on demand for Διαχειριστής and Υπεύθυνος Πρωτοκόλλου (403 for the others), newest 15 entries, «Όλο το ιστορικό» for administrators; the owner's answers to questions 16–20 recorded", phase = "E", batch = 20, size = "M", deps = ["X02", "S08"], status = "done", pr = 347 },
   # owner, 2026-12-10 (question 20, Z33 C28): «add it»
   { id = "Z38", title = "Encrypted year archives without twice the year's free space: the archive streamed with maennchen/zipstream-php", phase = "Z", batch = 20, size = "M", deps = ["Z33"], status = "todo" },
 ]
