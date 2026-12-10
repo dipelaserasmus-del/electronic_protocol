@@ -78,8 +78,8 @@ stop.
   ```
 - Labels: each Greek label you quote is in the code (`grep -rn "<label>" resources/views app`).
 - Both editions: `python3 tools/manual_parity.py` prints `OK` (CI's *Progress tracker & data hygiene* runs it).
-- The HTML manual (`public/manual/`, W02): only once the owner has asked for it to be built; then
-  `./dev.sh artisan manual:build` after the change ([MANUAL-HTML.md](../../../docs/MANUAL-HTML.md)).
+- The HTML manual (`public/manual/`, built since W04): `./dev.sh artisan manual:build` after the change, and commit
+  `public/manual` in the same PR (`ManualBuiltTest` fails otherwise; [MANUAL-HTML.md](../../../docs/MANUAL-HTML.md)).
 
 ## 5. Record
 

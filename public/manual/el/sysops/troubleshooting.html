@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Αντιμετώπιση προβλημάτων · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="αντιμετώπιση-προβλημάτων">Αντιμετώπιση προβλημάτων<a href="#αντιμετώπιση-προβλημάτων" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>Η σελίδα αυτή παραθέτει συνηθισμένα προβλήματα του διακομιστή, πώς βρίσκετε την αιτία τους και πώς τα διορθώνετε.</p>
+<p>Ξεκινήστε κάθε έλεγχο στο παράθυρο του Ubuntu, στον φάκελο του κώδικα:</p>
+<pre><code class="language-bash">cd ~/electronic_protocol
+docker compose ps
+</code></pre>
+<h2 id="η-σελίδα-δεν-ανοίγει">Η σελίδα δεν ανοίγει<a href="#η-σελίδα-δεν-ανοίγει" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li><strong>Λειτουργεί το Docker Desktop;</strong> Το εικονίδιό του με τη φάλαινα πρέπει να βρίσκεται στη γραμμή εργασιών των Windows.
+Αν το <code>docker compose ps</code> λέει ότι δεν μπορεί να συνδεθεί, ξεκινήστε το Docker Desktop και περιμένετε ένα λεπτό.</li>
+<li><strong>Λειτουργούν τα container;</strong> Το <code>docker compose ps</code> πρέπει να δείχνει τα <code>app</code>, <code>db</code>, <code>nginx</code> και <code>scheduler</code> ως
+<em>running</em>. Αν όχι:
+<pre><code class="language-bash">docker compose up -d
+docker compose logs --tail 50 nginx
+</code></pre>
+</li>
+<li><strong>Είναι ελεύθερη η θύρα;</strong> Αν ο <code>nginx</code> σταματά με «port is already allocated», ένα άλλο πρόγραμμα χρησιμοποιεί τη
+θύρα 80 (συχνά ο Apache του XAMPP). Σταματήστε τον στο <em>XAMPP Control Panel</em> και καταργήστε την επιλογή του στο
+<em>Config → Autostart</em>, ή ορίστε μια άλλη <code>APP_PORT</code> στο <code>.env</code> και εκτελέστε <code>docker compose up -d</code>.</li>
+<li><strong>Ανοίγει στον ίδιο τον διακομιστή;</strong> Ανοίξτε το <code>http://localhost</code> (ή το <code>http://localhost:&lt;APP_PORT&gt;</code>) στον
+διακομιστή.
+<ul>
+<li>Αν ανοίγει εκεί αλλά όχι σε άλλους υπολογιστές: το <strong>τείχος προστασίας (firewall) των Windows</strong>. Προσθέστε έναν
+κανόνα εισερχόμενης κίνησης: <em>Windows Defender Firewall → Advanced settings → Inbound rules → New rule → Port →
+TCP 80 → Allow the connection</em>, για δίκτυα <em>Private</em>.</li>
+<li>Ελέγξτε ότι η διεύθυνση του υπολογιστή δεν έχει αλλάξει (<code>ipconfig</code> στο <em>PowerShell</em>). Ζητήστε από όποιον
+διαχειρίζεται το τοπικό δίκτυο της υπηρεσίας να δώσει στον υπολογιστή σταθερή διεύθυνση, και κρατήστε το <code>APP_URL</code>
+ίσο με αυτήν.</li>
+</ul>
+</li>
+<li><strong>«400 Bad Request: this server does not answer to that name»</strong> (ένα σύντομο κείμενο, όχι σελίδα): η διεύθυνση που
+πληκτρολογήθηκε δεν είναι ούτε το όνομα του διακομιστή στο <code>APP_URL</code> ούτε κάποιο από τα <code>APP_EXTRA_HOSTS</code>. Προσθέστε
+τη στο <code>APP_EXTRA_HOSTS</code> στο <code>.env</code> (για παράδειγμα τη νέα διεύθυνση IP του υπολογιστή, ή το όνομά του), έπειτα
+<code>docker compose restart app</code> (<a href="configuration.html#the-application">Ρυθμίσεις του διακομιστή</a>). Το όνομα που
+απορρίφθηκε γράφεται στο αρχείο καταγραφής της εφαρμογής («Refused a request for the name …», <em>Αρχεία καταγραφής</em> ή
+<code>storage/logs/</code>), μία φορά την ώρα για κάθε όνομα.</li>
+</ol>
+<h2 id="σφάλμα-502-ή-504">Σφάλμα 502 ή 504<a href="#σφάλμα-502-ή-504" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><strong>502 Bad Gateway</strong>: ο <code>nginx</code> λειτουργεί, αλλά δεν μπορεί να φτάσει στο <code>app</code>. Το container <code>app</code> είναι σταματημένο,
+ξεκινά ή αποτυγχάνει:
+<pre><code class="language-bash">docker compose logs --tail 100 app
+docker compose restart app
+</code></pre>
+Αμέσως μετά από μια εκκίνηση ή μια ενημέρωση της εφαρμογής, το <code>app</code> μπορεί να δημιουργεί ακόμη τα στυλ των σελίδων:
+περιμένετε ένα ή δύο λεπτά. Αν το αρχείο καταγραφής λέει ότι λείπει το <code>vendor/autoload.php</code>, εκτελέστε
+<code>composer install</code> (δείτε <a href="updates.html">Ενημερώσεις της εφαρμογής</a>).</li>
+<li><strong>504 Gateway Time-out</strong>: ένα αίτημα κράτησε περισσότερο από <strong>180 δευτερόλεπτα</strong> (το όριο στο
+<code>docker/nginx/conf.d/app.conf</code>). Αυτό συμβαίνει σχεδόν μόνο στα <em>Εισερχόμενα</em>, όταν ο διακομιστής e-mail είναι πολύ
+αργός. Η εφαρμογή περιμένει κάθε βήμα του διακομιστή e-mail όσο έχει επιλέξει ένας Διαχειριστής στις <em>Ρυθμίσεις</em> →
+<em>Εισερχόμενα</em> → <em>Χρόνος αναμονής του διακομιστή email</em> (30, 60 ή 120 δευτερόλεπτα· προεπιλογή 60), και τα βήματα είναι
+αρκετά. Με 120 δευτερόλεπτα, δύο αργά βήματα στη σειρά μπορούν να φτάσουν τα 180 δευτερόλεπτα: αν το 504 εμφανίζεται
+συχνά, ζητήστε από έναν Διαχειριστή να επιλέξει 60. Όταν ο διακομιστής e-mail είναι αργός, το λέει η ίδια η σελίδα
+<em>Εισερχόμενα</em>· δοκιμάστε ξανά αργότερα. Ένα 504 μετά την <em>Καταχώριση</em> μπορεί να έρθει αφού αποθηκεύτηκε το πρωτόκολλο,
+ενώ ο διακομιστής e-mail μετακινούσε ακόμη το e-mail: μπορεί τότε να μείνει στα <em>Εισερχόμενα</em>, αλλά δεν καταχωρίζεται
+δύο φορές. Ένα ακόμη πάτημα στην <em>Καταχώριση</em> (από οποιονδήποτε) λέει μόνο «Το email είχε ήδη καταχωριστεί …» με τον
+αριθμό, και το <em>Αναγνωσμένο</em> το βγάζει από τα εισερχόμενα.</li>
+</ul>
+<h2 id="σελίδα-σφάλματος-με-κωδικός-σφάλματος">Σελίδα σφάλματος με «Κωδικός σφάλματος»<a href="#σελίδα-σφάλματος-με-κωδικός-σφάλματος" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Ένα απρόσμενο σφάλμα εμφανίζει τη σελίδα <em>Κάτι πήγε στραβά</em> με έναν κωδικό, για παράδειγμα <code>E-7K2QX9</code>. Ο ίδιος κωδικός
+γράφεται στο αρχείο καταγραφής μαζί με την πλήρη περιγραφή.</p>
+<ul>
+<li>Ένας Διαχειριστής που είναι συνδεδεμένος βλέπει επίσης τις <em>Τεχνικές λεπτομέρειες</em> στη σελίδα σφάλματος.</li>
+<li>Στον φυλλομετρητή: <em>Διαχείριση → Αρχεία καταγραφής</em>, η ημέρα του σφάλματος, αναζήτηση του κωδικού.</li>
+<li>Στο παράθυρο του Ubuntu:
+<pre><code class="language-bash">grep -rn &quot;E-7K2QX9&quot; storage/logs/
+</code></pre>
+Οι γραμμές που ακολουθούν δείχνουν το σφάλμα και πού συνέβη. Στείλτε αυτό το κείμενο (ποτέ το <code>.env</code>) σε όποιον
+συντηρεί την εφαρμογή.</li>
+</ul>
+<h2 id="δεν-αποστέλλονται-e-mail">Δεν αποστέλλονται e-mail<a href="#δεν-αποστέλλονται-e-mail" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Οι αποδείξεις παραλαβής, οι ειδοποιήσεις ανάθεσης και τα e-mail επαναφοράς κωδικού πρόσβασης χρησιμοποιούν τις
+μεταβλητές <code>MAIL_…</code> στο <code>.env</code>.</p>
+<ol>
+<li>Ελέγξτε τα <code>MAIL_HOST</code>, <code>MAIL_PORT</code>, <code>MAIL_USERNAME</code>, <code>MAIL_PASSWORD</code> και <code>MAIL_FROM_ADDRESS</code> (<a href="configuration.html">Ρυθμίσεις του διακομιστή</a>).
+Η θύρα <code>465</code> σημαίνει SSL· η <code>587</code> σημαίνει STARTTLS. Πολλοί διακομιστές e-mail δέχονται ως <code>MAIL_FROM_ADDRESS</code> μόνο
+τη διεύθυνση του ίδιου του λογαριασμού.</li>
+<li>Μετά από μια αλλαγή: <code>docker compose restart app scheduler</code> (τα e-mail των αντιγράφων ασφαλείας τα στέλνει το
+<code>scheduler</code>).</li>
+<li>Στείλτε ένα δοκιμαστικό e-mail (χρησιμοποιήστε τη δική σας διεύθυνση):
+<pre><code class="language-bash">docker compose exec app php artisan tinker --execute=&quot;Illuminate\Support\Facades\Mail::raw('Test', fn(\$m) =&gt; \$m-&gt;to('you@school.example')-&gt;subject('Test'));&quot;
+</code></pre>
+Ένα σφάλμα τυπώνεται αμέσως. Αν δεν τυπωθεί τίποτα, ο διακομιστής e-mail δέχτηκε το e-mail.</li>
+<li>Αναζητήστε στο αρχείο καταγραφής το σφάλμα μιας αποστολής που απέτυχε (<em>Διαχείριση → Αρχεία καταγραφής</em>, αναζήτηση
+«mail» ή του ονόματος του διακομιστή).</li>
+<li>Αν περιμένει και μετά αποτυγχάνει: το δίκτυο μπορεί να μπλοκάρει την εξερχόμενη θύρα 587 ή 465. Ρωτήστε όποιον
+διαχειρίζεται το δίκτυο.</li>
+</ol>
+<h2 id="τα-εισερχόμενα-είναι-άδεια-ή-αργά">Τα <em>Εισερχόμενα</em> είναι άδεια ή αργά<a href="#τα-εισερχόμενα-είναι-άδεια-ή-αργά" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li><em>Ρυθμίσεις → Λογαριασμός εισερχομένων</em>: ο λογαριασμός πρέπει να είναι αυτός που έχει οριστεί στο <code>.env</code> (δείτε το
+<a href="../admin/index.html">Εγχειρίδιο διαχειριστή</a>).</li>
+<li>Ελέγξτε τα <code>IMAP_HOST</code>, <code>IMAP_PORT</code>, <code>IMAP_ENCRYPTION</code>, <code>IMAP_USERNAME</code>, <code>IMAP_PASSWORD</code>, έπειτα
+<code>docker compose restart app</code>.</li>
+<li>Η σελίδα <em>Εισερχόμενα</em> λέει τι πήγε στραβά:
+<ul>
+<li>ο διακομιστής ήταν <strong>αργός</strong>: δοκιμάστε ξανά αργότερα, ή ζητήστε από έναν Διαχειριστή να επιλέξει μεγαλύτερο
+χρόνο στη ρύθμιση <em>Χρόνος αναμονής του διακομιστή email</em> (<em>Ρυθμίσεις</em> → <em>Εισερχόμενα</em>)·</li>
+<li>ο διακομιστής <strong>απέρριψε το όνομα χρήστη ή τον κωδικό πρόσβασης</strong>: ελέγξτε τον λογαριασμό·</li>
+<li><strong>κάτι άλλο</strong> (το όνομα δεν βρέθηκε, η σύνδεση απορρίφθηκε, πιστοποιητικό): αναζητήστε στο αρχείο καταγραφής τον
+κωδικό σφάλματος που δείχνει·</li>
+<li>ο <strong>φάκελος</strong> δεν βρέθηκε: ο φάκελος που έχει επιλεγεί στις <em>Ρυθμίσεις → Λογαριασμός εισερχομένων → Φάκελος
+εισερχομένων</em> διαγράφηκε ή μετονομάστηκε στον διακομιστή e-mail· ένας Διαχειριστής επιλέγει έναν άλλο.</li>
+</ul>
+</li>
+<li>Σφάλμα <strong>πιστοποιητικού</strong>: το πιστοποιητικό του διακομιστή e-mail δεν είναι έγκυρο για το <code>IMAP_HOST</code>. Χρησιμοποιήστε
+ακριβώς το όνομα που δίνει ο πάροχος e-mail. Μόνο για διακομιστή στο τοπικό δίκτυο της υπηρεσίας με
+αυτο-υπογεγραμμένο πιστοποιητικό, ορίστε <code>IMAP_VALIDATE_CERT=false</code>.</li>
+<li>Εμφανίζονται μόνο τα e-mail των τελευταίων ημερών (<em>Ρυθμίσεις → Εισερχόμενα</em>). Τα e-mail που έχουν ήδη καταχωριστεί ή
+σημειωθεί ως αναγνωσμένα μεταφέρονται στους φακέλους του γραμματοκιβωτίου <code>IMAP_FOLDER_REGISTERED</code> και
+<code>IMAP_FOLDER_READ</code> (<code>INBOX.inProtocol</code> και <code>INBOX.beenRead</code>), οπότε φεύγουν από τα εισερχόμενα. Η σελίδα δείχνει τον
+φάκελο που διαβάζει δίπλα στον τίτλο της (<em>Φάκελος: …</em>).</li>
+<li>Οι φάκελοι <code>inProtocol</code> και <code>beenRead</code> <strong>δεν εμφανίζονται</strong> στο webmail ή σε ένα πρόγραμμα αλληλογραφίας. Στον
+διακομιστή e-mail του Πανελλήνιου Σχολικού Δικτύου (sch.gr) η εφαρμογή τους δημιουργεί, χωρίς συνδρομή
+(subscribe), και τα προγράμματα αλληλογραφίας δείχνουν μόνο τους φακέλους στους οποίους έχετε κάνει συνδρομή. Τα
+e-mail βρίσκονται εκεί. Κάντε συνδρομή και στους δύο φακέλους (κάτω από τα <em>Εισερχόμενα</em>) στις
+ρυθμίσεις φακέλων του webmail, ή στο Thunderbird με δεξί κλικ στον λογαριασμό → <em>Subscribe…</em>.</li>
+</ol>
+<p><a id="uploads-are-refused"></a></p>
+<h2 id="το-ανέβασμα-αρχείων-απορρίπτεται">Το ανέβασμα αρχείων απορρίπτεται<a href="#το-ανέβασμα-αρχείων-απορρίπτεται" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Το μεγαλύτερο αρχείο είναι <strong>64 MB</strong>, και ορίζεται σε τρία σημεία που πρέπει να συμφωνούν (ο nginx και το
+<code>post_max_size</code> 2 MB παραπάνω, για τη συσκευασία του ίδιου του αιτήματος):</p>
+<table>
+<thead>
+<tr>
+<th>Πού</th>
+<th>Γραμμή</th>
+<th>Μετά από αλλαγή</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docker/php/local.ini</code></td>
+<td><code>upload_max_filesize=64M</code>, <code>post_max_size=66M</code></td>
+<td><code>docker compose up -d --build</code> (το αρχείο αντιγράφεται μέσα στο image)</td>
+</tr>
+<tr>
+<td><code>docker/nginx/conf.d/app.conf</code></td>
+<td><code>client_max_body_size 66m;</code></td>
+<td><code>docker compose restart nginx</code></td>
+</tr>
+<tr>
+<td><code>.env</code></td>
+<td><code>ATTACHMENT_MAX_KB=65536</code></td>
+<td><code>docker compose restart app</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Η φόρμα δεν στέλνει αρχείο πάνω από το όριο. Αν ο nginx παρ' όλα αυτά απορρίψει ένα αίτημα (413), η φόρμα δείχνει
+<em>Το αρχείο δεν ανέβηκε: ίσως είναι πολύ μεγάλο ή διακόπηκε η σύνδεση. Δοκιμάστε ξανά.</em>· μια σκέτη σελίδα
+<em>413 Request Entity Too Large</em> σημαίνει ότι το όριο του nginx είναι χαμηλότερο από αυτό της εφαρμογής.</li>
+<li>Ένα ελληνικό μήνυμα δίπλα στο αρχείο προέρχεται από την εφαρμογή: το αρχείο είναι πολύ μεγάλο, ή είναι τύπου που δεν
+γίνεται ποτέ δεκτός (προγράμματα και script, όπως <code>.exe</code>, <code>.bat</code>, <code>.js</code>, <code>.php</code>, <code>.html</code>, <code>.svg</code>). Αυτό γίνεται
+σκόπιμα.</li>
+<li>Αν αλλάξετε τα δύο πρώτα αρχεία, το <code>./ops.sh update</code> θα σταματήσει αργότερα (δείτε
+<a href="updates.html">Ενημερώσεις της εφαρμογής</a>). Προτιμήστε να κρατήσετε τα 64 MB.</li>
+</ul>
+<h2 id="σφάλματα-δικαιωμάτων-πρόσβασης-στο-storage">Σφάλματα δικαιωμάτων πρόσβασης στο <code>storage</code><a href="#σφάλματα-δικαιωμάτων-πρόσβασης-στο-storage" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Το αρχείο καταγραφής ή η σελίδα σφάλματος λέει «Permission denied» ή «failed to open stream», συχνά αφού εκτελέστηκε μια
+εντολή μέσα στο container (οι εντολές εκτελούνται εκεί ως <code>root</code>, ο λογαριασμός διαχειριστή του Linux, και ο διακομιστής
+ιστού δεν μπορεί έπειτα να γράψει σε ό,τι δημιούργησαν). Δώστε πίσω τα δικαιώματα:</p>
+<pre><code class="language-bash">docker compose exec app chmod -R a+rwX storage bootstrap/cache
+</code></pre>
+<h2 id="σελίδες-χωρίς-μορφοποίηση">Σελίδες χωρίς μορφοποίηση<a href="#σελίδες-χωρίς-μορφοποίηση" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Αν οι σελίδες δείχνουν απλό κείμενο χωρίς χρώματα ή μενού, η δημιουργία των στυλ απέτυχε όταν ξεκίνησε το <code>app</code> (την
+πρώτη φορά χρειάζεται σύνδεση στο διαδίκτυο). Αναζητήστε το «the frontend could not be built»:</p>
+<pre><code class="language-bash">docker compose logs app | grep -i frontend
+docker compose restart app
+</code></pre>
+<p><a id="sign-in-problems"></a></p>
+<h2 id="προβλήματα-σύνδεσης">Προβλήματα σύνδεσης<a href="#προβλήματα-σύνδεσης" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><strong>«Πολλές προσπάθειες σύνδεσης…»</strong>: μετά από 5 λανθασμένους κωδικούς πρόσβασης, το συγκεκριμένο όνομα χρήστη
+κλειδώνεται σε εκείνον τον υπολογιστή για ένα λεπτό, ακόμη και με τον σωστό κωδικό. Περιμένετε ένα λεπτό. Αν το μήνυμα
+αναφέρει περισσότερα δευτερόλεπτα (έως 15 λεπτά), έχει γεμίσει ένας από τους μετρητές κατά των προγραμμάτων που
+μαντεύουν κωδικούς: 20 λανθασμένοι κωδικοί για αυτό το όνομα χρήστη από οποιουσδήποτε υπολογιστές, ή 50 από αυτόν τον
+υπολογιστή (δείτε <a href="security.html">Ασφάλεια</a>). Το <em>Ιστορικό ενεργειών</em> δείχνει <em>Αναμονή σύνδεσης (πολλές
+αποτυχίες)</em> και <em>Αποτυχημένη σύνδεση</em> με τις διευθύνσεις: πολλές διευθύνσεις ή ονόματα χρηστών που δεν γνωρίζετε
+σημαίνουν ένα πρόγραμμα που δοκιμάζει κωδικούς. Αν κάθε σύνδεση δείχνει την <strong>ίδια</strong> διεύθυνση, ο διακομιστής δεν
+βλέπει τους υπολογιστές των χρηστών (δείτε <a href="security.html">Ασφάλεια</a>).</li>
+<li><strong>Ο χρήστης δεν μπορεί να συνδεθεί καθόλου</strong>: στη <em>Διαχείριση → Χρήστες</em> ο χρήστης πρέπει να είναι <em>Ενεργός</em>. Ένας
+Διαχειριστής μπορεί επίσης να ορίσει εκεί νέο κωδικό πρόσβασης.</li>
+<li><strong>Χαμένο κινητό (<em>Έλεγχος δύο βημάτων</em>)</strong>: ένας Διαχειριστής πατά <em>Επεξεργασία</em> σε εκείνον τον χρήστη στη <em>Διαχείριση →
+Χρήστες</em>, έπειτα <em>Επαναφορά (χάθηκε το κινητό)</em>. Αν είναι ο μόνος Διαχειριστής:
+<code>docker compose exec app php artisan users:reset-2fa &lt;username&gt;</code>. Μετά από ένα νέο <code>APP_KEY</code>, τα κλειδιά των κινητών
+που είχαν αποθηκευτεί πριν δεν διαβάζονται πια: <code>users:reset-2fa --all</code> (<a href="commands.html#users">Εργαλεία γραμμής εντολών</a>).</li>
+<li><strong>«Ξεχάσατε τον κωδικό;»</strong> στέλνει ένα e-mail με σύνδεσμο. Ο σύνδεσμος φτιάχνεται από το <code>APP_URL</code>: αν δείχνει σε
+λάθος διεύθυνση, διορθώστε το <code>APP_URL</code> και κάντε επανεκκίνηση του <code>app</code>. Οι φόρμες δέχονται 5 αιτήματα το λεπτό από
+κάθε υπολογιστή. Το e-mail χρειάζεται εξερχόμενη αλληλογραφία που λειτουργεί (παραπάνω).</li>
+<li><strong>«Η σελίδα έληξε» (σφάλμα 419)</strong>: η σελίδα ήταν ανοιχτή περισσότερα από <code>SESSION_LIFETIME</code> λεπτά. Ανανεώστε τη
+σελίδα και συνδεθείτε ξανά.</li>
+<li><strong>Ο μόνος Διαχειριστής δεν μπορεί να συνδεθεί και το e-mail δεν λειτουργεί</strong>: ορίστε νέο κωδικό πρόσβασης από τη
+γραμμή εντολών (αντικαταστήστε το όνομα χρήστη και τον κωδικό):
+<pre><code class="language-bash">docker compose exec app php artisan tinker --execute=&quot;App\Models\User::where('username', 'admin')-&gt;first()-&gt;update(['password' =&gt; Illuminate\Support\Facades\Hash::make('a-new-long-password')]);&quot;
+</code></pre>
+Το ιστορικό καταγράφει ότι ο κωδικός πρόσβασης άλλαξε.</li>
+</ul>
+<h2 id="λάθος-ημερομηνίες-ή-ώρες">Λάθος ημερομηνίες ή ώρες<a href="#λάθος-ημερομηνίες-ή-ώρες" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li>Κάθε ημερομηνία της εφαρμογής ακολουθεί το <code>APP_TIMEZONE</code> (προεπιλογή <code>Europe/Athens</code>). Μια διαφορά 2 ή 3 ωρών
+σημαίνει ότι το <code>APP_TIMEZONE</code> είναι λάθος ή λείπει.</li>
+<li>Μια διαφορά λίγων λεπτών: συγκρίνετε τα ρολόγια.
+<pre><code class="language-bash">date
+docker compose exec app date
+</code></pre>
+Τα container χρησιμοποιούν την ώρα του WSL. Αν αυτή είναι πίσω από το ρολόι των Windows (μπορεί να συμβεί αφού ο
+υπολογιστής μπει σε αναστολή), εκτελέστε <code>wsl --shutdown</code> στο <em>PowerShell</em> και έπειτα ξεκινήστε ξανά το Docker Desktop.
+Τα container ξεκινούν ξανά μόνα τους.</li>
+</ul>
+<p><a id="the-daily-backup-was-not-made-or-failed"></a></p>
+<h2 id="το-ημερήσιο-αντίγραφο-ασφαλείας-δεν-έγινε-ή-απέτυχε">Το ημερήσιο αντίγραφο ασφαλείας δεν έγινε ή απέτυχε<a href="#το-ημερήσιο-αντίγραφο-ασφαλείας-δεν-έγινε-ή-απέτυχε" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Οι Διαχειριστές λαμβάνουν ένα e-mail με <em>ΣΦΑΛΜΑ</em>, ή βλέπουν ένα μήνυμα σε κάθε σελίδα:</p>
+<ul>
+<li><em>Δεν έγινε το αντίγραφο ασφαλείας …</em> (κίτρινο): δεν εκτελέστηκε τίποτα. Το <code>docker compose ps scheduler</code> πρέπει να λέει
+<em>running</em>· αν όχι, <code>docker compose up -d</code>. Το <code>docker compose logs --tail 20 scheduler</code> δείχνει μια γραμμή για το
+<code>backups:daily</code> κάθε λεπτό.</li>
+<li><em>… δεν γράφτηκε στον φάκελο που ορίσατε</em> (κίτρινο): ο φάκελος του <code>OFFSITE_BACKUP_DIR</code> δεν ήταν διαθέσιμος (δίσκος
+αποσυνδεδεμένος, NAS κλειστό, χωρίς δικαίωμα πρόσβασης). Το αρχείο του αντιγράφου βρίσκεται στο
+<code>storage/app/arxeio/backups/daily</code>. Συνδέστε τον δίσκο, έπειτα <code>ls -ld &lt;folder&gt;</code> (τα container γράφουν ως <code>www-data</code>:
+<code>chmod a+rwx &lt;folder&gt;</code> αν χρειάζεται).</li>
+<li><em>Στο αντίγραφο ασφαλείας της … λείπουν N συνημμένα</em> (κίτρινο): κάποια συνημμένα αρχεία που αναφέρει η βάση δεδομένων
+δεν υπάρχουν στον δίσκο του διακομιστή· τα ονόματά τους βρίσκονται στο αρχείο CSV του αντιγράφου. Αναζητήστε τα (μια
+επαναφορά με το χέρι, ένα σφάλμα του δίσκου) πριν χρειαστούν.</li>
+<li><em>… απέτυχε: …</em> (κόκκινο): ακολουθεί η αιτία· οι λεπτομέρειες βρίσκονται στα <a href="../admin/logs.html">Αρχεία καταγραφής</a> εκείνης
+της ώρας. Ένας γεμάτος δίσκος είναι η πιο συχνή αιτία (<a href="daily-operation.html#disk-space">Καθημερινή λειτουργία</a>). Γίνεται
+νέα προσπάθεια μετά από μισή ώρα, τρεις φορές· ό,τι δεν αποθηκεύτηκε μπαίνει στο επόμενο επιτυχημένο αντίγραφο.</li>
+<li>Ένα αντίγραφο ασφαλείας του οποίου η ώρα πέφτει μέσα στο ωράριο λειτουργίας
+(<em>Ρυθμίσεις → Αντίγραφα ασφαλείας → Ωράριο λειτουργίας</em>) γίνεται όταν τελειώσει το ωράριο· αυτό δεν είναι σφάλμα.</li>
+</ul>
+<h2 id="ένα-πλήρες-αντίγραφο-μένει-σε-αναμονή-ή-απέτυχε">Ένα πλήρες αντίγραφο μένει «Σε αναμονή» ή απέτυχε<a href="#ένα-πλήρες-αντίγραφο-μένει-σε-αναμονή-ή-απέτυχε" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><em>Σε αναμονή</em> για περισσότερα από δύο λεπτά, και η σελίδα λέει <em>Η υπηρεσία «scheduler» δεν λειτουργεί</em>: το φτιάχνει
+το container <code>scheduler</code>, και αυτό δεν λειτουργεί. Το <code>docker compose ps scheduler</code> πρέπει να λέει <em>running</em>· αν δεν
+εμφανίζεται καθόλου, η εγκατάσταση ενημερώθηκε χωρίς να ξεκινήσει το νέο container: το <code>docker compose up -d</code> το
+δημιουργεί (η ενημέρωση του κώδικα μόνο με <code>git pull</code> δεν το κάνει ποτέ· το <code>./ops.sh update</code> το κάνει). Το αρχείο
+καταγραφής δείχνει μια γραμμή για το <code>backups:full</code> και το <code>scheduler-heartbeat</code> κάθε λεπτό
+(<code>docker compose logs --tail 20 scheduler</code>)· το μήνυμα της σελίδας φεύγει μέσα σε ένα λεπτό. Το αντίγραφο που περιμένει
+ξεκινά τότε, ή ο Διαχειριστής το ακυρώνει (<em>Ακύρωση</em>).</li>
+<li><em>Σε αναμονή</em> για περισσότερα από δύο λεπτά ενώ το <code>scheduler</code> <strong>λειτουργεί</strong> (χωρίς κόκκινο μήνυμα), και το αρχείο
+καταγραφής δεν έχει γραμμή <code>backups:full</code>: το <code>scheduler</code> κρατά ακόμη το κλείδωμα ενός αντιγράφου που διακόπηκε (ο
+υπολογιστής ή το Docker έκανε επανεκκίνηση στη μέση). Το <code>docker compose restart scheduler</code> το απελευθερώνει καθώς
+ξεκινά· μέσα σε ένα λεπτό το αντίγραφο ξεκινά.
+Το <code>docker compose exec scheduler php artisan schedule:list</code> δείχνει <em>Has Mutex</em> δίπλα στο <code>backups:full</code> όσο αυτό
+κρατιέται.</li>
+<li><em>Σε αναμονή</em> ενώ το <code>scheduler</code> λειτουργεί, και τα αρχεία καταγραφής (<code>grep -rn &quot;framework/cache&quot; storage/logs/</code>)
+λένε «Permission denied» ή «Operation not permitted» για ένα αρχείο κάτω από το <code>storage/framework/cache</code>: μια εντολή
+που εκτελέστηκε ως <code>root</code> το άφησε εκεί. Τα <code>./ops.sh restore</code>, <code>update</code> και <code>import-old</code> το διορθώνουν μόνα τους· με
+το χέρι: <code>docker compose exec app chmod -R a+rwx storage/framework/cache</code> (με μικρό <code>x</code>: τα αρχεία πρέπει να είναι
+ανοιχτά σε όλους ακριβώς όπως τα φτιάχνει η εφαρμογή).</li>
+<li><em>Σφάλμα</em> (κόκκινο, επίσης με e-mail και ως μήνυμα σε κάθε σελίδα): ακολουθεί η αιτία. <em>Φάκελος …</em>: ο φάκελος του
+<code>OFFSITE_BACKUP_DIR</code> δεν ήταν διαθέσιμος (συνδέστε τον δίσκο· <code>chmod a+rwx &lt;folder&gt;</code> αν τα container δεν μπορούν να
+γράψουν). Ένας γεμάτος δίσκος είναι η άλλη συχνή αιτία (<a href="daily-operation.html#disk-space">Καθημερινή λειτουργία</a>): το
+πρώτο πλήρες αντίγραφο χρειάζεται ελεύθερο χώρο περίπου όσο το μέγεθος του <code>storage/app</code> στον φάκελο των αντιγράφων
+ασφαλείας. Δεν μένει τίποτα μισογραμμένο· πατήστε ξανά <em>Πλήρες αντίγραφο τώρα</em>.</li>
+<li>Ο <em>Έλεγχος</em> βρήκε αρχεία που λείπουν ή είναι κατεστραμμένα (κόκκινο): η επαναφορά εκείνου του αντιγράφου δεν είναι
+ασφαλής. Πάρτε ένα νέο πλήρες αντίγραφο και ελέγξτε τον δίσκο του φακέλου των αντιγράφων ασφαλείας.</li>
+</ul>
+<h2 id="μια-δοκιμαστική-επαναφορά-απέτυχε">Μια δοκιμαστική επαναφορά απέτυχε<a href="#μια-δοκιμαστική-επαναφορά-απέτυχε" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Η σελίδα και το e-mail λένε γιατί:</p>
+<ul>
+<li><strong>«δεν έχει δικαίωμα να φτιάξει τη βάση δοκιμής»:</strong> εκτελέστε μία φορά <code>./ops.sh restore-test</code> (δίνει αυτό το
+δικαίωμα στον χρήστη της βάσης δεδομένων και έπειτα κάνει τη δοκιμή).</li>
+<li><strong>«Λείπει ή έχει αλλοιωθεί: …»:</strong> ένα αρχείο του αντιγράφου είναι κατεστραμμένο στον δίσκο. Πάρτε ένα νέο πλήρες
+αντίγραφο, ελέγξτε τον δίσκο των αντιγράφων ασφαλείας και κάντε ξανά τη δοκιμή.</li>
+<li><strong>Διαφορετικά πλήθη:</strong> το αντίγραφο δεν περιέχει ό,τι κατέγραψε στη λίστα του όταν φτιάχτηκε. Πάρτε ένα νέο πλήρες
+αντίγραφο και κάντε ξανά τη δοκιμή· αν επαναληφθεί, κρατήστε το αντίγραφο και το e-mail και ζητήστε βοήθεια.</li>
+<li><strong>«Διακόπηκε πριν ολοκληρωθεί»:</strong> ο υπολογιστής ή το Docker σβήστηκε κατά τη δοκιμή. Δεν άλλαξε τίποτα· ζητήστε μια νέα
+από τη σελίδα.</li>
+</ul>
+<p>Μια δοκιμή που απέτυχε δεν αλλάζει ποτέ την εφαρμογή ή τα δεδομένα της.</p>
+<h2 id="μια-επαναφορά-απέτυχε-ή-η-εφαρμογή-έμεινε-κλειστή">Μια επαναφορά απέτυχε ή η εφαρμογή έμεινε κλειστή<a href="#μια-επαναφορά-απέτυχε-ή-η-εφαρμογή-έμεινε-κλειστή" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><em>Σε αναμονή</em> για περισσότερα από δύο λεπτά: το <code>scheduler</code> δεν λειτουργεί (όπως παραπάνω)· ο Διαχειριστής μπορεί να
+την ακυρώσει.</li>
+<li><em>Σφάλμα</em> με «Δεν έγινε καμία αλλαγή»: το αντίγραφο απορρίφθηκε πριν αλλάξει οτιδήποτε (ένα κατεστραμμένο αρχείο, ένα
+αντίγραφο νεότερης έκδοσης, γεμάτος δίσκος για το αντίγραφο πριν από την επαναφορά). Η εφαρμογή είναι όπως πριν.</li>
+<li><em>Επέστρεψε όπως ήταν</em>: κάτι απέτυχε ενώ αντικαθίσταντο τα δεδομένα, και η προηγούμενη κατάσταση επανήλθε. Ακολουθεί η
+αιτία· η εφαρμογή είναι ανοιχτή.</li>
+<li>Η εφαρμογή <strong>μένει κλειστή</strong> (κάθε σελίδα λέει «Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη. Εκτελούνται
+εργασίες συντήρησης.») και το μήνυμα λέει ότι απέτυχε και η επιστροφή στην προηγούμενη κατάσταση: τα δεδομένα μπορεί
+να έχουν αντικατασταθεί μισά. Εκτελέστε την εντολή που δίνει το μήνυμα: <code>./ops.sh restore-full --recover &lt;folder&gt;</code> (ο
+φάκελος του αντιγράφου πριν από την επαναφορά· δεν χρειάζεται κανέναν πίνακα της βάσης δεδομένων). Ανοίγει ξανά την
+εφαρμογή όταν τελειώσει. Μόνο αν αυτό είναι αδύνατο: το <code>docker compose exec app php artisan up</code> την ανοίγει όπως είναι· έπειτα κάντε επαναφορά με το χέρι (<a href="backups-and-restore.html">Αντίγραφα ασφαλείας και επαναφορά</a>).</li>
+<li>Μια επαναφορά <em>Διακόπηκε</em> (ο διακομιστής σβήστηκε κατά τη διάρκειά της): ελέγξτε την εφαρμογή· αν κάτι δεν είναι
+σωστό, επαναφέρετε το αντίγραφο <em>πριν από επαναφορά</em>.</li>
+</ul>
+<h2 id="η-βάση-δεδομένων-δεν-ξεκινά">Η βάση δεδομένων δεν ξεκινά<a href="#η-βάση-δεδομένων-δεν-ξεκινά" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Το <code>db</code> μένει <em>starting</em> ή <em>unhealthy</em>, και η εφαρμογή δείχνει σφάλματα:</p>
+<pre><code class="language-bash">docker compose logs --tail 100 db
+df -h ~
+</code></pre>
+<p>Ένας γεμάτος δίσκος είναι η πιο συχνή αιτία (<a href="daily-operation.html#disk-space">Καθημερινή λειτουργία</a>). Μην εκτελείτε ποτέ
+<code>docker compose down -v</code>: διαγράφει τη βάση δεδομένων. Αν η βάση δεδομένων είναι κατεστραμμένη, κάντε επαναφορά ενός
+αντιγράφου ασφαλείας (<a href="backups-and-restore.html">Αντίγραφα ασφαλείας και επαναφορά</a>).</p>
+<h2 id="δείτε-επίσης">Δείτε επίσης<a href="#δείτε-επίσης" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="configuration.html">Ρυθμίσεις του διακομιστή</a></li>
+<li><a href="daily-operation.html">Καθημερινή λειτουργία</a></li>
+<li><a href="commands.html">Εργαλεία γραμμής εντολών</a></li>
+<li><a href="security.html">Ασφάλεια</a></li>
+</ul>
+
+</main>
+</body>
+</html>

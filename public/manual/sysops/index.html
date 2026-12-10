@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>System operator&#039;s manual · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="system-operators-manual">System operator's manual<a href="#system-operators-manual" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>This manual is for the person who installs, runs, updates, backs up and repairs the server of the
+«Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ» application.</p>
+<p>Everyday use of the application is in the <a href="../user/index.html">user manual</a>. The administration pages inside the
+application (<em>Διαχείριση</em>: users, settings, backups, logs) are in the <a href="../admin/index.html">administrator manual</a>.</p>
+<h2 id="questions-and-where-they-are-answered">Questions and where they are answered<a href="#questions-and-where-they-are-answered" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Page</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How do I install the new version on a new PC?</td>
+<td><a href="install.html">Install a new server</a></td>
+</tr>
+<tr>
+<td>Do I need Ubuntu (WSL)? Is Docker Desktop alone enough?</td>
+<td>Both are needed: <a href="install.html#1-docker-desktop-and-ubuntu">Install → Why Ubuntu</a></td>
+</tr>
+<tr>
+<td>How do I keep the data on a larger second drive (the old version's junction), and get disk space back?</td>
+<td><a href="data-on-another-drive.html">Keep the data on another drive</a></td>
+</tr>
+<tr>
+<td>SSD or HDD: which layout is faster, which is safer, and what does it cost? A worked example</td>
+<td><a href="drive-layout-example.html">Where to put the data: an example</a></td>
+</tr>
+<tr>
+<td>How do I move the data (database, files, settings) from the old version to the new one?</td>
+<td><a href="moving-from-the-old-version.html">Move from the old version</a> (step by step, or <code>./ops.sh import-old</code> in one command)</td>
+</tr>
+<tr>
+<td>How do I go back to the old version with the latest data, if the new one has a bug that stops the work?</td>
+<td><a href="back-to-the-old-version.html">Back to the old version</a> (<code>./ops.sh export-old</code>)</td>
+</tr>
+<tr>
+<td>And forward again when it is fixed?</td>
+<td><a href="back-to-the-old-version.html#old--new-forward-again">Back to the old version → Old → new</a> (<code>./ops.sh import-old</code>)</td>
+</tr>
+<tr>
+<td>Where do the old years go (the archive ΑΡΙΑΔΝΗ reads), and how do I set its folder?</td>
+<td><a href="old-years-archive.html">The archive of old years</a> (<code>ARCHIVE_DIR</code>)</td>
+</tr>
+<tr>
+<td>The search does not show what ΑΡΙΑΔΝΗ finds: how does the server reach ΑΡΙΑΔΝΗ?</td>
+<td><a href="old-years-archive.html#ariadnes-address">ΑΡΙΑΔΝΗ's address</a> (<code>ARIADNE_INTERNAL_URL</code>)</td>
+</tr>
+<tr>
+<td>How do I back up all the data, and copy it off the PC?</td>
+<td><a href="backups-and-restore.html">Backups and restore</a> (<code>./ops.sh backup</code>)</td>
+</tr>
+<tr>
+<td>What do the application's full backups hold, and where are they?</td>
+<td><a href="backups-and-restore.html#the-full-backup-in-the-application">Backups and restore → The full backup</a> (not <code>.env</code>)</td>
+</tr>
+<tr>
+<td>How does someone get a full backup's files as normal folders, with or without the application (no system operator at hand)?</td>
+<td><a href="backups-and-restore.html#normal-folders-without-the-application">Backups and restore → One backup as ordinary folders</a> (the page's <em>Εξαγωγή σε φακέλους</em>, <code>convert-to-folders.cmd</code> / <code>.py</code> next to the backups, <code>./ops.sh export-full</code>)</td>
+</tr>
+<tr>
+<td>The administrators want the full backups encrypted: how do I make the key, and where do I keep it?</td>
+<td><a href="ops-sh.html#backup-key-the-key-of-the-encrypted-full-backups">The <code>ops.sh</code> tool → backup-key</a> (<code>./ops.sh backup-key</code>)</td>
+</tr>
+<tr>
+<td>How do I put a backup back?</td>
+<td><a href="backups-and-restore.html#restore-with-one-command">Backups and restore → Restore with one command</a> (<code>./ops.sh restore</code>)</td>
+</tr>
+<tr>
+<td>The server is lost: how do I set everything up again on another PC (Windows or Linux) from a backup?</td>
+<td><a href="backups-and-restore.html#a-whole-new-pc">Backups and restore → A whole new PC</a> (<code>./ops.sh backup</code> folder) or <a href="backups-and-restore.html#a-whole-new-pc-from-the-applications-full-backups">from the application's full backups</a> (<code>./ops.sh restore-full --recover</code>)</td>
+</tr>
+<tr>
+<td>What does <code>./ops.sh</code> do, command by command, and what do its messages mean?</td>
+<td><a href="ops-sh.html">The <code>ops.sh</code> tool</a></td>
+</tr>
+<tr>
+<td>Which command-line tools are there, and how are they used?</td>
+<td><a href="commands.html">Command-line tools</a></td>
+</tr>
+<tr>
+<td>How do I install a new version of the application, or go back if it went wrong?</td>
+<td><a href="updates.html">Updates</a> (<code>./ops.sh update</code>, <code>./ops.sh update --back</code>)</td>
+</tr>
+<tr>
+<td>Something does not work.</td>
+<td><a href="troubleshooting.html">Troubleshooting</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-the-server-is-made-of">What the server is made of<a href="#what-the-server-is-made-of" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>The application runs with <strong>Docker</strong> on one PC of the office. On Windows 11 this is <strong>Docker Desktop</strong> with the
+<strong>WSL 2</strong> back end and an <strong>Ubuntu</strong> system inside WSL. Four containers work together:</p>
+<table>
+<thead>
+<tr>
+<th>Container</th>
+<th>What it does</th>
+<th>Image</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nginx</code></td>
+<td>The web server. It receives the browsers' requests on port 80 (or <code>APP_PORT</code>) and passes them to <code>app</code>.</td>
+<td><code>nginx:stable</code></td>
+</tr>
+<tr>
+<td><code>app</code></td>
+<td>The application: PHP 8.5 (PHP-FPM) with Laravel. It also builds the pages' styles and scripts when they change.</td>
+<td><code>electronic-protocol-app</code>, built from the <code>Dockerfile</code> (Ubuntu 26.04)</td>
+</tr>
+<tr>
+<td><code>db</code></td>
+<td>The database: MySQL 8.4. Only the other containers can reach it (<code>app</code> and <code>scheduler</code> use it); it has no port open to the network.</td>
+<td><code>mysql:8.4</code></td>
+</tr>
+<tr>
+<td><code>scheduler</code></td>
+<td>The timed jobs: the daily and the full backups, the nightly clean-ups, the year packages. The same code and folders as <code>app</code>.</td>
+<td><code>electronic-protocol-app</code> (the same image as <code>app</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>All four restart by themselves (<code>restart: unless-stopped</code>) when Docker Desktop starts.</p>
+<h2 id="where-things-live">Where things live<a href="#where-things-live" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>All paths are inside the <strong>code folder</strong> (except the <code>ops.sh</code> backups), normally <code>~/electronic_protocol</code> in Ubuntu. From Windows the same folder is
+<code>\\wsl$\Ubuntu\home\&lt;your user&gt;\electronic_protocol</code>.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The code</td>
+<td>the code folder (a <code>git</code> copy)</td>
+<td>The <code>app</code>, <code>scheduler</code> and <code>nginx</code> containers see this folder directly (it is mounted, not copied).</td>
+</tr>
+<tr>
+<td>The settings of the server</td>
+<td><code>.env</code> in the code folder</td>
+<td>Passwords, addresses, mail accounts. Never share it. See <a href="configuration.html">Configuration</a>.</td>
+</tr>
+<tr>
+<td>The attachment files</td>
+<td><code>storage/app/arxeio</code></td>
+<td>One folder per protocol folder.</td>
+</tr>
+<tr>
+<td>Deleted files (the trash)</td>
+<td><code>storage/app/trash</code></td>
+<td>Kept for the days set in <em>Ρυθμίσεις → Κάδος</em>.</td>
+</tr>
+<tr>
+<td>The full backups</td>
+<td><code>storage/app/arxeio/backups/full-backups</code>, or <code>full-backups</code> in the folder of <code>OFFSITE_BACKUP_DIR</code></td>
+<td>The database and every file, each file once; made by the <code>scheduler</code> container on schedule or when an administrator asks; a <code>README.txt</code> and the converters <code>convert-to-folders.*</code> next to them, the page's exports in <code>exports/</code>. Not <code>.env</code>. See <a href="backups-and-restore.html#the-full-backup-in-the-application">Backups and restore</a>.</td>
+</tr>
+<tr>
+<td>The daily backups</td>
+<td><code>storage/app/arxeio/backups/daily</code>, or the folder of <code>OFFSITE_BACKUP_DIR</code></td>
+<td><code>daily-&lt;day&gt;_&lt;time&gt;.zip</code>, made by the <code>scheduler</code> container. See <a href="backups-and-restore.html#the-daily-backup-in-the-application">Backups and restore</a>.</td>
+</tr>
+<tr>
+<td>The <code>ops.sh</code> backups</td>
+<td><code>~/protocol-backups</code> (outside the code folder), or the folder of <code>OPS_BACKUP_DIR</code></td>
+<td><code>protocol-backup-…</code> from <code>./ops.sh backup</code>, <code>before-…</code> made before each update, way back, restore and move. Each holds a copy of <code>.env</code> (<code>env.txt</code>, the passwords): keep it private. See <a href="ops-sh.html">The <code>ops.sh</code> tool</a>.</td>
+</tr>
+<tr>
+<td>The archive of old years</td>
+<td>the folder of <code>ARCHIVE_DIR</code> (empty: <code>storage/archive</code>)</td>
+<td>One folder per year, written from <em>Παλαιά έτη (ΑΡΙΑΔΝΗ)</em> by the <code>scheduler</code> container; opens with no application. Not in the backups: keep a second copy. See <a href="old-years-archive.html">The archive of old years</a>.</td>
+</tr>
+<tr>
+<td>The stamp's picture</td>
+<td><code>storage/app/stamp</code></td>
+<td></td>
+</tr>
+<tr>
+<td>The logs</td>
+<td><code>storage/logs</code></td>
+<td>One file per day, kept 30 days (<a href="daily-operation.html#how-long-the-logs-are-kept">how long</a>).</td>
+</tr>
+<tr>
+<td>The database itself</td>
+<td>the Docker volume <code>dbdata</code></td>
+<td>Its full name is <code>electronic_protocol_dbdata</code> (the folder name + <code>_dbdata</code>). It is not a folder you can open.</td>
+</tr>
+<tr>
+<td>The web server's settings</td>
+<td><code>docker/nginx/conf.d/app.conf</code></td>
+<td></td>
+</tr>
+<tr>
+<td>PHP's limits</td>
+<td><code>docker/php/local.ini</code></td>
+<td>Upload size 64 MB.</td>
+</tr>
+<tr>
+<td>MySQL's settings</td>
+<td><code>docker/mysql/my.cnf</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Important:</strong> the database lives only in the Docker volume. <code>docker compose down -v</code> deletes it. Never use <code>-v</code> on
+a working server.</p>
+<h2 id="how-to-type-the-commands">How to type the commands<a href="#how-to-type-the-commands" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Unless a page says otherwise, open the <strong>Ubuntu</strong> window (Start menu → <em>Ubuntu</em>) and go to the code folder first:</p>
+<pre><code class="language-bash">cd ~/electronic_protocol
+</code></pre>
+<p>Commands of the application are run inside the <code>app</code> container, for example:</p>
+<pre><code class="language-bash">docker compose exec app php artisan about
+</code></pre>
+<p>To see whether the four containers are running:</p>
+<pre><code class="language-bash">docker compose ps
+</code></pre>
+<h2 id="pages-of-this-manual">Pages of this manual<a href="#pages-of-this-manual" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li><a href="install.html">Install a new server</a>: Docker Desktop, Ubuntu, the code, <code>.env</code>, the first administrator.</li>
+<li><a href="moving-from-the-old-version.html">Move from the old version</a>: from XAMPP to Docker on the same PC, with the
+data and a rehearsal.</li>
+<li><a href="data-on-another-drive.html">Keep the data on another drive</a>: Ubuntu's disk on a larger drive (instead of the old junction), free space, compacting the virtual disks.</li>
+<li><a href="back-to-the-old-version.html">Back to the old version</a>: the way back with the latest data, and forward again.</li>
+<li><a href="configuration.html">Configuration</a>: every value of <code>.env</code>, its meaning and its default.</li>
+<li><a href="backups-and-restore.html">Backups and restore</a>: what a backup holds, how to copy it off the PC, how to restore.</li>
+<li><a href="updates.html">Updates</a>: a new version of the application, security updates of the images, versions.</li>
+<li><a href="daily-operation.html">Daily operation</a>: what runs by itself, the logs, disk space, the history's retention.</li>
+<li><a href="troubleshooting.html">Troubleshooting</a>: the page does not open, errors 502 / 504, e-mail, uploads, sign-in.</li>
+<li><a href="commands.html">Command-line tools</a>: <code>ops.sh</code> (backup, restore, the moves both ways), the <code>artisan</code> commands, <code>docker compose</code>, the database; which of them change data.</li>
+<li><a href="ops-sh.html">The <code>ops.sh</code> tool</a>: every command step by step, with examples, the settings, everyday situations and what its messages mean.</li>
+<li><a href="security.html">Security</a>: what the application does by itself and what the operator must do.</li>
+<li><a href="old-years-archive.html">The archive of old years</a>: the folder of the year packages (<code>ARCHIVE_DIR</code>), checking a package from the command line, ΑΡΙΑΔΝΗ and its address (also the address the server uses for the search), years moved to the archive and restores, the second copy.</li>
+<li><a href="drive-layout-example.html">Where to put the data: an example</a>: one server with an SSD and an HDD, four layouts compared (speed, backups, a failing drive), the one chosen and why, a checklist.</li>
+</ol>
+<h2 id="see-also">See also<a href="#see-also" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="../user/index.html">User manual</a></li>
+<li><a href="../admin/index.html">Administrator manual</a></li>
+</ul>
+
+</main>
+</body>
+</html>

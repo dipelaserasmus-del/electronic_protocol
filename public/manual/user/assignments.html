@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Assignments · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="assignments">Assignments<a href="#assignments" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>This page explains how a protocol is assigned to colleagues, how you find the protocols assigned to you, and how you
+mark one as done.</p>
+<p>There are two kinds of assignment:</p>
+<ul>
+<li><em><strong>Διεκπεραίωση</strong></em> (handling): the colleague must deal with the document, for example write the answer.</li>
+<li><em><strong>Ενημέρωση</strong></em> (information): the colleague must only read it.</li>
+</ul>
+<h2 id="assign-a-protocol-administrators-protocol-managers-and-assigners">Assign a protocol (administrators, protocol managers and assigners)<a href="#assign-a-protocol-administrators-protocol-managers-and-assigners" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Only administrators, protocol managers (<em>Υπεύθυνος Πρωτοκόλλου</em>) and assigners can assign protocols. Writers and readers see the section <em>Ανάθεση</em> in grey.</p>
+<ol>
+<li>Open the protocol, or a new form.</li>
+<li>Go to the section <em>Ανάθεση</em>.</li>
+<li>In <em>Διεκπεραίωση</em>, choose the colleagues who will handle it. Hold Ctrl and click to choose more than one.</li>
+<li>In <em>Ενημέρωση</em>, choose the colleagues who must be informed.</li>
+<li>Optional: in <em>Διεκπεραίωση έως</em>, set a deadline.</li>
+<li>Press <em>Αποθήκευση</em>.</li>
+</ol>
+<p>When you cannot save the rest of the protocol (for example after the time limit), a button <em>Ανάθεση</em> appears under
+the number. It saves only the assignment and the deadline in <em>Διεκπεραίωση έως</em> (an empty field clears it), and it
+clears <em>Διεκπεραιώθηκε την</em>: a protocol that was done goes back to <em>προς Διεκπεραίωση</em>. The message is <em>Η ανάθεση
+αποθηκεύτηκε.</em></p>
+<p>You can also assign while you register an e-mail, under <em>Ανάθεση και απόδειξη παραλαβής</em>. See
+<a href="register-from-email.html">Register an e-mail</a>.</p>
+<h3 id="automatic-assignment-by-folder">Automatic assignment by folder<a href="#automatic-assignment-by-folder" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>The administrator can set a folder to assign its protocols to certain colleagues. When you choose such a folder,
+a note under <em>Φάκελος</em> says <em>Με την αποθήκευση: …</em> and names them. This works for every user, also for writers.</p>
+<h3 id="e-mails-to-the-colleagues">E-mails to the colleagues<a href="#e-mails-to-the-colleagues" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>If the administrator has turned this on, each colleague who is newly assigned receives an e-mail with the details of
+the protocol. Each e-mail sent is noted in the protocol's <em>Παρατηρήσεις</em>. The button <em>Ανάθεση</em> always sends the
+e-mail.</p>
+<h2 id="find-your-assignments">Find your assignments<a href="#find-your-assignments" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li>In the top bar, press ▾ next to <em>Λίστα</em>. Under <em>Δικά μου</em> choose <em>προς Διεκπεραίωση</em>, <em>προς Ενημέρωση</em> or
+<em>Διεκπεραιώθηκε</em>.</li>
+<li>Or, in the list, press the filter buttons with the same names. See <a href="the-list.html">The list of protocols</a>.</li>
+<li>You can make <em>προς Διεκπεραίωση</em> your home page: ⚙ on the list → <em>Αρχική σελίδα</em>. See <a href="the-screen.html">The screen</a>.</li>
+</ul>
+<p>In the column <em>Ανάθεση</em> of the list, each colleague is a pill (in a short row only the first one, then <em>+N</em>: open the
+row with ▾, or turn on <em>Αναλυτικά</em>, to see them all):</p>
+<ul>
+<li>blue with ✎: assigned for <em>Διεκπεραίωση</em>;</li>
+<li>white with 👁: assigned for <em>Ενημέρωση</em>.</li>
+</ul>
+<p>Under the pills, <em>έως …</em> shows the deadline. It turns blue, yellow and then red as the deadline comes closer or
+passes. A green ✔ with a date means that the protocol is done.</p>
+<p>Administrators, protocol managers and assigners can also see the assignments of others: <em>Όλοι οι χρήστες</em> and <em>Ανά χρήστη</em> in the
+<em>Λίστα</em> menu, or the user selector in the list.</p>
+<h2 id="mark-a-protocol-as-done">Mark a protocol as done<a href="#mark-a-protocol-as-done" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><strong>If you can change the protocol</strong> (a writer or assigner assigned for <em>Διεκπεραίωση</em>):</p>
+<ol>
+<li>Open the protocol. You can fill in <em>Εξερχόμενο</em> (for example the answer you sent) and the section
+<em>Διεκπεραίωση</em>, even if the rest of the protocol is locked for you.</li>
+<li>In <em>Διεκπεραιώθηκε την</em>, set the date. Press <em>Σήμερα</em> for today.</li>
+<li>Press <em>Αποθήκευση</em>.</li>
+</ol>
+<p><strong>If you cannot change the protocol</strong> (for example a reader assigned for <em>Διεκπεραίωση</em>):</p>
+<ol>
+<li>Open the protocol.</li>
+<li>Optional: set the date in <em>Διεκπεραιώθηκε την</em>. Without a date, today is used.</li>
+<li>Press the green button <em>Διεκπεραιώθηκε</em> under the number. The button is there only until the protocol has a done
+date.</li>
+<li>The message <em>Καταχωρίστηκε η ημερομηνία διεκπεραίωσης.</em> appears, and <em>Παρατηρήσεις</em> records who marked it, for
+example <em>05/12/2026 14:05:10 διεκπεραιώθηκε από …</em>.</li>
+</ol>
+<p>Once the date is set, <em>Διεκπεραιώθηκε την</em> is read-only for you; to correct it, ask someone who can change the
+protocol.</p>
+<p>The protocol then leaves <em>προς Διεκπεραίωση</em> and appears in <em>Διεκπεραιώθηκε</em>.</p>
+<p>An assignment for <em>Ενημέρωση</em> needs no action: read the protocol.</p>
+<h2 id="see-also">See also<a href="#see-also" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="the-list.html">The list of protocols</a></li>
+<li><a href="register-a-protocol.html">Register a protocol</a></li>
+<li><a href="edit-a-protocol.html">Edit, copy or delete a protocol</a></li>
+<li><a href="search.html">Search</a>: <code>ανάθεση:</code> finds protocols by assignee.</li>
+</ul>
+
+</main>
+</body>
+</html>

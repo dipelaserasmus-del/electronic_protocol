@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ops.sh: το εργαλείο του υπεύθυνου του διακομιστή · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="opssh-το-εργαλείο-του-υπεύθυνου-του-διακομιστή"><code>ops.sh</code>: το εργαλείο του υπεύθυνου του διακομιστή<a href="#opssh-το-εργαλείο-του-υπεύθυνου-του-διακομιστή" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>Το <code>ops.sh</code> κάνει τις μεγάλες εργασίες του διακομιστή με μία εντολή την καθεμία: παίρνει αντίγραφο ασφαλείας όλων,
+επαναφέρει ένα αντίγραφο ασφαλείας, επαναφέρει ένα από τα πλήρη αντίγραφα της εφαρμογής, κάνει ενημέρωση σε νέα έκδοση
+και μεταφέρει τα δεδομένα ανάμεσα στην παλιά έκδοση (XAMPP) και στη νέα. Ελέγχει κάθε βήμα,
+σταματά στο πρώτο πρόβλημα και παίρνει αντίγραφο ασφαλείας της τωρινής κατάστασης πριν αντικαταστήσει οτιδήποτε.</p>
+<p>Η σελίδα αυτή εξηγεί κάθε εντολή: πότε τη χρησιμοποιείτε, τι κάνει βήμα βήμα, τι θα δείτε και τι πρέπει να ελέγξετε
+μετά. Ο σύντομος κατάλογος όλων των εργαλείων γραμμής εντολών είναι στη σελίδα <a href="commands.html">Εργαλεία γραμμής εντολών</a>.</p>
+<p>Το <code>ops.sh</code> είναι για τον <strong>διακομιστή</strong>. Το <code>./dev.sh</code> είναι το εργαλείο των προγραμματιστών για τους δικούς τους
+υπολογιστές: μην το εκτελείτε ποτέ στον διακομιστή.</p>
+<p><a id="before-you-start"></a></p>
+<h2 id="πριν-ξεκινήσετε">Πριν ξεκινήσετε<a href="#πριν-ξεκινήσετε" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li>
+<p>Ανοίξτε το παράθυρο του <strong>Ubuntu</strong> (μενού Έναρξη → <em>Ubuntu</em>) και μεταβείτε στον φάκελο του κώδικα:</p>
+<pre><code class="language-bash">cd ~/electronic_protocol
+</code></pre>
+</li>
+<li>
+<p>Οι περισσότερες εντολές χρειάζονται την εφαρμογή σε λειτουργία. Αν το <code>./ops.sh status</code> λέει «the application is
+not running», ξεκινήστε την:</p>
+<pre><code class="language-bash">docker compose up -d
+</code></pre>
+</li>
+<li>
+<p>Για να δείτε τον κατάλογο των εντολών με παραδείγματα, οποιαδήποτε στιγμή:</p>
+<pre><code class="language-bash">./ops.sh help        # επίσης: ./ops.sh -h, ./ops.sh --help, ή σκέτο ./ops.sh
+</code></pre>
+<p>Μια εντολή με τυπογραφικό λάθος (<code>./ops.sh bakup</code>) δεν αλλάζει τίποτα. Τυπώνει τον κατάλογο και «STOPPED: unknown
+command».</p>
+</li>
+</ol>
+<h3 id="μονάδες-δίσκου-και-φάκελοι-των-windows">Μονάδες δίσκου και φάκελοι των Windows<a href="#μονάδες-δίσκου-και-φάκελοι-των-windows" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>Στο παράθυρο του Ubuntu, οι μονάδες δίσκου των Windows βρίσκονται κάτω από το <code>/mnt</code>: ο <code>C:</code> είναι το <code>/mnt/c</code>, ένας
+εξωτερικός δίσκος <code>E:</code> είναι το <code>/mnt/e</code>. Μια διαδρομή με κενά μπαίνει σε εισαγωγικά:
+<code>&quot;/mnt/c/xampp/htdocs/my protocol/storage/app&quot;</code>. Από την Εξερεύνηση αρχείων, ο φάκελος του κώδικα είναι
+<code>\\wsl$\Ubuntu\home\&lt;your user&gt;\electronic_protocol</code>.</p>
+<p>Αν το <code>/mnt/e</code> είναι άδειο αφού συνδέσετε τον δίσκο, προσαρτήστε τον μία φορά:</p>
+<pre><code class="language-bash">sudo mkdir -p /mnt/e
+sudo mount -t drvfs E: /mnt/e
+</code></pre>
+<h2 id="οι-κανόνες-που-τηρεί-κάθε-εντολή">Οι κανόνες που τηρεί κάθε εντολή<a href="#οι-κανόνες-που-τηρεί-κάθε-εντολή" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><strong>Ρωτά πρώτα.</strong> Μια εντολή που αντικαθιστά δεδομένα λέει τι θα γίνει και περιμένει να πληκτρολογήσετε <code>yes</code>.
+Οποιαδήποτε άλλη απάντηση δεν αλλάζει τίποτα.</li>
+<li><strong>Παίρνει πρώτα αντίγραφο ασφαλείας.</strong> Οι <code>restore</code>, <code>update --back</code>, <code>import-old</code> και <code>export-old</code> παίρνουν πρώτα
+αντίγραφο ασφαλείας της τωρινής κατάστασης στο <code>~/protocol-backups</code> (<code>before-restore-…</code>, <code>before-back-…</code>,
+<code>before-import-old-…</code>, <code>before-export-old-…</code>). Αν κάτι πάει στραβά, έχετε την κατάσταση της αμέσως προηγούμενης
+στιγμής.</li>
+<li><strong>Σταματά στο πρώτο πρόβλημα.</strong> Το μήνυμα αρχίζει με <code>STOPPED:</code> και λέει τι έγινε, τι δεν έγινε και τι πρέπει να
+κάνετε. Τα επόμενα βήματα δεν εκτελούνται.</li>
+<li><strong>Κλείνει την εφαρμογή όσο αντικαθιστά δεδομένα.</strong> Οι χρήστες βλέπουν «Αυτή τη στιγμή η εφαρμογή δεν είναι
+διαθέσιμη. Εκτελούνται εργασίες συντήρησης.» και περιμένουν. Η εντολή την ανοίγει ξανά στο τέλος. Αν μια εντολή
+σταματήσει στη μέση, η εφαρμογή μπορεί να μείνει κλειστή επίτηδες: διαβάστε πρώτα το μήνυμα.</li>
+<li><strong>Δεν αγγίζει ποτέ τον παλιό διακομιστή.</strong> Ο φάκελος της παλιάς έκδοσης μόνο διαβάζεται.</li>
+</ul>
+<h2 id="οι-εντολές-με-μια-ματιά">Οι εντολές με μια ματιά<a href="#οι-εντολές-με-μια-ματιά" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Εντολή</th>
+<th>Πότε</th>
+<th>Αλλάζει δεδομένα;</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#status-is-everything-all-right"><code>status</code></a></td>
+<td>οποιαδήποτε στιγμή: αν λειτουργεί, ποια έκδοση, τα τελευταία αντίγραφα ασφαλείας, ο ελεύθερος χώρος</td>
+<td>όχι</td>
+</tr>
+<tr>
+<td><a href="#backup-everything-in-one-folder"><code>backup [folder]</code></a></td>
+<td>κάθε εβδομάδα ή μήνα σε εξωτερικό δίσκο· πριν από κάθε ενημέρωση της εφαρμογής</td>
+<td>όχι (γράφει ένα αντίγραφο ασφαλείας)</td>
+</tr>
+<tr>
+<td><a href="#restore-put-a-backup-back"><code>restore &lt;backup folder&gt;</code></a></td>
+<td>μετά από ενημέρωση της εφαρμογής που πήγε στραβά, βλάβη δίσκου, νέο υπολογιστή</td>
+<td><strong>ναι</strong>: αντικαθιστά</td>
+</tr>
+<tr>
+<td><a href="#restore-full-put-back-a-full-backup-of-the-application"><code>restore-full [name]</code></a></td>
+<td>για να επαναφέρετε ένα από τα πλήρη αντίγραφα της εφαρμογής από τη γραμμή εντολών</td>
+<td><strong>ναι</strong>: αντικαθιστά</td>
+</tr>
+<tr>
+<td><a href="#restore-full---recover-the-emergency-restore"><code>restore-full --recover &lt;folder&gt;</code></a></td>
+<td>μόνο όταν σας το ζητά το μήνυμα μιας επαναφοράς, ή για να στήσετε ξανά έναν νέο υπολογιστή από τα πλήρη αντίγραφα</td>
+<td><strong>ναι</strong>: αντικαθιστά</td>
+</tr>
+<tr>
+<td><a href="#export-full-a-full-backup-as-normal-folders"><code>export-full [name] [folder]</code></a></td>
+<td>για να βρείτε κάτι σε ένα αντίγραφο ή να το παραδώσετε, χωρίς την εφαρμογή</td>
+<td>όχι</td>
+</tr>
+<tr>
+<td><a href="#restore-test-check-a-full-backup-without-changing-anything"><code>restore-test</code></a></td>
+<td>μία φορά στον διακομιστή (δίνει το δικαίωμα που χρειάζεται η μηνιαία δοκιμή)· οποιαδήποτε στιγμή για να ελέγξετε το νεότερο πλήρες αντίγραφο</td>
+<td>όχι</td>
+</tr>
+<tr>
+<td><a href="#backup-key-the-key-of-the-encrypted-full-backups"><code>backup-key [--new]</code></a></td>
+<td>μία φορά, πριν οι Διαχειριστές ενεργοποιήσουν τα κρυπτογραφημένα πλήρη αντίγραφα· <code>--new</code> αν το κλειδί μπορεί να έχει διαρρεύσει</td>
+<td>γράφει στο <code>.env</code></td>
+</tr>
+<tr>
+<td><a href="#import-old-the-old-versions-data-into-the-new-one"><code>import-old &lt;dump&gt; &lt;old files&gt;</code></a></td>
+<td>η μετάβαση από την παλιά έκδοση· ξανά εμπρός μετά από μια επιστροφή</td>
+<td><strong>ναι</strong>: αντικαθιστά</td>
+</tr>
+<tr>
+<td><a href="#export-old-the-way-back-to-the-old-version"><code>export-old [folder]</code></a></td>
+<td>η νέα έκδοση έχει ένα σφάλμα που σταματά τη δουλειά</td>
+<td>όχι, αλλά <strong>κλείνει</strong> την εφαρμογή</td>
+</tr>
+<tr>
+<td><a href="#update-a-new-version"><code>update [--again]</code></a></td>
+<td>υπάρχει νέα έκδοση της εφαρμογής</td>
+<td>όχι, αλλά <strong>κλείνει</strong> την εφαρμογή για λίγα λεπτά (πρώτα ένα αντίγραφο ασφαλείας)</td>
+</tr>
+<tr>
+<td><a href="#update-a-new-version"><code>update --back [folder]</code></a></td>
+<td>μια ενημέρωση της εφαρμογής πήγε στραβά: πίσω στην έκδοση πριν από αυτήν, με τα δεδομένα του αντιγράφου της</td>
+<td><strong>ναι</strong>: αντικαθιστά (πρώτα ένα αντίγραφο της τωρινής κατάστασης)</td>
+</tr>
+<tr>
+<td><a href="#cleanup-what-piles-up"><code>cleanup [--keep &lt;n&gt;]</code></a></td>
+<td>κάθε λίγους μήνες, ή όταν το <code>status</code> δείχνει λίγο ελεύθερο χώρο</td>
+<td><strong>ναι</strong>: διαγράφει παλιά αντίγραφα που έγιναν πριν από αλλαγές και άλλα υπολείμματα</td>
+</tr>
+<tr>
+<td><a href="#before-you-start"><code>help</code></a></td>
+<td>ο κατάλογος με παραδείγματα</td>
+<td>όχι</td>
+</tr>
+</tbody>
+</table>
+<p><a id="status-is-everything-all-right"></a></p>
+<h2 id="status-είναι-όλα-εντάξει"><code>status</code>: είναι όλα εντάξει;<a href="#status-είναι-όλα-εντάξει" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh status
+</code></pre>
+<p>Δεν αλλάζει τίποτα. Δείχνει, με αυτή τη σειρά:</p>
+<ol>
+<li>
+<p><strong>Containers</strong>: τα <code>app</code>, <code>db</code>, <code>nginx</code> και <code>scheduler</code> πρέπει όλα να λένε <em>running</em> (<em>Up</em>).</p>
+</li>
+<li>
+<p><strong>Version</strong>: την έκδοση και την ημερομηνία του κώδικα, και το περιβάλλον (environment) της εφαρμογής.</p>
+</li>
+<li>
+<p><strong>Database changes not applied yet</strong>: πρέπει να λέει <code>none</code>. Αν όχι, εκτελέστε
+<code>docker compose exec app php artisan migrate --force</code> (δείτε <a href="updates.html">Ενημερώσεις της εφαρμογής</a>).</p>
+</li>
+<li>
+<p><strong>Last backups</strong>: τους τρεις νεότερους φακέλους του <code>./ops.sh backup</code> στο <code>~/protocol-backups</code>.</p>
+</li>
+<li>
+<p><strong>Last full backups in the application</strong>: τα πλήρη αντίγραφα που φτιάχτηκαν από τη σελίδα των αντιγράφων ασφαλείας
+ή από τον προγραμματισμό.</p>
+</li>
+<li>
+<p><strong>Free space</strong>:</p>
+<ul>
+<li>ποιος φάκελος των Windows περιέχει τον δίσκο του Ubuntu (<code>ext4.vhdx</code>), όπου βρίσκονται ο κώδικας, τα συνημμένα και
+τα αντίγραφα ασφαλείας της εφαρμογής·</li>
+<li>τον πραγματικό ελεύθερο χώρο κάθε μονάδας δίσκου των Windows (<code>C:</code>, <code>E:</code>, …).</li>
+</ul>
+<p>Μέσα στο Ubuntu, το <code>df</code> δείχνει το μέγιστο μέγεθος του εικονικού δίσκου (1 TB), όχι τον πραγματικό χώρο της
+μονάδας δίσκου. Εμπιστευτείτε αντί γι' αυτό αυτές τις γραμμές. Περισσότερα στη σελίδα
+<a href="data-on-another-drive.html">Τα δεδομένα σε άλλη μονάδα δίσκου</a>.</p>
+</li>
+</ol>
+<p>Χρησιμοποιήστε την μετά από κάθε επανεκκίνηση του υπολογιστή, μετά από μια ενημέρωση της εφαρμογής και όποτε κάτι
+φαίνεται λάθος.</p>
+<p><a id="backup-everything-in-one-folder"></a></p>
+<h2 id="backup-όλα-σε-έναν-φάκελο"><code>backup</code>: όλα σε έναν φάκελο<a href="#backup-όλα-σε-έναν-φάκελο" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh backup                           # στο ~/protocol-backups
+./ops.sh backup /mnt/e/protocol-backups   # κατευθείαν σε εξωτερικό δίσκο (E:)
+</code></pre>
+<p>Δεν αλλάζει τίποτα· οι χρήστες μπορούν να συνεχίσουν να δουλεύουν στο μεταξύ. Φτιάχνει έναν φάκελο,
+<code>protocol-backup-&lt;date&gt;_&lt;time&gt;</code>, με:</p>
+<table>
+<thead>
+<tr>
+<th>Αρχείο</th>
+<th>Τι περιέχει</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>database.sql.gz</code></td>
+<td>ολόκληρη τη βάση δεδομένων: πρωτόκολλα, χρήστες, φακέλους αρχειοθέτησης, ρυθμίσεις, ιστορικό</td>
+</tr>
+<tr>
+<td><code>files.tar.gz</code></td>
+<td>το <code>storage/app</code>: τα συνημμένα, τον κάδο, τη σφραγίδα, το λογότυπο, τα ημερήσια αντίγραφα (όχι την αποθήκη των πλήρων αντιγράφων: είναι ήδη αντίγραφο ασφαλείας, και μεγάλη)</td>
+</tr>
+<tr>
+<td><code>env.txt</code></td>
+<td>το αρχείο <code>.env</code>: τις ρυθμίσεις του διακομιστή και τους <strong>κωδικούς πρόσβασης</strong>· μόνο εσείς μπορείτε να διαβάσετε αυτό το αρχείο</td>
+</tr>
+<tr>
+<td><code>README.txt</code></td>
+<td>τι είναι, την έκδοση του κώδικα, την εντολή που το επαναφέρει</td>
+</tr>
+</tbody>
+</table>
+<p>Ελέγχει ότι το αντίγραφο της βάσης είναι πλήρες πριν πει <em>Done</em>, και παραθέτει τα μεγέθη. <strong>Αυτό είναι το μόνο
+αντίγραφο ασφαλείας που περιέχει το <code>.env</code></strong>: τα αντίγραφα της ίδιας της εφαρμογής δεν το περιέχουν.</p>
+<p>Κρατήστε τον φάκελο ιδιωτικό (περιέχει κωδικούς πρόσβασης). Ένα αντίγραφο ασφαλείας που μένει στον ίδιο υπολογιστή
+δεν επιβιώνει αν χαθεί ο υπολογιστής: αντιγράψτε το σε έναν δίσκο που φυλάσσεται αλλού. Περισσότερα στη σελίδα
+<a href="backups-and-restore.html">Αντίγραφα ασφαλείας και επαναφορά</a>.</p>
+<p><a id="restore-put-a-backup-back"></a></p>
+<h2 id="restore-επαναφορά-ενός-αντιγράφου-ασφαλείας"><code>restore</code>: επαναφορά ενός αντιγράφου ασφαλείας<a href="#restore-επαναφορά-ενός-αντιγράφου-ασφαλείας" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh restore ~/protocol-backups/protocol-backup-2026-12-04_210000
+</code></pre>
+<p>Χρησιμοποιήστε την όταν τα δεδομένα πρέπει να γυρίσουν στη στιγμή ενός <code>./ops.sh backup</code>: μια ενημέρωση της εφαρμογής
+που πήγε στραβά, μια κατεστραμμένη βάση δεδομένων, ένας νέος υπολογιστής. Ό,τι καταχωρίστηκε μετά από εκείνο το
+αντίγραφο φεύγει από την εφαρμογή.</p>
+<p>Τι κάνει, αφού πληκτρολογήσετε <code>yes</code>:</p>
+<ol>
+<li>Ελέγχει ότι το αρχείο της βάσης δεδομένων του αντιγράφου δεν είναι κατεστραμμένο και μετά κλείνει την εφαρμογή.</li>
+<li><strong>1/4</strong> Παίρνει αντίγραφο ασφαλείας της τωρινής κατάστασης (<code>~/protocol-backups/before-restore-&lt;date&gt;_&lt;time&gt;</code>).</li>
+<li><strong>2/4</strong> Αντικαθιστά τη βάση δεδομένων με εκείνη του αντιγράφου και τη φέρνει στην έκδοση του κώδικα. Ο κατάλογος
+των αντιγράφων της ίδιας της εφαρμογής (<em>Αντίγραφα ασφαλείας</em>) και οι ρυθμίσεις τους μένουν όπως είναι τώρα, όπως
+τα κρατά και μια επαναφορά από εκείνη τη σελίδα: τα πλήρη αντίγραφα που φτιάχτηκαν μετά από εκείνο το αντίγραφο
+εξακολουθούν να εμφανίζονται και μπορούν ακόμη να επαναφερθούν. Σε νέο υπολογιστή, του οποίου η βάση δεν έχει ακόμη
+τέτοιον κατάλογο, ο κατάλογος και οι ρυθμίσεις έρχονται από το αντίγραφο (τα πλήρη αντίγραφα του παλιού διακομιστή,
+για παράδειγμα στο NAS, εξακολουθούν να εμφανίζονται).</li>
+<li><strong>3/4</strong> Μετακινεί τα τωρινά αρχεία στην άκρη, στο <code>storage/app-before-restore-&lt;date&gt;_&lt;time&gt;</code>, και αποσυμπιέζει τα
+αρχεία του αντιγράφου. Τα αντίγραφα της ίδιας της εφαρμογής (ημερήσια και πλήρη) μένουν όπως είναι τώρα, αφού είναι
+νεότερα.</li>
+<li><strong>4/4</strong> Ανοίγει την εφαρμογή.</li>
+</ol>
+<p>Μετά: συνδεθείτε, ανοίξτε τη λίστα πρωτοκόλλων και δύο συνημμένα. Όταν όλα είναι εντάξει, διαγράψτε τον φάκελο
+<code>storage/app-before-restore-&lt;date&gt;_&lt;time&gt;</code>.</p>
+<p>Το <code>env.txt</code> του αντιγράφου <strong>δεν</strong> επαναφέρεται μόνο του. Σε νέο υπολογιστή, αντιγράψτε το ως <code>.env</code> πριν ξεκινήσετε
+την εφαρμογή
+(<a href="backups-and-restore.html#a-whole-new-pc">Αντίγραφα ασφαλείας και επαναφορά → Ένας εντελώς νέος υπολογιστής</a>).</p>
+<p><a id="restore-full-put-back-a-full-backup-of-the-application"></a></p>
+<h2 id="restore-full-επαναφορά-ενός-πλήρους-αντιγράφου-της-εφαρμογής"><code>restore-full</code>: επαναφορά ενός πλήρους αντιγράφου της εφαρμογής<a href="#restore-full-επαναφορά-ενός-πλήρους-αντιγράφου-της-εφαρμογής" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Η εφαρμογή φτιάχνει τα δικά της <strong>πλήρη αντίγραφα</strong> (τη βάση δεδομένων και κάθε αρχείο) από τη σελίδα <em>Αντίγραφα
+ασφαλείας</em>, με το χέρι ή με προγραμματισμό. Ένας Διαχειριστής επαναφέρει ένα από αυτά από εκείνη τη σελίδα
+(<em>Επαναφορά</em>). Αυτή η εντολή κάνει το ίδιο από το παράθυρο του Ubuntu:</p>
+<pre><code class="language-bash">./ops.sh restore-full                              # ο κατάλογος, πρώτα τα νεότερα
+./ops.sh restore-full full-2026-12-04_210000     # ζητά yes και μετά το επαναφέρει
+</code></pre>
+<p>Τι κάνει, αφού πληκτρολογήσετε <code>yes</code>, με αυτή τη σειρά:</p>
+<ol>
+<li>Ελέγχει το αντίγραφο: κάθε αρχείο και τη βάση δεδομένων με τα αποτυπώματά τους. Αρνείται ένα αντίγραφο που φτιάχτηκε
+από νεότερη έκδοση της εφαρμογής. Μια αποτυχία σε αυτό το βήμα δεν αλλάζει τίποτα.</li>
+<li>Κλείνει την εφαρμογή για όλους.</li>
+<li>Παίρνει ένα <strong>αντίγραφο πριν από την επαναφορά</strong> της τωρινής κατάστασης (εμφανίζεται στη σελίδα ως
+<em>πριν από επαναφορά</em>) και το ελέγχει.</li>
+<li>Αντικαθιστά τη βάση δεδομένων και τα αρχεία με εκείνα του αντιγράφου. Οι εγγραφές και οι ρυθμίσεις των ίδιων των
+αντιγράφων μένουν όπως είναι τώρα.</li>
+<li>Αποσυνδέει όλους (και το «Να με θυμάσαι») και μετά ανοίγει την εφαρμογή.</li>
+</ol>
+<p>Αν κάτι αποτύχει στο βήμα 4, επαναφέρει μόνη της το αντίγραφο πριν από την επαναφορά και ανοίγει την εφαρμογή. Το
+μήνυμα λέει γιατί.</p>
+<p>Δεν περιμένει τίποτα: αν γίνεται ένα αντίγραφο ή ένας έλεγχος, λέει «δοκιμάστε ξανά» και δεν αλλάζει τίποτα.</p>
+<p>Πριν τη χρησιμοποιήσετε στην πράξη, ενημερώστε τους χρήστες και διαλέξτε μια ώρα που δεν δουλεύει κανείς.
+Λεπτομέρειες:
+<a href="backups-and-restore.html#the-full-backup-in-the-application">Αντίγραφα ασφαλείας και επαναφορά → Το πλήρες αντίγραφο</a>.</p>
+<p><a id="restore-full---recover-the-emergency-restore"></a></p>
+<h3 id="restore-full---recover-η-επαναφορά-έκτακτης-ανάγκης"><code>restore-full --recover</code>: η επαναφορά έκτακτης ανάγκης<a href="#restore-full---recover-η-επαναφορά-έκτακτης-ανάγκης" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>Πολύ σπάνια, μια επαναφορά αποτυγχάνει <strong>και</strong> αποτυγχάνει και η επαναφορά του αντιγράφου πριν από την επαναφορά. Η
+εφαρμογή μένει τότε κλειστή, γιατί τα δεδομένα της μπορεί να έχουν αντικατασταθεί μόνο εν μέρει. Το μήνυμα της
+σελίδας και το e-mail προς τους Διαχειριστές σάς δίνουν την ακριβή εντολή, με τον φάκελο του αντιγράφου πριν από την
+επαναφορά:</p>
+<pre><code class="language-bash">./ops.sh restore-full --recover /var/www/html/storage/app/arxeio/backups/full-backups/copies/full-2026-12-04_153012
+</code></pre>
+<p>Αντιγράψτε την ως έχει. Η διαδρομή είναι εκείνη μέσα στο container <code>app</code>, οπότε μην την αλλάξετε σε διαδρομή των
+Windows. Αυτή η επαναφορά δεν διαβάζει τίποτα πρώτα από τη βάση δεδομένων. Ελέγχει το αντίγραφο σε εκείνον τον φάκελο,
+το φορτώνει, επαναφέρει τα αρχεία του και ανοίγει την εφαρμογή. Δεν παίρνει αντίγραφο πριν από την επαναφορά, γιατί η
+τωρινή κατάσταση είναι η χαλασμένη. Τα πλήρη αντίγραφα που φτιάχτηκαν μετά από εκείνο μένουν στον φάκελό τους, αλλά
+δεν εμφανίζονται πια στη σελίδα.</p>
+<p>Διορθώστε πρώτα την αιτία της αποτυχίας, για παράδειγμα έναν γεμάτο δίσκο (<code>./ops.sh status</code> → <em>Free space</em>).</p>
+<p>Η ίδια εντολή στήνει ξανά έναν <strong>εντελώς νέο υπολογιστή</strong> από τα πλήρη αντίγραφα της εφαρμογής, σε μια κενή
+εγκατάσταση:
+<a href="backups-and-restore.html#a-whole-new-pc-from-the-applications-full-backups">Αντίγραφα ασφαλείας και επαναφορά → Ένας εντελώς νέος υπολογιστής από τα πλήρη αντίγραφα της εφαρμογής</a>.</p>
+<p><a id="export-full-a-full-backup-as-normal-folders"></a></p>
+<h2 id="export-full-ένα-πλήρες-αντίγραφο-σε-απλούς-φακέλους"><code>export-full</code>: ένα πλήρες αντίγραφο σε απλούς φακέλους<a href="#export-full-ένα-πλήρες-αντίγραφο-σε-απλούς-φακέλους" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Η εφαρμογή κρατά κάθε αρχείο των πλήρων αντιγράφων της μόνο μία φορά, με ένα αποτύπωμα αντί για το όνομά του
+(<a href="backups-and-restore.html#the-full-backup-in-the-application">η διάταξη</a>). Για να βρείτε κάτι σε ένα αντίγραφο ή για να
+το παραδώσετε, γράψτε το σε έναν συνηθισμένο φάκελο:</p>
+<pre><code class="language-bash">./ops.sh export-full                                               # ο κατάλογος, πρώτα τα νεότερα
+./ops.sh export-full full-2026-12-04_210000 /mnt/e/exports         # εκείνο το αντίγραφο, στη μονάδα δίσκου E:
+</code></pre>
+<p>Φτιάχνει το <code>&lt;folder&gt;/&lt;backup name&gt;/</code> με:</p>
+<table>
+<thead>
+<tr>
+<th>Τι</th>
+<th>Τι περιέχει</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>database.sql.gz</code></td>
+<td>ολόκληρη τη βάση δεδομένων, όπως ήταν εκείνη τη στιγμή</td>
+</tr>
+<tr>
+<td><code>files/</code></td>
+<td>κάθε αρχείο με την πραγματική του διαδρομή και το πραγματικό του όνομα: <code>files/arxeio/&lt;folder&gt;/…</code> τα συνημμένα, <code>files/trash/…</code> τον κάδο, <code>files/stamp/…</code>, <code>files/brand/…</code></td>
+</tr>
+<tr>
+<td><code>manifest.json</code></td>
+<td>τη λίστα του αντιγράφου: τη διαδρομή, το SHA-256, το μέγεθος και το έτος πρωτοκόλλου κάθε αρχείου</td>
+</tr>
+<tr>
+<td><code>README.txt</code></td>
+<td>τι είναι, τις εκδόσεις, τα πλήθη, και πώς φορτώνετε τη βάση σε μια ξεχωριστή βάση δεδομένων για να βρείτε ό,τι χρειάζεστε</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Ελεγμένο:</strong> κάθε αρχείο ελέγχεται με τη λίστα του αντιγράφου όσο αντιγράφεται. Ένα κατεστραμμένο αρχείο σταματά
+την εξαγωγή με το όνομά του, και δεν μένει τίποτα στον φάκελο.</li>
+<li><strong>Δεν αλλάζει τίποτα:</strong> τίποτα στην εφαρμογή δεν αλλάζει. Τα αντίγραφα ασφαλείας περιμένουν να τελειώσει· αν
+εκτελείται ένα, λέει «δοκιμάστε ξανά».</li>
+<li><strong>Χώρος:</strong> χρειάζεται στον φάκελο τόσο ελεύθερο χώρο όσο τα αρχεία του αντιγράφου, αφού κάθε αρχείο γράφεται
+ολόκληρο. <code>./ops.sh status</code> → <em>Free space</em>.</li>
+<li><strong>Αντικατάσταση:</strong> δεν αντικαθιστά ποτέ τίποτα. Αν το <code>&lt;folder&gt;/&lt;backup name&gt;</code> υπάρχει, σταματά.</li>
+<li><strong>Ίδιο όνομα, διαφορετικά κεφαλαία:</strong> σε μονάδα δίσκου των Windows, το <code>Report.pdf</code> και το <code>report.pdf</code> είναι το ίδιο
+όνομα. Όταν δύο αρχεία συμπέσουν έτσι, το δεύτερο γράφεται ως <code>report (2).pdf</code>, ώστε να μη χαθεί τίποτα. Η εντολή
+λέει πόσα είναι, και το <code>README.txt</code> παραθέτει το καθένα με την πραγματική του διαδρομή.</li>
+<li><strong>Ιδιοκτήτης:</strong> ο φάκελος είναι δικός σας (του χρήστη σας στο Ubuntu), οπότε μπορείτε να τον μετακινήσετε ή να τον
+διαγράψετε ελεύθερα. Περιέχει τα πρωτόκολλα και τα συνημμένα τους, γι' αυτό κρατήστε τον ιδιωτικό.</li>
+</ul>
+<p><strong>Δύο άλλοι δρόμοι για το ίδιο αποτέλεσμα</strong>, όταν δεν είστε διαθέσιμος
+(<a href="backups-and-restore.html#normal-folders-without-the-application">λεπτομέρειες</a>):</p>
+<ul>
+<li><strong>Ένας Διαχειριστής, στη σελίδα:</strong> <em>Εξαγωγή σε φακέλους</em> στη γραμμή του αντιγράφου. Το container <code>scheduler</code> το γράφει
+στο <code>full-backups/exports/&lt;backup name&gt;</code> (δίπλα στα αντίγραφα· ένα κρυπτογραφημένο αντίγραφο αποκρυπτογραφημένο) και
+η σελίδα δείχνει τον φάκελο· από εκεί διαγράφεται και ο φάκελος.</li>
+<li><strong>Οποιοσδήποτε έχει τον δίσκο των αντιγράφων, χωρίς την εφαρμογή:</strong> η εφαρμογή κρατά ένα <code>README.txt</code> και έναν
+μετατροπέα στον φάκελο <code>full-backups</code>: στα Windows κάντε διπλό κλικ στο <code>convert-to-folders.cmd</code>, αλλού
+<code>python3 convert-to-folders.py [&lt;backup name&gt; &lt;folder&gt;]</code>. Γράφει ό,τι γράφει και το <code>export-full</code>, χωρίς Docker και
+χωρίς τον διακομιστή. Όχι για κρυπτογραφημένο αντίγραφο (κωδικός εξόδου 3): το κλειδί υπάρχει μόνο στο <code>.env</code>. Ο
+φάκελος κάθε αντιγράφου περιέχει ένα <code>README.txt</code> με αυτές τις εντολές για το συγκεκριμένο αντίγραφο.</li>
+</ul>
+<p>Για να επαναφέρετε ένα αντίγραφο στην εφαρμογή, χρησιμοποιήστε την <em>Επαναφορά</em> στη σελίδα ή το <code>./ops.sh restore-full</code>,
+όχι αυτόν τον φάκελο.</p>
+<p><a id="restore-test-check-a-full-backup-without-changing-anything"></a></p>
+<h2 id="restore-test-έλεγχος-ενός-πλήρους-αντιγράφου-χωρίς-να-αλλάξει-τίποτα"><code>restore-test</code>: έλεγχος ενός πλήρους αντιγράφου χωρίς να αλλάξει τίποτα<a href="#restore-test-έλεγχος-ενός-πλήρους-αντιγράφου-χωρίς-να-αλλάξει-τίποτα" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh restore-test
+</code></pre>
+<ol>
+<li>Δίνει στον χρήστη της βάσης δεδομένων το δικαίωμα να δημιουργεί τη βάση δοκιμής <code>&lt;DB_DATABASE&gt;_restore_test</code>.
+Χρειάζεται μία φορά· αν το επαναλάβετε, δεν βλάπτει.</li>
+<li>Εκτελεί τώρα μια δοκιμαστική επαναφορά, όπως η <em>Δοκιμαστική επαναφορά τώρα</em> στη σελίδα. Φορτώνει το νεότερο έγκυρο
+πλήρες αντίγραφο σε εκείνη την ξεχωριστή βάση δεδομένων, το φέρνει σε αυτή την έκδοση και το συγκρίνει με τη λίστα
+του· ελέγχει κάθε αρχείο· διαγράφει τη βάση δοκιμής.</li>
+<li>Τυπώνει <em>εντάξει</em>, ή τον λόγο της αποτυχίας (και στη σελίδα και με e-mail).</li>
+</ol>
+<p>Η εφαρμογή μένει ανοιχτή και τίποτα σε αυτήν δεν αλλάζει. Εκτελέστε την μία φορά μετά την εγκατάσταση, ώστε να μπορεί
+να γίνεται η μηνιαία δοκιμή.
+<a href="backups-and-restore.html#the-test-restore-in-the-application">Αντίγραφα ασφαλείας και επαναφορά → Η δοκιμαστική επαναφορά</a>.</p>
+<p><a id="backup-key-the-key-of-the-encrypted-full-backups"></a></p>
+<h2 id="backup-key-το-κλειδί-των-κρυπτογραφημένων-πλήρων-αντιγράφων"><code>backup-key</code>: το κλειδί των κρυπτογραφημένων πλήρων αντιγράφων<a href="#backup-key-το-κλειδί-των-κρυπτογραφημένων-πλήρων-αντιγράφων" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh backup-key          # φτιάχνει το κλειδί (μία φορά)
+./ops.sh backup-key --new    # το αντικαθιστά (ζητά «yes»)
+</code></pre>
+<p>Οι Διαχειριστές μπορούν να ορίσουν τα πλήρη αντίγραφα να γράφονται <strong>κρυπτογραφημένα</strong> (<em>Ρυθμίσεις → Αντίγραφα ασφαλείας → Κρυπτογράφηση των πλήρων αντιγράφων</em>),
+για έναν φάκελο αντιγράφων στον οποίο έχουν πρόσβαση και άλλοι: ένα NAS, έναν φάκελο που συγχρονίζεται με υπηρεσία
+cloud, έναν δίσκο USB που μπορεί να χαθεί. Χρειάζονται πρώτα ένα κλειδί στον διακομιστή· αυτή η εντολή το φτιάχνει.</p>
+<ol>
+<li>Φτιάχνει ένα τυχαίο κλειδί 44 χαρακτήρων και το γράφει στο <code>.env</code> ως <code>BACKUP_KEY</code> (το <code>.env</code> πριν από την αλλαγή
+φυλάσσεται ως <code>.env.before-backup-key-&lt;date&gt;</code>: διαγράψτε το αφού ελέγξετε).</li>
+<li>Δείχνει το κλειδί <strong>μία φορά</strong>, με το <strong>αποτύπωμά</strong> του (όπως <code>A1B2-C3D4-E5F6-0789</code>).</li>
+<li><strong>Σημειώστε το κλειδί ή τυπώστε το, ή κρατήστε το σε ένα πρόγραμμα διαχείρισης κωδικών (password manager, π.χ.
+Bitwarden), μαζί με το αποτύπωμά του, χωριστά από τον διακομιστή και ποτέ στον δίσκο των αντιγράφων.</strong> Χωρίς αυτό
+κανείς δεν μπορεί να διαβάσει τα κρυπτογραφημένα αντίγραφα, ούτε καν για να τα επαναφέρει: αν χαθούν ο διακομιστής
+και το <code>.env</code> του και το κλειδί δεν υπάρχει πουθενά αλλού, χάνονται και τα κρυπτογραφημένα αντίγραφα. Σε νέο
+διακομιστή, βάλτε το κλειδί ξανά στο <code>.env</code> (<code>BACKUP_KEY=…</code>) πριν από την επαναφορά.</li>
+</ol>
+<p>Αν την εκτελέσετε ξανά, δείχνει μόνο το αποτύπωμα (το δείχνουν και η σελίδα και οι ρυθμίσεις: συγκρίνετέ το με εκείνο
+που σημειώσατε). Το <code>--new</code> φτιάχνει νέο κλειδί και κρατά το παλιό στο <code>BACKUP_OLD_KEYS</code>, ώστε τα αντίγραφα που
+φτιάχτηκαν με αυτό να μένουν αναγνώσιμα· το επόμενο πλήρες αντίγραφο αντιγράφει κάθε αρχείο άλλη μία φορά με το νέο
+κλειδί. Τα αντίγραφα του <code>./ops.sh backup</code> περιέχουν το <code>.env</code>, άρα περιέχουν και το κλειδί: κρατήστε αυτά τα αντίγραφα ιδιωτικά και
+χωριστά από τον δίσκο των αντιγράφων.</p>
+<p>Η εφαρμογή διαβάζει το <code>.env</code> σε κάθε αίτημα: δεν χρειάζεται επανεκκίνηση (αν κάποιος εκτέλεσε κάποτε <code>php artisan config:cache</code>, η εντολή καθαρίζει εκείνο το αποθηκευμένο αντίγραφο των ρυθμίσεων, ώστε να χρησιμοποιηθεί το νέο κλειδί).</p>
+<p><a id="import-old-the-old-versions-data-into-the-new-one"></a></p>
+<h2 id="import-old-τα-δεδομένα-της-παλιάς-έκδοσης-στη-νέα"><code>import-old</code>: τα δεδομένα της παλιάς έκδοσης στη νέα<a href="#import-old-τα-δεδομένα-της-παλιάς-έκδοσης-στη-νέα" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh import-old /mnt/c/move/protocol.sql &quot;/mnt/c/xampp/htdocs/protocol/storage/app&quot;
+</code></pre>
+<p>Δύο ορίσματα:</p>
+<ul>
+<li>η βάση δεδομένων της παλιάς έκδοσης, που εξάγεται με το <strong>phpMyAdmin</strong> (Export → Quick → SQL): <code>.sql</code>, <code>.sql.gz</code>
+ή <code>.zip</code>·</li>
+<li>ο φάκελος <code>storage\app</code> της παλιάς έκδοσης (εκείνος που περιέχει το <code>arxeio</code>).</li>
+</ul>
+<p>Χρησιμοποιήστε την για τη μετάβαση, και για να πάτε ξανά εμπρός μετά από μια
+<a href="back-to-the-old-version.html">επιστροφή</a>. Τα δεδομένα της νέας έκδοσης <strong>αντικαθίστανται</strong> από εκείνα της παλιάς.</p>
+<p>Τι κάνει, αφού πληκτρολογήσετε <code>yes</code>:</p>
+<ol>
+<li>Κλείνει τη νέα έκδοση.</li>
+<li><strong>1/7</strong> Παίρνει αντίγραφο ασφαλείας της τωρινής κατάστασης της νέας έκδοσης (<code>before-import-old-…</code>).</li>
+<li><strong>2/7</strong> Αντιγράφει τα παλιά αρχεία στο <code>local-data/server-files</code>· ο παλιός φάκελος μόνο διαβάζεται. Ένα όνομα αρχείου
+πολύ μεγάλο για το Linux τη σταματά εδώ, με το όνομα, πριν φορτωθεί οτιδήποτε.</li>
+<li><strong>3/7</strong> Φορτώνει την παλιά βάση δεδομένων.</li>
+<li><strong>4/7</strong> Φέρνει τους πίνακές της στη νέα έκδοση. Δεν διαγράφεται τίποτα.</li>
+<li><strong>5/7</strong> Βάζει κάθε αρχείο στη θέση του, σύμφωνα με τη βάση δεδομένων· τα μετρά· αντιστοιχίζει τους φακέλους
+αρχειοθέτησης. Τα αντίγραφα ασφαλείας της ίδιας της εφαρμογής παραμένουν.</li>
+<li><strong>6/7</strong> Φορτώνει τη σφραγίδα, αν υπάρχει το <code>local-data/stamp/template.json</code>, και ελέγχει τις παλιές σφραγίδες. Η
+γραμμή «PDF όπου η παλιά σφραγίδα αφαιρείται» πρέπει να λέει 0.</li>
+<li><strong>7/7</strong> Ανοίγει την εφαρμογή.</li>
+</ol>
+<p>Μετά, κάντε τους ελέγχους της σελίδας
+<a href="moving-from-the-old-version.html#6-checks-in-the-application">Μετάβαση από την παλιά έκδοση, βήμα 6</a>.
+Η πλήρης διαδικασία, με τη δοκιμαστική μετάβαση στη θύρα 8090, είναι στη σελίδα
+<a href="moving-from-the-old-version.html">Μετάβαση από την παλιά έκδοση</a>.</p>
+<p><a id="export-old-the-way-back-to-the-old-version"></a></p>
+<h2 id="export-old-ο-δρόμος-πίσω-στην-παλιά-έκδοση"><code>export-old</code>: ο δρόμος πίσω στην παλιά έκδοση<a href="#export-old-ο-δρόμος-πίσω-στην-παλιά-έκδοση" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh export-old                  # στο local-data/for-old-version-&lt;date&gt;_&lt;time&gt;
+./ops.sh export-old /mnt/c/move      # στον C:, εύκολα προσβάσιμο από τα Windows
+</code></pre>
+<p>Χρησιμοποιήστε την μόνο αν ένα σφάλμα της νέας έκδοσης σταματά τη δουλειά και η υπηρεσία πρέπει να γυρίσει στην
+παλιά έκδοση (XAMPP) με τα πιο πρόσφατα δεδομένα.</p>
+<p>Τι κάνει, αφού πληκτρολογήσετε <code>yes</code>:</p>
+<ol>
+<li><strong>Κλείνει τη νέα έκδοση.</strong> Από εκεί και πέρα κανείς δεν μπορεί να καταχωρίσει, ώστε να μη χαθεί τίποτα στον δρόμο.</li>
+<li><strong>1/4</strong> Παίρνει αντίγραφο ασφαλείας της (<code>before-export-old-…</code>).</li>
+<li><strong>2/4</strong> Γράφει τη βάση δεδομένων στη μορφή της παλιάς έκδοσης (<code>protocol-for-old-version.sql</code>).</li>
+<li><strong>3/4</strong> Αντιγράφει τα αρχεία (<code>storage-app\arxeio</code> και <code>storage-app\trash</code>). Προειδοποιεί για κάθε όνομα αρχείου
+που δεν μπορούν να δεχτούν τα Windows.</li>
+<li><strong>4/4</strong> Γράφει το <code>README-for-old-version.txt</code> με τα έξι βήματα που πρέπει να γίνουν στα Windows, και τυπώνει τη
+διαδρομή του φακέλου στα Windows.</li>
+</ol>
+<p>Η νέα έκδοση <strong>μένει κλειστή</strong>. Ακολουθήστε το README (πρώτα παίρνετε αντίγραφο ασφαλείας της παλιάς βάσης δεδομένων
+και μετά τη φορτώνετε· αντιγράφετε τα αρχεία· σταματάτε το Docker· ξεκινάτε τον Apache). Για να ανοίξετε αντί γι' αυτό
+ξανά τη νέα έκδοση: <code>docker compose exec app php artisan up</code>. Ολόκληρος ο δρόμος, και ξανά εμπρός, είναι στη σελίδα
+<a href="back-to-the-old-version.html">Επιστροφή στην παλιά έκδοση και ξανά εμπρός</a>.</p>
+<p><a id="update-a-new-version"></a></p>
+<h2 id="update-μια-νέα-έκδοση"><code>update</code>: μια νέα έκδοση<a href="#update-μια-νέα-έκδοση" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh update            # δείχνει τι νέο υπάρχει, ζητά yes και μετά τα κάνει όλα
+./ops.sh update --again    # τα βήματα άλλη μία φορά στον ίδιο κώδικα (μετά από αποτυχημένη ενημέρωση)
+./ops.sh update --back     # πίσω στην έκδοση πριν από την τελευταία ενημέρωση, με τα δεδομένα του αντιγράφου της
+</code></pre>
+<p>Ελέγχει ότι κανένα αρχείο του κώδικα δεν έχει αλλαχτεί στον διακομιστή, κατεβάζει τη νέα έκδοση και παραθέτει τι νέο
+υπάρχει (αν δεν υπάρχει τίποτα νέο: «Already the newest version», και δεν αλλάζει τίποτα). Αφού πληκτρολογήσετε <code>yes</code>,
+κλείνει την εφαρμογή, παίρνει αντίγραφο ασφαλείας όπως το <code>backup</code>
+(<code>~/protocol-backups/before-update-&lt;date&gt;_&lt;time&gt;</code>), παίρνει τον νέο κώδικα, ξεκινά τα container (το image
+δημιουργείται ξανά όταν η νέα έκδοση άλλαξε το <code>Dockerfile</code> ή το <code>docker/</code>), εγκαθιστά τις βιβλιοθήκες PHP, αλλάζει
+τους πίνακες της βάσης δεδομένων (<code>migrate</code>), επανεκκινεί τα <code>app</code> και <code>scheduler</code> και ανοίγει την εφαρμογή. Τα βήματα
+μετά τον νέο κώδικα προέρχονται από το νέο <code>ops.sh</code>. Ένα βήμα που αποτυγχάνει τη σταματά με την εφαρμογή κλειστή και
+τυπώνει τους δύο δρόμους για να συνεχίσετε: <code>./ops.sh update --again</code> αφού διορθώσετε την αιτία, ή
+<code>./ops.sh update --back &lt;the backup&gt;</code>: ένα αντίγραφο ασφαλείας της τωρινής κατάστασης (<code>before-back-&lt;date&gt;_&lt;time&gt;</code>, που
+γίνεται πριν μετακινηθεί ο κώδικας, οπότε αναφέρει την έκδοση που λειτουργεί τώρα), μετά ο κώδικας, το image, οι
+βιβλιοθήκες PHP και μια επανεκκίνηση όπως τα είχε η έκδοση πριν από την ενημέρωση, και μετά <code>restore</code> με εκείνο το
+αντίγραφο (πρώτα <code>yes</code>). Όλα στη σελίδα <a href="updates.html">Ενημερώσεις της εφαρμογής</a>.</p>
+<p><a id="cleanup-what-piles-up"></a></p>
+<h2 id="cleanup-ότι-συσσωρεύεται"><code>cleanup</code>: ό,τι συσσωρεύεται<a href="#cleanup-ότι-συσσωρεύεται" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh cleanup             # παραθέτει τι θα διέγραφε, με τα μεγέθη· ζητά yes
+./ops.sh cleanup --keep 5    # κρατά τα 5 νεότερα αντίγραφα που έγιναν πριν από αλλαγές, αντί για 3
+</code></pre>
+<p>Ό,τι αφήνουν πίσω τους το <code>ops.sh</code> και οι ενημερώσεις της εφαρμογής, και δεν το διαγράφει τίποτε άλλο:</p>
+<table>
+<thead>
+<tr>
+<th>Τι</th>
+<th>Διαγράφεται όταν</th>
+<th>Το φτιάχνει</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>~/protocol-backups/before-update-…</code>, <code>before-back-…</code>, <code>before-restore-…</code>, <code>before-import-old-…</code>, <code>before-export-old-…</code></td>
+<td>όλα εκτός από τα 3 νεότερα (με βάση την ημερομηνία στο όνομα), ή <code>--keep &lt;n&gt;</code></td>
+<td><code>update</code>, <code>update --back</code>, <code>restore</code>, <code>import-old</code>, <code>export-old</code></td>
+</tr>
+<tr>
+<td><code>storage/app-before-restore-…</code> (τα αρχεία όπως ήταν πριν από μια επαναφορά)</td>
+<td>έχει περάσει μία εβδομάδα</td>
+<td><code>restore</code>, ή μια επαναφορά με το χέρι</td>
+</tr>
+<tr>
+<td><code>.env.before-backup-key-…</code> (το <code>.env</code> πριν από ένα νέο κλειδί: κωδικοί πρόσβασης)</td>
+<td>έχει περάσει μία εβδομάδα</td>
+<td><code>backup-key</code></td>
+</tr>
+<tr>
+<td><code>local-data/server-files</code> (τα αρχεία του παλιού διακομιστή, που αντιγράφηκαν με τη μετάβαση)</td>
+<td>έχει περάσει ένας μήνας</td>
+<td><code>import-old</code></td>
+</tr>
+<tr>
+<td>Τα image του Docker που δεν χρησιμοποιούνται, και η cache της δημιουργίας (build cache) που δεν έχει χρησιμοποιηθεί για 30 ημέρες</td>
+<td>πάντα</td>
+<td>ενημερώσεις της εφαρμογής, ενημερώσεις ασφαλείας</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Δεν αγγίζονται ποτέ:</strong> οι δικοί σας φάκελοι του <code>./ops.sh backup</code> (<code>protocol-backup-…</code>: διαγράψτε με το χέρι όσους
+δεν χρειάζεστε πια), τα δεδομένα της εφαρμογής, τα αντίγραφα ασφαλείας μέσα στην εφαρμογή (το container <code>scheduler</code>
+τα κρατά σύμφωνα με την κλίμακα διατήρησης, και οι Διαχειριστές τα διαγράφουν στη σελίδα) και το volume της βάσης
+δεδομένων. Ένας φάκελος που έγραψαν τα container διαγράφεται μέσα από το container <code>app</code>· όποιος δεν μπορεί να
+διαγραφεί ούτε έτσι εμφανίζεται ως <em>NOT deleted</em>.</p>
+<p>Στα Windows ο χώρος επιστρέφει στη μονάδα δίσκου μόνο αφού γίνει συμπύκνωση των εικονικών δίσκων
+(<a href="data-on-another-drive.html#free-space-and-getting-it-back">Ελεύθερος χώρος και πώς τον παίρνετε πίσω</a>).</p>
+<h2 id="ρυθμίσεις-για-την-εντολή">Ρυθμίσεις για την εντολή<a href="#ρυθμίσεις-για-την-εντολή" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Βάλτε μια ρύθμιση μπροστά από την εντολή, στην ίδια γραμμή:</p>
+<table>
+<thead>
+<tr>
+<th>Ρύθμιση</th>
+<th>Τι κάνει</th>
+<th>Παράδειγμα</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OPS_BACKUP_DIR</code></td>
+<td>ο φάκελος των αντιγράφων ασφαλείας (προεπιλογή <code>~/protocol-backups</code>): εκεί γράφει το <code>backup</code> όταν δεν δώσετε φάκελο και εκεί πηγαίνουν τα αντίγραφα που <strong>γίνονται πριν</strong> από κάθε αλλαγή· εκεί ψάχνουν τα <code>status</code>, <code>update --back</code> και <code>cleanup</code>. Δώστε τον ίδιο κάθε φορά</td>
+<td><code>OPS_BACKUP_DIR=/mnt/e/protocol-backups ./ops.sh restore …</code></td>
+</tr>
+<tr>
+<td><code>--yes</code> ή <code>OPS_YES=1</code></td>
+<td>απαντά <code>yes</code> για εσάς: μόνο για script, ποτέ με το χέρι</td>
+<td><code>./ops.sh restore … --yes</code></td>
+</tr>
+<tr>
+<td><code>OPS_WIN_DRIVES</code></td>
+<td>πού ψάχνει το <code>status</code> τις μονάδες δίσκου των Windows (προεπιλογή <code>/mnt</code>)</td>
+<td>χρειάζεται σπάνια</td>
+</tr>
+<tr>
+<td><code>OPS_COMPOSE</code></td>
+<td>μια άλλη εντολή <code>docker compose</code></td>
+<td>μόνο για προγραμματιστές</td>
+</tr>
+<tr>
+<td><code>OPS_DOCKER</code></td>
+<td>μια άλλη εντολή <code>docker</code> (<code>cleanup</code>, ο καθαρισμός των image στο <code>update</code>)</td>
+<td>μόνο για προγραμματιστές</td>
+</tr>
+</tbody>
+</table>
+<h2 id="καθημερινές-περιπτώσεις">Καθημερινές περιπτώσεις<a href="#καθημερινές-περιπτώσεις" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Περίπτωση</th>
+<th>Τι κάνετε</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Κάθε εβδομάδα ή μήνα</td>
+<td>συνδέστε τον εξωτερικό δίσκο· <code>./ops.sh backup /mnt/e/protocol-backups</code>· αποσυνδέστε τον και φυλάξτε τον αλλού</td>
+</tr>
+<tr>
+<td>Μια νέα έκδοση</td>
+<td><code>./ops.sh update</code> εκτός ωραρίου λειτουργίας (<a href="updates.html">Ενημερώσεις της εφαρμογής</a>)· παίρνει πρώτα το δικό της αντίγραφο ασφαλείας</td>
+</tr>
+<tr>
+<td>Μια ενημέρωση της εφαρμογής πήγε στραβά</td>
+<td>διορθώστε την αιτία και <code>./ops.sh update --again</code>· ή γυρίστε πίσω με τα δεδομένα της: <code>./ops.sh update --back</code> (αργότερα το <code>./ops.sh update</code> δοκιμάζει ξανά τη νεότερη)</td>
+</tr>
+<tr>
+<td>Ένας Διαχειριστής ζητά να γυρίσετε στο χθεσινό πλήρες αντίγραφο</td>
+<td>μπορεί να το κάνει ο ίδιος στη σελίδα (<em>Επαναφορά</em>)· ή <code>./ops.sh restore-full</code>, και μετά <code>./ops.sh restore-full &lt;name&gt;</code></td>
+</tr>
+<tr>
+<td>Η εφαρμογή μένει κλειστή μετά από αποτυχημένη επαναφορά</td>
+<td>η εντολή του μηνύματος: <code>./ops.sh restore-full --recover &lt;folder&gt;</code></td>
+</tr>
+<tr>
+<td>Η μετάβαση από την παλιά έκδοση</td>
+<td><a href="moving-from-the-old-version.html">Μετάβαση από την παλιά έκδοση</a>, με το <code>./ops.sh import-old</code></td>
+</tr>
+<tr>
+<td>Ένα σφάλμα σταματά τη δουλειά: πίσω στην παλιά έκδοση</td>
+<td><code>./ops.sh export-old /mnt/c/move</code>, και μετά το README του</td>
+</tr>
+<tr>
+<td>Οι Διαχειριστές θέλουν κρυπτογραφημένα πλήρη αντίγραφα</td>
+<td><code>./ops.sh backup-key</code>· σημειώστε το κλειδί· εκείνοι ενεργοποιούν την <em>Κρυπτογράφηση των πλήρων αντιγράφων</em></td>
+</tr>
+<tr>
+<td>Ένας νέος διακομιστής, με κρυπτογραφημένα πλήρη αντίγραφα στον δίσκο των αντιγράφων</td>
+<td>βάλτε το κλειδί που σημειώσατε στο <code>.env</code> (<code>BACKUP_KEY=…</code>) πριν από το <code>restore-full</code> ή το <code>export-full</code></td>
+</tr>
+<tr>
+<td>Να βρείτε ένα έγγραφο όπως ήταν σε ένα αντίγραφο, ή να παραδώσετε ένα αντίγραφο</td>
+<td><code>./ops.sh export-full &lt;name&gt; /mnt/e/exports</code>, και μετά ανοίξτε το <code>files/</code> ή φορτώστε το <code>database.sql.gz</code> σε μια ξεχωριστή βάση δεδομένων (<code>README.txt</code>)</td>
+</tr>
+<tr>
+<td>Ένας Διαχειριστής θέλει ένα αντίγραφο σε συνηθισμένους φακέλους</td>
+<td>πατά <em>Εξαγωγή σε φακέλους</em> στη σελίδα· το αποτέλεσμα είναι στο <code>full-backups/exports/&lt;name&gt;</code>: αντιγράψτε το εκεί όπου το χρειάζεται</td>
+</tr>
+<tr>
+<td>Κάποιος έχει τον δίσκο των αντιγράφων αλλά όχι την εφαρμογή (άλλος υπολογιστής, ο διακομιστής χάθηκε)</td>
+<td>στα Windows διπλό κλικ στο <code>convert-to-folders.cmd</code> στον φάκελο <code>full-backups</code> του δίσκου· σε Linux / macOS <code>python3 convert-to-folders.py</code> εκεί (<a href="backups-and-restore.html#normal-folders-without-the-application">λεπτομέρειες</a>)· ένα κρυπτογραφημένο αντίγραφο χρειάζεται το κλειδί σε έναν διακομιστή: <code>export-full</code></td>
+</tr>
+<tr>
+<td>Κάτι φαίνεται λάθος</td>
+<td><code>./ops.sh status</code>, και μετά <a href="troubleshooting.html">Αντιμετώπιση προβλημάτων</a></td>
+</tr>
+<tr>
+<td>Ο δίσκος γεμίζει</td>
+<td><code>./ops.sh status</code> → <em>Free space</em>· <code>./ops.sh cleanup</code>· <a href="data-on-another-drive.html">Τα δεδομένα σε άλλη μονάδα δίσκου</a></td>
+</tr>
+<tr>
+<td>Κάθε λίγους μήνες</td>
+<td><code>./ops.sh cleanup</code>: παλιά αντίγραφα που έγιναν πριν από αλλαγές, υπολείμματα, παλιά image του Docker</td>
+</tr>
+</tbody>
+</table>
+<h2 id="μηνύματα-και-τι-σημαίνουν">Μηνύματα και τι σημαίνουν<a href="#μηνύματα-και-τι-σημαίνουν" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Μήνυμα</th>
+<th>Σημασία</th>
+<th>Τι κάνετε</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>STOPPED: the application is not running</code></td>
+<td>τα container είναι σταματημένα</td>
+<td><code>docker compose up -d</code>, και μετά ξανά η εντολή</td>
+</tr>
+<tr>
+<td><code>STOPPED: nothing was changed (you did not type yes)</code></td>
+<td>απαντήσατε κάτι άλλο από <code>yes</code></td>
+<td>τίποτα· εκτελέστε την ξανά αν το εννοούσατε</td>
+</tr>
+<tr>
+<td><code>STOPPED: unknown command «…»</code></td>
+<td>τυπογραφικό λάθος</td>
+<td><code>./ops.sh help</code></td>
+</tr>
+<tr>
+<td><code>STOPPED: the database copy is incomplete</code></td>
+<td>η αντιγραφή της βάσης δεδομένων για το αντίγραφο ασφαλείας δεν ολοκληρώθηκε</td>
+<td>ελέγξτε τον ελεύθερο χώρο (<code>./ops.sh status</code>), και μετά ξανά</td>
+</tr>
+<tr>
+<td><code>STOPPED: the database did not load</code></td>
+<td>το αρχείο που δώσατε έχει σφάλμα (φαίνεται πάνω από το μήνυμα)</td>
+<td>η εφαρμογή μένει κλειστή· διορθώστε το αρχείο, ή επαναφέρετε το αντίγραφο ασφαλείας που έγινε πριν (<code>./ops.sh restore ~/protocol-backups/before-…</code>)</td>
+</tr>
+<tr>
+<td><code>STOPPED: some files could not be copied</code> (<code>import-old</code>)</td>
+<td>ένα όνομα αρχείου πολύ μεγάλο ή ένα αρχείο που δεν διαβάζεται</td>
+<td>μετονομάστε εκείνο το αρχείο στον παλιό διακομιστή· δεν φορτώθηκε τίποτα</td>
+</tr>
+<tr>
+<td><code>STOPPED: files of the code were changed on the server</code> (<code>update</code>)</td>
+<td>ένα αρχείο του κώδικα αλλάχτηκε με το χέρι· δεν άλλαξε τίποτα</td>
+<td><code>git checkout -- &lt;file&gt;</code> για κάθε αρχείο του καταλόγου (οι ρυθμίσεις ανήκουν στο <code>.env</code>), και μετά ξανά</td>
+</tr>
+<tr>
+<td><code>STOPPED: the code is on an older version chosen by hand</code> (<code>update</code>)</td>
+<td>μετά από μια επιστροφή, ο κώδικας είναι σε παλαιότερο commit</td>
+<td><code>git checkout master</code>, και μετά <code>./ops.sh update</code></td>
+</tr>
+<tr>
+<td><code>STOPPED: the database could not be changed for the new version</code> (<code>update</code>)</td>
+<td>το <code>migrate</code> απέτυχε (από πάνω)· η εφαρμογή μένει κλειστή</td>
+<td>διορθώστε την αιτία, <code>./ops.sh update --again</code>· ή <code>./ops.sh update --back</code></td>
+</tr>
+<tr>
+<td><code>STOPPED: the backup does not name a version this code folder has</code> (<code>update --back</code>)</td>
+<td>το <code>README.txt</code> του αντιγράφου δεν έχει <code>code version:</code>, ή έχει μία που αυτός ο φάκελος δεν γνωρίζει</td>
+<td>δώστε τον σωστό φάκελο <code>before-update-…</code>· αλλιώς με το χέρι: <code>git reset --hard &lt;version&gt;</code>, τα βήματα της ενότητας <a href="updates.html#by-hand">Με το χέρι</a>, <code>./ops.sh restore &lt;folder&gt;</code></td>
+</tr>
+<tr>
+<td><code>a file changed while it was copied</code> (<code>backup</code>)</td>
+<td>κάποιος δούλευε</td>
+<td>τίποτα: το συμπιεσμένο αρχείο μπορεί να χρησιμοποιηθεί κανονικά</td>
+</tr>
+<tr>
+<td><code>κρυπτογραφημένο με το κλειδί …, που δεν υπάρχει στο .env</code> (<code>restore-full</code>, <code>export-full</code>, <code>restore-test</code>)</td>
+<td>το αντίγραφο είναι κρυπτογραφημένο και το <code>.env</code> δεν έχει το κλειδί του</td>
+<td>βάλτε εκείνο το κλειδί στο <code>.env</code> (<code>BACKUP_KEY</code>, ή <code>BACKUP_OLD_KEYS</code> για ένα παλαιότερο), και μετά ξανά</td>
+</tr>
+<tr>
+<td><code>δοκιμάστε ξανά</code> (<code>restore-full</code>)</td>
+<td>γίνεται ένα αντίγραφο ή ένας έλεγχος της εφαρμογής</td>
+<td>περιμένετε λίγα λεπτά, και μετά ξανά</td>
+</tr>
+</tbody>
+</table>
+<h2 id="δείτε-επίσης">Δείτε επίσης<a href="#δείτε-επίσης" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="commands.html">Εργαλεία γραμμής εντολών</a>: όλα τα εργαλεία σε έναν πίνακα, οι εντολές <code>artisan</code>, το <code>docker compose</code>.</li>
+<li><a href="backups-and-restore.html">Αντίγραφα ασφαλείας και επαναφορά</a>: τα τρία είδη αντιγράφων ασφαλείας και πόσο συχνά.</li>
+<li><a href="updates.html">Ενημερώσεις της εφαρμογής</a>, <a href="troubleshooting.html">Αντιμετώπιση προβλημάτων</a>.</li>
+</ul>
+
+</main>
+</body>
+</html>

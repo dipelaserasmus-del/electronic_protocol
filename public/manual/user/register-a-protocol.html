@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Register a protocol · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="register-a-protocol">Register a protocol<a href="#register-a-protocol" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>This page explains how to register a new document: fill in the form, save it, and what to do when saving is
+refused.</p>
+<p><img src="../img/user-new-protocol.png" alt="The form of a new protocol" /></p>
+<h2 id="open-a-new-form">Open a new form<a href="#open-a-new-form" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Press <em>Νέο</em> in the top bar. The page <em>Νέο πρωτόκολλο</em> opens. Readers cannot register protocols.</p>
+<p><strong>An e-mail?</strong> Drag it from your mail program onto the new form: the form fills itself in from the e-mail and its
+attachments become the protocol's files. This is the usual way for writers to save e-mails in the protocol. See
+<a href="register-from-email.html#register-an-e-mail-from-your-own-mail-program">Register an e-mail from your own mail program</a>.</p>
+<h2 id="number-and-date">Number and date<a href="#number-and-date" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>At the top of the form there are <em>Έτος</em>, <em>Αριθμός πρωτοκόλλου</em> and <em>Ημερομηνία παραλαβής</em>.</p>
+<ul>
+<li><strong>The number is given when you save.</strong> The form says <em>Δίνεται κατά την αποθήκευση (επόμενος: …)</em>. If a colleague
+saves first, you get the next free number. You cannot choose it.</li>
+<li><strong>The date is today's date.</strong> It says <em>Η σημερινή, όπως ορίζουν οι ρυθμίσεις.</em> The administrator can allow writers
+and assigners to change the date (for example for a document received yesterday).</li>
+<li>Only an administrator or a <em>Υπεύθυνος Πρωτοκόλλου</em>, and only when the administrator has turned off the registration
+checks, can type the number and the year (for example to fill a missing number). Leave the number empty to get the
+next free one. Under the field the form says <em>✔ Ελεύθερος</em>, or <em>✖ Δεσμευμένος από το …</em> (choose another number). A
+number kept with the subject «ΕΛΕΥΘΕΡΟ» says <em>Κρατημένος ως «ΕΛΕΥΘΕΡΟ»</em>: tick <em>Το νέο πρωτόκολλο παίρνει τη θέση
+του</em> to register the new protocol in its place.</li>
+</ul>
+<p>If you change the date and it does not fit the order of the numbers, a warning ⚠ appears under it. You can still
+save. See <a href="checks.html">Protocol checks</a>.</p>
+<h2 id="the-sections">The sections<a href="#the-sections" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>The form has sections. Each one has a title bar. The coloured ones are <em>Εισερχόμενο</em> (green) and <em>Εξερχόμενο</em> (blue).</p>
+<p><strong>Γενικά</strong></p>
+<ul>
+<li><em>Φάκελος</em>: click the field and type a folder code (for example <code>12</code>) or a word of its description. Choose with the
+mouse, or with ↑ ↓ and Enter. The description appears under the field. If the folder assigns its protocols to
+colleagues automatically, a note says <em>Με την αποθήκευση: …</em>. Leave it empty (<em>—</em>) only for a protocol on hold.
+If the administrator has turned on the <em>suggested folder</em>, a line under the field may say <em>💡 Πρόταση: Φ.… · …</em>:
+the folder the application expects from the subject, the sender and the files' names, or from a rule the
+administrator wrote. Click it to choose that folder, or ignore it. Hold the mouse over it to see which words it went
+by, or which rule (<em>Από τον κανόνα «…» του διαχειριστή</em>). It appears for new protocols only, and it
+changes as you type <em>Θέμα</em>.</li>
+<li><strong>Saving without a folder.</strong> A new protocol with attachments (files or an ΑΔΑ) normally goes into a folder: that is
+where its files are kept. If you press <em>Αποθήκευση</em> with <em>Φάκελος</em> empty, nothing is saved yet: a yellow note <em>Δεν
+ορίσατε φάκελο.</em> appears under the field, next to the suggestion. Choose a folder and save again, or press
+<em>Καταχώριση χωρίς φάκελο</em> to keep the protocol on hold without one (the list shows it with ⚠ until it gets a
+folder). A protocol without attachments is saved without a folder without asking.</li>
+<li><em>Θέμα</em>: the subject. A new protocol is never saved without one; to keep a number for later, type «ΕΛΕΥΘΕΡΟ». If another protocol has the same subject, a yellow note lists it, so you can check that you do
+not register the same document twice. If you leave <em>Θέμα</em> empty and attach a file, the file's name becomes the
+subject.</li>
+<li><em>Σχετικοί αριθμοί</em>: numbers of related protocols. Type a number (<code>12/2026</code>, or <code>12</code> for this year) and press Enter or
+a comma. Each number becomes a tag: green ✔ when the protocol exists (↗ opens it), orange ⚠ when it does not exist,
+grey with an archive box when its year is in ΑΡΙΑΔΝΗ (↗ opens it there; see
+<a href="old-years.html#a-year-that-is-in-%CE%B1%CF%81%CE%B9%CE%B1%CE%B4%CE%BD%CE%B7">Old years</a>).
+Click a tag's text to change it; press ✕ to remove it.</li>
+<li><em>Λέξεις κλειδιά</em>: keywords. Type a word and press Enter or a comma. While you type, the keywords used before are
+offered (↑ ↓ to choose). Under the field, <em>Προτάσεις από το θέμα και τα συνημμένα</em> offers words; click one to add it.</li>
+<li><em>Παρατηρήσεις</em>: notes.</li>
+</ul>
+<p><strong>Εισερχόμενο</strong> (a document you received): <em>Αριθμός εισερχομένου</em>, <em>Ημ/νία εισερχομένου</em>, <em>Τόπος έκδοσης</em>,
+<em>Παραλήπτης</em>, <em>Αρχή έκδοσης</em> (the sender), <em>Περίληψη</em>. While you type in <em>Τόπος έκδοσης</em>, <em>Παραλήπτης</em> and <em>Αρχή
+έκδοσης</em>, values used before are offered. If another protocol has the same incoming number and date, a yellow note
+lists it.
+<em>Παραλήπτης</em> starts with your full name (also in a copy and when you register an e-mail); change it if someone else
+received the document.</p>
+<p><strong>Εξερχόμενο</strong> (a document you send): <em>Απευθύνεται σε</em>, <em>Ημ/νία εξερχομένου</em>, <em>Περίληψη</em>.</p>
+<p><strong>Διεκπεραίωση</strong>: <em>Διεκπεραιώθηκε την</em>, the date the protocol was handled. See <a href="assignments.html">Assignments</a>. A
+handled protocol must have a folder: when you enter or change the date here with <em>Φάκελος</em> empty, a note under the
+date says so, and <em>Αποθήκευση</em> refuses until a folder is chosen or the date is cleared. An older protocol that was
+already handled without a folder saves as it is. The <em>Διεκπεραιώθηκε</em> button, for those who cannot change the folder,
+records the date also without one; the list then shows the protocol with ⚠ until someone sets its folder.</p>
+<p><strong>Συνημμένα</strong>: the files. See <a href="attachments.html">Attachments</a>.</p>
+<p><strong>Ανάθεση</strong>: for administrators, protocol managers and assigners. See <a href="assignments.html">Assignments</a>.</p>
+<p><strong>Απόδειξη παραλαβής</strong>: in <em>Αποστολή απόδειξης στο email</em>, type an e-mail address. When you save, a receipt is sent
+there. See <a href="printing.html">Printing</a>.</p>
+<h2 id="arrange-the-sections">Arrange the sections<a href="#arrange-the-sections" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>You can arrange the form as you like. Your arrangement is saved with your account.</p>
+<ul>
+<li>Drag a section by its handle ⠿ (left of its title) to another place.</li>
+<li>Press ▴ at the right of a title to fold a section; ▾ opens it again.</li>
+<li>Press <strong>⚙</strong> at the right end of the title line. Under <em>Διάταξη ενοτήτων</em>:
+<ul>
+<li><em>Μία στήλη</em> or <em>Δύο στήλες</em>: one or two columns. Two columns need a wide page: a window of about 1200 pixels or
+more and, with <em>Στενό, στο κέντρο</em>, a page made wider with +. When the page is too narrow for them, the form
+shows one column and these two choices are not shown.</li>
+<li><em>Επαναφορά διάταξης</em>: back to the original arrangement.</li>
+</ul>
+</li>
+</ul>
+<p><img src="../img/user-protocol-layout.png" alt="Διάταξη ενοτήτων under ⚙ of the protocol page" /></p>
+<h2 id="save">Save<a href="#save" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li>Press <em>Αποθήκευση</em>, the round button at the bottom right. It stays in view while you scroll.</li>
+<li>The protocol opens with the message <em>Καταχωρίστηκε με αριθμό …</em>.</li>
+</ol>
+<p>A red dot on <em>Αποθήκευση</em> means that you have changes that are not saved. If you try to leave the page, a window
+<em>Οι αλλαγές δεν έχουν αποθηκευτεί</em> lists them and asks: <em>Ακύρωση</em> (stay), <em>Χωρίς αποθήκευση</em> (leave without
+saving) or <em>Αποθήκευση</em> (save and leave).</p>
+<h2 id="when-saving-is-refused">When saving is refused<a href="#when-saving-is-refused" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>If something is missing or wrong, the protocol is not saved. The page moves to the first problem: the field is red
+and the reason is written under it. A folded section opens by itself. Correct it and press <em>Αποθήκευση</em> again.</p>
+<p>Usually (the administrator decides):</p>
+<ul>
+<li><em>Θέμα</em> is required.</li>
+<li>In <em>Εισερχόμενο</em>, if you fill in one field, you must also fill in the date, <em>Τόπος έκδοσης</em>, <em>Αρχή έκδοσης</em> and
+<em>Παραλήπτης</em>.</li>
+<li>In <em>Εξερχόμενο</em>, the date and <em>Απευθύνεται σε</em> go together.</li>
+</ul>
+<h2 id="see-also">See also<a href="#see-also" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="edit-a-protocol.html">Edit, copy or delete a protocol</a></li>
+<li><a href="attachments.html">Attachments</a></li>
+<li><a href="register-from-email.html">Register an e-mail</a></li>
+<li><a href="assignments.html">Assignments</a></li>
+</ul>
+
+</main>
+</body>
+</html>

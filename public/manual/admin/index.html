@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administrator&#039;s manual · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="administrators-manual">Administrator's manual<a href="#administrators-manual" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>This manual is for the administrators of «Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ»: the users with the role <em>Διαχειριστής</em>.</p>
+<h2 id="what-an-administrator-does">What an administrator does<a href="#what-an-administrator-does" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>An administrator can do everything that the other roles can do: register, search, assign and print protocols. This is
+described in the <a href="../user/index.html">user manual</a>.</p>
+<p>In addition, an administrator:</p>
+<ul>
+<li>creates the user accounts and gives each user a role;</li>
+<li>chooses how the application works for everyone (<em>Ρυθμίσεις</em>);</li>
+<li>keeps the list of folders and how long their files are kept;</li>
+<li>designs the stamp that appears on the attached files;</li>
+<li>makes backups of the database and every file, and restores the application from one;</li>
+<li>moves closed years to the archive of old years (ΑΡΙΑΔΝΗ);</li>
+<li>removes old attachments, and empties the trash;</li>
+<li>reads the record of who did what, and the application's log.</li>
+</ul>
+<p>Installing the application, the server and the mail accounts are the work of the system operator, and so is a restore
+from outside the application (a new PC, a backup the page cannot read). They are described in the
+<a href="../sysops/index.html">system operator's manual</a>.</p>
+<h2 id="where-the-administration-pages-are">Where the administration pages are<a href="#where-the-administration-pages-are" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li>Click your name at the top right of any page. The user menu opens.</li>
+<li>The menu has three groups:
+<ul>
+<li><em>Διαχείριση</em>: <em>Ρυθμίσεις</em>, <em>Χρήστες</em>, <em>Αντίγραφα ασφαλείας</em>, <em>Παλαιά έτη (ΑΡΙΑΔΝΗ)</em>, <em>Αρχεία καταγραφής</em> and
+<em>Ιστορικό ενεργειών</em>.</li>
+<li><em>Φάκελοι και αρχεία</em>: <em>Φάκελοι και διατήρηση</em>, <em>Έλεγχοι πρωτοκόλλου</em>, <em>Εκκαθάριση</em> and <em>Κάδος</em>.</li>
+<li><em>Εκτύπωση</em>: <em>Εκτύπωση πρωτοκόλλου</em> and <em>Εκτύπωση συνημμένων</em> (see the user manual).</li>
+</ul>
+</li>
+<li>Click the page that you want.</li>
+</ol>
+<p>Only administrators see the <em>Διαχείριση</em> group and <em>Εκκαθάριση</em>. Other users see <em>Φάκελοι και διατήρηση</em> too,
+but they cannot change it.</p>
+<p>The logo and banner, the suggested folder and the stamp are sections of <em>Ρυθμίσεις</em>: <em>Λογότυπο και banner</em>,
+<em>Προτεινόμενος φάκελος</em> and <em>Έντυπη σφραγίδα</em>.</p>
+<p><img src="../img/admin-menu.png" alt="The user menu of an administrator, with the Διαχείριση group" /></p>
+<h2 id="the-pages-of-this-manual">The pages of this manual<a href="#the-pages-of-this-manual" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li><a href="users.html">Users</a>: add users, give roles, deactivate, reset a password, delete.</li>
+<li><a href="settings.html">Settings</a>: every setting of <em>Ρυθμίσεις</em>, what it does and its default.</li>
+<li><a href="folders.html">Folders and retention</a>: folder codes, how long files are kept, automatic assignments, importing a list.</li>
+<li><a href="stamp.html">The file stamp</a>: design the stamp that appears on attached files.</li>
+<li><a href="backups.html">Backups</a>: full backups of the database and every file, and the daily backup of each day's protocols and files.</li>
+<li><a href="cleanup.html">Clean-up of old files</a>: move the attachments that have passed their retention to the trash.</li>
+<li><a href="trash.html">The trash</a>: restore or delete for good the deleted protocols and attachments.</li>
+<li><a href="checks.html">Protocol checks</a>: find missing numbers, wrong dates, duplicates and protocols without a file.</li>
+<li><a href="history.html">Action history</a>: who did what and when.</li>
+<li><a href="logs.html">Log files</a>: read the application's log when something goes wrong.</li>
+<li><a href="inbox-and-mail.html">Inbox and e-mail</a>: the mail account of the Inbox, who registers e-mails, receipts and
+notifications.</li>
+<li><a href="folder-suggestions.html">Suggested folder</a>: learn from the registered protocols which folder to suggest.</li>
+<li><a href="branding.html">Logo and banner</a>: your office's logo on every page and its banner on the first page.</li>
+<li><a href="old-years.html">Old years (ΑΡΙΑΔΝΗ)</a>: write a closed year as a package for the read-only archive; open it with no
+application; detach an old year in two steps (lock and hide, then remove for good), <em>Επαναφορά</em>, <em>Συνέχεια</em>.</li>
+</ol>
+<h2 id="the-first-days-after-installation">The first days after installation<a href="#the-first-days-after-installation" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Do these steps once, in this order, after the system operator gives you the application.</p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Users.</strong> Open <em>Χρήστες</em>. Check that every person who works with the protocol has an account, the correct role,
+and <em>Ενεργός</em> ticked. Add the missing users. See <a href="users.html">Users</a>.</li>
+<li><input disabled="" type="checkbox"> <strong>A second administrator.</strong> Give the role <em>Διαχειριστής</em> to a second person you trust. If you are away or
+forget your password, that person can help.</li>
+<li><input disabled="" type="checkbox"> <strong>Settings.</strong> Open <em>Ρυθμίσεις</em>. Write the name of your school or office in <em>Υπηρεσία/Οργανισμός</em>. Check
+<em>Αρίθμηση και έλεγχοι</em> (the active year), <em>Δικαιώματα</em> and the <em>E-mail</em> sections. See <a href="settings.html">Settings</a>.</li>
+<li><input disabled="" type="checkbox"> <strong>Folders.</strong> Open <em>Φάκελοι και διατήρηση</em>. Check the folder codes and how long the files of each folder are kept
+(<em>Διατήρηση</em>). Import your folder list if you have one in a spreadsheet. See <a href="folders.html">Folders and retention</a>.</li>
+<li><input disabled="" type="checkbox"> <strong>Stamp.</strong> Open <em>Ρυθμίσεις</em> → <em>Έντυπη σφραγίδα</em>. Check the text and the place of the stamp. See <a href="stamp.html">The file stamp</a>.</li>
+<li><input disabled="" type="checkbox"> <strong>Backups.</strong> In <em>Ρυθμίσεις</em> → <em>Αντίγραφα ασφαλείας</em> turn on <em>Προγραμματισμένο πλήρες αντίγραφο</em>: the full
+backups are what the application is restored from. With the system operator, choose <em>Φάκελος για τα αντίγραφα</em> on
+another disk, and check <em>Ωράριο λειτουργίας</em> (the days and hours people work). Turn on <em>Ημερήσιο αντίγραφο ασφαλείας</em>
+too if you want each day's protocols and files in a folder you can read and print. Then open <em>Αντίγραφα ασφαλείας</em>,
+click <em>Πλήρες αντίγραφο τώρα</em>, wait for <em>Ολοκληρώθηκε</em>, click <em>Έλεγχος</em>, and check the e-mail you receive. See
+<a href="backups.html">Backups</a>.</li>
+<li><input disabled="" type="checkbox"> <strong>A test.</strong> Register one protocol, open its attached file, and check the stamp. Then look at it in
+<em>Ιστορικό ενεργειών</em>. See <a href="history.html">Action history</a>.</li>
+</ul>
+<h2 id="see-also">See also<a href="#see-also" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="../user/index.html">User manual</a>: everyday use (registering, searching, printing).</li>
+<li><a href="../sysops/index.html">System operator's manual</a>: installing and running the server.</li>
+</ul>
+
+</main>
+</body>
+</html>

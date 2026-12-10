@@ -560,6 +560,7 @@ tasks = [
   { id = "GR01", title = "The manual in Greek (docs/manual/el, 46 pages): a glossary from the app's own words, translated and reviewed group by group, kept equal to the English by tools/manual_parity.py (CI); <a id> anchors in the HTML manual", phase = "Z", batch = 19, size = "L", deps = ["Z32"], status = "done", pr = 344 },
   { id = "GR02", title = "The manual, English and Greek, published to the repository's wiki after each merge (tools/manual_wiki.py, the Wiki workflow)", phase = "Z", batch = 19, size = "M", deps = ["GR01"], status = "done", pr = 344 },
   { id = "GR03", title = "ΑΡΙΑΔΝΗ's manual in Greek (its docs/manual/el, 14 pages, the same glossary and parity check) and its wiki, both editions (ariadne PR #6); ΘΗΣΕΑΣ's Greek pages link ΑΡΙΑΔΝΗ's Greek ones", phase = "Z", batch = 19, size = "M", deps = ["GR01", "GR02"], status = "done", pr = 344 },
+  { id = "W04", title = "The manual built as web pages (public/manual, both editions; the first page opens the Greek one), kept current by ManualBuiltTest; #section links stop below the sticky bar", phase = "Z", batch = 19, size = "S", deps = ["GR01", "W02"], status = "done", pr = 346 },
 ]
 
 [sizes]

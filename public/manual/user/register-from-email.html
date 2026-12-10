@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Register an e-mail · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="register-an-e-mail">Register an e-mail<a href="#register-an-e-mail" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>This page explains how to turn an e-mail into a protocol: <strong>from your own mail program</strong> onto a new protocol (the
+usual way for writers, <em>Συγγραφέας</em>), or from the office mailbox on the page <em>Εισερχόμενα</em>.</p>
+<blockquote>
+<p><strong>Writers (<em>Συγγραφέας</em>): save an e-mail by dragging it onto a new protocol.</strong> Open <em>Νέο</em>, drag the e-mail from your
+mail program's list onto the form, check it, choose a <em>Φάκελος</em> and save. See
+<a href="#register-an-e-mail-from-your-own-mail-program">Register an e-mail from your own mail program</a>.</p>
+</blockquote>
+<p><img src="../img/user-inbox.png" alt="The Εισερχόμενα page" /></p>
+<p>You see <em>Εισερχόμενα</em> in the top bar only if the administrator allows you to register e-mails. Readers do not have
+it. The red number next to it shows how many e-mails wait in the mailbox.</p>
+<h2 id="open-the-inbox">Open the inbox<a href="#open-the-inbox" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li>Press <em>Εισερχόμενα</em> in the top bar.</li>
+<li>The page <em>Εισερχόμενα email</em> opens. While the application connects to the mail server, a blue note says
+<em>Σύνδεση με τον διακομιστή email… Παρακαλώ περιμένετε…</em>. Meanwhile you see the e-mails of the last refresh.</li>
+<li>If the server does not answer in time, a yellow note says so. Press <em>Δοκιμή ξανά</em> after a while. A red note means
+that the connection failed: <em>Ο διακομιστής email δεν δέχτηκε τη σύνδεση του λογαριασμού</em> (tell an administrator), or
+<em>Η σύνδεση με τον λογαριασμό email απέτυχε</em> with a <em>Κωδικός σφάλματος</em> (try again later; if it stays, give the code
+to an administrator). If e-mails of an earlier refresh are shown below the note, they may not be the current ones.</li>
+</ol>
+<p>Next to the title, <em>Φάκελος: …</em> names the folder of the mail account the e-mails come from: <em>INBOX</em>, or another
+folder an administrator chose. If that folder is no longer on the mail server, the page says so and shows no e-mails:
+tell an administrator.</p>
+<p>At the top right:</p>
+<ul>
+<li><em>Τελευταία ανανέωση</em>: when the e-mails were last read from the server.</li>
+<li><em>Ανανέωση</em>: read the new e-mails now.</li>
+<li><strong>⚙</strong>: your choices for this page, among them the order (see below).</li>
+</ul>
+<h2 id="find-an-e-mail">Find an e-mail<a href="#find-an-e-mail" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li>The list on the left shows the e-mails of the current page: the sender, the subject, the time, and 📎 when the
+e-mail has attachments. Click one and the page goes to it. ‹ and › at the top of the list change page.
+The list stays when you make the page narrow (⚙ → <em>Στενό, στο κέντρο</em>, then −); only on a small window, such as a
+phone, it is hidden.</li>
+<li>The page buttons above the e-mails work as in the list of protocols.</li>
+<li>Each e-mail has a number, for example <em>3 από 14</em>: on its envelope's top strip, next to the sender and the date;
+with <em>Καμία (μόνο μια γραμμή)</em>, in its header, next to the subject.</li>
+</ul>
+<h2 id="read-an-e-mail">Read an e-mail<a href="#read-an-e-mail" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Each e-mail has the registration form at the top, and the e-mail itself below it:</p>
+<ul>
+<li><em>Από</em>, <em>Προς</em>, <em>Κοιν.</em>, <em>Θέμα</em>, <em>Απάντηση σε</em>. A long list of recipients shows <em>και άλλοι … ▾</em>; press it to see all.</li>
+<li><em>Κείμενο</em>: the text. <em>Εμφάνιση HTML</em>: the e-mail as it was designed. ↗ next to it opens it in a new tab. Press a
+title to fold or open it.</li>
+<li><em>Συνημμένα</em>: while the e-mail waits, its files are in the form, just above the buttons, each ticked (saved with the
+protocol) and with 👁 for a preview; after registering they show with the e-mail. See <a href="attachments.html">Attachments</a>.</li>
+</ul>
+<h2 id="register-the-e-mail">Register the e-mail<a href="#register-the-e-mail" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>The form is already filled in from the e-mail:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Filled with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Θέμα</em></td>
+<td>The e-mail's subject. Without a subject, the name of its attachment.</td>
+</tr>
+<tr>
+<td><em>Αριθ. εισερχ.</em></td>
+<td>The time the e-mail was sent (for example <code>09:15:00</code>). If the document has its own protocol number, type that number instead.</td>
+</tr>
+<tr>
+<td><em>Ημ/νία εισερχ.</em></td>
+<td>The date the e-mail was sent.</td>
+</tr>
+<tr>
+<td><em>Αρχή έκδοσης</em></td>
+<td>The sender.</td>
+</tr>
+<tr>
+<td><em>Παραλήπτης</em></td>
+<td>Your name.</td>
+</tr>
+<tr>
+<td><em>Περίληψη</em></td>
+<td>The start of the e-mail's text.</td>
+</tr>
+<tr>
+<td><em>Απόδειξη παραλαβής σε</em></td>
+<td>The address for a receipt (the e-mail's reply address, or its sender).</td>
+</tr>
+</tbody>
+</table>
+<p>Steps:</p>
+<ol>
+<li>Choose a <em>Φάκελος</em>. <strong>It is required</strong>: without it the e-mail is not registered. A line under the field may suggest
+one (<em>💡 Πρόταση: Φ.… · …</em>, when the administrator has turned it on): click it to choose that folder, or choose
+another. Hold the mouse over it to see which words of the e-mail it went by, or which administrator's rule
+(<em>Από τον κανόνα «…» του διαχειριστή</em>).</li>
+<li>Check the other fields and correct them if needed. <em>Τόπος έκδοσης</em> is empty: fill it in if you know it.</li>
+<li>If the e-mail is an outgoing document, open <em>Εξερχόμενο</em> and fill it in.</li>
+<li>Optional: add <em>Λέξεις κλειδιά</em> (click a suggestion under the field to add it) and check <em>Διατήρηση</em>.</li>
+<li>Optional: open <em>Ανάθεση και απόδειξη παραλαβής</em>. Administrators, protocol managers (<em>Υπεύθυνος Πρωτοκόλλου</em>) and
+assigners can assign the protocol here (<em>Διεκπεραίωση</em>, <em>Ενημέρωση</em>, <em>Διεκπεραίωση έως</em>); the others see only the
+receipt addresses. See <a href="assignments.html">Assignments</a>.</li>
+<li>In <em>Συνημμένα</em>, the ticked files are saved with the protocol. Untick a file that you do not want to keep (for
+example a logo).</li>
+<li>Press one of the buttons at the bottom of the form:
+<ul>
+<li><em>Καταχώριση</em>: register the e-mail.</li>
+<li><em>Καταχώριση και απόδειξη</em>: register it and send a receipt to the address in <em>Απόδειξη παραλαβής σε</em>.</li>
+</ul>
+</li>
+</ol>
+<p>The administrator may require a receipt for every e-mail. Then only <em>Καταχώριση και απόδειξη</em> is shown.</p>
+<p>While the e-mail is registered, a blue note says <em>Καταχωρίζεται…</em>. Do not close the page.</p>
+<p>The protocol gets the next free number and today's date. The e-mail itself is also saved with the protocol, as a
+file.</p>
+<h2 id="when-it-is-refused-or-looks-like-a-duplicate">When it is refused or looks like a duplicate<a href="#when-it-is-refused-or-looks-like-a-duplicate" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li>If something is missing, the form says <em>Δεν καταχωρίστηκε.</em> with the reason. Press <em>Μετάβαση στο πεδίο</em> to go to
+the field.</li>
+<li>If a protocol with the same subject, or the same incoming number and date, already exists, a yellow note lists it
+and asks <em>Να καταχωριστεί ούτως ή άλλως;</em>. Check the listed protocol. If it is a different document, press
+<em>Ναι, καταχώριση</em>.</li>
+<li>If a colleague registers the same e-mail at the same time, the page says so. The e-mail is never registered twice.</li>
+<li>An e-mail larger than 48 MB shows only its sender and subject, with the note <em>Το e-mail είναι πολύ μεγάλο…</em>. It cannot
+be registered from the inbox: open it in webmail, save its attachments, and register them with <em>Νέο</em>.</li>
+</ul>
+<h2 id="after-registering">After registering<a href="#after-registering" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li>The e-mail turns green and says <em>Καταχωρίστηκε με αριθμό …</em>, with <em>Άνοιγμα πρωτοκόλλου ↗</em>. If something did not go
+through (for example the receipt could not be sent, or a file was not saved), the note is yellow and says what, in
+bold: open the protocol and do only that again. If the protocol was deleted since, the note says <em>το πρωτόκολλο είναι
+στον κάδο</em> instead of the link.</li>
+<li>Under it, <em>Τα αρχεία του πρωτοκόλλου …</em> lists the new protocol's files, each with 👁, and one switch <em>Με σφραγίδα</em>,
+so you can print them with the stamp.</li>
+<li>The e-mail leaves the inbox of the mailbox (it moves to a separate mail folder) and the red number goes down.</li>
+<li><em>Εμφάνιση email ▾</em> opens the e-mail again; <em>Απόκρυψη ▴</em> folds it. <em>Επόμενο email ↓</em> goes to the next e-mail that
+waits.</li>
+<li>With the e-mail beside the form (next section), the column on the right turns green too and lists the protocol's
+files there, with 👁 and <em>Με σφραγίδα</em>, ready to print.</li>
+</ul>
+<h2 id="an-e-mail-that-is-not-a-protocol">An e-mail that is not a protocol<a href="#an-e-mail-that-is-not-a-protocol" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Press <em>Αναγνωσμένο</em>. The e-mail leaves the inbox without a protocol and turns grey: <em>Μεταφέρθηκε στα αναγνωσμένα,
+χωρίς πρωτόκολλο.</em></p>
+<h2 id="see-the-e-mail-beside-its-form">See the e-mail beside its form<a href="#see-the-e-mail-beside-its-form" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>You can keep each e-mail in view while you fill in its form, as in a mail program: press <strong>⚙</strong> after <em>Ανανέωση</em> and,
+under <em>Περιεχόμενο των email</em>, choose <em>Δίπλα στη φόρμα, εφόσον υπάρχει χώρος</em>. To go back, choose <em>Κάτω από τη φόρμα</em>. The choice
+is yours only and follows you to every computer; at first the e-mail is below its form, as it always was.</p>
+<p><img src="../img/user-inbox-beside.png" alt="The e-mail beside its form" /></p>
+<ul>
+<li>The forms are in the middle and the e-mail (sender, files, text) in a column on the right, which stays in place while
+you scroll. It shows the e-mail of the form you are working in; when you only scroll, the e-mail of the form in the
+middle of the screen. A click in the list on the left, or <em>στη φόρμα</em> at the top of the column, brings its form.</li>
+<li>The files keep their ✓ in the form, above the buttons. On the right the same files open with 👁, in the column
+itself, so you can still type in the form; a file without its ✓ says <em>δεν θα αποθηκευτεί</em>.</li>
+<li>After <em>Καταχώριση</em> the column turns green: the number, and the protocol's files with <em>Με σφραγίδα</em> to print them at
+once. The e-mail itself opens again with <em>Εμφάνιση email ▾</em>.</li>
+<li>With the keyboard, Tab goes through a form's fields in order and then to the next e-mail's form. After the last
+button it stops once at <em>Μετάβαση στο email (δεξιά)</em>: Enter takes you into the column, and <em>στη φόρμα</em> there takes you
+back.</li>
+<li>It needs a wide page: on a whole 1920 screen there is the list, the form and the e-mail; on a narrower window (from
+1100 pixels) the list on the left is hidden; on half a screen, or a narrow page (⚙ → <em>Στενό, στο κέντρο</em>), the e-mail
+stays below its form, and the menu under ⚙ says so. Widen the window and it comes back.</li>
+<li>Some e-mails arrive with no text at all, often only with a file (from a scanner or a phone). Where the text would be,
+a dashed box then says <em>Το email δεν έχει κείμενο</em> and <em>Δεν πρόκειται για σφάλμα εμφάνισης</em>: nothing is missing, the
+sender wrote nothing. The same box is shown below the form.</li>
+</ul>
+<h2 id="choose-the-look-and-the-order-of-the-e-mails">Choose the look and the order of the e-mails<a href="#choose-the-look-and-the-order-of-the-e-mails" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>On the <em>Εισερχόμενα</em> page, press <strong>⚙</strong> after <em>Ανανέωση</em>. Under <em>Εμφάνιση των e-mail</em> choose <em>Καμία (μόνο μια
+γραμμή)</em>, <em>Αεροπορικός φάκελος</em>, <em>Χάρτινος φάκελος</em> or <em>Λιτός φάκελος</em>. The choice is yours only.</p>
+<p>In the holidays the envelopes change a little: a different colour in the stripes and a small drawing next to the
+number. This happens at Christmas (1 December to 15 January), at Easter (from 15 days before Orthodox Easter to Easter
+Monday) and in summer (1 June to 30 August). <em>Καμία (μόνο μια γραμμή)</em> never changes. To turn it off, press <strong>⚙</strong> and,
+under the holiday's name (for example <em>Χριστουγεννιάτικος στολισμός</em>), choose <em>Όχι, ως τις επόμενες γιορτές</em>. It stays
+off for you until the next holidays begin, then comes back by itself; choose <em>Ναι</em> to bring it back earlier. If an
+administrator has turned it off for everyone, the choice is not in the menu.</p>
+<p>In the same menu, under <em>Σειρά των e-mail</em>, choose <em>Νεότερα πρώτα</em> or <em>Παλαιότερα πρώτα</em>. The e-mails are listed
+again in that order, from the first page. Your choice is kept for you.</p>
+<h2 id="register-an-e-mail-from-your-own-mail-program">Register an e-mail from your own mail program<a href="#register-an-e-mail-from-your-own-mail-program" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>This is <strong>the intended way for writers (<em>Συγγραφέας</em>)</strong> to save an e-mail in the protocol, and it works for every user
+who can register: an e-mail you received in your own mailbox becomes a protocol without passing through
+<em>Εισερχόμενα</em>.</p>
+<ol>
+<li>Press <em>Νέο</em> in the top bar: the form <em>Νέο πρωτόκολλο</em> opens.</li>
+<li>In your mail program (for example Thunderbird), <strong>drag the e-mail from its list and drop it anywhere on the form</strong>.
+The browser takes it as an e-mail file (<code>.eml</code>).
+<ul>
+<li>If the e-mail does not drop (some mail programs and browsers do not hand it over), save it as a file first: in
+Thunderbird <em>File → Save As → File</em>, or drag it onto your desktop. Then drop that <code>.eml</code> file on the form, or
+choose it with <em>επιλέξτε</em> in <em>Συνημμένα</em>.</li>
+<li>Outlook saves e-mails as <code>.msg</code>, which is another kind of file: it is only attached, it does not fill the form.
+Save the e-mail as <code>.eml</code> instead.</li>
+</ul>
+</li>
+<li>The form is filled in as on <em>Εισερχόμενα</em>: <em>Θέμα</em>, the incoming fields (the time and date the e-mail was sent, the
+sender as <em>Αρχή έκδοσης</em>, you as <em>Παραλήπτης</em>, the start of the text as <em>Περίληψη</em>) and <em>Παρατηρήσεις</em> «παρελήφθη
+με email». A blue note at the top says what was filled in. Fields you had already typed in are not changed.</li>
+<li>The e-mail file and each of its attachments appear in <em>Συνημμένα</em> as new files (<em>ΝΕΟ</em>). Press <em>αφαίρεση</em> on the
+ones you do not want to keep.</li>
+<li>Check the form, change what you want, choose a <em>Φάκελος</em>, and press <em>Αποθήκευση</em>. Nothing is saved before that.</li>
+</ol>
+<p>A receipt is not sent by itself: under <em>Αποστολή απόδειξης στο email</em>, press <em>Στον αποστολέα του email: …</em> to fill
+in the sender's address, then save.</p>
+<h3 id="or-drop-it-on-the-list">Or drop it on the list<a href="#or-drop-it-on-the-list" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>You can also drop the e-mail on the list of protocols, without opening <em>Νέο</em> first. A window
+<em>Νέο πρωτόκολλο από email</em> asks <em>Να δημιουργηθεί νέο πρωτόκολλο με βάση αυτό το email;</em>. Press <em>Νέο πρωτόκολλο</em>: the form
+<em>Νέο πρωτόκολλο</em> opens, filled in from the e-mail as in step 3. Go on from step 4. <em>Άκυρο</em> leaves the list as it was.</p>
+<p><img src="../img/user-list-email-drop.png" alt="The question after an e-mail is dropped on the list" /></p>
+<p>Drop one e-mail at a time. Other files cannot be dropped on the list: open <em>Νέο</em> and drop them in <em>Συνημμένα</em>.
+Readers (<em>Αναγνώστης</em>) do not get the question.</p>
+<h2 id="see-also">See also<a href="#see-also" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="register-a-protocol.html">Register a protocol</a></li>
+<li><a href="attachments.html">Attachments</a></li>
+<li><a href="assignments.html">Assignments</a></li>
+<li><a href="printing.html">Printing</a></li>
+</ul>
+
+</main>
+</body>
+</html>

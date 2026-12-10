@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Επιστροφή στην παλιά έκδοση και ξανά εμπρός · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="επιστροφή-στην-παλιά-έκδοση-και-ξανά-εμπρός">Επιστροφή στην παλιά έκδοση και ξανά εμπρός<a href="#επιστροφή-στην-παλιά-έκδοση-και-ξανά-εμπρός" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>Η σελίδα αυτή επιστρέφει την υπηρεσία στην <strong>παλιά έκδοση</strong> (XAMPP) <strong>με τα τελευταία δεδομένα της νέας</strong>, για
+παράδειγμα όταν ένα σφάλμα της νέας έκδοσης σταματά τη δουλειά. Αργότερα, όταν διορθωθεί το σφάλμα, τα ίδια δεδομένα
+πηγαίνουν ξανά εμπρός.</p>
+<p>Και οι δύο κατευθύνσεις χρησιμοποιούν το εργαλείο του υπεύθυνου του διακομιστή <code>ops.sh</code>
+(<a href="commands.html#opssh-the-system-operators-tool">Εργαλεία γραμμής εντολών</a>). Τίποτα από αυτά δεν γίνεται από τις σελίδες
+της εφαρμογής.</p>
+<table>
+<thead>
+<tr>
+<th>Κατεύθυνση</th>
+<th>Εντολή</th>
+<th>Τι μεταφέρεται</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Νέα → παλιά</td>
+<td><code>./ops.sh export-old</code></td>
+<td>η βάση δεδομένων, γραμμένη στη μορφή της παλιάς έκδοσης, και τα συνημμένα αρχεία</td>
+</tr>
+<tr>
+<td>Παλιά → νέα</td>
+<td><code>./ops.sh import-old &lt;database file&gt; &lt;old storage\app folder&gt;</code></td>
+<td>η βάση δεδομένων και τα αρχεία της παλιάς έκδοσης, όπως στην πρώτη μετάβαση</td>
+</tr>
+</tbody>
+</table>
+<h2 id="τι-παίρνει-η-παλιά-έκδοση">Τι παίρνει η παλιά έκδοση<a href="#τι-παίρνει-η-παλιά-έκδοση" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Ό,τι μπορεί να δείξει: κάθε πρωτόκολλο (και όσα καταχωρίστηκαν στη νέα έκδοση), τους χρήστες και τους κωδικούς
+πρόσβασής τους, τους φακέλους αρχειοθέτησης, τις ρυθμίσεις, τις αναθέσεις (<em>Διεκπεραίωση</em>), τα συνημμένα και τον κάδο.
+Οι ημερομηνίες γράφονται ξανά με τον τρόπο που τις κρατά η παλιά έκδοση· οι ρυθμίσεις που η νέα έκδοση αφαίρεσε ή
+μετέφερε στο <code>.env</code> επιστρέφουν με τις παλιές τους τιμές.</p>
+<p>Ό,τι δεν μπορεί να δείξει η παλιά έκδοση μένει στη βάση δεδομένων, αθέατο, και επιστρέφει με την επόμενη μεταφορά
+εμπρός: το ιστορικό (<em>Ιστορικό ενεργειών</em>), οι σημειώσεις των χρηστών, οι προτάσεις φακέλου, τα πρωτόκολλα στον κάδο
+της νέας έκδοσης, η θέση της σφραγίδας σε κάθε αρχείο.</p>
+<p>Δύο διαφορές όσο λειτουργεί η παλιά έκδοση:</p>
+<ul>
+<li><strong>Η σφραγίδα:</strong> η ρύθμιση <em>putStamp</em> γράφεται ως <em>ανενεργή</em>. Η παλιά έκδοση θα έβαζε τη σφραγίδα <em>μέσα</em> στα αρχεία
+οριστικά· η νέα έκδοση κρατά τα αρχεία καθαρά και τα σφραγίζει μόνο στην οθόνη.</li>
+<li><strong>E-mail:</strong> η παλιά έκδοση χρησιμοποιεί το δικό της <code>.env</code> στον φάκελο του XAMPP. Αν οι κωδικοί πρόσβασης της
+αλληλογραφίας ή του γραμματοκιβωτίου άλλαξαν μετά τη μετάβαση, αλλάξτε τους κι εκεί.</li>
+</ul>
+<h2 id="νέα--παλιά-ο-δρόμος-της-επιστροφής">Νέα → παλιά: ο δρόμος της επιστροφής<a href="#νέα--παλιά-ο-δρόμος-της-επιστροφής" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Χρόνος: περίπου 30 λεπτά. Από την πρώτη εντολή και μετά, κανείς δεν μπορεί να καταχωρίσει στη νέα έκδοση.</p>
+<ol>
+<li>
+<p><strong>Στο παράθυρο του Ubuntu</strong>, στον φάκελο του κώδικα:</p>
+<pre><code class="language-bash">cd ~/electronic_protocol
+./ops.sh export-old /mnt/c/move-back
+</code></pre>
+<p>Σας ζητά να πληκτρολογήσετε <code>yes</code>, και μετά:</p>
+<ul>
+<li>κλείνει τη νέα έκδοση (οι σελίδες της λένε «Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη…»), ώστε να μην
+καταχωριστεί τίποτα μετά την εξαγωγή·</li>
+<li>παίρνει αντίγραφο ασφαλείας της νέας έκδοσης (βάση δεδομένων, αρχεία και <code>.env</code>, όπως το <code>./ops.sh backup</code>) στο
+<code>~/protocol-backups/before-export-old-&lt;date&gt;</code> (<a href="backups-and-restore.html">Αντίγραφα ασφαλείας και επαναφορά</a>)·</li>
+<li>γράφει το <code>protocol-for-old-version.sql</code> (τη βάση δεδομένων για την παλιά έκδοση) και αντιγράφει τα αρχεία
+(<code>storage-app\arxeio</code>, <code>storage-app\trash</code>) στο <code>C:\move-back\for-old-version-&lt;date&gt;</code>·</li>
+<li>γράφει τα παρακάτω βήματα των Windows στο <code>README-for-old-version.txt</code> στον ίδιο φάκελο.</li>
+</ul>
+<p>Αν δεν δώσετε φάκελο, γράφει στο <code>local-data</code> του φακέλου του κώδικα (από τα Windows:
+<code>\\wsl$\Ubuntu\home\&lt;your user&gt;\electronic_protocol\local-data</code>).</p>
+</li>
+<li>
+<p><strong>Ελέγξτε</strong> ότι η τελευταία γραμμή του αρχείου SQL αρχίζει με <code>-- Export completed</code>:</p>
+<pre><code class="language-bash">tail -n 1 /mnt/c/move-back/for-old-version-*/protocol-for-old-version.sql
+</code></pre>
+</li>
+<li>
+<p><strong>XAMPP Control Panel</strong>: <em>Start</em> μόνο για τη <strong>MySQL</strong> (ο Apache μένει σταματημένος, ώστε κανείς να μη χρησιμοποιεί
+ακόμη την παλιά έκδοση).</p>
+</li>
+<li>
+<p><strong>Κρατήστε την παλιά βάση δεδομένων όπως είναι τώρα</strong>, σε περίπτωση που τη χρειαστείτε ξανά: phpMyAdmin
+(<code>http://localhost/phpmyadmin</code>) → η βάση → <em>Export</em> → <em>Quick</em>, <em>SQL</em> → <em>Export</em>. Φυλάξτε το αρχείο.</p>
+</li>
+<li>
+<p><strong>Φορτώστε το αρχείο στην παλιά βάση δεδομένων.</strong> Σε ένα <em>Command Prompt</em> (<code>cmd</code>), με το όνομα της παλιάς βάσης από
+το παλιό <code>.env</code> (<code>DB_DATABASE</code>):</p>
+<pre><code class="language-bat">cd C:\move-back\for-old-version-&lt;date&gt;
+C:\xampp\mysql\bin\mysql.exe -u root -p --default-character-set=utf8mb4 &lt;old database name&gt; &lt; protocol-for-old-version.sql
+</code></pre>
+<p>Παραλείψτε το <code>-p</code> αν ο χρήστης <code>root</code> του XAMPP δεν έχει κωδικό πρόσβασης. Αν δεν εμφανιστεί τίποτα, πέτυχε. Το
+αρχείο αντικαθιστά τους πίνακες που αναφέρει· οι άλλοι πίνακες της παλιάς βάσης δεν αλλάζουν.</p>
+</li>
+<li>
+<p><strong>Τα αρχεία.</strong> Στο <code>C:\xampp\htdocs\&lt;old folder&gt;\storage\app</code>, μετονομάστε το <code>arxeio</code> σε <code>arxeio-before-return</code> και
+το <code>trash</code> σε <code>trash-before-return</code>. Αντιγράψτε τα <code>storage-app\arxeio</code> και <code>storage-app\trash</code> της εξαγωγής σε
+εκείνο το <code>storage\app</code>.</p>
+</li>
+<li>
+<p>Το <strong>Docker</strong> αποδεσμεύει τη θύρα 80. Στο παράθυρο του Ubuntu:</p>
+<pre><code class="language-bash">docker compose stop
+</code></pre>
+<p>(Το <code>stop</code> κρατά τα πάντα· το <code>docker compose start</code> τα φέρνει πίσω. Ποτέ <code>down -v</code>.)</p>
+</li>
+<li>
+<p><strong>XAMPP Control Panel</strong>: <em>Start</em> για τον <strong>Apache</strong>. <em>Config → Autostart</em>: επιλέξτε (✓) τον Apache και τη MySQL,
+ώστε να ξεκινούν με τα Windows.</p>
+</li>
+<li>
+<p><strong>Ελέγξτε στον φυλλομετρητή</strong>, ως Διαχειριστής: συνδεθείτε, <em>Λίστα</em> (τα νεότερα πρωτόκολλα, και αυτά της νέας
+έκδοσης), ανοίξτε δύο συνημμένα, <em>Ρυθμίσεις</em>.</p>
+</li>
+<li>
+<p>Αφού όλα λειτουργήσουν σωστά για μερικές ημέρες, διαγράψτε τα <code>arxeio-before-return</code> και <code>trash-before-return</code>.</p>
+</li>
+</ol>
+<p><strong>Αν το βήμα 5 εμφανίσει σφάλμα</strong>, η παλιά βάση δεδομένων έχει ήδη αλλάξει εν μέρει: το αρχείο αντικαθιστά τους πίνακές
+της έναν έναν, οπότε κάποιοι μπορεί να είναι νέοι, κάποιοι κενοί και κάποιοι παλιοί. <strong>Μην</strong> ξεκινήσετε τον Apache.
+Φορτώστε πίσω με τον ίδιο τρόπο το αντίγραφο του βήματος 4 (<code>mysql.exe … &lt; &lt;the copy&gt;.sql</code>) και ελέγξτε ότι τελειώνει
+χωρίς σφάλμα· μόνο τότε ξεκινήστε τον Apache, με την παλιά έκδοση ακριβώς όπως ήταν πριν από το βήμα 5. Έπειτα
+αναζητήστε την αιτία (το σφάλμα αναφέρει τη γραμμή) πριν δοκιμάσετε ξανά.</p>
+<p><a id="old--new-forward-again"></a></p>
+<h2 id="παλιά--νέα-ξανά-εμπρός">Παλιά → νέα: ξανά εμπρός<a href="#παλιά--νέα-ξανά-εμπρός" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Όταν διορθωθεί η νέα έκδοση, προχωρήστε εμπρός με τον ίδιο τρόπο όπως την πρώτη φορά, με τα τελευταία δεδομένα της
+παλιάς έκδοσης. Τα πρωτόκολλα που καταχωρίστηκαν στο μεταξύ στην παλιά έκδοση έρχονται μαζί, με τις αναθέσεις και τα
+αρχεία τους.</p>
+<ol>
+<li><strong>Σταματήστε την παλιά έκδοση</strong>: <em>XAMPP Control Panel</em> → <em>Stop</em> για τον Apache (η MySQL συνεχίζει να λειτουργεί για
+την εξαγωγή).</li>
+<li><strong>Εξάγετε την παλιά βάση δεδομένων</strong> με το phpMyAdmin: η βάση → <em>Export</em> → <em>Quick</em>, <em>SQL</em> → <em>Export</em>. Αποθηκεύστε
+την ως <code>C:\move\protocol.sql</code>. Έπειτα <em>Stop</em> για τη MySQL· <em>Config → Autostart</em>: καταργήστε την επιλογή και των δύο.</li>
+<li><strong>Στο παράθυρο του Ubuntu</strong>, ξεκινήστε τη νέα έκδοση και φορτώστε τα παλιά δεδομένα:
+<pre><code class="language-bash">cd ~/electronic_protocol
+git pull                  # η διορθωμένη έκδοση
+docker compose up -d      # προσθέστε --build αν άλλαξε το Dockerfile ή το docker/
+docker compose exec -u &quot;$(id -u):$(id -g)&quot; -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
+docker compose restart app scheduler
+./ops.sh import-old /mnt/c/move/protocol.sql &quot;/mnt/c/xampp/htdocs/&lt;old folder&gt;/storage/app&quot;
+</code></pre>
+(Όχι <code>./ops.sh update</code> εδώ: θα άνοιγε τη νέα έκδοση πριν μπουν τα παλιά δεδομένα.)
+Το <code>import-old</code> ζητά <code>yes</code>, παίρνει αντίγραφο ασφαλείας της νέας έκδοσης όπως είναι, και μετά κάνει τα βήματα της
+πρώτης μετάβασης: τη βάση δεδομένων, τις αλλαγές για τη νέα έκδοση (<code>migrate</code>), τα αρχεία σύμφωνα με τη βάση, τα
+μεγέθη τους, τη λίστα των φακέλων, τη σφραγίδα. Ένα βήμα που αποτυγχάνει το σταματά και λέει τι να κάνετε· η
+εφαρμογή μένει τότε κλειστή.</li>
+<li><strong>Ελέγξτε</strong> όπως στη <a href="moving-from-the-old-version.html#6-checks-in-the-application">Μετάβαση από την παλιά έκδοση</a>,
+βήμα 6.</li>
+</ol>
+<p>Το ιστορικό και τα άλλα που δεν μπορούσε να δείξει η παλιά έκδοση είναι ξανά εκεί. Ό,τι άλλαξε στο μεταξύ η παλιά
+έκδοση (αναθέσεις, νέα πρωτόκολλα, διαγραμμένα αρχεία) είναι αυτό που δείχνει η νέα έκδοση.</p>
+<h2 id="δείτε-επίσης">Δείτε επίσης<a href="#δείτε-επίσης" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="moving-from-the-old-version.html">Μετάβαση από την παλιά έκδοση</a>: η πρώτη μετάβαση, βήμα προς βήμα</li>
+<li><a href="backups-and-restore.html">Αντίγραφα ασφαλείας και επαναφορά</a></li>
+<li><a href="commands.html">Εργαλεία γραμμής εντολών</a></li>
+</ul>
+
+</main>
+</body>
+</html>

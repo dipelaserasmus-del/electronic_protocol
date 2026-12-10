@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ: εγχειρίδιο · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="ηλεκτρονικό-πρωτόκολλο-θησεας-εγχειρίδιο">Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ: εγχειρίδιο<a href="#ηλεκτρονικό-πρωτόκολλο-θησεας-εγχειρίδιο" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>Το εγχειρίδιο του ηλεκτρονικού πρωτοκόλλου, σε τρία μέρη. Κάθε μέρος είναι ένα σύνολο από σύντομες σελίδες, που η
+καθεμία απαντά σε ένα «πώς μπορώ να …» και που συνδέονται μεταξύ τους. Οι εικόνες βρίσκονται στον φάκελο <code>img/</code> του εγχειριδίου (<code>docs/manual/img/</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Μέρος</th>
+<th>Για ποιον</th>
+<th>Ξεκινήστε εδώ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Εγχειρίδιο χρήστη</strong></td>
+<td>το προσωπικό της υπηρεσίας που καταχωρίζει, βρίσκει και εκτυπώνει πρωτόκολλα, και όλους όσους τους ανατίθενται πρωτόκολλα</td>
+<td><a href="user/index.html">user/index.md</a></td>
+</tr>
+<tr>
+<td><strong>Εγχειρίδιο διαχειριστή</strong></td>
+<td>τους Διαχειριστές της εφαρμογής: χρήστες, ρυθμίσεις, φάκελοι, η σφραγίδα, το λογότυπο, τα e-mail των εισερχομένων, αντίγραφα ασφαλείας, τα παλαιά έτη (ΑΡΙΑΔΝΗ), ο κάδος, οι έλεγχοι, το ιστορικό, τα αρχεία καταγραφής</td>
+<td><a href="admin/index.html">admin/index.md</a></td>
+</tr>
+<tr>
+<td><strong>Εγχειρίδιο διακομιστή</strong></td>
+<td>όποιον εγκαθιστά, λειτουργεί, ενημερώνει και επισκευάζει τον διακομιστή και παίρνει τα αντίγραφα ασφαλείας του</td>
+<td><a href="sysops/index.html">sysops/index.md</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="σχετικά-με-αυτόν-τον-φάκελο">Σχετικά με αυτόν τον φάκελο<a href="#σχετικά-με-αυτόν-τον-φάκελο" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li>Ό,τι χρειάζεται το εγχειρίδιο βρίσκεται μέσα σε αυτόν τον φάκελο (<code>docs/manual/</code>): μπορεί να αντιγραφεί οπουδήποτε
+(σε έναν κοινόχρηστο φάκελο δικτύου, σε ένα wiki, σε μια μνήμη USB) και να διαβαστεί με οποιοδήποτε πρόγραμμα
+προβολής Markdown ή ως ιστότοπος μέσω του GitHub.</li>
+<li>Οι οθόνες είναι στα ελληνικά· οι ενδείξεις τους παρατίθενται ακριβώς όπως εμφανίζονται, με πλάγια γράμματα
+(<em>Αποθήκευση</em>).</li>
+<li>Οι εικόνες δείχνουν επινοημένα δεδομένα επίδειξης. Τις τραβά μια αυτόματη δοκιμή στον φυλλομετρητή από την εφαρμογή
+σε λειτουργία: η εντολή <code>./dev.sh reset &amp;&amp; MANUAL=1 ./dev.sh e2e manual-screens.spec.js</code> (σε έναν υπολογιστή
+ανάπτυξης) τις τραβά όλες ξανά όταν αλλάξουν οι οθόνες.</li>
+<li>Δύο εκδόσεις με τις ίδιες σελίδες: αυτή, στα ελληνικά, στον φάκελο <code>el/</code>, και η αγγλική γύρω της
+(<a href="../index.html">English edition</a>). Κάθε αλλαγή γίνεται και στις δύο. Το wiki του αποθετηρίου δείχνει και τις δύο,
+και παράγεται από αυτόν τον φάκελο.</li>
+</ul>
+
+</main>
+</body>
+</html>

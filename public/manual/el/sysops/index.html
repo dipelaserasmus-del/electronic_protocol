@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Εγχειρίδιο διακομιστή · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="εγχειρίδιο-διακομιστή">Εγχειρίδιο διακομιστή<a href="#εγχειρίδιο-διακομιστή" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>Το εγχειρίδιο αυτό απευθύνεται σε όποιον εγκαθιστά, λειτουργεί, ενημερώνει, παίρνει αντίγραφα ασφαλείας και επισκευάζει
+τον διακομιστή της εφαρμογής «Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ».</p>
+<p>Η καθημερινή χρήση της εφαρμογής περιγράφεται στο <a href="../user/index.html">Εγχειρίδιο χρήστη</a>. Οι σελίδες διαχείρισης μέσα
+στην εφαρμογή (<em>Διαχείριση</em>: χρήστες, ρυθμίσεις, αντίγραφα ασφαλείας, αρχεία καταγραφής) περιγράφονται στο
+<a href="../admin/index.html">Εγχειρίδιο διαχειριστή</a>.</p>
+<h2 id="ερωτήσεις-και-πού-απαντώνται">Ερωτήσεις και πού απαντώνται<a href="#ερωτήσεις-και-πού-απαντώνται" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Ερώτηση</th>
+<th>Σελίδα</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Πώς εγκαθιστώ τη νέα έκδοση σε νέο υπολογιστή;</td>
+<td><a href="install.html">Εγκατάσταση νέου διακομιστή</a></td>
+</tr>
+<tr>
+<td>Χρειάζομαι το Ubuntu (WSL); Δεν αρκεί μόνο το Docker Desktop;</td>
+<td>Χρειάζονται και τα δύο: <a href="install.html#1-docker-desktop-and-ubuntu">Εγκατάσταση νέου διακομιστή → Γιατί Ubuntu</a></td>
+</tr>
+<tr>
+<td>Πώς κρατώ τα δεδομένα σε έναν δεύτερο, μεγαλύτερο δίσκο (όπως ο σύνδεσμος φακέλου, junction, της παλιάς έκδοσης) και πώς ελευθερώνω χώρο στον δίσκο;</td>
+<td><a href="data-on-another-drive.html">Τα δεδομένα σε άλλη μονάδα δίσκου</a></td>
+</tr>
+<tr>
+<td>SSD ή HDD: ποια διάταξη είναι ταχύτερη, ποια ασφαλέστερη και τι κοστίζει; Ένα πλήρες παράδειγμα</td>
+<td><a href="drive-layout-example.html">Πού να μπουν τα δεδομένα: ένα παράδειγμα με SSD και HDD</a></td>
+</tr>
+<tr>
+<td>Πώς μεταφέρω τα δεδομένα (βάση δεδομένων, αρχεία, ρυθμίσεις) από την παλιά έκδοση στη νέα;</td>
+<td><a href="moving-from-the-old-version.html">Μετάβαση από την παλιά έκδοση</a> (βήμα προς βήμα, ή με μία εντολή: <code>./ops.sh import-old</code>)</td>
+</tr>
+<tr>
+<td>Πώς επιστρέφω στην παλιά έκδοση με τα πιο πρόσφατα δεδομένα, αν η νέα έχει ένα σφάλμα που σταματά τη δουλειά;</td>
+<td><a href="back-to-the-old-version.html">Επιστροφή στην παλιά έκδοση και ξανά εμπρός</a> (<code>./ops.sh export-old</code>)</td>
+</tr>
+<tr>
+<td>Και πώς προχωρώ ξανά εμπρός όταν διορθωθεί;</td>
+<td><a href="back-to-the-old-version.html#old--new-forward-again">Επιστροφή στην παλιά έκδοση και ξανά εμπρός → Παλιά → νέα: ξανά εμπρός</a> (<code>./ops.sh import-old</code>)</td>
+</tr>
+<tr>
+<td>Πού πηγαίνουν τα παλαιά έτη (το αρχείο που διαβάζει η ΑΡΙΑΔΝΗ) και πώς ορίζω τον φάκελό του;</td>
+<td><a href="old-years-archive.html">Το αρχείο παλαιών ετών</a> (<code>ARCHIVE_DIR</code>)</td>
+</tr>
+<tr>
+<td>Η αναζήτηση δεν δείχνει όσα βρίσκει η ΑΡΙΑΔΝΗ: πώς φτάνει ο διακομιστής στην ΑΡΙΑΔΝΗ;</td>
+<td><a href="old-years-archive.html#ariadnes-address">Η διεύθυνση της ΑΡΙΑΔΝΗΣ</a> (<code>ARIADNE_INTERNAL_URL</code>)</td>
+</tr>
+<tr>
+<td>Πώς παίρνω αντίγραφο ασφαλείας όλων των δεδομένων και πώς το αντιγράφω εκτός του υπολογιστή;</td>
+<td><a href="backups-and-restore.html">Αντίγραφα ασφαλείας και επαναφορά</a> (<code>./ops.sh backup</code>)</td>
+</tr>
+<tr>
+<td>Τι περιέχουν τα πλήρη αντίγραφα της εφαρμογής και πού βρίσκονται;</td>
+<td><a href="backups-and-restore.html#the-full-backup-in-the-application">Αντίγραφα ασφαλείας και επαναφορά → Το πλήρες αντίγραφο</a> (όχι το <code>.env</code>)</td>
+</tr>
+<tr>
+<td>Πώς παίρνει κάποιος τα αρχεία ενός πλήρους αντιγράφου ως απλούς φακέλους, με ή χωρίς την εφαρμογή (χωρίς να είναι διαθέσιμος ο υπεύθυνος του διακομιστή);</td>
+<td><a href="backups-and-restore.html#normal-folders-without-the-application">Αντίγραφα ασφαλείας και επαναφορά → Ένα αντίγραφο ως απλοί φάκελοι</a> (η <em>Εξαγωγή σε φακέλους</em> της σελίδας, τα <code>convert-to-folders.cmd</code> / <code>.py</code> δίπλα στα αντίγραφα, το <code>./ops.sh export-full</code>)</td>
+</tr>
+<tr>
+<td>Οι Διαχειριστές θέλουν τα πλήρη αντίγραφα κρυπτογραφημένα: πώς φτιάχνω το κλειδί και πού το φυλάσσω;</td>
+<td><a href="ops-sh.html#backup-key-the-key-of-the-encrypted-full-backups"><code>ops.sh</code>: το εργαλείο του υπεύθυνου του διακομιστή → backup-key</a> (<code>./ops.sh backup-key</code>)</td>
+</tr>
+<tr>
+<td>Πώς επαναφέρω ένα αντίγραφο ασφαλείας;</td>
+<td><a href="backups-and-restore.html#restore-with-one-command">Αντίγραφα ασφαλείας και επαναφορά → Επαναφορά με μία εντολή</a> (<code>./ops.sh restore</code>)</td>
+</tr>
+<tr>
+<td>Ο διακομιστής χάθηκε: πώς στήνω ξανά τα πάντα σε άλλον υπολογιστή (Windows ή Linux) από ένα αντίγραφο ασφαλείας;</td>
+<td><a href="backups-and-restore.html#a-whole-new-pc">Αντίγραφα ασφαλείας και επαναφορά → Ένας εντελώς νέος υπολογιστής</a> (από φάκελο του <code>./ops.sh backup</code>) ή <a href="backups-and-restore.html#a-whole-new-pc-from-the-applications-full-backups">από τα πλήρη αντίγραφα της εφαρμογής</a> (<code>./ops.sh restore-full --recover</code>)</td>
+</tr>
+<tr>
+<td>Τι κάνει το <code>./ops.sh</code>, εντολή προς εντολή, και τι σημαίνουν τα μηνύματά του;</td>
+<td><a href="ops-sh.html"><code>ops.sh</code>: το εργαλείο του υπεύθυνου του διακομιστή</a></td>
+</tr>
+<tr>
+<td>Ποια εργαλεία γραμμής εντολών υπάρχουν και πώς χρησιμοποιούνται;</td>
+<td><a href="commands.html">Εργαλεία γραμμής εντολών</a></td>
+</tr>
+<tr>
+<td>Πώς εγκαθιστώ μια νέα έκδοση της εφαρμογής, ή πώς επιστρέφω αν κάτι πήγε στραβά;</td>
+<td><a href="updates.html">Ενημερώσεις της εφαρμογής</a> (<code>./ops.sh update</code>, <code>./ops.sh update --back</code>)</td>
+</tr>
+<tr>
+<td>Κάτι δεν λειτουργεί.</td>
+<td><a href="troubleshooting.html">Αντιμετώπιση προβλημάτων</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="από-τι-αποτελείται-ο-διακομιστής">Από τι αποτελείται ο διακομιστής<a href="#από-τι-αποτελείται-ο-διακομιστής" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Η εφαρμογή λειτουργεί με το <strong>Docker</strong> σε έναν υπολογιστή της υπηρεσίας. Στα Windows 11 αυτό είναι το <strong>Docker Desktop</strong>,
+που λειτουργεί πάνω στο <strong>WSL 2</strong>, με ένα σύστημα <strong>Ubuntu</strong> μέσα στο WSL. Τέσσερα container συνεργάζονται:</p>
+<table>
+<thead>
+<tr>
+<th>Container</th>
+<th>Τι κάνει</th>
+<th>Image</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nginx</code></td>
+<td>Ο διακομιστής ιστού (web server). Δέχεται τα αιτήματα των φυλλομετρητών στη θύρα 80 (ή στη θύρα του <code>APP_PORT</code>) και τα προωθεί στο <code>app</code>.</td>
+<td><code>nginx:stable</code></td>
+</tr>
+<tr>
+<td><code>app</code></td>
+<td>Η εφαρμογή: PHP 8.5 (PHP-FPM) με Laravel. Δημιουργεί επίσης τα στυλ και τα script των σελίδων όταν αλλάζουν.</td>
+<td><code>electronic-protocol-app</code>, που δημιουργείται (build) από το <code>Dockerfile</code> (Ubuntu 26.04)</td>
+</tr>
+<tr>
+<td><code>db</code></td>
+<td>Η βάση δεδομένων: MySQL 8.4. Μόνο τα άλλα container έχουν πρόσβαση σε αυτήν (τη χρησιμοποιούν τα <code>app</code> και <code>scheduler</code>)· δεν έχει καμία θύρα ανοιχτή προς το δίκτυο.</td>
+<td><code>mysql:8.4</code></td>
+</tr>
+<tr>
+<td><code>scheduler</code></td>
+<td>Οι προγραμματισμένες εργασίες: τα ημερήσια και τα πλήρη αντίγραφα ασφαλείας, οι νυχτερινοί καθαρισμοί, τα πακέτα των ετών. Ο ίδιος κώδικας και οι ίδιοι φάκελοι με το <code>app</code>.</td>
+<td><code>electronic-protocol-app</code> (το ίδιο image με το <code>app</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Και τα τέσσερα ξεκινούν ξανά μόνα τους (<code>restart: unless-stopped</code>) όταν ξεκινά το Docker Desktop.</p>
+<h2 id="πού-βρίσκονται-τα-πράγματα">Πού βρίσκονται τα πράγματα<a href="#πού-βρίσκονται-τα-πράγματα" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Όλες οι διαδρομές είναι μέσα στον <strong>φάκελο του κώδικα</strong> (εκτός από τα αντίγραφα ασφαλείας του <code>ops.sh</code>), κανονικά
+<code>~/electronic_protocol</code> στο Ubuntu. Από τα Windows ο ίδιος φάκελος είναι
+<code>\\wsl$\Ubuntu\home\&lt;your user&gt;\electronic_protocol</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Τι</th>
+<th>Πού</th>
+<th>Σημειώσεις</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ο κώδικας</td>
+<td>ο φάκελος του κώδικα (ένα αντίγραφο <code>git</code>)</td>
+<td>Τα container <code>app</code>, <code>scheduler</code> και <code>nginx</code> βλέπουν αυτόν τον φάκελο απευθείας (είναι προσαρτημένος, όχι αντιγραμμένος).</td>
+</tr>
+<tr>
+<td>Οι ρυθμίσεις του διακομιστή</td>
+<td><code>.env</code> στον φάκελο του κώδικα</td>
+<td>Κωδικοί πρόσβασης, διευθύνσεις, λογαριασμοί e-mail. Μην το δίνετε ποτέ σε κανέναν. Δείτε <a href="configuration.html">Ρυθμίσεις του διακομιστή</a>.</td>
+</tr>
+<tr>
+<td>Τα συνημμένα αρχεία</td>
+<td><code>storage/app/arxeio</code></td>
+<td>Ένας φάκελος στον δίσκο για κάθε φάκελο αρχειοθέτησης.</td>
+</tr>
+<tr>
+<td>Τα διαγραμμένα αρχεία (ο κάδος)</td>
+<td><code>storage/app/trash</code></td>
+<td>Φυλάσσονται για όσες ημέρες ορίζονται στις <em>Ρυθμίσεις → Κάδος</em>.</td>
+</tr>
+<tr>
+<td>Τα πλήρη αντίγραφα ασφαλείας</td>
+<td><code>storage/app/arxeio/backups/full-backups</code>, ή <code>full-backups</code> στον φάκελο του <code>OFFSITE_BACKUP_DIR</code></td>
+<td>Η βάση δεδομένων και κάθε αρχείο, το καθένα μία φορά· τα φτιάχνει το container <code>scheduler</code> σύμφωνα με το πρόγραμμα ή όταν το ζητήσει ένας Διαχειριστής· δίπλα τους ένα <code>README.txt</code> και οι μετατροπείς <code>convert-to-folders.*</code>, και οι εξαγωγές της σελίδας στο <code>exports/</code>. Όχι το <code>.env</code>. Δείτε <a href="backups-and-restore.html#the-full-backup-in-the-application">Αντίγραφα ασφαλείας και επαναφορά</a>.</td>
+</tr>
+<tr>
+<td>Τα ημερήσια αντίγραφα ασφαλείας</td>
+<td><code>storage/app/arxeio/backups/daily</code>, ή ο φάκελος του <code>OFFSITE_BACKUP_DIR</code></td>
+<td><code>daily-&lt;day&gt;_&lt;time&gt;.zip</code>, τα φτιάχνει το container <code>scheduler</code>. Δείτε <a href="backups-and-restore.html#the-daily-backup-in-the-application">Αντίγραφα ασφαλείας και επαναφορά</a>.</td>
+</tr>
+<tr>
+<td>Τα αντίγραφα ασφαλείας του <code>ops.sh</code></td>
+<td><code>~/protocol-backups</code> (έξω από τον φάκελο του κώδικα), ή ο φάκελος του <code>OPS_BACKUP_DIR</code></td>
+<td><code>protocol-backup-…</code> από το <code>./ops.sh backup</code>, <code>before-…</code> που φτιάχνονται πριν από κάθε ενημέρωση της εφαρμογής, επιστροφή, επαναφορά και μετάβαση. Το καθένα περιέχει ένα αντίγραφο του <code>.env</code> (<code>env.txt</code>, τους κωδικούς πρόσβασης): κρατήστε το ιδιωτικό. Δείτε <a href="ops-sh.html"><code>ops.sh</code>: το εργαλείο του υπεύθυνου του διακομιστή</a>.</td>
+</tr>
+<tr>
+<td>Το αρχείο παλαιών ετών</td>
+<td>ο φάκελος του <code>ARCHIVE_DIR</code> (κενό: <code>storage/archive</code>)</td>
+<td>Ένας φάκελος για κάθε έτος, που τον γράφει το container <code>scheduler</code> από τη σελίδα <em>Παλαιά έτη (ΑΡΙΑΔΝΗ)</em>· ανοίγει χωρίς καμία εφαρμογή. Δεν περιλαμβάνεται στα αντίγραφα ασφαλείας: κρατήστε ένα δεύτερο αντίγραφο. Δείτε <a href="old-years-archive.html">Το αρχείο παλαιών ετών</a>.</td>
+</tr>
+<tr>
+<td>Η εικόνα της σφραγίδας</td>
+<td><code>storage/app/stamp</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Τα αρχεία καταγραφής</td>
+<td><code>storage/logs</code></td>
+<td>Ένα αρχείο ανά ημέρα, που φυλάσσεται 30 ημέρες (<a href="daily-operation.html#how-long-the-logs-are-kept">για πόσο</a>).</td>
+</tr>
+<tr>
+<td>Η ίδια η βάση δεδομένων</td>
+<td>το volume <code>dbdata</code> του Docker</td>
+<td>Το πλήρες όνομά του είναι <code>electronic_protocol_dbdata</code> (το όνομα του φακέλου + <code>_dbdata</code>). Δεν είναι φάκελος που μπορείτε να ανοίξετε.</td>
+</tr>
+<tr>
+<td>Οι ρυθμίσεις του διακομιστή ιστού</td>
+<td><code>docker/nginx/conf.d/app.conf</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Τα όρια του PHP</td>
+<td><code>docker/php/local.ini</code></td>
+<td>Μέγεθος ανεβάσματος 64 MB.</td>
+</tr>
+<tr>
+<td>Οι ρυθμίσεις της MySQL</td>
+<td><code>docker/mysql/my.cnf</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Σημαντικό:</strong> η βάση δεδομένων βρίσκεται μόνο στο volume του Docker. Η εντολή <code>docker compose down -v</code> τη διαγράφει.
+Μη χρησιμοποιείτε ποτέ το <code>-v</code> σε διακομιστή που λειτουργεί.</p>
+<h2 id="πώς-πληκτρολογείτε-τις-εντολές">Πώς πληκτρολογείτε τις εντολές<a href="#πώς-πληκτρολογείτε-τις-εντολές" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Εκτός αν μια σελίδα λέει κάτι άλλο, ανοίξτε πρώτα το παράθυρο του <strong>Ubuntu</strong> (μενού Έναρξη → <em>Ubuntu</em>) και μεταβείτε
+στον φάκελο του κώδικα:</p>
+<pre><code class="language-bash">cd ~/electronic_protocol
+</code></pre>
+<p>Οι εντολές της εφαρμογής εκτελούνται μέσα στο container <code>app</code>, για παράδειγμα:</p>
+<pre><code class="language-bash">docker compose exec app php artisan about
+</code></pre>
+<p>Για να δείτε αν τα τέσσερα container είναι σε λειτουργία:</p>
+<pre><code class="language-bash">docker compose ps
+</code></pre>
+<h2 id="οι-σελίδες-αυτού-του-εγχειριδίου">Οι σελίδες αυτού του εγχειριδίου<a href="#οι-σελίδες-αυτού-του-εγχειριδίου" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li><a href="install.html">Εγκατάσταση νέου διακομιστή</a>: Docker Desktop, Ubuntu, ο κώδικας, το <code>.env</code>, ο πρώτος Διαχειριστής.</li>
+<li><a href="moving-from-the-old-version.html">Μετάβαση από την παλιά έκδοση</a>: από το XAMPP στο Docker στον ίδιο υπολογιστή, με
+τα δεδομένα και μια δοκιμαστική μετάβαση.</li>
+<li><a href="data-on-another-drive.html">Τα δεδομένα σε άλλη μονάδα δίσκου</a>: ο δίσκος του Ubuntu σε μεγαλύτερη μονάδα δίσκου (αντί για τον παλιό σύνδεσμο φακέλου (junction)), ελεύθερος χώρος, συμπύκνωση των εικονικών δίσκων.</li>
+<li><a href="back-to-the-old-version.html">Επιστροφή στην παλιά έκδοση και ξανά εμπρός</a>: ο δρόμος της επιστροφής με τα πιο πρόσφατα δεδομένα, και ξανά εμπρός.</li>
+<li><a href="configuration.html">Ρυθμίσεις του διακομιστή</a>: κάθε τιμή του <code>.env</code>, η σημασία της και η προεπιλογή της.</li>
+<li><a href="backups-and-restore.html">Αντίγραφα ασφαλείας και επαναφορά</a>: τι περιέχει ένα αντίγραφο ασφαλείας, πώς το αντιγράφετε εκτός του υπολογιστή, πώς κάνετε επαναφορά.</li>
+<li><a href="updates.html">Ενημερώσεις της εφαρμογής</a>: μια νέα έκδοση της εφαρμογής, ενημερώσεις ασφαλείας των image, εκδόσεις.</li>
+<li><a href="daily-operation.html">Καθημερινή λειτουργία</a>: τι εκτελείται μόνο του, τα αρχεία καταγραφής, ο χώρος στον δίσκο, ο χρόνος διατήρησης του ιστορικού.</li>
+<li><a href="troubleshooting.html">Αντιμετώπιση προβλημάτων</a>: η σελίδα δεν ανοίγει, σφάλματα 502 / 504, e-mail, ανεβάσματα, σύνδεση.</li>
+<li><a href="commands.html">Εργαλεία γραμμής εντολών</a>: <code>ops.sh</code> (αντίγραφο ασφαλείας, επαναφορά, οι μεταφορές προς τις δύο κατευθύνσεις), οι εντολές <code>artisan</code>, <code>docker compose</code>, η βάση δεδομένων· ποιες από αυτές αλλάζουν δεδομένα.</li>
+<li><a href="ops-sh.html"><code>ops.sh</code>: το εργαλείο του υπεύθυνου του διακομιστή</a>: κάθε εντολή βήμα προς βήμα, με παραδείγματα, οι ρυθμίσεις, καθημερινές περιπτώσεις και τι σημαίνουν τα μηνύματά του.</li>
+<li><a href="security.html">Ασφάλεια</a>: τι κάνει μόνη της η εφαρμογή και τι πρέπει να κάνει ο υπεύθυνος του διακομιστή.</li>
+<li><a href="old-years-archive.html">Το αρχείο παλαιών ετών</a>: ο φάκελος των πακέτων των ετών (<code>ARCHIVE_DIR</code>), ο έλεγχος ενός πακέτου από τη γραμμή εντολών, η ΑΡΙΑΔΝΗ και η διεύθυνσή της (και η διεύθυνση που χρησιμοποιεί ο διακομιστής για την αναζήτηση), τα έτη που μεταφέρθηκαν στο αρχείο και οι επαναφορές, το δεύτερο αντίγραφο.</li>
+<li><a href="drive-layout-example.html">Πού να μπουν τα δεδομένα: ένα παράδειγμα με SSD και HDD</a>: ένας διακομιστής με SSD και HDD, τέσσερις διατάξεις σε σύγκριση (ταχύτητα, αντίγραφα ασφαλείας, ένας δίσκος που χαλάει), αυτή που επιλέχθηκε και γιατί, μια λίστα ελέγχου.</li>
+</ol>
+<h2 id="δείτε-επίσης">Δείτε επίσης<a href="#δείτε-επίσης" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="../user/index.html">Εγχειρίδιο χρήστη</a></li>
+<li><a href="../admin/index.html">Εγχειρίδιο διαχειριστή</a></li>
+</ul>
+
+</main>
+</body>
+</html>

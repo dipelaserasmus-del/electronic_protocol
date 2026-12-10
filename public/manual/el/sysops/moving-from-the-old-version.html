@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Μετάβαση από την παλιά έκδοση · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="μετάβαση-από-την-παλιά-έκδοση">Μετάβαση από την παλιά έκδοση<a href="#μετάβαση-από-την-παλιά-έκδοση" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>Η σελίδα αυτή μεταφέρει τον διακομιστή από την παλιά έκδοση (XAMPP: Apache, PHP 8.1, MariaDB 10.4) στη νέα (Docker
+Desktop: nginx, PHP 8.5, MySQL 8.4) στον <strong>ίδιο υπολογιστή με Windows 11</strong>, με όλα τα πρωτόκολλα, τα αρχεία και τους
+χρήστες.</p>
+<p><strong>Η παλιά εγκατάσταση δεν αλλάζει ποτέ.</strong> Μόνο διαβάζεται (εξαγωγή της βάσης, αντίγραφο των αρχείων της) και έπειτα
+σταματά. Αν κάτι πάει στραβά, μια νέα εκκίνηση του XAMPP φέρνει πίσω την παλιά έκδοση ακριβώς όπως ήταν
+(δείτε <a href="#9-the-way-back">Ο δρόμος της επιστροφής</a>)· αργότερα, η σελίδα
+<a href="back-to-the-old-version.html">Επιστροφή στην παλιά έκδοση και ξανά εμπρός</a> μεταφέρει πίσω σε αυτήν τα τελευταία δεδομένα
+της νέας έκδοσης.</p>
+<p>Οι εντολές στα πλαίσια κώδικα πληκτρολογούνται στο παράθυρο του <strong>Ubuntu</strong>, μέσα στον φάκελο του κώδικα
+(<code>cd ~/electronic_protocol</code>), εκτός αν το βήμα αναφέρει <em>PowerShell</em> ή <em>τον φυλλομετρητή</em>.</p>
+<h2 id="0-πριν-από-την-ημέρα-της-μετάβασης">0. Πριν από την ημέρα της μετάβασης<a href="#0-πριν-από-την-ημέρα-της-μετάβασης" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li>
+<p><strong>Χρόνος:</strong> περίπου 2 ώρες, εκτός ωραρίου λειτουργίας. Δεν επιτρέπεται σε κανέναν να καταχωρίσει πρωτόκολλο από τη
+στιγμή της εξαγωγής της βάσης (βήμα 5) έως ότου ανοίξει η νέα έκδοση (βήμα 7). Η δοκιμαστική μετάβαση (βήμα 2) μπορεί να γίνει
+οποιαδήποτε προηγούμενη ημέρα, ενώ η υπηρεσία λειτουργεί.</p>
+</li>
+<li>
+<p><strong>Η σφραγίδα της υπηρεσίας:</strong> ένας φάκελος <code>stamp</code> με τα <code>template.json</code> και <code>emblem.png</code>, σε μνήμη USB.</p>
+</li>
+<li>
+<p><strong>Κωδικοί πρόσβασης έτοιμοι στο χέρι:</strong> του λογαριασμού διαχειριστή των Windows του διακομιστή· το παλιό <code>.env</code> (λογαριασμοί
+αλληλογραφίας και γραμματοκιβωτίου)· δύο νέοι κωδικοί πρόσβασης για τη βάση δεδομένων (οποιοδήποτε μεγάλο τυχαίο
+κείμενο).</p>
+</li>
+<li>
+<p><strong>Οι ρυθμίσεις του παλιού γραμματοκιβωτίου που είναι γραμμένες στον κώδικα της παλιάς έκδοσης.</strong> Η παλιά έκδοση κρατούσε κάποιες από
+αυτές σε αρχεία του κώδικά της, όχι στο <code>.env</code>. Στον παλιό διακομιστή, ανοίξτε τα <code>config/imap.php</code> και
+<code>config/imapFolders.php</code> και σημειώστε (ιδιωτικά, ποτέ σε e-mail ή σε αίτημα υποστήριξης):</p>
+<ul>
+<li>στο <code>config/imap.php</code>, τον λογαριασμό που έχει συμπληρωμένα όνομα χρήστη και κωδικό πρόσβασης (<code>sch</code>, <code>gmail</code> ή
+<code>default</code>): τα <code>host</code>, <code>port</code>, <code>encryption</code>, <code>username</code>, <code>password</code> του·</li>
+<li>στο <code>config/imapFolders.php</code>, τα τρία ονόματα φακέλων (<code>inbox</code>, <code>inProtocol</code>, <code>beenRead</code>).</li>
+</ul>
+<p>Η νέα έκδοση τα διαβάζει όλα από το <code>.env</code> και τις <em>Ρυθμίσεις</em> (βήματα 3 και 6).</p>
+</li>
+<li>
+<p><strong>Οι διευθύνσεις που πληκτρολογούν οι χρήστες</strong>, για παράδειγμα <code>http://192.168.1.10</code> και/ή το όνομα του υπολογιστή
+(δείτε τις συντομεύσεις και τους σελιδοδείκτες σε μερικούς υπολογιστές). Η μία μπαίνει στο <code>APP_URL</code> και κάθε άλλη
+στο <code>APP_EXTRA_HOSTS</code> (βήμα 3): η νέα έκδοση δεν απαντά σε κανένα όνομα που δεν της έχει δοθεί.</p>
+</li>
+</ul>
+<h2 id="1-docker-desktop-και-ο-κώδικας">1. Docker Desktop και ο κώδικας<a href="#1-docker-desktop-και-ο-κώδικας" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li>Εγκαταστήστε το <strong>Docker Desktop</strong> για Windows με το υπόστρωμα <strong>WSL 2</strong>. Έπειτα <em>Settings → General → Start Docker
+Desktop when you sign in</em>: <strong>ενεργό</strong>· <em>Settings → Resources → WSL integration</em>: <strong>ενεργό</strong> για το <em>Ubuntu</em>.</li>
+<li>Εγκαταστήστε το <strong>Ubuntu</strong>: στο <em>PowerShell</em> ως διαχειριστής των Windows <code>wsl --install -d Ubuntu</code>, κάντε
+επανεκκίνηση αν σας ζητηθεί, ανοίξτε το <em>Ubuntu</em> από το μενού Έναρξη και επιλέξτε όνομα χρήστη και κωδικό πρόσβασης.
+<strong>Αν το παλιό <code>storage</code> βρίσκεται σε δεύτερη μονάδα δίσκου μέσω συνδέσμου φακέλου (junction)</strong> (π.χ. ένας HDD των
+2 TB): ο σύνδεσμος φακέλου δεν μεταφέρεται, επειδή τα αρχεία της νέας έκδοσης βρίσκονται μέσα στον δίσκο του Ubuntu.
+Μεταφέρετε αυτόν τον δίσκο στη δεύτερη μονάδα δίσκου <strong>τώρα</strong>, όσο είναι άδειος: κλείστε το Docker Desktop, και μετά
+<code>wsl --shutdown</code> και <code>wsl --manage Ubuntu --move E:\WSL\Ubuntu</code>
+(<a href="data-on-another-drive.html#move-ubuntus-disk-recommended">τα βήματα</a>). Έτσι η αντιγραφή των αρχείων (§5) γεμίζει τη
+δεύτερη μονάδα δίσκου, όχι τον <code>C:</code>· για ένα διάστημα θα τα έχει δύο φορές (τον παλιό φάκελο και το νέο αντίγραφο).</li>
+<li>Εγκαταστήστε το <strong>git</strong> και πάρτε τον κώδικα, στο παράθυρο του Ubuntu:
+<pre><code class="language-bash">sudo apt update &amp;&amp; sudo apt install -y git
+git clone https://github.com/dipelaserasmus-del/electronic_protocol.git ~/electronic_protocol
+cd ~/electronic_protocol
+</code></pre>
+</li>
+<li>Αντιγράψτε τον φάκελο <code>stamp</code> της μνήμης USB στο <code>\\wsl$\Ubuntu\home\&lt;your user&gt;\electronic_protocol\local-data\stamp</code>.</li>
+</ol>
+<h2 id="2-δοκιμαστική-μετάβαση-δίπλα-στην-παλιά-έκδοση">2. Δοκιμαστική μετάβαση δίπλα στην παλιά έκδοση<a href="#2-δοκιμαστική-μετάβαση-δίπλα-στην-παλιά-έκδοση" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Κάντε τα βήματα 3–6 μία φορά <strong>με <code>APP_PORT=8090</code></strong>, ενώ το XAMPP συνεχίζει να λειτουργεί στη θύρα 80. Η νέα έκδοση
+ανοίγει τότε στο <code>http://localhost:8090</code> με ένα αντίγραφο των σημερινών δεδομένων, και κανείς δεν ενοχλείται.
+Ελέγξτε την (βήμα 6).</p>
+<p>Την ημέρα της μετάβασης, ξεκινήστε ξανά από μια καθαρή νέα έκδοση:</p>
+<pre><code class="language-bash">docker compose down -v      # αφαιρεί τα container και τη βάση της δοκιμαστικής μετάβασης (ποτέ την παλιά)
+docker compose up -d        # ξανά τα container, με κενή βάση δεδομένων
+rm -rf local-data/server-files
+</code></pre>
+<p>Έπειτα κάντε το βήμα 5 με νέα εξαγωγή της βάσης και νέο αντίγραφο των αρχείων. Το βήμα 5.4 αδειάζει επίσης τα αρχεία
+που τοποθέτησε η δοκιμαστική μετάβαση.</p>
+<h2 id="3-το-env">3. Το <code>.env</code><a href="#3-το-env" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">cp .env.example .env
+nano .env
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Μεταβλητή</th>
+<th>Τιμή</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>APP_URL</code></td>
+<td>Η διεύθυνση που πληκτρολογούν οι χρήστες, για παράδειγμα <code>http://192.168.1.10</code> (δοκιμαστική μετάβαση: <code>http://localhost:8090</code>).</td>
+</tr>
+<tr>
+<td><code>APP_EXTRA_HOSTS</code></td>
+<td>Τα άλλα ονόματα που πληκτρολογούν οι χρήστες, χωρισμένα με κόμματα: το όνομα του υπολογιστή όταν το <code>APP_URL</code> έχει τη διεύθυνση IP, τη διεύθυνση IP όταν έχει το όνομα, π.χ. <code>192.168.1.10,protocol.school.local</code>. Ένα όνομα που δεν υπάρχει σε κανένα από τα δύο παίρνει <em>400 Bad Request</em> (<a href="security.html#the-servers-names">Ασφάλεια</a>). Δοκιμαστική μετάβαση: κενό, ή η διεύθυνση IP για να την ανοίξετε από άλλον υπολογιστή.</td>
+</tr>
+<tr>
+<td><code>APP_PORT</code></td>
+<td><code>80</code> (δοκιμαστική μετάβαση: <code>8090</code>).</td>
+</tr>
+<tr>
+<td><code>APP_DEBUG</code></td>
+<td><code>false</code> (όπως στο πρότυπο).</td>
+</tr>
+<tr>
+<td><code>DB_PASSWORD</code>, <code>DB_ROOT_PASSWORD</code></td>
+<td>Οι δύο νέοι κωδικοί πρόσβασης.</td>
+</tr>
+<tr>
+<td><code>MAIL_…</code></td>
+<td>Από το παλιό <code>.env</code>: εξερχόμενη αλληλογραφία (αποδείξεις παραλαβής, ειδοποιήσεις ανάθεσης).</td>
+</tr>
+<tr>
+<td><code>IMAP_…</code></td>
+<td>Το γραμματοκιβώτιο της σελίδας <em>Εισερχόμενα</em>: από το παλιό <code>.env</code>, <strong>ή</strong>, αν το παλιό <code>config/imap.php</code> είχε λογαριασμό (<code>sch</code>, <code>gmail</code>) με συμπληρωμένα όνομα χρήστη και κωδικό πρόσβασης, από εκεί (βήμα 0): <code>IMAP_HOST</code>, <code>IMAP_PORT</code>, <code>IMAP_ENCRYPTION</code>, <code>IMAP_USERNAME</code>, <code>IMAP_PASSWORD</code>. Μια ρύθμιση που όριζε το <code>sch</code> ή το <code>gmail</code> αναφέρεται μετά τη μετάβαση σε αυτόν τον λογαριασμό.</td>
+</tr>
+<tr>
+<td><code>IMAP_FOLDER_REGISTERED</code>, <code>IMAP_FOLDER_READ</code></td>
+<td>Τα <code>inProtocol</code> και <code>beenRead</code> του παλιού <code>config/imapFolders.php</code> (το πρότυπο έχει τις παλιές προεπιλογές, <code>INBOX.inProtocol</code> και <code>INBOX.beenRead</code>). Πρέπει να είναι τα ίδια ονόματα, αλλιώς η νέα έκδοση δημιουργεί νέους κενούς φακέλους δίπλα στους παλιούς.</td>
+</tr>
+<tr>
+<td><code>LOG_CHANNEL</code></td>
+<td><code>daily</code> με <code>LOG_DAILY_DAYS=30</code> (οι τιμές του προτύπου: τα αρχεία καταγραφής κρατιούνται 30 ημέρες).</td>
+</tr>
+<tr>
+<td><code>AUDIT_KEEP_DAYS</code></td>
+<td>Πόσο καιρό κρατά εγγραφές το <em>Ιστορικό ενεργειών</em>· κενό = όλες.</td>
+</tr>
+<tr>
+<td><code>SESSION_SECURE_COOKIE</code></td>
+<td>Αφήστε το κενό. <code>true</code> μόνο αν άλλος διακομιστής μπροστά από αυτόν κάνει το HTTPS.</td>
+</tr>
+<tr>
+<td><code>MYSQLDUMP_PATH</code>, <code>PRINT_MAX_ROWS</code></td>
+<td>Αφήστε τα όπως στο πρότυπο.</td>
+</tr>
+</tbody>
+</table>
+<p>Το <code>APP_KEY</code> μένει κενό: το βήμα 4 δημιουργεί νέο (το παλιό κλειδί δεν χρειάζεται). Από εκεί και πέρα <strong>φυλάξτε το</strong>:
+βρίσκεται στο <code>.env</code>, το οποίο αντιγράφει το <code>./ops.sh backup</code>. Οι κωδικοί του ελέγχου δύο βημάτων των χρηστών
+αποθηκεύονται κρυπτογραφημένοι με αυτό, οπότε ένα νέο κλειδί αργότερα σημαίνει <code>php artisan users:reset-2fa --all</code> και
+ότι όλοι ρυθμίζουν ξανά τον έλεγχο δύο βημάτων· από αυτό εξαρτάται και η υπογεγραμμένη καταγραφή των ετών που μεταφέρθηκαν στο αρχείο
+παλαιών ετών (<a href="old-years-archive.html">Το αρχείο παλαιών ετών</a>). Λεπτομέρειες: <a href="configuration.html">Ρυθμίσεις του διακομιστή</a>.</p>
+<h2 id="4-εκκίνηση-της-νέας-έκδοσης">4. Εκκίνηση της νέας έκδοσης<a href="#4-εκκίνηση-της-νέας-έκδοσης" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">docker compose up -d --build
+docker compose exec -u &quot;$(id -u):$(id -g)&quot; -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
+docker compose exec app php artisan key:generate --force
+docker compose exec app chmod -R a+rwX storage bootstrap/cache
+</code></pre>
+<p>Η πρώτη εκκίνηση δημιουργεί το image (10–20 λεπτά). Το <code>docker compose ps</code> δείχνει τα <code>app</code>, <code>db</code>, <code>nginx</code> και
+<code>scheduler</code> <em>running</em>. Η διεύθυνση απαντά μόλις φορτωθεί η βάση δεδομένων (βήμα 5). <strong>Μην</strong> εκτελέσετε εδώ
+<code>migrate --seed</code>: τα δεδομένα έρχονται από τον παλιό διακομιστή.</p>
+<h2 id="5-τα-δεδομένα-βάση-δεδομένων-και-αρχεία">5. Τα δεδομένα: βάση δεδομένων και αρχεία<a href="#5-τα-δεδομένα-βάση-δεδομένων-και-αρχεία" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><strong>Την ημέρα της μετάβασης</strong>, από εδώ και πέρα κανείς δεν καταχωρίζει πρωτόκολλα στην παλιά έκδοση.</p>
+<p><strong>Με μία εντολή.</strong> Μετά την εξαγωγή της βάσης (βήμα 5.1 παρακάτω), το <code>ops.sh</code> κάνει τα βήματα 5.2–5.5 και σταματά στο
+πρώτο που αποτυγχάνει:</p>
+<pre><code class="language-bash">./ops.sh import-old /mnt/c/move/protocol.sql &quot;/mnt/c/xampp/htdocs/&lt;old folder&gt;/storage/app&quot;
+</code></pre>
+<p>Σας ζητά να πληκτρολογήσετε <code>yes</code>, παίρνει αντίγραφο ασφαλείας όσων έχει τώρα η νέα έκδοση (τα δεδομένα της
+δοκιμαστικής μετάβασης, στο <code>~/protocol-backups</code>), αντιγράφει τα παλιά αρχεία στο <code>local-data/server-files</code> (ο παλιός
+φάκελος μόνο διαβάζεται), φορτώνει τη βάση δεδομένων, εκτελεί τα <code>migrate:adopt-legacy</code> και <code>migrate</code>, τοποθετεί τα
+αρχεία στη θέση τους σύμφωνα με τη βάση δεδομένων, τα μετρά, εφαρμόζει τη λίστα των φακέλων, φορτώνει τη σφραγίδα του
+<code>local-data/stamp</code> και μετρά τις παλιές σφραγίδες (<code>stamp:old</code>: πρέπει να δείξει 0). Συνεχίστε έπειτα με το βήμα 6.
+Τα βήματα με το χέρι, που κάνουν το ίδιο:</p>
+<ol>
+<li><strong>Εξάγετε τη βάση δεδομένων</strong> στον παλιό διακομιστή με το <strong>phpMyAdmin</strong> (<code>http://localhost/phpmyadmin</code>): η βάση →
+<em>Export</em> → <em>Quick</em>, <em>SQL</em> → <em>Export</em>. Μη χρησιμοποιήσετε το <em>Backup</em> της παλιάς εφαρμογής: δημιουργεί κενά αρχεία.
+Αποθηκεύστε το αρχείο ως <code>C:\move\protocol.sql</code>.</li>
+<li><strong>Αντιγράψτε τα συνημμένα αρχεία</strong>: ολόκληρο τον φάκελο <code>storage\app</code> της παλιάς εφαρμογής (με τα <code>arxeio</code> και
+<code>trash</code>), από τον φάκελο της παλιάς εγκατάστασης κάτω από το <code>C:\xampp\htdocs\…</code> (αν το <code>storage</code> εκεί είναι σύνδεσμος
+φακέλου, η διαδρομή εξακολουθεί να λειτουργεί: οδηγεί στη δεύτερη μονάδα δίσκου):
+<pre><code class="language-bash">mkdir -p local-data/server-files
+cp -r &quot;/mnt/c/xampp/htdocs/&lt;old folder&gt;/storage/app/.&quot; local-data/server-files/ 2&gt; local-data/copy-errors.txt
+cat local-data/copy-errors.txt       # πρέπει να είναι κενό
+</code></pre>
+Ένα σφάλμα «File name too long» αναφέρει ένα αρχείο με όνομα μεγαλύτερο από 255 byte (το όριο του Linux).
+Μετονομάστε το στον παλιό διακομιστή, διαγράψτε το <code>local-data/server-files</code> και αντιγράψτε ξανά.</li>
+<li><strong>Φορτώστε τη βάση δεδομένων.</strong> Αντικαθιστά ό,τι περιέχει η νέα βάση (και τα δεδομένα της δοκιμαστικής μετάβασης):
+<pre><code class="language-bash">sed -E '/^(CREATE DATABASE|USE) /d' /mnt/c/move/protocol.sql | docker compose exec -T db sh -c 'mysql -uroot -p&quot;$MYSQL_ROOT_PASSWORD&quot; --default-character-set=utf8mb4 &quot;$MYSQL_DATABASE&quot;'
+docker compose exec app php artisan migrate:adopt-legacy
+docker compose exec app php artisan migrate --force
+</code></pre>
+Το <code>migrate:adopt-legacy</code> σημειώνει τους παλιούς πίνακες ως ήδη δημιουργημένους. Το <code>migrate</code> τους φέρνει έπειτα
+στη νέα έκδοση: ελληνικά και emoji παντού (utf8mb4), θέματα μεγάλου μήκους, ο πίνακας των αναθέσεων, πραγματικές
+ημερομηνίες (οι αδύνατες παλιές ημερομηνίες φυλάσσονται χωριστά στον πίνακα <code>legacy_invalid_dates</code>), ο κάδος, το
+ιστορικό, οι έλεγχοι. Τίποτα δεν διαγράφεται.</li>
+<li><strong>Τα αρχεία στη θέση τους, σύμφωνα με τη βάση δεδομένων.</strong> Η εισαγωγή μόνο διαβάζει το <code>local-data/server-files</code> και
+λέει τι δεν μπόρεσε να βρει. Η πρώτη εντολή αδειάζει τα <code>arxeio</code> και <code>trash</code> της ίδιας της νέας έκδοσης: μόνο ό,τι
+έβαλε εκεί μια δοκιμαστική μετάβαση. (Η εισαγωγή κρατά ένα αρχείο που είναι ήδη στη θέση του, οπότε ένα αρχείο που
+άλλαξε στον παλιό διακομιστή μετά τη δοκιμαστική μετάβαση θα έμενε παλιό.) Εκτελέστε την <strong>μόνο κατά τη μετάβαση</strong>,
+ποτέ αφού αρχίσουν να εργάζονται άνθρωποι στη νέα έκδοση.
+<pre><code class="language-bash">docker compose exec app rm -rf storage/app/arxeio storage/app/trash
+docker compose exec app php artisan attachments:import local-data/server-files --apply
+docker compose exec app php artisan attachments:fill-metadata
+docker compose exec app php artisan folders:glossary --apply
+docker compose exec app chmod -R a+rwX storage/app
+</code></pre>
+Το <code>attachments:fill-metadata</code> μετρά κάθε αρχείο (μέγεθος και αποτύπωμα, που τα χρησιμοποιεί ο έλεγχος
+<em>Πιθανές διπλές καταχωρίσεις</em>). Το <code>folders:glossary --apply</code> γράφει τις πλήρεις περιγραφές των φακέλων
+αρχειοθέτησης και συγχωνεύει τον φάκελο Φ.43 στον Φ.46, μεταφέροντας τα αρχεία του.</li>
+<li><strong>Η σφραγίδα:</strong>
+<pre><code class="language-bash">docker compose exec app php artisan stamp:import local-data/stamp --preview   # δείτε το local-data/stamp/preview.png
+docker compose exec app php artisan stamp:import local-data/stamp
+docker compose exec app php artisan stamp:old
+</code></pre>
+Το <code>stamp:old</code> πρέπει να δείξει «PDF όπου η παλιά σφραγίδα αφαιρείται: 0» (ο παλιός διακομιστής δεν σφράγιζε ποτέ
+αρχεία). Αν μετρήσει κάποιο αρχείο, εκτελέστε <code>docker compose exec app php artisan stamp:old --none-stamped</code> (κανένα
+αρχείο δεν αλλάζει). Μην εκτελέσετε ποτέ <code>stamp:old --apply</code> για αυτόν τον διακομιστή.</li>
+</ol>
+<p><a id="6-checks-in-the-application"></a></p>
+<h2 id="6-έλεγχοι-στην-εφαρμογή">6. Έλεγχοι στην εφαρμογή<a href="#6-έλεγχοι-στην-εφαρμογή" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Στον φυλλομετρητή, στη διεύθυνση <code>APP_URL</code>, ως Διαχειριστής:</p>
+<ol>
+<li><em>Διαχείριση → Χρήστες</em>: κανένας Διαχειριστής που δεν γνωρίζετε· όλοι όσοι εργάζονται με το πρωτόκολλο είναι
+<em>Ενεργός</em> (οι ανενεργοί χρήστες δεν μπορούν να συνδεθούν). Δώστε τον ρόλο <em>Υπεύθυνος Πρωτοκόλλου</em> στους λίγους
+χρήστες που χειρίζονται το πρωτόκολλο όπως εσείς (η παλιά έκδοση δεν είχε τέτοιον ρόλο, οπότε κανείς δεν τον έχει
+ακόμη). Αν ο έλεγχος δύο βημάτων είναι ενεργός, επιλέξτε (✓) γι' αυτούς και το <em>Έλεγχος δύο βημάτων υποχρεωτικός</em>.</li>
+<li><em>Λίστα</em>: τα νεότερα πρωτόκολλα, οι ημερομηνίες τους και τα συνημμένα τους (ανοίξτε δύο ή τρία από αυτά).</li>
+<li><em>Ρυθμίσεις</em>:
+<ul>
+<li><em>Αρίθμηση και έλεγχοι → Αριθμός πρωτοκόλλου για ξεκίνημα</em>: ο πρώτος αριθμός από τον οποίο ελέγχονται οι κενοί
+αριθμοί·</li>
+<li><em>Κάδος</em>: πόσες ημέρες κρατά ο κάδος τα διαγραμμένα αρχεία (30 αν είναι κενό· ό,τι βρισκόταν ήδη στον παλιό κάδο
+μετρά από σήμερα)·</li>
+<li><em>Λογαριασμός εισερχομένων</em>: ο λογαριασμός του γραμματοκιβωτίου, και <em>Φάκελος εισερχομένων</em>: το <code>inbox</code> του παλιού
+<code>config/imapFolders.php</code>, αν δεν ήταν <code>INBOX</code> (βήμα 0). Ορίστε το <strong>πριν από το βήμα 7</strong>, ώστε κανένας χρήστης να
+μη δει λάθος φάκελο. Η σελίδα <em>Εισερχόμενα</em> δείχνει τότε τα σημερινά e-mail, με το όνομα του φακέλου επάνω.</li>
+</ul>
+</li>
+<li><em>Διαχείριση → Αντίγραφα ασφαλείας → Πλήρες αντίγραφο τώρα</em>: ξεκινά μέσα σε ένα λεπτό· το πρώτο αντιγράφει κάθε
+αρχείο και διαρκεί αρκετά. Όταν δείξει <em>Ολοκληρώθηκε</em>, πατήστε <em>Έλεγχος</em>.</li>
+<li><em>Έλεγχοι πρωτοκόλλου → Φέτος</em>: τι βρίσκουν οι έλεγχοι στα φετινά πρωτόκολλα, για να το δείτε τις επόμενες ημέρες.</li>
+<li>Ένα δοκιμαστικό πρωτόκολλο: καταχωρίστε ένα, επισυνάψτε ένα PDF, δείτε το με τη σφραγίδα και έπειτα διαγράψτε το
+(<em>Διαγραφή</em>: μεταφέρεται στον κάδο). Ο αριθμός του μένει ελεύθερος για το επόμενο.</li>
+<li>Μόνο στη δοκιμαστική μετάβαση (θύρα 8090), ως <em>Υπεύθυνος Πρωτοκόλλου</em>: με τη ρύθμιση
+<em>Έλεγχοι-περιορισμοί καταχώρισης</em> ανενεργή, συμπληρώστε έναν κενό αριθμό από μια πράσινη γραμμή «ΚΕΝΟ» της σελίδας
+<em>Λίστα</em>, διαγράψτε αυτό το δοκιμαστικό πρωτόκολλο και επαναφέρετέ το από τη σελίδα <em>Κάδος</em>· έπειτα ενεργοποιήστε
+ξανά τη ρύθμιση.</li>
+</ol>
+<h2 id="7-η-αλλαγή-έκδοσης-η-παλιά-κλείνει-η-νέα-ανοίγει-στη-θύρα-80">7. Η αλλαγή έκδοσης: η παλιά κλείνει, η νέα ανοίγει στη θύρα 80<a href="#7-η-αλλαγή-έκδοσης-η-παλιά-κλείνει-η-νέα-ανοίγει-στη-θύρα-80" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Μετά τη δοκιμαστική μετάβαση στη θύρα 8090: στο <code>.env</code> ορίστε <code>APP_PORT=80</code>, στο <code>APP_URL</code> την πραγματική διεύθυνση και
+στο <code>APP_EXTRA_HOSTS</code> τα άλλα ονόματα που πληκτρολογούν οι χρήστες, και μετά <code>docker compose up -d</code>.</p>
+<ol>
+<li><strong>XAMPP Control Panel</strong>: <em>Stop</em> για τον Apache και τη MySQL. <em>Config → Autostart</em>: καταργήστε την επιλογή και των
+δύο, ώστε να μην ξεκινούν με τα Windows. Μην απεγκαταστήσετε το XAMPP: είναι ο δρόμος της επιστροφής.</li>
+<li><code>docker compose up -d</code> (αν δεν λειτουργούσε ήδη στη θύρα 80), και ανοίξτε το <code>APP_URL</code> από άλλον υπολογιστή της
+υπηρεσίας, και έπειτα κάθε άλλη διεύθυνση που πληκτρολογούν οι χρήστες. <em>400 Bad Request</em> = αυτό το όνομα λείπει
+από το <code>APP_EXTRA_HOSTS</code>: προσθέστε το, <code>docker compose restart app</code>.</li>
+<li><strong>Τείχος προστασίας (firewall) των Windows</strong>: αν οι άλλοι υπολογιστές δεν μπορούν να την ανοίξουν, <em>Windows Defender
+Firewall → Advanced settings → Inbound rules → New rule → Port → TCP 80 → Allow</em>, για δίκτυα <em>Private</em>.</li>
+<li>Ενημερώστε τους χρήστες: η ίδια διεύθυνση (ή η νέα), τα ίδια ονόματα χρήστη και κωδικοί πρόσβασης. Η σελίδα
+σύνδεσης έχει νέα εμφάνιση. Οι κωδικοί πρόσβασης που ορίστηκαν στην παλιά έκδοση εξακολουθούν να λειτουργούν.</li>
+<li><strong>Οι διευθύνσεις των χρηστών:</strong> συνδεθείτε από δύο διαφορετικούς υπολογιστές και έπειτα
+<em>Διαχείριση → Ιστορικό ενεργειών</em>, <em>Σύνδεση</em>: οι δύο εγγραφές πρέπει να δείχνουν δύο διαφορετικές διευθύνσεις. Αν
+δείχνουν και οι δύο την ίδια (για παράδειγμα <code>172.18.0.1</code>), η εφαρμογή δεν βλέπει τους υπολογιστές: ορίστε
+<code>LOGIN_MAX_PER_IP=0</code> στο <code>.env</code> και <code>docker compose restart app</code>, ώστε οι λάθος κωδικοί πρόσβασης ενός ατόμου να μην
+αναγκάζουν όλους να περιμένουν (<a href="security.html">Ασφάλεια</a>).</li>
+<li><strong>Μόνο στο τοπικό δίκτυο της υπηρεσίας</strong> (ο κανόνας του τείχους προστασίας παραπάνω είναι για δίκτυα <em>Private</em>). Για
+πρόσβαση από έξω, διαβάστε πρώτα την <a href="security.html#reaching-it-from-outside-the-office-only-if-the-owner-decides-so">Ασφάλεια</a>:
+ένα VPN ή HTTPS μέσω proxy· ποτέ προώθηση της θύρας 80 από τον router.</li>
+<li>Όποιους κανόνες του Apache προσθέσατε στον παλιό διακομιστή για να εμποδίσετε την εγγραφή νέων λογαριασμών ή τα
+δημόσια προσβάσιμα αντίγραφα των e-mail δεν χρειάζονται πια: η νέα έκδοση κλείνει μόνη της και τα δύο κενά.</li>
+</ol>
+<p>Το Docker Desktop ξεκινά με τα Windows, και τα container ξεκινούν ξανά μόνα τους: μετά από διακοπή ρεύματος η εφαρμογή
+επανέρχεται μόλις κάποιος συνδεθεί στα Windows.</p>
+<h2 id="8-κάθε-μέρα-από-εκεί-και-πέρα">8. Κάθε μέρα από εκεί και πέρα<a href="#8-κάθε-μέρα-από-εκεί-και-πέρα" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li>Αντίγραφα ασφαλείας και αντίγραφα εκτός του υπολογιστή: <a href="backups-and-restore.html">Αντίγραφα ασφαλείας και επαναφορά</a>.</li>
+<li>Νέες εκδόσεις και ενημερώσεις ασφαλείας: <a href="updates.html">Ενημερώσεις της εφαρμογής</a>.</li>
+<li>Τα αρχεία καταγραφής και ό,τι εκτελείται μόνο του: <a href="daily-operation.html">Καθημερινή λειτουργία</a>.</li>
+</ul>
+<p><a id="9-the-way-back"></a></p>
+<h2 id="9-ο-δρόμος-της-επιστροφής">9. Ο δρόμος της επιστροφής<a href="#9-ο-δρόμος-της-επιστροφής" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><strong>Πριν από το βήμα 7</strong>, τίποτα δεν έχει αλλάξει για τους χρήστες: συνεχίστε να εργάζεστε στην παλιά έκδοση. Το
+<code>docker compose down</code> σταματά τη νέα.</li>
+<li><strong>Μετά το βήμα 7</strong>, για να επιστρέψετε στην παλιά έκδοση <strong>με τα τελευταία δεδομένα</strong> (και όσα καταχωρίστηκαν στη νέα
+έκδοση): <a href="back-to-the-old-version.html">Επιστροφή στην παλιά έκδοση και ξανά εμπρός</a> (<code>./ops.sh export-old</code>), και από
+εκεί ξανά εμπρός όταν διορθωθεί η νέα έκδοση. Η επιστροφή <em>χωρίς</em> τα νέα δεδομένα (<code>docker compose stop</code>, και μετά
+<em>XAMPP Control Panel → Start</em> για τον Apache και τη MySQL) χάνει όσα καταχωρίστηκαν στη νέα έκδοση.</li>
+<li><strong>Η βάση δεδομένων της νέας έκδοσης από την αρχή:</strong> <code>docker compose down -v</code> (διαγράφει μόνο τη νέα βάση, ποτέ την
+παλιά ούτε κάποιο αρχείο), μετά <code>docker compose up -d</code>, και ξανά τα βήματα 4 και 5.</li>
+<li>Το <code>docker compose logs app</code> και η σελίδα <em>Διαχείριση → Αρχεία καταγραφής</em> δείχνουν τα σφάλματα. Μια σελίδα σφάλματος
+δείχνει έναν κωδικό («Κωδικός σφάλματος») για να τον αναζητήσετε στο αρχείο καταγραφής
+(<a href="troubleshooting.html">Αντιμετώπιση προβλημάτων</a>).</li>
+</ul>
+<h2 id="δείτε-επίσης">Δείτε επίσης<a href="#δείτε-επίσης" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="install.html">Εγκατάσταση νέου διακομιστή</a></li>
+<li><a href="back-to-the-old-version.html">Επιστροφή στην παλιά έκδοση και ξανά εμπρός</a></li>
+<li><a href="commands.html">Εργαλεία γραμμής εντολών</a></li>
+<li><a href="configuration.html">Ρυθμίσεις του διακομιστή</a></li>
+</ul>
+
+</main>
+</body>
+</html>
