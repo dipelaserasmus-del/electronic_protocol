@@ -183,7 +183,7 @@ final class ProtocolWriter
         $this->afterCommit($result, fn () => $this->afterSave($result, $v, [], $assignments, $attachments, $user));
         // FS02: with «Εκμάθηση σε κάθε καταχώριση» on, its words go into the folder suggestion (never fails the save)
         \App\Services\Folders\Suggestions\FolderSuggester::learnOne($result->protocol);
-        $this->afterCommit($result, fn () => $this->sendReceipt($result, $v['reply_to_email'], $v['email_date']));
+        $this->afterCommit($result, fn () => $this->receiptOnSave($result, $user, $v['reply_to_email'], $v['email_date']));
 
         return $result;
     }
@@ -858,6 +858,31 @@ final class ProtocolWriter
     public const NO_FREE_NUMBER = 'Δεν δόθηκε αριθμός πρωτοκόλλου: οι αριθμοί που δοκιμάστηκαν υπάρχουν ήδη. Δοκιμάστε ξανά την αποθήκευση· αν επαναληφθεί, ενημερώστε τον διαχειριστή.';
 
     public const MAX_NUMBER = 999999;
+
+    /**
+     * Z33 (C17): the receipt asked for with a save (a new protocol's «Αποστολή απόδειξης στο email», the inbox's
+     * «Καταχώριση και απόδειξη») went to any address with no limit, only the button had one (Z17c). It has its own
+     * hourly limit per user, higher than the button's: the inbox may require a receipt for every e-mail
+     * (alwaysSendReceitForEmails), and a busy hour of registering must not lose them. Over it the protocol stays
+     * saved and the receipt is not sent: a warning says to send it later with the button.
+     */
+    private function receiptOnSave(SaveResult $result, User $user, ?string $to, ?string $emaildate): void
+    {
+        if ($to === null) {
+            return;
+        }
+        $key = 'receipt-save:'.$user->id;
+        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($key, self::RECEIPTS_ON_SAVE_PER_HOUR)) {
+            $result->warnings[] = self::RECEIPT_ON_SAVE_LIMITED;
+            return;
+        }
+        \Illuminate\Support\Facades\RateLimiter::hit($key, 3600);
+        $this->sendReceipt($result, $to, $emaildate);
+    }
+
+    public const RECEIPTS_ON_SAVE_PER_HOUR = 120;
+
+    public const RECEIPT_ON_SAVE_LIMITED = 'Η απόδειξη παραλαβής δεν στάλθηκε: πολλές αποδείξεις σε λίγο χρόνο. Στείλτε τη αργότερα από το πρωτόκολλο («Αποστολή απόδειξης»).';
 
     /** "Απόδειξη παραλαβής" to the sender's e-mail, noted in Παρατηρήσεις (legacy rule). */
     private function sendReceipt(SaveResult $result, ?string $to, ?string $emaildate = null): void
