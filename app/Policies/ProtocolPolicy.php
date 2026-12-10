@@ -29,6 +29,16 @@ class ProtocolPolicy
         return $user->role?->role;
     }
 
+    /**
+     * Question 18 (owner, 2026-12-10: «readers may not move the stamp»; Z35 P1): who may choose the stamp's place and
+     * opacity on one file (R4n, R4p), which changes the stamped copy every user sees: everyone who may see the
+     * protocol except a reader.
+     */
+    public static function mayPlaceStamp(User $user): bool
+    {
+        return self::role($user) !== self::READER;
+    }
+
     /** Is this user restricted to "own / assigned" protocols? */
     public static function isLimited(User $user): bool
     {

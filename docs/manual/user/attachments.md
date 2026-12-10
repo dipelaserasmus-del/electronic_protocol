@@ -76,7 +76,8 @@ file you uploaded does not change: the stamp is added when you open, download or
 - The switch *Με σφραγίδα* is in *Συνημμένα* and in the preview window. On: PDF, DOCX, ODT, JPG and PNG files open,
   download and print with the stamp. Off: the file as it was saved. Your choice is saved with your account.
 - In the preview window, with *Με σφραγίδα* on, ↖ ↑ ↗ move the stamp on this file to the top left, the top centre or
-  the top right. Use this when the stamp hides something. The change is for this file and for everyone.
+  the top right. Use this when the stamp hides something. The change is for this file and for everyone, so readers
+  (*Αναγνώστης*) do not have these buttons.
 - Two more buttons there make the stamp see-through (what is under it shows; the number and the date stay on white)
   or opaque (all of it on white). This is also for this file and for everyone.
 - Some older files say *η σφραγίδα είναι μέσα στο αρχείο*: they were saved with the stamp inside. They open as they

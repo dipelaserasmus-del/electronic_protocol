@@ -8,6 +8,7 @@ the repository's wiki»; «publish the wiki too, English and Greek»; «start GR
 |---|---|---|
 | GR01 | ΘΗΣΕΑΣ's manual in Greek, `docs/manual/el/` (46 pages, about 74,000 words): a glossary from the application's own words, 16 groups translated and each corrected by a second reviewer (214 corrections), the two editions kept alike in CI, anchors in the HTML manual | [GR01.md](GR01.md) |
 | GR02 | Both editions as the repository's wiki, rewritten after each merge (`tools/manual_wiki.py`, the *Wiki* workflow) | [GR02.md](GR02.md) |
+| Z37 | Question 18 answered: readers may not move the stamp or change its opacity on a file (refused on the server, no buttons in their preview) | [Z37.md](Z37.md) |
 | W04 | The manual built as web pages (`public/manual`, both editions; the first page opens the Greek one), kept current by a test | [W04.md](W04.md) |
 | GR03 | ΑΡΙΑΔΝΗ's manual in Greek (14 pages, 24 corrections) and its wiki, both editions; the two applications' Greek manuals link each other | [GR03.md](GR03.md) |
 

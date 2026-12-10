@@ -153,6 +153,8 @@ test('the stamp moved to the top left or centre of one file from the preview (R4
     await login(reader, 'reader');
     await reader.goto(protocolUrl);
     await expect(reader.locator('.attachment-row .preview-button').first()).toHaveAttribute('data-preview-place', 'top-center');
+    // question 18 (owner, 2026-12-10): a reader sees where the stamp is, but has no ↖ ↑ ↗ to move it for everyone
+    await expect(reader.locator('.attachment-row .preview-button').first()).not.toHaveAttribute('data-preview-place-url', /./);
     await reader.close();
   } finally {
     await setSetting(page, 'putStamp', previous);

@@ -561,6 +561,7 @@ tasks = [
   { id = "GR02", title = "The manual, English and Greek, published to the repository's wiki after each merge (tools/manual_wiki.py, the Wiki workflow)", phase = "Z", batch = 19, size = "M", deps = ["GR01"], status = "done", pr = 344 },
   { id = "GR03", title = "ΑΡΙΑΔΝΗ's manual in Greek (its docs/manual/el, 14 pages, the same glossary and parity check) and its wiki, both editions (ariadne PR #6); ΘΗΣΕΑΣ's Greek pages link ΑΡΙΑΔΝΗ's Greek ones", phase = "Z", batch = 19, size = "M", deps = ["GR01", "GR02"], status = "done", pr = 344 },
   { id = "W04", title = "The manual built as web pages (public/manual, both editions; the first page opens the Greek one), kept current by ManualBuiltTest; #section links stop below the sticky bar", phase = "Z", batch = 19, size = "S", deps = ["GR01", "W02"], status = "done", pr = 346 },
+  { id = "Z37", title = "Question 18 answered: readers may not move the stamp or change its opacity on a file (Z35 P1): refused on the server, no buttons in their preview", phase = "Z", batch = 19, size = "S", deps = ["Z35"], status = "done", pr = 346 },
 ]
 
 [sizes]

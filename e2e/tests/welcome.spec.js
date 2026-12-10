@@ -91,16 +91,17 @@ test('W01 the logo is optional: off in Ρυθμίσεις, no logo and the appli
   await expect(page.locator('nav.app-topbar img.brand-logo')).toBeVisible();
 });
 
-// W02 (owner, 2026-12-01): «Πληροφορίες» opens the about page for every visitor; the manual stays «σύντομα» until built
+// W02 (owner, 2026-12-01): «Πληροφορίες» opens the about page for every visitor; W04: the manual's link opens the Greek manual
 test('W02 a visitor opens Πληροφορίες from the first page and comes back', async ({ page }) => {
   await page.goto('/');
-  // the manual: «σύντομα» until manual:build has run, then a link to its first page (either state is fine here)
+  // the manual (W04: built and committed): the link opens its Greek edition (GR01), a page of its own
   const manual = page.locator('#welcome-manual');
-  if (await manual.getAttribute('href')) {
-    await expect(manual).toHaveAttribute('href', /\/manual\/index\.html$/);
-  } else {
-    await expect(manual).toContainText('σύντομα');
-  }
+  await expect(manual).toHaveAttribute('href', /\/manual\/el\/index\.html$/);
+  await expect(manual).not.toContainText('σύντομα');
+  const guide = await page.context().newPage();
+  await guide.goto(await manual.getAttribute('href'));
+  await expect(guide.locator('main h1')).toContainText('Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ: εγχειρίδιο');
+  await guide.close();
   await evidence(page, 'w02-first-page', { fullPage: true });
   await Promise.all([page.waitForURL(/\/about$/), page.click('#welcome-about')]);
   await expect(page.locator('main h1')).toHaveText('Πληροφορίες');
