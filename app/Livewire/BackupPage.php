@@ -93,7 +93,7 @@ class BackupPage extends Component
         $problem = app(FullRestores::class)->request($backup, auth()->user(), $this->restorePassword, $this->restoreDate);
         $this->restorePassword = '';
         if ($problem !== null) {
-            $this->addError(str_contains($problem, 'κωδικός') ? 'restorePassword' : 'restoreDate', $problem);
+            $this->addError(str_contains($problem, 'κωδικ') ? 'restorePassword' : 'restoreDate', $problem);   // Z35 (P12): also «Πολλές λανθασμένες προσπάθειες κωδικού»
 
             return;
         }

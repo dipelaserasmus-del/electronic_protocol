@@ -62,7 +62,9 @@ class LoginController extends Controller implements HasMiddleware
             $this->sendLockoutResponse($wait);
         }
 
-        if (Auth::attempt($this->credentials($request), $request->boolean('remember'))) {
+        // Z35 (P8): «Να με θυμάσαι» lasts AUTH_REMEMBER_DAYS (config/auth.php), and not at all when that is 0
+        $remember = $request->boolean('remember') && (int) config('auth.remember_days') > 0;
+        if (Auth::attempt($this->credentials($request), $remember)) {
             $request->session()->put('auth.password_confirmed_at', time());
             SignInCounters::release($counters);
 

@@ -1,6 +1,6 @@
 # Χρήστες, ρόλοι και πρόσβαση (users and access)
 
-Last update: 2026-12-10 03:19 (Z33: `TRUSTED_PROXIES` read in `config/trustedproxy.php`; an empty `SESSION_SECURE_COOKIE=` is automatic; the reset pages refuse lists; route ids at most 18 digits, request values checked as strings; `SafeBack` instead of `back()`; signed-in pages no-store, sign-out clears the cache; the notepad's browser copies per user; sign-in counters counted first, under a lock, per account); 2026-12-09 23:50 (Z30 audit: Z29, `SecurityHeaders` and the debug bar); 2026-12-05 13:13 (S08: the fifth role «Υπεύθυνος Πρωτοκόλλου», the administrator's powers over protocols, gaps no longer for assigners; S07: being assigned only adds the outgoing fields; LIC01: the CSP allows no other site, PayPal removed; R1z: the edit time limit has a unit; Z18 audit: the role table for R4s (files in the trash) and A11 / A12 (the checks); Z17b: uploads need a signed-in non-reader, their own throttle; S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
+Last update: 2026-12-10 04:25 (Z35 P7: the server answers only to its own names, `TrustedHosts`, `APP_EXTRA_HOSTS`; P8: «Να με θυμάσαι» 30 days, `AUTH_REMEMBER_DAYS`; P9: `RedirectBackTest` covers the missing file and scans for `back()`; P12: the password typed again, limited, `PasswordReconfirm`; P13: the reset links sent after the answer); 2026-12-10 03:19 (Z33: `TRUSTED_PROXIES` read in `config/trustedproxy.php`; an empty `SESSION_SECURE_COOKIE=` is automatic; the reset pages refuse lists; route ids at most 18 digits, request values checked as strings; `SafeBack` instead of `back()`; signed-in pages no-store, sign-out clears the cache; the notepad's browser copies per user; sign-in counters counted first, under a lock, per account); 2026-12-09 23:50 (Z30 audit: Z29, `SecurityHeaders` and the debug bar); 2026-12-05 13:13 (S08: the fifth role «Υπεύθυνος Πρωτοκόλλου», the administrator's powers over protocols, gaps no longer for assigners; S07: being assigned only adds the outgoing fields; LIC01: the CSP allows no other site, PayPal removed; R1z: the edit time limit has a unit; Z18 audit: the role table for R4s (files in the trash) and A11 / A12 (the checks); Z17b: uploads need a signed-in non-reader, their own throttle; S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
 
 Every page except the sign-in pages needs a signed-in, **active** user. What that user may see and do depends on
 one of five **roles** (Διαχειριστής, Υπεύθυνος Πρωτοκόλλου, Αναθέτων, Συγγραφέας, Αναγνώστης) and on a few settings, above all
@@ -40,6 +40,7 @@ closes after that.
 | Per-controller guards (`HasMiddleware::middleware()`) | `app/Http/Controllers/*.php` |
 | Sign-in, register, forgotten / reset password (Laravel's Auth, RateLimiter and password broker; laravel/ui removed in S05) | `app/Http/Controllers/Auth/*.php`, `resources/views/auth/*`; the sign-in form is the first page (`/` and `/login`, `resources/views/welcome.blade.php`, W01: [BRANDING.md](BRANDING.md)) |
 | The counters against guessing (sign-in and 2FA codes): counted first, under a lock, per account (Z33) | `app/Services/Auth/SignInCounters.php` |
+| The signed-in user's password typed again for a grave action (the restore, a year's detaching): 5 wrong a minute per action, 20 in 15 minutes per user together, on `SignInCounters` (Z35 P12) | `app/Services/Auth/PasswordReconfirm.php` |
 | Two-step sign-in (S06): the rules (setting, who, codes, counters, the 5-day cookie), the gate, the pages, the server command | `app/Services/Auth/TwoFactor.php`, `app/Http/Middleware/TwoFactorGate.php`, `app/Http/Controllers/Auth/TwoFactorController.php`, `resources/views/auth/two-factor/*`, `app/Console/Commands/ResetTwoFactor.php` (`users:reset-2fa`); columns `users.two_factor_*` |
 | Reset e-mail (link from `APP_URL`) | `app/Notifications/ResetPasswordNotification.php` |
 | Registration open only until an active administrator exists | `app/Support/Registration.php` (`isOpen()`, `close()`, marker `storage/conf/.denyregister`) |
@@ -48,6 +49,7 @@ closes after that.
 | Inbox access (IMAP account set, `allowedEmailUsers`) | `app/Support/InboxAccess.php` |
 | Headers, CSP, Secure cookie over HTTPS | `app/Http/Middleware/SecurityHeaders.php` |
 | The proxy in front that is believed (`TRUSTED_PROXIES`, read by Laravel's `TrustProxies` for each request; Z33) | `config/trustedproxy.php` |
+| The names the server answers to (Z35 P7): `APP_URL`'s, `APP_EXTRA_HOSTS` (`app.extra_hosts`), `TrustedHosts::ALWAYS`; any other Host 400 | `app/Http/Middleware/TrustedHosts.php`, `config/app.php` |
 | Printing: controller, page, range | `app/Http/Controllers/PrintController.php`, `app/Livewire/PrintPage.php`, `app/Services/Printing/PrintRange.php` |
 | Printouts and Excel | `resources/views/printed.blade.php`, `printedAttachments.blade.php`, `printedXls.blade.php`, `receipt.blade.php`, `layouts/print.blade.php`; `app/Exports/ProtocolExport.php` |
 | Row limit of a printout / export | `config('app.print_max_rows')` ← `PRINT_MAX_ROWS` (default 5000), `PrintRange::limit()` |
@@ -84,7 +86,12 @@ Checks that concern protocols ask `Roles::writes()` (A M As W), `Roles::assigns(
 ### How a request is guarded
 
 1. **Global:** `SecurityHeaders` (prepended: before the session starts, so it can mark the cookie Secure). A response
-   that carries its own CSP keeps it, and the development debug bar is switched off for it (Z29).
+   that carries its own CSP keeps it, and the development debug bar is switched off for it (Z29). `TrustedHosts`
+   (Z35 P7, appended: after `TrustProxies`, so behind a trusted proxy it sees the forwarded name): a Host that is not
+   `APP_URL`'s name, one of `APP_EXTRA_HOSTS` or `localhost` / `127.0.0.1` / `[::1]` / `host.docker.internal` gets a
+   plain-text 400 before the session or any page (DNS rebinding; absolute addresses never follow an asked name).
+   Laravel's `trustHosts()` is not used: it checks only when an address is built, is off in `local` and in tests,
+   and answers 404.
 2. **Web group:** `EnsureActiveUser` logs out a user whose `active` became NULL (redirect to `/login`, or 401 for
    Livewire / JSON); `TouchUserActivity` updates `sessions.last_activity` (the users page's «last seen»);
    `PurgeTrashDaily` runs the daily clean-ups after the response. `TwoFactorGate` (S06, right after
@@ -119,6 +126,8 @@ Checks that concern protocols ask `Roles::writes()` (A M As W), `Roles::assigns(
    whole for limited users (it lists every protocol).
 
 Sign-in: `LoginController::login()` signs in by `username` with `Auth::attempt()`; `credentials()` adds `active` NOT NULL;
+«Να με θυμάσαι» lasts `auth.remember_days` (`AUTH_REMEMBER_DAYS`, default 30; the guard's `remember` in minutes:
+Laravel's default was 400 days, Z35 P8), and with 0 the box is hidden and `remember` ignored;
 after 5 wrong attempts for one user name and IP the name waits a minute (`MAX_ATTEMPTS`, `DECAY_MINUTES`: laravel/ui's
 numbers, kept when S05 removed the package);
 Z17a adds two counters over `auth.login_limits.minutes` (15): per user name from any address (`per_user`, 20) and per
@@ -136,8 +145,10 @@ refused try fires `Lockout` → `login_locked` in the audit log once per name + 
 After sign-in it goes to `/chkForUpdates`, which forwards to the home page; `RedirectAfterLogin` on `/home/list` and
 `redirectUsersTo()` send to `Navigation::landing()` (the user's choice, else `config/landing-page.php` by `role_id`).
 Logout deletes the user's `tmp` folder `u<id>` and sends `Clear-Site-Data: "cache"` (Z33). Forgotten password: `ForgotPasswordController` gives
-`SAME_ANSWER` whether or not the e-mail has an account, and sends a link to **every** active account with that e-mail
-(at most 10); a token is stored per account (`User::getEmailForPasswordReset()` = `user#<id>`, Z17a: e-mails are
+`SAME_ANSWER` whether or not the e-mail has an account, **in the same time** (Z35 P13: the answer goes before the address
+is looked up; `sendLinks()` runs after the response, `Illuminate\Support\defer()`, PHP-FPM having closed the
+connection; a mail failure there is logged and the next account still gets its link), and sends a link to **every**
+active account with that e-mail (at most 10); a token is stored per account (`User::getEmailForPasswordReset()` = `user#<id>`, Z17a: e-mails are
 not unique), the link carries `username`. `ResetPasswordController` resets by `username` + token (expires in 60
 minutes, `config/auth.php`), only an active account, ends the user's other sessions (`UserAccounts::endSessions`),
 answers an unknown user name as a wrong token, under «Όνομα χρήστη»; a token or user name sent as a list (`token[]=`)
@@ -160,6 +171,8 @@ session's row (Z17a: all rows kept forgotten sessions alive).
   (`AccessAndLimitsTest`).
 - **Every non-public route needs `auth`**, and each route's middleware list equals the snapshot
   (`RouteAccessTest`); a guest is redirected to `/login`.
+- **«Να με θυμάσαι» is not for ever** (Z35 P8): its cookie lasts `AUTH_REMEMBER_DAYS` (30), 0 removes it
+  (`RememberMeTest`).
 - **Inactive users cannot sign in, and are logged out on their next request**; deactivating a user or changing their
   password deletes their `sessions` rows and their `remember_token` (`UserAccounts::save()`, `endSessions()`;
   `UserAdminTest::test_an_inactive_user_cannot_log_in`, `test_a_user_deactivated_while_logged_in_is_logged_out_on_the_next_request`,
@@ -182,7 +195,11 @@ session's row (Z17a: all rows kept forgotten sessions alive).
   one, and does not tell which user names exist; since Z17e asking for a link and a refused reset are audited too,
   once per name and address in 15 minutes (`SignInLimitsTest`).
 - **The reset link uses `APP_URL`**, never the request's Host; the reset form does not reveal who has an account
-  (`SecurityReviewTest`).
+  (`SecurityReviewTest`), not even by its time (Z35 P13: nothing about the address before the answer,
+  `ForgotPasswordTimingTest`).
+- **Only the server's own names** (Z35 P7): any other Host is 400 before a page is built (also `/up`, POSTs, signed-in
+  pages); the port is not compared; `APP_EXTRA_HOSTS` from the `.env` file reaches a web request (read in
+  `config/app.php`, never `env()` in `bootstrap/app.php`) (`TrustedHostsTest`).
 - **Admin pages re-check on every request** (a page left open after a demotion refuses:
   `SecurityReviewTest::test_an_administrator_page_left_open_after_a_demotion_refuses`;
   `UserAdminTest::test_actions_refuse_non_administrators`).
@@ -204,7 +221,8 @@ session's row (Z17a: all rows kept forgotten sessions alive).
 - **Error pages:** a reference code for everyone, technical details only for administrators (`ErrorPagesTest`).
 - **«Back» never leaves the site** (Z33): `SafeBack::redirect()` instead of `back()` (which takes the Referer as it
   is): a previous page on another site (or a look-alike `http://localhost.evil…`) gives the user's home page or the
-  form's own page (`RedirectBackTest`).
+  form's own page; Z35 (P9, penetration test): also a download whose file is missing, and a test fails on any
+  `back()`, `->back(`, `url()->previous(` left in `app/` (`RedirectBackTest`).
 - **A crafted address is never a server error** (Z33): a route id is at most 18 digits (`->where('id', '[0-9]{1,18}')`, not
   `whereNumber()`: a longer number does not fit PHP's `int` and a controller taking `int` threw a TypeError), so a
   longer one is 404; a query or form value sent as a list (`q[]=…`) is read only when it is a string (`is_string`):
@@ -234,6 +252,8 @@ session's row (Z17a: all rows kept forgotten sessions alive).
 - **Route ids and request values (Z33):** a numeric route parameter gets `->where('<name>', '[0-9]{1,18}')`; a value
   from the query or a form is checked with `is_string()` (or validated `string`) before `(string)`, `trim()` or
   `ctype_digit()`: PHP turns «Array to string conversion» into an error page and a logged ERROR.
+- **A password typed again** to confirm an action goes through `PasswordReconfirm::check($user, $password, '<action>')`,
+  never a bare `Hash::check` (Z35 P12: the restore's had no limit).
 - **Throttle prefixes:** give every new `throttle:` its own third argument; without one, all throttled routes of a
   user share one counter (`test_one_route_s_limit_does_not_use_up_another_s`).
 - **Livewire:** check the role in `boot()` (or in every action), not only in `mount()`: actions arrive at
@@ -248,6 +268,8 @@ session's row (Z17a: all rows kept forgotten sessions alive).
   have their own copy).
 - `EnsureActiveUser` relies on `active`; `endSessions()` relies on `SESSION_DRIVER=database`.
 - Do not build URLs in e-mails from the request (`ResetPasswordNotification` uses `config('app.url')`).
+- **A new way the server is reached** (another stack, port forwarding, a proxy, a health check by name): its Host
+  must be `APP_URL`'s, in `APP_EXTRA_HOSTS` or in `TrustedHosts::ALWAYS`, or it gets 400 (Z35).
 - A new page with inline scripts from another site breaks the CSP: run `e2e/tests/security-headers.spec.js`.
 
 ### Tests
@@ -261,6 +283,10 @@ session's row (Z17a: all rows kept forgotten sessions alive).
 - `tests/Feature/Legacy/AuthTest.php`: sign-in, registration (open / closed / throttled), default role.
 - `tests/Feature/SignInPagesTest.php`: the sign-in, register-link, forgotten and reset password pages.
 - `tests/Feature/SecurityHeadersTest.php`: headers, CSP, Secure cookie and HSTS, login lockout, throttles.
+- `tests/Feature/TrustedHostsTest.php`: Z35 P7, the names the server answers to.
+- `tests/Feature/RememberMeTest.php`: Z35 P8, the length of «Να με θυμάσαι».
+- `tests/Feature/PasswordReconfirmTest.php`: Z35 P12, the password typed again is limited.
+- `tests/Feature/ForgotPasswordTimingTest.php`: Z35 P13, the reset answer before the lookup, the links after it.
 - `tests/Feature/SignInLimitsTest.php`: Z17a (sign-in counters, reset per account, sessions, sign-out without one); Z17e (reset requests and failures audited).
 - `tests/Feature/SecurityReviewTest.php`: Z03 findings (registrant, done rules, locked flag, demotion, reset link,
   one answer, debug and tokens).

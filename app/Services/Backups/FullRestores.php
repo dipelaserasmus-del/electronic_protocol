@@ -13,7 +13,6 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
@@ -60,8 +59,9 @@ final class FullRestores
      */
     public function request(FullBackup $backup, User $user, string $password, string $typedDate): ?string
     {
-        if (! Hash::check($password, (string) $user->password)) {
-            return 'Λάθος κωδικός.';
+        // Z35 (P12): wrong passwords limited (5 a minute, 20 in 15 minutes with the other re-checks), as YearDetach's
+        if (($why = \App\Services\Auth\PasswordReconfirm::check($user, $password, 'restore')) !== null) {
+            return $why;
         }
         if (trim($typedDate) !== self::dateOf($backup)) {
             return 'Γράψτε την ημερομηνία του αντιγράφου ακριβώς: '.self::dateOf($backup).'.';

@@ -1,6 +1,6 @@
 # Moving to the new version (XAMPP → Docker on the same Windows 11 PC)
 
-Last update: 2026-12-10 03:20 (Z33: §4 the image holds only the code, `.dockerignore`); 2026-12-09 23:50 (Z30 audit: Z25's logs kept 30 days and the containers' logs capped, already in §3 and §8); 2026-12-09 16:11 (Z27: §8 MySQL's binary logs off, delete the rehearsal's old files); 2026-12-09 14:01 (P10: §8 `./ops.sh cleanup`); 2026-12-09 13:08 (P09: §8 updates with `./ops.sh update`); 2026-12-09 11:11 (P07: the owner's drive layout B, Ubuntu's disk on D:, the backups in a plain folder on D:, a weekly USB copy; the worked example in the sysops manual); 2026-12-08 09:43 (AR05: ΑΡΙΑΔΝΗ's address and the switch *Αναζήτηση και στην ΑΡΙΑΔΝΗ*; `ARIADNE_INTERNAL_URL` in §3, only if the server cannot reach the users' address); 2026-12-07 16:04 (AR01c: `ops.sh restore`, `restore-full` and `import-old` run `archive:detach --heal` before the application opens; R7c: the old mailbox settings in its code (`config/imap.php`, `config/imapFolders.php`) → `.env` and *Φάκελος εισερχομένων*, §0, §3, §6; S08: give the role Υπεύθυνος Πρωτοκόλλου after the move, fill a gap on the rehearsal; Z20: §8 the scheduled full backups, the monthly test (`./ops.sh restore-test`), optional encryption (`./ops.sh backup-key`); R6q: the first full backup after the move, made by the scheduler; the database-only copies gone; R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
+Last update: 2026-12-10 04:25 (Z35: §0, §2, §3, §7 `APP_EXTRA_HOSTS`, every name the users type, the server answers to no other); 2026-12-10 03:20 (Z33: §4 the image holds only the code, `.dockerignore`); 2026-12-09 23:50 (Z30 audit: Z25's logs kept 30 days and the containers' logs capped, already in §3 and §8); 2026-12-09 16:11 (Z27: §8 MySQL's binary logs off, delete the rehearsal's old files); 2026-12-09 14:01 (P10: §8 `./ops.sh cleanup`); 2026-12-09 13:08 (P09: §8 updates with `./ops.sh update`); 2026-12-09 11:11 (P07: the owner's drive layout B, Ubuntu's disk on D:, the backups in a plain folder on D:, a weekly USB copy; the worked example in the sysops manual); 2026-12-08 09:43 (AR05: ΑΡΙΑΔΝΗ's address and the switch *Αναζήτηση και στην ΑΡΙΑΔΝΗ*; `ARIADNE_INTERNAL_URL` in §3, only if the server cannot reach the users' address); 2026-12-07 16:04 (AR01c: `ops.sh restore`, `restore-full` and `import-old` run `archive:detach --heal` before the application opens; R7c: the old mailbox settings in its code (`config/imap.php`, `config/imapFolders.php`) → `.env` and *Φάκελος εισερχομένων*, §0, §3, §6; S08: give the role Υπεύθυνος Πρωτοκόλλου after the move, fill a gap on the rehearsal; Z20: §8 the scheduled full backups, the monthly test (`./ops.sh restore-test`), optional encryption (`./ops.sh backup-key`); R6q: the first full backup after the move, made by the scheduler; the database-only copies gone; R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
 
 The step-by-step move of the production server from the old version (XAMPP: Apache, PHP 8.1, MariaDB 10.4) to the
 new one (Docker Desktop: nginx, PHP 8.5, MySQL 8.4), on the **same Windows 11 PC**. Every step has been rehearsed by
@@ -33,8 +33,10 @@ step says *PowerShell* or *the browser*.
   Copy it to a USB stick.
 - **Passwords to have at hand:** the server's Windows administrator, the old `.env` (mail and mailbox accounts), two
   new passwords for the new database (any long random text; you never type them again).
-- **The address the users type** for the application, e.g. `http://192.168.1.10` (the PC's address on the office
-  network) or a name the office network gives it. It goes into `APP_URL` (§3).
+- **The addresses the users type** for the application, e.g. `http://192.168.1.10` (the PC's address on the office
+  network) and/or a name the office network gives it (the PC's Windows name, `protocol.school.local`): look at the
+  old version's shortcuts and bookmarks on a few PCs. One goes into `APP_URL`, **every other one** into
+  `APP_EXTRA_HOSTS` (§3): the new version answers to no name it is not given (Z35).
 - **R7c: the old mailbox settings written in its code** (owner, 2026-12-05: the old server has them). The old version
   kept the mailbox's server and password in `config/imap.php` (the accounts `sch` / `gmail`) and the folders in
   `config/imapFolders.php`, not in `.env`. On the old server, note privately (never in an e-mail, ticket or commit):
@@ -71,7 +73,8 @@ step says *PowerShell* or *the browser*.
 ## 2. A rehearsal on the server, next to the old version
 
 Do §3–§6 once **with `APP_PORT=8090`** while XAMPP keeps working on port 80: the new version opens at
-`http://localhost:8090` with a copy of today's data, and nobody is disturbed. Check it (§6). On the day of the move,
+`http://localhost:8090` with a copy of today's data, and nobody is disturbed. To open the rehearsal from another PC
+too (`http://192.168.1.10:8090`), put the server's IP address in `APP_EXTRA_HOSTS` (§3). Check it (§6). On the day of the move,
 start again from a clean new version:
 ```bash
 docker compose down -v      # removes the containers and the rehearsal's database (never the old one)
@@ -90,6 +93,7 @@ nano .env        # or open it from Windows with Notepad: \\wsl$\Ubuntu\home\<use
 | Line | Value |
 |---|---|
 | `APP_URL` | **the address the users type**, e.g. `http://192.168.1.10` (rehearsal: `http://localhost:8090`). The password-reset e-mails link to it (Z03). |
+| `APP_EXTRA_HOSTS` | Z35: **the other names the users type**, separated by commas: the server's IP address when `APP_URL` has its name, its name when `APP_URL` has the IP address, e.g. `192.168.1.10,protocol.school.local`. Both must be listed if both are used: the application answers to no other name (*400 Bad Request*; against «DNS rebinding», see the system operator's manual, *Security → The server's names*). `localhost` always works. Rehearsal: empty, or the IP address to open it from another PC |
 | `APP_PORT` | `80` (rehearsal: `8090`) |
 | `APP_DEBUG` | `false` (as in the template) |
 | `DB_PASSWORD`, `DB_ROOT_PASSWORD` | the two new passwords (long random text) |
@@ -205,12 +209,14 @@ In the browser, at `APP_URL`, as an administrator:
 
 ## 7. The switch: old off, new on port 80
 
-(After the rehearsal on 8090: set `APP_PORT=80` and `APP_URL` to the real address in `.env`, then
-`docker compose up -d`.)
+(After the rehearsal on 8090: set `APP_PORT=80`, `APP_URL` to the real address and `APP_EXTRA_HOSTS` to the other
+names the users type (§3) in `.env`, then `docker compose up -d`.)
 
 1. **XAMPP Control Panel**: *Stop* Apache and MySQL; *Config → Autostart*: untick both, so they do not start with
    Windows. Do not uninstall XAMPP: it is the way back (§9).
-2. `docker compose up -d` (if it was not running on 80 yet) and open `APP_URL` from another PC of the office.
+2. `docker compose up -d` (if it was not running on 80 yet) and open `APP_URL` from another PC of the office, then
+   **each other address the users type** (the IP address and the name). *400 Bad Request* = that name is missing from
+   `APP_EXTRA_HOSTS`: add it, `docker compose restart app` (Z35).
 3. **Windows firewall**: if the other PCs cannot open it, *Windows Defender Firewall → Advanced settings → Inbound
    rules → New rule → Port → TCP 80 → Allow*, for *Private* networks.
 4. Tell the users: the same address (or the new one), the same user names and passwords; the sign-in page looks new.

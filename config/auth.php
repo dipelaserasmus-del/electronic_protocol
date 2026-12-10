@@ -1,5 +1,12 @@
 <?php
 
+/*
+| Z35 (P8, penetration test): days a «Να με θυμάσαι» sign-in lasts. Laravel's default was 400 days, so one tick brought
+| back for over a year what Z17a's session expiry ended (a browser left signed in on a shared office PC, a copied
+| cookie). 30 (default): a school office's own PC; 0: no «Να με θυμάσαι» at all (the box is hidden). The owner's to change.
+*/
+$rememberDays = is_numeric(env('AUTH_REMEMBER_DAYS')) ? max(0, (int) env('AUTH_REMEMBER_DAYS')) : 30;
+
 return [
 
     /*
@@ -39,6 +46,7 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            'remember' => max(1, $rememberDays) * 24 * 60,   // minutes (SessionGuard::setRememberDuration); Z35 (P8)
         ],
 
         'api' => [
@@ -96,6 +104,8 @@ return [
     | Z17a (second security review): wrong passwords are also counted per user name (from any address) and per address
     | (for any user name) over `minutes`, besides the 5 a minute per user name + address (LoginController::MAX_ATTEMPTS). 0 turns one off.
     */
+    'remember_days' => $rememberDays,   // Z35 (P8): 0 = no «Να με θυμάσαι» (LoginController, welcome.blade.php)
+
     'login_limits' => [
         // a number in .env, else the default (an empty «LOGIN_MAX_PER_USER=» must not read as 0, which is «off»)
         'per_user' => is_numeric(env('LOGIN_MAX_PER_USER')) ? (int) env('LOGIN_MAX_PER_USER') : 20,

@@ -54,6 +54,14 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    /*
+    | Z35 (P7, penetration test): the other names the users type for this server, comma separated (APP_URL's is
+    | always allowed): its IP address when APP_URL has its name, and the other way round. The server answers to no
+    | other name (App\Http\Middleware\TrustedHosts, which also allows localhost). Read here, not in bootstrap/app.php.
+    */
+    'extra_hosts' => array_values(array_filter(array_map('trim', explode(',', (string) env('APP_EXTRA_HOSTS', ''))),
+        fn (string $name) => $name !== '')),
+
     'asset_url' => env('ASSET_URL', null),
 
     /*

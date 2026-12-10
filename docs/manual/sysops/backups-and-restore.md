@@ -419,7 +419,8 @@ The archive holds `app/…`, so it goes back into `storage/app`. Use the databas
    years moved to the archive depend on it).
 2. Copy the backup folder into the PC (for example to `~/protocol-backups/`) and run
    `./ops.sh restore ~/protocol-backups/protocol-backup-<date>_<time>`.
-3. Set `APP_URL` in `.env` to the address the users type, if it changed, and restart: `docker compose restart app`.
+3. Set `APP_URL` (and `APP_EXTRA_HOSTS`, the other names the users type) in `.env` to the addresses the users type,
+   if they changed, and restart: `docker compose restart app`.
 
 ## A whole new PC from the application's full backups
 
@@ -458,8 +459,8 @@ first image build); the restore itself takes a few minutes, longer for many giga
    It asks «yes», checks every file of the backup against its list, loads the database, brings it up to this version,
    puts the files back and opens the application. `./ops.sh restore-full` without `--recover` lists nothing on a new
    PC: its list comes from the database, which is still empty.
-5. Set `APP_URL` in `.env` to the address the users type, if it changed: `docker compose restart app`. Everyone signs
-   in again.
+5. Set `APP_URL` (and `APP_EXTRA_HOSTS`, the other names the users type) in `.env` to the addresses the users type,
+   if they changed: `docker compose restart app`. Everyone signs in again.
 6. Check: sign in, *Λίστα*, open two attachments; *Διαχείριση → Αντίγραφα ασφαλείας* lists the restored backup and the
    backups' settings as they were; `./ops.sh status`.
 

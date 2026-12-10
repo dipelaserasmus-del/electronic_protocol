@@ -156,7 +156,7 @@ class SecurityHeadersTest extends FeatureTestCase
         $dir = sys_get_temp_dir().'/ep-proxy-'.bin2hex(random_bytes(4));
         mkdir($dir);
         try {
-            file_put_contents("$dir/.env", "TRUSTED_PROXIES=10.9.8.7\n");
+            file_put_contents("$dir/.env", "TRUSTED_PROXIES=10.9.8.7\nAPP_EXTRA_HOSTS=school.test\n");   // Z35 (P7): a name it answers to
             $base = base_path();
             file_put_contents("$dir/index.php", <<<PHP
                 <?php

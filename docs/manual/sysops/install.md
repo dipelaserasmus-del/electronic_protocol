@@ -72,6 +72,7 @@ Change at least these lines:
 | Line | Value |
 |---|---|
 | `APP_URL` | The address the users type, for example `http://192.168.1.10`. Password-reset e-mails link to it. |
+| `APP_EXTRA_HOSTS` | The other names the users type, separated by commas: the PC's name when `APP_URL` has its IP address, or the other way round (e.g. `protocol.school.local`). The application answers to no other name (*400 Bad Request*): [Configuration](configuration.md#the-application). Empty if everyone types `APP_URL`. |
 | `APP_PORT` | `80` (or another port, if port 80 is taken). |
 | `APP_DEBUG` | `false` (as in the template). |
 | `DB_PASSWORD`, `DB_ROOT_PASSWORD` | The two new passwords. |
@@ -136,7 +137,8 @@ How registration works:
 
 ## 7. Open it to the office network
 
-1. From another PC of the office, open `APP_URL`.
+1. From another PC of the office, open `APP_URL`, and each other address the users type. *400 Bad Request* = that
+   name is not in `APP_EXTRA_HOSTS` (step 3): add it, then `docker compose restart app`.
 2. If it does not open: *Windows Defender Firewall → Advanced settings → Inbound rules → New rule → Port → TCP 80 →
    Allow the connection*, for *Private* networks only. Use your `APP_PORT` if it is not 80.
 

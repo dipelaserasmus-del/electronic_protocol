@@ -17,9 +17,7 @@ use App\Support\Roles;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\RateLimiter;
 use RuntimeException;
 
 /**
@@ -51,9 +49,6 @@ final class YearDetach
 
     /** A lock or removal check cut off this many times (the server stopped) is given up */
     public const MAX_TRIES = 3;
-
-    /** Wrong passwords per administrator and minute */
-    private const PASSWORD_TRIES = 5;
 
     /** Tests: a shorter work budget */
     public static int $budget = self::BUDGET_SECONDS;
@@ -785,24 +780,14 @@ final class YearDetach
         return ['key' => $key, 'label' => $label, 'problem' => $problem, 'link' => $link];
     }
 
-    /** An administrator, with their password (throttled) */
+    /** An administrator, with their password (throttled: Z35 P12 shares the limit with the restore, PasswordReconfirm) */
     private static function identity(User $user, string $password): ?string
     {
         if ($user->role?->role !== Roles::ADMIN) {
             return 'Μόνο οι διαχειριστές αποσπούν έτη.';
         }
-        $key = 'year-detach-password:'.$user->id;
-        if (RateLimiter::tooManyAttempts($key, self::PASSWORD_TRIES)) {
-            return 'Πολλές λανθασμένες προσπάθειες: δοκιμάστε σε '.RateLimiter::availableIn($key).' δευτερόλεπτα.';
-        }
-        if (! Hash::check($password, (string) $user->password)) {
-            RateLimiter::hit($key, 60);
 
-            return 'Λάθος κωδικός.';
-        }
-        RateLimiter::clear($key);
-
-        return null;
+        return \App\Services\Auth\PasswordReconfirm::check($user, $password, 'year-detach');
     }
 
     // ---------------------------------------------------------------- helpers of the long work
