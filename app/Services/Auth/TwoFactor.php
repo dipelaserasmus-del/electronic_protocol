@@ -183,16 +183,12 @@ final class TwoFactor
 
     /**
      * Z33 (C1): this try counted before the code is checked (parallel tries all passed a counter none of them had raised
-     * yet); the seconds to wait when that is one too many, and then the try is given back (a refused try does not count)
+     * yet); the seconds to wait when that is one too many, and then the try is given back (a refused try does not count;
+     * reserve() gives it back where it counted it, R1)
      */
     public static function reserveTry(User $user): int
     {
-        $wait = SignInCounters::reserve(self::counters($user));
-        if ($wait) {
-            SignInCounters::release(self::counters($user));
-        }
-
-        return $wait;
+        return SignInCounters::reserve(self::counters($user));
     }
 
     /**

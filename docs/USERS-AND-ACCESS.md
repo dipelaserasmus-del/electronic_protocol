@@ -1,6 +1,6 @@
 # Χρήστες, ρόλοι και πρόσβαση (users and access)
 
-Last update: 2026-12-10 04:40 (Z35: the static files' headers in nginx, `/tmp/` refused, P3/P10); 2026-12-10 04:25 (Z35 P7: the server answers only to its own names, `TrustedHosts`, `APP_EXTRA_HOSTS`; P8: «Να με θυμάσαι» 30 days, `AUTH_REMEMBER_DAYS`; P9: `RedirectBackTest` covers the missing file and scans for `back()`; P12: the password typed again, limited, `PasswordReconfirm`; P13: the reset links sent after the answer); 2026-12-10 03:19 (Z33: `TRUSTED_PROXIES` read in `config/trustedproxy.php`; an empty `SESSION_SECURE_COOKIE=` is automatic; the reset pages refuse lists; route ids at most 18 digits, request values checked as strings; `SafeBack` instead of `back()`; signed-in pages no-store, sign-out clears the cache; the notepad's browser copies per user; sign-in counters counted first, under a lock, per account); 2026-12-09 23:50 (Z30 audit: Z29, `SecurityHeaders` and the debug bar); 2026-12-05 13:13 (S08: the fifth role «Υπεύθυνος Πρωτοκόλλου», the administrator's powers over protocols, gaps no longer for assigners; S07: being assigned only adds the outgoing fields; LIC01: the CSP allows no other site, PayPal removed; R1z: the edit time limit has a unit; Z18 audit: the role table for R4s (files in the trash) and A11 / A12 (the checks); Z17b: uploads need a signed-in non-reader, their own throttle; S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
+Last update: 2026-12-10 05:20 (review of Z33: every user name counted as the database compares it, with or without an account; a refused try given back only where it was counted); 2026-12-10 04:40 (Z35: the static files' headers in nginx, `/tmp/` refused, P3/P10); 2026-12-10 04:25 (Z35 P7: the server answers only to its own names, `TrustedHosts`, `APP_EXTRA_HOSTS`; P8: «Να με θυμάσαι» 30 days, `AUTH_REMEMBER_DAYS`; P9: `RedirectBackTest` covers the missing file and scans for `back()`; P12: the password typed again, limited, `PasswordReconfirm`; P13: the reset links sent after the answer); 2026-12-10 03:19 (Z33: `TRUSTED_PROXIES` read in `config/trustedproxy.php`; an empty `SESSION_SECURE_COOKIE=` is automatic; the reset pages refuse lists; route ids at most 18 digits, request values checked as strings; `SafeBack` instead of `back()`; signed-in pages no-store, sign-out clears the cache; the notepad's browser copies per user; sign-in counters counted first, under a lock, per account); 2026-12-09 23:50 (Z30 audit: Z29, `SecurityHeaders` and the debug bar); 2026-12-05 13:13 (S08: the fifth role «Υπεύθυνος Πρωτοκόλλου», the administrator's powers over protocols, gaps no longer for assigners; S07: being assigned only adds the outgoing fields; LIC01: the CSP allows no other site, PayPal removed; R1z: the edit time limit has a unit; Z18 audit: the role table for R4s (files in the trash) and A11 / A12 (the checks); Z17b: uploads need a signed-in non-reader, their own throttle; S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
 
 Every page except the sign-in pages needs a signed-in, **active** user. What that user may see and do depends on
 one of five **roles** (Διαχειριστής, Υπεύθυνος Πρωτοκόλλου, Αναθέτων, Συγγραφέας, Αναγνώστης) and on a few settings, above all
@@ -132,11 +132,16 @@ after 5 wrong attempts for one user name and IP the name waits a minute (`MAX_AT
 numbers, kept when S05 removed the package);
 Z17a adds two counters over `auth.login_limits.minutes` (15): per user name from any address (`per_user`, 20) and per
 address for any user name (`per_ip`, 50), `.env` `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`
-(0 = off; empty = default). The counters: `App\Services\Auth\SignInCounters` (Z33). `for()`: a user name counts for the
-**account** it finds with the database's own comparison (MySQL takes «ß» for «s», ignores case and trailing spaces), a
-name without an account as typed (C2: another spelling of one account had a counter of its own). `reserve()` counts
-the try **before** the password is checked, each change of a counter under a cache lock of its own (`Cache::lock`), and
-`release()` gives back a try that does not count (a right password, a try refused while waiting) (C1: checked first
+(0 = off; empty = default). The counters: `App\Services\Auth\SignInCounters` (Z33). `for()`: a user name counts
+**as the database compares it** (`WEIGHT_STRING` in the connection's collation, utf8mb4_general_ci: «ß» is «s»,
+capitals and accents do not count; the name trimmed), with or without an account (C2: another spelling of one account
+had a counter of its own; R2: keyed by the account only when there was one, a name without one transliterated
+«ß» → «ss», so the answer to a sixth try told whether a name exists; a name over 255 characters, which no account has,
+is folded in PHP). `reserve()` counts
+the try **before** the password is checked, each change of a counter under a cache lock of its own (`Cache::lock`); a
+refused try (a counter full, or one whose lock another request held for 5 seconds) is given back by `reserve()` itself
+on the counters it raised and only those (R1: given back on all, a counter it never raised lost another request's
+wrong try); `release()` gives back a right password's try (C1: checked first
 and raised after, on the file cache's read-then-write increment, tries sent in parallel all passed and overwrote each
 other's counts). A right password also clears the «user name + address» counter; a
 refused try fires `Lockout` → `login_locked` in the audit log once per name + address and period. The address is
@@ -190,7 +195,10 @@ session's row (Z17a: all rows kept forgotten sessions alive).
   stopped; the real user's sign-in does not reset those counters; refused tries are audited once; `*` in
   `TRUSTED_PROXIES` trusts nobody; Z33: another spelling of the same account («ßysadm» for «sysadm») is the same
   counter, a try is counted before the password is checked, and tries counted by six processes at once on a file cache
-  are all counted (`test_tries_counted_at_the_same_moment_are_all_counted`); Z33: the value in the `.env` file reaches a web request (a separate PHP process does
+  are all counted (`test_tries_counted_at_the_same_moment_are_all_counted`); review of Z33: a sixth try for another
+  spelling gets the same answer whether or not the name has an account
+  (`test_the_counters_do_not_tell_whether_a_user_name_exists`), and a counter held by a stalled request loses no try
+  (`test_a_counter_held_by_another_request_loses_no_try`, here and in `TwoFactorTest`); Z33: the value in the `.env` file reaches a web request (a separate PHP process does
   what `public/index.php` does: `SecurityHeadersTest::test_trusted_proxies_in_the_env_file_apply_to_a_web_request`); a reset link works only for its account, ends other sessions, never for an inactive
   one, and does not tell which user names exist; since Z17e asking for a link and a refused reset are audited too,
   once per name and address in 15 minutes (`SignInLimitsTest`).
