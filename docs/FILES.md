@@ -187,7 +187,8 @@ any error while reading one file makes it «not understood», never stops the re
   than 10,000 parts are not previewed (a notice) or stamped (left as they are): `PackedFile::tooLarge()`; a PDF stream
   unpacks to at most `PdfReader::$maxDecoded` (64 MB), and a PDF whose numbers would make the reader allocate without
 bound (a PNG predictor's `/Columns` longer than the data, more than `PdfReader::MAX_OBJECTS` = 500,000 cross-reference
-entries) is refused before anything is allocated, so it is served unstamped instead of ending the request (Z33,
+entries) is refused before anything is allocated, so it goes to the markpdf fail-over (or is served as it is) instead of
+ending the request (Z33,
 `FilesAndMailLimitsTest::test_a_pdf_whose_numbers_ask_for_unbounded_memory_is_refused`); the old stamp program (`markpdf`) runs at most 30 s and 1 GB
   (`prlimit`) (Z17b).
 - A file uploaded again under its name keeps the protocol's one row on that path, whatever its ΑΔΑ or sniffed type
@@ -238,6 +239,14 @@ entries) is refused before anything is allocated, so it is served unstamped inst
 - `size`/`sha256` feed the duplicate check (docs/CHECKS.md) and the stamp key; old files need
   `attachments:fill-metadata` at migration. Production was never stamped: run `stamp:old --none-stamped`, never `--apply`.
 - Raising the 64 MB limit means `config/attachments.php`, `config/livewire.php`, `docker/php/local.ini` and nginx together.
+- Known, not fixed yet (Z33 review, C8): `Stamp::word()` does not add the stamp to the stored package, it reads the
+  whole document with PhpWord and writes a new one. What PhpWord's readers do not model is lost in the stamped copy:
+  an `.odt` keeps only its paragraphs, headings and lists (no tables, pictures or styles); a `.docx` gets embedded
+  objects (`w:object`) as the text «<Object: …>» and shapes and text boxes (`mc:AlternateContent`) as plain text, and
+  a document with its own default header gets a second one. The original is intact (`?original=1`, «Χωρίς
+  σφραγίδα»). The fix is to stamp in place (ZipArchive: an image part, a relationship and a header/footer part or a
+  run in the existing one for docx; a frame in the master page's header in `styles.xml` and `Pictures/` for odt),
+  checked in Word and LibreOffice; until then the owner may choose to leave `.odt` unstamped.
 - A new previewed type: add to `Preview::CONVERTED`, keep the CSP and the sandboxed frame; a new inline type: add to
   `attachments.inline` only if it cannot run script.
 - Planned for later (R4r, on hold, owner 2026-12-03): Word / Excel previewed as a PDF made by a separate converter
