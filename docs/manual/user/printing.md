@@ -71,8 +71,9 @@ name@example.gr*, after what the field already holds. On a saved protocol the no
 One user sends at most 30 receipts an hour with *Αποστολή*; after that the message *Πολλές αποδείξεις σε λίγο χρόνο.
 Δοκιμάστε ξανά αργότερα.* appears. Receipts sent while saving (a new protocol with *Αποστολή απόδειξης στο email*, or
 *Καταχώριση και απόδειξη* in the inbox) are at most 120 an hour per user; after that the protocol is still saved, and
-the notice says *Η απόδειξη παραλαβής δεν στάλθηκε: πολλές αποδείξεις σε λίγο χρόνο…*: send it later from the
-protocol with *Αποστολή*.
+the notice says *Η απόδειξη παραλαβής δεν στάλθηκε: πολλές αποδείξεις σε λίγο χρόνο. Στείλτε την αργότερα από το
+πρωτόκολλο («Απόδειξη παραλαβής με email» → «Αποστολή»).* Open the protocol later and send it there, in the section
+*Απόδειξη παραλαβής με email*, with *Αποστολή*.
 
 The e-mail looks like the printed receipt: your office's name, the protocol number and date in large type, the
 details of the document, and at the bottom:

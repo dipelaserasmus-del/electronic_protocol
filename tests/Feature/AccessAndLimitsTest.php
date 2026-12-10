@@ -78,6 +78,24 @@ class AccessAndLimitsTest extends FeatureTestCase
         $this->assertCount(1, $this->sentMails(), 'the limit is per user');
     }
 
+    /**
+     * Z33 review (R13): the warning pointed to «Αποστολή απόδειξης», which a saved protocol does not have (its section is
+     * «Απόδειξη παραλαβής με email», its button «Αποστολή»), and read «Στείλτε τη αργότερα».
+     */
+    public function test_the_receipt_limit_warning_names_what_the_saved_protocol_shows(): void
+    {
+        $writer = $this->writer();
+        $p = $this->saveProtocol($writer, ['thema' => 'Χωρίς απόδειξη'])->protocol;
+        $this->assertStringContainsString('Στείλτε την αργότερα', ProtocolWriter::RECEIPT_ON_SAVE_LIMITED);
+
+        preg_match_all('/«([^»]+)»/u', ProtocolWriter::RECEIPT_ON_SAVE_LIMITED, $names);
+        $this->assertNotEmpty($names[1]);
+        $page = Livewire::actingAs($writer)->test(\App\Livewire\ProtocolForm::class, ['protocol' => $p]);
+        foreach ($names[1] as $name) {
+            $page->assertSeeHtml('>' . e($name) . '<');
+        }
+    }
+
     /** A page left open after the user lost the inbox no longer re-renders the e-mails */
     public function test_the_inbox_checks_access_on_every_request(): void
     {

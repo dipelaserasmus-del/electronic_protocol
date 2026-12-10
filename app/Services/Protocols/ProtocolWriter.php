@@ -220,8 +220,8 @@ final class ProtocolWriter
      * @throws \Illuminate\Auth\Access\AuthorizationException when the user may not change this protocol at all
      */
     /**
-     * @param array<string, mixed>|null $loaded Z33 (C31): the values the form started from (the same keys as $input, as
-     *        formValues() gives them when the page opened). With them only what the user changed is written: a field
+     * @param array<string, mixed>|null $loaded Z33 (C31): what the form started from: fingerprints() of the values
+     *        formValues() gave when the page opened (the same keys as $input). With them only what the user changed is written: a field
      *        posted as it was loaded keeps what the protocol holds now, so a change made meanwhile by someone else (the
      *        done date and its note, an assignment, a receipt's note) is not undone; a field both changed is refused
      *        (ProtocolChanged). Without them (the tests' saveProtocol(), scripts) every posted field is written.
@@ -312,6 +312,46 @@ final class ProtocolWriter
         return $values;
     }
 
+    /**
+     * Z33 review (R12): what a form keeps of the values it started from (formValues()): a fingerprint per field, not a
+     * second copy. The browser sends the form's snapshot back with every request and Livewire refuses one over 1 MB,
+     * so a copy of Παρατηρήσεις (up to 1,000,000 characters) halved how long the notes could grow before every request
+     * of the form failed. Texts and dates as clean() makes them (merge() compared those), the number as typed and
+     * trimmed, the assignments as they are (merge() applies their additions and removals). Only the keys given.
+     *
+     * @param array<string, mixed> $values the form's shape
+     * @return array<string, mixed>
+     */
+    public function fingerprints(array $values): array
+    {
+        $clean = $this->clean($values);
+        $prints = [];
+        foreach ([...self::SINGLE_LINE, ...self::MULTI_LINE, ...self::LISTS, ...self::DATES, 'etos', 'protocolnum', 'diekperaiosi'] as $f) {
+            if (! array_key_exists($f, $values)) {
+                continue;
+            }
+            $prints[$f] = match ($f) {
+                'diekperaiosi' => array_values((array) $values[$f]),
+                'protocolnum' => self::print(trim(is_scalar($values[$f]) ? (string) $values[$f] : '')),
+                default => self::print($clean[$f]),
+            };
+        }
+
+        return $prints;
+    }
+
+    private static function print(mixed $value): string
+    {
+        return hash('xxh128', serialize($value));
+    }
+
+    /**
+     * Z33 review (R10): a starting value no fingerprint matches: the form does not know what it showed before the user
+     * typed (a receipt's note added while someone else had changed the notes), so a change both sides made is refused
+     * once at the save, as when both typed (merge())
+     */
+    public const UNKNOWN_START = 'unknown';
+
     /** Z33 (C31): the fields merge() compares, each with the part of ProtocolAccess that may change it */
     private const MERGED = ['etos' => 'number', 'protocolnum' => 'number', 'protocoldate' => 'date', 'diekp_eos' => 'canAssign'];
 
@@ -329,19 +369,19 @@ final class ProtocolWriter
         foreach (self::SECTIONS as $section => $names) {
             $fields += array_fill_keys($names, $section);
         }
-        [$posted, $before, $current] = [$this->clean($input), $this->clean($loaded + $now), $this->clean($now)];
+        // R12: compared as fingerprints (the form keeps no copy of the values)
+        $current = $this->fingerprints($now);
+        [$posted, $before] = [$this->fingerprints($input), $loaded + $current];
         $conflicts = $values = [];
         foreach ($fields as $f => $part) {
             if (! $access->{$part} || ! array_key_exists($f, $input)) {
                 continue;   // not this user's to change: the writer keeps the stored value anyway (pick())
             }
-            [$mine, $was, $is] = $f === 'protocolnum'   // not among clean()'s values: as typed
-                ? [trim((string) $input[$f]), trim((string) ($loaded[$f] ?? $now[$f])), $now[$f]]
-                : [$posted[$f], $before[$f], $current[$f]];
+            [$mine, $was, $is] = [$posted[$f], $before[$f], $current[$f]];
             if ($mine === $was) {
                 $input[$f] = $now[$f];   // not changed here: what it holds now
             } elseif ($is !== $was && $is !== $mine) {
-                $conflicts[$f] = self::changedMessage($now[$f]);
+                $conflicts[$f] = self::changedMessage($now[$f], is_string($input[$f]) ? $input[$f] : '');
                 $values[$f] = $now[$f];
             }
         }
@@ -350,19 +390,34 @@ final class ProtocolWriter
         }
         if ($access->canAssign && array_key_exists('diekperaiosi', $input)) {
             $key = fn (array $a) => $a['type'] . $a['user_id'];
-            $mine = array_map($key, $posted['assignments']);
+            $mine = array_map($key, $this->clean($input)['assignments']);
             $was = array_map($key, Assignments::parse(implode(',', (array) ($loaded['diekperaiosi'] ?? $now['diekperaiosi']))));
-            $is = array_map($key, $current['assignments']);
+            $is = array_map($key, Assignments::parse(implode(',', $now['diekperaiosi'])));
             $input['diekperaiosi'] = array_values(array_unique([...array_diff($is, array_diff($was, $mine)), ...array_diff($mine, $was)]));
         }
 
         return $input;
     }
 
-    private static function changedMessage(?string $now): string
+    /** How much of a value a refusal shows */
+    private const SHOWN = 150;
+
+    /**
+     * @param string $mine the user's value: Z33 review (R11), of a long value the refusal shows the part where it starts
+     *        to differ from it, not its beginning: what others add to Παρατηρήσεις (done, receipt and assignment
+     *        notes) is appended at the end, and the beginning was what the user had seen already
+     */
+    private static function changedMessage(?string $now, string $mine): string
     {
         $now = trim((string) $now);
-        $shown = $now === '' ? 'κενό' : '«' . (mb_strlen($now) > 150 ? mb_substr($now, 0, 150) . '…' : $now) . '»';
+        $length = mb_strlen($now);
+        if ($length > self::SHOWN) {
+            // the common start in bytes (strspn over the XOR), cut back to a whole character
+            $same = mb_strlen(mb_strcut($now, 0, strspn($now ^ $mine, "\0")));
+            $from = max(0, min($same - 20, $length - self::SHOWN));   // a little of what comes before, for orientation
+            $part = ($from > 0 ? '…' : '') . mb_substr($now, $from, self::SHOWN) . ($from + self::SHOWN < $length ? '…' : '');
+        }
+        $shown = $now === '' ? 'κενό' : '«' . ($part ?? $now) . '»';
 
         return "Άλλος χρήστης το άλλαξε αφού ανοίξατε τη σελίδα· τώρα έχει: $shown. Με νέα «Αποθήκευση» κρατιέται η δική σας τιμή· "
             . 'για να δείτε τις αλλαγές του, ανοίξτε ξανά το πρωτόκολλο (αντιγράψτε πρώτα ό,τι γράψατε).';
@@ -992,7 +1047,7 @@ final class ProtocolWriter
 
     public const RECEIPTS_ON_SAVE_PER_HOUR = 120;
 
-    public const RECEIPT_ON_SAVE_LIMITED = 'Η απόδειξη παραλαβής δεν στάλθηκε: πολλές αποδείξεις σε λίγο χρόνο. Στείλτε τη αργότερα από το πρωτόκολλο («Αποστολή απόδειξης»).';
+    public const RECEIPT_ON_SAVE_LIMITED = 'Η απόδειξη παραλαβής δεν στάλθηκε: πολλές αποδείξεις σε λίγο χρόνο. Στείλτε την αργότερα από το πρωτόκολλο («Απόδειξη παραλαβής με email» → «Αποστολή»).';
 
     /**
      * Z33 (C34): a note or link another action adds to a protocol (a receipt, an assignment e-mail, a related number)
