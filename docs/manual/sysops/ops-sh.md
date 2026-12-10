@@ -87,10 +87,23 @@ Changes nothing. It shows, in order:
 
 1. **Containers**: `app`, `db`, `nginx` and `scheduler` should all say *running* (*Up*).
 2. **Version**: the code's version and date, and the application's environment.
-3. **Database changes not applied yet**: should say `none`. If not, run
-   `docker compose exec app php artisan migrate --force` (see [Updates](updates.md)).
+3. **Database changes not applied yet**: should say `none`. If it lists changes, run
+   `docker compose exec app php artisan migrate --force` (see [Updates](updates.md)). On a new server whose
+   database is still empty (after step 4 of [Move from the old version](moving-from-the-old-version.md), before `./ops.sh import-old`) it says
+   instead:
+
+   ```text
+   all of them: the database is still empty (no tables yet).
+     Expected on a new server before its data is loaded: ./ops.sh import-old (docs/DEPLOYMENT.md §5).
+   ```
+
+   That is expected there: `import-old` loads the data and applies the changes. Any other error (for example the
+   database not answering) is shown in full, followed by `could not read the database's changes (the error above)`.
 4. **Last backups**: the three newest `./ops.sh backup` folders in `~/protocol-backups`.
-5. **Last full backups in the application**: the ones made from the backups page or by the schedule.
+5. **Last full backups in the application**: the ones made from the backups page or by the schedule. On an empty
+   database: `none: the database is still empty`; if the database changes that create their table are not applied
+   yet: `none: their table is not there yet (database changes not applied, see above)`. Any other error is shown in
+   full, followed by `could not list them (the error above)`.
 6. **Free space**:
    - which Windows folder holds Ubuntu's disk (`ext4.vhdx`), where the code, the attachments and the application's
      backups live;
