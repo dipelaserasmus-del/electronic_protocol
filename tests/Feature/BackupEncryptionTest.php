@@ -286,37 +286,60 @@ class BackupEncryptionTest extends TestCase
     }
 
     /**
-     * Z33 (C28): an encrypted year archive is made on the server from decrypted copies of the whole year (ZipArchive
-     * reads them only when it closes), about twice the year's size in storage/framework, on the disk the application
-     * and its uploads need. Without that room it is not started: failed, with the sizes, and tried again after the next
-     * full backup; nothing is left on the server.
+     * Z38 (owner, 2026-12-10, question 20; Z33 C28): an encrypted year archive is streamed, each file read decrypted and
+     * the zip encrypted as it is written into the backups' folder. Nothing unencrypted is written on the server, so it no
+     * longer needs (or asks for) about twice the year's size free there; the archive is whole and every file as stored.
      */
-    public function test_an_encrypted_year_archive_without_room_on_the_server_is_not_started(): void
+    public function test_an_encrypted_year_archive_is_streamed_without_room_on_the_server(): void
     {
         Config::setConfigValueOf('yearArchive', '1');
         Config::setConfigValueOf('yearInUse', '2026');
-        $this->attach(Protocol::factory()->create(['etos' => 2025, 'protocolnum' => 7]), 'arxeio/Φ.1/7-a.pdf', 'SECRET-2025');
-        $b = $this->backup();
-        $asked = [];
-        YearArchives::$freeSpace = function (string $dir) use (&$asked) {
-            $asked[] = $dir;
-
-            return 1000;   // bytes
-        };
-        try {
-            [$archive] = app(YearArchives::class)->makeDue($b);
-        } finally {
-            YearArchives::$freeSpace = null;
+        $contents = [];
+        foreach ([7 => 'pdf', 8 => 'txt', 9 => 'docx'] as $n => $ext) {
+            $contents["arxeio/Φ.1/$n-a.$ext"] = "SECRET-2025-$n ".str_repeat(chr(65 + $n), 200000 + $n);   // over a 64 KB chunk
+            $this->attach(Protocol::factory()->create(['etos' => 2025, 'protocolnum' => $n]), "arxeio/Φ.1/$n-a.$ext", $contents["arxeio/Φ.1/$n-a.$ext"]);
         }
+        $b = $this->backup();
+        $this->assertFalse(property_exists(YearArchives::class, 'freeSpace'), 'the server\'s free space is no longer a condition');
+        $before = glob(storage_path('framework').'/*') ?: [];
 
-        $this->assertSame(YearArchive::FAILED, $archive->status);
-        $this->assertStringContainsString('Δεν υπάρχει αρκετός χώρος', (string) $archive->error);
-        $this->assertSame([storage_path('framework')], $asked, 'the server\'s own disk, where the copies are made');
-        $this->assertSame([], glob(storage_path('framework').'/backup-*') ?: [], 'nothing decrypted was written');
-        $this->assertSame([2025], YearArchives::dueYears($b), 'tried again after the next full backup');
+        [$archive] = app(YearArchives::class)->makeDue($b);
 
-        [$again] = app(YearArchives::class)->makeDue($b);
-        $this->assertSame(YearArchive::OK, $again->status, (string) $again->error);
+        $this->assertSame([YearArchive::OK, 'year-2025.zip.enc'], [$archive->status, $archive->file], (string) $archive->error);
+        $this->assertSame(3, $archive->files);
+        $this->assertSame($before, glob(storage_path('framework').'/*') ?: [], 'nothing written on the server');
+        $this->assertSame([], glob($archive->directory.'/.*partial') ?: []);
+        $this->assertSame([], glob($archive->directory.'/.seal-*') ?: []);
+        $this->assertSame($archive->sha256, hash_file('sha256', $archive->path()));
+
+        $zipPath = storage_path('framework/testing-year.zip');
+        Sealed::unsealTo($archive->path(), $zipPath);
+        try {
+            $zip = new \ZipArchive;
+            $this->assertTrue($zip->open($zipPath, \ZipArchive::CHECKCONS) === true);
+            $this->assertSame(5, $zip->numFiles);
+            foreach ($contents as $path => $content) {
+                $this->assertSame($content, $zip->getFromName('files/'.$path));
+            }
+            $manifest = json_decode($zip->getFromName('manifest.json'), true);
+            $this->assertSame(['protocols' => 3, 'files' => 3], array_intersect_key($manifest['counts'], ['protocols' => 0, 'files' => 0]));
+            $this->assertStringStartsWith("\x1f\x8b", (string) $zip->getFromName(\App\Services\Backups\FullBackups::DATABASE), 'the database, decrypted');
+            $zip->close();
+        } finally {
+            @unlink($zipPath);
+        }
+    }
+
+    /** Z38: the zip's end records give its count of entries, also the Zip64 one */
+    public function test_the_count_of_entries_is_read_from_the_end_records(): void
+    {
+        $eocd = fn (int $count) => "PK\x05\x06".pack('vvvvVVv', 0, 0, $count, $count, 0, 0, 0);
+        $this->assertSame(5, YearArchives::entries('anything'.$eocd(5)));
+        $zip64 = "PK\x06\x06".pack('P', 44).pack('vvVV', 45, 45, 0, 0).pack('PP', 70000, 70000).pack('PP', 0, 0);
+        $locator = "PK\x06\x07".pack('VPV', 0, 0, 1);
+        $this->assertSame(70000, YearArchives::entries($zip64.$locator.$eocd(0xFFFF)));
+        $this->assertNull(YearArchives::entries('no end records'));
+        $this->assertNull(YearArchives::entries(substr($eocd(5), 0, 15)));
     }
 
     public function test_the_database_is_downloaded_decrypted_and_the_page_shows_the_fingerprint(): void
