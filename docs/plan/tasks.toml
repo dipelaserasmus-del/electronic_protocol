@@ -573,6 +573,8 @@ tasks = [
   { id = "V05", title = "Patch releases of 2026-12-10: Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; VERSIONS.md and the versions page in line (google2fa, bacon-qr-code, zipstream rows)", phase = "Z", batch = 20, size = "S", deps = ["V04"], status = "done", pr = 352 },
   # owner, 2026-12-10: found in the Z33 review (branch z33/e), not fixed there
   { id = "Z39", title = "An e-mail body whose declared charset cannot read it (UTF-8 Greek labelled windows-1253, an unknown charset name) read as UTF-8, else Windows-1253, else ISO-8859-1: no longer «unreadable» in the inbox, a 500 in its HTML frame or a failed registration", phase = "Z", batch = 20, size = "S", deps = ["Z33"], status = "done", pr = 351 },
+  # owner, 2026-12-10: «Fix the inbox test» (CI's browser tests red on PR #349): Z39 had fixed that one; the next red was X03's, from the shared save helper
+  { id = "Z40", title = "The browser tests' saveProtocol waits for the save's own redirect: a second save to the page already open (/home/N) returned at once and the redirect reloaded the page in the next step (X03 red in CI); a spec that slows the redirect", phase = "Z", batch = 20, size = "S", deps = ["X03"], status = "done" },
 ]
 
 [sizes]

@@ -96,14 +96,21 @@ async function search(page, fields, { open = true } = {}) {
 
 /** Save the protocol form and wait for the saved protocol's page (or for the form to show its messages). */
 async function saveProtocol(page, { expectSaved = true, withoutFolder = false } = {}) {
+  // Z40: a save ends in a redirect, also to the page already open (/home/N → /home/N), where waitForURL alone is
+  // satisfied before the click: the redirect then reloaded the page in the middle of the test's next step (X03's
+  // popover lost its entries in CI). Wait for the navigation the save starts, then for its address.
+  const saved = expectSaved || withoutFolder
+    ? page.waitForEvent('framenavigated', { predicate: (frame) => frame === page.mainFrame(), timeout: 30000 })
+    : null;
   await page.locator('#protocol-form button[type=submit]').first().click();
   // R1t: a new protocol without a folder is asked about first; the test keeps it without one on purpose
-  if (withoutFolder) {
-    await Promise.all([page.waitForURL(/\/home\/\d+$/), page.locator('#save-without-folder').click()]);
-    return;
+  if (withoutFolder) await page.locator('#save-without-folder').click();
+  if (saved) {
+    await saved;
+    await page.waitForURL(/\/home\/\d+$/);
+  } else {
+    await page.waitForResponse((r) => r.url().includes('/livewire') && r.request().method() === 'POST');
   }
-  if (expectSaved) await page.waitForURL(/\/home\/\d+$/);
-  else await page.waitForResponse((r) => r.url().includes('/livewire') && r.request().method() === 'POST');
 }
 
 /** The message shown at the top of the rebuilt pages after a save. */
