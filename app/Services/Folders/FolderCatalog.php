@@ -24,9 +24,10 @@ use Illuminate\Validation\ValidationException;
 final class FolderCatalog
 {
     /** The old page's rule: "Φ." then a letter or digit; letters, digits, space, dot, dash, underscore */
-    public const CODE_PATTERN = '/^Φ\.\w[\w ._-]*$/u';
+    /** Z40: not ending in a dot or a space: the code is its files' folder on the disk, and Windows drops them */
+    public const CODE_PATTERN = '/^Φ\.\w(?:[\w ._-]*[\w-])?$/u';
 
-    public const CODE_MESSAGE = 'Ο κωδικός ξεκινά με «Φ.» και έναν αριθμό ή γράμμα (π.χ. Φ.1, Φ.11.2). Επιτρέπονται γράμματα, αριθμοί, κενό, τελεία, παύλα και κάτω παύλα.';
+    public const CODE_MESSAGE = 'Ο κωδικός ξεκινά με «Φ.» και έναν αριθμό ή γράμμα (π.χ. Φ.1, Φ.11.2). Επιτρέπονται γράμματα, αριθμοί, κενό, τελεία, παύλα και κάτω παύλα, όχι όμως τελεία ή κενό στο τέλος.';
 
     /**
      * @param  array{fakelos?: string, keep?: string|int|null, describe?: string|null, remarks?: string|null, d?: array, e?: array}  $data

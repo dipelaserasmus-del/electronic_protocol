@@ -35,16 +35,24 @@ final class FileNames
      * mark; private-use and unassigned code points) are dropped. Flysystem refuses a path with any of them, so an
      * e-mail whose attachment had one was not registered and a file picked in Νέο was not stored; a right-to-left
      * override also showed «Report<RLO>cod.pdf» as «Reportfdp.doc».
+     *
+     * Z40 (owner, 2026-12-10: the same name on any file system and OS, a plain copy keeps it): the name is Unicode NFC (a
+     * Mac writes «ί» as ι + a combining accent, NFD: another name than the same one typed on Windows or Linux), and it
+     * never ends in a dot or a space (Windows drops them, so «Αίτηση.» was copied as «Αίτηση» or refused).
      */
     public static function clean(?string $name, ?string $mimeType = null): string
     {
+        $name = (string) $name;
+        if (class_exists(\Normalizer::class)) {
+            $name = \Normalizer::normalize($name, \Normalizer::FORM_C) ?: $name;
+        }
         $name = preg_replace(
             '~[<>:"/\\\\|?*]|\p{Cc}|[\xA0\xAD]|[#\[\]@!$&\'()+,;=]|[{}^\~`]~u',
             '-',
-            (string) $name
+            $name
         ) ?? '';
         $name = preg_replace('~\p{C}+~u', '', $name) ?? '';
-        $name = trim($name);
+        $name = rtrim(trim($name), ' .');
         $dot = strrpos($name, '.');
         $extension = $dot === false ? '' : trim(substr($name, $dot + 1), ' -');
         $base = $dot === false ? $name : substr($name, 0, $dot);

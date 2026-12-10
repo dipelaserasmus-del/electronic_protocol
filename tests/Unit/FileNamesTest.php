@@ -102,4 +102,43 @@ class FileNamesTest extends TestCase
         $this->assertSame('συνημμένο', FileNames::clean(null));
         $this->assertSame('συνημμένο', FileNames::clean('...'));
     }
+
+    /**
+     * Z40 (owner, 2026-12-10: «the same no matter the file system and OS»): Windows drops dots and spaces at the end of a
+     * name, so «Αίτηση.» stored on Linux could not be copied to a Windows disk as it is (copied as «Αίτηση», or refused).
+     * A name never ends in a dot or a space, also after shortening; a name of dots only gets a name of its own.
+     */
+    public function test_a_name_never_ends_in_a_dot_or_a_space(): void
+    {
+        $this->assertSame('Αίτηση', FileNames::clean('Αίτηση.'));
+        $this->assertSame('Αίτηση', FileNames::clean('Αίτηση. '));
+        $this->assertSame('Αίτηση', FileNames::clean('Αίτηση . . '));
+        $this->assertSame('Αίτηση.pdf', FileNames::clean('Αίτηση.pdf.'));
+        $this->assertSame('Αίτηση.pdf', FileNames::clean("Αίτηση.pdf .\u{200B}"));
+        $this->assertSame('συνημμένο.pdf', FileNames::clean('. .', 'application/pdf'));
+        $this->assertSame('Αίτηση άδειας.pdf', FileNames::clean('Αίτηση άδειας.pdf'), 'dots and spaces inside stay');
+        $this->assertSame('a. b.pdf', FileNames::clean('a. b.pdf'));
+        foreach (['Αίτηση.', str_repeat('Αίτηση ', 60).'.', str_repeat('α', 300).'. .'] as $name) {
+            $clean = FileNames::clean($name);
+            $this->assertDoesNotMatchRegularExpression('/[ .]$/u', $clean, $name);
+            $this->assertDoesNotMatchRegularExpression('/[ .]$/u', FileNames::fit(self::PREFIX, $clean, 'arxeio/Φ.12'), $name);
+        }
+    }
+
+    /**
+     * Z40: a name typed on a Mac (or sent by its Mail) often comes decomposed (NFD: «ί» as ι + a combining accent). Kept
+     * so, it was another name than the same one typed on Windows or Linux (NFC): two files «Αίτηση.pdf» side by side, a
+     * search by name that missed it, a copy that depends on the file system's own normalization. Names are stored NFC.
+     */
+    public function test_a_name_is_stored_in_one_unicode_form(): void
+    {
+        $nfc = 'Αίτηση άδειας ΰ ϊ.pdf';
+        $nfd = \Normalizer::normalize($nfc, \Normalizer::FORM_D);
+        $this->assertNotSame($nfc, $nfd);
+        $this->assertSame($nfc, FileNames::clean($nfd));
+        $this->assertSame($nfc, FileNames::clean($nfc));
+        $this->assertSame(FileNames::fit(self::PREFIX, FileNames::clean($nfc)), FileNames::fit(self::PREFIX, FileNames::clean($nfd)));
+        $long = str_repeat('Αίτηση άδειας ', 30).'.pdf';   // shortened: whole letters, NFC
+        $this->assertTrue(\Normalizer::isNormalized(FileNames::fit(self::PREFIX, FileNames::clean(\Normalizer::normalize($long, \Normalizer::FORM_D)))));
+    }
 }
