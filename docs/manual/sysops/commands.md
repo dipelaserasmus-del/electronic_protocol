@@ -132,7 +132,7 @@ Make a backup before any command marked **changes data** ([Backups and restore](
 | `folders:learn` | **yes** (the suggestions' model) | when *Προτεινόμενος φάκελος* should learn again |
 | `folders:suggest-eval` | no | to measure the folder suggestions on this database |
 | `attachments:pdf-report` | no | to see how much compressing the PDF attachments would save |
-| `manual:build` | no (writes `public/manual`) | to publish this manual as web pages |
+| `manual:build` | no (writes `public/manual`) | not needed on the server: the web pages of this manual come with each update (developers run it after a manual change) |
 | `backups:full --now` | no (writes a backup) | a full backup now; without options the scheduler's work, every minute |
 | `backups:daily --now` | no (writes a backup) | a daily backup now |
 | `backups:key` | no | the fingerprint of the backups' key |
@@ -214,8 +214,8 @@ These commands are used once, in the order of [Move from the old version](moving
   administrator's page.
 - **`folders:suggest-eval [--test=25] [--from=…] [--to=…]`** — how often the suggestion would have been right on this
   database, and how long it takes. Totals only; changes nothing.
-- **`manual:build`** — makes the web pages of this manual in `public/manual`. The first page (sign-in) then links to
-  them: *Εγχειρίδιο χρήσης*, next to *Πληροφορίες* (until then it shows *σύντομα*).
+- **`manual:build`** — makes the web pages of this manual in `public/manual`. They are already built and come with the
+  code at each *Update*; the first page's (sign-in) *Εγχειρίδιο χρήσης*, next to *Πληροφορίες*, opens them.
 
 ## Clean-ups and the backups
 

@@ -71,6 +71,9 @@
 <ul>
 <li>Everything the manual needs is inside this folder (<code>docs/manual/</code>): it can be copied anywhere (a shared drive, a
 wiki, a USB stick) and read with any Markdown viewer, or as a website by GitHub.</li>
+<li>The application shows both editions as web pages at <code>/manual/</code> (<em>Εγχειρίδιο χρήσης</em> on the first page), built from
+this folder by <code>./dev.sh artisan manual:build</code> into <code>public/manual</code>; after a change here, build them again and commit
+<code>public/manual</code> (a test checks it).</li>
 <li>The screens are in Greek; their labels are quoted exactly as they appear, in italics (<em>Αποθήκευση</em>).</li>
 <li>The pictures show invented demo data. They are taken by a browser test from the running application:
 <code>./dev.sh reset &amp;&amp; MANUAL=1 ./dev.sh e2e manual-screens.spec.js</code> (on a development computer) takes them all again

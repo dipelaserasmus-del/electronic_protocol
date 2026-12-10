@@ -13,6 +13,9 @@ The manual of the electronic protocol registry, in three parts. Each part is a s
 
 - Everything the manual needs is inside this folder (`docs/manual/`): it can be copied anywhere (a shared drive, a
   wiki, a USB stick) and read with any Markdown viewer, or as a website by GitHub.
+- The application shows both editions as web pages at `/manual/` (*Εγχειρίδιο χρήσης* on the first page), built from
+  this folder by `./dev.sh artisan manual:build` into `public/manual`; after a change here, build them again and commit
+  `public/manual` (a test checks it).
 - The screens are in Greek; their labels are quoted exactly as they appear, in italics (*Αποθήκευση*).
 - The pictures show invented demo data. They are taken by a browser test from the running application:
   `./dev.sh reset && MANUAL=1 ./dev.sh e2e manual-screens.spec.js` (on a development computer) takes them all again

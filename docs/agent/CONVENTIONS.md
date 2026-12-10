@@ -1,6 +1,6 @@
 # Conventions
 
-Last update: 2026-12-10 05:41 (Z33/Z35: untrusted requests — SafeBack, 18-digit route ids, string-only values, env() only in config); 2026-12-08 12:25 (R5za: task IDs with two letters after R5z; RD01: the README is a front page; S08: role rules through Roles::writes / assigns / managesProtocols; Z14: update-manual, docs-audit, Task documents check; Z12: the close-task skill; K01)
+Last update: 2026-12-11 00:25 (Z43 docs audit: stored file names through FileNames, Z41; GR01: the Greek manual is the exception to English docs, both editions and public/manual in the same PR); 2026-12-10 05:41 (Z33/Z35: untrusted requests — SafeBack, 18-digit route ids, string-only values, env() only in config); 2026-12-08 12:25 (R5za: task IDs with two letters after R5z; RD01: the README is a front page; S08: role rules through Roles::writes / assigns / managesProtocols; Z14: update-manual, docs-audit, Task documents check; Z12: the close-task skill; K01)
 
 How code and documents are written in this repository, and why. The working rules (branches, PRs, evidence, the
 hard rules on real data) are in [`CLAUDE.md`](../../CLAUDE.md) and are not repeated here.
@@ -23,7 +23,12 @@ hard rules on real data) are in [`CLAUDE.md`](../../CLAUDE.md) and are not repea
   `DateInput::expand()` (`9`, `9/4`, `09/04/2026`); the format shown is `d/m/Y`; times are Europe/Athens
   (`APP_TIMEZONE`).
 - **Greek text**: comparisons that must ignore case and accents use MySQL's collation in queries and
-  `TagList::fold()` in PHP; never `strtolower` alone. Names of files are cut by bytes (`FileNames`), not characters.
+  `TagList::fold()` in PHP; never `strtolower` alone. Stored file names go through `FileNames` (Z41): `clean()`
+  (Unicode NFC, no dot or space at the end), `fit()` (255 bytes per name and at most 160 characters for the whole
+  stored path; a shortened name ends in `~` + a mark of the name), `available()` (never overwrites; a path in other
+  capitals counts as taken). Two paths are the same file when `FileNames::sameOnWindows()` says so. A query on a name
+  or path ignores capitals (the collation): compare exactly in PHP after it (PITFALLS, «The database ignores
+  capitals»).
 - **Settings**: a user-facing setting is defined once in `SettingsCatalog` (label, help, validation, section) and read
   with `Config::getConfigValueOf()`; deployment values live in `.env` / `config/*.php`. Document both in
   [SETTINGS.md](../SETTINGS.md).
@@ -40,7 +45,8 @@ hard rules on real data) are in [`CLAUDE.md`](../../CLAUDE.md) and are not repea
   loaded (C41: `config/trustedproxy.php`, `TrustedHosts`).
 - **No new dependencies** without the owner. Updates stay within the allowed versions unless the owner agrees.
 - **Comments say why**, with the task ID that decided it, e.g. `// R2w (owner, 2026-11-28): one band …`, so the
-  report can be found. User-facing texts are Greek; code, comments and docs are English.
+  report can be found. User-facing texts are Greek; code, comments and docs are English, except `README.md` and the
+  manual's Greek edition (`docs/manual/el/`, its words from [GLOSSARY-EL.md](GLOSSARY-EL.md), GR01).
 - **No model names or IDs** in commits, PRs or code.
 
 ## Tests
@@ -57,7 +63,7 @@ hard rules on real data) are in [`CLAUDE.md`](../../CLAUDE.md) and are not repea
 ## Documents
 
 The whole closing procedure (documents, PR, CI, review, merge) as one checklist: the `close-task` skill,
-[`.claude/skills/close-task/SKILL.md`](../../.claude/skills/close-task/SKILL.md) (Z12); the manual with `update-manual`, a
+[`.claude/skills/close-task/SKILL.md`](../../.claude/skills/close-task/SKILL.md) (Z12); the manual with `update-manual` (both editions and the rebuilt `public/manual` in the same PR: GR01, W04), a
 sweep of all documents with `docs-audit` (Z14). CI's *Task documents* check enforces the task's own documents.
 
 - **Task IDs:** area letter(s), the area's number, one letter (`R5q`); once the 26 letters are used, two (`R5za`,
