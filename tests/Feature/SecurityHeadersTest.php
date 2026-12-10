@@ -58,6 +58,34 @@ class SecurityHeadersTest extends FeatureTestCase
         $this->assertTrue(collect($plain->headers->getCookies())->firstWhere(fn ($c) => str_contains($c->getName(), 'session'))->isHttpOnly());
     }
 
+    /** Z33 (C3): «SESSION_SECURE_COOKIE=» written empty, as the guides say, is automatic too (env() reads it as '') */
+    public function test_an_empty_secure_cookie_setting_is_automatic(): void
+    {
+        foreach (['' => null, 'true' => true, 'false' => false] as $env => $expected) {
+            putenv("SESSION_SECURE_COOKIE=$env");
+            $_ENV['SESSION_SECURE_COOKIE'] = $_SERVER['SESSION_SECURE_COOKIE'] = $env;
+            try {
+                $this->refreshApplication();
+                $this->assertSame($expected, config('session.secure'), "«{$env}»");
+            } finally {
+                putenv('SESSION_SECURE_COOKIE');
+                unset($_ENV['SESSION_SECURE_COOKIE'], $_SERVER['SESSION_SECURE_COOKIE']);
+            }
+        }
+
+        putenv('SESSION_SECURE_COOKIE=');
+        $_ENV['SESSION_SECURE_COOKIE'] = $_SERVER['SESSION_SECURE_COOKIE'] = '';
+        try {
+            $this->refreshApplication();
+            $secure = $this->get('https://localhost/login')->assertOk();
+            $this->assertTrue(collect($secure->headers->getCookies())->every(fn ($c) => $c->isSecure()), 'every cookie Secure over HTTPS');
+        } finally {
+            putenv('SESSION_SECURE_COOKIE');
+            unset($_ENV['SESSION_SECURE_COOKIE'], $_SERVER['SESSION_SECURE_COOKIE']);
+        }
+        $this->refreshApplication();
+    }
+
     /** Review of Z04: HTTPS done by a reverse proxy is seen only when the proxy is trusted (TRUSTED_PROXIES) */
     public function test_https_at_a_trusted_proxy_is_seen_and_an_untrusted_one_is_ignored(): void
     {

@@ -1,6 +1,6 @@
 # Χρήστες, ρόλοι και πρόσβαση (users and access)
 
-Last update: 2026-12-10 03:19 (Z33: `TRUSTED_PROXIES` read in `config/trustedproxy.php`); 2026-12-09 23:50 (Z30 audit: Z29, `SecurityHeaders` and the debug bar); 2026-12-05 13:13 (S08: the fifth role «Υπεύθυνος Πρωτοκόλλου», the administrator's powers over protocols, gaps no longer for assigners; S07: being assigned only adds the outgoing fields; LIC01: the CSP allows no other site, PayPal removed; R1z: the edit time limit has a unit; Z18 audit: the role table for R4s (files in the trash) and A11 / A12 (the checks); Z17b: uploads need a signed-in non-reader, their own throttle; S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
+Last update: 2026-12-10 03:19 (Z33: `TRUSTED_PROXIES` read in `config/trustedproxy.php`; an empty `SESSION_SECURE_COOKIE=` is automatic); 2026-12-09 23:50 (Z30 audit: Z29, `SecurityHeaders` and the debug bar); 2026-12-05 13:13 (S08: the fifth role «Υπεύθυνος Πρωτοκόλλου», the administrator's powers over protocols, gaps no longer for assigners; S07: being assigned only adds the outgoing fields; LIC01: the CSP allows no other site, PayPal removed; R1z: the edit time limit has a unit; Z18 audit: the role table for R4s (files in the trash) and A11 / A12 (the checks); Z17b: uploads need a signed-in non-reader, their own throttle; S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
 
 Every page except the sign-in pages needs a signed-in, **active** user. What that user may see and do depends on
 one of five **roles** (Διαχειριστής, Υπεύθυνος Πρωτοκόλλου, Αναθέτων, Συγγραφέας, Αναγνώστης) and on a few settings, above all
@@ -184,7 +184,8 @@ session's row (Z17a: all rows kept forgotten sessions alive).
 - **Menus follow the roles**: no «Νέο» for readers, no Εκτύπωση when limited, inbox only with an account and the
   allowed list, other users' lists for A and As (`ModernLayoutTest`).
 - **Headers:** `nosniff`, `SAMEORIGIN`, `same-origin` referrer, Permissions-Policy on every response; HSTS and a
-  Secure session cookie only over HTTPS (when `SESSION_SECURE_COOKIE` is empty); `SecurityHeaders::policy()` on HTML
+  Secure session cookie only over HTTPS (when `SESSION_SECURE_COOKIE` is absent or written empty, `SESSION_SECURE_COOKIE=`:
+  `config/session.php` reads '' as null, Z33); `SecurityHeaders::policy()` on HTML
   without its own CSP, which allows no other site (LIC01 removed PayPal with the donation button); files keep theirs, PDFs get none (`SecurityHeadersTest`, `e2e/tests/security-headers.spec.js`).
 - **Printing:** at most `PrintRange::limit()` rows, and the printout says when the range had more; invalid range
   values are listed, not guessed (`PrintTest::test_the_limit_is_said_not_hidden`, `test_range_rules`).

@@ -168,7 +168,9 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    // Z02: empty = automatic (SecurityHeaders marks the cookies Secure exactly over HTTPS). Z33 (C3): a line
+    // «SESSION_SECURE_COOKIE=» with no value, as the guides say, reads as '' (not null) and turned that off.
+    'secure' => env('SESSION_SECURE_COOKIE') === '' ? null : env('SESSION_SECURE_COOKIE'),
 
     /*
     |--------------------------------------------------------------------------
