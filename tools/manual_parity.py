@@ -96,7 +96,10 @@ def deeper(url, page):
         return url
     path, _, frag = url.partition('#')
     resolved = os.path.normpath(os.path.join(os.path.dirname(page), path))
-    if resolved.startswith('..') or resolved.startswith('img/') or resolved == 'img':
+    if resolved.startswith('el/'):
+        # the English page's link to the Greek edition: the Greek page links back to the English one
+        path = os.path.relpath(resolved[3:], os.path.join('el', os.path.dirname(page)))
+    elif resolved.startswith('..') or resolved.startswith('img/') or resolved == 'img':
         path = '../' + path   # leaves the Greek tree: one more step up
     return path + ('#' + frag if frag else '')
 

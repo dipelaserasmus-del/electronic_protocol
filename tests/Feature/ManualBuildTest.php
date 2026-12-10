@@ -107,4 +107,50 @@ class ManualBuildTest extends FeatureTestCase
             $this->app->usePublicPath($realPublic);
         }
     }
+
+    public function test_a_named_place_becomes_an_anchor_and_any_other_html_stays_text(): void
+    {
+        // GR01: the Greek edition keeps the English sections' ids as `<a id="…"></a>` lines
+        file_put_contents($this->src.'/user/sign-in.md', "# Είσοδος\n\n<a id=\"for-users\"></a>\n## Για χρήστες\n\n"
+            ."<a id=\"x\" onclick=\"alert(1)\"></a>\n\n<a id=\"two words\"></a>\n\n<a id=\"open\">text</a>\n");
+        (new ManualBuilder())->build($this->src, $this->out);
+
+        $page = file_get_contents($this->out.'/user/sign-in.html');
+        $this->assertStringContainsString('<a id="for-users"></a>', $page);
+        $this->assertStringNotContainsString('<a id="x"', $page, 'another attribute: escaped');
+        $this->assertStringContainsString('&lt;a id="x" onclick="alert(1)"&gt;', $page, 'shown as text');
+        $this->assertStringNotContainsString('<a id="two words">', $page, 'not a plain name: escaped');
+        $this->assertStringNotContainsString('<a id="open">', $page, 'not empty: escaped');
+    }
+
+    public function test_the_greek_edition_has_its_own_first_page_and_the_link_opens_it(): void
+    {
+        File::ensureDirectoryExists($this->src.'/el/user');
+        file_put_contents($this->src.'/el/README.md', "# Εγχειρίδιο\n\n- [Σύνδεση](user/sign-in.md#for-users)\n- [English](../README.md)\n");
+        file_put_contents($this->src.'/el/user/sign-in.md', "# Σύνδεση\n\n![Η σελίδα](../../img/shot.png)\n\n<a id=\"for-users\"></a>\n## Για χρήστες\n");
+        (new ManualBuilder())->build($this->src, $this->out);
+
+        $index = file_get_contents($this->out.'/el/index.html');
+        $this->assertStringContainsString('<html lang="el">', $index);
+        $this->assertStringContainsString('href="index.html">Εγχειρίδιο χρήσης', $index, 'its own first page');
+        $this->assertStringContainsString('href="user/sign-in.html#for-users"', $index);
+        $this->assertStringContainsString('href="../index.html"', $index, 'the English edition');
+        $page = file_get_contents($this->out.'/el/user/sign-in.html');
+        $this->assertStringContainsString('href="../index.html">Εγχειρίδιο χρήσης', $page);
+        $this->assertStringContainsString('href="../../../"', $page, 'the application: the site\'s root');
+        $this->assertStringContainsString('src="../../img/shot.png"', $page);
+        $this->assertStringContainsString('<a id="for-users"></a>', $page);
+        $this->assertStringContainsString('<html lang="en">', file_get_contents($this->out.'/user/sign-in.html'));
+
+        $public = dirname($this->out).'/public';
+        $realPublic = public_path();
+        $this->app->usePublicPath($public);
+        try {
+            $this->artisan('manual:build', ['--source' => $this->src])->assertSuccessful();
+            $this->assertSame(asset('manual/el/index.html'), Manual::url(), 'the first page links to the Greek edition');
+            $this->get('/')->assertSee('id="welcome-manual" href="'.asset('manual/el/index.html').'"', false);
+        } finally {
+            $this->app->usePublicPath($realPublic);
+        }
+    }
 }

@@ -39,3 +39,6 @@ __pycache__/
 
 # agent worktrees (local only)
 /.claude/worktrees/
+
+# Obsidian vault settings (the manual can be opened as a vault: GR01)
+.obsidian/

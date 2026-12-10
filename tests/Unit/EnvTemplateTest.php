@@ -71,7 +71,8 @@ class EnvTemplateTest extends TestCase
     {
         $template = self::template();
         $page = (string) file_get_contents(self::root().'/docs/manual/sysops/configuration.md');
-        $missing = $unexplained = [];
+        $greek = (string) file_get_contents(self::root().'/docs/manual/el/sysops/configuration.md');   // GR01
+        $missing = $unexplained = $unexplainedInGreek = [];
         foreach (self::used() as $key) {
             if (self::listedIn($key, self::FRAMEWORK) || self::listedIn($key, self::DEVELOPMENT)) {
                 continue;
@@ -82,9 +83,13 @@ class EnvTemplateTest extends TestCase
             if (! str_contains($page, "`$key`")) {
                 $unexplained[] = $key;
             }
+            if (! str_contains($greek, "`$key`")) {
+                $unexplainedInGreek[] = $key;
+            }
         }
         $this->assertSame([], $missing, 'Add these to .env.example (commented out with their default if rarely changed).');
         $this->assertSame([], $unexplained, 'Explain these in docs/manual/sysops/configuration.md.');
+        $this->assertSame([], $unexplainedInGreek, 'Explain these in docs/manual/el/sysops/configuration.md too.');
     }
 
     public function test_the_template_names_only_keys_that_are_read(): void

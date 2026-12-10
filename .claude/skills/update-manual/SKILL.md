@@ -6,8 +6,9 @@ description: Keep the manual (docs/manual/: user, administrator, system operator
 # Update the manual
 
 The manual is [`docs/manual/`](../../../docs/manual/README.md): three parts (`user/`, `admin/`, `sysops/`), short
-«how do I …» pages linked to each other, pictures in `img/`. English edition; one Greek translation comes when the owner
-says it is final. Its rules are in its README; this skill applies them to one change. It is called from step 1 of
+«how do I …» pages linked to each other, pictures in `img/`. **Two editions** (GR01): English (`docs/manual/`) and
+Greek (`docs/manual/el/`, the same files and tree, the same pictures). A change goes into **both, in the same PR**. Its
+rules are in its README; this skill applies them to one change. It is called from step 1 of
 `close-task`, and its result is listed in the task's report.
 
 ## 1. What does the change touch?
@@ -40,6 +41,17 @@ stop.
 - A removed feature: remove its text, its picture and every link to it.
 - Settings: the page shows the label, what it does and the default; `admin/settings.md` lists every section.
 
+### The Greek edition
+
+- The same change in `docs/manual/el/<same path>`, written with the words of
+  [`docs/agent/GLOSSARY-EL.md`](../../../docs/agent/GLOSSARY-EL.md) (the app's own labels win; polite plural; labels in
+  italics byte-exact; code unchanged). A new page: also its Greek title in the glossary's page table.
+- A new section another page links to (`page.md#section`): the Greek page gets `<a id="section"></a>` (the English
+  heading's id) on the line before its translated heading.
+- Pictures are shared: a Greek page links `../../img/<name>.png`.
+- `python3 tools/manual_parity.py <page>` (e.g. `user/search.md`) must print `OK`: same headings, pictures, links,
+  code, labels, tables and anchors in both editions. CI runs it on every page.
+
 ## 3. Pictures
 
 - Retake **only** the pictures of the changed screens, with the demo data:
@@ -58,14 +70,14 @@ stop.
   ```bash
   python3 - <<'EOF'
   import re, pathlib
-  for p in pathlib.Path('docs/manual').rglob('*.md'):
+  for p in pathlib.Path('docs/manual').rglob('*.md'):   # both editions
       for t in re.findall(r'\]\(([^)#\s]+)', p.read_text()):
           if not t.startswith(('http', 'mailto:')) and not (p.parent / t).resolve().exists():
               print(f'{p}: {t}')
   EOF
   ```
 - Labels: each Greek label you quote is in the code (`grep -rn "<label>" resources/views app`).
-- The Greek edition, once it exists: the same change there, in the same PR.
+- Both editions: `python3 tools/manual_parity.py` prints `OK` (CI's *Progress tracker & data hygiene* runs it).
 - The HTML manual (`public/manual/`, W02): only once the owner has asked for it to be built; then
   `./dev.sh artisan manual:build` after the change ([MANUAL-HTML.md](../../../docs/MANUAL-HTML.md)).
 
