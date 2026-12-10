@@ -33,6 +33,11 @@ test('the history under «Τελευταία αλλαγή»: by click, keyboard 
   await expect(entries.first()).toContainText(/\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/);
   await expect(entries.last()).toHaveAttribute('data-action', 'created');
   await expect(pop.locator('[data-history-all]')).toHaveAttribute('href', /\/history\?protocol=\d+%2F\d{4}$/);
+  // review of X03: a re-render of the form (Livewire) while it is open keeps the entries
+  const rendered = page.waitForResponse((r) => r.url().includes('/livewire') && r.request().method() === 'POST');
+  await page.evaluate(() => window.Livewire.all().find((c) => c.el.closest('#protocol-form') || c.el.querySelector('#protocol-form')).$wire.$refresh());
+  await rendered;
+  await expect(entries).toHaveCount(2);
   await evidence(page, 'x03-admin-popover', { clip: { x: 640, y: 40, width: 800, height: 560 } });
 
   // Escape closes it and gives the focus back; Enter opens it again (the keyboard)
