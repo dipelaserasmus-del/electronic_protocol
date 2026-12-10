@@ -132,8 +132,11 @@ class DatabaseBackup
             }
             $conn->statement('SET FOREIGN_KEY_CHECKS=1');
 
+            // Z33 (C25): --binary-mode, so the input is SQL only: in a piped input the client otherwise runs its own
+            // commands too (`\! <shell command>`, `\. <file>`, `system …`), and a dump changed on the backups' disk would run
+            // them here as www-data. It keeps DELIMITER (mysqldump's routines) and loads mysqldump's output unchanged
             $process = new Process([$client, '--defaults-extra-file='.$options, ...$this->hostArgs($db),
-                '--default-character-set=utf8mb4', $db['database']], null, null, null, 3600);
+                '--default-character-set=utf8mb4', '--binary-mode', $db['database']], null, null, null, 3600);
             $process->setInput((function () use ($in) {
                 while (! gzeof($in)) {
                     $chunk = gzread($in, 1 << 20);

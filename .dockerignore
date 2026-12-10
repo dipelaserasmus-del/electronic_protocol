@@ -2,9 +2,26 @@
 node_modules
 vendor
 local-data
-storage/logs/*
-storage/framework/cache/*
-storage/framework/sessions/*
-storage/framework/views/*
 public/build
 public/hot
+storage/logs/*
+# Z33 (C23): the server builds the image from its code folder, which also holds its secrets and all its data. None of
+# it goes into the build context or an image layer: at runtime the code folder is mounted over /var/www/html.
+# .env and its copies (passwords, APP_KEY, BACKUP_KEY); the templates stay
+.env
+.env.*
+!.env*.example
+storage/*.key
+# the attachments, the stamp, the in-app backups and their exports; a restore's old files; the archive; the off-PC copies
+storage/app/*
+!storage/app/.gitignore
+storage/app-*
+storage/archive
+storage/offsite
+storage/debugbar
+# caches, sessions, compiled views, temporary dumps and option files of the backups, the tests' fake disks
+storage/framework/*
+!storage/framework/.gitignore
+# the developer's own: test e-mails, Claude Code's worktrees (whole copies of the folder)
+docker/dev/mail-preload
+.claude/worktrees

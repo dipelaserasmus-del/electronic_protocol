@@ -249,7 +249,7 @@ final class FullRestores
     {
         $this->step($restore, 'Έλεγχος του αντιγράφου της τωρινής κατάστασης…');
         $folder = $safety->folder();
-        $manifest = $folder === null ? null : FullBackups::readManifest($folder);
+        $manifest = FullBackups::manifestOf($safety);
         if ($manifest === null) {
             throw new RuntimeException('το αντίγραφο της τωρινής κατάστασης δεν διαβάζεται.');
         }
@@ -287,10 +287,10 @@ final class FullRestores
         if ($backup === null || $backup->status !== FullBackup::OK || ($folder = $backup->folder()) === null) {
             throw new RuntimeException('το αντίγραφο δεν υπάρχει πια.');
         }
-        $manifest = FullBackups::readManifest($folder);
+        $manifest = FullBackups::manifestOf($backup);   // Z33: the one the application wrote, or refused
         if ($manifest === null) {
             // R6u: an encrypted backup whose key is not in .env is said so
-            throw new RuntimeException(FullBackups::manifestProblem($folder));
+            throw new RuntimeException(FullBackups::manifestProblemOf($backup));
         }
         // AR01c: the files of removed years are let go of by the store: neither checked nor restored
         $manifest = \App\Services\Archive\DetachedYears::filterManifest($manifest, $this->removedNow ?? null);
@@ -401,13 +401,18 @@ final class FullRestores
      * The backups' records and settings as they are now (before any load: review of the roll-back, a snapshot taken
      * after a failed load would be the old backup's and lose this restore's own row and the newer backups).
      *
+     * Z33 (C27): also `./ops.sh restore` (backups:keep-records), before it loads an older database.
+     *
      * @return array{tables: array<string, list<array>>, settings: list<array>}
      */
-    private function keep(): array
+    public function keep(): array
     {
         $tables = [];
         foreach (self::KEPT_TABLES as $table) {
             $tables[$table] = Schema::hasTable($table) ? DB::table($table)->get()->map(fn ($r) => (array) $r)->all() : [];
+        }
+        if (! Schema::hasTable('configs')) {
+            return ['tables' => $tables, 'settings' => []];   // Z33: ops.sh restore into an empty database
         }
         $settings = DB::table('configs')->get()->filter(fn ($r) => preg_match(self::KEPT_SETTINGS, (string) $r->key))
             ->map(fn ($r) => (array) $r)->values()->all();
@@ -422,15 +427,7 @@ final class FullRestores
         $this->database->load($backup->folder().'/'.$manifest['database']['file']);
         Artisan::call('migrate', ['--force' => true]);
 
-        foreach ($kept['tables'] as $table => $rows) {
-            DB::table($table)->delete();
-            foreach (array_chunk($rows, 200) as $chunk) {
-                DB::table($table)->insert($chunk);
-            }
-        }
-        foreach ($kept['settings'] as $row) {
-            DB::table('configs')->updateOrInsert(['key' => $row['key']], array_diff_key($row, ['id' => true]));
-        }
+        $this->putBack($kept);
         // AR01c: a removed year never comes back: its rows deleted again, its files not restored
         \App\Services\Archive\DetachedYears::forget();
         $re = \App\Services\Archive\DetachedYears::reapply(DB::connection(), (string) $backup->directory, $backup->name);
@@ -438,6 +435,30 @@ final class FullRestores
 
         $this->step($restore, 'Τα αρχεία…');
         $this->restoreFiles((string) $backup->directory, \App\Services\Archive\DetachedYears::filterManifest($manifest, null, $re['keep']), $re['skip']);
+    }
+
+    /**
+     * The records and settings of keep() put back after a load and `migrate` (the tables as they were, the settings by
+     * key). Z33 (C27): also `./ops.sh restore` (backups:keep-records --put-back).
+     *
+     * @param  array{tables: array<string, list<array>>, settings: list<array>}  $kept
+     */
+    public function putBack(array $kept): void
+    {
+        foreach ($kept['tables'] as $table => $rows) {
+            if (! in_array($table, self::KEPT_TABLES, true) || ! Schema::hasTable($table)) {
+                continue;
+            }
+            DB::table($table)->delete();
+            foreach (array_chunk($rows, 200) as $chunk) {
+                DB::table($table)->insert($chunk);
+            }
+        }
+        foreach ($kept['settings'] as $row) {
+            if (preg_match(self::KEPT_SETTINGS, (string) ($row['key'] ?? ''))) {
+                DB::table('configs')->updateOrInsert(['key' => $row['key']], array_diff_key($row, ['id' => true]));
+            }
+        }
     }
 
     /** After a load: everyone signs in again, and the cache's marks that point into the old database forgotten */

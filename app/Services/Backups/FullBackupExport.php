@@ -87,16 +87,16 @@ final class FullBackupExport
     private function write(FullBackup $backup, string $target, string $out, callable $say, callable $stop): array
     {
         $folder = (string) $backup->folder();
-        $manifest = FullBackups::readManifest($folder);
+        $manifest = FullBackups::manifestOf($backup);   // Z33: the one the application wrote, or refused
         if ($manifest === null) {
-            throw new RuntimeException(FullBackups::manifestProblem($folder));   // R6u: or its key is not in .env
+            throw new RuntimeException(FullBackups::manifestProblemOf($backup));   // R6u: or its key is not in .env
         }
         $store = FileStore::for((string) $backup->directory, $manifest);
         // AR01c: the files of removed years are not in the store any more (they are in ΑΡΙΑΔΝΗ's packages)
         $manifest = \App\Services\Archive\DetachedYears::filterManifest($manifest);
         $partial = $target.'/.'.$backup->name.'.partial';
         if (file_exists($partial)) {
-            $this->remove($partial);   // left by an export cut off
+            $this->remove($partial, $target);   // left by an export cut off
         }
         if (! @mkdir($partial.'/files', 0775, true)) {
             throw new RuntimeException("Δεν δημιουργείται ο φάκελος $partial.");
@@ -155,7 +155,7 @@ final class FullBackupExport
                 throw new RuntimeException("Δεν ολοκληρώθηκε η εγγραφή του $out.");
             }
         } catch (\Throwable $e) {
-            $this->remove($partial);
+            $this->remove($partial, $target);
             throw $e;
         }
 
@@ -242,8 +242,9 @@ final class FullBackupExport
         ], $names, ['']));
     }
 
-    private function remove(string $dir): void
+    /** Z33 (C26): never through a link (a «.<name>.partial» planted as a link to storage/app would have emptied it) */
+    private function remove(string $dir, string $target): void
     {
-        \Illuminate\Support\Facades\File::deleteDirectory($dir);
+        FullBackups::removeInside($dir, $target);
     }
 }

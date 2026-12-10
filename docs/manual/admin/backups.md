@@ -193,6 +193,9 @@ cannot read anything, and the file names in the folder say nothing about their c
   with the key.
 - Each encrypted backup has a 🔒 *κρυπτογραφημένο* mark in the list. Everything works as before: *Λήψη βάσης* and
   *Λήψη* of a year archive give the readable file, *Έλεγχος*, *Επαναφορά* and the test restores read them with the key.
+- An encrypted year archive is put together on the server's own disk first: it needs free room there for about twice
+  the year's files. Without it the archive is not started: its row says *Δεν υπάρχει αρκετός χώρος στον διακομιστή…*
+  with the sizes, and it is tried again after the next full backup once there is room.
 - If the key of a backup is missing from the server, its row says «λείπει το κλειδί …» and has no *Λήψη βάσης* or
   *Επαναφορά*: ask the system operator to put the key back.
 - Backups made before stay as they were and readable. A new key (`./ops.sh backup-key --new`) applies to the new

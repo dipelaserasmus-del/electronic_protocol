@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\Backups\FileStore;
 use App\Services\Backups\FullBackups;
 use App\Services\Backups\FullRestores;
+use App\Services\Backups\Sealed;
 use App\Services\DatabaseBackup;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -150,12 +151,48 @@ class FullRestoreTest extends TestCase
         $this->assertNull($r->safety_backup_id, 'not even a safety backup was needed');
     }
 
+    /**
+     * Z33 (C24, C11): a manifest is a file on the backups' disk (a NAS, a synced folder, a USB disk). An entry whose
+     * path leaves storage/app (`../framework/views/<hash>.php`: a compiled view, run on the next page) or points into the
+     * backups' own folder makes the manifest damaged: nothing is written, nothing changes.
+     */
+    public function test_a_manifest_path_outside_the_files_folder_is_refused_and_nothing_is_written(): void
+    {
+        $b = $this->scenario();
+        $payload = '<?php echo "planted";';
+        $hash = hash('sha256', $payload);
+        $store = new FileStore($b->directory);
+        @mkdir(dirname($store->path($hash)), 0777, true);
+        file_put_contents($store->path($hash), $payload);
+        $base = FullBackups::storageRoot();
+        foreach (['../escaped-'.getmypid().'.php', 'arxeio/../../escaped-'.getmypid().'.php', '/tmp/escaped-'.getmypid().'.php',
+            './arxeio/x.pdf', 'arxeio/backups/full-backups/store/planted'] as $path) {
+            $m = json_decode(file_get_contents($b->folder().'/manifest.json'), true);
+            $original = $m;
+            $m['files'][] = ['path' => $path, 'sha256' => $hash, 'size' => strlen($payload), 'year' => null];
+            file_put_contents($b->folder().'/manifest.json', json_encode($m, JSON_UNESCAPED_UNICODE));
+            $b->update(['manifest_sha256' => null]);   // as a backup made before Z33: no hash to compare, the paths still are
+
+            $this->assertNull(FullBackups::readManifest($b->folder()), $path);
+            $r = app(FullRestores::class)->performNow($b->fresh());
+            $this->assertSame(FullRestore::FAILED, $r->status, $path);
+            $this->assertStringContainsString('Δεν έγινε καμία αλλαγή', (string) $r->error, $path);
+            $this->assertSame(2, Protocol::count(), 'nothing changed: '.$path);
+            $this->assertFileDoesNotExist(dirname($base).'/escaped-'.getmypid().'.php');
+            $this->assertFileDoesNotExist('/tmp/escaped-'.getmypid().'.php');
+            $this->assertFileDoesNotExist($base.'/arxeio/backups/full-backups/store/planted');
+            file_put_contents($b->folder().'/manifest.json', json_encode($original, JSON_UNESCAPED_UNICODE));
+            FullRestore::query()->delete();
+        }
+    }
+
     public function test_a_backup_of_a_newer_version_is_refused(): void
     {
         $b = $this->scenario();
         $m = json_decode(file_get_contents($b->folder().'/manifest.json'), true);
         $m['last_migration'] = '2099_01_01_000000_a_future_change';
-        file_put_contents($b->folder().'/manifest.json', json_encode($m, JSON_UNESCAPED_UNICODE));
+        file_put_contents($b->folder().'/manifest.json', $json = json_encode($m, JSON_UNESCAPED_UNICODE));
+        $b->update(['manifest_sha256' => hash('sha256', $json)]);   // Z33: made so by that version, not changed afterwards
 
         $r = app(FullRestores::class)->performNow($b);
         $this->assertSame(FullRestore::FAILED, $r->status);
@@ -389,6 +426,62 @@ class FullRestoreTest extends TestCase
     }
 
     /** review of R6s: the system operator's restore also waits for a daily backup that is running */
+    /**
+     * Z33 (C25): the dump is streamed into the `mysql` client, which also runs client commands (`\! <shell command>`,
+     * `\. file`) found in its input. A dump changed on the backups' disk must load as SQL only.
+     */
+    public function test_a_dump_cannot_run_mysql_client_commands(): void
+    {
+        $marker = sys_get_temp_dir().'/z33-client-command-'.getmypid();
+        @unlink($marker);
+        $dump = sys_get_temp_dir().'/z33-dump-'.getmypid().'.sql.gz';
+        file_put_contents($dump, gzencode("CREATE TABLE z33_probe (id INT);\n\\! touch $marker\nsystem touch $marker\nINSERT INTO z33_probe VALUES (1);\n"));
+        try {
+            try {
+                app(DatabaseBackup::class)->load($dump);
+            } catch (\RuntimeException) {
+                // refusing the whole dump is as good as loading it as SQL only
+            }
+            $this->assertFileDoesNotExist($marker, 'a shell command of the dump ran');
+        } finally {
+            @unlink($dump);
+            @unlink($marker);
+        }
+    }
+
+    /**
+     * Z33 (C24, C25, C11): the manifest names the dump and every file with their SHA-256, and the backups' disk can be
+     * written by others (a NAS, a synced folder, a USB disk). Its own SHA-256 is kept in the backup's row when it is made:
+     * a manifest changed afterwards (a dump and its hash replaced, an entry added, a plain manifest put next to an
+     * encrypted one) is refused by the restore, the check, the test restore and the export, before anything is read.
+     */
+    public function test_a_manifest_changed_after_the_backup_was_made_is_refused(): void
+    {
+        $b = $this->scenario();
+        $this->assertSame(64, strlen((string) $b->fresh()->manifest_sha256));
+        $folder = $b->folder();
+        $m = json_decode(file_get_contents($folder.'/manifest.json'), true);
+        // a dump of the attacker's, with its hash written into the manifest: every hash matches, the manifest does not
+        $evil = gzencode("CREATE TABLE z33_planted (id INT);\n");
+        file_put_contents($folder.'/'.$m['database']['file'], $evil);
+        $m['database']['sha256'] = Sealed::hashFile($folder.'/'.$m['database']['file']);
+        $m['database']['size'] = strlen($evil);
+        file_put_contents($folder.'/manifest.json', json_encode($m, JSON_UNESCAPED_UNICODE));
+
+        $this->assertNull(FullBackups::manifestOf($b->fresh()));
+        $this->assertNotNull(FullBackups::readManifest($folder), 'readable, only not the one the application wrote');
+        $r = app(FullRestores::class)->performNow($b->fresh());
+        $this->assertSame(FullRestore::FAILED, $r->status);
+        $this->assertStringContainsString('άλλαξε μετά', (string) $r->error);
+        $this->assertStringContainsString('Δεν έγινε καμία αλλαγή', (string) $r->error);
+        $this->assertSame(2, Protocol::count(), 'nothing changed');
+        $this->assertFalse(\Illuminate\Support\Facades\Schema::hasTable('z33_planted'));
+
+        $test = app(\App\Services\Backups\RestoreTests::class)->runNow();
+        $this->assertSame(\App\Models\RestoreTest::FAILED, $test->status);
+        $this->assertStringContainsString('άλλαξε μετά', (string) $test->error);
+    }
+
     public function test_the_immediate_restore_waits_for_a_daily_backup(): void
     {
         $b = $this->backup();

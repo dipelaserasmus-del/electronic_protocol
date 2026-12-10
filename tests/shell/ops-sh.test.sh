@@ -113,6 +113,14 @@ if [ -f "$WORK/repo/storage/app/arxeio/backups/full-backups/store/ab/abcd" ] && 
 # AR01c: after the database and the files, a year detached to ΑΡΙΑΔΝΗ is put out again before the application opens
 if before "artisan migrate --force" "archive:detach --heal" && before "archive:detach --heal" "artisan up"; then
   ok "restore: archive:detach --heal before up (AR01c)"; else fail "restore without archive:detach --heal"; fi
+# Z33 (C22): the root migrate's cache folders (the full backups' lock) opened for www-data before it opens
+if before "artisan migrate --force" "app chmod -R a+rwX storage/framework/cache" && before "storage/framework/cache" "artisan up"; then
+  ok "restore: the cache's folders opened after the root migrate (C22)"; else fail "restore without opening the cache"; fi
+# Z33 (C27): the in-app backups' records kept before the load and put back after migrate, as the page's restore does
+if before "kept-backup-records-[0-9_-]*.json --no-ansi" "DROP DATABASE" \
+   && before "artisan migrate --force" "backups:keep-records storage/framework/kept-backup-records-.* --put-back" \
+   && before "--put-back" "artisan up"; then
+  ok "restore: the backups' records kept across the load (C27)"; else fail "restore without keeping the backups' records"; fi
 rm -rf "$WORK"/repo/storage/app-before-restore-*
 
 # restore-full (R6s): without a name the list; with one, «yes» first, then backups:restore as www-data
@@ -165,6 +173,7 @@ else ok "import-old without arguments: a message, nothing done"; fi
 if ! ops import-old "$WORK/old/protocol.sql" "$WORK/old" --yes 2>&1 | grep -q "storage/app folder" || grep -q "DROP" "$LOG"; then
   fail "import-old with a folder without arxeio"; else ok "import-old: a folder without arxeio is refused"; fi
 # the whole way: a backup first, the old files copied (only read), the steps of the move in order, open again
+mkdir -p "$WORK/repo/local-data/stamp"; echo '{}' > "$WORK/repo/local-data/stamp/template.json"
 : > "$LOG"
 if ops import-old "$WORK/old/protocol.sql" "$WORK/old/storage/app" --yes >/dev/null 2>&1 \
    && [ -f "$WORK/repo/local-data/server-files/arxeio/Φ.1/old.pdf" ] && [ -f "$WORK/old/storage/app/arxeio/Φ.1/old.pdf" ] \
@@ -176,6 +185,11 @@ if ops import-old "$WORK/old/protocol.sql" "$WORK/old/storage/app" --yes >/dev/n
   ok "import-old: backup → database → adopt → migrate → files → measure → glossary → up"; else fail "import-old order"; fi
 if before "artisan migrate --force" "archive:detach --heal" && before "archive:detach --heal" "attachments:import"; then
   ok "import-old: archive:detach --heal after migrate, before the files (AR01c)"; else fail "import-old without archive:detach --heal"; fi
+# Z33 (C30, C22): storage/app opened for www-data after the stamp (loaded as root), the cache after the root migrate
+if before "stamp:import local-data/stamp" "app chmod -R a+rwX storage/app" && before "chmod -R a+rwX storage/app" "artisan up" \
+   && before "artisan migrate --force" "app chmod -R a+rwX storage/framework/cache"; then
+  ok "import-old: storage/app opened after the stamp, the cache after migrate (C30, C22)"; else fail "import-old permissions"; fi
+rm -rf "$WORK/repo/local-data/stamp"
 # a database that does not load stops before the files are touched
 : > "$LOG"
 if ! (FAKE_LOAD_BAD=1 ops import-old "$WORK/old/protocol.sql" "$WORK/old/storage/app" --yes >/dev/null 2>&1) \
@@ -247,6 +261,8 @@ if out=$(echo yes | upd update 2>&1) && [ "$(head_of srv)" = "$(head_of dev)" ] 
    && before "restart app scheduler" "artisan up" && ! grep -q -- "--build" "$LOG" \
    && ls -d "$WORK"/upd/backups/before-update-*/database.sql.gz >/dev/null 2>&1; then
   ok "update: what is new shown, down → backup → code → up -d → composer → migrate → restart → up"; else printf '%s\n' "$out"; fail "update order"; fi
+if before "artisan migrate --force" "app chmod -R a+rwX storage/framework/cache" && before "storage/framework/cache" "artisan up"; then
+  ok "update: the cache's folders opened after the root migrate (C22)"; else fail "update without opening the cache"; fi
 if ! grep -q "image prune" "$LOG"; then ok "update: no image clean-up when the image was not rebuilt (P10)"; else fail "update pruned without a rebuild"; fi
 # the steps after the pull come from the NEW ops.sh: a version that adds a step brings it
 sed 's/say "5\/5 Open"/echo "NEW-STEP-RAN"; say "5\/5 Open"/' "$WORK/upd/dev/ops.sh" > "$WORK/upd/ops.new" && cat "$WORK/upd/ops.new" > "$WORK/upd/dev/ops.sh"

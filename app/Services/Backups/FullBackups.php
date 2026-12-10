@@ -260,11 +260,8 @@ final class FullBackups
         }
         try {
             $folder = $backup->folder();
-            if ($folder !== null && is_dir($folder)) {
-                File::deleteDirectory($folder);
-                if (is_dir($folder)) {
-                    return 'Ο φάκελος '.$folder.' δεν επιτρέπει διαγραφή.';
-                }
+            if ($folder !== null && ! self::removeInside($folder, (string) $backup->directory)) {
+                return 'Ο φάκελος '.$folder.' δεν επιτρέπει διαγραφή.';
             }
             $backup->delete();
             // R6r: the tiers delete several, then clean once
@@ -513,7 +510,8 @@ final class FullBackups
                 'protocols' => $manifest['counts']['protocols'],
                 'years' => $protocolYears === [] ? null : (min($protocolYears) === max($protocolYears) ? (string) min($protocolYears) : min($protocolYears).'–'.max($protocolYears)),
                 'database_bytes' => $manifest['database']['size'], 'store_bytes' => $store->bytes(),
-            ] + ($key === null ? [] : ['key_fingerprint' => $key->fingerprint]));
+            ] + (self::keepsManifestHash() ? ['manifest_sha256' => hash('sha256', $json)] : [])   // Z33: compared by manifestOf()
+              + ($key === null ? [] : ['key_fingerprint' => $key->fingerprint]));
             // R6t: a cancel that came after the last step (by query: not in this model's memory)
             FullBackup::whereKey($backup->id)->update(['cancel_requested_at' => null, 'cancelled_by' => null]);
             \App\Services\Archive\DetachedLedger::sync();   // AR01c: the ledger in this backups' folder too
@@ -551,9 +549,9 @@ final class FullBackups
         $backup->update(['verify_status' => FullBackup::RUNNING, 'progress' => 'Έλεγχος…']);
         $problems = [];
         $folder = $backup->folder();
-        $manifest = $folder !== null ? self::readManifest($folder) : null;
+        $manifest = self::manifestOf($backup);
         if ($manifest === null) {
-            $problems[] = $folder === null ? 'Το manifest.json λείπει.' : self::manifestProblem($folder);
+            $problems[] = self::manifestProblemOf($backup);
         } else {
             // AR01c: the files of removed years are not in the store any more: not a problem (the page says so)
             $manifest = \App\Services\Archive\DetachedYears::filterManifest($manifest);
@@ -597,8 +595,47 @@ final class FullBackups
         return $backup;
     }
 
-    /** @return array{format: int, files: list<array{path: string, sha256: string, size: int}>, database: array{file: string, sha256: string, size: int}}|null */
-    public static function readManifest(string $folder): ?array
+    /** Z33: the column is there (a database of an older version, as a test restore's, has none) */
+    private static function keepsManifestHash(): bool
+    {
+        return \Illuminate\Support\Facades\Schema::hasColumn('full_backups', 'manifest_sha256');
+    }
+
+    /**
+     * Z33 (C24, C25, C11): the manifest of a backup that has a row, refused (null) when it is not the one make() wrote:
+     * its SHA-256 is kept in the row. Every reader that loads, restores, checks, exports or reuses a backup's content
+     * goes through this; readManifest() alone only for a folder with no row (the emergency restore, the clean-up's scan).
+     *
+     * @return array{format: int, files: list<array{path: string, sha256: string, size: int}>, database: array{file: string, sha256: string, size: int}}|null
+     */
+    public static function manifestOf(FullBackup $backup): ?array
+    {
+        $folder = $backup->folder();
+
+        return $folder === null ? null : self::readManifest($folder, $backup->manifest_sha256);
+    }
+
+    /** Why manifestOf() found no manifest for $backup (manifestProblem(), or the manifest was changed after it was made) */
+    public static function manifestProblemOf(FullBackup $backup): string
+    {
+        $folder = $backup->folder();
+        if ($folder === null) {
+            return 'Το manifest.json λείπει.';
+        }
+        if ($backup->manifest_sha256 !== null && self::readManifest($folder) !== null) {
+            return 'Το manifest του αντιγράφου '.basename($folder).' άλλαξε μετά τη δημιουργία του (δεν είναι αυτό που έγραψε '
+                .'η εφαρμογή): το αντίγραφο δεν χρησιμοποιείται. Κάποιος έγραψε στον φάκελο των αντιγράφων.';
+        }
+
+        return self::manifestProblem($folder);
+    }
+
+    /**
+     * $sha256 (Z33): the SHA-256 the manifest's JSON must have (the row's manifest_sha256); null: not compared.
+     *
+     * @return array{format: int, files: list<array{path: string, sha256: string, size: int}>, database: array{file: string, sha256: string, size: int}}|null
+     */
+    public static function readManifest(string $folder, ?string $sha256 = null): ?array
     {
         $json = @file_get_contents($folder.'/'.self::MANIFEST);
         if ($json === false && is_file($folder.'/'.self::MANIFEST.Sealed::SUFFIX)) {
@@ -609,6 +646,10 @@ final class FullBackups
                 return null;
             }
         }
+        // Z33: compared before it is parsed (a plain manifest.json put next to an encrypted backup's fails here too)
+        if ($json !== false && $sha256 !== null && ! hash_equals($sha256, hash('sha256', $json))) {
+            return null;
+        }
         $manifest = $json === false ? null : json_decode($json, true);
         if (! is_array($manifest) || ($manifest['format'] ?? null) !== self::FORMAT || ! is_array($manifest['files'] ?? null)
             || ! isset($manifest['database']['file'], $manifest['database']['sha256'])) {
@@ -618,6 +659,13 @@ final class FullBackups
         foreach ($manifest['files'] as $f) {
             if (! is_array($f) || ! is_string($f['path'] ?? null) || ! is_int($f['size'] ?? null)
                 || ! is_string($f['sha256'] ?? null) || ! preg_match('/^[0-9a-f]{64}$/', $f['sha256'])) {
+                return null;
+            }
+            // Z33 (C24, C11): a path a backup can hold, as the export checks it: inside storage/app, never «..», «.» or
+            // absolute, never in what a backup leaves out (the backups' own folder). A restore writes $base.'/'.path:
+            // one planted on the backups' disk would otherwise write outside (a compiled view: code run on the next page)
+            if (! FullBackupExport::safePath($f['path'])
+                || array_filter(self::EXCLUDED, fn (string $x) => str_starts_with($f['path'], $x)) !== []) {
                 return null;
             }
         }
@@ -646,6 +694,30 @@ final class FullBackups
         }
 
         return 'Το manifest.json λείπει ή δεν διαβάζεται ('.$folder.').';
+    }
+
+    /**
+     * Z33 (C26): a folder of the backups' disk removed with everything in it, only when it really is a folder inside
+     * $root. File::deleteDirectory() follows a link given to it (only links inside are left alone): a link planted on
+     * the backups' disk (a NAS, a USB disk) in place of a backup's folder would have emptied its target, storage/app
+     * itself, at the next prune. A link is removed as a link; a path that resolves outside $root is refused (false).
+     */
+    public static function removeInside(string $path, string $root): bool
+    {
+        if (is_link($path)) {
+            return @unlink($path) || ! is_link($path);
+        }
+        if (! file_exists($path)) {
+            return true;
+        }
+        $real = realpath($path);
+        $base = realpath($root);
+        if ($real === false || $base === false || ! str_starts_with($real, rtrim($base, '/').'/')) {
+            return false;
+        }
+        File::deleteDirectory($path);
+
+        return ! file_exists($path);
     }
 
     /** storage/app, the root of the files the backup holds */
@@ -750,7 +822,7 @@ final class FullBackups
     private function previousFiles(string $root): array
     {
         $last = FullBackup::where('status', FullBackup::OK)->where('directory', $root)->orderByDesc('id')->first();
-        $manifest = $last?->folder() ? self::readManifest($last->folder()) : null;
+        $manifest = $last !== null ? self::manifestOf($last) : null;   // Z33: a changed one is not trusted: every file read
         $files = [];
         foreach ($manifest['files'] ?? [] as $f) {
             $files[$f['path']] = ['sha256' => $f['sha256'], 'size' => (int) $f['size'], 'mtime' => (int) ($f['mtime'] ?? -1)];
@@ -860,7 +932,7 @@ final class FullBackups
         foreach (FullBackup::where('status', FullBackup::RUNNING)->get() as $b) {
             if ($b->directory) {
                 foreach (glob(rtrim($b->directory, '/').'/'.self::DIR.'/.*.partial', GLOB_ONLYDIR) ?: [] as $partial) {
-                    File::deleteDirectory($partial);
+                    self::removeInside($partial, $b->directory);   // Z33 (C26): GLOB_ONLYDIR matches a link to a folder too
                 }
             }
             $b->update($b->cancel_requested_at !== null

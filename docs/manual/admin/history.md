@@ -24,6 +24,7 @@ new value**.
 | Settings (*Ρυθμίσεις* and the stamp's design) | the setting, its old and its new value |
 | Sign-in | signed in, signed out, failed sign-in (the username typed, never the password), a wait after many failures, a request for a new-password link, a failed and a completed password reset; the two-step sign-in: a wrong code, a wait after many wrong codes, turned on, turned off, reset by an administrator |
 | E-mail | registered from the Inbox, with how many files |
+| Backups (type «Αντίγραφο ασφαλείας», [Backups](backups.md)) | a full backup's database, a daily backup or a year's archive **downloaded** (*Λήψη αρχείου*); a full backup, a daily backup's file, a year's archive or an export to folders **deleted** (*Διαγραφή*), with the backup's name |
 | Old years (type «Έτος», [Old years](old-years.md)) | each step of detaching a year: *Αίτηση κλειδώματος έτους*, *Κλείδωμα έτους*, *Αποτυχία κλειδώματος*, *Επαναφορά έτους*, *Αίτηση οριστικής αφαίρεσης*, *Αφαίρεση: έλεγχος απέτυχε*, *Έναρξη οριστικής αφαίρεσης*, *Η αφαίρεση σταμάτησε*, *Συνέχεια οριστικής αφαίρεσης*, *Το έτος αποσπάστηκε*, and *Επανεφαρμογή απόσπασης μετά από επαναφορά* (a restore brought back rows of a removed year, and they were removed again); those of the background work without a user, with who asked. A detached year's own protocol entries leave with it (they are in its package, in ΑΡΙΑΔΝΗ) |
 
 Not recorded: what users only **look at** (the list, a search, a preview) and their own view preferences. Actions
@@ -86,6 +87,8 @@ it without a reason.
   (done). Each is written once per account and computer in 15 minutes.
 - **Who changed a setting?** Filter *Ενέργεια* = *Αλλαγή* and look for «Ρύθμιση» in *Αφορά*.
 - **Who downloaded a file?** Filter *Ενέργεια* = *Λήψη αρχείου* and the protocol.
+- **Who downloaded or deleted a backup?** Filter *Ενέργεια* = *Λήψη αρχείου* or *Διαγραφή* and look for «Αντίγραφο
+  ασφαλείας» in *Αφορά*.
 
 ## How long entries are kept
 

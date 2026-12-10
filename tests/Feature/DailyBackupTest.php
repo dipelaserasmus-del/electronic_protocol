@@ -486,6 +486,23 @@ class DailyBackupTest extends FeatureTestCase
         $this->actingAs($admin)->get('/home')->assertDontSee('daily-backup-alert', false);
     }
 
+    /**
+     * Z33 (C29): the CSV of the day's protocols (every field) is written to a temporary file while the zip is made. A run
+     * cut off (a «Αντίγραφο τώρα» whose request PHP-FPM killed) leaves it behind: in storage/app it was a file of
+     * protocol data that every later full backup copied and every restore brought back. It is made in storage/framework.
+     */
+    public function test_the_days_csv_is_made_outside_the_files_a_full_backup_holds(): void
+    {
+        $dir = \App\Services\Backups\DailyArchive::tempDir();
+        foreach ([storage_path('app'), \App\Services\Backups\FullBackups::storageRoot()] as $files) {
+            $this->assertFalse(str_starts_with(rtrim($dir, '/').'/', rtrim($files, '/').'/'), "$dir is inside $files");
+        }
+        $this->protocol(['protocolnum' => 1]);
+        [$run] = $this->runAt(self::DAY.' 20:00');
+        $this->assertSame(DailyBackup::OK, $run->status, (string) $run->error);
+        $this->assertSame([], array_merge(glob($dir.'/dailycsv*') ?: [], glob(storage_path('app').'/dailycsv*') ?: []), 'removed after the run');
+    }
+
     public function test_the_page_lists_the_runs_and_makes_one_now(): void
     {
         $admin = $this->admin();

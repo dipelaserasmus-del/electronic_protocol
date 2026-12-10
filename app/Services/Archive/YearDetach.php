@@ -737,7 +737,7 @@ final class YearDetach
         $checked = FullBackup::where('status', FullBackup::OK)->where('verify_status', FullBackup::OK);
         $recent = (clone $checked)->where('finished_at', '>=', $since)->orderByDesc('finished_at')->orderByDesc('id')->get();
         foreach ($recent as $b) {
-            $manifest = $b->folder() !== null ? FullBackups::readManifest($b->folder()) : null;
+            $manifest = FullBackups::manifestOf($b);
             if (in_array($year, array_map('intval', (array) ($manifest['scope']['years'] ?? [])), true)) {
                 return [null, $b];
             }

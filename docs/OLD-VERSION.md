@@ -1,6 +1,6 @@
 # The old version and the new one: data both ways, backup, restore
 
-Last update: 2026-12-09 23:50 (Z30 audit: P11's `ops.sh update --back` and the update far behind, described in §update); 2026-12-09 14:01 (P10: `ops.sh cleanup`, what it deletes and never deletes); 2026-12-09 13:08 (P09: `ops.sh update`, the update to a new version in one command; how it stays safe while `git` replaces `ops.sh` under it); 2026-12-07 16:04 (AR01c: a locked year is still exported, a removed one has no rows; `import-old` runs `archive:detach --heal`; S08: a role the old code does not know, its users written as Αναθέτων; Z15: the CI job way-back required; P02; the rehearsal on a developer's PC)
+Last update: 2026-12-10 03:20 (Z33: import-old opens storage/app after the stamp, every root migrate opens the cache, C22, C30; restore keeps the in-app backups' records, C27); 2026-12-09 23:50 (Z30 audit: P11's `ops.sh update --back` and the update far behind, described in §update); 2026-12-09 14:01 (P10: `ops.sh cleanup`, what it deletes and never deletes); 2026-12-09 13:08 (P09: `ops.sh update`, the update to a new version in one command; how it stays safe while `git` replaces `ops.sh` under it); 2026-12-07 16:04 (AR01c: a locked year is still exported, a removed one has no rows; `import-old` runs `archive:detach --heal`; S08: a role the old code does not know, its users written as Αναθέτων; Z15: the CI job way-back required; P02; the rehearsal on a developer's PC)
 
 The system operator's tool `ops.sh` and the command `legacy:export`: moving all the data from the old version (XAMPP,
 PHP 8.1, MariaDB 10.4, upstream code `2f06ea6`) to the new one and **back**, and a backup / restore of everything. None
@@ -52,12 +52,19 @@ up ([ops-sh.md](manual/sysops/ops-sh.md#cleanup-what-piles-up), P10).
 **Old → new** (`ops.sh import-old`): `artisan down`, a backup, the old files copied into `local-data/server-files`
 (when outside the code folder), the dump loaded (`CREATE DATABASE`/`USE` lines dropped), `migrate:adopt-legacy`,
 `migrate`, `rm -rf storage/app/arxeio storage/app/trash`, `attachments:import … --apply`, `fill-metadata`,
-`folders:glossary --apply`, `stamp:import local-data/stamp` (if there), `stamp:old` (count only), `artisan up` — the same
-steps as `./dev.sh real load` and DEPLOYMENT §5.
+`folders:glossary --apply`, `stamp:import local-data/stamp` (if there), `stamp:old` (count only), `chmod -R a+rwX
+storage/app`, `artisan up` — the same steps as `./dev.sh real load` and DEPLOYMENT §5. The `chmod` comes after the stamp
+(Z33, C30): `stamp:import` runs as root, and an emblem file or `stamp/` folder left root's (Flysystem makes new folders
+0700) could not be replaced, removed or even seen by the stamp designer (www-data). After every root `migrate`
+(`restore`, `import-old`, `update`) ops.sh opens `storage/framework/cache` too (`open_cache`, C22): see BACKUPS.md,
+«Before changing it».
 
 **backup**: `database.sql.gz` (mysqldump, checked for `-- Dump completed`), `files.tar.gz` (`storage/app`), `env.txt`
 (600), `README.txt`. **restore**: down, a backup of now, the database replaced, `migrate`, `storage/app` moved aside
-(`storage/app-before-restore-<time>`) and the archive unpacked, up.
+(`storage/app-before-restore-<time>`) and the archive unpacked, up. Around the load (Z33, C27) the in-app backups'
+records and settings (`FullRestores::KEPT_TABLES`, `KEPT_SETTINGS`) are kept as they are now, as a restore from the
+page keeps them: `backups:keep-records <file>` before `load_db`, `--put-back` after `migrate` (`KeepBackupRecordsTest`);
+the in-app backups' folders stay too, so rows and folders agree (before, the full backups made since lost their rows).
 
 - **Detached years (AR01c).** `legacy:export` still exports a year locked for ΑΡΙΑΔΝΗ (it is not removed: it exists
   only in this application and the archive); a year removed for good has no rows left, so the old version never sees
