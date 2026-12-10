@@ -166,6 +166,39 @@ class ModernLayoutTest extends FeatureTestCase
             ->assertDontSee('<script>alert(1)</script>', false);
     }
 
+    /**
+     * Z33 (C20): a save's notice escapes the user's text once. It was escaped when it was built and again by the layout,
+     * so a folder «Φ.1 & 2» or a name with ' showed as «Φ.1 &amp; 2», «Ο&#039;Μπράιαν».
+     */
+    public function test_a_saves_notice_shows_names_with_special_characters_once_escaped(): void
+    {
+        $handler = \App\Models\User::factory()->assigner()->create(['name' => "Γ. Ο'Μπράιαν"]);
+        $folder = \App\Models\Keepvalue::create(['fakelos' => 'Φ.1 & 2']);
+        \App\Models\FolderAssignment::create(['keepvalue_id' => $folder->id, 'user_id' => $handler->id, 'type' => 'd']);
+        $writer = $this->writer();
+
+        Livewire::actingAs($writer)->test(\App\Livewire\ProtocolForm::class)
+            ->set('form.thema', 'Με <b>έντονα</b>')->set('form.fakelos', 'Φ.1 & 2')->call('save')->assertHasNoErrors();
+        $notice = session('notification');
+
+        $this->actingAs($writer)->withSession(['notification' => $notice])->get('/about')
+            ->assertSee('Φ.1 &amp; 2', false)->assertSee('Ο&#039;Μπράιαν', false)
+            ->assertDontSee('&amp;amp;', false)->assertDontSee('&amp;#039;', false)
+            ->assertSee('<ul><li>', false);
+    }
+
+    /** Z33 (C20): the same for the notice of a file missing from the disk */
+    public function test_a_missing_files_notice_shows_its_name_once_escaped(): void
+    {
+        $writer = $this->writer();
+        $p = \App\Models\Protocol::factory()->number(3)->create(['user_id' => $writer->id]);
+        $a = \App\Models\Attachment::create(['protocol_id' => $p->id, 'name' => "Tom's & Jerry.pdf", 'savedPath' => 'arxeio/none/x.pdf', 'mimeType' => 'application/pdf']);
+
+        $this->actingAs($writer)->get("/download/{$a->id}");
+        $this->actingAs($writer)->withSession(['notification' => session('notification')])->get('/about')
+            ->assertSee('Tom&#039;s &amp; Jerry.pdf', false)->assertDontSee('&amp;#039;', false);
+    }
+
     public function test_livewire_components_work_inside_the_new_layout(): void
     {
         Livewire::component('n03-counter', N03Counter::class);

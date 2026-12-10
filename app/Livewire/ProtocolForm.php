@@ -659,6 +659,7 @@ class ProtocolForm extends Component
         }
         session()->flash('notification', [
             'message' => e($headline) . ($lines ? "<ul>$lines</ul>" : ''),
+            'html' => true,   // Z33 (C20): escaped here, line by line; the layout shows it as it is
             'alert-type' => $result->warnings ? 'warning' : 'success',
         ]);
         return $this->redirect(self::sameSite($then) ?? url("/home/{$result->protocol->id}"));
