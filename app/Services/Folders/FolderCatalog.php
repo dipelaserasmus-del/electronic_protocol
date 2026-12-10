@@ -270,12 +270,14 @@ final class FolderCatalog
             try {
                 $clean = $this->clean($row);
                 Validator::make($clean, [
-                    'fakelos' => ['required', 'max:255', 'regex:'.self::CODE_PATTERN],
+                    // Codex review on #353: an existing folder keeps its code as written (as save() does), so a code
+                    // accepted before Z40 (ending in a dot) still gets its other cells; a new one follows the rule
+                    'fakelos' => $old ? ['required', 'max:255'] : ['required', 'max:255', 'regex:'.self::CODE_PATTERN],
                     'keep' => ['nullable', 'integer', 'min:1', 'max:1000'],
                     'keep_alt' => ['nullable', 'max:255'],
                     'describe' => ['nullable', 'max:'.Keepvalue::TEXT_MAX],
                     'remarks' => ['nullable', 'max:'.Keepvalue::TEXT_MAX],
-                ], ['fakelos.regex' => 'Ο κωδικός πρέπει να ξεκινά με «Φ.»'], ['fakelos' => 'Κωδικός', 'keep_alt' => 'Διατήρηση'])->validate();
+                ], ['fakelos.regex' => self::CODE_MESSAGE], ['fakelos' => 'Κωδικός', 'keep_alt' => 'Διατήρηση'])->validate();
                 if (isset($seen[$key])) {
                     throw ValidationException::withMessages(['fakelos' => 'Ο ίδιος κωδικός υπάρχει και στη γραμμή '.$seen[$key].'.']);
                 }

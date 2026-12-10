@@ -134,6 +134,22 @@ class FolderAdminTest extends FeatureTestCase
         $this->assertTrue(Keepvalue::where('fakelos', 'Φ.973.1')->exists());
     }
 
+    /**
+     * Codex review on #353: an existing folder whose code ends in a dot (accepted before Z40) keeps its code, so a re-import
+     * of the catalogue still updates its other cells; a new code ending in a dot is refused there too, saying why.
+     */
+    public function test_an_import_still_updates_an_existing_code_ending_in_a_dot(): void
+    {
+        Keepvalue::create(['fakelos' => 'Φ.12.', 'describe' => 'Παλιά περιγραφή']);
+        $rows = app(FolderCatalog::class)->parseImport("Φ.12.\tΝέα περιγραφή\nΦ.13.\tΝέος\n");
+        $this->assertSame(['update', 'error'], array_column($rows, 'status'));
+        $this->assertStringContainsString('όχι όμως τελεία ή κενό στο τέλος', $rows[1]['error']);
+
+        $this->page($this->admin())->call('openImport')->set('importText', "Φ.12.\tΝέα περιγραφή\n")->call('checkImport')->call('runImport');
+        $this->assertSame('Νέα περιγραφή', Keepvalue::where('fakelos', 'Φ.12.')->value('describe'));
+        $this->assertFalse(Keepvalue::where('fakelos', 'Φ.13.')->exists());
+    }
+
     public function test_a_code_in_use_is_neither_renamed_nor_deleted(): void
     {
         $used = Keepvalue::create(['fakelos' => 'Φ.980']);
