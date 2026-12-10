@@ -215,30 +215,20 @@ class SecurityHeadersTest extends FeatureTestCase
     }
 
     /**
-     * Z29: the development debug bar is not written into a document with its own rule (an e-mail's HTML in its sandboxed
-     * frame): its stylesheet is blocked there, so it showed as text inside the e-mail and the browser tests saw the
-     * blocked stylesheet now and then. Pages with the application's rule keep it.
+     * V07 (owner, 2026-12-10: «we no longer need it»): the development debug bar is gone. Z29 kept it out of documents
+     * with their own rule and Z33 (C40) closed its stored requests in the copy of the real data; with the package removed
+     * neither can come back: nothing is bound, it has no routes and no page carries it.
      */
-    public function test_the_debug_bar_stays_out_of_documents_with_their_own_rule(): void
+    public function test_there_is_no_debug_bar(): void
     {
-        $bar = new class
-        {
-            public bool $enabled = true;
-
-            public function disable(): void
-            {
-                $this->enabled = false;
-            }
-        };
-        $this->app->instance('debugbar', $bar);
-        \Illuminate\Support\Facades\Route::middleware('web')->get('/z29-own-rule', fn () => response('<p>email</p>')
-            ->header('Content-Type', 'text/html; charset=utf-8')->header('Content-Security-Policy', "sandbox; default-src 'none'"));
-        \Illuminate\Support\Facades\Route::middleware('web')->get('/z29-page', fn () => response('<p>page</p>'));
-
-        $this->get('/z29-page')->assertOk()->assertHeader('Content-Security-Policy', SecurityHeaders::policy());
-        $this->assertTrue($bar->enabled, 'a page of the application keeps the bar');
-        $this->get('/z29-own-rule')->assertOk()->assertHeader('Content-Security-Policy', "sandbox; default-src 'none'");
-        $this->assertFalse($bar->enabled, 'a document with its own rule gets no bar');
+        $this->assertStringNotContainsString('debugbar', file_get_contents(base_path('composer.json')));
+        $this->assertStringNotContainsString('debugbar', file_get_contents(base_path('composer.lock')));
+        $this->assertFalse($this->app->bound('debugbar'));
+        foreach (\Illuminate\Support\Facades\Route::getRoutes() as $route) {
+            $this->assertStringNotContainsString('_debugbar', $route->uri());
+        }
+        $this->actingAs($this->admin());
+        $this->get('/home')->assertOk()->assertDontSee('phpdebugbar', false)->assertDontSee('_debugbar', false);
     }
 
     public function test_the_saved_copy_of_an_e_mail_asks_no_other_site(): void

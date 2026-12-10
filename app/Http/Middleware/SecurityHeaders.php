@@ -64,13 +64,6 @@ final class SecurityHeaders
         if ($request->isSecure() && ! $headers->has('Strict-Transport-Security')) {
             $headers->set('Strict-Transport-Security', 'max-age=31536000');
         }
-        // Z29: a response with its own, stricter rule is a document of its own (an e-mail's HTML in its sandboxed frame, a
-        // preview, a file): the development debug bar must not be written into it. Its stylesheet, a link, is blocked
-        // there, so the bar showed as plain text inside the e-mail, made the frame taller and moved the inbox (and the
-        // browser tests reported the blocked stylesheet as the inbox page breaking its rule). Not installed in production.
-        if ($headers->has('Content-Security-Policy') && app()->bound('debugbar')) {
-            app('debugbar')->disable();
-        }
         $html = str_starts_with(strtolower((string) $headers->get('Content-Type', 'text/html')), 'text/html');
         if (! $headers->has('Content-Security-Policy') && $html) {
             $headers->set('Content-Security-Policy', self::policy());

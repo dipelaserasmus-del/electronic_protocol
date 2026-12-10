@@ -28,8 +28,7 @@ for (const [name, width, height] of SIZES) {
     expect(c.y - (b.y + b.height)).toBeLessThan(60);
     expect(b.x).toBeGreaterThanOrEqual(0);
     expect(b.x + b.width).toBeLessThanOrEqual(width);
-    // everything fits in the window: no scrolling sideways, nor down (the development debug bar left out: it is not in production)
-    await page.addStyleTag({ content: '.phpdebugbar { display: none !important; } body { padding-bottom: 0 !important; }' });
+    // everything fits in the window: no scrolling sideways, nor down
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height);
     await evidence(page, `w01-${name}`, { fullPage: true });
@@ -166,7 +165,6 @@ for (const [name, width, height] of [['desktop', 1440, 900], ['phone', 390, 844]
     await expect(page.locator('.welcome-credit')).toHaveCount(0);
     await expect(page.locator('#welcome-extras')).not.toContainText('Laravel');
     await page.fill('#username', '');
-    await page.addStyleTag({ content: '.phpdebugbar { display: none !important; } body { padding-bottom: 0 !important; }' });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height);
     await evidence(page, `th01-first-page-${name}`, { fullPage: true });
@@ -183,6 +181,5 @@ test('TH01 the name in the top bar; the ship and the maintainer\'s GitHub profil
   expect(await ship.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('theseus-ship');
   await expect(page.locator('#about-maintainer a[href="https://github.com/thagorastos"]')).toHaveText('thagorastos');
   await expect(page.locator('#about-maintainer a[href="https://github.com/dipelaserasmus-del"]')).toHaveText('dipelaserasmus-del');
-  await page.addStyleTag({ content: '.phpdebugbar { display: none !important; }' });
   await evidence(page, 'th01-about', { clip: { x: 0, y: 0, width: 1280, height: 620 } });
 });

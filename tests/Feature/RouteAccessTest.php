@@ -110,7 +110,7 @@ class RouteAccessTest extends FeatureTestCase
             $livewire = preg_match('#^livewire-[0-9a-f]+/(update|upload-file|preview-file/\{filename\})$#', $route->uri());
             if (! str_starts_with($action, 'App\\') && $action !== 'Closure'
                 && $action !== \Illuminate\Routing\ViewController::class && ! $livewire) {
-                continue;   // vendor routes (debugbar, storage, health check, Livewire's scripts)
+                continue;   // vendor routes (storage, health check, Livewire's scripts)
             }
             if ($action === 'Closure' && $route->uri() !== '/') {
                 continue;

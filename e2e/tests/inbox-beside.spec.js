@@ -51,11 +51,7 @@ test('the e-mail beside its form: it follows the form, goes green with the proto
   await login(page, 'writer');
   await openInbox(page, '/inbox');
   expect(await prefer(page, 'inboxMail', 'below')).toBe(true);
-  // the development debug bar is not part of the app; it pads the page's end (the pane's place at the end is measured)
-  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
-    const s = document.createElement('style'); s.textContent = '.phpdebugbar { display: none !important; } body { padding-bottom: 0 !important; }'; document.head.append(s);
-  }));   // as a user who has not chosen (a stopped run may have left it)
-  await openInbox(page, '/inbox');
+  await openInbox(page, '/inbox');   // as a user who has not chosen (a stopped run may have left it)
   try {
     // the choice under ⚙, the old layout pressed until chosen
     await expect(page.locator('#inbox-reading')).toHaveCount(0);

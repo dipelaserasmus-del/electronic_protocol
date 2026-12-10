@@ -664,7 +664,7 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 
 /* W01: the first page = the sign-in page. The banner's paper (background.webp) covers the window; the banner right above
    the form, its edges faded into that paper; room at the bottom for «Πληροφορίες» and the manual */
-.welcome-page {   // <html>: the paper's colour under anything outside the page (e.g. the debug bar in development)
+.welcome-page {   // <html>: the paper's colour under anything outside the page
     background: #f4e7d4;
     body { margin: 0; background: transparent; }
 }
