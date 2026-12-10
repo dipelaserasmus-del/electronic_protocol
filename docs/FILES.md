@@ -90,7 +90,9 @@ it throws and `undoCreate()` removes the whole protocol. The model's `saving` ho
 the folder runs `moveFiles()` after commit (only files directly in the old folder; a name taken in the new one stays
 with a warning). As in `FolderMerge`, a row changes only once its file has moved: a file not found on the disk keeps
 its path (the new one could be another protocol's file), and a move that fails leaves the row with its file and warns
-«έμεινε στον παλιό φάκελο: δεν μετακινήθηκε» (Z33).
+«έμεινε στον παλιό φάκελο: δεν μετακινήθηκε» (Z33). It works by file: a file another protocol's live row also points
+to (old rows sharing a path, as in the trash) is **copied** to the new folder, not moved, so that row keeps it, and
+rows of the protocol itself on one file all follow it (Z33, R9).
 
 **Download and preview.** Both allow whoever `Gate::allows('view', $protocol)` (an attachment without a protocol:
 administrators), else 404. `download()` asks `StampedCopy::pathFor()`: the stamped copy when the file `applies()`
@@ -208,8 +210,9 @@ ending the request (Z33,
   sub-folders), `FilesAndMailLimitsTest`.
 - A stored name fits 255 bytes and `savedPath` 255 characters, keeps its extension, never cuts a character
   (`FileNamesTest`, `TrashTest::test_same_long_name_twice_still_fits`).
-- A change of folder re-points a row only when its file has moved (Z33,
-  `ProtocolWriterTest::test_changing_the_folder_repoints_a_row_only_when_its_file_moved`).
+- A change of folder re-points a row only when its file has moved, and copies a file another protocol shares (Z33,
+  `ProtocolWriterTest::test_changing_the_folder_repoints_a_row_only_when_its_file_moved`,
+  `test_changing_the_folder_leaves_a_shared_file_to_the_other_protocol`).
 - A folder cannot leave `arxeio/` (`..`, leading `/`, `\`, NUL) and cannot be `backups`, also written `./backups`
   or `.//backups` (compared after `.` and empty segments are dropped, as the disk does: Z17b)
   (`ProtocolWriterTest::test_folder_can_not_lead_out_of_the_archive`, `SecurityReviewTest::test_the_backups_folder_is_not_a_protocol_folder`).
