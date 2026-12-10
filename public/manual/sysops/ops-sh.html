@@ -402,7 +402,11 @@ too: keep those backups private and apart from the backups' disk.</p>
 <p>Two arguments:</p>
 <ul>
 <li>the old version's database, exported with <strong>phpMyAdmin</strong> (Export → Quick → SQL): <code>.sql</code>, <code>.sql.gz</code> or <code>.zip</code>;</li>
-<li>the old version's <code>storage\app</code> folder (the one with <code>arxeio</code> inside).</li>
+<li>the old version's <code>storage\app</code> folder (the one with <code>arxeio</code> inside). It need not be under <code>C:\xampp\htdocs</code>:
+e.g. <code>/mnt/c/electronic_protocol/storage/app</code>. If <code>arxeio</code> (or <code>storage</code>) is a junction to another drive, that is
+fine: the copy (step 2/7) takes the files it points to. A folder already inside the code folder (e.g.
+<code>local-data/server-files</code>) is used as it is, without a copy, and must hold real folders, not links: <code>ops.sh</code> refuses
+a link there before changing anything.</li>
 </ul>
 <p>Use it for the move, and to go forward again after a <a href="back-to-the-old-version.html">way back</a>. The new version's data is
 <strong>replaced</strong> by the old version's.</p>

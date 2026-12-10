@@ -308,7 +308,11 @@ The application reads `.env` at every request: no restart is needed (if someone 
 Two arguments:
 
 - the old version's database, exported with **phpMyAdmin** (Export → Quick → SQL): `.sql`, `.sql.gz` or `.zip`;
-- the old version's `storage\app` folder (the one with `arxeio` inside).
+- the old version's `storage\app` folder (the one with `arxeio` inside). It need not be under `C:\xampp\htdocs`:
+  e.g. `/mnt/c/electronic_protocol/storage/app`. If `arxeio` (or `storage`) is a junction to another drive, that is
+  fine: the copy (step 2/7) takes the files it points to. A folder already inside the code folder (e.g.
+  `local-data/server-files`) is used as it is, without a copy, and must hold real folders, not links: `ops.sh` refuses
+  a link there before changing anything.
 
 Use it for the move, and to go forward again after a [way back](back-to-the-old-version.md). The new version's data is
 **replaced** by the old version's.

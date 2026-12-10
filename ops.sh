@@ -380,6 +380,13 @@ case "${1:-help}" in
     [ -n "$dump" ] && [ -f "$dump" ] || die "give the old database file: ./ops.sh import-old /mnt/c/move/protocol.sql \"/mnt/c/xampp/htdocs/<old folder>/storage/app\""
     [ -n "$files" ] && [ -d "$files/arxeio" ] || die "give the old version's storage/app folder (the one with arxeio inside) as the second argument."
     running || die "the application is not running: docker compose up -d"
+    # P13: a folder inside the code folder is used in place, so a link in it (a Windows junction shows as one) would
+    # reach the container as a link it cannot follow: refused before anything changes
+    case "$(abs "$files")" in
+      "$PWD"/*) for d in arxeio trash; do
+                  [ ! -L "$files/$d" ] || die "$files/$d is a link (a Windows junction?), which the application cannot follow. Copy the old folder with its files instead: cp -rL \"<old storage/app>/.\" local-data/server-files/"
+                done ;;
+    esac
     confirm "OLD → NEW: the new version's database and files are REPLACED by the old version's ($(basename "$dump"), $files). A backup of the new version's present state is made first."
     artisan down || true
     say "1/7 Backup of the new version's present state"
@@ -390,7 +397,9 @@ case "${1:-help}" in
       "$PWD"/*) rel=${files#"$PWD"/} ;;
       *) say "2/7 Copy of the old files into local-data/server-files (the old folder is only read)"
          rm -rf local-data/server-files; mkdir -p local-data/server-files
-         if ! cp -r "$files/." local-data/server-files/ 2> "local-data/copy-errors-$STAMP.txt"; then
+         # P13: -L copies what a link points to: the old arxeio (or storage) may be a Windows junction to another
+         # drive, which WSL shows as a link; copied as a link, the container would find no arxeio folder
+         if ! cp -rL "$files/." local-data/server-files/ 2> "local-data/copy-errors-$STAMP.txt"; then
            cat "local-data/copy-errors-$STAMP.txt" >&2
            die "some files could not be copied (above; «File name too long»: rename it on the old server). Nothing was loaded."
          fi
