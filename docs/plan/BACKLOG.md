@@ -327,7 +327,7 @@ we can also upload it to the repository's wiki»; «publish the wiki too, Englis
 |---|---|---|---|---|---|
 | GR01 | The manual in Greek (`docs/manual/el/`, the same pages and pictures), with a glossary taken from the application's own words; both editions kept alike by a CI check | docs | P2 | L | Z32 |
 | GR02 | The manual, both editions, as the repository's GitHub wiki, published after each merge | docs | P2 | M | GR01 |
-| GR03 | ΑΡΙΑΔΝΗ's manual in Greek (its repository), with the same glossary | docs | P3 | M | GR01 |
+| GR03 | ΑΡΙΑΔΝΗ's manual in Greek (its repository), with the same glossary; its wiki too, both editions (owner, 2026-12-10: «publish ΑΡΙΑΔΝΗ's wiki too, English and Greek») | docs | P3 | M | GR01, GR02 |
 
 ### Later — not in the current development cycle
 Recorded for future consideration; `status = "on-hold"` in the tracker, so it stays out of the plan's totals and

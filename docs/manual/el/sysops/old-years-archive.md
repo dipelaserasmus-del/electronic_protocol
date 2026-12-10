@@ -59,7 +59,7 @@ docker compose exec app php artisan archive:check /mnt/archive/2019 --quick    #
 Η ΑΡΙΑΔΝΗ εγκαθίσταται από το δικό της αποθετήριο δίπλα σε αυτή την εφαρμογή (συνήθως στον ίδιο υπολογιστή) και
 διαβάζει τον ίδιο φάκελο, μόνο για ανάγνωση: στο δικό της `.env`, το `ARCHIVE_DIR` είναι η ίδια διαδρομή με εδώ. Το
 εγχειρίδιο διακομιστή της:
-[εγκατάσταση, ρυθμίσεις, συντήρηση](https://github.com/dipelaserasmus-del/ariadne/blob/master/docs/manual/sysops/index.md)
+[εγκατάσταση, ρυθμίσεις, συντήρηση](https://github.com/dipelaserasmus-del/ariadne/blob/master/docs/manual/el/sysops/index.md)
 (`./ariadne.sh up`, θύρα 8088).
 
 <a id="ariadnes-address"></a>

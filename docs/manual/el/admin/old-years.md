@@ -86,7 +86,7 @@
 σύνδεση. Είναι ξεχωριστή εφαρμογή, που την εγκαθιστά ο υπεύθυνος του διακομιστή δίπλα σε αυτήν. Το εγχειρίδιό της,
 για τους χρήστες της, για εσάς (την κατάσταση του αρχείου παλαιών ετών, την ασφάλειά του) και για τον υπεύθυνο του
 διακομιστή:
-[το εγχειρίδιο της ΑΡΙΑΔΝΗΣ](https://github.com/dipelaserasmus-del/ariadne/blob/master/docs/manual/README.md).
+[το εγχειρίδιο της ΑΡΙΑΔΝΗΣ](https://github.com/dipelaserasmus-del/ariadne/blob/master/docs/manual/el/README.md).
 
 <a id="detach-a-year"></a>
 ## Απόσπαση έτους

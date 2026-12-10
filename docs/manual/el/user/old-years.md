@@ -35,4 +35,4 @@
 - Στο πεδίο *Σχετικοί αριθμοί*, ένας αριθμός τέτοιου έτους είναι μια **γκρι ετικέτα** με το εικονίδιο ενός
   κουτιού αρχειοθέτησης («Στο αρχείο ΑΡΙΑΔΝΗ»)· το ↗ της τον ανοίγει στην ΑΡΙΑΔΝΗ.
 
-Πώς τη χρησιμοποιείτε: [το εγχειρίδιο χρήστη της ΑΡΙΑΔΝΗΣ](https://github.com/dipelaserasmus-del/ariadne/blob/master/docs/manual/user/index.md).
+Πώς τη χρησιμοποιείτε: [το εγχειρίδιο χρήστη της ΑΡΙΑΔΝΗΣ](https://github.com/dipelaserasmus-del/ariadne/blob/master/docs/manual/el/user/index.md).

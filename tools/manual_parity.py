@@ -92,6 +92,11 @@ TARGETS = None
 
 def deeper(url, page):
     """The English link as it must read one folder deeper (el/…)."""
+    # GR03: the other application's manual on GitHub (ΘΗΣΕΑΣ's or ΑΡΙΑΔΝΗ's): the Greek page links its Greek edition
+    other = re.match(r'^(https://github\.com/dipelaserasmus-del/(?:electronic_protocol|ariadne)/blob/master/docs/manual/)'
+                     r'(?!el/)(.*)$', url)
+    if other:
+        return other.group(1) + 'el/' + other.group(2)
     if re.match(r'^[a-z][a-z0-9+.-]*:', url) or url.startswith('#'):
         return url
     path, _, frag = url.partition('#')

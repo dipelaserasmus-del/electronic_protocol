@@ -1,9 +1,10 @@
 # Το εγχειρίδιο στο wiki (the manual in the repository's wiki)
 
-Last update: 2026-12-10 10:45 (GR02: first version)
+Last update: 2026-12-10 10:26 (GR03: ΑΡΙΑΔΝΗ's wiki, the same tool); 2026-12-10 09:55 (GR02: first version)
 
 The manual, in both editions (English, `docs/manual/`, and Greek, `docs/manual/el/`), is published as the GitHub
-wiki of this repository: <https://github.com/dipelaserasmus-del/electronic_protocol/wiki>. The repository stays the
+wiki of this repository: <https://github.com/dipelaserasmus-del/electronic_protocol/wiki>. ΑΡΙΑΔΝΗ's manual the same
+way, in its own repository's wiki (GR03: copies of `tools/manual_wiki.py` and the workflow; keep the copies equal). The repository stays the
 source: the wiki is **rewritten after every merge to master** that changes the manual, so an edit made in the wiki's
 own editor is lost at the next publish (the footer of every wiki page says so).
 
