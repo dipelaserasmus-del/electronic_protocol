@@ -22,7 +22,8 @@ import tempfile
 import urllib.parse
 
 ROOT = pathlib.Path('docs/manual')
-REPO = 'dipelaserasmus-del/electronic_protocol'
+# the repository the pages link back to: CI's own (GR03: ΑΡΙΑΔΝΗ's repository uses this same file), else ΘΗΣΕΑΣ's
+REPO = os.environ.get('GITHUB_REPOSITORY') or 'dipelaserasmus-del/electronic_protocol'
 BLOB = f'https://github.com/{REPO}/blob/master/'
 RAW = f'https://raw.githubusercontent.com/{REPO}/master/'
 
@@ -139,9 +140,9 @@ def home(pagenames):
     def link(rel, text=None):
         return f'[{text or pagenames[rel].replace("-", " ")}]({pagenames[rel]})'
 
-    lines = ['Το εγχειρίδιο του «Ηλεκτρονικού Πρωτοκόλλου ΘΗΣΕΑΣ» σε δύο εκδόσεις, ελληνική και αγγλική, με τις ίδιες '
-             'σελίδες. The manual of «Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ» in two editions, Greek and English, with the same '
-             'pages.', '', '| | Ελληνικά | English |', '|---|---|---|']
+    lines = ['Το εγχειρίδιο σε δύο εκδόσεις, ελληνική και αγγλική, με τις ίδιες σελίδες. '
+             'The manual in two editions, Greek and English, with the same pages.', '',
+             '| | Ελληνικά | English |', '|---|---|---|']
     rows = [('', 'README.md'), ('Χρήστες · Users', 'user/index.md'), ('Διαχειριστές · Administrators', 'admin/index.md'),
             ('Διακομιστής · System operators', 'sysops/index.md')]
     for label, rel in rows:
