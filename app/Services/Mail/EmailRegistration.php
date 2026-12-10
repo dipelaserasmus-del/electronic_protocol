@@ -103,7 +103,9 @@ final class EmailRegistration
     /** The e-mail itself, stored with the protocol: as received (.eml), or as a page (.html) when saveEmailAs is empty. */
     private function copyOfEmail(string $raw, \ZBateson\MailMimeParser\Message $mail, ?\DateTimeImmutable $date): array
     {
-        $stamp = ($date ?? new \DateTimeImmutable())->format('Ymd_His');
+        // Z33 (C16): in the application's time zone, as email_date and the incoming number / date: the list shows this
+        // name as the e-mail's date and time (EmailFile::label), and a Date in UTC gave the sender's clock
+        $stamp = ($date ?? new \DateTimeImmutable())->setTimezone(self::zone())->format('Ymd_His');
         $as = (string) Config::getConfigValueOf('saveEmailAs');
         $row = $as !== ''
             ? ['content' => $raw, 'name' => "email_$stamp.$as", 'mime' => 'message/rfc822']

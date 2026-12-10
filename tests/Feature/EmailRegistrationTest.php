@@ -117,6 +117,25 @@ class EmailRegistrationTest extends FeatureTestCase
         $this->assertStringContainsString('scanner@example.org', $page = Storage::get(Attachment::orderBy('id')->first()->savedPath));
     }
 
+    /**
+     * Z33 (C16): the stored e-mail's name (shown in the list as its date and time, EmailFile::label) is in the
+     * application's time zone, as its incoming number and date are: a Date in UTC (Exchange Online, automated senders)
+     * gave the sender's clock, 2 to 3 hours off and here on another day and year.
+     */
+    public function test_stored_email_is_named_by_its_time_in_the_apps_time_zone(): void
+    {
+        $user = $this->writer();
+        $this->putEml($user->id, str_replace('Date: Thu, 05 Mar 2026 10:15:00 +0200', 'Date: Thu, 31 Dec 2026 23:30:00 +0000', $this->sampleEml()));
+
+        $this->register($user)->assertHasNoErrors();
+
+        $p = Protocol::firstOrFail();
+        $this->assertSame('email_20270101_013000.eml', Attachment::where('protocol_id', $p->id)->sole()->name);
+        $this->assertSame('01:30:00', $p->in_num, 'the incoming number, as before');
+        $this->assertSame('2027-01-01', $p->in_date->toDateString());
+        $this->assertSame('01/01/2027 · 01:30:00', \App\Support\EmailFile::label('email_20270101_013000.eml'));
+    }
+
     public function test_missing_saved_email_is_reported_and_nothing_is_created(): void
     {
         $user = $this->writer();
