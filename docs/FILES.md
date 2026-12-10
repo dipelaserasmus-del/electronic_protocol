@@ -81,7 +81,8 @@ adapters all call `ProtocolWriter::create()/update()` with `attachments` rows. `
 on every `UploadedFile` (size `attachments.max_kb`; every extension of the name against `blocked_extensions`; the
 content sniffed with finfo). `storeAttachments()` then writes each file with `storeAs($dir, FileNames::fit(...))` and
 `Attachment::updateOrCreate()`s the row (same name again in a later save = same path, overwritten, `stamp_in_file`
-false; two files of **one** save with the same name are both kept, the second as «name (2).ext» through
+false, and the protocol's own row on that path takes the new name, type and a typed ΑΔΑ, never a second row on one
+file: Z33; two files of **one** save with the same name are both kept, the second as «name (2).ext» through
 `FileNames::available()`, review of R1r). `keep` is
 the folder's retention (`Keepvalue::retentionOf()`) unless `allowUserChangeKeepSelect`; `expires` = protocol date +
 `keep` years. A file that cannot be written gives a warning and no row; with `$allOrNothing` (e-mail registration)
@@ -184,6 +185,8 @@ any error while reading one file makes it «not understood», never stops the re
   than 10,000 parts are not previewed (a notice) or stamped (left as they are): `PackedFile::tooLarge()`; a PDF stream
   unpacks to at most `PdfReader::$maxDecoded` (64 MB); the old stamp program (`markpdf`) runs at most 30 s and 1 GB
   (`prlimit`) (Z17b).
+- A file uploaded again under its name keeps the protocol's one row on that path, whatever its ΑΔΑ or sniffed type
+  (Z33, `ProtocolWriterTest::test_a_file_uploaded_again_under_its_name_keeps_one_row`).
 - A new file never replaces **another** protocol's file that has the same stored name (5/2025 and 5/2026 of one date
   in one folder): it gets «name (2).ext» (Z17b).
 - The preview page has CSP `sandbox; default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:`;

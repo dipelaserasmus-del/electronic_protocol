@@ -21,6 +21,9 @@ the protocol has. You can add, rename or remove files only when you may save the
 
 If dropping files does not work in your browser, use *επιλέξτε*.
 
+A file added again with the same name in a later save (a corrected version) replaces the saved one: the protocol keeps
+one line for it, with the *ΑΔΑ* it had unless you type a new one.
+
 In a new form, an e-mail saved as a file (`.eml`) also fills the form in, and its attachments are added as new files.
 See [Register an e-mail from your own mail program](register-from-email.md#register-an-e-mail-from-your-own-mail-program).
 

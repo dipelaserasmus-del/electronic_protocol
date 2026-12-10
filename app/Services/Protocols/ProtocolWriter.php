@@ -771,11 +771,21 @@ final class ProtocolWriter
                     $written[] = $path;
                 }
             }
-            Attachment::updateOrCreate(
-                ['protocol_id' => $protocol->id, 'ada' => $ada, 'name' => $name, 'mimeType' => $mime, 'savedPath' => $path],
-                // R4f review: a file uploaded again over an old one is stored unstamped, whatever the old one carried
-                ['keep' => $keep, 'expires' => $expires] + ($path ? ['stamp_in_file' => false] : []),
-            );
+            // R4f review: a file uploaded again over an old one is stored unstamped, whatever the old one carried
+            $values = ['keep' => $keep, 'expires' => $expires] + ($path ? ['stamp_in_file' => false] : []);
+            // Z33 (C7): stored again at the path of one of this protocol's own rows (the same name replaces the file,
+            // R4f): that row takes the new file, its name and type, and the ΑΔΑ typed now (none typed: it keeps its
+            // own). Before Z33 a different ΑΔΑ or sniffed type made a second row on the same file, and deleting that
+            // «duplicate» moved the file away from the first one.
+            $own = $path ? Attachment::where('protocol_id', $protocol->id)->where('savedPath', $path)->orderBy('id')->first() : null;
+            if ($own !== null) {
+                $own->fill(['name' => $name, 'mimeType' => $mime] + ($ada !== null ? ['ada' => $ada] : []) + $values)->save();
+            } else {
+                Attachment::updateOrCreate(
+                    ['protocol_id' => $protocol->id, 'ada' => $ada, 'name' => $name, 'mimeType' => $mime, 'savedPath' => $path],
+                    $values,
+                );
+            }
             $result->attachmentsAdded++;
         }
     }
