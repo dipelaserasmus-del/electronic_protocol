@@ -1076,6 +1076,9 @@ Open *Εισερχόμενα*.
 17. **A done date for each assignee (Z31):** today a protocol has one *Διεκπεραιώθηκε την* date for all its
     assignees. Your early plan (D02) said each assignee could mark their own part done. Is that wanted, or is one date
     per protocol enough?
+18. **May a reader move the stamp (Z35)?** In a file's preview, ↖ ↑ ↗ and «Αδιαφανής» change where the stamp goes on
+    that file for everyone (R4n, R4p: «for every user who sees the protocol»). Today a *Αναγνώστης* may do it too,
+    though they can change nothing else. Keep it, or only the roles that write?
 
 ## Final deployment (when all tasks are completed and verified)
 1. **The guide is ready: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** (P01): Docker Desktop and the code, **a rehearsal on
