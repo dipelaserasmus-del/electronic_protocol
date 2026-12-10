@@ -8,6 +8,7 @@ use App\Models\Attachment;
 use App\Models\Protocol;
 use App\Services\Mail\ImapMailbox;
 use App\Services\Stamp\Pdf\PdfReader;
+use App\Support\FileNames;
 use App\Support\Mail\MailParser;
 use App\Support\OfficeImages;
 use App\Support\PackedFile;
@@ -259,6 +260,19 @@ class FilesAndMailLimitsTest extends FeatureTestCase
             $this->assertStringContainsString('δεν επιτρέπεται', (string) SafeFile::refuse(UploadedFile::fake()->createWithContent($name, 'text')), "«{$name}»");
         }
         $this->assertNull(SafeFile::refuse(UploadedFile::fake()->createWithContent('έγγραφο.pdf', '%PDF-1.4')));
+    }
+
+    /**
+     * Z36 (review of Z35 P2): FileNames::clean() drops invisible characters, so «faktura.js<ZWSP>» is stored as
+     * «faktura.js». The check must see the type the stored name will have, not the one the browser sent.
+     */
+    public function test_invisible_characters_do_not_hide_a_blocked_type(): void
+    {
+        foreach (["faktura.js\u{200B}", "a.vb\u{200B}s", "x.ps1\u{202E}", "y.bat\u{FEFF}", "z.h\u{2060}ta", "w.cmd\u{200E} "] as $name) {
+            $this->assertMatchesRegularExpression('~\.(js|vbs|ps1|bat|hta|cmd)$~', FileNames::clean($name), 'stored as a blocked type');
+            $this->assertStringContainsString('δεν επιτρέπεται', (string) SafeFile::refuse(UploadedFile::fake()->createWithContent($name, 'text')), "«{$name}»");
+        }
+        $this->assertNull(SafeFile::refuse(UploadedFile::fake()->createWithContent("έγγραφο\u{200B}.pdf", '%PDF-1.4')));
     }
 
     public function test_readers_cannot_upload_and_uploads_need_a_signed_in_user(): void

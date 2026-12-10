@@ -75,7 +75,7 @@ return [
 
     'providers' => [
         'users' => [
-            'driver' => 'eloquent',
+            'driver' => 'remember-limited',   // Z36: Eloquent, and a «Να με θυμάσαι» token older than remember_days is refused
             'model' => App\Models\User::class,
         ],
 

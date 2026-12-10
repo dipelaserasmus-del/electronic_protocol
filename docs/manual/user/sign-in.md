@@ -27,7 +27,8 @@ are case-sensitive: check that Caps Lock is off.
 
 When you tick *Να με θυμάσαι*, the browser keeps you signed in, also after you close it, for 30 days (the number is
 set by the server's operator; if the box is not there, it was turned off). The next time you open the application,
-you do not need to type your password. *Έξοδος* ends it at once.
+you do not need to type your password. *Έξοδος* ends it at once, on every browser where you ticked it. After the
+30 days (counted from the first time you ticked it) the application asks for your password again.
 
 - Tick it only on your own office computer.
 - Do not tick it on a shared or public computer.

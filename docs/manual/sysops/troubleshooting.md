@@ -29,7 +29,8 @@ docker compose ps
 5. **«400 Bad Request: this server does not answer to that name»** (a short text, no page): the address typed is not
    the server's name in `APP_URL` nor one of `APP_EXTRA_HOSTS`. Add it to `APP_EXTRA_HOSTS` in `.env` (for example the
    PC's new IP address, or its name), then `docker compose restart app`
-   ([Configuration](configuration.md#the-application)).
+   ([Configuration](configuration.md#the-application)). The name that was refused is in the application's log
+   («Refused a request for the name …», *Αρχεία καταγραφής* or `storage/logs/`), once an hour per name.
 
 ## Error 502 or 504
 
