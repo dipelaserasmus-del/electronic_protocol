@@ -582,7 +582,7 @@ tasks = [
   # owner, 2026-12-10: «the filenames … saved in the same way no matter the filesystem type and OS», then «Fix filename gaps Z40» (became Z41: Z40 was taken by PR #355)
   { id = "Z41", title = "File names the same on Windows, Linux and macOS: a stored name in Unicode NFC and never ending in a dot or a space, a new folder code neither; no two names in a folder differing only in capitals (two files in one save had one row); new stored paths within 160 characters; the names checker counts both; keyword suggestions read a Mac's names whole", phase = "Z", batch = 20, size = "S", deps = ["Z39"], status = "done", pr = 353 },
   # owner, 2026-12-10: «run the docs-audit for batch 20»
-  { id = "Z43", title = "Docs audit of Batch 19, Batch 20 and the tasks after it: 45 findings, 41 confirmed and fixed (OWNER-TODO's newest steps and the rehearsal's order, Batch 20's summary, P13 in Batch 20, ARCHITECTURE, PITFALLS, CONVENTIONS, seven guides, eight manual pages in both editions), 4 refuted", phase = "Z", batch = 20, size = "M", deps = ["Z41", "Z42"], status = "done" },
+  { id = "Z43", title = "Docs audit of Batch 19, Batch 20 and the tasks after it: 45 findings, 41 confirmed and fixed (OWNER-TODO's newest steps and the rehearsal's order, Batch 20's summary, P13 in Batch 20, ARCHITECTURE, PITFALLS, CONVENTIONS, seven guides, eight manual pages in both editions), 4 refuted", phase = "Z", batch = 20, size = "M", deps = ["Z41", "Z42"], status = "done", pr = 357 },
 ]
 
 [sizes]
