@@ -102,4 +102,103 @@ class FileNamesTest extends TestCase
         $this->assertSame('συνημμένο', FileNames::clean(null));
         $this->assertSame('συνημμένο', FileNames::clean('...'));
     }
+
+    /**
+     * Z41 (owner, 2026-12-10: «the same no matter the file system and OS»): Windows drops dots and spaces at the end of a
+     * name, so «Αίτηση.» stored on Linux could not be copied to a Windows disk as it is (copied as «Αίτηση», or refused).
+     * A name never ends in a dot or a space, also after shortening; a name of dots only gets a name of its own.
+     */
+    public function test_a_name_never_ends_in_a_dot_or_a_space(): void
+    {
+        $this->assertSame('Αίτηση', FileNames::clean('Αίτηση.'));
+        $this->assertSame('Αίτηση', FileNames::clean('Αίτηση. '));
+        $this->assertSame('Αίτηση', FileNames::clean('Αίτηση . . '));
+        $this->assertSame('Αίτηση.pdf', FileNames::clean('Αίτηση.pdf.'));
+        $this->assertSame('Αίτηση.pdf', FileNames::clean("Αίτηση.pdf .\u{200B}"));
+        $this->assertSame('συνημμένο.pdf', FileNames::clean('. .', 'application/pdf'));
+        $this->assertSame('Αίτηση άδειας.pdf', FileNames::clean('Αίτηση άδειας.pdf'), 'dots and spaces inside stay');
+        $this->assertSame('a. b.pdf', FileNames::clean('a. b.pdf'));
+        foreach (['Αίτηση.', str_repeat('Αίτηση ', 60).'.', str_repeat('α', 300).'. .'] as $name) {
+            $clean = FileNames::clean($name);
+            $this->assertDoesNotMatchRegularExpression('/[ .]$/u', $clean, $name);
+            $this->assertDoesNotMatchRegularExpression('/[ .]$/u', FileNames::fit(self::PREFIX, $clean, 'arxeio/Φ.12'), $name);
+        }
+    }
+
+    /**
+     * Z41: a name typed on a Mac (or sent by its Mail) often comes decomposed (NFD: «ί» as ι + a combining accent). Kept
+     * so, it was another name than the same one typed on Windows or Linux (NFC): two files «Αίτηση.pdf» side by side, a
+     * search by name that missed it, a copy that depends on the file system's own normalization. Names are stored NFC.
+     */
+    public function test_a_name_is_stored_in_one_unicode_form(): void
+    {
+        $nfc = 'Αίτηση άδειας ΰ ϊ.pdf';
+        $nfd = \Normalizer::normalize($nfc, \Normalizer::FORM_D);
+        $this->assertNotSame($nfc, $nfd);
+        $this->assertSame($nfc, FileNames::clean($nfd));
+        $this->assertSame($nfc, FileNames::clean($nfc));
+        $this->assertSame(FileNames::fit(self::PREFIX, FileNames::clean($nfc)), FileNames::fit(self::PREFIX, FileNames::clean($nfd)));
+        $long = str_repeat('Αίτηση άδειας ', 30).'.pdf';   // shortened: whole letters, NFC
+        $this->assertTrue(\Normalizer::isNormalized(FileNames::fit(self::PREFIX, FileNames::clean(\Normalizer::normalize($long, \Normalizer::FORM_D)))));
+    }
+
+    /** Z41: names compared as Windows compares them: capitals ignored, Greek too (final ς as σ, ά as Ά), NFC. */
+    public function test_names_are_compared_as_windows_compares_them(): void
+    {
+        $this->assertSame(FileNames::windowsKey('arxeio/Φ.1/Report.pdf'), FileNames::windowsKey('arxeio/φ.1/REPORT.PDF'));
+        $this->assertSame(FileNames::windowsKey('Αίτηση μετάθεσης.pdf'), FileNames::windowsKey('ΑΊΤΗΣΗ ΜΕΤΆΘΕΣΗΣ.pdf'));
+        $this->assertSame(FileNames::windowsKey('αιτήσεως'), FileNames::windowsKey('αιτήσεωσ'), 'final ς is σ');
+        $this->assertSame(FileNames::windowsKey('έγγραφο'), FileNames::windowsKey(\Normalizer::normalize('έγγραφο', \Normalizer::FORM_D)));
+        $this->assertNotSame(FileNames::windowsKey('Αίτηση.pdf'), FileNames::windowsKey('Αιτηση.pdf'), 'accents count, as on Windows');
+    }
+
+    /**
+     * Codex review on #353: with the shorter Z41 budget more names are cut, and two names cut alike became one stored
+     * name (the second upload «replaced» the first, R4f). A cut name ends in a mark of the whole name («~3fa9c1»): two
+     * names stay two, the same name gives the same stored name again.
+     */
+    public function test_two_long_names_cut_alike_stay_two_stored_names(): void
+    {
+        $start = str_repeat('Πρόσκληση σε επιμορφωτική ημερίδα ', 5);
+        $a = FileNames::fit(self::PREFIX, FileNames::clean($start.'Α.pdf'), 'arxeio/Φ.12');
+        $b = FileNames::fit(self::PREFIX, FileNames::clean($start.'Β.pdf'), 'arxeio/Φ.12');
+        $this->assertNotSame($a, $b);
+        $this->assertSame($a, FileNames::fit(self::PREFIX, FileNames::clean($start.'Α.pdf'), 'arxeio/Φ.12'));
+        foreach ([$a, $b] as $fitted) {
+            $this->assertLessThanOrEqual(FileNames::PORTABLE_PATH_CHARS, mb_strlen('arxeio/Φ.12/'.$fitted));
+            $this->assertMatchesRegularExpression('/~[0-9a-f]{6}\.pdf$/', $fitted);
+        }
+        $this->assertSame(self::PREFIX.'Πρόσκληση.pdf', FileNames::fit(self::PREFIX, 'Πρόσκληση.pdf', 'arxeio/Φ.12'), 'a name that fits is kept as it is');
+    }
+
+    /** Codex review on #353: a folder that leaves no room still keeps part of each name: two files never share one. */
+    public function test_a_folder_that_leaves_no_room_still_keeps_names_apart(): void
+    {
+        $dir = 'arxeio/Φ.'.str_repeat('a', 140);
+        $invoice = FileNames::fit('1-20261210_', 'invoice.pdf', $dir);
+        $contract = FileNames::fit('1-20261210_', 'contract.pdf', $dir);
+        $this->assertNotSame($invoice, $contract);
+        $this->assertStringContainsString('invoice', $invoice);
+        $this->assertLessThanOrEqual(FileNames::MAX_PATH_CHARS, mb_strlen("$dir/$invoice"));
+    }
+
+    /**
+     * Codex review on #353: a folder code accepted before Z41 can be very long (up to 255 characters). There the stored
+     * path is never longer than before Z41, and never past the 255-character column: a short name is kept whole when it
+     * fits the column, and when nothing else fits, the rule before Z41 is used.
+     */
+    public function test_a_very_long_old_folder_is_never_worse_than_before(): void
+    {
+        foreach ([140, 200, 225, 235] as $letters) {
+            $dir = 'arxeio/Φ.'.str_repeat('a', $letters);
+            foreach (['a.pdf', 'Πρόσκληση σε ημερίδα.pdf', str_repeat('β', 120).'.pdf'] as $name) {
+                $now = FileNames::fit('1-20261210_', $name, $dir);
+                $before = FileNames::fit('1-20261210_', $name, $dir, FileNames::MAX_PATH_CHARS, false);
+                if (mb_strlen("$dir/$before") <= FileNames::MAX_PATH_CHARS) {   // it fitted the column before Z41: it still does
+                    $this->assertLessThanOrEqual(FileNames::MAX_PATH_CHARS, mb_strlen("$dir/$now"), "$letters: $name → $now");
+                }
+            }
+        }
+        $this->assertSame('1-20261210_a.pdf', FileNames::fit('1-20261210_', 'a.pdf', 'arxeio/Φ.'.str_repeat('a', 225)), 'a short name fitting the column stays whole');
+    }
 }

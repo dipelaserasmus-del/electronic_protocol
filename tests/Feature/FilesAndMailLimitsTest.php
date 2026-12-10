@@ -315,6 +315,65 @@ class FilesAndMailLimitsTest extends FeatureTestCase
         $this->assertSame('του 2025', Storage::get('arxeio/Φ.1/5-20260102_a.pdf'));
     }
 
+    /**
+     * Codex review on #353 (Z41): another protocol owns «Report.pdf», this one «report (2).pdf»: uploading «report.pdf»
+     * again replaces this protocol's «(2)», as for the same capitals (Z17b), and does not add «(3)», «(4)» each time.
+     */
+    public function test_a_file_uploaded_again_in_other_capitals_replaces_its_own_numbered_copy(): void
+    {
+        $first = Protocol::factory()->create(['protocolnum' => 5, 'etos' => 2025, 'protocoldate' => '2026-01-02', 'fakelos' => 'Φ.1']);
+        Storage::put('arxeio/Φ.1/5-20260102_Report.pdf', 'του 2025');
+        Attachment::factory()->create(['protocol_id' => $first->id, 'name' => 'Report.pdf', 'savedPath' => 'arxeio/Φ.1/5-20260102_Report.pdf']);
+        $second = Protocol::factory()->create(['protocolnum' => 5, 'etos' => 2026, 'protocoldate' => '2026-01-02', 'fakelos' => 'Φ.1', 'thema' => 'Δεύτερο']);
+        $save = fn (string $content) => $this->saveProtocol($this->admin(), ['protocolnum' => 5, 'etos' => 2026, 'protocoldate' => '02/01/2026',
+            'fakelos' => 'Φ.1', 'thema' => 'Δεύτερο', 'att1' => UploadedFile::fake()->createWithContent('report.pdf', $content)], $second->fresh());
+
+        $save('πρώτο');
+        $own = Attachment::where('protocol_id', $second->id)->sole();
+        $this->assertSame('arxeio/Φ.1/5-20260102_report (2).pdf', $own->savedPath);
+        $save('δεύτερο');
+        $this->assertSame([$own->id], Attachment::where('protocol_id', $second->id)->pluck('id')->all(), 'no «(3)»');
+        $this->assertSame('δεύτερο', Storage::get($own->savedPath));
+        $this->assertSame('του 2025', Storage::get('arxeio/Φ.1/5-20260102_Report.pdf'));
+        $this->assertCount(2, Storage::allFiles('arxeio/Φ.1'));
+    }
+
+    /**
+     * Codex review on #353 (Z41): the protocol's own file is found by its name as well as by its path, so a file stored
+     * under an older rule is still replaced when uploaded again: a «(2)» that had to be shortened to fit 160 characters,
+     * a name with a dot at its end, a Mac's decomposed name (both cleaned differently now).
+     */
+    public function test_a_file_stored_under_an_older_rule_is_still_replaced(): void
+    {
+        $first = Protocol::factory()->create(['protocolnum' => 5, 'etos' => 2025, 'protocoldate' => '2026-01-02', 'fakelos' => 'Φ.1']);
+        $long = str_repeat('a', 180).'.pdf';
+        $taken = 'arxeio/Φ.1/'.\App\Support\FileNames::fit('5-20260102_', $long, 'arxeio/Φ.1');
+        Storage::put($taken, 'του 2025');
+        Attachment::factory()->create(['protocol_id' => $first->id, 'name' => $long, 'savedPath' => $taken]);
+        $second = Protocol::factory()->create(['protocolnum' => 5, 'etos' => 2026, 'protocoldate' => '2026-01-02', 'fakelos' => 'Φ.1', 'thema' => 'Δεύτερο']);
+        $save = fn (string $name, string $content) => $this->saveProtocol($this->admin(), ['protocolnum' => 5, 'etos' => 2026,
+            'protocoldate' => '02/01/2026', 'fakelos' => 'Φ.1', 'thema' => 'Δεύτερο', 'att1' => UploadedFile::fake()->createWithContent($name, $content)], $second->fresh());
+
+        // a long name next to another protocol's: its «(2)» is shortened; uploaded again, that one is replaced
+        $save($long, 'πρώτο');
+        $own = Attachment::where('protocol_id', $second->id)->sole();
+        $this->assertStringContainsString(' (2)', $own->savedPath);
+        $save($long, 'δεύτερο');
+        $this->assertSame([$own->id], Attachment::where('protocol_id', $second->id)->pluck('id')->all(), 'no «(3)»');
+        $this->assertSame('δεύτερο', Storage::get($own->savedPath));
+        $this->assertSame('του 2025', Storage::get($taken));
+
+        // stored before Z41 with a dot at its end, and decomposed: uploaded again, each is replaced, no second row
+        foreach (['invoice.pdf.' => 'invoice.pdf.', \Normalizer::normalize('Αίτηση.pdf', \Normalizer::FORM_D) => 'Αίτηση.pdf'] as $old => $upload) {
+            Storage::put("arxeio/Φ.1/5-20260102_$old", 'παλιό');
+            $row = Attachment::factory()->create(['protocol_id' => $second->id, 'name' => $old, 'savedPath' => "arxeio/Φ.1/5-20260102_$old"]);
+            $count = Attachment::where('protocol_id', $second->id)->count();
+            $save($upload, 'νέο');
+            $this->assertSame($count, Attachment::where('protocol_id', $second->id)->count(), "$upload: no second row");
+            $this->assertSame('νέο', Storage::get($row->fresh()->savedPath));
+        }
+    }
+
     /** Thousands of parameters in one header were joined in a loop over the whole header for each: minutes */
     public function test_an_e_mail_with_thousands_of_header_parameters_is_read_quickly(): void
     {

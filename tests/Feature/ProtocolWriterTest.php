@@ -471,4 +471,98 @@ class ProtocolWriterTest extends FeatureTestCase
 
         $this->assertSame(trim($notes), $result->protocol->fresh()->paratiriseis);
     }
+
+    /**
+     * Z41 (owner, 2026-12-10: «both seem kind of serious»): Linux tells «Report.pdf» from «report.pdf», Windows does not.
+     * Two such files in one folder were two files here and one on a Windows disk (a copy overwrote one with the other).
+     * No two stored names in a folder differ only in capitals (Greek too, final ς as σ): a second one is «name (2).ext»,
+     * as the export to folders writes it; uploading the protocol's own file again in other capitals replaces it (R4f),
+     * where before it wrote a second file that no row pointed to and left the row on the old one.
+     */
+    public function test_no_two_stored_names_in_a_folder_differ_only_in_capitals(): void
+    {
+        $this->setting('protocolValidate', 0);
+        $admin = $this->admin();
+        $fold = fn (string $path) => mb_convert_case($path, MB_CASE_UPPER_SIMPLE, 'UTF-8');
+        $unique = function () use ($fold) {
+            $all = Storage::allFiles('arxeio');
+            $this->assertSame(count($all), count(array_unique(array_map($fold, $all))), implode(' | ', $all));
+        };
+
+        // two in one save
+        $p = $this->writer_()->create($admin, $this->protocolForm(['fakelos' => 'Φ.1']), [
+            ['file' => UploadedFile::fake()->createWithContent('Report.pdf', "%PDF-1.4\nA")],
+            ['file' => UploadedFile::fake()->createWithContent('report.pdf', "%PDF-1.4\nB")],
+            ['file' => UploadedFile::fake()->createWithContent('Απόφαση τελικός.pdf', "%PDF-1.4\nC")],
+            ['file' => UploadedFile::fake()->createWithContent('ΑΠΌΦΑΣΗ ΤΕΛΙΚΌΣ.pdf', "%PDF-1.4\nD")],
+        ])->protocol;
+        $this->assertSame(4, $p->attachments()->count());
+        $unique();
+        $first = $p->attachments()->get()->sole(fn ($a) => $a->name === 'Report.pdf');   // the column ignores capitals
+
+        // the protocol's own file again, in other capitals: replaces it, one row, no file left over
+        $input = $this->protocolForm(['protocolnum' => $p->protocolnum, 'etos' => $p->etos, 'fakelos' => 'Φ.1']);
+        $this->writer_()->update($admin, $p->fresh(), $input, [['file' => UploadedFile::fake()->createWithContent('REPORT.pdf', "%PDF-1.4\nE")]]);
+        $this->assertSame(4, $p->attachments()->count());
+        $this->assertSame("%PDF-1.4\nE", Storage::get($first->fresh()->savedPath));
+        $this->assertCount(4, Storage::allFiles('arxeio'), 'no second file that no row points to');
+        $unique();
+
+        // «Report.pdf» trashed; «rEpOrT.pdf» uploaded is the same name as the live «report.pdf» on Windows: it replaces
+        // that one (R4f, found by its name: Codex review on #353); the trashed one, restored, comes back next to it
+        $b = $p->attachments()->get()->sole(fn ($a) => $a->name === 'report.pdf');
+        app(\App\Services\Attachments\Trash::class)->trash($first->fresh(), $admin);
+        $this->writer_()->update($admin, $p->fresh(), $input, [['file' => UploadedFile::fake()->createWithContent('rEpOrT.pdf', "%PDF-1.4\nF")]]);
+        $this->assertSame(3, $p->attachments()->count(), 'no new row');
+        $this->assertSame("%PDF-1.4\nF", Storage::get($b->fresh()->savedPath));
+        $this->assertTrue(app(\App\Services\Attachments\Trash::class)->restore($first->fresh()));
+        $unique();
+        $this->assertSame("%PDF-1.4\nE", Storage::get($first->fresh()->savedPath));
+    }
+
+    /**
+     * Z41: Windows refuses a path longer than 260 characters (Explorer, copy, older programs). A copy of the files to
+     * «D:\protocol-backups\…» could not be made. A stored path (folder + name) keeps to FileNames::PORTABLE_PATH_CHARS,
+     * which leaves room for the folder copied into; the name shown in the application stays whole.
+     */
+    public function test_a_stored_path_leaves_room_for_the_folder_it_is_copied_into(): void
+    {
+        $this->setting('protocolValidate', 0);
+        $name = str_repeat('Πρόσκληση σε επιμορφωτική ημερίδα ', 6).'.pdf';   // 208 characters
+        $p = $this->writer_()->create($this->admin(), $this->protocolForm(['fakelos' => 'Φ.1']), [
+            ['file' => UploadedFile::fake()->createWithContent($name, "%PDF-1.4\nA")],
+            ['file' => UploadedFile::fake()->createWithContent($name, "%PDF-1.4\nB")],
+        ])->protocol;
+        foreach ($p->attachments as $a) {
+            $this->assertLessThanOrEqual(\App\Support\FileNames::PORTABLE_PATH_CHARS, mb_strlen($a->savedPath), $a->savedPath);
+            $this->assertStringEndsWith('.pdf', $a->savedPath);
+            $this->assertSame(\App\Support\FileNames::clean($name), $a->name, 'the name shown stays whole');
+        }
+        $this->assertCount(2, array_unique($p->attachments->pluck('savedPath')->all()));
+    }
+
+    /**
+     * Codex review on #353: a file stored before Z41 under a path over 160 characters is still the protocol's own file
+     * when uploaded again under its name: it is replaced (R4f), not kept next to a second, shorter copy.
+     */
+    public function test_a_file_stored_before_the_shorter_paths_is_still_replaced(): void
+    {
+        $this->setting('protocolValidate', 0);
+        $admin = $this->admin();
+        $p = $this->writer_()->create($admin, $this->protocolForm(['fakelos' => 'Φ.1']))->protocol;
+        $name = str_repeat('a', 180).'.pdf';
+        $prefix = $p->protocolnum.'-'.$p->dateOf('protocoldate')->format('Ymd').'_';   // as ProtocolWriter names it
+        $old = 'arxeio/Φ.1/'.\App\Support\FileNames::fit($prefix, $name, 'arxeio/Φ.1', \App\Support\FileNames::MAX_PATH_CHARS, false);
+        $this->assertGreaterThan(\App\Support\FileNames::PORTABLE_PATH_CHARS, mb_strlen($old));
+        Storage::put($old, "%PDF-1.4\nOLD");
+        $row = Attachment::create(['protocol_id' => $p->id, 'name' => $name, 'mimeType' => 'application/pdf', 'savedPath' => $old]);
+
+        $input = $this->protocolForm(['protocolnum' => $p->protocolnum, 'etos' => $p->etos, 'fakelos' => 'Φ.1']);
+        $this->writer_()->update($admin, $p->fresh(), $input, [['file' => UploadedFile::fake()->createWithContent($name, "%PDF-1.4\nNEW")]]);
+
+        $this->assertSame([$row->id], $p->attachments()->pluck('id')->all());
+        $this->assertSame("%PDF-1.4\nNEW", Storage::get($old));
+        $this->assertSame([$old], Storage::allFiles('arxeio/Φ.1'));
+    }
+
 }

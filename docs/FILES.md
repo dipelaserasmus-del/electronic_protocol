@@ -1,6 +1,6 @@
 # Συνημμένα και αρχεία (attachments and files)
 
-Last update: 2026-12-10 11:38 (question 18: readers may not move the stamp on a file); 2026-12-10 05:27 (Z36: the blocklist also checks the name as stored, without invisible characters; the old inbox copies' clean-up never fails a page); 2026-12-10 05:02 (Z33 review: a .txt opens with the charset of its bytes, R17); 2026-12-10 04:50 (Z33 review: «σε 1 δευτερόλεπτο» on the upload waiting line, R14); 2026-12-10 04:40 (Z35: no disk under `public/`, `OldInboxCopies`, P3/P10; a stored name has no invisible character, P2/P5); 2026-12-10 05:05 (Z33: a batch refused by the upload throttle waits and goes again, C44; shared files in the trash, re-uploads, folder moves, stamped copies of deleted files, PDF reader limits; the .eml preview's HTML through MailHtml::strip(), shared with the inbox's frame); 2026-12-08 09:30 (Z24: AR01c's frozen and hidden years in the files and the trash; PC02 on hold; AR01c: files of years locked or detached to ΑΡΙΑΔΝΗ (404, the trash leaves them); #308: PC02 on hold, not needed now; PC01: `attachments:pdf-report`, how much compressing the PDFs would save, reads only; R6z: English names in the backups' folders and files, older ones renamed once; R6r: the year archives in full-backups/yearly; R6q: the full backups' store under arxeio/backups/full-backups; the database copies gone; R6p: the daily backup with the files, guide BACKUPS.md; *Backup* is *Αντίγραφα ασφαλείας*; R1y: a .eml sniffed as HTML but starting with mail headers (From and Date) is an e-mail, message/rfc822; R4t: the trash opens on the tab that has something; V03: markpdf kept only as the PDF stamp's fail-over; Z17e: files go up in batches of at most 64 MB and 20 files, a file over the limit named in Greek, nginx/PHP 2 MB headroom; R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
+Last update: 2026-12-10 20:03 (Z41, Codex review: a shortened stored name ends in a mark of the whole name, an old longer name is still replaced, new folder codes at most 40 characters); 2026-12-10 19:58 (Z41: no two stored names in a folder differ only in capitals, a new stored path keeps to 160 characters; the checker counts both); 2026-12-10 18:52 (Z41: a stored name is NFC and never ends in a dot or a space, a new folder code neither; the same name on Windows, Linux and macOS); 2026-12-10 11:38 (question 18: readers may not move the stamp on a file); 2026-12-10 05:27 (Z36: the blocklist also checks the name as stored, without invisible characters; the old inbox copies' clean-up never fails a page); 2026-12-10 05:02 (Z33 review: a .txt opens with the charset of its bytes, R17); 2026-12-10 04:50 (Z33 review: «σε 1 δευτερόλεπτο» on the upload waiting line, R14); 2026-12-10 04:40 (Z35: no disk under `public/`, `OldInboxCopies`, P3/P10; a stored name has no invisible character, P2/P5); 2026-12-10 05:05 (Z33: a batch refused by the upload throttle waits and goes again, C44; shared files in the trash, re-uploads, folder moves, stamped copies of deleted files, PDF reader limits; the .eml preview's HTML through MailHtml::strip(), shared with the inbox's frame); 2026-12-08 09:30 (Z24: AR01c's frozen and hidden years in the files and the trash; PC02 on hold; AR01c: files of years locked or detached to ΑΡΙΑΔΝΗ (404, the trash leaves them); #308: PC02 on hold, not needed now; PC01: `attachments:pdf-report`, how much compressing the PDFs would save, reads only; R6z: English names in the backups' folders and files, older ones renamed once; R6r: the year archives in full-backups/yearly; R6q: the full backups' store under arxeio/backups/full-backups; the database copies gone; R6p: the daily backup with the files, guide BACKUPS.md; *Backup* is *Αντίγραφα ασφαλείας*; R1y: a .eml sniffed as HTML but starting with mail headers (From and Date) is an e-mail, message/rfc822; R4t: the trash opens on the tab that has something; V03: markpdf kept only as the PDF stamp's fail-over; Z17e: files go up in batches of at most 64 MB and 20 files, a file over the limit named in Greek, nginx/PHP 2 MB headroom; R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
 
 Every protocol can carry files (and ΑΔΑ rows without a file). The file is stored **as it came**, under
 `storage/app/arxeio/<folder>/`, and the database row (`attachments`) points to it. The stamp is put on a **copy** when a
@@ -225,6 +225,53 @@ ending the request (Z33,
   sub-folders), `FilesAndMailLimitsTest`.
 - A stored name fits 255 bytes and `savedPath` 255 characters, keeps its extension, never cuts a character
   (`FileNamesTest`, `TrashTest::test_same_long_name_twice_still_fits`).
+- A stored and shown name is the same on Windows, Linux and macOS, so a plain copy keeps it (Z41, owner 2026-12-10):
+  `FileNames::clean()` makes it Unicode NFC (a Mac sends «ί» as ι + a combining accent, NFD, another name than the
+  same one typed on Windows or Linux) and drops dots and spaces at its end (Windows drops them: «Αίτηση.» was copied
+  as «Αίτηση» or refused); `fit()` and `available()` never add one. A new folder code (its files' folder,
+  `arxeio/<code>`) does not end in a dot or a space either (`FolderCatalog::CODE_PATTERN`; an existing code is kept).
+  Characters Windows refuses were already replaced (`< > : " / \ | ? *`), a reserved name (`CON`, `NUL`, …) cannot
+  occur because every stored name starts with «<number>-<date>_», and a name fits Windows' 255 characters per name
+  (255 bytes ≤ 255 UTF-16 units). Files stored before Z41 keep their names (the old server's came from Windows: no
+  trailing dots, no names differing only in capitals; their paths can be up to about 219 characters).
+- **Capitals** (Z41, owner: «serious»): Linux tells «Report.pdf» from «report.pdf», Windows does not, so no two stored
+  names in a folder differ only in capitals. `FileNames::windowsKey()` compares as Windows does (simple upper case,
+  Greek too: final ς as σ; NFC); `sameOnWindows()` finds a clash among this save's paths and the attachments' rows
+  (also trashed: the column's `utf8mb4_general_ci` already ignores capitals, its matches are compared exactly);
+  `available()` counts a clash as taken («name (2).ext»). `ProtocolWriter` replaces the protocol's own file uploaded
+  again in other capitals (R4f; before, a second file no row pointed to, the row left on the old one) and keeps any
+  other clash next to it; before Z41 the database also gave the second file of a pair in one save the first one's
+  row. A folder change leaves a file in the old folder when the new one has it in other capitals; the trash, a
+  restore and a folder merge go through `available()`.
+- **Path length** (Z41): Windows refuses a whole path past 260 characters (Explorer, copy, older programs). A new
+  stored path keeps to `FileNames::PORTABLE_PATH_CHARS` (160): `fit()` shortens the name on the disk (the name shown
+  stays whole) and `available()` its «(N)» name, so a copy leaves 99 characters for the folder it goes into
+  («D:\protocol-backups\full-…\files\», the export to folders). A folder change keeps the name (the folder codes are
+  short: a new one has at most `FolderCatalog::CODE_MAX_CHARS`, 40). Codex review on PR 353: a shortened name ends in
+  «~» + 6 hex of the whole name's SHA-1, so two names cut alike stay two stored names (the second upload «replaced»
+  the first, R4f) and the same name gives the same one; a folder that leaves no room keeps `MIN_BASE_CHARS` (20) of
+  the name within the column (a folder code accepted before Z41 that leaves no room: a name that fits the column
+  stays whole, and the result is never longer than the rule before Z41 gave); a file stored before Z41 under its longer name (`fit(…, MAX_PATH_CHARS, false)`, the old
+  rule) is still found and replaced. Since the later review rounds, `ProtocolWriter::storedName()` decides every stored
+  name in one place: the protocol's own live file in the same folder (not one of this save, not a path another
+  protocol's row shares) whose stored name is the new one, or else whose shown name is the new file's (both compared
+  with `windowsKey()`), is replaced (R4f); so a file stored under any older rule is found by its name (a longer path, a
+  name with a dot at its end or decomposed, a «(2)» shortened to fit or given because another protocol has the name, in
+  any capitals). Otherwise a name taken by a row (also another protocol's, trashed) or by this save, also in other
+  capitals, gets «(N)»; a file on the disk that no row points to is written over, as before. `tools/check-attachment-names.php` / `./dev.sh real check-names` counts paths over 160 characters and names
+  differing only in capitals too, for the old server's files (counts only; `--list` names them).
+- **Backups and restores** (Z41, owner: «check the new mechanism against the backup and restore cycles»): the full
+  backups keep files by checksum (names only in the manifest), `restore-full` and `ops.sh restore` put the stored
+  names back on Linux, the export and the converters already wrote «(2)» for a name taken in other capitals and took
+  long paths, `attachments:import` finds old files whatever their case and form; the daily zip's `unique()` now uses
+  `windowsKey()` (it ignored capitals but not the Unicode form). The table of every cycle: [Z41.md](reports/Z41.md).
+- Tests: `FileNamesTest::test_names_are_compared_as_windows_compares_them`,
+  `ProtocolWriterTest::test_no_two_stored_names_in_a_folder_differ_only_in_capitals`,
+  `test_a_stored_path_leaves_room_for_the_folder_it_is_copied_into`, `test_a_file_stored_before_the_shorter_paths_is_still_replaced`,
+  `FileNamesTest::test_two_long_names_cut_alike_stay_two_stored_names`, `test_a_folder_that_leaves_no_room_still_keeps_names_apart`,
+  `CheckAttachmentNamesScriptTest`. Tests: `FileNamesTest::test_a_name_never_ends_in_a_dot_or_a_space`,
+  `test_a_name_is_stored_in_one_unicode_form`, `FolderAdminTest::test_a_new_code_does_not_end_in_a_dot_or_a_space`,
+  `KeywordSuggestionsTest::test_a_name_from_a_mac_gives_the_same_words`; browser `attachment-names.spec.js` (Z41).
 - A stored and shown name has no `\p{C}` code point (Z35, P2/P5 of the penetration test): `FileNames::clean()` turns
   controls (C0, C1) into «-» and drops the invisible ones (zero-width space, LRM / RLM, the bidi overrides and isolates,
   the byte-order mark, private-use and unassigned code points; an emoji loses only its joiner). Flysystem refuses a path

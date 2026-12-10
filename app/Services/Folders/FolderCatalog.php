@@ -24,9 +24,13 @@ use Illuminate\Validation\ValidationException;
 final class FolderCatalog
 {
     /** The old page's rule: "Φ." then a letter or digit; letters, digits, space, dot, dash, underscore */
-    public const CODE_PATTERN = '/^Φ\.\w[\w ._-]*$/u';
+    /** Z41: not ending in a dot or a space: the code is its files' folder on the disk, and Windows drops them */
+    public const CODE_PATTERN = '/^Φ\.\w(?:[\w ._-]*[\w-])?$/u';
 
-    public const CODE_MESSAGE = 'Ο κωδικός ξεκινά με «Φ.» και έναν αριθμό ή γράμμα (π.χ. Φ.1, Φ.11.2). Επιτρέπονται γράμματα, αριθμοί, κενό, τελεία, παύλα και κάτω παύλα.';
+    /** Codex review on #353: a new code leaves room for its files' names in FileNames::PORTABLE_PATH_CHARS */
+    public const CODE_MAX_CHARS = 40;
+
+    public const CODE_MESSAGE = 'Ο κωδικός ξεκινά με «Φ.» και έναν αριθμό ή γράμμα (π.χ. Φ.1, Φ.11.2). Επιτρέπονται γράμματα, αριθμοί, κενό, τελεία, παύλα και κάτω παύλα, όχι όμως τελεία ή κενό στο τέλος.';
 
     /**
      * @param  array{fakelos?: string, keep?: string|int|null, describe?: string|null, remarks?: string|null, d?: array, e?: array}  $data
@@ -45,7 +49,7 @@ final class FolderCatalog
             $clean['fakelos'] = $folder->fakelos;
         }
         Validator::make($clean, [
-            'fakelos' => $sameCode ? ['required'] : ['required', 'string', 'max:255', 'regex:'.self::CODE_PATTERN,
+            'fakelos' => $sameCode ? ['required'] : ['required', 'string', 'max:'.self::CODE_MAX_CHARS, 'regex:'.self::CODE_PATTERN,
                 Rule::unique('keepvalues', 'fakelos')->ignore($creating ? null : $folder->id)],
             'keep' => ['nullable', 'integer', 'min:1', 'max:1000'],
             'keep_alt' => ['nullable', 'string', 'max:255'],
@@ -269,12 +273,14 @@ final class FolderCatalog
             try {
                 $clean = $this->clean($row);
                 Validator::make($clean, [
-                    'fakelos' => ['required', 'max:255', 'regex:'.self::CODE_PATTERN],
+                    // Codex review on #353: an existing folder keeps its code as written (as save() does), so a code
+                    // accepted before Z41 (ending in a dot) still gets its other cells; a new one follows the rule
+                    'fakelos' => $old ? ['required', 'max:255'] : ['required', 'max:'.self::CODE_MAX_CHARS, 'regex:'.self::CODE_PATTERN],
                     'keep' => ['nullable', 'integer', 'min:1', 'max:1000'],
                     'keep_alt' => ['nullable', 'max:255'],
                     'describe' => ['nullable', 'max:'.Keepvalue::TEXT_MAX],
                     'remarks' => ['nullable', 'max:'.Keepvalue::TEXT_MAX],
-                ], ['fakelos.regex' => 'Ο κωδικός πρέπει να ξεκινά με «Φ.»'], ['fakelos' => 'Κωδικός', 'keep_alt' => 'Διατήρηση'])->validate();
+                ], ['fakelos.regex' => self::CODE_MESSAGE], ['fakelos' => 'Κωδικός', 'keep_alt' => 'Διατήρηση'])->validate();
                 if (isset($seen[$key])) {
                     throw ValidationException::withMessages(['fakelos' => 'Ο ίδιος κωδικός υπάρχει και στη γραμμή '.$seen[$key].'.']);
                 }
