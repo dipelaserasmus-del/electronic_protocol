@@ -185,7 +185,10 @@ any error while reading one file makes it «not understood», never stops the re
   (`throttle:20,1,livewire-upload`); `ProtocolForm::_startUpload()` refuses readers (Z17b, `FilesAndMailLimitsTest`).
 - Word, Excel and OpenDocument files whose parts unpack to more than `attachments.unpacked_max_mb` (150) or have more
   than 10,000 parts are not previewed (a notice) or stamped (left as they are): `PackedFile::tooLarge()`; a PDF stream
-  unpacks to at most `PdfReader::$maxDecoded` (64 MB); the old stamp program (`markpdf`) runs at most 30 s and 1 GB
+  unpacks to at most `PdfReader::$maxDecoded` (64 MB), and a PDF whose numbers would make the reader allocate without
+bound (a PNG predictor's `/Columns` longer than the data, more than `PdfReader::MAX_OBJECTS` = 500,000 cross-reference
+entries) is refused before anything is allocated, so it is served unstamped instead of ending the request (Z33,
+`FilesAndMailLimitsTest::test_a_pdf_whose_numbers_ask_for_unbounded_memory_is_refused`); the old stamp program (`markpdf`) runs at most 30 s and 1 GB
   (`prlimit`) (Z17b).
 - A file uploaded again under its name keeps the protocol's one row on that path, whatever its ΑΔΑ or sniffed type
   (Z33, `ProtocolWriterTest::test_a_file_uploaded_again_under_its_name_keeps_one_row`).
