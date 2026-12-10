@@ -37,16 +37,17 @@ class ResetPasswordController extends Controller implements HasMiddleware
 
     public function showResetForm(Request $request)
     {
-        return view('auth.passwords.reset')->with(
-            ['token' => $request->token, 'username' => $request->username]
-        );
+        // Z33 (C4): a crafted link with lists (token[]=…) shows an empty form, not a server error
+        $text = fn (string $key) => is_string($value = $request->query($key)) ? $value : '';
+
+        return view('auth.passwords.reset')->with(['token' => $text('token'), 'username' => $text('username')]);
     }
 
     public function reset(Request $request)
     {
         $request->validate([
-            'token' => 'required',
-            'username' => 'required',
+            'token' => 'required|string',   // Z33 (C4): a list (token[]=, username[]=) was a server error
+            'username' => 'required|string|max:255',
             'password' => 'required|confirmed|min:8',
         ]);
 
