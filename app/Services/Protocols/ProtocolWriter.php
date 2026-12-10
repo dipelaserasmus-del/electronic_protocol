@@ -771,11 +771,21 @@ final class ProtocolWriter
                     $written[] = $path;
                 }
             }
-            Attachment::updateOrCreate(
-                ['protocol_id' => $protocol->id, 'ada' => $ada, 'name' => $name, 'mimeType' => $mime, 'savedPath' => $path],
-                // R4f review: a file uploaded again over an old one is stored unstamped, whatever the old one carried
-                ['keep' => $keep, 'expires' => $expires] + ($path ? ['stamp_in_file' => false] : []),
-            );
+            // R4f review: a file uploaded again over an old one is stored unstamped, whatever the old one carried
+            $values = ['keep' => $keep, 'expires' => $expires] + ($path ? ['stamp_in_file' => false] : []);
+            // Z33 (C7): stored again at the path of one of this protocol's own rows (the same name replaces the file,
+            // R4f): that row takes the new file, its name and type, and the ΑΔΑ typed now (none typed: it keeps its
+            // own). Before Z33 a different ΑΔΑ or sniffed type made a second row on the same file, and deleting that
+            // «duplicate» moved the file away from the first one.
+            $own = $path ? Attachment::where('protocol_id', $protocol->id)->where('savedPath', $path)->orderBy('id')->first() : null;
+            if ($own !== null) {
+                $own->fill(['name' => $name, 'mimeType' => $mime] + ($ada !== null ? ['ada' => $ada] : []) + $values)->save();
+            } else {
+                Attachment::updateOrCreate(
+                    ['protocol_id' => $protocol->id, 'ada' => $ada, 'name' => $name, 'mimeType' => $mime, 'savedPath' => $path],
+                    $values,
+                );
+            }
             $result->attachmentsAdded++;
         }
     }
@@ -813,12 +823,24 @@ final class ProtocolWriter
                 continue;
             }
             $newPath = $to . substr($path, strlen($from));
-            if (Storage::exists($path)) {
-                if (Storage::exists($newPath)) {
-                    $result->warnings[] = "Το αρχείο «{$attachment->name}» έμεινε στον παλιό φάκελο: υπάρχει ήδη αρχείο με το ίδιο όνομα στον νέο.";
-                    continue;
-                }
-                Storage::move($path, $newPath);
+            // Z33 (C35): a row changes only once its file has moved, as FolderMerge does. A file not found keeps its
+            // path (the new one could be another protocol's file); a failed move leaves the row where the file is.
+            if (! Storage::exists($path)) {
+                continue;
+            }
+            if (Storage::exists($newPath)) {
+                $result->warnings[] = "Το αρχείο «{$attachment->name}» έμεινε στον παλιό φάκελο: υπάρχει ήδη αρχείο με το ίδιο όνομα στον νέο.";
+                continue;
+            }
+            try {
+                $moved = Storage::move($path, $newPath);   // false, or a throw when the new folder can not be made
+            } catch (\Throwable $e) {
+                report($e);
+                $moved = false;
+            }
+            if (! $moved) {
+                $result->warnings[] = "Το αρχείο «{$attachment->name}» έμεινε στον παλιό φάκελο: δεν μετακινήθηκε.";
+                continue;
             }
             $attachment->savedPath = $newPath;
             $attachment->save();

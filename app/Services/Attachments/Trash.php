@@ -81,7 +81,10 @@ final class Trash
         $path = (string) $a->savedPath;
         if ($path !== '' && Storage::exists($path)) {
             $target = \App\Support\FileNames::available(preg_replace('~^arxeio/~', 'trash/', $path) === $path ? 'trash/' . $path : preg_replace('~^arxeio/~', 'trash/', $path));
-            if (Storage::move($path, $target)) {   // a failed move leaves the file where it was, and the row says so
+            // Z33 (C33): old rows can share a path (5/2025 and 5/2026 of one date and folder, before Z17b): the file
+            // another live row points to is copied, not moved, so that row keeps its file
+            $shared = Attachment::where('savedPath', $path)->whereKeyNot($a->id)->exists();
+            if ($shared ? Storage::copy($path, $target) : Storage::move($path, $target)) {   // a failed move leaves the file where it was, and the row says so
                 $a->trashed_from = $path;
                 $a->savedPath = $target;
             }
@@ -90,6 +93,7 @@ final class Trash
         $a->deleted_by = $by?->id ?? auth()->id();
         $a->deleted_at = $a->freshTimestamp();
         $a->saveQuietly();   // the model's soft-delete event would set deleted_by from the session
+        \App\Services\Stamp\StampedCopy::forget($a);   // Z33 (C10): that event forgot the stamped copy; saved quietly, it never ran
         \App\Services\Audit\AuditLog::record('trashed', 'attachment', (int) $a->id, $a->auditProtocolId(), null, $a->auditContext(), $by);   // X01: saved quietly
     }
 
@@ -121,10 +125,16 @@ final class Trash
     {
         \App\Services\Archive\DetachedYears::assertAttachmentWritable($a);   // AR01c
         $path = $a->trashed() ? $this->fileInTrash($a) : $a->storedFilePath();
-        // never a file another (live) attachment points to (review of R4b: rows trashed before R4b can share a name)
-        if ($path !== null && ! Attachment::where('savedPath', $path)->where('id', '!=', $a->id)->exists()) {
+        $from = $a->trashed() ? (string) $a->trashed_from : '';
+        if ($path !== null && $from !== '' && $from !== $path && ! Storage::exists($from)
+            && Attachment::where('savedPath', $from)->whereKeyNot($a->id)->exists()) {
+            // Z33 (C33): moved here before Z33 while another live row still pointed to it: that row's only copy, given back
+            Storage::move($path, $from);
+        } elseif ($path !== null && ! Attachment::where('savedPath', $path)->where('id', '!=', $a->id)->exists()) {
+            // never a file another (live) attachment points to (review of R4b: rows trashed before R4b can share a name)
             Storage::delete($path);
         }
+        \App\Services\Stamp\StampedCopy::forget($a);   // Z33 (C10): deleted for good, its stamped copy too
         $a->forceDelete();
     }
 
@@ -144,6 +154,8 @@ final class Trash
     /** The daily clean-up: attachments in the trash for longer than the retention. Returns how many. */
     public function purgeExpired(?Carbon $now = null): int
     {
+        // Z33 (C10): stamped copies left by files trashed or deleted before Z33 (only live files have one now)
+        \App\Services\Stamp\StampedCopy::forgetOrphans();
         $days = $this->retentionDays();
         if ($days === 0) {
             return 0;

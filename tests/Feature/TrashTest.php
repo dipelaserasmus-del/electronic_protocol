@@ -302,6 +302,82 @@ class TrashTest extends FeatureTestCase
         $this->assertNull(Attachment::withTrashed()->find($old->id));
     }
 
+    /**
+     * Z33 (C33): old rows can share one arxeio/ path (5/2025 and 5/2026 of one date and folder, before Z17b). Trashing
+     * one of them copies the file to the trash: the other row keeps its file, and the purge deletes only the copy.
+     */
+    public function test_trashing_a_file_another_live_row_shares_leaves_that_rows_file(): void
+    {
+        [$p1, $p2] = [Protocol::factory()->number(5)->create(), Protocol::factory()->number(6)->create()];
+        $a = $this->file($p1, 'κοινό.pdf', 'ΚΟΙΝΟ');
+        $b = Attachment::create(['protocol_id' => $p2->id, 'name' => 'κοινό.pdf', 'savedPath' => 'arxeio/Φ.1/κοινό.pdf', 'mimeType' => 'application/pdf']);
+
+        $this->trash()->trash($a);
+
+        $a = Attachment::withTrashed()->find($a->id);
+        $this->assertSame(['trash/Φ.1/κοινό.pdf', 'arxeio/Φ.1/κοινό.pdf'], [$a->savedPath, $a->trashed_from]);
+        $this->assertSame('ΚΟΙΝΟ', Storage::get('arxeio/Φ.1/κοινό.pdf'), 'before Z33 the file was moved away from the live row');
+        $this->assertSame('ΚΟΙΝΟ', Storage::get('trash/Φ.1/κοινό.pdf'));
+
+        // restored, it gets its own file next to the shared one
+        $this->assertTrue($this->trash()->restore($a));
+        $this->assertSame('arxeio/Φ.1/κοινό (2).pdf', Attachment::find($a->id)->savedPath);
+        $this->assertSame('ΚΟΙΝΟ', Storage::get('arxeio/Φ.1/κοινό.pdf'));
+
+        // trashed again and purged: only its own file goes
+        $this->trash()->trash(Attachment::find($a->id));
+        $this->trash()->purge(Attachment::withTrashed()->find($a->id));
+        $this->assertSame('ΚΟΙΝΟ', Storage::get($b->fresh()->savedPath));
+    }
+
+    /**
+     * Z33 (C33): a shared file moved to the trash before Z33 is the live row's only copy. The purge gives it back to the
+     * path that row points to instead of deleting it (before Z33 the purge's guard looked only at the trash/ path).
+     */
+    public function test_purging_a_shared_file_moved_before_z33_gives_it_back_to_the_live_row(): void
+    {
+        [$p1, $p2] = [Protocol::factory()->number(5)->create(), Protocol::factory()->number(6)->create()];
+        Storage::put('trash/Φ.1/κοινό.pdf', 'ΚΟΙΝΟ');
+        $a = Attachment::create(['protocol_id' => $p1->id, 'name' => 'κοινό.pdf', 'savedPath' => 'trash/Φ.1/κοινό.pdf']);
+        DB::table('attachments')->where('id', $a->id)->update(['deleted_at' => now()->subDays(40), 'trashed_from' => 'arxeio/Φ.1/κοινό.pdf']);
+        $b = Attachment::create(['protocol_id' => $p2->id, 'name' => 'κοινό.pdf', 'savedPath' => 'arxeio/Φ.1/κοινό.pdf']);
+
+        $this->assertSame(1, $this->trash()->purgeExpired());
+
+        $this->assertNull(Attachment::withTrashed()->find($a->id));
+        $this->assertSame('ΚΟΙΝΟ', Storage::get($b->fresh()->savedPath), 'before Z33 the only copy was deleted');
+        Storage::assertMissing('trash/Φ.1/κοινό.pdf');
+    }
+
+    /**
+     * Z33 (C10): a trashed or purged file leaves no stamped copy behind (the soft-delete event that forgot it never
+     * fires: the trash saves quietly), and the daily clean-up removes the copies such files left before Z33.
+     */
+    public function test_trash_and_purge_remove_the_stamped_copies(): void
+    {
+        $p = Protocol::factory()->number(1)->create();
+        [$a, $live] = [$this->file($p, 'α.pdf'), $this->file($p, 'β.pdf')];
+        Storage::put("stamped/{$a->id}-0123456789abcdef.pdf", 'ΣΦΡΑΓΙΣΜΕΝΟ');
+        Storage::put("stamped/{$live->id}-0123456789abcdef.pdf", 'ΣΦΡΑΓΙΣΜΕΝΟ');
+
+        $this->trash()->trash($a);
+        Storage::assertMissing("stamped/{$a->id}-0123456789abcdef.pdf");   // before Z33 kept
+
+        Storage::put("stamped/{$a->id}-fedcba9876543210.pdf", 'ΣΦΡΑΓΙΣΜΕΝΟ');   // made before Z33, the row still in the trash
+        $this->trash()->purge(Attachment::withTrashed()->find($a->id));
+        Storage::assertMissing("stamped/{$a->id}-fedcba9876543210.pdf");
+
+        // left by files trashed or purged before Z33: the daily clean-up removes them, never a live file's copy
+        Storage::put('stamped/999999-0123456789abcdef.pdf', 'ΣΦΡΑΓΙΣΜΕΝΟ');
+        $gone = $this->file($p, 'γ.pdf');
+        DB::table('attachments')->where('id', $gone->id)->update(['deleted_at' => now()]);
+        Storage::put("stamped/{$gone->id}-0123456789abcdef.pdf", 'ΣΦΡΑΓΙΣΜΕΝΟ');
+        $this->trash()->purgeExpired();
+        Storage::assertMissing('stamped/999999-0123456789abcdef.pdf');
+        Storage::assertMissing("stamped/{$gone->id}-0123456789abcdef.pdf");
+        Storage::assertExists("stamped/{$live->id}-0123456789abcdef.pdf");
+    }
+
     /** Review of R4b: a name at the length limit still gets a free name that fits. */
     public function test_same_long_name_twice_still_fits(): void
     {

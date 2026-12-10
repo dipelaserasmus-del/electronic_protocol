@@ -200,6 +200,48 @@ class FilesAndMailLimitsTest extends FeatureTestCase
         }
     }
 
+    /** a PDF of one cross-reference stream (the reader reads it first, in its constructor) */
+    private function xrefStreamPdf(string $dict, string $packed): string
+    {
+        $head = "%PDF-1.5\n";
+        return $head . "1 0 obj\n<< /Type /XRef $dict /Filter /FlateDecode /Length " . strlen($packed) . " >>\nstream\n"
+            . $packed . "\nendstream\nendobj\nstartxref\n" . strlen($head) . "\n%%EOF\n";
+    }
+
+    /** reads the PDF in another PHP with the server's memory limit: a fatal there is not a PdfException */
+    private function readUnderMemoryLimit(string $pdf): string
+    {
+        $dir = sys_get_temp_dir() . '/z33-pdf-' . bin2hex(random_bytes(4));
+        mkdir($dir);
+        file_put_contents("$dir/crafted.pdf", $pdf);
+        file_put_contents("$dir/read.php", '<?php require $argv[1]; try { new App\Services\Stamp\Pdf\PdfReader(file_get_contents($argv[2])); echo "read"; }'
+            . ' catch (App\Services\Stamp\Pdf\PdfException $e) { echo "refused: " . $e->getMessage(); }');
+        try {
+            $p = new \Symfony\Component\Process\Process([PHP_BINARY, '-d', 'memory_limit=256M', "$dir/read.php", base_path('vendor/autoload.php'), "$dir/crafted.pdf"]);
+            $p->setTimeout(120)->run();
+            return trim($p->getOutput() . ' ' . $p->getErrorOutput());
+        } finally {
+            @unlink("$dir/crafted.pdf");
+            @unlink("$dir/read.php");
+            @rmdir($dir);
+        }
+    }
+
+    /**
+     * Z33 (C9): numbers in a small PDF made the reader allocate without bound, a memory fatal that no catch (and no
+     * markpdf fail-over) sees: /Columns of a PNG predictor (one row of 1 GB), and /Index counts of a cross-reference
+     * stream of one-byte rows (60 million entries). Both are refused as a PDF it can not read.
+     */
+    public function test_a_pdf_whose_numbers_ask_for_unbounded_memory_is_refused(): void
+    {
+        $columns = $this->xrefStreamPdf('/Size 3 /W [1 2 1] /DecodeParms << /Predictor 12 /Columns 1000000000 >>', gzcompress(str_repeat("\0", 20)));
+        $this->assertStringStartsWith('refused', $this->readUnderMemoryLimit($columns), 'before Z33: Allowed memory size exhausted');
+
+        $entries = $this->xrefStreamPdf('/Size 60000000 /W [1 0 0] /Index [0 60000000]', gzcompress(str_repeat("\0", 60_000_000), 9));
+        $this->assertLessThan(100_000, strlen($entries));
+        $this->assertStringStartsWith('refused', $this->readUnderMemoryLimit($entries), 'before Z33: Allowed memory size exhausted');
+    }
+
     /** «./backups» is arxeio/backups on the disk: its files showed among the database copies */
     public function test_the_backups_folder_cannot_be_reached_by_another_spelling(): void
     {
