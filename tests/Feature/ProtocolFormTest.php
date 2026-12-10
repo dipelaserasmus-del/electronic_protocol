@@ -702,4 +702,29 @@ class ProtocolFormTest extends FeatureTestCase
         $this->assertSame($note, $p->fresh()->paratiriseis, 'a save after the receipt keeps the note');
         $this->assertSame('Άλλο θέμα', $p->fresh()->thema);
     }
+
+    /**
+     * Z33 (C6): only the form's own fields go to the writer. A key the browser adds to $form ($wire.set('form.email_date',
+     * …)) used to win over the component's own: it dropped «Τόπος έκδοσης» from «Έλεγχοι καταχώρισης» and put its text
+     * into the receipt («το μήνυμα που μας στείλατε στις …»).
+     */
+    public function test_keys_the_browser_adds_to_the_form_do_not_reach_the_writer(): void
+    {
+        $this->setting('protocolValidate', 1);
+
+        Livewire::actingAs($this->writer())->test(ProtocolForm::class)
+            ->set('form.email_date', 'κάποτε')
+            ->set('form.thema', 'Εισερχόμενο χωρίς τόπο')->set('form.in_num', '12')
+            ->set('form.in_date', now()->format('d/m/Y'))->set('form.in_arxi_ekdosis', 'Διεύθυνση')
+            ->set('form.reply_to_email', 'sender@example.test')
+            ->call('save')->assertHasErrors('in_topos_ekdosis');
+        $this->assertSame(0, Protocol::count());
+
+        Livewire::actingAs($this->writer())->test(ProtocolForm::class)
+            ->set('form.email_date', 'κάποτε')->set('form.protocolnum_proposed', '5')
+            ->set('form.thema', 'Με απόδειξη')->set('form.reply_to_email', 'sender@example.test')
+            ->call('save')->assertHasNoErrors();
+        $html = (string) $this->sentMails()->first()->getOriginalMessage()->getHtmlBody();
+        $this->assertStringNotContainsString('κάποτε', $html, 'the receipt of a protocol, not of an e-mail');
+    }
 }

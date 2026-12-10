@@ -291,7 +291,9 @@ class ProtocolForm extends Component
     private function persist(?string $then = null, bool $withoutFolder = false): ?SaveResult
     {
         $writer = app(ProtocolWriter::class);   // not injected: Livewire would fill it with the browser's argument
-        $input = $this->form + [
+        // Z33 (C6): only the form's own fields: $form is the browser's to change, and a key it added (email_date,
+        // protocolnum_proposed, diekperaiosi …) won over the component's own below
+        $input = array_intersect_key($this->form, array_flip(self::FIELDS)) + [
             'diekperaiosi' => array_merge(array_map(fn ($id) => "d$id", $this->handle), array_map(fn ($id) => "e$id", $this->inform)),
             'replace_placeholder' => $this->replacePlaceholder,
             'protocolnum_proposed' => '',   // any number typed in the new form is the user's choice (B03)
