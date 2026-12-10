@@ -1,6 +1,6 @@
 {{-- N05: the user's notepad: a tab on the right edge of every page, a side panel (resources/modern/notes.js).
      N07: one mode: the text is written straight in its formatted form; the toolbar formats it. --}}
-<div class="notepad" x-data="notepad({ url: @js(url('/notes')) })" x-on:keydown.escape.window="open = false" id="notepad">
+<div class="notepad" x-data="notepad({ url: @js(url('/notes')), user: @js(auth()->id()) })" x-on:keydown.escape.window="open = false" id="notepad">
     <button type="button" class="notepad-tab btn btn-primary shadow" x-on:click="open = ! open" x-show="! open"
             aria-controls="notepad-panel" :aria-expanded="open" id="notepad-tab">
         <i class="bi bi-journal-text" aria-hidden="true"></i> <span>Σημειώσεις</span></button>

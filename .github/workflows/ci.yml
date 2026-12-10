@@ -172,6 +172,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '26'   # V03: the current LTS, as in the image
+      - name: Front-end unit tests (plain Node, no packages; Z33)
+        run: node --test tests/js/*.test.mjs
       - name: Start the dev stack (build, composer install, migrate, demo data, mock mailbox)
         run: ./dev.sh up
       - name: Install Playwright + Chromium

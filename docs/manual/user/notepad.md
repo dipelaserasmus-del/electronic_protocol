@@ -21,6 +21,11 @@ Your notes are private: only you see them. They are saved with your account, so 
 The notes are saved by themselves while you type. The line at the bottom of the panel says *Αποθηκεύτηκε* and the
 time. *Μη αποθηκευμένες αλλαγές…* means that saving is in progress.
 
+If you leave a page or press *Έξοδος* right after typing, your last changes are saved first. If they could not be
+saved (for example, no connection), the browser keeps them for you only: the next time you sign in on this computer
+and open the notepad, they come back and are saved. Another person who signs in on the same computer never sees
+them.
+
 ## Formatting
 
 Put the cursor on a line, or select some words, and press a button:
@@ -54,7 +59,8 @@ Text you paste comes in as plain text, without its colours or fonts. Click a lin
 
 Every title and heading has a small arrow on its left. Click the arrow to fold the text under the heading, up to the
 next heading of the same size or larger. Click it again to open the section. Your browser remembers which sections
-are folded (in another browser or on another computer they are all open).
+are folded, for you only (in another browser or on another computer they are all open; when another person uses the
+notepad on this computer, the sections open again).
 
 ## Two windows at the same time
 
