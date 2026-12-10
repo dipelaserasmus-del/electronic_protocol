@@ -620,6 +620,13 @@ final class FullBackups
                 || ! is_string($f['sha256'] ?? null) || ! preg_match('/^[0-9a-f]{64}$/', $f['sha256'])) {
                 return null;
             }
+            // Z33 (C24, C11): a path a backup can hold, as the export checks it: inside storage/app, never «..», «.» or
+            // absolute, never in what a backup leaves out (the backups' own folder). A restore writes $base.'/'.path:
+            // one planted on the backups' disk would otherwise write outside (a compiled view: code run on the next page)
+            if (! FullBackupExport::safePath($f['path'])
+                || array_filter(self::EXCLUDED, fn (string $x) => str_starts_with($f['path'], $x)) !== []) {
+                return null;
+            }
         }
         if (! is_string($manifest['database']['file']) || basename($manifest['database']['file']) !== $manifest['database']['file']) {
             return null;

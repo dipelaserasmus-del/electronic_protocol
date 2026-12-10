@@ -150,6 +150,40 @@ class FullRestoreTest extends TestCase
         $this->assertNull($r->safety_backup_id, 'not even a safety backup was needed');
     }
 
+    /**
+     * Z33 (C24, C11): a manifest is a file on the backups' disk (a NAS, a synced folder, a USB disk). An entry whose
+     * path leaves storage/app (`../framework/views/<hash>.php`: a compiled view, run on the next page) or points into the
+     * backups' own folder makes the manifest damaged: nothing is written, nothing changes.
+     */
+    public function test_a_manifest_path_outside_the_files_folder_is_refused_and_nothing_is_written(): void
+    {
+        $b = $this->scenario();
+        $payload = '<?php echo "planted";';
+        $hash = hash('sha256', $payload);
+        $store = new FileStore($b->directory);
+        @mkdir(dirname($store->path($hash)), 0777, true);
+        file_put_contents($store->path($hash), $payload);
+        $base = FullBackups::storageRoot();
+        foreach (['../escaped-'.getmypid().'.php', 'arxeio/../../escaped-'.getmypid().'.php', '/tmp/escaped-'.getmypid().'.php',
+            './arxeio/x.pdf', 'arxeio/backups/full-backups/store/planted'] as $path) {
+            $m = json_decode(file_get_contents($b->folder().'/manifest.json'), true);
+            $original = $m;
+            $m['files'][] = ['path' => $path, 'sha256' => $hash, 'size' => strlen($payload), 'year' => null];
+            file_put_contents($b->folder().'/manifest.json', json_encode($m, JSON_UNESCAPED_UNICODE));
+
+            $this->assertNull(FullBackups::readManifest($b->folder()), $path);
+            $r = app(FullRestores::class)->performNow($b->fresh());
+            $this->assertSame(FullRestore::FAILED, $r->status, $path);
+            $this->assertStringContainsString('Δεν έγινε καμία αλλαγή', (string) $r->error, $path);
+            $this->assertSame(2, Protocol::count(), 'nothing changed: '.$path);
+            $this->assertFileDoesNotExist(dirname($base).'/escaped-'.getmypid().'.php');
+            $this->assertFileDoesNotExist('/tmp/escaped-'.getmypid().'.php');
+            $this->assertFileDoesNotExist($base.'/arxeio/backups/full-backups/store/planted');
+            file_put_contents($b->folder().'/manifest.json', json_encode($original, JSON_UNESCAPED_UNICODE));
+            FullRestore::query()->delete();
+        }
+    }
+
     public function test_a_backup_of_a_newer_version_is_refused(): void
     {
         $b = $this->scenario();
