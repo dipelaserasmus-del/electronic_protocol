@@ -36,3 +36,6 @@ yarn-error.log
 
 # Python bytecode (docs/plan/tools, Z14)
 __pycache__/
+
+# agent worktrees (local only)
+/.claude/worktrees/
