@@ -36,8 +36,11 @@ Desktop: nginx, PHP 8.5, MySQL 8.4) στον **ίδιο υπολογιστή μ�
 
 ## 1. Docker Desktop και ο κώδικας
 
-1. Εγκαταστήστε το **Docker Desktop** για Windows με το υπόστρωμα **WSL 2**. Έπειτα *Settings → General → Start Docker
-   Desktop when you sign in*: **ενεργό**· *Settings → Resources → WSL integration*: **ενεργό** για το *Ubuntu*.
+1. Εγκαταστήστε το **Docker Desktop** για Windows. Στη σελίδα *Configuration* του προγράμματος εγκατάστασης:
+   **All-users installation** (ζητά τον κωδικό του διαχειριστή των Windows), με **WSL 2**· αφήστε το *Allow Windows
+   Containers* χωρίς σημάδι. Όχι *Per-user installation*, ακόμη κι αν γράφει *Recommended*: σε διακομιστή θα ανήκε σε
+   έναν μόνο λογαριασμό των Windows. Έπειτα *Settings → General → Start Docker Desktop when you sign in*: **ενεργό**·
+   *Settings → Resources → WSL integration*: **ενεργό** για το *Ubuntu*.
 2. Εγκαταστήστε το **Ubuntu**: στο *PowerShell* ως διαχειριστής των Windows `wsl --install -d Ubuntu`, κάντε
    επανεκκίνηση αν σας ζητηθεί, ανοίξτε το *Ubuntu* από το μενού Έναρξη και επιλέξτε όνομα χρήστη και κωδικό πρόσβασης.
    **Αν το παλιό `storage` βρίσκεται σε δεύτερη μονάδα δίσκου μέσω συνδέσμου φακέλου (junction)** (π.χ. ένας HDD των

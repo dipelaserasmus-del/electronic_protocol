@@ -33,8 +33,11 @@ unless the step says *PowerShell* or *the browser*.
 
 ## 1. Docker Desktop and the code
 
-1. Install **Docker Desktop** for Windows with the **WSL 2** back end. Then *Settings → General → Start Docker
-   Desktop when you sign in*: **on**; *Settings → Resources → WSL integration*: **on** for *Ubuntu*.
+1. Install **Docker Desktop** for Windows. The installer's *Configuration* page: **All-users installation** (it asks
+   for the administrator's password), with **WSL 2**; leave *Allow Windows Containers* unticked. Not *Per-user
+   installation*, even if it says *Recommended*: on a server it would belong to one Windows account only. Then
+   *Settings → General → Start Docker Desktop when you sign in*: **on**; *Settings → Resources → WSL integration*:
+   **on** for *Ubuntu*.
 2. Install **Ubuntu**: in *PowerShell* as administrator `wsl --install -d Ubuntu`, restart if asked, open *Ubuntu*
    from the Start menu and choose a user name and a password.
    **If the old `storage` is on a second drive through a folder junction** (e.g. a 2 TB HDD): the junction does not carry

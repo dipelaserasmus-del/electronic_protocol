@@ -24,8 +24,10 @@
 <a id="1-docker-desktop-and-ubuntu"></a>
 ## 1. Docker Desktop και Ubuntu
 
-1. Εγκαταστήστε το **Docker Desktop** για Windows από το docker.com. Αφήστε επιλεγμένο το **WSL 2** (την προεπιλογή του
-   προγράμματος εγκατάστασης).
+1. Εγκαταστήστε το **Docker Desktop** για Windows από το docker.com. Στη σελίδα *Configuration* του προγράμματος
+   εγκατάστασης: **All-users installation** (ζητά τον κωδικό του διαχειριστή των Windows), με **WSL 2**· αφήστε το
+   *Allow Windows Containers* χωρίς σημάδι. Όχι *Per-user installation*, ακόμη κι αν γράφει *Recommended*: σε
+   διακομιστή θα ανήκε σε έναν μόνο λογαριασμό των Windows.
 2. Στο Docker Desktop:
    - *Settings → General → Start Docker Desktop when you sign in*: **ενεργό**.
    - *Settings → Resources → WSL integration*: **ενεργό** για το *Ubuntu* (μετά το βήμα 3).
