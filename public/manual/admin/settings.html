@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Settings · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="settings">Settings<a href="#settings" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>The page <em>Ρυθμίσεις</em> is where you choose how the application works for every user: numbering, rights, files and
+e-mail.</p>
+<p>Open it from the user menu: <em>Διαχείριση</em> → <em>Ρυθμίσεις</em>.</p>
+<p><img src="../img/admin-settings.png" alt="The page Ρυθμίσεις, section Υπηρεσία/Οργανισμός" /></p>
+<h2 id="how-the-page-works">How the page works<a href="#how-the-page-works" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li>On the left is the list of sections: first <em>Υπηρεσία/Οργανισμός</em>, <em>Λογότυπο και banner</em> and <em>Ασφάλεια σύνδεσης</em>,
+then the groups <em>Πρωτόκολλο</em>, <em>Αρχεία</em> and <em>E-mail</em>. Click a section to show it on the right.</li>
+<li>Three sections are pages of their own: <em>Λογότυπο και banner</em> (<a href="branding.html">Logo and banner</a>), <em>Έντυπη σφραγίδα</em>
+(<a href="stamp.html">The file stamp</a>) and, under its settings, <em>Προτεινόμενος φάκελος</em> (<a href="folder-suggestions.html">Suggested folder</a>).
+Each has its own buttons.</li>
+<li>Each setting has a short line under it. The ⓘ next to its name gives a longer explanation.</li>
+<li><em>Αποθήκευση</em> saves only the section that you see. If a value is wrong, it is shown in red at its field and <strong>nothing</strong>
+of that section is saved. Correct it and save again.</li>
+<li>A saved change applies at once, for everyone, from their next page.</li>
+<li>A switch is either on or off. A number field that you leave empty takes the default written below.</li>
+<li>Every change is recorded in <a href="history.html">Action history</a>, with the old and the new value.</li>
+</ul>
+<h2 id="υπηρεσίαοργανισμός">Υπηρεσία/Οργανισμός<a href="#υπηρεσίαοργανισμός" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Όνομα υπηρεσίας / σχολείου</em></td>
+<td>The name of your school or office. It appears under the application's name at the top of every page and on the sign-in page, on printouts, in the Excel file, on receipts, in assignment e-mails and in the stamp of attached files. Required.</td>
+<td>«Όνομα Σχολείου»</td>
+</tr>
+<tr>
+<td><em>Λογότυπο και banner της υπηρεσίας</em></td>
+<td>On: the logo of your office at the top left of every page, and the office's banner above the sign-in form. Off: only the application's name (also on the sign-in page). To put your own pictures: <a href="branding.html">Logo and banner</a>.</td>
+<td>On</td>
+</tr>
+<tr>
+<td><em>Χρώμα της πάνω μπάρας στις οθόνες της εφαρμογής</em></td>
+<td>The colour of the top bar, for everyone. Write a colour code such as <code>#1f4e79</code> or an English colour name such as <code>darkgreen</code>, or choose the colour in the box beside the field. Useful to tell a test copy apart from the real one. A name that the browser does not know shows the default blue.</td>
+<td>Empty: the application's blue</td>
+</tr>
+</tbody>
+</table>
+<h2 id="λογότυπο-και-banner">Λογότυπο και banner<a href="#λογότυπο-και-banner" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>No settings: your own logo and banner. See <a href="branding.html">Logo and banner</a>.</p>
+<h2 id="ασφάλεια-σύνδεσης">Ασφάλεια σύνδεσης<a href="#ασφάλεια-σύνδεσης" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Έλεγχος δύο βημάτων (κωδικός από εφαρμογή στο κινητό)</em></td>
+<td>On: after the password, a 6-digit code from an app on the phone (Authy, Google or Microsoft Authenticator) is asked of every user who has set it up, or for whom you required it on <a href="users.html#a-code-from-the-phone-%CE%AD%CE%BB%CE%B5%CE%B3%CF%87%CE%BF%CF%82-%CE%B4%CF%8D%CE%BF-%CE%B2%CE%B7%CE%BC%CE%AC%CF%84%CF%89%CE%BD">Users</a>. Every user may set it up from the user menu (<em>Έλεγχος δύο βημάτων…</em>). A computer can be remembered for 5 days. Off: no code is asked of anyone; what users set up is kept for when you turn it on again.</td>
+<td>Off</td>
+</tr>
+</tbody>
+</table>
+<h2 id="πρωτόκολλο--αρίθμηση-και-έλεγχοι">Πρωτόκολλο → Αρίθμηση και έλεγχοι<a href="#πρωτόκολλο--αρίθμηση-και-έλεγχοι" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Ενεργό έτος πρωτοκόλλησης</em></td>
+<td>The year of new protocols. Each new protocol takes this year and the next number of this year; a year with no protocols starts at 1. <strong>In January, write the new year.</strong> If you leave it empty, the year is the current year, but the numbering never starts again from 1. It is also the default year of the search and of printing.</td>
+<td>The year of installation</td>
+</tr>
+<tr>
+<td><em>Αριθμός πρωτοκόλλου για ξεκίνημα</em></td>
+<td>Two uses. 1) The number of the very first protocol, only when there is no protocol at all, of any year. 2) In the current year, numbers below it are never reported as missing (for example, when this year's numbering continues from a paper book). Empty or 0 means 1.</td>
+<td>0</td>
+</tr>
+<tr>
+<td><em>Έλεγχος κενών αριθμών και ασυνεχειών για το τελευταίο διάστημα</em></td>
+<td>How far back the checks look: a number and, beside it, <em>ημέρες</em>, <em>εβδομάδες</em> or <em>μήνες</em>. It is the period of the missing numbers (on the <em>Λίστα</em>, a yellow band <em>Κενά στην αρίθμηση</em> and green «ΚΕΝΟ» rows, for administrators and protocol managers), of the findings counted in the yellow band (<em>Έλεγχοι: N ευρήματα …</em>), and the period the page <em>Έλεγχοι</em> opens with. At most 730 days, 104 weeks or 24 months.</td>
+<td>Empty: 6 months</td>
+</tr>
+</tbody>
+</table>
+<p>The last two settings are in one frame, <em>Αρχή αρίθμησης και κενοί αριθμοί</em>, because they work together: the check
+starts at the larger of the two numbers and goes up to the last number of the year.</p>
+<p><strong>Important:</strong> if <em>Έλεγχοι-περιορισμοί καταχώρισης</em> is on and the active year is not the current year, <strong>no new
+protocol can be saved</strong>, from the form or from the Inbox, until you correct the year.</p>
+<h2 id="πρωτόκολλο--λίστες-και-αναζήτηση">Πρωτόκολλο → Λίστες και αναζήτηση<a href="#πρωτόκολλο--λίστες-και-αναζήτηση" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Αυτόματη ανανέωση της λίστας πρωτοκόλλων ανά Ν λεπτά</em></td>
+<td>The protocol list reloads by itself every N minutes, for everyone. 0 turns it off. A decimal number is written with a dot: <code>0.5</code> is every 30 seconds.</td>
+<td>5</td>
+</tr>
+<tr>
+<td><em>Αριθμός πρωτοκόλλων που εμφανίζονται ανά σελίδα</em></td>
+<td>Rows per page of the protocol list (not of the search or the Inbox). From 5 to 1000.</td>
+<td>25</td>
+</tr>
+<tr>
+<td><em>Αριθμός αποτελεσμάτων αναζήτησης ανά σελίδα</em></td>
+<td>Rows per page of the search results. It is not a limit: every result can be reached, page by page.</td>
+<td>Empty: 30</td>
+</tr>
+</tbody>
+</table>
+<h2 id="πρωτόκολλο--καταχώριση">Πρωτόκολλο → Καταχώριση<a href="#πρωτόκολλο--καταχώριση" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Έλεγχοι-περιορισμοί καταχώρισης</em></td>
+<td>On: every save is checked. A subject is required (a <strong>new</strong> protocol always needs one, even with the checks off; to reserve a number, type «ΕΛΕΥΘΕΡΟ» as the subject); the incoming and outgoing fields must be complete together; a new protocol must have the current year; administrators and protocol managers (<em>Υπεύθυνος Πρωτοκόλλου</em>) cannot choose the number or the year, cannot delete protocols, and change the date only with <em>Δικαίωμα τροποποίησης ημερομηνίας</em>. Off: none of these checks. An administrator or a protocol manager can then type the number, year and date, delete a protocol, and register a missing number from the list: this switch gives the protocol manager these rights exactly as it gives them to you.</td>
+<td>On</td>
+</tr>
+<tr>
+<td><em>Σχετικοί αριθμοί και στα δύο πρωτόκολλα</em></td>
+<td>When a protocol is saved with a number such as <code>125/2026</code> in its <em>Σχετικοί αριθμοί</em>, protocol 125/2026 also gets this protocol's number in its own <em>Σχετικοί αριθμοί</em>. Write several numbers separated by commas. Nothing is written if the other protocol's field would pass 255 characters.</td>
+<td>Off</td>
+</tr>
+</tbody>
+</table>
+<p><strong>For older protocols.</strong> While <em>Σχετικοί αριθμοί και στα δύο πρωτόκολλα</em> is saved on, the button <em>Εφαρμογή και στα
+υπάρχοντα πρωτόκολλα…</em> appears under it.</p>
+<ol>
+<li>Click it. The page counts how many protocols would change, and how many numbers each would get.</li>
+<li>Read the text. Only numbers written as number/year count. What is already written stays; the new numbers go at the
+end. Protocols in the trash do not change. No e-mail is sent.</li>
+<li>Click <em>Εφαρμογή σε N</em> to apply, or <em>Άκυρο</em>.</li>
+</ol>
+<p><strong>Suggestions while typing.</strong> The frame <em>Προτάσεις κατά την πληκτρολόγηση</em> holds two settings. While a user types in
+<em>Τόπος έκδοσης</em>, <em>Αρχή έκδοσης</em>, <em>Παραλήπτης</em> and <em>Απευθύνεται σε</em>, the field offers the values written most often in
+recent protocols that this user may see.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Προτάσεις: από πόσα πρόσφατα πρωτόκολλα</em></td>
+<td>The suggestions come from the latest N protocols. More gives more and older values, but the page opens more slowly.</td>
+<td>Empty: 1000</td>
+</tr>
+<tr>
+<td><em>Προτάσεις: πόσες τιμές ανά πεδίο</em></td>
+<td>Each field offers its N most used values, in alphabetical order.</td>
+<td>Empty: 50</td>
+</tr>
+</tbody>
+</table>
+<h2 id="πρωτόκολλο--προτεινόμενος-φάκελος">Πρωτόκολλο → Προτεινόμενος φάκελος<a href="#πρωτόκολλο--προτεινόμενος-φάκελος" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Προτεινόμενος φάκελος κατά την καταχώριση</em></td>
+<td>Whether a folder is suggested when registering: off, only from rules, or from rules and from learning.</td>
+<td><em>Ανενεργό</em></td>
+</tr>
+<tr>
+<td><em>Ελάχιστη βεβαιότητα της εκμάθησης (%)</em></td>
+<td>A learned suggestion is shown only when the application is at least this sure.</td>
+<td>Empty: 70</td>
+</tr>
+<tr>
+<td><em>Εκμάθηση σε κάθε καταχώριση</em></td>
+<td>Each new protocol with a folder is added at once to what was learned.</td>
+<td>Off</td>
+</tr>
+</tbody>
+</table>
+<p>Under these settings, in the same section: the state, <em>Εκμάθηση</em> and <em>Κανόνες</em>. See <a href="folder-suggestions.html">Suggested folder</a>.</p>
+<h2 id="πρωτόκολλο--δικαιώματα">Πρωτόκολλο → Δικαιώματα<a href="#πρωτόκολλο--δικαιώματα" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Δικαιώματα τροποποίησης πρωτοκόλλων</em></td>
+<td>Who among writers and assigners may change an existing protocol: <em>Κανένας</em> (nobody), <em>Μόνο όποιος το καταχώρισε</em> (only the protocols they registered), or <em>Όλοι οι Συγγραφείς και Αναθέτοντες</em> (all the protocols they can see). Administrators and protocol managers always may; readers never.</td>
+<td><em>Μόνο όποιος το καταχώρισε</em></td>
+</tr>
+<tr>
+<td><em>Χρονικό όριο που επιτρέπεται η τροποποίηση πρωτοκόλλου</em></td>
+<td>How long after its registration or its last change a protocol may still be changed by writers and assigners: a number and, beside it, <em>λεπτά</em>, <em>ώρες</em> or <em>ημέρες</em> (at most a year: 525600 λεπτά, 8760 ώρες or 365 ημέρες). After that, it is locked for them (not for administrators and protocol managers). The form shows the time left. Empty or 0: no limit.</td>
+<td>10 λεπτά</td>
+</tr>
+<tr>
+<td><em>Δικαίωμα τροποποίησης ημερομηνίας πρωτοκόλλων</em></td>
+<td>On: writers, assigners, protocol managers and administrators may set the protocol date. Off: a new protocol gets today's date. A protocol registered from the Inbox always gets today's date.</td>
+<td>Off</td>
+</tr>
+<tr>
+<td><em>Περιορισμός λίστας</em></td>
+<td>On: writers and readers see only the protocols they registered or that were assigned to them, everywhere (list, search, links to files). The <em>Εκτύπωση</em> menu is hidden from them. Administrators, protocol managers and assigners always see everything.</td>
+<td>Off</td>
+</tr>
+<tr>
+<td><em>Ελεύθερη επιλογή χρόνου διατήρησης</em></td>
+<td>On: when a file is added, its retention (<em>Διατήρηση</em>) is suggested by the folder and the user may change it. Off: the field is locked and the folder's retention is always used. Files already added keep theirs.</td>
+<td>On</td>
+</tr>
+</tbody>
+</table>
+<p>Exceptions to the rights, whatever the settings: a protocol without a subject is open to every writer and assigner,
+and a user assigned for Διεκπεραίωση may fill in the outgoing part and the completion date until that date is set.
+The assignment only adds these: a writer who registered the protocol, or every writer with <em>Όλοι οι Συγγραφείς και
+Αναθέτοντες</em>, still changes the rest of it.</p>
+<h2 id="αρχεία--συνημμένα">Αρχεία → Συνημμένα<a href="#αρχεία--συνημμένα" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Ηλεκτρονική-έντυπη σφραγίδα στα συνημμένα (αρχική επιλογή)</em></td>
+<td>The starting choice of the switch «Με σφραγίδα» for users who never chose. Each user's own choice always wins. See <a href="stamp.html">The file stamp</a>.</td>
+<td>Off</td>
+</tr>
+<tr>
+<td><em>Διεύθυνση Διαύγειας</em></td>
+<td>The web address in front of an ΑΔΑ. With it, an ΑΔΑ becomes a link in the list and in the protocol form. End it with <code>/</code>. Empty: no link.</td>
+<td><code>http://static.diavgeia.gov.gr/doc/</code></td>
+</tr>
+<tr>
+<td><em>Τα συνημμένα αρχεία EML ή HTML να εμφανίζονται πρώτα στη λίστα πρωτοκόλλων</em></td>
+<td>On the <em>Λίστα</em> only: the file of a registered e-mail is shown before the other files (on) or after them (off).</td>
+<td>Off</td>
+</tr>
+<tr>
+<td><em>Μορφή αποθήκευσης των αρχείων email</em></td>
+<td>How an e-mail registered from the Inbox is kept with its protocol: <em>αρχείο e-mail eml</em> (the message exactly as received) or <em>σελίδα html</em> (a page with its text). Only new registrations.</td>
+<td><em>αρχείο e-mail eml</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="αρχεία--έντυπη-σφραγίδα">Αρχεία → Έντυπη σφραγίδα<a href="#αρχεία--έντυπη-σφραγίδα" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>No settings: the design of the stamp on attached files. See <a href="stamp.html">The file stamp</a>.</p>
+<h2 id="αρχεία--κάδος">Αρχεία → Κάδος<a href="#αρχεία--κάδος" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Αυτόματη εκκαθάριση του κάδου μετά από Ν ημέρες</em></td>
+<td>Deleted attachments and protocols wait in the trash for N days, and then are deleted for good. The check runs once a day. 0: they stay until you delete them. A change applies also to what is already in the trash.</td>
+<td>Empty: 30</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="trash.html">The trash</a>.</p>
+<p><a id="backups"></a></p>
+<h2 id="αρχεία--αντίγραφα-ασφαλείας">Αρχεία → Αντίγραφα ασφαλείας<a href="#αρχεία--αντίγραφα-ασφαλείας" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>The section is in four parts, each under a line: the daily backups, the full backups, what serves both, and the
+working hours.</p>
+<p><strong>Έντυπα ημερήσια αντίγραφα.</strong> The yellow note above them says what the backups page says: <em>Προσοχή! Μόνο για αναφορά
+και εκτύπωση. Δεν χρησιμοποιούνται για επαναφορά συστήματος.</em> They hold no database; the application is restored from
+the full backups.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Ημερήσιο αντίγραφο ασφαλείας</em></td>
+<td>Every day one <code>.zip</code> with the protocols registered, changed or deleted since the previous one (a CSV with all their fields) and their attached files.</td>
+<td>Off</td>
+</tr>
+<tr>
+<td><em>Ώρα του ημερήσιου αντιγράφου</em></td>
+<td>When it is made, every half hour from 12:00 to 23:30. What is registered later goes into the next day's backup. If the server is off at that time, the backup is made when it is on again, after the <a href="#working-hours">working hours</a>.</td>
+<td>20:00</td>
+</tr>
+<tr>
+<td><em>Διατήρηση των ημερήσιων αντιγράφων για Ν ημέρες</em></td>
+<td>Older archives are deleted (also from your folder). 0: kept for ever.</td>
+<td>Empty: 90</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Πλήρη αντίγραφα.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Προγραμματισμένο πλήρες αντίγραφο</em></td>
+<td>Every day a full backup (the whole database and every file); the tiers below decide which are kept.</td>
+<td>Off</td>
+</tr>
+<tr>
+<td><em>Ώρα του πλήρους αντιγράφου</em></td>
+<td>When it is made, every half hour from 12:00 to 23:30. If the server is off then, it is made when it is on again, after the <a href="#working-hours">working hours</a>; if the next one is due within 12 hours (the server back on in the morning), that evening's one covers it.</td>
+<td>21:00</td>
+</tr>
+<tr>
+<td><em>Διατήρηση: ημερήσια / εβδομαδιαία / μηνιαία / ετήσια πλήρη αντίγραφα</em></td>
+<td>How many days, weeks, months and years keep a full backup (the newest of each).</td>
+<td>Empty: 7, 4, 12, for ever</td>
+</tr>
+<tr>
+<td><em>Αρχείο κάθε έτους που κλείνει</em></td>
+<td>When a protocol year closes, one archive of it (its files and the database) that opens without the application. Made once.</td>
+<td>Off</td>
+</tr>
+<tr>
+<td><em>Κρυπτογράφηση των πλήρων αντιγράφων</em></td>
+<td>New full backups and year archives are written encrypted, for a backup folder others can reach. <strong>Without the key nobody can read them, not even to restore them.</strong> The key is on the server (<code>.env</code>), made by the system operator with <code>./ops.sh backup-key</code>; its help shows the key's fingerprint, or what is missing (then it cannot be turned on). The daily backups are not encrypted. See <a href="backups.html#encryption">Encryption</a>.</td>
+<td>Off</td>
+</tr>
+<tr>
+<td><em>Μηνιαία δοκιμαστική επαναφορά</em></td>
+<td>On the first Sunday of each month the newest full backup is loaded into a separate test database and checked; the application does not change. An e-mail 3 days before; a missed one runs the next day the server is on. See <a href="backups.html#test-restores">Test restores</a>.</td>
+<td>Off</td>
+</tr>
+<tr>
+<td><em>Ώρα της δοκιμαστικής επαναφοράς</em></td>
+<td>When the monthly test runs, every half hour from 12:00 to 23:30.</td>
+<td>23:00</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Και για τα δύο.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Φάκελος για τα αντίγραφα</em></td>
+<td>Where the daily and the full backups go (the full ones in its subfolder <code>full-backups</code>), as the server sees it (e.g. <code>/mnt/offsite</code>: ask the system operator). Checked when you save. If it is not available at the time, a daily archive goes to the application's folder and a full backup fails; you are told either way.</td>
+<td>Empty: the application's folder</td>
+</tr>
+<tr>
+<td><em>Ειδοποίηση των Διαχειριστών με e-mail</em></td>
+<td>For the daily and the full backups and the year archives: <em>Για κάθε αντίγραφο</em> or <em>Μόνο για σφάλματα</em>. To the e-mail address of every active administrator who has not turned them off (⚙ of <em>Αντίγραφα ασφαλείας</em>), and of <code>BACKUP_NOTIFY_EMAILS</code> (the system operator).</td>
+<td><em>Για κάθε αντίγραφο</em></td>
+</tr>
+</tbody>
+</table>
+<p><a id="working-hours"></a>
+<strong>Ωράριο λειτουργίας.</strong> The blue note above them says what they are for. During the working hours, and in the hour
+before they begin, the application starts <strong>none</strong> of its scheduled jobs: the daily and the full backup, the monthly
+test restore, and the clean-ups of the trash, the audit log and the log files. So the server stays quick for the users.
+A job that falls in them, or one missed while the server was off (a power cut at night), is made when they end, not
+when the server comes on in the morning. What you ask for yourself with the <em>… τώρα</em> buttons of
+<a href="backups.html">Backups</a> runs at once, also during the working hours.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Εργάσιμες μέρες</em></td>
+<td>The days with working hours: a button for each day, Δε to Κυ. None chosen: no working hours, every job at its own time.</td>
+<td>Monday to Friday</td>
+</tr>
+<tr>
+<td><em>Ωράριο: από</em></td>
+<td>When the users start. Jobs do not start from an hour before (with 07:00, from 06:00).</td>
+<td>07:00</td>
+</tr>
+<tr>
+<td><em>Ωράριο: έως</em></td>
+<td>When the last user leaves; the jobs that waited are made from then. An end before the start means hours past midnight.</td>
+<td>17:00</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../img/admin-settings-working-hours.png" alt="Ωράριο λειτουργίας in the section Αντίγραφα ασφαλείας of Ρυθμίσεις" /></p>
+<p><img src="../img/admin-settings-backups.png" alt="The section Αντίγραφα ασφαλείας of Ρυθμίσεις" /></p>
+<p>See <a href="backups.html">Backups</a>: <a href="backups.html#full-backups">full backups</a>, <a href="backups.html#daily-backups">daily backups</a>.</p>
+<p><a id="archive"></a></p>
+<h2 id="αρχεία--αρχείο-παλαιών-ετών-αριαδνη">Αρχεία → Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)<a href="#αρχεία--αρχείο-παλαιών-ετών-αριαδνη" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Διεύθυνση της ΑΡΙΑΔΝΗΣ</em></td>
+<td>The address where ΑΡΙΑΔΝΗ, the archive of old years, opens, e.g. <code>http://192.168.1.10:8088</code> (the system operator gives it). A protocol number of a year moved to the archive then opens there («Άνοιγμα στην ΑΡΙΑΔΝΗ»), for every user. Only an <code>http://</code> or <code>https://</code> address. Kept as it is when a backup is restored.</td>
+<td>Empty: the page only says the year is in the archive</td>
+</tr>
+<tr>
+<td><em>Αναζήτηση και στην ΑΡΙΑΔΝΗ</em></td>
+<td>The search results also say how many protocols ΑΡΙΑΔΝΗ finds in the years moved to the archive, with the button <em>Αναζήτηση στην ΑΡΙΑΔΝΗ</em> for the same search there (in a new tab). For every user, also users who see only some protocols: ΑΡΙΑΔΝΗ is read by everyone, with no sign-in. Needs the address above. The application asks ΑΡΙΑΔΝΗ only for counts per year and waits at most a second; if ΑΡΙΑΔΝΗ does not answer, the search works as always, without the box. Some searches give no box (assignment, registered by, pending, a protocol number, a year still in the application, …): see <a href="../user/search.html#ariadne">Search</a>. Kept as it is when a backup is restored. If the box never appears, the server may not reach the address: ask the system operator (<a href="../sysops/old-years-archive.html#ariadnes-address">ΑΡΙΑΔΝΗ's address</a>).</td>
+<td>Off</td>
+</tr>
+</tbody>
+</table>
+<p><img src="../img/admin-settings-archive.png" alt="The section Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ) of Ρυθμίσεις" /></p>
+<p>See <a href="old-years.html">Old years (ΑΡΙΑΔΝΗ)</a>.</p>
+<h2 id="e-mail">E-mail<a href="#e-mail" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>The three e-mail sections are explained, with the tasks they serve, in <a href="inbox-and-mail.html">Inbox and e-mail</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Setting</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Λογαριασμός εισερχομένων</em></td>
+<td><em>Λογαριασμός εισερχομένων</em>: the mail account that the Inbox reads. Empty (—): no Inbox for anyone, administrators included.</td>
+<td>The main account that the system operator set up</td>
+</tr>
+<tr>
+<td><em>Λογαριασμός εισερχομένων</em></td>
+<td><em>Φάκελος εισερχομένων</em>: the folder of that account that every user's Inbox reads; the list comes from the mail server (<em>Ανανέωση λίστας</em> reads it again). See <a href="inbox-and-mail.html#choose-the-folder-of-the-inbox">Inbox and e-mail</a>.</td>
+<td><em>INBOX (προεπιλογή)</em></td>
+</tr>
+<tr>
+<td><em>Λογαριασμός εισερχομένων</em></td>
+<td><em>Χρήστες με δικαίωμα καταχώρισης email</em>: usernames that may use the Inbox. Empty: every administrator, protocol manager, assigner and writer.</td>
+<td>Empty</td>
+</tr>
+<tr>
+<td><em>Εισερχόμενα</em></td>
+<td><em>Να εμφανίζονται email των τελευταίων N ημερών</em></td>
+<td>7</td>
+</tr>
+<tr>
+<td><em>Εισερχόμενα</em></td>
+<td><em>Αριθμός emails που να εμφανίζονται ανά σελίδα</em>: from 1 to 200.</td>
+<td>5</td>
+</tr>
+<tr>
+<td><em>Εισερχόμενα</em></td>
+<td><em>Ταξινόμηση email στα Εισερχόμενα</em>: <em>Νεότερα πρώτα</em> or <em>Παλαιότερα πρώτα</em>.</td>
+<td><em>Παλαιότερα πρώτα</em></td>
+</tr>
+<tr>
+<td><em>Εισερχόμενα</em></td>
+<td><em>Διακόσμηση των email (αρχική επιλογή) στη σελίδα των Εισερχομένων</em></td>
+<td><em>Αεροπορικός φάκελος</em></td>
+</tr>
+<tr>
+<td><em>Εισερχόμενα</em></td>
+<td><em>Εποχικός στολισμός των φακέλων στα Εισερχόμενα</em>: a small change to the envelopes at Christmas, Easter and in summer; each user can turn it off for themselves.</td>
+<td>On</td>
+</tr>
+<tr>
+<td><em>Εισερχόμενα</em></td>
+<td><em>Χρόνος αναμονής του διακομιστή email</em>: how long the Inbox waits for the mail server at each step (connecting, each reply): 30, 60 or 120 seconds. See <a href="inbox-and-mail.html">Inbox and e-mail</a>.</td>
+<td>60 seconds</td>
+</tr>
+<tr>
+<td><em>Ειδοποιήσεις</em></td>
+<td><em>Αποστολή email σε όποιον ανατίθεται πρωτόκολλο</em></td>
+<td>Off</td>
+</tr>
+<tr>
+<td><em>Ειδοποιήσεις</em></td>
+<td><em>Αποστολή απόδειξης για κάθε e-mail που καταχωρίζεται</em></td>
+<td>Off</td>
+</tr>
+</tbody>
+</table>
+<h2 id="settings-that-are-not-on-this-page">Settings that are not on this page<a href="#settings-that-are-not-on-this-page" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Some values are set by the system operator in the server's configuration, not here: the time zone, the most rows in
+one printout or Excel file, how long the action history is kept, and the mail accounts. See the
+<a href="../sysops/index.html">system operator's manual</a>.</p>
+<h2 id="see-also">See also<a href="#see-also" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="users.html">Users</a>: the roles that the <em>Δικαιώματα</em> section talks about.</li>
+<li><a href="folders.html">Folders and retention</a>: each folder's retention.</li>
+<li><a href="stamp.html">The file stamp</a>: the design of the stamp.</li>
+<li><a href="inbox-and-mail.html">Inbox and e-mail</a></li>
+<li><a href="index.html">Administrator's manual</a></li>
+</ul>
+
+</main>
+</body>
+</html>

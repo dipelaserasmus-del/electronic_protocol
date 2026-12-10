@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit, copy or delete a protocol · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="edit-copy-or-delete-a-protocol">Edit, copy or delete a protocol<a href="#edit-copy-or-delete-a-protocol" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>This page explains how to change a protocol that is already saved, how long you may change it, how to make a new
+protocol from an old one, and who can delete a protocol.</p>
+<p><img src="../img/user-protocol.png" alt="A saved protocol" /></p>
+<h2 id="open-a-protocol">Open a protocol<a href="#open-a-protocol" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li>In the list, click the protocol's row. See <a href="the-list.html">The list of protocols</a>.</li>
+<li>Or find it with the search box. See <a href="search.html">Search</a>.</li>
+</ul>
+<p>The colour and the title of the form tell you what you can do:</p>
+<table>
+<thead>
+<tr>
+<th>Title</th>
+<th>Colour</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Επεξεργασία πρωτοκόλλου</em></td>
+<td>green</td>
+<td>You can change it and save.</td>
+</tr>
+<tr>
+<td><em>Επεξεργασία πρωτοκόλλου</em></td>
+<td>red</td>
+<td>Administrators and protocol managers, while the registration checks are off: you can also change the number, the year and the date, and delete the protocol.</td>
+</tr>
+<tr>
+<td><em>Πρωτόκολλο</em></td>
+<td>grey</td>
+<td>You can only read it.</td>
+</tr>
+</tbody>
+</table>
+<p>At the top right, <em>Τελευταία αλλαγή</em> shows who changed the protocol last, and when (<em>Τελευταία αλλαγή: …, 12/03/2026
+10:15</em>): the newest change by a person in the action history. A protocol with no such change shows the time and who
+registered it: <em>Τελευταία αλλαγή: 12/03/2026 10:15 · Καταχώριση: …</em>. Who changed what is in <em>Ιστορικό</em>, at
+the right of the number (administrators only; see the <a href="../admin/history.html">Administrator manual</a>).</p>
+<h2 id="change-and-save">Change and save<a href="#change-and-save" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li>Change the fields you need. Fields that you may not change are grey.</li>
+<li>Press <em>Αποθήκευση</em> at the bottom right.</li>
+<li>The message <em>Οι αλλαγές αποθηκεύτηκαν.</em> appears.</li>
+</ol>
+<p>The number of a saved protocol does not change, except in the red form, where it is typed by hand.</p>
+<p><strong>Someone else changed it while you had it open.</strong> <em>Αποθήκευση</em> saves only the fields you changed. What another
+user changed meanwhile stays: for example the done date and its note in <em>Παρατηρήσεις</em> («… διεκπεραιώθηκε από …»), a
+new assignment, the note of a receipt sent by e-mail, or another field. If you and the other user changed the <strong>same</strong>
+field, nothing is saved and the field says <em>Άλλος χρήστης το άλλαξε αφού ανοίξατε τη σελίδα· τώρα έχει: «…».</em> For a
+long text, such as many notes, it shows the part that differs from yours (what was added at the end), not the
+beginning. Press <em>Αποθήκευση</em> again to keep your value, or copy what you typed and open the protocol again to see the
+other changes. The same happens if you typed in <em>Παρατηρήσεις</em> and sent a receipt with <em>Αποστολή</em> while someone else
+added a note there.</p>
+<h2 id="who-may-change-a-protocol-and-for-how-long">Who may change a protocol, and for how long<a href="#who-may-change-a-protocol-and-for-how-long" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>The administrator decides. The administrator and the <em>Υπεύθυνος Πρωτοκόλλου</em> (protocol manager) may change every field of
+every protocol, with no time limit. The usual rules for writers and assigners are:</p>
+<ul>
+<li>You may change only the protocols that you registered. (The administrator may allow all writers to change all
+protocols, or nobody.)</li>
+<li>There may be a time limit. A blue note shows the time left, for example
+<em>Μπορείτε να αλλάξετε το πρωτόκολλο για ακόμη 4 μέρες, 2 ώρες, 56 λεπτά.</em> After that, the form becomes grey.
+Each change starts the time again. A receipt sent by e-mail, an assignment e-mail or a related number that another
+protocol writes into this one adds a note or a number, but is not a change: it does not start the time again.</li>
+<li>If the protocol was registered before the time limit but changed recently, some sections lock. For example,
+<em>Γενικά</em> and <em>Εισερχόμενο</em> lock, while <em>Εξερχόμενο</em> and the done date stay open.</li>
+<li>A protocol without <em>Θέμα</em> stays open to every writer and assigner.</li>
+<li>If the protocol is assigned to you for <em>Διεκπεραίωση</em>, you can fill in <em>Εξερχόμενο</em> and <em>Διεκπεραιώθηκε την</em> until
+it is done, even if the rules above would not let you change it. See <a href="assignments.html">Assignments</a>.</li>
+<li>Being assigned never takes anything away: if you registered the protocol yourself and it is assigned to you (for
+example by its folder), you change all of it, as any protocol you registered.</li>
+</ul>
+<p>Administrators can always change a protocol. Readers cannot, with one exception: a reader assigned the protocol for
+<em>Διεκπεραίωση</em> has only <em>Διεκπεραιώθηκε την</em> and the button <em>Διεκπεραιώθηκε</em>, which records the done date (today, if the field is
+empty). Once the date is set, the button goes and the reader can no longer change the date. See <a href="assignments.html">Assignments</a>.</p>
+<h2 id="go-to-the-previous-or-next-protocol">Go to the previous or next protocol<a href="#go-to-the-previous-or-next-protocol" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>In the title line, <em>◀ Προηγούμενο</em> and <em>Επόμενο ▶</em> open the protocol with the previous or next number.</p>
+<h2 id="copy-as-new">Copy as new<a href="#copy-as-new" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Use this when a new document is very similar to an old one.</p>
+<ol>
+<li>Open the old protocol.</li>
+<li>Press <em>Αντιγραφή ως νέο</em> (at the right of the number). You can also choose it from the ⋮ menu of a row in the list.</li>
+<li>The page <em>Αντιγραφή ως νέο πρωτόκολλο</em> opens with the content of the old protocol. Under <em>Σχετικοί αριθμοί</em>,
+<em>Πρόταση από το αρχικό πρωτόκολλο</em> offers the old protocol's number (for example <em>+ 121/2026</em>): click it to add it,
+so the two protocols are linked. Nothing is added unless you click.</li>
+<li>Change what is different and press <em>Αποθήκευση</em>. The copy gets a new number.</li>
+</ol>
+<p>Readers cannot copy protocols.</p>
+<h2 id="delete-a-protocol">Delete a protocol<a href="#delete-a-protocol" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Writers, assigners and readers cannot delete a protocol. If a protocol must be deleted, ask the administrator or the
+protocol manager (<em>Υπεύθυνος Πρωτοκόλλου</em>). They see <em>Διαγραφή</em> only while the administrator has turned off the registration
+checks.</p>
+<p>When an administrator or a protocol manager deletes a protocol, it goes to the trash with its files, and its number becomes free again.
+The person who registered it can restore it from the trash. See <a href="trash.html">The trash</a>.</p>
+<p>To remove only one file from a protocol, see <a href="attachments.html">Attachments</a>.</p>
+<h2 id="see-also">See also<a href="#see-also" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="register-a-protocol.html">Register a protocol</a></li>
+<li><a href="attachments.html">Attachments</a></li>
+<li><a href="trash.html">The trash</a></li>
+<li><a href="printing.html">Printing</a></li>
+</ul>
+
+</main>
+</body>
+</html>

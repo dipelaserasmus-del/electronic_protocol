@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The screen · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="the-screen">The screen<a href="#the-screen" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>This page explains the parts that are the same on every page: the top bar, the user menu, your preferences (⚙), the
+notepad, the messages and the date fields.</p>
+<p><img src="../img/user-list.png" alt="The top bar and the list" /></p>
+<h2 id="the-top-bar">The top bar<a href="#the-top-bar" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>The blue bar at the top stays in view while you scroll. From left to right:</p>
+<ul>
+<li><strong>The logo of your office</strong> (if the administrator has not turned it off) and <strong>the name of the application</strong>,
+with the name of your school or office under it. Press them to go to your home page.</li>
+<li><em><strong>Νέο</strong></em>: opens an empty form for a new protocol. See <a href="register-a-protocol.html">Register a protocol</a>. Readers do
+not have it.</li>
+<li><em><strong>Λίστα</strong></em>: press the word to go to your home page: the list of protocols, or <em>προς Διεκπεραίωση</em> for writers and
+readers, unless you chose another one under ⚙ (<em>Αρχική σελίδα</em>, below). Press the small arrow ▾ next to it to open
+the other lists:
+<ul>
+<li><em>Όλα τα πρωτόκολλα</em>.</li>
+<li>Under <em>Δικά μου</em>: <em>προς Διεκπεραίωση</em>, <em>προς Ενημέρωση</em>, <em>Διεκπεραιώθηκε</em> (your own assignments).</li>
+<li>Administrators, protocol managers and assigners also see <em>Όλοι οι χρήστες</em> (the same three lists for everybody) and <em>Ανά χρήστη</em>
+(one line per user, with the short links <em>Διεκπ.</em>, <em>Ενημ.</em>, <em>Ολοκλ.</em>).</li>
+</ul>
+</li>
+<li><strong>↻</strong> (only on the list pages): refreshes the list.</li>
+<li><em><strong>Εισερχόμενα</strong></em>: the e-mails that wait to be registered. The red number shows how many e-mails are in the
+inbox. It updates by itself about once a minute. You see this item only if the administrator allows you to
+register e-mails. See <a href="register-from-email.html">Register an e-mail</a>.</li>
+<li><strong>The search box</strong> (<em>Αναζήτηση…</em>): type and press Enter. Press the key <code>/</code> on any page to jump into the box. The
+button with the sliders, at the right of the box, opens the advanced search. See <a href="search.html">Search</a>.</li>
+<li><strong>Your name and role</strong>: opens the user menu (below).</li>
+</ul>
+<p>On a narrow window (a tablet or a phone), the items fold into a menu button at the right of the bar.</p>
+<h2 id="the-user-menu">The user menu<a href="#the-user-menu" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><img src="../img/user-menu.png" alt="The user menu" /></p>
+<p>Press your name at the top right. The menu lists pages, in groups (administrators also see <em>Διαχείριση</em> first; see
+the administrator manual):</p>
+<ul>
+<li><em>Φάκελοι και αρχεία</em>:
+<ul>
+<li><em>Φάκελοι και διατήρηση</em>: the list of folder codes, their descriptions and how long their files are kept. Only
+administrators can change it.</li>
+<li><em>Έλεγχοι πρωτοκόλλου</em>: see <a href="checks.html">Protocol checks</a>. Not for readers.</li>
+<li><em>Κάδος</em>: the protocols you registered that were deleted, and the files you removed. See <a href="trash.html">The trash</a>. Not for readers.</li>
+</ul>
+</li>
+<li><em>Εκτύπωση</em>: <em>Εκτύπωση πρωτοκόλλου</em> and <em>Εκτύπωση συνημμένων</em>. See <a href="printing.html">Printing</a>. If the administrator
+limits the list for writers and readers, these do not appear for them.</li>
+</ul>
+<p><strong>At the bottom</strong>: <em>Έλεγχος δύο βημάτων…</em> (a code from your phone at sign-in, only when the administrator has turned it
+on: see <a href="sign-in.html#a-code-from-your-phone-%CE%AD%CE%BB%CE%B5%CE%B3%CF%87%CE%BF%CF%82-%CE%B4%CF%8D%CE%BF-%CE%B2%CE%B7%CE%BC%CE%AC%CF%84%CF%89%CE%BD">Signing in and out</a>), <em>Πληροφορίες εφαρμογής…</em>
+(information about the application) and <em>Έξοδος</em> (sign out).</p>
+<h2 id="your-preferences-">Your preferences (⚙)<a href="#your-preferences-" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><img src="../img/user-preferences.png" alt="The preferences of the list page, under ⚙" /></p>
+<p>Every page has a button <strong>⚙</strong> at the right end of its title line, under the top bar. It opens <em>Προτιμήσεις</em>: your
+own choices for that page. They are saved with your account at once and follow you to every computer. Each page
+shows only the choices it can use. Point at the ⓘ next to a heading (or tap it) to read what it does.</p>
+<ul>
+<li><em>Πλάτος σελίδας</em> (every page): <em>Όλη η οθόνη</em> uses the whole window. <em>Στενό, στο κέντρο</em> keeps the page narrow, in
+the middle. With the narrow page, the buttons − and + make it narrower or wider, and ↺ brings back the usual width.</li>
+<li><em>Αρχική σελίδα</em> (only on the list pages): the page that opens after you sign in, and when you press the
+application's name or <em>Λίστα</em>: <em>Όλα τα πρωτόκολλα</em>, <em>προς Διεκπεραίωση</em> or <em>προς Ενημέρωση</em>.</li>
+<li><em>Εμφάνιση των e-mail</em>, <em>Σειρά των e-mail</em>, <em>Περιεχόμενο των email</em> (<em>Κάτω από τη φόρμα</em> or <em>Δίπλα στη φόρμα,
+εφόσον υπάρχει χώρος</em>) and, in the holidays, the holiday decoration (for example <em>Χριστουγεννιάτικος στολισμός</em>):
+only on the <em>Εισερχόμενα</em> page, after <em>Ανανέωση</em>. See <a href="register-from-email.html">Register an e-mail</a> and
+<a href="register-from-email.html#see-the-e-mail-beside-its-form">the e-mail beside its form</a>.</li>
+<li><em>Διάταξη ενοτήτων</em> (only on the protocol page): one or two columns and <em>Επαναφορά διάταξης</em>. See
+<a href="register-a-protocol.html#arrange-the-sections">Register a protocol</a>.</li>
+<li><em>E-mail για τα αντίγραφα ασφαλείας</em> (administrators, only on <em>Αντίγραφα ασφαλείας</em>): whether the daily backup's
+e-mails come to you. See <a href="../admin/backups.html#messages-to-the-administrators">Backups</a>.</li>
+</ul>
+<p>A ✓ marks your choice. The menu stays open while you choose, so you see the page change; click outside it or press
+Esc to close it.</p>
+<h2 id="the-notepad-tab">The notepad tab<a href="#the-notepad-tab" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>On the right edge of every page there is a tab <em>Σημειώσεις</em>. It opens your private notepad. See
+<a href="notepad.html">Your notepad</a>.</p>
+<h2 id="back-to-the-top">Back to the top<a href="#back-to-the-top" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>On the lists of protocols and on <em>Εισερχόμενα</em>, a round button with ↑ stays at the bottom right. Press it to go back
+to the top.</p>
+<h2 id="messages">Messages<a href="#messages" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li>After you save or delete, a coloured message appears at the top of the page: green when all went well, yellow for
+a warning, red for a problem. Press ✕ to close it.</li>
+<li>Short messages also appear for a few seconds at the top, in the middle. Click one to close it.</li>
+<li>Before an action that cannot be undone easily, a window <em>Επιβεβαίωση</em> asks you. Press <em>Ναι</em> to go on or <em>Άκυρο</em> to
+stop.</li>
+</ul>
+<h2 id="date-fields">Date fields<a href="#date-fields" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Every date field has the same buttons: ◀ and ▶ (one day earlier or later; the keys ↑ and ↓ do the same), <em>Σήμερα</em>
+(today) and 📅 (a calendar). You can also type a short date:</p>
+<ul>
+<li><code>9</code> becomes the 9th of this month.</li>
+<li><code>9/4</code> becomes 9 April of this year.</li>
+<li><code>09/04/2026</code> is a full date.</li>
+</ul>
+<h2 id="see-also">See also<a href="#see-also" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="the-list.html">The list of protocols</a></li>
+<li><a href="search.html">Search</a></li>
+<li><a href="notepad.html">Your notepad</a></li>
+</ul>
+
+</main>
+</body>
+</html>

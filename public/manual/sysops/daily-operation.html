@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Daily operation · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="daily-operation">Daily operation<a href="#daily-operation" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>This page explains what the server does by itself, where the logs are, and what to look at from time to time.</p>
+<h2 id="what-starts-by-itself">What starts by itself<a href="#what-starts-by-itself" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><strong>Docker Desktop</strong> starts when a user signs in to Windows (if <em>Settings → General → Start Docker Desktop when you
+sign in</em> is on).</li>
+<li><strong>The containers</strong> <code>app</code>, <code>db</code>, <code>nginx</code> and <code>scheduler</code> start with Docker Desktop and restart after a crash
+(<code>restart: unless-stopped</code>). A container that you stopped with <code>docker compose stop</code> stays stopped until
+<code>docker compose start</code> or <code>docker compose up -d</code>.</li>
+<li>After a power cut or a restart of the PC, the application is back once someone has signed in to Windows and Docker
+Desktop has started (one or two minutes).</li>
+</ul>
+<p>To see the state:</p>
+<pre><code class="language-bash">cd ~/electronic_protocol
+docker compose ps
+</code></pre>
+<p>All four must be <em>running</em> (<code>db</code> also <em>healthy</em>).</p>
+<h2 id="what-runs-once-a-day-by-itself">What runs once a day by itself<a href="#what-runs-once-a-day-by-itself" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>The container <code>scheduler</code> runs the application's timed jobs (Laravel's scheduler, checked every minute). The daily
+clean-up runs at midnight, and once an hour after that until it has run that day, but never during the
+<a href="../admin/settings.html#working-hours">working hours</a> (<em>Ρυθμίσεις → Αντίγραφα ασφαλείας → Ωράριο λειτουργίας</em>, by default
+Monday to Friday 07:00–17:00, and the hour before). As a second way in, the <strong>first page that a signed-in user opens
+outside the working hours</strong> starts it too, after the page has been sent (the user does not wait). It does three things:</p>
+<ol>
+<li>Deletes for good the <strong>protocols</strong> that have been in the trash longer than <em>Ρυθμίσεις → Κάδος</em> allows, with their
+files.</li>
+<li>Deletes for good the <strong>attachments</strong> that have been in the trash that long (default 30 days; 0 = keep them until
+an administrator empties the trash).</li>
+<li>Removes the <strong>history entries</strong> (<em>Ιστορικό ενεργειών</em>) older than <code>AUDIT_KEEP_DAYS</code> (empty or 0 = keep
+everything).</li>
+</ol>
+<p>It runs only once per day, even if many users sign in at the same moment. If the server was off, it runs at the first
+hour outside the working hours once it is on again. What it deletes is written in the history as an automatic action.</p>
+<p>You can also run the same work by hand: see <a href="commands.html">Command-line tools</a> (<code>attachments:purge-trash</code>, <code>audit:purge</code>).</p>
+<p><strong>The daily backup</strong> (when an administrator has turned it on in <em>Ρυθμίσεις → Αντίγραφα ασφαλείας</em>) is made by the
+<code>scheduler</code> container at the chosen time or, if the PC was off then, when it is on again, but not during the working
+hours (then when they end). Only that container makes
+it: if it is stopped, no backup is made and the administrators see a yellow message after two hours. See
+<a href="backups-and-restore.html#the-daily-backup-in-the-application">Backups and restore</a>. The full backups of
+<em>Διαχείριση → Αντίγραφα ασφαλείας</em> are made by the same container at the time set in <em>Ρυθμίσεις → Αντίγραφα
+ασφαλείας</em> (<em>Προγραμματισμένο πλήρες αντίγραφο</em>, outside the working hours), or when an administrator clicks
+<em>Πλήρες αντίγραφο τώρα</em>.</p>
+<h2 id="the-logs">The logs<a href="#the-logs" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Log</th>
+<th>Where</th>
+<th>How to read it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The application's errors and warnings</td>
+<td><code>storage/logs</code></td>
+<td><em>Διαχείριση → Αρχεία καταγραφής</em> in the browser (one day at a time, filters, search), or the files</td>
+</tr>
+<tr>
+<td>PHP and the start of the <code>app</code> container</td>
+<td>the container's output (5 × 10 MB, <a href="#how-long-the-logs-are-kept">kept</a>)</td>
+<td><code>docker compose logs app</code></td>
+</tr>
+<tr>
+<td>Each request to the web server</td>
+<td>the <code>nginx</code> container's output</td>
+<td><code>docker compose logs nginx</code></td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>the <code>db</code> container's output</td>
+<td><code>docker compose logs db</code></td>
+</tr>
+<tr>
+<td>Slow database queries (over 1 second)</td>
+<td><code>/var/lib/mysql/slow.log</code> in the <code>db</code> container</td>
+<td><code>docker compose exec db tail -n 50 /var/lib/mysql/slow.log</code></td>
+</tr>
+</tbody>
+</table>
+<p>The application's log files: one file per day, <code>storage/logs/laravel-2026-11-29.log</code> (<code>LOG_CHANNEL=daily</code>, the
+templates' value; the older value <code>stack</code> now writes the same daily files).</p>
+<h3 id="how-long-the-logs-are-kept">How long the logs are kept<a href="#how-long-the-logs-are-kept" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>The application's log is kept for <strong>30 days</strong> (<code>LOG_DAILY_DAYS=30</code>), then deleted by itself:</p>
+<ul>
+<li>A day's file is deleted when it is more than 30 days old: by the logging itself when a new day starts, and by the
+<code>scheduler</code> container every night at 03:17 (<code>php artisan logs:prune</code>), which also catches the days the first way
+misses.</li>
+<li>An old single <code>storage/logs/laravel.log</code> (from the <code>stack</code> setting of earlier versions) is deleted by the same
+nightly job once nothing has been written to it for 30 days.</li>
+<li>Nothing else in <code>storage/logs</code> is touched.</li>
+<li>Each day's file is created readable and writable for every process (<code>0666</code>), so a command run as <code>root</code>
+(<code>docker compose exec app php artisan …</code>, <code>ops.sh</code>) that writes the day's first line does not lock the web server
+and the <code>scheduler</code> out of the log for the rest of that day.</li>
+</ul>
+<p>Why 30 days: long enough to look up a <em>Κωδικός σφάλματος</em> that a user reports a few weeks later, and short enough
+that the log, which holds user numbers, addresses of pages and the subjects of e-mails, is not kept longer than it is
+useful. To keep more or fewer days, change <code>LOG_DAILY_DAYS</code> in <code>.env</code> and restart the <code>app</code> and <code>scheduler</code>
+containers. Keep <code>LOG_LEVEL=warning</code>: <code>debug</code> writes much more.</p>
+<p>The containers' own output (<code>docker compose logs app</code>, <code>nginx</code>, <code>db</code>, <code>scheduler</code>: for example nginx's line for every
+page visited) is kept by Docker, not by the application: each container keeps at most <strong>5 files of 10 MB</strong>, and the
+oldest goes first (<code>logging</code> in <code>docker-compose.yml</code>). How many days that is depends on how busy the server is; with
+a few users it is weeks. The limit applies to a container when it is created again, which <code>docker compose up -d</code>
+does by itself after an update that changes <code>docker-compose.yml</code>.</p>
+<p>The other records have their own rules: the history of actions keeps its entries for <code>AUDIT_KEEP_DAYS</code> (below); the
+database's slow-query log (<code>/var/lib/mysql/slow.log</code>) is small and is not part of this policy.</p>
+<h3 id="timed-jobs-paused-after-an-update">Timed jobs paused after an update<a href="#timed-jobs-paused-after-an-update" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>If the code is newer than the database (an update whose <code>migrate --force</code> has not run yet), or the database cannot
+be reached, the <code>scheduler</code> container does not run the jobs that use the database: the backups, the archive of old
+years, the clean-ups. Once an hour it writes one warning to the log, <em>Scheduled jobs skipped: migrations pending</em> (or
+<em>database unavailable</em>), and <em>Αντίγραφα ασφαλείας</em> and <em>Παλαιά έτη (ΑΡΙΑΔΝΗ)</em> say «Οι προγραμματισμένες εργασίες
+έχουν σταματήσει προσωρινά». In the first minute after <code>migrate --force</code> the jobs run again by themselves and the
+notice goes. Run the missing step (<a href="updates.html">Updates</a>); nothing else is needed.</p>
+<p>To follow the newest log lines in the Ubuntu window:</p>
+<pre><code class="language-bash">cd ~/electronic_protocol
+tail -f storage/logs/laravel-$(date +%Y-%m-%d).log
+</code></pre>
+<p>Press <em>Ctrl+C</em> to stop. To see the last lines of a container's output: <code>docker compose logs --tail 100 app</code>.</p>
+<h2 id="the-history-of-actions">The history of actions<a href="#the-history-of-actions" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><em>Διαχείριση → Ιστορικό ενεργειών</em> records who did what and when: protocols, attachments, assignments, folders,
+users, settings, sign-ins, downloads. Nothing in it can be changed or deleted from the application. Old entries
+leave only through <code>AUDIT_KEEP_DAYS</code> in <code>.env</code>, for example <code>AUDIT_KEEP_DAYS=1825</code> for five years. Restart after you
+change it: <code>docker compose restart app</code>.</p>
+<h2 id="disk-space">Disk space<a href="#disk-space" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>The data is in two virtual disks, each one file on a Windows drive: Ubuntu's (the code and the files) and Docker's (the
+images and the database). Both are on <code>C:</code> unless Ubuntu's was moved to a larger drive
+(<a href="data-on-another-drive.html">Keep the data on another drive</a>); <code>./ops.sh status</code> says where Ubuntu's is and shows every
+drive's free space.</p>
+<p>Look from time to time:</p>
+<pre><code class="language-bash">df -h /mnt/c             # the real free space of C: (and /mnt/d … for the backups' drive)
+df -h ~                  # NOT C:'s free space: Ubuntu's virtual disk shows its maximum size (1 TB)
+du -sh ~/electronic_protocol/storage/app/arxeio      # the attachment files and backups
+du -sh ~/electronic_protocol/storage/app/arxeio/backups
+du -sh ~/electronic_protocol/storage/logs
+docker system df         # images, containers and the database volume
+</code></pre>
+<p>To free space:</p>
+<ul>
+<li><strong><code>./ops.sh cleanup</code></strong> (P10): deletes what piles up outside the application. It lists each item with its size and
+asks <code>yes</code> first; details in <a href="ops-sh.html#cleanup-what-piles-up">The <code>ops.sh</code> tool</a>:
+<ul>
+<li>the backups made before changes (<code>~/protocol-backups/before-update-…</code>, <code>before-restore-…</code>, …), all but the newest
+3 (<code>--keep 5</code> keeps more); your own <code>./ops.sh backup</code> folders (<code>protocol-backup-…</code>) are never touched;</li>
+<li><code>storage/app-before-restore-…</code> (the files as they were before a restore) and <code>.env.before-backup-key-…</code>, once a
+week old;</li>
+<li><code>local-data/server-files</code> (the old server's files copied in by the move), once a month old;</li>
+<li>Docker's unused images, and its build cache unused for 30 days.</li>
+</ul>
+</li>
+<li>Delete old backups in <em>Διαχείριση → Αντίγραφα ασφαλείας</em>, after they have been copied off the PC; the daily ones go
+by themselves after the days set in <em>Ρυθμίσεις → Αντίγραφα ασφαλείας</em>, the scheduled full ones by their tiers.</li>
+<li>Space freed inside Ubuntu does not go back to the Windows drive by itself: a virtual disk only grows. After a large
+clean-up, compact it with the script <code>tools\windows\compact-wsl-disks.ps1</code>, the application stopped
+(<a href="data-on-another-drive.html#free-space-and-getting-it-back">how</a>). Keeping the backups on another drive
+(<code>OFFSITE_BACKUP_DIR</code>) avoids most of this.</li>
+<li>Empty the trash, or shorten <em>Ρυθμίσεις → Κάδος</em> (see the <a href="../admin/index.html">administrator manual</a>).</li>
+<li>The logs go by themselves after 30 days (<a href="#how-long-the-logs-are-kept">How long the logs are kept</a>).</li>
+<li>Old images after updates: <code>./ops.sh update</code> removes the one a rebuild replaced, <code>./ops.sh cleanup</code> the rest and the
+old build cache (by hand: <code>docker image prune -f</code>, <code>docker builder prune -f</code>).</li>
+<li>Never remove volumes (<code>docker volume prune</code>, <code>docker compose down -v</code>): the database is a volume.</li>
+</ul>
+<p>Also keep free space on <code>C:</code> in Windows (<em>Settings → System → Storage</em>).</p>
+<h3 id="mysqls-binary-logs">MySQL's binary logs<a href="#mysqls-binary-logs" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>MySQL runs <strong>without binary logs</strong> (Z27, <code>skip-log-bin</code> in <code>docker/mysql/my.cnf</code>). Before, it kept a copy of every
+change to the database for 30 days (files <code>binlog.000001</code>, <code>binlog.000002</code>, … in its volume): nothing used them (the
+backups are dumps, there is no second database server), and a restore or the monthly test restore wrote one more
+copy of the whole database there. A server that ran an older version still has those files; they are no longer
+written, and MySQL does not delete them. Once, after the update that brought Z27 (the restart makes MySQL read the
+new setting: <code>./ops.sh update</code> does not restart the database; outside office hours, the application is unavailable
+for a few seconds):</p>
+<pre><code class="language-bash">cd ~/electronic_protocol
+docker compose restart db
+docker compose exec db sh -c 'mysql -uroot -p&quot;$MYSQL_ROOT_PASSWORD&quot; -N -e &quot;SELECT @@log_bin&quot; 2&gt;/dev/null'   # 0: off
+docker compose exec db sh -c 'du -ch /var/lib/mysql/binlog.* 2&gt;/dev/null | tail -1'                     # their size
+docker compose exec db sh -c 'rm -f /var/lib/mysql/binlog.[0-9]* /var/lib/mysql/binlog.index'
+</code></pre>
+<p>Delete them only when the <code>SELECT @@log_bin</code> line prints <code>0</code> (if it prints an error, MySQL is still starting: wait a few
+seconds and run it again). A new installation never has them.</p>
+<h2 id="a-short-weekly-routine">A short weekly routine<a href="#a-short-weekly-routine" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li><code>docker compose ps</code>: four containers <em>running</em> (<code>app</code>, <code>db</code>, <code>nginx</code>, <code>scheduler</code>).</li>
+<li><em>Διαχείριση → Αρχεία καταγραφής</em>: any errors (red) of the week?</li>
+<li>The week's backup e-mails all say <em>ολοκληρώθηκε</em> (a test restore's: <em>εντάξει</em>), or <em>Διαχείριση → Αντίγραφα
+ασφαλείας</em> shows a green row for each day's daily backup and each scheduled full backup, and the last test restore
+<em>Εντάξει</em>. If
+<em>Προγραμματισμένο πλήρες αντίγραφο</em> is off, make one there with <em>Πλήρες αντίγραφο τώρα</em>. Then <code>./ops.sh backup</code>
+onto a disk off the PC (<a href="backups-and-restore.html">Backups and restore</a>).</li>
+<li><code>./ops.sh status</code>: enough free space on every drive under <em>Free space</em> (or <code>df -h /mnt/c /mnt/d</code>; not <code>df -h ~</code>,
+which shows Ubuntu's virtual disk at its maximum size).</li>
+</ol>
+<h2 id="see-also">See also<a href="#see-also" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="backups-and-restore.html">Backups and restore</a></li>
+<li><a href="commands.html">Command-line tools</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="../admin/index.html">Administrator manual</a></li>
+</ul>
+
+</main>
+</body>
+</html>

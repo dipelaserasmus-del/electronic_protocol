@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Αντίγραφα ασφαλείας και επαναφορά · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="αντίγραφα-ασφαλείας-και-επαναφορά">Αντίγραφα ασφαλείας και επαναφορά<a href="#αντίγραφα-ασφαλείας-και-επαναφορά" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>Η σελίδα αυτή λέει πώς παίρνετε αντίγραφο ασφαλείας <strong>όλων</strong> των δεδομένων (βάση δεδομένων, αρχεία, ρυθμίσεις) με μία
+εντολή, πώς το αντιγράφετε εκτός του υπολογιστή και πώς το επαναφέρετε. Τα βήματα με το χέρι, χωρίς το εργαλείο,
+ακολουθούν πιο κάτω.</p>
+<h2 id="όλα-με-μία-εντολή-opssh-backup">Όλα με μία εντολή: <code>./ops.sh backup</code><a href="#όλα-με-μία-εντολή-opssh-backup" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">cd ~/electronic_protocol
+./ops.sh backup                 # στο ~/protocol-backups
+./ops.sh backup /mnt/e          # ή κατευθείαν σε εξωτερικό δίσκο (E:)
+</code></pre>
+<p>Δημιουργεί έναν φάκελο, <code>protocol-backup-&lt;date&gt;_&lt;time&gt;</code>, με τα εξής:</p>
+<table>
+<thead>
+<tr>
+<th>Αρχείο</th>
+<th>Τι περιέχει</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>database.sql.gz</code></td>
+<td>ολόκληρη τη βάση δεδομένων: πρωτόκολλα, χρήστες, φακέλους αρχειοθέτησης, ρυθμίσεις, αναθέσεις, ιστορικό, τον κατάλογο του κάδου</td>
+</tr>
+<tr>
+<td><code>files.tar.gz</code></td>
+<td>ολόκληρο το <code>storage/app</code>: τα συνημμένα, τα αρχεία του κάδου, τη σφραγίδα, το λογότυπο και το banner, τα ημερήσια αντίγραφα (όχι την αποθήκη των πλήρων αντιγράφων: είναι ήδη αντίγραφο ασφαλείας, και μάλιστα μεγάλο)</td>
+</tr>
+<tr>
+<td><code>env.txt</code></td>
+<td>το αρχείο <code>.env</code>: τις ρυθμίσεις του διακομιστή και τους <strong>κωδικούς πρόσβασης</strong> (μπορείτε να το διαβάσετε μόνο εσείς)</td>
+</tr>
+<tr>
+<td><code>README.txt</code></td>
+<td>τι είναι, την έκδοση του κώδικα, την εντολή που το επαναφέρει</td>
+</tr>
+</tbody>
+</table>
+<p>Οι χρήστες μπορούν στο μεταξύ να συνεχίσουν να δουλεύουν. Το εργαλείο ελέγχει ότι το αντίγραφο της βάσης είναι πλήρες
+(την τελευταία του γραμμή) πριν γράψει <em>Done</em>· ένα ελλιπές αντίγραφο διαγράφεται και η εντολή σταματά με μήνυμα.</p>
+<p>Ο φάκελος περιέχει κωδικούς πρόσβασης: φυλάξτε τον δίσκο σε ασφαλές μέρος.</p>
+<p><strong>Επαναφορά όλων:</strong> <code>./ops.sh restore ~/protocol-backups/protocol-backup-&lt;date&gt;_&lt;time&gt;</code> (δείτε
+<a href="#restore-with-one-command">Επαναφορά με μία εντολή</a>).</p>
+<p>Είναι το μόνο αντίγραφο ασφαλείας που περιέχει το <code>.env</code>. Τα αντίγραφα της ίδιας της εφαρμογής (παρακάτω) δεν το
+περιέχουν.</p>
+<p><a id="the-full-backup-in-the-application"></a></p>
+<h2 id="το-πλήρες-αντίγραφο-στην-εφαρμογή">Το πλήρες αντίγραφο (στην εφαρμογή)<a href="#το-πλήρες-αντίγραφο-στην-εφαρμογή" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Ένας Διαχειριστής πατά <em>Διαχείριση → Αντίγραφα ασφαλείας → Πλήρες αντίγραφο τώρα</em>· το container <code>scheduler</code> το
+δημιουργεί μέσα σε ένα λεπτό (<a href="../admin/backups.html#full-backups">Αντίγραφα ασφαλείας</a>). Περιέχει ολόκληρη τη βάση
+δεδομένων και κάθε αρχείο του <code>storage/app</code> (συνημμένα, κάδο, σφραγίδα, λογότυπο), <strong>όχι</strong> όμως το <code>.env</code>. Κάθε αρχείο
+φυλάσσεται μία φορά, με βάση το περιεχόμενό του, όσα αντίγραφα κι αν το περιέχουν, έτσι μόνο το πρώτο αντιγράφει τα
+πάντα.</p>
+<p>Γράφεται στον φάκελο των αντιγράφων (<code>OFFSITE_BACKUP_DIR</code>, παρακάτω), στον υποφάκελο <code>full-backups</code>· αν δεν έχει οριστεί
+τέτοιος φάκελος, στο <code>storage/app/arxeio/backups/full-backups</code>:</p>
+<pre><code>full-backups/
+├── README.txt                         what this folder is, how to get ordinary folders (Greek, then English)
+├── convert-to-folders.cmd             the converter: double-click on Windows (runs the .ps1)
+├── convert-to-folders.ps1             the converter in PowerShell (Windows PowerShell 5.1 or PowerShell 7)
+├── convert-to-folders.py              the same in Python 3.8+ (Linux, macOS)
+├── copies/                            one folder per backup
+│   ├── full-2026-12-04_210000/
+│   │   ├── manifest.json              what this backup holds
+│   │   ├── database.sql.gz            the whole database (mysqldump, compressed)
+│   │   └── README.txt                 what this folder is, the three ways to ordinary folders
+│   ├── full-2026-12-05_210000/
+│   │   ├── manifest.json
+│   │   ├── database.sql.gz
+│   │   └── README.txt
+│   └── .full-….partial/               only while a backup is being written
+├── store/                             the shared file store: each file once
+│   ├── 3f/
+│   │   └── 3fa94c…e1                  one file's content, named by its SHA-256 fingerprint (64 characters)
+│   └── …                              256 sub-folders 00–ff
+├── yearly/                            only with «Αρχείο κάθε έτους που κλείνει»
+│   └── year-2025.zip                  one self-contained zip per closed year
+└── exports/                           only after «Εξαγωγή σε φακέλους» on the page
+    └── full-2026-12-05_210000/        one backup as ordinary folders (below)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Τι</th>
+<th>Τι περιέχει</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>database.sql.gz</code></td>
+<td>την πλήρη βάση δεδομένων (πρωτόκολλα, χρήστες, φακέλους αρχειοθέτησης, ρυθμίσεις, ιστορικό), μία ανά αντίγραφο: το μόνο μέρος που γράφεται ξανά ολόκληρο κάθε φορά</td>
+</tr>
+<tr>
+<td><code>store/</code></td>
+<td>το περιεχόμενο κάθε αρχείου του <code>storage/app</code> (συνημμένα, κάδος, σφραγίδα, λογότυπο· όχι τα αντίγραφα ασφαλείας, τα σφραγισμένα αντίγραφα των αρχείων ή τα υπολείμματα ανεβάσματος), <strong>όχι</strong> με το δικό του όνομα: με το αποτύπωμά του, μία φορά, όσα αντίγραφα κι αν το περιέχουν. Έτσι το πρώτο αντίγραφο αντιγράφει τα πάντα και τα επόμενα προσθέτουν μόνο ό,τι είναι καινούργιο ή άλλαξε</td>
+</tr>
+<tr>
+<td><code>manifest.json</code></td>
+<td>η λίστα του αντιγράφου, με όλα όσα περιέχει: η έκδοση της εφαρμογής και η τελευταία αλλαγή της βάσης (μια επαναφορά αρνείται αντίγραφο από νεότερη έκδοση), τα έτη πρωτοκόλλου, τα πλήθη, και για κάθε αρχείο η αρχική του διαδρομή (π.χ. <code>arxeio/Φ12/2026/…pdf</code>), το αποτύπωμα, το μέγεθος, η ώρα και το έτος. Μια επαναφορά ξαναφτιάχνει το <code>storage/app</code> από αυτήν</td>
+</tr>
+<tr>
+<td><code>.….partial</code>, <code>store/…/.tmp-…</code></td>
+<td>ένα αντίγραφο ή ένα αρχείο που γράφεται εκείνη τη στιγμή: μετονομάζεται μόνο όταν είναι πλήρες και ελεγμένο, ώστε τίποτα μισοτελειωμένο να μη φαίνεται ολοκληρωμένο</td>
+</tr>
+<tr>
+<td><code>README.txt</code>, <code>convert-to-folders.*</code></td>
+<td>τα γράφει η εφαρμογή δίπλα στα αντίγραφα και τα κρατά επίκαιρα (μετά από κάθε αντίγραφο και κάθε ώρα): πώς διαβάζεται ένα αντίγραφο χωρίς την εφαρμογή, και ο μετατροπέας που το κάνει (<a href="#normal-folders-without-the-application">παρακάτω</a>)· στον φάκελο κάθε αντιγράφου, ένα <code>README.txt</code> με το όνομα εκείνου του αντιγράφου μέσα στις εντολές. Δεν περιέχουν δεδομένα</td>
+</tr>
+<tr>
+<td><code>exports/&lt;name&gt;/</code></td>
+<td>ένα αντίγραφο γραμμένο ως απλοί φάκελοι με την <em>Εξαγωγή σε φακέλους</em> της σελίδας: <code>database.sql.gz</code>, <code>files/&lt;original path&gt;</code>, <code>manifest.json</code>, <code>README.txt</code>· ανεξάρτητο από τα αντίγραφα (αν διαγραφεί το αντίγραφο, μένει· δεν περιλαμβάνεται το ίδιο σε κανένα αντίγραφο). Διαγράψτε το από τη σελίδα όταν δεν το χρειάζεστε πια</td>
+</tr>
+<tr>
+<td><code>yearly/year-&lt;year&gt;.zip</code></td>
+<td>ένα έτος που έκλεισε, αυτοτελές, <strong>με τα πραγματικά ονόματα</strong>: <code>database.sql.gz</code>, <code>files/&lt;original path&gt;</code>, <code>manifest.json</code>· ανοίγει με οποιοδήποτε πρόγραμμα zip</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Παλαιότερα ονόματα.</strong> Τα αντίγραφα που έγιναν πριν από τις 05/12/2026 είχαν ελληνικά ονόματα φακέλων (<code>plires/antigrafa</code>,
+<code>plires/arxeia</code>, <code>plires/etisia</code>). Η ενημέρωση της εφαρμογής μετονομάζει αυτούς τους φακέλους στον ίδιο δίσκο (αμέσως:
+δεν αντιγράφεται τίποτα)· αν ο δίσκος των αντιγράφων δεν ήταν συνδεδεμένος, το κάνει το επόμενο πλήρες αντίγραφο. Μέσα σε
+αυτούς μένουν τα παλιά ονόματα: ένα αντίγραφο με όνομα <code>plires-…</code> και αρχείο <code>vasi.sql.gz</code>, ένα αρχείο έτους
+<code>etos-&lt;year&gt;.zip</code>, ένα ημερήσιο <code>imerisio-….zip</code>. Επαναφέρονται, ελέγχονται και κατεβάζονται όπως πριν, και φεύγουν με
+την κανονική κλίμακα διατήρησης.</p>
+<p><strong>Κρυπτογραφημένα αντίγραφα (προαιρετικά).</strong> Όταν είναι ενεργή η ρύθμιση <em>Κρυπτογράφηση των πλήρων αντιγράφων</em> (την
+ορίζουν οι Διαχειριστές στις ρυθμίσεις), ένα νέο αντίγραφο έχει στη θέση τους <code>manifest.json.enc</code> και
+<code>database.sql.gz.enc</code>, κάθε αρχείο του <code>store/</code> κρυπτογραφείται με όνομα που δεν είναι το αποτύπωμά του, και ένα αρχείο
+έτους είναι <code>year-&lt;year&gt;.zip.enc</code>. Τίποτα σε αυτά δεν διαβάζεται χωρίς το κλειδί, το οποίο υπάρχει μόνο στο <code>.env</code>
+(<code>BACKUP_KEY</code>, δημιουργείται με <a href="ops-sh.html#backup-key-the-key-of-the-encrypted-full-backups"><code>./ops.sh backup-key</code></a>).
+<strong>Σημειώστε το κλειδί ή φυλάξτε το σε ένα πρόγραμμα διαχείρισης κωδικών (password manager), χωριστά από τον διακομιστή
+και τον δίσκο των αντιγράφων.</strong> Σε νέο διακομιστή, βάλτε το στο <code>.env</code> πριν από την επαναφορά. Η εφαρμογή τα διαβάζει
+με το κλειδί: η <em>Λήψη βάσης</em> και η <em>Λήψη</em> του αρχείου έτους δίνουν το αναγνώσιμο αρχείο, και τα <code>restore-full</code>,
+<code>restore-test</code> και <code>export-full</code> λειτουργούν όπως πριν (το <code>export-full</code> γράφει το αντίγραφο αποκρυπτογραφημένο, όπως
+και η <em>Εξαγωγή σε φακέλους</em> της σελίδας). Ο μετατροπέας δίπλα στα αντίγραφα δεν μπορεί να τα ανοίξει: σταματά με κωδικό
+εξόδου 3 και παραπέμπει σε αυτούς τους δύο τρόπους. Τα ημερήσια zip δεν κρυπτογραφούνται. Τα αντίγραφα που έγιναν πριν
+παραμένουν αναγνώσιμα όπως είναι.</p>
+<p><a id="normal-folders-without-the-application"></a>
+<strong>Ένα αντίγραφο ως απλοί φάκελοι</strong> (το αρχείο της βάσης και κάθε αρχείο με το πραγματικό του όνομα: <code>database.sql.gz</code>,
+<code>files/&lt;path&gt;</code>, <code>manifest.json</code>, <code>README.txt</code>). Τρεις τρόποι, με το ίδιο αποτέλεσμα:</p>
+<table>
+<thead>
+<tr>
+<th>Ποιος</th>
+<th>Πώς</th>
+<th>Πού καταλήγει</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ένας Διαχειριστής</td>
+<td><em>Εξαγωγή σε φακέλους</em> στη γραμμή του αντιγράφου (<a href="../admin/backups.html#normal-folders-from-a-full-backup">Αντίγραφα ασφαλείας</a>)· το container <code>scheduler</code> το γράφει μέσα σε ένα λεπτό</td>
+<td><code>full-backups/exports/&lt;name&gt;</code></td>
+</tr>
+<tr>
+<td>όποιος έχει τον δίσκο των αντιγράφων, χωρίς εφαρμογή, Docker ή διακομιστή</td>
+<td>Windows: διπλό κλικ στο <code>convert-to-folders.cmd</code> μέσα στο <code>full-backups</code> (ρωτά ποιο αντίγραφο και πού· από προεπιλογή, στην Επιφάνεια εργασίας). Linux / macOS: <code>python3 convert-to-folders.py</code> εκεί, ή <code>python3 convert-to-folders.py &lt;name&gt; &lt;folder&gt;</code>· το <code>--list</code> τα παραθέτει</td>
+<td>ο φάκελος που επιλέχθηκε</td>
+</tr>
+<tr>
+<td>εσείς, στον διακομιστή</td>
+<td><code>./ops.sh export-full &lt;name&gt; &lt;folder&gt;</code> (<a href="ops-sh.html#export-full-a-full-backup-as-normal-folders"><code>ops.sh</code>: το εργαλείο του υπεύθυνου του διακομιστή</a>)</td>
+<td><code>&lt;folder&gt;/&lt;name&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p>Ο μετατροπέας δεν χρειάζεται τίποτα εγκατεστημένο στα Windows (χρησιμοποιεί το Windows PowerShell, που είναι μέρος των
+Windows 10 και 11)· αλλού χρειάζεται Python 3.8 ή νεότερη. Μόνο διαβάζει το αντίγραφο, ελέγχει κάθε αρχείο με τη λίστα
+του αντιγράφου καθώς το αντιγράφει, δεν γράφει ποτέ πάνω σε φάκελο που υπάρχει και, αν σταματήσει, αφαιρεί ό,τι έγραψε. Οι
+κωδικοί εξόδου του: 0 ολοκληρώθηκε· 1 σταμάτησε, χωρίς να αφήσει τίποτα· 2 γράφτηκε, αλλά κάποια αρχεία έλειπαν ή ήταν
+κατεστραμμένα (παρατίθενται στο <code>README.txt</code> του, κάτω από το INCOMPLETE)· 3 κρυπτογραφημένο αντίγραφο (δεν διαβάζεται
+χωρίς το κλειδί του διακομιστή). Στα Windows, ένα όνομα αρχείου που τα Windows δεν επιτρέπουν (<code>:</code>, <code>?</code>, <code>*</code>, … ή
+<code>CON</code>) γράφεται με <code>_</code> και αναφέρεται στο README· δύο ονόματα που διαφέρουν μόνο στα κεφαλαία γίνονται <code>name (2).ext</code>,
+όπως και με το <code>export-full</code>.</p>
+<p>Αν τα Windows προειδοποιήσουν ή αρνηθούν να τον εκτελέσουν (τα αρχεία που αντιγράφηκαν από άλλον υπολογιστή ή από το
+διαδίκτυο σημαδεύονται): στο μπλε παράθυρο «Windows protected your PC» πατήστε <em>More info</em> → <em>Run anyway</em>· ή κάντε
+δεξί κλικ στα <code>convert-to-folders.cmd</code> και <code>convert-to-folders.ps1</code> → <em>Properties</em> → επιλέξτε (✓) <em>Unblock</em>, και μετά
+ξανά διπλό κλικ. Σε έναν υπολογιστή όπου η πολιτική του οργανισμού απαγορεύει εντελώς τα script (ένας υπολογιστής
+σχολείου με κεντρική διαχείριση, Group Policy <em>AllSigned</em> ή <em>Restricted</em>), το λέει το ίδιο το <code>.cmd</code> (εκεί το Unblock
+δεν βοηθά): χρειάζεται το <code>python3 convert-to-folders.py</code>, άλλος υπολογιστής ή το κουμπί της σελίδας. Γράφονται και οι
+μεγάλες διαδρομές αρχείων (πάνω από 260 χαρακτήρες)· αν ένα παλιό Windows PowerShell εξακολουθεί να σταματά με διαδρομή
+<em>too long</em>, επιλέξτε έναν σύντομο φάκελο όπως <code>D:\</code> ή χρησιμοποιήστε τον μετατροπέα σε Python.
+Εκτέλεση από γραμμή εντολών: <code>cmd /d /s /c &quot;&quot;E:\full-backups\convert-to-folders.cmd&quot; &lt;name&gt; &lt;folder&gt;&quot;</code>.</p>
+<p>Μη διαγράφετε και μη μετονομάζετε τίποτα μέσα στο <code>full-backups</code> με το χέρι (εκτός από το <code>exports/</code>, αν και η
+<em>Διαγραφή</em> της σελίδας είναι απλούστερη): ένα αρχείο στο <code>store</code> μπορεί να το χρειάζεται κάθε αντίγραφο. Ο μετατροπέας
+και το <code>export-full</code> μόνο το διαβάζουν. Διαγράφετε αντίγραφα από τη σελίδα (<em>Διαγραφή</em>): αφαιρεί μόνο τα αρχεία που
+δεν χρειάζεται κανένα άλλο αντίγραφο. Αν αντιγράψετε ολόκληρο τον φάκελο <code>full-backups</code> σε άλλον δίσκο, αντιγράφετε όλα
+τα αντίγραφα.</p>
+<p><strong>Έτη που μεταφέρθηκαν στο αρχείο παλαιών ετών.</strong> Όταν ένας Διαχειριστής αφαιρεί οριστικά ένα έτος
+(<em>Διαχείριση → Παλαιά έτη (ΑΡΙΑΔΝΗ)</em>), τα πλήρη αντίγραφα, ακόμη και τα παλαιότερα, δεν κρατούν πια τα
+συνημμένα αρχεία του: από εκεί και πέρα υπάρχουν μόνο στο αρχείο παλαιών ετών. Η επαναφορά ενός παλαιότερου αντιγράφου δεν φέρνει
+ποτέ πίσω το έτος: τα <code>./ops.sh restore</code>, <code>restore-full</code> και <code>import-old</code> εκτελούν <code>php artisan archive:detach --heal</code>
+πριν ανοίξει η εφαρμογή (αν φορτώσετε μια βάση με το χέρι, εκτελέστε το εσείς). Δείτε
+<a href="old-years-archive.html#years-moved-to-the-archive-and-restores">Το αρχείο παλαιών ετών</a>.</p>
+<p><strong>Προγραμματισμένα, και ποια κρατούνται.</strong> Ένας Διαχειριστής μπορεί να ενεργοποιήσει το <em>Προγραμματισμένο πλήρες
+αντίγραφο</em> (προεπιλογή 21:00): το container <code>scheduler</code> παίρνει ένα την ημέρα και κρατά το νεότερο καθεμιάς από τις
+τελευταίες 7 ημέρες, 4 εβδομάδες και 12 μήνες, και κάθε έτους για πάντα
+(<a href="../admin/backups.html#scheduled-full-backups-and-what-is-kept">Αντίγραφα ασφαλείας</a>).</p>
+<p><strong>Αρχεία ετών.</strong> Όταν είναι ενεργή η ρύθμιση <em>Αρχείο κάθε έτους που κλείνει</em>, κάθε έτος πρωτοκόλλου που κλείνει
+αποκτά ένα αυτοτελές zip, <code>full-backups/yearly/year-&lt;year&gt;.zip</code>: <code>database.sql.gz</code> (η βάση δεδομένων), <code>files/&lt;path&gt;</code>
+(τα αρχεία εκείνου του έτους με τις διαδρομές τους στο <code>storage/app</code>) και <code>manifest.json</code> (το SHA-256 κάθε αρχείου).
+Αντιγράψτε το σε έναν δίσκο που φυλάσσεται χωριστά· δημιουργείται μία φορά και δεν διαγράφεται ποτέ από μόνο του. Για να
+διαβάσετε ένα χωρίς την εφαρμογή: αποσυμπιέστε το· τα αρχεία βρίσκονται στο <code>files/arxeio/…</code>, και η βάση φορτώνεται σε
+οποιαδήποτε MySQL όπως στην ενότητα <a href="#restore-the-database-by-hand">Επαναφορά της βάσης με το χέρι</a> (σε χωριστή βάση,
+αν θέλετε μόνο να αναζητήσετε κάτι).</p>
+<p>Τον <strong>χώρο στον δίσκο</strong> τον παρακολουθείτε εσείς και οι Διαχειριστές· η σελίδα δείχνει πόσο χώρο πιάνουν τα αντίγραφα.
+Στα Windows, ο φάκελος της ίδιας της εφαρμογής βρίσκεται μέσα στον εικονικό δίσκο του Ubuntu, ο οποίος μεγαλώνει αλλά
+δεν μικραίνει από μόνος του όταν διαγράφονται αντίγραφα (η συμπύκνωσή του:
+<a href="data-on-another-drive.html#free-space-and-getting-it-back">Τα δεδομένα σε άλλη μονάδα δίσκου</a>). Προτιμήστε έναν φάκελο
+αντιγράφων σε άλλη μονάδα δίσκου (<code>OFFSITE_BACKUP_DIR</code>).</p>
+<p><strong>Πάρτε ένα με το χέρι και δείτε τα τελευταία:</strong></p>
+<pre><code class="language-bash">docker compose exec -u www-data app php artisan backups:full --now
+docker compose exec app php artisan backups:full --list
+</code></pre>
+<p><strong>Επαναφορά από πλήρες αντίγραφο.</strong> Ένας Διαχειριστής κάνει την επαναφορά από τη σελίδα
+(<a href="../admin/backups.html#restore">Αντίγραφα ασφαλείας → Επαναφορά</a>)· εσείς, από τη γραμμή εντολών, με τον ίδιο τρόπο:</p>
+<pre><code class="language-bash">./ops.sh restore-full                              # τα πλήρη αντίγραφα που μπορούν να επαναφερθούν, τα νεότερα πρώτα
+./ops.sh restore-full full-2026-12-04_210000     # ζητά «yes» και μετά το επαναφέρει
+</code></pre>
+<p>Πρώτα ελέγχει κάθε αρχείο του αντιγράφου και αρνείται αντίγραφο που έγινε από νεότερη έκδοση της εφαρμογής· κλείνει την
+εφαρμογή· παίρνει ένα αντίγραφο πριν από την επαναφορά, με την τωρινή κατάσταση (στη λίστα: <em>πριν από επαναφορά</em>)·
+επαναφέρει τη βάση και τα αρχεία· κρατά τις εγγραφές και τις ρυθμίσεις των ίδιων των αντιγράφων· τερματίζει κάθε
+συνεδρία· ανοίγει την εφαρμογή. Αν κάτι αποτύχει, επαναφέρει το αντίγραφο πριν από την επαναφορά και ανοίγει την
+εφαρμογή. Αν αποτύχει και αυτό, η εφαρμογή μένει κλειστή (η βάση μπορεί να έχει αντικατασταθεί μόνο εν μέρει) και το
+μήνυμα δίνει την εντολή που πρέπει να εκτελέσετε, με τον φάκελο του αντιγράφου πριν από την επαναφορά:</p>
+<pre><code class="language-bash">./ops.sh restore-full --recover /var/www/html/storage/app/arxeio/backups/full-backups/copies/full-2026-12-04_153012
+</code></pre>
+<p>Αυτή η επαναφορά έκτακτης ανάγκης δεν διαβάζει πρώτα τίποτα από τη βάση: ελέγχει το αντίγραφο σε εκείνον τον φάκελο, το
+φορτώνει, επαναφέρει τα αρχεία του και ανοίγει την εφαρμογή, χωρίς να πάρει αντίγραφο της χαλασμένης κατάστασης. Τα
+πλήρη αντίγραφα που έγιναν μετά από αυτό μένουν στον φάκελό τους, αλλά δεν εμφανίζονται πια στη σελίδα.</p>
+<p><strong>Όταν η εφαρμογή δεν ξεκινά καθόλου</strong> (άρα δεν μπορεί να εκτελεστεί το <code>artisan</code>), κάντε την επαναφορά με το χέρι (ένα
+<strong>κρυπτογραφημένο</strong> αντίγραφο, <code>manifest.json.enc</code>, δεν ξαναστήνεται με αυτόν τον τρόπο: χρησιμοποιήστε
+<code>./ops.sh restore-full --recover &lt;its folder&gt;</code>, που χρειάζεται μόνο το container <code>app</code> και το κλειδί στο <code>.env</code>, και δεν
+διαβάζει πρώτα τίποτα από τη βάση):</p>
+<ol>
+<li>Η βάση: το <code>database.sql.gz</code> του αντιγράφου, όπως στην ενότητα <a href="#restore-the-database-by-hand">Επαναφορά της βάσης με το χέρι</a>
+(χρησιμοποιήστε τη διαδρομή του στα βήματα 2 και 6).</li>
+<li>Τα αρχεία, πριν από το βήμα 8 εκείνης της ενότητας: ξαναφτιάξτε τα από τη λίστα του αντιγράφου σε νέο φάκελο και μετά
+βάλτε τον στη θέση του τωρινού:
+<pre><code class="language-bash">cd ~/electronic_protocol
+B=storage/app/arxeio/backups/full-backups/copies/full-2026-12-04_201500   # ή /mnt/d/protocol-backups/full-backups/copies/…
+python3 - &quot;$B&quot; &lt;&lt;'EOF'
+import json, os, shutil, sys
+b = sys.argv[1]; store = os.path.join(os.path.dirname(os.path.dirname(b)), 'store')
+for f in json.load(open(os.path.join(b, 'manifest.json')))['files']:
+    dst = os.path.join('storage/app-restored', f['path'])
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copy2(os.path.join(store, f['sha256'][:2], f['sha256']), dst)
+print('files:', sum(len(x) for _, _, x in os.walk('storage/app-restored')))
+EOF
+mkdir -p storage/app-restored/arxeio &amp;&amp; mv storage/app/arxeio/backups storage/app-restored/arxeio/backups
+mv storage/app storage/app-before-restore-$(date +%Y%m%d-%H%M) &amp;&amp; mv storage/app-restored storage/app
+docker compose exec app chmod -R a+rwX storage/app
+</code></pre>
+Ο αριθμός που τυπώνεται πρέπει να είναι ίσος με τα <em>Αρχεία</em> της γραμμής του αντιγράφου. Τα τωρινά αρχεία μένουν στο
+<code>storage/app-before-restore-…</code>.</li>
+</ol>
+<p><a id="the-test-restore-in-the-application"></a></p>
+<h2 id="η-δοκιμαστική-επαναφορά-στην-εφαρμογή">Η δοκιμαστική επαναφορά (στην εφαρμογή)<a href="#η-δοκιμαστική-επαναφορά-στην-εφαρμογή" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Η εφαρμογή μπορεί να ελέγξει τα δικά της πλήρη αντίγραφα επαναφέροντας ένα <strong>σε χωριστή βάση δεδομένων</strong>:
+<code>&lt;DB_DATABASE&gt;_restore_test</code> (με το προεπιλεγμένο <code>.env</code>, <code>laravel_restore_test</code>). Δεν αγγίζει ποτέ τη βάση που
+λειτουργεί ούτε τα αρχεία.</p>
+<ul>
+<li>Φορτώνει εκεί το νεότερο έγκυρο πλήρες αντίγραφο, εκτελεί σε αυτό <code>migrate</code> και συγκρίνει τα πλήθη με τη λίστα του
+αντιγράφου.</li>
+<li>Ελέγχει κάθε αποθηκευμένο αρχείο με το αποτύπωμά του και μετά διαγράφει αυτή τη βάση.</li>
+<li>Εκτελείται κάθε μήνα, την πρώτη Κυριακή, όταν την ενεργοποιήσει ένας Διαχειριστής, ή αμέσως από τη σελίδα
+(<a href="../admin/backups.html#test-restores">Αντίγραφα ασφαλείας</a>).</li>
+</ul>
+<p><strong>Μία φορά, στον διακομιστή:</strong> ο χρήστης της βάσης δεδομένων μπορεί να δημιουργήσει μόνο τη δική του βάση, γι' αυτό
+δώστε του το δικαίωμα να δημιουργεί τη βάση δοκιμής:</p>
+<pre><code class="language-bash">./ops.sh restore-test      # δίνει το δικαίωμα (μία φορά), μετά εκτελεί μια δοκιμή τώρα και τυπώνει το αποτέλεσμα
+</code></pre>
+<p>Το <code>./ops.sh import-old</code> δίνει το ίδιο δικαίωμα κατά τη μετάβαση. Χωρίς αυτό, η δοκιμή αποτυγχάνει με το μήνυμα «δεν
+έχει δικαίωμα να φτιάξει τη βάση δοκιμής … ./ops.sh restore-test».</p>
+<p>Όσο εκτελείται, χρειάζεται χώρο στη MySQL για ένα ακόμη αντίγραφο της βάσης, καθώς και το container <code>scheduler</code> (όπως
+και τα πλήρη αντίγραφα).</p>
+<p><a id="the-daily-backup-in-the-application"></a></p>
+<h2 id="το-ημερήσιο-αντίγραφο-στην-εφαρμογή">Το ημερήσιο αντίγραφο (στην εφαρμογή)<a href="#το-ημερήσιο-αντίγραφο-στην-εφαρμογή" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Όταν ένας Διαχειριστής ενεργοποιήσει τη ρύθμιση <em>Ρυθμίσεις → Αντίγραφα ασφαλείας → Ημερήσιο αντίγραφο ασφαλείας</em>, η
+εφαρμογή φτιάχνει ένα <code>.zip</code> την ημέρα, την ώρα που έχει επιλεγεί (προεπιλογή 20:00): ένα CSV με όλα τα πεδία των
+πρωτοκόλλων που καταχωρίστηκαν, άλλαξαν ή διαγράφηκαν από το προηγούμενο, και τα συνημμένα τους αρχεία (χωρίς βάση
+δεδομένων: την περιέχει το πλήρες αντίγραφο). Η πλευρά του Διαχειριστή περιγράφεται στη σελίδα
+<a href="../admin/backups.html#daily-backups">Αντίγραφα ασφαλείας</a>.</p>
+<p><strong>Τι το εκτελεί.</strong> Το container <code>scheduler</code> (το ίδιο image με το <code>app</code>, ως χρήστης <code>www-data</code>) εκτελεί τον scheduler
+του Laravel, ο οποίος ελέγχει κάθε λεπτό αν πρέπει να γίνει κάποιο αντίγραφο. Αν ο υπολογιστής ήταν κλειστός εκείνη
+την ώρα, οι ημέρες που χάθηκαν γίνονται όταν ανοίξει ξανά, εκτός του ωραρίου λειτουργίας που ορίζουν οι Διαχειριστές
+(<em>Ρυθμίσεις → Αντίγραφα ασφαλείας → Ωράριο λειτουργίας</em>, προεπιλογή Δευτέρα–Παρασκευή 07:00–17:00): καμία
+προγραμματισμένη εργασία δεν ξεκινά μέσα σε αυτό ή την ώρα πριν από αυτό. Ελέγξτε ότι λειτουργεί:</p>
+<pre><code class="language-bash">docker compose ps scheduler            # State: running
+docker compose logs --tail 20 scheduler   # γραμμές «Running ['artisan' backups:daily]» και «… backups:full» κάθε λεπτό
+</code></pre>
+<p>Αν δεν λειτουργεί, οι Διαχειριστές βλέπουν το κίτρινο μήνυμα <em>Δεν έγινε το αντίγραφο ασφαλείας …</em> δύο ώρες μετά την
+ώρα του αντιγράφου. Το <code>docker compose up -d</code> το ξεκινά.</p>
+<p><strong>Ένας φάκελος εκτός του υπολογιστή.</strong> Από προεπιλογή, τα ημερήσια αντίγραφα μένουν στο
+<code>storage/app/arxeio/backups/daily</code> και τα πλήρη αντίγραφα στο <code>storage/app/arxeio/backups/full-backups</code>. Για να
+γράφονται σε άλλον δίσκο, σε φάκελο δικτύου ή σε φάκελο που συγχρονίζεται με υπηρεσία cloud:</p>
+<ol>
+<li>Στο Ubuntu, βρείτε τον φάκελο όπως τον βλέπει το Ubuntu: το <code>D:\protocol-backups</code> είναι το
+<code>/mnt/d/protocol-backups</code>· ένας φάκελος του OneDrive είναι το <code>/mnt/c/Users/&lt;user&gt;/OneDrive/protocol-backups</code>. Ένας
+κοινόχρηστος φάκελος δικτύου (NAS) πρέπει πρώτα να προσαρτηθεί στο Ubuntu (ή να αντιστοιχιστεί σε γράμμα μονάδας
+δίσκου στα Windows, οπότε είναι το <code>/mnt/&lt;letter&gt;</code>).</li>
+<li>Γράψτε τον στο <code>.env</code>: <code>OFFSITE_BACKUP_DIR=/mnt/d/protocol-backups</code>, και μετά <code>docker compose up -d</code> (τα container
+<code>app</code> και <code>scheduler</code> τον βλέπουν ως <code>/mnt/offsite</code>).</li>
+<li>Ζητήστε από τον Διαχειριστή να γράψει <code>/mnt/offsite</code> στο πεδίο <em>Φάκελος για τα αντίγραφα</em> και να αποθηκεύσει: η
+εφαρμογή ελέγχει ότι μπορεί να γράψει εκεί. Αν δεν μπορεί, δώστε στον φάκελο δικαίωμα εγγραφής για όλους
+(<code>chmod a+rwx &lt;folder&gt;</code>) ή ελέγξτε ότι ο δίσκος είναι συνδεδεμένος.</li>
+</ol>
+<p>Αν ο φάκελος δεν είναι διαθέσιμος την ώρα του αντιγράφου (δίσκος αποσυνδεδεμένος, NAS κλειστό), ένα ημερήσιο αντίγραφο
+γράφεται αντί γι' αυτόν στον φάκελο της εφαρμογής, ενώ ένα πλήρες αντίγραφο αποτυγχάνει (θα αντέγραφε ξανά κάθε αρχείο
+στον ίδιο δίσκο)· και στις δύο περιπτώσεις οι Διαχειριστές ειδοποιούνται με e-mail και στην οθόνη. Αν αλλάξετε τον
+φάκελο αργότερα: το επόμενο πλήρες αντίγραφο αντιγράφει κάθε αρχείο στον νέο· τα παλιά αντίγραφα μένουν εκεί που είναι.</p>
+<p><strong>Τα e-mail προς εσάς.</strong> Οι Διαχειριστές λαμβάνουν ένα e-mail μετά από κάθε αντίγραφο, ημερήσιο και πλήρες (ο καθένας
+μπορεί να τα απενεργοποιήσει για τον εαυτό του). Για να τα λαμβάνετε κι εσείς, χωρίς λογαριασμό, γράψτε τη διεύθυνσή σας
+στο <code>.env</code>: <code>BACKUP_NOTIFY_EMAILS=you@example.gr</code> (για περισσότερες: χωρισμένες με κόμματα), και μετά
+<code>docker compose restart app scheduler</code>. Ένα θέμα με <em>ΣΦΑΛΜΑ</em> θέλει έλεγχο
+(<a href="troubleshooting.html#the-daily-backup-was-not-made-or-failed">Αντιμετώπιση προβλημάτων</a>).</p>
+<p><strong>Πάρτε ένα με το χέρι:</strong> <code>docker compose exec -u www-data app php artisan backups:daily --now</code>.</p>
+<p><strong>Επαναφορά από ημερήσια αντίγραφα.</strong> Κάθε ημερήσιο αντίγραφο είναι ένα απλό <code>.zip</code>:</p>
+<ul>
+<li>ένα συνημμένο που χάθηκε: ανοίξτε το αντίγραφο μιας ημέρας που άλλαξε το πρωτόκολλό του, <code>attachments/&lt;year&gt;/&lt;number&gt;/</code>·</li>
+<li>τι έγραφε ένα πρωτόκολλο μια συγκεκριμένη ημέρα: το <code>protocols-&lt;day&gt;.csv</code> στο Excel·</li>
+<li>ολόκληρη η εφαρμογή με όλα τα δεδομένα της: από ένα <a href="#the-full-backup-in-the-application">πλήρες αντίγραφο</a>, όχι από
+τα ημερήσια αντίγραφα.</li>
+</ul>
+<h2 id="πόσο-συχνά">Πόσο συχνά<a href="#πόσο-συχνά" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li>Το ημερήσιο αντίγραφο: ενεργό, με τον φάκελό του σε άλλον δίσκο (τότε εκτελείται μόνο του· ελέγχετε τα e-mail του).</li>
+<li>Τα πλήρη αντίγραφα: <em>Προγραμματισμένο πλήρες αντίγραφο</em> ενεργό (ένα την ημέρα, που κρατιούνται κατά κλίμακα), με τον
+φάκελο σε άλλον δίσκο, και <em>Μηνιαία δοκιμαστική επαναφορά</em> ενεργή (αφού εκτελέσετε μία φορά <code>./ops.sh restore-test</code>).
+Χωρίς τον προγραμματισμό: <em>Πλήρες αντίγραφο τώρα</em> κάθε εβδομάδα.</li>
+<li>Πριν από μια ενημέρωση της εφαρμογής: το <code>./ops.sh update</code> παίρνει το δικό του αντίγραφο· μια ενημέρωση
+<a href="updates.html#by-hand">με το χέρι</a> χρειάζεται πρώτα ένα (<code>./ops.sh backup</code>).</li>
+<li><code>./ops.sh backup</code> σε έναν δίσκο που φυλάσσεται έξω από τον υπολογιστή: κάθε εβδομάδα ή κάθε μήνα (ή δύο δίσκοι, που
+χρησιμοποιούνται εναλλάξ). Ένα αντίγραφο στον ίδιο υπολογιστή δεν σώζεται αν χαθεί ο υπολογιστής.</li>
+<li>Ένα αντίγραφο του <code>.env</code> σε ασφαλές μέρος, μία φορά, και ξανά μετά από κάθε αλλαγή: τα αντίγραφα της εφαρμογής δεν το
+περιέχουν.</li>
+</ul>
+<h2 id="αντιγραφή-όλων-εκτός-του-υπολογιστή">Αντιγραφή όλων εκτός του υπολογιστή<a href="#αντιγραφή-όλων-εκτός-του-υπολογιστή" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Συνδέστε έναν εξωτερικό δίσκο. Στα Windows παίρνει ένα γράμμα, για παράδειγμα <code>E:</code>. Στο παράθυρο του Ubuntu είναι το
+<code>/mnt/e</code>. Αν το <code>/mnt/e</code> είναι άδειο, προσαρτήστε τον πρώτα:</p>
+<pre><code class="language-bash">sudo mkdir -p /mnt/e
+sudo mount -t drvfs E: /mnt/e
+</code></pre>
+<p>Μετά αντιγράψτε ολόκληρο τον φάκελο <code>storage/app</code> (αρχεία, κάδος, σφραγίδα, τα ημερήσια αντίγραφα) ως ένα συμπιεσμένο
+αρχείο. Ένα ενιαίο συμπιεσμένο αρχείο κρατά τα ελληνικά ονόματα αρχείων όπως είναι, όποιο κι αν είναι το σύστημα αρχείων
+του δίσκου. Η αποθήκη των πλήρων αντιγράφων εξαιρείται (αντιγράψτε τον φάκελο <code>full-backups</code> όπως είναι, αν τον θέλετε
+κι αυτόν εκεί).</p>
+<pre><code class="language-bash">cd ~/electronic_protocol
+tar -czf /mnt/e/protocol-files-$(date +%Y-%m-%d).tar.gz --exclude=app/arxeio/backups/full-backups -C storage app
+ls -lh /mnt/e/protocol-files-*.tar.gz
+</code></pre>
+<p>Μπορείτε επίσης να αντιγράψετε τον φάκελο <code>\\wsl$\Ubuntu\home\&lt;your user&gt;\electronic_protocol\storage\app</code> με την
+Εξερεύνηση αρχείων.</p>
+<h2 id="αντίγραφο-της-βάσης-από-τη-γραμμή-εντολών">Αντίγραφο της βάσης από τη γραμμή εντολών<a href="#αντίγραφο-της-βάσης-από-τη-γραμμή-εντολών" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Μόνο η βάση δεδομένων, γραμμένη κατευθείαν στον εξωτερικό δίσκο:</p>
+<pre><code class="language-bash">cd ~/electronic_protocol
+docker compose exec -T db sh -c 'mysqldump -uroot -p&quot;$MYSQL_ROOT_PASSWORD&quot; --single-transaction --quick --no-tablespaces --default-character-set=utf8mb4 &quot;$MYSQL_DATABASE&quot;' | gzip &gt; /mnt/e/protocol-db-$(date +%Y%m%d-%H%M).sql.gz
+</code></pre>
+<h2 id="έλεγχος-ενός-αρχείου-αντιγράφου">Έλεγχος ενός αρχείου αντιγράφου<a href="#έλεγχος-ενός-αρχείου-αντιγράφου" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">F=storage/app/arxeio/backups/full-backups/copies/full-2026-12-04_201500/database.sql.gz   # ή /mnt/e/protocol-db-….sql.gz
+gunzip -t &quot;$F&quot; &amp;&amp; echo &quot;file OK&quot;
+zcat &quot;$F&quot; | tail -n 1
+</code></pre>
+<p>Η τελευταία γραμμή πρέπει να αρχίζει με <code>-- Dump completed</code>. Ένα ολόκληρο πλήρες αντίγραφο (κάθε αρχείο με το SHA-256
+του) ελέγχεται με το κουμπί <em>Έλεγχος</em> στη γραμμή του στη σελίδα.</p>
+<p><a id="restore-with-one-command"></a></p>
+<h2 id="επαναφορά-με-μία-εντολή">Επαναφορά με μία εντολή<a href="#επαναφορά-με-μία-εντολή" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">cd ~/electronic_protocol
+./ops.sh restore ~/protocol-backups/protocol-backup-2026-11-29_103000
+</code></pre>
+<p>Σας ζητά να πληκτρολογήσετε <code>yes</code> και μετά: κλείνει την εφαρμογή («Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη…»),
+παίρνει αντίγραφο της τωρινής κατάστασης (<code>~/protocol-backups/before-restore-&lt;date&gt;</code>), φορτώνει τη βάση του αντιγράφου,
+φέρνει τους πίνακές της στην έκδοση που λειτουργεί (<code>migrate</code>), βάζει στη θέση τους τα υπόλοιπα αρχεία του αντιγράφου
+(τα τωρινά μεταφέρονται στο <code>storage/app-before-restore-&lt;date&gt;</code>, δεν διαγράφονται) και ανοίγει ξανά την εφαρμογή. Τα
+αντίγραφα της ίδιας της εφαρμογής (<em>Αντίγραφα ασφαλείας</em>: ο φάκελός τους, οι εγγραφές και οι ρυθμίσεις τους) μένουν
+όπως είναι τώρα, έτσι τα πλήρη αντίγραφα που έγιναν μετά από εκείνο το αντίγραφο εξακολουθούν να εμφανίζονται στη λίστα·
+σε νέο υπολογιστή, όπου δεν υπάρχουν, οι εγγραφές και οι ρυθμίσεις προέρχονται από το αντίγραφο. <strong>Ό,τι καταχωρίστηκε
+μετά το αντίγραφο χάνεται</strong>· μένει μόνο σε εκείνο το αντίγραφο <em>before-restore</em>.</p>
+<p>Έλεγχος: συνδεθείτε, <em>Λίστα</em>, ανοίξτε δύο συνημμένα. Μετά διαγράψτε το <code>storage/app-before-restore-&lt;date&gt;</code>.</p>
+<p><a id="restore-the-database-by-hand"></a></p>
+<h2 id="επαναφορά-της-βάσης-με-το-χέρι">Επαναφορά της βάσης με το χέρι<a href="#επαναφορά-της-βάσης-με-το-χέρι" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Χρησιμοποιήστε τη όταν η βάση δεδομένων έχει καταστραφεί ή χαθεί, ή όταν τα δεδομένα πρέπει να γυρίσουν σε μια
+προηγούμενη ημέρα. <strong>Ό,τι καταχωρίστηκε μετά το αντίγραφο χάνεται</strong>: σημειώστε το πρώτα, αν μπορείτε.</p>
+<p>Όλες οι εντολές πληκτρολογούνται στο παράθυρο του Ubuntu. Αντικαταστήστε το όνομα αρχείου με το δικό σας.</p>
+<ol>
+<li>Μεταβείτε στον φάκελο του κώδικα και επιλέξτε το αρχείο του αντιγράφου:
+<pre><code class="language-bash">cd ~/electronic_protocol
+ls -d storage/app/arxeio/backups/full-backups/copies/*/
+</code></pre>
+Η βάση ενός πλήρους αντιγράφου είναι το <code>database.sql.gz</code> του. Αν το αρχείο βρίσκεται σε εξωτερικό δίσκο, αντιγράψτε
+το πρώτα στον φάκελο του κώδικα, για παράδειγμα <code>cp /mnt/e/protocol-db-20261129-1030.sql.gz ~/electronic_protocol/</code>,
+και χρησιμοποιήστε αυτή τη διαδρομή παρακάτω.</li>
+<li>Ελέγξτε το αρχείο (δείτε παραπάνω).</li>
+<li><strong>Σταματήστε τους χρήστες.</strong> Οι σελίδες δείχνουν «Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη. Εκτελούνται εργασίες συντήρησης.» (σφάλμα 503) μέχρι το βήμα 8:
+<pre><code class="language-bash">docker compose exec app php artisan down
+</code></pre>
+</li>
+<li><strong>Κρατήστε και τη σημερινή βάση</strong>, σε περίπτωση που τη χρειαστείτε ξανά, και <strong>ελέγξτε το αντίγραφο πριν
+συνεχίσετε</strong>: το επόμενο βήμα διαγράφει τη βάση, άρα ένα αντίγραφο που απέτυχε πρέπει να σας σταματήσει εδώ.
+<pre><code class="language-bash">docker compose exec -T db sh -c 'mysqldump -uroot -p&quot;$MYSQL_ROOT_PASSWORD&quot; --single-transaction --quick --no-tablespaces --default-character-set=utf8mb4 &quot;$MYSQL_DATABASE&quot;' &gt; ~/before-restore.sql
+tail -n 1 ~/before-restore.sql
+</code></pre>
+Η τελευταία γραμμή πρέπει να αρχίζει με <code>-- Dump completed on</code>. Αν δεν αρχίζει έτσι (ή αν η εντολή τύπωσε σφάλμα),
+<strong>σταματήστε</strong>: μην προχωρήσετε στο βήμα 5· βρείτε πρώτα την αιτία (<a href="troubleshooting.html">Αντιμετώπιση προβλημάτων</a>).
+Αν αρχίζει, συμπιέστε το:
+<pre><code class="language-bash">gzip ~/before-restore.sql &amp;&amp; mv ~/before-restore.sql.gz ~/before-restore-$(date +%Y%m%d-%H%M).sql.gz
+</code></pre>
+</li>
+<li><strong>Αδειάστε τη βάση</strong> (δημιουργείται ξανά αμέσως, άδεια, με τον ίδιο χρήστη):
+<pre><code class="language-bash">docker compose exec -T db sh -c 'mysql -uroot -p&quot;$MYSQL_ROOT_PASSWORD&quot; -e &quot;DROP DATABASE IF EXISTS \`$MYSQL_DATABASE\`; CREATE DATABASE \`$MYSQL_DATABASE\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; GRANT ALL ON \`$MYSQL_DATABASE\`.* TO \`$MYSQL_USER\`@\`%\`;&quot;'
+</code></pre>
+</li>
+<li><strong>Φορτώστε το αντίγραφο:</strong>
+<pre><code class="language-bash">gunzip -c storage/app/arxeio/backups/full-backups/copies/full-2026-12-04_201500/database.sql.gz | docker compose exec -T db sh -c 'mysql -uroot -p&quot;$MYSQL_ROOT_PASSWORD&quot; --default-character-set=utf8mb4 &quot;$MYSQL_DATABASE&quot;'
+</code></pre>
+Αν δεν εμφανιστεί τίποτα, η φόρτωση πέτυχε. Ένα σφάλμα αναφέρει τη γραμμή του αρχείου.</li>
+<li><strong>Φέρτε τους πίνακες στην έκδοση που λειτουργεί</strong> (χρειάζεται όταν το αντίγραφο είναι παλαιότερο από την τελευταία
+ενημέρωση της εφαρμογής· αλλιώς δεν βλάπτει):
+<pre><code class="language-bash">docker compose exec app php artisan migrate --force
+</code></pre>
+</li>
+<li><strong>Ανοίξτε ξανά την εφαρμογή:</strong>
+<pre><code class="language-bash">docker compose exec app php artisan up
+</code></pre>
+</li>
+<li><strong>Ελέγξτε</strong> στον φυλλομετρητή, ως Διαχειριστής:
+<ul>
+<li>μπορείτε να συνδεθείτε (οι χρήστες και οι κωδικοί πρόσβασης είναι εκείνοι της ημέρας του αντιγράφου)·</li>
+<li><em>Λίστα</em>: το νεότερο πρωτόκολλο είναι το τελευταίο της ημέρας του αντιγράφου· ανοίξτε δύο ή τρία συνημμένα·</li>
+<li><em>Έλεγχοι πρωτοκόλλου</em>: τίποτα απροσδόκητο·</li>
+<li>πάρτε ένα νέο πλήρες αντίγραφο (<em>Διαχείριση → Αντίγραφα ασφαλείας → Πλήρες αντίγραφο τώρα</em>).</li>
+</ul>
+</li>
+</ol>
+<p>Τα αρχεία που επισυνάφθηκαν μετά την ημέρα του αντιγράφου μένουν στον δίσκο, αλλά κανένα πρωτόκολλο δεν παραπέμπει πια
+σε αυτά.</p>
+<h2 id="επαναφορά-των-αρχείων">Επαναφορά των αρχείων<a href="#επαναφορά-των-αρχείων" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Αν χάθηκαν και τα συνημμένα αρχεία (για παράδειγμα σε νέο υπολογιστή), επαναφέρετε το συμπιεσμένο αρχείο <strong>πριν από</strong>
+το βήμα 8:</p>
+<pre><code class="language-bash">cd ~/electronic_protocol
+tar -xzf /mnt/e/protocol-files-2026-11-29.tar.gz -C storage
+docker compose exec app chmod -R a+rwX storage/app
+</code></pre>
+<p>Το συμπιεσμένο αρχείο περιέχει το <code>app/…</code>, οπότε επιστρέφει στο <code>storage/app</code>. Χρησιμοποιήστε το αντίγραφο της βάσης
+από την ίδια ημέρα με τα αρχεία.</p>
+<p><a id="a-whole-new-pc"></a></p>
+<h2 id="ένας-εντελώς-νέος-υπολογιστής">Ένας εντελώς νέος υπολογιστής<a href="#ένας-εντελώς-νέος-υπολογιστής" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li>Εγκαταστήστε τον διακομιστή όπως στη σελίδα <a href="install.html">Εγκατάσταση νέου διακομιστή</a>, βήματα 1–4 (όχι το βήμα 5:
+χωρίς <code>migrate --seed</code>). Για το <code>.env</code>, ξεκινήστε από το <code>env.txt</code> του αντιγράφου
+(<code>cp /mnt/e/protocol-backup-…/env.txt .env</code>) <strong>πριν από</strong> το βήμα 4: έτσι οι κωδικοί πρόσβασης της βάσης είναι οι
+παλιοί. Στο βήμα 4, <strong>παραλείψτε τη γραμμή <code>key:generate</code></strong>: το παλιό <code>APP_KEY</code> βρίσκεται στο <code>env.txt</code>, και το
+<code>key:generate --force</code> θα το αντικαθιστούσε (από αυτό εξαρτώνται ο έλεγχος δύο βημάτων των χρηστών και η
+υπογεγραμμένη εγγραφή των ετών που μεταφέρθηκαν στο αρχείο παλαιών ετών).</li>
+<li>Αντιγράψτε τον φάκελο του αντιγράφου στον υπολογιστή (για παράδειγμα στο <code>~/protocol-backups/</code>) και εκτελέστε
+<code>./ops.sh restore ~/protocol-backups/protocol-backup-&lt;date&gt;_&lt;time&gt;</code>.</li>
+<li>Ορίστε στο <code>.env</code> το <code>APP_URL</code> (και το <code>APP_EXTRA_HOSTS</code>, τα άλλα ονόματα που πληκτρολογούν οι χρήστες) στις
+διευθύνσεις που πληκτρολογούν οι χρήστες, αν άλλαξαν, και κάντε επανεκκίνηση: <code>docker compose restart app</code>.</li>
+</ol>
+<p><a id="a-whole-new-pc-from-the-applications-full-backups"></a></p>
+<h2 id="ένας-εντελώς-νέος-υπολογιστής-από-τα-πλήρη-αντίγραφα-της-εφαρμογής">Ένας εντελώς νέος υπολογιστής από τα πλήρη αντίγραφα της εφαρμογής<a href="#ένας-εντελώς-νέος-υπολογιστής-από-τα-πλήρη-αντίγραφα-της-εφαρμογής" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Χρησιμοποιήστε την όταν ο διακομιστής χάθηκε και αυτό που απέμεινε είναι τα <strong>πλήρη αντίγραφα</strong> της εφαρμογής, ο
+φάκελος <code>full-backups</code>: η μονάδα δίσκου που τον περιείχε ή το αντίγραφό του σε δίσκο USB. Αν έχετε φάκελο του
+<code>./ops.sh backup</code>, η <a href="#a-whole-new-pc">ενότητα παραπάνω</a> είναι απλούστερη (περιέχει και το <code>.env</code>). Χρειάζεται περίπου
+μία ώρα, κυρίως για την εγκατάσταση (την πρώτη δημιουργία (build) του image)· η ίδια η επαναφορά διαρκεί λίγα λεπτά,
+περισσότερο για πολλά gigabyte σε αργό δίσκο.</p>
+<p><strong>Πριν ξεκινήσετε, να έχετε:</strong></p>
+<ul>
+<li><strong>ολόκληρο</strong> τον φάκελο <code>full-backups</code>: τα αντίγραφα (<code>copies/</code>) και την κοινή αποθήκη <code>store/</code> δίπλα τους. Ο φάκελος
+ενός μόνο αντιγράφου περιέχει τη βάση και τη λίστα των αρχείων, όχι τα αρχεία·</li>
+<li>το παλιό <strong><code>.env</code></strong>, αν κρατήσατε αντίγραφό του (τα πλήρη αντίγραφα δεν το περιέχουν): το <code>APP_KEY</code> του κρατά σε
+λειτουργία τον έλεγχο δύο βημάτων των χρηστών (χωρίς αυτό, οι χρήστες αυτοί τον ρυθμίζουν ξανά) και περιέχει τους
+λογαριασμούς της αλληλογραφίας και των εισερχομένων. Αν τα αντίγραφα είναι <strong>κρυπτογραφημένα</strong>, το <code>BACKUP_KEY</code> του
+είναι απαραίτητο: χωρίς αυτό δεν διαβάζονται καθόλου·</li>
+<li>την <strong>ίδια έκδοση</strong> της εφαρμογής ή νεότερη: η επαναφορά έκτακτης ανάγκης δεν το ελέγχει η ίδια, και ένα αντίγραφο
+από νεότερη έκδοση δεν φορτώνεται σε παλαιότερο κώδικα·</li>
+<li>το δεύτερο αντίγραφο του αρχείου παλαιών ετών, αν έχουν μεταφερθεί έτη στην ΑΡΙΑΔΝΗ: δεν περιέχεται στα πλήρη
+αντίγραφα (<a href="old-years-archive.html">Το αρχείο παλαιών ετών</a>).</li>
+</ul>
+<p><strong>Βήματα:</strong></p>
+<ol>
+<li>Εγκαταστήστε τον διακομιστή όπως στη σελίδα <a href="install.html">Εγκατάσταση νέου διακομιστή</a>, βήματα 1–4 (<strong>όχι</strong> το βήμα
+5: χωρίς <code>migrate --seed</code>). Για το <code>.env</code>, ξεκινήστε από το παλιό, αν το έχετε, πριν από το βήμα 4, και <strong>παραλείψτε
+τη γραμμή <code>key:generate</code></strong> (θα αντικαθιστούσε το παλιό κλειδί)· αλλιώς συμπληρώστε ένα νέο όπως στο βήμα 3 (με το
+παλιό <code>BACKUP_KEY</code> για κρυπτογραφημένα αντίγραφα) και εκτελέστε το βήμα 4 όπως είναι γραμμένο. Πού πηγαίνουν τα
+δεδομένα στον νέο υπολογιστή: <a href="data-on-another-drive.html">Τα δεδομένα σε άλλη μονάδα δίσκου</a>.</li>
+<li>Δείξτε στην εφαρμογή πού είναι τα αντίγραφα: στο <code>.env</code>, <code>OFFSITE_BACKUP_DIR</code> = ο φάκελος που <strong>περιέχει</strong> το
+<code>full-backups</code> (όπως τον βλέπει το Ubuntu, για παράδειγμα <code>/mnt/d/protocol-backups</code> για το <code>D:\protocol-backups</code>, ή
+ένας φάκελος σε δίσκο USB)· μετά <code>docker compose up -d</code>. Μέσα στην εφαρμογή αυτός ο φάκελος είναι το <code>/mnt/offsite</code>.</li>
+<li>Βρείτε το νεότερο αντίγραφο: <code>ls /mnt/d/protocol-backups/full-backups/copies</code> (ονόματα <code>full-&lt;date&gt;_&lt;time&gt;</code>).</li>
+<li>Επαναφέρετέ το, δίνοντας τον φάκελό του <strong>όπως τον βλέπει η εφαρμογή</strong>:
+<pre><code class="language-bash">./ops.sh restore-full --recover /mnt/offsite/full-backups/copies/full-2026-12-08_210000
+</code></pre>
+Ζητά «yes», ελέγχει κάθε αρχείο του αντιγράφου με τη λίστα του, φορτώνει τη βάση, τη φέρνει στην τρέχουσα έκδοση,
+επαναφέρει τα αρχεία και ανοίγει την εφαρμογή. Το <code>./ops.sh restore-full</code> χωρίς <code>--recover</code> δεν δείχνει τίποτα σε νέο
+υπολογιστή: η λίστα του προέρχεται από τη βάση, που είναι ακόμη άδεια.</li>
+<li>Ορίστε στο <code>.env</code> το <code>APP_URL</code> (και το <code>APP_EXTRA_HOSTS</code>, τα άλλα ονόματα που πληκτρολογούν οι χρήστες) στις
+διευθύνσεις που πληκτρολογούν οι χρήστες, αν άλλαξαν: <code>docker compose restart app</code>. Όλοι συνδέονται ξανά.</li>
+<li>Έλεγχος: συνδεθείτε, <em>Λίστα</em>, ανοίξτε δύο συνημμένα· η σελίδα <em>Διαχείριση → Αντίγραφα ασφαλείας</em> δείχνει το
+αντίγραφο που επαναφέρατε και τις ρυθμίσεις των αντιγράφων όπως ήταν· <code>./ops.sh status</code>.</li>
+</ol>
+<p>Στο <strong>Linux</strong> τα βήματα είναι τα ίδια, με το Docker Engine και το πρόσθετο <code>compose</code> αντί για το Docker Desktop και το
+WSL: ο κώδικας σε έναν φάκελο του συστήματος Linux, και το <code>OFFSITE_BACKUP_DIR</code> μια συνηθισμένη διαδρομή του Linux.</p>
+<p><strong>Δοκιμάστε το μία φορά</strong> πριν το χρειαστείτε, για παράδειγμα στη δοκιμαστική μετάβαση στη θύρα 8090: μια άδεια
+εγκατάσταση, το νεότερο πλήρες αντίγραφό σας, και ο χρόνος που χρειάστηκε.</p>
+<h2 id="δείτε-επίσης">Δείτε επίσης<a href="#δείτε-επίσης" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="commands.html">Εργαλεία γραμμής εντολών</a></li>
+<li><a href="back-to-the-old-version.html">Επιστροφή στην παλιά έκδοση και ξανά εμπρός</a></li>
+<li><a href="daily-operation.html">Καθημερινή λειτουργία</a></li>
+<li><a href="troubleshooting.html">Αντιμετώπιση προβλημάτων</a></li>
+<li><a href="../admin/index.html">Εγχειρίδιο διαχειριστή</a></li>
+</ul>
+
+</main>
+</body>
+</html>

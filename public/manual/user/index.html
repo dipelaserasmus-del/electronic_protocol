@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>User manual · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="user-manual">User manual<a href="#user-manual" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>This manual is for the office staff who work with «Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ» every day. It explains how to
+register documents, find them, assign them and print them.</p>
+<p>The screens of the application are in Greek. In this manual the Greek labels are written in italics, exactly as
+they appear on the screen, for example <em>Αποθήκευση</em> or <em>Νέο</em>.</p>
+<p>Administrators have their own manual: <a href="../admin/index.html">Administrator manual</a>. The people who install and
+maintain the server have theirs: <a href="../sysops/index.html">System operator manual</a>.</p>
+<h2 id="the-roles">The roles<a href="#the-roles" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Every user has one role. The role decides what you can do. Your role is written next to your name, at the top
+right of every page.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>What you can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Διαχειριστής</em> (administrator)</td>
+<td>Everything below, and the administration pages (users, settings, backups, folders). See the <a href="../admin/index.html">Administrator manual</a>.</td>
+</tr>
+<tr>
+<td><em>Υπεύθυνος Πρωτοκόλλου</em> (protocol manager)</td>
+<td>Everything below, and handles protocols as the administrator does: changes every field of every protocol, with no time limit; sees the missing numbers; restores anything from the trash. When the administrator turns off the registration checks, also chooses the number and the date (for example to fill a missing number) and deletes protocols. No administration pages.</td>
+</tr>
+<tr>
+<td><em>Αναθέτων</em> (assigner)</td>
+<td>Register and edit protocols, register e-mails (if allowed), and assign protocols to colleagues for <em>Διεκπεραίωση</em> or <em>Ενημέρωση</em>. Sees the lists of all users.</td>
+</tr>
+<tr>
+<td><em>Συγγραφέας</em> (writer)</td>
+<td>Register and edit protocols, attach files, search and print. Saves e-mails by dragging them from their mail program onto a new protocol (<a href="register-from-email.html#register-an-e-mail-from-your-own-mail-program">how</a>); <em>Εισερχόμενα</em> only if the administrator allows it. Cannot assign or delete protocols.</td>
+</tr>
+<tr>
+<td><em>Αναγνώστης</em> (reader)</td>
+<td>View and search protocols. Cannot register or change protocols. If a protocol is assigned to a reader for <em>Διεκπεραίωση</em>, the reader can mark it as done.</td>
+</tr>
+</tbody>
+</table>
+<p>The administrator can limit some of these rights. For example, a writer may be allowed to change only the
+protocols that he or she registered, and only for a few minutes or days. When a page in this manual depends on
+such a setting, it says so.</p>
+<h2 id="the-pages-of-this-manual">The pages of this manual<a href="#the-pages-of-this-manual" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Start here:</p>
+<ol>
+<li><a href="sign-in.html">Signing in and out</a>: how to sign in, what to do if you forgot your password.</li>
+<li><a href="the-screen.html">The screen</a>: the top bar, the user menu, your preferences.</li>
+<li><a href="the-list.html">The list of protocols</a>: filters, sorting, pages, going to a number or a date, warnings, and a row's actions.</li>
+</ol>
+<p>Daily work:</p>
+<ol start="4">
+<li><a href="register-a-protocol.html">Register a protocol</a>: a new protocol, its number and date, its sections, saving.</li>
+<li><a href="edit-a-protocol.html">Edit, copy or delete a protocol</a>: changing a saved protocol, time limits, «Αντιγραφή ως νέο».</li>
+<li><a href="attachments.html">Attachments</a>: adding files, previewing them, the stamp, renaming and removing files.</li>
+<li><a href="register-from-email.html">Register an e-mail</a>: dragged from your mail program onto a new protocol (the usual way for writers), or from the <em>Εισερχόμενα</em> page.</li>
+<li><a href="assignments.html">Assignments</a>: assigning protocols, finding your assignments, marking them as done.</li>
+</ol>
+<p>Finding and checking:</p>
+<ol start="9">
+<li><a href="search.html">Search</a>: the search box, the search words, the advanced search, what ΑΡΙΑΔΝΗ finds in the old years, the pending check.</li>
+<li><a href="printing.html">Printing</a>: the protocol book, the attachments printout, Excel, the receipt.</li>
+<li><a href="checks.html">Protocol checks</a>: missing numbers, wrong dates, possible duplicates and more.</li>
+<li><a href="trash.html">The trash</a>: what happens to a deleted protocol or file and how to get it back.</li>
+</ol>
+<p>Your own tools:</p>
+<ol start="13">
+<li><a href="notepad.html">Your notepad</a>: private notes and to-do lists on every page.</li>
+</ol>
+<p>The old years:</p>
+<ol start="14">
+<li><a href="old-years.html">Old years: ΑΡΙΑΔΝΗ</a>: where the years that left the application are, and how to read them.</li>
+</ol>
+<h2 id="see-also">See also<a href="#see-also" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="../admin/index.html">Administrator manual</a></li>
+<li><a href="../sysops/index.html">System operator manual</a></li>
+</ul>
+
+</main>
+</body>
+</html>

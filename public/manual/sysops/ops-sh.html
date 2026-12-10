@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ops.sh: the system operator&#039;s tool · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="opssh-the-system-operators-tool"><code>ops.sh</code>: the system operator's tool<a href="#opssh-the-system-operators-tool" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p><code>ops.sh</code> does the server's big jobs in one command each: back up everything, put a backup back, restore one of the
+application's full backups, update to a new version, and move the data between the old version (XAMPP) and the new one. It checks each step,
+stops at the first problem, and makes a backup of the present state before it replaces anything.</p>
+<p>This page explains every command: when to use it, what it does step by step, what you will see, and what to check
+afterwards. The short list of every command-line tool is <a href="commands.html">Command-line tools</a>.</p>
+<p><code>ops.sh</code> is for the <strong>server</strong>. <code>./dev.sh</code> is the developers' tool for their own computers: never run it on the
+server.</p>
+<h2 id="before-you-start">Before you start<a href="#before-you-start" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li>
+<p>Open the <strong>Ubuntu</strong> window (Start menu → <em>Ubuntu</em>) and go to the code folder:</p>
+<pre><code class="language-bash">cd ~/electronic_protocol
+</code></pre>
+</li>
+<li>
+<p>Most commands need the application running. If <code>./ops.sh status</code> says «the application is not running», start it:</p>
+<pre><code class="language-bash">docker compose up -d
+</code></pre>
+</li>
+<li>
+<p>To see the list of commands with examples, at any time:</p>
+<pre><code class="language-bash">./ops.sh help        # also: ./ops.sh -h, ./ops.sh --help, or just ./ops.sh
+</code></pre>
+<p>A mistyped command (<code>./ops.sh bakup</code>) changes nothing. It prints the list and «STOPPED: unknown command».</p>
+</li>
+</ol>
+<h3 id="windows-drives-and-folders">Windows drives and folders<a href="#windows-drives-and-folders" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>In the Ubuntu window, Windows drives are under <code>/mnt</code>: <code>C:</code> is <code>/mnt/c</code>, an external disk <code>E:</code> is <code>/mnt/e</code>. A path
+with spaces goes in quotes: <code>&quot;/mnt/c/xampp/htdocs/my protocol/storage/app&quot;</code>. From Windows Explorer the code folder is
+<code>\\wsl$\Ubuntu\home\&lt;your user&gt;\electronic_protocol</code>.</p>
+<p>If <code>/mnt/e</code> is empty after you plug the disk in, mount it once:</p>
+<pre><code class="language-bash">sudo mkdir -p /mnt/e
+sudo mount -t drvfs E: /mnt/e
+</code></pre>
+<h2 id="the-rules-every-command-keeps">The rules every command keeps<a href="#the-rules-every-command-keeps" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><strong>It asks first.</strong> A command that replaces data says what will happen and waits for you to type <code>yes</code>. Anything
+else changes nothing.</li>
+<li><strong>It backs up first.</strong> <code>restore</code>, <code>update --back</code>, <code>import-old</code> and <code>export-old</code> first make a backup of the present state in
+<code>~/protocol-backups</code> (<code>before-restore-…</code>, <code>before-back-…</code>, <code>before-import-old-…</code>, <code>before-export-old-…</code>). If something goes wrong, you
+have the state of just before.</li>
+<li><strong>It stops at the first problem.</strong> The message starts with <code>STOPPED:</code> and says what was done, what was not, and what
+to do. The next steps do not run.</li>
+<li><strong>It closes the application while it replaces data.</strong> The users see «Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη. Εκτελούνται εργασίες συντήρησης.» and wait. The command opens it
+again at the end. If a command stops half-way, the application may stay closed on purpose: read the message first.</li>
+<li><strong>It never touches the old server.</strong> The old version's folder is only read.</li>
+</ul>
+<h2 id="commands-at-a-glance">Commands at a glance<a href="#commands-at-a-glance" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>When</th>
+<th>Changes data?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#status-is-everything-all-right"><code>status</code></a></td>
+<td>any time: is it running, which version, the last backups, free space</td>
+<td>no</td>
+</tr>
+<tr>
+<td><a href="#backup-everything-in-one-folder"><code>backup [folder]</code></a></td>
+<td>every week or month onto an external disk; before every update</td>
+<td>no (writes a backup)</td>
+</tr>
+<tr>
+<td><a href="#restore-put-a-backup-back"><code>restore &lt;backup folder&gt;</code></a></td>
+<td>after an update gone wrong, a disk failure, a new PC</td>
+<td><strong>yes</strong>: replaces</td>
+</tr>
+<tr>
+<td><a href="#restore-full-put-back-a-full-backup-of-the-application"><code>restore-full [name]</code></a></td>
+<td>to put back one of the application's full backups from the command line</td>
+<td><strong>yes</strong>: replaces</td>
+</tr>
+<tr>
+<td><a href="#restore-full---recover-the-emergency-restore"><code>restore-full --recover &lt;folder&gt;</code></a></td>
+<td>only when a restore's message tells you to, or to rebuild a new PC from the full backups</td>
+<td><strong>yes</strong>: replaces</td>
+</tr>
+<tr>
+<td><a href="#export-full-a-full-backup-as-normal-folders"><code>export-full [name] [folder]</code></a></td>
+<td>to look something up in a backup, or hand it over, without the application</td>
+<td>no</td>
+</tr>
+<tr>
+<td><a href="#restore-test-check-a-full-backup-without-changing-anything"><code>restore-test</code></a></td>
+<td>once on the server (it gives the right the monthly test needs); any time to check the newest full backup</td>
+<td>no</td>
+</tr>
+<tr>
+<td><a href="#backup-key-the-key-of-the-encrypted-full-backups"><code>backup-key [--new]</code></a></td>
+<td>once, before the administrators turn on encrypted full backups; <code>--new</code> if the key may have leaked</td>
+<td>writes <code>.env</code></td>
+</tr>
+<tr>
+<td><a href="#import-old-the-old-versions-data-into-the-new-one"><code>import-old &lt;dump&gt; &lt;old files&gt;</code></a></td>
+<td>the move from the old version; forward again after a way back</td>
+<td><strong>yes</strong>: replaces</td>
+</tr>
+<tr>
+<td><a href="#export-old-the-way-back-to-the-old-version"><code>export-old [folder]</code></a></td>
+<td>the new version has a bug that stops the work</td>
+<td>no, but <strong>closes</strong> the application</td>
+</tr>
+<tr>
+<td><a href="#update-a-new-version"><code>update [--again]</code></a></td>
+<td>a new version of the application exists</td>
+<td>no, but <strong>closes</strong> the application for a few minutes (a backup first)</td>
+</tr>
+<tr>
+<td><a href="#update-a-new-version"><code>update --back [folder]</code></a></td>
+<td>an update went wrong: back to the version before it, with its backup's data</td>
+<td><strong>yes</strong>: replaces (a backup of now first)</td>
+</tr>
+<tr>
+<td><a href="#cleanup-what-piles-up"><code>cleanup [--keep &lt;n&gt;]</code></a></td>
+<td>every few months, or when <code>status</code> shows little free space</td>
+<td><strong>yes</strong>: deletes old backups made before changes and other leftovers</td>
+</tr>
+<tr>
+<td><a href="#before-you-start"><code>help</code></a></td>
+<td>the list with examples</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<h2 id="status-is-everything-all-right"><code>status</code>: is everything all right?<a href="#status-is-everything-all-right" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh status
+</code></pre>
+<p>Changes nothing. It shows, in order:</p>
+<ol>
+<li>
+<p><strong>Containers</strong>: <code>app</code>, <code>db</code>, <code>nginx</code> and <code>scheduler</code> should all say <em>running</em> (<em>Up</em>).</p>
+</li>
+<li>
+<p><strong>Version</strong>: the code's version and date, and the application's environment.</p>
+</li>
+<li>
+<p><strong>Database changes not applied yet</strong>: should say <code>none</code>. If not, run
+<code>docker compose exec app php artisan migrate --force</code> (see <a href="updates.html">Updates</a>).</p>
+</li>
+<li>
+<p><strong>Last backups</strong>: the three newest <code>./ops.sh backup</code> folders in <code>~/protocol-backups</code>.</p>
+</li>
+<li>
+<p><strong>Last full backups in the application</strong>: the ones made from the backups page or by the schedule.</p>
+</li>
+<li>
+<p><strong>Free space</strong>:</p>
+<ul>
+<li>which Windows folder holds Ubuntu's disk (<code>ext4.vhdx</code>), where the code, the attachments and the application's
+backups live;</li>
+<li>the real free space of every Windows drive (<code>C:</code>, <code>E:</code>, …).</li>
+</ul>
+<p>Inside Ubuntu, <code>df</code> shows the virtual disk's maximum size (1 TB), not the drive's real space. Trust these lines
+instead. More in <a href="data-on-another-drive.html">Keep the data on another drive</a>.</p>
+</li>
+</ol>
+<p>Use it after every restart of the PC, after an update, and whenever something looks wrong.</p>
+<h2 id="backup-everything-in-one-folder"><code>backup</code>: everything in one folder<a href="#backup-everything-in-one-folder" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh backup                           # into ~/protocol-backups
+./ops.sh backup /mnt/e/protocol-backups   # straight onto an external disk (E:)
+</code></pre>
+<p>Changes nothing; the users can keep working meanwhile. It makes one folder, <code>protocol-backup-&lt;date&gt;_&lt;time&gt;</code>, with:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>database.sql.gz</code></td>
+<td>the whole database: protocols, users, folders, settings, history</td>
+</tr>
+<tr>
+<td><code>files.tar.gz</code></td>
+<td><code>storage/app</code>: the attachments, the trash, the stamp, the logo, the daily backups (not the full backups' store: it is a backup already, and large)</td>
+</tr>
+<tr>
+<td><code>env.txt</code></td>
+<td>the <code>.env</code> file: the server's settings and <strong>passwords</strong>, readable only by you</td>
+</tr>
+<tr>
+<td><code>README.txt</code></td>
+<td>what it is, the code's version, the command that restores it</td>
+</tr>
+</tbody>
+</table>
+<p>It checks that the database copy is complete before it says <em>Done</em>, and lists the sizes. <strong>This is the only backup
+that holds <code>.env</code></strong>: the application's own backups do not.</p>
+<p>Keep the folder private (it holds passwords). A backup that stays on the same PC does not survive the PC: copy it to
+a disk that is kept elsewhere. More in <a href="backups-and-restore.html">Backups and restore</a>.</p>
+<h2 id="restore-put-a-backup-back"><code>restore</code>: put a backup back<a href="#restore-put-a-backup-back" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh restore ~/protocol-backups/protocol-backup-2026-12-04_210000
+</code></pre>
+<p>Use it when the data must go back to the moment of a <code>./ops.sh backup</code>: an update gone wrong, a damaged database, a
+new PC. Everything registered after that backup leaves the application.</p>
+<p>What it does, after you type <code>yes</code>:</p>
+<ol>
+<li>Checks that the backup's database file is not damaged, then closes the application.</li>
+<li><strong>1/4</strong> Makes a backup of the present state (<code>~/protocol-backups/before-restore-&lt;date&gt;_&lt;time&gt;</code>).</li>
+<li><strong>2/4</strong> Replaces the database with the backup's and brings it to the code's version. The list of the application's
+own backups (<em>Αντίγραφα ασφαλείας</em>) and their settings stay as they are now, as a restore from that page keeps them:
+the full backups made after that backup are still listed and can still be restored. On a new PC, whose database
+has no such list yet, the list and settings come from the backup (the old server's full backups, for example on the
+NAS, stay listed).</li>
+<li><strong>3/4</strong> Moves the present files aside to <code>storage/app-before-restore-&lt;date&gt;_&lt;time&gt;</code> and unpacks the backup's.
+The application's own backups (daily and full) stay as they are now, since they are newer.</li>
+<li><strong>4/4</strong> Opens the application.</li>
+</ol>
+<p>Afterwards: sign in, open the list and two attachments. When all is well, delete the folder
+<code>storage/app-before-restore-&lt;date&gt;_&lt;time&gt;</code>.</p>
+<p>The backup's <code>env.txt</code> is <strong>not</strong> put back by itself. On a new PC, copy it as <code>.env</code> before starting the application
+(<a href="backups-and-restore.html#a-whole-new-pc">Backups and restore → A whole new PC</a>).</p>
+<h2 id="restore-full-put-back-a-full-backup-of-the-application"><code>restore-full</code>: put back a full backup of the application<a href="#restore-full-put-back-a-full-backup-of-the-application" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>The application makes its own <strong>full backups</strong> (the database and every file) from <em>Αντίγραφα ασφαλείας</em>, by hand or
+on a schedule. An administrator restores one from that page (<em>Επαναφορά</em>). This command does the same from the
+Ubuntu window:</p>
+<pre><code class="language-bash">./ops.sh restore-full                              # the list, newest first
+./ops.sh restore-full full-2026-12-04_210000     # asks yes, then restores it
+</code></pre>
+<p>What it does, after <code>yes</code>, in this order:</p>
+<ol>
+<li>Checks the backup: every file and the database against their fingerprints. It refuses a backup made by a newer
+version of the application. A failure here changes nothing.</li>
+<li>Closes the application for everyone.</li>
+<li>Makes a <strong>safety backup</strong> of the present state (listed as <em>πριν από επαναφορά</em> on the page) and checks it.</li>
+<li>Replaces the database and the files with the backup's. The backups' own records and settings stay as they are now.</li>
+<li>Signs everyone out (also «Να με θυμάσαι»), then opens the application.</li>
+</ol>
+<p>If anything fails in step 4, it puts the safety backup back by itself and opens the application. The message says why.</p>
+<p>It waits for nothing: if a backup or a check is running, it says «δοκιμάστε ξανά» (try again) and changes nothing.</p>
+<p>Before you use it for real, tell the users and choose a time when nobody works. Details:
+<a href="backups-and-restore.html#the-full-backup-in-the-application">Backups and restore → The full backup</a>.</p>
+<h3 id="restore-full---recover-the-emergency-restore"><code>restore-full --recover</code>: the emergency restore<a href="#restore-full---recover-the-emergency-restore" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>Very rarely, a restore fails <strong>and</strong> putting the safety backup back fails too. The application then stays closed,
+because its data may be half-replaced. The page's message and the administrators' e-mail give you the exact command,
+with the safety backup's folder:</p>
+<pre><code class="language-bash">./ops.sh restore-full --recover /var/www/html/storage/app/arxeio/backups/full-backups/copies/full-2026-12-04_153012
+</code></pre>
+<p>Copy it as it is. The path is the one inside the <code>app</code> container, so don't change it to a Windows path. This restore
+reads nothing from the database first. It checks the backup in that folder, loads it, puts its files back and opens
+the application. It makes no safety backup, because the present state is the broken one. Full backups made after that
+one stay in their folder but are no longer listed on the page.</p>
+<p>First fix what caused the failure, for example a full disk (<code>./ops.sh status</code> → <em>Free space</em>).</p>
+<p>The same command rebuilds a <strong>whole new PC</strong> from the application's full backups, on an empty installation:
+<a href="backups-and-restore.html#a-whole-new-pc-from-the-applications-full-backups">Backups and restore → A whole new PC from the application's full backups</a>.</p>
+<h2 id="export-full-a-full-backup-as-normal-folders"><code>export-full</code>: a full backup as normal folders<a href="#export-full-a-full-backup-as-normal-folders" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>The application keeps each file of its full backups only once, under a fingerprint instead of its name
+(<a href="backups-and-restore.html#the-full-backup-in-the-application">the layout</a>). To look something up in a backup, or to
+hand one over, write it out as an ordinary folder:</p>
+<pre><code class="language-bash">./ops.sh export-full                                               # the list, newest first
+./ops.sh export-full full-2026-12-04_210000 /mnt/e/exports         # that backup, onto drive E:
+</code></pre>
+<p>It makes <code>&lt;folder&gt;/&lt;backup name&gt;/</code> with:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>database.sql.gz</code></td>
+<td>the whole database, as it was at that moment</td>
+</tr>
+<tr>
+<td><code>files/</code></td>
+<td>every file under its real path and name: <code>files/arxeio/&lt;folder&gt;/…</code> the attachments, <code>files/trash/…</code> the trash, <code>files/stamp/…</code>, <code>files/brand/…</code></td>
+</tr>
+<tr>
+<td><code>manifest.json</code></td>
+<td>the backup's list: every file's path, SHA-256, size and protocol year</td>
+</tr>
+<tr>
+<td><code>README.txt</code></td>
+<td>what it is, the versions, the counts, and how to load the database into a separate database to look things up</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Checked:</strong> every file is checked against the backup's list while it is copied. A damaged one stops the export
+with its name, and nothing is left in the folder.</li>
+<li><strong>Changes nothing:</strong> nothing in the application changes. Backups wait for it to finish; if one is running, it says
+«δοκιμάστε ξανά».</li>
+<li><strong>Space:</strong> it needs as much free space in the folder as the backup's files, since each file is written out in full.
+<code>./ops.sh status</code> → <em>Free space</em>.</li>
+<li><strong>Overwriting:</strong> it never overwrites. If <code>&lt;folder&gt;/&lt;backup name&gt;</code> exists, it stops.</li>
+<li><strong>Same name, different capitals:</strong> on a Windows drive, <code>Report.pdf</code> and <code>report.pdf</code> are the same name. When two
+files meet like that, the second is written as <code>report (2).pdf</code>, so nothing is lost. The command says how many, and
+<code>README.txt</code> lists each one with its real path.</li>
+<li><strong>Owner:</strong> the folder is yours (your Ubuntu user), so you can move or delete it freely. It holds the protocols and
+their attachments, so keep it private.</li>
+</ul>
+<p><strong>Two other ways to the same result</strong>, when you are not at hand
+(<a href="backups-and-restore.html#normal-folders-without-the-application">details</a>):</p>
+<ul>
+<li><strong>An administrator, on the page:</strong> <em>Εξαγωγή σε φακέλους</em> on the backup's row. The scheduler writes it into
+<code>full-backups/exports/&lt;backup name&gt;</code> (next to the backups; an encrypted backup decrypted), and the page shows the
+folder; it is deleted there too.</li>
+<li><strong>Anyone with the backup disk, without the application:</strong> the application keeps a <code>README.txt</code> and a converter in
+the <code>full-backups</code> folder: on Windows double-click <code>convert-to-folders.cmd</code>, elsewhere
+<code>python3 convert-to-folders.py [&lt;backup name&gt; &lt;folder&gt;]</code>. It writes what <code>export-full</code> writes, without Docker or the
+server. Not for an encrypted backup (exit code 3): the key is only in <code>.env</code>. Each backup's folder holds a
+<code>README.txt</code> with these commands for that backup.</li>
+</ul>
+<p>To put a backup back into the application, use <em>Επαναφορά</em> on the page or <code>./ops.sh restore-full</code>, not this folder.</p>
+<h2 id="restore-test-check-a-full-backup-without-changing-anything"><code>restore-test</code>: check a full backup without changing anything<a href="#restore-test-check-a-full-backup-without-changing-anything" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh restore-test
+</code></pre>
+<ol>
+<li>Gives the database user the right to create the test database <code>&lt;DB_DATABASE&gt;_restore_test</code>. It's needed once;
+repeating it is harmless.</li>
+<li>Runs a test restore now, as <em>Δοκιμαστική επαναφορά τώρα</em> on the page does. The newest good full backup is loaded
+into that separate database, brought to this version and compared with its list; every file is checked; the test
+database is deleted.</li>
+<li>Prints <em>εντάξει</em>, or the reason it failed (also on the page and by e-mail).</li>
+</ol>
+<p>The application stays open and nothing in it changes. Run it once after installing, so the monthly test can work.
+<a href="backups-and-restore.html#the-test-restore-in-the-application">Backups and restore → The test restore</a>.</p>
+<h2 id="backup-key-the-key-of-the-encrypted-full-backups"><code>backup-key</code>: the key of the encrypted full backups<a href="#backup-key-the-key-of-the-encrypted-full-backups" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh backup-key          # make the key (once)
+./ops.sh backup-key --new    # replace it (asks «yes»)
+</code></pre>
+<p>The administrators can have the full backups written <strong>encrypted</strong> (<em>Ρυθμίσεις → Αντίγραφα ασφαλείας → Κρυπτογράφηση
+των πλήρων αντιγράφων</em>), for a backup folder others can reach: a NAS, a cloud-sync folder, a USB disk that may be lost.
+They need a key on the server first; this command makes it.</p>
+<ol>
+<li>Makes a random key of 44 characters and writes it into <code>.env</code> as <code>BACKUP_KEY</code> (the <code>.env</code> before the change is kept
+as <code>.env.before-backup-key-&lt;date&gt;</code>: delete it once you've checked).</li>
+<li>Shows the key <strong>once</strong>, with its <strong>fingerprint</strong> (like <code>A1B2-C3D4-E5F6-0789</code>).</li>
+<li><strong>Write the key down or print it, or keep it in a password manager (e.g. Bitwarden), with its fingerprint, apart
+from the server and never on the backup disk.</strong> Without it nobody can read the encrypted backups, not even to
+restore them: if the server and its <code>.env</code> are lost and the key is nowhere else, the encrypted backups are lost too.
+On a new server, put the key back into <code>.env</code> (<code>BACKUP_KEY=…</code>) before restoring.</li>
+</ol>
+<p>Run again, it only shows the fingerprint (the page and the settings show it too: compare it with the one written
+down). <code>--new</code> makes a new key and keeps the old one in <code>BACKUP_OLD_KEYS</code>, so the backups made with it stay readable;
+the next full backup copies every file once more under the new key. <code>./ops.sh backup</code> holds <code>.env</code>, so it holds the key
+too: keep those backups private and apart from the backups' disk.</p>
+<p>The application reads <code>.env</code> at every request: no restart is needed (if someone once ran <code>php artisan config:cache</code>, the command clears that cached copy, so the new key is used).</p>
+<h2 id="import-old-the-old-versions-data-into-the-new-one"><code>import-old</code>: the old version's data into the new one<a href="#import-old-the-old-versions-data-into-the-new-one" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh import-old /mnt/c/move/protocol.sql &quot;/mnt/c/xampp/htdocs/protocol/storage/app&quot;
+</code></pre>
+<p>Two arguments:</p>
+<ul>
+<li>the old version's database, exported with <strong>phpMyAdmin</strong> (Export → Quick → SQL): <code>.sql</code>, <code>.sql.gz</code> or <code>.zip</code>;</li>
+<li>the old version's <code>storage\app</code> folder (the one with <code>arxeio</code> inside).</li>
+</ul>
+<p>Use it for the move, and to go forward again after a <a href="back-to-the-old-version.html">way back</a>. The new version's data is
+<strong>replaced</strong> by the old version's.</p>
+<p>What it does, after <code>yes</code>:</p>
+<ol>
+<li>Closes the new version.</li>
+<li><strong>1/7</strong> Backs up the new version's present state (<code>before-import-old-…</code>).</li>
+<li><strong>2/7</strong> Copies the old files into <code>local-data/server-files</code>; the old folder is only read. A file name too long for
+Linux stops it here, with the name, before anything is loaded.</li>
+<li><strong>3/7</strong> Loads the old database.</li>
+<li><strong>4/7</strong> Brings its tables to the new version. Nothing is deleted.</li>
+<li><strong>5/7</strong> Puts every file in its place, by the database; measures them; matches the folders. The application's own
+backups are kept.</li>
+<li><strong>6/7</strong> Loads the stamp, if <code>local-data/stamp/template.json</code> is there, and checks the old stamps. The line
+«PDF όπου η παλιά σφραγίδα αφαιρείται» must say 0.</li>
+<li><strong>7/7</strong> Opens the application.</li>
+</ol>
+<p>Afterwards, run the checks of <a href="moving-from-the-old-version.html#6-checks-in-the-application">Move from the old version, step 6</a>.
+The full procedure, with the rehearsal on port 8090, is in <a href="moving-from-the-old-version.html">Move from the old version</a>.</p>
+<h2 id="export-old-the-way-back-to-the-old-version"><code>export-old</code>: the way back to the old version<a href="#export-old-the-way-back-to-the-old-version" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh export-old                  # into local-data/for-old-version-&lt;date&gt;_&lt;time&gt;
+./ops.sh export-old /mnt/c/move      # onto C:, easy to reach from Windows
+</code></pre>
+<p>Use it only if a bug of the new version stops the work and the office must go back to the old version (XAMPP) with
+the latest data.</p>
+<p>What it does, after <code>yes</code>:</p>
+<ol>
+<li><strong>Closes the new version.</strong> Nobody can register from now on, so nothing is lost on the way.</li>
+<li><strong>1/4</strong> Backs it up (<code>before-export-old-…</code>).</li>
+<li><strong>2/4</strong> Writes the database in the old version's format (<code>protocol-for-old-version.sql</code>).</li>
+<li><strong>3/4</strong> Copies the files (<code>storage-app\arxeio</code> and <code>storage-app\trash</code>). It warns about any file name Windows
+cannot hold.</li>
+<li><strong>4/4</strong> Writes <code>README-for-old-version.txt</code> with the six steps to do on Windows, and prints the folder's Windows
+path.</li>
+</ol>
+<p>The new version <strong>stays closed</strong>. Follow the README (the old database is backed up first, then loaded; the files
+copied; Docker stopped; Apache started). To open the new version again instead:
+<code>docker compose exec app php artisan up</code>. The whole way, and forward again, is in
+<a href="back-to-the-old-version.html">Back to the old version</a>.</p>
+<h2 id="update-a-new-version"><code>update</code>: a new version<a href="#update-a-new-version" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh update            # shows what is new, asks yes, then does it all
+./ops.sh update --again    # the steps once more on the same code (after a failed update)
+./ops.sh update --back     # back to the version before the last update, with its backup's data
+</code></pre>
+<p>Checks that no code file was edited on the server, downloads the new version and lists what is new (with nothing new:
+«Already the newest version», nothing changes). After <code>yes</code> it closes the application, makes a backup like <code>backup</code>
+(<code>~/protocol-backups/before-update-&lt;date&gt;_&lt;time&gt;</code>), takes the new code, starts the containers (the image rebuilt when
+the new version changed the <code>Dockerfile</code> or <code>docker/</code>), installs the PHP libraries, changes the database tables
+(<code>migrate</code>), restarts <code>app</code> and <code>scheduler</code> and opens the application. The steps after the new code come from the new
+<code>ops.sh</code>. A step that fails stops it with the application closed and prints the two ways on: <code>./ops.sh update --again</code>
+after fixing the cause, or <code>./ops.sh update --back &lt;the backup&gt;</code>: a backup of now (<code>before-back-&lt;date&gt;_&lt;time&gt;</code>, made
+before the code moves, so it names the version running now), then the code, the image, the PHP libraries and a
+restart as the version before the update had them, then <code>restore</code> with that backup (<code>yes</code> first). Everything in
+<a href="updates.html">Updates</a>.</p>
+<h2 id="cleanup-what-piles-up"><code>cleanup</code>: what piles up<a href="#cleanup-what-piles-up" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh cleanup             # lists what it would delete, with sizes; asks yes
+./ops.sh cleanup --keep 5    # keeps the newest 5 backups made before changes instead of 3
+</code></pre>
+<p>What <code>ops.sh</code> and the updates leave behind, which nothing else deletes:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Deleted when</th>
+<th>Made by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>~/protocol-backups/before-update-…</code>, <code>before-back-…</code>, <code>before-restore-…</code>, <code>before-import-old-…</code>, <code>before-export-old-…</code></td>
+<td>all but the newest 3 (by the date in the name), or <code>--keep &lt;n&gt;</code></td>
+<td><code>update</code>, <code>update --back</code>, <code>restore</code>, <code>import-old</code>, <code>export-old</code></td>
+</tr>
+<tr>
+<td><code>storage/app-before-restore-…</code> (the files as they were before a restore)</td>
+<td>a week old</td>
+<td><code>restore</code>, or a restore by hand</td>
+</tr>
+<tr>
+<td><code>.env.before-backup-key-…</code> (the <code>.env</code> before a new key: passwords)</td>
+<td>a week old</td>
+<td><code>backup-key</code></td>
+</tr>
+<tr>
+<td><code>local-data/server-files</code> (the old server's files, copied in by the move)</td>
+<td>a month old</td>
+<td><code>import-old</code></td>
+</tr>
+<tr>
+<td>Docker's unused images, and its build cache unused for 30 days</td>
+<td>always</td>
+<td>updates, security updates</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Never touched:</strong> your own <code>./ops.sh backup</code> folders (<code>protocol-backup-…</code>: delete the ones you no longer need by
+hand), the application's data, its in-app backups (the scheduler keeps them by their tiers, and the administrators
+delete them on the page) and the database's volume. A folder the containers wrote is deleted from inside the <code>app</code>
+container; one it still cannot delete is listed as <em>NOT deleted</em>.</p>
+<p>On Windows the space returns to the drive only after the virtual disks are compacted
+(<a href="data-on-another-drive.html#free-space-and-getting-it-back">Free space, and getting it back</a>).</p>
+<h2 id="settings-for-the-command">Settings for the command<a href="#settings-for-the-command" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Put a setting in front of the command, on the same line:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OPS_BACKUP_DIR</code></td>
+<td>the folder of the backups (default <code>~/protocol-backups</code>): where <code>backup</code> writes without a folder and where the backups <strong>made before</strong> each change go; <code>status</code>, <code>update --back</code> and <code>cleanup</code> look there. Give the same one every time</td>
+<td><code>OPS_BACKUP_DIR=/mnt/e/protocol-backups ./ops.sh restore …</code></td>
+</tr>
+<tr>
+<td><code>--yes</code> or <code>OPS_YES=1</code></td>
+<td>answers <code>yes</code> for you: only for scripts, never by hand</td>
+<td><code>./ops.sh restore … --yes</code></td>
+</tr>
+<tr>
+<td><code>OPS_WIN_DRIVES</code></td>
+<td>where <code>status</code> looks for the Windows drives (default <code>/mnt</code>)</td>
+<td>rarely needed</td>
+</tr>
+<tr>
+<td><code>OPS_COMPOSE</code></td>
+<td>another <code>docker compose</code> command</td>
+<td>developers only</td>
+</tr>
+<tr>
+<td><code>OPS_DOCKER</code></td>
+<td>another <code>docker</code> command (<code>cleanup</code>, the image clean-up of <code>update</code>)</td>
+<td>developers only</td>
+</tr>
+</tbody>
+</table>
+<h2 id="everyday-situations">Everyday situations<a href="#everyday-situations" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every week or month</td>
+<td>plug in the external disk; <code>./ops.sh backup /mnt/e/protocol-backups</code>; unplug it and keep it elsewhere</td>
+</tr>
+<tr>
+<td>A new version</td>
+<td><code>./ops.sh update</code> outside office hours (<a href="updates.html">Updates</a>); it makes its own backup first</td>
+</tr>
+<tr>
+<td>An update went wrong</td>
+<td>fix the cause and <code>./ops.sh update --again</code>; or go back with its data: <code>./ops.sh update --back</code> (later <code>./ops.sh update</code> tries the newest again)</td>
+</tr>
+<tr>
+<td>An administrator asks to go back to yesterday's full backup</td>
+<td>they can do it on the page (<em>Επαναφορά</em>); or <code>./ops.sh restore-full</code>, then <code>./ops.sh restore-full &lt;name&gt;</code></td>
+</tr>
+<tr>
+<td>The application stays closed after a failed restore</td>
+<td>the command in the message: <code>./ops.sh restore-full --recover &lt;folder&gt;</code></td>
+</tr>
+<tr>
+<td>The move from the old version</td>
+<td><a href="moving-from-the-old-version.html">Move from the old version</a>, with <code>./ops.sh import-old</code></td>
+</tr>
+<tr>
+<td>A bug stops the work: back to the old version</td>
+<td><code>./ops.sh export-old /mnt/c/move</code>, then its README</td>
+</tr>
+<tr>
+<td>The administrators want encrypted full backups</td>
+<td><code>./ops.sh backup-key</code>; write the key down; they turn on <em>Κρυπτογράφηση των πλήρων αντιγράφων</em></td>
+</tr>
+<tr>
+<td>A new server, with encrypted full backups on the backup disk</td>
+<td>put the written-down key into <code>.env</code> (<code>BACKUP_KEY=…</code>) before <code>restore-full</code> or <code>export-full</code></td>
+</tr>
+<tr>
+<td>Look up a document as it was in a backup, or hand a backup over</td>
+<td><code>./ops.sh export-full &lt;name&gt; /mnt/e/exports</code>, then open <code>files/</code> or load <code>database.sql.gz</code> into a separate database (<code>README.txt</code>)</td>
+</tr>
+<tr>
+<td>An administrator wants a backup as ordinary folders</td>
+<td>they click <em>Εξαγωγή σε φακέλους</em> on the page; the result is in <code>full-backups/exports/&lt;name&gt;</code>: copy it where they need it</td>
+</tr>
+<tr>
+<td>Someone has the backup disk but no application (another PC, the server lost)</td>
+<td>on Windows double-click <code>convert-to-folders.cmd</code> in its <code>full-backups</code> folder; Linux / macOS <code>python3 convert-to-folders.py</code> there (<a href="backups-and-restore.html#normal-folders-without-the-application">details</a>); an encrypted backup needs the key on a server: <code>export-full</code></td>
+</tr>
+<tr>
+<td>Something looks wrong</td>
+<td><code>./ops.sh status</code>, then <a href="troubleshooting.html">Troubleshooting</a></td>
+</tr>
+<tr>
+<td>The disk is getting full</td>
+<td><code>./ops.sh status</code> → <em>Free space</em>; <code>./ops.sh cleanup</code>; <a href="data-on-another-drive.html">Keep the data on another drive</a></td>
+</tr>
+<tr>
+<td>Every few months</td>
+<td><code>./ops.sh cleanup</code>: old backups made before changes, leftovers, old Docker images</td>
+</tr>
+</tbody>
+</table>
+<h2 id="messages-and-what-they-mean">Messages and what they mean<a href="#messages-and-what-they-mean" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Meaning</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>STOPPED: the application is not running</code></td>
+<td>the containers are stopped</td>
+<td><code>docker compose up -d</code>, then the command again</td>
+</tr>
+<tr>
+<td><code>STOPPED: nothing was changed (you did not type yes)</code></td>
+<td>you answered something other than <code>yes</code></td>
+<td>nothing; run it again if you meant it</td>
+</tr>
+<tr>
+<td><code>STOPPED: unknown command «…»</code></td>
+<td>a typing mistake</td>
+<td><code>./ops.sh help</code></td>
+</tr>
+<tr>
+<td><code>STOPPED: the database copy is incomplete</code></td>
+<td>the backup's database copy did not finish</td>
+<td>check the free space (<code>./ops.sh status</code>), then again</td>
+</tr>
+<tr>
+<td><code>STOPPED: the database did not load</code></td>
+<td>the file given has an error (shown above the message)</td>
+<td>the application stays closed; fix the file, or restore the backup made before (<code>./ops.sh restore ~/protocol-backups/before-…</code>)</td>
+</tr>
+<tr>
+<td><code>STOPPED: some files could not be copied</code> (<code>import-old</code>)</td>
+<td>a file name too long or not readable</td>
+<td>rename that file on the old server; nothing was loaded</td>
+</tr>
+<tr>
+<td><code>STOPPED: files of the code were changed on the server</code> (<code>update</code>)</td>
+<td>a code file was edited by hand; nothing was changed</td>
+<td><code>git checkout -- &lt;file&gt;</code> for each file listed (settings belong in <code>.env</code>), then again</td>
+</tr>
+<tr>
+<td><code>STOPPED: the code is on an older version chosen by hand</code> (<code>update</code>)</td>
+<td>after a way back, the code is on an older commit</td>
+<td><code>git checkout master</code>, then <code>./ops.sh update</code></td>
+</tr>
+<tr>
+<td><code>STOPPED: the database could not be changed for the new version</code> (<code>update</code>)</td>
+<td><code>migrate</code> failed (above); the application stays closed</td>
+<td>fix the cause, <code>./ops.sh update --again</code>; or <code>./ops.sh update --back</code></td>
+</tr>
+<tr>
+<td><code>STOPPED: the backup does not name a version this code folder has</code> (<code>update --back</code>)</td>
+<td>the backup's <code>README.txt</code> has no <code>code version:</code>, or one this folder does not know</td>
+<td>give the right <code>before-update-…</code> folder; else by hand: <code>git reset --hard &lt;version&gt;</code>, the steps of <a href="updates.html#by-hand">By hand</a>, <code>./ops.sh restore &lt;folder&gt;</code></td>
+</tr>
+<tr>
+<td><code>a file changed while it was copied</code> (<code>backup</code>)</td>
+<td>someone was working</td>
+<td>nothing: the archive is still usable</td>
+</tr>
+<tr>
+<td><code>κρυπτογραφημένο με το κλειδί …, που δεν υπάρχει στο .env</code> (<code>restore-full</code>, <code>export-full</code>, <code>restore-test</code>)</td>
+<td>the backup is encrypted and <code>.env</code> lacks its key</td>
+<td>put that key into <code>.env</code> (<code>BACKUP_KEY</code>, or <code>BACKUP_OLD_KEYS</code> for an older one), then again</td>
+</tr>
+<tr>
+<td><code>δοκιμάστε ξανά</code> (<code>restore-full</code>)</td>
+<td>a backup or a check of the application is running</td>
+<td>wait a few minutes, then again</td>
+</tr>
+</tbody>
+</table>
+<h2 id="see-also">See also<a href="#see-also" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="commands.html">Command-line tools</a>: every tool in one table, the <code>artisan</code> commands, <code>docker compose</code>.</li>
+<li><a href="backups-and-restore.html">Backups and restore</a>: the three kinds of backup and how often.</li>
+<li><a href="updates.html">Updates</a>, <a href="troubleshooting.html">Troubleshooting</a>.</li>
+</ul>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Old years (ΑΡΙΑΔΝΗ) · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="old-years-αριαδνη">Old years (ΑΡΙΑΔΝΗ)<a href="#old-years-αριαδνη" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>After some years, a protocol year is no longer used every day, but it must still be searched, opened and printed.
+Such years are kept in the <strong>archive</strong>: a folder on another disk, read by a separate application, <strong>ΑΡΙΑΔΝΗ</strong>, which
+only reads. Each year becomes a <strong>package</strong>: a folder with all its protocols, their attached files, their history,
+and pages that open with <strong>no application at all</strong>.</p>
+<p>This page writes the packages, and then, when you choose, <strong>detaches</strong> an old year: in two steps, first it is locked
+and hidden (it can still come back), at least a day later it is removed from the application for good
+(<a href="#detach-a-year">Detach a year</a>). Writing a package removes nothing: the year stays exactly as it was.</p>
+<h2 id="open-the-page">Open the page<a href="#open-the-page" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li>Click your name at the top right, then <em>Διαχείριση → Παλαιά έτη (ΑΡΙΑΔΝΗ)</em>.</li>
+<li>The page shows the archive folder, whether it is available, and its free space. Then one row per year: how many
+protocols and files it has, and its package in the archive, if it has one.</li>
+</ol>
+<p><img src="../img/admin-old-years.png" alt="The page «Παλαιά έτη (ΑΡΙΑΔΝΗ)»" /></p>
+<p>If the page says that the archive folder does not exist or cannot be written, ask the system operator: the folder is
+set on the server (<a href="../sysops/old-years-archive.html">the system operator's page</a>).</p>
+<h2 id="write-the-package-of-a-year">Write the package of a year<a href="#write-the-package-of-a-year" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li>In the row of the year, click <em>Δημιουργία πακέτου</em>. Only years that have closed (before the year in use) have it.</li>
+<li>The row says <em>Σε αναμονή</em>, then <em>Γράφεται</em> with its progress. A year of about 72 GB takes hours; you can close the
+page: the package is written in the background.</li>
+<li>When it is ready, the row says <em>Πακέτο ✓</em>, with the date, the number of protocols and files, and the folder of the
+package.</li>
+</ol>
+<p>While a package is written, no full backup is made; the backup is made right after it.</p>
+<p>Before a package is put in its place, every file of it is read again from the archive's disk and compared. If anything
+is wrong, the row says <em>Απέτυχε</em> and why, and nothing is left in the archive.</p>
+<p>If someone registers or changes a protocol of that year while its package is written, the package fails with
+«άλλαξε όσο γραφόταν»: click <em>Δημιουργία πακέτου</em> again.</p>
+<h3 id="files-that-were-already-missing">Files that were already missing<a href="#files-that-were-already-missing" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>A protocol may list a file that the application no longer had (lost before, for example on the old server). The
+package says so: «N αρχεία έλειπαν ήδη από την εφαρμογή». They are named on the protocol's page in the package. The
+package is written anyway.</p>
+<h2 id="write-it-again">Write it again<a href="#write-it-again" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><em>Νέο πακέτο</em> writes the year again (for example after a correction in that year). The old package stays in its place
+until the new one is complete and checked; then the new one replaces it.</p>
+<h2 id="check-a-package">Check a package<a href="#check-a-package" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><em>Έλεγχος</em> reads every file of the package again in the archive folder and compares it with the list of the package.
+The row says when it was checked, or what is wrong (a changed or missing file).</p>
+<h2 id="cancel">Cancel<a href="#cancel" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><em>Ακύρωση</em> stops a package waiting or being written. Nothing is left in the archive folder.</p>
+<h2 id="look-at-a-package-without-any-application">Look at a package without any application<a href="#look-at-a-package-without-any-application" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Open the year's folder in the archive and double-click <code>index.html</code>. It opens in the browser, from the disk:</p>
+<ul>
+<li>search by number, words, dates and folder (accents and capitals do not matter);</li>
+<li>each protocol's page with its fields, its files and its history;</li>
+<li>the register month by month, for printing;</li>
+<li>the whole register as <code>register.csv</code>, for Excel.</li>
+</ul>
+<p>The folder <code>README.txt</code> (in Greek) explains the same, and how to check that nothing in the folder has changed.</p>
+<h2 id="keep-the-archive-safe">Keep the archive safe<a href="#keep-the-archive-safe" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>The archive folder is <strong>not encrypted</strong>: keep it where only the office can reach it, like the backups, and keep a
+<strong>second copy</strong> on another disk.</p>
+<h2 id="αριαδνη">ΑΡΙΑΔΝΗ<a href="#αριαδνη" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Once a year's package is in the archive, <strong>ΑΡΙΑΔΝΗ</strong> shows it to everyone in the office: search in all the years,
+each protocol with its files, the register by month, printing; read-only, with no sign-in. It is a separate
+application, installed by the system operator next to this one. Its manual, for its users, for you (the archive's
+state, its safety) and for the system operator:
+<a href="https://github.com/dipelaserasmus-del/ariadne/blob/master/docs/manual/README.md">ΑΡΙΑΔΝΗ's manual</a>.</p>
+<h2 id="detach-a-year">Detach a year<a href="#detach-a-year" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>A year leaves the application in <strong>two steps</strong>. Until the second one starts, <em>Επαναφορά</em> brings it back as it was.</p>
+<p>Only an <strong>old</strong> year is detached: never the current year and the three before it (in 2026: up to 2022). Only one year
+at a time. The checks and the deletion run in the background (the «scheduler»); you can close the page. Every step is
+written in the <a href="history.html">history</a> (type «Έτος») and <strong>every active administrator gets an e-mail</strong> about it, also
+those who turned the backup e-mails off.</p>
+<h3 id="step-1-κλείδωμα--απόκρυψη">Step 1: Κλείδωμα &amp; απόκρυψη<a href="#step-1-κλείδωμα--απόκρυψη" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>Before you start:</p>
+<ul>
+<li>the year has a <strong>package</strong> with <em>Πακέτο ✓</em> and a successful check, written after the year's last change (if
+anything of the year changed since, write a <em>Νέο πακέτο</em>);</li>
+<li>a <strong>full backup</strong> of the last <strong>24 hours</strong> with a successful <em>Έλεγχος</em> (<a href="backups.html">Backups</a>): <em>Πλήρες αντίγραφο
+τώρα</em>, then <em>Έλεγχος</em>;</li>
+<li><strong>ΑΡΙΑΔΝΗ shows the year</strong> (open it and look), and the archive has a <strong>second copy</strong> on another disk (your
+responsibility; ΑΡΙΑΔΝΗ's <em>Κατάσταση</em> shows whether its copy check is fine);</li>
+<li>the year has protocols in the application;</li>
+<li>nothing else under way: no full backup or its <em>Έλεγχος</em>, no restore, and no package being written or checked
+(<em>Δεν γίνεται τώρα αντίγραφο, επαναφορά ή πακέτο</em>).</li>
+</ul>
+<p>Then:</p>
+<ol>
+<li>In the row of the year, click <em>Κλείδωμα &amp; απόκρυψη…</em>. A recent year shows instead «Δεν αποσπάται: το τρέχον έτος
+και τα τρία πριν από αυτό».</li>
+<li>A card lists what is needed, each with ✓ or ✗ and, for a ✗, what is wrong and a link to fix it (the backups page,
+the package's <em>Έλεγχος</em>). The button <em>Κλείδωμα</em> works only when all are ✓.</li>
+<li>Tick «Η ΑΡΙΑΔΝΗ δείχνει το έτος …» (the link opens the year in ΑΡΙΑΔΝΗ) and «Το αρχείο έχει δεύτερο αντίγραφο».</li>
+<li>Type the year and your password, and click <em>Κλείδωμα</em>. (After 5 wrong passwords in a minute, or 20 in 15 minutes
+counting the restore's box on <em>Αντίγραφα ασφαλείας</em> too, it answers <em>Πολλές λανθασμένες προσπάθειες κωδικού</em> and waits.)</li>
+</ol>
+<p>From that moment <strong>nothing of the year can be registered, moved or changed</strong> (also for administrators); the year is
+still shown. The row says <em>Κλειδώνεται…</em> with its progress: the package is read again, file by file, and every record
+of the year is compared with it. <em>Ακύρωση</em> stops it; the year stays as it was.</p>
+<p>When the check is done, the row says <em><strong>Κλειδωμένο</strong></em> with the date, and the year is <strong>hidden</strong>: it is no longer in
+the list, the search, printing, the trash or the history; its numbers (for example <code>/protocol/5/2019</code>, a related
+number <code>5/2019</code>) lead to ΑΡΙΑΔΝΗ. <strong>Nothing is deleted</strong> in this step: its files and records stay in the application
+and in the backups.</p>
+<p>If the check finds a difference (a damaged package, a change of the year), the year goes back to the application with
+the reason in the row and an e-mail «ΣΦΑΛΜΑ»; write a new package and lock again.</p>
+<h3 id="επαναφορά">Επαναφορά<a href="#επαναφορά" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p><em>Επαναφορά</em> (one click, after a question) brings a locked year back into the application, exactly as it was. It works
+until the removal of step 2 has <strong>started deleting</strong>; then the row says «Δεν αναιρείται».</p>
+<h3 id="step-2-οριστική-αφαίρεση">Step 2: Οριστική αφαίρεση<a href="#step-2-οριστική-αφαίρεση" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>At least <strong>one day</strong> after the lock (the row says from when: «από 08/12/2026 14:30»):</p>
+<ol>
+<li>Click <em>Οριστική αφαίρεση…</em>. The card says what leaves: the protocols, the attached files and their size, the
+deleted protocols of the trash, and <strong>the year's history</strong> (it stays in the package, in ΑΡΙΑΔΝΗ); the <strong>full
+backups let go</strong> of its files (space is freed; restoring an older backup never brings the year back). The year
+archives <code>year-&lt;year&gt;.zip</code> of the backups <strong>stay</strong>: delete them yourself if you wish.</li>
+<li>Tick «Κατανοώ ότι είναι οριστικό…», type the year and your password, and click <em>Οριστική αφαίρεση</em>.</li>
+</ol>
+<p>The row says <em>Αφαίρεση: έλεγχος…</em>: the package and every record are checked once more. If anything differs, <strong>nothing
+is deleted</strong>: the year stays locked, with the reason in the row and an e-mail. <em>Επαναφορά</em> still works during this
+check.</p>
+<p>Then the deletion starts (an e-mail says so) and the row says <em>Αφαιρείται…</em> «Δεν αναιρείται»: first the files, each
+only if it is exactly the package's copy, then the records. When it is done, the row says <em><strong>Αποσπάστηκε ✓</strong></em> with the
+date, what was removed and the space the backups freed (or why that is still pending: it is tried again every hour).
+The year now exists only in ΑΡΙΑΔΝΗ; <em>Άνοιγμα στην ΑΡΙΑΔΝΗ</em> opens it.</p>
+<h3 id="if-the-removal-stops-συνέχεια">If the removal stops: Συνέχεια…<a href="#if-the-removal-stops-συνέχεια" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>If a file of the year is no longer the same as its copy in the package, the removal <strong>stops</strong> before touching the
+records: the row says <em>Σταμάτησε</em> with the file, a red banner appears for administrators, and an e-mail «ΣΦΑΛΜΑ» is
+sent. What was deleted stays deleted; the rest is untouched. Put the right file back (for example from a backup) or
+ask the system operator, then click <em>Συνέχεια…</em> and give your password: the removal goes on from where it stopped.
+<em>Το είδα</em> hides the banner.</p>
+<p>If the server stops in the middle (a power cut), the removal goes on by itself when the scheduler runs again.
+If the page says <em>Η υπηρεσία «scheduler» δεν λειτουργεί</em>, packages and detach steps stay <em>Σε αναμονή</em> until the
+system operator starts it (<a href="../sysops/troubleshooting.html">Troubleshooting</a>).
+If the page says <em>Οι προγραμματισμένες εργασίες έχουν σταματήσει προσωρινά</em>, the application was updated but its
+database not yet: packages and detach steps wait until the system operator finishes the update
+(<a href="../sysops/updates.html">Updates</a>), then go on by themselves.</p>
+<h2 id="what-the-application-does-with-a-detached-year">What the application does with a detached year<a href="#what-the-application-does-with-a-detached-year" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>A year moved to the archive disappears from every list, search, print, trash and history page, nothing of it can be
+registered or changed, its numbers lead to ΑΡΙΑΔΝΗ (set its address in
+<a href="settings.html#archive">Ρυθμίσεις → Αρχείο παλαιών ετών</a>), and no restore of an older backup brings it back
+(<a href="backups.html#years-in-the-archive">Backups</a>).</p>
+
+</main>
+</body>
+</html>

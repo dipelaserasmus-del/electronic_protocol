@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Πού να μπουν τα δεδομένα: ένα παράδειγμα με SSD και HDD · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="πού-να-μπουν-τα-δεδομένα-ένα-παράδειγμα-με-ssd-και-hdd">Πού να μπουν τα δεδομένα: ένα παράδειγμα με SSD και HDD<a href="#πού-να-μπουν-τα-δεδομένα-ένα-παράδειγμα-με-ssd-και-hdd" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>Ποιος: ο υπεύθυνος του διακομιστή. Πότε: πριν από την εγκατάσταση ή τη μετάβαση από την παλιά έκδοση, όταν επιλέγετε πού
+θα μπουν τα δεδομένα της εφαρμογής σε έναν υπολογιστή με μια μικρή γρήγορη μονάδα δίσκου (SSD) και μια μεγάλη αργή (HDD).</p>
+<p>Η σελίδα αυτή είναι ένα αναλυτικό παράδειγμα: ο διακομιστής μιας υπηρεσίας, οι τέσσερις διατάξεις που θα μπορούσε να
+χρησιμοποιήσει, και αυτή που επέλεξε (η B) και γιατί. Τα ίδια τα βήματα βρίσκονται στη σελίδα
+<a href="data-on-another-drive.html">Τα δεδομένα σε άλλη μονάδα δίσκου</a>.</p>
+<ul>
+<li><a href="#the-server-in-this-example">Ο διακομιστής του παραδείγματος</a></li>
+<li><a href="#where-the-data-lives">Πού βρίσκονται τα δεδομένα</a></li>
+<li><a href="#the-four-layouts">Οι τέσσερις διατάξεις</a></li>
+<li><a href="#the-chosen-layout-b">Η διάταξη που επιλέχθηκε: B</a></li>
+<li><a href="#why-not-code-on-the-ssd-with-the-files-on-the-hdd">Γιατί όχι ο κώδικας στον SSD και τα αρχεία στον HDD</a></li>
+<li><a href="#hdd-issues">Ζητήματα του HDD</a></li>
+<li><a href="#backups-on-the-same-hdd">Αντίγραφα ασφαλείας στον ίδιο HDD</a></li>
+<li><a href="#why-not-xampp">Γιατί όχι XAMPP</a></li>
+<li><a href="#checklist">Λίστα ελέγχου</a></li>
+</ul>
+<p><a id="the-server-in-this-example"></a></p>
+<h2 id="ο-διακομιστής-του-παραδείγματος">Ο διακομιστής του παραδείγματος<a href="#ο-διακομιστής-του-παραδείγματος" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Μέρος</th>
+<th>Τιμή</th>
+<th>Τι σημαίνει εδώ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Επεξεργαστής</td>
+<td>6 πυρήνων, για υπολογιστή γραφείου (Core i5 8ης γενιάς)</td>
+<td>Υπεραρκετός για μια υπηρεσία με λίγους χρήστες</td>
+</tr>
+<tr>
+<td>Μνήμη RAM</td>
+<td>16 GB</td>
+<td>Το WSL παίρνει από προεπιλογή έως τη μισή (8 GB). Αρκετή</td>
+</tr>
+<tr>
+<td>SSD (<code>C:</code>)</td>
+<td>NVMe 500 GB, κατά κύριο λόγο ελεύθερος</td>
+<td>Τα Windows, το Docker Desktop και η βάση δεδομένων</td>
+</tr>
+<tr>
+<td>HDD (<code>D:</code>)</td>
+<td>Δίσκος 2 TB για NAS, κατηγορίας 5400 rpm, με εγγραφή CMR</td>
+<td>Φτιαγμένος για να λειτουργεί όλη μέρα· CMR, άρα χωρίς επιβραδύνσεις στις εγγραφές (αποφύγετε τους δίσκους SMR για εικονικούς δίσκους)</td>
+</tr>
+<tr>
+<td>Σχέδιο παροχής ενέργειας</td>
+<td><em>Turn off hard disk after: Never</em></td>
+<td>Ένας HDD που έχει σταματήσει να γυρίζει κάνει το επόμενο κλικ να περιμένει 5–10 δευτερόλεπτα</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>11 Pro</td>
+<td>Κάνουν μόνα τους επανεκκίνηση μετά τις ενημερώσεις· το Docker Desktop περιμένει τότε να συνδεθεί κάποιος</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Εικονικοποίηση (virtualization).</strong> Το Docker Desktop τη χρειάζεται. Ένα εργαλείο πληροφοριών συστήματος μπορεί να την
+αναφέρει ως «not supported» σε υπολογιστή όπου ήδη λειτουργεί ο hypervisor των ίδιων των Windows (οι λειτουργίες ασφαλείας
+των Windows)· είναι παρ' όλα αυτά ενεργή. Ελέγξτε στο <em>Task Manager → Performance → CPU</em>: <em>Virtualization: Enabled</em> ή
+<em>A hypervisor has been detected</em>. Στα ελληνικά Windows η γραμμή λέγεται <em>Λειτουργία αναπαράστασης</em>. Αν είναι ανενεργή,
+ενεργοποιήστε το VT-x (Intel) ή το SVM (AMD) στο BIOS.</p>
+<p><a id="where-the-data-lives"></a></p>
+<h2 id="πού-βρίσκονται-τα-δεδομένα">Πού βρίσκονται τα δεδομένα<a href="#πού-βρίσκονται-τα-δεδομένα" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Στα Windows η εφαρμογή κρατά τα δεδομένα της σε δύο εικονικούς δίσκους, ο καθένας ένα αρχείο σε μια μονάδα δίσκου των
+Windows (<a href="data-on-another-drive.html#where-the-data-is">λεπτομέρειες</a>):</p>
+<table>
+<thead>
+<tr>
+<th>Εικονικός δίσκος</th>
+<th>Τι περιέχει</th>
+<th>Πώς χρησιμοποιείται</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ο δίσκος του Ubuntu (<code>ext4.vhdx</code>)</td>
+<td>Ο κώδικας, το <code>vendor/</code>, το <code>storage/app</code> (συνημμένα, κάδος, σφραγίδα), και τα αντίγραφα ασφαλείας της εφαρμογής, εκτός αν έχει οριστεί το <code>OFFSITE_BACKUP_DIR</code></td>
+<td>Κυρίως αναγνώσεις· μεγαλώνει με τα χρόνια</td>
+</tr>
+<tr>
+<td>Ο δίσκος του Docker Desktop (<code>docker_data.vhdx</code>)</td>
+<td>Η βάση δεδομένων, τα image των container, το ίδιο το PHP</td>
+<td>Μικρός αλλά με πολλή κίνηση: πολλές μικρές εγγραφές, η καθεμία αναγκαστικά γραμμένη στον δίσκο</td>
+</tr>
+</tbody>
+</table>
+<p>Ο κώδικας και τα αρχεία μοιράζονται τον δίσκο του Ubuntu, οπότε δεν μπορούν να χωριστούν σε δύο μονάδες δίσκου με τον
+τρόπο που ο σύνδεσμος φακέλου (junction) της παλιάς έκδοσης χώριζε το <code>storage</code>. Οι συνεδρίες κρατούνται στη βάση δεδομένων
+(<code>SESSION_DRIVER=database</code>): κάθε σελίδα γράφει σε αυτήν, οπότε η μονάδα δίσκου της βάσης δεδομένων είναι αυτή που
+αισθάνεστε στην καθημερινή χρήση.</p>
+<p><a id="the-four-layouts"></a></p>
+<h2 id="οι-τέσσερις-διατάξεις">Οι τέσσερις διατάξεις<a href="#οι-τέσσερις-διατάξεις" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><strong>A. Όλα στον HDD:</strong> και οι δύο εικονικοί δίσκοι στον <code>D:</code>.</li>
+<li><strong>B. Τα αρχεία στον HDD, η βάση δεδομένων στον SSD:</strong> ο δίσκος του Ubuntu (κώδικας και αρχεία) στον <code>D:</code>, ο δίσκος του
+Docker στον <code>C:</code>. Η διάταξη της σελίδας <a href="data-on-another-drive.html#move-ubuntus-disk-recommended">Τα δεδομένα σε άλλη μονάδα δίσκου</a>.</li>
+<li><strong>C. Ο κώδικας στον SSD, τα αρχεία στον HDD:</strong> τα αρχεία προσαρτώνται (bind mount) μέσα στα container από τον <code>D:</code>.</li>
+<li><strong>D. Όλα στον SSD, τα αντίγραφα ασφαλείας στον HDD:</strong> η προεπιλεγμένη εγκατάσταση, με το <code>OFFSITE_BACKUP_DIR</code> στον <code>D:</code>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>A. Όλα στον HDD</th>
+<th>B. Αρχεία στον HDD, βάση στον SSD</th>
+<th>C. Κώδικας στον SSD, αρχεία στον HDD</th>
+<th>D. Όλα στον SSD, αντίγραφα ασφαλείας στον HDD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Κανονικά κλικ στις σελίδες</td>
+<td>Πιο αργά: κάθε σελίδα γράφει τη συνεδρία, και μια αναγκαστική εγγραφή σε HDD κοστίζει περίπου 12–15 ms. Εντάξει με λίγους χρήστες, αλλά φαίνεται</td>
+<td>Γρήγορα: ο κώδικας κρατιέται στη μνήμη μετά το πρώτο ζέσταμα</td>
+<td>Όπως το B</td>
+<td>Ταχύτερα από όλα</td>
+</tr>
+<tr>
+<td>Πρώτη σελίδα μετά από επανεκκίνηση ή ενημέρωση της εφαρμογής</td>
+<td>Μερικά δευτερόλεπτα πιο αργά (χιλιάδες μικρές αναγνώσεις)</td>
+<td>Μερικά δευτερόλεπτα πιο αργά, μία φορά</td>
+<td>Γρήγορα</td>
+<td>Γρήγορα</td>
+</tr>
+<tr>
+<td>Άνοιγμα ενός συνημμένου</td>
+<td>Περίπου 30 ms περισσότερο, δεν γίνεται αντιληπτό</td>
+<td>Δεν γίνεται αντιληπτό</td>
+<td>Δεν γίνεται αντιληπτό</td>
+<td>Δεν γίνεται αντιληπτό</td>
+</tr>
+<tr>
+<td>Αντίγραφα ασφαλείας, δοκιμαστική επαναφορά, συμπύκνωση</td>
+<td>Η βάση δεδομένων και τα αρχεία ανταγωνίζονται για μία κεφαλή δίσκου: μέσα στο ωράριο λειτουργίας η εφαρμογή παγώνει</td>
+<td>Ο HDD είναι απασχολημένος, η βάση δεδομένων όχι: η εφαρμογή παραμένει χρησιμοποιήσιμη</td>
+<td>Όπως το B</td>
+<td>Διαβάζει από τον SSD, γράφει στον <code>D:</code>: χρησιμοποιήσιμη, τελειώνει γρηγορότερα</td>
+</tr>
+<tr>
+<td>Ενημερώσεις της εφαρμογής (δημιουργία του image, <code>composer install</code>)</td>
+<td>Πιο αργά, σπάνια</td>
+<td>Λίγο πιο αργά, σπάνια</td>
+<td>Γρήγορα</td>
+<td>Γρήγορα</td>
+</tr>
+<tr>
+<td>Χαλάει μία μονάδα δίσκου</td>
+<td>HDD: τα δεδομένα και τα αντίγραφα ασφαλείας χάνονται μαζί</td>
+<td>HDD: τα αρχεία και τα αντίγραφα ασφαλείας χάνονται μαζί (το αντίγραφο σε USB τα σώζει)</td>
+<td>Όπως το B</td>
+<td>Οποιαδήποτε: η άλλη έχει ακόμη ένα αντίγραφο</td>
+</tr>
+<tr>
+<td>Επιπλέον προετοιμασία</td>
+<td>Μεταφορά και των δύο δίσκων</td>
+<td>Μεταφορά του δίσκου του Ubuntu: μία εντολή, περιγραμμένη και δοκιμασμένη</td>
+<td>Πραγματική επιπλέον δουλειά και ένας τρόπος να αποτύχει χωρίς να το καταλάβετε (<a href="#why-not-code-on-the-ssd-with-the-files-on-the-hdd">παρακάτω</a>)</td>
+<td>Καμία</td>
+</tr>
+<tr>
+<td>Πού πηγαίνει η αύξηση</td>
+<td>HDD</td>
+<td>HDD</td>
+<td>HDD</td>
+<td>SSD</td>
+</tr>
+</tbody>
+</table>
+<p>Τυπικά νούμερα: ένας HDD κατηγορίας 5400 rpm κάνει περίπου 100 τυχαίες αναγνώσεις ή εγγραφές το δευτερόλεπτο, με 12–15 ms
+την καθεμία, και περίπου 180 MB/s σε σειριακή πρόσβαση· ένας SSD NVMe κάνει δεκάδες χιλιάδες σε λιγότερο από 0,1 ms και
+πάνω από 1 GB/s σε σειριακή πρόσβαση.</p>
+<p><a id="the-chosen-layout-b"></a></p>
+<h2 id="η-διάταξη-που-επιλέχθηκε-b">Η διάταξη που επιλέχθηκε: B<a href="#η-διάταξη-που-επιλέχθηκε-b" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><img src="../../img/sysops-drive-layout-b.svg" alt="Διάταξη B: τα Windows, το Docker Desktop και η βάση δεδομένων στον SSD· ο δίσκος του Ubuntu και ο φάκελος των αντιγράφων ασφαλείας στον HDD· ένα αντίγραφο σε USB εκτός του υπολογιστή" /></p>
+<p>Αυτή η υπηρεσία επέλεξε τη <strong>B, με γνώμονα τη μακροζωία</strong>: τα συνημμένα και τα αντίγραφα ασφαλείας μεγαλώνουν για χρόνια
+στη μονάδα δίσκου των 2 TB, ενώ η καθημερινή χρήση μένει γρήγορη, επειδή η βάση δεδομένων, το μόνο μέρος στο οποίο γράφει
+κάθε σελίδα, μένει στον SSD. Η D θα ήταν λίγο ταχύτερη και αντέχει τη βλάβη μίας μονάδας δίσκου, αλλά βάζει την αύξηση
+στη μικρότερη μονάδα· μια εγκατάσταση D μπορεί να γίνει B αργότερα με την ίδια μία εντολή, με την εφαρμογή σταματημένη.</p>
+<p>Το κόστος της B: τα αρχεία και τα αντίγραφα ασφαλείας τους μοιράζονται τον HDD, οπότε ένα <strong>τακτικό αντίγραφο σε USB
+είναι απαραίτητο</strong> (δείτε <a href="#backups-on-the-same-hdd">Αντίγραφα ασφαλείας στον ίδιο HDD</a>).</p>
+<p><a id="why-not-code-on-the-ssd-with-the-files-on-the-hdd"></a></p>
+<h2 id="γιατί-όχι-ο-κώδικας-στον-ssd-και-τα-αρχεία-στον-hdd">Γιατί όχι ο κώδικας στον SSD και τα αρχεία στον HDD<a href="#γιατί-όχι-ο-κώδικας-στον-ssd-και-τα-αρχεία-στον-hdd" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Η διάταξη C επιταχύνει μόνο την πρώτη σελίδα μετά από επανεκκίνηση, και και οι δύο τρόποι να στηθεί προσθέτουν κίνδυνο.</p>
+<ol>
+<li><strong>Ένας φάκελος των Windows, όπως ο <code>D:\protocol\storage</code>, που φαίνεται ως <code>/mnt/d/…</code> μέσα στα container.</strong> Είναι
+πάλι ο παλιός σύνδεσμος φακέλου (junction), τον οποίο απαγορεύει η σελίδα
+<a href="data-on-another-drive.html#what-not-to-do">Τα δεδομένα σε άλλη μονάδα δίσκου → Τι να μην κάνετε</a>: κάθε πρόσβαση σε
+αρχείο περνά από μια αργή γέφυρα ανάμεσα στα Windows και στο Linux (κάθε συνημμένο, κάθε αρχείο για το οποίο ένα πλήρες
+αντίγραφο ασφαλείας υπολογίζει hash), τα δικαιώματα πρόσβασης αρχείων του Linux δεν ισχύουν, κάποια ελληνικά ονόματα
+αρχείων αποτυγχάνουν, και το <code>./ops.sh restore</code> δεν μπορεί να αντικαταστήσει τον φάκελο.</li>
+<li><strong>Ένας δεύτερος εικονικός δίσκος Linux στον <code>D:</code>, προσαρτημένος με <code>wsl --mount --vhd</code>.</strong> Γρήγορος, αλλά μια εργασία
+με δικαιώματα διαχειριστή των Windows πρέπει να τον προσαρτά σε κάθε εκκίνηση, πριν το Docker Desktop ξεκινήσει τα
+container. Αν η προσάρτηση αποτύχει, το Docker δημιουργεί σιωπηλά έναν κενό φάκελο στον SSD: τα νέα συνημμένα
+καταλήγουν εκεί και τα παλιά φαίνονται να λείπουν. Το <code>./ops.sh status</code>, το script της συμπύκνωσης και αυτό το
+εγχειρίδιο υποθέτουν όλα έναν δίσκο Ubuntu.</li>
+</ol>
+<p><a id="hdd-issues"></a></p>
+<h2 id="ζητήματα-του-hdd">Ζητήματα του HDD<a href="#ζητήματα-του-hdd" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Στις διατάξεις A, B και C:</p>
+<ul>
+<li><strong>Σταμάτημα του δίσκου (spin-down):</strong> ορίστε <em>Turn off hard disk after: Never</em> στο σχέδιο παροχής ενέργειας των Windows.</li>
+<li><strong>Η μνήμη κρύβει τον HDD:</strong> η cache αρχείων του WSL εξυπηρετεί τις επαναλαμβανόμενες αναγνώσεις από τη RAM· με 16 GB
+αυτό λειτουργεί καλά.</li>
+<li><strong>Οι εικονικοί δίσκοι μόνο μεγαλώνουν:</strong> ο χώρος που ελευθερώνεται μέσα στο Ubuntu επιστρέφει μόνο μετά τη
+<a href="data-on-another-drive.html#free-space-and-getting-it-back">συμπύκνωση</a>, που είναι πιο αργή σε HDD: προγραμματίστε τη
+για ένα βράδυ.</li>
+<li><strong>Κατακερματισμός:</strong> ένα <code>ext4.vhdx</code> που μεγαλώνει κατακερματίζεται σε HDD· ήπια, και η εβδομαδιαία βελτιστοποίηση
+μονάδων δίσκου των Windows το αντιμετωπίζει.</li>
+</ul>
+<p><a id="backups-on-the-same-hdd"></a></p>
+<h2 id="αντίγραφα-ασφαλείας-στον-ίδιο-hdd">Αντίγραφα ασφαλείας στον ίδιο HDD<a href="#αντίγραφα-ασφαλείας-στον-ίδιο-hdd" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Τα αντίγραφα ασφαλείας στον HDD προστατεύουν από λάθη, διαγραμμένα πρωτόκολλα, μια κακή ενημέρωση της εφαρμογής και μια
+κατεστραμμένη βάση δεδομένων. Στη διάταξη B δεν επιβιώνουν αν χαλάσει ο ίδιος ο HDD: εκείνη η μονάδα δίσκου έχει τα
+αρχεία και κάθε αντίγραφο ασφαλείας. Επομένως:</p>
+<ul>
+<li><strong>Κρατήστε τα αντίγραφα ασφαλείας σε έναν απλό φάκελο στον <code>D:</code>, έξω από τον δίσκο του Ubuntu:</strong>
+<code>OFFSITE_BACKUP_DIR=/mnt/d/protocol-backups</code> στο <code>.env</code>, και <code>/mnt/offsite</code> στις <em>Ρυθμίσεις → Αντίγραφα ασφαλείας</em>.
+Αν μείνει η προεπιλογή, βρίσκονται μέσα στο <code>ext4.vhdx</code>, και ένα κατεστραμμένο αρχείο θα έπαιρνε μαζί τα δεδομένα και
+τα αντίγραφα ασφαλείας τους. Ως φάκελος των Windows διαβάζονται από την <em>Εξερεύνηση αρχείων</em>. Η αργή γέφυρα των
+Windows έχει σημασία μόνο τη νύχτα, και μετά το πρώτο πλήρες αντίγραφο γράφονται μόνο τα νέα αρχεία
+(<a href="backups-and-restore.html#the-full-backup-in-the-application">το πλήρες αντίγραφο</a>).</li>
+<li><strong>Αντιγράφετε σε δίσκο USB τουλάχιστον μία φορά την εβδομάδα:</strong> <code>./ops.sh backup /mnt/&lt;usb&gt;</code>
+(<a href="backups-and-restore.html">Αντίγραφα ασφαλείας και επαναφορά</a>). Είναι το μόνο αντίγραφο εκτός του HDD, και καλύπτει
+κλοπή ή φωτιά.</li>
+</ul>
+<p><a id="why-not-xampp"></a></p>
+<h2 id="γιατί-όχι-xampp">Γιατί όχι XAMPP<a href="#γιατί-όχι-xampp" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Το XAMPP της παλιάς έκδοσης μένει εγκατεστημένο μόνο ως <a href="back-to-the-old-version.html">δρόμος της επιστροφής</a>, όχι ως
+πλατφόρμα για τη νέα έκδοση:</p>
+<ul>
+<li><strong>Εκδόσεις:</strong> η νέα έκδοση χρειάζεται PHP 8.5 και MySQL 8.4· το XAMPP έρχεται με παλαιότερο PHP και MariaDB.</li>
+<li><strong>Κομμάτια που λείπουν:</strong> οι προγραμματισμένες εργασίες (ημερήσια και πλήρη αντίγραφα ασφαλείας, δοκιμαστική επαναφορά,
+καθαρισμοί) εκτελούνται στο container <code>scheduler</code>· οι κανόνες ασφαλείας βρίσκονται στις ρυθμίσεις του nginx (τα αρχεία
+του Apache αφαιρέθηκαν)· το <code>./ops.sh</code> είναι γραμμένο για bash και <code>docker compose</code>.</li>
+<li><strong>Δεν έχει δοκιμαστεί ποτέ:</strong> οι αυτοματοποιημένες δοκιμές εκτελούνται μόνο στο στήσιμο με Linux και Docker.</li>
+</ul>
+<p><a id="checklist"></a></p>
+<h2 id="λίστα-ελέγχου">Λίστα ελέγχου<a href="#λίστα-ελέγχου" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><input disabled="" type="checkbox"> <em>Task Manager → Performance → CPU</em>: η εικονικοποίηση είναι ενεργή (ελληνικά Windows: <em>Λειτουργία αναπαράστασης</em>).</li>
+<li><input disabled="" type="checkbox"> Εγκαταστήστε το Docker Desktop και το Ubuntu (<a href="install.html">Εγκατάσταση νέου διακομιστή</a> ή
+<a href="moving-from-the-old-version.html">Μετάβαση από την παλιά έκδοση</a>). Αμέσως μετά την εγκατάσταση του Ubuntu, όσο είναι
+κενό, μεταφέρετε τον δίσκο του στον HDD: κλείστε το Docker Desktop, <code>wsl --shutdown</code>, έπειτα
+<code>wsl --manage Ubuntu --move D:\WSL\Ubuntu</code>. Ο δίσκος του Docker μένει στον SSD.</li>
+<li><input disabled="" type="checkbox"> Κάντε τη δοκιμαστική μετάβαση στη θύρα 8090, ενώ η παλιά έκδοση κρατά τη θύρα 80.</li>
+<li><input disabled="" type="checkbox"> <code>OFFSITE_BACKUP_DIR=/mnt/d/protocol-backups</code> στο <code>.env</code>· τα ημερήσια και τα προγραμματισμένα πλήρη αντίγραφα
+ενεργά στις <em>Ρυθμίσεις → Αντίγραφα ασφαλείας</em>.</li>
+<li><input disabled="" type="checkbox"> <code>./ops.sh status</code>: ο δίσκος του Ubuntu είναι στον <code>D:</code>· ο ελεύθερος χώρος κάθε μονάδας δίσκου.</li>
+<li><input disabled="" type="checkbox"> Σχέδιο παροχής ενέργειας των Windows: <em>Turn off hard disk after: Never</em>.</li>
+<li><input disabled="" type="checkbox"> Ένα αντίγραφο σε USB τουλάχιστον μία φορά την εβδομάδα: <code>./ops.sh backup /mnt/&lt;usb&gt;</code>.</li>
+<li><input disabled="" type="checkbox"> Αφού τα Windows κάνουν επανεκκίνηση για μια ενημέρωση, συνδεθείτε μία φορά, ώστε το Docker Desktop να ξεκινήσει τα
+container.</li>
+</ul>
+<h2 id="δείτε-επίσης">Δείτε επίσης<a href="#δείτε-επίσης" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="data-on-another-drive.html">Τα δεδομένα σε άλλη μονάδα δίσκου</a> · <a href="backups-and-restore.html">Αντίγραφα ασφαλείας και επαναφορά</a></li>
+<li><a href="daily-operation.html#disk-space">Καθημερινή λειτουργία → Χώρος στον δίσκο</a></li>
+</ul>
+
+</main>
+</body>
+</html>

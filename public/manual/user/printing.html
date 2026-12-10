@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Printing · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="printing">Printing<a href="#printing" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>This page explains how to print the protocol book, the list of attachments, an Excel file of the protocols, and the
+receipt of one protocol.</p>
+<h2 id="the-protocol-book">The protocol book<a href="#the-protocol-book" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><img src="../img/user-print.png" alt="The printing page" /></p>
+<ol>
+<li>Press your name at the top right, then <em>Εκτύπωση πρωτοκόλλου</em>.</li>
+<li>The page <em>Εκτύπωση</em> opens on the tab <em>Βιβλίο πρωτοκόλλου</em>.</li>
+<li>Choose which protocols to print. Fill in one or more of:
+<ul>
+<li><em>Έτος</em>: the year (it starts with the current year).</li>
+<li><em>Αριθμοί</em>: from number, to number.</li>
+<li><em>Ημερομηνίες παραλαβής</em>: from date, to date (for example one month).</li>
+</ul>
+</li>
+<li>A green note says how many protocols match and which, for example <em>118 πρωτόκολλα (έτους 2026).</em></li>
+<li>Press <em>Εκτύπωση</em>. The book opens in a new tab, with the columns of the protocol book.</li>
+<li>In the new tab, press <em>Εκτύπωση</em> at the top. The page is A4 landscape, with <em>Σελίδα N από M</em> at the foot. You can
+also save it as PDF from the print window of your browser.</li>
+</ol>
+<p>If too many protocols match, the note is yellow and says that only the first ones are printed. Print the numbers in
+smaller parts.</p>
+<p>If the administrator limits the list for writers and readers, they do not have the printing pages.</p>
+<h2 id="excel">Excel<a href="#excel" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>On the tab <em>Βιβλίο πρωτοκόλλου</em>, after you choose the protocols, press <em>Excel</em>. An Excel file with the same protocols
+downloads to your computer.</p>
+<h2 id="the-attachments-printout">The attachments printout<a href="#the-attachments-printout" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li>Press your name, then <em>Εκτύπωση συνημμένων</em>. Or open the tab <em>Συνημμένα αρχεία</em> on the page <em>Εκτύπωση</em>.</li>
+<li>Choose the protocols as for the book.</li>
+<li>Press <em>Εκτύπωση</em>.</li>
+</ol>
+<p>The printout lists the protocols that have attachments, and for each file its name or ΑΔΑ, its retention
+(<em>Διατήρηση</em>) and the date until which it is kept (<em>Έως</em>). Readers do not have this tab.</p>
+<h2 id="the-receipt-of-one-protocol">The receipt of one protocol<a href="#the-receipt-of-one-protocol" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><img src="../img/user-receipt.png" alt="The receipt" /></p>
+<p>The receipt (<em>Απόδειξη</em>) proves that a document was registered. You can give it to the person who brought the
+document. Readers do not have the receipt.</p>
+<ol>
+<li>Open the protocol and press <em>Απόδειξη</em> (at the right of the number). Or, in the list, press ⋮ on the protocol's
+row and choose <em>Απόδειξη</em>.</li>
+<li>The receipt opens in a new tab: <em>Απόδειξη καταχώρισης στο Ηλ. Πρωτόκολλο</em>, with the protocol number and the date
+in large type, the details of the document, a line for the signature (<em>Ο/Η παραλαβών/ούσα</em>) and a box for the
+stamp (<em>Σφραγίδα</em>).</li>
+<li>Press <em>Εκτύπωση</em> at the top. The page is A4 portrait.</li>
+</ol>
+<h2 id="send-the-receipt-by-e-mail">Send the receipt by e-mail<a href="#send-the-receipt-by-e-mail" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Everyone except readers can send the receipt by e-mail.</p>
+<ul>
+<li><strong>A new protocol</strong>: in the section <em>Απόδειξη παραλαβής</em>, type the address in <em>Αποστολή απόδειξης στο email</em>. The
+receipt is sent when you save.</li>
+<li><strong>A saved protocol</strong>: in the section <em>Απόδειξη παραλαβής με email</em>, type the address in <em>Διεύθυνση email</em> and press
+<em>Αποστολή</em>. The message <em>Στάλθηκε η απόδειξη</em> appears. The receipt is made from the saved protocol: if you changed
+the form and did not save yet, <em>Αποστολή</em> first shows what changed and asks; <em>Αποθήκευση και αποστολή</em> saves your
+changes and then sends the receipt with them (the page reloads with <em>Οι αλλαγές αποθηκεύτηκαν.</em> and <em>Στάλθηκε η
+απόδειξη</em>); <em>Ακύρωση</em> sends nothing. If saving is refused, nothing is sent and the errors show at their fields.</li>
+<li><strong>An e-mail from the inbox</strong>: press <em>Καταχώριση και απόδειξη</em>. See <a href="register-from-email.html">Register an e-mail</a>.</li>
+</ul>
+<p>Each receipt sent is noted in the protocol's <em>Παρατηρήσεις</em>, for example <em>03/12/2026 14:26:34 απόδειξη παραλαβής σε
+<a href="mailto:name@example.gr">name@example.gr</a></em>, after what the field already holds. On a saved protocol the note appears in the field as soon as
+<em>Στάλθηκε η απόδειξη</em> shows; it is already saved, so leaving the page does not ask about it.</p>
+<p>One user sends at most 30 receipts an hour with <em>Αποστολή</em>; after that the message <em>Πολλές αποδείξεις σε λίγο χρόνο.
+Δοκιμάστε ξανά αργότερα.</em> appears. Receipts sent while saving (a new protocol with <em>Αποστολή απόδειξης στο email</em>, or
+<em>Καταχώριση και απόδειξη</em> in the inbox) are at most 120 an hour per user; after that the protocol is still saved, and
+the notice says <em>Η απόδειξη παραλαβής δεν στάλθηκε: πολλές αποδείξεις σε λίγο χρόνο. Στείλτε την αργότερα από το
+πρωτόκολλο («Απόδειξη παραλαβής με email» → «Αποστολή»).</em> Open the protocol later and send it there, in the section
+<em>Απόδειξη παραλαβής με email</em>, with <em>Αποστολή</em>.</p>
+<p>The e-mail looks like the printed receipt: your office's name, the protocol number and date in large type, the
+details of the document, and at the bottom:</p>
+<ul>
+<li><em>Ο/Η παραλαβών/ούσα</em>: the name in the protocol's <em>Παραλήπτης</em>, or an empty line when it is empty;</li>
+<li><em>Σφραγίδα</em>: your office's stamp with this protocol's number and date, when the administrator has set up the stamp
+(see <a href="../admin/stamp.html">The file stamp</a>); otherwise an empty box, as on paper.</li>
+</ul>
+<p><img src="../img/user-receipt-email.png" alt="The receipt e-mail" /></p>
+<h2 id="print-a-file-with-the-stamp">Print a file with the stamp<a href="#print-a-file-with-the-stamp" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>To print an attached file with the office stamp, open it with 👁, turn on <em>Με σφραγίδα</em> and print it, or download it
+with <em>Λήψη</em> and print it. See <a href="attachments.html">Attachments</a>.</p>
+<h2 id="see-also">See also<a href="#see-also" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="attachments.html">Attachments</a></li>
+<li><a href="search.html">Search</a></li>
+<li><a href="the-list.html">The list of protocols</a></li>
+</ul>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Backups · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="backups">Backups<a href="#backups" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>The page <em>Αντίγραφα ασφαλείας</em> has two parts:</p>
+<ul>
+<li><strong>Πλήρη αντίγραφα</strong> (full backups): the whole database and every file, as they are at that moment. From a full
+backup the application can be set up again as it was. You make one with a button.</li>
+<li><strong>Έντυπα ημερήσια αντίγραφα</strong> (daily backups): every day, at a time you choose, the application makes one archive
+with that day's protocols and their attached files, <strong>to read and print only</strong>: they cannot restore the
+application. You switch this on in the settings.</li>
+</ul>
+<p>Open it from the user menu: <em>Διαχείριση</em> → <em>Αντίγραφα ασφαλείας</em>.</p>
+<p><img src="../img/admin-backups.png" alt="The page Αντίγραφα ασφαλείας" /></p>
+<h2 id="full-backups">Full backups<a href="#full-backups" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<h3 id="what-a-full-backup-contains">What a full backup contains<a href="#what-a-full-backup-contains" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<ul>
+<li>The <strong>whole database</strong>: the protocols, the users, the folders, the settings, the history.</li>
+<li><strong>Every file</strong>: the attachments, the files in the trash, the stamp and the logo.</li>
+<li><strong>Not</strong> the file <code>.env</code> (the passwords of the database and the e-mail, and the application's key). The page says so
+in a yellow note.</li>
+</ul>
+<p>Three notes under the title, side by side, say what a full backup contains (<em>Τι περιέχει</em>), that it holds what was
+registered up to the moment its database is copied (<em>Η στιγμή του αντιγράφου</em>), and that <code>.env</code> is not in it (<em>Χωρίς
+το αρχείο .env</em>). The system operator keeps a copy of it separately (<code>./ops.sh backup</code> holds it).</p>
+<p>Each file is kept <strong>once</strong>, however many full backups contain it. So the first full backup copies every file and takes
+a while; the next ones add only the database and the files that are new since. Every full backup is still complete:
+each one can put back everything as it was at its moment, except a year removed to ΑΡΙΑΔΝΗ (<a href="#years-in-the-archive">Years in the archive</a>).</p>
+<h3 id="make-a-full-backup">Make a full backup<a href="#make-a-full-backup" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<ol>
+<li>Click <em>Πλήρες αντίγραφο τώρα</em>.</li>
+<li>A new row appears with <em>Σε αναμονή</em>. Within a minute it becomes <em>Σε εξέλιξη</em>, with the progress
+(<em>Αρχεία … από …</em>). You can leave the page; the backup goes on.</li>
+<li>When it is done the row says <em>Ολοκληρώθηκε</em>, and you get an e-mail.</li>
+</ol>
+<p>The page follows the backup by itself; you do not need to reload it.</p>
+<p>To stop a backup, click <em>Ακύρωση</em> on its row and confirm. One still <em>Σε αναμονή</em> is cancelled at once; one <em>Σε εξέλιξη</em>
+stops at its next step (while the database is being copied, after that copy), and what it had written is removed. The
+row then says <em>Ακυρώθηκε</em> and who cancelled it; you can delete it. <em>Ακύρωση</em> also stops a check (<em>Έλεγχος</em>): the backup
+stays as it was, not checked. A cancelled backup sends no e-mail.</p>
+<p>A full backup holds what was registered <strong>at the moment the database is copied</strong>. If it is made while people are
+working, protocols and attachments registered or changed after that moment are not in it; they go into the next one.
+For a backup you mean to restore from (for example before an update), choose a time when nobody is working. The page
+says this too.</p>
+<p>Only one full backup is made at a time. Make one before every update of the application and before a large change,
+for example importing a folder list or applying rules to existing protocols.</p>
+<h3 id="the-list">The list<a href="#the-list" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Δημιουργήθηκε</em></td>
+<td>Date and time; how it was made: <em>χειροκίνητο</em> (with the button), <em>προγραμματισμένο</em>, <em>καθυστερημένο</em> (a scheduled one made later) or <em>πριν από επαναφορά</em> (made by a restore); the version of the application that made it.</td>
+</tr>
+<tr>
+<td><em>Αποτέλεσμα</em></td>
+<td><em>Σε αναμονή</em>, <em>Σε εξέλιξη</em>, <em>Ολοκληρώθηκε</em> (green), <em>Ακυρώθηκε</em> (and by whom) or <em>Σφάλμα</em> (red, with the reason).</td>
+</tr>
+<tr>
+<td><em>Πρωτόκολλα</em></td>
+<td>How many protocols it holds, and their years.</td>
+</tr>
+<tr>
+<td><em>Αρχεία</em></td>
+<td>How many files and their size; <em>νέα</em>: the files this backup copied (the others were already kept).</td>
+</tr>
+<tr>
+<td><em>Βάση</em></td>
+<td>The size of the database copy.</td>
+</tr>
+<tr>
+<td><em>Έλεγχος</em></td>
+<td>The result of the last check (below).</td>
+</tr>
+</tbody>
+</table>
+<p>The space the backups take is under <a href="#space">Space</a>.</p>
+<ul>
+<li><em>Λήψη βάσης</em> downloads the database of that backup (one <code>.sql.gz</code> file). The files are not downloaded through the
+browser; they stay in the backups' folder. To have them as ordinary folders, use <em>Εξαγωγή σε φακέλους</em>.</li>
+<li><em>Εξαγωγή σε φακέλους</em> writes the backup out as ordinary folders: the database and every file under its real name
+(<a href="#normal-folders-from-a-full-backup">below</a>).</li>
+<li><em>Έλεγχος</em> reads every file of the backup again and compares it with what was recorded when it was made. It runs in the
+background like the backup. <em>εντάξει</em> means the backup can be used; a red text lists the files that are missing or
+damaged, and you get an e-mail. A damaged backup should not be used: make a new one and tell the system operator
+(the disk may be failing).</li>
+<li><em>Διαγραφή</em> deletes the backup. Files that other backups still need are kept; only files no backup needs any more are
+removed.</li>
+</ul>
+<p><a id="normal-folders-from-a-full-backup"></a></p>
+<h3 id="normal-folders-from-a-full-backup">Normal folders from a full backup<a href="#normal-folders-from-a-full-backup" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>In the backups' folder the files of a full backup are kept under coded names (each file once for every backup), so
+the folder cannot be read by just opening it. To look something up in a backup, or to hand one over, have it written
+out as <strong>ordinary folders</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>database.sql.gz</code></td>
+<td>the whole database</td>
+</tr>
+<tr>
+<td><code>files/</code></td>
+<td>every file under its real path and name (the attachments are in <code>files/arxeio/…</code>)</td>
+</tr>
+<tr>
+<td><code>manifest.json</code></td>
+<td>the backup's list</td>
+</tr>
+<tr>
+<td><code>README.txt</code></td>
+<td>what each one is, and how to read the database</td>
+</tr>
+</tbody>
+</table>
+<p><strong>From the page:</strong></p>
+<ol>
+<li>Click <em>Εξαγωγή σε φακέλους</em> on the backup's row. The confirmation says where it will be written and about how much
+space it needs; click <em>Ναι</em>.</li>
+<li>A section <em>Εξαγωγές σε φακέλους</em> appears under the full backups. Within a minute the row becomes <em>Σε εξέλιξη</em>
+(<em>Αρχεία … από …</em>); you can leave the page.</li>
+<li>When it says <em>Ολοκληρώθηκε</em>, it shows the number of files, their size and the folder:
+<code>…/full-backups/exports/&lt;backup name&gt;</code> in the folder where that backup was made (normally the backups folder of
+the settings; if that was changed since, the old one: the row shows the exact folder). From there it can be copied anywhere, for example to a
+USB disk. Ask the system operator if you cannot reach that folder.</li>
+</ol>
+<ul>
+<li>One export at a time; the button shows only on a backup that ended well, is not being checked, and whose check (if
+any) found nothing wrong. A backup exported already must have its export deleted first.</li>
+<li><em>Ακύρωση</em> stops it; what it had written is removed. <em>Διαγραφή</em> deletes the export's folder; the full backup stays.
+Deleting the full backup leaves its exports.</li>
+<li>Every file is checked against the backup's list while it is copied. If one is damaged, the export stops with
+<em>Σφάλμα</em> and the reason, and a red message at the top of every page until someone clicks <em>Το είδα</em>.</li>
+<li>An <strong>encrypted</strong> backup is written out <strong>decrypted</strong>: the confirmation says so. Whoever has that folder can read
+everything; keep it as safely as the backups, and delete it when no longer needed.</li>
+<li>An export holds everything as it was in the backup, also a year removed to ΑΡΙΑΔΝΗ after the export was made: delete
+the export if that year must be gone from it too.</li>
+</ul>
+<p><strong>Without the application.</strong> Every backup's folder holds a <code>README.txt</code> (Greek, then English) that says what the
+folder is and how to get ordinary folders from it. The full backups' folder itself holds a <code>README.txt</code> and a small
+converter, so <strong>anyone who has the backup disk</strong> (a USB disk, a copy of the folder) can do the same on their own
+computer, without the application or the server:</p>
+<ul>
+<li><strong>Windows:</strong> double-click <code>convert-to-folders.cmd</code> in the folder <code>full-backups</code>. It lists the backups, asks which
+one and where (it suggests the Desktop), and writes it there. If Windows refuses to run it, see the
+<a href="../sysops/backups-and-restore.html#normal-folders-without-the-application">system operator's note</a>.</li>
+<li><strong>Linux or macOS:</strong> in that folder, <code>python3 convert-to-folders.py</code> (it asks), or
+<code>python3 convert-to-folders.py &lt;backup name&gt; &lt;folder&gt;</code>.</li>
+</ul>
+<p>The converter only reads the backup; it never changes it. If a file is missing or damaged, it writes the others and
+its <code>README.txt</code> lists what is missing. It <strong>cannot open an encrypted backup</strong> (the key is only on the server): for
+those use <em>Εξαγωγή σε φακέλους</em>, or ask the system operator (<code>./ops.sh export-full</code>).</p>
+<p>To put a backup back into the application use <a href="#restore">Restore</a>, never these folders.</p>
+<h3 id="scheduled-full-backups-and-what-is-kept">Scheduled full backups and what is kept<a href="#scheduled-full-backups-and-what-is-kept" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>Turn on <em>Προγραμματισμένο πλήρες αντίγραφο</em> in <a href="settings.html#backups">Settings</a>. Then a full backup is made every day at
+<em>Ώρα του πλήρους αντιγράφου</em> (default 21:00, an hour after the daily backup). If the server is off at that time, one is
+made when it is on again, but never during the <a href="settings.html#working-hours">working hours</a>: if the server comes on in
+the morning, that evening's backup at its usual time covers the missed one (one is enough: each holds everything); if it
+comes on late in the evening, after the usual time, one is made at once. If one fails, it is tried again after half an
+hour, up to three times.</p>
+<p>Not every one is kept. By default the application keeps:</p>
+<table>
+<thead>
+<tr>
+<th>Kept</th>
+<th>Which one</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the last <strong>7</strong> days</td>
+<td>the newest of each day</td>
+</tr>
+<tr>
+<td>the last <strong>4</strong> weeks</td>
+<td>the newest of each week (usually Sunday's)</td>
+</tr>
+<tr>
+<td>the last <strong>12</strong> months</td>
+<td>the newest of each month (the state at the end of the month)</td>
+</tr>
+<tr>
+<td><strong>every</strong> year, for ever</td>
+<td>the newest of each year (the state at the end of the year)</td>
+</tr>
+</tbody>
+</table>
+<p>One backup can count for several of these; the row shows which (<em>ημερήσια</em>, <em>εβδομαδιαία</em>, <em>μηνιαία</em>, <em>ετήσια</em>). A
+backup none of them needs is deleted after the next scheduled backup. The numbers are settings. Backups made with
+<em>Πλήρες αντίγραφο τώρα</em> are never deleted by this: delete them yourself when you no longer need them.</p>
+<h3 id="the-report">The report<a href="#the-report" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>Above the list, a small table shows, for each kind (<em>Ημερήσια</em>, <em>Εβδομαδιαία</em>, <em>Μηνιαία</em>, <em>Ετήσια</em>), one mark per day,
+week, month or year, the newest first:</p>
+<ul>
+<li>green ✓: a good backup is kept for it (point at it for its date and the result of its last <em>Έλεγχος</em>);</li>
+<li>red ✗: it is over and no backup was made or kept for it;</li>
+<li>yellow ⚠: its backup's <em>Έλεγχος</em> found problems;</li>
+<li>⏳: its time has not come yet; — : before the scheduled backup was turned on.</li>
+</ul>
+<p>With <em>Αρχείο κάθε έτους που κλείνει</em> on, a last row shows the years that have their archive.</p>
+<h3 id="year-archives">Year archives<a href="#year-archives" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>With <em>Αρχείο κάθε έτους που κλείνει</em> on, once a protocol year is closed (the year in use has moved to the next one),
+the application makes <strong>one archive of that year</strong>, <code>year-&lt;year&gt;.zip</code>, after the next scheduled full backup. It holds that
+year's files and the whole database, and opens on any computer without the application. Keep it on a disk stored
+apart; it is never deleted by itself. The table <em>Αρχεία ετών</em> shows each with its size: <em>Λήψη</em> downloads it (practical
+for small years; copy large ones from the backups' folder), <em>Διαγραφή</em> deletes it (it is not made again: keep a copy
+first).</p>
+<h3 id="space">Space<a href="#space" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>Under the list, <em>Χώρος των αντιγράφων</em> shows how much the full backups, the year archives and the daily backups take,
+and their total. Keep an eye on the free space of the disk yourself (or ask the system operator): the application gives
+no warning when it runs low. It checks the room only before an export to folders and before an encrypted year archive
+(<a href="#encryption">Encryption</a>). Backups kept in the application's own folder use the server's disk; a folder on another disk is better.</p>
+<h3 id="encryption">Encryption<a href="#encryption" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>If the backups' folder can be seen by others (a network disk, a folder synced with the cloud, a USB disk that may be
+lost), turn on <em>Κρυπτογράφηση των πλήρων αντιγράφων</em> in <em>Ρυθμίσεις → Αντίγραφα ασφαλείας</em>. From then on every new full
+backup (its database, its files and its list) and every year archive is written <strong>encrypted</strong>: whoever finds the disk
+cannot read anything, and the file names in the folder say nothing about their content.</p>
+<ul>
+<li><strong>The key</strong> is on the server, in <code>.env</code>, never on the backups' disk. The system operator makes it once with
+<code>./ops.sh backup-key</code>, which shows it once: <strong>write it down or print it, or keep it in a password manager (e.g.
+Bitwarden), apart from the server.</strong> Without the key the encrypted backups cannot be read by anyone, not even to
+restore them: if the server is lost with its <code>.env</code> and nobody kept the key, the backups are lost too.</li>
+<li>The setting cannot be turned on until the key is there; its help shows the key's <strong>fingerprint</strong> (like
+<code>A1B2-C3D4-E5F6-0789</code>). The page shows it too, in a blue note under the title: compare it with the one written down
+with the key.</li>
+<li>Each encrypted backup has a 🔒 <em>κρυπτογραφημένο</em> mark in the list. Everything works as before: <em>Λήψη βάσης</em> and
+<em>Λήψη</em> of a year archive give the readable file, <em>Έλεγχος</em>, <em>Επαναφορά</em> and the test restores read them with the key.</li>
+<li>An encrypted year archive is put together on the server's own disk first: it needs free room there for about twice
+the year's files. Without it the archive is not started: its row says <em>Δεν υπάρχει αρκετός χώρος στον διακομιστή…</em>
+with the sizes, and it is tried again after the next full backup once there is room.</li>
+<li>If the key of a backup is missing from the server, its row says «λείπει το κλειδί …» and has no <em>Λήψη βάσης</em> or
+<em>Επαναφορά</em>: ask the system operator to put the key back.</li>
+<li>Backups made before stay as they were and readable. A new key (<code>./ops.sh backup-key --new</code>) applies to the new
+backups; the old one stays on the server, so the older backups can still be read. After turning encryption on, or a
+new key, the next full backup copies every file once more (encrypted).</li>
+<li>The <strong>daily backups</strong> (zip) are <strong>not</strong> encrypted: they open on any computer.</li>
+<li><em>Εξαγωγή σε φακέλους</em> writes an encrypted backup out decrypted; the converter next to the backups cannot open it
+(<a href="#normal-folders-from-a-full-backup">Normal folders</a>).</li>
+</ul>
+<h3 id="test-restores">Test restores<a href="#test-restores" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>A backup is only known to be good when it has been put back. A <strong>test restore</strong> does that <strong>elsewhere</strong>: it loads the
+newest full backup into a separate test database and checks it. The application does not change, and nobody has to
+stop working.</p>
+<p>What it checks:</p>
+<ul>
+<li>every file of the backup and its database, against the backup's list;</li>
+<li>that the database loads, and is brought up to the current version;</li>
+<li>that the protocols (also per year), the attachments and the users are as many as when the backup was made;</li>
+<li>that every attachment's file is in the backup.</li>
+</ul>
+<p>Then the test database is deleted.</p>
+<ul>
+<li><strong>Every month:</strong> turn on <em>Μηνιαία δοκιμαστική επαναφορά</em> in <em>Ρυθμίσεις → Αντίγραφα ασφαλείας</em>. It runs on the
+<strong>first Sunday of each month</strong> at <em>Ώρα της δοκιμαστικής επαναφοράς</em> (default 23:00, after the scheduled full backup).
+Every administrator gets an e-mail <strong>3 days before</strong>, because the server must be on that evening. If it was off, the
+test runs at the same time on the next day it is on, never during the <a href="settings.html#working-hours">working hours</a>. The
+page and the settings show the next date.</li>
+<li><strong>Now:</strong> <em>Δοκιμαστική επαναφορά τώρα</em> under <em>Δοκιμαστικές επαναφορές</em>. It starts within a minute; <em>Ακύρωση</em> stops it.
+While there is no full backup it could load (none yet, or only ones whose <em>Έλεγχος</em> found damage), the button is
+greyed out and the note says «Δεν υπάρχει ακόμη πλήρες αντίγραφο για δοκιμή»: make one with <em>Πλήρες αντίγραφο τώρα</em>.</li>
+<li><strong>The result:</strong> a row with <em>Εντάξει</em> (how many protocols, attachments, users, files, and how long it took) or
+<em>Απέτυχε</em> with the reason. An e-mail goes out each time, and a red message on every page when it failed. The report
+has a row <em>Δοκιμαστική επαναφορά</em> with one mark per month.</li>
+<li>A note like «3 συνημμένα χωρίς αρχείο ήδη στην εφαρμογή» does not fail the test: those attachments had no file in
+the application already when the backup was made.</li>
+<li>If it fails with «δεν έχει δικαίωμα να φτιάξει τη βάση δοκιμής», the system operator runs <code>./ops.sh restore-test</code> once.</li>
+</ul>
+<p>When a test fails, make a new full backup and test again; if it fails again, ask the system operator.</p>
+<h3 id="when-something-goes-wrong">When something goes wrong<a href="#when-something-goes-wrong" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<ul>
+<li>A failed full backup shows <em>Σφάλμα</em> with the reason, sends an e-mail with <em>ΣΦΑΛΜΑ</em> in the subject, and shows a red
+message at the top of every page to the administrators, until someone clicks <em>Το είδα</em>.</li>
+<li>If the folder you chose in the settings is not available (the disk is not connected), the full backup <strong>fails</strong>: it is
+not written to the application's own folder instead, because that would copy every file a second time on the same
+disk.</li>
+<li><em>Δεν έγινε το πλήρες αντίγραφο ασφαλείας …</em> (yellow, on every page): the scheduled backup was not even started two
+hours after its time: the part of the server that makes backups is not running. Tell the system operator.</li>
+<li><em>Το αρχείο του έτους … δεν δημιουργήθηκε</em> (red): the reason follows; it is tried again after the next scheduled backup.</li>
+<li><em>Η υπηρεσία «scheduler» δεν λειτουργεί</em> (red, at the top of the full backups): the part of the server that makes
+backups has not run for a few minutes (it shows when it last did). Backups you ask for stay <em>Σε αναμονή</em> and their
+row says <em>δεν ξεκινά</em>; the scheduled and the daily backups are not made either. Tell the system operator
+(<a href="../sysops/troubleshooting.html">Troubleshooting</a>); you can cancel the waiting backup. The message goes away by itself
+within a minute of the service being started.</li>
+<li><em>Η εξαγωγή σε φακέλους του αντιγράφου … απέτυχε: …</em> (red, on every page): an export to folders failed; the reason
+follows. Nothing half-written is left; ask again, or tell the system operator if it says a file is damaged.</li>
+<li><em>Οι προγραμματισμένες εργασίες έχουν σταματήσει προσωρινά</em> (red, at the top of the full backups): the application was
+updated but its database not yet, so the server holds the backups back (a row says <em>δεν ξεκινά ακόμη: εκκρεμεί η
+ενημέρωση της βάσης δεδομένων</em>). Tell the system operator: the update has one step left
+(<a href="../sysops/updates.html">Updates</a>). The backups start by themselves within a minute after it, and the message goes.</li>
+</ul>
+<h2 id="daily-backups">Daily backups<a href="#daily-backups" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<h3 id="what-a-daily-backup-contains">What a daily backup contains<a href="#what-a-daily-backup-contains" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>Each daily backup is one <code>.zip</code> file, for example <code>daily-2026-12-03_2000.zip</code> (the day and the time it covers up
+to). Inside it:</p>
+<ul>
+<li><code>protocols-&lt;day&gt;.csv</code>: one row for every protocol that was <strong>registered, changed or deleted</strong> since the previous
+daily backup, with <strong>all its fields</strong> (number, date, folder, subject, the incoming and outgoing fields, the
+assignments, the remarks, who registered it, the ΑΔΑ) and the list of its files. Excel opens it directly. The column
+<em>Κατάσταση</em> says <em>Νέο</em>, <em>Αλλαγή</em> or <em>Διαγράφηκε</em>.</li>
+<li><code>attachments/&lt;year&gt;/&lt;number&gt;/</code>: the attached files of those protocols, all of them, not only the new ones (also of a
+protocol deleted that day: its files are taken from the trash).</li>
+</ul>
+<p>The database itself is in the <a href="#full-backups">full backups</a>, not in the daily ones. So a daily backup is <strong>for
+reference and printing only</strong>: it cannot put the application back. The page says so in a yellow note under the title
+<em>Έντυπα ημερήσια αντίγραφα</em>: «Προσοχή! Μόνο για αναφορά και εκτύπωση. Δεν χρησιμοποιούνται για επαναφορά
+συστήματος.» To restore the application, use a full backup (<a href="#restore">Restore</a>).</p>
+<h3 id="switch-it-on">Switch it on<a href="#switch-it-on" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<ol>
+<li><em>Διαχείριση</em> → <em>Ρυθμίσεις</em> → section <em>Αντίγραφα ασφαλείας</em> (see <a href="settings.html#backups">Settings</a>).</li>
+<li>Turn on <em>Ημερήσιο αντίγραφο ασφαλείας</em>.</li>
+<li>Choose <em>Ώρα του ημερήσιου αντιγράφου</em>. The default is 20:00, after the office has closed.</li>
+<li>If you want the archives on another disk, write its folder in <em>Φάκελος για τα αντίγραφα</em> (see
+<a href="#where-the-backups-go">Where the backups go</a>).</li>
+<li>Click <em>Αποθήκευση</em>.</li>
+</ol>
+<p>The first daily backup is made at the next chosen time. To make one at once, click <em>Αντίγραφο τώρα</em> on the page.</p>
+<h3 id="when-it-runs">When it runs<a href="#when-it-runs" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<ul>
+<li>Every day at the chosen time, also on weekends and holidays (a day without changes gives a small archive).</li>
+<li>A protocol registered <strong>after</strong> the time is in the next day's backup. Nothing is left out.</li>
+<li><strong>If the server is switched off</strong> at the time, the backup is made when the server is on again, but not during the
+<a href="settings.html#working-hours">working hours</a>: then when they end. One archive for each day that was missed. In the list these say <em>καθυστερημένο</em>.</li>
+<li><strong>If a backup fails</strong>, the application tries again after half an hour, up to three times. What could not be saved
+goes into the next good backup.</li>
+</ul>
+<h3 id="the-list-1">The list<a href="#the-list-1" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>The table shows one row for each backup, newest first:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Ημέρα</em></td>
+<td>The day, and up to what time the backup covers. <em>χειροκίνητο</em> = made with <em>Αντίγραφο τώρα</em>; <em>καθυστερημένο</em> = made later because the server was off.</td>
+</tr>
+<tr>
+<td><em>Αποτέλεσμα</em></td>
+<td><em>Ολοκληρώθηκε</em> (green) or <em>Σφάλμα</em> (red, with the reason). <em>στον φάκελο της εφαρμογής</em> (yellow): your folder was not available, so the archive went to the application's own folder.</td>
+</tr>
+<tr>
+<td><em>Πρωτόκολλα</em></td>
+<td>New / changed / deleted protocols in the archive.</td>
+</tr>
+<tr>
+<td><em>Συνημμένα</em></td>
+<td>How many files and their size. <em>N λείπουν</em>: files that are missing from the server's disk; the CSV names them.</td>
+</tr>
+<tr>
+<td><em>Αρχείο</em></td>
+<td>The file's name; <em>διαγράφηκε</em> when the archive was deleted (the row stays as the day's record).</td>
+</tr>
+<tr>
+<td><em>Μέγεθος</em></td>
+<td>The size of the archive.</td>
+</tr>
+</tbody>
+</table>
+<p>Click <em>Λήψη</em> to download an archive, <em>Διαγραφή</em> to delete it. Archives older than
+<em>Διατήρηση των ημερήσιων αντιγράφων για Ν ημέρες</em> (default 90) are deleted by themselves.</p>
+<h3 id="messages-to-the-administrators">Messages to the administrators<a href="#messages-to-the-administrators" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>These apply to the full backups too.</p>
+<ul>
+<li>After every daily backup each active administrator gets an <strong>e-mail</strong> with the day, the result and the numbers of the
+list. When something failed, the subject starts with <em>ΣΦΑΛΜΑ</em>. In the settings you can choose e-mails <em>Μόνο για
+σφάλματα</em>. The e-mail goes to the address of each administrator in <a href="users.html">Users</a>.</li>
+<li><strong>Your own choice:</strong> an administrator who does not want these e-mails clicks <strong>⚙</strong> on this page →
+<em>E-mail για τα αντίγραφα ασφαλείας</em> → <em>Όχι</em>. It is on for every administrator until they turn it off, and it
+changes nothing for the others. You still see a failure as a message in the application.</li>
+<li>The system operator can get the same e-mails without an account in the application (<code>BACKUP_NOTIFY_EMAILS</code>, see
+<a href="../sysops/configuration.html">Configuration</a>).</li>
+<li>When a backup <strong>failed</strong>, administrators also see a red message at the top of every page, until someone clicks
+<em>Το είδα</em> or a later backup succeeds.</li>
+<li>A yellow message <em>Στο αντίγραφο ασφαλείας … λείπουν N συνημμένα</em> means that some files of the day's protocols were
+not on the server's disk, so they are not in the archive (an e-mail with <em>ΣΦΑΛΜΑ</em> says the same). Their names are in
+the CSV; look for the files and tell the system operator.</li>
+<li>A yellow message <em>Δεν έγινε το αντίγραφο ασφαλείας …</em> means that no backup was made at all two hours after its time:
+the part of the server that runs it is not working. Tell the system operator
+(<a href="../sysops/troubleshooting.html">Troubleshooting</a>).</li>
+</ul>
+<h3 id="where-the-backups-go">Where the backups go<a href="#where-the-backups-go" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>With <em>Φάκελος για τα αντίγραφα</em> empty, the backups (daily and full) stay on the server, in the folders shown on the
+page. That protects against mistakes, but <strong>not</strong> against a broken disk or a stolen server. The full backups go in the
+subfolder <code>full-backups</code> of the folder you choose.</p>
+<p>To keep them somewhere else, ask the system operator to connect a folder of another disk: a USB disk, a network folder
+(NAS), or a folder that synchronises with the cloud (OneDrive, Google Drive, Dropbox). The system operator tells you
+what to write in <em>Φάκελος για τα αντίγραφα</em>; usually <code>/mnt/offsite</code>. When you save, the application checks that it can
+write there. If on some day the folder is not available, the daily backup is still made, in the application's own
+folder, and you are told; a full backup fails and you are told. If you change the folder later, the next full backup
+copies every file again into the new folder; the old backups stay in the old one.</p>
+<h2 id="keep-copies-off-the-server">Keep copies off the server<a href="#keep-copies-off-the-server" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Copies kept only on the server are lost together with it if its disk breaks or it is stolen. So:</p>
+<ul>
+<li>Use a folder on another disk for the backups, or download the daily ones regularly.</li>
+<li>Whoever holds the backup disk can turn a backup into ordinary folders with the converter on it, without the
+application (<a href="#normal-folders-from-a-full-backup">Normal folders</a>); an encrypted backup stays unreadable to them.</li>
+<li>Keep at least one copy in another building.</li>
+<li>Keep several copies from different days, not only the latest. A mistake may be noticed days later.</li>
+<li>A copy contains personal data (names, e-mail addresses, the subjects of protocols). Keep it as safely as the paper
+protocol book: a locked place, or an encrypted disk. Do not send it by e-mail.</li>
+</ul>
+<p><a id="years-in-the-archive"></a></p>
+<h2 id="years-in-the-archive-αριαδνη">Years in the archive (ΑΡΙΑΔΝΗ)<a href="#years-in-the-archive-αριαδνη" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>When a year has been moved to the archive ΑΡΙΑΔΝΗ (<a href="old-years.html">Old years</a>), a blue note at the top of the full
+backups says so:</p>
+<ul>
+<li><strong>Αποσπασμένα έτη</strong>: the years removed for good. They are no longer in the application <strong>nor in the full backups, the
+older ones included</strong> (but not the <a href="#normal-folders-from-a-full-backup">exports to normal folders</a> made before:
+delete those yourself): the backups let go of their files, which are now only in the archive (the folder and
+ΑΡΙΑΔΝΗ's link are named). <strong>The second copy of the archive is your job</strong>; ΑΡΙΑΔΝΗ checks it (its <em>Κατάσταση</em>). The
+year archives (<code>year-…zip</code>) are kept as they are: delete one yourself if you wish.</li>
+<li><strong>Κλειδωμένα</strong>: years moved to the archive but still in the backups.</li>
+<li>If letting go of the space is pending, the note says why (it is tried again every hour).</li>
+</ul>
+<p>Backups made before a year was removed show <strong>«χωρίς 2019»</strong>. The older backups' databases still list that year's
+register (a few MB, no files): every restore removes those rows again, so <strong>a removed year never comes back with a
+restore</strong> — the box of <em>Επαναφορά</em> says so. The same note is in the confirmation of <em>Πλήρες αντίγραφο τώρα</em> and in the
+full backups' e-mails. A restore waits while a year is being moved to the archive.</p>
+<h2 id="restore">Restore<a href="#restore" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>A full backup can be restored from this page: the whole application becomes as it was at the moment of that backup, except a year removed to ΑΡΙΑΔΝΗ.
+Use it after a serious mistake or damage, not to recover one file (for one file, use <em>Κάδος</em>, or ask the system
+operator to take it out of a backup).</p>
+<p><strong>Before you start:</strong> everything registered or changed <strong>after</strong> the backup leaves the application (it is kept in a
+safety backup, below). The application <strong>closes for everyone</strong> for some minutes, and afterwards everyone signs in
+again, with the users and passwords of the backup's moment. Tell the users first, and choose a time when nobody works.</p>
+<ol>
+<li>In the row of the full backup, click <em>Επαναφορά</em>. (It is not offered for a backup whose <em>Έλεγχος</em> found problems.)</li>
+<li>A red box says what will happen. Type <strong>your password</strong> and <strong>the backup's date</strong> as shown (e.g. <code>04/12/2026</code>), then
+click <em>Επαναφορά</em>. <em>Άκυρο</em> closes the box. After 5 wrong passwords in a minute (or 20 in 15 minutes, counting the
+password typed on <em>Παλαιά έτη</em> too) the box answers <em>Πολλές λανθασμένες προσπάθειες κωδικού</em> and waits, even for
+the right one.</li>
+<li>Under the list, <em>Επαναφορές</em> shows it <em>Σε αναμονή</em>; a yellow message on every page tells the administrators that the
+application will close. Until it starts (within a minute) you can still click <em>Ακύρωση</em> there.</li>
+<li>The application closes; the users see a «be right back» page. In order, the part of the server that makes backups:
+<ul>
+<li>checks every file of the backup against its fingerprint, and refuses a backup made by a newer version of the
+application (nothing changes then);</li>
+<li>makes a backup of the present state, <em>πριν από επαναφορά</em> in the list;</li>
+<li>puts back the database and the files of the backup;</li>
+<li>opens the application again.</li>
+</ul>
+</li>
+<li>Sign in again. The row in <em>Επαναφορές</em> says <em>Ολοκληρώθηκε</em>, a green message says the same, and the administrators
+get an e-mail. Check a few protocols and their attachments.</li>
+</ol>
+<p>The list of backups, the year archives and the backups' settings stay as they are now: restoring an old backup does
+not make the application forget the newer backups.</p>
+<p><strong>If something fails</strong> while the data is being replaced, the application goes back to how it was just before the
+restore (from the <em>πριν από επαναφορά</em> backup) and opens again: the row says <em>Επέστρεψε όπως ήταν</em>, with the reason.
+In the rare case that this fails too, the application stays closed and the message says which backup the system
+operator restores (<code>./ops.sh restore-full …</code>).</p>
+<p><strong>Changed your mind afterwards?</strong> Restore the <em>πριν από επαναφορά</em> backup the same way: it holds the state just
+before.</p>
+<p>The CSV of a daily backup can also be read on its own, in Excel, to find what a protocol said on a given day.</p>
+<h2 id="see-also">See also<a href="#see-also" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="settings.html#backups">Settings</a>: the backups' settings.</li>
+<li><a href="trash.html">The trash</a>: a file deleted for good can come back only from a backup (full or daily) of a day when it was there.</li>
+<li><a href="logs.html">Log files</a>: why a backup failed.</li>
+<li><a href="../sysops/index.html">System operator's manual</a>: the folder off the server, the <code>.env</code> file, restoring.</li>
+<li><a href="index.html">Administrator's manual</a></li>
+</ul>
+
+</main>
+</body>
+</html>

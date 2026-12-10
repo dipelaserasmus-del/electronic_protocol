@@ -25,6 +25,7 @@
         h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
         a { color: var(--accent); }
         p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
         .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
         h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
         img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }

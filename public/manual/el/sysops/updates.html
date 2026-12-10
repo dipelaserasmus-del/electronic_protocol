@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ενημερώσεις της εφαρμογής · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="ενημερώσεις-της-εφαρμογής">Ενημερώσεις της εφαρμογής<a href="#ενημερώσεις-της-εφαρμογής" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>Η σελίδα αυτή εξηγεί πώς ενημερώνετε την εφαρμογή σε νέα έκδοση, πώς εφαρμόζετε τις ενημερώσεις ασφαλείας του PHP, της
+MySQL και του nginx, και πώς ελέγχετε ποιες εκδόσεις λειτουργούν.</p>
+<p>Κάντε τις ενημερώσεις εκτός ωραρίου λειτουργίας: η εφαρμογή κλείνει για λίγα λεπτά. Η ενημέρωση της εφαρμογής παίρνει
+πρώτα δικό της αντίγραφο ασφαλείας· αν μια νέα έκδοση έχει ένα σφάλμα που σταματά τη δουλειά, ο δρόμος της επιστροφής
+στην τελευταία καλή κατάσταση περιγράφεται στο <a href="#if-an-update-goes-wrong">Αν μια ενημέρωση πάει στραβά</a>, και ο δρόμος
+της επιστροφής στην παλιά έκδοση XAMPP στη σελίδα
+<a href="back-to-the-old-version.html">Επιστροφή στην παλιά έκδοση και ξανά εμπρός</a>.</p>
+<h2 id="ενημέρωση-της-εφαρμογής">Ενημέρωση της εφαρμογής<a href="#ενημέρωση-της-εφαρμογής" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Στο παράθυρο του Ubuntu:</p>
+<pre><code class="language-bash">cd ~/electronic_protocol
+./ops.sh update
+</code></pre>
+<ol>
+<li>Ελέγχει ότι κανένα αρχείο του κώδικα δεν άλλαξε με το χέρι στον διακομιστή (δείτε
+<a href="#if-the-update-stops-before-it-starts">παρακάτω</a>), κατεβάζει τη νέα έκδοση και παραθέτει τι νέο υπάρχει, με τα
+νεότερα πρώτα. Αν δεν υπάρχει τίποτα νέο, λέει «Already the newest version» και δεν αλλάζει τίποτα.</li>
+<li>Σας ζητά να πληκτρολογήσετε <code>yes</code>.</li>
+<li><strong>Κλείνει</strong> την εφαρμογή (οι σελίδες λένε ότι εκτελούνται εργασίες συντήρησης) και παίρνει <strong>αντίγραφο ασφαλείας</strong>
+της βάσης δεδομένων, των αρχείων και του <code>.env</code> στο <code>~/protocol-backups/before-update-&lt;date&gt;_&lt;time&gt;</code>, όπως κάνει το
+<code>./ops.sh backup</code> (<a href="backups-and-restore.html">Αντίγραφα ασφαλείας και επαναφορά</a>). Αν το αντίγραφο ασφαλείας αποτύχει,
+τίποτα δεν ενημερώνεται και η εφαρμογή ανοίγει ξανά.</li>
+<li>Φέρνει τον νέο κώδικα και μετά:
+<ul>
+<li>ξεκινά τα container, και όποιο πρόσθεσε η νέα έκδοση (για παράδειγμα το <code>scheduler</code>)· αν η νέα έκδοση άλλαξε το
+<code>Dockerfile</code> ή τα αρχεία στο <code>docker/</code>, πρώτα <strong>δημιουργεί ξανά το image</strong> (rebuild· αυτό μπορεί να διαρκέσει
+μερικά λεπτά)·</li>
+<li>εγκαθιστά τις βιβλιοθήκες PHP της νέας έκδοσης (<code>composer install</code>)·</li>
+<li>αλλάζει τους πίνακες της βάσης δεδομένων για τη νέα έκδοση (<code>migrate</code>· δεν διαγράφει ποτέ πρωτόκολλα)·</li>
+<li>κάνει επανεκκίνηση στα <code>app</code> και <code>scheduler</code>, ώστε το PHP να διαβάσει τον νέο κώδικα, και για τις
+προγραμματισμένες εργασίες·</li>
+<li><strong>ανοίγει</strong> την εφαρμογή και τυπώνει την έκδοση που εκτελεί τώρα και το αντίγραφο ασφαλείας που πήρε· μετά από νέα
+δημιουργία του image αφαιρεί το image που αντικαταστάθηκε (δεν έχει όνομα και δεν χρησιμοποιείται ποτέ ξανά).</li>
+</ul>
+</li>
+</ol>
+<p>Κάθε ενημέρωση της εφαρμογής αφήνει το αντίγραφο ασφαλείας της στο <code>~/protocol-backups</code>. Όταν αυτά γίνουν περισσότερα
+από 3, το λέει: το <code>./ops.sh cleanup</code> τα διαγράφει όλα εκτός από τα 3 νεότερα (και άλλα υπολείμματα, αφού σας ρωτήσει).</p>
+<p><strong>Τα στυλ και τα script των σελίδων δημιουργούνται ξανά από μόνα τους</strong> όταν ξεκινά το container <code>app</code>, αν άλλαξαν οι
+πηγές τους. Η πρώτη σελίδα μετά από μια τέτοια ενημέρωση αργεί ένα με δύο λεπτά περισσότερο. Για να το παρακολουθήσετε:</p>
+<pre><code class="language-bash">docker compose logs -f app
+</code></pre>
+<p>Όσο δουλεύει εμφανίζεται η γραμμή «Building the frontend (public/build)...». Πατήστε <em>Ctrl+C</em> για να σταματήσετε να
+παρακολουθείτε την έξοδο (το container συνεχίζει να λειτουργεί).</p>
+<p>Μετά ανοίξτε την εφαρμογή και ελέγξτε τη <em>Λίστα</em> και ένα πρωτόκολλο.</p>
+<p>Τα βήματα μετά τη λήψη του νέου κώδικα το <code>./ops.sh update</code> τα εκτελεί από το <strong>νέο</strong> <code>ops.sh</code>: μια έκδοση που χρειάζεται
+ένα βήμα ακόμη φέρνει μαζί της αυτό το βήμα. (Την πρώτη φορά, ο διακομιστής χρειάζεται μια έκδοση του κώδικα που έχει
+την εντολή: αυτήν που ήρθε με τη μετάβαση, ή μετά από μία ενημέρωση με το χέρι, παρακάτω.)</p>
+<p><a id="if-the-update-stops-before-it-starts"></a></p>
+<h3 id="αν-η-ενημέρωση-σταματήσει-πριν-ξεκινήσει">Αν η ενημέρωση σταματήσει πριν ξεκινήσει<a href="#αν-η-ενημέρωση-σταματήσει-πριν-ξεκινήσει" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>Δεν αλλάζει τίποτα και λέει γιατί:</p>
+<ul>
+<li>
+<p><strong>«files of the code were changed on the server»</strong>: ένα αρχείο άλλαξε με το χέρι στον διακομιστή, και η νέα έκδοση θα
+το αντικαθιστούσε ή δεν θα μπορούσε να μπει. Παραθέτει τα αρχεία. Οι ρυθμίσεις ανήκουν στο <code>.env</code>, που η ενημέρωση
+δεν το αγγίζει ποτέ. Για να απορρίψετε την αλλαγή σε ένα αρχείο και να πάρετε το επίσημο:</p>
+<pre><code class="language-bash">git checkout -- docker/nginx/conf.d/app.conf
+</code></pre>
+<p>(Χρησιμοποιήστε το όνομα αρχείου που έδειξε το μήνυμα.) Μετά ξανά <code>./ops.sh update</code>.</p>
+</li>
+<li>
+<p><strong>«the code is on an older version chosen by hand»</strong>: κάποιος εκτέλεσε <code>git checkout &lt;commit&gt;</code>, οπότε ο κώδικας
+βρίσκεται σε ένα παλαιότερο commit και όχι σε έναν κλάδο (branch). <code>git checkout master</code>, μετά <code>./ops.sh update</code>.
+(Ο δρόμος της επιστροφής του <code>./ops.sh update --back</code> κρατά τον κλάδο και δεν οδηγεί ποτέ εδώ.)</p>
+</li>
+<li>
+<p><strong>«could not be downloaded»</strong>: δεν υπάρχει σύνδεση στο διαδίκτυο, ή το GitHub δεν είναι προσβάσιμο. Δοκιμάστε ξανά
+αργότερα.</p>
+</li>
+<li>
+<p><strong>«does not follow GitHub's (no upstream)»</strong>: ο φάκελος του κώδικα δεν δημιουργήθηκε με <code>git clone</code>, ή ο κλάδος του
+άλλαξε με το χέρι. Εκτελέστε <code>git branch --set-upstream-to=origin/master</code>, μετά <code>./ops.sh update</code>.</p>
+</li>
+<li>
+<p><strong>«the code on the server has its own commits that GitHub's version lacks»</strong>: κάποιος έκανε commit στον διακομιστή.
+Δεν άλλαξε τίποτα· ρωτήστε τον προγραμματιστή πριν συνεχίσετε.</p>
+</li>
+</ul>
+<h3 id="αν-ένα-βήμα-αποτύχει">Αν ένα βήμα αποτύχει<a href="#αν-ένα-βήμα-αποτύχει" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>Η εφαρμογή μένει <strong>κλειστή</strong> και το μήνυμα λέει τι απέτυχε (πιο πάνω) και τους δύο τρόπους να συνεχίσετε:</p>
+<ul>
+<li>διορθώστε την αιτία (για παράδειγμα τον ελεύθερο χώρο: <code>./ops.sh status</code>) και εκτελέστε ξανά τα βήματα στον ίδιο
+κώδικα:
+<pre><code class="language-bash">./ops.sh update --again
+</code></pre>
+(το <code>--again</code> εκτελεί ξανά κάθε βήμα, με νέα δημιουργία του image, αφού πάρει νέο αντίγραφο ασφαλείας· χρήσιμο και
+όταν μια ενημέρωση διακόπηκε, για παράδειγμα από διακοπή ρεύματος.)</li>
+<li>ή επιστρέψτε στην προηγούμενη έκδοση, με τα δεδομένα της: <code>./ops.sh update --back</code> (το μήνυμα το τυπώνει μαζί με τον
+φάκελο του αντιγράφου ασφαλείας), όπως στο <a href="#if-an-update-goes-wrong">Αν μια ενημέρωση πάει στραβά</a>.</li>
+</ul>
+<p><a id="by-hand"></a></p>
+<h3 id="με-το-χέρι">Με το χέρι<a href="#με-το-χέρι" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>Τι κάνει το <code>./ops.sh update</code>, βήμα προς βήμα (για διακομιστή του οποίου το <code>ops.sh</code> δεν έχει ακόμη την εντολή):</p>
+<pre><code class="language-bash">cd ~/electronic_protocol
+./ops.sh backup
+git pull
+docker compose up -d                  # προσθέστε --build αν άλλαξε το Dockerfile ή το docker/
+docker compose exec -u &quot;$(id -u):$(id -g)&quot; -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
+docker compose exec app php artisan migrate --force
+docker compose restart app scheduler
+</code></pre>
+<h2 id="ενημερώσεις-ασφαλείας-του-php-της-mysql-και-του-nginx">Ενημερώσεις ασφαλείας του PHP, της MySQL και του nginx<a href="#ενημερώσεις-ασφαλείας-του-php-της-mysql-και-του-nginx" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Τα image παίρνουν διορθώσεις ασφαλείας από το Ubuntu, τη MySQL και τον nginx. Εφαρμόστε τις κάθε λίγους μήνες, και
+σύντομα μετά από μια σημαντική προειδοποίηση ασφαλείας:</p>
+<pre><code class="language-bash">cd ~/electronic_protocol
+docker compose build --pull
+docker compose pull db nginx
+docker compose up -d
+</code></pre>
+<ul>
+<li>Το <code>build --pull</code> δημιουργεί ξανά το image <code>app</code> από το νεότερο image του Ubuntu 26.04.</li>
+<li>Το <code>pull db nginx</code> κατεβάζει τα νεότερα image <code>mysql:8.4</code> και <code>nginx:stable</code> (μόνο διορθωτικές εκδόσεις: η 8.4 μένει
+8.4).</li>
+<li>Το <code>up -d</code> αντικαθιστά τα container που άλλαξαν. Η βάση δεδομένων και τα αρχεία κρατιούνται.</li>
+</ul>
+<p>Το Docker ξαναχρησιμοποιεί τα βήματα μιας προηγούμενης δημιουργίας (build) όταν μπορεί. Για να είστε βέβαιοι ότι
+εγκαθίστανται τα νεότερα πακέτα λογισμικού του Ubuntu (ανάμεσά τους και το PHP), κάντε τη δημιουργία χωρίς αυτή την
+επαναχρησιμοποίηση:</p>
+<pre><code class="language-bash">docker compose build --pull --no-cache app
+docker compose up -d
+</code></pre>
+<p>Τα παλιά image μένουν στον δίσκο μετά από μια ενημέρωση ασφαλείας. Για να αφαιρέσετε όσα δεν χρησιμοποιεί κανένα
+container, και την παλιά cache της δημιουργίας:</p>
+<pre><code class="language-bash">./ops.sh cleanup
+</code></pre>
+<p>(Το <code>./ops.sh update</code> αφαιρεί από μόνο του το image που αντικατέστησε η δική του νέα δημιουργία.)</p>
+<h2 id="docker-desktop-και-windows">Docker Desktop και Windows<a href="#docker-desktop-και-windows" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li>Κρατήστε τα <strong>Windows</strong> ενημερωμένα (<em>Settings → Windows Update</em>).</li>
+<li>Κρατήστε το <strong>Docker Desktop</strong> ενημερωμένο: δείχνει μια ειδοποίηση όταν υπάρχει νέα έκδοση
+(<em>Settings → Software updates</em>).</li>
+<li>Μετά από μια ενημέρωση των Windows που κάνει επανεκκίνηση του υπολογιστή, κάποιος πρέπει να συνδεθεί στα Windows ώστε
+να ξεκινήσουν το Docker Desktop και τα container.</li>
+</ul>
+<h2 id="έλεγχος-των-εκδόσεων">Έλεγχος των εκδόσεων<a href="#έλεγχος-των-εκδόσεων" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">cd ~/electronic_protocol
+git log -1 --format='%h %ci %s'
+docker compose exec app php -v
+docker compose exec db mysql --version
+docker compose exec nginx nginx -v
+docker compose exec app php artisan about
+</code></pre>
+<p>Το <code>php artisan about</code> δείχνει την έκδοση του Laravel, το περιβάλλον (<code>production</code>), αν η αποσφαλμάτωση (debug) είναι
+ανενεργή, και τους οδηγούς (drivers) που χρησιμοποιούνται.</p>
+<p>Για να δείτε αν έχει εφαρμοστεί κάθε αλλαγή της βάσης δεδομένων της έκδοσης:</p>
+<pre><code class="language-bash">docker compose exec app php artisan migrate:status
+</code></pre>
+<p>Κάθε γραμμή πρέπει να λέει <em>Ran</em>. Μια γραμμή με <em>Pending</em> σημαίνει ότι το <code>migrate --force</code> δεν εκτελέστηκε μετά την
+ενημέρωση της εφαρμογής (το <code>./ops.sh update --again</code> το εκτελεί). Μέχρι να εκτελεστεί, οι προγραμματισμένες εργασίες
+που χρησιμοποιούν τη βάση δεδομένων (αντίγραφα ασφαλείας, αρχείο παλαιών ετών, καθαρισμοί) είναι σε παύση, με μία
+προειδοποίηση την ώρα στο αρχείο καταγραφής
+(<a href="daily-operation.html#timed-jobs-paused-after-an-update">Προγραμματισμένες εργασίες σε παύση μετά από ενημέρωση της εφαρμογής</a>).</p>
+<p><a id="if-an-update-goes-wrong"></a></p>
+<h2 id="αν-μια-ενημέρωση-πάει-στραβά">Αν μια ενημέρωση πάει στραβά<a href="#αν-μια-ενημέρωση-πάει-στραβά" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li>Δείτε το σφάλμα: το μήνυμα της ενημέρωσης, το <code>docker compose logs app</code> και τη σελίδα
+<em>Διαχείριση → Αρχεία καταγραφής</em>.</li>
+<li>Για να επιστρέψετε στην έκδοση πριν από την ενημέρωση, με τα δεδομένα της:
+<pre><code class="language-bash">./ops.sh update --back
+</code></pre>
+Παίρνει το νεότερο <code>~/protocol-backups/before-update-…</code> (ή τον φάκελο που δίνετε:
+<code>./ops.sh update --back ~/protocol-backups/before-update-&lt;date&gt;_&lt;time&gt;</code>, όπως τον τύπωσε η ενημέρωση που απέτυχε),
+διαβάζει στο <code>README.txt</code> του με ποια έκδοση του κώδικα πάρθηκε, και ζητά <code>yes</code>. Μετά κλείνει την εφαρμογή, παίρνει
+πρώτα αντίγραφο ασφαλείας της τωρινής κατάστασης (<code>~/protocol-backups/before-back-&lt;date&gt;_&lt;time&gt;</code>, με την έκδοση που
+λειτουργεί τώρα, ώστε το <code>./ops.sh update --back</code> με εκείνον τον φάκελο να μπορεί να φέρει πίσω και αυτή την
+κατάσταση), επαναφέρει τον κώδικα σε εκείνη την έκδοση, δημιουργεί ξανά το image αν εκείνη η έκδοση είχε άλλο,
+εγκαθιστά τις βιβλιοθήκες PHP εκείνης της έκδοσης, κάνει επανεκκίνηση στα <code>app</code> και <code>scheduler</code>, και εκτελεί το
+<code>./ops.sh restore</code> με το αντίγραφο ασφαλείας: η βάση δεδομένων και τα αρχεία όπως ήταν πριν από την ενημέρωση, και η
+εφαρμογή ανοίγει (<a href="backups-and-restore.html">Αντίγραφα ασφαλείας και επαναφορά</a>). Ό,τι καταχωρίστηκε μετά την
+ενημέρωση δεν υπάρχει σε εκείνο το αντίγραφο ασφαλείας.</li>
+<li>Για να δοκιμάσετε ξανά τη νεότερη έκδοση αργότερα (μετά από μια διόρθωση στο GitHub, ή αφού διορθωθεί η αιτία στον
+διακομιστή): <code>./ops.sh update</code>. Ο δρόμος της επιστροφής μετέφερε πίσω και τον κλάδο του κώδικα, οπότε η ενημέρωση
+βρίσκει ξανά τη νέα έκδοση ως νέα και εκτελεί κάθε βήμα.</li>
+</ol>
+<h2 id="δείτε-επίσης">Δείτε επίσης<a href="#δείτε-επίσης" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="backups-and-restore.html">Αντίγραφα ασφαλείας και επαναφορά</a></li>
+<li><a href="commands.html">Εργαλεία γραμμής εντολών</a></li>
+<li><a href="troubleshooting.html">Αντιμετώπιση προβλημάτων</a></li>
+</ul>
+
+</main>
+</body>
+</html>

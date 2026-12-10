@@ -1,17 +1,17 @@
 # Το εγχειρίδιο σε HTML (the manual as web pages)
 
-Last update: 2026-12-10 10:02 (GR01: the Greek edition `manual/el/`, the first page's link opens it, `<a id>` anchors); 2026-12-10 04:40 (Z35: nginx's headers and page rule for `/manual/`, P10); 2026-12-01 12:34 (W02)
+Last update: 2026-12-10 11:00 (W04: built and committed, both editions; ManualBuiltTest keeps it current); 2026-12-10 10:02 (GR01: the Greek edition `manual/el/`, the first page's link opens it, `<a id>` anchors); 2026-12-10 04:40 (Z35: nginx's headers and page rule for `/manual/`, P10); 2026-12-01 12:34 (W02)
 
 The manual is written in Markdown in [docs/manual/](manual/README.md). `php artisan manual:build` turns it into a
 folder of web pages, `public/manual/`, which the web server sends to anyone (no sign-in): the first page's
-*Εγχειρίδιο χρήσης* opens it. **Not built yet**: the owner reads the Markdown first and says when (owner,
-2026-12-01); until then the first page shows *Εγχειρίδιο χρήσης* «σύντομα».
+*Εγχειρίδιο χρήσης* opens it, in Greek. **Built and committed** since W04 (owner, 2026-12-10: «build the manual»),
+both editions: the Greek one at `manual/el/`, the English one at `manual/`.
 
 ## For the owner
 
-When the manual is ready: tell Claude «build the manual». Claude runs the command, looks at the pages and commits
-`public/manual/` in a task PR. After an *Update*, the link on the first page works. Every later change of the
-Markdown is followed by a new build in the same PR.
+After an *Update*, *Εγχειρίδιο χρήσης* on the first page (before signing in) opens the Greek manual at
+`http://<server>/manual/el/index.html`; each page leads to the English edition from its first page. Nothing to do:
+every later change of the Markdown comes with a new build in the same PR (a test refuses a PR without it).
 
 ## For developers and AI assistants
 
@@ -47,7 +47,9 @@ Markdown is followed by a new build in the same PR.
 
 ### Before changing it
 
-- Do not build `public/manual/` without the owner's word (owner, 2026-12-01).
+- `public/manual/` is committed and must be what `manual:build` makes from `docs/manual` now:
+  `tests/Feature/ManualBuiltTest.php` rebuilds into a temporary folder and compares every file (W04). After any change
+  of `docs/manual` (or the builder, or the page frame): `./dev.sh artisan manual:build` and commit `public/manual`.
 - After building: open a few pages (a table, a picture, a link to another section, a link to GitHub).
 
 ### Tests
