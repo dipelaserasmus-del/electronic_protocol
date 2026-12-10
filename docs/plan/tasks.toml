@@ -563,7 +563,7 @@ tasks = [
   { id = "W04", title = "The manual built as web pages (public/manual, both editions; the first page opens the Greek one), kept current by ManualBuiltTest; #section links stop below the sticky bar", phase = "Z", batch = 19, size = "S", deps = ["GR01", "W02"], status = "done", pr = 346 },
   { id = "Z37", title = "Question 18 answered: readers may not move the stamp or change its opacity on a file (Z35 P1): refused on the server, no buttons in their preview", phase = "Z", batch = 19, size = "S", deps = ["Z35"], status = "done", pr = 346 },
   # owner, 2026-12-10: the rehearsal's `./ops.sh status` on an empty database printed artisan's SQLSTATE page under the full backups, and «none» for the database changes
-  { id = "P12", title = "ops.sh status on a new server's empty database: «still empty» instead of artisan's SQLSTATE page (Laravel renders a console exception on stdout, so 2>/dev/null hid nothing) and instead of a misleading «none» for the database changes; any other error shown in full", phase = "Z", batch = 19, size = "S", deps = ["P04"], status = "done" },
+  { id = "P12", title = "ops.sh status on a new server's empty database: «still empty» instead of artisan's SQLSTATE page (Laravel renders a console exception on stdout, so 2>/dev/null hid nothing) and instead of a misleading «none» for the database changes; any other error shown in full", phase = "Z", batch = 19, size = "S", deps = ["P04"], status = "done", pr = 349 },
 ]
 
 [sizes]
