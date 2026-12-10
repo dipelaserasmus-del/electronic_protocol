@@ -50,3 +50,29 @@ Where the project stands:
   see each other's data, inputs that could break the system for everyone. Then the owner's rehearsal of the move
   (port 8090) and the move itself (`docs/DEPLOYMENT.md`).
 - Production still runs the old version and is untouched until the migration.
+
+## M3 — Every batch done, before the finishing touches of Batch 18 (2026-12-10 03:12)
+Tag: `milestone-M3-batch-17` on `1a0335ab` (`master` after PR #342, Batch 17 closed and its docs audit), to be pushed
+from the owner's computer (tags cannot be pushed from the cloud sandbox):
+
+```bash
+git fetch origin && git tag -a milestone-M3-batch-17 1a0335ab -m "M3: every batch done, before Batch 18" && git push origin milestone-M3-batch-17
+```
+
+Where the project stands:
+- **294 of 301 tasks done** (Batches 1–17; PRs #2–#342); the other 7 are on hold by the owner's choice (R4r Word /
+  Excel preview, PC02 PDF compression, MC01–MC05 an MCP server for the future). Since M2: the second security review
+  (Z17a–e), two-step sign-in (S06), the fifth role *Υπεύθυνος Πρωτοκόλλου* (S08), the daily and full backups with
+  tiers, restores, test restores and encryption (R6p–R6z), the licence (LIC01–02), the name ΘΗΣΕΑΣ (TH01–02),
+  ΑΡΙΑΔΝΗ, the read-only archive of old years in its own repository (AR00–AR05), `ops.sh update`, `update --back`,
+  `cleanup` (P09–P11), the working hours (Z26), the owner's requests of Batches 13–17.
+- **Platform:** Laravel 13, Livewire 4, PHP 8.5 (8.4 and 8.6 also tested), MySQL 8.4, Node 26, Vite 8; `composer
+  audit` / `npm audit` clean.
+- **Tests:** about 1,450 PHPUnit tests on MySQL, 270 Playwright browser tests in 62 specs; CI also runs `dev.sh` /
+  `ops.sh` tests, the converters, the *Way back* job and *Task documents*.
+- **Documents:** 25 feature guides, the manual (46 pages: user, administrator, system operator), DEPLOYMENT.md.
+- **Next (Batch 18, the owner's «finishing touches»):** everything asked for checked against the code (Z31), the
+  manual page by page (Z32), a third security review and bug hunt (Z33), each role's typical day as browser tests
+  (Z34), a penetration test of the running application (Z35), then the batch's close (Z36). After it: the owner's
+  rehearsal of the move on port 8090 and the move itself.
+- Production still runs the old version and is untouched until the migration.

@@ -54,6 +54,48 @@ class AccessAndLimitsTest extends FeatureTestCase
         $writers->emailReceipt($admin, $p->fresh(), 'parent@example.org');
     }
 
+    /**
+     * Z33 (C17): the receipt sent with a save (a new protocol's «Αποστολή απόδειξης στο email», the inbox's
+     * «Καταχώριση και απόδειξη») is limited per user too: it went to any address with no limit. The protocol is saved;
+     * the receipt waits, with a warning, for the button later.
+     */
+    public function test_receipts_sent_on_save_are_limited_per_user_and_the_save_stays(): void
+    {
+        $writer = $this->writer();
+        for ($i = 0; $i < ProtocolWriter::RECEIPTS_ON_SAVE_PER_HOUR; $i++) {
+            \Illuminate\Support\Facades\RateLimiter::hit('receipt-save:'.$writer->id, 3600);
+        }
+
+        $result = $this->saveProtocol($writer, ['thema' => 'Χωρίς απόδειξη πια', 'reply_to_email' => 'parent@example.org']);
+
+        $this->assertTrue($result->protocol->exists);
+        $this->assertCount(0, $this->sentMails());
+        $this->assertSame([ProtocolWriter::RECEIPT_ON_SAVE_LIMITED], $result->warnings);
+        $this->assertStringNotContainsString('απόδειξη παραλαβής', (string) $result->protocol->fresh()->paratiriseis);
+
+        $other = $this->writer();
+        $this->saveProtocol($other, ['thema' => 'Με απόδειξη', 'reply_to_email' => 'parent@example.org']);
+        $this->assertCount(1, $this->sentMails(), 'the limit is per user');
+    }
+
+    /**
+     * Z33 review (R13): the warning pointed to «Αποστολή απόδειξης», which a saved protocol does not have (its section is
+     * «Απόδειξη παραλαβής με email», its button «Αποστολή»), and read «Στείλτε τη αργότερα».
+     */
+    public function test_the_receipt_limit_warning_names_what_the_saved_protocol_shows(): void
+    {
+        $writer = $this->writer();
+        $p = $this->saveProtocol($writer, ['thema' => 'Χωρίς απόδειξη'])->protocol;
+        $this->assertStringContainsString('Στείλτε την αργότερα', ProtocolWriter::RECEIPT_ON_SAVE_LIMITED);
+
+        preg_match_all('/«([^»]+)»/u', ProtocolWriter::RECEIPT_ON_SAVE_LIMITED, $names);
+        $this->assertNotEmpty($names[1]);
+        $page = Livewire::actingAs($writer)->test(\App\Livewire\ProtocolForm::class, ['protocol' => $p]);
+        foreach ($names[1] as $name) {
+            $page->assertSeeHtml('>' . e($name) . '<');
+        }
+    }
+
     /** A page left open after the user lost the inbox no longer re-renders the e-mails */
     public function test_the_inbox_checks_access_on_every_request(): void
     {

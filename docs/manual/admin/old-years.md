@@ -98,7 +98,10 @@ Before you start:
 - a **full backup** of the last **24 hours** with a successful *Έλεγχος* ([Backups](backups.md)): *Πλήρες αντίγραφο
   τώρα*, then *Έλεγχος*;
 - **ΑΡΙΑΔΝΗ shows the year** (open it and look), and the archive has a **second copy** on another disk (your
-  responsibility; ΑΡΙΑΔΝΗ's *Κατάσταση* shows whether its copy check is fine).
+  responsibility; ΑΡΙΑΔΝΗ's *Κατάσταση* shows whether its copy check is fine);
+- the year has protocols in the application;
+- nothing else under way: no full backup or its *Έλεγχος*, no restore, and no package being written or checked
+  (*Δεν γίνεται τώρα αντίγραφο, επαναφορά ή πακέτο*).
 
 Then:
 
@@ -107,7 +110,8 @@ Then:
 2. A card lists what is needed, each with ✓ or ✗ and, for a ✗, what is wrong and a link to fix it (the backups page,
    the package's *Έλεγχος*). The button *Κλείδωμα* works only when all are ✓.
 3. Tick «Η ΑΡΙΑΔΝΗ δείχνει το έτος …» (the link opens the year in ΑΡΙΑΔΝΗ) and «Το αρχείο έχει δεύτερο αντίγραφο».
-4. Type the year and your password, and click *Κλείδωμα*.
+4. Type the year and your password, and click *Κλείδωμα*. (After 5 wrong passwords in a minute, or 20 in 15 minutes
+   counting the restore's box on *Αντίγραφα ασφαλείας* too, it answers *Πολλές λανθασμένες προσπάθειες κωδικού* and waits.)
 
 From that moment **nothing of the year can be registered, moved or changed** (also for administrators); the year is
 still shown. The row says *Κλειδώνεται…* with its progress: the package is read again, file by file, and every record
@@ -154,6 +158,8 @@ ask the system operator, then click *Συνέχεια…* and give your password
 *Το είδα* hides the banner.
 
 If the server stops in the middle (a power cut), the removal goes on by itself when the scheduler runs again.
+If the page says *Η υπηρεσία «scheduler» δεν λειτουργεί*, packages and detach steps stay *Σε αναμονή* until the
+system operator starts it ([Troubleshooting](../sysops/troubleshooting.md)).
 If the page says *Οι προγραμματισμένες εργασίες έχουν σταματήσει προσωρινά*, the application was updated but its
 database not yet: packages and detach steps wait until the system operator finishes the update
 ([Updates](../sysops/updates.md)), then go on by themselves.

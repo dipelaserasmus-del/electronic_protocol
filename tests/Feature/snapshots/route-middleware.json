@@ -72,6 +72,11 @@
         "auth",
         "web"
     ],
+    "GET history/export": [
+        "auth",
+        "throttle:10,1,history-export",
+        "web"
+    ],
     "GET home": [
         "auth",
         "web"

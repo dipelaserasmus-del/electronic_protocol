@@ -69,6 +69,11 @@ in_app() { compose exec -T app "$@"; }
 artisan() { in_app php artisan "$@"; }
 # R6s: as www-data, like the web pages and the scheduler (the files it writes stay theirs to delete)
 artisan_www() { compose exec -T -u www-data app php artisan "$@"; }
+# Z33 (C22): a root `artisan migrate` takes the full backups' lock (R6z's migration), and the file cache's folders it
+# made were root's: the scheduler (www-data) could never take that lock again. config/cache.php opens new ones; this
+# opens those made before, after every root migrate. Z33 (R7): files too exactly 0777 (a+rwx, not a+rwX's 0666): with
+# 'permission' set the store chmods a file of another mode after every write, which only its owner (root) may
+open_cache() { in_app chmod -R a+rwx storage/framework/cache || true; }
 # a command in the db container with its own passwords ($MYSQL_ROOT_PASSWORD, $MYSQL_DATABASE never leave it)
 in_db() { compose exec -T db sh -c "$1"; }
 STAMP=$(date +%Y-%m-%d_%H%M%S)
@@ -218,8 +223,17 @@ case "${1:-help}" in
       before=$(do_backup "$BACKUPS" "before-restore-$STAMP" | tail -n 1); echo "  $before"
     fi
     say "2/4 The database"
+    # Z33 (C27): the in-app backups' records and settings stay as they are now (their folders stay too, step 3), as a
+    # restore from the page keeps them: else the full backups made since vanish from the page and are never pruned
+    kept="storage/framework/kept-backup-records-$STAMP.json"
+    artisan backups:keep-records "$kept" --no-ansi || { kept=""; echo "WARNING: the backups' records could not be kept (above): the backups page shows them as the backup has them." >&2; }
     load_db "$src/database.sql.gz"
     artisan migrate --force
+    open_cache
+    if [ -n "$kept" ]; then
+      artisan backups:keep-records "$kept" --put-back --no-ansi || echo "WARNING: the backups' records were not put back (above): the backups page shows them as the backup has them." >&2
+      in_app rm -f "$kept" || true
+    fi
     if [ -f "$src/files.tar.gz" ]; then
       say "3/4 The files (the present ones are moved to storage/app-before-restore-$STAMP)"
       mv storage/app "storage/app-before-restore-$STAMP"
@@ -364,6 +378,7 @@ case "${1:-help}" in
     say "4/7 The tables to the new version (nothing is deleted)"
     artisan migrate:adopt-legacy
     artisan migrate --force
+    open_cache
     # AR01c: a year already detached to ΑΡΙΑΔΝΗ on this server stays out (the old database still has its rows): before
     # the files are copied, so none of its files comes back
     artisan_www archive:detach --heal --no-ansi || die "archive:detach --heal did not finish (above). The database is loaded; the application stays closed."
@@ -373,12 +388,14 @@ case "${1:-help}" in
     artisan attachments:import "$rel" --apply --no-ansi || die "not all files were copied (above). The database is loaded; the application stays closed."
     artisan attachments:fill-metadata --no-ansi
     artisan folders:glossary --apply --brief --no-ansi
-    in_app chmod -R a+rwX storage/app
     say "6/7 The stamp"
     if [ -f local-data/stamp/template.json ]; then artisan stamp:import local-data/stamp --no-ansi || echo "STAMP NOT LOADED (above): the rest is loaded." >&2
     else echo "No local-data/stamp/template.json: the stamp stays as it is."; fi
     artisan stamp:old --no-ansi || true
     echo "(«PDF όπου η παλιά σφραγίδα αφαιρείται» must be 0; if not: docker compose exec app php artisan stamp:old --none-stamped)"
+    # Z33 (C30): after the stamp too (stamp:import runs as root: its emblem and folder were root's, and the stamp
+    # designer, www-data, could neither replace nor remove the emblem, nor even see it)
+    in_app chmod -R a+rwX storage/app
     say "7/7 Open"
     artisan up
     echo "Done. Check in the browser (manual: Move from the old version, step 6). The new version's state before: $before"
@@ -587,6 +604,7 @@ EOF
       || update_failed "the PHP libraries could not be installed (above)."
     say "3/5 The database's tables for the new version (nothing is deleted)"
     artisan migrate --force || update_failed "the database could not be changed for the new version (above)."
+    open_cache
     say "4/5 Restart: PHP reads the new code (the pages' styles are rebuilt if they changed: a minute or two more)"
     compose restart app scheduler || update_failed "the containers did not restart (above)."
     say "5/5 Open"

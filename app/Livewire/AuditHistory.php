@@ -82,10 +82,33 @@ class AuditHistory extends Component
         $this->resetPage();
     }
 
-    /** «Εξαγωγή CSV»: every filtered entry (all pages), newest first, for Excel (UTF-8 with BOM, «;») */
+    /** The page's filters, as the export's address takes them */
+    private function filters(): array
+    {
+        return array_filter(['user' => $this->user, 'action' => $this->action, 'from' => $this->from, 'to' => $this->to,
+            'protocol' => $this->protocol], fn (string $value) => trim($value) !== '');
+    }
+
+    /**
+     * «Εξαγωγή CSV»: the export's own address with the filters (App\Http\Controllers\AuditExportController). Z33 (C37):
+     * it was the download itself, from this action, and Livewire keeps a download whole in memory (and again in base64
+     * in its answer): an unfiltered export of a log some years old ran out of memory.
+     */
     public function export()
     {
-        $query = $this->query();
+        $query = http_build_query($this->filters());
+
+        return $this->redirect(url('/history/export').($query !== '' ? '?'.$query : ''));
+    }
+
+    /**
+     * Every filtered entry (all pages), newest first, for Excel (UTF-8 with BOM, «;»), streamed a chunk at a time.
+     *
+     * @param array<string, string> $filters user, action, from, to, protocol (as on the page)
+     */
+    public static function csv(array $filters): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        $query = self::filtered($filters);
         AuditPresenter::fresh();
         $name = 'istoriko-'.now()->format('Y-m-d_His').'.csv';
 
@@ -93,7 +116,8 @@ class AuditHistory extends Component
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['Ημερομηνία', 'Ώρα', 'Χρήστης', 'IP', 'Ενέργεια', 'Αφορά', 'Πρωτόκολλο (id)', 'Αλλαγές', 'Σημειώσεις'], ';', '"', '');
-            $query->chunk(500, function ($entries) use ($out) {
+            // newest first by id, 500 at a time (by id, not by offset: a long log is not read again from its start)
+            $query->reorder()->chunkByIdDesc(500, function ($entries) use ($out) {
                 foreach ($entries as $e) {
                     fputcsv($out, array_map(self::csvText(...), [
                         $e->created_at->format('d/m/Y'), $e->created_at->format('H:i:s'), (string) $e->username, (string) $e->ip,
@@ -102,6 +126,7 @@ class AuditHistory extends Component
                         AuditPresenter::notes($e),
                     ]), ';', '"', '');
                 }
+                fflush($out);
             });
             fclose($out);
         }, $name, ['Content-Type' => 'text/csv; charset=UTF-8']);
@@ -116,27 +141,38 @@ class AuditHistory extends Component
         return preg_match('/^[=+\-@\t\r]/', $value) ? "'".$value : $value;
     }
 
-    /** The filtered entries, newest first (dates and numbers that are not valid are left out of the filter) */
     private function query(): Builder
     {
+        return self::filtered(['user' => $this->user, 'action' => $this->action, 'from' => $this->from, 'to' => $this->to,
+            'protocol' => $this->protocol]);
+    }
+
+    /**
+     * The filtered entries, newest first (dates and numbers that are not valid are left out of the filter)
+     *
+     * @param array<string, string> $filters user, action, from, to, protocol
+     */
+    private static function filtered(array $filters): Builder
+    {
+        [$user, $action, $from, $to, $protocol] = array_map(fn ($k) => (string) ($filters[$k] ?? ''), ['user', 'action', 'from', 'to', 'protocol']);
         // AR01c: the history of a year detached to ΑΡΙΑΔΝΗ is in its package (the detach entries themselves stay)
         $q = \App\Services\Archive\DetachedYears::excludeAudit(AuditEntry::query())->orderByDesc('id');
-        if ($this->user === self::NOBODY) {
+        if ($user === self::NOBODY) {
             $q->whereNull('user_id');
-        } elseif (ctype_digit($this->user)) {
-            $q->where('user_id', (int) $this->user);
+        } elseif (ctype_digit($user)) {
+            $q->where('user_id', (int) $user);
         }
-        if (isset(AuditPresenter::ACTIONS[$this->action])) {
-            $q->where('action', $this->action);
+        if (isset(AuditPresenter::ACTIONS[$action])) {
+            $q->where('action', $action);
         }
-        foreach (['from' => '>=', 'to' => '<'] as $field => $op) {
-            $date = DateInput::expand(trim($this->{$field}));
+        foreach (['from' => [$from, '>='], 'to' => [$to, '<']] as $field => [$typed, $op]) {
+            $date = DateInput::expand(trim($typed));
             if ($date) {
                 $day = CarbonImmutable::createFromFormat('!'.DateInput::FORMAT, $date);
                 $q->where('created_at', $op, $field === 'to' ? $day->addDay() : $day);
             }
         }
-        if (($number = self::number($this->protocol)) !== null) {
+        if (($number = self::number($protocol)) !== null) {
             // every entry of the protocols that have or had this number (their attachments and assignments too): the one
             // with it now, and (review of X02) one that had it and is in the trash, purged, or back with a new number,
             // whose id only the log's own entries under that number still know

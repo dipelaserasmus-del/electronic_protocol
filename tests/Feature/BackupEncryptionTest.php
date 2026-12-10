@@ -285,6 +285,40 @@ class BackupEncryptionTest extends TestCase
         @unlink($zipPath);
     }
 
+    /**
+     * Z33 (C28): an encrypted year archive is made on the server from decrypted copies of the whole year (ZipArchive
+     * reads them only when it closes), about twice the year's size in storage/framework, on the disk the application
+     * and its uploads need. Without that room it is not started: failed, with the sizes, and tried again after the next
+     * full backup; nothing is left on the server.
+     */
+    public function test_an_encrypted_year_archive_without_room_on_the_server_is_not_started(): void
+    {
+        Config::setConfigValueOf('yearArchive', '1');
+        Config::setConfigValueOf('yearInUse', '2026');
+        $this->attach(Protocol::factory()->create(['etos' => 2025, 'protocolnum' => 7]), 'arxeio/Φ.1/7-a.pdf', 'SECRET-2025');
+        $b = $this->backup();
+        $asked = [];
+        YearArchives::$freeSpace = function (string $dir) use (&$asked) {
+            $asked[] = $dir;
+
+            return 1000;   // bytes
+        };
+        try {
+            [$archive] = app(YearArchives::class)->makeDue($b);
+        } finally {
+            YearArchives::$freeSpace = null;
+        }
+
+        $this->assertSame(YearArchive::FAILED, $archive->status);
+        $this->assertStringContainsString('Δεν υπάρχει αρκετός χώρος', (string) $archive->error);
+        $this->assertSame([storage_path('framework')], $asked, 'the server\'s own disk, where the copies are made');
+        $this->assertSame([], glob(storage_path('framework').'/backup-*') ?: [], 'nothing decrypted was written');
+        $this->assertSame([2025], YearArchives::dueYears($b), 'tried again after the next full backup');
+
+        [$again] = app(YearArchives::class)->makeDue($b);
+        $this->assertSame(YearArchive::OK, $again->status, (string) $again->error);
+    }
+
     public function test_the_database_is_downloaded_decrypted_and_the_page_shows_the_fingerprint(): void
     {
         $b = $this->backup();

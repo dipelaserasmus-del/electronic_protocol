@@ -8,6 +8,7 @@ use App\Models\Attachment;
 use App\Models\Protocol;
 use App\Services\Mail\ImapMailbox;
 use App\Services\Stamp\Pdf\PdfReader;
+use App\Support\FileNames;
 use App\Support\Mail\MailParser;
 use App\Support\OfficeImages;
 use App\Support\PackedFile;
@@ -200,6 +201,48 @@ class FilesAndMailLimitsTest extends FeatureTestCase
         }
     }
 
+    /** a PDF of one cross-reference stream (the reader reads it first, in its constructor) */
+    private function xrefStreamPdf(string $dict, string $packed): string
+    {
+        $head = "%PDF-1.5\n";
+        return $head . "1 0 obj\n<< /Type /XRef $dict /Filter /FlateDecode /Length " . strlen($packed) . " >>\nstream\n"
+            . $packed . "\nendstream\nendobj\nstartxref\n" . strlen($head) . "\n%%EOF\n";
+    }
+
+    /** reads the PDF in another PHP with the server's memory limit: a fatal there is not a PdfException */
+    private function readUnderMemoryLimit(string $pdf): string
+    {
+        $dir = sys_get_temp_dir() . '/z33-pdf-' . bin2hex(random_bytes(4));
+        mkdir($dir);
+        file_put_contents("$dir/crafted.pdf", $pdf);
+        file_put_contents("$dir/read.php", '<?php require $argv[1]; try { new App\Services\Stamp\Pdf\PdfReader(file_get_contents($argv[2])); echo "read"; }'
+            . ' catch (App\Services\Stamp\Pdf\PdfException $e) { echo "refused: " . $e->getMessage(); }');
+        try {
+            $p = new \Symfony\Component\Process\Process([PHP_BINARY, '-d', 'memory_limit=256M', "$dir/read.php", base_path('vendor/autoload.php'), "$dir/crafted.pdf"]);
+            $p->setTimeout(120)->run();
+            return trim($p->getOutput() . ' ' . $p->getErrorOutput());
+        } finally {
+            @unlink("$dir/crafted.pdf");
+            @unlink("$dir/read.php");
+            @rmdir($dir);
+        }
+    }
+
+    /**
+     * Z33 (C9): numbers in a small PDF made the reader allocate without bound, a memory fatal that no catch (and no
+     * markpdf fail-over) sees: /Columns of a PNG predictor (one row of 1 GB), and /Index counts of a cross-reference
+     * stream of one-byte rows (60 million entries). Both are refused as a PDF it can not read.
+     */
+    public function test_a_pdf_whose_numbers_ask_for_unbounded_memory_is_refused(): void
+    {
+        $columns = $this->xrefStreamPdf('/Size 3 /W [1 2 1] /DecodeParms << /Predictor 12 /Columns 1000000000 >>', gzcompress(str_repeat("\0", 20)));
+        $this->assertStringStartsWith('refused', $this->readUnderMemoryLimit($columns), 'before Z33: Allowed memory size exhausted');
+
+        $entries = $this->xrefStreamPdf('/Size 60000000 /W [1 0 0] /Index [0 60000000]', gzcompress(str_repeat("\0", 60_000_000), 9));
+        $this->assertLessThan(100_000, strlen($entries));
+        $this->assertStringStartsWith('refused', $this->readUnderMemoryLimit($entries), 'before Z33: Allowed memory size exhausted');
+    }
+
     /** «./backups» is arxeio/backups on the disk: its files showed among the database copies */
     public function test_the_backups_folder_cannot_be_reached_by_another_spelling(): void
     {
@@ -217,6 +260,19 @@ class FilesAndMailLimitsTest extends FeatureTestCase
             $this->assertStringContainsString('δεν επιτρέπεται', (string) SafeFile::refuse(UploadedFile::fake()->createWithContent($name, 'text')), "«{$name}»");
         }
         $this->assertNull(SafeFile::refuse(UploadedFile::fake()->createWithContent('έγγραφο.pdf', '%PDF-1.4')));
+    }
+
+    /**
+     * Z36 (review of Z35 P2): FileNames::clean() drops invisible characters, so «faktura.js<ZWSP>» is stored as
+     * «faktura.js». The check must see the type the stored name will have, not the one the browser sent.
+     */
+    public function test_invisible_characters_do_not_hide_a_blocked_type(): void
+    {
+        foreach (["faktura.js\u{200B}", "a.vb\u{200B}s", "x.ps1\u{202E}", "y.bat\u{FEFF}", "z.h\u{2060}ta", "w.cmd\u{200E} "] as $name) {
+            $this->assertMatchesRegularExpression('~\.(js|vbs|ps1|bat|hta|cmd)$~', FileNames::clean($name), 'stored as a blocked type');
+            $this->assertStringContainsString('δεν επιτρέπεται', (string) SafeFile::refuse(UploadedFile::fake()->createWithContent($name, 'text')), "«{$name}»");
+        }
+        $this->assertNull(SafeFile::refuse(UploadedFile::fake()->createWithContent("έγγραφο\u{200B}.pdf", '%PDF-1.4')));
     }
 
     public function test_readers_cannot_upload_and_uploads_need_a_signed_in_user(): void
@@ -288,5 +344,96 @@ class FilesAndMailLimitsTest extends FeatureTestCase
         $page = Livewire::actingAs($writer)->test(EmailInbox::class)->assertSee('Μεγάλο αρχείο')->assertSee('πολύ μεγάλο (60 MB)');
         $page->set('forms.7.fakelos', 'Φ.1')->call('register', 7, false)->assertHasErrors('forms.7.form');
         $this->assertSame(0, Protocol::count());
+    }
+
+    /**
+     * Z33 (C44): the upload endpoint takes 20 requests a minute per user, and a file over half the limit goes up alone:
+     * the 21st large file of a minute was refused with «ίσως είναι πολύ μεγάλο ή διακόπηκε η σύνδεση», which was wrong,
+     * and was missing from the protocol. Refused by the throttle, the form now says how long to wait (the page waits and
+     * sends that batch again) instead of the misleading message; what the page finally gives up on is named.
+     */
+    public function test_a_batch_refused_by_the_upload_throttle_waits_and_is_not_called_too_large(): void
+    {
+        $writer = $this->writer();
+        // the endpoint's own throttle (config/livewire.php), on a route of its own, as the upload requests use it
+        \Illuminate\Support\Facades\Route::middleware(['web', ...(array) config('livewire.temporary_file_upload.middleware')])
+            ->post('/z33-upload-probe', fn () => 'ok');
+        for ($i = 0; $i < 20; $i++) {
+            $this->actingAs($writer)->post('/z33-upload-probe')->assertOk();
+        }
+        $this->actingAs($writer)->post('/z33-upload-probe')->assertStatus(429);
+
+        $this->assertGreaterThan(0, ProtocolForm::uploadWaitFor($writer));
+        $this->assertSame(0, ProtocolForm::uploadWaitFor($this->writer()), 'per user');
+        Livewire::actingAs($writer)->test(ProtocolForm::class)
+            ->call('newSelection')
+            ->call('_uploadErrored', 'picked', null, true)->assertHasNoErrors('picked')
+            ->call('uploadWait')->assertReturned(fn ($seconds) => $seconds > 0 && $seconds <= 60)
+            ->call('uploadGaveUp', ['σάρωση 21.pdf', 'σάρωση 22.pdf'])->assertHasErrors('picked')
+            ->assertSee('Δεν ανέβηκαν, γιατί στάλθηκαν πολλά αρχεία σε λίγο χρόνο: «σάρωση 21.pdf», «σάρωση 22.pdf».');
+
+        // any other failure keeps its message
+        Livewire::actingAs($this->writer())->test(ProtocolForm::class)
+            ->call('_uploadErrored', 'picked', null, true)->assertHasErrors('picked');
+    }
+
+    /**
+     * Z33 (C12): an e-mail of several MB with its file, an encoded subject (as almost every e-mail has), invented.
+     * $size: bytes of the attached file.
+     */
+    private static function largeEml(int $size, string $subject): string
+    {
+        return "From: =?UTF-8?B?".base64_encode('Σχολείο Δοκιμής')."?= <school@example.org>\r\nSubject: =?UTF-8?B?".base64_encode($subject)."?=\r\n"
+            ."Date: Thu, 05 Mar 2026 10:15:00 +0200\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"b\"\r\n\r\n"
+            ."--b\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nΣας στέλνω το αρχείο.\r\n"
+            ."--b\r\nContent-Type: application/pdf; name=\"scan.pdf\"\r\nContent-Disposition: attachment; filename=\"scan.pdf\"\r\n"
+            ."Content-Transfer-Encoding: base64\r\n\r\n".chunk_split(base64_encode(str_repeat('%PDF-1.4 scan ', intdiv($size, 14))))."--b--\r\n";
+    }
+
+    /**
+     * Z33 (C12): parsing a large e-mail keeps no second and third copy of it in memory (the line-by-line walk of
+     * MailParser::normalize() held about 2.7 times the e-mail: with the page's other e-mails, past memory_limit, a fatal
+     * error no catch sees, on every visit).
+     */
+    public function test_a_large_e_mail_is_parsed_without_copies_of_it_in_memory(): void
+    {
+        $raw = self::largeEml(6 << 20, 'Σάρωση');
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+
+        $summary = \App\Support\Mail\MailContent::summary(MailParser::parse($raw));
+
+        $this->assertLessThan(strlen($raw), memory_get_peak_usage() - $before, 'bytes held beyond the e-mail itself (was 2.7 times it)');
+        $this->assertSame('Σάρωση', $summary['subject']);
+        $this->assertSame('scan.pdf', $summary['attachments'][0]['name']);
+    }
+
+    /**
+     * Z33 (C12): a page of large e-mails is read one e-mail at a time (Inbox::load() returned every raw e-mail of the
+     * page, also when their summaries were cached already), and a visit with the summaries cached reads none of them.
+     */
+    public function test_a_page_of_large_e_mails_holds_one_at_a_time(): void
+    {
+        $mailbox = FakeMailbox::install($this->app);
+        $size = 4 << 20;
+        foreach (range(1, 4) as $uid) {
+            $mailbox->messages[$uid] = self::largeEml($size, "Σάρωση $uid");
+        }
+        $one = strlen($mailbox->messages[1]);
+        $inbox = app(\App\Services\Mail\Inbox::class);
+        $open = fn () => $inbox->page($mailbox, now()->subDays(30), 1, 4, false);
+
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+        $page = $open();
+        $this->assertLessThan(2.5 * $one, memory_get_peak_usage() - $before, 'first visit: one e-mail at a time (was 7 times one)');
+        $this->assertSame(['Σάρωση 1', 'Σάρωση 2', 'Σάρωση 3', 'Σάρωση 4'], array_map(fn ($m) => $m->summary['subject'], $page->messages));
+
+        unset($page);
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+        $page = $open();
+        $this->assertLessThan(0.5 * $one, memory_get_peak_usage() - $before, 'summaries cached: no e-mail read');
+        $this->assertCount(4, $page->messages);
     }
 }

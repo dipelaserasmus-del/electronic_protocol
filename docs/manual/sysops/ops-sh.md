@@ -73,6 +73,7 @@ sudo mount -t drvfs E: /mnt/e
 | [`import-old <dump> <old files>`](#import-old-the-old-versions-data-into-the-new-one) | the move from the old version; forward again after a way back | **yes**: replaces |
 | [`export-old [folder]`](#export-old-the-way-back-to-the-old-version) | the new version has a bug that stops the work | no, but **closes** the application |
 | [`update [--again]`](#update-a-new-version) | a new version of the application exists | no, but **closes** the application for a few minutes (a backup first) |
+| [`update --back [folder]`](#update-a-new-version) | an update went wrong: back to the version before it, with its backup's data | **yes**: replaces (a backup of now first) |
 | [`cleanup [--keep <n>]`](#cleanup-what-piles-up) | every few months, or when `status` shows little free space | **yes**: deletes old backups made before changes and other leftovers |
 | [`help`](#before-you-start) | the list with examples | no |
 
@@ -135,7 +136,11 @@ What it does, after you type `yes`:
 
 1. Checks that the backup's database file is not damaged, then closes the application.
 2. **1/4** Makes a backup of the present state (`~/protocol-backups/before-restore-<date>_<time>`).
-3. **2/4** Replaces the database with the backup's and brings it to the code's version.
+3. **2/4** Replaces the database with the backup's and brings it to the code's version. The list of the application's
+   own backups (*Αντίγραφα ασφαλείας*) and their settings stay as they are now, as a restore from that page keeps them:
+   the full backups made after that backup are still listed and can still be restored. On a new PC, whose database
+   has no such list yet, the list and settings come from the backup (the old server's full backups, for example on the
+   NAS, stay listed).
 4. **3/4** Moves the present files aside to `storage/app-before-restore-<date>_<time>` and unpacks the backup's.
    The application's own backups (daily and full) stay as they are now, since they are newer.
 5. **4/4** Opens the application.
@@ -387,7 +392,7 @@ Put a setting in front of the command, on the same line:
 
 | Setting | What it does | Example |
 |---|---|---|
-| `OPS_BACKUP_DIR` | where the backups **made before** each change go (default `~/protocol-backups`), and where `status` looks for them | `OPS_BACKUP_DIR=/mnt/e/protocol-backups ./ops.sh restore …` |
+| `OPS_BACKUP_DIR` | the folder of the backups (default `~/protocol-backups`): where `backup` writes without a folder and where the backups **made before** each change go; `status`, `update --back` and `cleanup` look there. Give the same one every time | `OPS_BACKUP_DIR=/mnt/e/protocol-backups ./ops.sh restore …` |
 | `--yes` or `OPS_YES=1` | answers `yes` for you: only for scripts, never by hand | `./ops.sh restore … --yes` |
 | `OPS_WIN_DRIVES` | where `status` looks for the Windows drives (default `/mnt`) | rarely needed |
 | `OPS_COMPOSE` | another `docker compose` command | developers only |

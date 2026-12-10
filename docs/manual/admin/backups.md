@@ -55,14 +55,14 @@ for example importing a folder list or applying rules to existing protocols.
 
 | Column | What it shows |
 |---|---|
-| *Δημιουργήθηκε* | Date and time; *χειροκίνητο* (made with the button); the version of the application that made it. |
+| *Δημιουργήθηκε* | Date and time; how it was made: *χειροκίνητο* (with the button), *προγραμματισμένο*, *καθυστερημένο* (a scheduled one made later) or *πριν από επαναφορά* (made by a restore); the version of the application that made it. |
 | *Αποτέλεσμα* | *Σε αναμονή*, *Σε εξέλιξη*, *Ολοκληρώθηκε* (green), *Ακυρώθηκε* (and by whom) or *Σφάλμα* (red, with the reason). |
 | *Πρωτόκολλα* | How many protocols it holds, and their years. |
 | *Αρχεία* | How many files and their size; *νέα*: the files this backup copied (the others were already kept). |
 | *Βάση* | The size of the database copy. |
 | *Έλεγχος* | The result of the last check (below). |
 
-Under the table: the space all the full backups take in their folder.
+The space the backups take is under [Space](#space).
 
 - *Λήψη βάσης* downloads the database of that backup (one `.sql.gz` file). The files are not downloaded through the
   browser; they stay in the backups' folder. To have them as ordinary folders, use *Εξαγωγή σε φακέλους*.
@@ -174,8 +174,9 @@ first).
 ### Space
 
 Under the list, *Χώρος των αντιγράφων* shows how much the full backups, the year archives and the daily backups take,
-and their total. Keep an eye on the free space of the disk yourself (or ask the system operator): the application does
-not check it. Backups kept in the application's own folder use the server's disk; a folder on another disk is better.
+and their total. Keep an eye on the free space of the disk yourself (or ask the system operator): the application gives
+no warning when it runs low. It checks the room only before an export to folders and before an encrypted year archive
+([Encryption](#encryption)). Backups kept in the application's own folder use the server's disk; a folder on another disk is better.
 
 ### Encryption
 
@@ -193,6 +194,9 @@ cannot read anything, and the file names in the folder say nothing about their c
   with the key.
 - Each encrypted backup has a 🔒 *κρυπτογραφημένο* mark in the list. Everything works as before: *Λήψη βάσης* and
   *Λήψη* of a year archive give the readable file, *Έλεγχος*, *Επαναφορά* and the test restores read them with the key.
+- An encrypted year archive is put together on the server's own disk first: it needs free room there for about twice
+  the year's files. Without it the archive is not started: its row says *Δεν υπάρχει αρκετός χώρος στον διακομιστή…*
+  with the sizes, and it is tried again after the next full backup once there is room.
 - If the key of a backup is missing from the server, its row says «λείπει το κλειδί …» and has no *Λήψη βάσης* or
   *Επαναφορά*: ask the system operator to put the key back.
 - Backups made before stay as they were and readable. A new key (`./ops.sh backup-key --new`) applies to the new
@@ -219,7 +223,8 @@ Then the test database is deleted.
 - **Every month:** turn on *Μηνιαία δοκιμαστική επαναφορά* in *Ρυθμίσεις → Αντίγραφα ασφαλείας*. It runs on the
   **first Sunday of each month** at *Ώρα της δοκιμαστικής επαναφοράς* (default 23:00, after the scheduled full backup).
   Every administrator gets an e-mail **3 days before**, because the server must be on that evening. If it was off, the
-  test runs at the same time on the next day it is on. The page and the settings show the next date.
+  test runs at the same time on the next day it is on, never during the [working hours](settings.md#working-hours). The
+  page and the settings show the next date.
 - **Now:** *Δοκιμαστική επαναφορά τώρα* under *Δοκιμαστικές επαναφορές*. It starts within a minute; *Ακύρωση* stops it.
   While there is no full backup it could load (none yet, or only ones whose *Έλεγχος* found damage), the button is
   greyed out and the note says «Δεν υπάρχει ακόμη πλήρες αντίγραφο για δοκιμή»: make one with *Πλήρες αντίγραφο τώρα*.
@@ -304,6 +309,7 @@ The table shows one row for each backup, newest first:
 | *Πρωτόκολλα* | New / changed / deleted protocols in the archive. |
 | *Συνημμένα* | How many files and their size. *N λείπουν*: files that are missing from the server's disk; the CSV names them. |
 | *Αρχείο* | The file's name; *διαγράφηκε* when the archive was deleted (the row stays as the day's record). |
+| *Μέγεθος* | The size of the archive. |
 
 Click *Λήψη* to download an archive, *Διαγραφή* to delete it. Archives older than
 *Διατήρηση των ημερήσιων αντιγράφων για Ν ημέρες* (default 90) are deleted by themselves.
@@ -385,7 +391,9 @@ again, with the users and passwords of the backup's moment. Tell the users first
 
 1. In the row of the full backup, click *Επαναφορά*. (It is not offered for a backup whose *Έλεγχος* found problems.)
 2. A red box says what will happen. Type **your password** and **the backup's date** as shown (e.g. `04/12/2026`), then
-   click *Επαναφορά*. *Άκυρο* closes the box.
+   click *Επαναφορά*. *Άκυρο* closes the box. After 5 wrong passwords in a minute (or 20 in 15 minutes, counting the
+   password typed on *Παλαιά έτη* too) the box answers *Πολλές λανθασμένες προσπάθειες κωδικού* and waits, even for
+   the right one.
 3. Under the list, *Επαναφορές* shows it *Σε αναμονή*; a yellow message on every page tells the administrators that the
    application will close. Until it starts (within a minute) you can still click *Ακύρωση* there.
 4. The application closes; the users see a «be right back» page. In order, the part of the server that makes backups:

@@ -52,10 +52,22 @@ class LogViewer extends Component
 
     public function updated(string $name): void
     {
+        // Z35 (P4, penetration test): «day» set from the browser is checked as on opening: anything that is not a date of
+        // the calendar goes back to the newest day with entries (the view reads it as a date: a 500 before). A real date
+        // without entries stays, as chosen in the calendar or by «Σήμερα».
+        if ($name === 'day' && ! self::isDate($this->day)) {
+            $this->day = app(LogReader::class)->days()[0] ?? now()->format('Y-m-d');
+        }
         if (in_array($name, ['levels', 'q', 'day'], true) || str_starts_with($name, 'levels.')) {
             $this->page = 1;
             $this->open = [];
         }
+    }
+
+    /** Z35 (P4): a day of the calendar written Y-m-d, nothing else */
+    public static function isDate(string $day): bool
+    {
+        return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $day, $m) === 1 && checkdate((int) $m[2], (int) $m[3], (int) $m[1]);
     }
 
     /** R6j (owner, 2026-11-25): today (an empty day says so) */

@@ -33,6 +33,7 @@ class ProtocolForm extends Component
 {
     use WithFileUploads {
         _startUpload as private traitStartUpload;
+        _uploadErrored as private traitUploadErrored;
     }
 
     /**
@@ -119,6 +120,15 @@ class ProtocolForm extends Component
     #[Locked]
     public string $listEmailFile = '';
 
+    /**
+     * Z33 (C31): the saved protocol's values when the page opened (ProtocolWriter::formValues()): a save writes only what
+     * the user changed from them, so what someone else changed meanwhile stays. A field both changed is refused once;
+     * its value now then becomes the starting point, so saving again keeps the user's. Z33 review (R12): their
+     * fingerprints (ProtocolWriter::fingerprints()), not a second copy of the texts in every request.
+     */
+    #[Locked]
+    public array $loaded = [];
+
     /** R1w: the saved «Διεκπεραιώθηκε την» (d/m/Y): only a new or changed one needs a folder */
     #[Locked]
     public string $storedDoneDate = '';
@@ -147,6 +157,7 @@ class ProtocolForm extends Component
 
         if ($protocol->exists && ! $copy) {
             $this->protocolId = $protocol->id;
+            $this->loaded = app(ProtocolWriter::class)->fingerprints(ProtocolWriter::formValues($protocol));   // Z33 (C31, R12)
             $this->storedDoneDate = $this->form['diekp_date'];
             return;
         }
@@ -291,7 +302,9 @@ class ProtocolForm extends Component
     private function persist(?string $then = null, bool $withoutFolder = false): ?SaveResult
     {
         $writer = app(ProtocolWriter::class);   // not injected: Livewire would fill it with the browser's argument
-        $input = $this->form + [
+        // Z33 (C6): only the form's own fields: $form is the browser's to change, and a key it added (email_date,
+        // protocolnum_proposed, diekperaiosi …) won over the component's own below
+        $input = array_intersect_key($this->form, array_flip(self::FIELDS)) + [
             'diekperaiosi' => array_merge(array_map(fn ($id) => "d$id", $this->handle), array_map(fn ($id) => "e$id", $this->inform)),
             'replace_placeholder' => $this->replacePlaceholder,
             'protocolnum_proposed' => '',   // any number typed in the new form is the user's choice (B03)
@@ -313,8 +326,15 @@ class ProtocolForm extends Component
         }
         try {
             $result = $this->protocolId
-                ? $writer->update(Auth::user(), $this->protocol(), $input, $files)
+                ? $writer->update(Auth::user(), $this->protocol(), $input, $files, $this->loaded)
                 : $writer->create(Auth::user(), $input, $files, askFolder: ! $withoutFolder);
+        } catch (\App\Services\Protocols\ProtocolChanged $e) {
+            // Z33 (C31): changed meanwhile by someone else too: said at the field once; its value now is the new starting
+            // point, so «Αποθήκευση» again keeps what the user typed
+            $this->loaded = array_merge($this->loaded, $writer->fingerprints($e->current));
+            $this->setErrorBag(new \Illuminate\Support\MessageBag($e->errors()));
+            $this->dispatch('form-refused');
+            return null;
         } catch (AuthorizationException $e) {
             $this->dispatch('toast', message: $e->getMessage(), type: 'error');
             return null;
@@ -339,8 +359,10 @@ class ProtocolForm extends Component
 
     public function sendReceipt(ProtocolWriter $writer): void
     {
+        $protocol = $this->protocol();
+        $before = (string) $protocol->paratiriseis;
         try {
-            $result = $writer->emailReceipt(Auth::user(), $this->protocol(), $this->receiptEmail);
+            $result = $writer->emailReceipt(Auth::user(), $protocol, $this->receiptEmail);
         } catch (AuthorizationException $e) {
             $this->dispatch('toast', message: $e->getMessage(), type: 'error');
             return;
@@ -356,6 +378,16 @@ class ProtocolForm extends Component
         if ($note = $result->messages[0] ?? null) {
             $current = $this->form['paratiriseis'];
             $this->form['paratiriseis'] = ($current !== '' ? $current . ', ' : '') . $note;
+            // Z33 (C31): the note is saved: Παρατηρήσεις starts from what it showed before the user typed plus the note
+            // (text typed and not saved is still a change). Review (R10): not simply the notes saved now: a note
+            // someone else added since the page opened is in them, and the save, seeing the field differ, wrote over it
+            $print = fn (string $v) => $writer->fingerprints(['paratiriseis' => $v])['paratiriseis'];
+            $was = $this->loaded['paratiriseis'] ?? null;
+            $this->loaded['paratiriseis'] = match ($was) {
+                $print($current) => $print($this->form['paratiriseis']),            // nothing typed: the field as it shows now
+                $print($before) => $print((string) $result->protocol->paratiriseis),  // nobody else: the notes saved now
+                default => ProtocolWriter::UNKNOWN_START,   // typed here and changed elsewhere: refused once at the save
+            };
             $this->dispatch('saved-note', field: 'paratiriseis', note: $note);   // already saved: not an unsaved change
         }
         $this->dispatch('toast', message: 'Στάλθηκε η απόδειξη: ' . ($result->messages[0] ?? ''), type: 'success');
@@ -415,6 +447,56 @@ class ProtocolForm extends Component
     {
         $this->resetErrorBag('picked');
         $this->pickedBatches = true;
+    }
+
+    /**
+     * Z33 (C44): the upload endpoint takes 20 requests a minute per user (config/livewire.php, Z17b), and a file over half
+     * the size limit goes up alone. A batch the throttle refused came back as «ίσως είναι πολύ μεγάλο ή διακόπηκε η
+     * σύνδεση», which was wrong, and its files were missing. Now the page asks how long to wait (uploadWait()), waits and
+     * sends that batch again; nothing is said here meanwhile. Any other failure keeps Livewire's message.
+     */
+    public function _uploadErrored($name, $errorsInJson, $isMultiple)
+    {
+        if ($errorsInJson === null && self::uploadWaitFor(Auth::user()) > 0) {
+            $this->dispatch('upload:errored', name: $name)->self();
+            return;
+        }
+
+        return $this->traitUploadErrored($name, $errorsInJson, $isMultiple);
+    }
+
+    /** Z33 (C44): seconds until the upload throttle takes this user's files again (0: now) */
+    public function uploadWait(): int
+    {
+        return self::uploadWaitFor(Auth::user());
+    }
+
+    /** Z33 (C44): the files the page gave up on after waiting for the upload throttle, named under the drop zone */
+    public function uploadGaveUp(array $names): void
+    {
+        $names = array_map(fn ($n) => '«' . mb_substr((string) $n, 0, 200) . '»', array_slice(array_filter($names, 'is_string'), 0, 50));
+        if ($names) {
+            $this->addError('picked', 'Δεν ανέβηκαν, γιατί στάλθηκαν πολλά αρχεία σε λίγο χρόνο: ' . implode(', ', $names)
+                . '. Επιλέξτε τα ξανά σε ένα λεπτό.');
+        }
+    }
+
+    /**
+     * Z33 (C44): the upload throttle's state for $user, read from its own middleware («throttle:N,M,prefix»): its key is
+     * the prefix and the hashed user id, as Laravel's ThrottleRequests makes it
+     */
+    public static function uploadWaitFor(?User $user): int
+    {
+        foreach ((array) config('livewire.temporary_file_upload.middleware') as $middleware) {
+            if ($user && preg_match('/^throttle:(\d+),\d+,(.+)$/', (string) $middleware, $m)) {
+                $key = $m[2] . sha1((string) $user->getAuthIdentifier());
+
+                return \Illuminate\Support\Facades\RateLimiter::tooManyAttempts($key, (int) $m[1])
+                    ? max(1, \Illuminate\Support\Facades\RateLimiter::availableIn($key)) : 0;
+            }
+        }
+
+        return 0;
     }
 
     public function updatedPicked(): void
@@ -657,6 +739,7 @@ class ProtocolForm extends Component
         }
         session()->flash('notification', [
             'message' => e($headline) . ($lines ? "<ul>$lines</ul>" : ''),
+            'html' => true,   // Z33 (C20): escaped here, line by line; the layout shows it as it is
             'alert-type' => $result->warnings ? 'warning' : 'success',
         ]);
         return $this->redirect(self::sameSite($then) ?? url("/home/{$result->protocol->id}"));
@@ -819,6 +902,9 @@ class ProtocolForm extends Component
             'keepWords' => Keepvalue::whereNotNull('keep_alt')->distinct()->orderBy('keep_alt')->pluck('keep_alt'),
             'users' => User::get_writers_and_admins(),
             'creator' => $protocol->exists ? User::find($protocol->user_id) : null,
+            // Z34: «Τελευταία αλλαγή» names who changed it last (the history's newest entry by a user), not the registrant;
+            // without one (older than the history, or its entries cleaned up) only the time and who registered it
+            'lastEditor' => $protocol->exists ? $this->lastEditor($protocol) : null,
             'attachments' => $attachments = ($protocol->exists ? $protocol->attachments : collect()),
             'suggestedKeywords' => $this->suggestedKeywords($access, $attachments),   // R1p
             'suggestedRelated' => $this->suggestedRelated(),   // R1zb
@@ -833,5 +919,17 @@ class ProtocolForm extends Component
             'doneNeedsFolder' => ProtocolWriter::doneNeedsFolder($this->form['fakelos'], DateInput::expand((string) $this->form['diekp_date']) ?? $this->form['diekp_date'],
                 $this->storedDoneDate, $access->head),
         ]);
+    }
+
+    /** Z34: the name of who changed $protocol last, from the history (Ιστορικό ενεργειών); null when it has no such entry */
+    private function lastEditor(Protocol $protocol): ?string
+    {
+        $entry = \App\Models\AuditEntry::where('protocol_id', $protocol->id)->where('entity_type', 'protocol')
+            ->whereNotNull('username')->orderByDesc('id')->first(['user_id', 'username']);
+        if (! $entry) {
+            return null;
+        }
+
+        return User::whereKey($entry->user_id)->value('name') ?? $entry->username;
     }
 }

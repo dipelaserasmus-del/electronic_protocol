@@ -27,6 +27,9 @@ final class FakeMailbox implements Mailbox
     /** R5c: the next move fails (server refuses) */
     public bool $refuseMoves = false;
 
+    /** Z33 (C18): called at the start of every move (what the inbox has recorded by then; a move that hangs) */
+    public ?\Closure $beforeMove = null;
+
     /** R5m: opening fails with this (a timeout, a refused login) instead of "connection refused" */
     public ?\Throwable $failWith = null;
 
@@ -119,6 +122,9 @@ final class FakeMailbox implements Mailbox
 
     public function move(int $uid, string $folder): void
     {
+        if ($this->beforeMove !== null) {
+            ($this->beforeMove)($uid, $folder);
+        }
         if ($this->refuseMoves) {
             throw new \RuntimeException('NO MOVE failed');
         }

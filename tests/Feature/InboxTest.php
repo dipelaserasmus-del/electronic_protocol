@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\EmailInbox;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\Support\FakeMailbox;
@@ -141,20 +142,79 @@ class InboxTest extends FeatureTestCase
         $user = $this->writer();
         $old = public_path('tmp/u'.$user->id);
         $othersOld = public_path('tmp/u'.($user->id + 1000));   // another user's, never visiting again
+        $other = public_path('tmp/other-z35.txt');
         foreach ([$old, $othersOld] as $dir) {
             @mkdir($dir, 0777, true);
             file_put_contents("$dir/1.eml", 'copy left by the old inbox');
         }
+        file_put_contents($other, 'not a copy of the old inbox');
 
-        $page = $this->actingAs($user)->get('/inbox')->assertOk();
+        try {
+            $page = $this->actingAs($user)->get('/inbox')->assertOk();
 
-        $page->assertSee('Διεύθυνση Π.Ε. Δοκιμής');   // 01: UTF-8 sender
-        $page->assertSee('Πρόσκληση σε επιμορφωτική ημερίδα εκπαιδευτικών');
-        $page->assertDontSee('??');
-        $this->assertDirectoryDoesNotExist($old, 'the old public copies are removed');
-        $this->assertDirectoryDoesNotExist($othersOld, 'also those of other users');
-        $this->assertFileExists(public_path('tmp/dummy'), 'other files are left alone');
-        $this->assertSame([], Storage::disk('tmp')->directories(), 'no per-user copies in public/tmp');
+            $page->assertSee('Διεύθυνση Π.Ε. Δοκιμής');   // 01: UTF-8 sender
+            $page->assertSee('Πρόσκληση σε επιμορφωτική ημερίδα εκπαιδευτικών');
+            $page->assertDontSee('??');
+            $this->assertDirectoryDoesNotExist($old, 'the old public copies are removed');
+            $this->assertDirectoryDoesNotExist($othersOld, 'also those of other users');
+            $this->assertFileExists($other, 'other files are left alone');
+            $this->assertSame([], glob(public_path('tmp/*'), GLOB_ONLYDIR), 'no per-user copies in public/tmp');
+        } finally {
+            @unlink($other);
+            @rmdir(public_path('tmp'));
+        }
+    }
+
+    /**
+     * Z36 (review of Z35 P3): removing the old copies is a clean-up, never a reason to fail. Two requests cleaning at once
+     * (one deletes a folder the other is listing) made sign-out or the inbox page answer 500, and the sign-out then
+     * left the user signed in.
+     */
+    public function test_a_failing_clean_up_of_old_copies_does_not_stop_the_page_or_the_sign_out(): void
+    {
+        $user = $this->writer();
+        @mkdir(public_path('tmp/u'.$user->id), 0777, true);
+        File::partialMock()->shouldReceive('directories')->andThrow(new \Symfony\Component\Finder\Exception\DirectoryNotFoundException('gone meanwhile'));
+
+        try {
+            $this->actingAs($user)->get('/inbox')->assertOk();
+            $this->post('/logout')->assertRedirect();
+            $this->assertGuest();
+        } finally {
+            @rmdir(public_path('tmp/u'.$user->id));
+            @rmdir(public_path('tmp'));
+        }
+    }
+
+    /**
+     * Z35 (P3, P10, penetration test): the «tmp» disk under the web root is gone; the old copies are still removed (on
+     * opening the inbox, and the user's own on signing out), then public/tmp itself once nothing else is in it, so no
+     * world-writable folder stays under public/ (nginx refuses /tmp/ anyway: ServerConfigTest).
+     */
+    public function test_the_old_public_copies_and_then_their_folder_are_removed(): void
+    {
+        $this->assertNull(config('filesystems.disks.tmp'), 'no disk under public/');
+        [$user, $other] = [$this->writer(), $this->writer()];
+        foreach ([$user, $other] as $u) {
+            @mkdir(public_path("tmp/u{$u->id}"), 0777, true);
+            file_put_contents(public_path("tmp/u{$u->id}/1.html"), '<script>copy left by the old inbox</script>');
+        }
+
+        try {
+            $this->actingAs($user)->post('/logout')->assertRedirect();
+            $this->assertDirectoryDoesNotExist(public_path("tmp/u{$user->id}"), 'signing out removes the own copies');
+            $this->assertDirectoryExists(public_path("tmp/u{$other->id}"), 'not the other user\'s');
+
+            $this->actingAs($other)->get('/inbox')->assertOk();
+            $this->assertDirectoryDoesNotExist(public_path('tmp'), 'nothing left: the folder goes too');
+            $this->actingAs($other)->get('/inbox')->assertOk();   // and nothing fails without it
+        } finally {
+            foreach ([$user, $other] as $u) {
+                @unlink(public_path("tmp/u{$u->id}/1.html"));
+                @rmdir(public_path("tmp/u{$u->id}"));
+            }
+            @rmdir(public_path('tmp'));
+        }
     }
 
     /** Owner's "??" case: the synthetic e-mail 09 has its sender name split inside the letter "ί". */
@@ -189,6 +249,56 @@ class InboxTest extends FeatureTestCase
         $this->get('/viewEmailHtml/7')->assertRedirect('/login');
     }
 
+    /**
+     * Z33 (C19): the frame's CSP does not cover DNS prefetching and preconnect hints, nor a refresh: a sender's
+     * `<link rel="dns-prefetch" href="//u123.track.example">` made the browser look the name up when the e-mail was
+     * drawn, telling the sender when it was opened. They are removed from the HTML (as the .eml preview does), and the
+     * response turns DNS prefetching off.
+     */
+    public function test_html_preview_asks_nothing_from_outside_through_hints(): void
+    {
+        $this->mailbox->messages = [7 => iconv('UTF-8', 'WINDOWS-1253', implode("\r\n", ['From: grafeio@example.org', 'To: protocol@example.org', 'Subject: HTML',
+            'Date: Thu, 05 Mar 2026 10:15:00 +0200', 'MIME-Version: 1.0', 'Content-Type: text/html; charset=windows-1253', '',
+            '<html><head><meta charset="windows-1253"><link rel="dns-prefetch" href="//u123.track.example">',
+            '<LINK REL=preconnect HREF="https://u123.track.example"><link rel="prefetch" href="https://track.example/p.gif"/>',
+            '<meta http-equiv="refresh" content="0;url=https://track.example/o"><base href="https://track.example/">',
+            '<style>p { color: navy }</style></head><body><p>Καλημέρα, <b>σύσκεψη</b></p>',
+            '<iframe src="https://track.example/f"></iframe><object data="https://track.example/o.swf"></object></body></html>', '']))];
+        $user = $this->writer();
+        $this->actingAs($user)->get('/inbox')->assertOk();
+
+        $html = $this->actingAs($user)->get('/viewEmailHtml/7')->assertOk();
+
+        $this->assertSame('off', $html->headers->get('X-DNS-Prefetch-Control'));
+        $body = $html->getContent();
+        $this->assertStringNotContainsStringIgnoringCase('track.example', $body, 'no link, meta refresh, base, frame or object left');
+        $this->assertStringNotContainsStringIgnoringCase('<link', $body);
+        $this->assertStringContainsString('<style>p { color: navy }</style>', $body, 'the e-mail\'s own styles stay');
+        $this->assertStringContainsString('<b>σύσκεψη</b>', $body);
+    }
+
+    /**
+     * Z33 review (R18): the summaries are cached for 7 days. Z33 (C14) reads a body without a charset as UTF-8 or
+     * Windows-1253 (before: ISO-8859-1, «ÊáëçìÝñá»), so a summary cached before it is not used: the e-mail is read
+     * again, and «Κείμενο» and Περίληψη get the right text, not what the older version cached.
+     */
+    public function test_summaries_cached_before_the_body_charset_fix_are_not_used(): void
+    {
+        $text = 'Καλημέρα σας, στέλνουμε τον πίνακα.';
+        $bytes = iconv('UTF-8', 'WINDOWS-1253', $text);
+        $this->mailbox->messages = [4 => implode("\r\n", ['From: grafeio@example.org', 'To: protocol@example.org', 'Subject: Πίνακας',
+            'Date: Thu, 05 Mar 2026 10:15:00 +0200', 'MIME-Version: 1.0', 'Content-Type: text/plain', 'Content-Transfer-Encoding: 8bit',
+            '', $bytes, ''])];
+        $mojibake = iconv('ISO-8859-1', 'UTF-8', $bytes);
+        $old = \App\Support\Mail\MailContent::summary(\App\Support\Mail\MailParser::parse($this->mailbox->messages[4]));
+        $old['text'] = $mojibake;   // what the version before C14 cached
+        \Illuminate\Support\Facades\Cache::put('inbox-summary:3:'.sha1($this->mailbox->id()).':'.$this->mailbox->uidValidity().':4', $old, now()->addDays(7));
+
+        $page = Livewire::actingAs($this->writer())->test(EmailInbox::class)->assertSet('uids', [4]);
+
+        $page->assertSee($text)->assertDontSee($mojibake);
+    }
+
     public function test_attachment_is_served_with_its_greek_name_to_inbox_users_only(): void
     {
         $user = $this->writer();
@@ -204,6 +314,32 @@ class InboxTest extends FeatureTestCase
 
         $this->setting('allowedEmailUsers', 'someone-else');
         $this->actingAs($user)->get('/viewEmailAttachment/1/0')->assertRedirect();
+    }
+
+    /**
+     * Z33 review (R17): an e-mail's .txt opens from Εισερχόμενα with the charset of its bytes (Z33, C13: the bytes as
+     * sent, no longer turned into UTF-8), or the charset its part declares: before, «charset=utf-8» over Windows-1253
+     * or ISO-8859-7 bytes showed garbage.
+     */
+    public function test_a_text_attachment_opens_with_its_own_charset(): void
+    {
+        $text = "Ανακοίνωση: Άδεια εκπαιδευτικών\n";
+        $part = fn (string $type, string $name, string $bytes) => ['--b', "Content-Type: $type; name=\"$name\"",
+            "Content-Disposition: attachment; filename=\"$name\"", 'Content-Transfer-Encoding: base64', '', chunk_split(base64_encode($bytes))];
+        $this->mailbox->messages = [5 => implode("\r\n", array_merge(['From: grafeio@example.org', 'To: protocol@example.org', 'Subject: TXT',
+            'Date: Thu, 05 Mar 2026 10:15:00 +0200', 'MIME-Version: 1.0', 'Content-Type: multipart/mixed; boundary="b"', '',
+            '--b', 'Content-Type: text/plain; charset=utf-8', '', 'Σας στέλνω τις ανακοινώσεις.'],
+            $part('text/plain', 'nea.txt', $text), $part('text/plain; charset=windows-1253', 'palia.txt', iconv('UTF-8', 'WINDOWS-1253', $text)),
+            $part('text/plain; charset=iso-8859-7', 'iso.txt', iconv('UTF-8', 'ISO-8859-7', $text)),
+            $part('text/plain', 'xoris.txt', iconv('UTF-8', 'WINDOWS-1253', $text)), ['--b--', '']))];
+        $user = $this->writer();
+        $this->actingAs($user)->get('/inbox')->assertOk();
+
+        $type = fn (int $key) => $this->actingAs($user)->get("/viewEmailAttachment/5/$key")->assertOk()->headers->get('Content-Type');
+        $this->assertSame('text/plain; charset=utf-8', $type(0));
+        $this->assertSame('text/plain; charset=windows-1253', $type(1));
+        $this->assertSame('text/plain; charset=iso-8859-7', $type(2), 'as declared: Ά is another byte in ISO-8859-7');
+        $this->assertSame('text/plain; charset=windows-1253', $type(3), 'no charset, not UTF-8: Greek of older programs');
     }
 
     /** R4c: an e-mail's attachments have 👁 (‹ › within the e-mail); converted ones are previewed for inbox users only */
@@ -570,6 +706,34 @@ class InboxTest extends FeatureTestCase
         // and it is still never registered again
         Livewire::actingAs($this->writer())->test(EmailInbox::class)->set('forms.2.files', [])->set('forms.2.fakelos', 'Φ.1')->call('register', 2, false, true);
         $this->assertSame(1, \App\Models\Protocol::count());
+    }
+
+    /**
+     * Z33 (C18): «registered once» does not wait for the mail server. The claim is recorded as soon as the protocol is
+     * saved, before the e-mail is moved: a request killed during a slow move (nginx 180 s, PHP-FPM 200 s) left a protocol,
+     * the e-mail in the inbox and no claim, so it could be registered again. And the claim's lock outlives the request.
+     */
+    public function test_an_email_is_claimed_as_registered_before_it_is_moved(): void
+    {
+        $this->setting('protocolValidate', 0);
+        $page = Livewire::actingAs($this->writer())->test(EmailInbox::class)->set('forms.2.files', []);
+        $claims = app(\App\Services\Mail\InboxClaims::class);
+        $atMove = null;
+        $this->mailbox->beforeMove = function () use (&$atMove, $claims, $page) {
+            $atMove = $claims->done($page->get('mailboxId'), $page->get('uidValidity'), 2);
+        };
+
+        $page->set('forms.2.fakelos', 'Φ.1')->call('register', 2, false)->assertHasNoErrors();
+
+        $p = \App\Models\Protocol::sole();
+        $this->assertSame('registered', $atMove['type'] ?? null, 'claimed before the move');
+        $this->assertSame("{$p->protocolnum}/{$p->etos}", $atMove['label']);
+        $this->assertNotSame('', $atMove['user']);
+
+        $fpm = preg_match('/request_terminate_timeout = (\d+)s/', file_get_contents(base_path('Dockerfile')), $m) ? (int) $m[1] : 0;
+        $this->assertGreaterThan(0, $fpm);
+        $this->assertGreaterThan($fpm, (new \ReflectionClassConstant(\App\Services\Mail\InboxClaims::class, 'LOCK_SECONDS'))->getValue(),
+            'the lock lasts longer than any request may run');
     }
 
     /** R5m: while one user's registration runs, another's click on the same e-mail is told to wait */

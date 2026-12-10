@@ -20,7 +20,9 @@ Only administrators, protocol managers (*Υπεύθυνος Πρωτοκόλλο
 6. Press *Αποθήκευση*.
 
 When you cannot save the rest of the protocol (for example after the time limit), a button *Ανάθεση* appears under
-the number. It saves only the assignment. The message is *Η ανάθεση αποθηκεύτηκε.*
+the number. It saves only the assignment and the deadline in *Διεκπεραίωση έως* (an empty field clears it), and it
+clears *Διεκπεραιώθηκε την*: a protocol that was done goes back to *προς Διεκπεραίωση*. The message is *Η ανάθεση
+αποθηκεύτηκε.*
 
 You can also assign while you register an e-mail, under *Ανάθεση και απόδειξη παραλαβής*. See
 [Register an e-mail](register-from-email.md).
@@ -43,7 +45,8 @@ e-mail.
 - Or, in the list, press the filter buttons with the same names. See [The list of protocols](the-list.md).
 - You can make *προς Διεκπεραίωση* your home page: ⚙ on the list → *Αρχική σελίδα*. See [The screen](the-screen.md).
 
-In the column *Ανάθεση* of the list, each colleague is a pill:
+In the column *Ανάθεση* of the list, each colleague is a pill (in a short row only the first one, then *+N*: open the
+row with ▾, or turn on *Αναλυτικά*, to see them all):
 
 - blue with ✎: assigned for *Διεκπεραίωση*;
 - white with 👁: assigned for *Ενημέρωση*.
@@ -67,8 +70,13 @@ Administrators, protocol managers and assigners can also see the assignments of 
 
 1. Open the protocol.
 2. Optional: set the date in *Διεκπεραιώθηκε την*. Without a date, today is used.
-3. Press the green button *Διεκπεραιώθηκε* under the number.
-4. The message *Καταχωρίστηκε η ημερομηνία διεκπεραίωσης.* appears.
+3. Press the green button *Διεκπεραιώθηκε* under the number. The button is there only until the protocol has a done
+   date.
+4. The message *Καταχωρίστηκε η ημερομηνία διεκπεραίωσης.* appears, and *Παρατηρήσεις* records who marked it, for
+   example *05/12/2026 14:05:10 διεκπεραιώθηκε από …*.
+
+Once the date is set, *Διεκπεραιώθηκε την* is read-only for you; to correct it, ask someone who can change the
+protocol.
 
 The protocol then leaves *προς Διεκπεραίωση* and appears in *Διεκπεραιώθηκε*.
 

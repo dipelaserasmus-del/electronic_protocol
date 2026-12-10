@@ -85,6 +85,7 @@ class FullBackupExportTest extends FeatureTestCase
         $m = json_decode(file_get_contents($b->folder().'/manifest.json'), true);
         $m['database']['file'] = 'vasi.sql.gz';
         file_put_contents($b->folder().'/manifest.json', json_encode($m, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        $b->update(['manifest_sha256' => null]);   // Z33: a backup that old has no manifest hash in its row
 
         $this->artisan('backups:export', ['backup' => $b->name, 'target' => $this->target])->assertSuccessful();
         $this->assertFileExists($this->target.'/'.$b->name.'/database.sql.gz', 'written out under the English name');
@@ -100,7 +101,8 @@ class FullBackupExportTest extends FeatureTestCase
         $m = json_decode(file_get_contents($b->folder().'/manifest.json'), true);
         $emblem = collect($m['files'])->firstWhere('path', 'stamp/emblem.png');
         $m['files'][] = ['path' => 'arxeio/Φ.12/4-copy.pdf'] + $emblem;   // another content under a name already taken
-        file_put_contents($b->folder().'/manifest.json', json_encode($m, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        file_put_contents($b->folder().'/manifest.json', $json = json_encode($m, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        $b->update(['manifest_sha256' => hash('sha256', $json)]);   // Z33: as if the backup had been made so
 
         $this->artisan('backups:export', ['backup' => $b->name, 'target' => $this->target])
             ->expectsOutputToContain('με άλλο όνομα')->assertSuccessful();

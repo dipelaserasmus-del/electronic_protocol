@@ -18,8 +18,12 @@ final class Inbox
     /** Longest wait for another user's download, in seconds (then this user downloads too: correct, just slower). */
     private const LOCK_WAIT = 60;
 
-    /** Changes when MailContent::summary changes, so older cached summaries are not used. */
-    private const SUMMARY_VERSION = 3;   // 2: R5b, winmail.dat opened; 3: R5zc, «empty»
+    /**
+     * Changes when what MailContent::summary returns changes (its keys or how it reads an e-mail), so older cached
+     * summaries are not used. 2: R5b, winmail.dat opened; 3: R5zc, «empty»; 4: Z33 (C14), a body without a charset read
+     * as UTF-8 or Windows-1253, no longer ISO-8859-1 (review R18: the older «ÊáëçìÝñá» stayed for 7 days, into Περίληψη).
+     */
+    private const SUMMARY_VERSION = 4;
 
     public function __construct(private MailCache $cache) {}
 
@@ -35,11 +39,13 @@ final class Inbox
         $page = max(1, $page);
         $uids = $this->slice($all, $page, $perPage, $newestFirst);
 
-        $raw = $this->load($mailbox, $validity, $uids, $all);
+        $this->load($mailbox, $validity, $uids, $all);
 
+        // Z33 (C12): one e-mail at a time, read only when its summary is not cached yet (load() returned the page's raw
+        // e-mails all together, on every visit: a page of large e-mails ran the request out of memory, every time)
         $messages = [];
         foreach ($uids as $uid) {
-            if (isset($raw[$uid]) && ($summary = $this->summary($mailbox->id(), $validity, $uid, $raw[$uid])) !== null) {
+            if ($this->cache->has($mailbox->id(), $validity, $uid) && ($summary = $this->summary($mailbox->id(), $validity, $uid)) !== null) {
                 $messages[] = new InboxMessage($uid, $summary);
             }
         }
@@ -149,9 +155,9 @@ final class Inbox
     /**
      * Downloads what is missing and expires the rest, under the mailbox's lock (one request at a time per mailbox).
      *
-     * @param list<int> $uids the page @param list<int> $all every UID in the folder @return array<int, string>
+     * @param list<int> $uids the page @param list<int> $all every UID in the folder
      */
-    private function load(Mailbox $mailbox, string $validity, array $uids, array $all): array
+    private function load(Mailbox $mailbox, string $validity, array $uids, array $all): void
     {
         $missing = fn () => array_values(array_filter($uids, fn (int $uid) => ! $this->cache->has($mailbox->id(), $validity, $uid)));
 
@@ -172,14 +178,5 @@ final class Inbox
                 $this->cache->put($mailbox->id(), $validity, (int) $uid, $raw);
             }
         }
-
-        $raw = [];
-        foreach ($uids as $uid) {
-            if (($message = $this->cache->get($mailbox->id(), $validity, $uid)) !== null) {
-                $raw[$uid] = $message;
-            }
-        }
-
-        return $raw;
     }
 }

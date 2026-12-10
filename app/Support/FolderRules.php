@@ -21,7 +21,7 @@ final class FolderRules
         if ($folder === null || trim($folder) === '') {
             return [];
         }
-        $id = Keepvalue::where('fakelos', $folder)->value('id');
+        $id = Keepvalue::forCode($folder)?->id;   // Z31: «Φ12» gets Φ.12's rules (the dot never counts, D08)
         if (! $id) {
             return [];
         }

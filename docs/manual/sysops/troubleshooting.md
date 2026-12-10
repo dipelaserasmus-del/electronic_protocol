@@ -26,6 +26,11 @@ docker compose ps
      → Advanced settings → Inbound rules → New rule → Port → TCP 80 → Allow the connection*, for *Private* networks.
    - Check that the PC's address has not changed (`ipconfig` in *PowerShell*). Ask whoever manages the office network
      to give the PC a fixed address, and keep `APP_URL` equal to it.
+5. **«400 Bad Request: this server does not answer to that name»** (a short text, no page): the address typed is not
+   the server's name in `APP_URL` nor one of `APP_EXTRA_HOSTS`. Add it to `APP_EXTRA_HOSTS` in `.env` (for example the
+   PC's new IP address, or its name), then `docker compose restart app`
+   ([Configuration](configuration.md#the-application)). The name that was refused is in the application's log
+   («Refused a request for the name …», *Αρχεία καταγραφής* or `storage/logs/`), once an hour per name.
 
 ## Error 502 or 504
 
@@ -41,7 +46,10 @@ docker compose ps
   application waits for each step of the mail server as long as an administrator chose in *Ρυθμίσεις* →
   *Εισερχόμενα* → *Χρόνος αναμονής του διακομιστή email* (30, 60 or 120 seconds; default 60), and there are several
   steps. With 120 seconds two slow steps in a row can reach the 180 seconds: if 504 appears often, ask an
-  administrator to choose 60. When the mail server is slow, the inbox page itself says so; try again later.
+  administrator to choose 60. When the mail server is slow, the inbox page itself says so; try again later. A 504
+  after *Καταχώριση* may come after the protocol was saved, while the mail server was still moving the e-mail: it can
+  then stay in *Εισερχόμενα*, but it is not registered twice. Another click on *Καταχώριση* (by anyone) only says
+  «Το email είχε ήδη καταχωριστεί …» with the number, and *Αναγνωσμένο* moves it out of the inbox.
 
 ## An error page with «Κωδικός σφάλματος»
 
@@ -64,7 +72,7 @@ Receipts, assignment notices and password-reset e-mails use `MAIL_…` in `.env`
 1. Check `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM_ADDRESS` ([Configuration](configuration.md)).
    Port `465` means SSL; `587` means STARTTLS. Many mail servers accept only the account's own address as
    `MAIL_FROM_ADDRESS`.
-2. After a change: `docker compose restart app`.
+2. After a change: `docker compose restart app scheduler` (the backups' e-mails are sent by `scheduler`).
 3. Send a test e-mail (use your own address):
    ```bash
    docker compose exec app php artisan tinker --execute="Illuminate\Support\Facades\Mail::raw('Test', fn(\$m) => \$m->to('you@school.example')->subject('Test'));"
@@ -101,7 +109,7 @@ Receipts, assignment notices and password-reset e-mails use `MAIL_…` in `.env`
 ## Uploads are refused
 
 The largest file is **64 MB**, set in three places that must agree (nginx and `post_max_size` 2 MB more, for the
-request's own packaging: Z17e):
+request's own packaging):
 
 | Where | Line | After a change |
 |---|---|---|
@@ -123,7 +131,7 @@ the container (commands run there as the administrator `root`, and the web serve
 created). Give the rights back:
 
 ```bash
-docker compose exec app chmod -R a+rwX storage bootstrap/cache public/tmp
+docker compose exec app chmod -R a+rwX storage bootstrap/cache
 ```
 
 ## Pages without style
@@ -147,6 +155,10 @@ docker compose restart app
   [Security](security.md)).
 - **The user cannot sign in at all**: in *Διαχείριση → Χρήστες* the user must be *Ενεργός*. An administrator can also
   set a new password there.
+- **Lost phone (*Έλεγχος δύο βημάτων*)**: an administrator clicks *Επεξεργασία* on that user in *Διαχείριση →
+  Χρήστες*, then *Επαναφορά (χάθηκε το κινητό)*. If it is the only administrator:
+  `docker compose exec app php artisan users:reset-2fa <username>`. After a new `APP_KEY` the phones' keys stored before can no
+  longer be read: `users:reset-2fa --all` ([Command-line tools](commands.md#users)).
 - **«Ξεχάσατε τον κωδικό;»** sends an e-mail with a link. The link is built from `APP_URL`: if it points to a wrong
   address, correct `APP_URL` and restart `app`. The forms accept 5 requests a minute per computer. The e-mail needs
   working outgoing mail (above).
@@ -180,9 +192,14 @@ The administrators get an e-mail with *ΣΦΑΛΜΑ*, or see a message on every 
 - *… δεν γράφτηκε στον φάκελο που ορίσατε* (yellow): the folder of `OFFSITE_BACKUP_DIR` was not available (disk
   unplugged, NAS off, no permission). The archive is in `storage/app/arxeio/backups/daily`. Connect the disk, then
   `ls -ld <folder>` (the containers write as `www-data`: `chmod a+rwx <folder>` if needed).
+- *Στο αντίγραφο ασφαλείας της … λείπουν N συνημμένα* (yellow): some attachment files the database names are not on
+  the server's disk; their names are in the backup's CSV file. Look for them (a restore by hand, a disk error) before
+  they are needed.
 - *… απέτυχε: …* (red): the reason follows; the details are in [Log files](../admin/logs.md) at that time. A full disk is
   the most common cause ([Daily operation](daily-operation.md#disk-space)). It is tried again after half an hour, three
   times; what was not saved goes into the next good backup.
+- A backup whose time falls in the working hours (*Ρυθμίσεις → Αντίγραφα ασφαλείας → Ωράριο λειτουργίας*) is made
+  when they end; that is not an error.
 
 ## A full backup stays «Σε αναμονή», or failed
 
@@ -196,6 +213,11 @@ The administrators get an e-mail with *ΣΦΑΛΜΑ*, or see a message on every 
   `backups:full` line: the scheduler still holds the lock of a backup that was cut off (the PC or Docker restarted in
   the middle). `docker compose restart scheduler` releases it as it starts; within a minute the backup starts.
   `docker compose exec scheduler php artisan schedule:list` shows *Has Mutex* next to `backups:full` while it is held.
+- *Σε αναμονή* while the scheduler runs, and the logs (`grep -rn "framework/cache" storage/logs/`) say «Permission
+  denied» or «Operation not permitted» for a file under `storage/framework/cache`: a command run as `root` left it
+  there. `./ops.sh restore`, `update` and `import-old` fix this by themselves; by hand:
+  `docker compose exec app chmod -R a+rwx storage/framework/cache` (with a small `x`: the files must be open to
+  everyone exactly as the application makes them).
 - *Σφάλμα* (red, also by e-mail and as a message on every page): the reason follows. *Φάκελος …*: the folder of
   `OFFSITE_BACKUP_DIR` was not available (connect the disk; `chmod a+rwx <folder>` if the containers cannot write). A
   full disk is the other common cause ([Daily operation](daily-operation.md#disk-space)): the first full backup needs
@@ -225,7 +247,8 @@ A failed test never changes the application or its data.
   newer version, a full disk for the safety backup). The application is as before.
 - *Επέστρεψε όπως ήταν*: something failed while the data was being replaced, and the state before was put back. The
   reason follows; the application is open.
-- The application **stays closed** («be right back») and the message says the roll-back failed too: the data may be
+- The application **stays closed** (every page says «Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη. Εκτελούνται
+  εργασίες συντήρησης.») and the message says the roll-back failed too: the data may be
   half-replaced. Run the command the message gives: `./ops.sh restore-full --recover <folder>` (the safety backup's
   folder; it needs no table of the database). It reopens the application when done. Only if that is impossible: `docker compose exec app php
   artisan up` opens it as it is; then restore by hand ([Backups and restore](backups-and-restore.md)).

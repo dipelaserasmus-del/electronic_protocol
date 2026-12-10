@@ -1,6 +1,6 @@
 # Αντίγραφα ασφαλείας (backups)
 
-Last update: 2026-12-09 12:40 (Z26: no scheduled backup, test restore or clean-up starts in the working hours or the hour before (`WorkingHours::holds()`); a missed full backup left to the next scheduled one within 12 hours); 2026-12-09 12:18 (P08: the emergency restore by folder is also the way to rebuild a new machine from the full-backups folder alone, with a test); 2026-12-08 14:10 (Z25: the scheduler's database jobs wait for SchemaGate: a migration pending or no database); 2026-12-08 12:46 (P06: normal folders from a full backup for someone who is not the system operator: a README.txt in every backup's folder and in the full backups' folder, the standalone converters `convert-to-folders.{cmd,ps1,py}` next to the backups (no application, Docker or server; not for encrypted backups), and *Εξαγωγή σε φακέλους* on the page, written by the scheduler into `full-backups/exports/<name>`; Z24: `remove_checking` also refuses a restore (AR01b review); the manifest's `years_rule`, `scope.detached_years` and `scope.locked_years`; the year archive is not imported; this stamp mended; AR01c: the years detached to ΑΡΙΑΔΝΗ: each file's year by `years_rule` 2, the backups let go of a removed year's files, `filterManifest()` for every reader of a manifest, a restore re-applies the removal, `detached_years` and `year_packages` kept, the note on the page; AR01a: a year package for the archive ΑΡΙΑΔΝΗ holds the full backups' lock while it is written: no backup or restore meanwhile; R7d: the reference-only note also in the settings, whose backups section is in three parts; R6u: optional encryption of the full backups, the key in .env (BACKUP_KEY, ./ops.sh backup-key), its fingerprint on the page; P05: a full backup written out as normal folders, ops.sh export-full; R6v: the monthly test restore into a scratch database, announced, caught up; R6z: English names in the backups' folders and files, older ones renamed once; R6w: the daily backups' section «Έντυπα ημερήσια αντίγραφα» with a «reference and printing only» note; the full backups' three notes side by side; R6x: the scheduler container releases the locks of jobs a restart killed; R6s: restore a full backup from the page, through the scheduler, a safety backup first, put back on a failure; ops.sh restore-full; R6t: cancel a full backup or a check; the scheduler's heartbeat and the warning when it does not run; R6r: scheduled full backups at 21:00, tiers 7 / 4 / 12 / yearly for ever, the year archive, the report and the space on the page; R6q: the full backup with the shared file store; the database-only copies and the daily backup's database option removed)
+Last update: 2026-12-10 04:25 (Z35 P12: the restore's password limited, `PasswordReconfirm`); 2026-12-10 03:20 (Z33: the file cache's folders open to www-data, C22; a manifest path outside storage/app makes it damaged, C24, C11; the manifest's hash kept in the row, the mysql client with --binary-mode, C24, C25, C11; deleting never follows a link, C26; an encrypted year archive checks the server's free space first, C28; the daily CSV in storage/framework, C29); 2026-12-09 12:40 (Z26: no scheduled backup, test restore or clean-up starts in the working hours or the hour before (`WorkingHours::holds()`); a missed full backup left to the next scheduled one within 12 hours); 2026-12-09 12:18 (P08: the emergency restore by folder is also the way to rebuild a new machine from the full-backups folder alone, with a test); 2026-12-08 14:10 (Z25: the scheduler's database jobs wait for SchemaGate: a migration pending or no database); 2026-12-08 12:46 (P06: normal folders from a full backup for someone who is not the system operator: a README.txt in every backup's folder and in the full backups' folder, the standalone converters `convert-to-folders.{cmd,ps1,py}` next to the backups (no application, Docker or server; not for encrypted backups), and *Εξαγωγή σε φακέλους* on the page, written by the scheduler into `full-backups/exports/<name>`; Z24: `remove_checking` also refuses a restore (AR01b review); the manifest's `years_rule`, `scope.detached_years` and `scope.locked_years`; the year archive is not imported; this stamp mended; AR01c: the years detached to ΑΡΙΑΔΝΗ: each file's year by `years_rule` 2, the backups let go of a removed year's files, `filterManifest()` for every reader of a manifest, a restore re-applies the removal, `detached_years` and `year_packages` kept, the note on the page; AR01a: a year package for the archive ΑΡΙΑΔΝΗ holds the full backups' lock while it is written: no backup or restore meanwhile; R7d: the reference-only note also in the settings, whose backups section is in three parts; R6u: optional encryption of the full backups, the key in .env (BACKUP_KEY, ./ops.sh backup-key), its fingerprint on the page; P05: a full backup written out as normal folders, ops.sh export-full; R6v: the monthly test restore into a scratch database, announced, caught up; R6z: English names in the backups' folders and files, older ones renamed once; R6w: the daily backups' section «Έντυπα ημερήσια αντίγραφα» with a «reference and printing only» note; the full backups' three notes side by side; R6x: the scheduler container releases the locks of jobs a restart killed; R6s: restore a full backup from the page, through the scheduler, a safety backup first, put back on a failure; ops.sh restore-full; R6t: cancel a full backup or a check; the scheduler's heartbeat and the warning when it does not run; R6r: scheduled full backups at 21:00, tiers 7 / 4 / 12 / yearly for ever, the year archive, the report and the space on the page; R6q: the full backup with the shared file store; the database-only copies and the daily backup's database option removed)
 
 Two kinds of backup, on one page (*Διαχείριση → Αντίγραφα ασφαλείας*, `/backups`, administrators):
 
@@ -221,7 +221,8 @@ out of the reading call), never read as another content. `sealedSize()` / `plain
 written. `gzopen` and `ZipArchive` cannot read a user stream: `DatabaseBackup::load()` decrypts an encrypted dump into
 `storage/framework` first (authenticated whole before any table is dropped) and removes it; the year archive is built
 in `storage/framework` from decrypted copies and only its encrypted form goes to the backup disk (it needs free space
-for about twice the year's files there while it is made). The manifest keeps the **content's** SHA-256 and size (also
+for about twice the year's files there while it is made; Z33, C28: without that room, plus 256 MB, it is not started,
+failed with the sizes and tried after the next backup, `…year_archive_without_room…`). The manifest keeps the **content's** SHA-256 and size (also
 of the database), so every check compares the decrypted content: `FullBackups::verify()`, the restore's checks
 (`verifyContents()`, `secure()`), the test restore, the export, the year archive. `FileStore::for($root, $manifest)`
 gives the store with the manifest's key (`BackupKey::require()`: the message names the fingerprint and `BACKUP_KEY` /
@@ -356,7 +357,9 @@ daily archives, total. Free space is the administrators' (owner, 2026-12-04: no 
 
 **Asked for.** *Επαναφορά* on a good backup's row (not one whose check failed, none while another restore waits or
 runs) opens `#restore-confirm`: what is lost, that the application closes for everyone, that everyone signs in again.
-`FullRestores::request()` needs the administrator's **password** (`Hash::check`) and the backup's **date typed**
+`FullRestores::request()` needs the administrator's **password** (`App\Services\Auth\PasswordReconfirm`, Z35 P12: at most
+5 wrong a minute, and 20 in 15 minutes together with the other re-checks of that administrator's password, e.g. a
+year's detaching; the right one waits too; the penetration test guessed 25 in a few seconds) and the backup's **date typed**
 (`dateOf()`, `d/m/Y`); it adds a `queued` row to `full_restores` (one at a time, in a transaction). A waiting restore
 can be cancelled (`cancel()`, only while `queued`). The banner (`FullRestores::alert()`, first in the chain) tells the
 administrators that the application will close.
@@ -522,6 +525,10 @@ Full backup (`FullBackupTest`):
 - Each file once; a new backup copies only the new ones (`…kept_once…`); a changed file is a new version and the older
   backup keeps the old one (`…changed_file…`).
 - Deleting keeps what other backups need (`…keeps_the_files_other_backups_need`); a damaged manifest stops the clean-up.
+- Z33 (C26): a backup's folder, a cut-off backup's `.partial` and an export's `.partial` are removed through
+  `FullBackups::removeInside()`: a link is removed as a link, never followed (`File::deleteDirectory()` empties the
+  target of a link given to it), and a folder that resolves outside the backups' folder is refused
+  (`…deleting_never_follows_a_link_planted_in_the_backups_folder`).
 - A file moved to the trash after the dump is kept at its old path (`…moved_to_the_trash_after_the_database_copy…`); a
   damaged stored copy is replaced from the disk (`…damaged_stored_copy…`); an unreadable file fails the backup
   (`…unreadable_file…`).
@@ -556,7 +563,25 @@ Restore (`FullRestoreTest`, without RefreshDatabase: a restore drops and loads t
   backups' records and settings kept, the safety backup holding the state before, open again, sessions ended
   (`…database_and_the_files_go_back…`).
 - Only with the password and the date, one at a time, not a backup whose check failed (`…password_and_the_date`).
+- Z35 (P12): wrong passwords limited, the right one waits too, shared with YearDetach, the wait shown under the password
+  (`PasswordReconfirmTest`).
 - A damaged backup or one of a newer version refused before anything changes (`…damaged_backup…`, `…newer_version…`).
+- Z33 (C24, C11): `readManifest()` takes a manifest as damaged when an entry's path leaves `storage/app` (`..`, `.`,
+  absolute; `FullBackupExport::safePath()`, the export's and the converters' rule) or lies in what a backup leaves out
+  (`EXCLUDED`: the backups' own folder, `stamped/`, `livewire-tmp/`). Every reader goes through it, so a restore, the
+  check, the test restore and the export refuse such a backup before anything changes; a restore wrote
+  `storage/app/<path>` as it came, so one planted on the backups' disk could write a compiled view (code run as
+  www-data) (`…manifest_path_outside_the_files_folder…`).
+- Z33 (C24, C25, C11): the manifest's own SHA-256 (of its JSON, encrypted or not) is kept in the backup's row when it
+  is made (`full_backups.manifest_sha256`). `FullBackups::manifestOf($backup)` reads it only when it still matches,
+  and every reader of a backup that has a row goes through it: the restore and its safety backup, the check, the test
+  restore, the export, the year archive, the next backup's reuse of unchanged files and the year detach. A manifest
+  changed on the backups' disk (a dump and its hash replaced, an entry added, a plain `manifest.json` put next to an
+  encrypted backup's) is refused with «άλλαξε μετά τη δημιουργία του» before anything is read or loaded
+  (`…manifest_changed_after_the_backup_was_made…`). A backup made before has null: not compared, only its paths are
+  checked. The emergency restore by folder (`--recover`, no row) and the clean-up's scan read the folder as it is.
+- Z33 (C25): `DatabaseBackup::load()` runs the `mysql` client with `--binary-mode`: the dump is SQL only, the client's
+  own commands (`\! <shell command>`, `\. <file>`, `system`) are not run (`…dump_cannot_run_mysql_client_commands`).
 - A failure while replacing puts the state before back (`…puts_the_state_before_back`).
 - The page: confirm, cancel, banner, administrators only (`…confirms_cancels_and_tells`); the command and a restore
   cut off (`…system_operator_and_a_restore_cut_off`). `tests/shell/ops-sh.test.sh`: `restore-full`.
@@ -608,6 +633,11 @@ Daily backup (`DailyBackupTest`):
 - A failure: retried after 30 minutes, at most 3 times; e-mail with ΣΦΑΛΜΑ; red banner until «Το είδα» or a good run;
   no half-written file left (`…told_retried…`, `…banner_shows_to_administrators_until_seen`).
 - An unavailable chosen folder: written to the app's folder and told (`…falls_back_to_the_apps`).
+- Z33 (C29): the day's CSV is written in `storage/framework` (`DailyArchive::tempDir()`), never in `storage/app`,
+  whose files every full backup holds: a run cut off (a «Αντίγραφο τώρα» whose request PHP-FPM ended) left a CSV of
+  protocol data there (`…days_csv_is_made_outside_the_files_a_full_backup_holds`). «Αντίγραφο τώρα» and «Διαγραφή» of a
+  full backup still run inside the page's request (PHP-FPM ends it after 200 s; a killed «Διαγραφή» keeps the
+  `full-backup` lock up to 12 hours): moving them to the scheduler is left for later.
 - The settings refuse a folder the app cannot use (`…check_the_folder…`); only administrators see, run, download,
   delete (`…makes_one_now`, `RouteAccessTest` snapshot).
 - The schedule is every minute and skips maintenance mode (`…not_during_maintenance`).
@@ -626,11 +656,25 @@ Daily backup (`DailyBackupTest`):
 - Restore: `DatabaseBackup::load()` drops every table of the application's connection before loading; a check that
   loads a backup elsewhere (R6v's test restore) must use a scratch database and connection. A new table that belongs
   to the backups themselves goes into `FullRestores::KEPT_TABLES`, a new backup setting must match `KEPT_SETTINGS`.
+- `keep()` / `putBack()` are also `./ops.sh restore`'s (`backups:keep-records`, Z33 C27), which may run them on a
+  database with no tables yet (a new PC) and, after `update --back`, as the older code with a newer version's rows.
+  So: «nothing to keep» (no backups' row in any table, or no table) is not «keep empty tables» — it keeps nothing and
+  the loaded records stay (R5); a missing table is left out; `putBack()` replaces only the tables in the file, narrows
+  each row to the table's current columns and runs as one transaction, so a failure leaves the loaded records (R6;
+  `KeepBackupRecordsTest`). Keep these when changing either.
 - The window logic is what guarantees nothing is lost: a change to `due()` or `run()` must keep `window_from` = the
   last good `window_to`.
 - Timestamps are compared in the app's time zone (`APP_TIMEZONE`, the DB stores local times).
 - The `scheduler` container runs as `www-data`, like PHP-FPM: files either side writes can be deleted by the other.
   Running `backups:daily` as root (`docker compose exec app …` without `-u www-data`) leaves root-owned folders.
+- The backups' locks (`full-backup`, the daily one) live in the file cache, whose two hashed folders per key are made
+  by whichever process comes first: a root `artisan migrate` (install.md step 5, ops.sh) takes `full-backup` through
+  R6z's migration. `config/cache.php` gives the file store `'permission' => 0777` (folders and files open to www-data,
+  as the logs' 0666, Z25), and ops.sh `open_cache` opens folders made before it after every root migrate (Z33, C22;
+  `CacheLockPermissionsTest`, `ops-sh.test.sh`). `open_cache` is `chmod -R a+rwx`, not `a+rwX` (R7): with
+  `'permission'` set, the store chmods a file whose mode is not exactly 0777 after every write, and only the owner may;
+  a root file left at 0666 made www-data's `Cache::lock('full-backup')->get()` throw on every try. Without it the scheduler could never take the lock again: every full
+  backup stayed *Σε αναμονή*, with no banner. Do not remove the setting or lower it below 0777 (folders need the x bits).
 - A new protocol column: add it to `DailyArchive::COLUMNS` (and a date column to `DATES`).
 - No change to the production server before the move (CLAUDE.md): the container and `OFFSITE_BACKUP_DIR` come with the
   new version ([DEPLOYMENT.md](DEPLOYMENT.md)).

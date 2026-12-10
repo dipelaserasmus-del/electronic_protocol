@@ -19,6 +19,12 @@ committed, never uploaded, and is never read by Claude.
   **temporary test mailbox** of your own ([below](#a-temporary-test-mailbox-optional)).
 - **Separate database** (`protocol_real`, own Docker volume): the demo stack and a normal installation are not affected.
 - `git` ignores `local-data/` and `.env.real`, and CI fails if such files are ever committed.
+- **Reachable from this computer only** (Z33): the copy's address (8081), its caught e-mails (8026) and its database
+  (33061) listen on `127.0.0.1`, not on the network. Before, anyone on the same Wi-Fi or school network could open
+  them, and the database's passwords are this public repository's. Another computer cannot open the copy; that is
+  intended. The debug bar's list of earlier requests (`/_debugbar/open`) is off in the copy. This needs Docker Compose
+  2.24.4 or newer (`docker compose version`; Docker Desktop of 2024 or later); an older one stops `./dev.sh real up`
+  with an error about `!override`.
 
 ## 1. Get the data from the production server
 1. **Database:** export it with **phpMyAdmin** on the server: select the database → *Export* → method *Quick*,
@@ -166,7 +172,7 @@ nano .env        # APP_PORT=8090, APP_URL=http://localhost:8090, two DB password
 docker compose up -d --build
 docker compose exec -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
 docker compose exec app php artisan key:generate --force
-docker compose exec app chmod -R a+rwX storage bootstrap/cache public/tmp
+docker compose exec app chmod -R a+rwX storage bootstrap/cache
 
 # 3. The rehearsal
 ./ops.sh import-old ~/electronic_protocol/local-data/db/<the dump>.sql ~/electronic_protocol/local-data/server-files

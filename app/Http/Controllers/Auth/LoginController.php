@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\Auth\SignInCounters;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -10,8 +11,6 @@ use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -27,10 +26,10 @@ class LoginController extends Controller implements HasMiddleware
     /** Where a user goes after signing in, when no other page was asked for */
     public const HOME = '/chkForUpdates';
 
-    /** Wrong passwords per «user name + address» within DECAY_MINUTES (laravel/ui's numbers, kept) */
-    public const MAX_ATTEMPTS = 5;
+    /** Wrong passwords per «user name + address» within DECAY_MINUTES (laravel/ui's numbers, kept; SignInCounters) */
+    public const MAX_ATTEMPTS = SignInCounters::MAX_ATTEMPTS;
 
-    public const DECAY_MINUTES = 1;
+    public const DECAY_MINUTES = SignInCounters::DECAY_MINUTES;
 
     /** Who may use this controller (was the constructor's \$this->middleware(), N02). */
     public static function middleware(): array
@@ -53,18 +52,23 @@ class LoginController extends Controller implements HasMiddleware
             'password' => 'required|string',
         ]);
 
-        if ($this->hasTooManyLoginAttempts($request)) {
+        // Z33 (C1): the try is counted before the password is checked (SignInCounters), so tries sent at the same
+        // moment cannot all pass; a try refused while waiting (by reserve() itself) and a right password are given back:
+        // only wrong ones count
+        $counters = SignInCounters::for($request);
+        if ($wait = SignInCounters::reserve($counters)) {
             event(new Lockout($request));
-            $this->sendLockoutResponse($request);
+            $this->sendLockoutResponse($wait);
         }
 
-        if (Auth::attempt($this->credentials($request), $request->boolean('remember'))) {
+        // Z35 (P8): «Να με θυμάσαι» lasts AUTH_REMEMBER_DAYS (config/auth.php), and not at all when that is 0
+        $remember = $request->boolean('remember') && (int) config('auth.remember_days') > 0;
+        if (Auth::attempt($this->credentials($request), $remember)) {
             $request->session()->put('auth.password_confirmed_at', time());
+            SignInCounters::release($counters);
 
-            return $this->sendLoginResponse($request);
+            return $this->sendLoginResponse($request, array_key_first($counters));
         }
-
-        $this->incrementLoginAttempts($request);
 
         throw ValidationException::withMessages(['username' => [trans('auth.failed')]]);
     }
@@ -78,100 +82,51 @@ class LoginController extends Controller implements HasMiddleware
         return $request->only('username', 'password') + ['active' => fn ($query) => $query->whereNotNull('active')];
     }
 
-    private function sendLoginResponse(Request $request)
+    /**
+     * A right password clears only the «user name + address» counter (as before): the other two run out by
+     * themselves, so the real user's sign-in does not give a script spread over many addresses a fresh start.
+     */
+    private function sendLoginResponse(Request $request, ?string $nameAndAddress)
     {
         $request->session()->regenerate();
-        $this->clearLoginAttempts($request);
+        if ($nameAndAddress !== null) {
+            RateLimiter::clear($nameAndAddress);
+        }
 
         return $request->wantsJson() ? new JsonResponse([], 204) : redirect()->intended(self::HOME);
     }
 
-    /** The «user name + address» counter (the key laravel/ui used, so counts already running keep counting) */
-    private function throttleKey(Request $request): string
-    {
-        return Str::transliterate(Str::lower((string) $request->input('username')).'|'.$request->ip());
-    }
-
     /**
      * Z17a (second security review): the «user name + address» counter alone let a script try one password on every
-     * user name from one address (password spraying), or one user name from many addresses, without limit. Two more
-     * counters, each kept for `auth.login_limits.minutes`: per user name from any address and per address for any user
-     * name. Only wrong passwords count; a wait refuses the right password too (otherwise the answer would tell the
-     * script when it found it). 0 turns a counter off (an installation that sees every visitor at one address:
-     * DEPLOYMENT.md).
-     *
-     * @return array<string, int> key => maximum, the «user name + address» counter first
+     * user name from one address (password spraying), or one user name from many addresses, without limit; two more
+     * counters, per user name from any address and per address for any user name (SignInCounters::for()). A wait
+     * refuses the right password too (otherwise the answer would tell the script when it found it). The message says
+     * the longest wait of the counters that are full.
      */
-    private function loginCounters(Request $request): array
+    private function sendLockoutResponse(int $seconds): never
     {
-        $name = Str::transliterate(Str::lower(trim((string) $request->input('username'))));
-        $limits = (array) config('auth.login_limits', []);
-
-        // review of Z17a: hashed, so the keys never contain «|»: the first key is «<typed name>|<address>», and a
-        // typed name «login-ip» made it equal to the per-address key (one counter, reset every minute)
-        return array_filter([
-            $this->throttleKey($request) => self::MAX_ATTEMPTS,
-            'login-user:'.sha1($name) => (int) ($limits['per_user'] ?? 0),
-            'login-ip:'.sha1((string) $request->ip()) => (int) ($limits['per_ip'] ?? 0),
-        ], fn (int $max) => $max > 0);
-    }
-
-    private function hasTooManyLoginAttempts(Request $request): bool
-    {
-        foreach ($this->loginCounters($request) as $key => $max) {
-            if (RateLimiter::tooManyAttempts($key, $max)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private function incrementLoginAttempts(Request $request): void
-    {
-        $long = 60 * max(1, (int) config('auth.login_limits.minutes', 15));
-        $first = $this->throttleKey($request);
-        foreach (array_keys($this->loginCounters($request)) as $key) {
-            RateLimiter::hit($key, $key === $first ? self::DECAY_MINUTES * 60 : $long);
-        }
-    }
-
-    /** The longest wait of the counters that are full (the message says how long) */
-    private function sendLockoutResponse(Request $request): never
-    {
-        $seconds = 0;
-        foreach ($this->loginCounters($request) as $key => $max) {
-            if (RateLimiter::tooManyAttempts($key, $max)) {
-                $seconds = max($seconds, RateLimiter::availableIn($key));
-            }
-        }
-
         throw ValidationException::withMessages([
             'username' => [trans('auth.throttle', ['seconds' => $seconds, 'minutes' => ceil($seconds / 60)])],
         ])->status(429);
     }
 
-    /**
-     * A right password clears only the «user name + address» counter (as before): the other two run out by
-     * themselves, so the real user's sign-in does not give a script spread over many addresses a fresh start.
-     */
-    private function clearLoginAttempts(Request $request): void
-    {
-        RateLimiter::clear($this->throttleKey($request));
-    }
-
-    /** Signing out also deletes the user's copies of inbox e-mails in the tmp disk (u<id>) */
+    /** Signing out also deletes the user's copies of inbox e-mails the old inbox left in public/tmp/u<id> */
     public function logout(Request $request)
     {
         // Z17a: a sign-out without a signed-in user (session expired, a second tab) ended in a 500 on the missing user
-        if ($id = Auth::id()) {
-            Storage::disk('tmp')->deleteDirectory('u' . $id);
-        }
-
+        $id = Auth::id();
         Auth::guard()->logout();
         $request->session()->invalidate();
+        if ($id) {
+            \App\Support\OldInboxCopies::remove($id);   // Z36: after the sign-out, which a failure here can never undo
+        }
         $request->session()->regenerateToken();
 
-        return $request->wantsJson() ? new JsonResponse([], 204) : redirect('/');
+        // Z33 (C45): the browser drops what it cached of this site (the pages it may show with the Back button); not
+        // "storage", which would also forget each browser's screen choices (the notepad keeps nothing for another user)
+        $response = $request->wantsJson() ? new JsonResponse([], 204) : redirect('/');
+        $response->headers->set('Clear-Site-Data', '"cache"');
+
+        return $response;
     }
 }

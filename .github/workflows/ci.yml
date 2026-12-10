@@ -134,8 +134,11 @@ jobs:
           coverage: none
       - name: composer audit
         run: composer audit --locked --no-interaction
-      - name: npm audit (report only until frontend modernization, task N03)
-        run: npm audit --package-lock-only --audit-level=high || echo "::warning::npm audit reported issues (expected until N03)"
+      # Z31: blocking since N03 (it was report-only until then, F01); the browser tests' own packages too
+      - name: npm audit (app)
+        run: npm audit --package-lock-only --audit-level=high
+      - name: npm audit (browser tests)
+        run: npm audit --prefix e2e --package-lock-only --audit-level=high
 
   plan:
     name: Progress tracker & data hygiene
@@ -169,6 +172,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '26'   # V03: the current LTS, as in the image
+      - name: Front-end unit tests (plain Node, no packages; Z33)
+        run: node --test tests/js/*.test.mjs
       - name: Start the dev stack (build, composer install, migrate, demo data, mock mailbox)
         run: ./dev.sh up
       - name: Install Playwright + Chromium

@@ -113,13 +113,39 @@ class AuditHistoryTest extends FeatureTestCase
         $long = str_repeat('Πολύ μεγάλο θέμα. ', 20);
         Protocol::factory()->number(9, 2026)->create(['thema' => $long]);
 
-        $response = Livewire::actingAs($admin)->test(AuditHistory::class)->set('action', 'created')->call('export');
-        $csv = $response->effects['download']['content'] ?? '';
-        $csv = base64_decode($csv, true) ?: $csv;
+        // Z33 (C37): the button leads to the export's own address with the filters; the file is streamed from there
+        Livewire::actingAs($admin)->test(AuditHistory::class)->set('action', 'created')->call('export')
+            ->assertRedirect(url('/history/export').'?action=created');
+        $response = $this->actingAs($admin)->get('/history/export?action=created')->assertOk()
+            ->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
+        $this->assertStringContainsString('attachment; filename=istoriko-', (string) $response->headers->get('Content-Disposition'));
+        $csv = $response->streamedContent();
         $this->assertStringStartsWith("\xEF\xBB\xBF".'Ημερομηνία;Ώρα;Χρήστης;IP;Ενέργεια;Αφορά', $csv);
         $this->assertStringContainsString('Δημιουργία;"Πρωτόκολλο 9/2026"', $csv);
         $this->assertStringContainsString(trim($long), $csv, 'whole, not cut as on the page');
         $this->assertStringNotContainsString('Αλλαγή;', $csv);
+    }
+
+    /**
+     * Z33 (C37): «Εξαγωγή CSV» was a Livewire action: Livewire keeps a download whole in memory (and again in base64 in
+     * its answer), so an unfiltered export of a log some years old ran out of memory. The file now comes from a normal
+     * address that streams it, with the page's filters and the page's rule (administrators only).
+     */
+    public function test_the_export_is_streamed_from_its_own_address_for_administrators_only(): void
+    {
+        $admin = $this->admin();
+        $this->actingAs($admin);
+        Protocol::factory()->number(9, 2026)->create(['thema' => 'Πρώτο']);
+        Protocol::factory()->number(10, 2026)->create(['thema' => 'Δεύτερο']);
+
+        $response = $this->get('/history/export?protocol=10/2026');
+        $this->assertInstanceOf(\Symfony\Component\HttpFoundation\StreamedResponse::class, $response->baseResponse, 'streamed, not built in memory');
+        $csv = $response->streamedContent();
+        $this->assertStringContainsString('Πρωτόκολλο 10/2026', $csv);
+        $this->assertStringNotContainsString('Πρωτόκολλο 9/2026', $csv, 'the page\'s filters');
+
+        $this->actingAs($this->writer())->get('/history/export')->assertForbidden();
+        $this->actingAs($this->manager())->get('/history/export')->assertForbidden();
     }
 
     public function test_a_protocol_s_history_from_its_form_for_administrators(): void

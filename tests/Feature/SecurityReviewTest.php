@@ -66,20 +66,24 @@ class SecurityReviewTest extends FeatureTestCase
         $page->call('show', 'office')->assertForbidden();
     }
 
-    /** The reset link is built from APP_URL, not from the Host the request came with */
+    /**
+     * The reset link is built from APP_URL, not from the Host the request came with. Z35 (P7): a name the server does
+     * not answer to is refused before this (TrustedHostsTest); one of its other names (APP_EXTRA_HOSTS) is not copied.
+     */
     public function test_the_reset_link_points_at_this_site_whatever_host_was_asked(): void
     {
         Notification::fake();
-        config(['app.url' => 'http://protocol.school.test']);
+        config(['app.url' => 'http://protocol.school.test', 'app.extra_hosts' => ['other-name.example']]);
         $user = User::factory()->writer()->create(['email' => 'teacher@example.test']);
 
-        $this->withServerVariables(['HTTP_HOST' => 'evil.example'])->post('http://evil.example/password/email', ['email' => 'teacher@example.test']);
+        $this->withServerVariables(['HTTP_HOST' => 'other-name.example'])->post('http://other-name.example/password/email', ['email' => 'teacher@example.test'])
+            ->assertRedirect();
 
         Notification::assertSentTo($user, ResetPasswordNotification::class, function ($n) use ($user) {
             $url = $n->toMail($user)->actionUrl;
             $this->assertStringStartsWith('http://protocol.school.test/password/reset?token=', $url);
 
-            return ! str_contains($url, 'evil.example');
+            return ! str_contains($url, 'other-name.example');
         });
     }
 

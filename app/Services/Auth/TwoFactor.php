@@ -181,16 +181,23 @@ final class TwoFactor
         return $wait;
     }
 
-    public static function countFailure(User $user): void
+    /**
+     * Z33 (C1): this try counted before the code is checked (parallel tries all passed a counter none of them had raised
+     * yet); the seconds to wait when that is one too many, and then the try is given back (a refused try does not count;
+     * reserve() gives it back where it counted it, R1)
+     */
+    public static function reserveTry(User $user): int
     {
-        foreach (self::counters($user) as $key => [, $seconds]) {
-            RateLimiter::hit($key, $seconds);
-        }
+        return SignInCounters::reserve(self::counters($user));
     }
 
-    /** A right code clears the minute's counter; the longer one runs out by itself (as the password's, Z17a) */
+    /**
+     * A right code: its try given back, and the minute's counter cleared; the longer one runs out by itself (as the
+     * password's, Z17a)
+     */
     public static function clearFailures(User $user): void
     {
+        SignInCounters::release(self::counters($user));
         RateLimiter::clear('two-factor:'.$user->id);
     }
 

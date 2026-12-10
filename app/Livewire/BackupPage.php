@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\DailyBackup;
+use App\Services\Audit\AuditLog;
 use App\Services\Backups\BackupDestination;
 use App\Services\Backups\DailyBackups;
 use App\Models\FullBackup;
@@ -92,7 +93,7 @@ class BackupPage extends Component
         $problem = app(FullRestores::class)->request($backup, auth()->user(), $this->restorePassword, $this->restoreDate);
         $this->restorePassword = '';
         if ($problem !== null) {
-            $this->addError(str_contains($problem, 'κωδικός') ? 'restorePassword' : 'restoreDate', $problem);
+            $this->addError(str_contains($problem, 'κωδικ') ? 'restorePassword' : 'restoreDate', $problem);   // Z35 (P12): also «Πολλές λανθασμένες προσπάθειες κωδικού»
 
             return;
         }
@@ -161,7 +162,11 @@ class BackupPage extends Component
     public function deleteFull(int $id): void
     {
         self::authorizeAdmin();
-        $problem = app(FullBackups::class)->delete(FullBackup::findOrFail($id));
+        $backup = FullBackup::findOrFail($id);
+        $problem = app(FullBackups::class)->delete($backup);
+        if ($problem === null) {   // Z33 (C36): who deleted which backup, in Ιστορικό ενεργειών
+            AuditLog::record('deleted', 'backup', $backup->id, null, null, ['name' => $backup->name, 'kind' => 'full']);
+        }
         $this->dispatch('toast', message: $problem ?? 'Διαγράφηκε το πλήρες αντίγραφο.', type: $problem === null ? 'success' : 'error');
     }
 
@@ -186,7 +191,11 @@ class BackupPage extends Component
     public function deleteExport(int $id): void
     {
         self::authorizeAdmin();
-        $problem = app(FullExports::class)->delete(FullExport::findOrFail($id)->id);
+        $export = FullExport::findOrFail($id);
+        $problem = app(FullExports::class)->delete($export->id);
+        if ($problem === null) {
+            AuditLog::record('deleted', 'backup', $export->id, null, null, ['name' => $export->backup_name, 'kind' => 'export']);   // Z33 (C36)
+        }
         $this->dispatch('toast', message: $problem ?? 'Διαγράφηκε η εξαγωγή.', type: $problem === null ? 'success' : 'error');
     }
 
@@ -194,7 +203,11 @@ class BackupPage extends Component
     public function deleteYear(int $id): void
     {
         self::authorizeAdmin();
-        $problem = app(YearArchives::class)->delete(YearArchive::findOrFail($id));
+        $archive = YearArchive::findOrFail($id);
+        $problem = app(YearArchives::class)->delete($archive);
+        if ($problem === null) {
+            AuditLog::record('deleted', 'backup', $archive->id, null, null, ['name' => $archive->file, 'kind' => 'year']);   // Z33 (C36)
+        }
         $this->dispatch('toast', message: $problem ?? 'Διαγράφηκε το αρχείο του έτους.', type: $problem === null ? 'success' : 'error');
     }
 
@@ -222,6 +235,7 @@ class BackupPage extends Component
             $this->dispatch('toast', message: 'Το αρχείο δεν διαγράφηκε: ο φάκελος '.$run->directory.' δεν επιτρέπει διαγραφή.', type: 'error');
             return;
         }
+        AuditLog::record('deleted', 'backup', $run->id, null, null, ['name' => $run->archive, 'kind' => 'daily']);   // Z33 (C36)
         $run->update(['archive' => null]);
         $this->dispatch('toast', message: 'Διαγράφηκε το αρχείο του αντιγράφου.', type: 'success');
     }

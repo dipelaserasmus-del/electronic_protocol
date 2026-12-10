@@ -39,14 +39,14 @@ The application runs with **Docker** on one PC of the office. On Windows 11 this
 |---|---|---|
 | `nginx` | The web server. It receives the browsers' requests on port 80 (or `APP_PORT`) and passes them to `app`. | `nginx:stable` |
 | `app` | The application: PHP 8.5 (PHP-FPM) with Laravel. It also builds the pages' styles and scripts when they change. | `electronic-protocol-app`, built from the `Dockerfile` (Ubuntu 26.04) |
-| `db` | The database: MySQL 8.4. Only `app` can reach it; it has no port open to the network. | `mysql:8.4` |
+| `db` | The database: MySQL 8.4. Only the other containers can reach it (`app` and `scheduler` use it); it has no port open to the network. | `mysql:8.4` |
 | `scheduler` | The timed jobs: the daily and the full backups, the nightly clean-ups, the year packages. The same code and folders as `app`. | `electronic-protocol-app` (the same image as `app`) |
 
 All four restart by themselves (`restart: unless-stopped`) when Docker Desktop starts.
 
 ## Where things live
 
-All paths are inside the **code folder**, normally `~/electronic_protocol` in Ubuntu. From Windows the same folder is
+All paths are inside the **code folder** (except the `ops.sh` backups), normally `~/electronic_protocol` in Ubuntu. From Windows the same folder is
 `\\wsl$\Ubuntu\home\<your user>\electronic_protocol`.
 
 | What | Where | Notes |
@@ -57,6 +57,7 @@ All paths are inside the **code folder**, normally `~/electronic_protocol` in Ub
 | Deleted files (the trash) | `storage/app/trash` | Kept for the days set in *Ρυθμίσεις → Κάδος*. |
 | The full backups | `storage/app/arxeio/backups/full-backups`, or `full-backups` in the folder of `OFFSITE_BACKUP_DIR` | The database and every file, each file once; made by the `scheduler` container on schedule or when an administrator asks; a `README.txt` and the converters `convert-to-folders.*` next to them, the page's exports in `exports/`. Not `.env`. See [Backups and restore](backups-and-restore.md#the-full-backup-in-the-application). |
 | The daily backups | `storage/app/arxeio/backups/daily`, or the folder of `OFFSITE_BACKUP_DIR` | `daily-<day>_<time>.zip`, made by the `scheduler` container. See [Backups and restore](backups-and-restore.md#the-daily-backup-in-the-application). |
+| The `ops.sh` backups | `~/protocol-backups` (outside the code folder), or the folder of `OPS_BACKUP_DIR` | `protocol-backup-…` from `./ops.sh backup`, `before-…` made before each update, way back, restore and move. Each holds a copy of `.env` (`env.txt`, the passwords): keep it private. See [The `ops.sh` tool](ops-sh.md). |
 | The archive of old years | the folder of `ARCHIVE_DIR` (empty: `storage/archive`) | One folder per year, written from *Παλαιά έτη (ΑΡΙΑΔΝΗ)* by the `scheduler` container; opens with no application. Not in the backups: keep a second copy. See [The archive of old years](old-years-archive.md). |
 | The stamp's picture | `storage/app/stamp` | |
 | The logs | `storage/logs` | One file per day, kept 30 days ([how long](daily-operation.md#how-long-the-logs-are-kept)). |

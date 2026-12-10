@@ -22,7 +22,10 @@ At the top of the form there are *Έτος*, *Αριθμός πρωτοκόλλ�
 - **The date is today's date.** It says *Η σημερινή, όπως ορίζουν οι ρυθμίσεις.* The administrator can allow writers
   and assigners to change the date (for example for a document received yesterday).
 - Only an administrator or a *Υπεύθυνος Πρωτοκόλλου*, and only when the administrator has turned off the registration
-  checks, can type the number and the year (for example to fill a missing number).
+  checks, can type the number and the year (for example to fill a missing number). Leave the number empty to get the
+  next free one. Under the field the form says *✔ Ελεύθερος*, or *✖ Δεσμευμένος από το …* (choose another number). A
+  number kept with the subject «ΕΛΕΥΘΕΡΟ» says *Κρατημένος ως «ΕΛΕΥΘΕΡΟ»*: tick *Το νέο πρωτόκολλο παίρνει τη θέση
+  του* to register the new protocol in its place.
 
 If you change the date and it does not fit the order of the numbers, a warning ⚠ appears under it. You can still
 save. See [Protocol checks](checks.md).
@@ -37,8 +40,9 @@ The form has sections. Each one has a title bar. The coloured ones are *Εισε
   mouse, or with ↑ ↓ and Enter. The description appears under the field. If the folder assigns its protocols to
   colleagues automatically, a note says *Με την αποθήκευση: …*. Leave it empty (*—*) only for a protocol on hold.
   If the administrator has turned on the *suggested folder*, a line under the field may say *💡 Πρόταση: Φ.… · …*:
-  the folder the application expects from the subject, the sender and the files' names. Click it to choose that folder,
-  or ignore it. Hold the mouse over it to see which words it went by. It appears for new protocols only, and it
+  the folder the application expects from the subject, the sender and the files' names, or from a rule the
+  administrator wrote. Click it to choose that folder, or ignore it. Hold the mouse over it to see which words it went
+  by, or which rule (*Από τον κανόνα «…» του διαχειριστή*). It appears for new protocols only, and it
   changes as you type *Θέμα*.
 - **Saving without a folder.** A new protocol with attachments (files or an ΑΔΑ) normally goes into a folder: that is
   where its files are kept. If you press *Αποθήκευση* with *Φάκελος* empty, nothing is saved yet: a yellow note *Δεν
@@ -49,7 +53,9 @@ The form has sections. Each one has a title bar. The coloured ones are *Εισε
   not register the same document twice. If you leave *Θέμα* empty and attach a file, the file's name becomes the
   subject.
 - *Σχετικοί αριθμοί*: numbers of related protocols. Type a number (`12/2026`, or `12` for this year) and press Enter or
-  a comma. Each number becomes a tag: green ✔ when the protocol exists (↗ opens it), orange ⚠ when it does not exist.
+  a comma. Each number becomes a tag: green ✔ when the protocol exists (↗ opens it), orange ⚠ when it does not exist,
+  grey with an archive box when its year is in ΑΡΙΑΔΝΗ (↗ opens it there; see
+  [Old years](old-years.md#a-year-that-is-in-αριαδνη)).
   Click a tag's text to change it; press ✕ to remove it.
 - *Λέξεις κλειδιά*: keywords. Type a word and press Enter or a comma. While you type, the keywords used before are
   offered (↑ ↓ to choose). Under the field, *Προτάσεις από το θέμα και τα συνημμένα* offers words; click one to add it.

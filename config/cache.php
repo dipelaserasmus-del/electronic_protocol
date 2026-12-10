@@ -53,6 +53,11 @@ return [
         'file' => [
             'driver' => 'file',
             'path' => storage_path('framework/cache/data'),
+            // Z33 (C22): it holds the backups' locks too. The folders and files are made by whichever process comes
+            // first; one made by a root `artisan` (install.md's migrate, ./ops.sh update / restore / import-old) must stay
+            // usable by PHP-FPM and the scheduler (www-data), or the full backups wait for ever (as the logs, Z25). Used
+            // for the folders as well, so it needs the x bits
+            'permission' => 0777,
         ],
 
         'memcached' => [

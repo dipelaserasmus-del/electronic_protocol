@@ -6,7 +6,7 @@ The manual of the electronic protocol registry, in three parts. Each part is a s
 | Part | For | Start here |
 |---|---|---|
 | **User manual** | the office staff who register, find and print protocols, and everyone who is assigned protocols | [user/index.md](user/index.md) |
-| **Administrator's manual** | the application's administrators: users, settings, folders, the stamp, backups, the trash, checks, history, logs | [admin/index.md](admin/index.md) |
+| **Administrator's manual** | the application's administrators: users, settings, folders, the stamp, the logo, the inbox's mail, backups, the old years (ΑΡΙΑΔΝΗ), the trash, checks, history, logs | [admin/index.md](admin/index.md) |
 | **System operator's manual** | whoever installs, runs, updates, backs up and repairs the server | [sysops/index.md](sysops/index.md) |
 
 ## About this folder

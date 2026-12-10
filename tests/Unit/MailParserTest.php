@@ -81,4 +81,36 @@ class MailParserTest extends TestCase
         $this->assertSame('Αίτηση γονέα.pdf', $part->getFilename());
         $this->assertSame('x', $part->getHeaderParameter('Content-Disposition', 'creation-date'));
     }
+
+    /**
+     * Z33 (C14): a text or HTML body without a charset (older Greek systems, scripts using mail()) is read as UTF-8 when
+     * it is valid UTF-8, else as Windows-1253, as the headers are (HeaderDecoder); the parser's own default, ISO-8859-1,
+     * gave «ÊáëçìÝñá» in the inbox, in Περίληψη and in the HTML frame.
+     */
+    public function test_bodies_without_a_charset_are_read_as_utf8_or_greek(): void
+    {
+        $text = 'Καλημέρα σας, ο πίνακας.';
+        foreach (['UTF-8' => $text, 'Windows-1253' => iconv('UTF-8', 'WINDOWS-1253', $text)] as $encoding => $bytes) {
+            $headers = "From: a@example.org\r\nSubject: test\r\nMIME-Version: 1.0\r\n";
+            $plain = MailParser::parse($headers."Content-Type: text/plain\r\nContent-Transfer-Encoding: 8bit\r\n\r\n".$bytes."\r\n");
+            $this->assertSame($text, trim($plain->getTextContent()), "$encoding text/plain");
+
+            $alternative = MailParser::parse($headers."Content-Type: multipart/alternative; boundary=\"a\"\r\n\r\n"
+                ."--a\r\nContent-Type: text/plain\r\n\r\n$bytes\r\n--a\r\nContent-Type: text/html\r\n\r\n<p>$bytes</p>\r\n--a--\r\n");
+            $this->assertSame($text, trim($alternative->getTextContent()), "$encoding text part");
+            $this->assertSame("<p>$text</p>", trim($alternative->getHtmlContent()), "$encoding HTML part");
+
+            $old = MailParser::parse("From: a@example.org\r\nSubject: =?UTF-8?B?".base64_encode('Θέμα')."?=\r\n\r\n".$bytes."\r\n");
+            $this->assertSame($text, trim($old->getTextContent()), "$encoding without any MIME header");
+        }
+
+        // neither UTF-8 nor Windows-1253 (bytes 1253 lacks, as Latin-1 «Ò» and «ÿ»): the parser's own default, as before,
+        // never an e-mail that cannot be read (the converter refuses such bytes)
+        $other = MailParser::parse("Content-Type: text/plain\r\n\r\nM\xD2ller na\xEFve \xFF\r\n");
+        $this->assertSame('MÒller naïve ÿ', trim($other->getTextContent()));
+
+        // a charset that is given is followed, as before
+        $latin = MailParser::parse("Content-Type: text/plain; charset=iso-8859-1\r\n\r\ncaf\xE9\r\n");
+        $this->assertSame('café', trim($latin->getTextContent()));
+    }
 }

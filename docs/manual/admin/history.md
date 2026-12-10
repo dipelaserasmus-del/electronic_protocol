@@ -19,12 +19,13 @@ new value**.
 | Protocols | created (with every field written), changed (only the fields that changed), moved to the trash, restored (with the old number, if it got a new one), deleted for good |
 | Attachments | added, changed (for example renamed, or the place of the stamp), moved to the trash, restored, deleted for good, **downloaded** (and whether with the stamp) |
 | Assignments of a protocol (Διεκπεραίωση / Ενημέρωση) | added, changed, removed |
-| Folders and their automatic assignments | created, changed, deleted; a merge of two folders as one entry; a learning run of the [suggested folder](folder-suggestions.md) |
+| Folders and their automatic assignments | created, changed, deleted; a merge of two folders as one entry; the rules of the [suggested folder](folder-suggestions.md) (created, changed, moved, deleted) and each learning run |
 | Users | created, changed, deleted. **Passwords are never recorded**: the entry only says that the password changed (`***`). |
 | Settings (*Ρυθμίσεις* and the stamp's design) | the setting, its old and its new value |
-| Sign-in | signed in, signed out, failed sign-in (the username typed, never the password), a wait after many failures, a request for a new-password link, a failed and a completed password reset |
+| Sign-in | signed in, signed out, failed sign-in (the username typed, never the password), a wait after many failures, a request for a new-password link, a failed and a completed password reset; the two-step sign-in: a wrong code, a wait after many wrong codes, turned on, turned off, reset by an administrator |
 | E-mail | registered from the Inbox, with how many files |
-| Old years (type «Έτος», [Old years](old-years.md)) | each step of detaching a year: *Αίτηση κλειδώματος έτους*, *Κλείδωμα έτους*, *Αποτυχία κλειδώματος*, *Επαναφορά έτους*, *Αίτηση οριστικής αφαίρεσης*, *Αφαίρεση: έλεγχος απέτυχε*, *Έναρξη οριστικής αφαίρεσης*, *Η αφαίρεση σταμάτησε*, *Συνέχεια οριστικής αφαίρεσης*, *Το έτος αποσπάστηκε*; those of the background work without a user, with who asked. A detached year's own protocol entries leave with it (they are in its package, in ΑΡΙΑΔΝΗ) |
+| Backups (type «Αντίγραφο ασφαλείας», [Backups](backups.md)) | a full backup's database, a daily backup or a year's archive **downloaded** (*Λήψη αρχείου*); a full backup, a daily backup's file, a year's archive or an export to folders **deleted** (*Διαγραφή*), with the backup's name |
+| Old years (type «Έτος», [Old years](old-years.md)) | each step of detaching a year: *Αίτηση κλειδώματος έτους*, *Κλείδωμα έτους*, *Αποτυχία κλειδώματος*, *Επαναφορά έτους*, *Αίτηση οριστικής αφαίρεσης*, *Αφαίρεση: έλεγχος απέτυχε*, *Έναρξη οριστικής αφαίρεσης*, *Η αφαίρεση σταμάτησε*, *Συνέχεια οριστικής αφαίρεσης*, *Το έτος αποσπάστηκε*, and *Επανεφαρμογή απόσπασης μετά από επαναφορά* (a restore brought back rows of a removed year, and they were removed again); those of the background work without a user, with who asked. A detached year's own protocol entries leave with it (they are in its package, in ΑΡΙΑΔΝΗ) |
 
 Not recorded: what users only **look at** (the list, a search, a preview) and their own view preferences. Actions
 that the application does by itself, such as the daily clean-up of the trash, are recorded without a user.
@@ -47,7 +48,7 @@ Nobody can change or delete entries from the application.
    - *Χρήστης*: one user, *Όλοι*, or «— κανένας (αυτόματα, αποτυχημένες συνδέσεις)» for the automatic actions and the
      failed sign-ins.
    - *Ενέργεια*: for example *Δημιουργία*, *Αλλαγή*, *Στον κάδο*, *Επαναφορά*, *Οριστική διαγραφή*, *Διαγραφή*,
-     *Σύνδεση*, *Αποσύνδεση*, *Αποτυχημένη σύνδεση*, *Αναμονή σύνδεσης (πολλές αποτυχίες)*, *Αίτηση συνδέσμου νέου κωδικού*, *Αποτυχία νέου κωδικού*, *Νέος κωδικός (ανάκτηση)*, *Λήψη αρχείου*, *Καταχώριση e-mail*, *Συγχώνευση φακέλων*.
+     *Σύνδεση*, *Αποσύνδεση*, *Αποτυχημένη σύνδεση*, *Αναμονή σύνδεσης (πολλές αποτυχίες)*, *Αίτηση συνδέσμου νέου κωδικού*, *Αποτυχία νέου κωδικού*, *Νέος κωδικός (ανάκτηση)*, *Λάθος κωδικός δύο βημάτων*, *Αναμονή κωδικού δύο βημάτων (πολλές αποτυχίες)*, *Ενεργοποίηση ελέγχου δύο βημάτων*, *Απενεργοποίηση ελέγχου δύο βημάτων*, *Επαναφορά ελέγχου δύο βημάτων (Διαχειριστής)*, *Λήψη αρχείου*, *Καταχώριση e-mail*, *Συγχώνευση φακέλων*.
    - *Ημ/νία από* and *Ημ/νία έως*.
    - *Πρωτόκολλο*: a protocol number with its year, for example `125/2026`.
 2. Click *Αναζήτηση*.
@@ -86,6 +87,8 @@ it without a reason.
   (done). Each is written once per account and computer in 15 minutes.
 - **Who changed a setting?** Filter *Ενέργεια* = *Αλλαγή* and look for «Ρύθμιση» in *Αφορά*.
 - **Who downloaded a file?** Filter *Ενέργεια* = *Λήψη αρχείου* and the protocol.
+- **Who downloaded or deleted a backup?** Filter *Ενέργεια* = *Λήψη αρχείου* or *Διαγραφή* and look for «Αντίγραφο
+  ασφαλείας» in *Αφορά*.
 
 ## How long entries are kept
 

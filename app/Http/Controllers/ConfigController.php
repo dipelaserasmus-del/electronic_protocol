@@ -45,6 +45,8 @@ class ConfigController extends Controller implements HasMiddleware
         $backup = \App\Models\FullBackup::findOrFail($id);
         $path = $backup->databasePath();
         abort_unless($path !== null && preg_match(\App\Services\Backups\FullBackups::NAME_PATTERN, (string) $backup->name), 404);
+        // Z33 (C36): the whole database leaves the server: recorded, as a single attachment's download is
+        \App\Services\Audit\AuditLog::record('downloaded', 'backup', $backup->id, null, null, ['name' => $backup->name, 'kind' => 'full']);
 
         return self::sendBackupFile($path, $backup->name.'-database.sql.gz', 'application/gzip');
     }
@@ -73,6 +75,7 @@ class ConfigController extends Controller implements HasMiddleware
         $archive = \App\Models\YearArchive::findOrFail($id);
         $path = $archive->path();
         abort_unless($path !== null && preg_match(\App\Services\Backups\YearArchives::NAME_PATTERN, (string) $archive->file), 404);
+        \App\Services\Audit\AuditLog::record('downloaded', 'backup', $archive->id, null, null, ['name' => $archive->file, 'kind' => 'year']);   // Z33 (C36)
 
         return self::sendBackupFile($path, preg_replace('/\.enc$/', '', (string) $archive->file), 'application/zip');
     }
@@ -82,7 +85,7 @@ class ConfigController extends Controller implements HasMiddleware
     {
         \App\Models\FullRestore::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
 
-        return back();
+        return \App\Support\SafeBack::redirect();   // Z33 (C43)
     }
 
     /** AR01b: «Το είδα» on the banner of a year's removal that stopped (it comes back with a new stop) */
@@ -90,7 +93,7 @@ class ConfigController extends Controller implements HasMiddleware
     {
         \App\Models\DetachedYear::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
 
-        return back();
+        return \App\Support\SafeBack::redirect();   // Z33 (C43)
     }
 
     /** R6v: «Το είδα» on the banner of a failed test restore */
@@ -98,7 +101,7 @@ class ConfigController extends Controller implements HasMiddleware
     {
         \App\Models\RestoreTest::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
 
-        return back();
+        return \App\Support\SafeBack::redirect();   // Z33 (C43)
     }
 
     /** P06: «Το είδα» on the banner of a failed export to folders */
@@ -106,7 +109,7 @@ class ConfigController extends Controller implements HasMiddleware
     {
         \App\Models\FullExport::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
 
-        return back();
+        return \App\Support\SafeBack::redirect();   // Z33 (C43)
     }
 
     /** R6r: «Το είδα» on the banner of a failed year archive */
@@ -114,7 +117,7 @@ class ConfigController extends Controller implements HasMiddleware
     {
         \App\Models\YearArchive::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
 
-        return back();
+        return \App\Support\SafeBack::redirect();   // Z33 (C43)
     }
 
     /** R6q: «Το είδα» on the banner of a failed full backup or check */
@@ -122,7 +125,7 @@ class ConfigController extends Controller implements HasMiddleware
     {
         \App\Models\FullBackup::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
 
-        return back();
+        return \App\Support\SafeBack::redirect();   // Z33 (C43)
     }
 
     /** R6p: a daily backup's zip, by its row (the path comes from the row, never from the address) */
@@ -131,6 +134,7 @@ class ConfigController extends Controller implements HasMiddleware
         $run = \App\Models\DailyBackup::findOrFail($id);
         $path = $run->archivePath();
         abort_unless($path !== null && preg_match(\App\Services\Backups\DailyArchive::NAME_PATTERN, (string) $run->archive), 404);
+        \App\Services\Audit\AuditLog::record('downloaded', 'backup', $run->id, null, null, ['name' => $run->archive, 'kind' => 'daily']);   // Z33 (C36)
 
         return response()->download($path, $run->archive, ['Content-Type' => 'application/zip']);
     }
@@ -140,7 +144,7 @@ class ConfigController extends Controller implements HasMiddleware
     {
         \App\Models\DailyBackup::whereKey($id)->whereNull('alert_seen_at')->update(['alert_seen_at' => now()]);
 
-        return back();
+        return \App\Support\SafeBack::redirect();   // Z33 (C43)
     }
 
     public function arxeio()

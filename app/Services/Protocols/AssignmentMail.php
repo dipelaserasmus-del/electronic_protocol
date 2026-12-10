@@ -40,7 +40,7 @@ final class AssignmentMail
         }
         $stamp = Carbon::now()->format('d/m/Y H:i:s');
         $protocol->paratiriseis = ($protocol->paratiriseis ? $protocol->paratiriseis . ', ' : '') . "$stamp email $note σε $name";
-        $protocol->save();
+        ProtocolWriter::saveNote($protocol);   // Z33 (C34): a note, not an edit (the time limit)
 
         return "Στάλθηκε email $what στον $name.";
     }

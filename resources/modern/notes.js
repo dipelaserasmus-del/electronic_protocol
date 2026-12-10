@@ -187,7 +187,31 @@ const store = {
     set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
 };
 
-function notepad({ url }) {
+/** a short fingerprint of a heading's title: which headings are folded is kept without their text (Z33) */
+const foldKey = (title) => {
+    let h = 0x811c9dc5;   // FNV-1a, 32 bits
+    for (const c of title) h = Math.imul(h ^ c.codePointAt(0), 0x01000193) >>> 0;
+    return h.toString(36);
+};
+
+/**
+ * Z33 (C42, third security review): what is kept in the browser is the signed-in user's (`user`, their id). The draft
+ * and the folded headings carry it and are used only by the same user: on a shared office PC they were per browser,
+ * so the next user's notepad showed the previous user's unsaved text and saved it into their own note. The folded
+ * headings are kept as fingerprints, not titles; signing out saves the last changes first and drops the draft.
+ *
+ * Review of Z33: each user's draft has a place of its own (`notes.draft.<id>`, R3: in one shared place, the next user
+ * who opened the notepad emptied it, and the unsaved text the manual promises back was lost); the older copies, an
+ * unmarked draft and folded headings kept as their titles (`{title: true}`), are removed, not only ignored (R4: the
+ * previous user's heading titles stayed in the browser until someone folded a heading).
+ */
+function notepad({ url, user }) {
+    const mine = (kept) => (kept && kept.user === user ? kept : null);
+    const draftKey = `notes.draft.${user}`;
+    const folds = store.get('notes.folded', null);
+    if (folds !== null && (typeof folds !== 'object' || !('user' in folds) || typeof folds.keys !== 'object' || folds.keys === null)) {
+        localStorage.removeItem('notes.folded');
+    }
     return {
         open: store.get('notes.open', false),
         loaded: false,
@@ -199,7 +223,7 @@ function notepad({ url }) {
         conflict: null,  // {body, version, saved}
         timer: null,
         saving: false,
-        folded: store.get('notes.folded', {}),
+        folded: mine(folds)?.keys ?? {},   // fingerprint => true
         active: {},      // the toolbar's state where the cursor is (bold, h2, todo…)
         range: null,     // the last selection in the editor (a toolbar button puts it back)
 
@@ -212,10 +236,27 @@ function notepad({ url }) {
             // outlives the page when it is small enough; the next page restores the kept copy if the save was lost
             window.addEventListener('pagehide', () => this.leaving());
             document.addEventListener('selectionchange', () => this.selected());
+            document.querySelectorAll('form[action$="/logout"]').forEach((f) => f.addEventListener('submit', (e) => this.signingOut(e)));
         },
+        /** «Έξοδος»: the last changes saved before the session ends; then the draft is not kept (Z33) */
+        async signingOut(e) {
+            if (this.signedOut) return;   // sent again below
+            this.signedOut = true;
+            const form = e.currentTarget;
+            if (this.loaded && (this.dirty || this.saving)) {
+                e.preventDefault();
+                for (let i = 0; i < 50 && this.saving; i++) await new Promise((r) => setTimeout(r, 100));
+                if (this.dirty) await this.save();
+            }
+            // a save that failed: kept, for this user only; one not restored yet (the panel was not opened): kept too
+            if (this.loaded && !this.dirty) localStorage.removeItem(draftKey);
+            if (e.defaultPrevented) form.submit();
+        },
+        foldsChanged() { store.set('notes.folded', { user, keys: this.folded }); },
+        isFolded(title) { return !!this.folded[foldKey(title)]; },
         leaving() {
             if (!this.loaded || (!this.dirty && !this.saving)) return;
-            store.set('notes.draft', { body: this.body, version: this.version });
+            store.set(draftKey, { user, body: this.body, version: this.version });
             if (!this.dirty || new Blob([this.body]).size > 60000) return;
             const token = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
             fetch(url, {
@@ -241,7 +282,9 @@ function notepad({ url }) {
                 this.body = this.saved = data.body ?? '';
                 this.version = data.version ?? 0;
                 // a copy kept when the last page was left with changes not saved (review of N05)
-                const draft = store.get('notes.draft', null);
+                // Z33: this user's own only; another user's is left for them (R3), an older unmarked one is removed
+                const draft = mine(store.get(draftKey, null));
+                localStorage.removeItem(draftKey);
                 localStorage.removeItem('notes.draft');
                 const restored = draft && typeof draft.body === 'string' && draft.body !== this.saved;
                 if (restored) {
@@ -488,8 +531,8 @@ function notepad({ url }) {
                 let h = block.previousElementSibling;
                 while (h && !h.classList.contains('folded')) h = h.previousElementSibling;
                 if (!h) break;
-                delete this.folded[h.textContent.trim()];
-                store.set('notes.folded', this.folded);
+                delete this.folded[foldKey(h.textContent.trim())];
+                this.foldsChanged();
                 this.applyFolds();
             }
         },
@@ -513,9 +556,10 @@ function notepad({ url }) {
         fold(h) {
             const title = h.textContent.trim();
             if (!title) return;
-            if (this.folded[title]) delete this.folded[title];
-            else this.folded[title] = true;
-            store.set('notes.folded', this.folded);
+            const key = foldKey(title);
+            if (this.folded[key]) delete this.folded[key];
+            else this.folded[key] = true;
+            this.foldsChanged();
             this.applyFolds();
             // the cursor never stays in a folded part: to the end of its heading
             const sel = document.getSelection();
@@ -537,7 +581,7 @@ function notepad({ url }) {
                 if (level && below && level <= below) below = 0;
                 el.classList.toggle('note-hidden', below > 0);
                 if (level) {
-                    const folded = !below && !!this.folded[el.textContent.trim()];
+                    const folded = !below && this.isFolded(el.textContent.trim());
                     el.classList.toggle('folded', folded);
                     if (folded) below = level;
                 }

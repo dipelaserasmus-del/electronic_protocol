@@ -64,6 +64,7 @@ class BackupLayoutTest extends FeatureTestCase
         $manifest['database']['file'] = 'vasi.sql.gz';
         $manifest['store'] = 'arxeia';
         file_put_contents($b->folder().'/manifest.json', json_encode($manifest, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        $b->update(['manifest_sha256' => null]);   // Z33: a backup that old has no manifest hash in its row
         rename($b->folder(), $new.'/copies/'.$oldName);
         rename($new.'/copies', $new.'/antigrafa');
         rename($new.'/store', $new.'/arxeia');

@@ -27,7 +27,9 @@ unless the step says *PowerShell* or *the browser*.
   - in `config/imapFolders.php`, the three folder names (`inbox`, `inProtocol`, `beenRead`).
 
   The new version reads all of them from `.env` and *Ρυθμίσεις* (steps 3 and 6).
-- **The address the users type**, for example `http://192.168.1.10`. It goes into `APP_URL` (step 3).
+- **The addresses the users type**, for example `http://192.168.1.10` and/or the PC's name (look at the shortcuts and
+  bookmarks on a few PCs). One goes into `APP_URL`, every other one into `APP_EXTRA_HOSTS` (step 3): the new version
+  answers to no name it is not given.
 
 ## 1. Docker Desktop and the code
 
@@ -74,6 +76,7 @@ nano .env
 | Line | Value |
 |---|---|
 | `APP_URL` | The address the users type, for example `http://192.168.1.10` (rehearsal: `http://localhost:8090`). |
+| `APP_EXTRA_HOSTS` | The other names the users type, separated by commas: the PC's name when `APP_URL` has the IP address, the IP address when it has the name, e.g. `192.168.1.10,protocol.school.local`. A name in neither gets *400 Bad Request* ([Security](security.md#the-servers-names)). Rehearsal: empty, or the IP address to open it from another PC. |
 | `APP_PORT` | `80` (rehearsal: `8090`). |
 | `APP_DEBUG` | `false` (as in the template). |
 | `DB_PASSWORD`, `DB_ROOT_PASSWORD` | The two new passwords. |
@@ -85,7 +88,10 @@ nano .env
 | `SESSION_SECURE_COOKIE` | Leave empty. `true` only if another server in front of this one does HTTPS. |
 | `MYSQLDUMP_PATH`, `PRINT_MAX_ROWS` | Leave as in the template. |
 
-`APP_KEY` stays empty: step 4 creates a new one. The old key is not needed. Details: [Configuration](configuration.md).
+`APP_KEY` stays empty: step 4 creates a new one (the old key is not needed). From then on **keep it**: it is in `.env`,
+which `./ops.sh backup` copies. The users' two-step sign-in codes are stored encrypted with it, so a new key later means
+`php artisan users:reset-2fa --all` and everyone sets them up again; the signed record of the years moved to the archive
+depends on it too ([The archive of old years](old-years-archive.md)). Details: [Configuration](configuration.md).
 
 ## 4. Start the new version
 
@@ -93,7 +99,7 @@ nano .env
 docker compose up -d --build
 docker compose exec -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
 docker compose exec app php artisan key:generate --force
-docker compose exec app chmod -R a+rwX storage bootstrap/cache public/tmp
+docker compose exec app chmod -R a+rwX storage bootstrap/cache
 ```
 
 The first start builds the image (10–20 minutes). `docker compose ps` shows `app`, `db`, `nginx` and `scheduler` *running*. The
@@ -168,7 +174,9 @@ with step 6. The steps by hand, which do the same:
 In the browser, at `APP_URL`, as an administrator:
 
 1. *Διαχείριση → Χρήστες*: no administrator you do not know; everyone who works with the protocol is *Ενεργός*
-   (inactive users cannot sign in).
+   (inactive users cannot sign in). Give the role *Υπεύθυνος Πρωτοκόλλου* to the few users who handle the protocol as
+   you do (the old version had no such role, so nobody has it yet). With two-step sign-in on, also tick
+   *Έλεγχος δύο βημάτων υποχρεωτικός* for them.
 2. *Λίστα*: the newest protocols, their dates and attachments (open two or three of them).
 3. *Ρυθμίσεις*:
    - *Αρίθμηση και έλεγχοι → Αριθμός πρωτοκόλλου για ξεκίνημα*: the first number to check for missing numbers;
@@ -182,20 +190,32 @@ In the browser, at `APP_URL`, as an administrator:
 5. *Έλεγχοι πρωτοκόλλου → Φέτος*: what the checks find in this year's protocols, to look at in the coming days.
 6. A test protocol: register one, attach a PDF, look at it with the stamp, then delete it (*Διαγραφή*: it goes to the
    trash). Its number stays free for the next one.
+7. On the rehearsal only (port 8090), as a *Υπεύθυνος Πρωτοκόλλου*: with *Έλεγχοι-περιορισμοί καταχώρισης* off, fill
+   one missing number from a green «ΚΕΝΟ» row of the *Λίστα*, delete that test protocol and restore it from the
+   *Κάδος*; then turn the checks on again.
 
 ## 7. The switch: old off, new on port 80
 
-After the rehearsal on 8090: set `APP_PORT=80` and `APP_URL` to the real address in `.env`, then
-`docker compose up -d`.
+After the rehearsal on 8090: set `APP_PORT=80`, `APP_URL` to the real address and `APP_EXTRA_HOSTS` to the other
+names the users type in `.env`, then `docker compose up -d`.
 
 1. **XAMPP Control Panel**: *Stop* Apache and MySQL. *Config → Autostart*: untick both, so they do not start with
    Windows. Do not uninstall XAMPP: it is the way back.
-2. `docker compose up -d` (if it was not running on 80 yet), and open `APP_URL` from another PC of the office.
+2. `docker compose up -d` (if it was not running on 80 yet), and open `APP_URL` from another PC of the office, then
+   each other address the users type. *400 Bad Request* = that name is missing from `APP_EXTRA_HOSTS`: add it,
+   `docker compose restart app`.
 3. **Windows firewall**: if the other PCs cannot open it, *Windows Defender Firewall → Advanced settings → Inbound
    rules → New rule → Port → TCP 80 → Allow*, for *Private* networks.
 4. Tell the users: the same address (or the new one), the same user names and passwords. The sign-in page looks new.
    Passwords set on the old version keep working.
-5. Any Apache rules you added to the old server to block registration or public e-mail copies are no longer needed:
+5. **The users' addresses:** sign in from two different PCs, then *Διαχείριση → Ιστορικό ενεργειών*, *Σύνδεση*: the two
+   entries must show two different addresses. If both show the same one (for example `172.18.0.1`), the application
+   does not see the PCs: set `LOGIN_MAX_PER_IP=0` in `.env` and `docker compose restart app`, so that one person's wrong
+   passwords do not make everybody wait ([Security](security.md)).
+6. **Only on the office network** (the firewall rule above is for *Private* networks). To reach it from outside, read
+   [Security](security.md#reaching-it-from-outside-the-office-only-if-the-owner-decides-so) first: a VPN, or HTTPS
+   through a proxy; never port 80 forwarded from the router.
+7. Any Apache rules you added to the old server to block registration or public e-mail copies are no longer needed:
    the new version closes both gaps itself.
 
 Docker Desktop starts with Windows, and the containers restart by themselves: after a power cut the application comes

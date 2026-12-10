@@ -276,7 +276,11 @@ separated by commas), then `docker compose restart app scheduler`. A subject wit
 ## How often
 
 - The daily backup: on, with its folder on another disk (it then runs by itself; check its e-mails).
-- A full backup: before every update, and every week (*Πλήρες αντίγραφο τώρα*), with the folder on another disk.
+- The full backups: *Προγραμματισμένο πλήρες αντίγραφο* on (one a day, kept by tiers), with the folder on another
+  disk, and *Μηνιαία δοκιμαστική επαναφορά* on (after `./ops.sh restore-test` once). Without the schedule:
+  *Πλήρες αντίγραφο τώρα* every week.
+- Before an update: `./ops.sh update` makes its own backup; an update [by hand](updates.md#by-hand) needs one first
+  (`./ops.sh backup`).
 - `./ops.sh backup` onto a disk that is kept outside the PC: every week or month (or two disks, used in turn). A backup
   on the same PC does not survive the PC.
 - A copy of `.env` in a safe place, once, and again after every change: the application's backups do not hold it.
@@ -332,8 +336,10 @@ cd ~/electronic_protocol
 
 It asks you to type `yes`, then: closes the application («Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη…»), makes a backup of the present state
 (`~/protocol-backups/before-restore-<date>`), loads the backup's database, brings its tables to the running version
-(`migrate`), puts the backup's files in place (the present ones are moved to `storage/app-before-restore-<date>`, not
-deleted) and opens the application again. **Everything registered after the backup is lost**, except in that
+(`migrate`), puts the backup's other files in place (the present ones are moved to `storage/app-before-restore-<date>`,
+not deleted) and opens the application again. The application's own backups (*Αντίγραφα ασφαλείας*: their folder,
+records and settings) stay as they are now, so the full backups made since that backup are still listed; on a new PC,
+with none, the records and settings come from the backup. **Everything registered after the backup is lost**, except in that
 *before-restore* copy.
 
 Check: sign in, *Λίστα*, open two attachments. Then delete `storage/app-before-restore-<date>`.
@@ -410,10 +416,13 @@ The archive holds `app/…`, so it goes back into `storage/app`. Use the databas
 
 1. Install the server as in [Install a new server](install.md), steps 1–4 (not step 5: no `migrate --seed`). For
    `.env`, start from the backup's `env.txt` (`cp /mnt/e/protocol-backup-…/env.txt .env`) **before** step 4: the
-   database passwords are then the old ones; `key:generate` is not needed (the key is in it).
+   database passwords are then the old ones. In step 4, **leave out the `key:generate` line**: the old `APP_KEY` is in
+   `env.txt`, and `key:generate --force` would replace it (the users' two-step sign-in and the signed record of the
+   years moved to the archive depend on it).
 2. Copy the backup folder into the PC (for example to `~/protocol-backups/`) and run
    `./ops.sh restore ~/protocol-backups/protocol-backup-<date>_<time>`.
-3. Set `APP_URL` in `.env` to the address the users type, if it changed, and restart: `docker compose restart app`.
+3. Set `APP_URL` (and `APP_EXTRA_HOSTS`, the other names the users type) in `.env` to the addresses the users type,
+   if they changed, and restart: `docker compose restart app`.
 
 ## A whole new PC from the application's full backups
 
@@ -437,9 +446,10 @@ first image build); the restore itself takes a few minutes, longer for many giga
 **Steps:**
 
 1. Install the server as in [Install a new server](install.md), steps 1–4 (**not** step 5: no `migrate --seed`). For
-   `.env`, start from the old one if you have it, before step 4 (`key:generate` is then not needed: the key is in it);
-   otherwise fill in a new one as in step 3, with the old `BACKUP_KEY` for encrypted backups. Where the data goes on
-   the new PC: [Keep the data on another drive](data-on-another-drive.md).
+   `.env`, start from the old one if you have it, before step 4, and **leave out its `key:generate` line** (it would
+   replace the old key); otherwise fill in a new one as in step 3 (with the old `BACKUP_KEY` for encrypted backups)
+   and run step 4 as written. Where the data goes on the new PC:
+   [Keep the data on another drive](data-on-another-drive.md).
 2. Point the application at the backups: in `.env`, `OFFSITE_BACKUP_DIR` = the folder that **holds** `full-backups`
    (as Ubuntu sees it, for example `/mnt/d/protocol-backups` for `D:\protocol-backups`, or a folder on a USB disk);
    then `docker compose up -d`. Inside the application that folder is `/mnt/offsite`.
@@ -451,8 +461,8 @@ first image build); the restore itself takes a few minutes, longer for many giga
    It asks «yes», checks every file of the backup against its list, loads the database, brings it up to this version,
    puts the files back and opens the application. `./ops.sh restore-full` without `--recover` lists nothing on a new
    PC: its list comes from the database, which is still empty.
-5. Set `APP_URL` in `.env` to the address the users type, if it changed: `docker compose restart app`. Everyone signs
-   in again.
+5. Set `APP_URL` (and `APP_EXTRA_HOSTS`, the other names the users type) in `.env` to the addresses the users type,
+   if they changed: `docker compose restart app`. Everyone signs in again.
 6. Check: sign in, *Λίστα*, open two attachments; *Διαχείριση → Αντίγραφα ασφαλείας* lists the restored backup and the
    backups' settings as they were; `./ops.sh status`.
 

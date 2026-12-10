@@ -178,7 +178,8 @@ class RestoreTestTest extends TestCase
         $manifest = json_decode(file_get_contents($b->folder().'/manifest.json'), true);
         $this->assertTrue($manifest['counts']['counts_exact'], 'nothing changed during the dump: compared');
         $manifest['counts']['protocols'] = 5;
-        file_put_contents($b->folder().'/manifest.json', json_encode($manifest));
+        file_put_contents($b->folder().'/manifest.json', $json = json_encode($manifest));
+        $b->update(['manifest_sha256' => hash('sha256', $json)]);   // Z33: as if the backup had been made so
 
         $t = app(RestoreTests::class)->runNow();
 

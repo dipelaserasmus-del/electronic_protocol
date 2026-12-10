@@ -389,11 +389,13 @@ class ProtocolFormTest extends FeatureTestCase
         $this->assertStringNotContainsString('data-form-actions', $new);
         $this->assertStringNotContainsString('data-action="previous"', $new);
 
-        // readers only view: no copy as new, no delete; the receipt stays
+        // readers only view: no copy as new, no delete; Z34: no receipt either (its route is for writers: it sent them
+        // to the list)
         $read = $this->actingAs($this->reader())->get('/home/'.$p->id)->assertOk()->getContent();
         $this->assertStringNotContainsString('data-action="copy"', $read);
         $this->assertStringNotContainsString('data-action="delete"', $read);
-        $this->assertStringContainsString('data-action="receipt"', $read);
+        $this->assertStringNotContainsString('data-action="receipt"', $read);
+        $this->get('/receipt/'.$p->id)->assertRedirect('home/list');
         $this->assertStringNotContainsString('id="form-save"', $read);
         $this->assertFalse($this->reader()->can('create', Protocol::class));
         $this->assertTrue($this->writer()->can('create', Protocol::class));
@@ -409,7 +411,8 @@ class ProtocolFormTest extends FeatureTestCase
 
         foreach (['https://elsewhere.example/x', '//elsewhere.example/x', '/\\elsewhere.example', 'javascript:alert(1)', '/a b', ''] as $bad) {
             $this->assertNull(ProtocolForm::sameSite($bad), $bad);
-            Livewire::actingAs($this->admin())->test(ProtocolForm::class, ['protocol' => $p])
+            // the page opened now (fresh): Z33 (C31) refuses once a form opened before another save changed Θέμα
+            Livewire::actingAs($this->admin())->test(ProtocolForm::class, ['protocol' => $p->fresh()])
                 ->set('form.thema', 'Ξανά')->call('save', $bad)->assertRedirect(url('/home/'.$p->id));
         }
         $this->assertSame('/home/3', ProtocolForm::sameSite('/home/3'));
@@ -699,5 +702,30 @@ class ProtocolFormTest extends FeatureTestCase
         $form->set('form.thema', 'Άλλο θέμα')->call('save')->assertHasNoErrors();
         $this->assertSame($note, $p->fresh()->paratiriseis, 'a save after the receipt keeps the note');
         $this->assertSame('Άλλο θέμα', $p->fresh()->thema);
+    }
+
+    /**
+     * Z33 (C6): only the form's own fields go to the writer. A key the browser adds to $form ($wire.set('form.email_date',
+     * …)) used to win over the component's own: it dropped «Τόπος έκδοσης» from «Έλεγχοι καταχώρισης» and put its text
+     * into the receipt («το μήνυμα που μας στείλατε στις …»).
+     */
+    public function test_keys_the_browser_adds_to_the_form_do_not_reach_the_writer(): void
+    {
+        $this->setting('protocolValidate', 1);
+
+        Livewire::actingAs($this->writer())->test(ProtocolForm::class)
+            ->set('form.email_date', 'κάποτε')
+            ->set('form.thema', 'Εισερχόμενο χωρίς τόπο')->set('form.in_num', '12')
+            ->set('form.in_date', now()->format('d/m/Y'))->set('form.in_arxi_ekdosis', 'Διεύθυνση')
+            ->set('form.reply_to_email', 'sender@example.test')
+            ->call('save')->assertHasErrors('in_topos_ekdosis');
+        $this->assertSame(0, Protocol::count());
+
+        Livewire::actingAs($this->writer())->test(ProtocolForm::class)
+            ->set('form.email_date', 'κάποτε')->set('form.protocolnum_proposed', '5')
+            ->set('form.thema', 'Με απόδειξη')->set('form.reply_to_email', 'sender@example.test')
+            ->call('save')->assertHasNoErrors();
+        $html = (string) $this->sentMails()->first()->getOriginalMessage()->getHtmlBody();
+        $this->assertStringNotContainsString('κάποτε', $html, 'the receipt of a protocol, not of an e-mail');
     }
 }

@@ -110,6 +110,21 @@ class LogViewerTest extends FeatureTestCase
         $page->set('day', '2026-11-25')->assertSee('Καμία καταγραφή');
     }
 
+    /**
+     * Z35 (P4, penetration test): «day» changed from the browser (Livewire's set) is checked as on opening the page: a
+     * value that is not a date of the calendar (text, an impossible date, empty) goes back to the newest day with entries
+     * instead of failing the page with a 500 (the view reads it as a date). A real date without entries stays (calendar).
+     */
+    public function test_a_day_that_is_not_a_date_goes_back_to_the_newest_day(): void
+    {
+        $page = Livewire::actingAs($this->admin())->test(LogViewer::class)->assertSet('day', '2026-11-21');
+        foreach (["x' UNION SELECT 1--", '../../.env', '2026-13-45', '2026-02-30', '<script>alert(1)</script>', '', '2026-11-21 '] as $bad) {
+            $page->set('day', '2026-11-20')->set('page', 3)->set('day', $bad)
+                ->assertOk()->assertSet('day', '2026-11-21')->assertSet('page', 1)->assertSee('από 2 καταγραφές στις 21/11/2026');
+        }
+        $page->set('day', '2026-11-25')->assertOk()->assertSet('day', '2026-11-25')->assertSee('Καμία καταγραφή');
+    }
+
     /** R6j (owner, 2026-11-25): «Σήμερα» goes to today (an empty day says so); it is off while today is shown */
     public function test_today_button(): void
     {

@@ -34,4 +34,43 @@ class ServerConfigTest extends TestCase
         $this->assertStringContainsString('location ~ /\\.(?!well-known/) { return 404; }', $nginx, 'hidden files: 404');
         $this->assertSame(1, substr_count($nginx, 'fastcgi_pass $php_upstream;'), 'one place hands requests to PHP');
     }
+
+    /**
+     * Z35 (P3, P10, penetration test): nothing under /tmp/ is served (the old inbox's public copies), and the files nginx
+     * sends itself (build assets, fonts, pictures, robots.txt, the HTML manual) carry the headers PHP responses get
+     * from SecurityHeaders. Only in the static locations: add_header there does not reach the PHP location, so PHP's
+     * own headers are not doubled, and the PHP location has none of its own (nginx would drop the server's).
+     */
+    public function test_nginx_serves_nothing_from_tmp_and_static_files_with_the_security_headers(): void
+    {
+        $nginx = (string) preg_replace('/\s+/', ' ', $this->file('docker/nginx/conf.d/app.conf'));
+        $this->assertStringContainsString('location ^~ /tmp/ { return 404; }', $nginx);
+        $headers = ['add_header X-Content-Type-Options nosniff always;', 'add_header X-Frame-Options SAMEORIGIN always;',
+            'add_header Referrer-Policy same-origin always;'];
+        foreach (['location / {', 'location /manual/ {'] as $static) {
+            $this->assertMatchesRegularExpression('~'.preg_quote($static, '~').'([^}]*)}~', $nginx);
+            preg_match('~'.preg_quote($static, '~').'([^}]*)}~', $nginx, $m);
+            $this->assertStringContainsString('try_files $uri $uri/ /index.php?$query_string;', $m[1], $static);
+            foreach ($headers as $header) {
+                $this->assertStringContainsString($header, $m[1], $static);
+            }
+        }
+        preg_match('~location /manual/ \{([^}]*)}~', $nginx, $m);
+        $this->assertMatchesRegularExpression("~add_header Content-Security-Policy \"default-src 'none';[^\"]*frame-ancestors 'self'\" always;~", $m[1], 'the manual: no script, framed only here');
+        preg_match('~location = /index.php \{([^}]*)}~', $nginx, $m);
+        $this->assertStringNotContainsString('add_header', $m[1], 'PHP sets its own (SecurityHeaders)');
+        $server = (string) preg_replace('~location[^{]*\{[^}]*}~', '', $nginx);
+        $this->assertStringNotContainsString('add_header', $server, 'none at the server level: they would reach PHP\'s responses too');
+    }
+
+    /** Z35 (P3, P10): no disk under the web root, and nothing there is made world-writable */
+    public function test_no_disk_or_writable_folder_under_the_web_root(): void
+    {
+        $this->assertDoesNotMatchRegularExpression("~'root'\s*=>\s*public_path\(~", $this->file('config/filesystems.php'));
+        foreach (['dev.sh', 'README.md', 'docs/DEPLOYMENT.md', 'docs/LOCAL-REAL-DATA.md', 'docs/manual/sysops/install.md',
+            'docs/manual/sysops/troubleshooting.md', 'docs/manual/sysops/moving-from-the-old-version.md', 'docker-compose.real.yml'] as $file) {
+            $this->assertStringNotContainsString('public/tmp', $this->file($file), $file);
+        }
+        $this->assertFileDoesNotExist(dirname(__DIR__, 2).'/public/tmp/dummy');
+    }
 }

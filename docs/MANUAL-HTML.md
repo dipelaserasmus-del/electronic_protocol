@@ -1,6 +1,6 @@
 # Το εγχειρίδιο σε HTML (the manual as web pages)
 
-Last update: 2026-12-01 12:34 (W02)
+Last update: 2026-12-10 04:40 (Z35: nginx's headers and page rule for `/manual/`, P10); 2026-12-01 12:34 (W02)
 
 The manual is written in Markdown in [docs/manual/](manual/README.md). `php artisan manual:build` turns it into a
 folder of web pages, `public/manual/`, which the web server sends to anyone (no sign-in): the first page's
@@ -33,6 +33,10 @@ Markdown is followed by a new build in the same PR.
 - Each page: its first `#` heading is the title; a bar on top with *Εγχειρίδιο χρήσης* (the manual's first page) and
   *Η εφαρμογή →* (the site's root, by relative links: works under any address).
 - Raw HTML inside the Markdown is escaped (shown as text, never run).
+- nginx sends the pages with `nosniff`, `SAMEORIGIN`, the `same-origin` referrer and a page rule (Z35, P10 of the
+  penetration test: `location /manual/` in `docker/nginx/conf.d/app.conf`): `default-src 'none'; style-src
+  'unsafe-inline'; img-src 'self'`, no forms, framed only by this site. A page that needs a script, a style file or
+  a picture from another site needs that rule changed too.
 - The target is emptied before each build, **only** if a previous build made it (the marker file `.manual-build`);
   a non-empty folder without the marker stops the command and nothing is deleted.
 

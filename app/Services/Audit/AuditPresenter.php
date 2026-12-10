@@ -71,12 +71,13 @@ final class AuditPresenter
         'user' => 'Χρήστης',
         'setting' => 'Ρύθμιση',
         'year' => 'Έτος',   // AR01c: a year detached to ΑΡΙΑΔΝΗ
+        'backup' => 'Αντίγραφο ασφαλείας',   // Z33 (C36): downloaded or deleted on the backups page
     ];
 
     /** Fields without a label elsewhere */
     private const FIELDS = [
         'protocolnum' => 'Αριθμός', 'etos' => 'Έτος', 'fakelos' => 'Φάκελος', 'user_id' => 'Χρήστης', 'protocol_id' => 'Πρωτόκολλο',
-        'diekperaiosi' => 'Ανάθεση', 'diekp_eos' => 'Διεκπεραίωση έως', 'reply_to_email' => 'Απόδειξη σε', 'email_date' => 'Ημ/νία e-mail',
+        'diekperaiosi' => 'Ανάθεση', 'diekp_eos' => 'Διεκπεραίωση έως', 'diekp_date' => 'Διεκπεραιώθηκε την', 'reply_to_email' => 'Απόδειξη σε', 'email_date' => 'Ημ/νία e-mail',
         'flags' => 'Σημάνσεις', 'type' => 'Είδος', 'savedPath' => 'Αρχείο στον δίσκο', 'mimeType' => 'Τύπος αρχείου', 'size' => 'Μέγεθος',
         'sha256' => 'Αποτύπωμα', 'keep' => 'Διατήρηση', 'expires' => 'Λήξη', 'stamp_place' => 'Θέση σφραγίδας',
         'stamp_opaque' => 'Αδιαφανής σφραγίδα', 'stamp_in_file' => 'Σφραγίδα στο αρχείο', 'deleted_at' => 'Στον κάδο από',
@@ -121,6 +122,7 @@ final class AuditPresenter
             'folder_suggest_rule' => ($c['name'] ?? ('#'.$e->entity_id)).(isset($c['folder']) ? ' → '.$c['folder'] : ''),
             'user' => $c['username'] ?? self::userName($e->entity_id) ?? $c['typed'] ?? '',
             'year' => $e->entity_id ? (string) $e->entity_id : implode(', ', (array) ($c['years'] ?? [])),   // AR01c
+            'backup' => $c['name'] ?? ('#'.$e->entity_id),   // Z33
             default => $e->entity_id ? '#'.$e->entity_id : '',
         };
         if ($e->action === 'folders_merged') {
@@ -183,10 +185,22 @@ final class AuditPresenter
 
         return match ($field) {
             'user_id', 'deleted_by' => self::userName((int) $v) ?? '#'.$v,
+            'protocol_id' => self::protocolLabel((int) $v),   // Z34: an assignment's protocol by its number, not the id
             'active', 'stamp_opaque', 'stamp_in_file', 'two_factor_required' => (bool) $v,   // stored as 1 / 0: ναι / όχι
             'role_id' => self::lookup('roles', fn () => \App\Models\Role::pluck('role', 'id')->all())[(int) $v] ?? '#'.$v,
             default => $v,
         };
+    }
+
+    /** Z34: a protocol's id as «N/YYYY» (also in the trash, or detached: the table read directly); «#id» when gone */
+    private static function protocolLabel(int $id): string
+    {
+        if (! array_key_exists($id, self::$loaded['protocols'] ?? [])) {
+            $row = \Illuminate\Support\Facades\DB::table('protocols')->where('id', $id)->first(['protocolnum', 'etos']);
+            self::$loaded['protocols'][$id] = $row ? $row->protocolnum.'/'.$row->etos : null;
+        }
+
+        return self::$loaded['protocols'][$id] ?? '#'.$id;
     }
 
     private static function userName(?int $id): ?string

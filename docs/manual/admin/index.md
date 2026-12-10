@@ -13,12 +13,14 @@ In addition, an administrator:
 - chooses how the application works for everyone (*Ρυθμίσεις*);
 - keeps the list of folders and how long their files are kept;
 - designs the stamp that appears on the attached files;
-- makes copies of the database;
+- makes backups of the database and every file, and restores the application from one;
+- moves closed years to the archive of old years (ΑΡΙΑΔΝΗ);
 - removes old attachments, and empties the trash;
 - reads the record of who did what, and the application's log.
 
-Installing the application, the server, the mail accounts and restoring a copy are the work of the system operator.
-They are described in the [system operator's manual](../sysops/index.md).
+Installing the application, the server and the mail accounts are the work of the system operator, and so is a restore
+from outside the application (a new PC, a backup the page cannot read). They are described in the
+[system operator's manual](../sysops/index.md).
 
 ## Where the administration pages are
 
@@ -70,9 +72,12 @@ Do these steps once, in this order, after the system operator gives you the appl
 - [ ] **Folders.** Open *Φάκελοι και διατήρηση*. Check the folder codes and how long the files of each folder are kept
   (*Διατήρηση*). Import your folder list if you have one in a spreadsheet. See [Folders and retention](folders.md).
 - [ ] **Stamp.** Open *Ρυθμίσεις* → *Έντυπη σφραγίδα*. Check the text and the place of the stamp. See [The file stamp](stamp.md).
-- [ ] **Backups.** In *Ρυθμίσεις* → *Αντίγραφα ασφαλείας* turn on the daily backup (with the system operator, a folder
-  on another disk). Then open *Αντίγραφα ασφαλείας*, click *Πλήρες αντίγραφο τώρα*, wait for *Ολοκληρώθηκε*, click
-  *Έλεγχος*, and check the e-mail you receive. See [Backups](backups.md).
+- [ ] **Backups.** In *Ρυθμίσεις* → *Αντίγραφα ασφαλείας* turn on *Προγραμματισμένο πλήρες αντίγραφο*: the full
+  backups are what the application is restored from. With the system operator, choose *Φάκελος για τα αντίγραφα* on
+  another disk, and check *Ωράριο λειτουργίας* (the days and hours people work). Turn on *Ημερήσιο αντίγραφο ασφαλείας*
+  too if you want each day's protocols and files in a folder you can read and print. Then open *Αντίγραφα ασφαλείας*,
+  click *Πλήρες αντίγραφο τώρα*, wait for *Ολοκληρώθηκε*, click *Έλεγχος*, and check the e-mail you receive. See
+  [Backups](backups.md).
 - [ ] **A test.** Register one protocol, open its attached file, and check the stamp. Then look at it in
   *Ιστορικό ενεργειών*. See [Action history](history.md).
 

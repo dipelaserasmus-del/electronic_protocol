@@ -84,10 +84,29 @@ class Keepvalue extends Model
         return (string) $this->keep_alt;
     }
 
+    /**
+     * Z31 (D08: «the dot after Φ never counts»): the list's folder of a code however written: the same code first, else
+     * the one folder whose code differs only so («Φ12» → Φ.12); null without one, or when two of the list match.
+     */
+    public static function forCode(?string $code): ?self
+    {
+        $code = trim((string) $code);
+        if ($code === '') {
+            return null;
+        }
+        if ($k = static::where('fakelos', $code)->first()) {
+            return $k;
+        }
+        $key = \App\Support\FolderCode::key($code);
+        $same = static::query()->get()->filter(fn ($f) => \App\Support\FolderCode::key((string) $f->fakelos) === $key);
+
+        return $same->count() === 1 ? $same->first() : null;
+    }
+
     /** The retention ("Διατήρηση") a folder gives its attachments: its years, else its text; '' without a folder. */
     public static function retentionOf(?string $folder): string
     {
-        $k = $folder ? static::whereFakelos($folder)->first() : null;
+        $k = static::forCode($folder);   // Z31: an old protocol's «Φ12» keeps Φ.12's retention
 
         return (string) ($k?->keep ?: $k?->keep_alt ?: '');
     }

@@ -717,6 +717,39 @@ class IntegrityChecksTest extends FeatureTestCase
         Livewire::actingAs($this->admin())->test(ProtocolList::class)
             ->assertSeeHtml('id="numberGaps"')->assertDontSeeHtml('id="checks-notice"');
     }
+
+    /**
+     * Z33 (C39): the list's «Έλεγχοι» count for a user under «Περιορισμός λίστας» keeps only their protocols in one
+     * query; it asked the policy per finding (two queries each: the setting and the assignments) on every render and
+     * refresh of the list, for findings about everyone's protocols.
+     */
+    public function test_the_lists_count_for_a_limited_user_does_not_query_per_finding(): void
+    {
+        $today = CarbonImmutable::today();
+        $year = $today->year;
+        $writer = $this->writer();
+        $other = $this->writer();
+        for ($n = 1; $n <= 30; $n++) {   // without attachments: a finding each, none of them the writer's
+            Protocol::factory()->number($n, $year)->onDate($today->format('Ymd'))->create(['user_id' => $other->id, 'fakelos' => 'Φ.1']);
+        }
+        Protocol::factory()->number(31, $year)->onDate($today->format('Ymd'))->create(['user_id' => $writer->id, 'fakelos' => 'Φ.1']);
+        $assigned = Protocol::factory()->number(32, $year)->onDate($today->format('Ymd'))->create(['user_id' => $other->id, 'fakelos' => 'Φ.1']);
+        $assigned->diekperaiosi = 'e'.$writer->id;
+        $assigned->save();
+        $this->setting('limitProtocolAccessList', 1);
+        $checks = app(Checks::class);
+        $all = $checks->listCount($this->admin(), $today);
+
+        \Illuminate\Support\Facades\DB::flushQueryLog();
+        \Illuminate\Support\Facades\DB::enableQueryLog();
+        $mine = $checks->listCount($writer, $today);
+        $queries = count(\Illuminate\Support\Facades\DB::getQueryLog());
+        \Illuminate\Support\Facades\DB::disableQueryLog();
+
+        $this->assertGreaterThanOrEqual(32, $all);
+        $this->assertSame(2, $mine, 'their own and the one assigned to them');
+        $this->assertLessThan(30, $queries, 'not a query (or two) per finding');
+    }
 }
 
 /** A rule whose findings a test sets */

@@ -25,15 +25,13 @@ $app = Application::configure(basePath: dirname(__DIR__))
         // R6a: EnsureActiveUser; S06: TwoFactorGate right after it (an inactive user is signed out first)
         $middleware->web(append: [EnsureActiveUser::class, \App\Http\Middleware\TwoFactorGate::class, TouchUserActivity::class, PurgeTrashDaily::class]);
         $middleware->prepend(\App\Http\Middleware\SecurityHeaders::class);   // Z02: every response; before the session starts
+        $middleware->prepend(\App\Http\Middleware\RequestId::class);   // Z31 (B07): the request's code on its log lines
         // review of Z04: HTTPS done by another server in front (a reverse proxy) is seen only when that server is
-        // trusted: TRUSTED_PROXIES in .env, addresses / ranges separated by commas; empty (default) trusts none.
-        // Z17a (second security review): «*» is no longer accepted (trusts none): it trusted every sender, so anyone could
-        // name their own address in X-Forwarded-For and start the sign-in limits afresh with each try
-        $proxies = array_values(array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES', ''))),
-            fn (string $p) => $p !== '' && $p !== '*' && ! str_contains($p, '0.0.0.0/0') && $p !== '::/0'));
-        if ($proxies !== []) {
-            $middleware->trustProxies(at: $proxies);
-        }
+        // trusted: TRUSTED_PROXIES in .env. Z33 (C41): read in config/trustedproxy.php (Laravel's TrustProxies reads
+        // it for each request); an env() here ran before .env was loaded, so the setting never applied on the server.
+        // Z35 (P7): the server answers only to its own names (APP_URL, APP_EXTRA_HOSTS, localhost); appended, so after
+        // TrustProxies. Not Laravel's trustHosts(): see the class.
+        $middleware->append(\App\Http\Middleware\TrustedHosts::class);
         $middleware->alias([
             'admin' => MustBeAdmin::class,
             'writer' => MustBeWriterOrAdmin::class,

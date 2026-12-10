@@ -17,7 +17,10 @@ it. The red number next to it shows how many e-mails wait in the mailbox.
 1. Press *Εισερχόμενα* in the top bar.
 2. The page *Εισερχόμενα email* opens. While the application connects to the mail server, a blue note says
    *Σύνδεση με τον διακομιστή email… Παρακαλώ περιμένετε…*. Meanwhile you see the e-mails of the last refresh.
-3. If the server does not answer, a yellow note says so. Press *Δοκιμή ξανά* after a while.
+3. If the server does not answer in time, a yellow note says so. Press *Δοκιμή ξανά* after a while. A red note means
+   that the connection failed: *Ο διακομιστής email δεν δέχτηκε τη σύνδεση του λογαριασμού* (tell an administrator), or
+   *Η σύνδεση με τον λογαριασμό email απέτυχε* with a *Κωδικός σφάλματος* (try again later; if it stays, give the code
+   to an administrator). If e-mails of an earlier refresh are shown below the note, they may not be the current ones.
 
 Next to the title, *Φάκελος: …* names the folder of the mail account the e-mails come from: *INBOX*, or another
 folder an administrator chose. If that folder is no longer on the mail server, the page says so and shows no e-mails:
@@ -46,7 +49,8 @@ Each e-mail has the registration form at the top, and the e-mail itself below it
 - *Από*, *Προς*, *Κοιν.*, *Θέμα*, *Απάντηση σε*. A long list of recipients shows *και άλλοι … ▾*; press it to see all.
 - *Κείμενο*: the text. *Εμφάνιση HTML*: the e-mail as it was designed. ↗ next to it opens it in a new tab. Press a
   title to fold or open it.
-- *Συνημμένα*: the e-mail's files, each with 👁 for a preview. See [Attachments](attachments.md).
+- *Συνημμένα*: while the e-mail waits, its files are in the form, just above the buttons, each ticked (saved with the
+  protocol) and with 👁 for a preview; after registering they show with the e-mail. See [Attachments](attachments.md).
 
 ## Register the e-mail
 
@@ -66,12 +70,14 @@ Steps:
 
 1. Choose a *Φάκελος*. **It is required**: without it the e-mail is not registered. A line under the field may suggest
    one (*💡 Πρόταση: Φ.… · …*, when the administrator has turned it on): click it to choose that folder, or choose
-   another. Hold the mouse over it to see which words of the e-mail it went by.
+   another. Hold the mouse over it to see which words of the e-mail it went by, or which administrator's rule
+   (*Από τον κανόνα «…» του διαχειριστή*).
 2. Check the other fields and correct them if needed. *Τόπος έκδοσης* is empty: fill it in if you know it.
 3. If the e-mail is an outgoing document, open *Εξερχόμενο* and fill it in.
 4. Optional: add *Λέξεις κλειδιά* (click a suggestion under the field to add it) and check *Διατήρηση*.
-5. Optional: open *Ανάθεση και απόδειξη παραλαβής*. Administrators and assigners can assign the protocol here. See
-   [Assignments](assignments.md).
+5. Optional: open *Ανάθεση και απόδειξη παραλαβής*. Administrators, protocol managers (*Υπεύθυνος Πρωτοκόλλου*) and
+   assigners can assign the protocol here (*Διεκπεραίωση*, *Ενημέρωση*, *Διεκπεραίωση έως*); the others see only the
+   receipt addresses. See [Assignments](assignments.md).
 6. In *Συνημμένα*, the ticked files are saved with the protocol. Untick a file that you do not want to keep (for
    example a logo).
 7. Press one of the buttons at the bottom of the form:
@@ -98,9 +104,12 @@ file.
 
 ## After registering
 
-- The e-mail turns green and says *Καταχωρίστηκε με αριθμό …*, with *Άνοιγμα πρωτοκόλλου ↗*.
-- Under it, the files of the new protocol are listed, each with 👁 and *Με σφραγίδα*, so you can print them with the
-  stamp.
+- The e-mail turns green and says *Καταχωρίστηκε με αριθμό …*, with *Άνοιγμα πρωτοκόλλου ↗*. If something did not go
+  through (for example the receipt could not be sent, or a file was not saved), the note is yellow and says what, in
+  bold: open the protocol and do only that again. If the protocol was deleted since, the note says *το πρωτόκολλο είναι
+  στον κάδο* instead of the link.
+- Under it, *Τα αρχεία του πρωτοκόλλου …* lists the new protocol's files, each with 👁, and one switch *Με σφραγίδα*,
+  so you can print them with the stamp.
 - The e-mail leaves the inbox of the mailbox (it moves to a separate mail folder) and the red number goes down.
 - *Εμφάνιση email ▾* opens the e-mail again; *Απόκρυψη ▴* folds it. *Επόμενο email ↓* goes to the next e-mail that
   waits.

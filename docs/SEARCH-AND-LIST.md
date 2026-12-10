@@ -70,7 +70,7 @@ protocols ΑΡΙΑΔΝΗ, the archive of old years, finds for the same search, w
    `''` (with a chosen user: `ownOrAssigned`), `m` `ownOrAssigned`, `a` `user_id`, `d` assigned `d` and
    `diekp_date` null, `e` assigned `e`, `f` assigned `d` and `diekp_date` set.
 3. `pageOf($query, showRowsInPage ?: 25)`.
-4. Around it, `render()` computes: `NumberGaps::find()` (only for administrators and assigners, `Checks::seesGaps()`; A11: not writers nor readers),
+4. Around it, `render()` computes: `NumberGaps::find()` (only for administrators and protocol managers, `Checks::seesGaps()`; S08: not assigners, A11: not writers nor readers),
    `DateOrder::flags()` for the `etos` of the page's rows, `Checks::listCount($user)` (same roles), `userGroups()`
    (selector: users with open `d` assignments first, with their count), `gapRows()`, the poll interval
    (`60 × minutesRefreshInterval` seconds; 0 = no `wire:poll`), `canCreate`

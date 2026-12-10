@@ -21,13 +21,24 @@ the protocol has. You can add, rename or remove files only when you may save the
 
 If dropping files does not work in your browser, use *επιλέξτε*.
 
+A file added again with the same name in a later save (a corrected version) replaces the saved one: the protocol keeps
+one line for it, with the *ΑΔΑ* it had unless you type a new one.
+
+A file is saved under its own name, with a few changes so that every computer can keep it: characters a file name may
+not have (such as `/ \ : * ? " < > |`) become `-`, and invisible characters are left out (for example a zero-width space
+or a text-direction mark copied with the name from another program or an e-mail). The same holds for the files of an
+e-mail registered from the *Εισερχόμενα*.
+
 In a new form, an e-mail saved as a file (`.eml`) also fills the form in, and its attachments are added as new files.
 See [Register an e-mail from your own mail program](register-from-email.md#register-an-e-mail-from-your-own-mail-program).
 
 The text under the box shows the largest size allowed per file (64 MB). A larger file is not sent: a red line under the
 box names it, *Το «…» είναι μεγαλύτερο από 64 MB και δεν ανέβηκε.* Several files chosen or dropped together go up one
 after the other; the bar shows the progress of all of them. If a file still does not go up (a broken connection), the
-message is *Το αρχείο δεν ανέβηκε: ίσως είναι πολύ μεγάλο ή διακόπηκε η σύνδεση. Δοκιμάστε ξανά.* Files that run code (for example `.exe`, `.bat`, `.js`,
+message is *Το αρχείο δεν ανέβηκε: ίσως είναι πολύ μεγάλο ή διακόπηκε η σύνδεση. Δοκιμάστε ξανά.* Many large files at
+once (more than about 20 in a minute) wait: the line *Πολλά αρχεία σε λίγο χρόνο: τα επόμενα ανεβαίνουν σε … δευτερόλεπτα…* (or *σε 1 δευτερόλεπτο…*)
+shows, and they go up by themselves; wait for the bar before saving. Files that still could not go up are named in
+*Δεν ανέβηκαν, γιατί στάλθηκαν πολλά αρχεία σε λίγο χρόνο: …*: choose them again a minute later. Files that run code (for example `.exe`, `.bat`, `.js`,
 `.html`) are not accepted.
 
 ## A Διαύγεια code without a file
@@ -48,6 +59,9 @@ Press 👁 next to a file. The file opens in a large window on the same page.
 - You can preview PDF files, pictures (JPG, PNG, GIF, WEBP), text files (TXT, CSV), Word and LibreOffice text files
   (DOCX, ODT), Excel and LibreOffice sheets (XLSX, XLS, ODS) and saved e-mails (EML).
 - For Word, Excel and text files, a yellow note says that the layout is approximate. Press *Λήψη* for the exact file.
+- A sheet shows its first 500 rows and 50 columns, and a text file only its start. A Word, sheet or text file larger
+  than 10 MB (the default; a saved e-mail larger than 40 MB) is not shown: the window says *Το αρχείο είναι πολύ μεγάλο
+  για προεπισκόπηση. Κατεβάστε το για να το δείτε.* Use *Λήψη*.
 - ‹ and › (or the keys ← and →) go to the protocol's other files.
 - *Λήψη* downloads the file.
 - A grey 👁 means that this kind of file has no preview. Press the file's name to open it instead.

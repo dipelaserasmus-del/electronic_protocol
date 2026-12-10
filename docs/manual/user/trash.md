@@ -6,7 +6,9 @@ This page explains where a deleted protocol or file goes, who can bring it back,
 
 ## What goes to the trash
 
-- **A deleted protocol.** Only an administrator or a *Υπεύθυνος Πρωτοκόλλου* can delete a protocol. It goes to the trash with all its files and
+- **A deleted protocol.** Only an administrator or a *Υπεύθυνος Πρωτοκόλλου* can delete a protocol, and only while the
+  administrator has turned off the registration checks (*Έλεγχοι-περιορισμοί καταχώρισης*); see
+  [Edit, copy or delete a protocol](edit-a-protocol.md#delete-a-protocol). It goes to the trash with all its files and
   assignments. Its number becomes free again.
 - **A removed file.** When you remove a file from a protocol (the red ✕ in *Συνημμένα*), it goes to the trash. See
   [Attachments](attachments.md).
@@ -18,8 +20,9 @@ Nothing is lost at once: the trash keeps everything for a number of days.
 Press your name at the top right, then *Κάδος*. The page *Κάδος* opens on the tab *Πρωτόκολλα*, or on *Συνημμένα* when you have no deleted protocols there but
 have removed files.
 
-- Writers and assigners see, in the tab *Πρωτόκολλα*, only the deleted protocols that **they** registered, and in the
-  tab *Συνημμένα* only the files that **they** removed. A blue note there says so: *Εμφανίζονται μόνο όσα διαγράψατε εσείς.*
+- Writers and assigners see, in the tab *Πρωτόκολλα*, only the deleted protocols that **they** registered (the blue
+  note says *Εμφανίζονται μόνο όσα καταχωρίσατε εσείς.*), and in the tab *Συνημμένα* only the files that **they**
+  removed (*Εμφανίζονται μόνο όσα διαγράψατε εσείς.*).
 - Administrators and protocol managers (*Υπεύθυνος Πρωτοκόλλου*) see all of them, and can restore any of them. Only an
   administrator deletes for good.
 - Readers do not have the trash.
@@ -35,6 +38,10 @@ To find a protocol, type its number or a word of its subject in the box *Αρι�
 1. Find the protocol in the tab *Πρωτόκολλα*.
 2. Press *Επαναφορά*.
 3. Confirm with *Ναι*.
+
+*Επαναφορά* is missing, and *Κλειδωμένο έτος (ΑΡΙΑΔΝΗ)* shows in its place, while the administrators move that year to
+the archive (see [Old years: ΑΡΙΑΔΝΗ](old-years.md)): nothing of that year can be restored or changed. The same holds
+for removed files.
 
 The protocol comes back with its files and assignments:
 
@@ -55,13 +62,17 @@ When you remove a file, the message *Το «…» μεταφέρθηκε στο�
 2. Press *Επαναφορά*. The file goes back to its protocol, and the message has a link to open the protocol.
 
 *Επαναφορά* appears only while you may still edit that protocol. Otherwise, or for a file someone else removed, ask
-the administrator, and say the protocol number and the name of the file. Only an administrator can delete a file for
-good.
+an administrator or the protocol manager (*Υπεύθυνος Πρωτοκόλλου*), and say the protocol number and the name of the
+file. Only an administrator can delete a file for good.
 
 ## How long things stay
 
-After the days set by the administrator, protocols and files are deleted for good, automatically. The administrator
-can also delete them for good earlier. After that, they cannot be restored.
+After the days set by the administrator (30 unless changed), protocols and files are deleted for good, automatically.
+The date is shown for each one: in the tab *Πρωτόκολλα* under the time of deletion (*οριστικά: …*), in the tab
+*Συνημμένα* in the column *Οριστική διαγραφή*. If the administrator has turned automatic deletion off, they stay until
+an administrator deletes them: the column *Οριστική διαγραφή* then says *χειροκίνητα*, and the note of the tab
+*Συνημμένα* says *Τα αρχεία μένουν στον κάδο μέχρι να τον αδειάσετε.* The administrator can also delete them for good
+earlier. After that, they cannot be restored.
 
 ## See also
 - [Attachments](attachments.md)

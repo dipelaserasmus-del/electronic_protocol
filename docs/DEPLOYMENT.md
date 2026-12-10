@@ -1,6 +1,6 @@
 # Moving to the new version (XAMPP → Docker on the same Windows 11 PC)
 
-Last update: 2026-12-09 23:50 (Z30 audit: Z25's logs kept 30 days and the containers' logs capped, already in §3 and §8); 2026-12-09 16:11 (Z27: §8 MySQL's binary logs off, delete the rehearsal's old files); 2026-12-09 14:01 (P10: §8 `./ops.sh cleanup`); 2026-12-09 13:08 (P09: §8 updates with `./ops.sh update`); 2026-12-09 11:11 (P07: the owner's drive layout B, Ubuntu's disk on D:, the backups in a plain folder on D:, a weekly USB copy; the worked example in the sysops manual); 2026-12-08 09:43 (AR05: ΑΡΙΑΔΝΗ's address and the switch *Αναζήτηση και στην ΑΡΙΑΔΝΗ*; `ARIADNE_INTERNAL_URL` in §3, only if the server cannot reach the users' address); 2026-12-07 16:04 (AR01c: `ops.sh restore`, `restore-full` and `import-old` run `archive:detach --heal` before the application opens; R7c: the old mailbox settings in its code (`config/imap.php`, `config/imapFolders.php`) → `.env` and *Φάκελος εισερχομένων*, §0, §3, §6; S08: give the role Υπεύθυνος Πρωτοκόλλου after the move, fill a gap on the rehearsal; Z20: §8 the scheduled full backups, the monthly test (`./ops.sh restore-test`), optional encryption (`./ops.sh backup-key`); R6q: the first full backup after the move, made by the scheduler; the database-only copies gone; R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
+Last update: 2026-12-10 05:41 (Z36 docs audit: §3 `AUTH_REMEMBER_DAYS`; Z32's reading recorded: §6 the 2FA box's label *Έλεγχος δύο βημάτων υποχρεωτικός*, §8 the working hours); 2026-12-10 04:40 (Z35: the `chmod` opens nothing under `public/`, P3/P10); 2026-12-10 04:25 (Z35: §0, §2, §3, §7 `APP_EXTRA_HOSTS`, every name the users type, the server answers to no other); 2026-12-10 03:20 (Z33: §4 the image holds only the code, `.dockerignore`); 2026-12-09 23:50 (Z30 audit: Z25's logs kept 30 days and the containers' logs capped, already in §3 and §8); 2026-12-09 16:11 (Z27: §8 MySQL's binary logs off, delete the rehearsal's old files); 2026-12-09 14:01 (P10: §8 `./ops.sh cleanup`); 2026-12-09 13:08 (P09: §8 updates with `./ops.sh update`); 2026-12-09 11:11 (P07: the owner's drive layout B, Ubuntu's disk on D:, the backups in a plain folder on D:, a weekly USB copy; the worked example in the sysops manual); 2026-12-08 09:43 (AR05: ΑΡΙΑΔΝΗ's address and the switch *Αναζήτηση και στην ΑΡΙΑΔΝΗ*; `ARIADNE_INTERNAL_URL` in §3, only if the server cannot reach the users' address); 2026-12-07 16:04 (AR01c: `ops.sh restore`, `restore-full` and `import-old` run `archive:detach --heal` before the application opens; R7c: the old mailbox settings in its code (`config/imap.php`, `config/imapFolders.php`) → `.env` and *Φάκελος εισερχομένων*, §0, §3, §6; S08: give the role Υπεύθυνος Πρωτοκόλλου after the move, fill a gap on the rehearsal; Z20: §8 the scheduled full backups, the monthly test (`./ops.sh restore-test`), optional encryption (`./ops.sh backup-key`); R6q: the first full backup after the move, made by the scheduler; the database-only copies gone; R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
 
 The step-by-step move of the production server from the old version (XAMPP: Apache, PHP 8.1, MariaDB 10.4) to the
 new one (Docker Desktop: nginx, PHP 8.5, MySQL 8.4), on the **same Windows 11 PC**. Every step has been rehearsed by
@@ -33,8 +33,10 @@ step says *PowerShell* or *the browser*.
   Copy it to a USB stick.
 - **Passwords to have at hand:** the server's Windows administrator, the old `.env` (mail and mailbox accounts), two
   new passwords for the new database (any long random text; you never type them again).
-- **The address the users type** for the application, e.g. `http://192.168.1.10` (the PC's address on the office
-  network) or a name the office network gives it. It goes into `APP_URL` (§3).
+- **The addresses the users type** for the application, e.g. `http://192.168.1.10` (the PC's address on the office
+  network) and/or a name the office network gives it (the PC's Windows name, `protocol.school.local`): look at the
+  old version's shortcuts and bookmarks on a few PCs. One goes into `APP_URL`, **every other one** into
+  `APP_EXTRA_HOSTS` (§3): the new version answers to no name it is not given (Z35).
 - **R7c: the old mailbox settings written in its code** (owner, 2026-12-05: the old server has them). The old version
   kept the mailbox's server and password in `config/imap.php` (the accounts `sch` / `gmail`) and the folders in
   `config/imapFolders.php`, not in `.env`. On the old server, note privately (never in an e-mail, ticket or commit):
@@ -71,7 +73,8 @@ step says *PowerShell* or *the browser*.
 ## 2. A rehearsal on the server, next to the old version
 
 Do §3–§6 once **with `APP_PORT=8090`** while XAMPP keeps working on port 80: the new version opens at
-`http://localhost:8090` with a copy of today's data, and nobody is disturbed. Check it (§6). On the day of the move,
+`http://localhost:8090` with a copy of today's data, and nobody is disturbed. To open the rehearsal from another PC
+too (`http://192.168.1.10:8090`), put the server's IP address in `APP_EXTRA_HOSTS` (§3). Check it (§6). On the day of the move,
 start again from a clean new version:
 ```bash
 docker compose down -v      # removes the containers and the rehearsal's database (never the old one)
@@ -90,6 +93,7 @@ nano .env        # or open it from Windows with Notepad: \\wsl$\Ubuntu\home\<use
 | Line | Value |
 |---|---|
 | `APP_URL` | **the address the users type**, e.g. `http://192.168.1.10` (rehearsal: `http://localhost:8090`). The password-reset e-mails link to it (Z03). |
+| `APP_EXTRA_HOSTS` | Z35: **the other names the users type**, separated by commas: the server's IP address when `APP_URL` has its name, its name when `APP_URL` has the IP address, e.g. `192.168.1.10,protocol.school.local`. Both must be listed if both are used: the application answers to no other name (*400 Bad Request*; against «DNS rebinding», see the system operator's manual, *Security → The server's names*). `localhost` always works. Rehearsal: empty, or the IP address to open it from another PC |
 | `APP_PORT` | `80` (rehearsal: `8090`) |
 | `APP_DEBUG` | `false` (as in the template) |
 | `DB_PASSWORD`, `DB_ROOT_PASSWORD` | the two new passwords (long random text) |
@@ -99,6 +103,7 @@ nano .env        # or open it from Windows with Notepad: \\wsl$\Ubuntu\home\<use
 | `LOG_CHANNEL` | `daily` (one log file per day, R6e) with `LOG_DAILY_DAYS=30`: the retention policy, 30 days (Z25; both the template's values, and the default) |
 | `AUDIT_KEEP_DAYS` | how long *Ιστορικό ενεργειών* keeps entries; empty = everything (X01) |
 | `SESSION_SECURE_COOKIE` | leave empty (Z02: automatic over HTTPS) |
+| `AUTH_REMEMBER_DAYS` | Z35: how many days *Να με θυμάσαι* keeps a browser signed in, checked by the server too; empty = 30 (as in the template). Shorter, or `0` (the box hidden: everyone signs in again after `SESSION_LIFETIME` without activity), if the office's PCs are shared (the system operator's manual, *Configuration*) |
 | `TRUSTED_PROXIES` | leave empty; only if another server in front of this one does HTTPS: its address or range (the application then sees the HTTPS; see the system operator's manual, *Security*). `*` is not accepted (Z17a) |
 | `ARIADNE_INTERNAL_URL` | AR05: leave empty (commented out, as in the template). Only if ΑΡΙΑΔΝΗ runs and the application's server cannot reach it at the address the users type (see *Searching ΑΡΙΑΔΝΗ too* at the end) |
 | `MYSQLDUMP_PATH`, `PRINT_MAX_ROWS` | leave as in the template |
@@ -113,11 +118,16 @@ with it, so a new key later means `php artisan users:reset-2fa --all` and everyo
 docker compose up -d --build
 docker compose exec -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction
 docker compose exec app php artisan key:generate --force
-docker compose exec app chmod -R a+rwX storage bootstrap/cache public/tmp
+docker compose exec app chmod -R a+rwX storage bootstrap/cache
 ```
 
 The first start builds the image (10–20 minutes: Ubuntu, PHP, the pages' styles). `docker compose ps` shows `app`,
 `db`, `nginx` and `scheduler` *running*. The address answers once the database is loaded (§5).
+The image holds only the code (Z33): `.dockerignore` keeps `.env` and its copies, `storage/app` (attachments, stamp,
+in-app backups), `storage/archive`, `storage/offsite` and `storage/framework` out of every build, so a rebuild on a
+server full of data neither copies gigabytes nor bakes passwords or documents into an image. A server whose image was
+built before that (the rehearsal) clears the old layers once: `docker builder prune -a -f` and `docker image prune -a -f`,
+then `docker compose up -d --build`.
 
 ## 5. The data: database and files
 
@@ -178,7 +188,7 @@ In the browser, at `APP_URL`, as an administrator:
 1. ***Διαχείριση → Χρήστες***: no administrator you do not know; everyone who works with the protocol is *Ενεργός*
    (inactive users cannot sign in, R6a). Give the role ***Υπεύθυνος Πρωτοκόλλου*** (S08) to the few users who handle
    protocols as you do (the old version had no such role: nobody has it yet); with two-step sign-in on, tick
-   *Απαιτείται* for them.
+   *Έλεγχος δύο βημάτων υποχρεωτικός* for them.
 2. ***Λίστα***: the newest protocols, their dates and attachments (open two or three with 👁).
 3. ***Ρυθμίσεις***:
    - *Αρίθμηση και έλεγχοι → Αριθμός πρωτοκόλλου για ξεκίνημα*: the first number to check for missing numbers (R2c);
@@ -200,12 +210,14 @@ In the browser, at `APP_URL`, as an administrator:
 
 ## 7. The switch: old off, new on port 80
 
-(After the rehearsal on 8090: set `APP_PORT=80` and `APP_URL` to the real address in `.env`, then
-`docker compose up -d`.)
+(After the rehearsal on 8090: set `APP_PORT=80`, `APP_URL` to the real address and `APP_EXTRA_HOSTS` to the other
+names the users type (§3) in `.env`, then `docker compose up -d`.)
 
 1. **XAMPP Control Panel**: *Stop* Apache and MySQL; *Config → Autostart*: untick both, so they do not start with
    Windows. Do not uninstall XAMPP: it is the way back (§9).
-2. `docker compose up -d` (if it was not running on 80 yet) and open `APP_URL` from another PC of the office.
+2. `docker compose up -d` (if it was not running on 80 yet) and open `APP_URL` from another PC of the office, then
+   **each other address the users type** (the IP address and the name). *400 Bad Request* = that name is missing from
+   `APP_EXTRA_HOSTS`: add it, `docker compose restart app` (Z35).
 3. **Windows firewall**: if the other PCs cannot open it, *Windows Defender Firewall → Advanced settings → Inbound
    rules → New rule → Port → TCP 80 → Allow*, for *Private* networks.
 4. Tell the users: the same address (or the new one), the same user names and passwords; the sign-in page looks new.
@@ -250,6 +262,12 @@ power cut the application comes back once Windows has signed in.
   **Encrypted** (optional, R6u): `./ops.sh backup-key` first, write the key down apart from the server, then
   *Κρυπτογράφηση των πλήρων αντιγράφων*
   ([ops-sh.md](manual/sysops/ops-sh.md#backup-key-the-key-of-the-encrypted-full-backups)).
+- **The working hours** (Z26): *Ρυθμίσεις → Αντίγραφα ασφαλείας → Ωράριο λειτουργίας* (default Monday to Friday
+  07:00–17:00): the administrator sets the office's real days and hours. No scheduled job (the daily and full backups,
+  the test restore, the clean-ups) starts during them or in the hour before; one due then, or missed while the PC was
+  off, runs when they end. What an administrator asks for on a page (*… τώρα*) runs at once
+  ([settings](manual/admin/settings.md#working-hours),
+  [daily operation](manual/sysops/daily-operation.md#what-runs-once-a-day-by-itself)).
 - **Updates of the application** (when there is a new version), outside office hours (P09):
   ```bash
   cd ~/electronic_protocol

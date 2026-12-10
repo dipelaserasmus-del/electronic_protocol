@@ -13,7 +13,7 @@ receipt of one protocol.
    - *Έτος*: the year (it starts with the current year).
    - *Αριθμοί*: from number, to number.
    - *Ημερομηνίες παραλαβής*: from date, to date (for example one month).
-4. A green note says how many protocols match, for example *118 πρωτόκολλα.*
+4. A green note says how many protocols match and which, for example *118 πρωτόκολλα (έτους 2026).*
 5. Press *Εκτύπωση*. The book opens in a new tab, with the columns of the protocol book.
 6. In the new tab, press *Εκτύπωση* at the top. The page is A4 landscape, with *Σελίδα N από M* at the foot. You can
    also save it as PDF from the print window of your browser.
@@ -42,7 +42,7 @@ The printout lists the protocols that have attachments, and for each file its na
 ![The receipt](../img/user-receipt.png)
 
 The receipt (*Απόδειξη*) proves that a document was registered. You can give it to the person who brought the
-document.
+document. Readers do not have the receipt.
 
 1. Open the protocol and press *Απόδειξη* (at the right of the number). Or, in the list, press ⋮ on the protocol's
    row and choose *Απόδειξη*.
@@ -52,6 +52,8 @@ document.
 3. Press *Εκτύπωση* at the top. The page is A4 portrait.
 
 ## Send the receipt by e-mail
+
+Everyone except readers can send the receipt by e-mail.
 
 - **A new protocol**: in the section *Απόδειξη παραλαβής*, type the address in *Αποστολή απόδειξης στο email*. The
   receipt is sent when you save.
@@ -66,8 +68,12 @@ Each receipt sent is noted in the protocol's *Παρατηρήσεις*, for exa
 name@example.gr*, after what the field already holds. On a saved protocol the note appears in the field as soon as
 *Στάλθηκε η απόδειξη* shows; it is already saved, so leaving the page does not ask about it.
 
-One user sends at most 30 receipts an hour; after that the message *Πολλές αποδείξεις σε λίγο χρόνο. Δοκιμάστε ξανά
-αργότερα.* appears.
+One user sends at most 30 receipts an hour with *Αποστολή*; after that the message *Πολλές αποδείξεις σε λίγο χρόνο.
+Δοκιμάστε ξανά αργότερα.* appears. Receipts sent while saving (a new protocol with *Αποστολή απόδειξης στο email*, or
+*Καταχώριση και απόδειξη* in the inbox) are at most 120 an hour per user; after that the protocol is still saved, and
+the notice says *Η απόδειξη παραλαβής δεν στάλθηκε: πολλές αποδείξεις σε λίγο χρόνο. Στείλτε την αργότερα από το
+πρωτόκολλο («Απόδειξη παραλαβής με email» → «Αποστολή»).* Open the protocol later and send it there, in the section
+*Απόδειξη παραλαβής με email*, with *Αποστολή*.
 
 The e-mail looks like the printed receipt: your office's name, the protocol number and date in large type, the
 details of the document, and at the bottom:

@@ -13,6 +13,10 @@
         // R5b review: the bodies as the inbox reads them (a winmail.dat's text/HTML when the e-mail has none)
         $bodyHtml = (string) \App\Support\Mail\MailContent::html($mailMessage);
         $bodyText = (string) ($bodyText ?? $mailMessage->getTextContent());
+        // Z33 (C15): an e-mail without a From or a Date header (a scanner, a monitoring device), or a From naming no
+        // address (`undisclosed-recipients:;`), is kept too: these ended in a server error, and it was never registered
+        $from = $mailMessage->getHeader(HeaderConsts::FROM)?->getAddresses()[0] ?? null;
+        $sentAt = \App\Support\Mail\MailContent::date($mailMessage)?->setTimezone(\App\Services\Mail\EmailRegistration::zone());
     @endphp
 
 
@@ -40,12 +44,14 @@
             <div class="row bg-warning">
                 <div class="form-control-static col-md-1 col-sm-1  "><strong>Από:</strong></div>
                 <div class="form-control-static col-md-8 col-sm-8  ">
-                    {{ $mailMessage->getHeader(HeaderConsts::FROM)->getAddresses()[0]->getName() }}
-                    {{ $mailMessage->getHeader(HeaderConsts::FROM)->getAddresses()[0]->getName()? '<' .$mailMessage->getHeader(HeaderConsts::FROM)->getAddresses()[0]->getEmail() .'>': $mailMessage->getHeader(HeaderConsts::FROM)->getAddresses()[0]->getEmail() }}
+                    @if ($from)
+                        {{ $from->getName() }}
+                        {{ $from->getName() ? '<' . $from->getEmail() . '>' : $from->getEmail() }}
+                    @endif
                 </div>
                 <div class="form-control-static col-md-1 col-sm-1 "><strong>Ημνία:</strong></div>
                 <div class="form-control-static col-md-2 col-sm-2 ">
-                    {{ \Carbon\Carbon::parse($mailMessage->getHeader(HeaderConsts::DATE)->getDateTime())->timezone(\App\Services\Mail\EmailRegistration::zone())->format('d/m/Y H:i:s') }}
+                    {{ $sentAt?->format('d/m/Y H:i:s') }}
                 </div>
             </div>
             <div class="row bg-warning ">

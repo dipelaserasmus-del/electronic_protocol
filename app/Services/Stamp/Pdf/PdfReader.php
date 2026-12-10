@@ -13,6 +13,14 @@ final class PdfReader
     /** Z17b: the most bytes one stream may unpack to (a page's content is far less); tests lower it */
     public static int $maxDecoded = 64 * 1024 * 1024;
 
+    /**
+     * Z33 (C9): the most cross-reference entries read from one file, all sections together. Each takes memory, and their
+     * counts come from the file (/Index of a stream of one-byte rows made 60 million); a real document has far fewer.
+     */
+    public const MAX_OBJECTS = 500_000;
+
+    private int $entriesRead = 0;
+
     /** @var array<int, array{0: int, 1: int, 2: int}> object => [type 1|2, offset|stream, generation|index] */
     private array $xref = [];
 
@@ -182,6 +190,7 @@ final class PdfReader
                 }
                 $p->pos += strlen($m[0]);
                 [$start, $count] = [(int) $m[1], (int) $m[2]];
+                $this->countEntries($count);
                 for ($i = 0; $i < $count; $i++) {
                     $p->skipSpace();
                     if (! preg_match('/\G(\d{10}) (\d{5}) ([nf])/', $this->data, $e, 0, $p->pos)) {
@@ -206,7 +215,12 @@ final class PdfReader
         $row = array_sum($w);
         $pos = 0;
         for ($i = 0; $i + 1 < count($index); $i += 2) {
-            for ($n = (int) $index[$i], $end = $n + (int) $index[$i + 1]; $n < $end; $n++) {
+            $count = (int) $index[$i + 1];
+            if ($count < 0 || $count > intdiv(strlen($raw) - $pos, $row)) {
+                throw new PdfException('short xref stream');   // Z33 (C9): checked before the loop, not row by row
+            }
+            $this->countEntries($count);
+            for ($n = (int) $index[$i], $end = $n + $count; $n < $end; $n++) {
                 if ($pos + $row > strlen($raw)) {
                     throw new PdfException('short xref stream');
                 }
@@ -225,6 +239,15 @@ final class PdfReader
         }
         $this->cache[$num] = $value;
         return [$value->dict, true, $entries];
+    }
+
+    /** Z33 (C9): refuses a file whose cross-reference sections list more than MAX_OBJECTS entries in all */
+    private function countEntries(int $count): void
+    {
+        $this->entriesRead += max(0, $count);
+        if ($this->entriesRead > self::MAX_OBJECTS) {
+            throw new PdfException('too many objects');
+        }
     }
 
     private function objectAt(int $offset, int $expected): mixed
@@ -295,8 +318,16 @@ final class PdfReader
     /** undoes PNG row filters (cross-reference and object streams are often written with /Predictor 12) */
     private static function unpredict(string $data, int $columns, int $colors, int $bits): string
     {
+        // Z33 (C9): the row length comes from the file; checked before anything is allocated for it (/Columns 1000000000
+        // asked for a row of 1 GB: a memory fatal that no catch sees). A row is never longer than the data.
+        if ($colors < 1 || $colors > 32 || ! in_array($bits, [1, 2, 4, 8, 16], true) || $columns < 1 || $columns > strlen($data) * 8) {
+            throw new PdfException('bad PNG predictor parameters');
+        }
         $bpp = max(1, intdiv($colors * $bits, 8));
         $rowLength = intdiv($columns * $colors * $bits + 7, 8);
+        if ($rowLength > strlen($data)) {
+            throw new PdfException('bad PNG predictor parameters');
+        }
         $out = '';
         $prev = str_repeat("\0", $rowLength);
         for ($pos = 0; $pos + 1 + $rowLength <= strlen($data); $pos += 1 + $rowLength) {

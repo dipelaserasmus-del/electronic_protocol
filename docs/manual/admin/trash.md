@@ -29,13 +29,17 @@ administrator deletes for good (*Οριστική διαγραφή*, *Άδεια
 The setting *Αυτόματη εκκαθάριση του κάδου μετά από Ν ημέρες* (in *Ρυθμίσεις* → *Κάδος*) decides it. The default is
 30 days.
 
-- After N days from its deletion, an item is deleted for good, automatically. The check runs once a day.
+- After N days from its deletion, an item is deleted for good, automatically. The check runs once a day, outside the
+  [working hours](settings.md#working-hours).
 - With 0, items stay until you delete them yourself.
 - A change of the setting applies also to the items already in the trash.
 
 The note at the top of each tab says how many days apply. In each row you see the date when the item will be deleted
-for good (*οριστικά* in the protocols tab, *Οριστική διαγραφή* in the files tab, or «χειροκίνητα» when there is no
-automatic deletion).
+for good (*οριστικά* in the protocols tab, *Οριστική διαγραφή* in the files tab). With 0 there is no date: the files
+tab says «χειροκίνητα», the protocols tab shows nothing.
+
+A row of a year being locked for the archive says «Κλειδωμένο έτος (ΑΡΙΑΔΝΗ)» instead of the buttons: nothing of that
+year can be restored or deleted for good. Once the year is locked it leaves the trash ([Old years](old-years.md)).
 
 ## Deleted protocols (tab Πρωτόκολλα)
 
@@ -83,10 +87,20 @@ Click *Οριστική διαγραφή* in the row and confirm. **This cannot 
 Click *Άδειασμα κάδου* (only in the *Συνημμένα* tab) and confirm. **All** the files of the tab are deleted for good.
 Deleted protocols are not touched by this button.
 
+### A file that stays in the trash
+
+In very old records two protocols can share one file. If the trash holds the only copy of a file that another protocol
+still uses, deleting it for good first gives the file back to that protocol's folder. If this cannot be done (for
+example, the folder cannot be created on the server's disk), the file stays in the trash and you see the message
+«έμεινε στον κάδο: ανήκει και σε άλλο πρωτόκολλο και δεν μπόρεσε να επιστρέψει στον φάκελό του». The daily clean-up tries
+again every day; ask the [system operator](../sysops/index.md) to check the folder's permissions on the server.
+
 ## Good practice
 
-- Before you delete for good or empty the trash, make sure that nothing there is still needed. The database backup
-  (see [Backups](backups.md)) does not contain the files themselves.
+- Before you delete for good or empty the trash, make sure that nothing there is still needed. A file deleted for good
+  comes back only from a [full backup](backups.md#full-backups) made while it was still there (a
+  [daily backup](backups.md#daily-backups) of a day its protocol was registered, changed or deleted also holds a copy of
+  it, for reference): make a full backup first if in doubt.
 - Every restore and every deletion for good is recorded in [Action history](history.md).
 
 ## See also

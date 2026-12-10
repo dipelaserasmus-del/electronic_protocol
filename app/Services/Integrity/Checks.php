@@ -6,7 +6,6 @@ use App\Models\Protocol;
 use App\Models\User;
 use App\Policies\ProtocolPolicy;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\Gate;
 
 /**
  * A01: the integrity checks of the protocol book («Έλεγχοι», /checks). Each rule is a class in RULES; the page runs
@@ -167,7 +166,9 @@ final class Checks
             return $findings;
         }
         $ids = array_values(array_unique(array_filter(array_map(fn (Finding $f) => $f->protocolId, $findings))));
-        $seen = Protocol::whereIn('id', $ids)->get()->filter(fn ($p) => Gate::forUser($user)->allows('view', $p))->pluck('id')->flip();
+        // Z33 (C39): ProtocolPolicy::view for a limited user (own or assigned) in one query, as mine() does; asked per
+        // protocol it cost two queries a finding on every render and refresh of the list
+        $seen = $ids ? Protocol::whereIn('id', $ids)->ownOrAssigned($user->id)->pluck('id')->flip() : collect();
 
         return array_values(array_filter($findings, fn (Finding $f) => $f->protocolId === null || $seen->has($f->protocolId)));
     }

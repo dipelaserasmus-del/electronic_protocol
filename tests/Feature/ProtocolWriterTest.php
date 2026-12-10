@@ -74,6 +74,10 @@ class ProtocolWriterTest extends FeatureTestCase
         $this->assertSame("γραμμή 1\nγραμμή 2\tτέλος", TextInput::clean("γραμμή 1\r\nγραμμή 2\tτέλος\x07", multiline: true));
         $this->assertSame("ά", TextInput::clean("α\u{0301}"), 'NFC: letter + accent becomes one letter');
         $this->assertSame('👩‍💼', TextInput::clean('👩‍💼'), 'emoji sequences keep their joiner');
+        // Z35 (P2, P5): the bidi controls and marks, which reorder a text on screen («Report<RLO>cod.pdf» read as
+        // «Reportfdp.doc»), go too; Greek text and its spaces stay
+        $this->assertSame('Αίτηση exe.pdf άδειας', TextInput::clean("Αίτηση\u{202E} exe.pdf\u{202C} \u{200E}άδειας\u{200F}\u{061C}"));
+        $this->assertSame('α β γ δ', TextInput::clean("\u{202A}α\u{202B} β\u{202D} \u{2066}γ\u{2067} \u{2068}δ\u{2069}\u{2061}"));
         $this->assertSame('ab', TextInput::clean("a\xC3b"), 'invalid UTF-8 removed');
         $this->assertNull(TextInput::clean(" \u{00A0}\t"));
         $this->assertSame('α, β, γ', TextInput::list('α,β ,, γ,'));
@@ -226,6 +230,104 @@ class ProtocolWriterTest extends FeatureTestCase
         $this->assertSame('A', Storage::get($new));
     }
 
+    /**
+     * Z33 (C7): a file uploaded again under the same name replaces the protocol's own file (R4f) and keeps its one row,
+     * also when the new upload has no ΑΔΑ or another type. Before Z33 a second row pointed to the same file, and deleting
+     * that «duplicate» took the file from the first row.
+     */
+    public function test_a_file_uploaded_again_under_its_name_keeps_one_row(): void
+    {
+        $this->setting('protocolValidate', 0);
+        $admin = $this->admin();
+        $p = $this->writer_()->create($admin, $this->protocolForm(['fakelos' => 'Φ.1']),
+            [['file' => UploadedFile::fake()->createWithContent('Απόφαση.pdf', "%PDF-1.4\nΠΡΩΤΗ"), 'ada' => 'ΨΑΒΓ46ΜΤΛΗ-Χ1Δ']])->protocol;
+        $row = $p->attachments()->sole();
+        $input = $this->protocolForm(['protocolnum' => $p->protocolnum, 'etos' => $p->etos, 'fakelos' => 'Φ.1']);
+
+        // the corrected decision, without the ΑΔΑ typed again
+        $this->writer_()->update($admin, $p->fresh(), $input,
+            [['file' => UploadedFile::fake()->createWithContent('Απόφαση.pdf', "%PDF-1.4\nΔΕΥΤΕΡΗ"), 'ada' => '']]);
+        $this->assertSame(1, Attachment::count(), 'before Z33 a second row with the same file');
+        $this->assertSame([$row->id, 'ΨΑΒΓ46ΜΤΛΗ-Χ1Δ'], [$p->attachments()->sole()->id, $p->attachments()->sole()->ada]);
+        $this->assertSame("%PDF-1.4\nΔΕΥΤΕΡΗ", Storage::get($row->savedPath));
+
+        // the stored one sniffed as another type (a file re-saved by another program), a new ΑΔΑ typed: still the one
+        // row, with the new values
+        DB::table('attachments')->where('id', $row->id)->update(['mimeType' => 'application/octet-stream']);
+        $this->writer_()->update($admin, $p->fresh(), $input,
+            [['file' => UploadedFile::fake()->createWithContent('Απόφαση.pdf', "%PDF-1.4
+ΤΡΙΤΗ"), 'ada' => 'ΩΩΩΩ46ΜΤΛΗ-ΑΑΑ']]);
+        $a = $p->attachments()->sole();
+        $this->assertSame([$row->id, 'ΩΩΩΩ46ΜΤΛΗ-ΑΑΑ', 'application/pdf'], [$a->id, $a->ada, $a->mimeType]);
+
+        // deleting it leaves no other row pointing at a missing file
+        $this->writer_()->removeAttachment($admin, $a);
+        $this->assertSame(0, Attachment::count());
+    }
+
+    /**
+     * Z33 (C35): a row changes folder only once its file has moved, as a folder merge does. A file missing from the disk
+     * keeps its path (the same name in the new folder can be another protocol's file), and a move that fails leaves
+     * the row where the file still is, with a warning.
+     */
+    public function test_changing_the_folder_repoints_a_row_only_when_its_file_moved(): void
+    {
+        $this->setting('protocolValidate', 0);
+        $admin = $this->admin();
+        $p = $this->writer_()->create($admin, $this->protocolForm(['fakelos' => 'Φ.1']),
+            [['file' => UploadedFile::fake()->createWithContent('έκθεση.pdf', 'ΔΙΚΟ ΤΟΥ'), 'ada' => null]])->protocol;
+        $old = $p->attachments()->value('savedPath');
+        Storage::delete($old);                                                     // removed outside the application
+        $other = 'arxeio/Φ.2/' . basename($old);
+        Storage::put($other, 'ΑΛΛΟΥ ΠΡΩΤΟΚΟΛΛΟΥ');                                  // the same name, another protocol's file
+
+        $this->writer_()->update($admin, $p->fresh(), $this->protocolForm(['protocolnum' => $p->protocolnum, 'etos' => $p->etos, 'fakelos' => 'Φ.2']));
+        $this->assertSame($old, $p->attachments()->value('savedPath'), 'before Z33 it pointed at the other protocol\'s file');
+        $this->assertSame('ΑΛΛΟΥ ΠΡΩΤΟΚΟΛΛΟΥ', Storage::get($other));
+
+        // the new folder can not be made: the move fails and the row stays with its file
+        $q = $this->writer_()->create($admin, $this->protocolForm(['fakelos' => 'Φ.1']),
+            [['file' => UploadedFile::fake()->createWithContent('έκθεση.pdf', 'ΔΙΚΟ ΤΟΥ'), 'ada' => null]])->protocol;
+        $old = $q->attachments()->value('savedPath');
+        Storage::put('arxeio/Φ.3', 'a file where the folder should be');
+        $result = $this->writer_()->update($admin, $q->fresh(), $this->protocolForm(['protocolnum' => $q->protocolnum, 'etos' => $q->etos, 'fakelos' => 'Φ.3']));
+        $this->assertSame($old, $q->attachments()->value('savedPath'), 'before Z33 it pointed where no file was written');
+        $this->assertSame('ΔΙΚΟ ΤΟΥ', Storage::get($old));
+        $this->assertSame(['Το αρχείο «έκθεση.pdf» έμεινε στον παλιό φάκελο: δεν μετακινήθηκε.'], $result->warnings);
+    }
+
+    /**
+     * Z33 (R9): old rows of two protocols can share one file (5/2025 and 5/2026 of one date and folder, before Z17b;
+     * as in the trash, C33). A folder change of one protocol copies such a file, so the other protocol keeps it; two
+     * rows of the same protocol on one file (old duplicates, C7) both follow it.
+     */
+    public function test_changing_the_folder_leaves_a_shared_file_to_the_other_protocol(): void
+    {
+        $this->setting('protocolValidate', 0);
+        $admin = $this->admin();
+        $p = $this->writer_()->create($admin, $this->protocolForm(['fakelos' => 'Φ.1']),
+            [['file' => UploadedFile::fake()->createWithContent('απόφαση.pdf', 'ΚΟΙΝΟ'), 'ada' => null]])->protocol;
+        $path = $p->attachments()->value('savedPath');
+        $dup = Attachment::create(['protocol_id' => $p->id, 'name' => 'απόφαση.pdf', 'savedPath' => $path]);   // its own old duplicate
+        $other = Protocol::factory()->number(50)->create(['fakelos' => 'Φ.1']);
+        $b = Attachment::create(['protocol_id' => $other->id, 'name' => 'απόφαση.pdf', 'savedPath' => $path]);
+
+        $result = $this->writer_()->update($admin, $p->fresh(), $this->protocolForm(['protocolnum' => $p->protocolnum, 'etos' => $p->etos, 'fakelos' => 'Φ.2']));
+
+        $new = 'arxeio/Φ.2/' . basename($path);
+        $this->assertSame([], $result->warnings);
+        $this->assertSame([$new, $new], $p->attachments()->orderBy('id')->pluck('savedPath')->all(), 'since C35 the duplicate stayed on the old path');
+        $this->assertSame($path, $b->fresh()->savedPath);
+        $this->assertSame('ΚΟΙΝΟ', Storage::get($path), 'before Z33 it was moved away from the other protocol\'s row');
+        $this->assertSame('ΚΟΙΝΟ', Storage::get($new));
+
+        // the other protocol, alone on it now, moves it
+        $this->writer_()->update($admin, $other->fresh(), $this->protocolForm(['protocolnum' => 50, 'etos' => $other->etos, 'fakelos' => 'Φ.3']));
+        $this->assertSame('arxeio/Φ.3/' . basename($path), $b->fresh()->savedPath);
+        Storage::assertMissing($path);
+        $this->assertSame([$new, $new], $p->attachments()->orderBy('id')->pluck('savedPath')->all());
+    }
+
     public function test_folder_can_not_lead_out_of_the_archive(): void
     {
         $this->setting('protocolValidate', 0);
@@ -354,5 +456,19 @@ class ProtocolWriterTest extends FeatureTestCase
         } catch (ValidationException $e) {
             $this->assertSame(['in_num', 'thema'], array_values(array_intersect(['in_num', 'thema'], array_keys($e->errors()))));
         }
+    }
+
+    /**
+     * Z33 (C38): Παρατηρήσεις takes up to 1,000,000 characters on every installation. On a fresh one the column was
+     * TEXT (64 KB, about 32,000 Greek letters; only a database converted from the old utf8 one had MEDIUMTEXT), so a
+     * longer text was an SQL error page instead of being saved.
+     */
+    public function test_long_notes_are_saved_on_a_fresh_installation_too(): void
+    {
+        $notes = str_repeat('Παρατήρηση ', 4000);   // 44,000 Greek characters, about 84 KB
+
+        $result = $this->writer_()->create($this->writer(), $this->protocolForm(['thema' => 'μεγάλες παρατηρήσεις', 'paratiriseis' => $notes]));
+
+        $this->assertSame(trim($notes), $result->protocol->fresh()->paratiriseis);
     }
 }

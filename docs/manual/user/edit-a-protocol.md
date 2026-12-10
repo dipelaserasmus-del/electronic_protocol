@@ -15,9 +15,13 @@ The colour and the title of the form tell you what you can do:
 | Title | Colour | Meaning |
 |---|---|---|
 | *Επεξεργασία πρωτοκόλλου* | green | You can change it and save. |
+| *Επεξεργασία πρωτοκόλλου* | red | Administrators and protocol managers, while the registration checks are off: you can also change the number, the year and the date, and delete the protocol. |
 | *Πρωτόκολλο* | grey | You can only read it. |
 
-At the top right, *Τελευταία αλλαγή* shows who changed it last, and when.
+At the top right, *Τελευταία αλλαγή* shows who changed the protocol last, and when (*Τελευταία αλλαγή: …, 12/03/2026
+10:15*): the newest change by a person in the action history. A protocol with no such change shows the time and who
+registered it: *Τελευταία αλλαγή: 12/03/2026 10:15 · Καταχώριση: …*. Who changed what is in *Ιστορικό*, at
+the right of the number (administrators only; see the [Administrator manual](../admin/history.md)).
 
 ## Change and save
 
@@ -25,7 +29,16 @@ At the top right, *Τελευταία αλλαγή* shows who changed it last, a
 2. Press *Αποθήκευση* at the bottom right.
 3. The message *Οι αλλαγές αποθηκεύτηκαν.* appears.
 
-The number of a saved protocol does not change.
+The number of a saved protocol does not change, except in the red form, where it is typed by hand.
+
+**Someone else changed it while you had it open.** *Αποθήκευση* saves only the fields you changed. What another
+user changed meanwhile stays: for example the done date and its note in *Παρατηρήσεις* («… διεκπεραιώθηκε από …»), a
+new assignment, the note of a receipt sent by e-mail, or another field. If you and the other user changed the **same**
+field, nothing is saved and the field says *Άλλος χρήστης το άλλαξε αφού ανοίξατε τη σελίδα· τώρα έχει: «…».* For a
+long text, such as many notes, it shows the part that differs from yours (what was added at the end), not the
+beginning. Press *Αποθήκευση* again to keep your value, or copy what you typed and open the protocol again to see the
+other changes. The same happens if you typed in *Παρατηρήσεις* and sent a receipt with *Αποστολή* while someone else
+added a note there.
 
 ## Who may change a protocol, and for how long
 
@@ -36,7 +49,8 @@ every protocol, with no time limit. The usual rules for writers and assigners ar
   protocols, or nobody.)
 - There may be a time limit. A blue note shows the time left, for example
   *Μπορείτε να αλλάξετε το πρωτόκολλο για ακόμη 4 μέρες, 2 ώρες, 56 λεπτά.* After that, the form becomes grey.
-  Each change starts the time again.
+  Each change starts the time again. A receipt sent by e-mail, an assignment e-mail or a related number that another
+  protocol writes into this one adds a note or a number, but is not a change: it does not start the time again.
 - If the protocol was registered before the time limit but changed recently, some sections lock. For example,
   *Γενικά* and *Εισερχόμενο* lock, while *Εξερχόμενο* and the done date stay open.
 - A protocol without *Θέμα* stays open to every writer and assigner.
@@ -45,7 +59,9 @@ every protocol, with no time limit. The usual rules for writers and assigners ar
 - Being assigned never takes anything away: if you registered the protocol yourself and it is assigned to you (for
   example by its folder), you change all of it, as any protocol you registered.
 
-Administrators can always change a protocol. Readers never can.
+Administrators can always change a protocol. Readers cannot, with one exception: a reader assigned the protocol for
+*Διεκπεραίωση* has only *Διεκπεραιώθηκε την* and the button *Διεκπεραιώθηκε*, which records the done date (today, if the field is
+empty). Once the date is set, the button goes and the reader can no longer change the date. See [Assignments](assignments.md).
 
 ## Go to the previous or next protocol
 

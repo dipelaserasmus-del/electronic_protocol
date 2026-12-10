@@ -122,7 +122,7 @@ final class MailContent
         $file = self::contents($mail)['files'][$key] ?? null;
 
         // the name as sent: ProtocolWriter cleans it for storing (FileNames, F08)
-        return $file === null ? null : ['name' => $file['name'], 'mime' => $file['mime'], 'content' => $file['content']()];
+        return $file === null ? null : ['name' => $file['name'], 'mime' => $file['mime'], 'charset' => $file['charset'], 'content' => $file['content']()];
     }
 
     /** The HTML part, as UTF-8; R5b: or the HTML inside a winmail.dat (null when there is none). */
@@ -139,17 +139,17 @@ final class MailContent
      * The files of an e-mail by key: each attachment part, or the files inside a readable winmail.dat (R5b), and the
      * message found in the (first) winmail.dat. Contents and sizes are read only when asked.
      *
-     * @return array{files: array<string, array{name: string, shown: string, mime: string, content: \Closure, size: \Closure}>, tnef: ?array}
+     * @return array{files: array<string, array{name: string, shown: string, mime: string, charset: ?string, content: \Closure, size: \Closure}>, tnef: ?array}
      */
     private static function contents(Message $mail): array
     {
         $files = [];
         $found = null;
         foreach (self::parts($mail) as $i => $part) {
-            $tnef = self::isTnef($part) ? Tnef::decode((string) $part->getContent(), self::zone()) : null;
+            $tnef = self::isTnef($part) ? Tnef::decode(self::bytes($part), self::zone()) : null;
             if ($tnef === null) {
                 $files[(string) $i] = ['name' => (string) $part->getFilename(), 'shown' => self::name($part),
-                    'mime' => strtolower((string) $part->getContentType()), 'content' => fn () => (string) $part->getContent(),
+                    'mime' => strtolower((string) $part->getContentType()), 'charset' => self::declaredCharset($part), 'content' => fn () => self::bytes($part),
                     'size' => fn () => self::size($part)];
                 continue;
             }
@@ -157,7 +157,7 @@ final class MailContent
             foreach ($tnef['attachments'] as $j => $inner) {
                 $shown = self::clean($inner['name']);
                 $files["$i-$j"] = ['name' => $inner['name'], 'shown' => $shown !== '' ? $shown : \App\Support\FileNames::clean(null, $inner['mime']),
-                    'mime' => $inner['mime'], 'content' => fn () => $inner['content'], 'size' => fn () => strlen($inner['content'])];
+                    'mime' => $inner['mime'], 'charset' => null, 'content' => fn () => $inner['content'], 'size' => fn () => strlen($inner['content'])];
             }
         }
 
@@ -204,6 +204,28 @@ final class MailContent
         return $name !== '' ? $name : \App\Support\FileNames::clean(null, $part->getContentType());
     }
 
+    /**
+     * Z33 (C13): a file as it was sent: its bytes, decoded from base64 / quoted-printable only. getContent() also turned
+     * text files (text/plain, text/html, with any charset or none: then read as ISO-8859-1) into UTF-8, so a UTF-8 CSV
+     * without a charset was stored as mojibake and a Windows-1253 one changed.
+     */
+    private static function bytes(IMessagePart $part): string
+    {
+        return (string) $part->getBinaryContentStream()?->getContents();
+    }
+
+    /**
+     * Z33 review (R17): the charset a file's part declares (`Content-Type: text/plain; charset=…`), null when none: the
+     * bytes are served as sent (bytes()), so opening a .txt needs it (SafeFile). Not getCharset(), which gives
+     * ISO-8859-1 to a text part without one.
+     */
+    private static function declaredCharset(IMessagePart $part): ?string
+    {
+        $charset = $part instanceof \ZBateson\MailMimeParser\Message\IMimePart ? $part->getHeaderParameter('Content-Type', 'charset') : null;
+
+        return $charset === null || trim($charset) === '' ? null : trim($charset);
+    }
+
     /** Size of the decoded content in bytes (what will be stored), without keeping it in memory. */
     private static function size(IMessagePart $part): int
     {
@@ -236,11 +258,16 @@ final class MailContent
         return $name !== '' ? trim("$name <$email>") : $email;
     }
 
-    /** One line, valid UTF-8, without control characters. */
+    /**
+     * One line, valid UTF-8, without control characters. Z35 (P5, penetration test): nor the invisible ones that reorder
+     * a text on screen (bidi controls, zero-width spaces: TextInput::INVISIBLE), so a sender's name, a subject or an
+     * attachment's name is shown as it reads.
+     */
     private static function clean(?string $text): string
     {
         $text = mb_scrub((string) $text, 'UTF-8');
+        $text = preg_replace('/['.\App\Support\TextInput::INVISIBLE.']+/u', '', $text) ?? '';
 
-        return trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $text) ?? '');
+        return trim(preg_replace('/[\x00-\x1F\x7F-\x{9F}]+/u', ' ', $text) ?? '');
     }
 }

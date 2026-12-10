@@ -145,7 +145,7 @@ final class FolderCatalog
 
     private function folderProtocols(Keepvalue $folder): \Illuminate\Database\Eloquent\Builder
     {
-        return Protocol::query()->where('fakelos', $folder->fakelos)->with('assignments')->orderBy('id');
+        return Protocol::query()->whereIn('fakelos', $this->spellings($folder->fakelos))->with('assignments')->orderBy('id');   // Z31
     }
 
     /** @return list<array{user_id: int, type: string}> */
@@ -177,17 +177,51 @@ final class FolderCatalog
 
     public function protocolCount(string $code): int
     {
-        return Protocol::allYears()->where('fakelos', $code)->count();   // AR01c: a folder used only by a locked year is in use
+        // AR01c: a folder used only by a locked year is in use; Z31: also by protocols that write its code without the dot
+        return Protocol::allYears()->whereIn('fakelos', $this->spellings($code))->count();
+    }
+
+    /**
+     * Z31 (D08: «the dot after Φ never counts»): the codes the protocols use for this folder: its own, and those that
+     * differ only by the dot or a space («Φ12» for Φ.12), unless the list has that spelling as a folder of its own or
+     * two folders that differ so (then each keeps only its exact code).
+     *
+     * @return list<string>
+     */
+    public function spellings(string $code): array
+    {
+        $listed = Keepvalue::pluck('fakelos')->map(fn ($c) => (string) $c);
+        $key = FolderCode::key($code);
+        $own = mb_strtolower($code);
+        $alone = $listed->filter(fn ($c) => FolderCode::key($c) === $key)->count() <= 1;
+        $exact = $listed->map(fn ($c) => mb_strtolower($c))->all();
+
+        return Protocol::allYears()->whereNotNull('fakelos')->where('fakelos', '!=', '')->distinct()->pluck('fakelos')
+            ->map(fn ($c) => (string) $c)
+            ->filter(fn ($c) => mb_strtolower($c) === $own
+                || ($alone && FolderCode::key($c) === $key && ! in_array(mb_strtolower($c), $exact, true)))
+            ->values()->whenEmpty(fn ($c) => $c->push($code))->all();
     }
 
     /** @return array<string, int> code => protocols */
     public function protocolCounts(?\App\Models\User $viewer = null): array
     {
         // Z17c: with «Περιορισμός λίστας» a writer or reader counts only the protocols they may see
-        return Protocol::allYears()->whereNotNull('fakelos')->where('fakelos', '!=', '')   // AR01c: a locked year's too
+        $counts = Protocol::allYears()->whereNotNull('fakelos')->where('fakelos', '!=', '')   // AR01c: a locked year's too
             ->when($viewer !== null && \App\Policies\ProtocolPolicy::isLimited($viewer), fn ($q) => $q->ownOrAssigned($viewer->id))
-            ->groupBy('fakelos')->selectRaw('fakelos, COUNT(*) AS n')->pluck('n', 'fakelos')
-            ->mapWithKeys(fn ($n, $code) => [mb_strtolower((string) $code) => (int) $n])->all();
+            ->groupBy('fakelos')->selectRaw('fakelos, COUNT(*) AS n')->pluck('n', 'fakelos');
+        // Z31: a protocol's «Φ12» counts for the list's Φ.12 (the same folder Keepvalue::forCode finds)
+        $listed = Keepvalue::pluck('fakelos')->map(fn ($c) => (string) $c);
+        $out = [];
+        foreach ($counts as $code => $n) {
+            $code = (string) $code;
+            $exact = $listed->first(fn ($c) => mb_strtolower($c) === mb_strtolower($code));
+            $same = $exact === null ? $listed->filter(fn ($c) => FolderCode::key($c) === FolderCode::key($code)) : collect();
+            $to = mb_strtolower($exact ?? ($same->count() === 1 ? $same->first() : $code));
+            $out[$to] = ($out[$to] ?? 0) + (int) $n;
+        }
+
+        return $out;
     }
 
     /**

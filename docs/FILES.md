@@ -1,6 +1,6 @@
 # Συνημμένα και αρχεία (attachments and files)
 
-Last update: 2026-12-08 09:30 (Z24: AR01c's frozen and hidden years in the files and the trash; PC02 on hold; AR01c: files of years locked or detached to ΑΡΙΑΔΝΗ (404, the trash leaves them); #308: PC02 on hold, not needed now; PC01: `attachments:pdf-report`, how much compressing the PDFs would save, reads only; R6z: English names in the backups' folders and files, older ones renamed once; R6r: the year archives in full-backups/yearly; R6q: the full backups' store under arxeio/backups/full-backups; the database copies gone; R6p: the daily backup with the files, guide BACKUPS.md; *Backup* is *Αντίγραφα ασφαλείας*; R1y: a .eml sniffed as HTML but starting with mail headers (From and Date) is an e-mail, message/rfc822; R4t: the trash opens on the tab that has something; V03: markpdf kept only as the PDF stamp's fail-over; Z17e: files go up in batches of at most 64 MB and 20 files, a file over the limit named in Greek, nginx/PHP 2 MB headroom; R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
+Last update: 2026-12-10 05:27 (Z36: the blocklist also checks the name as stored, without invisible characters; the old inbox copies' clean-up never fails a page); 2026-12-10 05:02 (Z33 review: a .txt opens with the charset of its bytes, R17); 2026-12-10 04:50 (Z33 review: «σε 1 δευτερόλεπτο» on the upload waiting line, R14); 2026-12-10 04:40 (Z35: no disk under `public/`, `OldInboxCopies`, P3/P10; a stored name has no invisible character, P2/P5); 2026-12-10 05:05 (Z33: a batch refused by the upload throttle waits and goes again, C44; shared files in the trash, re-uploads, folder moves, stamped copies of deleted files, PDF reader limits; the .eml preview's HTML through MailHtml::strip(), shared with the inbox's frame); 2026-12-08 09:30 (Z24: AR01c's frozen and hidden years in the files and the trash; PC02 on hold; AR01c: files of years locked or detached to ΑΡΙΑΔΝΗ (404, the trash leaves them); #308: PC02 on hold, not needed now; PC01: `attachments:pdf-report`, how much compressing the PDFs would save, reads only; R6z: English names in the backups' folders and files, older ones renamed once; R6r: the year archives in full-backups/yearly; R6q: the full backups' store under arxeio/backups/full-backups; the database copies gone; R6p: the daily backup with the files, guide BACKUPS.md; *Backup* is *Αντίγραφα ασφαλείας*; R1y: a .eml sniffed as HTML but starting with mail headers (From and Date) is an e-mail, message/rfc822; R4t: the trash opens on the tab that has something; V03: markpdf kept only as the PDF stamp's fail-over; Z17e: files go up in batches of at most 64 MB and 20 files, a file over the limit named in Greek, nginx/PHP 2 MB headroom; R4s: writers and assigners see, download and restore the files they deleted; R4r: the PDF preview planned for later, on hold; Z17b: archive limits, Word pictures found in any part, the backups folder however written, trailing spaces and dots, uploads need a signed-in non-reader, another protocol's file never replaced, the stamp program's limits; Z16: R6n's move recorded in this stamp; R6n: the stamp designer is a section of Ρυθμίσεις; R1r: two files of one save with the same name both kept)
 
 Every protocol can carry files (and ΑΔΑ rows without a file). The file is stored **as it came**, under
 `storage/app/arxeio/<folder>/`, and the database row (`attachments`) points to it. The stamp is put on a **copy** when a
@@ -34,7 +34,7 @@ database, and the daily backup (R6p) each day's protocols with their files: [BAC
 | Stored file names (clean, byte/char limits, free name) | `app/Support/FileNames.php` (`clean()`, `fit()`, `available()`) |
 | Upload refusal; download headers | `app/Support/SafeFile.php` (`refuse()`, `download()`, `content()`, `kind()`), `config/attachments.php` |
 | Routes `/download/{attachment}`, `/preview/{attachment}` | `app/Http/Controllers/ProtocolController.php` (`download()`, `preview()`) |
-| Preview (text, csv, docx, odt, xlsx, xls, ods, eml → one sandboxed HTML page) | `app/Services/Attachments/Preview.php`, browser side `resources/modern/preview.js` |
+| Preview (text, csv, docx, odt, xlsx, xls, ods, eml → one sandboxed HTML page; an e-mail's HTML through `App\Support\Mail\MailHtml::strip()`, Z33) | `app/Services/Attachments/Preview.php`, browser side `resources/modern/preview.js` |
 | Word pictures linked «External» (Z03) | `app/Support/OfficeImages.php` (`hasExternal()`) |
 | Stamped copies (cache) | `app/Services/Stamp/StampedCopy.php` (`pathFor()`, `copy()`, `forget()`, `applies()`, `wanted()`, `place()`) |
 | Stamp template, drawing | `app/Services/Stamp/StampTemplate.php` (setting `stampTemplate`), `app/Services/Stamp/StampRenderer.php` (GD, 600 dpi) |
@@ -70,8 +70,11 @@ Default disk `local` = `storage/app` (`config/filesystems.php`). In the Docker s
 | `arxeio/backups/full-backups/` | Full backups when no folder is chosen (`BackupDestination::FULL_DEFAULT_DIR`, R6q): `copies/<name>/` (manifest, database), `store/<ab>/<sha256>` (each file once), `yearly/year-<year>.zip` (R6r: a closed year's files and the database, self-contained). [BACKUPS.md](BACKUPS.md) |
 | `arxeio/backups/daily/daily-<Y-m-d>_<Hi>.zip` | Daily backups when no folder is chosen (`BackupDestination::DEFAULT_DIR`, R6p). |
 
-The `tmp` disk (`public/tmp`) is only the old inbox's per-user copies, deleted on logout (`LoginController::logout()`) and when the inbox opens; nothing new
-is written there. The row: `attachments.savedPath` (path on the default disk, VARCHAR 255), `name` (shown, renamed
+No disk is rooted under `public/` (Z35, P3/P10 of the penetration test: the `tmp` disk on `public/tmp` was removed, so
+no code can write a file that nginx would serve without sign-in). What the old inbox (before R5a) left in
+`public/tmp/u<id>` is still deleted, by `App\Support\OldInboxCopies`, on logout (the user's own) and when the inbox opens
+(everyone's), then `public/tmp` itself once it is empty; a failure there is logged and never stops the page or the
+sign-out, which comes first (Z36); nginx answers 404 for anything under `/tmp/`. The row: `attachments.savedPath` (path on the default disk, VARCHAR 255), `name` (shown, renamed
 freely), `mimeType` (sent by the browser; used only for downloads of non-inline types), `trashed_from` (where to go back).
 
 ### How it works
@@ -81,13 +84,18 @@ adapters all call `ProtocolWriter::create()/update()` with `attachments` rows. `
 on every `UploadedFile` (size `attachments.max_kb`; every extension of the name against `blocked_extensions`; the
 content sniffed with finfo). `storeAttachments()` then writes each file with `storeAs($dir, FileNames::fit(...))` and
 `Attachment::updateOrCreate()`s the row (same name again in a later save = same path, overwritten, `stamp_in_file`
-false; two files of **one** save with the same name are both kept, the second as «name (2).ext» through
+false, and the protocol's own row on that path takes the new name, type and a typed ΑΔΑ, never a second row on one
+file: Z33; two files of **one** save with the same name are both kept, the second as «name (2).ext» through
 `FileNames::available()`, review of R1r). `keep` is
 the folder's retention (`Keepvalue::retentionOf()`) unless `allowUserChangeKeepSelect`; `expires` = protocol date +
 `keep` years. A file that cannot be written gives a warning and no row; with `$allOrNothing` (e-mail registration)
 it throws and `undoCreate()` removes the whole protocol. The model's `saving` hook measures `size`/`sha256`. Changing
 the folder runs `moveFiles()` after commit (only files directly in the old folder; a name taken in the new one stays
-with a warning).
+with a warning). As in `FolderMerge`, a row changes only once its file has moved: a file not found on the disk keeps
+its path (the new one could be another protocol's file), and a move that fails leaves the row with its file and warns
+«έμεινε στον παλιό φάκελο: δεν μετακινήθηκε» (Z33). It works by file: a file another protocol's live row also points
+to (old rows sharing a path, as in the trash) is **copied** to the new folder, not moved, so that row keeps it, and
+rows of the protocol itself on one file all follow it (Z33, R9).
 
 **Download and preview.** Both allow whoever `Gate::allows('view', $protocol)` (an attachment without a protocol:
 administrators), else 404. `download()` asks `StampedCopy::pathFor()`: the stamped copy when the file `applies()`
@@ -105,9 +113,13 @@ unchanged; jpg/png → drawn with GD (A4-sized, EXIF applied, ≤ `MAX_PIXELS`);
 (docx with external pictures: unchanged). Any failure leaves the copy as the original.
 
 **Trash and restore.** `Trash::trash()` moves the file `arxeio/` → `trash/`, sets `trashed_from`, `protocol_label`,
-`deleted_by`, `deleted_at`, saved quietly and audited. `restore()` (protocol must exist) moves it back to
-`trashed_from` or a free name next to it. `purge()` deletes the file (never one another live row points to) and
-force-deletes the row. Deleting a protocol (`ProtocolWriter::delete()` → `ProtocolTrash::trash()`) snapshots the row,
+`deleted_by`, `deleted_at`, saved quietly and audited; a file another live row also points to (old rows sharing a
+path) is **copied** to `trash/`, not moved, so that row keeps its file (Z33). `restore()` (protocol must exist) moves it
+back to `trashed_from` or a free name next to it. `purge()` deletes the file (never one another live row points to) and
+force-deletes the row; a trashed file that a live row still expects at its `trashed_from` (shared and moved before Z33)
+is moved back there instead of deleted (Z33). If that move fails (false, or a throw when the folder cannot be made
+again) the row and its file stay in the trash and `purge()` returns false: the daily clean-up tries again, and
+*Οριστική διαγραφή*, *Άδειασμα κάδου* and a protocol's purge say that it stayed (Z33, R8). Deleting a protocol (`ProtocolWriter::delete()` → `ProtocolTrash::trash()`) snapshots the row,
 assignments and the ids of the attachments trashed with it into `trashed_protocols`, then deletes the `protocols` row
 (number free). `ProtocolTrash::restore()` gives back the same id, the original number if free, else the next number
 of the year in use dated today, a note in *Παρατηρήσεις*; files that cannot come back stay in the trash with
@@ -130,7 +142,8 @@ message. *Άδειασμα κάδου* and the daily purge leave a locked year's
 **Daily purge.** Two ways in: the `scheduler` container (R6p) runs `attachments:purge-trash` and `audit:purge` at
 midnight, and `PurgeTrashDaily::terminate()` (after the response, signed-in requests only)
 claims today in config `trashLastPurge` with one UPDATE, then runs `ProtocolTrash::purgeExpired()`,
-`Trash::purgeExpired()` and `AuditLog::purgeExpired()`. `trashRetentionDays` empty = 30, 0 = never; files trashed
+`Trash::purgeExpired()` (first removing the stamped copies of files no longer live, Z33) and `AuditLog::purgeExpired()`;
+a row that fails in either purge is reported and skipped, so it never stops the rest (Z33, R8). `trashRetentionDays` empty = 30, 0 = never; files trashed
 before R4b count from `trashRetentionStart`. Same work: `attachments:purge-trash` (scheduled daily in
 `routes/console.php`). *Εκκαθάριση* (`Expired::trashAll()`) only moves expired files to the trash.
 
@@ -168,8 +181,15 @@ any error while reading one file makes it «not understood», never stops the re
 - Only pdf, png, jpg/jpeg, gif, webp, txt open inline, with the extension's type; everything else downloads, risky
   stored types become `application/octet-stream`; always `nosniff`, `private, no-store`, and `sandbox` CSP except
   pdf/raster images (`SafeFileTest`, `secure-files.spec.js`).
+- A .txt opens as `charset=utf-8` only when its bytes are UTF-8 (the first MB, as much as the preview reads, without a
+  character cut at its end); else the charset the e-mail declared for it, if browsers know it (`SafeFile::content()`'s
+  4th argument, the inbox only), else `windows-1253`, the rule of `Preview::text()` (Z33 review, R17: an e-mail's files
+  are stored as sent since C13, and a Greek .txt of an older program opened as garbage;
+  `test_a_text_file_opens_with_the_charset_of_its_bytes`).
 - Uploads over `max_kb`, with a blocked extension anywhere in the name, or sniffed as a program/HTML/SVG are refused
-  and nothing is saved (`SafeFileTest`); spaces and dots at the end of the name do not hide the extension, and the list
+  and nothing is saved (`SafeFileTest`); spaces and dots at the end of the name do not hide the extension, nor do
+  invisible characters, which the stored name loses: the name as `FileNames::clean()` stores it is checked too (Z36,
+  `FilesAndMailLimitsTest::test_invisible_characters_do_not_hide_a_blocked_type`), and the list
   has the Windows types that run code or open disk images (`chm`, `iso`, `vhd`, `mht`…, Z17b).
 - R1y: a `.eml` saved by Thunderbird starts with `X-Mozilla-Status` lines, which libmagic does not know as mail; with a
   short text part it then finds `<!DOCTYPE html>` in the first 4 KB and says `text/html`. `SafeFile::sniff()` takes a
@@ -178,10 +198,23 @@ any error while reading one file makes it «not understood», never stops the re
   previewed sandboxed (`ThunderbirdEmlTest`, e2e `email-upload.spec.js`).
 - Uploading (Livewire's `upload-file` endpoint, `config/livewire.php`) needs a signed-in user, 20 a minute
   (`throttle:20,1,livewire-upload`); `ProtocolForm::_startUpload()` refuses readers (Z17b, `FilesAndMailLimitsTest`).
+  Z33 (C44): a batch the throttle refuses (21 large files in a minute: one over half the limit goes up alone) is not
+  «ίσως είναι πολύ μεγάλο»: `ProtocolForm::_uploadErrored()` says nothing while `uploadWaitFor()` (the middleware's own
+  key: prefix + sha1 of the user id) is over the limit; `send()` asks `uploadWait()`, shows `#upload-waiting`, waits and
+  sends that batch again (up to 5 times), then names what it gave up on (`uploadGaveUp()`). The throttle's numbers stay
+  as Z17b set them (`test_a_batch_refused_by_the_upload_throttle_waits_and_is_not_called_too_large`). The wait is at
+  least 1 s: the line says «1 δευτερόλεπτο», otherwise «… δευτερόλεπτα» (review R14; `tests/js/upload-waiting.test.mjs`
+  evaluates the line's `x-text`).
 - Word, Excel and OpenDocument files whose parts unpack to more than `attachments.unpacked_max_mb` (150) or have more
   than 10,000 parts are not previewed (a notice) or stamped (left as they are): `PackedFile::tooLarge()`; a PDF stream
-  unpacks to at most `PdfReader::$maxDecoded` (64 MB); the old stamp program (`markpdf`) runs at most 30 s and 1 GB
+  unpacks to at most `PdfReader::$maxDecoded` (64 MB), and a PDF whose numbers would make the reader allocate without
+bound (a PNG predictor's `/Columns` longer than the data, more than `PdfReader::MAX_OBJECTS` = 500,000 cross-reference
+entries) is refused before anything is allocated, so it goes to the markpdf fail-over (or is served as it is) instead of
+ending the request (Z33,
+`FilesAndMailLimitsTest::test_a_pdf_whose_numbers_ask_for_unbounded_memory_is_refused`); the old stamp program (`markpdf`) runs at most 30 s and 1 GB
   (`prlimit`) (Z17b).
+- A file uploaded again under its name keeps the protocol's one row on that path, whatever its ΑΔΑ or sniffed type
+  (Z33, `ProtocolWriterTest::test_a_file_uploaded_again_under_its_name_keeps_one_row`).
 - A new file never replaces **another** protocol's file that has the same stored name (5/2025 and 5/2026 of one date
   in one folder): it gets «name (2).ext» (Z17b).
 - The preview page has CSP `sandbox; default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:`;
@@ -192,11 +225,29 @@ any error while reading one file makes it «not understood», never stops the re
   sub-folders), `FilesAndMailLimitsTest`.
 - A stored name fits 255 bytes and `savedPath` 255 characters, keeps its extension, never cuts a character
   (`FileNamesTest`, `TrashTest::test_same_long_name_twice_still_fits`).
+- A stored and shown name has no `\p{C}` code point (Z35, P2/P5 of the penetration test): `FileNames::clean()` turns
+  controls (C0, C1) into «-» and drops the invisible ones (zero-width space, LRM / RLM, the bidi overrides and isolates,
+  the byte-order mark, private-use and unassigned code points; an emoji loses only its joiner). Flysystem refuses a path
+  with any of them (`CorruptedPathDetected`): before, an e-mail whose attachment had one was not registered at all and a
+  file picked in Νέο was dropped; a right-to-left override also showed «Report(U+202E)cod.pdf» as «Reportfdp.doc». A rename
+  goes through `TextInput::clean()` (which drops the bidi controls too) and `FileNames::clean()`. Names stored before
+  keep their characters (`FileNamesTest::test_clean_leaves_no_invisible_or_control_character`, `InvisibleCharactersTest`).
+- A change of folder re-points a row only when its file has moved, and copies a file another protocol shares (Z33,
+  `ProtocolWriterTest::test_changing_the_folder_repoints_a_row_only_when_its_file_moved`,
+  `test_changing_the_folder_leaves_a_shared_file_to_the_other_protocol`).
 - A folder cannot leave `arxeio/` (`..`, leading `/`, `\`, NUL) and cannot be `backups`, also written `./backups`
   or `.//backups` (compared after `.` and empty segments are dropped, as the disk does: Z17b)
   (`ProtocolWriterTest::test_folder_can_not_lead_out_of_the_archive`, `SecurityReviewTest::test_the_backups_folder_is_not_a_protocol_folder`).
 - Trashing never overwrites a file in `trash/`; purging never deletes a file a live row points to; rows trashed
-  before R4b are looked for in `trash/` only (`TrashTest`).
+  before R4b are looked for in `trash/` only (`TrashTest`). Trashing a file another live row shares copies it, and the
+  purge gives a shared file moved before Z33 back to the live row's path (Z33,
+  `TrashTest::test_trashing_a_file_another_live_row_shares_leaves_that_rows_file`,
+  `test_purging_a_shared_file_moved_before_z33_gives_it_back_to_the_live_row`); one that cannot go back stays in the
+  trash, and the clean-up goes on with the other rows (Z33,
+  `TrashTest::test_a_shared_file_that_can_not_go_back_stays_in_the_trash_and_the_clean_up_goes_on`,
+  `ProtocolTrashTest::test_purging_a_protocol_keeps_a_shared_file_that_can_not_go_back`).
+- A trashed or purged file keeps no stamped copy in `stamped/`; the daily clean-up removes those of files no longer
+  live (Z33, `TrashTest::test_trash_and_purge_remove_the_stamped_copies`).
 - The daily clean-up runs once a day however many requests arrive (`TrashTest`) and is recorded as the system, not the
   user whose request ran it (`AuditLogTest`).
 - Restoring a protocol: original number if free, else a new one; who may restore: administrators any, writers and
@@ -213,11 +264,22 @@ any error while reading one file makes it «not understood», never stops the re
   `Attachment::fileCandidates()`, `FolderMerge` and `ServerFiles` all rewrite that prefix. Changing the layout means
   a migration of every row and of the production copy (`attachments:import` copies by the row's path).
 - Old rows can share a path, and old trashed rows still say `arxeio/…`: keep the "never delete a live file" checks.
-- `StampedCopy::forget()` must run whenever what the stamp shows changes outside the key (soft delete does it).
+- `StampedCopy::forget()` must run whenever what the stamp shows changes outside the key, and when a file leaves
+  (`Trash::trash()` and `purge()` call it: the trash saves quietly, so the soft-delete event that did it never runs;
+  Z33). The daily clean-up (`Trash::purgeExpired()`) also runs `StampedCopy::forgetOrphans()`: copies of attachments
+  no longer live, such as those left before Z33.
   Bump `StampRenderer::REVISION` when the drawing changes so old copies are made again. `stamped/` can be emptied.
 - `size`/`sha256` feed the duplicate check (docs/CHECKS.md) and the stamp key; old files need
   `attachments:fill-metadata` at migration. Production was never stamped: run `stamp:old --none-stamped`, never `--apply`.
 - Raising the 64 MB limit means `config/attachments.php`, `config/livewire.php`, `docker/php/local.ini` and nginx together.
+- Known, not fixed yet (Z33 review, C8): `Stamp::word()` does not add the stamp to the stored package, it reads the
+  whole document with PhpWord and writes a new one. What PhpWord's readers do not model is lost in the stamped copy:
+  an `.odt` keeps only its paragraphs, headings and lists (no tables, pictures or styles); a `.docx` gets embedded
+  objects (`w:object`) as the text «<Object: …>» and shapes and text boxes (`mc:AlternateContent`) as plain text, and
+  a document with its own default header gets a second one. The original is intact (`?original=1`, «Χωρίς
+  σφραγίδα»). The fix is to stamp in place (ZipArchive: an image part, a relationship and a header/footer part or a
+  run in the existing one for docx; a frame in the master page's header in `styles.xml` and `Pictures/` for odt),
+  checked in Word and LibreOffice; until then the owner may choose to leave `.odt` unstamped.
 - A new previewed type: add to `Preview::CONVERTED`, keep the CSP and the sandboxed frame; a new inline type: add to
   `attachments.inline` only if it cannot run script.
 - Planned for later (R4r, on hold, owner 2026-12-03): Word / Excel previewed as a PDF made by a separate converter

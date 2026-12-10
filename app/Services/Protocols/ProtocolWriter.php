@@ -156,7 +156,8 @@ final class ProtocolWriter
                 });
             }
         } catch (ProtocolNumberTaken|\Illuminate\Database\UniqueConstraintViolationException) {
-            throw ValidationException::withMessages(['protocolnum' => $this->takenMessage($chosen ?? 0, $etos)]);
+            // Z33 (C32): no number chosen, the numbering found none free: its own message (it said «αριθμός 0 υπάρχει ήδη»)
+            throw ValidationException::withMessages(['protocolnum' => $chosen === null ? self::NO_FREE_NUMBER : $this->takenMessage($chosen, $etos)]);
         }
 
         $result = new SaveResult($protocol->fresh(), $replaced);
@@ -182,7 +183,7 @@ final class ProtocolWriter
         $this->afterCommit($result, fn () => $this->afterSave($result, $v, [], $assignments, $attachments, $user));
         // FS02: with «Εκμάθηση σε κάθε καταχώριση» on, its words go into the folder suggestion (never fails the save)
         \App\Services\Folders\Suggestions\FolderSuggester::learnOne($result->protocol);
-        $this->afterCommit($result, fn () => $this->sendReceipt($result, $v['reply_to_email'], $v['email_date']));
+        $this->afterCommit($result, fn () => $this->receiptOnSave($result, $user, $v['reply_to_email'], $v['email_date']));
 
         return $result;
     }
@@ -218,11 +219,21 @@ final class ProtocolWriter
      * @throws ValidationException
      * @throws \Illuminate\Auth\Access\AuthorizationException when the user may not change this protocol at all
      */
-    public function update(User $user, Protocol $protocol, array $input, array $attachments = []): SaveResult
+    /**
+     * @param array<string, mixed>|null $loaded Z33 (C31): what the form started from: fingerprints() of the values
+     *        formValues() gave when the page opened (the same keys as $input). With them only what the user changed is written: a field
+     *        posted as it was loaded keeps what the protocol holds now, so a change made meanwhile by someone else (the
+     *        done date and its note, an assignment, a receipt's note) is not undone; a field both changed is refused
+     *        (ProtocolChanged). Without them (the tests' saveProtocol(), scripts) every posted field is written.
+     */
+    public function update(User $user, Protocol $protocol, array $input, array $attachments = [], ?array $loaded = null): SaveResult
     {
         $access = ProtocolAccess::for($user, $protocol);
         if (! $access->canSave || \Illuminate\Support\Facades\Gate::forUser($user)->denies('update', $protocol)) {
             throw new \Illuminate\Auth\Access\AuthorizationException('Δεν επιτρέπεται η αλλαγή αυτού του πρωτοκόλλου.');
+        }
+        if ($loaded !== null) {
+            $input = $this->merge($input, $loaded, $protocol, $access);
         }
         $v = $this->clean($input);
         $record = $this->pick($v, $access, $protocol);
@@ -277,6 +288,139 @@ final class ProtocolWriter
         $this->afterCommit($result, fn () => $this->afterSave($result, $v, $before, $assignments, $attachments, $user));
 
         return $result;
+    }
+
+    /**
+     * Z33 (C31): a protocol's values in the form's shape (the keys of ProtocolForm's fields that are columns, dates
+     * d/m/Y, the assignments as ["d14", "e10"]): what a form starts from, and what merge() compares with.
+     *
+     * @return array<string, mixed>
+     */
+    public static function formValues(Protocol $protocol): array
+    {
+        $values = [];
+        foreach ([...self::SINGLE_LINE, ...self::MULTI_LINE, ...self::LISTS] as $f) {
+            $values[$f] = (string) $protocol->getAttribute($f);
+        }
+        foreach (self::DATES as $f) {
+            $values[$f] = (string) $protocol->dateOf($f)?->format(DateInput::FORMAT);
+        }
+        $values['etos'] = (string) $protocol->etos;
+        $values['protocolnum'] = (string) $protocol->protocolnum;
+        $values['diekperaiosi'] = $protocol->assignments->map(fn ($a) => $a->type . $a->user_id)->values()->all();
+
+        return $values;
+    }
+
+    /**
+     * Z33 review (R12): what a form keeps of the values it started from (formValues()): a fingerprint per field, not a
+     * second copy. The browser sends the form's snapshot back with every request and Livewire refuses one over 1 MB,
+     * so a copy of Παρατηρήσεις (up to 1,000,000 characters) halved how long the notes could grow before every request
+     * of the form failed. Texts and dates as clean() makes them (merge() compared those), the number as typed and
+     * trimmed, the assignments as they are (merge() applies their additions and removals). Only the keys given.
+     *
+     * @param array<string, mixed> $values the form's shape
+     * @return array<string, mixed>
+     */
+    public function fingerprints(array $values): array
+    {
+        $clean = $this->clean($values);
+        $prints = [];
+        foreach ([...self::SINGLE_LINE, ...self::MULTI_LINE, ...self::LISTS, ...self::DATES, 'etos', 'protocolnum', 'diekperaiosi'] as $f) {
+            if (! array_key_exists($f, $values)) {
+                continue;
+            }
+            $prints[$f] = match ($f) {
+                'diekperaiosi' => array_values((array) $values[$f]),
+                'protocolnum' => self::print(trim(is_scalar($values[$f]) ? (string) $values[$f] : '')),
+                default => self::print($clean[$f]),
+            };
+        }
+
+        return $prints;
+    }
+
+    private static function print(mixed $value): string
+    {
+        return hash('xxh128', serialize($value));
+    }
+
+    /**
+     * Z33 review (R10): a starting value no fingerprint matches: the form does not know what it showed before the user
+     * typed (a receipt's note added while someone else had changed the notes), so a change both sides made is refused
+     * once at the save, as when both typed (merge())
+     */
+    public const UNKNOWN_START = 'unknown';
+
+    /** Z33 (C31): the fields merge() compares, each with the part of ProtocolAccess that may change it */
+    private const MERGED = ['etos' => 'number', 'protocolnum' => 'number', 'protocoldate' => 'date', 'diekp_eos' => 'canAssign'];
+
+    /**
+     * Z33 (C31): three-way merge of a save from a form opened earlier. For each field: posted as loaded → what the
+     * protocol holds now; changed by this user only → the posted value; changed by both, differently → refused
+     * (ProtocolChanged, with the values now). Assignments: this user's additions and removals applied to the ones now.
+     *
+     * @throws ProtocolChanged
+     */
+    private function merge(array $input, array $loaded, Protocol $protocol, ProtocolAccess $access): array
+    {
+        $now = self::formValues($protocol);
+        $fields = self::MERGED;
+        foreach (self::SECTIONS as $section => $names) {
+            $fields += array_fill_keys($names, $section);
+        }
+        // R12: compared as fingerprints (the form keeps no copy of the values)
+        $current = $this->fingerprints($now);
+        [$posted, $before] = [$this->fingerprints($input), $loaded + $current];
+        $conflicts = $values = [];
+        foreach ($fields as $f => $part) {
+            if (! $access->{$part} || ! array_key_exists($f, $input)) {
+                continue;   // not this user's to change: the writer keeps the stored value anyway (pick())
+            }
+            [$mine, $was, $is] = [$posted[$f], $before[$f], $current[$f]];
+            if ($mine === $was) {
+                $input[$f] = $now[$f];   // not changed here: what it holds now
+            } elseif ($is !== $was && $is !== $mine) {
+                $conflicts[$f] = self::changedMessage($now[$f], is_string($input[$f]) ? $input[$f] : '');
+                $values[$f] = $now[$f];
+            }
+        }
+        if ($conflicts) {
+            throw ProtocolChanged::fields($conflicts, $values);
+        }
+        if ($access->canAssign && array_key_exists('diekperaiosi', $input)) {
+            $key = fn (array $a) => $a['type'] . $a['user_id'];
+            $mine = array_map($key, $this->clean($input)['assignments']);
+            $was = array_map($key, Assignments::parse(implode(',', (array) ($loaded['diekperaiosi'] ?? $now['diekperaiosi']))));
+            $is = array_map($key, Assignments::parse(implode(',', $now['diekperaiosi'])));
+            $input['diekperaiosi'] = array_values(array_unique([...array_diff($is, array_diff($was, $mine)), ...array_diff($mine, $was)]));
+        }
+
+        return $input;
+    }
+
+    /** How much of a value a refusal shows */
+    private const SHOWN = 150;
+
+    /**
+     * @param string $mine the user's value: Z33 review (R11), of a long value the refusal shows the part where it starts
+     *        to differ from it, not its beginning: what others add to Παρατηρήσεις (done, receipt and assignment
+     *        notes) is appended at the end, and the beginning was what the user had seen already
+     */
+    private static function changedMessage(?string $now, string $mine): string
+    {
+        $now = trim((string) $now);
+        $length = mb_strlen($now);
+        if ($length > self::SHOWN) {
+            // the common start in bytes (strspn over the XOR), cut back to a whole character
+            $same = mb_strlen(mb_strcut($now, 0, strspn($now ^ $mine, "\0")));
+            $from = max(0, min($same - 20, $length - self::SHOWN));   // a little of what comes before, for orientation
+            $part = ($from > 0 ? '…' : '') . mb_substr($now, $from, self::SHOWN) . ($from + self::SHOWN < $length ? '…' : '');
+        }
+        $shown = $now === '' ? 'κενό' : '«' . ($part ?? $now) . '»';
+
+        return "Άλλος χρήστης το άλλαξε αφού ανοίξατε τη σελίδα· τώρα έχει: $shown. Με νέα «Αποθήκευση» κρατιέται η δική σας τιμή· "
+            . 'για να δείτε τις αλλαγές του, ανοίξτε ξανά το πρωτόκολλο (αντιγράψτε πρώτα ό,τι γράψατε).';
     }
 
     /**
@@ -771,11 +915,21 @@ final class ProtocolWriter
                     $written[] = $path;
                 }
             }
-            Attachment::updateOrCreate(
-                ['protocol_id' => $protocol->id, 'ada' => $ada, 'name' => $name, 'mimeType' => $mime, 'savedPath' => $path],
-                // R4f review: a file uploaded again over an old one is stored unstamped, whatever the old one carried
-                ['keep' => $keep, 'expires' => $expires] + ($path ? ['stamp_in_file' => false] : []),
-            );
+            // R4f review: a file uploaded again over an old one is stored unstamped, whatever the old one carried
+            $values = ['keep' => $keep, 'expires' => $expires] + ($path ? ['stamp_in_file' => false] : []);
+            // Z33 (C7): stored again at the path of one of this protocol's own rows (the same name replaces the file,
+            // R4f): that row takes the new file, its name and type, and the ΑΔΑ typed now (none typed: it keeps its
+            // own). Before Z33 a different ΑΔΑ or sniffed type made a second row on the same file, and deleting that
+            // «duplicate» moved the file away from the first one.
+            $own = $path ? Attachment::where('protocol_id', $protocol->id)->where('savedPath', $path)->orderBy('id')->first() : null;
+            if ($own !== null) {
+                $own->fill(['name' => $name, 'mimeType' => $mime] + ($ada !== null ? ['ada' => $ada] : []) + $values)->save();
+            } else {
+                Attachment::updateOrCreate(
+                    ['protocol_id' => $protocol->id, 'ada' => $ada, 'name' => $name, 'mimeType' => $mime, 'savedPath' => $path],
+                    $values,
+                );
+            }
             $result->attachmentsAdded++;
         }
     }
@@ -807,21 +961,45 @@ final class ProtocolWriter
     {
         $from = self::folderPath($oldFolder) . '/';
         $to = self::folderPath($result->protocol->fakelos) . '/';
-        foreach ($result->protocol->attachments as $attachment) {
+        // Z33 (R9): by file, so that rows of this protocol on one file (old duplicates, C7) all follow it
+        $byFile = $result->protocol->attachments->filter(function ($attachment) use ($from) {
             $path = (string) $attachment->savedPath;
-            if (! str_starts_with($path, $from) || str_contains(substr($path, strlen($from)), '/')) {
+            return str_starts_with($path, $from) && ! str_contains(substr($path, strlen($from)), '/');
+        })->groupBy(fn ($attachment) => (string) $attachment->savedPath);
+        foreach ($byFile as $path => $rows) {
+            $path = (string) $path;
+            $newPath = $to . substr($path, strlen($from));
+            $names = $rows->pluck('name')->unique();
+            // Z33 (C35): a row changes only once its file has moved, as FolderMerge does. A file not found keeps its
+            // path (the new one could be another protocol's file); a failed move leaves the row where the file is.
+            if (! Storage::exists($path)) {
                 continue;
             }
-            $newPath = $to . substr($path, strlen($from));
-            if (Storage::exists($path)) {
-                if (Storage::exists($newPath)) {
-                    $result->warnings[] = "Το αρχείο «{$attachment->name}» έμεινε στον παλιό φάκελο: υπάρχει ήδη αρχείο με το ίδιο όνομα στον νέο.";
-                    continue;
+            if (Storage::exists($newPath)) {
+                foreach ($names as $name) {
+                    $result->warnings[] = "Το αρχείο «{$name}» έμεινε στον παλιό φάκελο: υπάρχει ήδη αρχείο με το ίδιο όνομα στον νέο.";
                 }
-                Storage::move($path, $newPath);
+                continue;
             }
-            $attachment->savedPath = $newPath;
-            $attachment->save();
+            // Z33 (R9): a file another protocol's live row also points to (old rows of 5/2025 and 5/2026 of one date
+            // and folder, before Z17b: C33, as in the trash) is copied, not moved, so that row keeps its file
+            $shared = Attachment::where('savedPath', $path)->whereNotIn('id', $rows->pluck('id')->all())->exists();
+            try {
+                $moved = $shared ? Storage::copy($path, $newPath) : Storage::move($path, $newPath);   // false, or a throw when the new folder can not be made
+            } catch (\Throwable $e) {
+                report($e);
+                $moved = false;
+            }
+            if (! $moved) {
+                foreach ($names as $name) {
+                    $result->warnings[] = "Το αρχείο «{$name}» έμεινε στον παλιό φάκελο: δεν μετακινήθηκε.";
+                }
+                continue;
+            }
+            foreach ($rows as $attachment) {
+                $attachment->savedPath = $newPath;
+                $attachment->save();
+            }
         }
     }
 
@@ -853,7 +1031,50 @@ final class ProtocolWriter
 
     public const RECEIPTS_PER_HOUR = 30;
 
+    /** Z33 (C32): the automatic number could not be given (every attempt clashed) */
+    public const NO_FREE_NUMBER = 'Δεν δόθηκε αριθμός πρωτοκόλλου: οι αριθμοί που δοκιμάστηκαν υπάρχουν ήδη. Δοκιμάστε ξανά την αποθήκευση· αν επαναληφθεί, ενημερώστε τον διαχειριστή.';
+
     public const MAX_NUMBER = 999999;
+
+    /**
+     * Z33 (C17): the receipt asked for with a save (a new protocol's «Αποστολή απόδειξης στο email», the inbox's
+     * «Καταχώριση και απόδειξη») went to any address with no limit, only the button had one (Z17c). It has its own
+     * hourly limit per user, higher than the button's: the inbox may require a receipt for every e-mail
+     * (alwaysSendReceitForEmails), and a busy hour of registering must not lose them. Over it the protocol stays
+     * saved and the receipt is not sent: a warning says to send it later with the button.
+     */
+    private function receiptOnSave(SaveResult $result, User $user, ?string $to, ?string $emaildate): void
+    {
+        if ($to === null) {
+            return;
+        }
+        $key = 'receipt-save:'.$user->id;
+        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($key, self::RECEIPTS_ON_SAVE_PER_HOUR)) {
+            $result->warnings[] = self::RECEIPT_ON_SAVE_LIMITED;
+            return;
+        }
+        \Illuminate\Support\Facades\RateLimiter::hit($key, 3600);
+        $this->sendReceipt($result, $to, $emaildate);
+    }
+
+    public const RECEIPTS_ON_SAVE_PER_HOUR = 120;
+
+    public const RECEIPT_ON_SAVE_LIMITED = 'Η απόδειξη παραλαβής δεν στάλθηκε: πολλές αποδείξεις σε λίγο χρόνο. Στείλτε την αργότερα από το πρωτόκολλο («Απόδειξη παραλαβής με email» → «Αποστολή»).';
+
+    /**
+     * Z33 (C34): a note or link another action adds to a protocol (a receipt, an assignment e-mail, a related number)
+     * is saved without moving «updated_at»: the writers' edit time limit counts from the last edit (ProtocolAccess),
+     * and a receipt sent to oneself reopened a protocol past the limit, as often as one liked. Still in the audit log.
+     */
+    public static function saveNote(Protocol $protocol): void
+    {
+        $protocol->timestamps = false;
+        try {
+            $protocol->save();
+        } finally {
+            $protocol->timestamps = true;
+        }
+    }
 
     /** "Απόδειξη παραλαβής" to the sender's e-mail, noted in Παρατηρήσεις (legacy rule). */
     private function sendReceipt(SaveResult $result, ?string $to, ?string $emaildate = null): void
@@ -868,7 +1089,7 @@ final class ProtocolWriter
         if ($this->outgoing->sendHtml($to, $mail['subject'], $mail['html'], null, $mail['inline'])) {
             $note = Carbon::now()->format('d/m/Y H:i:s') . " απόδειξη παραλαβής σε $to";
             $protocol->paratiriseis = ($protocol->paratiriseis ? $protocol->paratiriseis . ', ' : '') . $note;
-            $protocol->save();
+            self::saveNote($protocol);
             $result->messages[] = $note;
         } else {
             $result->warnings[] = "Μη δυνατή αποστολή βεβαίωσης καταχώρισης με email σε $to.";

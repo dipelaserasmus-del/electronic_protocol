@@ -19,7 +19,7 @@ class ProtocolEmail
     {
         // no IMAP account set, or the user is not in "allowedEmailUsers" (rule shared with the top bar)
         if (! \App\Support\InboxAccess::allows(Auth::user())) {
-            return redirect()->back();
+            return \App\Support\SafeBack::redirect();   // Z33 (C43): never to another site
         }
         return $next($request);
     }

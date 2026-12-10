@@ -1,6 +1,6 @@
 # Ιστορικό ενεργειών (audit log)
 
-Last update: 2026-12-07 17:35 (AR01b: the detach steps' actions; a download from a frozen year recorded without its protocol; AR01c: `year_reapplied`, type `year`; a detached year's history leaves with it, a second query-level exception; S06: the two-step sign-in's entries; Z17e: reset requests and failed resets; Z17c: the CSV keeps formulas as text; Z17a: login_locked, password_reset; FS04: folder_suggest_rule; FS02: folders_learned; X02: the page; X01: recording)
+Last update: 2026-12-10 05:41 (Z36 docs audit: the backups' entries written by hand, Z33 C36); 2026-12-10 04:50 (Z33: the CSV streamed from its own address, C37; backups downloaded or deleted on the page, type `backup`, C36); 2026-12-07 17:35 (AR01b: the detach steps' actions; a download from a frozen year recorded without its protocol; AR01c: `year_reapplied`, type `year`; a detached year's history leaves with it, a second query-level exception; S06: the two-step sign-in's entries; Z17e: reset requests and failed resets; Z17c: the CSV keeps formulas as text; Z17a: login_locked, password_reset; FS04: folder_suggest_rule; FS02: folders_learned; X02: the page; X01: recording)
 
 The application writes down **who did what and when**: every protocol, attachment, assignment, folder, user and
 setting created, changed or deleted, every sign-in, download and e-mail registration. Nothing in the log can be changed
@@ -40,6 +40,7 @@ and new value**.
 | Settings (*Ρυθμίσεις*, the stamp's design) | the setting and its old → new value |
 | Sign-in | signed in, signed out, **failed sign-in** (the user name typed, never the password), **a sign-in made to wait** because too many wrong passwords came (`login_locked`, Z17a: once per user name and address in a counting period), **a new password by e-mail** (`password_reset`, Z17a), **a reset link asked for** (`password_reset_requested`: the account, or the e-mail typed when none has it) and **a refused new password** (`password_reset_failed`, wrong or expired link, unknown user name), each once per name and address in 15 minutes (`AuditAuthEvents::once()`, Z17e); two-step sign-in (S06): **a wrong code** (`two_factor_failed`), **codes made to wait** (`two_factor_locked`, once per user and period), set up (`two_factor_enabled`), turned off by the user (`two_factor_disabled`), **reset** by an administrator or `users:reset-2fa` (`two_factor_reset`); the key itself is never written |
 | E-mail | registered from the Inbox (with how many files), besides the protocol's own «created» entry |
+| Backups (Z33, C36; type `backup`, «Αντίγραφο ασφαλείας») | **downloaded** (`downloaded`: a full backup's database, a daily backup's zip, a year archive; `ConfigController`) and **deleted** on the page (`deleted`: a full backup, a daily backup's file, a year archive, an export to folders; `BackupPage`), with `name` and `kind` (`full`, `daily`, `year`, `export`) in the context. The scheduler's own pruning of the tiers is not recorded (the application's bookkeeping) |
 | Old years (ΑΡΙΑΔΝΗ, AR01c) | **a removed year's rows deleted again** after a restore or a load by hand (`year_reapplied`, «Επανεφαρμογή απόσπασης μετά από επαναφορά», type «Έτος»: the years, the backup, the counts). The two steps (AR01b, type «Έτος», no protocol; by the scheduler with «αυτόματα» and who asked): **lock asked for** (`year_lock_requested`, «Αίτηση κλειδώματος έτους»: the package, the backup, the two confirmations), **locked** (`year_locked`), **lock failed** (`year_lock_failed`, the reason), **back in the application** (`year_unlocked`, «Επαναφορά έτους»), **removal asked for** (`year_remove_requested`), **removal's check failed** (`year_remove_failed`, nothing deleted), **removal started** (`year_removal_started`, the point of no return), **stopped** (`year_removal_stopped`, the reason), **continued** (`year_removal_resumed`), **the year detached** (`year_removed`: the counts, the bytes, what the backups freed). Lock amber, unlock green, removal red |
 
 A year detached to ΑΡΙΑΔΝΗ (AR01c): its protocols' entries are not shown while it is locked (they are in its package's
@@ -68,11 +69,11 @@ does on its own, like the trash's daily clean-up, is recorded **without a user**
 | Writing entries, the system mode, the retention | `app/Services/Audit/AuditLog.php` (`record()`, `protocol()`, `asSystem()`, `purgeExpired()`) |
 | Changes of a model, by themselves | `app/Models/Concerns/Audited.php`, used by `Protocol`, `Attachment`, `ProtocolAssignment`, `FolderAssignment`, `Keepvalue`, `User`, `Config` |
 | Sign-ins | `app/Listeners/AuditAuthEvents.php`, registered in `AppServiceProvider` |
-| Written by hand | `Attachments\Trash::trash()` (saved quietly), `Protocols\ProtocolTrash` (trash, restore, purge: queries), `ProtocolController::download()`, `Mail\EmailRegistration::register()`, `Folders\FolderMerge::apply()` (a query for all protocols), `Folders\Suggestions\FolderSuggester::learn()` (`folders_learned`), `Livewire\FolderSuggestions` (FS04: the rules, kind `folder_suggest_rule`: created / updated / deleted with every field (conditions in words), a move with each rule's old and new place), `StampPlaceController::update()` (a file's stamp place, saved quietly: no re-hashing) |
+| Written by hand | `Attachments\Trash::trash()` (saved quietly), `Protocols\ProtocolTrash` (trash, restore, purge: queries), `ProtocolController::download()`, `Mail\EmailRegistration::register()`, `Folders\FolderMerge::apply()` (a query for all protocols), `Folders\Suggestions\FolderSuggester::learn()` (`folders_learned`), `Livewire\FolderSuggestions` (FS04: the rules, kind `folder_suggest_rule`: created / updated / deleted with every field (conditions in words), a move with each rule's old and new place), `StampPlaceController::update()` (a file's stamp place, saved quietly: no re-hashing), `ConfigController` (Z33 C36: a full backup's database, a daily backup's zip or a year archive downloaded) and `Livewire\BackupPage` (a full backup, a daily backup's file, a year archive or an export to folders deleted), type `backup` with `name` and `kind` in the context |
 | Retention | `config('app.audit_keep_days')` ← `AUDIT_KEEP_DAYS`; daily in `PurgeTrashDaily` (with the trash) and `php artisan audit:purge` (scheduled in `routes/console.php`) |
-| Page (X02): filters, pages, CSV; administrators (`AuditHistory::allowed`) | `app/Livewire/AuditHistory.php`, `resources/views/livewire/audit-history.blade.php`, route `/history`, menu in `Navigation::manage()`, the form's `data-action="history"` pill |
+| Page (X02): filters, pages, CSV; administrators (`AuditHistory::allowed`) | `app/Livewire/AuditHistory.php`, `resources/views/livewire/audit-history.blade.php`, route `/history`, the CSV's route `/history/export` (`AuditExportController`, Z33), menu in `Navigation::manage()`, the form's `data-action="history"` pill |
 | An entry in Greek (actions, what it is about, field labels per kind, names for ids, dates) | `app/Services/Audit/AuditPresenter.php` |
-| Tests | `tests/Feature/AuditLogTest.php`, `AuditHistoryTest.php`, `e2e/tests/history.spec.js`; also `EmailRegistrationTest` (e-mail), `FolderGlossaryTest` (merge) |
+| Tests | `tests/Feature/AuditLogTest.php`, `AuditHistoryTest.php`, `e2e/tests/history.spec.js`; also `EmailRegistrationTest` (e-mail), `FolderGlossaryTest` (merge), `BackupAuditTest` (backups, Z33) |
 
 ### An entry
 
@@ -82,6 +83,12 @@ field; a deleted one: `[value, null]`), `context` (what helps to read it: `ref` 
 `key`, `automatic`), `user_id` + `username`, `ip`, `created_at`.
 
 ### The rules the code keeps (tests check them)
+- **The CSV is streamed from its own address** (Z33, C37): *Εξαγωγή CSV* (`AuditHistory::export()`) redirects to
+  `GET /history/export?user=&action=&from=&to=&protocol=` (`AuditExportController`, administrators only, `throttle:10,1,history-export`),
+  which streams `AuditHistory::csv()` 500 entries at a time (`chunkByIdDesc`). As a Livewire action the whole file was
+  kept in memory (and again in base64 in Livewire's answer): an unfiltered export of a log some years old ran out of
+  memory. Both use `AuditHistory::filtered()`, so the file has what the page shows
+  (`AuditHistoryTest::test_the_export_is_streamed_from_its_own_address_for_administrators_only`).
 - **The CSV keeps formulas as text:** a cell starting with `= + - @`, a tab or CR gets a leading `'`
   (`AuditHistory::csvText()`, Z17c: a typed name or subject would run in Excel) (`AccessAndLimitsTest`).
 - **Append-only:** the application never updates or deletes an entry; only `purgeExpired()` removes old ones, with a

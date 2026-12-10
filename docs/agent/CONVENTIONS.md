@@ -1,6 +1,6 @@
 # Conventions
 
-Last update: 2026-12-08 12:25 (R5za: task IDs with two letters after R5z; RD01: the README is a front page; S08: role rules through Roles::writes / assigns / managesProtocols; Z14: update-manual, docs-audit, Task documents check; Z12: the close-task skill; K01)
+Last update: 2026-12-10 05:41 (Z33/Z35: untrusted requests — SafeBack, 18-digit route ids, string-only values, env() only in config); 2026-12-08 12:25 (R5za: task IDs with two letters after R5z; RD01: the README is a front page; S08: role rules through Roles::writes / assigns / managesProtocols; Z14: update-manual, docs-audit, Task documents check; Z12: the close-task skill; K01)
 
 How code and documents are written in this repository, and why. The working rules (branches, PRs, evidence, the
 hard rules on real data) are in [`CLAUDE.md`](../../CLAUDE.md) and are not repeated here.
@@ -32,6 +32,12 @@ hard rules on real data) are in [`CLAUDE.md`](../../CLAUDE.md) and are not repea
   went, update what changed, create what is new), not delete-all-and-recreate.
 - **Throttles**: `throttle:N,1,<prefix>` with a prefix of its own (without one, all throttled routes of a user share
   one bucket).
+- **Requests are untrusted** (Z33, Z35): never `back()`, `redirect()->back()` or `url()->previous()`, which follow the
+  Referer even to another site; use `App\Support\SafeBack` (`RedirectBackTest` scans `app/`). A route id is
+  `->where('<id>', '[0-9]{1,18}')`: a longer number does not fit an `int` (a TypeError, 500). A query or form value is
+  used only when it `is_string()` (a list such as `q[]=…` must not reach the code). `.env` is read only in
+  `config/*.php` (`config()` everywhere else): `env()` in `bootstrap/app.php` or a middleware runs before `.env` is
+  loaded (C41: `config/trustedproxy.php`, `TrustedHosts`).
 - **No new dependencies** without the owner. Updates stay within the allowed versions unless the owner agrees.
 - **Comments say why**, with the task ID that decided it, e.g. `// R2w (owner, 2026-11-28): one band …`, so the
   report can be found. User-facing texts are Greek; code, comments and docs are English.

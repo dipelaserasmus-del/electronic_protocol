@@ -10,7 +10,9 @@ read its warnings and open a protocol from it.
 Press *Λίστα* in the top bar. The title of the page says which list you see, for example
 *Λίστα Πρωτοκόλλων · προς Διεκπεραίωση*.
 
-The newest protocols are first. While you scroll, the title, the filters and the page buttons stay at the top.
+The newest protocols are first. While you scroll, the title, the filters and the page buttons stay at the top. If the
+administrator has set it, the list refreshes itself every few minutes, so new protocols appear without reloading the
+page; ↻ next to *Λίστα* in the top bar refreshes it at once.
 
 ## Read a row
 
@@ -41,9 +43,10 @@ Under the title there is a row of buttons. Hold the mouse over a button to see w
 | *προς Ενημέρωση* | Protocols assigned for information. |
 | *Διεκπεραιώθηκε* | Protocols assigned for handling that are done. |
 
-**Administrators, protocol managers and assigners** also have a user selector next to the buttons. Choose *Όλοι οι χρήστες*, *Εγώ*, or
-one colleague. The users with open assignments come first (*Με εκκρεμείς αναθέσεις*), with the number of their open
-assignments in brackets.
+**Administrators, protocol managers and assigners** also have a user selector next to the buttons: *Εγώ* or *Όλοι οι
+χρήστες* (with *Όλα* only *Όλοι οι χρήστες*), or one colleague. The users with open assignments come first (*Με
+εκκρεμείς αναθέσεις*), with the number of their open assignments in brackets; the others follow (*Χωρίς εκκρεμείς
+αναθέσεις*).
 
 If the administrator has limited the list, writers and readers see only the protocols they registered or that are
 assigned to them.
@@ -113,9 +116,9 @@ checks off) see the button
 
 ## A row's actions ⋮
 
-Press ⋮ at the end of a row:
+Press ⋮ at the end of a row (readers have no ⋮: neither action is for them):
 
-- *Αντιγραφή ως νέο*: a new protocol with the content of this one. Not for readers.
+- *Αντιγραφή ως νέο*: a new protocol with the content of this one.
 - *Απόδειξη*: the receipt of the protocol, in a new tab. See [Printing](printing.md).
 
 ## Files in the list

@@ -1,6 +1,6 @@
 # Σχετικοί αριθμοί in both protocols
 
-Last update: 2026-12-09 07:41 (R1zb: a copy offers the original's number in the form; AR01c: a number of a year detached to ΑΡΙΑΔΝΗ is a grey tag linked there; never written into a locked year; Z17c: on save only into protocols the saver may see; R6l; the form's display helper named in R1o)
+Last update: 2026-12-10 04:25 (Z33: a link written on save keeps the other protocol's updated_at, C34); 2026-12-09 07:41 (R1zb: a copy offers the original's number in the form; AR01c: a number of a year detached to ΑΡΙΑΔΝΗ is a grey tag linked there; never written into a locked year; Z17c: on save only into protocols the saver may see; R6l; the form's display helper named in R1o)
 
 A protocol's **Σχετικοί αριθμοί** (column `protocols.sxetiko`, at most 255 characters) list the other protocols it
 relates to, e.g. `125/2026, 40/2025`. The setting **Σχετικοί αριθμοί και στα δύο πρωτόκολλα** (key
@@ -88,8 +88,9 @@ What it does: **if protocol A names protocol B in its Σχετικοί, B gets A
 - Splits `$p->sxetiko` on commas. For each `N/YYYY` that is an existing protocol other than `$p`, it writes into
   that protocol's field its old values plus the other values of `$p`'s list plus `$p`'s own number, without
   duplicates, joined with `, `.
-- It writes only if the result is ≤ 255 characters and differs from what is stored. It uses `save()`, so
-  `updated_at` changes.
+- It writes only if the result is ≤ 255 characters and differs from what is stored. It saves through
+  `ProtocolWriter::saveNote()`, so `updated_at` stays as it was (Z33, C34: the writers' edit time limit counts from the
+  last edit, and saving another protocol that names an old one reopened it; `EditTimeLimitTest`); the audit log has it.
 
 `RelatedNumbers::plan()` / `applyToExisting()` (R6l, existing protocols):
 
