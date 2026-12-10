@@ -10,20 +10,38 @@ two pages with the same title get their part after a dash (`Ο κάδος – Δ
 pages become links to wiki pages (anchors kept), pictures are shown from the repository (raw.githubusercontent.com,
 master), links to other repository files go to GitHub. Home (both editions), _Sidebar and _Footer are written too.
 The repository stays the source: the CI job «Publish the manual to the wiki» (.github/workflows/wiki.yml) runs this
-after each merge to master. Guide: docs/MANUAL-WIKI.md.
+after each merge to master. Guide: docs/MANUAL-WIKI.md; ΑΡΙΑΔΝΗ's repository holds a copy of this file.
 """
 import argparse
 import os
 import pathlib
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import urllib.parse
 
 ROOT = pathlib.Path('docs/manual')
-# the repository the pages link back to: CI's own (GR03: ΑΡΙΑΔΝΗ's repository uses this same file), else ΘΗΣΕΑΣ's
-REPO = os.environ.get('GITHUB_REPOSITORY') or 'dipelaserasmus-del/electronic_protocol'
+def repository_from_url(url):
+    """`owner/name` of a GitHub remote address (https or ssh), else None."""
+    m = re.search(r'github\.com[:/]([^/\s]+/[^/\s]+?)(?:\.git)?/?$', url or '')
+    return m.group(1) if m else None
+
+
+def repository():
+    """The repository the pages link back to: CI's own (GITHUB_REPOSITORY), else this checkout's `origin` (GR03: ΘΗΣΕΑΣ
+    and ΑΡΙΑΔΝΗ use this same file), else ΘΗΣΕΑΣ's."""
+    if os.environ.get('GITHUB_REPOSITORY'):
+        return os.environ['GITHUB_REPOSITORY']
+    try:
+        url = subprocess.run(['git', 'remote', 'get-url', 'origin'], capture_output=True, text=True, timeout=10).stdout
+    except (OSError, subprocess.SubprocessError):
+        url = ''
+    return repository_from_url(url.strip()) or 'dipelaserasmus-del/electronic_protocol'
+
+
+REPO = repository()
 BLOB = f'https://github.com/{REPO}/blob/master/'
 RAW = f'https://raw.githubusercontent.com/{REPO}/master/'
 

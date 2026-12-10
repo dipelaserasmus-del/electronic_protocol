@@ -114,5 +114,21 @@ class ManualWikiTest(unittest.TestCase):
                          problems)
 
 
+    def test_the_repository_comes_from_ci_or_the_checkouts_remote(self):
+        self.assertEqual('dipelaserasmus-del/ariadne', wiki.repository_from_url('https://github.com/dipelaserasmus-del/ariadne'))
+        self.assertEqual('dipelaserasmus-del/ariadne', wiki.repository_from_url('https://github.com/dipelaserasmus-del/ariadne.git'))
+        self.assertEqual('a/b', wiki.repository_from_url('git@github.com:a/b.git'))
+        self.assertIsNone(wiki.repository_from_url('https://example.test/a/b'))
+        old = os.environ.get('GITHUB_REPOSITORY')
+        os.environ['GITHUB_REPOSITORY'] = 'x/y'
+        try:
+            self.assertEqual('x/y', wiki.repository())
+        finally:
+            if old is None:
+                del os.environ['GITHUB_REPOSITORY']
+            else:
+                os.environ['GITHUB_REPOSITORY'] = old
+
+
 if __name__ == '__main__':
     unittest.main()
