@@ -350,6 +350,47 @@ class TrashTest extends FeatureTestCase
     }
 
     /**
+     * Z33 (R8): such a shared file that can not go back (its folder can not be made again) stays in the trash with its
+     * row, and the clean-up goes on with the other rows. Before: the throw stopped the daily clean-up at that row every
+     * day (and the audit log's retention after it); a move that answered false deleted the row and left the file in
+     * trash/ with no row.
+     */
+    public function test_a_shared_file_that_can_not_go_back_stays_in_the_trash_and_the_clean_up_goes_on(): void
+    {
+        [$p1, $p2, $p3] = [Protocol::factory()->number(5)->create(), Protocol::factory()->number(6)->create(), Protocol::factory()->number(7)->create()];
+        Storage::put('trash/Φ.7/κοινό.pdf', 'ΚΟΙΝΟ');
+        $a = Attachment::create(['protocol_id' => $p1->id, 'name' => 'κοινό.pdf', 'savedPath' => 'trash/Φ.7/κοινό.pdf']);
+        DB::table('attachments')->where('id', $a->id)->update(['deleted_at' => now()->subDays(40), 'trashed_from' => 'arxeio/Φ.7/κοινό.pdf']);
+        $b = Attachment::create(['protocol_id' => $p2->id, 'name' => 'κοινό.pdf', 'savedPath' => 'arxeio/Φ.7/κοινό.pdf']);
+        Storage::put('arxeio/Φ.7', 'a file where the folder should be');   // the folder can't be made again
+        $c = $this->file($p3, 'άλλο.pdf');
+        $this->trash()->trash($c);
+        DB::table('attachments')->where('id', $c->id)->update(['deleted_at' => now()->subDays(40)]);
+
+        $this->assertSame(1, $this->trash()->purgeExpired());
+
+        $this->assertNull(Attachment::withTrashed()->find($c->id), 'before Z33 the clean-up stopped at the first row');
+        $this->assertTrue(Attachment::withTrashed()->find($a->id)->trashed(), 'its file is still the other row\'s only copy');
+        $this->assertSame('ΚΟΙΝΟ', Storage::get('trash/Φ.7/κοινό.pdf'));
+
+        // by hand: the administrator is told it stayed
+        $admin = $this->admin();
+        Livewire::actingAs($admin)->test(TrashPage::class)->call('purge', $a->id)
+            ->assertDispatched('toast', type: 'warning',
+                message: 'Το «κοινό.pdf» έμεινε στον κάδο: ανήκει και σε άλλο πρωτόκολλο και δεν μπόρεσε να επιστρέψει στον φάκελό του.');
+        Livewire::actingAs($admin)->test(TrashPage::class)->call('purgeAll')
+            ->assertDispatched('toast', type: 'warning',
+                message: 'Ο κάδος άδειασε (0 αρχεία). Έμεινε 1 αρχείο: ανήκει και σε άλλο πρωτόκολλο και δεν μπόρεσε να επιστρέψει στον φάκελό του.');
+        $this->assertTrue(Attachment::withTrashed()->find($a->id)->trashed());
+
+        // once the folder can be made, the next clean-up gives the file back
+        Storage::delete('arxeio/Φ.7');
+        $this->assertSame(1, $this->trash()->purgeExpired());
+        $this->assertNull(Attachment::withTrashed()->find($a->id));
+        $this->assertSame('ΚΟΙΝΟ', Storage::get($b->fresh()->savedPath));
+    }
+
+    /**
      * Z33 (C10): a trashed or purged file leaves no stamped copy behind (the soft-delete event that forgot it never
      * fires: the trash saves quietly), and the daily clean-up removes the copies such files left before Z33.
      */

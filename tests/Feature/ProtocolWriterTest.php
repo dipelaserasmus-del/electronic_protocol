@@ -296,6 +296,38 @@ class ProtocolWriterTest extends FeatureTestCase
         $this->assertSame(['Το αρχείο «έκθεση.pdf» έμεινε στον παλιό φάκελο: δεν μετακινήθηκε.'], $result->warnings);
     }
 
+    /**
+     * Z33 (R9): old rows of two protocols can share one file (5/2025 and 5/2026 of one date and folder, before Z17b;
+     * as in the trash, C33). A folder change of one protocol copies such a file, so the other protocol keeps it; two
+     * rows of the same protocol on one file (old duplicates, C7) both follow it.
+     */
+    public function test_changing_the_folder_leaves_a_shared_file_to_the_other_protocol(): void
+    {
+        $this->setting('protocolValidate', 0);
+        $admin = $this->admin();
+        $p = $this->writer_()->create($admin, $this->protocolForm(['fakelos' => 'Φ.1']),
+            [['file' => UploadedFile::fake()->createWithContent('απόφαση.pdf', 'ΚΟΙΝΟ'), 'ada' => null]])->protocol;
+        $path = $p->attachments()->value('savedPath');
+        $dup = Attachment::create(['protocol_id' => $p->id, 'name' => 'απόφαση.pdf', 'savedPath' => $path]);   // its own old duplicate
+        $other = Protocol::factory()->number(50)->create(['fakelos' => 'Φ.1']);
+        $b = Attachment::create(['protocol_id' => $other->id, 'name' => 'απόφαση.pdf', 'savedPath' => $path]);
+
+        $result = $this->writer_()->update($admin, $p->fresh(), $this->protocolForm(['protocolnum' => $p->protocolnum, 'etos' => $p->etos, 'fakelos' => 'Φ.2']));
+
+        $new = 'arxeio/Φ.2/' . basename($path);
+        $this->assertSame([], $result->warnings);
+        $this->assertSame([$new, $new], $p->attachments()->orderBy('id')->pluck('savedPath')->all(), 'since C35 the duplicate stayed on the old path');
+        $this->assertSame($path, $b->fresh()->savedPath);
+        $this->assertSame('ΚΟΙΝΟ', Storage::get($path), 'before Z33 it was moved away from the other protocol\'s row');
+        $this->assertSame('ΚΟΙΝΟ', Storage::get($new));
+
+        // the other protocol, alone on it now, moves it
+        $this->writer_()->update($admin, $other->fresh(), $this->protocolForm(['protocolnum' => 50, 'etos' => $other->etos, 'fakelos' => 'Φ.3']));
+        $this->assertSame('arxeio/Φ.3/' . basename($path), $b->fresh()->savedPath);
+        Storage::assertMissing($path);
+        $this->assertSame([$new, $new], $p->attachments()->orderBy('id')->pluck('savedPath')->all());
+    }
+
     public function test_folder_can_not_lead_out_of_the_archive(): void
     {
         $this->setting('protocolValidate', 0);

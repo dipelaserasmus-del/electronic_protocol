@@ -906,33 +906,45 @@ final class ProtocolWriter
     {
         $from = self::folderPath($oldFolder) . '/';
         $to = self::folderPath($result->protocol->fakelos) . '/';
-        foreach ($result->protocol->attachments as $attachment) {
+        // Z33 (R9): by file, so that rows of this protocol on one file (old duplicates, C7) all follow it
+        $byFile = $result->protocol->attachments->filter(function ($attachment) use ($from) {
             $path = (string) $attachment->savedPath;
-            if (! str_starts_with($path, $from) || str_contains(substr($path, strlen($from)), '/')) {
-                continue;
-            }
+            return str_starts_with($path, $from) && ! str_contains(substr($path, strlen($from)), '/');
+        })->groupBy(fn ($attachment) => (string) $attachment->savedPath);
+        foreach ($byFile as $path => $rows) {
+            $path = (string) $path;
             $newPath = $to . substr($path, strlen($from));
+            $names = $rows->pluck('name')->unique();
             // Z33 (C35): a row changes only once its file has moved, as FolderMerge does. A file not found keeps its
             // path (the new one could be another protocol's file); a failed move leaves the row where the file is.
             if (! Storage::exists($path)) {
                 continue;
             }
             if (Storage::exists($newPath)) {
-                $result->warnings[] = "Το αρχείο «{$attachment->name}» έμεινε στον παλιό φάκελο: υπάρχει ήδη αρχείο με το ίδιο όνομα στον νέο.";
+                foreach ($names as $name) {
+                    $result->warnings[] = "Το αρχείο «{$name}» έμεινε στον παλιό φάκελο: υπάρχει ήδη αρχείο με το ίδιο όνομα στον νέο.";
+                }
                 continue;
             }
+            // Z33 (R9): a file another protocol's live row also points to (old rows of 5/2025 and 5/2026 of one date
+            // and folder, before Z17b: C33, as in the trash) is copied, not moved, so that row keeps its file
+            $shared = Attachment::where('savedPath', $path)->whereNotIn('id', $rows->pluck('id')->all())->exists();
             try {
-                $moved = Storage::move($path, $newPath);   // false, or a throw when the new folder can not be made
+                $moved = $shared ? Storage::copy($path, $newPath) : Storage::move($path, $newPath);   // false, or a throw when the new folder can not be made
             } catch (\Throwable $e) {
                 report($e);
                 $moved = false;
             }
             if (! $moved) {
-                $result->warnings[] = "Το αρχείο «{$attachment->name}» έμεινε στον παλιό φάκελο: δεν μετακινήθηκε.";
+                foreach ($names as $name) {
+                    $result->warnings[] = "Το αρχείο «{$name}» έμεινε στον παλιό φάκελο: δεν μετακινήθηκε.";
+                }
                 continue;
             }
-            $attachment->savedPath = $newPath;
-            $attachment->save();
+            foreach ($rows as $attachment) {
+                $attachment->savedPath = $newPath;
+                $attachment->save();
+            }
         }
     }
 

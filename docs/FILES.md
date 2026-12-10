@@ -92,7 +92,9 @@ it throws and `undoCreate()` removes the whole protocol. The model's `saving` ho
 the folder runs `moveFiles()` after commit (only files directly in the old folder; a name taken in the new one stays
 with a warning). As in `FolderMerge`, a row changes only once its file has moved: a file not found on the disk keeps
 its path (the new one could be another protocol's file), and a move that fails leaves the row with its file and warns
-«έμεινε στον παλιό φάκελο: δεν μετακινήθηκε» (Z33).
+«έμεινε στον παλιό φάκελο: δεν μετακινήθηκε» (Z33). It works by file: a file another protocol's live row also points
+to (old rows sharing a path, as in the trash) is **copied** to the new folder, not moved, so that row keeps it, and
+rows of the protocol itself on one file all follow it (Z33, R9).
 
 **Download and preview.** Both allow whoever `Gate::allows('view', $protocol)` (an attachment without a protocol:
 administrators), else 404. `download()` asks `StampedCopy::pathFor()`: the stamped copy when the file `applies()`
@@ -114,7 +116,9 @@ unchanged; jpg/png → drawn with GD (A4-sized, EXIF applied, ≤ `MAX_PIXELS`);
 path) is **copied** to `trash/`, not moved, so that row keeps its file (Z33). `restore()` (protocol must exist) moves it
 back to `trashed_from` or a free name next to it. `purge()` deletes the file (never one another live row points to) and
 force-deletes the row; a trashed file that a live row still expects at its `trashed_from` (shared and moved before Z33)
-is moved back there instead of deleted (Z33). Deleting a protocol (`ProtocolWriter::delete()` → `ProtocolTrash::trash()`) snapshots the row,
+is moved back there instead of deleted (Z33). If that move fails (false, or a throw when the folder cannot be made
+again) the row and its file stay in the trash and `purge()` returns false: the daily clean-up tries again, and
+*Οριστική διαγραφή*, *Άδειασμα κάδου* and a protocol's purge say that it stayed (Z33, R8). Deleting a protocol (`ProtocolWriter::delete()` → `ProtocolTrash::trash()`) snapshots the row,
 assignments and the ids of the attachments trashed with it into `trashed_protocols`, then deletes the `protocols` row
 (number free). `ProtocolTrash::restore()` gives back the same id, the original number if free, else the next number
 of the year in use dated today, a note in *Παρατηρήσεις*; files that cannot come back stay in the trash with
@@ -137,7 +141,8 @@ message. *Άδειασμα κάδου* and the daily purge leave a locked year's
 **Daily purge.** Two ways in: the `scheduler` container (R6p) runs `attachments:purge-trash` and `audit:purge` at
 midnight, and `PurgeTrashDaily::terminate()` (after the response, signed-in requests only)
 claims today in config `trashLastPurge` with one UPDATE, then runs `ProtocolTrash::purgeExpired()`,
-`Trash::purgeExpired()` (first removing the stamped copies of files no longer live, Z33) and `AuditLog::purgeExpired()`. `trashRetentionDays` empty = 30, 0 = never; files trashed
+`Trash::purgeExpired()` (first removing the stamped copies of files no longer live, Z33) and `AuditLog::purgeExpired()`;
+a row that fails in either purge is reported and skipped, so it never stops the rest (Z33, R8). `trashRetentionDays` empty = 30, 0 = never; files trashed
 before R4b count from `trashRetentionStart`. Same work: `attachments:purge-trash` (scheduled daily in
 `routes/console.php`). *Εκκαθάριση* (`Expired::trashAll()`) only moves expired files to the trash.
 
@@ -217,8 +222,9 @@ ending the request (Z33,
   file picked in Νέο was dropped; a right-to-left override also showed «Report(U+202E)cod.pdf» as «Reportfdp.doc». A rename
   goes through `TextInput::clean()` (which drops the bidi controls too) and `FileNames::clean()`. Names stored before
   keep their characters (`FileNamesTest::test_clean_leaves_no_invisible_or_control_character`, `InvisibleCharactersTest`).
-- A change of folder re-points a row only when its file has moved (Z33,
-  `ProtocolWriterTest::test_changing_the_folder_repoints_a_row_only_when_its_file_moved`).
+- A change of folder re-points a row only when its file has moved, and copies a file another protocol shares (Z33,
+  `ProtocolWriterTest::test_changing_the_folder_repoints_a_row_only_when_its_file_moved`,
+  `test_changing_the_folder_leaves_a_shared_file_to_the_other_protocol`).
 - A folder cannot leave `arxeio/` (`..`, leading `/`, `\`, NUL) and cannot be `backups`, also written `./backups`
   or `.//backups` (compared after `.` and empty segments are dropped, as the disk does: Z17b)
   (`ProtocolWriterTest::test_folder_can_not_lead_out_of_the_archive`, `SecurityReviewTest::test_the_backups_folder_is_not_a_protocol_folder`).
@@ -226,7 +232,10 @@ ending the request (Z33,
   before R4b are looked for in `trash/` only (`TrashTest`). Trashing a file another live row shares copies it, and the
   purge gives a shared file moved before Z33 back to the live row's path (Z33,
   `TrashTest::test_trashing_a_file_another_live_row_shares_leaves_that_rows_file`,
-  `test_purging_a_shared_file_moved_before_z33_gives_it_back_to_the_live_row`).
+  `test_purging_a_shared_file_moved_before_z33_gives_it_back_to_the_live_row`); one that cannot go back stays in the
+  trash, and the clean-up goes on with the other rows (Z33,
+  `TrashTest::test_a_shared_file_that_can_not_go_back_stays_in_the_trash_and_the_clean_up_goes_on`,
+  `ProtocolTrashTest::test_purging_a_protocol_keeps_a_shared_file_that_can_not_go_back`).
 - A trashed or purged file keeps no stamped copy in `stamped/`; the daily clean-up removes those of files no longer
   live (Z33, `TrashTest::test_trash_and_purge_remove_the_stamped_copies`).
 - The daily clean-up runs once a day however many requests arrive (`TrashTest`) and is recorded as the system, not the
