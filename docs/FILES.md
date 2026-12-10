@@ -272,7 +272,7 @@ ending the request (Z33,
 - `size`/`sha256` feed the duplicate check (docs/CHECKS.md) and the stamp key; old files need
   `attachments:fill-metadata` at migration. Production was never stamped: run `stamp:old --none-stamped`, never `--apply`.
 - Raising the 64 MB limit means `config/attachments.php`, `config/livewire.php`, `docker/php/local.ini` and nginx together.
-- Known, not fixed yet (Z33 review, C8): `Stamp::word()` does not add the stamp to the stored package, it reads the
+- Known, kept on purpose (Z33 review, C8; the owner's answer to question 19, 2026-12-10: «Do not alter the original. Keep it as it is»): `Stamp::word()` does not add the stamp to the stored package, it reads the
   whole document with PhpWord and writes a new one. What PhpWord's readers do not model is lost in the stamped copy:
   an `.odt` keeps only its paragraphs, headings and lists (no tables, pictures or styles); a `.docx` gets embedded
   objects (`w:object`) as the text «<Object: …>» and shapes and text boxes (`mc:AlternateContent`) as plain text, and
