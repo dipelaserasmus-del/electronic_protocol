@@ -198,7 +198,8 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
   (`test_users_who_may_choose_number_or_date_register_too`).
 - Greek: encoded words split inside a letter, legacy charsets (Windows-1253 / ISO-8859-7), RFC 2231 names, emoji and
   long names are decoded and stored correctly; a text or HTML body without a charset is read as UTF-8 when it is valid
-  UTF-8, else as Windows-1253, as the headers are (Z33: the parser's default, ISO-8859-1, gave «ÊáëçìÝñá»;
+  UTF-8, else as Windows-1253, as the headers are (a body with bytes Windows-1253 lacks stays ISO-8859-1: the converter
+  refuses such bytes, and the e-mail would not be readable) (Z33: the parser's default, ISO-8859-1, gave «ÊáëçìÝñá»;
   `MailParser::bodyCharsets()`, `test_bodies_without_a_charset_are_read_as_utf8_or_greek`); the raw e-mail stays byte for byte (`MailParser` changes only the parsed
   copy) (`ImapHeaderDecoderTest`, `EncodedWordsTest`, `MailParserTest`, `EmailRegistrationTest`).
 - winmail.dat: its files (keys `<part>-<n>`) replace it, its text / HTML / subject fill in what the e-mail lacks; an

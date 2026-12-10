@@ -104,6 +104,11 @@ class MailParserTest extends TestCase
             $this->assertSame($text, trim($old->getTextContent()), "$encoding without any MIME header");
         }
 
+        // neither UTF-8 nor Windows-1253 (bytes 1253 lacks, as Latin-1 «Ò» and «ÿ»): the parser's own default, as before,
+        // never an e-mail that cannot be read (the converter refuses such bytes)
+        $other = MailParser::parse("Content-Type: text/plain\r\n\r\nM\xD2ller na\xEFve \xFF\r\n");
+        $this->assertSame('MÒller naïve ÿ', trim($other->getTextContent()));
+
         // a charset that is given is followed, as before
         $latin = MailParser::parse("Content-Type: text/plain; charset=iso-8859-1\r\n\r\ncaf\xE9\r\n");
         $this->assertSame('café', trim($latin->getTextContent()));

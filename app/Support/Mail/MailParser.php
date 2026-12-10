@@ -54,7 +54,12 @@ final class MailParser
                 continue;
             }
             $bytes = (string) $part->getBinaryContentStream()?->getContents();
-            $part->setCharsetOverride(mb_check_encoding($bytes, 'UTF-8') ? 'UTF-8' : \App\Support\Imap\HeaderDecoder::LEGACY_CHARSET);
+            if (mb_check_encoding($bytes, 'UTF-8')) {
+                $part->setCharsetOverride('UTF-8');
+            } elseif (@iconv(\App\Support\Imap\HeaderDecoder::LEGACY_CHARSET, 'UTF-8', $bytes) !== false) {
+                $part->setCharsetOverride(\App\Support\Imap\HeaderDecoder::LEGACY_CHARSET);
+            }
+            // else bytes Windows-1253 lacks (the converter would refuse the whole body): the parser's ISO-8859-1
         }
 
         return $mail;
