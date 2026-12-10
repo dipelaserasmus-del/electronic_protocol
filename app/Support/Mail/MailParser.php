@@ -35,6 +35,13 @@ final class MailParser
      * it is valid UTF-8, else as Windows-1253: the rule of the headers (HeaderDecoder). The parser's own default,
      * ISO-8859-1, turned Greek into «ÊáëçìÝñá» (the inbox, Περίληψη, the HTML frame, the .html copy). A charset that is
      * given is followed. Attachments are read as bytes anyway (MailContent).
+     *
+     * Z39: a charset that is given but that the parser cannot read the body in (UTF-8 Greek labelled windows-1253: bytes
+     * such as 0x9A that Windows-1253 lacks; an unknown name such as `x-unknown-8bit`) made it throw
+     * UnsupportedCharsetException on every read (glibc's iconv refuses the whole text, //IGNORE or not): the inbox listed
+     * the e-mail as unreadable, /viewEmailHtml gave a 500, registering failed. Such a body gets the same rule, and
+     * ISO-8859-1 (every byte a character, never an exception) when neither fits. A charset the body can be read in is
+     * followed, also where the bytes would be valid UTF-8 too.
      */
     private static function bodyCharsets(Message $mail): Message
     {
@@ -50,7 +57,8 @@ final class MailParser
                 continue;
             }
             $charset = $part->getHeaderParameter('Content-Type', 'charset');
-            if ($charset !== null && strcasecmp($charset, 'binary') !== 0) {
+            $declared = $charset !== null && strcasecmp($charset, 'binary') !== 0;
+            if ($declared && self::readable($part, $charset)) {
                 continue;
             }
             $bytes = (string) $part->getBinaryContentStream()?->getContents();
@@ -58,11 +66,31 @@ final class MailParser
                 $part->setCharsetOverride('UTF-8');
             } elseif (@iconv(\App\Support\Imap\HeaderDecoder::LEGACY_CHARSET, 'UTF-8', $bytes) !== false) {
                 $part->setCharsetOverride(\App\Support\Imap\HeaderDecoder::LEGACY_CHARSET);
+            } elseif ($declared) {
+                $part->setCharsetOverride('ISO-8859-1');   // Z39: the declared one cannot be read
             }
-            // else bytes Windows-1253 lacks (the converter would refuse the whole body): the parser's ISO-8859-1
+            // else (no charset) bytes Windows-1253 lacks: the parser's own ISO-8859-1
         }
 
         return $mail;
+    }
+
+    /**
+     * Z39: whether the parser reads the body in its declared charset as UTF-8, without an exception. UTF-8 and US-ASCII
+     * always are (mbstring: a stray byte becomes one replacement character, the rest stays); the others are read once to
+     * see: the charsets only iconv knows (Windows-1253 among them) throw on one byte they lack, and a name neither knows
+     * gives the bytes unconverted.
+     */
+    private static function readable(\ZBateson\MailMimeParser\Message\IMimePart $part, string $charset): bool
+    {
+        if (in_array(strtolower(trim($charset)), ['utf-8', 'utf8', 'us-ascii'], true)) {
+            return true;
+        }
+        try {
+            return mb_check_encoding((string) $part->getContentStream()?->getContents(), 'UTF-8');
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     private static function message(string $raw): Message
