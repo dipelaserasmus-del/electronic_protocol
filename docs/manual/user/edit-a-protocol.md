@@ -31,6 +31,12 @@ the right of the number (administrators only; see the [Administrator manual](../
 
 The number of a saved protocol does not change, except in the red form, where it is typed by hand.
 
+**Someone else changed it while you had it open.** *Αποθήκευση* saves only the fields you changed. What another
+user changed meanwhile stays: for example the done date and its note in *Παρατηρήσεις* («… διεκπεραιώθηκε από …»), a
+new assignment, the note of a receipt sent by e-mail, or another field. If you and the other user changed the **same**
+field, nothing is saved and the field says *Άλλος χρήστης το άλλαξε αφού ανοίξατε τη σελίδα· τώρα έχει: «…».* Press
+*Αποθήκευση* again to keep your value, or copy what you typed and open the protocol again to see the other changes.
+
 ## Who may change a protocol, and for how long
 
 The administrator decides. The administrator and the *Υπεύθυνος Πρωτοκόλλου* (protocol manager) may change every field of
@@ -40,7 +46,8 @@ every protocol, with no time limit. The usual rules for writers and assigners ar
   protocols, or nobody.)
 - There may be a time limit. A blue note shows the time left, for example
   *Μπορείτε να αλλάξετε το πρωτόκολλο για ακόμη 4 μέρες, 2 ώρες, 56 λεπτά.* After that, the form becomes grey.
-  Each change starts the time again.
+  Each change starts the time again. A receipt sent by e-mail, an assignment e-mail or a related number that another
+  protocol writes into this one adds a note or a number, but is not a change: it does not start the time again.
 - If the protocol was registered before the time limit but changed recently, some sections lock. For example,
   *Γενικά* and *Εισερχόμενο* lock, while *Εξερχόμενο* and the done date stay open.
 - A protocol without *Θέμα* stays open to every writer and assigner.

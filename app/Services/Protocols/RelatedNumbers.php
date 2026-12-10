@@ -63,7 +63,7 @@ final class RelatedNumbers
             $text = implode(', ', array_filter($new, fn ($s) => $s !== ''));
             if (mb_strlen($text) <= self::MAX && $text !== $other->sxetiko) {
                 $other->sxetiko = $text;
-                $other->save();
+                ProtocolWriter::saveNote($other);   // Z33 (C34): a link, not an edit of the other one (the time limit)
             }
         }
     }

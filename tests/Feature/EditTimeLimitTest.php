@@ -74,4 +74,37 @@ class EditTimeLimitTest extends FeatureTestCase
             ->call('save')->assertHasNoErrors();
         $this->assertSame(['0', 'minutes'], [Config::getConfigValueOf('allowWriterUpdateProtocolTimeInMinutes'), Config::getConfigValueOf('allowWriterUpdateProtocolTimeUnit')]);
     }
+
+    /**
+     * Z33 (C34): the time limit counts from the last edit; the notes and links other actions add to a protocol are not
+     * edits. A writer whose own protocol was past the limit sent a receipt to themselves (or saved another protocol that
+     * names it in «Σχετικοί αριθμοί») and the whole form opened again for the limit's length, as often as they liked.
+     */
+    public function test_a_receipt_or_a_related_number_link_does_not_reopen_a_locked_protocol(): void
+    {
+        $writer = $this->writer();
+        $year = (int) now()->year;
+        $p = Protocol::factory()->number(300, $year)->incoming()->create(['user_id' => $writer->id, 'thema' => 'Παλιό', 'sxetiko' => null]);
+        $old = now()->subDays(2)->startOfSecond();
+        DB::table('protocols')->where('id', $p->id)->update(['created_at' => $old, 'updated_at' => $old]);
+        $this->setting('allowWriterUpdateProtocol', 1);
+        $this->setting('allowWriterUpdateProtocolTimeInMinutes', 30);
+        $this->setting('saveCycleSxetiko', 1);
+        $this->assertFalse(ProtocolAccess::for($writer, $p->fresh())->canSave);
+
+        $this->actingAs($writer);
+        app(\App\Services\Protocols\ProtocolWriter::class)->emailReceipt($writer, $p->fresh(), 'me@example.test');
+        $this->assertStringContainsString('απόδειξη παραλαβής σε me@example.test', $p->fresh()->paratiriseis);
+        $this->saveProtocol($writer, ['thema' => 'Νέο, σχετικό', 'sxetiko' => "300/$year"]);
+        $this->assertSame((string) $this->newRef($year), (string) $p->fresh()->sxetiko);
+
+        $this->assertEquals($old, $p->fresh()->updated_at, 'not an edit of the protocol');
+        $this->assertFalse(ProtocolAccess::for($writer, $p->fresh())->canSave, 'still locked');
+        $this->assertSaveForbidden(fn () => $this->saveProtocol($writer, ['protocolnum' => 300, 'thema' => 'Αλλαγμένο'], $p->fresh()));
+    }
+
+    private function newRef(int $year): string
+    {
+        return Protocol::where('thema', 'Νέο, σχετικό')->firstOrFail()->protocolnum."/$year";
+    }
 }

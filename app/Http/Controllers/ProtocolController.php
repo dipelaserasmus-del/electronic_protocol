@@ -155,6 +155,7 @@ class ProtocolController extends Controller implements HasMiddleware
         }
         session()->flash('notification', [
             'message' => 'Το αρχείο «' . e($attachment->name) . '» δεν υπάρχει στον δίσκο. Πιθανόν να διαγράφηκε από άλλο πρόγραμμα.',
+            'html' => true,   // Z33 (C20): the name is escaped here; the layout does not escape it again
             'alert-type' => 'info',
         ]);
         return \App\Support\SafeBack::redirect();   // Z33 (C43): never to another site

@@ -22,8 +22,10 @@ class ProtocolNumbering
         if (Config::getConfigValueOf('yearInUse')) {
             return (int) Protocol::allYears()->where('etos', $etos)->max('protocolnum') + 1;
         }
-        // legacy mode without yearly numbering: continue from the most recently created entry
-        return (int) (Protocol::last()->protocolnum ?? 0) + 1;
+        // legacy mode without yearly numbering: continue from the highest number of the latest year. Z33 (C32): not
+        // from the most recently created row: a gap filled by hand, a replaced «ΕΛΕΥΘΕΡΟ» or a restore from the trash
+        // is created last with a lower number, and every automatic number after it clashed («υπάρχει ήδη»)
+        return (int) Protocol::allYears()->orderByDesc('etos')->orderByDesc('protocolnum')->value('protocolnum') + 1;
     }
 
     /**
@@ -70,8 +72,10 @@ class ProtocolNumbering
     {
         $locked = $this->acquireLock();
         try {
+            $number = null;
             for ($i = 1; ; $i++) {
-                $number = $manual ?? $this->next($etos);
+                // Z33 (C32): a retry moves on from the number that clashed, even if the reading gives it again
+                $number = $manual ?? max($this->next($etos), $number === null ? 0 : $number + 1);
                 try {
                     return DB::transaction(fn () => $create($number));
                 } catch (UniqueConstraintViolationException $e) {

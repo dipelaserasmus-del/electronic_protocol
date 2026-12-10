@@ -1,6 +1,6 @@
 # Ιστορικό ενεργειών (audit log)
 
-Last update: 2026-12-10 03:20 (Z33: backups downloaded or deleted on the page, type `backup`, C36); 2026-12-07 17:35 (AR01b: the detach steps' actions; a download from a frozen year recorded without its protocol; AR01c: `year_reapplied`, type `year`; a detached year's history leaves with it, a second query-level exception; S06: the two-step sign-in's entries; Z17e: reset requests and failed resets; Z17c: the CSV keeps formulas as text; Z17a: login_locked, password_reset; FS04: folder_suggest_rule; FS02: folders_learned; X02: the page; X01: recording)
+Last update: 2026-12-10 04:50 (Z33: the CSV streamed from its own address, C37; backups downloaded or deleted on the page, type `backup`, C36); 2026-12-07 17:35 (AR01b: the detach steps' actions; a download from a frozen year recorded without its protocol; AR01c: `year_reapplied`, type `year`; a detached year's history leaves with it, a second query-level exception; S06: the two-step sign-in's entries; Z17e: reset requests and failed resets; Z17c: the CSV keeps formulas as text; Z17a: login_locked, password_reset; FS04: folder_suggest_rule; FS02: folders_learned; X02: the page; X01: recording)
 
 The application writes down **who did what and when**: every protocol, attachment, assignment, folder, user and
 setting created, changed or deleted, every sign-in, download and e-mail registration. Nothing in the log can be changed
@@ -71,7 +71,7 @@ does on its own, like the trash's daily clean-up, is recorded **without a user**
 | Sign-ins | `app/Listeners/AuditAuthEvents.php`, registered in `AppServiceProvider` |
 | Written by hand | `Attachments\Trash::trash()` (saved quietly), `Protocols\ProtocolTrash` (trash, restore, purge: queries), `ProtocolController::download()`, `Mail\EmailRegistration::register()`, `Folders\FolderMerge::apply()` (a query for all protocols), `Folders\Suggestions\FolderSuggester::learn()` (`folders_learned`), `Livewire\FolderSuggestions` (FS04: the rules, kind `folder_suggest_rule`: created / updated / deleted with every field (conditions in words), a move with each rule's old and new place), `StampPlaceController::update()` (a file's stamp place, saved quietly: no re-hashing) |
 | Retention | `config('app.audit_keep_days')` ← `AUDIT_KEEP_DAYS`; daily in `PurgeTrashDaily` (with the trash) and `php artisan audit:purge` (scheduled in `routes/console.php`) |
-| Page (X02): filters, pages, CSV; administrators (`AuditHistory::allowed`) | `app/Livewire/AuditHistory.php`, `resources/views/livewire/audit-history.blade.php`, route `/history`, menu in `Navigation::manage()`, the form's `data-action="history"` pill |
+| Page (X02): filters, pages, CSV; administrators (`AuditHistory::allowed`) | `app/Livewire/AuditHistory.php`, `resources/views/livewire/audit-history.blade.php`, route `/history`, the CSV's route `/history/export` (`AuditExportController`, Z33), menu in `Navigation::manage()`, the form's `data-action="history"` pill |
 | An entry in Greek (actions, what it is about, field labels per kind, names for ids, dates) | `app/Services/Audit/AuditPresenter.php` |
 | Tests | `tests/Feature/AuditLogTest.php`, `AuditHistoryTest.php`, `e2e/tests/history.spec.js`; also `EmailRegistrationTest` (e-mail), `FolderGlossaryTest` (merge) |
 
@@ -83,6 +83,12 @@ field; a deleted one: `[value, null]`), `context` (what helps to read it: `ref` 
 `key`, `automatic`), `user_id` + `username`, `ip`, `created_at`.
 
 ### The rules the code keeps (tests check them)
+- **The CSV is streamed from its own address** (Z33, C37): *Εξαγωγή CSV* (`AuditHistory::export()`) redirects to
+  `GET /history/export?user=&action=&from=&to=&protocol=` (`AuditExportController`, administrators only, `throttle:10,1,history-export`),
+  which streams `AuditHistory::csv()` 500 entries at a time (`chunkByIdDesc`). As a Livewire action the whole file was
+  kept in memory (and again in base64 in Livewire's answer): an unfiltered export of a log some years old ran out of
+  memory. Both use `AuditHistory::filtered()`, so the file has what the page shows
+  (`AuditHistoryTest::test_the_export_is_streamed_from_its_own_address_for_administrators_only`).
 - **The CSV keeps formulas as text:** a cell starting with `= + - @`, a tab or CR gets a leading `'`
   (`AuditHistory::csvText()`, Z17c: a typed name or subject would run in Excel) (`AccessAndLimitsTest`).
 - **Append-only:** the application never updates or deletes an entry; only `purgeExpired()` removes old ones, with a

@@ -156,7 +156,8 @@ final class ProtocolWriter
                 });
             }
         } catch (ProtocolNumberTaken|\Illuminate\Database\UniqueConstraintViolationException) {
-            throw ValidationException::withMessages(['protocolnum' => $this->takenMessage($chosen ?? 0, $etos)]);
+            // Z33 (C32): no number chosen, the numbering found none free: its own message (it said «αριθμός 0 υπάρχει ήδη»)
+            throw ValidationException::withMessages(['protocolnum' => $chosen === null ? self::NO_FREE_NUMBER : $this->takenMessage($chosen, $etos)]);
         }
 
         $result = new SaveResult($protocol->fresh(), $replaced);
@@ -182,7 +183,7 @@ final class ProtocolWriter
         $this->afterCommit($result, fn () => $this->afterSave($result, $v, [], $assignments, $attachments, $user));
         // FS02: with «Εκμάθηση σε κάθε καταχώριση» on, its words go into the folder suggestion (never fails the save)
         \App\Services\Folders\Suggestions\FolderSuggester::learnOne($result->protocol);
-        $this->afterCommit($result, fn () => $this->sendReceipt($result, $v['reply_to_email'], $v['email_date']));
+        $this->afterCommit($result, fn () => $this->receiptOnSave($result, $user, $v['reply_to_email'], $v['email_date']));
 
         return $result;
     }
@@ -218,11 +219,21 @@ final class ProtocolWriter
      * @throws ValidationException
      * @throws \Illuminate\Auth\Access\AuthorizationException when the user may not change this protocol at all
      */
-    public function update(User $user, Protocol $protocol, array $input, array $attachments = []): SaveResult
+    /**
+     * @param array<string, mixed>|null $loaded Z33 (C31): the values the form started from (the same keys as $input, as
+     *        formValues() gives them when the page opened). With them only what the user changed is written: a field
+     *        posted as it was loaded keeps what the protocol holds now, so a change made meanwhile by someone else (the
+     *        done date and its note, an assignment, a receipt's note) is not undone; a field both changed is refused
+     *        (ProtocolChanged). Without them (the tests' saveProtocol(), scripts) every posted field is written.
+     */
+    public function update(User $user, Protocol $protocol, array $input, array $attachments = [], ?array $loaded = null): SaveResult
     {
         $access = ProtocolAccess::for($user, $protocol);
         if (! $access->canSave || \Illuminate\Support\Facades\Gate::forUser($user)->denies('update', $protocol)) {
             throw new \Illuminate\Auth\Access\AuthorizationException('Δεν επιτρέπεται η αλλαγή αυτού του πρωτοκόλλου.');
+        }
+        if ($loaded !== null) {
+            $input = $this->merge($input, $loaded, $protocol, $access);
         }
         $v = $this->clean($input);
         $record = $this->pick($v, $access, $protocol);
@@ -277,6 +288,84 @@ final class ProtocolWriter
         $this->afterCommit($result, fn () => $this->afterSave($result, $v, $before, $assignments, $attachments, $user));
 
         return $result;
+    }
+
+    /**
+     * Z33 (C31): a protocol's values in the form's shape (the keys of ProtocolForm's fields that are columns, dates
+     * d/m/Y, the assignments as ["d14", "e10"]): what a form starts from, and what merge() compares with.
+     *
+     * @return array<string, mixed>
+     */
+    public static function formValues(Protocol $protocol): array
+    {
+        $values = [];
+        foreach ([...self::SINGLE_LINE, ...self::MULTI_LINE, ...self::LISTS] as $f) {
+            $values[$f] = (string) $protocol->getAttribute($f);
+        }
+        foreach (self::DATES as $f) {
+            $values[$f] = (string) $protocol->dateOf($f)?->format(DateInput::FORMAT);
+        }
+        $values['etos'] = (string) $protocol->etos;
+        $values['protocolnum'] = (string) $protocol->protocolnum;
+        $values['diekperaiosi'] = $protocol->assignments->map(fn ($a) => $a->type . $a->user_id)->values()->all();
+
+        return $values;
+    }
+
+    /** Z33 (C31): the fields merge() compares, each with the part of ProtocolAccess that may change it */
+    private const MERGED = ['etos' => 'number', 'protocolnum' => 'number', 'protocoldate' => 'date', 'diekp_eos' => 'canAssign'];
+
+    /**
+     * Z33 (C31): three-way merge of a save from a form opened earlier. For each field: posted as loaded → what the
+     * protocol holds now; changed by this user only → the posted value; changed by both, differently → refused
+     * (ProtocolChanged, with the values now). Assignments: this user's additions and removals applied to the ones now.
+     *
+     * @throws ProtocolChanged
+     */
+    private function merge(array $input, array $loaded, Protocol $protocol, ProtocolAccess $access): array
+    {
+        $now = self::formValues($protocol);
+        $fields = self::MERGED;
+        foreach (self::SECTIONS as $section => $names) {
+            $fields += array_fill_keys($names, $section);
+        }
+        [$posted, $before, $current] = [$this->clean($input), $this->clean($loaded + $now), $this->clean($now)];
+        $conflicts = $values = [];
+        foreach ($fields as $f => $part) {
+            if (! $access->{$part} || ! array_key_exists($f, $input)) {
+                continue;   // not this user's to change: the writer keeps the stored value anyway (pick())
+            }
+            [$mine, $was, $is] = $f === 'protocolnum'   // not among clean()'s values: as typed
+                ? [trim((string) $input[$f]), trim((string) ($loaded[$f] ?? $now[$f])), $now[$f]]
+                : [$posted[$f], $before[$f], $current[$f]];
+            if ($mine === $was) {
+                $input[$f] = $now[$f];   // not changed here: what it holds now
+            } elseif ($is !== $was && $is !== $mine) {
+                $conflicts[$f] = self::changedMessage($now[$f]);
+                $values[$f] = $now[$f];
+            }
+        }
+        if ($conflicts) {
+            throw ProtocolChanged::fields($conflicts, $values);
+        }
+        if ($access->canAssign && array_key_exists('diekperaiosi', $input)) {
+            $key = fn (array $a) => $a['type'] . $a['user_id'];
+            $mine = array_map($key, $posted['assignments']);
+            $was = array_map($key, Assignments::parse(implode(',', (array) ($loaded['diekperaiosi'] ?? $now['diekperaiosi']))));
+            $is = array_map($key, $current['assignments']);
+            $input['diekperaiosi'] = array_values(array_unique([...array_diff($is, array_diff($was, $mine)), ...array_diff($mine, $was)]));
+        }
+
+        return $input;
+    }
+
+    private static function changedMessage(?string $now): string
+    {
+        $now = trim((string) $now);
+        $shown = $now === '' ? 'κενό' : '«' . (mb_strlen($now) > 150 ? mb_substr($now, 0, 150) . '…' : $now) . '»';
+
+        return "Άλλος χρήστης το άλλαξε αφού ανοίξατε τη σελίδα· τώρα έχει: $shown. Με νέα «Αποθήκευση» κρατιέται η δική σας τιμή· "
+            . 'για να δείτε τις αλλαγές του, ανοίξτε ξανά το πρωτόκολλο (αντιγράψτε πρώτα ό,τι γράψατε).';
     }
 
     /**
@@ -875,7 +964,50 @@ final class ProtocolWriter
 
     public const RECEIPTS_PER_HOUR = 30;
 
+    /** Z33 (C32): the automatic number could not be given (every attempt clashed) */
+    public const NO_FREE_NUMBER = 'Δεν δόθηκε αριθμός πρωτοκόλλου: οι αριθμοί που δοκιμάστηκαν υπάρχουν ήδη. Δοκιμάστε ξανά την αποθήκευση· αν επαναληφθεί, ενημερώστε τον διαχειριστή.';
+
     public const MAX_NUMBER = 999999;
+
+    /**
+     * Z33 (C17): the receipt asked for with a save (a new protocol's «Αποστολή απόδειξης στο email», the inbox's
+     * «Καταχώριση και απόδειξη») went to any address with no limit, only the button had one (Z17c). It has its own
+     * hourly limit per user, higher than the button's: the inbox may require a receipt for every e-mail
+     * (alwaysSendReceitForEmails), and a busy hour of registering must not lose them. Over it the protocol stays
+     * saved and the receipt is not sent: a warning says to send it later with the button.
+     */
+    private function receiptOnSave(SaveResult $result, User $user, ?string $to, ?string $emaildate): void
+    {
+        if ($to === null) {
+            return;
+        }
+        $key = 'receipt-save:'.$user->id;
+        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($key, self::RECEIPTS_ON_SAVE_PER_HOUR)) {
+            $result->warnings[] = self::RECEIPT_ON_SAVE_LIMITED;
+            return;
+        }
+        \Illuminate\Support\Facades\RateLimiter::hit($key, 3600);
+        $this->sendReceipt($result, $to, $emaildate);
+    }
+
+    public const RECEIPTS_ON_SAVE_PER_HOUR = 120;
+
+    public const RECEIPT_ON_SAVE_LIMITED = 'Η απόδειξη παραλαβής δεν στάλθηκε: πολλές αποδείξεις σε λίγο χρόνο. Στείλτε τη αργότερα από το πρωτόκολλο («Αποστολή απόδειξης»).';
+
+    /**
+     * Z33 (C34): a note or link another action adds to a protocol (a receipt, an assignment e-mail, a related number)
+     * is saved without moving «updated_at»: the writers' edit time limit counts from the last edit (ProtocolAccess),
+     * and a receipt sent to oneself reopened a protocol past the limit, as often as one liked. Still in the audit log.
+     */
+    public static function saveNote(Protocol $protocol): void
+    {
+        $protocol->timestamps = false;
+        try {
+            $protocol->save();
+        } finally {
+            $protocol->timestamps = true;
+        }
+    }
 
     /** "Απόδειξη παραλαβής" to the sender's e-mail, noted in Παρατηρήσεις (legacy rule). */
     private function sendReceipt(SaveResult $result, ?string $to, ?string $emaildate = null): void
@@ -890,7 +1022,7 @@ final class ProtocolWriter
         if ($this->outgoing->sendHtml($to, $mail['subject'], $mail['html'], null, $mail['inline'])) {
             $note = Carbon::now()->format('d/m/Y H:i:s') . " απόδειξη παραλαβής σε $to";
             $protocol->paratiriseis = ($protocol->paratiriseis ? $protocol->paratiriseis . ', ' : '') . $note;
-            $protocol->save();
+            self::saveNote($protocol);
             $result->messages[] = $note;
         } else {
             $result->warnings[] = "Μη δυνατή αποστολή βεβαίωσης καταχώρισης με email σε $to.";

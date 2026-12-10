@@ -1,6 +1,6 @@
 # Έλεγχοι πρωτοκόλλου (integrity checks)
 
-Last update: 2026-12-05 13:13 (S08: the missing numbers for administrators and the Υπεύθυνος Πρωτοκόλλου only, no longer assigners; A13: the period of the checks is the setting of the missing numbers, in days, weeks or months (was 30 days); A12: «Όλα» / «Δικά μου» on the page; A11: no missing numbers for writers, who still see every protocol they may open; Z17c: a run of more than 10,000 missing numbers is a typo, not listed; A10: Εκκρεμότητες only by the word in the subject; A09: «Χωρίς φάκελο», a column for every check, boxes that open and close, 10 ημέρες, a spinner; A08: a missing number is a row of the table, columns tinted, rows striped; A07: the table per protocol; R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
+Last update: 2026-12-10 04:20 (Z33: a limited user's findings filtered in one query, C39); 2026-12-05 13:13 (S08: the missing numbers for administrators and the Υπεύθυνος Πρωτοκόλλου only, no longer assigners; A13: the period of the checks is the setting of the missing numbers, in days, weeks or months (was 30 days); A12: «Όλα» / «Δικά μου» on the page; A11: no missing numbers for writers, who still see every protocol they may open; Z17c: a run of more than 10,000 missing numbers is a typo, not listed; A10: Εκκρεμότητες only by the word in the subject; A09: «Χωρίς φάκελο», a column for every check, boxes that open and close, 10 ημέρες, a spinner; A08: a missing number is a row of the table, columns tinted, rows striped; A07: the table per protocol; R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
 
 **Έλεγχοι πρωτοκόλλου** (user menu → *Έλεγχοι πρωτοκόλλου*, address `/checks`) shows what looks wrong in the protocol
 book for a range of protocol dates, by default the **checks' period** (A13: the setting *Έλεγχος κενών αριθμών και
@@ -103,8 +103,10 @@ looks at the range you choose.
 - `Checks::allowed()` (`Roles::writes()`): every role but the reader; the page's `mount()` and `render()` refuse others (403).
 - A11 / S08: `Checks::seesGaps()` (`Roles::managesProtocols()`: administrators, Υπεύθυνος Πρωτοκόλλου) decides whether the gaps rule runs at all (`rulesFor()`: the
   page has no gaps box nor column for others, the list no gaps band nor «ΚΕΝΟ» rows). A finding with a `protocolId` is
-  shown only if `Gate::allows('view', $protocol)` when the list is limited (`ProtocolPolicy::isLimited`), not by the
-  right to change it (owner, 2026-12-03: writers ask an administrator). The view's table takes only the `TABLE` keys
+  shown only if the user may open it when the list is limited (`ProtocolPolicy::isLimited`): `visible()` asks
+  `ownOrAssigned()` in one query per rule, the policy's `view` rule for a limited user (Z33, C39: a `Gate` call per
+  finding cost two queries each on every render and refresh of the list;
+  `test_the_lists_count_for_a_limited_user_does_not_query_per_finding`), not by the right to change it (owner, 2026-12-03: writers ask an administrator). The view's table takes only the `TABLE` keys
   present in the results.
 - The list's line counts only `inList()` rules over `Checks::defaultRange()`; the gaps are not counted twice.
 - A12: `Checks::run(..., $mine)` applies `mine()` after `visible()` (one `whereIn` + `ownOrAssigned` query per rule)
