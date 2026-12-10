@@ -288,9 +288,9 @@ final class RestoreTests
 
             // 1. the manifest, the version
             $folder = (string) $backup->folder();
-            $manifest = FullBackups::readManifest($folder);
+            $manifest = FullBackups::manifestOf($backup);   // Z33: the one the application wrote, or refused
             if ($manifest === null) {
-                throw new RuntimeException(FullBackups::manifestProblem($folder));   // R6u: or its key is not in .env
+                throw new RuntimeException(FullBackups::manifestProblemOf($backup));   // R6u: or its key is not in .env
             }
             $ours = AppVersion::lastMigration();
             $theirs = $manifest['last_migration'] ?? null;

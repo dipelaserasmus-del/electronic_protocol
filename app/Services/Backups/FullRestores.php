@@ -249,7 +249,7 @@ final class FullRestores
     {
         $this->step($restore, 'Έλεγχος του αντιγράφου της τωρινής κατάστασης…');
         $folder = $safety->folder();
-        $manifest = $folder === null ? null : FullBackups::readManifest($folder);
+        $manifest = FullBackups::manifestOf($safety);
         if ($manifest === null) {
             throw new RuntimeException('το αντίγραφο της τωρινής κατάστασης δεν διαβάζεται.');
         }
@@ -287,10 +287,10 @@ final class FullRestores
         if ($backup === null || $backup->status !== FullBackup::OK || ($folder = $backup->folder()) === null) {
             throw new RuntimeException('το αντίγραφο δεν υπάρχει πια.');
         }
-        $manifest = FullBackups::readManifest($folder);
+        $manifest = FullBackups::manifestOf($backup);   // Z33: the one the application wrote, or refused
         if ($manifest === null) {
             // R6u: an encrypted backup whose key is not in .env is said so
-            throw new RuntimeException(FullBackups::manifestProblem($folder));
+            throw new RuntimeException(FullBackups::manifestProblemOf($backup));
         }
         // AR01c: the files of removed years are let go of by the store: neither checked nor restored
         $manifest = \App\Services\Archive\DetachedYears::filterManifest($manifest, $this->removedNow ?? null);

@@ -172,6 +172,49 @@ class FullBackupTest extends FeatureTestCase
         $this->assertNotNull(FullBackup::find($second->id));
     }
 
+    /**
+     * Z33 (C26): the backups' folder may be on a disk others write (a NAS, a USB disk). A backup's folder replaced by a
+     * link to storage/app, or a link left as a cut-off backup's «.partial», is removed as a link: what it points to stays.
+     */
+    public function test_deleting_never_follows_a_link_planted_in_the_backups_folder(): void
+    {
+        $p = Protocol::factory()->create();
+        $this->attach($p, 'arxeio/Φ.1/1-a.pdf', 'an attachment');
+        $b = $this->make();
+        $folder = $b->folder();
+        File::deleteDirectory($folder);
+        symlink(Storage::path('arxeio/Φ.1'), $folder);
+
+        $this->assertNull($this->backups()->delete($b));
+        $this->assertNull(FullBackup::find($b->id));
+        $this->assertFalse(is_link($folder) || file_exists($folder), 'the link is gone');
+        $this->assertSame('an attachment', Storage::get('arxeio/Φ.1/1-a.pdf'), 'its target is untouched');
+
+        // a backup cut off, whose «.partial» is a link: closed, the link removed, its target untouched
+        $partial = $b->directory.'/'.FullBackups::DIR.'/.full-2026-12-04_090000.partial';
+        symlink(Storage::path('arxeio/Φ.1'), $partial);
+        $cut = FullBackup::create(['kind' => 'manual', 'status' => FullBackup::RUNNING, 'requested_at' => now(), 'started_at' => now(), 'directory' => $b->directory]);
+        $this->backups()->work();
+        $this->assertSame(FullBackup::FAILED, $cut->fresh()->status);
+        $this->assertFalse(is_link($partial));
+        $this->assertSame('an attachment', Storage::get('arxeio/Φ.1/1-a.pdf'));
+
+        // a folder that resolves outside the backups' folder (its parent a link) is refused, not emptied
+        $other = $this->make();
+        $copies = $other->directory.'/'.FullBackups::DIR;
+        rename($copies, $copies.'-real');
+        File::ensureDirectoryExists(Storage::path('elsewhere/'.$other->name));
+        Storage::put('elsewhere/'.$other->name.'/keep.txt', 'keep');
+        symlink(Storage::path('elsewhere'), $copies);
+        try {
+            $this->assertStringContainsString('δεν επιτρέπει διαγραφή', (string) $this->backups()->delete($other));
+            $this->assertSame('keep', Storage::get('elsewhere/'.$other->name.'/keep.txt'));
+        } finally {
+            unlink($copies);
+            rename($copies.'-real', $copies);
+        }
+    }
+
     public function test_a_store_with_an_unreadable_manifest_is_not_cleaned(): void
     {
         $p = Protocol::factory()->create();
@@ -389,7 +432,8 @@ class FullBackupTest extends FeatureTestCase
         $intact = $this->make();
         $m = json_decode(file_get_contents($damaged->folder().'/manifest.json'), true);
         $m['files'][0]['size'] = 999;
-        file_put_contents($damaged->folder().'/manifest.json', json_encode($m, JSON_UNESCAPED_UNICODE));
+        file_put_contents($damaged->folder().'/manifest.json', $json = json_encode($m, JSON_UNESCAPED_UNICODE));
+        $damaged->update(['manifest_sha256' => hash('sha256', $json)]);   // Z33: written so by the application, not changed later
 
         $this->backups()->requestVerify($damaged->fresh());
         $this->backups()->work();

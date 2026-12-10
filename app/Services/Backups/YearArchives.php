@@ -52,7 +52,7 @@ final class YearArchives
     /** @return list<int> the closed years of a full backup that have no archive yet (a deleted one counts as made) */
     public static function dueYears(FullBackup $from): array
     {
-        $manifest = $from->folder() ? FullBackups::readManifest($from->folder()) : null;
+        $manifest = FullBackups::manifestOf($from);
         $years = array_map('intval', $manifest['scope']['years'] ?? []);
         $made = YearArchive::where('status', YearArchive::OK)->pluck('year')->map(fn ($y) => (int) $y)->all();
         $current = self::currentYear();
@@ -84,7 +84,7 @@ final class YearArchives
         $archive = new YearArchive(['year' => $year, 'status' => YearArchive::FAILED, 'directory' => $dir,
             'full_backup_id' => $from->id, 'created_at' => CarbonImmutable::now()]);
         try {
-            $manifest = $from->folder() ? FullBackups::readManifest($from->folder()) : null;
+            $manifest = FullBackups::manifestOf($from);   // Z33: the one the application wrote, or not archived
             $database = $from->databasePath();
             if ($manifest === null || $database === null) {
                 throw new RuntimeException('Το πλήρες αντίγραφο '.$from->name.' δεν διαβάζεται.');
