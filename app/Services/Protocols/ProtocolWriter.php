@@ -156,7 +156,8 @@ final class ProtocolWriter
                 });
             }
         } catch (ProtocolNumberTaken|\Illuminate\Database\UniqueConstraintViolationException) {
-            throw ValidationException::withMessages(['protocolnum' => $this->takenMessage($chosen ?? 0, $etos)]);
+            // Z33 (C32): no number chosen, the numbering found none free: its own message (it said «αριθμός 0 υπάρχει ήδη»)
+            throw ValidationException::withMessages(['protocolnum' => $chosen === null ? self::NO_FREE_NUMBER : $this->takenMessage($chosen, $etos)]);
         }
 
         $result = new SaveResult($protocol->fresh(), $replaced);
@@ -852,6 +853,9 @@ final class ProtocolWriter
     }
 
     public const RECEIPTS_PER_HOUR = 30;
+
+    /** Z33 (C32): the automatic number could not be given (every attempt clashed) */
+    public const NO_FREE_NUMBER = 'Δεν δόθηκε αριθμός πρωτοκόλλου: οι αριθμοί που δοκιμάστηκαν υπάρχουν ήδη. Δοκιμάστε ξανά την αποθήκευση· αν επαναληφθεί, ενημερώστε τον διαχειριστή.';
 
     public const MAX_NUMBER = 999999;
 

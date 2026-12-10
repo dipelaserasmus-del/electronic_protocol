@@ -206,11 +206,6 @@ class Protocol extends Model
         });
     }
 
-    public static function last()
-    {
-        return self::allYears()->latest()->first();   // AR01c: numbering sees every row
-    }
-
     /**
      * AR01c: every protocol, also of the years detached to ΑΡΙΑΔΝΗ (numbering, in-use counts, the backups, the
      * archive). Only the readers in the bypass list of docs/agent/ARCHITECTURE.md use it.
