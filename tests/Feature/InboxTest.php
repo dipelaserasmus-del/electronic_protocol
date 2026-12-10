@@ -189,6 +189,34 @@ class InboxTest extends FeatureTestCase
         $this->get('/viewEmailHtml/7')->assertRedirect('/login');
     }
 
+    /**
+     * Z33 (C19): the frame's CSP does not cover DNS prefetching and preconnect hints, nor a refresh: a sender's
+     * `<link rel="dns-prefetch" href="//u123.track.example">` made the browser look the name up when the e-mail was
+     * drawn, telling the sender when it was opened. They are removed from the HTML (as the .eml preview does), and the
+     * response turns DNS prefetching off.
+     */
+    public function test_html_preview_asks_nothing_from_outside_through_hints(): void
+    {
+        $this->mailbox->messages = [7 => iconv('UTF-8', 'WINDOWS-1253', implode("\r\n", ['From: grafeio@example.org', 'To: protocol@example.org', 'Subject: HTML',
+            'Date: Thu, 05 Mar 2026 10:15:00 +0200', 'MIME-Version: 1.0', 'Content-Type: text/html; charset=windows-1253', '',
+            '<html><head><meta charset="windows-1253"><link rel="dns-prefetch" href="//u123.track.example">',
+            '<LINK REL=preconnect HREF="https://u123.track.example"><link rel="prefetch" href="https://track.example/p.gif"/>',
+            '<meta http-equiv="refresh" content="0;url=https://track.example/o"><base href="https://track.example/">',
+            '<style>p { color: navy }</style></head><body><p>Καλημέρα, <b>σύσκεψη</b></p>',
+            '<iframe src="https://track.example/f"></iframe><object data="https://track.example/o.swf"></object></body></html>', '']))];
+        $user = $this->writer();
+        $this->actingAs($user)->get('/inbox')->assertOk();
+
+        $html = $this->actingAs($user)->get('/viewEmailHtml/7')->assertOk();
+
+        $this->assertSame('off', $html->headers->get('X-DNS-Prefetch-Control'));
+        $body = $html->getContent();
+        $this->assertStringNotContainsStringIgnoringCase('track.example', $body, 'no link, meta refresh, base, frame or object left');
+        $this->assertStringNotContainsStringIgnoringCase('<link', $body);
+        $this->assertStringContainsString('<style>p { color: navy }</style>', $body, 'the e-mail\'s own styles stay');
+        $this->assertStringContainsString('<b>σύσκεψη</b>', $body);
+    }
+
     public function test_attachment_is_served_with_its_greek_name_to_inbox_users_only(): void
     {
         $user = $this->writer();

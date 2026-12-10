@@ -80,6 +80,9 @@ class InboxController extends Controller implements HasMiddleware
         // Z17b: a bounded pattern (the lazy «[\s\S]+?"» scanned to the end for every «charset=» without a quote), and
         // the HTML as it was if the replacement fails (it returned null: an empty frame)
         $html = preg_replace('~charset\s*=\s*(["\']?)[\w.:-]*\1~i', 'charset=$1utf-8$1', $html) ?? $html;
+        // Z33 (C19): without <link> (dns-prefetch, preconnect), <meta> (refresh) and <base>, which the CSP does not
+        // cover: a lookup of the sender's name told them when the e-mail was opened (as the .eml preview, MailHtml)
+        $html = \App\Support\Mail\MailHtml::strip($html);
 
         return response($html)
             ->header('Content-Type', 'text/html; charset=utf-8')
@@ -87,7 +90,8 @@ class InboxController extends Controller implements HasMiddleware
             // Z03 (security review): nothing from the internet either (as the .eml preview, Attachments\Preview): a
             // picture or style from the sender's site tells them when the e-mail was opened, and from where
             ->header('Content-Security-Policy', "sandbox allow-same-origin allow-popups allow-popups-to-escape-sandbox; default-src 'none'; img-src data: cid:; style-src 'unsafe-inline'; font-src data:")
-            ->header('X-Content-Type-Options', 'nosniff');
+            ->header('X-Content-Type-Options', 'nosniff')
+            ->header('X-DNS-Prefetch-Control', 'off');
     }
 
     /** A message of the inbox this user opened (session "inbox"), from the cache; null when it is not there. */
