@@ -508,14 +508,16 @@ class ProtocolWriterTest extends FeatureTestCase
         $this->assertCount(4, Storage::allFiles('arxeio'), 'no second file that no row points to');
         $unique();
 
-        // trashed, a new «report.pdf» in its place, then restored: next to it, not over it
+        // «Report.pdf» trashed; «rEpOrT.pdf» uploaded is the same name as the live «report.pdf» on Windows: it replaces
+        // that one (R4f, found by its name: Codex review on #353); the trashed one, restored, comes back next to it
         $b = $p->attachments()->get()->sole(fn ($a) => $a->name === 'report.pdf');
         app(\App\Services\Attachments\Trash::class)->trash($first->fresh(), $admin);
         $this->writer_()->update($admin, $p->fresh(), $input, [['file' => UploadedFile::fake()->createWithContent('rEpOrT.pdf', "%PDF-1.4\nF")]]);
+        $this->assertSame(3, $p->attachments()->count(), 'no new row');
+        $this->assertSame("%PDF-1.4\nF", Storage::get($b->fresh()->savedPath));
         $this->assertTrue(app(\App\Services\Attachments\Trash::class)->restore($first->fresh()));
         $unique();
         $this->assertSame("%PDF-1.4\nE", Storage::get($first->fresh()->savedPath));
-        $this->assertSame("%PDF-1.4\nB", Storage::get($b->fresh()->savedPath));
     }
 
     /**

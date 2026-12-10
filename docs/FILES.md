@@ -251,8 +251,13 @@ ending the request (Z33,
   «~» + 6 hex of the whole name's SHA-1, so two names cut alike stay two stored names (the second upload «replaced»
   the first, R4f) and the same name gives the same one; a folder that leaves no room keeps `MIN_BASE_CHARS` (20) of
   the name within the column; a file stored before Z40 under its longer name (`fit(…, MAX_PATH_CHARS, false)`, the old
-  rule) is still found and replaced by `ProtocolWriter`, and so is the protocol's own «name (N).ext» when another
-  protocol owns the name in other capitals (as Z17b for the same capitals; it got «(N+1)» on each upload). `tools/check-attachment-names.php` / `./dev.sh real check-names` counts paths over 160 characters and names
+  rule) is still found and replaced. Since the later review rounds, `ProtocolWriter::storedName()` decides every stored
+  name in one place: the protocol's own live file in the same folder (not one of this save, not a path another
+  protocol's row shares) whose stored name is the new one, or else whose shown name is the new file's (both compared
+  with `windowsKey()`), is replaced (R4f); so a file stored under any older rule is found by its name (a longer path, a
+  name with a dot at its end or decomposed, a «(2)» shortened to fit or given because another protocol has the name, in
+  any capitals). Otherwise a name taken by a row (also another protocol's, trashed) or by this save, also in other
+  capitals, gets «(N)»; a file on the disk that no row points to is written over, as before. `tools/check-attachment-names.php` / `./dev.sh real check-names` counts paths over 160 characters and names
   differing only in capitals too, for the old server's files (counts only; `--list` names them).
 - **Backups and restores** (Z40, owner: «check the new mechanism against the backup and restore cycles»): the full
   backups keep files by checksum (names only in the manifest), `restore-full` and `ops.sh restore` put the stored

@@ -870,54 +870,7 @@ final class ProtocolWriter
                     $mime = 'message/rfc822';   // R1y: an e-mail saved by Thunderbird, not a page
                 }
                 $prefix = $protocol->protocolnum . '-' . $date?->format('Ymd') . '_' . ($row['prefix'] ?? '');
-                $storeAs = FileNames::fit($prefix, $name, $dir);
-                // Codex review on #353: a file stored before Z40 under its longer name is still this protocol's own
-                // file, replaced when uploaded again (R4f), not kept next to a second, shorter copy
-                $legacy = FileNames::fit($prefix, $name, $dir, FileNames::MAX_PATH_CHARS, false);
-                if ($legacy !== $storeAs && ! isset($stored["$dir/$legacy"]) && Attachment::where('protocol_id', $protocol->id)
-                    ->where('savedPath', "$dir/$legacy")->pluck('savedPath')->contains(fn ($p) => (string) $p === "$dir/$legacy")) {
-                    $storeAs = $legacy;
-                }
-                // Z40: the same name in other capitals is one file on Windows. This protocol's own file (not one of this
-                // save) is replaced, as the same name is (R4f): it was a second file no row pointed to. Any other
-                // («Report.pdf» and «report.pdf» in one save, another protocol's) is kept next to it: «name (2).ext».
-                // Before, the database (it ignores capitals) also gave the second file the first one's row.
-                $clash = FileNames::sameOnWindows("$dir/$storeAs", array_keys($stored));
-                if ($clash !== null) {
-                    $ownFile = ! isset($stored[$clash]) && Attachment::where('protocol_id', $protocol->id)->where('savedPath', $clash)
-                        ->pluck('savedPath')->contains(fn ($p) => (string) $p === $clash);
-                    if ($ownFile) {
-                        $storeAs = basename($clash);
-                    } else {
-                        // Codex review on #353: this protocol's own «name (N).ext» of the same file (another protocol owns
-                        // the name in other capitals) is replaced, as Z17b does for the same capitals: not «(N+1)» each time
-                        $numbered = FileNames::windowsKey("$dir/" . pathinfo($storeAs, PATHINFO_FILENAME) . ' (');
-                        $own = isset($stored["$dir/$storeAs"]) ? null : Attachment::where('protocol_id', $protocol->id)->where('name', $name)->pluck('savedPath')
-                            ->first(fn ($p) => ! isset($stored[(string) $p]) && str_starts_with(FileNames::windowsKey((string) $p), $numbered));
-                        $storeAs = $own !== null ? basename($own) : basename(FileNames::available("$dir/$storeAs", array_keys($stored)));
-                    }
-                }
-                // review of R1r: two files of one save with the same name (an e-mail's «image001.png» twice, or two dropped
-                // files) are both kept: the second becomes «name (2).ext». A file uploaded in a later save still replaces
-                // the one stored under its name (R4f), as before.
-                if (isset($stored["$dir/$storeAs"])) {
-                    $storeAs = basename(FileNames::available("$dir/$storeAs"));
-                }
-                // Z17b (second security review): the name starts with the number and the date, not the year: 5/2025 and
-                // 5/2026 of one date in one folder share it. Replacing applies to this protocol's own file only, never
-                // to another protocol's (it was overwritten on the disk, its row pointing at this one's content)
-                elseif (Attachment::withTrashed()->where('savedPath', "$dir/$storeAs")->where('protocol_id', '!=', $protocol->id)->exists()) {
-                    // review of Z17b: this protocol's own earlier «name (N).ext» of the same file is replaced, as R4f
-                    // replaces a file uploaded again (not a new «(N+1)» and a second row)
-                    $info = pathinfo($storeAs);
-                    $own = Attachment::where('protocol_id', $protocol->id)->where('name', $name)->pluck('savedPath')
-                        ->first(fn ($p) => str_starts_with((string) $p, "$dir/{$info['filename']} ("));
-                    $storeAs = $own !== null ? basename($own) : basename(FileNames::available("$dir/$storeAs"));
-                    // review of Z17b: that name may be one this save has just written (two files «a.pdf» in one save)
-                    if (isset($stored["$dir/$storeAs"])) {
-                        $storeAs = basename(FileNames::available("$dir/$storeAs"));
-                    }
-                }
+                $storeAs = $this->storedName($protocol, $dir, $name, FileNames::fit($prefix, $name, $dir), $stored);
                 try {
                     $path = $file
                         ? ($file->isValid() ? $file->storeAs($dir, $storeAs) : false)
@@ -959,6 +912,46 @@ final class ProtocolWriter
             }
             $result->attachmentsAdded++;
         }
+    }
+
+    /**
+     * The name a file of this save is stored under in $dir ($fitted: FileNames::fit()).
+     *
+     * R4f: a file uploaded again replaces the protocol's own file: the one stored under that name, or else (Codex review
+     * on #353, Z40) the one whose name, as shown, is this file's. Names compared as Windows does (capitals, Unicode form:
+     * FileNames::windowsKey()). So a file stored under an older rule is still found: a longer path (before Z40's 160
+     * characters), a name with a dot at its end or decomposed (a Mac's) that is cleaned now, its «(2)» shortened to fit,
+     * or a «(2)» because another protocol has the name (Z17b; in other capitals, Z40). Never a file of this save (two files
+     * of one name in one save are both kept, review of R1r), and never a file another protocol's row points to too (old
+     * rows of 5/2025 and 5/2026 of one date and folder, Z17b).
+     *
+     * Otherwise a name already taken by a row (also another protocol's, also trashed) or by this save, also
+     * in other capitals (Z40: one file on Windows), becomes «name (2).ext» (FileNames::available()).
+     *
+     * @param  array<string, true>  $stored  the paths this save has written so far
+     */
+    private function storedName(Protocol $protocol, string $dir, string $name, string $fitted, array $stored): string
+    {
+        $target = "$dir/$fitted";
+        $key = FileNames::windowsKey($target);
+        $nameKey = FileNames::windowsKey($name);
+        $mine = Attachment::where('protocol_id', $protocol->id)->orderBy('id')->get(['id', 'name', 'savedPath'])
+            ->filter(fn ($a) => dirname((string) $a->savedPath) === $dir && ! isset($stored[(string) $a->savedPath]));
+        $own = $mine->first(fn ($a) => FileNames::windowsKey((string) $a->savedPath) === $key)
+            ?? $mine->first(fn ($a) => FileNames::windowsKey(FileNames::clean((string) $a->name)) === $nameKey);
+        if ($own !== null) {
+            $path = (string) $own->savedPath;
+            $shared = Attachment::withTrashed()->where('savedPath', $path)->where('protocol_id', '!=', $protocol->id)->pluck('savedPath')
+                ->contains(fn ($p) => FileNames::windowsKey((string) $p) === FileNames::windowsKey($path));
+            if (! $shared) {
+                return basename($path);
+            }
+        }
+        // the rows say what is taken (a file on the disk that no row points to is written over, as before)
+        $taken = isset($stored[$target]) || FileNames::sameOnWindows($target, array_keys($stored)) !== null
+            || Attachment::withTrashed()->where('savedPath', $target)->exists();
+
+        return $taken ? basename(FileNames::available($target, array_keys($stored))) : $fitted;
     }
 
     /** R5c: remove a protocol whose files could not all be stored: its files, attachment rows, assignments, the row. */
