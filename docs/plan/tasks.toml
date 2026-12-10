@@ -572,7 +572,7 @@ tasks = [
   # owner, 2026-12-10: found in the Z33 review (branch z33/e), not fixed there
   { id = "Z39", title = "An e-mail body whose declared charset cannot read it (UTF-8 Greek labelled windows-1253, an unknown charset name) read as UTF-8, else Windows-1253, else ISO-8859-1: no longer «unreadable» in the inbox, a 500 in its HTML frame or a failed registration", phase = "Z", batch = 20, size = "S", deps = ["Z33"], status = "done", pr = 351 },
   # owner, 2026-12-10: «the filenames … saved in the same way no matter the filesystem type and OS», then «Fix filename gaps Z40»
-  { id = "Z40", title = "File names the same on Windows, Linux and macOS: a stored name in Unicode NFC and never ending in a dot or a space, a new folder code neither; keyword suggestions read a Mac's names whole", phase = "Z", batch = 20, size = "S", deps = ["Z39"], status = "done", pr = 353 },
+  { id = "Z40", title = "File names the same on Windows, Linux and macOS: a stored name in Unicode NFC and never ending in a dot or a space, a new folder code neither; no two names in a folder differing only in capitals (two files in one save had one row); new stored paths within 160 characters; the names checker counts both; keyword suggestions read a Mac's names whole", phase = "Z", batch = 20, size = "S", deps = ["Z39"], status = "done", pr = 353 },
 ]
 
 [sizes]

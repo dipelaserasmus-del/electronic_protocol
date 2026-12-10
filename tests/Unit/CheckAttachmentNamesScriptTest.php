@@ -19,11 +19,10 @@ class CheckAttachmentNamesScriptTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (glob($this->dir.'/arxeio/Φ.1/*') as $f) {
-            unlink($f);
+        $items = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->dir, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+        foreach ($items as $item) {
+            $item->isDir() ? rmdir($item->getPathname()) : unlink($item->getPathname());
         }
-        rmdir($this->dir.'/arxeio/Φ.1');
-        rmdir($this->dir.'/arxeio');
         rmdir($this->dir);
     }
 
@@ -60,5 +59,31 @@ class CheckAttachmentNamesScriptTest extends TestCase
     public function test_wrong_usage(): void
     {
         $this->assertSame(2, $this->check($this->dir.'/missing')[0]);
+    }
+
+    /**
+     * Z40: what a plain copy to a Windows disk breaks is counted too: a path longer than 160 characters, and names in one
+     * folder that differ only in capitals (Greek too); listed only on request.
+     */
+    public function test_long_paths_and_names_differing_only_in_capitals_are_counted(): void
+    {
+        [$code, $out] = $this->check($this->dir);
+        $this->assertSame(0, $code);
+        $this->assertStringContainsString('Paths over 160 characters: 0', $out);
+        $this->assertStringContainsString('Same names but capitals:  0', $out);
+
+        file_put_contents($this->dir.'/arxeio/Φ.1/12-20261116_ΠΡΌΣΚΛΗΣΗ.pdf', 'x');
+        $deep = $this->dir.'/arxeio/'.str_repeat('a', 60).'/'.str_repeat('b', 60).'/'.str_repeat('c', 30);
+        mkdir($deep, 0777, true);
+        file_put_contents($deep.'/1-20261116_x.pdf', 'x');   // 7 + 61 + 61 + 31 + 16 = 176 characters
+        [$code, $out] = $this->check($this->dir);
+        $this->assertSame(1, $code);
+        $this->assertStringContainsString('Paths over 160 characters: 1', $out);
+        $this->assertStringContainsString('Same names but capitals:  1', $out);
+        $this->assertStringContainsString('Names over 255 bytes:     0', $out);
+        $this->assertStringNotContainsString('Πρόσκληση', $out, 'no file names without --list');
+
+        [, $listed] = $this->check($this->dir, '--list');
+        $this->assertStringContainsString('arxeio/Φ.1/12-20261116_Πρόσκληση.pdf  =  arxeio/Φ.1/12-20261116_ΠΡΌΣΚΛΗΣΗ.pdf', $listed);
     }
 }

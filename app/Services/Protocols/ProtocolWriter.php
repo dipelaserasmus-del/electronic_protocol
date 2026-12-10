@@ -870,6 +870,16 @@ final class ProtocolWriter
                     $mime = 'message/rfc822';   // R1y: an e-mail saved by Thunderbird, not a page
                 }
                 $storeAs = FileNames::fit($protocol->protocolnum . '-' . $date?->format('Ymd') . '_' . ($row['prefix'] ?? ''), $name, $dir);
+                // Z40: the same name in other capitals is one file on Windows. This protocol's own file (not one of this
+                // save) is replaced, as the same name is (R4f): it was a second file no row pointed to. Any other
+                // («Report.pdf» and «report.pdf» in one save, another protocol's) is kept next to it: «name (2).ext».
+                // Before, the database (it ignores capitals) also gave the second file the first one's row.
+                $clash = FileNames::sameOnWindows("$dir/$storeAs", array_keys($stored));
+                if ($clash !== null) {
+                    $ownFile = ! isset($stored[$clash]) && Attachment::where('protocol_id', $protocol->id)->where('savedPath', $clash)
+                        ->pluck('savedPath')->contains(fn ($p) => (string) $p === $clash);
+                    $storeAs = $ownFile ? basename($clash) : basename(FileNames::available("$dir/$storeAs", array_keys($stored)));
+                }
                 // review of R1r: two files of one save with the same name (an e-mail's «image001.png» twice, or two dropped
                 // files) are both kept: the second becomes «name (2).ext». A file uploaded in a later save still replaces
                 // the one stored under its name (R4f), as before.
@@ -975,7 +985,7 @@ final class ProtocolWriter
             if (! Storage::exists($path)) {
                 continue;
             }
-            if (Storage::exists($newPath)) {
+            if (Storage::exists($newPath) || FileNames::sameOnWindows($newPath) !== null) {   // Z40: also in other capitals
                 foreach ($names as $name) {
                     $result->warnings[] = "Το αρχείο «{$name}» έμεινε στον παλιό φάκελο: υπάρχει ήδη αρχείο με το ίδιο όνομα στον νέο.";
                 }

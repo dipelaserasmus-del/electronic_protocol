@@ -141,4 +141,14 @@ class FileNamesTest extends TestCase
         $long = str_repeat('Αίτηση άδειας ', 30).'.pdf';   // shortened: whole letters, NFC
         $this->assertTrue(\Normalizer::isNormalized(FileNames::fit(self::PREFIX, FileNames::clean(\Normalizer::normalize($long, \Normalizer::FORM_D)))));
     }
+
+    /** Z40: names compared as Windows compares them: capitals ignored, Greek too (final ς as σ, ά as Ά), NFC. */
+    public function test_names_are_compared_as_windows_compares_them(): void
+    {
+        $this->assertSame(FileNames::windowsKey('arxeio/Φ.1/Report.pdf'), FileNames::windowsKey('arxeio/φ.1/REPORT.PDF'));
+        $this->assertSame(FileNames::windowsKey('Αίτηση μετάθεσης.pdf'), FileNames::windowsKey('ΑΊΤΗΣΗ ΜΕΤΆΘΕΣΗΣ.pdf'));
+        $this->assertSame(FileNames::windowsKey('αιτήσεως'), FileNames::windowsKey('αιτήσεωσ'), 'final ς is σ');
+        $this->assertSame(FileNames::windowsKey('έγγραφο'), FileNames::windowsKey(\Normalizer::normalize('έγγραφο', \Normalizer::FORM_D)));
+        $this->assertNotSame(FileNames::windowsKey('Αίτηση.pdf'), FileNames::windowsKey('Αιτηση.pdf'), 'accents count, as on Windows');
+    }
 }

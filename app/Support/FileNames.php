@@ -23,6 +23,13 @@ final class FileNames
     /** attachments.savedPath is VARCHAR(255) characters and holds "<folder>/<stored name>". */
     public const MAX_PATH_CHARS = 255;
 
+    /**
+     * Z40: the longest new stored path ("arxeio/<folder>/<name>"). Windows refuses a whole path past 260 characters
+     * (Explorer, copy, older programs), so a copy must leave room for the folder it goes into: 99 characters, e.g.
+     * «D:\protocol-backups\full-2026-12-10_0300\files\» (the export to folders) or a whole storage\app folder.
+     */
+    public const PORTABLE_PATH_CHARS = 160;
+
     /** Name shown for an attachment that has no usable name of its own. */
     public const FALLBACK = 'συνημμένο';
 
@@ -87,7 +94,7 @@ final class FileNames
      */
     public static function fit(string $prefix, string $name, string $dir = ''): string
     {
-        $chars = self::MAX_PATH_CHARS - ($dir === '' ? 0 : mb_strlen(rtrim($dir, '/')) + 1);
+        $chars = self::PORTABLE_PATH_CHARS - ($dir === '' ? 0 : mb_strlen(rtrim($dir, '/')) + 1);   // Z40: was MAX_PATH_CHARS
         $full = $prefix.$name;
         if (strlen($full) <= self::MAX_BYTES && mb_strlen($full) <= $chars) {
             return $full;
@@ -105,12 +112,56 @@ final class FileNames
     }
 
     /**
-     * $path in the storage disk, or "name (2).ext", "name (3).ext" … when a file is already there: nothing is
-     * overwritten (R4b's trash; D07's folder merge). The suffix fits too: MAX_BYTES per name, MAX_PATH_CHARS per path.
+     * Z40: a path as Windows compares it: capitals ignored (its simple upper case of each letter: «ς» and «σ» are «Σ»,
+     * «ά» is «Ά»), Unicode NFC.
      */
-    public static function available(string $path): string
+    public static function windowsKey(string $path): string
     {
-        if (! \Illuminate\Support\Facades\Storage::exists($path)) {
+        if (class_exists(\Normalizer::class)) {
+            $path = \Normalizer::normalize($path, \Normalizer::FORM_C) ?: $path;
+        }
+
+        return mb_convert_case($path, MB_CASE_UPPER_SIMPLE, 'UTF-8');
+    }
+
+    /**
+     * Z40: another path already in use that is $path in other capitals («…_Report.pdf» for «…_report.pdf»), so the two
+     * would be one file on a Windows disk: one of $others (this save's), or an attachment's (also in the trash). Null
+     * when there is none; $path itself does not count.
+     *
+     * @param  iterable<string>  $others
+     */
+    public static function sameOnWindows(string $path, iterable $others = []): ?string
+    {
+        $key = self::windowsKey($path);
+        foreach ($others as $other) {
+            if ((string) $other !== $path && self::windowsKey((string) $other) === $key) {
+                return (string) $other;
+            }
+        }
+        // the column's collation (utf8mb4_general_ci) already ignores capitals: its matches, compared as Windows does
+        foreach (\App\Models\Attachment::withTrashed()->where('savedPath', $path)->pluck('savedPath') as $other) {
+            if ((string) $other !== $path && self::windowsKey((string) $other) === $key) {
+                return (string) $other;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * $path in the storage disk, or "name (2).ext", "name (3).ext" … when a file is already there: nothing is
+     * overwritten (R4b's trash; D07's folder merge). The suffix fits too: MAX_BYTES per name, MAX_PATH_CHARS per path,
+     * and Z40's PORTABLE_PATH_CHARS. Z40: a path in other capitals counts as taken (one name on Windows).
+     *
+     * @param  iterable<string>  $others  paths taken but maybe not stored yet (this save's)
+     */
+    public static function available(string $path, iterable $others = []): string
+    {
+        $others = is_array($others) ? $others : iterator_to_array($others, false);
+        $taken = fn (string $p): bool => \Illuminate\Support\Facades\Storage::exists($p) || in_array($p, $others, true)
+            || self::sameOnWindows($p, $others) !== null;
+        if (! $taken($path)) {
             return $path;
         }
         $info = pathinfo($path);
@@ -118,12 +169,13 @@ final class FileNames
         for ($i = 2; ; $i++) {
             $suffix = " ($i)".$ext;
             $base = $info['filename'];
+            $max = min(self::MAX_PATH_CHARS, max(self::PORTABLE_PATH_CHARS, mb_strlen($path)));   // never longer than it was
             while ($base !== '' && (strlen($base.$suffix) > self::MAX_BYTES
-                || mb_strlen($info['dirname'].'/'.$base.$suffix) > self::MAX_PATH_CHARS)) {
+                || mb_strlen($info['dirname'].'/'.$base.$suffix) > $max)) {
                 $base = mb_substr($base, 0, -1);
             }
-            $candidate = $info['dirname'].'/'.$base.$suffix;
-            if (! \Illuminate\Support\Facades\Storage::exists($candidate)) {
+            $candidate = $info['dirname'].'/'.rtrim($base, ' .').$suffix;
+            if (! $taken($candidate)) {
                 return $candidate;
             }
         }

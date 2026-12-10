@@ -357,7 +357,7 @@ flowchart LR
     Z38["Z38<br/>Encrypted year archives without twice the year's free space: the archive streamed with maennchen/zipstream-php, encrypted as it is written (SealWriterStream), the free-space refusal gone"]
     V05["V05<br/>Patch releases of 2026-12-10: Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; VERSIONS.md and the versions page in line (google2fa, bacon-qr-code, zipstream rows)"]
     Z39["Z39<br/>An e-mail body whose declared charset cannot read it (UTF-8 Greek labelled windows-1253, an unknown charset name) read as UTF-8, else Windows-1253, else ISO-8859-1: no longer «unreadable» in the inbox, a 500 in its HTML frame or a failed registration"]
-    Z40["Z40<br/>File names the same on Windows, Linux and macOS: a stored name in Unicode NFC and never ending in a dot or a space, a new folder code neither; keyword suggestions read a Mac's names whole"]
+    Z40["Z40<br/>File names the same on Windows, Linux and macOS: a stored name in Unicode NFC and never ending in a dot or a space, a new folder code neither; no two names in a folder differing only in capitals (two files in one save had one row); new stored paths within 160 characters; the names checker counts both; keyword suggestions read a Mac's names whole"]
   end
   subgraph E["6 Extensions"]
     FS01["FS01<br/>Folder suggestions: the learning model and folders:suggest-eval (accuracy, timings on the real copy)"]
@@ -1146,7 +1146,7 @@ gantt
   Z38 Encrypted year archives without twice the year's free space  the archive streamed with maennchen/zipstream-php, encrypted as it is written (SealWriterStream), the free-space refusal gone :done, z38, 2026-11-17 14:35, 33m
   V05 Patch releases of 2026-12-10  Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; VERSIONS.md and the versions page in line (google2fa, bacon-qr-code, zipstream rows) :done, v05, 2026-11-17 15:08, 19m
   Z39 An e-mail body whose declared charset cannot read it (UTF-8 Greek labelled windows-1253, an unknown charset name) read as UTF-8, else Windows-1253, else ISO-8859-1  no longer «unreadable» in the inbox, a 500 in its HTML frame or a failed registration :done, z39, 2026-11-17 15:27, 19m
-  Z40 File names the same on Windows, Linux and macOS  a stored name in Unicode NFC and never ending in a dot or a space, a new folder code neither; keyword suggestions read a Mac's names whole :done, z40, 2026-11-17 15:46, 19m
+  Z40 File names the same on Windows, Linux and macOS  a stored name in Unicode NFC and never ending in a dot or a space, a new folder code neither; no two names in a folder differing only in capitals (two files in one save had one row); new stored paths within 160 characters; the names checker counts both; keyword suggestions read a Mac's names whole :done, z40, 2026-11-17 15:46, 19m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -1463,7 +1463,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z38** | Encrypted year archives without twice the year's free space: the archive streamed with maennchen/zipstream-php, encrypted as it is written (SealWriterStream), the free-space refusal gone | Z33 | 0.5 | 0.1 | 14.9 | 15.4 | 15.7 | 16.3 | 0.9 | #348 |
 | ✅ | **V05** | Patch releases of 2026-12-10: Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; VERSIONS.md and the versions page in line (google2fa, bacon-qr-code, zipstream rows) | V04 | 0.3 | 0.1 | 9.6 | 10.0 | 16.0 | 16.3 | 6.3 | #352 |
 | ✅ | **Z39** | An e-mail body whose declared charset cannot read it (UTF-8 Greek labelled windows-1253, an unknown charset name) read as UTF-8, else Windows-1253, else ISO-8859-1: no longer «unreadable» in the inbox, a 500 in its HTML frame or a failed registration | Z33 | 0.3 | 0.1 | 14.9 | 15.2 | 15.6 | 16.0 | 0.8 | #351 |
-| ✅ | **Z40** | File names the same on Windows, Linux and macOS: a stored name in Unicode NFC and never ending in a dot or a space, a new folder code neither; keyword suggestions read a Mac's names whole | Z39 | 0.3 | 0.1 | 15.2 | 15.5 | 16.0 | 16.3 | 0.8 | #353 |
+| ✅ | **Z40** | File names the same on Windows, Linux and macOS: a stored name in Unicode NFC and never ending in a dot or a space, a new folder code neither; no two names in a folder differing only in capitals (two files in one save had one row); new stored paths within 160 characters; the names checker counts both; keyword suggestions read a Mac's names whole | Z39 | 0.3 | 0.1 | 15.2 | 15.5 | 16.0 | 16.3 | 0.8 | #353 |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 16.0 | 16.3 | 16.0 | #169 |
 | ⏸️ | **R4r** | Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong) | R4c | 0.5 | 0.1 | 2.8 | 3.4 | 15.7 | 16.3 | 12.9 |  |
 | ⏸️ | **PC02** | Compress the PDF attachments at night: never signed / encrypted / forms / PDF/A, conservative settings, kept only when clearly smaller, checked, originals kept for a while, audit | PC01 | 0.5 | 0.1 | 0.5 | 1.1 | 15.7 | 16.3 | 15.2 |  |
