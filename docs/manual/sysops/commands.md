@@ -137,6 +137,7 @@ Make a backup before any command marked **changes data** ([Backups and restore](
 | `backups:daily --now` | no (writes a backup) | a daily backup now |
 | `backups:key` | no | the fingerprint of the backups' key |
 | `backups:restore`, `backups:export`, `backups:restore-test` | `backups:restore` **yes** (replaces) | run by `./ops.sh restore-full`, `export-full`, `restore-test`: use those |
+| `backups:keep-records <file>` / `--put-back` | without `--put-back` no (writes `<file>`); `--put-back` **yes** (the in-app backups' records and settings) | run by `./ops.sh restore` (and `update --back`) before and after loading an older database, so the backups page keeps the backups made since: use those |
 | `archive:packages` | no (writes the year packages) | run by the `scheduler` container every minute |
 | `attachments:purge-trash` | **yes** (deletes for good) | runs by itself daily; by hand if needed |
 | `audit:purge` | **yes** (deletes old history) | runs by itself daily; by hand if needed |

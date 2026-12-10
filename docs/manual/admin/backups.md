@@ -174,8 +174,9 @@ first).
 ### Space
 
 Under the list, *Χώρος των αντιγράφων* shows how much the full backups, the year archives and the daily backups take,
-and their total. Keep an eye on the free space of the disk yourself (or ask the system operator): the application does
-not check it. Backups kept in the application's own folder use the server's disk; a folder on another disk is better.
+and their total. Keep an eye on the free space of the disk yourself (or ask the system operator): the application gives
+no warning when it runs low. It checks the room only before an export to folders and before an encrypted year archive
+([Encryption](#encryption)). Backups kept in the application's own folder use the server's disk; a folder on another disk is better.
 
 ### Encryption
 

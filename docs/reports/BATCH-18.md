@@ -22,7 +22,7 @@ and found 23 gaps, all fixed. The test suite has grown to about 1,580 PHPUnit te
 | Z32 | The manual (user, administrator, system operator) and DEPLOYMENT.md read against the code and the running application: 98 fixes, 26 more after a third reading, 10 pictures retaken | [Z32](Z32.md) |
 | Z33 | Third security and bug review in nine areas: 45 confirmed (2 high: the full backups stopped after a migration run as root; `./dev.sh real` published the real database on the network), 42 fixed, C8 / C28 your questions 19–20, C29 partly; a review of the fixes found 18 more (one high), all fixed (steps 228–232) | [Z33](Z33.md) |
 | Z35 | Penetration test of the running application by six testers: 14 low or informational findings, 13 mitigated (the server answers only to its own names, *Να με θυμάσαι* 30 days, the password typed again is limited, no invisible characters in file names, …), P1 your question 18; a review of the mitigations found 5 gaps, all fixed | [Z35](Z35.md) |
-| Z36 | This summary, the last docs audit, OWNER-TODO | this page |
+| Z36 | A review of the mitigations (5 gaps fixed: a blocked type behind an invisible character, «Να με θυμάσαι» days on the server, …), this summary, the last docs audit (27 findings fixed), OWNER-TODO | [Z36](Z36.md) |
 
 How it was made safe: the fixes were written in separate copies of the code, each with its whole test suite green,
 then merged and the whole suite run again on MySQL 8.4, plus the browser suite on the running stack and the shell
@@ -32,7 +32,8 @@ written down ([PITFALLS](../agent/PITFALLS.md)). No real data was used anywhere.
 
 ## What is left for you
 1. **After the update, on your real copy (8081):** *Update*, then *Real data: start* (it also moves the real copy's
-   ports to this computer only, C40). If you open a copy from another PC, `APP_EXTRA_HOSTS` first (step 230).
+   ports to this computer only, C40). The real copy then opens only on this computer. To open the demo (8080) or the rehearsal (8090) from another PC,
+   set `APP_EXTRA_HOSTS` first (step 230).
 2. **This batch's steps:** 227–233 in OWNER-TODO.
 3. **Your decisions:** questions 16 (duplicates), 17 (a done date per assignee), 18 (may a reader move the stamp),
    19 (the stamp on Word / LibreOffice files), 20 (encrypted year archives).

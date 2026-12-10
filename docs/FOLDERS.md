@@ -5,8 +5,10 @@ edit the JSON, not this file. The owner's official list (2026-11-19). Apply it t
 `php artisan folders:glossary` (preview) and `--apply`. Φ.37–Φ.42 (school units) are kept as they are in the database.
 
 **Codes (owner, 2026-11-20):** the dot after Φ is only for readability and never counts: the old app wrote both
-`Φ.2` and `Φ12`, and `Φ12` = `Φ.12` = `φ12` in search, in the folder picker and in a merge. The dots *inside* the
-number do count: `Φ.1.1` is not `Φ.11`.
+`Φ.2` and `Φ12`, and `Φ12` = `Φ.12` = `φ12` in search, in the folder picker, in a merge and (Z31, D08) for a
+protocol's retention, the folder's automatic assignments, the counts on the folders page and «apply to existing
+protocols» (`Keepvalue::forCode()`, `FolderCatalog::spellings()`). The dots *inside* the number do count: `Φ.1.1`
+is not `Φ.11`.
 
 | Κωδικός | Περιγραφή |
 |---|---|

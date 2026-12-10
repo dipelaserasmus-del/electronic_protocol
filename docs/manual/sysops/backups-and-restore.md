@@ -336,8 +336,10 @@ cd ~/electronic_protocol
 
 It asks you to type `yes`, then: closes the application («Αυτή τη στιγμή η εφαρμογή δεν είναι διαθέσιμη…»), makes a backup of the present state
 (`~/protocol-backups/before-restore-<date>`), loads the backup's database, brings its tables to the running version
-(`migrate`), puts the backup's files in place (the present ones are moved to `storage/app-before-restore-<date>`, not
-deleted) and opens the application again. **Everything registered after the backup is lost**, except in that
+(`migrate`), puts the backup's other files in place (the present ones are moved to `storage/app-before-restore-<date>`,
+not deleted) and opens the application again. The application's own backups (*Αντίγραφα ασφαλείας*: their folder,
+records and settings) stay as they are now, so the full backups made since that backup are still listed; on a new PC,
+with none, the records and settings come from the backup. **Everything registered after the backup is lost**, except in that
 *before-restore* copy.
 
 Check: sign in, *Λίστα*, open two attachments. Then delete `storage/app-before-restore-<date>`.
