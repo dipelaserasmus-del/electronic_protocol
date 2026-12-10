@@ -54,10 +54,10 @@ class LoginController extends Controller implements HasMiddleware
         ]);
 
         // Z33 (C1): the try is counted before the password is checked (SignInCounters), so tries sent at the same
-        // moment cannot all pass; a try refused while waiting and a right password are given back: only wrong ones count
+        // moment cannot all pass; a try refused while waiting (by reserve() itself) and a right password are given back:
+        // only wrong ones count
         $counters = SignInCounters::for($request);
         if ($wait = SignInCounters::reserve($counters)) {
-            SignInCounters::release($counters);
             event(new Lockout($request));
             $this->sendLockoutResponse($wait);
         }

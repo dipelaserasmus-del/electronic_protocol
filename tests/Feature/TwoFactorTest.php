@@ -203,6 +203,20 @@ class TwoFactorTest extends FeatureTestCase
         $this->assertSame(0, \Illuminate\Support\Facades\RateLimiter::attempts('two-factor-period:'.$user->id), 'a right code counts nothing');
     }
 
+    /** Review of Z33 (R1): a counter another request held too long is not given a try back that it never counted */
+    public function test_a_counter_held_by_another_request_loses_no_try(): void
+    {
+        $user = $this->withTwoFactor();
+        TwoFactor::reserveTry($user);
+        TwoFactor::reserveTry($user);   // two wrong codes
+        \Illuminate\Support\Facades\Cache::lock('counter:'.sha1('two-factor-period:'.$user->id), 5)->get();   // a stalled request
+        \Illuminate\Support\Sleep::fake(syncWithCarbon: true);
+
+        $this->assertGreaterThan(0, TwoFactor::reserveTry($user), 'a counter that cannot be changed refuses');
+        $this->assertSame(2, \Illuminate\Support\Facades\RateLimiter::attempts('two-factor:'.$user->id));
+        $this->assertSame(2, \Illuminate\Support\Facades\RateLimiter::attempts('two-factor-period:'.$user->id), 'the two wrong codes stay counted');
+    }
+
     // ---- every way into a session needs the code -----------------------------------------------------------------
 
     public function test_a_session_without_the_code_reaches_nothing_whatever_signed_it_in(): void
