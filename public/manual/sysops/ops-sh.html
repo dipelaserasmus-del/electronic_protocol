@@ -180,14 +180,24 @@ again at the end. If a command stops half-way, the application may stay closed o
 <p><strong>Version</strong>: the code's version and date, and the application's environment.</p>
 </li>
 <li>
-<p><strong>Database changes not applied yet</strong>: should say <code>none</code>. If not, run
-<code>docker compose exec app php artisan migrate --force</code> (see <a href="updates.html">Updates</a>).</p>
+<p><strong>Database changes not applied yet</strong>: should say <code>none</code>. If it lists changes, run
+<code>docker compose exec app php artisan migrate --force</code> (see <a href="updates.html">Updates</a>). On a new server whose
+database is still empty (after step 4 of <a href="moving-from-the-old-version.html">Move from the old version</a>, before <code>./ops.sh import-old</code>) it says
+instead:</p>
+<pre><code class="language-text">all of them: the database is still empty (no tables yet).
+  Expected on a new server before its data is loaded: ./ops.sh import-old (docs/DEPLOYMENT.md §5).
+</code></pre>
+<p>That is expected there: <code>import-old</code> loads the data and applies the changes. Any other error (for example the
+database not answering) is shown in full, followed by <code>could not read the database's changes (the error above)</code>.</p>
 </li>
 <li>
 <p><strong>Last backups</strong>: the three newest <code>./ops.sh backup</code> folders in <code>~/protocol-backups</code>.</p>
 </li>
 <li>
-<p><strong>Last full backups in the application</strong>: the ones made from the backups page or by the schedule.</p>
+<p><strong>Last full backups in the application</strong>: the ones made from the backups page or by the schedule. On an empty
+database: <code>none: the database is still empty</code>; if the database changes that create their table are not applied
+yet: <code>none: their table is not there yet (database changes not applied, see above)</code>. Any other error is shown in
+full, followed by <code>could not list them (the error above)</code>.</p>
 </li>
 <li>
 <p><strong>Free space</strong>:</p>

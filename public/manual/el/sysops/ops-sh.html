@@ -188,15 +188,26 @@ sudo mount -t drvfs E: /mnt/e
 <p><strong>Version</strong>: την έκδοση και την ημερομηνία του κώδικα, και το περιβάλλον (environment) της εφαρμογής.</p>
 </li>
 <li>
-<p><strong>Database changes not applied yet</strong>: πρέπει να λέει <code>none</code>. Αν όχι, εκτελέστε
-<code>docker compose exec app php artisan migrate --force</code> (δείτε <a href="updates.html">Ενημερώσεις της εφαρμογής</a>).</p>
+<p><strong>Database changes not applied yet</strong>: πρέπει να λέει <code>none</code>. Αν απαριθμεί αλλαγές, εκτελέστε
+<code>docker compose exec app php artisan migrate --force</code> (δείτε <a href="updates.html">Ενημερώσεις της εφαρμογής</a>). Σε νέο
+διακομιστή του οποίου η βάση δεδομένων είναι ακόμη άδεια (μετά το βήμα 4 της σελίδας
+<a href="moving-from-the-old-version.html">Μετάβαση από την παλιά έκδοση</a>, πριν από το <code>./ops.sh import-old</code>) λέει αντί γι' αυτό:</p>
+<pre><code class="language-text">all of them: the database is still empty (no tables yet).
+  Expected on a new server before its data is loaded: ./ops.sh import-old (docs/DEPLOYMENT.md §5).
+</code></pre>
+<p>Αυτό είναι αναμενόμενο εκεί: το <code>import-old</code> φορτώνει τα δεδομένα και εφαρμόζει τις αλλαγές. Κάθε άλλο σφάλμα (για
+παράδειγμα, όταν η βάση δεδομένων δεν απαντά) εμφανίζεται ολόκληρο, και ακολουθεί το
+<code>could not read the database's changes (the error above)</code>.</p>
 </li>
 <li>
 <p><strong>Last backups</strong>: τους τρεις νεότερους φακέλους του <code>./ops.sh backup</code> στο <code>~/protocol-backups</code>.</p>
 </li>
 <li>
 <p><strong>Last full backups in the application</strong>: τα πλήρη αντίγραφα που φτιάχτηκαν από τη σελίδα των αντιγράφων ασφαλείας
-ή από τον προγραμματισμό.</p>
+ή από τον προγραμματισμό. Σε άδεια βάση δεδομένων: <code>none: the database is still empty</code>· αν δεν έχουν εφαρμοστεί ακόμη
+οι αλλαγές της βάσης που δημιουργούν τον πίνακά τους:
+<code>none: their table is not there yet (database changes not applied, see above)</code>. Κάθε άλλο σφάλμα εμφανίζεται
+ολόκληρο, και ακολουθεί το <code>could not list them (the error above)</code>.</p>
 </li>
 <li>
 <p><strong>Free space</strong>:</p>

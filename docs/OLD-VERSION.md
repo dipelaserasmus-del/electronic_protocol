@@ -1,6 +1,6 @@
 # The old version and the new one: data both ways, backup, restore
 
-Last update: 2026-12-10 03:20 (Z33: import-old opens storage/app after the stamp, every root migrate opens the cache, C22, C30; restore keeps the in-app backups' records, C27); 2026-12-09 23:50 (Z30 audit: P11's `ops.sh update --back` and the update far behind, described in §update); 2026-12-09 14:01 (P10: `ops.sh cleanup`, what it deletes and never deletes); 2026-12-09 13:08 (P09: `ops.sh update`, the update to a new version in one command; how it stays safe while `git` replaces `ops.sh` under it); 2026-12-07 16:04 (AR01c: a locked year is still exported, a removed one has no rows; `import-old` runs `archive:detach --heal`; S08: a role the old code does not know, its users written as Αναθέτων; Z15: the CI job way-back required; P02; the rehearsal on a developer's PC)
+Last update: 2026-12-10 14:02 (P12: `status` on an empty database, artisan's errors on stdout); 2026-12-10 03:20 (Z33: import-old opens storage/app after the stamp, every root migrate opens the cache, C22, C30; restore keeps the in-app backups' records, C27); 2026-12-09 23:50 (Z30 audit: P11's `ops.sh update --back` and the update far behind, described in §update); 2026-12-09 14:01 (P10: `ops.sh cleanup`, what it deletes and never deletes); 2026-12-09 13:08 (P09: `ops.sh update`, the update to a new version in one command; how it stays safe while `git` replaces `ops.sh` under it); 2026-12-07 16:04 (AR01c: a locked year is still exported, a removed one has no rows; `import-old` runs `archive:detach --heal`; S08: a role the old code does not know, its users written as Αναθέτων; Z15: the CI job way-back required; P02; the rehearsal on a developer's PC)
 
 The system operator's tool `ops.sh` and the command `legacy:export`: moving all the data from the old version (XAMPP,
 PHP 8.1, MariaDB 10.4, upstream code `2f06ea6`) to the new one and **back**, and a backup / restore of everything. None
@@ -86,6 +86,10 @@ leaves the loaded records, never an emptied table (R6).
 - `ops.sh`: nothing is replaced without `yes`; every replace / close makes a backup first; a failed step stops before the
   next (an incomplete dump is not kept; a failed load leaves files untouched and the application closed)
   (`tests/shell/ops-sh.test.sh`).
+- `ops.sh status` (P12): artisan writes a failed command's error on **stdout** (Laravel's console renders exceptions
+  there), so `artisan … 2>/dev/null` hides nothing. `status` captures each answer and reads it: an empty database
+  («Migration table not found») is said as «still empty» with `import-old`, a table not created yet as «not there
+  yet»; any other error is printed whole with «could not …», never passed off as `none`.
 
 ### Before changing it
 

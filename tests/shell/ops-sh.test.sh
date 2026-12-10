@@ -32,6 +32,16 @@ case "$*" in
     if [ -n "${FAKE_EXPORT_BAD:-}" ]; then echo "damaged: stamp/emblem.png" >&2; exit 1; fi
     mkdir -p "$src/$n/files/arxeio"; echo db > "$src/$n/database.sql.gz" ;;
   *"ps -q app"*) [ -n "${FAKE_DOWN:-}" ] || echo 0123abcd ;;
+  # P12: artisan prints a failed command's error on stdout, as Laravel does (Handler::renderForConsole)
+  *"migrate:status"*)
+    if [ -n "${FAKE_DB_EMPTY:-}" ]; then printf '\n   ERROR  Migration table not found.\n\n'; exit 1; fi
+    if [ -n "${FAKE_DB_BROKEN:-}" ]; then printf 'In Connector.php line 82:\n  SQLSTATE[HY000] [2002] Connection refused\n'; exit 1; fi
+    [ -z "${FAKE_DB_PENDING:-}" ] || echo "  2026_12_10_000000_create_full_backups_table ........ Pending" ;;
+  *"backups:full --list"*)
+    if [ -n "${FAKE_DB_EMPTY:-}" ] || [ -n "${FAKE_DB_PENDING:-}" ]; then
+      printf "\nIn Connection.php line 864:\n  SQLSTATE[42S02]: Base table or view not found: 1146 Table 'laravel.full_backups' doesn't exist\n"; exit 1; fi
+    if [ -n "${FAKE_DB_BROKEN:-}" ]; then printf 'In Connector.php line 82:\n  SQLSTATE[HY000] [2002] Connection refused\n'; exit 1; fi
+    echo "2026-12-09 21:00  ok  full-2026-12-09_210000" ;;
   *"artisan migrate --force"*) [ -z "${FAKE_MIGRATE_BAD:-}" ] || { echo "SQLSTATE[42S01]: table exists" >&2; exit 1; } ;;
   *"composer install"*) [ -z "${FAKE_COMPOSER_BAD:-}" ] || { echo "Your requirements could not be resolved" >&2; exit 1; } ;;
   *"_restore_test"*) [ -z "${FAKE_GRANT_BAD:-}" ] || echo "ERROR 1045 (28000): Access denied" ;;
@@ -73,6 +83,31 @@ if printf '%s\n' "$out" | grep -qF 'backups): E:\WSL\Ubuntu\ext4.vhdx' && printf
    && printf '%s\n' "$out" | grep -q '^  E: '; then
   ok "status: Ubuntu's disk folder and each drive's free space (P03)"; else printf '%s\n' "$out" | tail -8; fail "status on WSL"; fi
 rm -f "$WORK/bin/powershell.exe"
+
+# status (P12): a new server's empty database (DEPLOYMENT.md §4, before import-old) is said in plain words, without
+# artisan's SQLSTATE page; a missing full_backups table on a loaded one is «not applied yet»; any other error is shown
+status_out() { (cd "$WORK/repo" && env PATH="$WORK/bin:$PATH" FAKE_LOG="$LOG" OPS_BACKUP_DIR="$WORK/backups" OPS_WIN_DRIVES="$WORK/none" "$BASH_BIN" ./ops.sh status 2>&1) || true; }
+section() { printf '%s\n' "$1" | sed -n "/^== $2/,/^== /p" | sed '1d;$d' | grep -v '^$' || true; }
+out=$(FAKE_DB_EMPTY=1 status_out)
+if [ "$(section "$out" "Last full backups")" = "none: the database is still empty" ] \
+   && section "$out" "Database changes" | grep -q "^all of them: the database is still empty" \
+   && section "$out" "Database changes" | grep -q "import-old" \
+   && ! printf '%s\n' "$out" | grep -q "SQLSTATE\|Connection.php\|Migration table not found" \
+   && ! section "$out" "Database changes" | grep -qx "none"; then
+  ok "status on an empty database: «still empty», no SQLSTATE, not «none» (P12)"; else printf '%s\n' "$out"; fail "status on an empty database"; fi
+out=$(FAKE_DB_PENDING=1 status_out)
+if section "$out" "Database changes" | grep -q "create_full_backups_table .* Pending" \
+   && [ "$(section "$out" "Last full backups")" = "none: their table is not there yet (database changes not applied, see above)" ] \
+   && ! printf '%s\n' "$out" | grep -q "SQLSTATE"; then
+  ok "status with the full backups' table not created yet: pending, «not there yet» (P12)"; else printf '%s\n' "$out"; fail "status with a pending table"; fi
+out=$(FAKE_DB_BROKEN=1 status_out)
+if section "$out" "Database changes" | grep -q "Connection refused" && section "$out" "Database changes" | grep -q "could not read" \
+   && section "$out" "Last full backups" | grep -q "Connection refused" && section "$out" "Last full backups" | grep -q "could not list them" \
+   && ! printf '%s\n' "$out" | grep -qx "none"; then
+  ok "status: any other database error is shown, not hidden as «none» (P12)"; else printf '%s\n' "$out"; fail "status with a broken database"; fi
+out=$(status_out)
+if [ "$(section "$out" "Database changes")" = "none" ] && [ "$(section "$out" "Last full backups")" = "2026-12-09 21:00  ok  full-2026-12-09_210000" ]; then
+  ok "status on a loaded database: «none» and the full backups' list as before (P12)"; else printf '%s\n' "$out"; fail "status on a loaded database"; fi
 
 # backup: database (checked), files, .env, a README
 : > "$LOG"
