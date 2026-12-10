@@ -51,7 +51,8 @@ class InboxController extends Controller implements HasMiddleware
         $part = $mail ? MailContent::attachment($mail, $key) : null;
         abort_if($part === null, 404);
 
-        return SafeFile::content($part['content'], $part['name'], $part['mime']);
+        // Z33 review (R17): a text file opens with the charset of its bytes, or the one its part declares
+        return SafeFile::content($part['content'], $part['name'], $part['mime'], $part['charset']);
     }
 
     /** R4c: an e-mail's attachment converted for the preview (same access as opening it) */

@@ -1,6 +1,6 @@
 # Εισερχόμενα (inbox and e-mail)
 
-Last update: 2026-12-10 04:40 (Z35: invisible characters out of names, subjects and senders, P2/P5; no `tmp` disk, P3/P10); 2026-12-10 04:05 (Z33: receipts on registration limited per user, C17; a page of large e-mails read one at a time, the parser keeps no extra copies of an e-mail; attachments stored and served as sent; a body without a charset read as UTF-8, else Windows-1253; an e-mail without Date or From kept as a page too; the stored e-mail named by its time in Greek time; «registered» recorded before the move, the claim's lock 240 s; the HTML frame without link/meta/base hints, `X-DNS-Prefetch-Control: off`); 2026-12-09 22:40 (Z29: a registered e-mail keeps the pane while the page redraws; the debug bar stays out of the e-mail's frame); 2026-12-09 12:11 (R7i: the seconds given to the mail server are the setting `imapTimeout`, no longer `IMAP_TIMEOUT`); 2026-12-09 11:02 (R5zc: an e-mail without text says so, in both copies); 2026-12-09 09:48 (R5zd: the ⚙ choice in the owner's words: «Περιεχόμενο των email», «Κάτω από τη φόρμα», «Δίπλα στη φόρμα, εφόσον υπάρχει χώρος»); 2026-12-08 21:40 (R5zb: the e-mail beside its form, each user's choice under ⚙ «Το email»: a pane on the right that follows the form worked on, green with the protocol's files to print once registered, previews over the pane, decided by the page's real width, Tab order); 2026-12-08 16:20 (R7g: a folder gone before *Καταχώριση* / *Αναγνωσμένο* is the folder message, not logged, no error code; R5za: with an envelope «N από M» and the date only on its strip, the header keeps them for screen readers; R3p: on a wide window the list on the left stays at any narrow-page width, the form laid out by the page's width; R7c: the folder read is the setting `inboxFolder` (any folder of the account, chosen by an administrator, shown to everyone, never created), the folders e-mails move to in `.env`, `config/imapFolders.php` removed; R7a: the receipt is `ReceiptMail` / `emails/receipt`; Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
+Last update: 2026-12-10 05:02 (Z33 review: an e-mail's .txt opens with the charset of its bytes or the one declared, R17; summaries cached before C14's body charsets are not used, SUMMARY_VERSION 4, R18; MailHtml::strip never joins the text around a removed tag into a new one, R15, and works in linear time, R16); 2026-12-10 04:40 (Z35: invisible characters out of names, subjects and senders, P2/P5; no `tmp` disk, P3/P10); 2026-12-10 04:05 (Z33: receipts on registration limited per user, C17; a page of large e-mails read one at a time, the parser keeps no extra copies of an e-mail; attachments stored and served as sent; a body without a charset read as UTF-8, else Windows-1253; an e-mail without Date or From kept as a page too; the stored e-mail named by its time in Greek time; «registered» recorded before the move, the claim's lock 240 s; the HTML frame without link/meta/base hints, `X-DNS-Prefetch-Control: off`); 2026-12-09 22:40 (Z29: a registered e-mail keeps the pane while the page redraws; the debug bar stays out of the e-mail's frame); 2026-12-09 12:11 (R7i: the seconds given to the mail server are the setting `imapTimeout`, no longer `IMAP_TIMEOUT`); 2026-12-09 11:02 (R5zc: an e-mail without text says so, in both copies); 2026-12-09 09:48 (R5zd: the ⚙ choice in the owner's words: «Περιεχόμενο των email», «Κάτω από τη φόρμα», «Δίπλα στη φόρμα, εφόσον υπάρχει χώρος»); 2026-12-08 21:40 (R5zb: the e-mail beside its form, each user's choice under ⚙ «Το email»: a pane on the right that follows the form worked on, green with the protocol's files to print once registered, previews over the pane, decided by the page's real width, Tab order); 2026-12-08 16:20 (R7g: a folder gone before *Καταχώριση* / *Αναγνωσμένο* is the folder message, not logged, no error code; R5za: with an envelope «N από M» and the date only on its strip, the header keeps them for screen readers; R3p: on a wide window the list on the left stays at any narrow-page width, the form laid out by the page's width; R7c: the folder read is the setting `inboxFolder` (any folder of the account, chosen by an administrator, shown to everyone, never created), the folders e-mails move to in `.env`, `config/imapFolders.php` removed; R7a: the receipt is `ReceiptMail` / `emails/receipt`; Z17c: access checked on every request (boot); Z17b: the page's e-mails downloaded by size, too large ones as headers only, an unreadable one cached as such, the header parameters joined in one pass; HD01; R3m; R3l)
 
 **Εισερχόμενα** (top bar → *Εισερχόμενα*, address `/inbox`) reads one folder of the organisation's mailbox over IMAP
 (INBOX, or the folder an administrator chose: *Φάκελος εισερχομένων*, R7c) and shows its e-mails, a page at a time, each with a form that registers it as an incoming protocol: the e-mail itself and the
@@ -94,7 +94,9 @@ order; `UserPreferences::inboxNewestFirst()`; each user changes it under ⚙ «�
    a time (Z33: it held the page's raw e-mails all together, on every visit, and a page of large e-mails ran the request
    out of memory, a fatal error no catch sees, so on every visit).
 4. Summaries: `Inbox::summary()` = `MailContent::summary(MailParser::parse($raw))`, cached 7 days under
-   `SUMMARY_VERSION` (bump it when the summary's shape changes). Renders read only these. An e-mail that cannot be
+   `SUMMARY_VERSION` (bump it when the summary's shape changes, or how it reads an e-mail: 4, Z33 review R18, after
+   C14 changed the text of every body without a charset, `test_summaries_cached_before_the_body_charset_fix_are_not_used`).
+   Renders read only these. An e-mail that cannot be
    parsed is cached with the subject «(Το e-mail δεν μπορεί να διαβαστεί…)» (Z17b: it was parsed again, and failed, on
    every visit). `MailParser::joinContinuations()` joins RFC 2231 sections in one pass (Z17b: one pass per parameter
    took minutes for thousands of parameters). Z33: `MailParser` joins without copying the e-mail: the header blocks are
@@ -161,10 +163,19 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
   preconnect or a refresh, so the HTML goes through `App\Support\Mail\MailHtml::strip()` (every `<link>`, `<meta>`,
   `<base>`; scripts, frames and objects with their contents; the same helper as the .eml preview) and the response sends
   `X-DNS-Prefetch-Control: off` (`test_html_preview_asks_nothing_from_outside_through_hints`, `MailHtmlTest`).
+  Z33 review: what is removed never leaves its neighbours joined into a new tag (`<li<link>nk rel=preconnect>` is
+  `<li nk rel=preconnect>`, not a `<link>`: a space takes the removed element's place after anything but `>` or a
+  space, R15), and the work is linear in the HTML (each container's closing tag is looked for once, not once per
+  opening: 60,000 unclosed `<embed>` took 12 s a view, R16).
 - Attachments are stored and served as they were sent, byte for byte: `MailContent` reads a file's bytes
   (`getBinaryContentStream()`), never `getContent()`, which turns text files (`text/plain`, `text/html`; no charset =
   ISO-8859-1) into UTF-8 (Z33: a UTF-8 CSV without a charset was stored as mojibake, a Windows-1253 one changed;
   `test_text_attachments_are_stored_as_they_were_sent`). The same for a winmail.dat before it is opened.
+- A .txt opens with the charset of its bytes, since they are no longer UTF-8 by force (Z33 review, R17): UTF-8 when they
+  are, else the charset its part declares (`MailContent::attachment()['charset']`, if browsers know it: ISO-8859-7
+  writes «Ά» as another byte than Windows-1253), else Windows-1253 (`test_a_text_attachment_opens_with_its_own_charset`;
+  the rule is `SafeFile`'s, FILES.md). The stored copy keeps no declared charset: opened from the protocol it is UTF-8
+  or Windows-1253, as the preview reads it.
 - Attachments are served through `SafeFile::content()` (opened inline only when safe) and previewed through
   `Attachments\Preview::responseFor()`, only for messages of the user's session inbox
   (`test_attachment_is_served_with_its_greek_name_to_inbox_users_only`, `test_attachments_are_previewed_for_inbox_users_only`).
@@ -250,8 +261,8 @@ protocol, for the card (`inbox-beside-off`, a narrow window) and the pane.
 - **A missing folder is expected, not an error** (R7c, R7g): every path that opens the mailbox (`load()`, the actions,
   `InboxCount::ask()`) catches `MailFolderMissing` *before* its `\Throwable` catch, shows the folder message
   (`folderMissing()`) and calls no `report()`; a new path that opens the mailbox does the same.
-- **Cache keys** include the mailbox and UIDVALIDITY: a UID alone is not an e-mail. Change the summary's shape → bump
-  `Inbox::SUMMARY_VERSION`.
+- **Cache keys** include the mailbox and UIDVALIDITY: a UID alone is not an e-mail. Change the summary's shape, or
+  how an e-mail is read into it (a charset) → bump `Inbox::SUMMARY_VERSION`.
 - **Moving e-mails:** use `MessageMover::move()` (re-selects the source; webklex's `Message::move()` expunged in the
   wrong, read-only folder, B07). Folder paths may use `.` or `/` as delimiter.
 - **The folder read is never created** (R7c): `ImapMailbox` uses `MessageMover::folder()`, not `ensureFolder()`. A
@@ -274,7 +285,8 @@ protocol, for the card (`inbox-beside-off`, a narrow window) and the pane.
 - **The HTML view's CSP** is the only thing between a sender's HTML and the application's origin: do not add
   `allow-scripts`, remote `img-src` or `style-src` hosts. What it does not cover (`<link rel=dns-prefetch>`,
   `preconnect`, `<meta http-equiv=refresh>`) is removed by `MailHtml::strip()`: an e-mail's HTML shown anywhere new
-  goes through it too. `allow-same-origin` is there only so the page can size the frame.
+  goes through it too. A change there keeps its two tested rules: no removal joins the text around it into a tag, and
+  no pattern that searches the rest of the e-mail once per match (an outside sender controls the HTML's size). `allow-same-origin` is there only so the page can size the frame.
 - **Private mail in the dev inbox.** `./dev.sh mail` also loads `local-data/emails/*.eml` (the owner's private
   e-mails) into GreenMail. `./dev.sh e2e` reloads with `--no-private`: only invented e-mails, because e2e screenshots
   are committed. Never take screenshots, fixtures or text from the dev inbox outside `./dev.sh e2e`; check images before
@@ -300,7 +312,8 @@ protocol, for the card (`inbox-beside-off`, a narrow window) and the pane.
   that shows anything: `MailContent::htmlShowsSomething()`, which says «something» when unsure) makes
   `inbox-mail-body` show `.inbox-no-body` where the text would be, in both copies, and no frame for a blank HTML part
   (a link to it instead). An e-mail that could not be read is never «empty» (its subject says why). A new key in the
-  summary needs `Inbox::SUMMARY_VERSION` raised: the summaries are cached for 7 days.
+  summary, or a change in how `MailContent` / `MailParser` read what it holds (a charset, the text), needs
+  `Inbox::SUMMARY_VERSION` raised: the summaries are cached for 7 days.
 - **Livewire's block markers must pair up** (R5zb): every `@if` / `@foreach` in the view gets a start and an end
   comment, which the redraw relies on. Never open a wrapper in each branch of an `@if` / `@else` and close it after
   `@endif` (choose its class in one tag instead), never write a character right after `@endforeach` (`@endforeach.`

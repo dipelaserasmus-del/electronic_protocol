@@ -15,9 +15,9 @@ use Livewire\Livewire;
 /** R4a (S06): attachments are given back safely and only safe files are taken in. */
 class SafeFileTest extends FeatureTestCase
 {
-    private function attachment(string $name, string $content, ?string $mime): Attachment
+    private function attachment(string $name, string $content, ?string $mime, int $number = 1): Attachment
     {
-        $p = Protocol::factory()->number(1)->create();
+        $p = Protocol::factory()->number($number)->create();
         Storage::put("arxeio/Φ.1/1-x_$name", $content);
         return Attachment::factory()->create(['protocol_id' => $p->id, 'name' => $name, 'mimeType' => $mime, 'savedPath' => "arxeio/Φ.1/1-x_$name"]);
     }
@@ -46,6 +46,41 @@ class SafeFileTest extends FeatureTestCase
             preg_replace('/filename="[^"]*"/', 'filename="Apofasi _teliki_; 2026.pdf"', $r->headers->get('Content-Disposition')));
         $this->assertStringNotContainsString("\n", $r->headers->get('Content-Disposition'));
         $this->assertSame('%PDF-1.4 x', $r->streamedContent());
+    }
+
+    /**
+     * Z33 review (R17): a text file opens with the charset of its bytes. Z33 (C13) keeps an e-mail's files as they were
+     * sent, so a Greek .txt of an older program is stored in Windows-1253; served as «charset=utf-8» it opened as
+     * garbage. UTF-8 when its bytes are UTF-8, else the charset the e-mail declared (a browser's name for it), else
+     * Windows-1253: the rule of the preview (Attachments\Preview::text()).
+     */
+    public function test_a_text_file_opens_with_the_charset_of_its_bytes(): void
+    {
+        $text = "Ανακοίνωση: Άδεια εκπαιδευτικών «τελική»\n";
+        $utf8 = $this->attachment('ανακοίνωση.txt', $text, 'text/plain');
+        $greek = $this->attachment('παλιά.txt', iconv('UTF-8', 'WINDOWS-1253', $text), 'text/plain', 2);
+        $user = $this->writer();
+
+        $this->assertSame('text/plain; charset=utf-8', $this->actingAs($user)->get("/download/{$utf8->id}")->assertOk()->headers->get('Content-Type'));
+        $r = $this->actingAs($user)->get("/download/{$greek->id}")->assertOk();
+        $this->assertSame('text/plain; charset=windows-1253', $r->headers->get('Content-Type'));
+        $this->assertSame(iconv('UTF-8', 'WINDOWS-1253', $text), $r->streamedContent(), 'the bytes as stored');
+        $this->assertStringStartsWith('inline;', $r->headers->get('Content-Disposition'));
+
+        // a large UTF-8 file: the first MB is checked, and a character cut at its end does not make it «not UTF-8»
+        $large = $this->attachment('μεγάλο.txt', 'a'.str_repeat('α', 600000), 'text/plain', 3);
+        $this->assertSame('text/plain; charset=utf-8', $this->actingAs($user)->get("/download/{$large->id}")->assertOk()->headers->get('Content-Type'));
+
+        // in memory (an e-mail's file): the declared charset when the bytes are not UTF-8, if a browser knows it
+        $type = fn (string $bytes, ?string $declared) => SafeFile::content($bytes, 'x.txt', 'text/plain', $declared)->headers->get('Content-Type');
+        $iso = iconv('UTF-8', 'ISO-8859-7', $text);
+        $this->assertSame('text/plain; charset=iso-8859-7', $type($iso, 'ISO-8859-7'));
+        $this->assertSame('text/plain; charset=windows-1253', $type($iso, null));
+        $this->assertSame('text/plain; charset=windows-1253', $type($iso, 'cp1253'));
+        $this->assertSame('text/plain; charset=windows-1253', $type($iso, 'utf-8'), 'a declared charset its bytes are not');
+        $this->assertSame('text/plain; charset=windows-1253', $type($iso, 'x"; a=b'), 'never a header from the e-mail');
+        $this->assertSame('text/plain; charset=utf-8', $type($text, 'windows-1253'), 'UTF-8 bytes are UTF-8 whatever was declared');
+        $this->assertSame('application/pdf', SafeFile::content("%PDF-1.4 \xFF", 'x.pdf', 'text/plain', 'windows-1253')->headers->get('Content-Type'), 'only text');
     }
 
     public function test_office_files_download_with_their_own_type(): void

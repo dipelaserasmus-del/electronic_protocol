@@ -255,6 +255,28 @@ class InboxTest extends FeatureTestCase
         $this->assertStringContainsString('<b>σύσκεψη</b>', $body);
     }
 
+    /**
+     * Z33 review (R18): the summaries are cached for 7 days. Z33 (C14) reads a body without a charset as UTF-8 or
+     * Windows-1253 (before: ISO-8859-1, «ÊáëçìÝñá»), so a summary cached before it is not used: the e-mail is read
+     * again, and «Κείμενο» and Περίληψη get the right text, not what the older version cached.
+     */
+    public function test_summaries_cached_before_the_body_charset_fix_are_not_used(): void
+    {
+        $text = 'Καλημέρα σας, στέλνουμε τον πίνακα.';
+        $bytes = iconv('UTF-8', 'WINDOWS-1253', $text);
+        $this->mailbox->messages = [4 => implode("\r\n", ['From: grafeio@example.org', 'To: protocol@example.org', 'Subject: Πίνακας',
+            'Date: Thu, 05 Mar 2026 10:15:00 +0200', 'MIME-Version: 1.0', 'Content-Type: text/plain', 'Content-Transfer-Encoding: 8bit',
+            '', $bytes, ''])];
+        $mojibake = iconv('ISO-8859-1', 'UTF-8', $bytes);
+        $old = \App\Support\Mail\MailContent::summary(\App\Support\Mail\MailParser::parse($this->mailbox->messages[4]));
+        $old['text'] = $mojibake;   // what the version before C14 cached
+        \Illuminate\Support\Facades\Cache::put('inbox-summary:3:'.sha1($this->mailbox->id()).':'.$this->mailbox->uidValidity().':4', $old, now()->addDays(7));
+
+        $page = Livewire::actingAs($this->writer())->test(EmailInbox::class)->assertSet('uids', [4]);
+
+        $page->assertSee($text)->assertDontSee($mojibake);
+    }
+
     public function test_attachment_is_served_with_its_greek_name_to_inbox_users_only(): void
     {
         $user = $this->writer();
@@ -270,6 +292,32 @@ class InboxTest extends FeatureTestCase
 
         $this->setting('allowedEmailUsers', 'someone-else');
         $this->actingAs($user)->get('/viewEmailAttachment/1/0')->assertRedirect();
+    }
+
+    /**
+     * Z33 review (R17): an e-mail's .txt opens from Εισερχόμενα with the charset of its bytes (Z33, C13: the bytes as
+     * sent, no longer turned into UTF-8), or the charset its part declares: before, «charset=utf-8» over Windows-1253
+     * or ISO-8859-7 bytes showed garbage.
+     */
+    public function test_a_text_attachment_opens_with_its_own_charset(): void
+    {
+        $text = "Ανακοίνωση: Άδεια εκπαιδευτικών\n";
+        $part = fn (string $type, string $name, string $bytes) => ['--b', "Content-Type: $type; name=\"$name\"",
+            "Content-Disposition: attachment; filename=\"$name\"", 'Content-Transfer-Encoding: base64', '', chunk_split(base64_encode($bytes))];
+        $this->mailbox->messages = [5 => implode("\r\n", array_merge(['From: grafeio@example.org', 'To: protocol@example.org', 'Subject: TXT',
+            'Date: Thu, 05 Mar 2026 10:15:00 +0200', 'MIME-Version: 1.0', 'Content-Type: multipart/mixed; boundary="b"', '',
+            '--b', 'Content-Type: text/plain; charset=utf-8', '', 'Σας στέλνω τις ανακοινώσεις.'],
+            $part('text/plain', 'nea.txt', $text), $part('text/plain; charset=windows-1253', 'palia.txt', iconv('UTF-8', 'WINDOWS-1253', $text)),
+            $part('text/plain; charset=iso-8859-7', 'iso.txt', iconv('UTF-8', 'ISO-8859-7', $text)),
+            $part('text/plain', 'xoris.txt', iconv('UTF-8', 'WINDOWS-1253', $text)), ['--b--', '']))];
+        $user = $this->writer();
+        $this->actingAs($user)->get('/inbox')->assertOk();
+
+        $type = fn (int $key) => $this->actingAs($user)->get("/viewEmailAttachment/5/$key")->assertOk()->headers->get('Content-Type');
+        $this->assertSame('text/plain; charset=utf-8', $type(0));
+        $this->assertSame('text/plain; charset=windows-1253', $type(1));
+        $this->assertSame('text/plain; charset=iso-8859-7', $type(2), 'as declared: Ά is another byte in ISO-8859-7');
+        $this->assertSame('text/plain; charset=windows-1253', $type(3), 'no charset, not UTF-8: Greek of older programs');
     }
 
     /** R4c: an e-mail's attachments have 👁 (‹ › within the e-mail); converted ones are previewed for inbox users only */

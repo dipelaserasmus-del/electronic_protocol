@@ -25,20 +25,50 @@ final class SafeFile
     {
         $name = self::displayName($name, $absolutePath);
         [$disposition, $type] = self::kind($name, $storedMime);
+        $type = self::charset($type, fn () => [(string) @file_get_contents($absolutePath, false, null, 0, self::TEXT_SAMPLE),
+            (int) @filesize($absolutePath) > self::TEXT_SAMPLE]);
         $response = new BinaryFileResponse($absolutePath, 200, [], false);
         $response->headers->set('Content-Type', $type);
         $response->headers->set('Content-Disposition', self::disposition($disposition, $name));
         return self::harden($response);
     }
 
-    /** Response for content in memory (e.g. an e-mail's attachment). */
-    public static function content(string $content, ?string $name, ?string $storedMime = null): Response
+    /** Response for content in memory (e.g. an e-mail's attachment, with the charset its part declares). */
+    public static function content(string $content, ?string $name, ?string $storedMime = null, ?string $declaredCharset = null): Response
     {
         $name = self::displayName($name);
         [$disposition, $type] = self::kind($name, $storedMime);
+        $type = self::charset($type, fn () => [substr($content, 0, self::TEXT_SAMPLE), strlen($content) > self::TEXT_SAMPLE], $declaredCharset);
         $response = new Response($content, 200, ['Content-Type' => $type]);
         $response->headers->set('Content-Disposition', self::disposition($disposition, $name));
         return self::harden($response);
+    }
+
+    /** How much of a text file is read for its charset: as much as the preview shows (Attachments\Preview::text()) */
+    private const TEXT_SAMPLE = \App\Services\Attachments\Preview::MAX_TEXT_BYTES;
+
+    /**
+     * Z33 review (R17): a text file opened in the browser («charset=utf-8» in config attachments.inline) gets the charset
+     * of its bytes. Z33 (C13) keeps an e-mail's files as they were sent, so a Greek .txt of an older program is stored
+     * and served in Windows-1253, which opened as garbage under «utf-8». UTF-8 when the start of the file (as much as
+     * the preview reads, without a character cut at its end) is UTF-8; else the charset the e-mail declared, if it is
+     * one browsers know (ISO-8859-7 differs from Windows-1253 in «Ά»); else Windows-1253, as the preview reads it.
+     *
+     * @param  \Closure(): array{0: string, 1: bool}  $sample  the start of the file, and whether there is more
+     */
+    private static function charset(string $type, \Closure $sample, ?string $declared = null): string
+    {
+        if (! preg_match('~^text/[a-z0-9.+-]+; charset=utf-8$~i', $type)) {
+            return $type;
+        }
+        [$bytes, $more] = $sample();
+        if (mb_check_encoding($more ? \App\Services\Attachments\Preview::wholeCharacters($bytes) : $bytes, 'UTF-8')) {
+            return $type;
+        }
+        $declared = preg_replace('~^cp(125[0-8])$~', 'windows-$1', strtolower(trim((string) $declared)));
+        $charset = preg_match('~^(iso-8859-([1-9]|1[013-6])|windows-125[0-8]|koi8-[ru])$~', $declared) ? $declared : 'windows-1253';
+
+        return preg_replace('~charset=utf-8$~i', 'charset='.$charset, $type);
     }
 
     /** ['inline'|'attachment', Content-Type] */
