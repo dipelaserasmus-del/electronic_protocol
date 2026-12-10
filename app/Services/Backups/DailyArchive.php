@@ -83,6 +83,15 @@ final class DailyArchive
     }
 
     /**
+     * Z33 (C29): where the day's CSV is written while the zip is made: storage/framework, never storage/app, whose files
+     * every full backup holds (a run cut off left a CSV of protocol data there, copied by every later full backup)
+     */
+    public static function tempDir(): string
+    {
+        return storage_path('framework');
+    }
+
+    /**
      * Writes the archive into $dir as $name. Returns the counts for the list; throws with a Greek message on any
      * failure (nothing is left behind).
      *
@@ -98,7 +107,7 @@ final class DailyArchive
         }
         $target = rtrim($dir, '/').'/'.$name;
         $partial = rtrim($dir, '/').'/.'.$name.'.partial';
-        $csv = tempnam(storage_path('app'), 'dailycsv');
+        $csv = tempnam(self::tempDir(), 'dailycsv');
         $this->used = [];
         $this->added = [];
         $zip = new ZipArchive;
