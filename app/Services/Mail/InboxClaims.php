@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Cache;
  *
  *   lock()     — taken while one user registers / marks an e-mail; a second user waits for nothing and is told so
  *   done()     — what happened to an e-mail already (protocol number, by whom), for 7 days
- *   remember() — written right after a registration / "read" succeeded
+ *   remember() — written right after a registration / "read" succeeded (Z33: a registration also as soon as its
+ *                protocol is saved, before the e-mail is moved)
  *
  * Keys are per mailbox, UIDVALIDITY and UID (a UID means the same message only within one UIDVALIDITY).
  * R6s: and per generation: a restore of a full backup raises it (forgetAll()), so a claim naming a protocol the
@@ -20,8 +21,12 @@ use Illuminate\Support\Facades\Cache;
  */
 final class InboxClaims
 {
-    /** Longest a registration may hold an e-mail, in seconds (attachments, mail server move); then it expires */
-    private const LOCK_SECONDS = 180;
+    /**
+     * Longest a registration may hold an e-mail, in seconds (attachments, mail server move); then it expires. Z33 (C18):
+     * longer than any request may run (PHP-FPM's request_terminate_timeout, 200 s in the Dockerfile; nginx 180 s): at
+     * 180 s a second user could register the e-mail while the first request was still saving or moving it.
+     */
+    private const LOCK_SECONDS = 240;
 
     private const KEEP_DAYS = 7;
 

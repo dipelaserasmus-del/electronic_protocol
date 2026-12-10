@@ -341,7 +341,11 @@ class EmailInbox extends Component
             return;
         }
         try {
-            $result = app(EmailRegistration::class)->register($user, $raw, $input, $keys, $to, $mailbox, $uid);
+            // Z33 (C18): «registered» is recorded for everybody as soon as the protocol is saved, before the e-mail is
+            // moved (claimed() records it again, with the move's warning, once all is done)
+            $result = app(EmailRegistration::class)->register($user, $raw, $input, $keys, $to, $mailbox, $uid,
+                fn (\App\Services\Protocols\SaveResult $saved) => app(\App\Services\Mail\InboxClaims::class)
+                    ->remember($this->mailboxId, $this->uidValidity, $uid, $this->registered($saved) + ['user' => (string) $user->name]));
         } catch (ValidationException $e) {
             foreach ($e->errors() as $field => $messages) {
                 $field = $field === 'diekperaiosi' ? 'handle' : $field;
@@ -357,10 +361,17 @@ class EmailInbox extends Component
             return;
         }
         $this->leftInbox();
-        $p = $result->protocol;
-        $this->done[$uid] = ['type' => 'registered', 'protocol_id' => $p->id, 'label' => "{$p->protocolnum}/{$p->etos}",
-            'messages' => $result->messages, 'warnings' => $result->warnings, 'files' => $result->attachmentsAdded];
+        $this->done[$uid] = $this->registered($result);
         $this->dispatch('inbox-done', uid: $uid);   // R5y: the page follows the e-mail, now much shorter
+    }
+
+    /** @return array<string, mixed> what the page shows (and InboxClaims keeps) of a registered e-mail */
+    private function registered(\App\Services\Protocols\SaveResult $result): array
+    {
+        $p = $result->protocol;
+
+        return ['type' => 'registered', 'protocol_id' => $p->id, 'label' => "{$p->protocolnum}/{$p->etos}",
+            'messages' => $result->messages, 'warnings' => $result->warnings, 'files' => $result->attachmentsAdded];
     }
 
     /** "Αναγνωσμένο": the e-mail leaves the inbox for the beenRead folder, without a protocol. */

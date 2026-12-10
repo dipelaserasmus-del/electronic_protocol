@@ -572,6 +572,34 @@ class InboxTest extends FeatureTestCase
         $this->assertSame(1, \App\Models\Protocol::count());
     }
 
+    /**
+     * Z33 (C18): «registered once» does not wait for the mail server. The claim is recorded as soon as the protocol is
+     * saved, before the e-mail is moved: a request killed during a slow move (nginx 180 s, PHP-FPM 200 s) left a protocol,
+     * the e-mail in the inbox and no claim, so it could be registered again. And the claim's lock outlives the request.
+     */
+    public function test_an_email_is_claimed_as_registered_before_it_is_moved(): void
+    {
+        $this->setting('protocolValidate', 0);
+        $page = Livewire::actingAs($this->writer())->test(EmailInbox::class)->set('forms.2.files', []);
+        $claims = app(\App\Services\Mail\InboxClaims::class);
+        $atMove = null;
+        $this->mailbox->beforeMove = function () use (&$atMove, $claims, $page) {
+            $atMove = $claims->done($page->get('mailboxId'), $page->get('uidValidity'), 2);
+        };
+
+        $page->set('forms.2.fakelos', 'Φ.1')->call('register', 2, false)->assertHasNoErrors();
+
+        $p = \App\Models\Protocol::sole();
+        $this->assertSame('registered', $atMove['type'] ?? null, 'claimed before the move');
+        $this->assertSame("{$p->protocolnum}/{$p->etos}", $atMove['label']);
+        $this->assertNotSame('', $atMove['user']);
+
+        $fpm = preg_match('/request_terminate_timeout = (\d+)s/', file_get_contents(base_path('Dockerfile')), $m) ? (int) $m[1] : 0;
+        $this->assertGreaterThan(0, $fpm);
+        $this->assertGreaterThan($fpm, (new \ReflectionClassConstant(\App\Services\Mail\InboxClaims::class, 'LOCK_SECONDS'))->getValue(),
+            'the lock lasts longer than any request may run');
+    }
+
     /** R5m: while one user's registration runs, another's click on the same e-mail is told to wait */
     public function test_an_email_being_registered_by_another_user_waits(): void
     {
