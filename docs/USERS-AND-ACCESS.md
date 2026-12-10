@@ -1,6 +1,6 @@
 # Χρήστες, ρόλοι και πρόσβαση (users and access)
 
-Last update: 2026-12-09 23:50 (Z30 audit: Z29, `SecurityHeaders` and the debug bar); 2026-12-05 13:13 (S08: the fifth role «Υπεύθυνος Πρωτοκόλλου», the administrator's powers over protocols, gaps no longer for assigners; S07: being assigned only adds the outgoing fields; LIC01: the CSP allows no other site, PayPal removed; R1z: the edit time limit has a unit; Z18 audit: the role table for R4s (files in the trash) and A11 / A12 (the checks); Z17b: uploads need a signed-in non-reader, their own throttle; S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
+Last update: 2026-12-10 03:19 (Z33: `TRUSTED_PROXIES` read in `config/trustedproxy.php`); 2026-12-09 23:50 (Z30 audit: Z29, `SecurityHeaders` and the debug bar); 2026-12-05 13:13 (S08: the fifth role «Υπεύθυνος Πρωτοκόλλου», the administrator's powers over protocols, gaps no longer for assigners; S07: being assigned only adds the outgoing fields; LIC01: the CSP allows no other site, PayPal removed; R1z: the edit time limit has a unit; Z18 audit: the role table for R4s (files in the trash) and A11 / A12 (the checks); Z17b: uploads need a signed-in non-reader, their own throttle; S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
 
 Every page except the sign-in pages needs a signed-in, **active** user. What that user may see and do depends on
 one of five **roles** (Διαχειριστής, Υπεύθυνος Πρωτοκόλλου, Αναθέτων, Συγγραφέας, Αναγνώστης) and on a few settings, above all
@@ -46,6 +46,7 @@ closes after that.
 | Menus per role, home page per role / choice | `app/Support/Navigation.php` (`for()`, `manage()`, `landing()`), `config/landing-page.php` |
 | Inbox access (IMAP account set, `allowedEmailUsers`) | `app/Support/InboxAccess.php` |
 | Headers, CSP, Secure cookie over HTTPS | `app/Http/Middleware/SecurityHeaders.php` |
+| The proxy in front that is believed (`TRUSTED_PROXIES`, read by Laravel's `TrustProxies` for each request; Z33) | `config/trustedproxy.php` |
 | Printing: controller, page, range | `app/Http/Controllers/PrintController.php`, `app/Livewire/PrintPage.php`, `app/Services/Printing/PrintRange.php` |
 | Printouts and Excel | `resources/views/printed.blade.php`, `printedAttachments.blade.php`, `printedXls.blade.php`, `receipt.blade.php`, `layouts/print.blade.php`; `app/Exports/ProtocolExport.php` |
 | Row limit of a printout / export | `config('app.print_max_rows')` ← `PRINT_MAX_ROWS` (default 5000), `PrintRange::limit()` |
@@ -123,7 +124,8 @@ Z17a adds two counters over `auth.login_limits.minutes` (15): per user name from
 address for any user name (`per_ip`, 50), `.env` `LOGIN_MAX_PER_USER`, `LOGIN_MAX_PER_IP`, `LOGIN_LIMIT_MINUTES`
 (0 = off; empty = default). `LoginController::loginCounters()`; a right password clears only the «user name + address» counter; a
 refused try fires `Lockout` → `login_locked` in the audit log once per name + address and period. The address is
-`$request->ip()`: real only when nginx sees the visitors (a proxy must be in `TRUSTED_PROXIES`; `*` is ignored).
+`$request->ip()`: real only when nginx sees the visitors (a proxy must be in `TRUSTED_PROXIES`; `*` is ignored; read in
+`config/trustedproxy.php`, never with `env()` in `bootstrap/app.php`, which runs before `.env` is loaded: Z33).
 After sign-in it goes to `/chkForUpdates`, which forwards to the home page; `RedirectAfterLogin` on `/home/list` and
 `redirectUsersTo()` send to `Navigation::landing()` (the user's choice, else `config/landing-page.php` by `role_id`).
 Logout deletes the user's `tmp` folder `u<id>`. Forgotten password: `ForgotPasswordController` gives
@@ -165,7 +167,8 @@ session's row (Z17a: all rows kept forgotten sessions alive).
   one route's throttle does not use up another's (`SecurityHeadersTest`).
 - **Password guessing by scripts** (Z17a): one address trying many user names, or one name from many addresses, is
   stopped; the real user's sign-in does not reset those counters; refused tries are audited once; `*` in
-  `TRUSTED_PROXIES` trusts nobody; a reset link works only for its account, ends other sessions, never for an inactive
+  `TRUSTED_PROXIES` trusts nobody; Z33: the value in the `.env` file reaches a web request (a separate PHP process does
+  what `public/index.php` does: `SecurityHeadersTest::test_trusted_proxies_in_the_env_file_apply_to_a_web_request`); a reset link works only for its account, ends other sessions, never for an inactive
   one, and does not tell which user names exist; since Z17e asking for a link and a refused reset are audited too,
   once per name and address in 15 minutes (`SignInLimitsTest`).
 - **The reset link uses `APP_URL`**, never the request's Host; the reset form does not reveal who has an account

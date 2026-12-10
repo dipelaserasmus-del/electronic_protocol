@@ -149,12 +149,13 @@ class SignInLimitsTest extends FeatureTestCase
             $_ENV['TRUSTED_PROXIES'] = $_SERVER['TRUSTED_PROXIES'] = $env;
             try {
                 $this->refreshApplication();
-                $property = new \ReflectionProperty(\Illuminate\Http\Middleware\TrustProxies::class, 'alwaysTrustProxies');
-                $this->assertNull($property->getValue(), $env);
+                $this->assertSame([], config('trustedproxy.proxies'), $env);   // Z33 (C41): configuration, not bootstrap
+                $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.9'])->withHeaders(['X-Forwarded-For' => '203.0.113.7'])
+                    ->get('/login')->assertOk();
+                $this->assertSame('10.0.0.9', request()->ip(), "$env: the forwarded address is not believed");
             } finally {
                 putenv('TRUSTED_PROXIES');
                 unset($_ENV['TRUSTED_PROXIES'], $_SERVER['TRUSTED_PROXIES']);
-                \Illuminate\Http\Middleware\TrustProxies::flushState();
             }
         }
         $this->refreshApplication();

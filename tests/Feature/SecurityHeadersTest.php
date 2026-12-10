@@ -76,28 +76,58 @@ class SecurityHeadersTest extends FeatureTestCase
         }
     }
 
-    public function test_trusted_proxies_are_read_from_the_env_at_start(): void
+    /** Z33 (C41): the list is configuration (`config/trustedproxy.php`), read when a request is handled */
+    public function test_trusted_proxies_are_read_from_the_env_into_the_configuration(): void
     {
-        $read = function (): mixed {
-            $property = new \ReflectionProperty(\Illuminate\Http\Middleware\TrustProxies::class, 'alwaysTrustProxies');
+        $this->assertSame([], config('trustedproxy.proxies'), 'empty by default: no proxy trusted');
 
-            return $property->getValue();
-        };
-        $this->assertNull($read(), 'empty by default: no proxy trusted');
-
-        foreach (['*' => null, '10.0.0.1, 172.16.0.0/12' => ['10.0.0.1', '172.16.0.0/12']] as $env => $expected) {   // Z17a: «*» trusts none
+        foreach (['*' => [], '10.0.0.1, 172.16.0.0/12' => ['10.0.0.1', '172.16.0.0/12']] as $env => $expected) {   // Z17a: «*» trusts none
             putenv("TRUSTED_PROXIES=$env");
             $_ENV['TRUSTED_PROXIES'] = $_SERVER['TRUSTED_PROXIES'] = $env;
             try {
                 $this->refreshApplication();
-                $this->assertSame($expected, $read());
+                $this->assertSame($expected, config('trustedproxy.proxies'));
             } finally {
                 putenv('TRUSTED_PROXIES');
                 unset($_ENV['TRUSTED_PROXIES'], $_SERVER['TRUSTED_PROXIES']);
-                \Illuminate\Http\Middleware\TrustProxies::flushState();
             }
         }
         $this->refreshApplication();
+    }
+
+    /**
+     * Z33 (C41): the value written only in the .env file reaches a web request. bootstrap/app.php read it with env()
+     * while the HTTP kernel was being made, before the kernel loads .env, so on PHP-FPM it was always empty: the
+     * tests above put it in the process's environment, which hid that. Here a separate PHP process does what
+     * public/index.php does, with TRUSTED_PROXIES only in an .env file.
+     */
+    public function test_trusted_proxies_in_the_env_file_apply_to_a_web_request(): void
+    {
+        $dir = sys_get_temp_dir().'/ep-proxy-'.bin2hex(random_bytes(4));
+        mkdir($dir);
+        try {
+            file_put_contents("$dir/.env", "TRUSTED_PROXIES=10.9.8.7\n");
+            $base = base_path();
+            file_put_contents("$dir/index.php", <<<PHP
+                <?php
+                require '$base/vendor/autoload.php';
+                \$app = require '$base/bootstrap/app.php';
+                \$app->useEnvironmentPath('$dir');
+                \$kernel = \$app->make(Illuminate\Contracts\Http\Kernel::class);   // as public/index.php: before .env is read
+                \$request = Illuminate\Http\Request::create('http://school.test/up', 'GET', server: [
+                    'REMOTE_ADDR' => '10.9.8.7', 'HTTP_X_FORWARDED_FOR' => '203.0.113.5', 'HTTP_X_FORWARDED_PROTO' => 'https',
+                ]);
+                \$response = \$kernel->handle(\$request);
+                echo json_encode(['status' => \$response->getStatusCode(), 'ip' => \$request->ip(), 'secure' => \$request->isSecure()]);
+                PHP);
+            $env = ['TRUSTED_PROXIES' => false, 'APP_ENV' => 'testing', 'APP_CONFIG_CACHE' => "$dir/config.php"];
+            $process = new \Symfony\Component\Process\Process([PHP_BINARY, "$dir/index.php"], $base, $env);
+            $process->mustRun();
+            $this->assertSame(['status' => 200, 'ip' => '203.0.113.5', 'secure' => true],
+                json_decode($process->getOutput(), true), $process->getOutput().$process->getErrorOutput());
+        } finally {
+            \Illuminate\Support\Facades\File::deleteDirectory($dir);
+        }
     }
 
     public function test_a_user_name_is_locked_after_five_wrong_passwords(): void
