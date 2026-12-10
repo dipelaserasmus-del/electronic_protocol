@@ -34,6 +34,37 @@ class RedirectBackTest extends FeatureTestCase
         $this->withHeader('Referer', url('/home/list'))->get('/print')->assertRedirect(url('/home/list'));
     }
 
+    /**
+     * Z35 (P9, penetration test): the other GET that sent back, a download whose file is missing from the disk (the
+     * tester's second pointer; ProtocolController::download), also stays on this site.
+     */
+    public function test_a_missing_file_never_sends_to_another_site(): void
+    {
+        $writer = $this->writer();
+        $p = \App\Models\Protocol::factory()->number(3)->create(['user_id' => $writer->id]);
+        $a = \App\Models\Attachment::create(['protocol_id' => $p->id, 'name' => 'gone.pdf', 'savedPath' => 'arxeio/none/gone.pdf', 'mimeType' => 'application/pdf']);
+
+        $this->actingAs($writer)->withHeader('Referer', self::EVIL)->get("/download/{$a->id}")
+            ->assertRedirect(url('/home/list/d'))->assertSessionHas('notification');
+        $this->withHeader('Referer', url("/home/{$p->id}"))->get("/download/{$a->id}")->assertRedirect(url("/home/{$p->id}"));
+    }
+
+    /** Z35 (P9): no handler is left that sends to the Referer as it is (Laravel's back(), redirect()->back(), previous()) */
+    public function test_no_code_sends_back_without_safe_back(): void
+    {
+        $found = [];
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path(), \FilesystemIterator::SKIP_DOTS)) as $file) {
+            if ($file->getExtension() !== 'php' || str_ends_with($file->getPathname(), 'Support/SafeBack.php')) {
+                continue;
+            }
+            $code = preg_replace('~/\*.*?\*/|//[^\n]*~s', '', (string) file_get_contents($file->getPathname()));
+            if (preg_match('/\bback\(\)|->back\(|Redirect::back|url\(\)->previous\(|URL::previous/', $code)) {
+                $found[] = substr($file->getPathname(), strlen(base_path()) + 1);
+            }
+        }
+        $this->assertSame([], $found, 'use App\\Support\\SafeBack');
+    }
+
     public function test_a_look_alike_address_is_another_site(): void
     {
         $this->setting('limitProtocolAccessList', 1);
