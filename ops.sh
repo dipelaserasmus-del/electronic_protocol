@@ -174,12 +174,36 @@ case "${1:-help}" in
     running || die "the application is not running: docker compose up -d"
     say "Version"; echo "code: $(git log -1 --format='%h %cd' --date=short 2>/dev/null || echo unknown)"
     artisan about --only=environment 2>/dev/null | sed -n '1,8p' || true
+    # P12: artisan writes a failed command's exception to stdout (Laravel renders it on the console's output, not
+    # stderr; exec -T has no TTY), so «2>/dev/null» never hid it: on a new server's empty database (DEPLOYMENT.md §4,
+    # before import-old) the full backups' list printed a SQLSTATE page, and migrate:status's «Migration table not
+    # found» passed for «none». Each answer is read first: an empty database and a table not created yet are said in
+    # one line, any other failure is shown whole.
     say "Database changes not applied yet"
-    artisan migrate:status 2>/dev/null | grep -i pending || echo "none"
+    db_empty=""
+    if mstatus=$(artisan migrate:status --no-ansi 2>&1); then
+      printf '%s\n' "$mstatus" | grep -i pending || echo "none"
+    elif printf '%s\n' "$mstatus" | grep -q "Migration table not found"; then
+      db_empty=1
+      echo "all of them: the database is still empty (no tables yet)."
+      echo "  Expected on a new server before its data is loaded: ./ops.sh import-old (docs/DEPLOYMENT.md §5)."
+    else
+      printf '%s\n' "$mstatus"
+      echo "could not read the database's changes (the error above)"
+    fi
     say "Last backups (~/protocol-backups)"
     ls -1dt "$BACKUPS"/protocol-backup-* 2>/dev/null | head -3 || echo "none there"
     say "Last full backups in the application (R6q)"
-    artisan backups:full --list --no-ansi 2>/dev/null || echo "none"
+    if [ -n "$db_empty" ]; then
+      echo "none: the database is still empty"
+    elif flist=$(artisan backups:full --list --no-ansi 2>&1); then
+      printf '%s\n' "$flist"
+    elif printf '%s\n' "$flist" | grep -q "Base table or view not found.*full_backups"; then
+      echo "none: their table is not there yet (database changes not applied, see above)"
+    else
+      printf '%s\n' "$flist"
+      echo "could not list them (the error above)"
+    fi
     say "Free space"
     # R6r/P03: on Windows (WSL) the code folder is on Ubuntu's virtual disk (ext4.vhdx), which shows its maximum size,
     # not a drive's real space: say where that file is, and every Windows drive's real free space

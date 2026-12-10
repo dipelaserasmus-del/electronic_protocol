@@ -95,11 +95,25 @@ sudo mount -t drvfs E: /mnt/e
 
 1. **Containers**: τα `app`, `db`, `nginx` και `scheduler` πρέπει όλα να λένε *running* (*Up*).
 2. **Version**: την έκδοση και την ημερομηνία του κώδικα, και το περιβάλλον (environment) της εφαρμογής.
-3. **Database changes not applied yet**: πρέπει να λέει `none`. Αν όχι, εκτελέστε
-   `docker compose exec app php artisan migrate --force` (δείτε [Ενημερώσεις της εφαρμογής](updates.md)).
+3. **Database changes not applied yet**: πρέπει να λέει `none`. Αν απαριθμεί αλλαγές, εκτελέστε
+   `docker compose exec app php artisan migrate --force` (δείτε [Ενημερώσεις της εφαρμογής](updates.md)). Σε νέο
+   διακομιστή του οποίου η βάση δεδομένων είναι ακόμη άδεια (μετά το βήμα 4 της σελίδας
+   [Μετάβαση από την παλιά έκδοση](moving-from-the-old-version.md), πριν από το `./ops.sh import-old`) λέει αντί γι' αυτό:
+
+   ```text
+   all of them: the database is still empty (no tables yet).
+     Expected on a new server before its data is loaded: ./ops.sh import-old (docs/DEPLOYMENT.md §5).
+   ```
+
+   Αυτό είναι αναμενόμενο εκεί: το `import-old` φορτώνει τα δεδομένα και εφαρμόζει τις αλλαγές. Κάθε άλλο σφάλμα (για
+   παράδειγμα, όταν η βάση δεδομένων δεν απαντά) εμφανίζεται ολόκληρο, και ακολουθεί το
+   `could not read the database's changes (the error above)`.
 4. **Last backups**: τους τρεις νεότερους φακέλους του `./ops.sh backup` στο `~/protocol-backups`.
 5. **Last full backups in the application**: τα πλήρη αντίγραφα που φτιάχτηκαν από τη σελίδα των αντιγράφων ασφαλείας
-   ή από τον προγραμματισμό.
+   ή από τον προγραμματισμό. Σε άδεια βάση δεδομένων: `none: the database is still empty`· αν δεν έχουν εφαρμοστεί ακόμη
+   οι αλλαγές της βάσης που δημιουργούν τον πίνακά τους:
+   `none: their table is not there yet (database changes not applied, see above)`. Κάθε άλλο σφάλμα εμφανίζεται
+   ολόκληρο, και ακολουθεί το `could not list them (the error above)`.
 6. **Free space**:
    - ποιος φάκελος των Windows περιέχει τον δίσκο του Ubuntu (`ext4.vhdx`), όπου βρίσκονται ο κώδικας, τα συνημμένα και
      τα αντίγραφα ασφαλείας της εφαρμογής·
