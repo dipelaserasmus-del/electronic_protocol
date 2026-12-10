@@ -256,6 +256,32 @@ class InboxTest extends FeatureTestCase
         $this->actingAs($user)->get('/viewEmailAttachment/1/0')->assertRedirect();
     }
 
+    /**
+     * Z33 review (R17): an e-mail's .txt opens from Εισερχόμενα with the charset of its bytes (Z33, C13: the bytes as
+     * sent, no longer turned into UTF-8), or the charset its part declares: before, «charset=utf-8» over Windows-1253
+     * or ISO-8859-7 bytes showed garbage.
+     */
+    public function test_a_text_attachment_opens_with_its_own_charset(): void
+    {
+        $text = "Ανακοίνωση: Άδεια εκπαιδευτικών\n";
+        $part = fn (string $type, string $name, string $bytes) => ['--b', "Content-Type: $type; name=\"$name\"",
+            "Content-Disposition: attachment; filename=\"$name\"", 'Content-Transfer-Encoding: base64', '', chunk_split(base64_encode($bytes))];
+        $this->mailbox->messages = [5 => implode("\r\n", array_merge(['From: grafeio@example.org', 'To: protocol@example.org', 'Subject: TXT',
+            'Date: Thu, 05 Mar 2026 10:15:00 +0200', 'MIME-Version: 1.0', 'Content-Type: multipart/mixed; boundary="b"', '',
+            '--b', 'Content-Type: text/plain; charset=utf-8', '', 'Σας στέλνω τις ανακοινώσεις.'],
+            $part('text/plain', 'nea.txt', $text), $part('text/plain; charset=windows-1253', 'palia.txt', iconv('UTF-8', 'WINDOWS-1253', $text)),
+            $part('text/plain; charset=iso-8859-7', 'iso.txt', iconv('UTF-8', 'ISO-8859-7', $text)),
+            $part('text/plain', 'xoris.txt', iconv('UTF-8', 'WINDOWS-1253', $text)), ['--b--', '']))];
+        $user = $this->writer();
+        $this->actingAs($user)->get('/inbox')->assertOk();
+
+        $type = fn (int $key) => $this->actingAs($user)->get("/viewEmailAttachment/5/$key")->assertOk()->headers->get('Content-Type');
+        $this->assertSame('text/plain; charset=utf-8', $type(0));
+        $this->assertSame('text/plain; charset=windows-1253', $type(1));
+        $this->assertSame('text/plain; charset=iso-8859-7', $type(2), 'as declared: Ά is another byte in ISO-8859-7');
+        $this->assertSame('text/plain; charset=windows-1253', $type(3), 'no charset, not UTF-8: Greek of older programs');
+    }
+
     /** R4c: an e-mail's attachments have 👁 (‹ › within the e-mail); converted ones are previewed for inbox users only */
     public function test_attachments_are_previewed_for_inbox_users_only(): void
     {
