@@ -149,6 +149,26 @@ class DailyBackupTest extends FeatureTestCase
         $this->assertSame(['ΔΕΥΤΕΡΟ', 'ΠΡΩΤΟ'], [$zip->getFromName('attachments/2026/9/9-ίδιο.pdf'), $zip->getFromName('attachments/2026/9/9-ίδιο (2).pdf')]);
     }
 
+    /**
+     * Z40: two files of one protocol whose names differ only in capitals or in their Unicode form (a Mac's NFD) are one
+     * name on Windows, where the archive is opened: the second is «(2)» (it was only for the same capitals and form).
+     */
+    public function test_names_one_on_windows_are_kept_apart_in_the_archive(): void
+    {
+        $this->admin();
+        $p = $this->protocol(['protocolnum' => 11, 'etos' => 2026]);
+        $this->attach($p, 'Αίτηση.pdf', 'ΠΡΩΤΟ');
+        $nfd = \Normalizer::normalize('ΑΊΤΗΣΗ.pdf', \Normalizer::FORM_D);
+        Storage::put('arxeio/Φ.2/11-'.$nfd, 'ΔΕΥΤΕΡΟ');
+        Attachment::create(['protocol_id' => $p->id, 'name' => $nfd, 'savedPath' => 'arxeio/Φ.2/11-'.$nfd, 'mimeType' => 'application/pdf']);
+
+        [$run] = $this->runAt(self::DAY.' 20:00');
+
+        $names = array_values(array_filter($this->open($run)['names'], fn ($n) => str_starts_with($n, 'attachments/2026/11/')));
+        $this->assertCount(2, $names);
+        $this->assertCount(2, array_unique(array_map(\App\Support\FileNames::windowsKey(...), $names)), implode(' | ', $names));
+    }
+
     /** review of R6p: a file uploaded and removed on its own between two backups is in the archive (from the trash) */
     public function test_a_file_removed_on_its_own_before_the_backup_is_kept(): void
     {

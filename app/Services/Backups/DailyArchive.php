@@ -256,11 +256,12 @@ final class DailyArchive
     {
         $candidate = $name;
         $dot = strrpos(basename($name), '.');
-        for ($i = 2; isset($this->used[mb_strtolower($candidate)]); $i++) {
+        // Z40: compared as Windows compares names (capitals, Greek final ς, NFC: FileNames::windowsKey), where the zip is opened
+        for ($i = 2; isset($this->used[\App\Support\FileNames::windowsKey($candidate)]); $i++) {
             $candidate = $dot === false ? "$name ($i)"
                 : substr($name, 0, strlen($name) - strlen(basename($name)) + $dot)." ($i)".substr(basename($name), $dot);
         }
-        $this->used[mb_strtolower($candidate)] = true;
+        $this->used[\App\Support\FileNames::windowsKey($candidate)] = true;
 
         return $candidate;
     }

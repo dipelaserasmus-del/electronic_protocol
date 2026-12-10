@@ -254,6 +254,11 @@ ending the request (Z33,
   rule) is still found and replaced by `ProtocolWriter`, and so is the protocol's own «name (N).ext» when another
   protocol owns the name in other capitals (as Z17b for the same capitals; it got «(N+1)» on each upload). `tools/check-attachment-names.php` / `./dev.sh real check-names` counts paths over 160 characters and names
   differing only in capitals too, for the old server's files (counts only; `--list` names them).
+- **Backups and restores** (Z40, owner: «check the new mechanism against the backup and restore cycles»): the full
+  backups keep files by checksum (names only in the manifest), `restore-full` and `ops.sh restore` put the stored
+  names back on Linux, the export and the converters already wrote «(2)» for a name taken in other capitals and took
+  long paths, `attachments:import` finds old files whatever their case and form; the daily zip's `unique()` now uses
+  `windowsKey()` (it ignored capitals but not the Unicode form). The table of every cycle: [Z40.md](reports/Z40.md).
 - Tests: `FileNamesTest::test_names_are_compared_as_windows_compares_them`,
   `ProtocolWriterTest::test_no_two_stored_names_in_a_folder_differ_only_in_capitals`,
   `test_a_stored_path_leaves_room_for_the_folder_it_is_copied_into`, `test_a_file_stored_before_the_shorter_paths_is_still_replaced`,
