@@ -21,13 +21,13 @@ class User extends Authenticatable
     }
 
     /**
-     * remember_token changes on every login / logout; preferences are the user's own view (list order, inbox look).
+     * remember_token (and remember_set_at, Z36) changes on every login / logout; preferences are the user's own view (list order, inbox look).
      * S06: the 2FA key never goes to the log (not even masked: its change is the «two_factor_*» entry), nor the step
      * of the last code (it changes on every sign-in).
      */
     protected function auditIgnored(): array
     {
-        return ['remember_token', 'preferences', 'two_factor_secret', 'two_factor_last_step'];
+        return ['remember_token', 'remember_set_at', 'preferences', 'two_factor_secret', 'two_factor_last_step'];
     }
 
     protected function auditMasked(): array
@@ -54,8 +54,18 @@ class User extends Authenticatable
      * @var array
      */
     protected $hidden = [
-        'password', 'remember_token', 'two_factor_secret', 'two_factor_last_step',
+        'password', 'remember_token', 'remember_set_at', 'two_factor_secret', 'two_factor_last_step',
     ];
+
+    /** Z36 (review of Z35 P8): when the «Να με θυμάσαι» token was made, so the server refuses it after the days (RememberLimit) */
+    protected static function booted(): void
+    {
+        static::saving(function (User $user) {
+            if ($user->isDirty('remember_token') && ! $user->isDirty('remember_set_at') && \App\Services\Auth\RememberLimit::ready()) {
+                $user->remember_set_at = empty($user->getRememberToken()) ? null : now();
+            }
+        });
+    }
 
     /** S06: the user has set up a code app and confirmed it with a first code */
     public function hasTwoFactor(): bool
@@ -147,6 +157,7 @@ class User extends Authenticatable
         'two_factor_confirmed_at' => 'datetime',
         'two_factor_required' => 'boolean',
         'two_factor_last_step' => 'integer',
+        'remember_set_at' => 'datetime',   // Z36
     ];
 
     /**

@@ -43,9 +43,16 @@ class AppServiceProvider extends ServiceProvider
         // Z17a: refused sign-ins (too many wrong passwords) and passwords reset by e-mail
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Lockout::class, [\App\Listeners\AuditAuthEvents::class, 'lockout']);
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\PasswordReset::class, [\App\Listeners\AuditAuthEvents::class, 'passwordReset']);
+        // Z36 (review of Z35 P8): «Να με θυμάσαι» lasts AUTH_REMEMBER_DAYS on the server too (App\Services\Auth\RememberLimit)
+        \Illuminate\Support\Facades\Auth::provider('remember-limited', fn ($app, array $config) => new \App\Services\Auth\RememberLimitedUserProvider($app['hash'], $config['model']));
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Validated::class, [\App\Services\Auth\RememberLimit::class, 'validated']);
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Logout::class, [\App\Services\Auth\RememberLimit::class, 'loggedOut']);
 
         // Z25: SchemaGate keeps its answer for the process; a `migrate` in the same process (tests, a fresh install) makes it stale
-        \Illuminate\Support\Facades\Event::listen(\Illuminate\Database\Events\MigrationsEnded::class, fn () => \App\Support\SchemaGate::reset());
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Database\Events\MigrationsEnded::class, function () {
+            \App\Support\SchemaGate::reset();
+            \App\Services\Auth\RememberLimit::reset();   // Z36
+        });
 
         error_reporting(E_ALL ^ E_NOTICE);
         try {

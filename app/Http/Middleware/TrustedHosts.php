@@ -4,6 +4,9 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Symfony\Component\HttpFoundation\Exception\SuspiciousOperationException;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -47,10 +50,32 @@ final class TrustedHosts
             $host = '';   // characters no host name has
         }
         if ($host === '' || ! in_array($host, self::allowed(), true)) {
+            self::note($host);
+
             return response(self::REFUSED, 400, ['Content-Type' => 'text/plain; charset=UTF-8']);
         }
 
         return $next($request);
+    }
+
+    /**
+     * Z36 (review of Z35 P7): the refused name goes to the application's log (storage/logs, Αρχεία καταγραφής), so the
+     * system operator sees which name to add to APP_EXTRA_HOSTS (nginx's access log does not keep the Host). Once per
+     * name an hour and at most 30 names an hour, so a flood of requests cannot fill the log; only the characters of a
+     * host name, at most 100.
+     */
+    private static function note(string $host): void
+    {
+        $shown = substr((string) preg_replace('/[^a-z0-9.:\[\]_-]/', '?', strtolower($host)), 0, 100);
+        $shown = $shown === '' ? '(no valid name)' : $shown;
+        try {
+            if (Cache::add('trusted-hosts.refused.'.sha1($shown), true, 3600)
+                && RateLimiter::attempt('trusted-hosts.refused', 30, fn () => true, 3600)) {
+                Log::warning("Refused a request for the name «{$shown}»: add it to APP_EXTRA_HOSTS if it is this server's.");
+            }
+        } catch (\Throwable) {
+            // the note is a help only; the refusal stands
+        }
     }
 
     /** @return list<string> the names this server answers to, lower case, without port */

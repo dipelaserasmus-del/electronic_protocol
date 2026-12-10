@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\EmailInbox;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\Support\FakeMailbox;
@@ -160,6 +161,27 @@ class InboxTest extends FeatureTestCase
             $this->assertSame([], glob(public_path('tmp/*'), GLOB_ONLYDIR), 'no per-user copies in public/tmp');
         } finally {
             @unlink($other);
+            @rmdir(public_path('tmp'));
+        }
+    }
+
+    /**
+     * Z36 (review of Z35 P3): removing the old copies is a clean-up, never a reason to fail. Two requests cleaning at once
+     * (one deletes a folder the other is listing) made sign-out or the inbox page answer 500, and the sign-out then
+     * left the user signed in.
+     */
+    public function test_a_failing_clean_up_of_old_copies_does_not_stop_the_page_or_the_sign_out(): void
+    {
+        $user = $this->writer();
+        @mkdir(public_path('tmp/u'.$user->id), 0777, true);
+        File::partialMock()->shouldReceive('directories')->andThrow(new \Symfony\Component\Finder\Exception\DirectoryNotFoundException('gone meanwhile'));
+
+        try {
+            $this->actingAs($user)->get('/inbox')->assertOk();
+            $this->post('/logout')->assertRedirect();
+            $this->assertGuest();
+        } finally {
+            @rmdir(public_path('tmp/u'.$user->id));
             @rmdir(public_path('tmp'));
         }
     }

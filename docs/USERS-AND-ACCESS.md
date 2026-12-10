@@ -1,6 +1,6 @@
 # Χρήστες, ρόλοι και πρόσβαση (users and access)
 
-Last update: 2026-12-10 05:20 (review of Z33: every user name counted as the database compares it, with or without an account; a refused try given back only where it was counted); 2026-12-10 04:40 (Z35: the static files' headers in nginx, `/tmp/` refused, P3/P10); 2026-12-10 04:25 (Z35 P7: the server answers only to its own names, `TrustedHosts`, `APP_EXTRA_HOSTS`; P8: «Να με θυμάσαι» 30 days, `AUTH_REMEMBER_DAYS`; P9: `RedirectBackTest` covers the missing file and scans for `back()`; P12: the password typed again, limited, `PasswordReconfirm`; P13: the reset links sent after the answer); 2026-12-10 03:19 (Z33: `TRUSTED_PROXIES` read in `config/trustedproxy.php`; an empty `SESSION_SECURE_COOKIE=` is automatic; the reset pages refuse lists; route ids at most 18 digits, request values checked as strings; `SafeBack` instead of `back()`; signed-in pages no-store, sign-out clears the cache; the notepad's browser copies per user; sign-in counters counted first, under a lock, per account); 2026-12-09 23:50 (Z30 audit: Z29, `SecurityHeaders` and the debug bar); 2026-12-05 13:13 (S08: the fifth role «Υπεύθυνος Πρωτοκόλλου», the administrator's powers over protocols, gaps no longer for assigners; S07: being assigned only adds the outgoing fields; LIC01: the CSP allows no other site, PayPal removed; R1z: the edit time limit has a unit; Z18 audit: the role table for R4s (files in the trash) and A11 / A12 (the checks); Z17b: uploads need a signed-in non-reader, their own throttle; S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
+Last update: 2026-12-10 05:27 (Z36: «Να με θυμάσαι» days enforced on the server; a refused host name in the log); 2026-12-10 05:20 (review of Z33: every user name counted as the database compares it, with or without an account; a refused try given back only where it was counted); 2026-12-10 04:40 (Z35: the static files' headers in nginx, `/tmp/` refused, P3/P10); 2026-12-10 04:25 (Z35 P7: the server answers only to its own names, `TrustedHosts`, `APP_EXTRA_HOSTS`; P8: «Να με θυμάσαι» 30 days, `AUTH_REMEMBER_DAYS`; P9: `RedirectBackTest` covers the missing file and scans for `back()`; P12: the password typed again, limited, `PasswordReconfirm`; P13: the reset links sent after the answer); 2026-12-10 03:19 (Z33: `TRUSTED_PROXIES` read in `config/trustedproxy.php`; an empty `SESSION_SECURE_COOKIE=` is automatic; the reset pages refuse lists; route ids at most 18 digits, request values checked as strings; `SafeBack` instead of `back()`; signed-in pages no-store, sign-out clears the cache; the notepad's browser copies per user; sign-in counters counted first, under a lock, per account); 2026-12-09 23:50 (Z30 audit: Z29, `SecurityHeaders` and the debug bar); 2026-12-05 13:13 (S08: the fifth role «Υπεύθυνος Πρωτοκόλλου», the administrator's powers over protocols, gaps no longer for assigners; S07: being assigned only adds the outgoing fields; LIC01: the CSP allows no other site, PayPal removed; R1z: the edit time limit has a unit; Z18 audit: the role table for R4s (files in the trash) and A11 / A12 (the checks); Z17b: uploads need a signed-in non-reader, their own throttle; S06: two-step sign-in, TwoFactorGate in the web group; S05: sign-in and passwords without laravel/ui; Z17e: reset requests and failed resets audited; Z17c: related numbers, the inbox in boot, the folders page, the Excel file; Z17a: sign-in counters against password guessing, reset tokens per account, sessions; W02: /about open to all; W01: the sign-in form is the first page; Z06)
 
 Every page except the sign-in pages needs a signed-in, **active** user. What that user may see and do depends on
 one of five **roles** (Διαχειριστής, Υπεύθυνος Πρωτοκόλλου, Αναθέτων, Συγγραφέας, Αναγνώστης) and on a few settings, above all
@@ -90,6 +90,8 @@ Checks that concern protocols ask `Roles::writes()` (A M As W), `Roles::assigns(
    (Z35 P7, appended: after `TrustProxies`, so behind a trusted proxy it sees the forwarded name): a Host that is not
    `APP_URL`'s name, one of `APP_EXTRA_HOSTS` or `localhost` / `127.0.0.1` / `[::1]` / `host.docker.internal` gets a
    plain-text 400 before the session or any page (DNS rebinding; absolute addresses never follow an asked name).
+   Z36: the refused name goes to the application's log as a warning, once an hour per name and at most 30 names an
+   hour (`TrustedHosts::note()`), so the operator knows what to add to `APP_EXTRA_HOSTS`.
    Laravel's `trustHosts()` is not used: it checks only when an address is built, is off in `local` and in tests,
    and answers 404.
 2. **Web group:** `EnsureActiveUser` logs out a user whose `active` became NULL (redirect to `/login`, or 401 for
@@ -127,7 +129,11 @@ Checks that concern protocols ask `Roles::writes()` (A M As W), `Roles::assigns(
 
 Sign-in: `LoginController::login()` signs in by `username` with `Auth::attempt()`; `credentials()` adds `active` NOT NULL;
 «Να με θυμάσαι» lasts `auth.remember_days` (`AUTH_REMEMBER_DAYS`, default 30; the guard's `remember` in minutes:
-Laravel's default was 400 days, Z35 P8), and with 0 the box is hidden and `remember` ignored;
+Laravel's default was 400 days, Z35 P8), and with 0 the box is hidden and `remember` ignored. Z36: the server enforces
+the days too: `users.remember_set_at` is when the token was made (`User::booted()`), the `remember-limited` user provider
+(`RememberLimitedUserProvider::retrieveByToken`) refuses a token older than them, or without a time, and drops it;
+`RememberLimit` drops an old token on a password sign-in (`Validated`, before Laravel would reuse it) and the token on
+`Logout`; until `migrate` adds the column it works as before (`RememberLimit::ready()`);
 after 5 wrong attempts for one user name and IP the name waits a minute (`MAX_ATTEMPTS`, `DECAY_MINUTES`: laravel/ui's
 numbers, kept when S05 removed the package);
 Z17a adds two counters over `auth.login_limits.minutes` (15): per user name from any address (`per_user`, 20) and per
@@ -176,8 +182,9 @@ session's row (Z17a: all rows kept forgotten sessions alive).
   (`AccessAndLimitsTest`).
 - **Every non-public route needs `auth`**, and each route's middleware list equals the snapshot
   (`RouteAccessTest`); a guest is redirected to `/login`.
-- **«Να με θυμάσαι» is not for ever** (Z35 P8): its cookie lasts `AUTH_REMEMBER_DAYS` (30), 0 removes it
-  (`RememberMeTest`).
+- **«Να με θυμάσαι» is not for ever** (Z35 P8): its cookie lasts `AUTH_REMEMBER_DAYS` (30), 0 removes it; the server
+  refuses a token older than the days, also from a copied cookie, and 0 refuses every token (Z36, `RememberMeTest`).
+  Never switch the `users` provider back to `eloquent`.
 - **Inactive users cannot sign in, and are logged out on their next request**; deactivating a user or changing their
   password deletes their `sessions` rows and their `remember_token` (`UserAccounts::save()`, `endSessions()`;
   `UserAdminTest::test_an_inactive_user_cannot_log_in`, `test_a_user_deactivated_while_logged_in_is_logged_out_on_the_next_request`,
@@ -298,7 +305,7 @@ session's row (Z17a: all rows kept forgotten sessions alive).
 - `tests/Feature/SignInPagesTest.php`: the sign-in, register-link, forgotten and reset password pages.
 - `tests/Feature/SecurityHeadersTest.php`: headers, CSP, Secure cookie and HSTS, login lockout, throttles.
 - `tests/Feature/TrustedHostsTest.php`: Z35 P7, the names the server answers to.
-- `tests/Feature/RememberMeTest.php`: Z35 P8, the length of «Να με θυμάσαι».
+- `tests/Feature/RememberMeTest.php`: Z35 P8, the length of «Να με θυμάσαι»; Z36, the server's own check of it.
 - `tests/Feature/PasswordReconfirmTest.php`: Z35 P12, the password typed again is limited.
 - `tests/Feature/ForgotPasswordTimingTest.php`: Z35 P13, the reset answer before the lookup, the links after it.
 - `tests/Feature/SignInLimitsTest.php`: Z17a (sign-in counters, reset per account, sessions, sign-out without one); Z17e (reset requests and failures audited).

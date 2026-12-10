@@ -114,12 +114,12 @@ class LoginController extends Controller implements HasMiddleware
     public function logout(Request $request)
     {
         // Z17a: a sign-out without a signed-in user (session expired, a second tab) ended in a 500 on the missing user
-        if ($id = Auth::id()) {
-            \App\Support\OldInboxCopies::remove($id);
-        }
-
+        $id = Auth::id();
         Auth::guard()->logout();
         $request->session()->invalidate();
+        if ($id) {
+            \App\Support\OldInboxCopies::remove($id);   // Z36: after the sign-out, which a failure here can never undo
+        }
         $request->session()->regenerateToken();
 
         // Z33 (C45): the browser drops what it cached of this site (the pages it may show with the Back button); not

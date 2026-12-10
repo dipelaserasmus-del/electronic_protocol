@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Http\Middleware\TrustedHosts;
+use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Support\Facades\Event;
 
 /**
  * Z35 (P7, penetration test): the server answers only to its own names. It answered to any Host, so a page on the
@@ -29,6 +31,46 @@ class TrustedHostsTest extends FeatureTestCase
         // a look-alike of an allowed name; the health check's address too
         $this->get('http://localhost.evil.example/up')->assertStatus(400);
         $this->get('http://evil.example/up')->assertStatus(400);
+    }
+
+    /** Z36 (review of Z35 P7): the system operator can find the refused name in the log, once an hour per name */
+    public function test_a_refused_name_is_written_to_the_log_once_an_hour(): void
+    {
+        $lines = $this->warnings();
+        $this->get('http://grammateia-pc.school.local/login')->assertStatus(400);
+        $this->get('http://grammateia-pc.school.local/home/list')->assertStatus(400);
+        $this->get('http://other.example/login')->assertStatus(400);
+
+        $this->assertSame([
+            "Refused a request for the name «grammateia-pc.school.local»: add it to APP_EXTRA_HOSTS if it is this server's.",
+            "Refused a request for the name «other.example»: add it to APP_EXTRA_HOSTS if it is this server's.",
+        ], $lines->getArrayCopy());
+        $this->travel(61)->minutes();
+        $this->get('http://grammateia-pc.school.local/login')->assertStatus(400);
+        $this->assertCount(3, $lines, 'an hour later: once more');
+    }
+
+    /** ... and a flood of made-up names writes at most 30 lines an hour */
+    public function test_many_refused_names_write_at_most_thirty_lines_an_hour(): void
+    {
+        $lines = $this->warnings();
+        for ($i = 0; $i < 40; $i++) {
+            $this->get("http://n{$i}.example/login")->assertStatus(400);
+        }
+        $this->assertCount(30, $lines);
+    }
+
+    /** @return \ArrayObject<int, string> the warnings logged from now on */
+    private function warnings(): \ArrayObject
+    {
+        $lines = new \ArrayObject();
+        Event::listen(MessageLogged::class, function (MessageLogged $e) use ($lines) {
+            if ($e->level === 'warning') {
+                $lines[] = $e->message;
+            }
+        });
+
+        return $lines;
     }
 
     public function test_app_url_s_name_the_extra_names_and_the_server_s_own_names_are_answered(): void

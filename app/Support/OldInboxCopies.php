@@ -21,6 +21,17 @@ final class OldInboxCopies
     /** Removes the old copies of $userId (null: of every user), then public/tmp itself when it is left empty. */
     public static function remove(?int $userId = null): void
     {
+        // Z36 (review of Z35 P3): a clean-up only. Two requests cleaning at once (one deletes a folder the other lists)
+        // made the inbox page or the sign-out answer 500; a failure is logged and the next visit tries again.
+        try {
+            self::clean($userId);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Old inbox copies in public/tmp not removed: '.$e->getMessage());
+        }
+    }
+
+    private static function clean(?int $userId): void
+    {
         $dir = self::dir();
         if (! is_dir($dir) || is_link($dir)) {
             return;
