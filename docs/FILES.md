@@ -251,7 +251,8 @@ ending the request (Z33,
   «~» + 6 hex of the whole name's SHA-1, so two names cut alike stay two stored names (the second upload «replaced»
   the first, R4f) and the same name gives the same one; a folder that leaves no room keeps `MIN_BASE_CHARS` (20) of
   the name within the column; a file stored before Z40 under its longer name (`fit(…, MAX_PATH_CHARS, false)`, the old
-  rule) is still found and replaced by `ProtocolWriter`. `tools/check-attachment-names.php` / `./dev.sh real check-names` counts paths over 160 characters and names
+  rule) is still found and replaced by `ProtocolWriter`, and so is the protocol's own «name (N).ext» when another
+  protocol owns the name in other capitals (as Z17b for the same capitals; it got «(N+1)» on each upload). `tools/check-attachment-names.php` / `./dev.sh real check-names` counts paths over 160 characters and names
   differing only in capitals too, for the old server's files (counts only; `--list` names them).
 - Tests: `FileNamesTest::test_names_are_compared_as_windows_compares_them`,
   `ProtocolWriterTest::test_no_two_stored_names_in_a_folder_differ_only_in_capitals`,

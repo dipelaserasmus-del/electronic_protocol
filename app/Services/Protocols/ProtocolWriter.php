@@ -886,7 +886,16 @@ final class ProtocolWriter
                 if ($clash !== null) {
                     $ownFile = ! isset($stored[$clash]) && Attachment::where('protocol_id', $protocol->id)->where('savedPath', $clash)
                         ->pluck('savedPath')->contains(fn ($p) => (string) $p === $clash);
-                    $storeAs = $ownFile ? basename($clash) : basename(FileNames::available("$dir/$storeAs", array_keys($stored)));
+                    if ($ownFile) {
+                        $storeAs = basename($clash);
+                    } else {
+                        // Codex review on #353: this protocol's own «name (N).ext» of the same file (another protocol owns
+                        // the name in other capitals) is replaced, as Z17b does for the same capitals: not «(N+1)» each time
+                        $numbered = FileNames::windowsKey("$dir/" . pathinfo($storeAs, PATHINFO_FILENAME) . ' (');
+                        $own = isset($stored["$dir/$storeAs"]) ? null : Attachment::where('protocol_id', $protocol->id)->where('name', $name)->pluck('savedPath')
+                            ->first(fn ($p) => ! isset($stored[(string) $p]) && str_starts_with(FileNames::windowsKey((string) $p), $numbered));
+                        $storeAs = $own !== null ? basename($own) : basename(FileNames::available("$dir/$storeAs", array_keys($stored)));
+                    }
                 }
                 // review of R1r: two files of one save with the same name (an e-mail's «image001.png» twice, or two dropped
                 // files) are both kept: the second becomes «name (2).ext». A file uploaded in a later save still replaces

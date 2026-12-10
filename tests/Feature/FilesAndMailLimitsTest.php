@@ -315,6 +315,29 @@ class FilesAndMailLimitsTest extends FeatureTestCase
         $this->assertSame('του 2025', Storage::get('arxeio/Φ.1/5-20260102_a.pdf'));
     }
 
+    /**
+     * Codex review on #353 (Z40): another protocol owns «Report.pdf», this one «report (2).pdf»: uploading «report.pdf»
+     * again replaces this protocol's «(2)», as for the same capitals (Z17b), and does not add «(3)», «(4)» each time.
+     */
+    public function test_a_file_uploaded_again_in_other_capitals_replaces_its_own_numbered_copy(): void
+    {
+        $first = Protocol::factory()->create(['protocolnum' => 5, 'etos' => 2025, 'protocoldate' => '2026-01-02', 'fakelos' => 'Φ.1']);
+        Storage::put('arxeio/Φ.1/5-20260102_Report.pdf', 'του 2025');
+        Attachment::factory()->create(['protocol_id' => $first->id, 'name' => 'Report.pdf', 'savedPath' => 'arxeio/Φ.1/5-20260102_Report.pdf']);
+        $second = Protocol::factory()->create(['protocolnum' => 5, 'etos' => 2026, 'protocoldate' => '2026-01-02', 'fakelos' => 'Φ.1', 'thema' => 'Δεύτερο']);
+        $save = fn (string $content) => $this->saveProtocol($this->admin(), ['protocolnum' => 5, 'etos' => 2026, 'protocoldate' => '02/01/2026',
+            'fakelos' => 'Φ.1', 'thema' => 'Δεύτερο', 'att1' => UploadedFile::fake()->createWithContent('report.pdf', $content)], $second->fresh());
+
+        $save('πρώτο');
+        $own = Attachment::where('protocol_id', $second->id)->sole();
+        $this->assertSame('arxeio/Φ.1/5-20260102_report (2).pdf', $own->savedPath);
+        $save('δεύτερο');
+        $this->assertSame([$own->id], Attachment::where('protocol_id', $second->id)->pluck('id')->all(), 'no «(3)»');
+        $this->assertSame('δεύτερο', Storage::get($own->savedPath));
+        $this->assertSame('του 2025', Storage::get('arxeio/Φ.1/5-20260102_Report.pdf'));
+        $this->assertCount(2, Storage::allFiles('arxeio/Φ.1'));
+    }
+
     /** Thousands of parameters in one header were joined in a loop over the whole header for each: minutes */
     public function test_an_e_mail_with_thousands_of_header_parameters_is_read_quickly(): void
     {
