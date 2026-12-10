@@ -169,15 +169,20 @@ final class ProtocolTrash
         return ['protocol' => $protocol, 'newNumber' => $newNumber, 'original' => $original, 'failed' => $failed];
     }
 
-    /** For good: the snapshot and the attachments that were trashed with it */
-    public function purge(TrashedProtocol $t): void
+    /**
+     * For good: the snapshot and the attachments that were trashed with it. Returns how many files stayed in the files'
+     * trash: another live row's only copy that could not be given back (Z33, R8; Trash::purge()).
+     */
+    public function purge(TrashedProtocol $t): int
     {
         \App\Services\Archive\DetachedYears::assertWritable((int) $t->etos);   // AR01c
+        $kept = 0;
         foreach ($t->attachments()->get() as $a) {
-            $this->files->purge($a);
+            $kept += $this->files->purge($a) ? 0 : 1;
         }
         $t->delete();
         AuditLog::record('purged', 'protocol', (int) $t->protocol_id, (int) $t->protocol_id, null, ['ref' => $t->label()]);
+        return $kept;
     }
 
     /** The daily clean-up: protocols in the trash for longer than the retention days (as attachments). */
@@ -195,8 +200,13 @@ final class ProtocolTrash
                 ->when(($frozen = \App\Services\Archive\DetachedYears::frozen()) !== [], fn ($q) => $q->whereNotIn('etos', $frozen))->orderBy('id')
                 ->chunkById(100, function ($rows) use (&$count) {
                     foreach ($rows as $t) {
-                        $this->purge($t);
-                        $count++;
+                        // Z33 (R8): one that fails never stops the clean-up of the others
+                        try {
+                            $this->purge($t);
+                            $count++;
+                        } catch (\Throwable $e) {
+                            report($e);
+                        }
                     }
                 });
         });

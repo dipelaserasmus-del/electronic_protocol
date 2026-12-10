@@ -100,8 +100,18 @@ class TrashPage extends Component
     {
         abort_unless(ProtocolTrash::mayPurge(auth()->user()), 403);
         $t = TrashedProtocol::findOrFail($id);
-        $trash->purge($t);
-        $this->dispatch('toast', message: "Το πρωτόκολλο {$t->label()} διαγράφηκε οριστικά.", type: 'success');
+        $kept = $trash->purge($t);
+        // Z33 (R8): a file another protocol also has, that could not go back to it, stays in the files' trash
+        $this->dispatch('toast', message: "Το πρωτόκολλο {$t->label()} διαγράφηκε οριστικά."
+            .($kept > 0 ? ' '.self::keptShared($kept).' Είναι στον Κάδο → Συνημμένα.' : ''), type: $kept > 0 ? 'warning' : 'success');
+    }
+
+    /** Z33 (R8): files kept because they are another protocol's only copy and could not go back to its folder */
+    private static function keptShared(int $n): string
+    {
+        return $n === 1
+            ? 'Έμεινε 1 αρχείο: ανήκει και σε άλλο πρωτόκολλο και δεν μπόρεσε να επιστρέψει στον φάκελό του.'
+            : "Έμειναν $n αρχεία: ανήκουν και σε άλλα πρωτόκολλα και δεν μπόρεσαν να επιστρέψουν στους φακέλους τους.";
     }
 
     public function restore(int $id, Trash $trash): void
@@ -122,25 +132,28 @@ class TrashPage extends Component
     {
         abort_unless(auth()->user()?->role?->role === 'Διαχειριστής', 403);
         $a = Attachment::onlyTrashed()->findOrFail($id);
-        $trash->purge($a);
+        if (! $trash->purge($a)) {   // Z33 (R8)
+            $this->dispatch('toast', message: "Το «{$a->name}» έμεινε στον κάδο: ανήκει και σε άλλο πρωτόκολλο και δεν μπόρεσε να επιστρέψει στον φάκελό του.", type: 'warning');
+            return;
+        }
         $this->dispatch('toast', message: "Το «{$a->name}» διαγράφηκε οριστικά.", type: 'success');
     }
 
     public function purgeAll(Trash $trash): void
     {
         abort_unless(auth()->user()?->role?->role === 'Διαχειριστής', 403);
-        $n = 0;
+        [$n, $shared] = [0, 0];
         // review of AR01c: the files of a year locked for ΑΡΙΑΔΝΗ stay (its package was checked against them)
-        DetachedYears::excludeAttachments(Attachment::onlyTrashed(), frozen: true)->orderBy('id')->chunkById(200, function ($rows) use ($trash, &$n) {
+        DetachedYears::excludeAttachments(Attachment::onlyTrashed(), frozen: true)->orderBy('id')->chunkById(200, function ($rows) use ($trash, &$n, &$shared) {
             foreach ($rows as $a) {
-                $trash->purge($a);
-                $n++;
+                $trash->purge($a) ? $n++ : $shared++;   // Z33 (R8): another protocol's only copy that could not go back stays
             }
         });
-        $kept = Attachment::onlyTrashed()->count();
+        $kept = Attachment::onlyTrashed()->count() - $shared;
         $this->resetPage();
         $this->dispatch('toast', message: "Ο κάδος άδειασε ($n αρχεία)."
-            .($kept > 0 ? " Έμειναν $kept αρχεία κλειδωμένου έτους (αρχείο ΑΡΙΑΔΝΗ): δεν αλλάζουν." : ''), type: 'success');
+            .($shared > 0 ? ' '.self::keptShared($shared) : '')
+            .($kept > 0 ? " Έμειναν $kept αρχεία κλειδωμένου έτους (αρχείο ΑΡΙΑΔΝΗ): δεν αλλάζουν." : ''), type: $shared > 0 ? 'warning' : 'success');
     }
 
     /**

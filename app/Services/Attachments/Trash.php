@@ -120,8 +120,11 @@ final class Trash
         return true;
     }
 
-    /** Delete for good: the file and the row. */
-    public function purge(Attachment $a): void
+    /**
+     * Delete for good: the file and the row. False: kept in the trash, row and file, because the file is another live
+     * row's only copy and could not be given back to it (Z33, R8); the next clean-up tries again.
+     */
+    public function purge(Attachment $a): bool
     {
         \App\Services\Archive\DetachedYears::assertAttachmentWritable($a);   // AR01c
         $path = $a->trashed() ? $this->fileInTrash($a) : $a->storedFilePath();
@@ -129,13 +132,22 @@ final class Trash
         if ($path !== null && $from !== '' && $from !== $path && ! Storage::exists($from)
             && Attachment::where('savedPath', $from)->whereKeyNot($a->id)->exists()) {
             // Z33 (C33): moved here before Z33 while another live row still pointed to it: that row's only copy, given back
-            Storage::move($path, $from);
+            try {
+                $back = Storage::move($path, $from);   // false, or a throw when its folder can not be made again
+            } catch (\Throwable $e) {
+                report($e);
+                $back = false;
+            }
+            if (! $back) {
+                return false;   // Z33 (R8): the row stays with it (deleted, the file would stay in trash/ with no row)
+            }
         } elseif ($path !== null && ! Attachment::where('savedPath', $path)->where('id', '!=', $a->id)->exists()) {
             // never a file another (live) attachment points to (review of R4b: rows trashed before R4b can share a name)
             Storage::delete($path);
         }
         \App\Services\Stamp\StampedCopy::forget($a);   // Z33 (C10): deleted for good, its stamped copy too
         $a->forceDelete();
+        return true;
     }
 
     /**
@@ -151,7 +163,7 @@ final class Trash
         return $path !== '' && str_starts_with($path, 'trash/') && Storage::exists($path) ? $path : null;
     }
 
-    /** The daily clean-up: attachments in the trash for longer than the retention. Returns how many. */
+    /** The daily clean-up: attachments in the trash for longer than the retention. Returns how many were deleted. */
     public function purgeExpired(?Carbon $now = null): int
     {
         // Z33 (C10): stamped copies left by files trashed or deleted before Z33 (only live files have one now)
@@ -171,8 +183,12 @@ final class Trash
             // AR01c: a frozen year's files stay (its digest must not change)
             \App\Services\Archive\DetachedYears::excludeAttachments(Attachment::onlyTrashed(), frozen: true)->where('deleted_at', '<', $limit)->orderBy('id')->chunkById(200, function ($rows) use (&$count) {
                 foreach ($rows as $a) {
-                    $this->purge($a);
-                    $count++;
+                    // Z33 (R8): one row that fails never stops the clean-up of the others (it stays, tried again tomorrow)
+                    try {
+                        $count += $this->purge($a) ? 1 : 0;
+                    } catch (\Throwable $e) {
+                        report($e);
+                    }
                 }
             });
         });
