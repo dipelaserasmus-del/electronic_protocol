@@ -116,12 +116,23 @@ final class FileNames
         $bytes = self::MAX_BYTES - strlen($prefix) - strlen($extension) - strlen($tag);
         $chars -= mb_strlen($prefix) + mb_strlen($extension) + mb_strlen($tag);
         if ($mark && $chars < self::MIN_BASE_CHARS) {
+            // Codex review on #353: a folder that leaves the budget (almost) no room (a long code accepted before Z40):
+            // the column is the limit, as before; a name that fits it stays whole
+            if (strlen($full) <= self::MAX_BYTES && mb_strlen($full) <= self::MAX_PATH_CHARS - $dirChars) {
+                return $full;
+            }
             $chars = min(self::MIN_BASE_CHARS, self::MAX_PATH_CHARS - $dirChars - mb_strlen($prefix) - mb_strlen($extension) - mb_strlen($tag));
         }
         $base = mb_strcut($base, 0, max(0, $bytes), 'UTF-8');                 // bytes, whole characters
         $base = rtrim(mb_substr($base, 0, max(0, $chars)), ' .-');
 
-        return $prefix.($base === '' ? self::FALLBACK : $base).$tag.$extension;
+        $fitted = $prefix.($base === '' ? self::FALLBACK : $base).$tag.$extension;
+        // never past the column where the rule before Z40 fitted (Codex review on #353): that rule, then
+        if ($mark && mb_strlen($fitted) > self::MAX_PATH_CHARS - $dirChars) {
+            return self::fit($prefix, $name, $dir, self::MAX_PATH_CHARS, false);
+        }
+
+        return $fitted;
     }
 
     /**

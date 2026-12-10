@@ -182,4 +182,23 @@ class FileNamesTest extends TestCase
         $this->assertLessThanOrEqual(FileNames::MAX_PATH_CHARS, mb_strlen("$dir/$invoice"));
     }
 
+    /**
+     * Codex review on #353: a folder code accepted before Z40 can be very long (up to 255 characters). There the stored
+     * path is never longer than before Z40, and never past the 255-character column: a short name is kept whole when it
+     * fits the column, and when nothing else fits, the rule before Z40 is used.
+     */
+    public function test_a_very_long_old_folder_is_never_worse_than_before(): void
+    {
+        foreach ([140, 200, 225, 235] as $letters) {
+            $dir = 'arxeio/Φ.'.str_repeat('a', $letters);
+            foreach (['a.pdf', 'Πρόσκληση σε ημερίδα.pdf', str_repeat('β', 120).'.pdf'] as $name) {
+                $now = FileNames::fit('1-20261210_', $name, $dir);
+                $before = FileNames::fit('1-20261210_', $name, $dir, FileNames::MAX_PATH_CHARS, false);
+                if (mb_strlen("$dir/$before") <= FileNames::MAX_PATH_CHARS) {   // it fitted the column before Z40: it still does
+                    $this->assertLessThanOrEqual(FileNames::MAX_PATH_CHARS, mb_strlen("$dir/$now"), "$letters: $name → $now");
+                }
+            }
+        }
+        $this->assertSame('1-20261210_a.pdf', FileNames::fit('1-20261210_', 'a.pdf', 'arxeio/Φ.'.str_repeat('a', 225)), 'a short name fitting the column stays whole');
+    }
 }
