@@ -201,10 +201,12 @@ with step 6. The steps by hand, which do the same:</p>
 <em>Export</em> → <em>Quick</em>, <em>SQL</em> → <em>Export</em>. Do not use the old application's <em>Backup</em>: it creates empty files. Save the
 file as <code>C:\move\protocol.sql</code>.</li>
 <li><strong>Copy the attachment files</strong>: the old application's whole <code>storage\app</code> folder (with <code>arxeio</code> and <code>trash</code>), from
-the folder of the old installation under <code>C:\xampp\htdocs\…</code> (if <code>storage</code> there is a junction, the path still works:
-it is followed to the second drive):
+the folder of the old installation: under <code>C:\xampp\htdocs\…</code>, or wherever it was installed (for example
+<code>C:\electronic_protocol</code>, which is <code>/mnt/c/electronic_protocol/storage/app</code> here). If <code>storage</code> or <code>arxeio</code> there is a
+junction to a second drive, the path still works, and <code>-L</code> copies the files it points to, not the link (without
+it the next steps find no <code>arxeio</code>):
 <pre><code class="language-bash">mkdir -p local-data/server-files
-cp -r &quot;/mnt/c/xampp/htdocs/&lt;old folder&gt;/storage/app/.&quot; local-data/server-files/ 2&gt; local-data/copy-errors.txt
+cp -rL &quot;/mnt/c/xampp/htdocs/&lt;old folder&gt;/storage/app/.&quot; local-data/server-files/ 2&gt; local-data/copy-errors.txt
 cat local-data/copy-errors.txt       # must be empty
 </code></pre>
 An error «File name too long» names a file whose name is longer than 255 bytes (Linux's limit). Rename it on the
