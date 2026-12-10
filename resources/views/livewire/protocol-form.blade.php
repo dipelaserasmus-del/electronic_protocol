@@ -42,7 +42,8 @@
                         <button type="button" class="btn btn-link btn-sm p-0 text-body-secondary small protocol-history-trigger" x-ref="trigger"
                                 x-on:click="toggle()" x-bind:aria-expanded="open" aria-controls="protocol-history-pop" aria-haspopup="dialog"
                                 title="Ιστορικό του πρωτοκόλλου">{{ $changed }} <i class="bi bi-clock-history" aria-hidden="true"></i></button>
-                        <div id="protocol-history-pop" class="popover bs-popover-bottom protocol-history-pop" role="dialog" aria-label="Ιστορικό του πρωτοκόλλου"
+                        {{-- review of X03: wire:ignore, so a re-render of the form while it is open keeps the entries fetched into it --}}
+                        <div id="protocol-history-pop" wire:ignore class="popover bs-popover-bottom protocol-history-pop" role="dialog" aria-label="Ιστορικό του πρωτοκόλλου"
                              x-show="open" x-cloak x-transition.opacity>
                             <div class="popover-arrow"></div>
                             <div class="popover-header">Ιστορικό του πρωτοκόλλου</div>
