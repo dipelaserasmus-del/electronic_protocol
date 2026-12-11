@@ -342,3 +342,66 @@ test('an e-mail without text says so, in the pane and below its form (R5zc) @fir
   await belowNote.scrollIntoViewIfNeeded();
   await evidence(page, 'r5zc-no-text-below');
 });
+
+// R5ze (owner, 2026-12-11): a click in the list on the left brought the e-mail's card to the top and left its envelope's
+// strip (number, sender, date) and decoration under the top bar; now the envelope's top is just below the top bar
+test('a click in the list on the left shows the whole envelope, its top below the top bar (R5ze) @firefox', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 960 });
+  await login(page, 'writer');
+  await openInbox(page, '/inbox');
+  expect(await prefer(page, 'inboxMail', 'beside')).toBe(true);
+  await openInbox(page, '/inbox');
+  const items = page.locator('.inbox-sidebar-item');
+  // the second e-mail, from the end of the page (the last ones cannot come up to the top: the page ends)
+  const target = items.nth(1);
+  const uid = (await target.getAttribute('href')).replace('#msg-', '');
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await page.waitForTimeout(300);
+  await target.click();
+  const box = page.locator(`#msg-${uid}`).locator('xpath=ancestor::div[contains(@class,"inbox-envelope") or contains(@class,"inbox-noenvelope")][1]');
+  const barBottom = async () => (await page.locator('.app-topbar').boundingBox()).height;
+  await expect.poll(async () => Math.round((await box.boundingBox()).y - await barBottom()), { timeout: 5000 })
+    .toBeGreaterThanOrEqual(0);
+  await page.waitForTimeout(400);   // the smooth scroll settled
+  const gap = (await box.boundingBox()).y - await barBottom();
+  expect(gap, 'the envelope starts below the top bar, not under it').toBeGreaterThanOrEqual(0);
+  expect(gap, 'and close to it, not far down').toBeLessThan(30);
+  await evidence(page, 'r5ze-list-click-envelope', { clip: { x: 0, y: 0, width: 1920, height: 520 } });
+});
+
+// R5ze (owner): which form the column on the right shows, also when that form is half-scrolled: a tab «N από M ▸» on the
+// form, kept just below the top bar while any of the form is on screen; the column's number «◂ N από M» is its pair
+test('the form shown on the right carries a tab, kept in view when half-scrolled (R5ze) @firefox', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 960 });
+  await login(page, 'writer');
+  await openInbox(page, '/inbox');
+  expect(await prefer(page, 'inboxMail', 'beside')).toBe(true);
+  await openInbox(page, '/inbox');
+  const message = page.locator('article.inbox-message:not(.is-done)').nth(1);
+  const uid = await message.getAttribute('data-uid');
+  await page.locator(`.inbox-sidebar-item[href="#msg-${uid}"]`).click();
+  await expect(page.locator(`#pane-${uid}`)).toBeVisible();
+  const flag = message.locator('.inbox-pane-flag > span');
+  await expect(flag).toBeVisible();
+  const n = (await flag.innerText()).trim();
+  expect(n).toMatch(/^\d+ από \d+$/);
+  await expect(page.locator(`#pane-${uid} .inbox-pane-n`)).toHaveText(n);
+  // the other forms carry none
+  await expect(page.locator('.inbox-pane-flag > span:visible')).toHaveCount(1);
+
+  // half-scrolled: the form's top 300px above the top bar, the tab still just below the bar
+  await page.waitForTimeout(500);
+  const barBottom = (await page.locator('.app-topbar').boundingBox()).height;
+  const top = (await message.boundingBox()).y;
+  // scrolled by the wheel, as a user does (a script's scroll would be put back by the click's hold, R5h)
+  // the mouse over the form, inside the window (`.inbox-main` begins far above the screen once the page has scrolled)
+  const form = await message.boundingBox();
+  await page.mouse.move(form.x + form.width / 2, 600);
+  await page.mouse.wheel(0, top - barBottom + 300);
+  await expect.poll(async () => (await message.boundingBox()).y, { timeout: 5000 }).toBeLessThan(barBottom - 200);
+  await page.waitForTimeout(300);   // the scroll settled
+  const f = await flag.boundingBox();
+  expect(f.y, 'the tab is on screen, below the top bar').toBeGreaterThanOrEqual(barBottom);
+  expect(f.y, 'just below it').toBeLessThan(barBottom + 40);
+  await evidence(page, 'r5ze-pane-tab-half-scrolled', { clip: { x: 0, y: 0, width: 1920, height: 520 } });
+});

@@ -112,8 +112,20 @@ function inboxPage() {
         toPane(uid) {
             this.working = uid;
             this.follow(true);
-            // the part that scrolls takes the focus, so ↓ / PgDn read the e-mail, not the page
-            this.$nextTick(() => document.getElementById('pane-' + uid)?.querySelector('.inbox-pane-body')?.focus({ preventScroll: true }));
+            // the part that scrolls takes the focus, so ↓ / PgDn read the e-mail, not the page. R5ze (CI, Firefox): once
+            // was not enough: the pane may still be hidden on the next tick, or a Livewire redraw replaces it just after,
+            // and the focus was lost. Tried again for a moment, by its id, while the focus is still where Enter left it
+            const from = document.activeElement;
+            // only while the focus is still on the button or nowhere: never taken back from where the user went
+            // (checked before each attempt, Codex review on #368)
+            const untouched = () => { const a = document.activeElement; return a === from || a === document.body || a === null; };
+            const focus = (tries) => {
+                if (!untouched()) return;
+                const body = document.getElementById('pane-' + uid)?.querySelector('.inbox-pane-body');
+                if (body && body.offsetParent !== null) body.focus({ preventScroll: true });
+                if (document.activeElement !== body && tries > 0) setTimeout(() => focus(tries - 1), 50);
+            };
+            this.$nextTick(() => focus(20));
         },
         paneLabel() {
             return this.pane === null ? '' : (document.getElementById('pane-' + this.pane)?.dataset.label ?? '');
@@ -124,12 +136,15 @@ function inboxPage() {
             this.current = uid;
             this.working = uid;   // R5zb: the pane shows it at once
             this.follow(true);
-            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            // R5ze (owner): to its envelope's top, not the card's: the card sits inside the envelope, whose strip
+            // (number, sender, date) and decoration were left under the top bar (as followDone already does)
+            const box = el.closest('.inbox-envelope, .inbox-noenvelope') ?? el;
+            box.scrollIntoView({ behavior: 'smooth', block: 'start' });
             history.replaceState(null, '', '#msg-' + uid);
             // R5h: the e-mail itself takes the focus (keyboard users start there). Its first field was the folder
             // picker, whose list opened and pulled the page away from the e-mail.
             el.focus({ preventScroll: true });
-            this.hold(el);
+            this.hold(box);
         },
         /**
          * R5h: e-mails shown as HTML load their frames late and are resized to their content; one above the e-mail
