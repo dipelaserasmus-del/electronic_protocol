@@ -1228,7 +1228,8 @@ Open *Εισερχόμενα*.
 - [ ] **253.** On the rehearsal server: once, `docker compose exec app chmod -R a+rX storage/app`, then `./ops.sh update`
   (it takes this fix). It goes through its backup this time and ends with the new version. From then on backups and
   updates open such folders by themselves, and the application makes new ones readable. Then `./ops.sh update --back`
-  (step 222) has a backup to go back to. See [P16](docs/reports/P16.md).
+  (step 222) has a backup to go back to; it returns to the version before this fix, so if the `./ops.sh update` after it
+  stops the same way, the same `chmod` once more, then `./ops.sh update`. See [P16](docs/reports/P16.md).
 
 ## Questions for you
 1. ~~`??` in an e-mail's name~~: answered 2026-12-03, see *Already decided*.

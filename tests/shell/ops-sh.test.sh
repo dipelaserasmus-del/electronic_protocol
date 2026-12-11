@@ -25,7 +25,7 @@ echo "docker $*" >> "$FAKE_LOG"
 case "$*" in
   *"app chmod -R "*" storage/app")   # P16: applied, as the container (root) would, so a closed folder opens
     m=$(printf '%s\n' "$*" | sed 's/.*chmod -R \([^ ]*\) storage\/app$/\1/')
-    [ ! -d storage/app ] || chmod -R "$m" storage/app ;;
+    [ -n "${FAKE_CHMOD_NOOP:-}" ] || [ ! -d storage/app ] || chmod -R "$m" storage/app ;;
   *"app chmod -R "*" storage/framework/cache")   # Z33 (R7): applied, so the files' modes can be checked
     m=$(printf '%s\n' "$*" | sed 's/.*chmod -R \([^ ]*\) storage\/framework\/cache$/\1/')
     [ ! -d storage/framework/cache ] || chmod -R "$m" storage/framework/cache ;;
@@ -51,6 +51,8 @@ case "$*" in
   *mysqldump*) echo "CREATE TABLE x;"; [ -n "${FAKE_DUMP_BAD:-}" ] || echo "-- Dump completed on 2026-12-01" ;;
   *"--default-character-set=utf8mb4 \"\$MYSQL_DATABASE\""*) cat > /dev/null; [ -z "${FAKE_LOAD_BAD:-}" ] || echo "ERROR 1064 at line 3" ;;
   *"legacy:export"*)
+    # P16 review: a folder the application closes after export-old's backup (only export-old's own opening lets it in)
+    if [ -n "${FAKE_EXPORT_CLOSED:-}" ]; then mkdir -p "storage/app/arxeio/Φ.98"; echo late > "storage/app/arxeio/Φ.98/late.pdf"; chmod 000 "storage/app/arxeio/Φ.98"; fi
     for a in "$@"; do case "$a" in *.sql) printf 'SET NAMES utf8mb4;\n-- Export completed 2026-12-01\n' > "$a" ;; esac; done ;;
 esac
 exit 0
@@ -289,13 +291,25 @@ if ops export-old "$WORK/out" --yes >/dev/null 2>&1 && out=$(ls -d "$WORK"/out/f
    && [ -f "$out/README-for-old-version.txt" ] && before "artisan down" "mysqldump" && before "mysqldump" "legacy:export" \
    && ! grep -q "artisan up" "$LOG"; then
   ok "export-old: down → backup → legacy:export → files; the new version stays closed"; else fail "export-old"; fi
-# P16: the files copied for the old version include a folder the application closed (opened first, from inside)
-chmod 700 "$WORK/repo/storage/app/arxeio/Φ.99"; chmod 600 "$WORK/repo/storage/app/arxeio/Φ.99/n.pdf"; chmod 000 "$WORK/repo/storage/app/stamped"
+# P16: the files copied for the old version include a folder the application closed after the backup: export-old opens
+# it itself before copying (review: the backup's own opening came first and hid a missing one)
 rm -rf "$WORK/out"; : > "$LOG"
-if ops export-old "$WORK/out" --yes >/dev/null 2>&1 && out=$(ls -d "$WORK"/out/for-old-version-* | head -1) \
-   && [ -f "$out/storage-app/arxeio/Φ.99/n.pdf" ]; then
-  ok "export-old: a folder the application closed is copied too (P16)"; else fail "export-old with a closed folder"; fi
-chmod -R u+w "$WORK/repo/storage/app" "$WORK/out" 2>/dev/null || true
+if FAKE_EXPORT_CLOSED=1 ops export-old "$WORK/out" --yes >/dev/null 2>&1 && out=$(ls -d "$WORK"/out/for-old-version-* | head -1) \
+   && [ -f "$out/storage-app/arxeio/Φ.98/late.pdf" ] && [ "$(grep -c 'app chmod -R a+rX storage/app' "$LOG")" -ge 2 ] \
+   && [ "$(last 'app chmod -R a+rX storage/app')" -gt "$(last 'legacy:export')" ]; then
+  ok "export-old: a folder closed after its backup is opened again and copied (P16)"; else fail "export-old with a closed folder"; fi
+chmod -R u+rwx "$WORK/repo/storage/app/arxeio/Φ.98" "$WORK/out" 2>/dev/null || true; rm -rf "$WORK/repo/storage/app/arxeio/Φ.98"
+# P16: a folder that still cannot be copied stops export-old with a message; the application stays closed (only a user
+# other than root can be refused: root reads any folder)
+rm -rf "$WORK/out"; : > "$LOG"
+if [ "$(id -u)" = 0 ]; then
+  ok "export-old: a folder that cannot be copied stops it (P16; not checkable as root, CI's runner checks it)"
+elif out=$(FAKE_EXPORT_CLOSED=1 FAKE_CHMOD_NOOP=1 ops export-old "$WORK/out" --yes 2>&1); then
+  fail "export-old went on past a folder it could not copy"
+elif printf '%s\n' "$out" | grep -q "could not be copied" && ! grep -q "artisan up" "$LOG"; then
+  ok "export-old: a folder that cannot be copied stops it with a message, the application stays closed (P16)"
+else printf '%s\n' "$out" | tail -5; fail "export-old with a folder it cannot copy"; fi
+chmod -R u+rwx "$WORK/repo/storage/app" "$WORK/out" 2>/dev/null || true; rm -rf "$WORK/repo/storage/app/arxeio/Φ.98"
 if ! echo no | ops export-old "$WORK/out2" >/dev/null 2>&1 && [ ! -d "$WORK/out2" ]; then ok "export-old: nothing without yes"; else fail "export-old without yes"; fi
 
 # R6u: backup-key writes a 44-character key into .env once, shows it, keeps the other lines; again: only the fingerprint;
