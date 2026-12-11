@@ -615,6 +615,8 @@ tasks = [
   { id = "R5zf", title = "The inbox's preview honest about the stamp: «Με σφραγίδα» greyed out only while an e-mail is still to be done (none once registered or read); a Word file's window says the stamp is in the downloaded file; printing stays the browser's (owner), the manual says how in Firefox and Safari", phase = "R", batch = 20, size = "S", deps = ["R5z", "R5t"], status = "done", pr = 371 },
   # owner, 2026-12-11: «for the protocol edit screen let's switch the order of Αρχή έκδοσης. place it above Τόπος έκδοσης and Παραλήπτης … the Ημ/νία εξερχομένου is not properly aligned with Απευθύνεται σε»
   { id = "R1zc", title = "The protocol form: Αρχή έκδοσης above Τόπος έκδοσης and Παραλήπτης; the date fields' labels as the form's others (x-date-input label-class), so each date is level with the field beside it", phase = "R", batch = 20, size = "S", deps = ["R1b"], status = "done", pr = 370 },
+  # owner, 2026-12-11: «offering to open the empty html content on a new windows does not make any sense»; «when I have an open preview of a pdf file, if I save the email, it gets a protocol number but Με σφραγίδα remains disabled»
+  { id = "R5zg", title = "The inbox: a file open in the preview while its e-mail is registered turns to the new protocol's copy with the real «Με σφραγίδα» at once; no link to a blank HTML part of an e-mail without text", phase = "R", batch = 20, size = "S", deps = ["R5zf", "R5zc"], status = "done", pr = 0 },
 ]
 
 [sizes]

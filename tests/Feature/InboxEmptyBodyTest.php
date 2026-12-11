@@ -83,9 +83,9 @@ class InboxEmptyBodyTest extends FeatureTestCase
             $this->assertSame($copies, substr_count($html, 'Ο αποστολέας έστειλε μόνο τα συνημμένα του.'), 'e-mail 1 has a file');
             $this->assertSame(2 * $copies, substr_count($html, 'Ο αποστολέας το έστειλε κενό.'), 'e-mails 2 and 3 have none');
             $this->assertSame(3 * $copies, substr_count($html, 'Δεν πρόκειται για σφάλμα εμφάνισης.'));
-            // the blank HTML: no empty frame, only a link to it; the picture still in its frame
-            $this->assertSame($copies, substr_count($html, 'Άνοιγμα του (κενού) HTML σε νέα καρτέλα'), 'e-mail 3');
-            $this->assertStringNotContainsString('/viewEmailHtml/3"', preg_replace('~<a [^>]*/viewEmailHtml/3"[^>]*>~', '', $html));
+            // the blank HTML: no empty frame, and no link to it either (R5zg, owner: nothing to open); the picture still in its frame
+            $this->assertStringNotContainsString('(κενού) HTML', $html);
+            $this->assertStringNotContainsString('/viewEmailHtml/3"', $html);
             $this->assertStringContainsString('/viewEmailHtml/4"', $html);
             $this->assertStringContainsString('Καλημέρα σας, στέλνουμε την αίτηση.', $html);
         }

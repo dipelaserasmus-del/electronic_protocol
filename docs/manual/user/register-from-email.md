@@ -140,6 +140,8 @@ is yours only and follows you to every computer; at first the e-mail is below it
   form is on the screen.
 - The files keep their ✓ in the form, above the buttons. On the right the same files open with 👁, in the column
   itself, so you can still type in the form; a file without its ✓ says *δεν θα αποθηκευτεί*.
+- If a file is open over the column when you press *Καταχώριση*, the window turns to the same file of the new protocol:
+  *Με σφραγίδα* works at once.
 - After *Καταχώριση* the column turns green: the number, and the protocol's files with *Με σφραγίδα* to print them at
   once. The e-mail itself opens again with *Εμφάνιση email ▾*.
 - With the keyboard, Tab goes through a form's fields in order and then to the next e-mail's form. After the last
