@@ -25,7 +25,7 @@ test('backups page: the notes side by side, the daily backups for reference only
   expect(narrow[1].y).toBeGreaterThan(narrow[0].y + narrow[0].height - 1);
 });
 
-test('full backup: asked for on the page, made by the scheduler, downloaded, checked and deleted (R6q)', async ({ page }) => {
+test('full backup: asked for on the page, made by the scheduler, downloaded, checked and deleted (R6q) @scheduler-a', async ({ page }) => {
   test.setTimeout(300000);   // the scheduler checks once a minute
   await login(page, 'admin');
   await page.goto('/backups');
@@ -164,7 +164,7 @@ test('the page says when the scheduler is not running (R6t)', async ({ page }) =
 
 // R6s (owner, 2026-12-04): restore a full backup from the page: confirmed with the password and the backup's date,
 // done by the scheduler with the application closed, everyone signs in again, the restore listed as done
-test('full backup restore: confirmed on the page, done by the scheduler (R6s)', async ({ page }) => {
+test('full backup restore: confirmed on the page, done by the scheduler (R6s) @scheduler-b', async ({ page }) => {
   test.setTimeout(600000);
   // signs in with short time limits: while the application is closed (503) it fails at once instead of waiting
   const signIn = async () => {
@@ -222,7 +222,7 @@ test('full backup restore: confirmed on the page, done by the scheduler (R6s)', 
 });
 
 // R6v (owner, 2026-12-04): a test restore asked for on the page, made by the scheduler; the application does not change
-test('test restore: asked for on the page, done by the scheduler in a scratch database (R6v)', async ({ page }) => {
+test('test restore: asked for on the page, done by the scheduler in a scratch database (R6v) @scheduler-b', async ({ page }) => {
   test.setTimeout(420000);   // a full backup first, then the test: the scheduler checks once a minute
   await login(page, 'admin');
   await page.goto('/backups');
@@ -252,7 +252,7 @@ test('test restore: asked for on the page, done by the scheduler in a scratch da
 
 // R6u (owner, 2026-12-04): optional encryption of the full backups; the key in .env (the dev stack makes one: dev.sh),
 // its fingerprint on the settings and on the page, a lock on the encrypted row, the database still downloaded readable
-test('encrypted full backups: turned on in the settings, the fingerprint, the lock, a readable download (R6u)', async ({ page }) => {
+test('encrypted full backups: turned on in the settings, the fingerprint, the lock, a readable download (R6u) @scheduler-a', async ({ page }) => {
   test.setTimeout(300000);   // the scheduler checks once a minute
   await login(page, 'admin');
   await page.goto('/settings?setting=fullBackupEncrypt');
@@ -293,7 +293,7 @@ test('encrypted full backups: turned on in the settings, the fingerprint, the lo
 
 // P06 (owner, 2026-12-08): «Εξαγωγή σε φακέλους» on a backup's row: the scheduler writes it out as ordinary folders
 // (database.sql.gz, files/ under the real names) into <backups folder>/exports/<name>; listed, then deleted
-test('a full backup written out as normal folders from the page (P06)', async ({ page }) => {
+test('a full backup written out as normal folders from the page (P06) @scheduler-b', async ({ page }) => {
   test.setTimeout(600000);   // the scheduler checks once a minute: the backup, then the export
   await login(page, 'admin');
   await page.goto('/backups');

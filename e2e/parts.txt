@@ -1,0 +1,11 @@
+# Z45: CI runs the browser tests in parts at the same time, one machine and one dev stack each (.github/workflows/ci.yml,
+# job e2e: its matrix `part` counts these lines). Each line: the arguments of `npx playwright test` for one part.
+# check-parts.sh makes sure every test runs in exactly one part.
+# The tests waiting for the scheduler's minute (about 2 minutes each, a third of the time) are tagged @scheduler-a or
+# @scheduler-b, about 5.5 minutes each; the others are split in three by Playwright. A new test that waits for the
+# scheduler: tag it @scheduler-a or @scheduler-b, whichever is shorter (untagged it still runs, in a longer part).
+--grep-invert @scheduler --shard=1/3
+--grep-invert @scheduler --shard=2/3
+--grep-invert @scheduler --shard=3/3
+--grep @scheduler-a
+--grep @scheduler-b
