@@ -5,8 +5,8 @@
     PDFs and images are shown from "download" (the same safe response); text, Word and spreadsheets from "preview"
     (converted on the server, sandboxed). R4j (owner, 2026-11-25): other types get a grey 👁 that is not a button (and
     is left out of ‹ ›), with a tooltip saying why. R5t (owner, 2026-11-25): "stampable" (a saved protocol file that takes
-    the stamp, StampedCopy::applies) shows «Με σφραγίδα» in the window; an e-mail's attachments before registering do
-    not have a number yet, so the window has no such switch for them.
+    the stamp, StampedCopy::applies) shows «Με σφραγίδα» in the window; an e-mail's attachments have no number to stamp
+    (R5z below: greyed out while the e-mail is still to be done; R5zf: nothing once registered or read).
     R4n (owner, 2026-11-26): "stampPlace" (the attachment, when stampable) adds the stamp's place on this file and the
     address that changes it: the window then offers ↖ ↑ ↗ (top left, centre, right) next to «Με σφραγίδα».
     R4p (owner, 2026-11-27): and whether the stamp is opaque on this file (the same address): see-through / opaque.

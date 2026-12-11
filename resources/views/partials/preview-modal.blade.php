@@ -40,6 +40,11 @@
             <div class="small px-3 py-1 bg-warning-subtle border-bottom" id="preview-note" hidden>
                 Κατά προσέγγιση εμφάνιση: η μορφή (γραμματοσειρές, διάταξη) μπορεί να διαφέρει. Για το ακριβές αρχείο πατήστε <em>Λήψη</em>.
             </div>
+            {{-- R5zf (owner, 2026-12-11): a Word file is shown converted, without the stamp; the stamp (and ↖ ↑ ↗, opacity) is in
+                 the file «Λήψη» gives --}}
+            <div class="small px-3 py-1 bg-info-subtle border-bottom" id="preview-word-stamp-note" hidden>
+                <i class="bi bi-info-circle" aria-hidden="true"></i> Η σφραγίδα μπαίνει στο αρχείο που δίνει η <em>Λήψη</em>· η προεπισκόπηση δείχνει το αρχείο χωρίς αυτήν.
+            </div>
             <div class="small px-3 py-1 bg-info-subtle border-bottom" id="preview-stamp-note" hidden>
                 <i class="bi bi-patch-check" aria-hidden="true"></i> Η σφραγίδα είναι μέσα στο αρχείο: αποθηκεύτηκε έτσι, πριν από την αλλαγή του τρόπου σφράγισης.
             </div>

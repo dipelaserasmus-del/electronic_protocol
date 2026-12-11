@@ -265,3 +265,40 @@ test('the stamp made opaque on one file from the preview, and see-through again 
     await setSetting(page, 'putStamp', previous);
   }
 });
+
+// R5zf (owner, 2026-12-11): a Word file is shown converted (an approximate page) and without the stamp, which goes into
+// the file «Λήψη» gives; the window says so where ↖ ↑ ↗ are offered (they move the stamp in that file), a PDF does not
+test('a Word file\'s window says the stamp is in the downloaded file (R5zf)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page, 'admin');
+  const previous = await setSetting(page, 'putStamp', 1);
+  await stamped(page, 'yes');
+  try {
+    await page.goto('/home');
+    await fillProtocol(page, { thema: `R5zf Word ${Date.now()}`, fakelos: 'first' });
+    const docx = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'preview', 'prosklisi.docx'));
+    await page.setInputFiles('#f-uploads', [
+      { name: 'Πρόσκληση.pdf', mimeType: 'application/pdf', buffer: PDF },
+      { name: 'Πρόσκληση.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: docx },
+    ]);
+    await expect(page.locator('.upload-row')).toHaveCount(2);
+    await saveProtocol(page);
+    const note = page.locator('#preview-word-stamp-note');
+    await page.locator('.attachment-row', { hasText: '.docx' }).locator('.preview-button').click();
+    await expect(page.locator('#preview-place')).toBeVisible();
+    await expect(note).toBeVisible();
+    await expect(note).toContainText('Λήψη');
+    await evidence(page, 'r5zf-word-stamp-note', { clip: await page.locator('#preview-modal .modal-content').boundingBox() });
+    // without the stamp, no note
+    await page.locator('#preview-stamp-input').uncheck();
+    await expect(note).toBeHidden();
+    await page.locator('#preview-stamp-input').check();
+    await expect(note).toBeVisible();
+    // the PDF shows its stamp: no note
+    await page.keyboard.press(await page.locator('#preview-count').innerText() === '1 από 2' ? 'ArrowLeft' : 'ArrowRight');
+    await expect(page.locator('#preview-title')).toHaveText(/\.pdf$/);
+    await expect(note).toBeHidden();
+  } finally {
+    await setSetting(page, 'putStamp', previous);
+  }
+});
