@@ -618,7 +618,7 @@ tasks = [
   # owner, 2026-12-11: «offering to open the empty html content on a new windows does not make any sense»; «when I have an open preview of a pdf file, if I save the email, it gets a protocol number but Με σφραγίδα remains disabled»
   { id = "R5zg", title = "The inbox: a file open in the preview while its e-mail is registered turns to the new protocol's copy with the real «Με σφραγίδα» at once; no link to a blank HTML part of an e-mail without text", phase = "R", batch = 20, size = "S", deps = ["R5zf", "R5zc"], status = "done", pr = 372 },
   # owner, 2026-12-11: «can we make the stamp into an icon rather than a text button? can you show me some suggestions?» → six options shown → «Option B»
-  { id = "R5zh", title = "«Με σφραγίδα» as a round button with a rubber stamp (owner's option B of six), purple when on, greyed before a number; the checkbox kept over it see-through (preview.js, keyboard, screen readers unchanged); manual wording and pictures", phase = "R", batch = 20, size = "S", deps = ["R5zg"], status = "done", pr = 0 },
+  { id = "R5zh", title = "«Με σφραγίδα» as a round button with a rubber stamp (owner's option B of six), purple when on, greyed before a number; the checkbox kept over it see-through (preview.js, keyboard, screen readers unchanged); manual wording and pictures", phase = "R", batch = 20, size = "S", deps = ["R5zg"], status = "done", pr = 373 },
 ]
 
 [sizes]
