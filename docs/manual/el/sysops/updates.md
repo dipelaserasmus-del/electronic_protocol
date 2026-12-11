@@ -70,6 +70,13 @@ docker compose logs -f app
   ```
 
   (Χρησιμοποιήστε το όνομα αρχείου που έδειξε το μήνυμα.) Μετά ξανά `./ops.sh update`.
+
+  Ο κώδικας κρατά επίσης μερικά κενά αρχεία-θέσεις στους φακέλους των δεδομένων (`storage/app/arxeio/emails/dummy`,
+  `storage/app/trash/dummy`, `storage/app/arxeio/protocol.sqlite*`). Το `import-old` και μια επαναφορά αδειάζουν
+  αυτούς τους φακέλους. Η ενημέρωση ξαναβάζει μόνη της όσα λείπουν και το λέει («placeholder file(s) of the code put
+  back»): δεν τη σταματούν ποτέ. Ένα τέτοιο αρχείο που *άλλαξε*, ή οποιοδήποτε άλλο αρχείο του κώδικα, τη σταματά όπως
+  παραπάνω. (Ένα `ops.sh` παλαιότερο από αυτόν τον κανόνα σταματούσε και σε αυτά: `git checkout -- storage`, μετά
+  `./ops.sh update`.)
 - **«the code is on an older version chosen by hand»**: κάποιος εκτέλεσε `git checkout <commit>`, οπότε ο κώδικας
   βρίσκεται σε ένα παλαιότερο commit και όχι σε έναν κλάδο (branch). `git checkout master`, μετά `./ops.sh update`.
   (Ο δρόμος της επιστροφής του `./ops.sh update --back` κρατά τον κλάδο και δεν οδηγεί ποτέ εδώ.)

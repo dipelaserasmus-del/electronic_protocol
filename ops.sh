@@ -102,6 +102,23 @@ set_env() {   # set_env <NAME> <value>
   rm -f "$tmp"
 }
 abs() { case "$1" in /*) echo "$1" ;; *) echo "$PWD/$1" ;; esac; }
+# P14 (owner, the rehearsal 2026-12-11): the code ships placeholders in the data folders (storage/app/arxeio/emails/dummy,
+# trash/dummy, arxeio/protocol.sqlite*). import-old (and a restore) empty those folders, and update then took the
+# placeholders for code files changed on the server and stopped. Put back only the MISSING ones: a placeholder that was
+# changed, and any code file outside storage/, are still the update's «changed on the server».
+restore_placeholders() {
+  git rev-parse --git-dir >/dev/null 2>&1 || return 0
+  local gone n
+  gone=$(git ls-files -d -- storage 2>/dev/null) || return 0
+  [ -n "$gone" ] || return 0
+  n=$(printf '%s\n' "$gone" | wc -l | tr -d ' ')
+  git ls-files -z -d -- storage | xargs -0 git checkout -q -- 2>/dev/null \
+    || { in_app chmod -R a+rwX storage/app 2>/dev/null; git ls-files -z -d -- storage | xargs -0 git checkout -q -- 2>/dev/null; } || true
+  # Codex review on #362: git recreates a missing folder (arxeio/emails, trash) as this user's, 0755, where the web
+  # server (www-data) could no longer write: opened again, as import-old does
+  in_app chmod -R a+rwX storage/app 2>/dev/null || true
+  echo "  $n placeholder file(s) of the code put back in storage/ (a data step had emptied their folder)."
+}
 running() { [ -n "$(compose ps -q app 2>/dev/null)" ]; }
 # P10: the date-time a folder or file carries at the end of its name (…-2026-12-04_210000), or nothing
 # (also …-20261204-2130, the form of a restore done by hand in backups-and-restore.md, as 2026-12-04_213000)
@@ -429,6 +446,7 @@ case "${1:-help}" in
     # Z33 (C30): after the stamp too (stamp:import runs as root: its emblem and folder were root's, and the stamp
     # designer, www-data, could neither replace nor remove the emblem, nor even see it)
     in_app chmod -R a+rwX storage/app
+    restore_placeholders   # P14: step 5/7 emptied arxeio and trash, with the code's placeholders in them
     say "7/7 Open"
     artisan up
     echo "Done. Check in the browser (manual: Move from the old version, step 6). The new version's state before: $before"
@@ -496,6 +514,7 @@ EOF
       || die "the code is on an older version chosen by hand (git checkout <commit>), not on a branch. To come back to the newest: git checkout master, then ./ops.sh update"
     upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null) \
       || die "the branch $branch does not follow GitHub's (no upstream): git branch --set-upstream-to=origin/master"
+    restore_placeholders
     changed=$(git status --porcelain --untracked-files=no)
     if [ -n "$changed" ]; then
       printf '%s\n' "$changed" | sed 's/^/  /' >&2
