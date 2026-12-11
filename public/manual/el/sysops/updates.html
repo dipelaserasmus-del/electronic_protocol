@@ -97,6 +97,12 @@ MySQL και του nginx, και πώς ελέγχετε ποιες εκδόσ�
 <pre><code class="language-bash">git checkout -- docker/nginx/conf.d/app.conf
 </code></pre>
 <p>(Χρησιμοποιήστε το όνομα αρχείου που έδειξε το μήνυμα.) Μετά ξανά <code>./ops.sh update</code>.</p>
+<p>Ο κώδικας κρατά επίσης μερικά κενά αρχεία-θέσεις στους φακέλους των δεδομένων (<code>storage/app/arxeio/emails/dummy</code>,
+<code>storage/app/trash/dummy</code>, <code>storage/app/arxeio/protocol.sqlite*</code>). Το <code>import-old</code> και μια επαναφορά αδειάζουν
+αυτούς τους φακέλους. Η ενημέρωση ξαναβάζει μόνη της όσα λείπουν και το λέει («placeholder file(s) of the code put
+back»): δεν τη σταματούν ποτέ. Ένα τέτοιο αρχείο που <em>άλλαξε</em>, ή οποιοδήποτε άλλο αρχείο του κώδικα, τη σταματά όπως
+παραπάνω. (Ένα <code>ops.sh</code> παλαιότερο από αυτόν τον κανόνα σταματούσε και σε αυτά: <code>git checkout -- storage</code>, μετά
+<code>./ops.sh update</code>.)</p>
 </li>
 <li>
 <p><strong>«the code is on an older version chosen by hand»</strong>: κάποιος εκτέλεσε <code>git checkout &lt;commit&gt;</code>, οπότε ο κώδικας

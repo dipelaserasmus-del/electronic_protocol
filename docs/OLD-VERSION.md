@@ -1,6 +1,6 @@
 # The old version and the new one: data both ways, backup, restore
 
-Last update: 2026-12-11 00:25 (Z43 docs audit: P13 caught up: import-old copies with `cp -rL`, a junction followed; a linked `arxeio`/`trash` inside the code folder refused); 2026-12-10 14:02 (P12: `status` on an empty database, artisan's errors on stdout); 2026-12-10 03:20 (Z33: import-old opens storage/app after the stamp, every root migrate opens the cache, C22, C30; restore keeps the in-app backups' records, C27); 2026-12-09 23:50 (Z30 audit: P11's `ops.sh update --back` and the update far behind, described in §update); 2026-12-09 14:01 (P10: `ops.sh cleanup`, what it deletes and never deletes); 2026-12-09 13:08 (P09: `ops.sh update`, the update to a new version in one command; how it stays safe while `git` replaces `ops.sh` under it); 2026-12-07 16:04 (AR01c: a locked year is still exported, a removed one has no rows; `import-old` runs `archive:detach --heal`; S08: a role the old code does not know, its users written as Αναθέτων; Z15: the CI job way-back required; P02; the rehearsal on a developer's PC)
+Last update: 2026-12-11 09:16 (P14: import-old and update put back the code's missing placeholders in storage/); 2026-12-11 00:25 (Z43 docs audit: P13 caught up: import-old copies with `cp -rL`, a junction followed; a linked `arxeio`/`trash` inside the code folder refused); 2026-12-10 14:02 (P12: `status` on an empty database, artisan's errors on stdout); 2026-12-10 03:20 (Z33: import-old opens storage/app after the stamp, every root migrate opens the cache, C22, C30; restore keeps the in-app backups' records, C27); 2026-12-09 23:50 (Z30 audit: P11's `ops.sh update --back` and the update far behind, described in §update); 2026-12-09 14:01 (P10: `ops.sh cleanup`, what it deletes and never deletes); 2026-12-09 13:08 (P09: `ops.sh update`, the update to a new version in one command; how it stays safe while `git` replaces `ops.sh` under it); 2026-12-07 16:04 (AR01c: a locked year is still exported, a removed one has no rows; `import-old` runs `archive:detach --heal`; S08: a role the old code does not know, its users written as Αναθέτων; Z15: the CI job way-back required; P02; the rehearsal on a developer's PC)
 
 The system operator's tool `ops.sh` and the command `legacy:export`: moving all the data from the old version (XAMPP,
 PHP 8.1, MariaDB 10.4, upstream code `2f06ea6`) to the new one and **back**, and a backup / restore of everything. None
@@ -56,7 +56,13 @@ refused before anything changes, with the `cp -rL` command to use), the dump loa
 dropped), `migrate:adopt-legacy`,
 `migrate`, `rm -rf storage/app/arxeio storage/app/trash`, `attachments:import … --apply`, `fill-metadata`,
 `folders:glossary --apply`, `stamp:import local-data/stamp` (if there), `stamp:old` (count only), `chmod -R a+rwX
-storage/app`, `artisan up` — the same steps as `./dev.sh real load` and DEPLOYMENT §5. The `chmod` comes after the stamp
+storage/app`, the code's placeholders put back (P14, below), `artisan up` — the same steps as `./dev.sh real load` and DEPLOYMENT §5.
+P14 (the rehearsal, 2026-12-11): the code tracks a few placeholders in the data folders (`storage/app/arxeio/emails/dummy`,
+`storage/app/trash/dummy`, `storage/app/arxeio/protocol.sqlite*`); the `rm -rf` above (and a restore) deleted them, and
+`update` then stopped on them as «files of the code were changed on the server». `restore_placeholders` (ops.sh) puts
+back only the **missing** tracked files under `storage/` (`git ls-files -d`), at the end of `import-old` and before
+`update`'s check; a placeholder changed, or any code file outside `storage/`, still stops `update`
+(`tests/shell/ops-sh.test.sh`, «P14». The `chmod` comes after the stamp
 (Z33, C30): `stamp:import` runs as root, and an emblem file or `stamp/` folder left root's (Flysystem makes new folders
 0700) could not be replaced, removed or even seen by the stamp designer (www-data). After every root `migrate`
 (`restore`, `import-old`, `update`) ops.sh opens `storage/framework/cache` too (`open_cache`, C22): see BACKUPS.md,
