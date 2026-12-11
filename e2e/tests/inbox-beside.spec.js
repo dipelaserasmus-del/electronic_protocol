@@ -413,15 +413,18 @@ test('registered with its PDF open: the window offers the stamp at once (R5zg) @
   await login(page, 'writer');
   await openInbox(page, '/inbox');
   expect(await prefer(page, 'inboxMail', 'beside')).toBe(true);
-  const message = await findWithPdf(page);
+  // its own e-mail, one per browser (make-emails.php): registering one the other tests use would leave them without it
+  const firefox = test.info().project.name === 'firefox';
+  const message = await findEmail(page, firefox ? 'Διαβιβαστικό εγγράφων συνεδρίου' : 'Διαβιβαστικό εγγράφων ημερίδας');
   const uid = await message.getAttribute('data-uid');
   await page.locator(`.inbox-sidebar-item[href="#msg-${uid}"]`).click();
   const pane = page.locator(`#pane-${uid}`);
   await expect(pane).toBeVisible();
   const modal = page.locator('#preview-modal');
-  await pane.locator('.inbox-attachment [data-preview-kind="pdf"]').first().click();
+  const pdf = pane.locator('.inbox-attachment [data-preview-kind="pdf"]').first();
+  const key = (await pdf.getAttribute('data-preview-download')).split('/').pop();   // /viewEmailAttachment/<uid>/<key>
+  await pdf.click();
   await expect(modal).toHaveClass(/preview-docked/);
-  const name = await page.locator('#preview-title').innerText();
   await expect(page.locator('#preview-stamp-later')).toBeVisible();
   await expect(page.locator('#preview-stamp')).toBeHidden();
 
@@ -434,9 +437,13 @@ test('registered with its PDF open: the window offers the stamp at once (R5zg) @
   if (await anyway.isVisible()) await anyway.click();
   await expect(done).toContainText('Καταχωρίστηκε με αριθμό');
 
-  // still open, the same file, now the protocol's: the real switch, from the saved file's address
+  // still open, the same file, now the protocol's: the real switch, from the saved file's address. The same file by the
+  // attachment's key (its saved name is made safe for every disk, so it may read differently)
   await expect(modal).toBeVisible();
-  await expect(page.locator('#preview-title')).toHaveText(name);
+  const saved = pane.locator(`[data-saved-files] [data-mail-key="${key}"] [data-preview-kind]`);
+  await expect(saved).toHaveCount(1);
+  await expect(page.locator('#preview-title')).toHaveText(await saved.getAttribute('data-preview-name'));
+  await expect(page.locator('#preview-body iframe')).toHaveAttribute('src', new RegExp(`^${(await saved.getAttribute('data-preview-src')).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
   await expect(page.locator('#preview-stamp')).toBeVisible();
   await expect(page.locator('#preview-stamp-later')).toBeHidden();
   await expect(page.locator('#preview-body iframe')).toHaveAttribute('src', /\/download\/\d+/);
