@@ -25,11 +25,14 @@ the right of the number (administrators only; see the [Administrator manual](../
 
 <a id="the-protocols-history"></a>
 **The protocol's history (Διαχειριστής and Υπεύθυνος Πρωτοκόλλου).** For these two roles *Τελευταία αλλαγή* can be
-clicked (or reached with Tab and opened with Enter): a small window below it lists what happened to this protocol,
-newest first, each with its date and time (dd/mm/yyyy HH:MM), the user and what changed: the registration, changes to
-fields, attachments and their downloads, assignments, deletion and restoring. It shows the 15 newest entries and says
-how many older ones there are; administrators also get *Όλο το ιστορικό*, which opens *Ιστορικό ενεργειών* for this
-protocol. Esc, a click elsewhere or the line again closes it. For the other roles the line is plain text.
+clicked (or reached with Tab and opened with Enter). It is closed until then. A small window, in small print like a
+tooltip, opens over the page below it, without moving anything. It shows what happened to this protocol, newest first,
+as a short timeline: a coloured dot for each action, then its date and time (dd/mm/yyyy HH:MM), the action and the user.
+Under each, up to two lines say what changed: the registration, changes to fields, attachments and their downloads,
+assignments, deletion and restoring. Long values end with «…» (point at a line to read all of it), and «+ N ακόμη»
+counts the rest. It shows the 15 newest entries and says how many older ones there are; the whole history is on the
+*Ιστορικό* button beside it (administrators). Esc, a click elsewhere or the line again closes it. For the other roles
+the line is plain text.
 
 ![The protocol's history under «Τελευταία αλλαγή»](../img/user-history-popover.png)
 
