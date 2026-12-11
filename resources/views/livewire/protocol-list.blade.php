@@ -134,7 +134,13 @@
         {{-- AR01c --}}
         <div class="small text-body-secondary mb-1" id="list-detached-note"><i class="bi bi-archive me-1" aria-hidden="true"></i>{{ count($hiddenYears) === 1 ? 'Το έτος' : 'Τα έτη' }} {{ implode(', ', $hiddenYears) }} {{ count($hiddenYears) === 1 ? 'βρίσκεται' : 'βρίσκονται' }} στο αρχείο ΑΡΙΑΔΝΗ@if ($ariadneBase = \App\Support\Ariadne::url()) (<a href="{{ $ariadneBase }}" target="_blank" rel="noopener">άνοιγμα</a>)@endif.</div>
     @endif
-    <div class="card shadow-sm">
+    {{-- R2y (owner, 2026-12-11): a new order can take seconds: the list is dimmed and says so, so nobody clicks again --}}
+    <div class="alert alert-info align-items-center gap-2 py-2 mb-2 list-sorting" role="status" id="list-sorting"
+         style="display: none" wire:loading.flex wire:target="sortBy">
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        <span>Ταξινόμηση της λίστας… Παρακαλώ περιμένετε.</span>
+    </div>
+    <div class="card shadow-sm" wire:loading.class="list-busy" wire:target="sortBy">
         {{-- R2i (owner, 2026-11-20): rows in alternating colours; fixed column widths; each row short (subject and sender in two
              lines, two files), ▾ shows all of it; Αναλυτικά opens every row --}}
         <table class="table table-hover table-sm align-middle mb-0 table-sticky protocol-table">
