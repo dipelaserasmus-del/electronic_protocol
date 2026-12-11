@@ -611,6 +611,8 @@ tasks = [
   { id = "R5ze", title = "The inbox beside its e-mail: the form shown in the pane carries a sticky «N από M ▸» tab (its pair «◂ N από M» in the pane); a click in the list on the left scrolls the whole envelope below the top bar; Enter on «Μετάβαση στο email (δεξιά)» focuses the pane in Firefox too", phase = "R", batch = 20, size = "S", deps = ["R5zb"], status = "done", pr = 368 },
   # owner, 2026-12-11: «why do the tests now need almost an hour. are they all necessary?» → «Speed up browser tests»
   { id = "Z45", title = "CI: the browser tests in five parts at once (e2e/parts.txt: three Playwright shards of the untagged tests, two of the scheduler-waiting tests tagged @scheduler-a / @scheduler-b), each with its own dev stack; e2e-all keeps the required name; check-parts.sh: every test in exactly one part, the matrix matches", phase = "Z", batch = 20, size = "S", deps = ["Z44"], status = "done", pr = 367 },
+  # owner, 2026-12-11: «for the protocol edit screen let's switch the order of Αρχή έκδοσης. place it above Τόπος έκδοσης and Παραλήπτης … the Ημ/νία εξερχομένου is not properly aligned with Απευθύνεται σε»
+  { id = "R1zc", title = "The protocol form: Αρχή έκδοσης above Τόπος έκδοσης and Παραλήπτης; the date fields' labels as the form's others (x-date-input label-class), so each date is level with the field beside it", phase = "R", batch = 20, size = "S", deps = ["R1b"], status = "done", pr = 370 },
 ]
 
 [sizes]

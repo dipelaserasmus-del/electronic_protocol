@@ -983,3 +983,29 @@ test('a copy offers the original\'s number for Σχετικοί αριθμοί, 
     return { x: r.x, y: r.y - 10, width: r.width, height: r.height + 30 };
   }) });
 });
+
+// R1zc (owner, 2026-12-11): «Αρχή έκδοσης» above «Τόπος έκδοσης» and «Παραλήπτης»; a date field level with the field
+// beside it (its label was larger, normal weight and further from its box, so the box sat lower)
+test('Αρχή έκδοσης first; each date level with the field beside it (R1zc)', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await login(page, 'writer');
+  await page.goto('/home');
+  for (const s of ['incoming', 'outgoing']) {
+    const toggle = page.locator(`[data-section-toggle="${s}"]`);
+    if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
+  }
+  const top = async (sel) => (await page.locator(sel).boundingBox()).y;
+  // the order, top to bottom
+  expect(await top('#f-in_arxi_ekdosis')).toBeLessThan(await top('#f-in_topos_ekdosis'));
+  expect(Math.abs(await top('#f-in_topos_ekdosis') - await top('#f-in_paraliptis'))).toBeLessThan(1);
+  expect(await top('#f-in_paraliptis')).toBeLessThan(await top('#f-in_perilipsi'));
+  // a date's box at the same height as the text box beside it, and its label the same as theirs
+  for (const [text, date] of [['#f-in_num', '#f-in_date'], ['#f-out_to', '#f-out_date']]) {
+    expect(Math.abs(await top(text) - await top(date)), `${date} level with ${text}`).toBeLessThan(1);
+    const look = (sel) => page.locator(`label[for="${sel.slice(1)}"]`).evaluate((l) => {
+      const s = getComputedStyle(l); return `${s.fontSize} ${s.fontWeight}`;
+    });
+    expect(await look(date)).toBe(await look(text));
+  }
+  await evidence(page, 'r1zc-incoming-outgoing', { fullPage: true });
+});
