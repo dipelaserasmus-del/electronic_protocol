@@ -105,6 +105,16 @@ back»): δεν τη σταματούν ποτέ. Ένα τέτοιο αρχεί
 <code>./ops.sh update</code>.)</p>
 </li>
 <li>
+<p><strong>«the files could not be archived (tar exit 2)»</strong>, μετά από γραμμές
+<code>tar: app/…: Cannot open: Permission denied</code>: το αντίγραφο ασφαλείας πριν από την ενημέρωση δεν μπόρεσε να διαβάσει έναν φάκελο που δημιούργησε η εφαρμογή
+(<code>stamped</code>, <code>mail-cache</code>, <code>livewire-tmp</code>, ένας νέος φάκελος κάτω από το <code>arxeio</code>). Τέτοιοι φάκελοι ήταν κλειστοί για
+όλους εκτός από τον διακομιστή ιστού· το <code>ops.sh</code> τώρα τους ανοίγει πρώτα για ανάγνωση (μέσα από το container) και η
+εφαρμογή δημιουργεί τους νέους αναγνώσιμους. Με ένα <code>ops.sh</code> παλαιότερο από αυτό, ανοίξτε τους εσείς, μετά ξανά
+<code>./ops.sh update</code>:</p>
+<pre><code class="language-bash">docker compose exec app chmod -R a+rX storage/app
+</code></pre>
+</li>
+<li>
 <p><strong>«the code is on an older version chosen by hand»</strong>: κάποιος εκτέλεσε <code>git checkout &lt;commit&gt;</code>, οπότε ο κώδικας
 βρίσκεται σε ένα παλαιότερο commit και όχι σε έναν κλάδο (branch). <code>git checkout master</code>, μετά <code>./ops.sh update</code>.
 (Ο δρόμος της επιστροφής του <code>./ops.sh update --back</code> κρατά τον κλάδο και δεν οδηγεί ποτέ εδώ.)</p>

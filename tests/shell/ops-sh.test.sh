@@ -23,6 +23,9 @@ cat > "$WORK/bin/docker" <<'FAKE'
 #!/bin/sh
 echo "docker $*" >> "$FAKE_LOG"
 case "$*" in
+  *"app chmod -R "*" storage/app")   # P16: applied, as the container (root) would, so a closed folder opens
+    m=$(printf '%s\n' "$*" | sed 's/.*chmod -R \([^ ]*\) storage\/app$/\1/')
+    [ ! -d storage/app ] || chmod -R "$m" storage/app ;;
   *"app chmod -R "*" storage/framework/cache")   # Z33 (R7): applied, so the files' modes can be checked
     m=$(printf '%s\n' "$*" | sed 's/.*chmod -R \([^ ]*\) storage\/framework\/cache$/\1/')
     [ ! -d storage/framework/cache ] || chmod -R "$m" storage/framework/cache ;;
@@ -114,6 +117,22 @@ if [ "$(section "$out" "Database changes")" = "none" ] && [ "$(section "$out" "L
 if out=$(ops backup 2>&1) && dir=$(ls -d "$WORK"/backups/protocol-backup-* 2>/dev/null | head -1) && [ -n "$dir" ] \
    && gunzip -c "$dir/database.sql.gz" | grep -q "Dump completed" && tar -tzf "$dir/files.tar.gz" | grep -q "app/arxeio/Φ.1/new.pdf" \
    && grep -q secret "$dir/env.txt" && [ -f "$dir/README.txt" ]; then ok "backup: database, files, .env"; else echo "$out"; fail "backup"; fi
+# P16 (the owner's rehearsal, 2026-12-11): a folder the application made (Laravel: 0700, www-data's) that this user
+# cannot open; ops.sh opens it for reading from inside the container before archiving, so the backup (and the update
+# that starts with one) goes through and holds it. A closed folder of the test user's own stands for www-data's.
+mkdir -p "$WORK/repo/storage/app/stamped" "$WORK/repo/storage/app/arxeio/Φ.99"
+echo "a stamped copy" > "$WORK/repo/storage/app/stamped/1-k.pdf"; echo "a new folder's file" > "$WORK/repo/storage/app/arxeio/Φ.99/n.pdf"
+chmod 000 "$WORK/repo/storage/app/stamped"; chmod 700 "$WORK/repo/storage/app/arxeio/Φ.99"; chmod 600 "$WORK/repo/storage/app/arxeio/Φ.99/n.pdf"
+rm -rf "$WORK/backups"/protocol-backup-*
+: > "$LOG"
+if out=$(ops backup 2>&1) && dir=$(ls -d "$WORK"/backups/protocol-backup-* 2>/dev/null | head -1) && [ -n "$dir" ] \
+   && tar -tzf "$dir/files.tar.gz" | grep -q "app/stamped/1-k.pdf" && tar -tzf "$dir/files.tar.gz" | grep -q "app/arxeio/Φ.99/n.pdf" \
+   && grep -q "app chmod -R a+rX storage/app" "$LOG"; then
+  ok "backup: a folder the application closed (0700) is opened for reading first and archived (P16)"
+else echo "$out"; fail "backup with a closed folder"; fi
+[ "$(stat -c %a "$WORK/repo/storage/app/arxeio/Φ.99/n.pdf" 2>/dev/null || stat -f %Lp "$WORK/repo/storage/app/arxeio/Φ.99/n.pdf")" = 644 ] \
+  && ok "backup: opened for reading only, no write added (P16)" || fail "backup opened more than reading"
+chmod -R u+w "$WORK/repo/storage/app"   # the test's own folders writable again for the later restores and the clean-up
 if tar -tzf "$dir/files.tar.gz" | grep -q "arxeio/backups/daily/daily-" && ! tar -tzf "$dir/files.tar.gz" | grep -q "arxeio/backups/full-backups" && ! tar -tzf "$dir/files.tar.gz" | grep -q "arxeio/backups/plires"; then
   ok "backup: the daily archives in, the full backups' store out (R6q)"; else fail "backup and the in-app backups"; fi
 if [ "$(stat -c %a "$dir/env.txt" 2>/dev/null || stat -f %Lp "$dir/env.txt")" = 600 ]; then ok "backup: env.txt private (600)"; else fail "backup env.txt mode"; fi
@@ -270,6 +289,13 @@ if ops export-old "$WORK/out" --yes >/dev/null 2>&1 && out=$(ls -d "$WORK"/out/f
    && [ -f "$out/README-for-old-version.txt" ] && before "artisan down" "mysqldump" && before "mysqldump" "legacy:export" \
    && ! grep -q "artisan up" "$LOG"; then
   ok "export-old: down → backup → legacy:export → files; the new version stays closed"; else fail "export-old"; fi
+# P16: the files copied for the old version include a folder the application closed (opened first, from inside)
+chmod 700 "$WORK/repo/storage/app/arxeio/Φ.99"; chmod 600 "$WORK/repo/storage/app/arxeio/Φ.99/n.pdf"; chmod 000 "$WORK/repo/storage/app/stamped"
+rm -rf "$WORK/out"; : > "$LOG"
+if ops export-old "$WORK/out" --yes >/dev/null 2>&1 && out=$(ls -d "$WORK"/out/for-old-version-* | head -1) \
+   && [ -f "$out/storage-app/arxeio/Φ.99/n.pdf" ]; then
+  ok "export-old: a folder the application closed is copied too (P16)"; else fail "export-old with a closed folder"; fi
+chmod -R u+w "$WORK/repo/storage/app" "$WORK/out" 2>/dev/null || true
 if ! echo no | ops export-old "$WORK/out2" >/dev/null 2>&1 && [ ! -d "$WORK/out2" ]; then ok "export-old: nothing without yes"; else fail "export-old without yes"; fi
 
 # R6u: backup-key writes a 44-character key into .env once, shows it, keeps the other lines; again: only the fingerprint;

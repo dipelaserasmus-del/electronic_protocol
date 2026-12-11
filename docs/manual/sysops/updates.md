@@ -72,6 +72,15 @@ It changes nothing and says why:
   The update puts back the ones that are missing by itself and says so («placeholder file(s) of the code put back»):
   they never stop it. A placeholder that was *changed*, or any other code file, still stops it as above. (An `ops.sh`
   older than this rule stopped on them too: `git checkout -- storage`, then `./ops.sh update`.)
+- **«the files could not be archived (tar exit 2)»**, after lines `tar: app/…: Cannot open: Permission denied`: the
+  backup before the update could not read a folder the application made (`stamped`, `mail-cache`, `livewire-tmp`, a
+  new folder under `arxeio`). Such folders were closed to everyone but the web server; `ops.sh` now opens them for
+  reading first (from inside the container) and the application makes new ones readable. With an `ops.sh` older than
+  this, open them yourself, then `./ops.sh update` again:
+
+  ```bash
+  docker compose exec app chmod -R a+rX storage/app
+  ```
 - **«the code is on an older version chosen by hand»**: someone ran `git checkout <commit>`, so the code is on an
   older commit and not on a branch. `git checkout master`, then `./ops.sh update`. (The way back of
   `./ops.sh update --back` keeps the branch and never leads here.)

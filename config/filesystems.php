@@ -46,6 +46,11 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app'),
+            // P16 (the owner's rehearsal, 2026-12-11): the folders the application creates (a new Φ.… under arxeio/,
+            // stamped/, mail-cache/, livewire-tmp/) 0755, not Flysystem's «private» default 0700 (www-data's only):
+            // ./ops.sh backs up and copies storage/app as the server's own user, and a 0700 folder stopped its tar,
+            // so the backup and every update after it. Files keep the umask's 0644; nothing outside the PC sees either.
+            'directory_visibility' => 'public',
         ],
 
         'public' => [

@@ -186,6 +186,10 @@ the container (commands run there as the administrator <code>root</code>, and th
 created). Give the rights back:</p>
 <pre><code class="language-bash">docker compose exec app chmod -R a+rwX storage bootstrap/cache
 </code></pre>
+<p>The other way round, <code>./ops.sh backup</code>, <code>update</code> or <code>export-old</code> stopping with
+<code>tar: …: Cannot open: Permission denied</code> (or <code>cp: cannot open</code>): a folder the application made was closed to the server's own user. The current
+<code>ops.sh</code> opens such folders for reading before it copies them; an older one needs
+<code>docker compose exec app chmod -R a+rX storage/app</code> first (<a href="updates.html#if-the-update-stops-before-it-starts">Updates</a>).</p>
 <h2 id="pages-without-style">Pages without style<a href="#pages-without-style" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <p>If the pages show plain text without colours or menus, the build of the styles failed when <code>app</code> started (it needs
 the internet the first time). Look for «the frontend could not be built»:</p>

@@ -77,6 +77,16 @@ docker compose logs -f app
   back»): δεν τη σταματούν ποτέ. Ένα τέτοιο αρχείο που *άλλαξε*, ή οποιοδήποτε άλλο αρχείο του κώδικα, τη σταματά όπως
   παραπάνω. (Ένα `ops.sh` παλαιότερο από αυτόν τον κανόνα σταματούσε και σε αυτά: `git checkout -- storage`, μετά
   `./ops.sh update`.)
+- **«the files could not be archived (tar exit 2)»**, μετά από γραμμές
+  `tar: app/…: Cannot open: Permission denied`: το αντίγραφο ασφαλείας πριν από την ενημέρωση δεν μπόρεσε να διαβάσει έναν φάκελο που δημιούργησε η εφαρμογή
+  (`stamped`, `mail-cache`, `livewire-tmp`, ένας νέος φάκελος κάτω από το `arxeio`). Τέτοιοι φάκελοι ήταν κλειστοί για
+  όλους εκτός από τον διακομιστή ιστού· το `ops.sh` τώρα τους ανοίγει πρώτα για ανάγνωση (μέσα από το container) και η
+  εφαρμογή δημιουργεί τους νέους αναγνώσιμους. Με ένα `ops.sh` παλαιότερο από αυτό, ανοίξτε τους εσείς, μετά ξανά
+  `./ops.sh update`:
+
+  ```bash
+  docker compose exec app chmod -R a+rX storage/app
+  ```
 - **«the code is on an older version chosen by hand»**: κάποιος εκτέλεσε `git checkout <commit>`, οπότε ο κώδικας
   βρίσκεται σε ένα παλαιότερο commit και όχι σε έναν κλάδο (branch). `git checkout master`, μετά `./ops.sh update`.
   (Ο δρόμος της επιστροφής του `./ops.sh update --back` κρατά τον κλάδο και δεν οδηγεί ποτέ εδώ.)
