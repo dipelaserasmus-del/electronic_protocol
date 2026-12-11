@@ -42,7 +42,9 @@ Your normal `.env` is never used or changed by the dev stack: it reads `.env.dev
 | `./dev.sh help` | every command with examples (also `-h`, `--help`); a mistyped command fails with «unknown command» |
 | `./dev.sh cloud-up` | same as `up`, inside a Claude Code cloud sandbox |
 
-`EVIDENCE=<ID> ./dev.sh e2e` also saves screenshots to `docs/reports/img/<ID>/`. Feature guides (how a feature
+`EVIDENCE=<ID> ./dev.sh e2e` also saves screenshots to `docs/reports/img/<ID>/`. CI runs the browser tests in five parts at
+once (Z45, [`e2e/parts.txt`](../e2e/parts.txt)); one part here: `./dev.sh e2e --grep @scheduler-a`, or
+`./dev.sh e2e --grep-invert @scheduler --shard=2/3`. Feature guides (how a feature
 works, the rules its code keeps): [SETTINGS.md](SETTINGS.md), [RELATED-NUMBERS.md](RELATED-NUMBERS.md),
 [FOLDERS.md](FOLDERS.md). Plan and status: [plan/HANDOFF.md](plan/HANDOFF.md), [plan/PROGRESS.md](plan/PROGRESS.md),
 milestones [plan/MILESTONES.md](plan/MILESTONES.md). Moving the production server to this version:
