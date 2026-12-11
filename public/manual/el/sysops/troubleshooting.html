@@ -84,7 +84,8 @@ docker compose restart app
 </code></pre>
 Αμέσως μετά από μια εκκίνηση ή μια ενημέρωση της εφαρμογής, το <code>app</code> μπορεί να δημιουργεί ακόμη τα στυλ των σελίδων:
 περιμένετε ένα ή δύο λεπτά. Αν το αρχείο καταγραφής λέει ότι λείπει το <code>vendor/autoload.php</code>, εκτελέστε
-<code>composer install</code> (δείτε <a href="updates.html">Ενημερώσεις της εφαρμογής</a>).</li>
+<code>composer install</code> (δείτε <a href="updates.html">Ενημερώσεις της εφαρμογής</a>)· το <code>scheduler</code> λέει τότε <em>The scheduler waits
+for the libraries…</em> και ξεκινά μόνο του μόλις εμφανιστούν.</li>
 <li><strong>504 Gateway Time-out</strong>: ένα αίτημα κράτησε περισσότερο από <strong>180 δευτερόλεπτα</strong> (το όριο στο
 <code>docker/nginx/conf.d/app.conf</code>). Αυτό συμβαίνει σχεδόν μόνο στα <em>Εισερχόμενα</em>, όταν ο διακομιστής e-mail είναι πολύ
 αργός. Η εφαρμογή περιμένει κάθε βήμα του διακομιστή e-mail όσο έχει επιλέξει ένας Διαχειριστής στις <em>Ρυθμίσεις</em> →

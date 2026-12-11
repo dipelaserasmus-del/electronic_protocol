@@ -595,8 +595,11 @@ class DailyBackupTest extends FeatureTestCase
     {
         $compose = (string) file_get_contents(base_path('docker-compose.yml'));
         $this->assertSame(1, preg_match('/\n  scheduler:\n(.*?)(?=\n  \S|\n\S|\z)/s', $compose, $service), 'the scheduler service');
-        $this->assertMatchesRegularExpression('/^    command: \["sh", "-c", "php artisan schedule:clear-cache [^;"]*; exec php artisan schedule:work"\]$/m',
-            $service[1], 'released before anything is scheduled');
+        // P15: the start is a script (it first waits for the libraries; tests/shell/scheduler-start.test.sh runs it)
+        $this->assertMatchesRegularExpression('/^    command: \["sh", "docker\/app\/scheduler-start\.sh"\]$/m', $service[1], 'the start script');
+        $start = (string) file_get_contents(base_path('docker/app/scheduler-start.sh'));
+        $this->assertMatchesRegularExpression('/^php artisan schedule:clear-cache [^\n]*\nexec php artisan schedule:work\n\z/m',
+            $start, 'released before anything is scheduled');
 
         // what it does: the lock of a backups:full that never finished is gone, so the job runs again
         $event = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())
