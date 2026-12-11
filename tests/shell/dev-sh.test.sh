@@ -21,12 +21,16 @@ case "$*" in
   *"imap://imap"*) echo "* 9 EXISTS" ;;
   *"--default-character-set=utf8mb4"*) cat > /dev/null ;;   # the import reads the whole dump, like mysql
   *"image inspect"*) [ -n "${FAKE_NO_IMAGE:-}" ] && exit 1 ;;   # Z21: cloud-setup.sh builds the app image
+  *"electronic-protocol-real"*" up -d") echo "env APP_BIND=${APP_BIND:-} APP_EXTRA_HOSTS=${APP_EXTRA_HOSTS:-}" >> "$FAKE_LOG" ;;   # Z44
 esac
 exit 0
 FAKE
 printf '#!/bin/sh\necho 200\n' > "$WORK/bin/curl"
 printf '#!/bin/sh\necho "${FAKE_UNAME:-Linux}"\n' > "$WORK/bin/uname"
-chmod +x "$WORK/bin/docker" "$WORK/bin/curl" "$WORK/bin/uname"
+# Z44: this computer's name and addresses, the same on Linux and macOS (a Docker bridge among them, an IPv6 one skipped)
+printf '#!/bin/sh\ncase "$*" in -I) echo "172.17.0.1 10.11.0.5 fe80::1" ;; *) echo Office-PC.school.lan ;; esac\n' > "$WORK/bin/hostname"
+printf '#!/bin/sh\necho "1.1.1.1 via 10.11.0.1 dev eth0 src 10.11.0.5 uid 1000"\n' > "$WORK/bin/ip"
+chmod +x "$WORK/bin/docker" "$WORK/bin/curl" "$WORK/bin/uname" "$WORK/bin/hostname" "$WORK/bin/ip"
 
 fails=0
 run() {   # run <description> <expected substring in docker log | -> <dev.sh args...>
@@ -84,6 +88,28 @@ printf 'TEST_IMAP_HOST=imap.example.org\n' > "$WORK/repo/local-data/test-mailbox
 (cd "$WORK/repo" && PATH="$WORK/bin:$PATH" FAKE_LOG="$LOG" "$BASH_BIN" ./dev.sh real up >/dev/null 2>&1)
 if [ "$(grep -c '^TEST_SMTP_HOST=$' "$WORK/repo/local-data/test-mailbox.env")" = 1 ] && grep -q '^TEST_IMAP_HOST=imap.example.org' "$WORK/repo/local-data/test-mailbox.env"; then
   echo "ok   real up adds the SMTP lines to an older test mailbox file once"; else echo "FAIL real up: SMTP lines"; fails=$((fails+1)); fi
+# Z44: the web page on this computer only unless APP_BIND opens it; then the app answers to this computer's names
+run "real up: this computer only (Z44)" "env APP_BIND=127.0.0.1 APP_EXTRA_HOSTS=" real up
+if grep -qx "env APP_BIND=127.0.0.1 APP_EXTRA_HOSTS=" "$LOG"; then echo "ok   real up: no extra names by default"
+else echo "FAIL real up: extra names by default"; sed 's/^/     /' "$LOG"; fails=$((fails+1)); fi
+renv="$WORK/repo/.env.real"; cp "$renv" "$WORK/env.real.saved"
+grep -v '^APP_BIND=' "$WORK/env.real.saved" > "$renv"   # an .env.real of before Z44: no APP_BIND line
+run "real up: an older .env.real stays on this computer (Z44)" "env APP_BIND=127.0.0.1 " real up
+sed -e 's/^APP_BIND=.*/APP_BIND=0.0.0.0/' -e 's/^APP_EXTRA_HOSTS=.*/APP_EXTRA_HOSTS="protocol.example"/' "$WORK/env.real.saved" > "$renv"
+: > "$LOG"; netout=$(cd "$WORK/repo" && PATH="$WORK/bin:$PATH" FAKE_LOG="$LOG" "$BASH_BIN" ./dev.sh real up 2>&1 || true)
+if grep -qx "env APP_BIND=0.0.0.0 APP_EXTRA_HOSTS=protocol.example,office-pc,office-pc.local,office-pc.school.lan,10.11.0.5,172.17.0.1" "$LOG" \
+   && echo "$netout" | grep -qF "http://office-pc:8081 http://office-pc.local:8081 http://10.11.0.5:8081" \
+   && echo "$netout" | grep -q "Anyone on this network"; then
+  echo "ok   real up: APP_BIND=0.0.0.0 answers to this computer's names and addresses, says so"
+else echo "FAIL real up on the network"; echo "$netout" | sed 's/^/     /'; sed 's/^/     /' "$LOG"; fails=$((fails+1)); fi
+sed 's/^APP_BIND=.*/APP_BIND=office-pc/' "$WORK/env.real.saved" > "$renv"
+if ! (cd "$WORK/repo" && PATH="$WORK/bin:$PATH" FAKE_LOG="$LOG" "$BASH_BIN" ./dev.sh real up 2>&1) | grep -q "write 127.0.0.1"; then
+  echo "FAIL real up: a wrong APP_BIND must stop it"; fails=$((fails+1)); else echo "ok   real up: a wrong APP_BIND stops it"; fi
+cp "$WORK/env.real.saved" "$renv"
+if grep -qF '${APP_BIND:-127.0.0.1}:${APP_PORT:-8081}:80' "$ROOT/docker-compose.real.yml" \
+   && [ "$(grep -c '127.0.0.1:\${' "$ROOT/docker-compose.real.yml")" = 2 ]; then
+  echo "ok   docker-compose.real.yml: only the web page follows APP_BIND; database and Mailpit on 127.0.0.1"
+else echo "FAIL docker-compose.real.yml: ports"; fails=$((fails+1)); fi
 run "real check-names (F08)"       "php tools/check-attachment-names.php storage/app" real check-names
 # N08: after an update, real up alone brings the copy up to date: the frontend, then the database (not load / check-names)
 run "real up migrates an existing copy (N08)" "artisan migrate --force" real up

@@ -21,8 +21,8 @@ committed, never uploaded, and is never read by Claude.
 - `git` ignores `local-data/` and `.env.real`, and CI fails if such files are ever committed.
 - **Reachable from this computer only** (Z33): the copy's address (8081), its caught e-mails (8026) and its database
   (33061) listen on `127.0.0.1`, not on the network. Before, anyone on the same Wi-Fi or school network could open
-  them, and the database's passwords are this public repository's. Another computer cannot open the copy; that is
-  intended. (The debug bar and its list of earlier requests are gone since V07.) This needs Docker Compose
+  them, and the database's passwords are this public repository's. Another computer cannot open the copy unless you
+  open its web page alone to your network ([below](#opening-the-copy-from-another-computer-optional), Z44). (The debug bar and its list of earlier requests are gone since V07.) This needs Docker Compose
   2.24.4 or newer (`docker compose version`; Docker Desktop of 2024 or later); an older one stops `./dev.sh real up`
   with an error about `!override`.
 
@@ -104,6 +104,28 @@ Then open **http://localhost:8081** and log in with your usual production userna
 | `./dev.sh real logs` | follow the copy's container logs |
 | `./dev.sh real artisan …` | run an artisan command in the copy (an *Update* needs only `./dev.sh real up`) |
 | `./dev.sh real check-names [--list]` | count attachment files whose names are over Linux's 255 bytes (F08; Greek letters take 2 bytes each), whose paths are over 160 characters, and names in one folder that differ only in capitals (Z41; problems on Windows); counts only, `--list` also shows the names |
+
+## Opening the copy from another computer (optional)
+By default only this computer opens the copy (Z33). To open it from another computer on your network too, by this
+computer's name or its IP address (Z44, owner 2026-12-11):
+
+1. In `.env.real` set `APP_BIND=0.0.0.0` (an older `.env.real` has no such line: add it).
+2. Run `./dev.sh real up` (VS Code: the *Real data: start* task). It prints the addresses, for example
+   *Also on the network (APP_BIND=0.0.0.0): http://my-pc:8081 http://my-pc.local:8081 http://10.11.0.5:8081*.
+3. Open one of them on the other computer. Every person in the copy signs in with their own user, as on the server.
+
+What it does: only the web page (8081) listens on the network; the database (33061) and the caught e-mails (8026)
+stay on this computer. The application answers only to the names it knows (Z35), so `./dev.sh real up` adds this
+computer's name, `name.local` and its IPv4 addresses to `APP_EXTRA_HOSTS` each time (a new address from the router
+needs no edit). Another name (a DNS alias, say) goes in `APP_EXTRA_HOSTS=` in `.env.real`, with commas.
+Which name works on the other computer is the network's part: `name.local` is announced by this computer itself
+(Avahi on Fedora, Bonjour on macOS; Windows 10 and later, macOS and Linux find it); the bare `name` works where the
+network's DNS or Windows' name lookup knows it; the IP address always works but may change.
+
+**Mind:** anyone on the same network (the school's Wi-Fi, a VPN such as Tailscale that this computer is on) then
+reaches the sign-in page of a copy with real data. Use it on a network you trust, for as long as you need it, with
+good passwords. Back to this computer only: `APP_BIND=127.0.0.1` in `.env.real`, then `./dev.sh real up`.
+`APP_BIND` may also be one of this computer's own IPv4 addresses: the copy then listens on that network only.
 
 ## A temporary test mailbox (optional)
 To try the inbox with real e-mails as they arrive, connect a mailbox made **only for testing** (never the

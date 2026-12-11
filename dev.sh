@@ -89,6 +89,31 @@ REAL_ENV=.env.real
 compose_real() { docker compose -p electronic-protocol-real --env-file "$REAL_ENV" -f docker-compose.yml -f docker-compose.real.yml "$@"; }
 in_real() { compose_real exec -T app "$@"; }
 
+# Z44: APP_BIND in .env.real says who can open the copy's web page: 127.0.0.1 (default) this computer only, 0.0.0.0
+# every computer on the network (or one of this computer's IPv4 addresses: that network only). The database and the
+# caught e-mails stay on this computer. Opened to the network, the app must answer to the names the others type
+# (Z35 TrustedHosts): this computer's name, name.local and its IPv4 addresses are added to APP_EXTRA_HOSTS for the
+# containers, each `up`, so a new address from DHCP needs no edit.
+real_env_value() { { grep "^$1=" "$REAL_ENV" 2>/dev/null || true; } | tail -1 | cut -d= -f2- | tr -d "\"' \r"; }
+real_bind() { b=$(real_env_value APP_BIND); echo "${b:-127.0.0.1}"; }
+real_on_network() { case "$(real_bind)" in 127.*|localhost) return 1 ;; *) return 0 ;; esac; }
+real_ipv4s() {   # this computer's IPv4 addresses, the one with the default route first; not 127.x
+  { if [ "$(real_bind)" != 0.0.0.0 ]; then real_bind
+    else
+      { ip -4 route get 1.1.1.1 2>/dev/null || true; } | sed -n 's/.* src \([0-9.]*\).*/\1/p'
+      { hostname -I 2>/dev/null || ifconfig 2>/dev/null | awk '/inet /{print $2}' || true; } | tr ' ' '\n' | { grep -E '^[0-9]+(\.[0-9]+){3}$' || true; }
+    fi; } | { grep -v '^127\.' || true; } | awk 'NF && !seen[$0]++'
+}
+real_names() {   # this computer's names as others may type them: name, name.local, the full name
+  full=$({ hostname 2>/dev/null || true; } | tr 'A-Z' 'a-z'); short=${full%%.*}
+  [ -n "$short" ] || return 0
+  printf '%s\n%s.local\n%s\n' "$short" "$short" "$full" | awk 'NF && !seen[$0]++'
+}
+real_extra_hosts() {   # .env.real's APP_EXTRA_HOSTS, plus this computer's names and addresses when on the network
+  { real_env_value APP_EXTRA_HOSTS | tr ',' '\n'
+    if real_on_network; then real_names; real_ipv4s; fi; } | awk 'NF && !seen[$0]++' | paste -sd, -
+}
+
 real_cmd() {
   [ -f "$REAL_ENV" ] || cp .env.real.example "$REAL_ENV"
   mkdir -p local-data/db local-data/storage/app local-data/mail-preload local-data/archive   # AR01a: the real years' packages
@@ -96,6 +121,11 @@ real_cmd() {
   [ -f local-data/test-mailbox.env ] || cp docker/dev/test-mailbox.env.example local-data/test-mailbox.env
   # an older file: add the (empty) outgoing-mail lines, nothing else is changed
   grep -q '^TEST_SMTP_HOST=' local-data/test-mailbox.env || sed -n '/^# Outgoing mail/,$p' docker/dev/test-mailbox.env.example >> local-data/test-mailbox.env
+  # Z44: an address Docker can listen on, nothing else (a name or a typo would stop `up` with Docker's own error)
+  if ! real_bind | grep -qE '^[0-9]+(\.[0-9]+){3}$'; then
+    echo "APP_BIND=$(real_bind) in $REAL_ENV: write 127.0.0.1 (this computer only) or 0.0.0.0 (the network)" >&2; exit 1
+  fi
+  APP_BIND=$(real_bind); APP_EXTRA_HOSTS=$(real_extra_hosts); export APP_BIND APP_EXTRA_HOSTS
   case "${1:-help}" in
     up)
       # optional private e-mails for the local test mailbox
@@ -117,7 +147,12 @@ real_cmd() {
       if [ -z "${REAL_UP_QUIET:-}" ] && [ "$(in_real php artisan tinker --execute='echo \Schema::hasTable("roles") ? 1 : 0;' 2>/dev/null | tail -1 | tr -d "[:space:]")" = "1" ]; then
         in_real php artisan migrate --force
       fi
-      echo "Local copy: http://localhost:$(grep '^APP_PORT=' "$REAL_ENV" | cut -d= -f2)  ·  caught e-mails: http://localhost:8026"
+      port=$(real_env_value APP_PORT); port=${port:-8081}
+      echo "Local copy: http://localhost:$port  ·  caught e-mails: http://localhost:8026"
+      if real_on_network; then   # Z44
+        echo "Also on the network (APP_BIND=$(real_bind)): $(real_names | head -2 | sed "s|.*|http://&:$port|" | paste -sd' ' -) $(real_ipv4s | head -1 | sed "s|.*|http://&:$port|")"
+        echo "  Anyone on this network can reach the sign-in page of a copy with real data. Back to this computer only: APP_BIND=127.0.0.1 in $REAL_ENV, then ./dev.sh real up"
+      fi
       if grep -qE '^TEST_IMAP_HOST=.+' local-data/test-mailbox.env; then
         echo "Test mailbox: set (local-data/test-mailbox.env) - choose it in Ρυθμίσεις → E-mail → Λογαριασμός εισερχομένων"
       fi

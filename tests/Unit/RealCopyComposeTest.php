@@ -10,6 +10,9 @@ use PHPUnit\Framework\TestCase;
  * passwords from this public repository: anyone on the same Wi-Fi or school LAN could dump the database, open the
  * debug bar's stored requests (the bar is gone since V07) or read the caught e-mails. Every port of the copy is
  * published on this computer only.
+ *
+ * Z44 (owner, 2026-12-11): the owner may open the web page alone to the network with APP_BIND=0.0.0.0 in .env.real;
+ * unset, it is this computer only. The database and the caught e-mails never follow it.
  */
 class RealCopyComposeTest extends TestCase
 {
@@ -59,9 +62,15 @@ class RealCopyComposeTest extends TestCase
         }
         foreach ($ports as $service => $lines) {
             foreach ($lines as $line) {
-                $this->assertStringStartsWith('127.0.0.1:', $line, "$service: $line");
+                if ($service === 'nginx') {   // Z44: the owner's choice, this computer when not set
+                    $this->assertSame('${APP_BIND:-127.0.0.1}:${APP_PORT:-8081}:80', $line, "$service: $line");
+                } else {
+                    $this->assertStringStartsWith('127.0.0.1:', $line, "$service: $line");
+                }
             }
         }
+        $this->assertMatchesRegularExpression('/^APP_BIND=127\.0\.0\.1$/m', $this->file('.env.real.example'),
+            'a new .env.real starts on this computer only (Z44)');
         $this->assertMatchesRegularExpression('/^  nginx:\n(    .*\n)*?    ports: !override\n/m', $real,
             'Compose adds the ports of two files together: without !override the base file\'s 0.0.0.0 stays');
 
