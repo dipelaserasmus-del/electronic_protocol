@@ -58,6 +58,12 @@ unless the step says *PowerShell* or *the browser*.
 Do steps 3–6 once **with `APP_PORT=8090`** while XAMPP keeps working on port 80. The new version then opens at
 `http://localhost:8090` with a copy of today's data, and nobody is disturbed. Check it (step 6).
 
+To let colleagues test it from their own PCs, put the server's name and its IP address in `APP_EXTRA_HOSTS`
+(step 3), for example `APP_EXTRA_HOSTS=protocol-pc,192.168.1.10`, then `docker compose restart app`. They open
+`http://protocol-pc:8090` or `http://192.168.1.10:8090`. *400 Bad Request* means the name they typed is missing from
+`APP_EXTRA_HOSTS`. If the page does not load at all, add the firewall rule of step 7 for TCP **8090**, and delete it
+after the rehearsal.
+
 On the day of the move, start again from a clean new version:
 
 ```bash
