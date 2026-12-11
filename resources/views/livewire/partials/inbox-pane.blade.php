@@ -20,7 +20,8 @@
                  aria-labelledby="pane-title-{{ $uid }}" data-label="Δεξιά: το email {{ $n }} από {{ $total }}, {{ $subject }}"
                  x-show="pane === {{ $uid }}" x-init="paneAdded()" @unless ($loop->first) style="display: none" @endunless>
             <header class="card-header d-flex align-items-center gap-2 py-2 inbox-pane-head">
-                <span class="badge rounded-pill border text-reset fw-normal bg-body">{{ $n }} από {{ $total }}</span>
+                {{-- R5ze: the pair of the tab on its form («N από M ▸») --}}
+                <span class="inbox-pane-n"><i class="bi bi-caret-left-fill" aria-hidden="true"></i>{{ $n }} από {{ $total }}</span>
                 <span class="small fw-semibold flex-grow-1 text-truncate">
                     @if (($state['type'] ?? null) === 'registered') Πρωτόκολλο {{ $state['label'] }}
                     @elseif ($state) Αναγνωσμένο

@@ -265,6 +265,9 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
     }
 }
 .inbox-message { scroll-margin-top: calc(var(--app-topbar-height, 3.2rem) + .75rem); }
+// R5ze (owner): the envelope around the card is what the list on the left and «registered» scroll to: its top (the strip
+// with the number, the sender and the date) below the top bar too, as the card's
+.inbox-envelope, .inbox-noenvelope { scroll-margin-top: calc(var(--app-topbar-height, 3.2rem) + .75rem); }
 .inbox-message:focus { outline: none; }   // R5h: focused when reached from the list (for the keyboard)
 .inbox-message:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 2px; }
 // R5o (owner, 2026-11-23, option B): between two e-mails a thin line with «↓ N από M ↓» in the middle
@@ -384,6 +387,10 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
     // the form whose e-mail the pane shows: a lavender frame (green when registered, grey when read)
     .inbox-beside .inbox-message.is-in-pane { box-shadow: 0 0 0 3px rgba(111, 66, 193, .5); }
     .inbox-beside :is(.is-saved, .is-read) > .inbox-message.is-in-pane { box-shadow: 0 0 0 3px rgba(var(--inbox-mark-rgb), .45); }
+    // R5ze (owner): a tab «N από M ▸» on that form, kept just below the top bar while any of it is on screen, so even
+    // half-scrolled it says which form the column on the right belongs to; the column's own number is its pair «◂ N»
+    .inbox-beside .inbox-message.is-in-pane > .inbox-pane-flag { display: block; }
+    .inbox-beside .inbox-message.is-in-pane > .inbox-message-head { padding-right: 8.5rem; }
 }
 @mixin inbox-beside-list {
     .inbox-beside .inbox-layout { grid-template-columns: 16rem minmax(0, 1fr) minmax(24rem, 40%); }
@@ -412,6 +419,14 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 .inbox-pane-mail:focus { outline: none; }
 .inbox-pane-mail:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 2px; }
 .inbox-pane-head { background: rgba(111, 66, 193, .12); }
+// R5ze: the tab on the form (.inbox-pane-flag) and the column's number (.inbox-pane-n): the same filled pill, a pair
+.inbox-pane-flag { display: none; position: sticky; top: calc(var(--app-topbar-height, 3.2rem) + .5rem); height: 0; z-index: 5; }
+.inbox-pane-flag > span { position: absolute; top: .4rem; right: .6rem; }
+.inbox-pane-flag > span, .inbox-pane-n { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .55rem;
+    border-radius: 50rem; background: #6f42c1; color: #fff; font-size: .8rem; font-weight: 600; white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
+:is(.is-saved, .is-read) > .inbox-message > .inbox-pane-flag > span,
+.inbox-pane-mail:is(.is-saved, .is-read) .inbox-pane-n { background: var(--inbox-mark); }
 // the e-mail tinted as below the form (R5j / R5o: lavender)
 .inbox-pane-body { flex: 1; min-height: 0; overflow-y: auto; background: rgba(111, 66, 193, .05); box-shadow: inset 4px 0 0 rgba(111, 66, 193, .45); }
 .inbox-pane .inbox-text { max-height: none; }   // the pane scrolls, not the text

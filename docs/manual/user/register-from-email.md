@@ -131,7 +131,11 @@ is yours only and follows you to every computer; at first the e-mail is below it
 
 - The forms are in the middle and the e-mail (sender, files, text) in a column on the right, which stays in place while
   you scroll. It shows the e-mail of the form you are working in; when you only scroll, the e-mail of the form in the
-  middle of the screen. A click in the list on the left, or *στη φόρμα* at the top of the column, brings its form.
+  middle of the screen. A click in the list on the left, or *στη φόρμα* at the top of the column, brings its form,
+  with its whole envelope (number, sender, date) just below the top bar.
+- Which form the column shows: that form carries a purple tab *N από M ▸* at its top right, and the column the same
+  number *◂ N από M*. When the form is half scrolled up, the tab stays just below the top bar for as long as any of the
+  form is on the screen.
 - The files keep their ✓ in the form, above the buttons. On the right the same files open with 👁, in the column
   itself, so you can still type in the form; a file without its ✓ says *δεν θα αποθηκευτεί*.
 - After *Καταχώριση* the column turns green: the number, and the protocol's files with *Με σφραγίδα* to print them at

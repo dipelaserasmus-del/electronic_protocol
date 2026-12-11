@@ -190,6 +190,8 @@
                     <article class="card shadow-sm inbox-message @if ($state) is-done @endif" id="msg-{{ $uid }}" wire:key="msg-{{ $uid }}" tabindex="-1"
                              data-uid="{{ $uid }}" x-intersect.margin.-40%.0.-55%.0="current = {{ $uid }}" x-intersect:leave="left({{ $uid }})"
                              x-on:focusin="work({{ $uid }})" x-on:pointerdown="work({{ $uid }})" :class="{ 'mail-shown': mailShown[{{ $uid }}], 'is-in-pane': pane === {{ $uid }} }">
+                        {{-- R5ze (owner): which form the column on the right shows, kept in view while any of it is on screen --}}
+                        <div class="inbox-pane-flag" aria-hidden="true"><span>{{ $n }} από {{ $total }}<i class="bi bi-caret-right-fill"></i></span></div>
                         {{-- R5o (owner, 2026-11-23): lavender like the e-mail below, so the e-mails stand apart (done: green) --}}
                         <header class="card-header d-flex flex-wrap gap-2 align-items-baseline inbox-message-head">
                             {{-- R5za (owner, 2026-12-08): with an envelope «N από M» and the date are on its strip, so only
