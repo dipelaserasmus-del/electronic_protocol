@@ -7,8 +7,8 @@
 
 | | |
 |---|---|
-| Tasks done | **328 / 328** `██████████████████████████████` 100% |
-| Effort done (PERT) | **134.9 / 134.9 h** `██████████████████████████████` 100% |
+| Tasks done | **329 / 329** `██████████████████████████████` 100% |
+| Effort done (PERT) | **135.2 / 135.2 h** `██████████████████████████████` 100% |
 | Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 4.9 h ± 0.5 |
 | In progress | — |
@@ -47,7 +47,7 @@
 | 17 | ✅AR05 ✅R7e ✅R2x ✅R3o ✅R7f ✅R3p ✅R1za ✅R5za ✅R7g ✅P06 ✅Z25 ✅R5zb ✅R1zb ✅R5zd ✅P07 ✅R7h ✅P08 ✅P09 ✅P10 ✅P11 ✅Z26 ✅R5zc ✅Z27 ✅Z28 ✅R7i ✅Z29 ✅Z30 | 27/27 | `██████████` |
 | 18 | ✅Z34 ✅Z31 ✅Z32 ✅Z33 ✅Z35 ✅Z36 | 6/6 | `██████████` |
 | 19 | ✅GR01 ✅GR02 ✅GR03 ✅W04 ✅Z37 | 5/5 | `██████████` |
-| 20 | ✅X03 ✅X04 ✅Z38 ✅V05 ✅V06 ✅Z39 ✅Z40 ✅Z42 ✅P12 ✅P13 ✅P14 ✅P15 ✅P16 ✅Z41 ✅Z43 ✅V07 ✅R3q ✅Z44 ✅R5ze ✅Z45 ✅R5zf ✅R1zc ✅R5zg | 23/23 | `██████████` |
+| 20 | ✅X03 ✅X04 ✅Z38 ✅V05 ✅V06 ✅Z39 ✅Z40 ✅Z42 ✅P12 ✅P13 ✅P14 ✅P15 ✅P16 ✅Z41 ✅Z43 ✅V07 ✅R3q ✅Z44 ✅R5ze ✅Z45 ✅R5zf ✅R1zc ✅R5zg ✅R5zh | 24/24 | `██████████` |
 
 ## Dependency network
 
@@ -266,6 +266,7 @@ flowchart LR
     R5zf["R5zf<br/>The inbox's preview honest about the stamp: «Με σφραγίδα» greyed out only while an e-mail is still to be done (none once registered or read); a Word file's window says the stamp is in the downloaded file; printing stays the browser's (owner), the manual says how in Firefox and Safari"]
     R1zc["R1zc<br/>The protocol form: Αρχή έκδοσης above Τόπος έκδοσης and Παραλήπτης; the date fields' labels as the form's others (x-date-input label-class), so each date is level with the field beside it"]
     R5zg["R5zg<br/>The inbox: a file open in the preview while its e-mail is registered turns to the new protocol's copy with the real «Με σφραγίδα» at once; no link to a blank HTML part of an e-mail without text"]
+    R5zh["R5zh<br/>«Με σφραγίδα» as a round button with a rubber stamp (owner's option B of six), purple when on, greyed before a number; the checkbox kept over it see-through (preview.js, keyboard, screen readers unchanged); manual wording and pictures"]
   end
   subgraph Z["5 Finish"]
     A01["A01<br/>Integrity-check engine + page"]
@@ -850,12 +851,13 @@ flowchart LR
   R1b --> R1zc
   R5zf --> R5zg
   R5zc --> R5zg
+  R5zg --> R5zh
   classDef done fill:#d4edda,stroke:#28a745,color:#155724
   classDef inprogress fill:#cce5ff,stroke:#004085,color:#004085
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37,X03,X04,Z38,V05,V06,Z39,Z40,Z42,P12,P13,P14,P15,P16,Z41,Z43,V07,R3q,Z44,R5ze,Z45,R5zf,R1zc,R5zg done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37,X03,X04,Z38,V05,V06,Z39,Z40,Z42,P12,P13,P14,P15,P16,Z41,Z43,V07,R3q,Z44,R5ze,Z45,R5zf,R1zc,R5zg,R5zh done
   class R4r,PC02,MC01,MC02,MC03,MC04,MC05,FR01,FR02,FR03,FR04,FR05,FR06,FR07 onhold
   class FR01,FR02,FR04,FR05,FR06,FR07 critical
 ```
@@ -1224,6 +1226,7 @@ gantt
   R5zf The inbox's preview honest about the stamp  «Με σφραγίδα» greyed out only while an e-mail is still to be done (none once registered or read); a Word file's window says the stamp is in the downloaded file; printing stays the browser's (owner), the manual says how in Firefox and Safari :done, r5zf, 2026-11-17 21:04, 19m
   R1zc The protocol form  Αρχή έκδοσης above Τόπος έκδοσης and Παραλήπτης; the date fields' labels as the form's others (x-date-input label-class), so each date is level with the field beside it :done, r1zc, 2026-11-17 21:23, 19m
   R5zg The inbox  a file open in the preview while its e-mail is registered turns to the new protocol's copy with the real «Με σφραγίδα» at once; no link to a blank HTML part of an e-mail without text :done, r5zg, 2026-11-17 21:42, 19m
+  R5zh «Με σφραγίδα» as a round button with a rubber stamp (owner's option B of six), purple when on, greyed before a number; the checkbox kept over it see-through (preview.js, keyboard, screen readers unchanged); manual wording and pictures :done, r5zh, 2026-11-17 22:01, 19m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -1324,9 +1327,9 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R3h** | Direct links /protocol/N and /protocol/N/YYYY; one «Δεν υπάρχει» page; «Σύνδεσμος» pill | R1b | 0.3 | 0.1 | 4.2 | 4.5 | 16.3 | 16.6 | 12.1 | #105 |
 | ✅ | **R3i** | Search: πότε: σήμερα / χθες / εβδομάδα / N μέρες / μήνας; χρήστης: (who registered); quick buttons | R3f | 0.5 | 0.1 | 5.0 | 5.6 | 16.1 | 16.6 | 11.0 | #106 |
 | ✅ | **R4d** | Rename an attachment (shown name only; extension fixed) | R1c | 0.3 | 0.1 | 4.7 | 5.0 | 16.3 | 16.6 | 11.6 | #107 |
-| ✅ | **R4c** | Preview in the app: PDF, images, text; docx / xlsx converted in the browser | R4a | 0.5 | 0.1 | 2.3 | 2.8 | 13.9 | 14.4 | 11.6 | #108 |
-| ✅ | **R4e** | Stamp designer: editable template (emblem, lines, fields), live preview; owner's official stamp loaded locally | R6c | 0.5 | 0.1 | 4.2 | 4.7 | 13.9 | 14.4 | 9.7 | #109 |
-| ✅ | **R4f** | Stamp when viewing / printing (originals kept); «Με σφραγίδα» toggle; old stamped files never stamped twice | R4c, R4e | 0.5 | 0.1 | 4.7 | 5.3 | 14.4 | 15.0 | 9.7 | #110 |
+| ✅ | **R4c** | Preview in the app: PDF, images, text; docx / xlsx converted in the browser | R4a | 0.5 | 0.1 | 2.3 | 2.8 | 13.6 | 14.1 | 11.3 | #108 |
+| ✅ | **R4e** | Stamp designer: editable template (emblem, lines, fields), live preview; owner's official stamp loaded locally | R6c | 0.5 | 0.1 | 4.2 | 4.7 | 13.6 | 14.1 | 9.4 | #109 |
+| ✅ | **R4f** | Stamp when viewing / printing (originals kept); «Με σφραγίδα» toggle; old stamped files never stamped twice | R4c, R4e | 0.5 | 0.1 | 4.7 | 5.3 | 14.1 | 14.7 | 9.4 | #110 |
 | ✅ | **R4g** | Old stamped PDFs: can the stamp be removed? (investigation, owner-run command only if safe) | R4f | 0.3 | 0.1 | 5.3 | 5.6 | 16.0 | 16.3 | 10.7 | #111 |
 | ✅ | **R4h** | Deleted protocols to the trash; restore with the original number if free, else a new one (original number in the notes); admins restore all, writers their own | R4b | 0.5 | 0.1 | 2.8 | 3.4 | 15.1 | 15.6 | 12.2 | #112 |
 | ✅ | **R5p** 🔴 | Inbox: each e-mail in an envelope (2–3 versions, owner chooses) | R5o | 0.3 | 0.1 | 10.2 | 10.5 | 10.2 | 10.5 | 0.0 | #113 |
@@ -1335,14 +1338,14 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **F10** | Docker image: security updates from the main archive when security.ubuntu.com fails | F09 | 0.3 | 0.1 | 0.9 | 1.2 | 16.3 | 16.6 | 15.4 | #152 |
 | ✅ | **N06** | Symfony security updates (advisories of 2026-11-25: mailer, routing, http-kernel) | N01 | 0.3 | 0.1 | 2.0 | 2.3 | 16.3 | 16.6 | 14.3 | #147 |
 | ✅ | **R3j** | Narrow page: − / + / ↺ for its width, saved per user | R3d | 0.3 | 0.1 | 5.6 | 5.9 | 10.8 | 11.1 | 5.2 | #117 |
-| ✅ | **R4i** | Stamp: designer for administrators only; «Με σφραγίδα» for every user (the setting is only the default) | R4f | 0.3 | 0.1 | 5.3 | 5.6 | 15.0 | 15.3 | 9.7 | #118 |
+| ✅ | **R4i** | Stamp: designer for administrators only; «Με σφραγίδα» for every user (the setting is only the default) | R4f | 0.3 | 0.1 | 5.3 | 5.6 | 14.7 | 15.0 | 9.4 | #118 |
 | ✅ | **R5q** 🔴 | Inbox look per user (user menu), with «Καμία» (the thin line); the setting only the default | R5p | 0.3 | 0.1 | 10.5 | 10.8 | 10.5 | 10.8 | 0.0 | #119 |
 | ✅ | **R2m** | List: «Λίστα Πρωτοκόλλων», no Νέο / Ανανέωση on the page (↻ next to Λίστα), ↑ back to the top; top bar always in view (test) | R2l | 0.3 | 0.1 | 7.5 | 7.9 | 16.0 | 16.3 | 8.4 | #120 |
 | ✅ | **R4j** | A type without preview: grey 👁, not clickable, left out of ‹ › | R4c | 0.3 | 0.1 | 2.8 | 3.2 | 16.3 | 16.6 | 13.4 | #121 |
 | ✅ | **R5r** | Inbox: a refused Καταχώριση is brought into view (field focused, reason above the buttons); no «Καταχωρίζεται…» for a quick refusal | R5k | 0.3 | 0.1 | 8.2 | 8.5 | 16.3 | 16.6 | 8.1 | #122 |
 | ✅ | **R5s** | Inbox: a folder for every e-mail (with or without attachments); setting «Ο Φάκελος χρειάζεται για κάθε e-mail» removed | R5c | 0.3 | 0.1 | 4.2 | 4.5 | 16.3 | 16.6 | 12.1 | #123 |
 | ✅ | **R4k** | Stamp: the number and date lines on opaque white (nothing under the stamp hides them) | R4e | 0.3 | 0.1 | 4.7 | 5.0 | 16.3 | 16.6 | 11.6 | #124 |
-| ✅ | **R5t** | Inbox: no «Με σφραγίδα» before registering; the registered protocol's files listed with 👁 and the stamp switch | R4f, R4i | 0.3 | 0.1 | 5.6 | 5.9 | 15.3 | 15.6 | 9.7 | #125 |
+| ✅ | **R5t** | Inbox: no «Με σφραγίδα» before registering; the registered protocol's files listed with 👁 and the stamp switch | R4f, R4i | 0.3 | 0.1 | 5.6 | 5.9 | 15.0 | 15.3 | 9.4 | #125 |
 | ✅ | **R2n** | List: a protocol without a folder flagged (⚠ Χωρίς, tinted row), as a wrong date | R2f | 0.3 | 0.1 | 5.0 | 5.4 | 16.0 | 16.3 | 10.9 | #126 |
 | ✅ | **R5u** | User menu: «Εμφάνιση των e-mail» only on the inbox page | R5q | 0.3 | 0.1 | 10.8 | 11.1 | 16.3 | 16.6 | 5.5 | #127 |
 | ✅ | **R6f** | Ρυθμίσεις as GitHub's settings: a menu of sections under headings, one section at a time, saved on its own | R6d | 0.5 | 0.1 | 4.7 | 5.3 | 14.9 | 15.4 | 10.1 | #128 |
@@ -1421,7 +1424,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **FS03** | Folder suggestions: one suggestion under Φάκελος in the inbox and the form; choices counted | FS02 | 0.5 | 0.1 | 7.2 | 7.8 | 10.6 | 11.1 | 3.3 | #203 |
 | ✅ | **FS04** | Folder suggestions: administrators' rules (if this then that, regular expressions), «Δοκιμή» | FS03 | 0.5 | 0.1 | 7.8 | 8.3 | 11.1 | 11.7 | 3.3 | #209 |
 | ✅ | **D12** | Real data: load also loads the stamp of local-data/stamp (stamp:import) | D10 | 0.3 | 0.1 | 6.5 | 6.8 | 14.4 | 14.7 | 7.9 | #199 |
-| ✅ | **R5z** | Inbox: an e-mail's attachment previewed before registering shows «Με σφραγίδα» greyed out, with a tooltip | R5t | 0.3 | 0.1 | 5.9 | 6.2 | 15.6 | 16.0 | 9.7 | #204 |
+| ✅ | **R5z** | Inbox: an e-mail's attachment previewed before registering shows «Με σφραγίδα» greyed out, with a tooltip | R5t | 0.3 | 0.1 | 5.9 | 6.2 | 15.3 | 15.6 | 9.4 | #204 |
 | ✅ | **W01** | First page = sign-in form under the banner, room for about/manual; optional logo top left on every page | D12 | 0.3 | 0.1 | 6.8 | 7.1 | 14.7 | 15.0 | 7.9 | #202 |
 | ✅ | **W02** | Πληροφορίες open to every visitor; manual:build (HTML manual), not run until the owner says | W01 | 0.3 | 0.1 | 7.1 | 7.4 | 15.0 | 15.3 | 7.9 | #205 |
 | ✅ | **W03** | Διαχείριση → Λογότυπο και banner: what pictures are needed; the administrator uploads their own (WebP made on the server), restore | W01 | 0.5 | 0.1 | 7.1 | 7.7 | 15.4 | 16.0 | 8.3 | #208 |
@@ -1519,7 +1522,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **P10** | ops.sh cleanup [--keep n]: the backups made before changes beyond the newest 3, a restore's old files and .env copies after a week, the old server's copied files after a month, Docker's unused images and old build cache; listed with sizes, «yes» first; update prunes the image its rebuild replaced | P09 | 0.3 | 0.1 | 10.8 | 11.2 | 16.0 | 16.3 | 5.1 | #335 |
 | ✅ | **P11** | ops.sh update --back [backup]: the version before an update from its backup's README, the branch moved back, image, composer, restart, then restore; a later update finds the new version new again; git log --max-count instead of | head (SIGPIPE under pipefail) | P09, P10 | 0.3 | 0.1 | 11.2 | 11.5 | 16.3 | 16.6 | 5.1 | #337 |
 | ✅ | **Z26** | Working hours (Ρυθμίσεις → Αντίγραφα ασφαλείας → Ωράριο λειτουργίας, default Monday–Friday 07:00–17:00, with a note on what it is for): no scheduled job (backups, test restore, clean-ups) starts in them or the hour before; a missed one waits for their end, a missed full backup for that evening's | R6r, R6p, R6v, P08 | 0.5 | 0.1 | 7.5 | 8.0 | 15.7 | 16.3 | 8.3 | #334 |
-| ✅ | **R5zc** | Inbox: an e-mail without text says so where its text would be (in the pane and below the form): «Το email δεν έχει κείμενο», files only or sent empty, «Δεν πρόκειται για σφάλμα εμφάνισης»; a blank HTML part draws no empty frame | R5zb | 0.3 | 0.1 | 12.0 | 12.3 | 16.0 | 16.3 | 3.9 | #329 |
+| ✅ | **R5zc** | Inbox: an e-mail without text says so where its text would be (in the pane and below the form): «Το email δεν έχει κείμενο», files only or sent empty, «Δεν πρόκειται για σφάλμα εμφάνισης»; a blank HTML part draws no empty frame | R5zb | 0.3 | 0.1 | 12.0 | 12.3 | 15.6 | 16.0 | 3.6 | #329 |
 | ✅ | **Z27** | MySQL's binary logs off (docker/mysql/my.cnf skip-log-bin; nothing read them, 30 days of every write, a whole copy per restore or test restore); a unit test on my.cnf and a check of the running server in CI; the sysops manual deletes the old binlog files once | Z26 | 0.3 | 0.1 | 8.0 | 8.3 | 16.3 | 16.6 | 8.3 | #338 |
 | ✅ | **Z28** | An assistant over the documents: docs/assistant/ASSISTANT.md (which files to give it and which to leave out, its instructions, the limits: the new version only, no data, no installation facts) and test-questions.md (10 per role and 7 traps, each with the manual's answer and page); the sysops index's containers table with scheduler | — | 0.3 | 0.1 | 0.0 | 0.3 | 16.3 | 16.6 | 16.3 | #336 |
 | ✅ | **R7i** | Ρυθμίσεις → Εισερχόμενα: «Χρόνος αναμονής του διακομιστή email» 30 / 60 / 120 s (60 by default), for every account; IMAP_TIMEOUT out of .env | R5m, R7c | 0.3 | 0.1 | 9.1 | 9.4 | 16.3 | 16.6 | 7.2 | #330 |
@@ -1556,9 +1559,10 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z44** 🔴 | The real-data copy's web page opened to the network on the owner's choice (APP_BIND in .env.real, default 127.0.0.1; database and Mailpit stay local); dev.sh adds this computer's name, name.local and IPv4 addresses to APP_EXTRA_HOSTS | Z33, Z35 | 0.3 | 0.1 | 16.0 | 16.3 | 16.0 | 16.3 | 0.0 | #361 |
 | ✅ | **R5ze** | The inbox beside its e-mail: the form shown in the pane carries a sticky «N από M ▸» tab (its pair «◂ N από M» in the pane); a click in the list on the left scrolls the whole envelope below the top bar; Enter on «Μετάβαση στο email (δεξιά)» focuses the pane in Firefox too | R5zb | 0.3 | 0.1 | 12.0 | 12.3 | 16.3 | 16.6 | 4.3 | #368 |
 | ✅ | **Z45** 🔴 | CI: the browser tests in five parts at once (e2e/parts.txt: three Playwright shards of the untagged tests, two of the scheduler-waiting tests tagged @scheduler-a / @scheduler-b), each with its own dev stack; e2e-all keeps the required name; check-parts.sh: every test in exactly one part, the matrix matches | Z44 | 0.3 | 0.1 | 16.3 | 16.6 | 16.3 | 16.6 | 0.0 | #367 |
-| ✅ | **R5zf** | The inbox's preview honest about the stamp: «Με σφραγίδα» greyed out only while an e-mail is still to be done (none once registered or read); a Word file's window says the stamp is in the downloaded file; printing stays the browser's (owner), the manual says how in Firefox and Safari | R5z, R5t | 0.3 | 0.1 | 6.2 | 6.6 | 16.0 | 16.3 | 9.7 | #371 |
+| ✅ | **R5zf** | The inbox's preview honest about the stamp: «Με σφραγίδα» greyed out only while an e-mail is still to be done (none once registered or read); a Word file's window says the stamp is in the downloaded file; printing stays the browser's (owner), the manual says how in Firefox and Safari | R5z, R5t | 0.3 | 0.1 | 6.2 | 6.6 | 15.6 | 16.0 | 9.4 | #371 |
 | ✅ | **R1zc** | The protocol form: Αρχή έκδοσης above Τόπος έκδοσης and Παραλήπτης; the date fields' labels as the form's others (x-date-input label-class), so each date is level with the field beside it | R1b | 0.3 | 0.1 | 4.2 | 4.5 | 16.3 | 16.6 | 12.1 | #370 |
-| ✅ | **R5zg** | The inbox: a file open in the preview while its e-mail is registered turns to the new protocol's copy with the real «Με σφραγίδα» at once; no link to a blank HTML part of an e-mail without text | R5zf, R5zc | 0.3 | 0.1 | 12.3 | 12.7 | 16.3 | 16.6 | 3.9 | #372 |
+| ✅ | **R5zg** | The inbox: a file open in the preview while its e-mail is registered turns to the new protocol's copy with the real «Με σφραγίδα» at once; no link to a blank HTML part of an e-mail without text | R5zf, R5zc | 0.3 | 0.1 | 12.3 | 12.7 | 16.0 | 16.3 | 3.6 | #372 |
+| ✅ | **R5zh** | «Με σφραγίδα» as a round button with a rubber stamp (owner's option B of six), purple when on, greyed before a number; the checkbox kept over it see-through (preview.js, keyboard, screen readers unchanged); manual wording and pictures | R5zg | 0.3 | 0.1 | 12.7 | 13.0 | 16.3 | 16.6 | 3.6 |  |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 16.3 | 16.6 | 16.3 | #169 |
 | ⏸️ | **R4r** | Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong) | R4c | 0.5 | 0.1 | 2.8 | 3.4 | 16.1 | 16.6 | 13.2 |  |
 | ⏸️ | **PC02** | Compress the PDF attachments at night: never signed / encrypted / forms / PDF/A, conservative settings, kept only when clearly smaller, checked, originals kept for a while, audit | PC01 | 0.5 | 0.1 | 0.5 | 1.1 | 16.1 | 16.6 | 15.5 |  |

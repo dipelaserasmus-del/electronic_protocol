@@ -1,0 +1,2 @@
+{{-- R5zh (owner, 2026-12-11, option B): a rubber stamp (handle, base, the line it prints); Bootstrap Icons has none --}}
+<svg {{ $attributes->class(['stamp-icon']) }} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="12" cy="4.2" r="3"/><rect x="10.4" y="6.6" width="3.2" height="6" rx=".6"/><path d="M5 13.2h14a1.3 1.3 0 0 1 1.3 1.3v2.6H3.7v-2.6A1.3 1.3 0 0 1 5 13.2z"/><rect x="2.5" y="19.3" width="19" height="1.8" rx=".9"/></svg>

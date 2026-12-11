@@ -108,7 +108,7 @@ file.
   through (for example the receipt could not be sent, or a file was not saved), the note is yellow and says what, in
   bold: open the protocol and do only that again. If the protocol was deleted since, the note says *το πρωτόκολλο είναι
   στον κάδο* instead of the link.
-- Under it, *Τα αρχεία του πρωτοκόλλου …* lists the new protocol's files, each with 👁, and one switch *Με σφραγίδα*,
+- Under it, *Τα αρχεία του πρωτοκόλλου …* lists the new protocol's files, each with 👁, and one button *Με σφραγίδα*,
   so you can print them with the stamp (see [printing a file](attachments.md)). The e-mail's
   own attachments, under *Εμφάνιση email*, open as they arrived, without the stamp. An e-mail moved to *Αναγνωσμένα*
   gets no number, so its files never have a stamp.
