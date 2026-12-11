@@ -42,15 +42,13 @@
                         <button type="button" class="btn btn-link btn-sm p-0 text-body-secondary small protocol-history-trigger" x-ref="trigger"
                                 x-on:click="toggle()" x-bind:aria-expanded="open" aria-controls="protocol-history-pop" aria-haspopup="dialog"
                                 title="Ιστορικό του πρωτοκόλλου">{{ $changed }} <i class="bi bi-clock-history" aria-hidden="true"></i></button>
-                        {{-- review of X03: wire:ignore, so a re-render of the form while it is open keeps the entries fetched into it --}}
-                        <div id="protocol-history-pop" wire:ignore class="popover bs-popover-bottom protocol-history-pop" role="dialog" aria-label="Ιστορικό του πρωτοκόλλου"
-                             x-show="open" x-cloak x-transition.opacity>
-                            <div class="popover-arrow"></div>
-                            <div class="popover-header">Ιστορικό του πρωτοκόλλου</div>
-                            <div class="popover-body small">
-                                <div x-show="loading" class="text-body-secondary"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Φόρτωση…</div>
-                                <div x-show="! loading" x-html="html"></div>
-                            </div>
+                        {{-- review of X03: wire:ignore, so a re-render of the form while it is open keeps the entries fetched into it.
+                             X04: closed in the page itself (style), so it stays closed even before the scripts run or with an
+                             old build; x-show opens it; it floats over the page and moves nothing --}}
+                        <div id="protocol-history-pop" wire:ignore class="protocol-history-pop" role="dialog" aria-label="Ιστορικό του πρωτοκόλλου"
+                             style="display: none" x-show="open" x-transition.opacity>
+                            <div x-show="loading" class="protocol-history-line"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Φόρτωση…</div>
+                            <div x-show="! loading" x-html="html"></div>
                         </div>
                     </div>
                 @else
