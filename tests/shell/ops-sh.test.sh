@@ -334,6 +334,35 @@ push docker/entrypoint.sh "echo hi" "v3: ops.sh and docker/ changed"
 if out=$(upd update --yes 2>&1) && printf '%s' "$out" | grep -q "NEW-STEP-RAN" && grep -q "compose up -d --build" "$LOG" \
    && before "up -d --build" "composer install" && before "artisan up" "docker image prune -f"; then
   ok "update: the new ops.sh runs the steps after the pull; docker/ changed → image rebuilt"; else printf '%s\n' "$out"; fail "update with a new ops.sh"; fi
+# P14 (owner, the rehearsal 2026-12-11): import-old empties storage/app/arxeio and trash, and with them the placeholders
+# the code ships there (dummy files, protocol.sqlite*); update took them for code files changed on the server and
+# stopped. Only missing ones are put back; a placeholder changed, or a deleted file outside storage/, still stops it.
+(cd "$WORK/upd/dev" && mkdir -p storage/app/arxeio/emails storage/app/trash && echo x > storage/app/arxeio/emails/dummy \
+  && echo x > storage/app/trash/dummy && echo db > storage/app/arxeio/protocol.sqlite && G add -A && G commit -qm "placeholders" \
+  && G push -q origin HEAD:master 2>/dev/null)
+upd update --yes >/dev/null 2>&1
+rm -rf "$WORK/upd/srv/storage/app/arxeio/emails" "$WORK/upd/srv/storage/app/trash" "$WORK/upd/srv/storage/app/arxeio/protocol.sqlite"
+push app.txt p14 "v3b: after an import-old"
+: > "$LOG"
+if out=$(upd update --yes 2>&1) && [ "$(head_of srv)" = "$(head_of dev)" ] && [ -f "$WORK/upd/srv/storage/app/trash/dummy" ] \
+   && [ -f "$WORK/upd/srv/storage/app/arxeio/emails/dummy" ] && [ -f "$WORK/upd/srv/storage/app/arxeio/protocol.sqlite" ] \
+   && [ -z "$(git -C "$WORK/upd/srv" status --porcelain --untracked-files=no)" ] && printf '%s' "$out" | grep -q "placeholder"; then
+  ok "update: the placeholders an import-old deleted are put back, the update goes on (P14)"; else printf '%s\n' "$out"; fail "update after import-old"; fi
+# Codex review on #362: git recreates a missing folder (arxeio/emails, trash) as the host user's, 0755: the web server
+# (www-data) could not write there; the folders are opened again after a restore
+if grep -q "chmod -R a+rwX storage/app" "$LOG"; then ok "update: storage/app opened again after the placeholders came back (P14)"
+else fail "update without opening storage/app after the placeholders"; fi
+echo "changed" > "$WORK/upd/srv/storage/app/arxeio/protocol.sqlite"; push app.txt p14b "v3c"; h=$(head_of srv); : > "$LOG"
+if out=$(upd update --yes 2>&1); then st=0; else st=1; fi
+if [ $st = 1 ] && printf '%s' "$out" | grep -q "protocol.sqlite" && [ "$(head_of srv)" = "$h" ] && [ "$(cat "$WORK/upd/srv/storage/app/arxeio/protocol.sqlite")" = changed ]; then
+  ok "update: a placeholder CHANGED (not missing) still stops it, untouched (P14)"; else printf '%s\n' "$out"; fail "update with a changed placeholder"; fi
+git -C "$WORK/upd/srv" checkout -q -- storage/app/arxeio/protocol.sqlite
+rm "$WORK/upd/srv/Dockerfile"; h=$(head_of srv); : > "$LOG"
+if out=$(upd update --yes 2>&1); then st=0; else st=1; fi
+if [ $st = 1 ] && printf '%s' "$out" | grep -q "Dockerfile" && [ "$(head_of srv)" = "$h" ] && [ ! -e "$WORK/upd/srv/Dockerfile" ]; then
+  ok "update: a code file deleted outside storage/ still stops it (P14)"; else printf '%s\n' "$out"; fail "update with a deleted code file"; fi
+git -C "$WORK/upd/srv" checkout -q -- Dockerfile
+upd update --yes >/dev/null 2>&1   # caught up, so the tests below find the version before their update at HEAD~1
 # a code file changed by hand on the server: stops before anything
 push app.txt c "v4"
 echo "edited on the server" >> "$WORK/upd/srv/app.txt"; : > "$LOG"; h=$(head_of srv)
