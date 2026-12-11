@@ -103,6 +103,11 @@ cd ~/electronic_protocol
 <h2 id="2-a-rehearsal-next-to-the-old-version">2. A rehearsal next to the old version<a href="#2-a-rehearsal-next-to-the-old-version" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <p>Do steps 3–6 once <strong>with <code>APP_PORT=8090</code></strong> while XAMPP keeps working on port 80. The new version then opens at
 <code>http://localhost:8090</code> with a copy of today's data, and nobody is disturbed. Check it (step 6).</p>
+<p>To let colleagues test it from their own PCs, put the server's name and its IP address in <code>APP_EXTRA_HOSTS</code>
+(step 3), for example <code>APP_EXTRA_HOSTS=protocol-pc,192.168.1.10</code>, then <code>docker compose restart app</code>. They open
+<code>http://protocol-pc:8090</code> or <code>http://192.168.1.10:8090</code>. <em>400 Bad Request</em> means the name they typed is missing from
+<code>APP_EXTRA_HOSTS</code>. If the page does not load at all, add the firewall rule of step 7 for TCP <strong>8090</strong>, and delete it
+after the rehearsal.</p>
 <p>On the day of the move, start again from a clean new version:</p>
 <pre><code class="language-bash">docker compose down -v      # removes the containers and the rehearsal's database (never the old one)
 docker compose up -d        # the containers again, with an empty database
