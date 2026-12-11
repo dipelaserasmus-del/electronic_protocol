@@ -1,6 +1,6 @@
-# V01–V06 — Versions of the platform, frameworks and libraries
+# V01–V07 — Versions of the platform, frameworks and libraries
 
-Last update: 2026-12-10 19:00 (V06: Guzzle 8.6.5 is still the newest, and the advisory it closes, GHSA-q8xj-qg45-4pvq (low), is now noted in its row and in V05's, which said no security fix; filp/whoops 2.19.4, development only). 2026-12-10 15:26 (V05: the patch releases found on 2026-12-10 taken — Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; GreenMail stays at 2.1.16 (2.1.17 garbles the 8-bit headers of a test e-mail); the image rebuilt with Node 26.15.0 and Ubuntu's php8.5 8.5.4-0ubuntu1.8; rows for google2fa and bacon-qr-code (S06) added; everything 🟢 except document-watermark). 2026-12-10 14:00 (Z38: maennchen/zipstream-php 3.2.2 a direct requirement, MIT). 2026-12-05 15:50 (Greek time). **V04 (2026-12-05): checked again against `master` and brought in line with the
+Last update: 2026-12-11 01:32 (V07: fruitcake/laravel-debugbar removed, owner: no longer needed; with it php-debugbar/php-debugbar and php-debugbar/symfony-bridge). 2026-12-10 19:00 (V06: Guzzle 8.6.5 is still the newest, and the advisory it closes, GHSA-q8xj-qg45-4pvq (low), is now noted in its row and in V05's, which said no security fix; filp/whoops 2.19.4, development only). 2026-12-10 15:26 (V05: the patch releases found on 2026-12-10 taken — Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; GreenMail stays at 2.1.16 (2.1.17 garbles the 8-bit headers of a test e-mail); the image rebuilt with Node 26.15.0 and Ubuntu's php8.5 8.5.4-0ubuntu1.8; rows for google2fa and bacon-qr-code (S06) added; everything 🟢 except document-watermark). 2026-12-10 14:00 (Z38: maennchen/zipstream-php 3.2.2 a direct requirement, MIT). 2026-12-05 15:50 (Greek time). **V04 (2026-12-05): checked again against `master` and brought in line with the
 [artifact page](https://claude.ai/artifact/RcJieW2JyUHXu2b8sJsnrB)** (same rows, flags and upgrade lists). Current rows:
 🔴 0, 🟠 1 (document-watermark, kept on purpose), 🟢 the rest. PHPUnit, the one newer release found, was upgraded to 13.5.1 (owner).
 **V03 (2026-12-03): everything brought to the current versions** except
@@ -85,8 +85,8 @@ Laravel 13 upgrade of 2026-11-10; that upgrade never reached the production serv
 **Removed since the original** (not needed or abandoned): `fideloper/proxy` (built into Laravel), `fruitcake/laravel-cors`
 (abandoned, built into Laravel), `joshrainwater/active-users` (replaced by the app's own `TouchUserActivity`),
 `swiftmailer/swiftmailer` (abandoned → `symfony/mailer`), `facade/ignition` (abandoned), `barryvdh/laravel-debugbar` →
-`fruitcake/laravel-debugbar`, PHP `ext-imap`, `laravel/ui` (S05, 2026-12-03: sign-in and password reset are the app's
-own controllers).
+`fruitcake/laravel-debugbar`, itself removed in V07 (2026-12-11), PHP `ext-imap`, `laravel/ui` (S05, 2026-12-03: sign-in and
+password reset are the app's own controllers).
 
 ## 3. Browser libraries
 
@@ -123,7 +123,7 @@ and these files went with it. The rows stay to show what the original served.
 |---|---|---|---|---|---|
 | [PHPUnit](#c-phpunit "Runs the automated tests of the PHP code (more than 1,000 of them) on every pull request, against a real MySQL database.") | 🔴 9.6.8 | **13.5.2** (V05) | 13.5.2 | 🔴 original / 🟢 current | Original: 1 high advisory; 9.x is end of life. 13.5.1 (V04) and 13.5.2 (V05): bug-fix releases, development only. |
 | [nunomaduro/collision](#c-nunomaduro-collision "Shows clear, readable error reports in the console when a command or test fails.") | 5.11.0 | **8.9.6** | 8.9.6 | 🟢 | |
-| [fruitcake/laravel-debugbar (dev)](#c-fruitcake-laravel-debugbar "A toolbar shown only in development: the database queries, timings and memory of each page. Disabled in production.") | 🔴 barryvdh 3.7.0 (maximebf/debugbar 1.18.2) | 4.4.5 | 4.4.5 | 🟢 | Original: 2 medium advisories. Development only. |
+| [fruitcake/laravel-debugbar (dev)](#c-fruitcake-laravel-debugbar "A toolbar shown only in development: the database queries, timings and memory of each page. Never in production. Removed in V07 (2026-12-11).") | 🔴 barryvdh 3.7.0 (maximebf/debugbar 1.18.2) | **removed** (V07) | 4.4.5 | 🟢 | Original: 2 medium advisories. Development only; removed with php-debugbar/php-debugbar and php-debugbar/symfony-bridge (owner, 2026-12-10: no longer needed). |
 | [beyondcode/laravel-query-detector](#c-beyondcode-laravel-query-detector "Warns during development when a page runs the same database query again and again (the 'N+1' problem), which makes long lists slow.") | 1.7.0 | 2.3.0 | 2.3.0 | 🟢 | |
 | [fakerphp/faker](#c-fakerphp-faker "Generates invented test data (names, subjects, dates), so the tests and the demo never need real protocols.") | 1.22.0 | 1.24.1 | 1.24.1 | 🟢 | |
 | [mockery/mockery](#c-mockery-mockery "Lets tests replace a real service (for example the mail server) with a stand-in whose answers the test controls.") | 1.5.1 | 1.6.15 | 1.6.15 | 🟢 | |
@@ -146,6 +146,7 @@ release.
 | V04, 2026-12-05 | PHPUnit 13.5.1 | The one release newer than V03's check (development only). |
 | V05, 2026-12-10 | Patch releases of 2026-12-10 | Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; Guzzle 8.6.5 also closes advisory GHSA-q8xj-qg45-4pvq (low; Z39 took the same version), the others are no security fixes. GreenMail 2.1.17 tried and held back (it garbles raw 8-bit headers in preloaded e-mails). The image rebuilt: Node 26.15.0 (security release), Ubuntu's php8.5 `8.5.4-0ubuntu1.8`. |
 | V06, 2026-12-10 | Checked again | Guzzle 8.6.5 still the newest (advisory GHSA-q8xj-qg45-4pvq, low, closed by it, now noted); filp/whoops 2.19.3 → 2.19.4 (the error page in development, via Laravel's dev tools). |
+| V07, 2026-12-11 | Removed | fruitcake/laravel-debugbar 4.4.5 (dev), with php-debugbar/php-debugbar and php-debugbar/symfony-bridge: the development toolbar at the bottom of each page, no longer needed (owner, 2026-12-10). |
 
 **Left** (each waits for its moment)
 
@@ -297,7 +298,7 @@ Point at a component's name in the tables above to read this as a tooltip; on a 
 
 <a id="c-nunomaduro-collision"></a>**nunomaduro/collision** — Shows clear, readable error reports in the console when a command or test fails.
 
-<a id="c-fruitcake-laravel-debugbar"></a>**fruitcake/laravel-debugbar (dev)** — A toolbar shown only in development: the database queries, timings and memory of each page. Disabled in production.
+<a id="c-fruitcake-laravel-debugbar"></a>**fruitcake/laravel-debugbar (dev)** — A toolbar shown only in development: the database queries, timings and memory of each page. Never in production. Removed in V07 (2026-12-11, owner: no longer needed).
 
 <a id="c-beyondcode-laravel-query-detector"></a>**beyondcode/laravel-query-detector** — Warns during development when a page runs the same database query again and again (the 'N+1' problem), which makes long lists slow.
 

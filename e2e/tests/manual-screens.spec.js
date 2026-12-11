@@ -10,10 +10,9 @@ test.skip(!process.env.MANUAL, 'only with MANUAL=1 (the manual\'s screenshots)')
 
 const DIR = path.join(__dirname, '..', '..', 'docs', 'manual', 'img');
 
-/** the page as a user sees it in production: no development toolbar, no «(DEV)» in the name */
+/** the page as a user sees it in production: no «(DEV)» in the name */
 async function asInProduction(page) {
   await page.evaluate(() => {
-    document.querySelectorAll('.phpdebugbar, .phpdebugbar-openhandler').forEach((el) => el.remove());
     document.querySelectorAll('.app-brand .brand-text > span, .welcome-app-name, title').forEach((el) => { el.textContent = el.textContent.replace(' (DEV)', ''); });
   });
 }

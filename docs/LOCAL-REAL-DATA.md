@@ -22,7 +22,7 @@ committed, never uploaded, and is never read by Claude.
 - **Reachable from this computer only** (Z33): the copy's address (8081), its caught e-mails (8026) and its database
   (33061) listen on `127.0.0.1`, not on the network. Before, anyone on the same Wi-Fi or school network could open
   them, and the database's passwords are this public repository's. Another computer cannot open the copy; that is
-  intended. The debug bar's list of earlier requests (`/_debugbar/open`) is off in the copy. This needs Docker Compose
+  intended. (The debug bar and its list of earlier requests are gone since V07.) This needs Docker Compose
   2.24.4 or newer (`docker compose version`; Docker Desktop of 2024 or later); an older one stops `./dev.sh real up`
   with an error about `!override`.
 

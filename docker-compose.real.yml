@@ -18,8 +18,6 @@ services:
     environment:
       APP_ENV: real          # Laravel reads .env.real (created from .env.real.example)
       ASSETS_AUTO_BUILD: "0"   # ./dev.sh builds the frontend as your user (files stay yours)
-      # Z33 (C40): the debug bar stays, its list of stored requests (with their SQL and the real data in it) does not
-      DEBUGBAR_OPEN_STORAGE: "false"
       APP_CONFIG_CACHE: /tmp/ep-real-config.php
       APP_ROUTES_CACHE: /tmp/ep-real-routes.php
       APP_SERVICES_CACHE: /tmp/ep-real-services.php
