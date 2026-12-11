@@ -66,6 +66,12 @@ It changes nothing and says why:
   ```
 
   (Use the file name the message showed.) Then `./ops.sh update` again.
+
+  The code also keeps a few empty placeholder files in the data folders (`storage/app/arxeio/emails/dummy`,
+  `storage/app/trash/dummy`, `storage/app/arxeio/protocol.sqlite*`). `import-old` and a restore empty those folders.
+  The update puts back the ones that are missing by itself and says so («placeholder file(s) of the code put back»):
+  they never stop it. A placeholder that was *changed*, or any other code file, still stops it as above. (An `ops.sh`
+  older than this rule stopped on them too: `git checkout -- storage`, then `./ops.sh update`.)
 - **«the code is on an older version chosen by hand»**: someone ran `git checkout <commit>`, so the code is on an
   older commit and not on a branch. `git checkout master`, then `./ops.sh update`. (The way back of
   `./ops.sh update --back` keeps the branch and never leads here.)
