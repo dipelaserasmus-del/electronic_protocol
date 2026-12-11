@@ -599,7 +599,7 @@ tasks = [
   { id = "V07", title = "The development debug bar (fruitcake/laravel-debugbar) removed: the package and the two only it used, SecurityHeaders' Z29 switch, the real copy's DEBUGBAR_OPEN_STORAGE, the browser tests' workarounds; a test that it stays gone", phase = "Z", batch = 20, size = "S", deps = ["V06"], status = "done", pr = 359 },
   # owner, 2026-12-11: «changing the emails order … takes several seconds and … there is no indication … the same applies when reordering by a column in the main protocol list»; «clicking "Επεξεργασία" should also scroll back to the top»
   { id = "R3q", title = "Waiting notices: the inbox's order under ⚙ and the list's column sort say they are working (list dimmed); Επεξεργασία of a user scrolls to the top where its form opens", phase = "R", batch = 20, size = "S", deps = ["R3m", "R6a"], status = "done", pr = 360 },
-  # owner, 2026-12-11: «it does not [open] when I try … the IP of my machine http://10.11.252.94:8081/», then «add that opt-in network setting for the web page … also make the app available using the hostname of my machine»
+  # owner, 2026-12-11: «it does not [open] when I try … the IP of my machine http://<IP address>:8081/», then «add that opt-in network setting for the web page … also make the app available using the hostname of my machine»
   { id = "Z44", title = "The real-data copy's web page opened to the network on the owner's choice (APP_BIND in .env.real, default 127.0.0.1; database and Mailpit stay local); dev.sh adds this computer's name, name.local and IPv4 addresses to APP_EXTRA_HOSTS", phase = "Z", batch = 20, size = "S", deps = ["Z33", "Z35"], status = "done", pr = 361 },
 ]
 
