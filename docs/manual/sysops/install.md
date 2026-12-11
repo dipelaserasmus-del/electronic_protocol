@@ -100,7 +100,8 @@ docker compose exec app chmod -R a+rwX storage bootstrap/cache
 - The first command builds the image and starts `app`, `db`, `nginx` and `scheduler` (the timed jobs: the daily and
   the full backups, the test restores, the year packages, the nightly clean-ups).
 - `composer install` downloads the PHP libraries into the code folder (`vendor`). It runs as your Ubuntu user, so
-  the files stay yours.
+  the files stay yours. Until it has finished, `scheduler` waits and its log says so once a minute (*The scheduler
+  waits for the libraries…*); it starts by itself afterwards.
 - `key:generate` writes a new `APP_KEY` into `.env`.
 - `chmod` lets the web server write into `storage` (files, logs) and `bootstrap/cache`. Nothing under `public/` (the
   folder the web server shows) needs to be writable.

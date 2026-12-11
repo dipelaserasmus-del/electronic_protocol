@@ -251,6 +251,8 @@ jobs:
         run: sh tests/shell/dev-sh.test.sh /bin/bash
       - name: Check ops.sh (the system operator's tool, P02) with a fake docker
         run: sh tests/shell/ops-sh.test.sh /bin/bash
+      - name: Check the scheduler container's start (P15, waits for composer install)
+        run: sh tests/shell/scheduler-start.test.sh
 
   converters:
     # P06: the standalone converters copied next to the full backups (resources/backup-tools/), on synthetic backups:

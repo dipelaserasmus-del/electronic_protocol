@@ -40,7 +40,8 @@ docker compose ps
   docker compose restart app
   ```
   Right after a start or an update, `app` may still be building the pages' styles: wait one or two minutes. If the log
-  says that `vendor/autoload.php` is missing, run `composer install` (see [Updates](updates.md)).
+  says that `vendor/autoload.php` is missing, run `composer install` (see [Updates](updates.md)); `scheduler` then
+  says *The scheduler waits for the libraries…* and starts by itself once they are there.
 - **504 Gateway Time-out**: a request took longer than **180 seconds** (the limit in
   `docker/nginx/conf.d/app.conf`). This happens almost only in *Εισερχόμενα*, when the mail server is very slow. The
   application waits for each step of the mail server as long as an administrator chose in *Ρυθμίσεις* →

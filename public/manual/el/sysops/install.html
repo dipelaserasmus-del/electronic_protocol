@@ -166,7 +166,8 @@ docker compose exec app chmod -R a+rwX storage bootstrap/cache
 εργασίες: τα ημερήσια και τα πλήρη αντίγραφα ασφαλείας, οι δοκιμαστικές επαναφορές, τα πακέτα των ετών, οι
 νυχτερινοί καθαρισμοί).</li>
 <li>Το <code>composer install</code> κατεβάζει τις βιβλιοθήκες PHP στον φάκελο του κώδικα (<code>vendor</code>). Εκτελείται ως ο δικός σας
-χρήστης του Ubuntu, ώστε τα αρχεία να παραμείνουν δικά σας.</li>
+χρήστης του Ubuntu, ώστε τα αρχεία να παραμείνουν δικά σας. Μέχρι να τελειώσει, το <code>scheduler</code> περιμένει και το
+αρχείο καταγραφής του το λέει μία φορά το λεπτό (<em>The scheduler waits for the libraries…</em>)· ξεκινά μόνο του μετά.</li>
 <li>Το <code>key:generate</code> γράφει ένα νέο <code>APP_KEY</code> στο <code>.env</code>.</li>
 <li>Το <code>chmod</code> επιτρέπει στον διακομιστή ιστού να γράφει στο <code>storage</code> (αρχεία, αρχεία καταγραφής) και στο
 <code>bootstrap/cache</code>. Τίποτα κάτω από το <code>public/</code> (ο φάκελος που δείχνει ο διακομιστής ιστού) δεν χρειάζεται να είναι
