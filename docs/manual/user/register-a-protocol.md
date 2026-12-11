@@ -61,8 +61,8 @@ The form has sections. Each one has a title bar. The coloured ones are *Εισε
   offered (↑ ↓ to choose). Under the field, *Προτάσεις από το θέμα και τα συνημμένα* offers words; click one to add it.
 - *Παρατηρήσεις*: notes.
 
-**Εισερχόμενο** (a document you received): *Αριθμός εισερχομένου*, *Ημ/νία εισερχομένου*, *Τόπος έκδοσης*,
-*Παραλήπτης*, *Αρχή έκδοσης* (the sender), *Περίληψη*. While you type in *Τόπος έκδοσης*, *Παραλήπτης* and *Αρχή
+**Εισερχόμενο** (a document you received): *Αριθμός εισερχομένου*, *Ημ/νία εισερχομένου*, *Αρχή έκδοσης* (the
+sender), *Τόπος έκδοσης*, *Παραλήπτης*, *Περίληψη*. While you type in *Τόπος έκδοσης*, *Παραλήπτης* and *Αρχή
 έκδοσης*, values used before are offered. If another protocol has the same incoming number and date, a yellow note
 lists it.
 *Παραλήπτης* starts with your full name (also in a copy and when you register an e-mail); change it if someone else
