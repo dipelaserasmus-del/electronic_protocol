@@ -116,13 +116,14 @@ function inboxPage() {
             // was not enough: the pane may still be hidden on the next tick, or a Livewire redraw replaces it just after,
             // and the focus was lost. Tried again for a moment, by its id, while the focus is still where Enter left it
             const from = document.activeElement;
+            // only while the focus is still on the button or nowhere: never taken back from where the user went
+            // (checked before each attempt, Codex review on #368)
+            const untouched = () => { const a = document.activeElement; return a === from || a === document.body || a === null; };
             const focus = (tries) => {
+                if (!untouched()) return;
                 const body = document.getElementById('pane-' + uid)?.querySelector('.inbox-pane-body');
                 if (body && body.offsetParent !== null) body.focus({ preventScroll: true });
-                const active = document.activeElement;
-                if (active !== body && tries > 0 && (active === from || active === document.body || active === null)) {
-                    setTimeout(() => focus(tries - 1), 50);
-                }
+                if (document.activeElement !== body && tries > 0) setTimeout(() => focus(tries - 1), 50);
             };
             this.$nextTick(() => focus(20));
         },
