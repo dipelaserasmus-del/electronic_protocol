@@ -84,18 +84,26 @@ class ProtocolHistoryPopoverTest extends FeatureTestCase
         $this->assertStringContainsString('και 4 ακόμη', $html, 'the three left out and the registration');
     }
 
-    public function test_only_administrators_get_the_link_to_the_whole_history(): void
+    /**
+     * X04 (owner, 2026-12-11): a small tooltip-like timeline, no list: each entry one heading line and at most two lines
+     * of what changed (whole in their title), the rest counted; no link to the whole history (the «Ιστορικό» button
+     * beside it opens that), and the history page stays the administrators'
+     */
+    public function test_each_entry_is_short_and_there_is_no_link_to_the_whole_history(): void
     {
         $p = Protocol::factory()->create(['protocolnum' => 88, 'etos' => 2026]);
-        $this->entry($p, 'updated', ['thema' => ['α', 'β']], $this->writer(), '2026-12-02 14:30:00');
-        $admin = $this->actingAs($this->admin())->get('/protocol-history/'.$p->id)->assertOk()->getContent();
-        $this->assertStringContainsString('Όλο το ιστορικό', $admin);
-        $this->assertStringContainsString(e(url('/history').'?protocol='.urlencode('88/2026')), $admin);
-
-        $manager = $this->actingAs($this->manager())->get('/protocol-history/'.$p->id)->assertOk()->getContent();
-        $this->assertStringNotContainsString('Όλο το ιστορικό', $manager);
-        $this->assertStringNotContainsString('/history', $manager);
-        // and the history page itself stays the administrators'
+        $this->entry($p, 'updated', ['thema' => ['Παλιό θέμα', 'Νέο θέμα'], 'fakelos' => ['Φ.1', 'Φ.2'], 'in_num' => ['1', '2'],
+            'paratiriseis' => ['α', 'β']], $this->writer(), '2026-12-02 14:30:00');
+        foreach ([$this->admin(), $this->manager()] as $user) {
+            $html = $this->actingAs($user)->get('/protocol-history/'.$p->id)->assertOk()->getContent();
+            $entry = substr($html, strpos($html, 'data-action="updated"'));
+            $entry = substr($entry, 0, strpos($entry, 'data-action="created"') ?: strlen($entry));
+            $this->assertSame(3, substr_count($entry, 'protocol-history-line'), 'two changes and «+ 2 ακόμη»');
+            $this->assertStringContainsString('+ 2 ακόμη', $entry);
+            $this->assertStringContainsString('title="Θέμα: Παλιό θέμα → Νέο θέμα"', $entry, 'the whole change on hover');
+            $this->assertStringNotContainsString('Όλο το ιστορικό', $html);
+            $this->assertStringNotContainsString('/history', $html);
+        }
         $this->actingAs($this->manager())->get('/history')->assertForbidden();
     }
 

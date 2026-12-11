@@ -7,8 +7,8 @@
 
 | | |
 |---|---|
-| Tasks done | **317 / 317** `██████████████████████████████` 100% |
-| Effort done (PERT) | **131.3 / 131.3 h** `██████████████████████████████` 100% |
+| Tasks done | **318 / 318** `██████████████████████████████` 100% |
+| Effort done (PERT) | **131.7 / 131.7 h** `██████████████████████████████` 100% |
 | Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 4.9 h ± 0.5 |
 | In progress | — |
@@ -47,7 +47,7 @@
 | 17 | ✅AR05 ✅R7e ✅R2x ✅R3o ✅R7f ✅R3p ✅R1za ✅R5za ✅R7g ✅P06 ✅Z25 ✅R5zb ✅R1zb ✅R5zd ✅P07 ✅R7h ✅P08 ✅P09 ✅P10 ✅P11 ✅Z26 ✅R5zc ✅Z27 ✅Z28 ✅R7i ✅Z29 ✅Z30 | 27/27 | `██████████` |
 | 18 | ✅Z34 ✅Z31 ✅Z32 ✅Z33 ✅Z35 ✅Z36 | 6/6 | `██████████` |
 | 19 | ✅GR01 ✅GR02 ✅GR03 ✅W04 ✅Z37 | 5/5 | `██████████` |
-| 20 | ✅X03 ✅Z38 ✅V05 ✅V06 ✅Z39 ✅Z40 ✅Z42 ✅P12 ✅P13 ✅Z41 ✅Z43 ✅V07 | 12/12 | `██████████` |
+| 20 | ✅X03 ✅X04 ✅Z38 ✅V05 ✅V06 ✅Z39 ✅Z40 ✅Z42 ✅P12 ✅P13 ✅Z41 ✅Z43 ✅V07 | 13/13 | `██████████` |
 
 ## Dependency network
 
@@ -399,6 +399,7 @@ flowchart LR
     AR03["AR03<br/>ΑΡΙΑΔΝΗ checks the archive's second copy against SHA256SUMS on a schedule and on request, with a status page"]
     AR05["AR05<br/>Search in ΑΡΙΑΔΝΗ too: the results say how many protocols ΑΡΙΑΔΝΗ finds in the detached years, with a button to the same search there; optional, only when it finds something, never slower (ΑΡΙΑΔΝΗ /search/count)"]
     X03["X03<br/>The protocol's history under «Τελευταία αλλαγή»: a popover loaded on demand for Διαχειριστής and Υπεύθυνος Πρωτοκόλλου (403 for the others), newest 15 entries, «Όλο το ιστορικό» for administrators; the owner's answers to questions 16–20 recorded"]
+    X04["X04<br/>The history under «Τελευταία αλλαγή» restyled: a light timeline at 12px, a dot per action, at most two lines per entry, closed in the page itself until clicked, floating over the page, no «Όλο το ιστορικό» link"]
   end
   F01 --> F02
   F02 --> S00
@@ -811,6 +812,7 @@ flowchart LR
   Z35 --> Z37
   X02 --> X03
   S08 --> X03
+  X03 --> X04
   Z33 --> Z38
   V04 --> V05
   V05 --> V06
@@ -828,7 +830,7 @@ flowchart LR
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37,X03,Z38,V05,V06,Z39,Z40,Z42,P12,P13,Z41,Z43,V07 done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37,X03,X04,Z38,V05,V06,Z39,Z40,Z42,P12,P13,Z41,Z43,V07 done
   class R4r,PC02,MC01,MC02,MC03,MC04,MC05,FR01,FR02,FR03,FR04,FR05,FR06,FR07 onhold
   class FR01,FR02,FR04,FR05,FR06,FR07 critical
 ```
@@ -1175,17 +1177,18 @@ gantt
   Z37 Question 18 answered  readers may not move the stamp or change its opacity on a file (Z35 P1)  refused on the server, no buttons in their preview :done, z37, 2026-11-17 13:43, 19m
   section Batch 20
   X03 The protocol's history under «Τελευταία αλλαγή»  a popover loaded on demand for Διαχειριστής and Υπεύθυνος Πρωτοκόλλου (403 for the others), newest 15 entries, «Όλο το ιστορικό» for administrators; the owner's answers to questions 16–20 recorded :done, x03, 2026-11-17 14:02, 33m
-  Z38 Encrypted year archives without twice the year's free space  the archive streamed with maennchen/zipstream-php, encrypted as it is written (SealWriterStream), the free-space refusal gone :done, z38, 2026-11-17 14:35, 33m
-  V05 Patch releases of 2026-12-10  Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; VERSIONS.md and the versions page in line (google2fa, bacon-qr-code, zipstream rows) :done, v05, 2026-11-17 15:08, 19m
-  V06 Guzzle checked again  8.6.5 still the newest, its advisory GHSA-q8xj-qg45-4pvq (low) noted in VERSIONS.md and the versions page; filp/whoops 2.19.4 :done, v06, 2026-11-17 15:27, 19m
-  Z39 An e-mail body whose declared charset cannot read it (UTF-8 Greek labelled windows-1253, an unknown charset name) read as UTF-8, else Windows-1253, else ISO-8859-1  no longer «unreadable» in the inbox, a 500 in its HTML frame or a failed registration :done, z39, 2026-11-17 15:46, 19m
-  Z40 The browser tests' saveProtocol waits for the save's own redirect  a second save to the page already open (/home/N) returned at once and the redirect reloaded the page in the next step (X03 red in CI); a spec that slows the redirect :done, z40, 2026-11-17 16:05, 19m
-  Z42 OWNER-TODO  Your next message in two parts — the application (239, 241, 240, 192) and the rehearsal on 8090 in order (242, 243, 218–222) :done, z42, 2026-11-17 16:24, 19m
-  P12 ops.sh status on a new server's empty database  «still empty» instead of artisan's SQLSTATE page (Laravel renders a console exception on stdout, so 2>/dev/null hid nothing) and instead of a misleading «none» for the database changes; any other error shown in full :done, p12, 2026-11-17 16:43, 19m
-  P13 ops.sh import-old copies the files a junction points to (cp -rL), refuses a link in a folder used in place; the steps by hand and ops-sh.md (both editions)  cp -rL, the old installation outside htdocs :done, p13, 2026-11-17 17:02, 19m
-  Z41 File names the same on Windows, Linux and macOS  a stored name in Unicode NFC and never ending in a dot or a space, a new folder code neither; no two names in a folder differing only in capitals (two files in one save had one row); new stored paths within 160 characters; the names checker counts both; keyword suggestions read a Mac's names whole :done, z41, 2026-11-17 17:21, 19m
-  Z43 Docs audit of Batch 19, Batch 20 and the tasks after it  45 findings, 41 confirmed and fixed (OWNER-TODO's newest steps and the rehearsal's order, Batch 20's summary, P13 in Batch 20, ARCHITECTURE, PITFALLS, CONVENTIONS, seven guides, eight manual pages in both editions), 4 refuted :done, z43, 2026-11-17 17:40, 33m
-  V07 The development debug bar (fruitcake/laravel-debugbar) removed  the package and the two only it used, SecurityHeaders' Z29 switch, the real copy's DEBUGBAR_OPEN_STORAGE, the browser tests' workarounds; a test that it stays gone :done, v07, 2026-11-17 18:13, 19m
+  X04 The history under «Τελευταία αλλαγή» restyled  a light timeline at 12px, a dot per action, at most two lines per entry, closed in the page itself until clicked, floating over the page, no «Όλο το ιστορικό» link :done, x04, 2026-11-17 14:35, 19m
+  Z38 Encrypted year archives without twice the year's free space  the archive streamed with maennchen/zipstream-php, encrypted as it is written (SealWriterStream), the free-space refusal gone :done, z38, 2026-11-17 14:54, 33m
+  V05 Patch releases of 2026-12-10  Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; VERSIONS.md and the versions page in line (google2fa, bacon-qr-code, zipstream rows) :done, v05, 2026-11-17 15:27, 19m
+  V06 Guzzle checked again  8.6.5 still the newest, its advisory GHSA-q8xj-qg45-4pvq (low) noted in VERSIONS.md and the versions page; filp/whoops 2.19.4 :done, v06, 2026-11-17 15:46, 19m
+  Z39 An e-mail body whose declared charset cannot read it (UTF-8 Greek labelled windows-1253, an unknown charset name) read as UTF-8, else Windows-1253, else ISO-8859-1  no longer «unreadable» in the inbox, a 500 in its HTML frame or a failed registration :done, z39, 2026-11-17 16:05, 19m
+  Z40 The browser tests' saveProtocol waits for the save's own redirect  a second save to the page already open (/home/N) returned at once and the redirect reloaded the page in the next step (X03 red in CI); a spec that slows the redirect :done, z40, 2026-11-17 16:24, 19m
+  Z42 OWNER-TODO  Your next message in two parts — the application (239, 241, 240, 192) and the rehearsal on 8090 in order (242, 243, 218–222) :done, z42, 2026-11-17 16:43, 19m
+  P12 ops.sh status on a new server's empty database  «still empty» instead of artisan's SQLSTATE page (Laravel renders a console exception on stdout, so 2>/dev/null hid nothing) and instead of a misleading «none» for the database changes; any other error shown in full :done, p12, 2026-11-17 17:02, 19m
+  P13 ops.sh import-old copies the files a junction points to (cp -rL), refuses a link in a folder used in place; the steps by hand and ops-sh.md (both editions)  cp -rL, the old installation outside htdocs :done, p13, 2026-11-17 17:21, 19m
+  Z41 File names the same on Windows, Linux and macOS  a stored name in Unicode NFC and never ending in a dot or a space, a new folder code neither; no two names in a folder differing only in capitals (two files in one save had one row); new stored paths within 160 characters; the names checker counts both; keyword suggestions read a Mac's names whole :done, z41, 2026-11-17 17:40, 19m
+  Z43 Docs audit of Batch 19, Batch 20 and the tasks after it  45 findings, 41 confirmed and fixed (OWNER-TODO's newest steps and the rehearsal's order, Batch 20's summary, P13 in Batch 20, ARCHITECTURE, PITFALLS, CONVENTIONS, seven guides, eight manual pages in both editions), 4 refuted :done, z43, 2026-11-17 17:59, 33m
+  V07 The development debug bar (fruitcake/laravel-debugbar) removed  the package and the two only it used, SecurityHeaders' Z29 switch, the real copy's DEBUGBAR_OPEN_STORAGE, the browser tests' workarounds; a test that it stays gone :done, v07, 2026-11-17 18:32, 19m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -1499,6 +1502,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **W04** | The manual built as web pages (public/manual, both editions; the first page opens the Greek one), kept current by ManualBuiltTest; #section links stop below the sticky bar | GR01, W02 | 0.3 | 0.1 | 14.9 | 15.2 | 16.0 | 16.3 | 1.1 | #346 |
 | ✅ | **Z37** | Question 18 answered: readers may not move the stamp or change its opacity on a file (Z35 P1): refused on the server, no buttons in their preview | Z35 | 0.3 | 0.1 | 16.0 | 16.3 | 16.0 | 16.3 | 0.0 | #346 |
 | ✅ | **X03** | The protocol's history under «Τελευταία αλλαγή»: a popover loaded on demand for Διαχειριστής and Υπεύθυνος Πρωτοκόλλου (403 for the others), newest 15 entries, «Όλο το ιστορικό» for administrators; the owner's answers to questions 16–20 recorded | X02, S08 | 0.5 | 0.1 | 7.2 | 7.8 | 15.4 | 16.0 | 8.2 | #347 |
+| ✅ | **X04** | The history under «Τελευταία αλλαγή» restyled: a light timeline at 12px, a dot per action, at most two lines per entry, closed in the page itself until clicked, floating over the page, no «Όλο το ιστορικό» link | X03 | 0.3 | 0.1 | 7.8 | 8.1 | 16.0 | 16.3 | 8.2 |  |
 | ✅ | **Z38** | Encrypted year archives without twice the year's free space: the archive streamed with maennchen/zipstream-php, encrypted as it is written (SealWriterStream), the free-space refusal gone | Z33 | 0.5 | 0.1 | 14.9 | 15.4 | 15.7 | 16.3 | 0.9 | #348 |
 | ✅ | **V05** | Patch releases of 2026-12-10: Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; VERSIONS.md and the versions page in line (google2fa, bacon-qr-code, zipstream rows) | V04 | 0.3 | 0.1 | 9.6 | 10.0 | 14.8 | 15.1 | 5.1 | #352 |
 | ✅ | **V06** | Guzzle checked again: 8.6.5 still the newest, its advisory GHSA-q8xj-qg45-4pvq (low) noted in VERSIONS.md and the versions page; filp/whoops 2.19.4 | V05 | 0.3 | 0.1 | 10.0 | 10.3 | 15.1 | 15.4 | 5.1 | #354 |

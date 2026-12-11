@@ -1,6 +1,6 @@
 # Ιστορικό ενεργειών (audit log)
 
-Last update: 2026-12-10 13:40 (X03: the protocol's history under «Τελευταία αλλαγή», also for the Υπεύθυνος Πρωτοκόλλου); 2026-12-10 05:41 (Z36 docs audit: the backups' entries written by hand, Z33 C36); 2026-12-10 04:50 (Z33: the CSV streamed from its own address, C37; backups downloaded or deleted on the page, type `backup`, C36); 2026-12-07 17:35 (AR01b: the detach steps' actions; a download from a frozen year recorded without its protocol; AR01c: `year_reapplied`, type `year`; a detached year's history leaves with it, a second query-level exception; S06: the two-step sign-in's entries; Z17e: reset requests and failed resets; Z17c: the CSV keeps formulas as text; Z17a: login_locked, password_reset; FS04: folder_suggest_rule; FS02: folders_learned; X02: the page; X01: recording)
+Last update: 2026-12-11 09:30 (X04: the history under «Τελευταία αλλαγή» a light timeline, small, no link); 2026-12-10 13:40 (X03: the protocol's history under «Τελευταία αλλαγή», also for the Υπεύθυνος Πρωτοκόλλου); 2026-12-10 05:41 (Z36 docs audit: the backups' entries written by hand, Z33 C36); 2026-12-10 04:50 (Z33: the CSV streamed from its own address, C37; backups downloaded or deleted on the page, type `backup`, C36); 2026-12-07 17:35 (AR01b: the detach steps' actions; a download from a frozen year recorded without its protocol; AR01c: `year_reapplied`, type `year`; a detached year's history leaves with it, a second query-level exception; S06: the two-step sign-in's entries; Z17e: reset requests and failed resets; Z17c: the CSV keeps formulas as text; Z17a: login_locked, password_reset; FS04: folder_suggest_rule; FS02: folders_learned; X02: the page; X01: recording)
 
 The application writes down **who did what and when**: every protocol, attachment, assignment, folder, user and
 setting created, changed or deleted, every sign-in, download and e-mail registration. Nothing in the log can be changed
@@ -21,8 +21,10 @@ or deleted from the application; old entries leave only by the retention you cho
   its own changes and those of its attachments and assignments, and what was written when it had that number (moved to
   the trash and deleted for good, or brought back with a new number).
 - **Τελευταία αλλαγή** at the top right of a protocol (X03): administrators and the Υπεύθυνος Πρωτοκόλλου click it
-  (or Tab + Enter) and its 15 newest entries open in a popover below it, newest first, with date and time, user and
-  changes; the administrators' «Όλο το ιστορικό» opens the page above for it. The Υπεύθυνος Πρωτοκόλλου gets this
+  (or Tab + Enter) and its 15 newest entries open in a small window below it (X04: a light timeline at 12px, a dot per
+  action, one heading line and at most two lines of changes per entry, closed until clicked, floating over the page),
+  newest first, with date and time, user and changes; no link in it, the protocol's *Ιστορικό* button opens the page
+  above. The Υπεύθυνος Πρωτοκόλλου gets this
   protocol's entries only, not the page; for the other roles the line is plain text.
 - Each line: when, who and from which computer, the action, what it is about (a link to the protocol), and each change
   as *field: ~~old~~ → new* (a user as their user name, a date as 28/11/2026, yes / no). Long values are cut on the page.
