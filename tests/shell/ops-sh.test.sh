@@ -348,6 +348,10 @@ if out=$(upd update --yes 2>&1) && [ "$(head_of srv)" = "$(head_of dev)" ] && [ 
    && [ -f "$WORK/upd/srv/storage/app/arxeio/emails/dummy" ] && [ -f "$WORK/upd/srv/storage/app/arxeio/protocol.sqlite" ] \
    && [ -z "$(git -C "$WORK/upd/srv" status --porcelain --untracked-files=no)" ] && printf '%s' "$out" | grep -q "placeholder"; then
   ok "update: the placeholders an import-old deleted are put back, the update goes on (P14)"; else printf '%s\n' "$out"; fail "update after import-old"; fi
+# Codex review on #362: git recreates a missing folder (arxeio/emails, trash) as the host user's, 0755: the web server
+# (www-data) could not write there; the folders are opened again after a restore
+if grep -q "chmod -R a+rwX storage/app" "$LOG"; then ok "update: storage/app opened again after the placeholders came back (P14)"
+else fail "update without opening storage/app after the placeholders"; fi
 echo "changed" > "$WORK/upd/srv/storage/app/arxeio/protocol.sqlite"; push app.txt p14b "v3c"; h=$(head_of srv); : > "$LOG"
 if out=$(upd update --yes 2>&1); then st=0; else st=1; fi
 if [ $st = 1 ] && printf '%s' "$out" | grep -q "protocol.sqlite" && [ "$(head_of srv)" = "$h" ] && [ "$(cat "$WORK/upd/srv/storage/app/arxeio/protocol.sqlite")" = changed ]; then

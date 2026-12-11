@@ -114,6 +114,9 @@ restore_placeholders() {
   n=$(printf '%s\n' "$gone" | wc -l | tr -d ' ')
   git ls-files -z -d -- storage | xargs -0 git checkout -q -- 2>/dev/null \
     || { in_app chmod -R a+rwX storage/app 2>/dev/null; git ls-files -z -d -- storage | xargs -0 git checkout -q -- 2>/dev/null; } || true
+  # Codex review on #362: git recreates a missing folder (arxeio/emails, trash) as this user's, 0755, where the web
+  # server (www-data) could no longer write: opened again, as import-old does
+  in_app chmod -R a+rwX storage/app 2>/dev/null || true
   echo "  $n placeholder file(s) of the code put back in storage/ (a data step had emptied their folder)."
 }
 running() { [ -n "$(compose ps -q app 2>/dev/null)" ]; }
