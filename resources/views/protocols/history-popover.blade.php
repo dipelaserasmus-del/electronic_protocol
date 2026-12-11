@@ -12,7 +12,7 @@
             if ($e->entity_type !== 'protocol') {
                 $lines[] = ['', P::subject($e), null];
             }
-            foreach (P::changes($e) as [$label, $old, $new]) {
+            foreach (P::changes($e, short: false) as [$label, $old, $new]) {   // review of X04: whole, for the title; CSS cuts the line
                 $shown = in_array($e->action, ['deleted', 'purged', 'trashed'], true) ? $old : $new;
                 $lines[] = [$label, $shown, in_array($e->action, ['updated', 'restored'], true) ? $old : null];
             }

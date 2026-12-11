@@ -92,16 +92,19 @@ class ProtocolHistoryPopoverTest extends FeatureTestCase
     public function test_each_entry_is_short_and_there_is_no_link_to_the_whole_history(): void
     {
         $p = Protocol::factory()->create(['protocolnum' => 88, 'etos' => 2026]);
+        $this->entry($p, 'updated', ['paratiriseis' => [str_repeat('α', 200), 'β']], $this->writer(), '2026-12-01 10:00:00');   // the older one, listed after
         $this->entry($p, 'updated', ['thema' => ['Παλιό θέμα', 'Νέο θέμα'], 'fakelos' => ['Φ.1', 'Φ.2'], 'in_num' => ['1', '2'],
             'paratiriseis' => ['α', 'β']], $this->writer(), '2026-12-02 14:30:00');
         foreach ([$this->admin(), $this->manager()] as $user) {
             $html = $this->actingAs($user)->get('/protocol-history/'.$p->id)->assertOk()->getContent();
             $entry = substr($html, strpos($html, 'data-action="updated"'));
-            $entry = substr($entry, 0, strpos($entry, 'data-action="created"') ?: strlen($entry));
+            $entry = substr($entry, 0, strpos($entry, 'data-history-entry') ?: strlen($entry));   // up to the next entry
             $this->assertSame(3, substr_count($entry, 'protocol-history-line'), 'two changes and «+ 2 ακόμη»');
             $this->assertStringContainsString('+ 2 ακόμη', $entry);
             $this->assertStringContainsString('title="Θέμα: Παλιό θέμα → Νέο θέμα"', $entry, 'the whole change on hover');
             $this->assertStringNotContainsString('Όλο το ιστορικό', $html);
+            // review of X04: a value over AuditPresenter::SHORT (120) is whole in the title, the line is cut by CSS
+            $this->assertStringContainsString('title="Παρατηρήσεις: '.str_repeat('α', 200).' → β"', $html);
             $this->assertStringNotContainsString('/history', $html);
         }
         $this->actingAs($this->manager())->get('/history')->assertForbidden();
