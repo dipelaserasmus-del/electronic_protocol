@@ -77,7 +77,8 @@ PC's new IP address, or its name), then <code>docker compose restart app</code>
 docker compose restart app
 </code></pre>
 Right after a start or an update, <code>app</code> may still be building the pages' styles: wait one or two minutes. If the log
-says that <code>vendor/autoload.php</code> is missing, run <code>composer install</code> (see <a href="updates.html">Updates</a>).</li>
+says that <code>vendor/autoload.php</code> is missing, run <code>composer install</code> (see <a href="updates.html">Updates</a>); <code>scheduler</code> then
+says <em>The scheduler waits for the libraries…</em> and starts by itself once they are there.</li>
 <li><strong>504 Gateway Time-out</strong>: a request took longer than <strong>180 seconds</strong> (the limit in
 <code>docker/nginx/conf.d/app.conf</code>). This happens almost only in <em>Εισερχόμενα</em>, when the mail server is very slow. The
 application waits for each step of the mail server as long as an administrator chose in <em>Ρυθμίσεις</em> →

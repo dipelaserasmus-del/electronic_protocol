@@ -48,10 +48,10 @@ services:
     restart: unless-stopped
     logging: *logging
     user: www-data
-    # R6x: first the «without overlapping» locks of the jobs it ran before a restart are released: those processes died
-    # with the container, and a lock left behind made the scheduler skip the job silently for up to 12 hours (a full
-    # backup «Σε αναμονή» that never started)
-    command: ["sh", "-c", "php artisan schedule:clear-cache >/dev/null 2>&1 || true; exec php artisan schedule:work"]
+    # P15: first it waits for the libraries (`composer install` after the first `up`); R6x: then the «without
+    # overlapping» locks of the jobs it ran before a restart are released (a lock left behind made the scheduler skip
+    # the job silently for up to 12 hours). Both in docker/app/scheduler-start.sh, read from the code folder
+    command: ["sh", "docker/app/scheduler-start.sh"]
     environment:
       ASSETS_AUTO_BUILD: "0"   # the app container builds the pages' styles
     volumes:
