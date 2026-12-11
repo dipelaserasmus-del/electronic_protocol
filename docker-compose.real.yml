@@ -8,6 +8,8 @@
 # Z33 (C40): every port is published on this computer only (127.0.0.1). Docker otherwise listens on every network
 # interface, past ufw/firewalld, and the database's passwords are this public repository's: anyone on the same Wi-Fi
 # or LAN could dump the production database. Needs Docker Compose 2.24.4 or newer (!override).
+# Z44: APP_BIND in .env.real opens the web page alone to the network (0.0.0.0), on the owner's choice; the database
+# and Mailpit stay on 127.0.0.1. ./dev.sh then adds this computer's names and addresses to APP_EXTRA_HOSTS.
 services:
   app:
     container_name: ep-real-app
@@ -23,6 +25,7 @@ services:
       APP_SERVICES_CACHE: /tmp/ep-real-services.php
       APP_PACKAGES_CACHE: /tmp/ep-real-packages.php
       APP_EVENTS_CACHE: /tmp/ep-real-events.php
+      APP_EXTRA_HOSTS: ${APP_EXTRA_HOSTS:-}   # Z44: .env.real's, plus this computer's names when on the network
     volumes:
       # the real attachments are used from local-data/, never copied into the project folder
       - ./local-data/storage/app:/var/www/html/storage/app:z
@@ -43,15 +46,17 @@ services:
       APP_SERVICES_CACHE: /tmp/ep-real-services.php
       APP_PACKAGES_CACHE: /tmp/ep-real-packages.php
       APP_EVENTS_CACHE: /tmp/ep-real-events.php
+      APP_EXTRA_HOSTS: ${APP_EXTRA_HOSTS:-}
     volumes:
       - ./local-data/storage/app:/var/www/html/storage/app:z
       - ./local-data/archive:/mnt/archive:z
 
   nginx:
     container_name: ep-real-nginx
-    # replaces the base file's list (Compose adds two files' ports together): this computer only
+    # replaces the base file's list (Compose adds two files' ports together): this computer only, unless the
+    # owner sets APP_BIND=0.0.0.0 in .env.real (Z44)
     ports: !override
-      - 127.0.0.1:${APP_PORT:-8081}:80
+      - ${APP_BIND:-127.0.0.1}:${APP_PORT:-8081}:80
 
   db:
     container_name: ep-real-db

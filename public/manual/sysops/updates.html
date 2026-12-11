@@ -93,6 +93,11 @@ touches. To throw away a change to one file and take the official one:</p>
 <pre><code class="language-bash">git checkout -- docker/nginx/conf.d/app.conf
 </code></pre>
 <p>(Use the file name the message showed.) Then <code>./ops.sh update</code> again.</p>
+<p>The code also keeps a few empty placeholder files in the data folders (<code>storage/app/arxeio/emails/dummy</code>,
+<code>storage/app/trash/dummy</code>, <code>storage/app/arxeio/protocol.sqlite*</code>). <code>import-old</code> and a restore empty those folders.
+The update puts back the ones that are missing by itself and says so («placeholder file(s) of the code put back»):
+they never stop it. A placeholder that was <em>changed</em>, or any other code file, still stops it as above. (An <code>ops.sh</code>
+older than this rule stopped on them too: <code>git checkout -- storage</code>, then <code>./ops.sh update</code>.)</p>
 </li>
 <li>
 <p><strong>«the code is on an older version chosen by hand»</strong>: someone ran <code>git checkout &lt;commit&gt;</code>, so the code is on an
