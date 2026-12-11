@@ -87,6 +87,8 @@ class UserAdmin extends Component
             'two_factor_required' => (bool) $u->two_factor_required, 'password' => '', 'password_confirmation' => '',
         ];
         $this->formOpen = true;
+        // R6aa (owner, 2026-12-11): the form opens above the list: the page goes back to the top, wherever the list was scrolled
+        $this->js("window.scrollTo({ top: 0, behavior: 'smooth' })");
     }
 
     public function cancel(): void

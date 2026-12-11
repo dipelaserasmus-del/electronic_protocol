@@ -688,3 +688,18 @@ test('a file\'s 👁 comes before its name, its size after it; the filters expla
   await expect(page.locator('#list-head')).toHaveClass(/is-stuck/);
   await evidence(page, 'r2u-head', { clip: { x: 0, y: 0, width: 1440, height: 330 } });
 });
+
+// R2y (owner, 2026-12-11): a new order can take seconds: the list is dimmed and a notice says so until it is drawn again
+test('sorting by a column shows that it is working (R2y)', async ({ page }) => {
+  await login(page, 'admin');
+  await page.goto('/');
+  const notice = page.locator('#list-sorting');
+  await expect(notice).toBeHidden();
+  await page.route('**/livewire*/update', async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.continue(); });
+  await page.locator('.protocol-table button[data-sort]').first().click();
+  await expect(notice).toBeVisible();
+  await expect(page.locator('.protocol-list .card.list-busy')).toHaveCount(1);
+  await evidence(page, 'r2y-list-sorting');
+  await expect(notice).toBeHidden({ timeout: 15000 });
+  await expect(page.locator('.protocol-list .list-busy')).toHaveCount(0);
+});

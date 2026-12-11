@@ -595,6 +595,8 @@ tasks = [
   { id = "Z43", title = "Docs audit of Batch 19, Batch 20 and the tasks after it: 45 findings, 41 confirmed and fixed (OWNER-TODO's newest steps and the rehearsal's order, Batch 20's summary, P13 in Batch 20, ARCHITECTURE, PITFALLS, CONVENTIONS, seven guides, eight manual pages in both editions), 4 refuted", phase = "Z", batch = 20, size = "M", deps = ["Z41", "Z42"], status = "done", pr = 357 },
   # owner, 2026-12-10: «how can I hide the laravel toolbar at the bottom of the screen? we no longer need it», then «yes, remove it from the project»
   { id = "V07", title = "The development debug bar (fruitcake/laravel-debugbar) removed: the package and the two only it used, SecurityHeaders' Z29 switch, the real copy's DEBUGBAR_OPEN_STORAGE, the browser tests' workarounds; a test that it stays gone", phase = "Z", batch = 20, size = "S", deps = ["V06"], status = "done", pr = 359 },
+  # owner, 2026-12-11: «changing the emails order … takes several seconds and … there is no indication … the same applies when reordering by a column in the main protocol list»; «clicking "Επεξεργασία" should also scroll back to the top»
+  { id = "R3q", title = "Waiting notices: the inbox's order under ⚙ and the list's column sort say they are working (list dimmed); Επεξεργασία of a user scrolls to the top where its form opens", phase = "R", batch = 20, size = "S", deps = ["R3m", "R6a"], status = "done", pr = 360 },
 ]
 
 [sizes]

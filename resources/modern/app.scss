@@ -79,6 +79,8 @@ body:not(.layout-narrow) .width-steps { display: none !important; }
 /* R2m: ↻ next to «Λίστα»: turns once while the list is refreshed */
 .list-refresh { border: 0; background: none; }
 .list-refresh.spinning .bi { display: inline-block; animation: list-refresh-spin .6s linear; }
+// R2y: the list while a new order is fetched: dimmed and not clickable (the notice above it says why)
+.list-busy { opacity: .5; pointer-events: none; transition: opacity .15s; }
 @keyframes list-refresh-spin { to { transform: rotate(360deg); } }
 [aria-pressed="true"] > .preference-check { visibility: visible; }
 .app-search-list { position: absolute; top: 100%; right: 0; z-index: 1060; width: max(100%, 26rem); max-width: 90vw; max-height: 70vh; overflow-y: auto; margin-top: 2px; }
