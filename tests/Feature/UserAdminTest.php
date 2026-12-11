@@ -181,8 +181,9 @@ class UserAdminTest extends FeatureTestCase
     public function test_search_and_filters(): void
     {
         $admin = $this->admin();
-        User::factory()->writer()->create(['name' => 'Αλέξης Δοκιμαστικός', 'username' => 'alexis']);
-        User::factory()->reader()->inactive()->create(['name' => 'Βασιλική Ανενεργή', 'username' => 'vasiliki']);
+        // V07 (CI on PR #359): fixed e-mails, since the search also reads them and a random one («berge.alexandro@…») matched «alex»
+        User::factory()->writer()->create(['name' => 'Αλέξης Δοκιμαστικός', 'username' => 'alexis', 'email' => 'alexis@school.test']);
+        User::factory()->reader()->inactive()->create(['name' => 'Βασιλική Ανενεργή', 'username' => 'vasiliki', 'email' => 'vasiliki@school.test']);
 
         $this->page($admin)->set('search', 'alex')->assertSee('Αλέξης Δοκιμαστικός')->assertDontSee('Βασιλική Ανενεργή');
         $this->page($admin)->set('stateFilter', 'inactive')->assertSee('Βασιλική Ανενεργή')->assertDontSee('Αλέξης Δοκιμαστικός');
