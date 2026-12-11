@@ -257,8 +257,12 @@ test('the list on the left scrolls to the e-mail and it stays there; the folder 
   expect(n).toBeGreaterThan(2);
   const last = items.nth(n - 1);
   const uid = (await last.getAttribute('href')).replace('#msg-', '');
+  // R5ze (owner): the click brings the e-mail's whole envelope (its strip above the form) to the top, not only its card
   const target = page.locator(`#msg-${uid}`);
-  const aligned = () => target.evaluate((el) => Math.abs(el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop)));
+  const aligned = () => target.evaluate((article) => {
+    const el = article.closest('.inbox-envelope, .inbox-noenvelope') ?? article;
+    return Math.abs(el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop));
+  });
 
   await last.click();
   // an e-mail above it grows while the page is scrolling (as a late HTML frame does)

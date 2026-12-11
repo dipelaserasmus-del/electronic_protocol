@@ -393,9 +393,12 @@ test('the form shown on the right carries a tab, kept in view when half-scrolled
   await page.waitForTimeout(500);
   const barBottom = (await page.locator('.app-topbar').boundingBox()).height;
   const top = (await message.boundingBox()).y;
-  await page.evaluate((dy) => window.scrollBy({ top: dy, behavior: 'instant' }), top - barBottom + 300);
-  await page.waitForTimeout(300);
-  expect((await message.boundingBox()).y).toBeLessThan(barBottom - 200);
+  // scrolled by the wheel, as a user does (a script's scroll would be put back by the click's hold, R5h)
+  const main = await page.locator('.inbox-main').boundingBox();
+  await page.mouse.move(main.x + main.width / 2, main.y + 400);
+  await page.mouse.wheel(0, top - barBottom + 300);
+  await expect.poll(async () => (await message.boundingBox()).y, { timeout: 5000 }).toBeLessThan(barBottom - 200);
+  await page.waitForTimeout(300);   // the scroll settled
   const f = await flag.boundingBox();
   expect(f.y, 'the tab is on screen, below the top bar').toBeGreaterThanOrEqual(barBottom);
   expect(f.y, 'just below it').toBeLessThan(barBottom + 40);
