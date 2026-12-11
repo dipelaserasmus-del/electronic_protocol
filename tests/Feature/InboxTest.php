@@ -1075,6 +1075,34 @@ class InboxTest extends FeatureTestCase
     }
 
     /**
+     * R5zg (Codex review on #372): two attachments with the same name, registered: each saved file's row carries the key of
+     * the attachment it came from (the stored name keeps it), so the open preview turns to the right one, never by name
+     */
+    public function test_saved_files_carry_the_key_of_their_attachment(): void
+    {
+        $this->setting('protocolValidate', 1);
+        $tnef = (new \Tests\Support\TnefBuilder(1253))->messageClass('IPM.Note')->body('Δύο εκθέσεις.')
+            ->attachment('EKTHESI1.PDF', "%PDF-1.4\nfirst\n%%EOF\n", 'Έκθεση.pdf', 'application/pdf')
+            ->attachment('EKTHESI2.PDF', "%PDF-1.4\nsecond\n%%EOF\n", 'Έκθεση.pdf', 'application/pdf')->bytes();
+        $this->mailbox->messages = [6 => $this->winmailEml($tnef)];
+        $page = Livewire::actingAs($this->writer())->test(EmailInbox::class);
+        preg_match_all('~/viewEmailAttachment/6/([^"/]+)"~', $page->html(), $m);
+        $keys = array_values(array_unique($m[1]));
+        $this->assertCount(2, $keys, 'two attachments, one name');
+
+        $html = $page->set('forms.6.fakelos', 'Φ.1')->set('forms.6.thema', 'Δύο εκθέσεις')->call('register', 6, false)->assertHasNoErrors()->html();
+        $p = \App\Models\Protocol::sole();
+        foreach (\App\Models\Attachment::where('protocol_id', $p->id)->where('name', 'Έκθεση.pdf')->get() as $a) {
+            $key = explode('_', basename($a->savedPath))[1];
+            $this->assertContains($key, $keys);
+            $this->assertMatchesRegularExpression('~data-mail-key="'.preg_quote($key, '~').'"(?:(?!inbox-saved-file").)*?'.preg_quote(url('/download/'.$a->id), '~').'~s', $html, "the row of attachment $key is its own file");
+        }
+        foreach ($keys as $key) {
+            $this->assertStringContainsString('data-mail-key="'.$key.'"', $html, "attachment $key has its saved row");
+        }
+    }
+
+    /**
      * R5zf (owner, 2026-12-11): «Σήμανση ως αναγνωσμένο» only moves an e-mail out of the way; it never gets a number, so
      * its files promise no stamp «once a protocol number is given»
      */

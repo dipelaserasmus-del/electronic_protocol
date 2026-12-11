@@ -221,6 +221,47 @@ document.addEventListener('click', (e) => {
     openModal(Boolean(inPane && inPane.offsetParent !== null));
 });
 
+/*
+ * R5zg (owner, 2026-12-11): an e-mail registered while one of its files is open (over the pane, the form beside it): the
+ * window read the file before it had a number, so «Με σφραγίδα» stayed greyed out until it was opened again. Now it turns
+ * to the same file among the new protocol's (Τα αρχεία του πρωτοκόλλου, drawn by the same redraw, matched by the
+ * attachment's key), with the real switch.
+ * A file that was not kept (its ✓ off) has no stamp to come: only the promise goes.
+ */
+// the attachment's key: its address ends in /viewEmailAttachment/<uid>/<key>; the saved file's row carries it (data-mail-key)
+const keyOf = (item) => item.download?.match(/\/viewEmailAttachment\/\d+\/([^/?#]+)/)?.[1] ?? '';
+function toSaved(uid, tries) {
+    const item = items[index];
+    if (!item || !$('preview-modal')?.classList.contains('show')) return;
+    const scopes = [document.getElementById('pane-' + uid), document.getElementById('msg-' + uid)?.closest('.inbox-envelope, .inbox-noenvelope') ?? document.getElementById('msg-' + uid)];
+    // the copy the window was opened from first (pane or card), the other if that one is not drawn
+    if (!docked) scopes.reverse();
+    const lists = scopes.map((el) => [...(el?.querySelectorAll('[data-saved-files] [data-preview-kind]') ?? [])]).filter((l) => l.length);
+    const saved = lists.find((l) => l[0].offsetParent !== null) ?? lists[0];
+    if (!saved) {
+        if (tries > 0) setTimeout(() => toSaved(uid, tries - 1), 100);   // the redraw not there yet
+        return;
+    }
+    // by the attachment's key, never by name: two attachments may share a name (Codex review on #372)
+    const key = keyOf(item);
+    const match = key ? saved.find((b) => b.closest('[data-mail-key]')?.dataset.mailKey === decodeURIComponent(key)) : undefined;
+    if (!match) {
+        item.stampLater = false;
+        if ($('preview-stamp-later')) $('preview-stamp-later').hidden = true;
+        return;
+    }
+    items = saved.map(read);
+    index = saved.indexOf(match);
+    opener = match;
+    show();
+}
+window.addEventListener('inbox-done', (e) => {
+    const uid = Number(e.detail?.uid);
+    const group = items[index]?.button?.dataset.previewGroup ?? '';
+    if (!uid || (group !== `mail-${uid}` && group !== `pane-${uid}`)) return;
+    setTimeout(() => toSaved(uid, 20), 0);
+});
+
 // R4n: a place chosen (R4p: or see-through / opaque): saved for the file (for every user), shown again with it
 document.addEventListener('click', async (e) => {
     const choice = e.target.closest?.('[data-stamp-place], [data-stamp-opaque]');

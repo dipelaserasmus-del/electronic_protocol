@@ -405,3 +405,47 @@ test('the form shown on the right carries a tab, kept in view when half-scrolled
   expect(f.y, 'just below it').toBeLessThan(barBottom + 40);
   await evidence(page, 'r5ze-pane-tab-half-scrolled', { clip: { x: 0, y: 0, width: 1920, height: 520 } });
 });
+
+// R5zg (owner, 2026-12-11): a PDF open over the pane while the e-mail is registered: the window turns to the same file of
+// the new protocol at once, with the real «Με σφραγίδα» (before: greyed out until it was closed and opened again)
+test('registered with its PDF open: the window offers the stamp at once (R5zg) @firefox', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 960 });
+  await login(page, 'writer');
+  await openInbox(page, '/inbox');
+  expect(await prefer(page, 'inboxMail', 'beside')).toBe(true);
+  // its own e-mail, one per browser (make-emails.php): registering one the other tests use would leave them without it
+  const firefox = test.info().project.name === 'firefox';
+  const message = await findEmail(page, firefox ? 'Διαβιβαστικό εγγράφων συνεδρίου' : 'Διαβιβαστικό εγγράφων ημερίδας');
+  const uid = await message.getAttribute('data-uid');
+  await page.locator(`.inbox-sidebar-item[href="#msg-${uid}"]`).click();
+  const pane = page.locator(`#pane-${uid}`);
+  await expect(pane).toBeVisible();
+  const modal = page.locator('#preview-modal');
+  const pdf = pane.locator('.inbox-attachment [data-preview-kind="pdf"]').first();
+  const key = (await pdf.getAttribute('data-preview-download')).split('/').pop();   // /viewEmailAttachment/<uid>/<key>
+  await pdf.click();
+  await expect(modal).toHaveClass(/preview-docked/);
+  await expect(page.locator('#preview-stamp-later')).toBeVisible();
+  await expect(page.locator('#preview-stamp')).toBeHidden();
+
+  await message.locator(`#f-${uid}-fakelos`).click();
+  await message.locator(`#folder-list-${uid} li[role=option]`).first().click();
+  await message.locator('[data-action="register"]').click();
+  const anyway = message.locator('[data-action="register-anyway"]');
+  const done = message.locator('.inbox-done');
+  await expect(done.or(anyway)).toBeVisible();
+  if (await anyway.isVisible()) await anyway.click();
+  await expect(done).toContainText('Καταχωρίστηκε με αριθμό');
+
+  // still open, the same file, now the protocol's: the real switch, from the saved file's address. The same file by the
+  // attachment's key (its saved name is made safe for every disk, so it may read differently)
+  await expect(modal).toBeVisible();
+  const saved = pane.locator(`[data-saved-files] [data-mail-key="${key}"] [data-preview-kind]`);
+  await expect(saved).toHaveCount(1);
+  await expect(page.locator('#preview-title')).toHaveText(await saved.getAttribute('data-preview-name'));
+  await expect(page.locator('#preview-body iframe')).toHaveAttribute('src', new RegExp(`^${(await saved.getAttribute('data-preview-src')).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+  await expect(page.locator('#preview-stamp')).toBeVisible();
+  await expect(page.locator('#preview-stamp-later')).toBeHidden();
+  await expect(page.locator('#preview-body iframe')).toHaveAttribute('src', /\/download\/\d+/);
+  await evidence(page, 'r5zg-stamp-after-register', { clip: await modal.locator('.modal-header').boundingBox() });
+});

@@ -26,11 +26,7 @@
             <strong>Το email δεν έχει κείμενο.</strong>
             {{ ! empty($m['attachments']) ? 'Ο αποστολέας έστειλε μόνο τα συνημμένα του.' : 'Ο αποστολέας το έστειλε κενό.' }}
             <span class="d-block text-body-secondary">Δεν πρόκειται για σφάλμα εμφάνισης.</span>
-            @if ($m['has_html'] ?? false)
-                {{-- its HTML part is there but shows nothing: still one click away, in case --}}
-                <a href="{{ url('/viewEmailHtml/'.$uid) }}" target="_blank" rel="noopener" class="d-inline-block mt-1 inbox-html-tab">
-                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Άνοιγμα του (κενού) HTML σε νέα καρτέλα</a>
-            @endif
+            {{-- R5zg (owner, 2026-12-11): no link to its blank HTML part («makes no sense»): there is nothing to open --}}
         </div>
     </div>
 @endif
