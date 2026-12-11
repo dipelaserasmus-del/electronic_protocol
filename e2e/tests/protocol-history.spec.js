@@ -1,5 +1,6 @@
 // X03 (owner, 2026-12-10): «Τελευταία αλλαγή» on the protocol page opens the protocol's history in a popover below it,
-// for Διαχειριστής and Υπεύθυνος Πρωτοκόλλου only; the administrators also get «Όλο το ιστορικό».
+// for Διαχειριστής and Υπεύθυνος Πρωτοκόλλου only. X04 (owner, 2026-12-11): a small light timeline at 12px, closed until
+// clicked, floating over the page, without a link (the «Ιστορικό» button beside it has the whole history).
 const { test, expect } = require('@playwright/test');
 const { login, evidence, fillProtocol, saveProtocol } = require('./helpers');
 
@@ -22,9 +23,12 @@ test('the history under «Τελευταία αλλαγή»: by click, keyboard 
   const trigger = page.locator('.protocol-history-trigger');
   const pop = page.locator('#protocol-history-pop');
   await expect(trigger).toContainText('Τελευταία αλλαγή');
-  await expect(pop).toBeHidden();
+  await expect(pop).toBeHidden();   // X04: closed until the line is clicked
+  const before = await page.locator('#f-thema').boundingBox();
   await trigger.click();
   await expect(pop).toBeVisible();
+  expect(await page.locator('#f-thema').boundingBox()).toEqual(before);   // X04: it floats, nothing moves
+  expect(await pop.evaluate((el) => getComputedStyle(el).fontSize)).toBe('12px');   // X04: small, as the owner chose
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   const entries = pop.locator('[data-history-entry]');
   await expect(entries).toHaveCount(2);
@@ -32,13 +36,13 @@ test('the history under «Τελευταία αλλαγή»: by click, keyboard 
   await expect(entries.first()).toContainText(`X03 ιστορικό ${stamp} αλλαγμένο`);
   await expect(entries.first()).toContainText(/\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/);
   await expect(entries.last()).toHaveAttribute('data-action', 'created');
-  await expect(pop.locator('[data-history-all]')).toHaveAttribute('href', /\/history\?protocol=\d+%2F\d{4}$/);
+  await expect(pop.locator('[data-history-all]')).toHaveCount(0);   // X04: the «Ιστορικό» button beside it has the whole history
   // review of X03: a re-render of the form (Livewire) while it is open keeps the entries
   const rendered = page.waitForResponse((r) => r.url().includes('/livewire') && r.request().method() === 'POST');
   await page.evaluate(() => window.Livewire.all().find((c) => c.el.closest('#protocol-form') || c.el.querySelector('#protocol-form')).$wire.$refresh());
   await rendered;
   await expect(entries).toHaveCount(2);
-  await evidence(page, 'x03-admin-popover', { clip: { x: 640, y: 40, width: 800, height: 560 } });
+  await evidence(page, 'x04-admin-popover', { clip: { x: 640, y: 40, width: 800, height: 560 } });
 
   // Escape closes it and gives the focus back; Enter opens it again (the keyboard)
   await page.keyboard.press('Escape');
@@ -65,18 +69,13 @@ test('the history under «Τελευταία αλλαγή»: by click, keyboard 
   await page.keyboard.press('Escape');
   await page.unroute('**/protocol-history/**');
 
-  // the administrator's link opens the history page for this protocol
-  await trigger.click();
-  await Promise.all([page.waitForURL(/\/history\?protocol=/), pop.locator('[data-history-all]').click()]);
-  await expect(page.locator('.history-row').first()).toBeVisible();
-
-  // Υπεύθυνος Πρωτοκόλλου: the popover, without the link to the whole history
+  // Υπεύθυνος Πρωτοκόλλου: the same window
   await as(page, 'ypeuthynos');
   await page.goto(address);
   await page.locator('.protocol-history-trigger').click();
   await expect(page.locator('#protocol-history-pop [data-history-entry]')).toHaveCount(2);
   await expect(page.locator('#protocol-history-pop [data-history-all]')).toHaveCount(0);
-  await evidence(page, 'x03-manager-popover', { clip: { x: 640, y: 40, width: 800, height: 560 } });
+  await evidence(page, 'x04-manager-popover', { clip: { x: 640, y: 40, width: 800, height: 560 } });
 
   // a reader sees the line as plain text, and the address answers 403
   await as(page, 'reader');
@@ -86,5 +85,5 @@ test('the history under «Τελευταία αλλαγή»: by click, keyboard 
   const id = address.match(/\/home\/(\d+)/)[1];
   const response = await page.request.get(`/protocol-history/${id}`);
   expect(response.status()).toBe(403);
-  await evidence(page, 'x03-reader-plain', { clip: { x: 640, y: 40, width: 800, height: 200 } });
+  await evidence(page, 'x04-reader-plain', { clip: { x: 640, y: 40, width: 800, height: 200 } });
 });

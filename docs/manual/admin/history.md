@@ -65,7 +65,7 @@ The history page opens for that protocol only: its own changes, those of its att
 happened to that number before (for example a protocol that had the number and was deleted).
 
 A shorter way: click *Τελευταία αλλαγή* at the top right of the protocol. Its newest 15 entries open in a small window
-below the line, with *Όλο το ιστορικό* at the end for the whole list
+below the line, as a short timeline; *Ιστορικό* beside it has the whole list
 ([Edit, copy or delete a protocol](../user/edit-a-protocol.md#the-protocols-history)). The Υπεύθυνος Πρωτοκόλλου sees that window
 too, with this protocol's entries only; the *Ιστορικό ενεργειών* page stays the administrators'.
 

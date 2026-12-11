@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\AuditEntry;
 use App\Models\Protocol;
 use App\Models\User;
-use App\Policies\ProtocolPolicy;
 use App\Services\Archive\DetachedYears;
 use App\Services\Audit\AuditPresenter;
 use App\Support\Roles;
@@ -17,8 +16,8 @@ use Illuminate\Http\Response;
  * asked by the page only when the line is clicked. Only Διαχειριστής and Υπεύθυνος Πρωτοκόλλου (Roles::managesProtocols),
  * and only a protocol they may open; everyone else 403. The protocol's own entries of Ιστορικό ενεργειών
  * (audit_log.protocol_id: the protocol, its attachments, assignments, downloads), newest first, LIMIT of them, worded
- * as the history page words them (AuditPresenter). The administrators' «Όλο το ιστορικό» opens /history for it; the
- * history page itself stays theirs (AuditHistory::allowed).
+ * as the history page words them (AuditPresenter). X04 (owner, 2026-12-11): no link to the whole history in it, the
+ * protocol's «Ιστορικό» button beside it opens that (administrators: AuditHistory::allowed).
  */
 class ProtocolHistoryController extends Controller
 {
@@ -41,8 +40,6 @@ class ProtocolHistoryController extends Controller
             'more' => max(0, $total - self::LIMIT),
             // the user's full name as it is now; the name they signed in with when the account is gone
             'names' => User::whereIn('id', $entries->pluck('user_id')->filter()->unique())->pluck('name', 'id'),
-            'fullHistory' => ProtocolPolicy::role($user) === ProtocolPolicy::ADMIN
-                ? url('/history').'?'.http_build_query(['protocol' => $protocol->protocolnum.'/'.$protocol->etos]) : null,
         ])->header('Cache-Control', 'no-store');
     }
 }
