@@ -169,33 +169,50 @@ jobs:
           if [ -n "$bad" ]; then echo "::error::generated files must not be committed (they are built by Docker / dev.sh):"; echo "$bad"; exit 1; fi
           echo "OK: no generated files tracked"
 
+  # Z45: the browser tests in parts at the same time (e2e/parts.txt), each on its own machine with its own dev stack:
+  # one after the other they took 26 minutes, a third of it waiting for the scheduler's minute. The tests share one demo
+  # database, so a part runs its tests one at a time (workers: 1), as before.
   e2e:
-    name: Browser tests (full Docker stack)
+    name: Browser tests (part ${{ matrix.part }})
     timeout-minutes: 45   # F09
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5]   # one for each line of e2e/parts.txt (check-parts.sh compares them)
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: '26'   # V03: the current LTS, as in the image
       - name: Front-end unit tests (plain Node, no packages; Z33)
+        if: matrix.part == 1
         run: node --test tests/js/*.test.mjs
       - name: Start the dev stack (build, composer install, migrate, demo data, mock mailbox)
         run: ./dev.sh up
       - name: Install Playwright + Chromium
         working-directory: e2e
         run: npm ci && npx playwright install --with-deps chromium firefox
-      - name: Run browser tests
-        run: ./dev.sh e2e
+      - name: Every test in exactly one part (Z45)
+        if: matrix.part == 1
+        run: sh e2e/check-parts.sh
+      - name: Run browser tests (this part)
+        run: |
+          args=$(grep -v -e '^#' -e '^ *$' e2e/parts.txt | sed -n "${{ matrix.part }}p")
+          [ -n "$args" ] || { echo "::error::e2e/parts.txt has no part ${{ matrix.part }}"; exit 1; }
+          echo "part ${{ matrix.part }}: $args"
+          ./dev.sh e2e $args
       - name: nginx survives a recreated app container (F06)
+        if: matrix.part == 1
         run: sh tests/shell/nginx-reconnect.test.sh
       - name: MySQL runs without binary logs (Z27)
+        if: matrix.part == 1
         run: sh tests/shell/mysql-no-binlog.test.sh
       - name: Upload report and traces
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: playwright-report-part-${{ matrix.part }}
           path: |
             e2e/playwright-report
             e2e/test-results
@@ -205,6 +222,19 @@ jobs:
           echo "--- error lines in the app log"; grep -hE '[.](ERROR|CRITICAL)' storage/logs/laravel*.log 2>/dev/null | cut -c1-300 | tail -n 30 || true   # Z25: one file a day
           echo "--- mock mailbox"; docker logs --tail 60 ep-dev-imap 2>&1 || true
           echo "--- containers"; docker ps -a
+
+  # Z45: one result under the old name, the one the branch protection requires: green only when every part is
+  e2e-all:
+    name: Browser tests (full Docker stack)
+    needs: e2e
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed
+        run: |
+          echo "parts: ${{ needs.e2e.result }}"
+          [ "${{ needs.e2e.result }}" = success ] || { echo "::error::a part of the browser tests did not pass (above: Browser tests (part n))"; exit 1; }
 
   docker-build:
     name: Docker image builds
