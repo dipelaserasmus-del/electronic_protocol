@@ -67,6 +67,13 @@
         @include('livewire.partials.inbox-connecting', ['initial' => false])
     </div>
 
+    {{-- R3q (owner, 2026-12-11): a new order (⚙) can take seconds: shown from the click (preferences.js) until the list
+         is drawn again --}}
+    <div class="alert alert-info d-flex gap-2 align-items-center mb-3" role="status" id="inbox-reordering" style="display: none !important">
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        <span><strong>Αλλαγή σειράς των email…</strong> Παρακαλώ περιμένετε.</span>
+    </div>
+
     {{-- R5g (owner, 2026-11-20): the list's pager above the e-mails too (the only one was below the last e-mail) --}}
     @if (! $failure && $total > $perPage)
         <x-list-pager :paginator="$paginator" position="top" class="mb-3 justify-content-end" />

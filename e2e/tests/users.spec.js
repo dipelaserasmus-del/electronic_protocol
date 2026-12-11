@@ -70,3 +70,18 @@ test('the users page is for administrators only (R6a)', async ({ page }) => {
   await page.goto('/users');
   await expect(page).not.toHaveURL(/\/users/);
 });
+
+// R6aa (owner, 2026-12-11): «Επεξεργασία» on a row far down the list goes back to the top, where its form opens
+test('editing a user from far down the list scrolls up to the form (R6aa)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 500 });
+  await login(page, 'admin');
+  await page.goto('/users');
+  const last = page.locator('.user-row').last();
+  await last.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await last.getByRole('button', { name: 'Επεξεργασία' }).click();
+  await expect(page.locator('#user-form')).toBeInViewport();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await evidence(page, 'r6aa-user-form-in-view');
+  await page.locator('#user-form').getByRole('button', { name: /Άκυρο|Ακύρωση/ }).click();
+});

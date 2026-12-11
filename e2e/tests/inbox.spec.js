@@ -661,6 +661,30 @@ test('the inbox order is chosen under the gear; the range is shown once (R3m)', 
   await expect.poll(firstUid).toBe(firstBefore);
 });
 
+// R3q (owner, 2026-12-11): a new order can take seconds: a notice from the click until the list is drawn again
+test('changing the inbox order shows that it is working (R3q)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page, 'writer');
+  await openInbox(page, '/inbox');
+  const choice = (v) => page.locator(`[data-preference="inboxOrder"][data-value="${v}"]`);
+  const notice = page.locator('#inbox-reordering');
+  await expect(notice).toBeHidden();
+  await page.locator('#page-prefs').click();
+  const before = (await choice('newest').getAttribute('aria-pressed')) === 'true' ? 'newest' : 'oldest';
+  const other = before === 'oldest' ? 'newest' : 'oldest';
+  await page.route('**/livewire*/update', async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.continue(); });
+  await choice(other).click();
+  await expect(notice).toBeVisible();
+  await expect(notice).toContainText('Αλλαγή σειράς των email');
+  await evidence(page, 'r3q-inbox-reordering');
+  await expect(notice).toBeHidden({ timeout: 15000 });
+  await page.unroute('**/livewire*/update');
+  if (!(await choice(before).isVisible())) await page.locator('#page-prefs').click();
+  await choice(before).click();   // back as it was
+  await expect(choice(before)).toHaveAttribute('aria-pressed', 'true');
+  await expect(notice).toBeHidden({ timeout: 15000 });
+});
+
 // R5w (owner, 2026-11-26): the round ↑ «back to the top» (R2m, the list) on the inbox page too, covering nothing
 test('the inbox has the back-to-top button (R5w)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 800 });
