@@ -26,10 +26,12 @@
                     @endunless
                     <x-file-badge :name="$a['name']" :size="$a['size']" :mime="$a['mime']" />
                     {{-- R4c: 👁 opens it here; ‹ › go through this e-mail's attachments. R5z: «Με σφραγίδα» greyed out there
-                         for a type that takes the stamp (it comes with the protocol number) --}}
+                         for a type that takes the stamp (it comes with the protocol number). R5zf (owner): only while the
+                         e-mail is still to be done; registered, the stamp is on the protocol's files above, and one moved to
+                         «Αναγνωσμένα» never gets a number, so there is nothing to promise --}}
                     <x-preview-button :name="$a['name']" :download="url('/viewEmailAttachment/'.$uid.'/'.$a['key'])"
                                       :preview="url('/previewEmailAttachment/'.$uid.'/'.$a['key'])" :group="($pane ? 'pane-' : 'mail-').$uid"
-                                      :stamp-later="in_array(strtolower(pathinfo($a['name'], PATHINFO_EXTENSION)), \App\Services\Protocols\Stamp::STAMPABLE, true)" />
+                                      :stamp-later="! $state && in_array(strtolower(pathinfo($a['name'], PATHINFO_EXTENSION)), \App\Services\Protocols\Stamp::STAMPABLE, true)" />
                     <a href="{{ url('/viewEmailAttachment/'.$uid.'/'.$a['key']) }}" target="_blank" class="text-break">{{ $a['name'] }}</a>
                     {{-- shown only on a file of the pane whose ✓ is off (app.scss); no @if here: a second @if block in the row
                          broke Livewire's redraw of a done e-mail («reading 'before'») --}}

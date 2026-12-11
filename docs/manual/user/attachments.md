@@ -87,6 +87,12 @@ file you uploaded does not change: the stamp is added when you open, download or
   either.
 - Some older files say *η σφραγίδα είναι μέσα στο αρχείο*: they were saved with the stamp inside. They open as they
   are, with or without *Με σφραγίδα*.
+- Word files (DOCX, ODT) are shown converted, without the stamp: the window says that the stamp is in the file that
+  *Λήψη* gives, and ↖ ↑ ↗ move it there.
+- **To print a file**, open it with 👁 and use the print button of the browser's own bar on the file: in Firefox, the
+  printer at the top right of the file (in a narrow window it may be under **»**). It prints the file as shown, so with
+  the stamp when *Με σφραγίδα* is on. Safari on a Mac shows no such bar: press its *Open in Preview* button at the
+  bottom of the file, then ⌘P. A picture: press its name (it opens in a new tab), then Ctrl+P.
 
 ## Rename a file
 

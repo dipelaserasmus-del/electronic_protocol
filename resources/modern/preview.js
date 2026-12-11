@@ -98,6 +98,9 @@ function showPlace(item) {
         opacity.hidden = !visible;
         opacity.querySelectorAll('[data-stamp-opaque]').forEach((b) => press(b, (b.dataset.stampOpaque === '1') === item.opaque));
     }
+    // R5zf: a Word file is shown converted and without the stamp; the stamp is in the file «Λήψη» gives
+    const word = $('preview-word-stamp-note');
+    if (word) word.hidden = !(item.stampable && stampOn && !['pdf', 'image'].includes(item.kind));
 }
 
 function step(by) {

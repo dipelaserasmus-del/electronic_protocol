@@ -767,3 +767,26 @@ test('the inbox list stays on the left however narrow the page is set (R3p)', as
     await prefer('width', 'full').catch(() => {});
   }
 });
+
+// R5zf (owner, 2026-12-11): «Σήμανση ως αναγνωσμένο» only moves an e-mail out of the way, it never gets a number: its
+// files' window no longer promises the stamp «once a protocol number is given»
+test('a read e-mail\'s files open without a promise of the stamp (R5zf)', async ({ page }) => {
+  await login(page, 'writer');
+  await openInbox(page, '/inbox');
+  const message = page.locator('article.inbox-message:has(.inbox-attachment [data-preview-kind="pdf"])').first();
+  const modal = page.locator('#preview-modal');
+  // before: the promise, greyed out (R5z)
+  await message.locator('.inbox-attachment', { has: page.locator('[data-preview-kind="pdf"]') }).first().locator('.preview-button').click();
+  await expect(page.locator('#preview-stamp-later')).toBeVisible();
+  await modal.locator('.btn-close').click();
+  await expect(modal).toBeHidden();
+  await message.locator('[data-action=mark-read]').click();
+  await expect(message.locator('.inbox-done')).toContainText('Μεταφέρθηκε στα αναγνωσμένα');
+  await message.locator('[data-action=show-mail]').click();
+  await message.locator('.inbox-attachment', { has: page.locator('[data-preview-kind="pdf"]') }).first().locator('.preview-button').click();
+  await expect(modal).toBeVisible();
+  await expect(page.locator('#preview-stamp-later')).toBeHidden();
+  await expect(page.locator('#preview-stamp')).toBeHidden();
+  await expect(modal).toHaveCSS('opacity', '1');
+  await evidence(page, 'r5zf-read-no-promise', { clip: await modal.locator('.modal-header').boundingBox() });
+});

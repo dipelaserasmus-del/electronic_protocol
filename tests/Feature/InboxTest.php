@@ -537,6 +537,11 @@ class InboxTest extends FeatureTestCase
         $this->assertMatchesRegularExpression('~data-preview-kind="pdf" data-preview-src="'.preg_quote(url('/download/'.$pdf->id), '~').'".*?data-preview-group="saved-'.$p->id.'".*?data-preview-stampable="1"~s', $saved);
         $this->assertSame(\App\Models\Attachment::where('protocol_id', $p->id)->count(), substr_count($saved, 'inbox-saved-file"'), 'every file, the e-mail itself too');
         $this->assertStringNotContainsString('data-preview-stamp-later', $saved, 'R5z: registered: the real switch');
+        // R5zf (owner, 2026-12-11): the e-mail as it arrived (Εμφάνιση email) promises no stamp to come: it has its number
+        $card = substr($html, strpos($html, 'id="msg-1"'));
+        $card = substr($card, 0, strpos($card, '</article>'));
+        $this->assertStringContainsString('/viewEmailAttachment/1/', $card, 'the e-mail as it arrived is in its card');
+        $this->assertStringNotContainsString('data-preview-stamp-later', $card, 'registered: nothing greyed out in its card');
         // the window's switch: in the page, hidden or shown by preview.js per file
         $this->assertStringContainsString('id="preview-stamp"', $this->actingAs($this->writer())->get('/inbox')->getContent());
 
@@ -1067,6 +1072,23 @@ class InboxTest extends FeatureTestCase
         // the window's greyed-out switch: in the page, shown by preview.js for such a file
         $page = $this->actingAs($this->writer())->get('/inbox')->getContent();
         $this->assertMatchesRegularExpression('~id="preview-stamp-later-input" disabled title="Η σφραγίδα θα είναι διαθέσιμη αφού αποδοθεί αριθμός πρωτοκόλλου."~u', $page);
+    }
+
+    /**
+     * R5zf (owner, 2026-12-11): «Σήμανση ως αναγνωσμένο» only moves an e-mail out of the way; it never gets a number, so
+     * its files promise no stamp «once a protocol number is given»
+     */
+    public function test_a_read_email_promises_no_stamp(): void
+    {
+        $tnef = (new \Tests\Support\TnefBuilder(1253))->messageClass('IPM.Note')->body('Σας στέλνω την αίτηση.')
+            ->attachment('AITHSH~1.PDF', "%PDF-1.4\nfake\n%%EOF\n", 'Αίτηση άδειας.pdf', 'application/pdf')->bytes();
+        $this->mailbox->messages = [6 => $this->winmailEml($tnef)];
+        $page = Livewire::actingAs($this->writer())->test(EmailInbox::class);
+        $this->assertStringContainsString('data-preview-stamp-later="1"', $page->html(), 'before: the promise');
+        $html = $page->call('markRead', 6)->assertSee('Μεταφέρθηκε στα αναγνωσμένα')->html();
+        $this->assertStringContainsString('data-preview-name="Αίτηση άδειας.pdf"', $html, 'its files still open');
+        $this->assertStringNotContainsString('data-preview-stamp-later', $html);
+        $this->assertStringNotContainsString('data-preview-stampable', $html);
     }
 
     /** R5b: a winmail.dat is opened: its files are shown (type, size), registered instead of it, its text used. */

@@ -178,6 +178,15 @@ test('an e-mail with attachments needs a folder: said at the field, registered o
   await evidence(page, 'r5t-preview-with-stamp', { clip: head });
   await modal.locator('.btn-close').click();
   await expect(modal).toBeHidden();
+  // R5zf (owner, 2026-12-11): the e-mail as it arrived (Εμφάνιση email) no longer says the stamp «will come» with a
+  // number it already has: its files open as they arrived, the stamp is on the protocol's files above
+  await message.locator('[data-action=show-mail]').click();
+  await message.locator('.inbox-mail .inbox-attachment', { hasText: '.pdf' }).locator('.preview-button').click();
+  await expect(modal).toBeVisible();
+  await expect(page.locator('#preview-stamp-later')).toBeHidden();
+  await expect(page.locator('#preview-stamp')).toBeHidden();
+  await modal.locator('.btn-close').click();
+  await expect(modal).toBeHidden();
   const done = message.locator('.inbox-done');
   await expect(done).toContainText('Καταχωρίστηκε με αριθμό');
   await expect(message.locator('form.inbox-form')).toHaveCount(0);
