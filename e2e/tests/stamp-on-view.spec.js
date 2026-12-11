@@ -65,6 +65,14 @@ test('stamp on view: stamped download by default, the original with «Με σφ�
     expect(await body()).toContain(MARK);
     await page.reload();
     await expect(page.locator('#form-stamp-input')).toBeChecked();   // kept with the account
+    // R5zh (owner's option B): the round stamp button is purple when on, also with the pointer on it (Codex review on #373)
+    const face = page.locator('#form-stamp .stamp-toggle-face');
+    await expect(face).toHaveCSS('background-color', 'rgb(111, 66, 193)');
+    await page.locator('#form-stamp-input').hover();
+    expect(await page.locator('#form-stamp-input').evaluate((el) => el.matches(':hover')), 'the pointer is on it').toBe(true);
+    await page.waitForTimeout(300);   // past its .15 s transition
+    await expect(face).toHaveCSS('background-color', 'rgb(90, 50, 163)');   // a shade darker, still purple, the stamp white
+    await expect(face).toHaveCSS('color', 'rgb(255, 255, 255)');
 
     // R4i (owner, 2026-11-25): with the setting off the switch is still there, and the user's own choice holds
     const form = page.url();

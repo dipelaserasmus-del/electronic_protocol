@@ -784,7 +784,9 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
     border-radius: 50%; border: 1px solid var(--bs-secondary); color: var(--bs-secondary-color, #495057); background: var(--bs-body-bg);
     transition: background-color .15s, color .15s, border-color .15s; }
 .stamp-toggle-face .stamp-icon { width: 1.15rem; height: 1.15rem; }
-.stamp-toggle-input:hover:not(:disabled) + .stamp-toggle-face { background: var(--bs-secondary-bg); }
+/* hover: grey only while off; on stays purple, a shade darker (Codex review on #373: the white stamp vanished on grey) */
+.stamp-toggle-input:hover:not(:disabled):not(:checked) + .stamp-toggle-face { background: var(--bs-secondary-bg); }
+.stamp-toggle-input:hover:not(:disabled):checked + .stamp-toggle-face { background: #5a32a3; border-color: #5a32a3; }
 .stamp-toggle-input:checked + .stamp-toggle-face { background: #6f42c1; border-color: #6f42c1; color: #fff; }
 .stamp-toggle-input:focus-visible + .stamp-toggle-face { outline: 0; box-shadow: 0 0 0 .25rem rgba(111, 66, 193, .35); }
 .stamp-toggle-input:disabled + .stamp-toggle-face { opacity: .4; }
