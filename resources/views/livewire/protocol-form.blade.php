@@ -151,7 +151,7 @@
                     @if ($e('replace_placeholder'))<div class="text-danger small">{{ $e('replace_placeholder') }}</div>@endif
                 </div>
                 <div class="number-head-date">
-                    <x-date-input name="protocoldate" label="Ημερομηνία παραλαβής" :value="$form['protocoldate']"
+                    <x-date-input label-class="form-label small fw-semibold mb-1" name="protocoldate" label="Ημερομηνία παραλαβής" :value="$form['protocoldate']"
                                   wire:model.live.change="form.protocoldate" id="f-protocoldate" :readonly="! $access->date"
                                   :help="$access->date ? null : 'Η σημερινή, όπως ορίζουν οι ρυθμίσεις.'" />
                     {{-- R2f: out of order with the numbers around it, or after today: a warning, it can be saved --}}
@@ -362,7 +362,7 @@
                     <div class="row g-2">
                         <x-form.text class="col-md-5" name="in_num" :value="$form['in_num']" live label="Αριθμός εισερχομένου" :error="$e('in_num')" />
                         <div class="col-md-7 mb-2">
-                            <x-date-input name="in_date" label="Ημ/νία εισερχομένου" :value="$form['in_date']" id="f-in_date"
+                            <x-date-input label-class="form-label small fw-semibold mb-1" name="in_date" label="Ημ/νία εισερχομένου" :value="$form['in_date']" id="f-in_date"
                                           wire:model.live.change="form.in_date" :readonly="! $access->in" help="" />
                         </div>
                     </div>
@@ -371,11 +371,12 @@
                             @foreach ($sameIncoming as $p)<a href="{{ url('/home/'.$p->id) }}" target="_blank">{{ $p->protocolnum }}/{{ $p->etos }}</a>@if (! $loop->last), @endif @endforeach
                         </x-notice>
                     @endif
+                    {{-- R1zc (owner): Αρχή έκδοσης first, then Τόπος έκδοσης and Παραλήπτης --}}
+                    <x-form.text name="in_arxi_ekdosis" :value="$form['in_arxi_ekdosis']" live label="Αρχή έκδοσης" list="suggest-in_arxi_ekdosis" :error="$e('in_arxi_ekdosis')" />
                     <div class="row g-2">
                         <x-form.text class="col-md-6" name="in_topos_ekdosis" :value="$form['in_topos_ekdosis']" label="Τόπος έκδοσης" list="suggest-in_topos_ekdosis" :error="$e('in_topos_ekdosis')" />
                         <x-form.text class="col-md-6" name="in_paraliptis" :value="$form['in_paraliptis']" label="Παραλήπτης" list="suggest-in_paraliptis" :error="$e('in_paraliptis')" />
                     </div>
-                    <x-form.text name="in_arxi_ekdosis" :value="$form['in_arxi_ekdosis']" live label="Αρχή έκδοσης" list="suggest-in_arxi_ekdosis" :error="$e('in_arxi_ekdosis')" />
                     <x-form.text name="in_perilipsi" :value="$form['in_perilipsi']" label="Περίληψη" rows="2" :error="$e('in_perilipsi')" />
                 </div>
             </fieldset>
@@ -386,7 +387,7 @@
                 <div class="card-body" @unless ($open('done')) hidden @endunless>
                     <div class="row g-2 align-items-end">
                         <div class="col-md-7 mb-2">
-                            <x-date-input name="diekp_date" label="Διεκπεραιώθηκε την" :value="$form['diekp_date']" id="f-diekp_date"
+                            <x-date-input label-class="form-label small fw-semibold mb-1" name="diekp_date" label="Διεκπεραιώθηκε την" :value="$form['diekp_date']" id="f-diekp_date"
                                           wire:model.live.change="form.diekp_date" :readonly="! $access->doneDate" help="" />
                             {{-- its error is shown by x-date-input itself (R1t: the line repeated here showed it twice); R1w: .live, so
                                  the note below follows the date at once (a bare .change waited for the next request) --}}
@@ -409,7 +410,7 @@
                     <div class="row g-2">
                         <x-form.text class="col-md-6" name="out_to" :value="$form['out_to']" label="Απευθύνεται σε" list="suggest-out_to" :error="$e('out_to')" />
                         <div class="col-md-6 mb-2">
-                            <x-date-input name="out_date" label="Ημ/νία εξερχομένου" :value="$form['out_date']" id="f-out_date"
+                            <x-date-input label-class="form-label small fw-semibold mb-1" name="out_date" label="Ημ/νία εξερχομένου" :value="$form['out_date']" id="f-out_date"
                                           wire:model.change="form.out_date" :readonly="! $access->out" help="" />
                         </div>
                     </div>
@@ -650,7 +651,7 @@
                     @if ($access->canAssign)<div class="form-text mb-2">Ctrl + κλικ για περισσότερους χρήστες.</div>@endif
                     <div class="row g-2">
                         <div class="col-md-6 mb-2">
-                            <x-date-input name="diekp_eos" label="Διεκπεραίωση έως" :value="$form['diekp_eos']" id="f-diekp_eos"
+                            <x-date-input label-class="form-label small fw-semibold mb-1" name="diekp_eos" label="Διεκπεραίωση έως" :value="$form['diekp_eos']" id="f-diekp_eos"
                                           wire:model.change="form.diekp_eos" :readonly="! $access->canAssign" help="" />
                         </div>
                     </div>

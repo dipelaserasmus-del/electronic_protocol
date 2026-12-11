@@ -3,15 +3,17 @@
     ◀ ▶ one day earlier/later (also ↑ ↓ keys), "Σήμερα", calendar. Posts dd/mm/yyyy under "name".
     <x-date-input name="in_date" label="Ημ/νία εισερχομένου" :value="old('in_date', $date)" />
     :error="…" gives the message when it is not under "name" in the error bag.
+    label-class="…": the label's classes (R1zc: the protocol form gives its own fields' small bold label, so a date sits
+    level with the field beside it).
 --}}
-@props(['name', 'label' => null, 'value' => '', 'id' => null, 'required' => false, 'readonly' => false, 'help' => null, 'error' => null])
+@props(['name', 'label' => null, 'value' => '', 'id' => null, 'required' => false, 'readonly' => false, 'help' => null, 'error' => null, 'labelClass' => 'form-label'])
 @php
     $id ??= 'date-'.\Illuminate\Support\Str::slug($name, '-');
     // the error under "name"; or given (review of R5r: the inbox keys each e-mail's errors as forms.<uid>.<field>)
     $error = $error ?: (isset($errors) ? $errors->first($name) : null);   // no error bag outside a web request
 @endphp
 <div {{ $attributes->whereDoesntStartWith('wire:')->class(['date-input']) }} data-date-input>
-    @if ($label)<label for="{{ $id }}" class="form-label">{{ $label }}</label>@endif
+    @if ($label)<label for="{{ $id }}" class="{{ $labelClass }}">{{ $label }}</label>@endif
     {{-- R1b: the buttons are not in the tab order, so TAB goes from the field before straight to the date
          (owner: "TAB after the number → day"); the keyboard has ↑ / ↓ for one day earlier/later --}}
     <div class="input-group">
