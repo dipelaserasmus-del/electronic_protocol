@@ -384,6 +384,20 @@ if ($preloadDir) {
         'subject' => b64h('Βεβαίωση παρακολούθησης σεμιναρίου'), 'date' => date(DATE_RFC2822, $base + 2 * 86400 + 7200),
         'parts' => [attachment('application/pdf', minimalPdf('Vevaiosi'), 'Βεβαίωση παρακολούθησης.pdf')],
     ]));
+    // R5zg: registered by its browser test only, with its PDF open in the window (one e-mail per browser: the two share the
+    // mock mailbox); the newest, so the tests that take the first e-mail keep theirs (mock server only)
+    foreach ([['93-preview-open', 'Διαβιβαστικό εγγράφων ημερίδας', 'Πρόγραμμα ημερίδας.pdf', 10800],
+              ['92-preview-open-firefox', 'Διαβιβαστικό εγγράφων συνεδρίου', 'Πρόγραμμα συνεδρίου.pdf', 11400]] as [$file, $subject, $pdf, $later]) {
+        file_put_contents("$inbox/$file.eml", buildEml([
+            'id' => $file, 'case' => $file, 'fromAddr' => 'dipe@example.test',
+            'from' => b64h('Διεύθυνση Εκπαίδευσης Δοκιμών') . ' <dipe@example.test>', 'to' => $to,
+            'subject' => b64h($subject), 'date' => date(DATE_RFC2822, $base + 2 * 86400 + $later),
+            'parts' => [
+                ['type' => 'text/plain', 'charset' => 'UTF-8', 'cte' => '8bit', 'body' => "Σας διαβιβάζουμε το πρόγραμμα.\n"],
+                attachment('application/pdf', minimalPdf('Programma'), $pdf),
+            ],
+        ]));
+    }
     // Z39: bodies that say windows-1253 but are UTF-8 (UTF-8 «Κ» holds 0x9A, which Windows-1253 lacks): the parser
     // threw, the inbox listed it as unreadable and its HTML frame gave a 500 (mock server only)
     $mislabelled = 'Καλημέρα σας, η σύσκεψη του Κ.Ε.Σ.Υ. μεταφέρεται για την Πέμπτη.';
