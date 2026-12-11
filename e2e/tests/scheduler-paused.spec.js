@@ -24,7 +24,7 @@ function clearHourlyWarningMark() {
   fs.rmSync(path.join(root, 'storage', 'framework', 'cache', 'data', hash.slice(0, 2), hash.slice(2, 4), hash), { force: true });
 }
 
-test('the scheduler waits for migrate: the backups page and the log say so (Z25)', async ({ page }) => {
+test('the scheduler waits for migrate: the backups page and the log say so (Z25) @scheduler-a', async ({ page }) => {
   test.setTimeout(600000);   // the scheduler beats once a minute, up to three times here
   await login(page, 'admin');
   // the dev stack's scheduler runs, its jobs not held back (a notice left from before a migrate goes on its next minute)
