@@ -152,6 +152,11 @@ docker compose ps
 docker compose exec app chmod -R a+rwX storage bootstrap/cache
 ```
 
+Το αντίστροφο, όταν το `./ops.sh backup`, `update` ή `export-old` σταματά με `tar: …: Cannot open: Permission denied`
+(ή `cp: cannot open`): ένας φάκελος που δημιούργησε η εφαρμογή ήταν κλειστός για τον λογαριασμό σας στον διακομιστή.
+Το τωρινό `ops.sh` ανοίγει τέτοιους φακέλους για ανάγνωση πριν τους αντιγράψει· ένα παλαιότερο χρειάζεται πρώτα
+`docker compose exec app chmod -R a+rX storage/app` ([Ενημερώσεις](updates.md#if-the-update-stops-before-it-starts)).
+
 ## Σελίδες χωρίς μορφοποίηση
 
 Αν οι σελίδες δείχνουν απλό κείμενο χωρίς χρώματα ή μενού, η δημιουργία των στυλ απέτυχε όταν ξεκίνησε το `app` (την

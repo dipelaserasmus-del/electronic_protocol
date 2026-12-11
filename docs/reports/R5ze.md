@@ -36,4 +36,4 @@ Date: 2026-12-11 13:18 (Greek time). Owner's request (2026-12-11), on the three-
   the same numbers; CI passes it on `master`. It is not touched here.
 
 ## Owner actions
-Step **253** in [OWNER-TODO](../../OWNER-TODO.md): *Update*, *Real data: start*, then try the three.
+Step **254** in [OWNER-TODO](../../OWNER-TODO.md): *Update*, *Real data: start*, then try the three.

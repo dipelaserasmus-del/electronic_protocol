@@ -100,6 +100,15 @@ they never stop it. A placeholder that was <em>changed</em>, or any other code f
 older than this rule stopped on them too: <code>git checkout -- storage</code>, then <code>./ops.sh update</code>.)</p>
 </li>
 <li>
+<p><strong>«the files could not be archived (tar exit 2)»</strong>, after lines <code>tar: app/…: Cannot open: Permission denied</code>: the
+backup before the update could not read a folder the application made (<code>stamped</code>, <code>mail-cache</code>, <code>livewire-tmp</code>, a
+new folder under <code>arxeio</code>). Such folders were closed to everyone but the web server; <code>ops.sh</code> now opens them for
+reading first (from inside the container) and the application makes new ones readable. With an <code>ops.sh</code> older than
+this, open them yourself, then <code>./ops.sh update</code> again:</p>
+<pre><code class="language-bash">docker compose exec app chmod -R a+rX storage/app
+</code></pre>
+</li>
+<li>
 <p><strong>«the code is on an older version chosen by hand»</strong>: someone ran <code>git checkout &lt;commit&gt;</code>, so the code is on an
 older commit and not on a branch. <code>git checkout master</code>, then <code>./ops.sh update</code>. (The way back of
 <code>./ops.sh update --back</code> keeps the branch and never leads here.)</p>
