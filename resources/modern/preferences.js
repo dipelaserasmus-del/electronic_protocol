@@ -29,7 +29,11 @@ const apply = {
     // HD01: the holiday touch on or off: the inbox drawn again (the same event: from the cache, not the mail server)
     season: () => window.Livewire?.dispatch('envelope-changed'),
     // R3m: an open inbox is listed again in the chosen order, from the first page
-    inboxOrder: () => window.Livewire?.dispatch('inbox-order-changed'),
+    inboxOrder: () => {
+        if (!window.Livewire) return;
+        waitForInbox();
+        window.Livewire.dispatch('inbox-order-changed');
+    },
     // R5zb: the e-mail below or beside its form: the page marks the choice at once (the note under ⚙ follows it) and
     // the inbox is drawn again (from the cache) with or without the pane
     inboxMail: (value) => {
@@ -39,11 +43,32 @@ const apply = {
     },
 };
 
+// R3q (owner, 2026-12-11): the inbox in a new order can take seconds: a notice from the click until Livewire answers
+const reordering = show => {
+    const el = document.getElementById('inbox-reordering');
+    if (el) el.style.setProperty('display', show ? 'flex' : 'none', 'important');
+};
+let reorderPending = false;
+function waitForInbox() {
+    reorderPending = true;
+    if (waitForInbox.hooked) return;
+    waitForInbox.hooked = true;
+    window.Livewire.hook('commit', ({ succeed, fail }) => {
+        if (!reorderPending) return;
+        const done = () => { reorderPending = false; reordering(false); };
+        succeed(() => queueMicrotask(done));
+        fail(done);
+    });
+}
+
 document.addEventListener('click', async e => {
     const btn = e.target.closest?.('[data-preference]');
     if (!btn) return;
     const { preference: key, value, url } = btn.dataset;
+    const reorder = key === 'inboxOrder' && btn.getAttribute('aria-pressed') !== 'true' && !!document.getElementById('inbox-reordering');
+    if (reorder) reordering(true);
     if (!(await savePreference(url, key, value))) {
+        if (reorder) reordering(false);
         window.appToast?.('Η επιλογή δεν αποθηκεύτηκε. Δοκιμάστε ξανά.', 'danger');
         return;
     }
