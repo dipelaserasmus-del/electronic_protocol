@@ -203,6 +203,10 @@ e-mail βρίσκονται εκεί. Κάντε συνδρομή και στο�
 ιστού δεν μπορεί έπειτα να γράψει σε ό,τι δημιούργησαν). Δώστε πίσω τα δικαιώματα:</p>
 <pre><code class="language-bash">docker compose exec app chmod -R a+rwX storage bootstrap/cache
 </code></pre>
+<p>Το αντίστροφο, όταν το <code>./ops.sh backup</code>, <code>update</code> ή <code>export-old</code> σταματά με <code>tar: …: Cannot open: Permission denied</code>
+(ή <code>cp: cannot open</code>): ένας φάκελος που δημιούργησε η εφαρμογή ήταν κλειστός για τον λογαριασμό σας στον διακομιστή.
+Το τωρινό <code>ops.sh</code> ανοίγει τέτοιους φακέλους για ανάγνωση πριν τους αντιγράψει· ένα παλαιότερο χρειάζεται πρώτα
+<code>docker compose exec app chmod -R a+rX storage/app</code> (<a href="updates.html#if-the-update-stops-before-it-starts">Ενημερώσεις</a>).</p>
 <h2 id="σελίδες-χωρίς-μορφοποίηση">Σελίδες χωρίς μορφοποίηση<a href="#σελίδες-χωρίς-μορφοποίηση" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <p>Αν οι σελίδες δείχνουν απλό κείμενο χωρίς χρώματα ή μενού, η δημιουργία των στυλ απέτυχε όταν ξεκίνησε το <code>app</code> (την
 πρώτη φορά χρειάζεται σύνδεση στο διαδίκτυο). Αναζητήστε το «the frontend could not be built»:</p>

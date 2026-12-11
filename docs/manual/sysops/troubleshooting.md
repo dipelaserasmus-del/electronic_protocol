@@ -135,6 +135,11 @@ created). Give the rights back:
 docker compose exec app chmod -R a+rwX storage bootstrap/cache
 ```
 
+The other way round, `./ops.sh backup`, `update` or `export-old` stopping with
+`tar: …: Cannot open: Permission denied` (or `cp: cannot open`): a folder the application made was closed to the server's own user. The current
+`ops.sh` opens such folders for reading before it copies them; an older one needs
+`docker compose exec app chmod -R a+rX storage/app` first ([Updates](updates.md#if-the-update-stops-before-it-starts)).
+
 ## Pages without style
 
 If the pages show plain text without colours or menus, the build of the styles failed when `app` started (it needs

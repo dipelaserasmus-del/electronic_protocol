@@ -120,6 +120,12 @@ restore_placeholders() {
   echo "  $n placeholder file(s) of the code put back in storage/ (a data step had emptied their folder)."
 }
 running() { [ -n "$(compose ps -q app 2>/dev/null)" ]; }
+# P16 (the owner's rehearsal, 2026-12-11): Laravel makes every folder it creates 0700 (Flysystem's «private» default),
+# owned by www-data: stamped/, livewire-tmp/, mail-cache/, a new folder Φ.… under arxeio/. This tool runs as the
+# server's own user, so tar and cp could not open them («Permission denied»: no backup, and so no update). Before the
+# host reads storage/app they are opened for reading (a+rX: read, and enter folders; nothing becomes writable), from
+# inside the container, as root. config/filesystems.php makes new folders 0755; this opens those made before.
+open_for_reading() { if running; then in_app chmod -R a+rX storage/app || true; fi; }
 # P10: the date-time a folder or file carries at the end of its name (…-2026-12-04_210000), or nothing
 # (also …-20261204-2130, the form of a restore done by hand in backups-and-restore.md, as 2026-12-04_213000)
 stamp_of() {
@@ -169,8 +175,9 @@ do_backup() {   # do_backup <parent folder> [name]: prints the backup folder on 
   echo "Files (storage/app: attachments, trash, stamp, logo, the daily backups; not the full backups' store)..." >&2
   # R6q: the in-app full backups (arxeio/backups/full-backups; plires before R6z) are a backup already, and hold every
   # file of every year again
+  open_for_reading
   local rc=0; tar -czf "$dir/files.tar.gz" --exclude=app/arxeio/backups/full-backups --exclude=app/arxeio/backups/plires -C storage app || rc=$?
-  [ "$rc" -le 1 ] || die "the files could not be archived (tar exit $rc)."
+  [ "$rc" -le 1 ] || die "the files could not be archived (tar exit $rc). «Permission denied» above: a folder the application made is closed to you; with the containers running (docker compose up -d), ./ops.sh opens it first: run it again."
   [ "$rc" -eq 0 ] || echo "  (a file changed while it was copied: someone was working; the archive is still usable)" >&2
   if [ -f .env ]; then   # readable only by you from the first byte (umask), checked: a backup without it is not a backup
     (umask 077 && cp .env "$dir/env.txt") || die "the .env file could not be copied into the backup ($dir is incomplete)."
@@ -468,7 +475,10 @@ case "${1:-help}" in
     mv "$sqlrel" "$out/protocol-for-old-version.sql"
     tail -n 1 "$out/protocol-for-old-version.sql" | grep -q '^-- Export completed' || die "the SQL file is incomplete."
     say "3/4 The files (storage/app/arxeio and trash)"
-    for d in arxeio trash; do [ -d "storage/app/$d" ] && cp -r "storage/app/$d" "$out/storage-app/"; done
+    open_for_reading   # P16: folders the application made since the backup above
+    for d in arxeio trash; do
+      [ ! -d "storage/app/$d" ] || cp -r "storage/app/$d" "$out/storage-app/" || die "storage/app/$d could not be copied (above) into $out. The new version stays CLOSED; to open it again: docker compose exec app php artisan up"
+    done
     # names Windows cannot hold (the new version never makes them; a file copied in by hand might)
     bad=$(find "$out/storage-app" \( -name '*[:*?"<>|\\]*' -o -name '*.' -o -name '* ' \) 2>/dev/null | wc -l | tr -d ' ')
     [ "$bad" = 0 ] || echo "WARNING: $bad file name(s) Windows cannot hold; list: find \"$out/storage-app\" -name '*[:*?\"<>|\\\\]*'" >&2
