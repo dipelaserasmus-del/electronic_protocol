@@ -77,7 +77,8 @@ You also find 👁 in the list of protocols and in *Εισερχόμενα*.
 The application can show the office's stamp, with the protocol number and date, on the first page of a file. The
 file you uploaded does not change: the stamp is added when you open, download or print it.
 
-- The switch *Με σφραγίδα* is in *Συνημμένα* and in the preview window. On: PDF, DOCX, ODT, JPG and PNG files open,
+- *Με σφραγίδα* is the round button with a rubber stamp, in *Συνημμένα* and in the preview window: purple when on, white
+  when off (its words show when you point at it). On: PDF, DOCX, ODT, JPG and PNG files open,
   download and print with the stamp. Off: the file as it was saved. Your choice is saved with your account.
 - In the preview window, with *Με σφραγίδα* on, ↖ ↑ ↗ move the stamp on this file to the top left, the top centre or
   the top right. Use this when the stamp hides something. The change is for this file and for everyone, so readers

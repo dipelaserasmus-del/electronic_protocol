@@ -86,7 +86,7 @@ details of the document, and at the bottom:
 
 ## Print a file with the stamp
 
-To print an attached file with the office stamp, open it with 👁, turn on *Με σφραγίδα* and print it, or download it
+To print an attached file with the office stamp, open it with 👁, turn on *Με σφραγίδα* (the stamp button, purple) and print it, or download it
 with *Λήψη* and print it. See [Attachments](attachments.md).
 
 ## See also

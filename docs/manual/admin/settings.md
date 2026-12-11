@@ -114,7 +114,7 @@ The assignment only adds these: a writer who registered the protocol, or every w
 
 | Setting | What it does | Default |
 |---|---|---|
-| *Ηλεκτρονική-έντυπη σφραγίδα στα συνημμένα (αρχική επιλογή)* | The starting choice of the switch «Με σφραγίδα» for users who never chose. Each user's own choice always wins. See [The file stamp](stamp.md). | Off |
+| *Ηλεκτρονική-έντυπη σφραγίδα στα συνημμένα (αρχική επιλογή)* | The starting choice of the button «Με σφραγίδα» for users who never chose. Each user's own choice always wins. See [The file stamp](stamp.md). | Off |
 | *Διεύθυνση Διαύγειας* | The web address in front of an ΑΔΑ. With it, an ΑΔΑ becomes a link in the list and in the protocol form. End it with `/`. Empty: no link. | `http://static.diavgeia.gov.gr/doc/` |
 | *Τα συνημμένα αρχεία EML ή HTML να εμφανίζονται πρώτα στη λίστα πρωτοκόλλων* | On the *Λίστα* only: the file of a registered e-mail is shown before the other files (on) or after them (off). | Off |
 | *Μορφή αποθήκευσης των αρχείων email* | How an e-mail registered from the Inbox is kept with its protocol: *αρχείο e-mail eml* (the message exactly as received) or *σελίδα html* (a page with its text). Only new registrations. | *αρχείο e-mail eml* |
