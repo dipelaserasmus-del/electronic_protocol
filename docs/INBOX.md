@@ -193,7 +193,7 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
   (`! $state`): registered, its own attachments (*Εμφάνιση email*) open as they arrived with no promise; moved to
   *Αναγνωσμένα*, it never gets a number (`test_a_read_email_promises_no_stamp`). R5zg: a file open in the window while
   its e-mail is registered turns to the same file among the new protocol's (`toSaved()` in `preview.js`, on
-  `inbox-done`, matched by name), so the real switch is there at once; a file not kept loses only the promise.
+  `inbox-done`, matched by the attachment's key in the stored name, `data-mail-key`), so the real switch is there at once; a file not kept loses only the promise.
 - The copy kept as a page (`saveEmailAs` empty, `viewEmail.blade.php`) reads every header null-safe: an e-mail
   without a Date or a From header, or with a From naming no address (`undisclosed-recipients:;`), is registered too
   (Z33: a server error, and the e-mail could never be registered; `test_email_without_date_or_sender_can_be_stored_as_html_page`).

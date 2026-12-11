@@ -13,7 +13,9 @@ Date: 2026-12-11 22:08 (Greek time). Owner's report (2026-12-11), with a screens
 
 ## What changed
 - `resources/modern/preview.js`: on `inbox-done` (sent when an e-mail is registered or moved), if the window shows one
-  of that e-mail's attachments, `toSaved()` finds the same file by name among *Τα αρχεία του πρωτοκόλλου* (the pane's or
+  of that e-mail's attachments, `toSaved()` finds the same file among *Τα αρχεία του πρωτοκόλλου* by the attachment's
+  key (Codex review: two attachments may share a name; registration keeps the key in the stored name, the saved file's
+  row carries it as `data-mail-key`) (the pane's or
   the card's, whichever is on screen; it waits for the redraw) and shows it from there: the real switch, the stamped copy,
   ‹ › through the protocol's files. A file whose ✓ was off was not kept: only the greyed promise goes.
 - `partials/inbox-mail-body.blade.php`: no link to a blank HTML part.
@@ -23,6 +25,8 @@ Date: 2026-12-11 22:08 (Greek time). Owner's report (2026-12-11), with a screens
 - Browser test «registered with its PDF open: the window offers the stamp at once (R5zg)» (`inbox-beside.spec.js`,
   Chromium here, Firefox in CI): the window stays open on the same file, *Με σφραγίδα* shown, the greyed one hidden, the
   file from `/download/<id>`. It failed before the change (the switch stayed hidden).
+- `test_saved_files_carry_the_key_of_their_attachment` (two attachments named the same: each saved row carries its own
+  attachment's key); it fails without `data-mail-key`.
 - `tests/Feature/InboxEmptyBodyTest.php`: no «(κενού) HTML» and no link to the blank part; InboxTest passes.
 - The three-pane inbox and preview specs pass (9 tests).
 - Screenshot: [the window right after Καταχώριση](img/R5zg/r5zg-stamp-after-register.png).
