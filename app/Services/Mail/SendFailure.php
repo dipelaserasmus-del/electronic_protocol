@@ -45,7 +45,10 @@ final class SendFailure
             };
         }
 
-        return self::aboutUs($e) || ($code >= 400 && str_contains($said, '> MAIL FROM:')) ? self::BLOCKED : self::SERVER;
+        // a login refused, and the connection closed before the other way to log in: the refusal is only in what was said
+        $login = preg_match('/> AUTH .* < 5\d\d/s', $said) === 1 && ! str_contains($said, '> MAIL FROM:');
+
+        return self::aboutUs($e) || $login || $code >= 500 || ($code >= 400 && str_contains($said, '> MAIL FROM:')) ? self::BLOCKED : self::SERVER;
     }
 
     /**

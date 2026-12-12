@@ -295,7 +295,7 @@ final class ReceiptRetries
             return 'none';
         }
         $this->wasAway();
-        $this->cutOff();
+        self::cutOff();
         $this->giveUp();
         if (self::state()['next_at'] > now()->getTimestamp()) {
             return 'wait';
@@ -335,7 +335,7 @@ final class ReceiptRetries
         }
         $error = (string) $outgoing->lastError;
         if (in_array($outgoing->lastFailure, [SendFailure::SERVER, SendFailure::UNSURE], true)) {
-            self::silent($error);   // unsure too: it would do the same with the next ones
+            self::silent($error, $outgoing->lastAboutUs);   // unsure too: it would do the same with the next ones
 
             return true;
         }
@@ -367,7 +367,7 @@ final class ReceiptRetries
         $last = (int) Cache::get(self::key('here'), 0);
         self::here();
         if ($last < now()->subMinutes(self::AWAY_MINUTES)->getTimestamp()) {
-            $this->leave(ReceiptRetry::where('status', ReceiptRetry::PENDING), ReceiptRetry::CHECK, self::NO_PERMIT_NOTE);
+            self::leave(ReceiptRetry::where('status', ReceiptRetry::PENDING), ReceiptRetry::CHECK, self::NO_PERMIT_NOTE);
         }
     }
 
@@ -425,6 +425,11 @@ final class ReceiptRetries
         Mail::purge((string) config('mail.default'));   // a conversation of its own for each: nothing left over from the one before
         $from = (string) config('mail.from.address');
         if ($this->outgoing->sendHtml($row->to_address, $mail['subject'], $mail['html'], null, $mail['inline'], 'receipt.'.$row->token.'@'.(substr((string) strrchr($from, '@'), 1) ?: 'localhost'))) {
+            try {   // what was not sent, or was in doubt, for this address before: it has its receipt now
+                self::settle(ReceiptRetry::where('protocol_id', $row->protocol_id)->where('to_address', $row->to_address)->whereIn('status', ReceiptRetry::ATTENTION), ReceiptRetry::CLOSED);
+            } catch (\Throwable $e) {
+                report($e);
+            }
             $this->finish($row, ReceiptRetry::SENT);
             $this->note($row);
 
@@ -472,19 +477,22 @@ final class ReceiptRetries
         }
     }
 
-    /** A process that ended while the server was being asked */
-    private function cutOff(): void
+    /** A process that ended while the server was being asked. Also before a user's own send: the scheduler may not be running */
+    public static function cutOff(): void
     {
-        $this->leave(ReceiptRetry::where('status', ReceiptRetry::SENDING)->where('next_try_at', '<', now()->subSeconds(self::HARD_LIMIT + 60)), ReceiptRetry::CHECK, self::UNSURE_NOTE);
+        if (! self::hasTable()) {
+            return;
+        }
+        self::leave(ReceiptRetry::where('status', ReceiptRetry::SENDING)->where('next_try_at', '<', now()->subSeconds(self::HARD_LIMIT + 60)), ReceiptRetry::CHECK, self::UNSURE_NOTE);
     }
 
     private function giveUp(): void
     {
-        $this->leave(ReceiptRetry::where('status', ReceiptRetry::PENDING)->where('expires_at', '<', now()), ReceiptRetry::FAILED,
+        self::leave(ReceiptRetry::where('status', ReceiptRetry::PENDING)->where('expires_at', '<', now()), ReceiptRetry::FAILED,
             'Δεν στάλθηκε μέσα σε '.self::GIVE_UP_HOURS.' ώρες.');
     }
 
-    private function leave($rows, string $status, string $error): void
+    private static function leave($rows, string $status, string $error): void
     {
         $n = self::settle($rows, $status, $error);
         if ($n > 0) {
@@ -506,6 +514,10 @@ final class ReceiptRetries
         $token = (string) Str::uuid();
         if (! self::permit($token)) {
             return false;
+        }
+
+        if (! self::anyWaiting()) {
+            self::here();   // as add(): a person asked now, nobody was away
         }
 
         return ReceiptRetry::whereKey($id)->whereIn('status', ReceiptRetry::ATTENTION)->update(['status' => ReceiptRetry::PENDING, 'open_key' => $open,

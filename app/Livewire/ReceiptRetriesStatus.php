@@ -37,6 +37,7 @@ class ReceiptRetriesStatus extends Component
 
     public function render()
     {
+        ReceiptRetries::cutOff();
         $state = ReceiptRetries::state();
         $since = $state['failing_since'];
         $at = fn (int $t): string => CarbonImmutable::createFromTimestamp($t, config('app.timezone'))->format('d/m/Y H:i');

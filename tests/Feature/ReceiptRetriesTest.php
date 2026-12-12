@@ -190,7 +190,7 @@ class ReceiptRetriesTest extends FeatureTestCase
     /** asking again and again is what would mark the office as a sender of spam */
     public function test_a_limit_or_a_refused_login_stops_everything_for_hours(): void
     {
-        foreach (['login', 'policy', 'limit'] as $mode) {
+        foreach (['login', 'policy', 'limit', 'rate'] as $mode) {
             ReceiptRetry::query()->delete();
             ReceiptRetries::askNow();
             $this->smtp($mode);
@@ -592,6 +592,70 @@ class ReceiptRetriesTest extends FeatureTestCase
         $this->assertCount(1, $this->mails());
         $form->call('sendReceipt')->assertDispatched('toast', type: 'success');
         $this->assertCount(2, $this->mails(), 'the second press is their decision');
+    }
+
+    public function test_send_again_works_the_next_day_and_closes_the_older_ones(): void
+    {
+        $p = $this->save('other@example.test')->protocol;
+        foreach ([ReceiptRetry::CHECK, ReceiptRetry::FAILED] as $status) {
+            ReceiptRetries::add($p, 'sender@example.test', null, null, $status);
+        }
+        $this->travel(20)->hours();   // nothing waited: the scheduler had nothing to come for
+        SchedulerHeartbeat::beat();
+        [$old, $id] = ReceiptRetry::orderBy('id')->pluck('id')->all();
+        Livewire::actingAs($this->admin())->test(ReceiptRetriesStatus::class)->call('retry', $id);
+        $this->travel(1)->minutes();
+        SchedulerHeartbeat::beat();
+        $this->sendWaiting();
+        $this->assertSame(['other@example.test', 'sender@example.test'], $this->mails());
+        $this->assertFalse(ReceiptRetries::retry($old), 'it has its receipt');
+        $this->assertCount(0, ReceiptRetries::open());
+    }
+
+    public function test_with_unsaved_changes_the_second_press_sends_it(): void
+    {
+        $this->smtp('silent');
+        $p = $this->save()->protocol;
+        $this->smtp('ok');
+        $this->pass(1, 'hours');
+        $this->sendWaiting();
+        $form = Livewire::actingAs($this->admin())->test(ProtocolForm::class, ['protocol' => $p->fresh()])
+            ->set('receiptEmail', 'sender@example.test')->set('form.thema', 'Άλλο θέμα');
+        $form->call('saveAndSendReceipt')->assertNoRedirect()->assertDispatched('toast', type: 'error');
+        $this->assertCount(1, $this->mails());
+        $form->call('saveAndSendReceipt')->assertRedirect();
+        $this->assertCount(2, $this->mails());
+        $this->assertSame('Άλλο θέμα', $p->fresh()->thema);
+    }
+
+    /** the scheduler stopped for good in the middle of a send: the button must not say «being sent» for ever */
+    public function test_a_send_that_was_cut_off_does_not_block_the_button(): void
+    {
+        $this->smtp('silent');
+        $p = $this->save()->protocol;
+        ReceiptRetry::query()->update(['status' => ReceiptRetry::SENDING, 'next_try_at' => now()]);
+        $this->smtp('ok');
+        $this->travel(10)->minutes();   // no heartbeat
+        $form = Livewire::actingAs($this->writer())->test(ProtocolForm::class, ['protocol' => $p->fresh()])->set('receiptEmail', 'sender@example.test');
+        $form->call('sendReceipt')->assertDispatched('toast', type: 'error');
+        $this->assertSame([], $this->mails());
+        $form->call('sendReceipt')->assertDispatched('toast', type: 'success');
+        $this->assertCount(1, $this->mails());
+    }
+
+    public function test_a_refused_login_is_known_also_when_the_connection_closes(): void
+    {
+        $of = function (string $said, string $message, int $code = 0): string {
+            $e = $code > 0 ? new \Symfony\Component\Mailer\Exception\UnexpectedResponseException($message, $code) : new \Symfony\Component\Mailer\Exception\TransportException($message);
+            $e->appendDebug($said);
+
+            return \App\Services\Mail\SendFailure::of($e);
+        };
+        $this->assertSame('blocked', $of("[t] > AUTH PLAIN x\n[t] < 535 5.7.8 no\n[t] > RSET\n[t] > AUTH LOGIN\n", 'Unable to write bytes on the wire.'));
+        $this->assertSame('blocked', $of("[t] < 550 Access denied\n", 'Expected response code "220" but got code "550".', 550));
+        $this->assertSame('server', $of("[t] > AUTH PLAIN x\n", 'Connection to "x" timed out.'), 'silent, not refused');
+        $this->assertSame('server', $of('', 'Connection could not be established'));
+        $this->assertSame('unsure', $of("[t] > RCPT TO:<a>\n[t] < 250 ok\n[t] > DATA\n", 'Connection to "x" timed out.'));
     }
 
     public function test_the_administrator_is_told_what_to_expect(): void

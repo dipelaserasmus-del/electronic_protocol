@@ -3,7 +3,7 @@
 /**
  * R5zl: a small SMTP server for ReceiptRetriesTest, as a process of its own. Arguments: a folder. It writes its port to
  * <folder>/port, reads <folder>/mode at every connection and appends the subject of each accepted e-mail to <folder>/mails.
- * Modes: ok | silent (never greets) | hang-rcpt | refuse (550 to RCPT) | policy (550 5.7.1 to RCPT) | limit (550 without a code to RCPT) | later (451 to RCPT)
+ * Modes: ok | silent (never greets) | hang-rcpt | refuse (550 to RCPT) | policy (550 5.7.1 to RCPT) | limit (550 without a code to RCPT) | rate (421 to RCPT) | later (451 to RCPT)
  * | spam (554 after the e-mail) | data-later (takes the e-mail, then 451) | unsure (takes the e-mail, never answers) | login (535)
  */
 [, $dir] = $argv;
@@ -27,7 +27,7 @@ while (($c = @stream_socket_accept($server, 120)) !== false) {
                 $held[] = $c;
                 break;
             }
-            $say(['refuse' => '550 5.1.1 no such user', 'policy' => '550 5.7.1 too many recipients', 'limit' => '550 Daily user sending limit exceeded', 'later' => '451 4.3.0 try later'][$mode] ?? '250 ok');
+            $say(['refuse' => '550 5.1.1 no such user', 'policy' => '550 5.7.1 too many recipients', 'limit' => '550 Daily user sending limit exceeded', 'later' => '451 4.3.0 try later', 'rate' => '421 4.7.0 Too many messages, rate limited'][$mode] ?? '250 ok');
         } elseif ($verb === 'DATA') {
             $say('354 go on');
             $subject = $id = '';

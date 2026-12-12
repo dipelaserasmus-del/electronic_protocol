@@ -284,6 +284,11 @@ class ProtocolForm extends Component
             return null;
         }
         $again = $this->secondReceiptAsked();
+        if (! $again && ($sent = \App\Services\Mail\ReceiptRetries::alreadySent((int) $this->protocolId, $to)) !== null) {
+            $this->receiptAgain = $to;   // asked here, before the save takes the page away
+            $this->dispatch('toast', message: $sent, type: 'error');
+            return null;
+        }
         $result = $this->persist();
         if (! $result) {
             return null;

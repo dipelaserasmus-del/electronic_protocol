@@ -1146,6 +1146,7 @@ final class ProtocolWriter
     private function sendReceiptAlone(SaveResult $result, string $to, ?string $emaildate, bool $again): void
     {
         $protocol = $result->protocol;
+        ReceiptRetries::cutOff();
         // the application sent it, or may have, since the user's page was opened: asked first
         if (! $again && ($sent = ReceiptRetries::alreadySent($protocol->id, $to)) !== null) {
             $result->warnings[] = $sent;
