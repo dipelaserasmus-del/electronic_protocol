@@ -71,24 +71,55 @@ final class Inbox
     /** R5n: after a successful check (any user): what the next visitor sees first */
     public function rememberSnapshot(string $account, string $folder, InboxPage $page): void
     {
-        Cache::put($this->snapshotKey($account, $folder), ['mailboxId' => $page->mailboxId, 'uidValidity' => $page->uidValidity,
-            'all' => array_values(array_map('intval', $page->all)), 'at' => now()->toIso8601String()], now()->addDays(7));
+        $this->publish($account, $folder, $page->mailboxId, $page->uidValidity, $page->all);
+    }
+
+    /** R5zj: the list of the folder as the server gave it now (a user's visit, or the background download) @param list<int> $all */
+    public function publish(string $account, string $folder, string $mailboxId, string $uidValidity, array $all): void
+    {
+        $this->snapshotLocked($account, $folder, fn (string $key) => Cache::put($key, ['mailboxId' => $mailboxId, 'uidValidity' => $uidValidity,
+            'all' => array_values(array_map('intval', $all)), 'at' => now()->toIso8601String()], now()->addDays(7)));
+    }
+
+    /** R5zj: an e-mail left the inbox: out of everybody's list at once, not only at the next check */
+    public function leftSnapshot(string $account, string $folder, string $mailboxId, string $uidValidity, int $uid): void
+    {
+        $this->snapshotLocked($account, $folder, function (string $key) use ($account, $folder, $mailboxId, $uidValidity, $uid) {
+            $s = $this->snapshot($account, $folder);
+            if ($s !== null && $s['mailboxId'] === $mailboxId && $s['uidValidity'] === $uidValidity && in_array($uid, $s['all'], true)) {
+                Cache::put($key, ['all' => array_values(array_diff($s['all'], [$uid]))] + $s, now()->addDays(7));
+            }
+        });
+    }
+
+    /** Two users' e-mails leaving at the same moment: one change at a time */
+    private function snapshotLocked(string $account, string $folder, \Closure $change): void
+    {
+        $key = $this->snapshotKey($account, $folder);
+        try {
+            Cache::lock($key.':lock', 10)->block(3, fn () => $change($key));
+        } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
+            $change($key);
+        }
     }
 
     /**
      * R5n: a page of the snapshot, read from the cache only (no mail server). Messages no longer cached (expired) are
-     * left out; the page's total is the snapshot's.
+     * left out; the page's total is the snapshot's. R5zj: $missing, how many of the page were left out.
      *
      * @param array{mailboxId: string, uidValidity: string, all: list<int>, at: string} $snapshot
      */
-    public function cachedPage(array $snapshot, int $page, int $perPage, bool $newestFirst): InboxPage
+    public function cachedPage(array $snapshot, int $page, int $perPage, bool $newestFirst, int &$missing = 0): InboxPage
     {
         $perPage = max(1, $perPage);
         $page = max(1, $page);
         $messages = [];
+        $missing = 0;
         foreach ($this->slice($snapshot['all'], $page, $perPage, $newestFirst) as $uid) {
             if (($summary = $this->summary($snapshot['mailboxId'], $snapshot['uidValidity'], $uid)) !== null) {
                 $messages[] = new InboxMessage($uid, $summary);
+            } else {
+                $missing++;
             }
         }
 
@@ -116,7 +147,10 @@ final class Inbox
 
     private function snapshotKey(string $account, string $folder): string
     {
-        return 'inbox-snapshot:'.sha1($account.'|'.$folder);
+        // R5zj: and the database: the demo and the real-data copy share the cache folder, each with its own mail server
+        $c = config('database.connections.'.config('database.default'));
+
+        return 'inbox-snapshot:'.sha1($account.'|'.$folder.'|'.($c['host'] ?? '').'/'.($c['database'] ?? ''));
     }
 
     /**

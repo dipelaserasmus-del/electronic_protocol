@@ -190,6 +190,13 @@ class SettingsPage extends Component
             $this->mailFolders = null;
             $this->mailFoldersError = null;
         }
+        // R5zj: the background download turned on, or another folder: not at the next usual check
+        $differs = fn (string $key) => array_key_exists($key, $values) && (string) ($stored[$key] ?? '') !== $values[$key];
+        if ($differs(\App\Services\Mail\InboxSync::SETTING) || $differs('defaultImapEmail') || $differs(MailFolders::SETTING)) {
+            \App\Services\Mail\InboxSync::reset();
+        } elseif ($differs('daysToCheckEmailBack')) {
+            \App\Services\Mail\InboxSync::askNow();
+        }
         $this->values = SettingsCatalog::values();
         $this->dispatch('settings-saved');   // R6n: a section's own page (FolderSuggestions' state) shows the saved settings
         $this->dispatch('toast', message: $changed ? "Αποθηκεύτηκαν ($changed ".($changed === 1 ? 'αλλαγή' : 'αλλαγές').').' : 'Καμία αλλαγή.', type: 'success');

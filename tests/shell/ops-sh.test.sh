@@ -123,6 +123,7 @@ if out=$(ops backup 2>&1) && dir=$(ls -d "$WORK"/backups/protocol-backup-* 2>/de
 # cannot open; ops.sh opens it for reading from inside the container before archiving, so the backup (and the update
 # that starts with one) goes through and holds it. A closed folder of the test user's own stands for www-data's.
 mkdir -p "$WORK/repo/storage/app/stamped" "$WORK/repo/storage/app/arxeio/Φ.99"
+mkdir -p "$WORK/repo/storage/app/mail-cache/default_INBOX/1001"; echo "an e-mail" > "$WORK/repo/storage/app/mail-cache/default_INBOX/1001/5.eml"
 echo "a stamped copy" > "$WORK/repo/storage/app/stamped/1-k.pdf"; echo "a new folder's file" > "$WORK/repo/storage/app/arxeio/Φ.99/n.pdf"
 chmod 000 "$WORK/repo/storage/app/stamped"; chmod 700 "$WORK/repo/storage/app/arxeio/Φ.99"; chmod 600 "$WORK/repo/storage/app/arxeio/Φ.99/n.pdf"
 rm -rf "$WORK/backups"/protocol-backup-*
@@ -137,6 +138,8 @@ else echo "$out"; fail "backup with a closed folder"; fi
 chmod -R u+w "$WORK/repo/storage/app"   # the test's own folders writable again for the later restores and the clean-up
 if tar -tzf "$dir/files.tar.gz" | grep -q "arxeio/backups/daily/daily-" && ! tar -tzf "$dir/files.tar.gz" | grep -q "arxeio/backups/full-backups" && ! tar -tzf "$dir/files.tar.gz" | grep -q "arxeio/backups/plires"; then
   ok "backup: the daily archives in, the full backups' store out (R6q)"; else fail "backup and the in-app backups"; fi
+if ! tar -tzf "$dir/files.tar.gz" | grep -q "app/mail-cache"; then
+  ok "backup: the inbox's downloaded e-mails out (R5zj)"; else fail "backup holds the mail cache"; fi
 if [ "$(stat -c %a "$dir/env.txt" 2>/dev/null || stat -f %Lp "$dir/env.txt")" = 600 ]; then ok "backup: env.txt private (600)"; else fail "backup env.txt mode"; fi
 rm -rf "$WORK/backups"/*
 

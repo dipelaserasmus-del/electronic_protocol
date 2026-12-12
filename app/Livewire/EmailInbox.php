@@ -9,6 +9,7 @@ use App\Policies\ProtocolPolicy;
 use App\Services\Folders\Suggestions\FolderSuggestion;
 use App\Services\Mail\EmailRegistration;
 use App\Services\Mail\Inbox;
+use App\Services\Mail\InboxSync;
 use App\Services\Mail\Mailbox;
 use App\Services\Mail\MailboxConnector;
 use App\Services\Mail\MailFolders;
@@ -42,6 +43,9 @@ use Livewire\Component;
  * from the cache) or, with none yet, only the waiting banner; the browser then calls connect() (wire:init) and the
  * fresh list replaces it. Registering still needs the server, and InboxClaims keeps it to once per e-mail.
  * Config imap.deferred_inbox false (tests of the loaded page): mount() asks the server itself, as before.
+ *
+ * R5zj: with the background download on (InboxSync), opening the page and changing pages read what was downloaded and
+ * never ask the mail server; «Ανανέωση» does.
  *
  * R5m: the page arrives at once with «Σύνδεση με τον διακομιστή email…» and a seconds counter (placeholder);
  * the component then connects in a second request. The organisation's server is often slow in the mornings: the
@@ -101,6 +105,10 @@ class EmailInbox extends Component
     #[Locked]
     public bool $stale = false;
 
+    /** R5zj: e-mails of this page the background download has not brought yet (the page says so) */
+    #[Locked]
+    public int $missing = 0;
+
     /** @var array<int, array<string, mixed>> the form of each message, by UID */
     public array $forms = [];
 
@@ -127,6 +135,10 @@ class EmailInbox extends Component
         if (! config('imap.deferred_inbox', true)) {
             $this->load();
 
+            return;
+        }
+        // R5zj: downloaded in the background: what is there is current, the mail server is not asked
+        if ($this->showDownloaded()) {
             return;
         }
         $this->connecting = true;
@@ -168,6 +180,45 @@ class EmailInbox extends Component
         }
     }
 
+    /**
+     * R5zj: a page of the e-mails downloaded in the background (InboxSync), without the mail server. False: not turned on,
+     * not running, or nothing downloaded yet: the server is asked, as before.
+     */
+    private function showDownloaded(): bool
+    {
+        if (! InboxSync::active() || ($snapshot = InboxSync::snapshot()) === null) {
+            return false;
+        }
+        $perPage = max(1, (int) (Config::getConfigValueOf('emailNumFetch') ?: 1));
+        $this->page = max(1, min($this->page, (int) ceil(count($snapshot['all']) / $perPage) ?: 1));
+        $missing = 0;
+        $page = app(Inbox::class)->cachedPage($snapshot, $this->page, $perPage, \App\Support\UserPreferences::inboxNewestFirst(auth()->user()), $missing);
+        $this->connecting = false;
+        $this->stale = false;
+        $this->failure = null;
+        $this->failureKind = '';
+        $this->failureSeconds = 0;
+        $this->checkedAt = self::when($snapshot['at']);
+        $this->done = [];
+        $this->show($page);
+        $this->missing = $missing;
+        foreach ($this->uids as $uid) {
+            $this->doneByOther($uid);   // registered or read since the list was made
+        }
+        $this->dispatch('inbox-count', count: $page->total);
+        $this->dispatch('inbox-newest', newest: $this->newest, box: $this->box);
+
+        return true;
+    }
+
+    /** «10:42»; with the date when it was not today (an outage over the night) */
+    private static function when(string $at): string
+    {
+        $t = Carbon::parse($at)->setTimezone(EmailRegistration::zone());
+
+        return $t->format($t->isToday() ? 'H:i' : 'd/m H:i');
+    }
+
     /** The mail server again (new e-mails); the forms of messages still shown keep what was typed. */
     public function refresh(): void
     {
@@ -175,6 +226,13 @@ class EmailInbox extends Component
         $this->connecting = false;
         $this->done = [];
         $this->load();
+        // R5zj: the server does not answer, but e-mails were downloaded after this list was made: those, with the reason
+        if ($this->failure !== null && $this->failureKind !== \App\Support\Mail\MailboxFailure::FOLDER) {
+            [$failure, $kind, $seconds] = [$this->failure, $this->failureKind, $this->failureSeconds];
+            if ($this->showDownloaded()) {
+                [$this->failure, $this->failureKind, $this->failureSeconds, $this->stale] = [$failure, $kind, $seconds, true];
+            }
+        }
     }
 
     /** A page of the inbox; also the list pager's gotoPage(n, 'page'); past the last page: the last (R5g) */
@@ -184,6 +242,9 @@ class EmailInbox extends Component
         $this->connecting = false;
         $before = $this->page;
         $this->page = max(1, min($page, (int) ceil($this->total / max(1, $this->perPage)) ?: 1));
+        if ($this->showDownloaded()) {
+            return;   // R5zj: another page never waits for the mail server
+        }
         $this->done = [];
         $this->load();
         if ($this->failure !== null && $this->uids !== []) {
@@ -367,8 +428,8 @@ class EmailInbox extends Component
             $this->addError("forms.$uid.form", $e->getMessage());
             return;
         }
-        $this->leftInbox();
-        $this->done[$uid] = $this->registered($result);
+        $this->leftInbox($result->emailMoved ? $uid : null);
+        $this->done[$uid] = $this->registered($result) + ['moved' => $result->emailMoved];
         $this->dispatch('inbox-done', uid: $uid);   // R5y: the page follows the e-mail, now much shorter
     }
 
@@ -385,7 +446,8 @@ class EmailInbox extends Component
     public function markRead(int $uid): void
     {
         $this->allowed();
-        if (! in_array($uid, $this->uids, true) || isset($this->done[$uid])) {
+        // R5zj: shown as done, but still in the inbox (its move failed): the card's own «Αναγνωσμένο» moves it out
+        if (! in_array($uid, $this->uids, true) || (isset($this->done[$uid]) && ($this->done[$uid]['moved'] ?? null) !== false)) {
             return;
         }
         // review of R5m: registered, but its move failed (it stayed in the inbox on purpose): «Αναγνωσμένο» still moves
@@ -413,7 +475,7 @@ class EmailInbox extends Component
             $this->addError("forms.$uid.form", 'Το email δεν μεταφέρθηκε στα αναγνωσμένα. Κωδικός σφάλματος: '.\App\Exceptions\Handler::errorId());
             return;
         }
-        $this->leftInbox();
+        $this->leftInbox($uid);
         $this->done[$uid] = ['type' => 'read'];
         $this->dispatch('inbox-done', uid: $uid);   // R5y
     }
@@ -440,7 +502,7 @@ class EmailInbox extends Component
             if ($registered !== null && ($this->done[$uid]['type'] ?? null) === 'read') {
                 // moved now: the page says what it was (number, by whom); the record stays "registered"
                 $who = trim((string) ($registered['user'] ?? '')) ?: 'άλλος χρήστης';
-                $this->done[$uid] = ['messages' => ["Το email είχε ήδη καταχωριστεί ($who): μεταφέρθηκε τώρα στα αναγνωσμένα."], 'warnings' => []] + $registered;
+                $this->done[$uid] = ['messages' => ["Το email είχε ήδη καταχωριστεί ($who): μεταφέρθηκε τώρα στα αναγνωσμένα."], 'warnings' => [], 'moved' => true] + $registered;
             } elseif (isset($this->done[$uid])) {
                 $claims->remember($this->mailboxId, $this->uidValidity, $uid, $this->done[$uid] + ['user' => (string) Auth::user()->name]);
             }
@@ -463,7 +525,8 @@ class EmailInbox extends Component
         $state['messages'] = [($state['type'] ?? '') === 'registered'
             ? "Το email είχε ήδη καταχωριστεί ($who): δεν καταχωρίστηκε ξανά."
             : "Το email είχε ήδη μεταφερθεί στα αναγνωσμένα ($who)."];
-        $state['warnings'] = [];
+        $state['warnings'] = ($state['moved'] ?? null) === false && InboxSync::active()   // R5zj; else the server's list gives it back, workable
+            ? ['Το email δεν είχε μεταφερθεί και παραμένει στα εισερχόμενα. Με το «Αναγνωσμένο» φεύγει από εδώ.'] : [];
         $this->done[$uid] = $state;
         $this->resetErrorBag("forms.$uid");
 
@@ -473,10 +536,14 @@ class EmailInbox extends Component
     /**
      * R5f: an e-mail was registered or read: count the inbox again for everybody, and show it here at once. Counted, not
      * worked out from this page (review of R5f): other users may have emptied it meanwhile, and a registered e-mail
-     * whose move failed is still there.
+     * whose move failed is still there ($uid null).
      */
-    private function leftInbox(): void
+    private function leftInbox(?int $uid): void
     {
+        if ($uid !== null && InboxSync::enabled()) {
+            app(\App\Services\Mail\MailCache::class)->left($this->mailboxId, $this->uidValidity, $uid);
+            app(Inbox::class)->leftSnapshot((string) Config::getConfigValueOf('defaultImapEmail'), MailFolders::source(), $this->mailboxId, $this->uidValidity, $uid);
+        }
         \App\Services\Mail\InboxCount::forget();
         $check = app(\App\Services\Mail\InboxCount::class)->check();
         if ($check !== null) {
@@ -497,6 +564,7 @@ class EmailInbox extends Component
         $this->failureSeconds = 0;
         $this->uids = [];
         $this->total = 0;
+        $this->missing = 0;
         $this->stale = false;
         \App\Services\Mail\InboxCount::forget();
     }
@@ -547,6 +615,7 @@ class EmailInbox extends Component
             return;
         }
         $this->stale = false;
+        $this->missing = 0;
         $this->checkedAt = now()->setTimezone(EmailRegistration::zone())->format('H:i');
         app(Inbox::class)->rememberSnapshot((string) Config::getConfigValueOf('defaultImapEmail'), MailFolders::source(), $page);
         // R5f: the top bar's badge, for everybody, and at once on this page
@@ -554,6 +623,7 @@ class EmailInbox extends Component
         $this->dispatch('inbox-count', count: $page->total);
         $this->show($page);
         $this->dispatch('inbox-newest', newest: $this->newest, box: $this->box);   // R5zi: nothing newer now: no dot
+        InboxSync::answered();   // R5zj: the page must not go on saying that the server is silent
     }
 
     /** The page's e-mails (from the server, or R5n: from the snapshot); forms keep what was typed */
@@ -733,6 +803,11 @@ class EmailInbox extends Component
             'zone' => EmailRegistration::zone(),
             'connecting' => $this->connecting,
             'stale' => $this->stale,
+            // R5zj: the background download is in use; since when the mail server does not answer it (null: it does)
+            'downloaded' => $downloaded = InboxSync::active(),
+            'silentKind' => InboxSync::state()['kind'],
+            'silentSince' => $downloaded && ($since = InboxSync::state()['failing_since']) !== null
+                ? self::when(Carbon::createFromTimestamp($since)->toIso8601String()) : null,
         ] + self::serverFacts());
     }
 }

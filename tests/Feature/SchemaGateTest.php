@@ -19,7 +19,7 @@ class SchemaGateTest extends FeatureTestCase
     private ?string $extra = null;
 
     /** the jobs that use the database: each must be skipped while the gate is closed */
-    private const GUARDED = ['attachments:purge-trash', 'audit:purge', 'backups:daily', 'backups:full', 'archive:packages', 'archive:detach'];
+    private const GUARDED = ['attachments:purge-trash', 'audit:purge', 'backups:daily', 'backups:full', 'archive:packages', 'archive:detach', 'inbox:sync'];
 
     protected function setUp(): void
     {
@@ -28,6 +28,9 @@ class SchemaGateTest extends FeatureTestCase
         $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-12 10:00'));
         SchemaGate::reset();
         Cache::forget(SchemaGate::warnKey());
+        // R5zj: a job of a feature that is off by default
+        $this->setting('inboxPreload', '1');
+        $this->setting('defaultImapEmail', 'default');
     }
 
     protected function tearDown(): void

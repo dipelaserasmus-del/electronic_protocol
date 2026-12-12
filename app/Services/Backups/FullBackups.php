@@ -68,6 +68,12 @@ final class FullBackups
     /** Paths under storage/app left out: the backups themselves, the stamped copies (made again on demand), uploads in flight */
     public const EXCLUDED = ['arxeio/backups/', 'stamped/', 'livewire-tmp/'];
 
+    /**
+     * R5zj: also left out of new backups, but NOT in EXCLUDED: a manifest naming an EXCLUDED path is refused, and older
+     * backups hold these (the inbox's e-mails kept from the mail server: they are still there, or were registered)
+     */
+    public const NOT_COPIED = ['mail-cache/'];
+
     private const LOCK = 'full-backup';
 
     private const LOCK_SECONDS = 12 * 3600;
@@ -749,7 +755,7 @@ final class FullBackups
                         return false;
                     }
                     $rel = substr($f->getPathname(), strlen($base) + 1).($f->isDir() ? '/' : '');
-                    foreach (self::EXCLUDED as $prefix) {
+                    foreach ([...self::EXCLUDED, ...self::NOT_COPIED] as $prefix) {
                         if (str_starts_with($rel, $prefix)) {
                             return false;
                         }

@@ -3,6 +3,7 @@
 namespace App\Support\Imap;
 
 use Webklex\PHPIMAP\Client;
+use Webklex\PHPIMAP\Exceptions\ImapServerErrorException;
 use Webklex\PHPIMAP\Folder;
 use Webklex\PHPIMAP\IMAP;
 
@@ -15,8 +16,8 @@ use Webklex\PHPIMAP\IMAP;
  * rejected ("NO EXPUNGE failed. Command not valid in this state"). Users saw an error after the protocol was
  * already stored, while the e-mail stayed in the inbox.
  *
- * Here the source folder is explicitly (re)selected and the message is moved by UID; the protocol layer uses
- * IMAP MOVE when available and falls back to COPY + \Deleted + EXPUNGE on the correctly selected mailbox.
+ * Here the source folder is explicitly (re)selected and the message is moved by UID, with IMAP MOVE. R5zj: the server
+ * must support MOVE: the library's fallback (COPY + \Deleted + EXPUNGE) is never reached, a refusal throws.
  */
 class MessageMover
 {
@@ -47,6 +48,14 @@ class MessageMover
         $source = self::ensureFolder($client, $sourceFolder)->path;
 
         $client->openFolder($source, true);   // force a real SELECT (read-write) of the source
-        $client->getConnection()->moveMessage($target, $uid, null, IMAP::ST_UID)->validatedData();
+        $connection = $client->getConnection();
+        try {
+            // R5zj: e-mails downloaded in the background are not marked read: done with, they are (as before, when the
+            // page's own download marked them). A server that refuses the mark still moves the e-mail
+            $connection->store(['\Seen'], $uid, null, '+', true, IMAP::ST_UID)->validatedData();
+        } catch (ImapServerErrorException $e) {
+            report($e);
+        }
+        $connection->moveMessage($target, $uid, null, IMAP::ST_UID)->validatedData();
     }
 }
