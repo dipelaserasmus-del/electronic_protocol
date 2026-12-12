@@ -205,6 +205,8 @@ model `ReceiptRetry`, table `receipt_retries`, command `receipts:retry`, list `R
 - One at a time for a protocol and address, whoever sends (`alone()`, the database's `GET_LOCK`). Nobody looked at the waiting
   receipts for 15 minutes (`wasAway()`: the server was off, or the whole computer was put back to an older state): `check`.
   `legacy:export` takes the permits away (`forgetPermits()`): the office may send them by hand in the old version.
+- The same doubt holds for a user's button (`doubt()`, inside `alreadySent()`): a waiting row without its permit becomes `check`
+  before anything is sent, and `claim()` never goes on without one.
 - A user who presses «Αποστολή» for an address the application already sent to (a page opened before) is asked first
   (`alreadySent()`).
 - `server` or `unsure` ends the run and holds (`holding()`): meanwhile saves write their receipt here without asking the

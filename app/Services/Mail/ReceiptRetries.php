@@ -146,7 +146,13 @@ final class ReceiptRetries
         if (! self::take($row->id)) {
             return false;
         }
-        self::usePermit($row->token);   // a person sends it now: whatever happens to this request, never by itself as well
+        // a person sends it now: whatever happens to this request, never by itself as well
+        if (! self::usePermit($row->token)) {
+            // without one nobody knows that it was not sent, and giveBack() must not make one
+            self::settle(ReceiptRetry::whereKey($row->id)->where('status', ReceiptRetry::SENDING), ReceiptRetry::CHECK, self::NO_PERMIT_NOTE);
+
+            return false;
+        }
 
         return $row;
     }
@@ -250,6 +256,18 @@ final class ReceiptRetries
             self::answered();
         } catch (\Throwable $e) {
             report($e);   // the receipt was sent: never an error of the save
+        }
+    }
+
+    /**
+     * It waits for this address, but it may have been sent: no permit (a restored backup, a cleared cache), or nobody was here for
+     * a while (wasAway()). The scheduler finds that out at its next run; a user's button may come first.
+     */
+    private static function doubt(int $protocolId, string $to): void
+    {
+        $row = ReceiptRetry::where('open_key', self::openKey($protocolId, $to))->where('status', ReceiptRetry::PENDING)->first();
+        if ($row !== null && (! Cache::has(self::permitKey($row->token)) || self::isAway())) {
+            self::settle(ReceiptRetry::whereKey($row->id)->where('status', ReceiptRetry::PENDING), ReceiptRetry::CHECK, self::NO_PERMIT_NOTE);
         }
     }
 
@@ -364,11 +382,16 @@ final class ReceiptRetries
      */
     private function wasAway(): void
     {
-        $last = (int) Cache::get(self::key('here'), 0);
+        $away = self::isAway();
         self::here();
-        if ($last < now()->subMinutes(self::AWAY_MINUTES)->getTimestamp()) {
+        if ($away) {
             self::leave(ReceiptRetry::where('status', ReceiptRetry::PENDING), ReceiptRetry::CHECK, self::NO_PERMIT_NOTE);
         }
+    }
+
+    private static function isAway(): bool
+    {
+        return (int) Cache::get(self::key('here'), 0) < now()->subMinutes(self::AWAY_MINUTES)->getTimestamp();
     }
 
     /** legacy:export: the office may send them by hand in the old version; back here they are a person's to decide */
@@ -565,8 +588,12 @@ final class ReceiptRetries
      */
     public static function alreadySent(int $protocolId, string $to): ?string
     {
-        $row = self::hasTable() ? ReceiptRetry::where('protocol_id', $protocolId)->where('to_address', $to)
-            ->whereIn('status', [ReceiptRetry::SENT, ReceiptRetry::CHECK])->orderByDesc('id')->first() : null;
+        if (! self::hasTable()) {
+            return null;
+        }
+        self::doubt($protocolId, $to);
+        $row = ReceiptRetry::where('protocol_id', $protocolId)->where('to_address', $to)
+            ->whereIn('status', [ReceiptRetry::SENT, ReceiptRetry::CHECK])->orderByDesc('id')->first();
         if ($row === null) {
             return null;
         }

@@ -658,6 +658,49 @@ class ReceiptRetriesTest extends FeatureTestCase
         $this->assertSame('unsure', $of("[t] > RCPT TO:<a>\n[t] < 250 ok\n[t] > DATA\n", 'Connection to "x" timed out.'));
     }
 
+    /** Codex on #379: a backup restored after the application sent it, and a user's button before the scheduler's next run */
+    public function test_after_a_restore_the_button_asks_and_a_failure_does_not_send_it_by_itself(): void
+    {
+        foreach (['ok', 'silent', 'later', 'login'] as $mode) {   // what the server does with the user's own attempt
+            ReceiptRetry::query()->delete();
+            ReceiptRetries::askNow();
+            @unlink($this->dir.'/mails');
+            $this->smtp('silent');
+            $p = $this->save()->protocol;
+            $backup = ReceiptRetry::query()->get()->map->getAttributes()->all();
+            $this->smtp('ok');
+            $this->pass(1, 'hours');
+            $this->sendWaiting();
+            $this->assertCount(1, $this->mails());
+            ReceiptRetry::query()->delete();
+            ReceiptRetry::query()->insert($backup);
+
+            $this->smtp($mode);
+            $form = Livewire::actingAs($this->writer())->test(ProtocolForm::class, ['protocol' => $p->fresh()])->set('receiptEmail', 'sender@example.test');
+            $form->call('sendReceipt')->assertDispatched('toast', type: 'error');   // «μπορεί να έχει ήδη σταλεί»
+            $this->assertSame(ReceiptRetry::CHECK, ReceiptRetry::sole()->status, $mode);
+            $this->smtp('ok');
+            for ($h = 0; $h < 30; $h++) {
+                $this->pass(2, 'hours');
+                $this->sendWaiting();
+            }
+            $this->assertCount(1, $this->mails(), "$mode: nobody pressed a second time");
+        }
+    }
+
+    /** the same with the cache put back as well (an image of the whole computer) */
+    public function test_after_a_whole_computer_was_put_back_the_button_asks(): void
+    {
+        $this->smtp('silent');
+        $p = $this->save()->protocol;
+        $this->smtp('ok');
+        $this->travel(3)->hours();
+        Livewire::actingAs($this->writer())->test(ProtocolForm::class, ['protocol' => $p->fresh()])->set('receiptEmail', 'sender@example.test')
+            ->call('sendReceipt')->assertDispatched('toast', type: 'error');
+        $this->assertSame([], $this->mails());
+        $this->assertSame(ReceiptRetry::CHECK, ReceiptRetry::sole()->status);
+    }
+
     public function test_the_administrator_is_told_what_to_expect(): void
     {
         $html = Livewire::actingAs($this->admin())->test(SettingsPage::class)->set('section', 'notifications')->html();
