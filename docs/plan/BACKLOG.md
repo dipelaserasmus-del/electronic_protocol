@@ -479,6 +479,22 @@ application's own rules.
 same with suggesting groups of contacts that an email will be forwarded to … we shall not implement it in this
 development cycle»). **On hold, for the future.** No code now.
 
+**Decided by the owner (2026-12-12)**, still on hold:
+- **At most about 100 recipients** for one e-mail (the worst case). The design is sized for that, not for thousands:
+  Bcc split into a few messages within the mail server's limit on recipients per message (a setting); whether a
+  queue is needed at that size is decided in FR04.
+- **Only *Υπεύθυνος Πρωτοκόλλου* and administrators** (`Roles::managesProtocols()`) may send to large groups. Which
+  groups count as large (a mark an administrator sets on the group, or a size) is decided in FR02/FR04.
+- **Personal data: no further opinion needed.** The organisation already handles its staff's e-mail; everyone has an
+  organisational address or chose to use a personal one, so keeping a teacher's full name and e-mail address in the
+  directory is acceptable under the GDPR (owner's assessment).
+- **LDAP is optional.** The directory always lives in the application (it works with no LDAP). LDAP is an option an
+  administrator turns on: an organisation may already have an LDAP server, or the office may install its own,
+  because **every Thunderbird installation needs the same contacts**: every school unit and groups that contain
+  them, e.g. *primary schools of section A*, *all primary schools under our supervision*, *kindergartens of city B*,
+  *the organisation's own staff*. One directory for both the application and the Thunderbirds ends the separate
+  copy on every PC.
+
 - **How the office works today** (owner): almost every e-mail in the inbox gets a protocol number, and many must also
   reach people or schools that are to be informed or act on it (what *Διεκπεραίωση* is for). This is done in a
   **separate e-mail client**: browse, pick, forward to contacts or groups, and only afterwards register the protocol,
@@ -523,14 +539,17 @@ development cycle»). **On hold, for the future.** No code now.
   (`DHMOTIKO` → `ΔΗΜΟΤΙΚΟ`, `1o` → `1ο`, `AG.` → `ΑΓΙΟΥ`), the way `Suggestions` already offers earlier values.
   Old protocols are not renamed by themselves: a report first of how many would change; rewriting them is the
   owner's decision (FR03).
-- **Where the directory comes from** (FR01, the owner's decision):
-  - **an LDAP server** (owner's suggestion), read only: the school network's directory, if the office has read
-    access to it, or an LDAP of the office's own; synchronised when an administrator asks (no background process
-    unless the owner wants one), with a library such as LdapRecord (MIT) behind a thin layer; entries from LDAP are
-    not edited in the application, but labels and groups of the office's own can be added on top of them;
-  - or **kept in the application** (an administrator's page, import from CSV / the old client's address book), which
-    needs no server and no credentials;
-  - or both: LDAP for the schools, the application for departments, people and labels.
+- **Where the directory comes from** (owner, 2026-12-12: the application always, LDAP optional):
+  - **kept in the application**, always available: an administrator's page, import from CSV and from Thunderbird's
+    address books (LDIF / CSV export, its mailing lists becoming groups), which needs no server and no credentials;
+  - **an LDAP server, optional** (off by default, a library such as LdapRecord (MIT) behind a thin layer,
+    credentials in `.env`): either an LDAP the organisation **already has** (the school network's directory, if the
+    office has read access), read only and synchronised when an administrator asks, its entries not edited in the
+    application but labels and groups of the office's own added on top; or an LDAP **of the office's own**, there so
+    that every Thunderbird reads the same contacts and groups. FR01 decides, for the office's own LDAP, which side is
+    the master: the application writing its contacts and groups to it (edited in one place, on the application's
+    page; the recommendation) or an LDAP tool editing it and the application reading it. FR01 also tests how
+    Thunderbird shows an LDAP group (`groupOfNames`) when composing, since the groups are the point.
 - **Sending**: through `OutgoingMail` (the one way out, as the receipt), from the office's account; the e-mail forwarded
   as it came (its text and attachments, or the original `.eml` attached: decided in FR01); **groups in Bcc**, so
   schools do not see each other's addresses; sent in batches within the mail server's limits, with a queue so the
@@ -539,19 +558,20 @@ development cycle»). **On hold, for the future.** No code now.
   registered **before** the send (the number exists to put in the subject); a failed send never undoes it.
 - **Outgoing from a department** (FR06): the same recipients field on a new protocol's form (an outgoing document
   sent to a group of schools or teachers), suggested from the user, the folder and the subject.
-- **Who may send to whom**: forwarding to a large group (all school units) is a role's right, not everyone's
-  (decided in FR01); a rate limit per user; the security review covers the application becoming a way to mass-mail.
+- **Who may send to whom**: forwarding to a large group (all school units) only *Υπεύθυνος Πρωτοκόλλου* and
+  administrators (owner, 2026-12-12); a rate limit per user; the security review covers the application becoming a
+  way to mass-mail.
 - **Costs and risks**: the largest feature since the inbox: a directory with its page and import, possibly an LDAP
   connection (credentials in `.env`, the office network only), a model and rules page like FS02–FS04, a sending queue
-  (the `scheduler` / a worker), bounces (a report of addresses that failed), the mail server's sending limits and the
-  office domain's SPF / DKIM for mass sending; personal data of teachers in the directory (the DPO's opinion if people,
-  not only schools, are kept); tests per role and with Mailpit / GreenMail for hundreds of recipients; the manual (a
+  if needed (at most about 100 recipients, owner 2026-12-12), bounces (a report of addresses that failed), the mail
+  server's sending limits and the office domain's SPF / DKIM; teachers' names and addresses in the directory (no
+  further opinion needed, owner 2026-12-12); tests per role and with Mailpit / GreenMail for hundreds of recipients; the manual (a
   user page, an administrator page for the directory and rules, a sysops line for LDAP) and a feature guide.
 
 | ID | Task | Cat | Pri | Size | Depends |
 |----|------|-----|-----|------|---------|
-| FR01 | **The owner's decisions and a measurement** (on hold): the directory's source (LDAP: which server, read access; the application; both); forwarded as it came or as `.eml`; who may send to large groups; whether `out_to` / `out_date` are filled; the DPO on teachers' addresses; a read-only report on the real copy (owner runs it, totals only) of how well the **sent folder**'s past forwards can be matched to protocols and predicted (as FS01) | Decision | P3 | M | FS04 |
-| FR02 | **The directory** (on hold): contacts (correct name, addresses, labels / nicknames, kind, school code) and groups; an administrator's page; import from CSV; read-only synchronisation from LDAP when asked, behind a thin layer | Feature | P3 | L | FR01 |
+| FR01 | **The owner's decisions and a measurement** (on hold; decided 2026-12-12: at most ~100 recipients, large groups only Υπεύθυνος Πρωτοκόλλου and administrators, teachers' names and addresses may be kept, the directory in the application with LDAP optional): for the office's own LDAP, which side is the master (the application writing to it, or it read by the application) and how Thunderbird shows its groups; forwarded as it came or as `.eml`; whether `out_to` / `out_date` are filled; a read-only report on the real copy (owner runs it, totals only) of how well the **sent folder**'s past forwards can be matched to protocols and predicted (as FS01) | Decision | P3 | M | FS04 |
+| FR02 | **The directory** (on hold): contacts (correct name, addresses, labels / nicknames, kind, school code) and groups (which ones are large); an administrator's page; import from CSV and Thunderbird's address books; **optional** LDAP behind a thin layer (off by default): an existing LDAP read when asked, or the office's own LDAP shared with every Thunderbird, as FR01 decides | Feature | P3 | L | FR01 |
 | FR03 | **Senders recognised by their address** (on hold): the correct name shown in the inbox and filled into *Αρχή έκδοσης*; «Προσθήκη ως …» for an unknown sender with the nearest contacts (accents, case, Greeklish); a report of old protocols whose sender would be renamed, the rewrite only if the owner wants it | Feature | P3 | M | FR02 |
 | FR04 | **Forwarding from the inbox** (on hold): *Καταχώριση και προώθηση* / *Προώθηση* (+ *Αναγνωσμένο*) / *Καταχώριση*, the recipients field (groups and contacts), the number optional in the subject, Bcc for groups, a queue in batches, failures with *Ξανά*, the history and the protocol record each forward | Feature | P3 | L | FR02 |
 | FR05 | **Suggested recipients** (on hold): rules (FS04's conditions → a list of recipients), then learning (FS01's features + the sender's contact and groups) from the application's forwards and, to start with, the sent folder; shown / taken / changed counted as FS03; settings and minimum confidence as FS02 | Feature | P3 | L | FR03, FR04 |
