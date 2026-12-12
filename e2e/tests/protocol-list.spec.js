@@ -525,7 +525,7 @@ test('the list has no «Αναζήτηση» button of its own; the search box h
 });
 
 // R2m (owner, 2026-11-25): the top bar stays in view on every page; the list is «Λίστα Πρωτοκόλλων», without its own
-// «Νέο» (the top bar has it) and «Ανανέωση» (↻ next to «Λίστα»); a small ↑ at the bottom right goes back to the top
+// «Νέο» (the top bar has it); ↻ next to «Λίστα» (R2z: and «Ανανέωση» on the page again, with the time); a small ↑ at the bottom right goes back to the top
 test('the top bar always in view; list title, ↻ next to Λίστα, ↑ back to the top (R2m)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 800 });
   await login(page, 'admin');
@@ -545,7 +545,6 @@ test('the top bar always in view; list title, ↻ next to Λίστα, ↑ back t
   await expect(page.locator('#list-title')).toHaveText('Λίστα Πρωτοκόλλων');
   const head = page.locator('.protocol-list > div').first();
   await expect(head.getByRole('link', { name: 'Νέο' })).toHaveCount(0);
-  await expect(head.getByRole('button', { name: 'Ανανέωση' })).toHaveCount(0);
 
   // ↻ right after «Λίστα» (and its ▾), before «Εισερχόμενα»: refreshes the list in place
   const refresh = bar.locator('[data-list-refresh]');
@@ -583,6 +582,38 @@ test('the top bar always in view; list title, ↻ next to Λίστα, ↑ back t
   await evidence(page, 'r2m-scroll-top', { clip: { x: 1440 - 420, y: 800 - 260, width: 420, height: 260 } });
   await up.click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+// R2z (owner, 2026-12-12): as in the inbox, the time of the last refresh and «Ανανέωση» right before ⚙
+test('«Ανανέωση» and «Τελευταία ανανέωση» before the list\'s ⚙ (R2z)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await login(page, 'admin');
+  await page.goto('/home/list');
+  const head = page.locator('#list-head');
+  const at = head.locator('#list-refreshed-at');
+  const refresh = head.getByRole('button', { name: 'Ανανέωση', exact: true });
+  await expect(at).toHaveText(/^Τελευταία ανανέωση: \d\d:\d\d$/);
+  const [t, r, g] = await Promise.all([at, refresh, head.locator('#page-prefs')].map((l) => l.boundingBox()));
+  expect(r.x).toBeGreaterThan(t.x + t.width);
+  expect(g.x).toBeGreaterThanOrEqual(r.x + r.width);
+  expect(Math.abs((g.y + g.height / 2) - (r.y + r.height / 2))).toBeLessThan(4);   // one row
+
+  await at.evaluate((el) => { el.textContent = 'παλιά ώρα'; });   // only a new answer writes the time again
+  const asked = page.waitForResponse((res) => res.url().includes('/livewire') && res.request().method() === 'POST' && res.request().postData().includes('refreshList'));
+  await refresh.click();
+  await asked;
+  await expect(at).toHaveText(/^Τελευταία ανανέωση: \d\d:\d\d$/);
+  await expect(refresh).toBeEnabled();
+  await page.mouse.move(700, 600);
+  await page.waitForTimeout(400);   // the button's colour has faded back
+  await evidence(page, 'r2z-list-head', { clip: { x: 0, y: 0, width: 1440, height: 200 } });
+
+  // a phone's width: nothing runs out of the page
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(refresh).toBeVisible();
+  const b = await refresh.boundingBox();
+  expect(b.x + b.width).toBeLessThanOrEqual(390);
+  await evidence(page, 'r2z-phone', { clip: { x: 0, y: 0, width: 390, height: 260 } });
 });
 
 // R2n (owner, 2026-11-25): a protocol without a folder is flagged in the list, as a date out of order is

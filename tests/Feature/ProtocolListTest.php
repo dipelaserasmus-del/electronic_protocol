@@ -91,7 +91,7 @@ class ProtocolListTest extends FeatureTestCase
         $this->assertLessThanOrEqual(1, $reads, "read $reads times");
     }
 
-    /** R2m (owner, 2026-11-25): «Λίστα Πρωτοκόλλων»; no Νέο / Ανανέωση on the page: ↻ next to «Λίστα»; ↑ back to the top */
+    /** R2m (owner, 2026-11-25): «Λίστα Πρωτοκόλλων»; no Νέο on the page; ↻ next to «Λίστα»; ↑ back to the top. R2z: «Ανανέωση» on the page too */
     public function test_the_list_header_names_the_screen_and_refresh_is_in_the_top_bar(): void
     {
         $writer = $this->writer();
@@ -100,7 +100,8 @@ class ProtocolListTest extends FeatureTestCase
         $this->assertMatchesRegularExpression('~<h1[^>]*id="list-title">Λίστα Πρωτοκόλλων</h1>~', $html);
         $this->assertStringContainsString('<title>Λίστα Πρωτοκόλλων · ', $html);
         $this->assertStringNotContainsString('>Νέο</a>', $list, 'the top bar has «Νέο»');
-        $this->assertStringNotContainsString('Ανανέωση</', $list);
+        // R2z (owner, 2026-12-12): as in the inbox: the time, «Ανανέωση», then ⚙
+        $this->assertMatchesRegularExpression('~id="list-refreshed-at"[^>]*>Τελευταία ανανέωση: \d\d:\d\d</span>\s*<button[^>]*id="list-refresh"[^>]*>.*?Ανανέωση\s*</button>\s*(?:<!--\[if BLOCK\]><!\[endif\]-->)?\s*<div class="dropdown page-prefs"~s', $list);
         // ↻ right after «Λίστα» (its ▾ menu), before «Εισερχόμενα»
         $this->assertMatchesRegularExpression('~id="nav-1-link".*?</ul>\s*</li>.*?data-list-refresh.*?Εισερχόμενα~s', $html);
         $this->assertStringContainsString('data-scroll-top', $html);
@@ -114,6 +115,18 @@ class ProtocolListTest extends FeatureTestCase
         Livewire::actingAs($this->admin())->test(ProtocolList::class, ['routeFilter' => 'd'])->assertSee('Λίστα Πρωτοκόλλων · προς Διεκπεραίωση')
             ->set('who', 'all')->assertSee('Λίστα Πρωτοκόλλων · Όλοι οι χρήστες · προς Διεκπεραίωση')
             ->dispatch('list-refresh')->assertOk();
+    }
+
+    /** R2z (owner, 2026-12-12): «Ανανέωση» on the page reads the list again and says when, in the application's time */
+    public function test_the_lists_own_refresh_button_shows_new_protocols_and_the_time(): void
+    {
+        $writer = $this->writer();
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-12 09:05', config('app.timezone')));
+        $list = Livewire::actingAs($writer)->test(ProtocolList::class)->assertSee('Τελευταία ανανέωση: 09:05')
+            ->assertDontSee('R2z νέο');
+        Protocol::factory()->number(1)->create(['thema' => 'R2z νέο', 'user_id' => $writer->id]);
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-12 09:42', config('app.timezone')));
+        $list->call('refreshList')->assertSee('Τελευταία ανανέωση: 09:42')->assertSee('R2z νέο');
     }
 
     public function test_filters_for_oneself_at_the_old_addresses(): void

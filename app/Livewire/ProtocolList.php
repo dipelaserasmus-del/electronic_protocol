@@ -303,7 +303,7 @@ class ProtocolList extends Component
         return implode(' · ', array_filter($parts, fn ($p) => $p !== ''));
     }
 
-    /** R2m: ↻ next to «Λίστα» in the top bar (it replaced the list's own «Ανανέωση») */
+    /** R2m: ↻ next to «Λίστα» in the top bar ; R2z: and the list's own «Ανανέωση» */
     #[On('list-refresh')]
     public function refreshList(): void
     {
@@ -394,6 +394,8 @@ class ProtocolList extends Component
             'diavgeiaUrl' => Config::getConfigValueOf('diavgeiaUrl'),
             'canSeeOthers' => $this->canSeeOthers(),
             'title' => $this->title(),
+            // R2z (owner, 2026-12-12): every render reads the list again (also the one every minutesRefreshInterval)
+            'refreshedAt' => now()->format('H:i'),
         ]);
     }
 }

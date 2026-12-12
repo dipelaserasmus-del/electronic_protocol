@@ -12,7 +12,8 @@ Press *Λίστα* in the top bar. The title of the page says which list you see
 
 The newest protocols are first. While you scroll, the title, the filters and the page buttons stay at the top. If the
 administrator has set it, the list refreshes itself every few minutes, so new protocols appear without reloading the
-page; ↻ next to *Λίστα* in the top bar refreshes it at once.
+page. At the top right, *Τελευταία ανανέωση* says when the list was last read; *Ανανέωση* beside it, or ↻ next to
+*Λίστα* in the top bar, refreshes it at once.
 
 ## Read a row
 

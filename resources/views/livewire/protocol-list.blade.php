@@ -16,10 +16,15 @@
     {{-- R2t (owner, 2026-11-27): the title, the gaps notice, the filters and the pager stay in place under the top bar while
          the list scrolls (the table's column titles stick right under them) --}}
     <div class="list-head" id="list-head">
-    {{-- R2m (owner, 2026-11-25): no «Νέο» here (the top bar, always in view, has it); «Ανανέωση» is ↻ next to «Λίστα» in
-         the top bar. R2l: no «Αναζήτηση» either (the search box has it). --}}
+    {{-- R2m (owner, 2026-11-25): no «Νέο» here (the top bar, always in view, has it); ↻ next to «Λίστα» in the top bar
+         refreshes the list. R2z (owner, 2026-12-12): «Ανανέωση» here too, before ⚙, with the time, as in the inbox. R2l: no «Αναζήτηση» either (the search box has it). --}}
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
         <h1 class="h4 mb-0 me-auto" id="list-title">{{ $title }}</h1>
+        <span class="small text-body-secondary" id="list-refreshed-at" title="Τελευταία φορά που διαβάστηκε η λίστα">Τελευταία ανανέωση: {{ $refreshedAt }}</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" id="list-refresh" wire:click="refreshList"
+                wire:loading.attr="disabled" wire:target="refreshList" title="Ανανέωση της λίστας">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Ανανέωση
+        </button>
         <x-page-preferences home />   {{-- R3l: the page's own choices (⚙) --}}
     </div>
 
