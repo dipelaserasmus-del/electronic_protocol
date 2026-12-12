@@ -234,6 +234,23 @@ class InboxSyncTest extends FeatureTestCase
         Livewire::actingAs($this->admin())->test(InboxSyncStatus::class)->assertSee('δεν έχει αρκετό χώρο')->assertSee('8 δεν έχουν κατέβει ακόμη');
     }
 
+    /** review of R5zj: the clean-up came after the downloads, so a full disk stayed full */
+    public function test_on_a_full_disk_the_emails_that_left_still_make_room(): void
+    {
+        $this->assertSame('ok', $this->sync());
+        $files = fn () => collect(Storage::allFiles('mail-cache'))->map(fn ($f) => (int) basename($f, '.eml'))->sort()->values()->all();
+        $this->assertSame(range(1, 8), $files());
+        unset($this->mailbox->messages[2]);
+        $this->mailbox->messages[9] = $this->mailbox->messages[1];
+        foreach (Storage::allFiles('mail-cache') as $f) {
+            touch(Storage::path($f), time() - InboxSync::GRACE - 60);
+        }
+        InboxSync::$freeSpace = fn () => 1024.0;
+        $this->travel(InboxSync::EVERY)->minutes();
+        $this->assertSame('stopped', $this->sync());
+        $this->assertSame([1, 3, 4, 5, 6, 7, 8], $files());
+    }
+
     public function test_an_email_that_kills_the_process_twice_is_left_out_and_the_others_go_on(): void
     {
         $die = fn () => Cache::put(InboxSync::key('working'), 'test/INBOX 1001 8', 600);   // as left by a process that ended there
