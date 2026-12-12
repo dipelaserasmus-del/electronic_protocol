@@ -97,7 +97,8 @@ Section *Ρυθμίσεις* → *Εισερχόμενα*:
   each reply) before it says the server did not answer: 30, 60 (the default) or 120 seconds. It applies when the Inbox
   opens, on every change of page and refresh, to the count next to *Εισερχόμενα* in the menu and to the folder list of
   *Λογαριασμός εισερχομένων*. Choose 120 if the server is often slow (in the mornings, for example); with 30 the Inbox
-  says sooner that the server did not answer.
+  says sooner that the server did not answer. With *Λήψη όλων των email στο παρασκήνιο* on (below), opening the Inbox,
+  changing page and the count do not wait for the server; *Ανανέωση* still does.
 
 An e-mail leaves the Inbox when it is registered, or when a user marks it *Αναγνωσμένο*.
 

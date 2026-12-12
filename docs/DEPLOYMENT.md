@@ -1,6 +1,6 @@
 # Moving to the new version (XAMPP → Docker on the same Windows 11 PC)
 
-Last update: 2026-12-11 10:26 (the rehearsal on 8090 from other PCs: name and IP, restart, the firewall rule for 8090, owner); 2026-12-10 14:16 (P13: §5.2 `cp -rL`, the old installation outside `htdocs`); 2026-12-10 10:41 (§1: Docker Desktop's installer, *All-users installation* with WSL 2, not *Per-user*); 2026-12-10 05:41 (Z36 docs audit: §3 `AUTH_REMEMBER_DAYS`; Z32's reading recorded: §6 the 2FA box's label *Έλεγχος δύο βημάτων υποχρεωτικός*, §8 the working hours); 2026-12-10 04:40 (Z35: the `chmod` opens nothing under `public/`, P3/P10); 2026-12-10 04:25 (Z35: §0, §2, §3, §7 `APP_EXTRA_HOSTS`, every name the users type, the server answers to no other); 2026-12-10 03:20 (Z33: §4 the image holds only the code, `.dockerignore`); 2026-12-09 23:50 (Z30 audit: Z25's logs kept 30 days and the containers' logs capped, already in §3 and §8); 2026-12-09 16:11 (Z27: §8 MySQL's binary logs off, delete the rehearsal's old files); 2026-12-09 14:01 (P10: §8 `./ops.sh cleanup`); 2026-12-09 13:08 (P09: §8 updates with `./ops.sh update`); 2026-12-09 11:11 (P07: the owner's drive layout B, Ubuntu's disk on D:, the backups in a plain folder on D:, a weekly USB copy; the worked example in the sysops manual); 2026-12-08 09:43 (AR05: ΑΡΙΑΔΝΗ's address and the switch *Αναζήτηση και στην ΑΡΙΑΔΝΗ*; `ARIADNE_INTERNAL_URL` in §3, only if the server cannot reach the users' address); 2026-12-07 16:04 (AR01c: `ops.sh restore`, `restore-full` and `import-old` run `archive:detach --heal` before the application opens; R7c: the old mailbox settings in its code (`config/imap.php`, `config/imapFolders.php`) → `.env` and *Φάκελος εισερχομένων*, §0, §3, §6; S08: give the role Υπεύθυνος Πρωτοκόλλου after the move, fill a gap on the rehearsal; Z20: §8 the scheduled full backups, the monthly test (`./ops.sh restore-test`), optional encryption (`./ops.sh backup-key`); R6q: the first full backup after the move, made by the scheduler; the database-only copies gone; R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
+Last update: 2026-12-12 21:27 (Z46 docs audit); 2026-12-11 10:26 (the rehearsal on 8090 from other PCs: name and IP, restart, the firewall rule for 8090, owner); 2026-12-10 14:16 (P13: §5.2 `cp -rL`, the old installation outside `htdocs`); 2026-12-10 10:41 (§1: Docker Desktop's installer, *All-users installation* with WSL 2, not *Per-user*); 2026-12-10 05:41 (Z36 docs audit: §3 `AUTH_REMEMBER_DAYS`; Z32's reading recorded: §6 the 2FA box's label *Έλεγχος δύο βημάτων υποχρεωτικός*, §8 the working hours); 2026-12-10 04:40 (Z35: the `chmod` opens nothing under `public/`, P3/P10); 2026-12-10 04:25 (Z35: §0, §2, §3, §7 `APP_EXTRA_HOSTS`, every name the users type, the server answers to no other); 2026-12-10 03:20 (Z33: §4 the image holds only the code, `.dockerignore`); 2026-12-09 23:50 (Z30 audit: Z25's logs kept 30 days and the containers' logs capped, already in §3 and §8); 2026-12-09 16:11 (Z27: §8 MySQL's binary logs off, delete the rehearsal's old files); 2026-12-09 14:01 (P10: §8 `./ops.sh cleanup`); 2026-12-09 13:08 (P09: §8 updates with `./ops.sh update`); 2026-12-09 11:11 (P07: the owner's drive layout B, Ubuntu's disk on D:, the backups in a plain folder on D:, a weekly USB copy; the worked example in the sysops manual); 2026-12-08 09:43 (AR05: ΑΡΙΑΔΝΗ's address and the switch *Αναζήτηση και στην ΑΡΙΑΔΝΗ*; `ARIADNE_INTERNAL_URL` in §3, only if the server cannot reach the users' address); 2026-12-07 16:04 (AR01c: `ops.sh restore`, `restore-full` and `import-old` run `archive:detach --heal` before the application opens; R7c: the old mailbox settings in its code (`config/imap.php`, `config/imapFolders.php`) → `.env` and *Φάκελος εισερχομένων*, §0, §3, §6; S08: give the role Υπεύθυνος Πρωτοκόλλου after the move, fill a gap on the rehearsal; Z20: §8 the scheduled full backups, the monthly test (`./ops.sh restore-test`), optional encryption (`./ops.sh backup-key`); R6q: the first full backup after the move, made by the scheduler; the database-only copies gone; R6p: the `scheduler` container, the daily backup and `OFFSITE_BACKUP_DIR`; S06: keep APP_KEY, the 2FA keys depend on it; Z17a–d: the addresses after the switch, only the office network unless a VPN or HTTPS; P02: `ops.sh import-old` does §5.2–5.5 in one command; the way back with the latest data; `ops.sh backup`)
 
 The step-by-step move of the production server from the old version (XAMPP: Apache, PHP 8.1, MariaDB 10.4) to the
 new one (Docker Desktop: nginx, PHP 8.5, MySQL 8.4), on the **same Windows 11 PC**. Every step has been rehearsed by
@@ -75,10 +75,15 @@ step says *PowerShell* or *the browser*.
 ## 2. A rehearsal on the server, next to the old version
 
 Do §3–§6 once **with `APP_PORT=8090`** while XAMPP keeps working on port 80: the new version opens at
-`http://localhost:8090` with a copy of today's data, and nobody is disturbed. To open the rehearsal from another PC
+`http://localhost:8090` with a copy of today's data, and nobody is disturbed. **Except by e-mail:** with the real `IMAP_…` and
+`MAIL_…` lines (§3) the rehearsal works on the **real mailbox** and sends **real e-mails**. Look at *Εισερχόμενα* there (the
+e-mails it shows are marked as read), but press neither *Καταχώριση* nor *Αναγνωσμένο*: the e-mail would leave the real
+inbox, and its protocol is deleted with the rehearsal. Send no receipt and assign nothing to a colleague either; or leave
+the `MAIL_…` lines as in the template until the day of the move (nothing is then sent). To open the rehearsal from another PC
 too (`http://192.168.1.10:8090`), put the server's IP address **and its name** in `APP_EXTRA_HOSTS` (§3), then
 `docker compose restart app`; if the page does not load at all, the firewall rule of §7 step 3 with TCP **8090**
-(delete it after the rehearsal). Check it (§6). On the day of the move,
+(delete it after the rehearsal). Check it (§6). A day or two before the move, while the rehearsal still runs, take the
+newest version: `./ops.sh update` (§8), and check again. On the day of the move,
 start again from a clean new version:
 ```bash
 docker compose down -v      # removes the containers and the rehearsal's database (never the old one)
@@ -156,7 +161,8 @@ stops at the first step that fails). The steps by hand follow; the system operat
    ```
    An error «File name too long» names a file whose name is over Linux's 255 bytes (F08: none on your copy of
    2026-11-16); rename it on the old server, delete `local-data/server-files` and copy again.
-3. **Load the database** (it replaces whatever the new database holds; the rehearsal's too):
+3. **Load the database** into an **empty** database (after a rehearsal: §2's `docker compose down -v` and `up -d` first; only
+   `./ops.sh import-old` empties it by itself):
    ```bash
    sed -E '/^(CREATE DATABASE|USE) /d' /mnt/c/move/protocol.sql | docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 "$MYSQL_DATABASE"'
    docker compose exec app php artisan migrate:adopt-legacy
@@ -202,7 +208,12 @@ In the browser, at `APP_URL`, as an administrator:
      today);
    - *Λογαριασμός εισερχομένων*: the mailbox account, and (R7c) *Φάκελος εισερχομένων*: the old `inbox` folder of §0
      if it was not `INBOX`. **Before §7**, so that no user ever sees the wrong folder. *Εισερχόμενα* then shows today's
-     e-mails, with the folder's name at the top.
+     e-mails, with the folder's name at the top;
+   - the three settings for a mail server that does not answer (R5zj, R5zk, R5zl) are **off** after the move, whatever was
+     chosen on the 8081 copy or the rehearsal (the settings come from the old database). If your trial went well, turn
+     them on after §7: *Εισερχόμενα → Λήψη όλων των email στο παρασκήνιο* and *Καταχώριση χωρίς αναμονή του διακομιστή
+     email*, *Ειδοποιήσεις → Αυτόματη αποστολή αργότερα, για τις αποδείξεις που δεν στάλθηκαν*
+     ([what to expect](manual/admin/inbox-and-mail.md#when-the-mail-server-does-not-answer)).
 4. ***Διαχείριση → Αντίγραφα ασφαλείας → Πλήρες αντίγραφο τώρα*** (R6q): the `scheduler` container makes it within a
    minute; the first copies every file and takes a while (the page shows the progress). When it shows *Ολοκληρώθηκε*,
    click *Έλεγχος*. Keep `.env` separately: it is not in the application's backups.
@@ -269,8 +280,9 @@ power cut the application comes back once Windows has signed in.
   *Κρυπτογράφηση των πλήρων αντιγράφων*
   ([ops-sh.md](manual/sysops/ops-sh.md#backup-key-the-key-of-the-encrypted-full-backups)).
 - **The working hours** (Z26): *Ρυθμίσεις → Αντίγραφα ασφαλείας → Ωράριο λειτουργίας* (default Monday to Friday
-  07:00–17:00): the administrator sets the office's real days and hours. No scheduled job (the daily and full backups,
-  the test restore, the clean-ups) starts during them or in the hour before; one due then, or missed while the PC was
+  07:00–17:00): the administrator sets the office's real days and hours. The scheduled backups (daily and full), the
+  test restore and the clean-ups do not start during them or in the hour before (the mail jobs of R5zj–R5zl, if turned
+  on, do); one due then, or missed while the PC was
   off, runs when they end. What an administrator asks for on a page (*… τώρα*) runs at once
   ([settings](manual/admin/settings.md#working-hours),
   [daily operation](manual/sysops/daily-operation.md#what-runs-once-a-day-by-itself)).

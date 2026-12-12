@@ -72,7 +72,7 @@ old values.</p>
 <p>What the old version cannot show stays in the database, unseen, and comes back with the next move forward: the
 history (<em>Ιστορικό ενεργειών</em>), the notepads, the folder suggestions, the protocols in the new version's trash, the
 stamp's place per file.</p>
-<p>Two differences while the old version runs:</p>
+<p>Differences while the old version runs:</p>
 <ul>
 <li><strong>The stamp:</strong> the setting <em>putStamp</em> is written as <em>off</em>. The old version would put the stamp <em>into</em> the files
 for good; the new version keeps files clean and stamps them only on screen.</li>
@@ -82,6 +82,10 @@ the move, change them there too.</li>
 in the mail server's inbox, and the old version would offer them as new. The export then prints a <code>WARNING</code> with their
 number. Open the new version (<code>docker compose exec app php artisan up</code>), wait until <em>Ρυθμίσεις → Εισερχόμενα</em> lists no
 <em>Email που περιμένουν μεταφορά</em>, and export again.</li>
+<li><strong>Receipts waiting to be sent:</strong> with <em>Αυτόματη αποστολή αργότερα, για τις αποδείξεις που δεν στάλθηκαν</em> on, some may not
+have been sent yet. The export prints a <code>WARNING</code> with their number. The old version does not send them: send them by
+hand from there. After the return to the new version they are not sent by themselves either: an administrator decides in
+<em>Ρυθμίσεις → Ειδοποιήσεις</em>.</li>
 </ul>
 <h2 id="new--old-the-way-back">New → old: the way back<a href="#new--old-the-way-back" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <p>Time: about 30 minutes. From the first command on, nobody can register in the new version.</p>

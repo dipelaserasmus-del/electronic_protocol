@@ -58,6 +58,10 @@ unless the step says *PowerShell* or *the browser*.
 Do steps 3–6 once **with `APP_PORT=8090`** while XAMPP keeps working on port 80. The new version then opens at
 `http://localhost:8090` with a copy of today's data, and nobody is disturbed. Check it (step 6).
 
+**Careful with e-mail:** with the real `IMAP_…` and `MAIL_…` lines the rehearsal works on the **real mailbox** and sends **real
+e-mails**. Look at *Εισερχόμενα* there, but press neither *Καταχώριση* nor *Αναγνωσμένο*: the e-mail would leave the real inbox,
+and its protocol is deleted with the rehearsal. Send no receipt and assign nothing to a colleague.
+
 To let colleagues test it from their own PCs, put the server's name and its IP address in `APP_EXTRA_HOSTS`
 (step 3), for example `APP_EXTRA_HOSTS=protocol-pc,192.168.1.10`, then `docker compose restart app`. They open
 `http://protocol-pc:8090` or `http://192.168.1.10:8090`. *400 Bad Request* means the name they typed is missing from

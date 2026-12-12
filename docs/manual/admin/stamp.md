@@ -36,7 +36,7 @@ stamp needs the protocol number (tooltip «Η σφραγίδα θα είναι �
 - On: files open, download and print with the stamp.
 - Off: files open as they were stored.
 
-Each user's choice is kept with the user's account. Users who never touched the switch follow the setting
+Each user's choice is kept with the user's account. Users who never pressed the button follow the setting
 *Ηλεκτρονική-έντυπη σφραγίδα στα συνημμένα (αρχική επιλογή)* in *Ρυθμίσεις* → *Συνημμένα*. See
 [Settings](settings.md).
 

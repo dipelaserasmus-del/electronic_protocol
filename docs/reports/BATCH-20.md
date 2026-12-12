@@ -2,7 +2,8 @@
 
 Date: 2026-12-10 14:00 · Owner, 2026-12-10: the answers to questions 16–20, the M3 tag pushed, and «let's add a feature
 where the user clicks the "Τελευταία αλλαγή" and a small popup under it shows» the protocol's history. PRs #347 (X03),
-#348 (Z38), #349 (P12), #350 (P13), #351 (Z39), #352 (V05), #353 (Z41), #354 (V06), #355 (Z40) and #356 (Z42); the batch
+#348 (Z38), #349 (P12), #350 (P13), #351 (Z39), #352 (V05), #353 (Z41), #354 (V06), #355 (Z40) and #356 (Z42), then
+#357–#379 (the owner's requests of 2026-12-11 and 2026-12-12); the batch
 grew after it was first closed.
 
 | Task | What | Report |
@@ -17,6 +18,17 @@ grew after it was first closed.
 | Z42 | OWNER-TODO's next message in two parts: the application, then the rehearsal on 8090 in order | [Z42.md](Z42.md) |
 | P12 | `./ops.sh status` on a new server's empty database says «still empty» instead of artisan's SQLSTATE page (found at the rehearsal on 8090) | [P12.md](P12.md) |
 | P13 | `./ops.sh import-old` copies the files a junction points to (`cp -rL`) and refuses a link in a folder used in place (found at the rehearsal on 8090) | [P13.md](P13.md) |
+| Z43 | The docs audit of Batches 19 and 20 (#357) | [Z43.md](Z43.md) |
+| V07 | The development debug bar removed (#359) | [V07.md](V07.md) |
+| R3q | Waiting notices when the inbox or the list is reordered; *Επεξεργασία* of a user scrolls to its form (#360) | [R3q.md](R3q.md) |
+| Z44 | The real copy (8081) opened to the network on the owner's choice, by the computer's name (#361, #364) | [Z44.md](Z44.md) |
+| X04 | X03's window restyled: a light timeline, closed until clicked (#363) | [X04.md](X04.md) |
+| P14, P15, P16 | Found at the rehearsal: `ops.sh update` after `import-old` (#362), the scheduler waits for the libraries (#366), folders the application closed (#369) | [P14.md](P14.md), [P15.md](P15.md), [P16.md](P16.md) |
+| Z45 | CI's browser tests in five parts at once (#367) | [Z45.md](Z45.md) |
+| R1zc | The protocol form: *Αρχή έκδοσης* first, the dates level with their neighbours (#370) | [R1zc.md](R1zc.md) |
+| R5ze, R5zf, R5zg, R5zh, R5zi | The inbox: which e-mail the column shows (#368), the stamp in the preview (#371, #372), its round button (#373), the red dot on *Ανανέωση* (#374) | [R5ze.md](R5ze.md), [R5zf.md](R5zf.md), [R5zg.md](R5zg.md), [R5zh.md](R5zh.md), [R5zi.md](R5zi.md) |
+| R2z | *Ανανέωση* and *Τελευταία ανανέωση* on the list (#375) | [R2z.md](R2z.md) |
+| R5zj, R5zk, R5zl | While the mail server does not answer, three settings, off by default: the inbox downloaded in the background (#377), registering first and moving the e-mail later (#378), receipts sent later (#379) | [R5zj.md](R5zj.md), [R5zk.md](R5zk.md), [R5zl.md](R5zl.md) |
 
 ## The answers recorded
 
@@ -46,5 +58,6 @@ V06, Z39, Z40, Z41, Z42, P12, P13); the docs audit Z43 covers them.
 ## Owner
 
 Steps **239** (X03, the history under *Τελευταία αλλαγή*), **240** (Z38, only if you use encryption: nothing to do),
-**241** (Z39), **242** (P12), **243** (P13), **244** and **245** (Z41); OWNER-TODO's next message groups them (Z42).
-Nothing is planned after this batch; R4r, PC02 and MC01–MC05 stay on hold.
+**241** (Z39), **242** (P12), **243** (P13), **244** and **245** (Z41), and for the later tasks **246**, **247**, **249**,
+**250**, **252–263** (248 and 251 ok; 261–263 in progress: the trial of 2026-12-14); OWNER-TODO's next message groups them.
+Nothing is planned after this batch; R4r, PC02, MC01–MC05 and FR01–FR07 stay on hold.

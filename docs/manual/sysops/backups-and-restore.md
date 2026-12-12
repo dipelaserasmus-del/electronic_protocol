@@ -69,7 +69,7 @@ full-backups/
 | What | What it holds |
 |---|---|
 | `database.sql.gz` | the complete database (protocols, users, folders, settings, history), one per backup: the only part written again in full each time |
-| `store/` | the content of every file of `storage/app` (attachments, trash, stamp, logo; not the backups, the stamped copies or upload leftovers), **not** under its own name: under its fingerprint, once, however many backups have it. So the first backup copies everything and later ones add only what is new or changed |
+| `store/` | the content of every file of `storage/app` (attachments, trash, stamp, logo; not the backups, the stamped copies, the e-mails of the Inbox kept on the disk or upload leftovers), **not** under its own name: under its fingerprint, once, however many backups have it. So the first backup copies everything and later ones add only what is new or changed |
 | `manifest.json` | the backup's table of contents: the application's version and last database change (a restore refuses a newer backup), the protocol years, counts, and for every file its original path (e.g. `arxeio/Φ12/2026/…pdf`), fingerprint, size, time and year. A restore rebuilds `storage/app` from it |
 | `.….partial`, `store/…/.tmp-…` | a backup or a file being written: renamed only when complete and checked, so nothing half-made looks finished |
 | `README.txt`, `convert-to-folders.*` | written by the application next to the backups and kept up to date (after each backup, and hourly): how to read a backup without the application, and the converter that does it ([below](#normal-folders-without-the-application)); in each backup's folder a `README.txt` with that backup's name in the commands. They hold no data |
@@ -301,7 +301,7 @@ as it is, if you want it there too).
 
 ```bash
 cd ~/electronic_protocol
-tar -czf /mnt/e/protocol-files-$(date +%Y-%m-%d).tar.gz --exclude=app/arxeio/backups/full-backups -C storage app
+tar -czf /mnt/e/protocol-files-$(date +%Y-%m-%d).tar.gz --exclude=app/arxeio/backups/full-backups --exclude=app/mail-cache -C storage app
 ls -lh /mnt/e/protocol-files-*.tar.gz
 ```
 

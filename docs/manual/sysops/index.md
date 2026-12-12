@@ -40,7 +40,7 @@ The application runs with **Docker** on one PC of the office. On Windows 11 this
 | `nginx` | The web server. It receives the browsers' requests on port 80 (or `APP_PORT`) and passes them to `app`. | `nginx:stable` |
 | `app` | The application: PHP 8.5 (PHP-FPM) with Laravel. It also builds the pages' styles and scripts when they change. | `electronic-protocol-app`, built from the `Dockerfile` (Ubuntu 26.04) |
 | `db` | The database: MySQL 8.4. Only the other containers can reach it (`app` and `scheduler` use it); it has no port open to the network. | `mysql:8.4` |
-| `scheduler` | The timed jobs: the daily and the full backups, the nightly clean-ups, the year packages. The same code and folders as `app`. | `electronic-protocol-app` (the same image as `app`) |
+| `scheduler` | The timed jobs: the daily and the full backups, the nightly clean-ups, the year packages and, when turned on, the download of the Inbox, the later moving of e-mails and the later sending of receipts. The same code and folders as `app`. | `electronic-protocol-app` (the same image as `app`) |
 
 All four restart by themselves (`restart: unless-stopped`) when Docker Desktop starts.
 

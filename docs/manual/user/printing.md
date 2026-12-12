@@ -64,6 +64,13 @@ Everyone except readers can send the receipt by e-mail.
   απόδειξη*); *Ακύρωση* sends nothing. If saving is refused, nothing is sent and the errors show at their fields.
 - **An e-mail from the inbox**: press *Καταχώριση και απόδειξη*. See [Register an e-mail](register-from-email.md).
 
+**If the mail server does not answer**, the protocol is saved all the same. When the administrator has turned on the
+automatic sending, the message says *Θα σταλεί αυτόματα*: do nothing, the application sends the receipt when the
+server answers. Until then the section *Απόδειξη παραλαβής με email* of the protocol says so, and *Παρατηρήσεις* get
+their note when it is really sent. If that section says *δεν στάλθηκε* or *δεν είναι βέβαιο αν στάλθηκε*, send it
+again with *Αποστολή*. When a receipt to the same address was already sent by the application, or may have been,
+*Αποστολή* says so first; press it again only if you want a second one to go.
+
 Each receipt sent is noted in the protocol's *Παρατηρήσεις*, for example *03/12/2026 14:26:34 απόδειξη παραλαβής σε
 name@example.gr*, after what the field already holds. On a saved protocol the note appears in the field as soon as
 *Στάλθηκε η απόδειξη* shows; it is already saved, so leaving the page does not ask about it.

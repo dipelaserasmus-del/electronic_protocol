@@ -50,7 +50,7 @@ class LegacyExport extends Command
         }
         if ($n['emails_waiting'] > 0) {
             $this->warn("  WARNING: {$n['emails_waiting']} registered or read e-mail(s) still wait in the mail server's inbox (R5zk). The old version would offer them as new. "
-                .'Open the new version (php artisan up), wait for the mail server (php artisan inbox:sync --now), and export again; or move them in the webmail (the list: Ρυθμίσεις → Εισερχόμενα).');
+                .'Open the new version (docker compose exec app php artisan up), wait for the mail server (docker compose exec -u www-data app php artisan inbox:sync --now), and export again; or move them in the webmail (the list: Ρυθμίσεις → Εισερχόμενα).');
         }
         $this->info(sprintf('Written: %s (%.1f MB). Its last line starts with «%s».', $file, filesize($path) / 1048576, LegacyExporter::END_MARKER));
 

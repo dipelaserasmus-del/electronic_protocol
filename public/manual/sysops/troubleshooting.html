@@ -115,6 +115,9 @@ An error is printed at once. No output means that the mail server accepted the e
 <li>Look in the log for the error of a failed sending (<em>Διαχείριση → Αρχεία καταγραφής</em>, search «mail» or the server's
 name).</li>
 <li>If it waits and then fails: the network may block outgoing port 587 or 465. Ask whoever manages the network.</li>
+<li>Receipts that failed while the server was silent are sent later by themselves only when an administrator has turned on
+<em>Αυτόματη αποστολή αργότερα, για τις αποδείξεις που δεν στάλθηκαν</em> (<em>Ρυθμίσεις → Ειδοποιήσεις</em>); the list below that
+setting shows what waits and why.</li>
 </ol>
 <h2 id="εισερχόμενα-is-empty-or-slow"><em>Εισερχόμενα</em> is empty or slow<a href="#εισερχόμενα-is-empty-or-slow" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <ol>
@@ -125,7 +128,9 @@ name).</li>
 <li>The inbox page says what went wrong:
 <ul>
 <li>the server was <strong>slow</strong>: try again later, or ask an administrator to choose a longer <em>Χρόνος αναμονής του
-διακομιστή email</em> (<em>Ρυθμίσεις</em> → <em>Εισερχόμενα</em>);</li>
+διακομιστή email</em> (<em>Ρυθμίσεις</em> → <em>Εισερχόμενα</em>). If it happens often, or for hours, the administrator can turn on
+<em>Λήψη όλων των email στο παρασκήνιο</em> and <em>Καταχώριση χωρίς αναμονή του διακομιστή email</em> there, so that work goes on
+(<a href="../admin/inbox-and-mail.html#when-the-mail-server-does-not-answer">Inbox and e-mail</a>);</li>
 <li>the server <strong>refused the user name or password</strong>: check the account;</li>
 <li><strong>other</strong> (name not found, connection refused, certificate): search the log for the error code it shows;</li>
 <li>the <strong>folder</strong> was not found: the folder chosen in <em>Ρυθμίσεις → Λογαριασμός εισερχομένων → Φάκελος
