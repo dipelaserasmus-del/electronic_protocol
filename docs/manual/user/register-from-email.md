@@ -29,7 +29,8 @@ tell an administrator.
 At the top right:
 
 - *Τελευταία ανανέωση*: when the e-mails were last read from the server.
-- *Ανανέωση*: read the new e-mails now.
+- *Ανανέωση*: read the new e-mails now. A small red dot on its corner means that new e-mails arrived after the list was
+  read. The list never changes by itself while you work: press the button when it suits you.
 - **⚙**: your choices for this page, among them the order (see below).
 
 ## Find an e-mail

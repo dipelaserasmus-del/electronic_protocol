@@ -68,7 +68,7 @@ class InboxFolderTest extends FeatureTestCase
         // the top bar's count is of that folder too
         $this->mailbox->opened = [];
         Cache::forget(InboxCount::KEY);
-        $this->actingAs($this->writer())->getJson('/inbox/count')->assertExactJson(['count' => 2]);
+        $this->actingAs($this->writer())->getJson('/inbox/count')->assertJsonPath('count', 2);
         $this->assertSame([$this->schools], $this->mailbox->opened);
     }
 
@@ -118,7 +118,7 @@ class InboxFolderTest extends FeatureTestCase
         $this->assertArrayNotHasKey('INBOX.Παλιός', $this->mailbox->folders, 'not created');
 
         Cache::forget(InboxCount::KEY);
-        $this->actingAs($this->writer())->getJson('/inbox/count')->assertExactJson(['count' => null]);
+        $this->actingAs($this->writer())->getJson('/inbox/count')->assertJsonPath('count', null);
     }
 
     /**

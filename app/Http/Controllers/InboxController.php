@@ -30,10 +30,13 @@ class InboxController extends Controller implements HasMiddleware
         return view('inbox');
     }
 
-    /** R5f: the number of e-mails in the inbox, for the top bar's badge (null: the mail server did not answer) */
+    /**
+     * R5f: the number of e-mails in the inbox, for the top bar's badge (null: the mail server did not answer); R5zi: and
+     * the newest one, for the dot on the inbox's «Ανανέωση»
+     */
     public function count(\App\Services\Mail\InboxCount $count)
     {
-        return response()->json(['count' => $count->count()]);
+        return response()->json($count->check() ?? ['count' => null]);
     }
 
     /** The old address, with its page number (bookmarks) */

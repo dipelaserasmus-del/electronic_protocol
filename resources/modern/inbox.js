@@ -41,6 +41,13 @@ function inboxPage() {
         heldTimer: null,
         mailShown: {},
         paneTimer: null,
+        // R5zi (owner, 2026-12-12): the newest e-mail on the server, from the badge's check every minute (inbox-count.js)
+        server: null,
+        /** e-mails arrived after this list was read: the red dot on «Ανανέωση»; reading the list again clears it */
+        newMail() {
+            if (!this.server || !this.$wire.box || this.$wire.connecting) return false;
+            return this.server.box !== this.$wire.box || this.server.newest > this.$wire.newest;
+        },
         init() {
             this.pane = this.firstUid();
             // scrolling past several e-mails quickly: the pane follows when the page settles, without flickering

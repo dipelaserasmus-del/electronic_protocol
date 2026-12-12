@@ -217,6 +217,44 @@ test('a red badge next to Εισερχόμενα counts the e-mails waiting; che
   await expect(badge).toHaveText('3');
 });
 
+// R5zi (owner, 2026-12-12): the list is never refreshed by itself (someone may be filling in a form); a red dot says
+// that newer e-mails arrived. The check's answer is given here: no e-mail is sent to the mock server
+test('a red dot on «Ανανέωση» when newer e-mails arrived; refreshing clears it (R5zi)', async ({ page }) => {
+  await login(page, 'writer');
+  await openInbox(page, '/inbox');
+  const refresh = page.locator('#inbox-refresh');
+  const dot = page.locator('#inbox-new-mail');
+  const check = async (json) => {   // what coming back to the tab asks
+    await page.unroute('**/inbox/count');
+    await page.route('**/inbox/count', (route) => route.fulfill({ json }));
+    const answered = page.waitForResponse('**/inbox/count');
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await answered;
+  };
+  const now = await (await page.request.get('/inbox/count')).json();
+  expect(now.newest).toBeGreaterThan(0);
+  await check(now);
+  await page.waitForTimeout(300);
+  await expect(dot).toBeHidden();                                  // nothing new
+
+  await check({ ...now, newest: now.newest + 1 });                 // one left, one arrived: the same count
+  await expect(dot).toBeVisible();
+  await expect(dot).toHaveAttribute('title', 'Ήρθαν νέα email');
+  const [d, b] = [await dot.boundingBox(), await refresh.boundingBox()];
+  expect(d.width).toBeLessThan(14);
+  expect(d.x + d.width / 2).toBeGreaterThan(b.x + b.width * 0.8);  // its top right corner
+  expect(d.y + d.height / 2).toBeLessThan(b.y + b.height / 2);
+  await evidence(page, 'r5zi-dot', { clip: { x: b.x - 260, y: b.y - 14, width: b.width + 330, height: b.height + 28 } });
+
+  await check({ count: null });                                    // the mail server did not answer: the dot stays
+  await page.waitForTimeout(300);
+  await expect(dot).toBeVisible();
+
+  await refresh.click();
+  await expect(dot).toBeHidden();
+  await evidence(page, 'r5zi-refreshed', { clip: { x: b.x - 260, y: b.y - 14, width: b.width + 330, height: b.height + 28 } });
+});
+
 test('every e-mail can be reached: the pager above and below, and in the list on the left (R5g)', async ({ page }) => {
   // two per page, so there are pages whatever the registration tests left in the mock inbox
   await login(page, 'admin');
