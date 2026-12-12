@@ -621,6 +621,8 @@ tasks = [
   { id = "R5zh", title = "«Με σφραγίδα» as a round button with a rubber stamp (owner's option B of six), purple when on, greyed before a number; the checkbox kept over it see-through (preview.js, keyboard, screen readers unchanged); manual wording and pictures", phase = "R", batch = 20, size = "S", deps = ["R5zg"], status = "done", pr = 373 },
   # owner, 2026-12-12: «does the same happen in the inbox screen?» → a notice suggested → «do it, but instead of a text display a small red dot on top right of "Ανανέωση" button»
   { id = "R5zi", title = "The inbox: a small red dot on «Ανανέωση» when e-mails arrived after the list was read (the newest e-mail compared, not the count); the list is never refreshed by itself", phase = "R", batch = 20, size = "S", deps = ["R5f"], status = "done", pr = 374 },
+  # owner, 2026-12-12: «let's also add the refresh button from the top of the window, next to Λίστα, onto the same place as we have done in the inbox screen … also add the "Τελευταία ανανέωση: {hour}" too»
+  { id = "R2z", title = "The list: «Ανανέωση» and «Τελευταία ανανέωση: HH:MM» before ⚙, as in the inbox; ↻ in the top bar stays", phase = "R", batch = 20, size = "S", deps = ["R2m"], status = "done" },
 ]
 
 [sizes]
