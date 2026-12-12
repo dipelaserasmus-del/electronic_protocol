@@ -47,7 +47,7 @@ test.describe('the outgoing mail server does not answer', () => {
     const before = await setSetting(page, 'receiptRetry', '1');
     try {
       await evidence(page, 'r5zl-settings', { fullPage: true });
-      artisan('tinker', '--execute', 'App\\Support\\SchedulerHeartbeat::beat();');   // CI's scheduler does; a bare stack has none
+      artisan('schedule:test', '--name=scheduler-heartbeat');   // CI's scheduler does; a bare stack has none
       docker('pause', SMTP);
       frozen = true;
 

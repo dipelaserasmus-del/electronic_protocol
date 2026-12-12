@@ -200,7 +200,7 @@ test('settings follow the owner\'s plan (R6m)', async ({ page }) => {
     ['registration', ['protocolValidate', 'saveCycleSxetiko', 'rowsToSearchGiaSimplirosi', 'rowsToShowGiaSimplirosi'], 'r6m-registration'],
     ['rights', ['allowWriterUpdateProtocol', 'allowWriterUpdateProtocolTimeInMinutes', 'allowWriterChangeDate', 'limitProtocolAccessList', 'allowUserChangeKeepSelect'], 'r6m-rights'],
     ['files', ['putStamp', 'diavgeiaUrl', 'emailFileFirst', 'saveEmailAs'], 'r6m-files'],
-    ['notifications', ['sendEmailOnDiekperaiosiChange', 'alwaysSendReceitForEmails'], 'r6m-notifications']]) {
+    ['notifications', ['sendEmailOnDiekperaiosiChange', 'alwaysSendReceitForEmails', 'receiptRetry'], 'r6m-notifications']]) {
     await nav.locator(`[data-section="${section}"]`).click();
     await expect(page.locator(`#set-${section} .setting`)).toHaveCount(ids.length);
     for (const [i, id] of ids.entries()) {

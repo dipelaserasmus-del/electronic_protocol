@@ -38,7 +38,7 @@ class ReceiptRetriesTest extends FeatureTestCase
         config(['mail.mailers.smtp' => ['transport' => 'smtp', 'host' => '127.0.0.1', 'port' => (int) file_get_contents($this->dir.'/port'), 'timeout' => 1], 'mail.default' => 'smtp']);
         Mail::purge('smtp');
         $this->setting('receiptRetry', '1');
-        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-14 10:00:00', config('app.timezone')));
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-06-15 10:00:00', config('app.timezone')));
         SchedulerHeartbeat::beat();
     }
 
@@ -61,6 +61,7 @@ class ReceiptRetriesTest extends FeatureTestCase
     {
         $this->travel($n)->{$unit}();
         SchedulerHeartbeat::beat();
+        Cache::put(ReceiptRetries::key('here'), now()->getTimestamp());   // the scheduler came every minute of it
     }
 
     /** @return list<string> the recipients of the e-mails the server took */
@@ -181,33 +182,40 @@ class ReceiptRetriesTest extends FeatureTestCase
         $this->save('wrong@example.test');
         $this->smtp('refuse');
         $this->pass(1, 'hours');
-        $this->assertSame('ok', $this->sendWaiting());
+        $this->assertSame('failed', $this->sendWaiting(), 'the third refusal in a row: everybody stops');
         $this->assertSame(ReceiptRetry::FAILED, ReceiptRetry::sole()->status);
         $this->assertStringContainsString('no such user', ReceiptRetry::sole()->error);
     }
 
-    /** the account's limit, or a refused login, is not the address's fault */
-    public function test_a_limit_or_a_refused_login_waits_and_stops_the_run(): void
+    /** asking again and again is what would mark the office as a sender of spam */
+    public function test_a_limit_or_a_refused_login_stops_everything_for_hours(): void
     {
-        $this->smtp('login');
-        $this->assertSame([], $this->save()->warnings);
-        $this->assertTrue(ReceiptRetries::holding());
-        for ($i = 0; $i < 5; $i++) {
-            $this->save("n$i@example.test");
+        foreach (['login', 'policy', 'limit'] as $mode) {
+            ReceiptRetry::query()->delete();
+            ReceiptRetries::askNow();
+            $this->smtp($mode);
+            $this->save("$mode@example.test");
+            $this->assertTrue(ReceiptRetries::holding(), $mode);
+            $before = $this->connections();
+            for ($i = 0; $i < 3; $i++) {
+                $this->save("$mode$i@example.test");
+            }
+            for ($m = 0; $m < 24 * 12; $m++) {   // a day, every five minutes
+                $this->pass(5, 'minutes');
+                $this->sendWaiting();
+            }
+            $this->assertLessThanOrEqual(6, $this->connections() - $before, "$mode: a handful of tries in a whole day");
+            $this->assertGreaterThanOrEqual(2, ReceiptRetry::where('status', ReceiptRetry::PENDING)->count(), $mode);
         }
-        $this->smtp('policy');
-        $this->pass(1, 'hours');
-        $before = $this->connections();
-        $this->assertSame('failed', $this->sendWaiting());
-        $this->assertLessThanOrEqual(ReceiptRetries::IN_A_ROW, $this->connections() - $before);
-        $this->assertSame(6, ReceiptRetry::where('status', ReceiptRetry::PENDING)->count());
+        Livewire::actingAs($this->admin())->test(ReceiptRetriesStatus::class)->assertSee('Για να μη θεωρηθεί');
+        $waiting = ReceiptRetry::where('status', ReceiptRetry::PENDING)->count();
         $this->smtp('ok');
-        for ($i = 0; $i < 4; $i++) {
+        for ($m = 0; $m < 20; $m++) {
             $this->pass(1, 'hours');
             $this->sendWaiting();
         }
-        $this->assertCount(6, array_unique($this->mails()));
-        $this->assertCount(6, $this->mails());
+        $this->assertCount($waiting, $this->mails());
+        $this->assertCount($waiting, array_unique($this->mails()));
     }
 
     public function test_an_address_that_hangs_does_not_hold_back_the_others(): void
@@ -236,9 +244,9 @@ class ReceiptRetriesTest extends FeatureTestCase
         $this->assertCount(1, $this->mails());
         ReceiptRetry::query()->delete();
         ReceiptRetry::query()->insert($backup);
-        $this->assertSame('ok', $this->sendWaiting());
+        $this->sendWaiting();
         $this->assertCount(1, $this->mails());
-        $this->assertSame(ReceiptRetry::SENT, ReceiptRetry::sole()->status);
+        $this->assertSame(ReceiptRetry::CHECK, ReceiptRetry::sole()->status);
     }
 
     public function test_nothing_is_sent_for_a_deleted_protocol_or_after_two_days(): void
@@ -293,7 +301,8 @@ class ReceiptRetriesTest extends FeatureTestCase
     public function test_slowly_and_not_during_a_restore(): void
     {
         $p = Protocol::factory()->number(1)->create();
-        for ($i = 0; $i < ReceiptRetries::PER_RUN + 3; $i++) {
+        $all = ReceiptRetries::PER_HOUR + 5;
+        for ($i = 0; $i < $all; $i++) {
             ReceiptRetries::add($p, "n$i@example.test", null, $this->writer());
         }
         $this->app->maintenanceMode()->activate([]);
@@ -302,18 +311,19 @@ class ReceiptRetriesTest extends FeatureTestCase
         } finally {
             $this->app->maintenanceMode()->deactivate();
         }
-        $this->assertSame('ok', $this->sendWaiting());
-        $this->assertCount(ReceiptRetries::PER_RUN, $this->mails());
-        ReceiptRetry::where('status', ReceiptRetry::SENT)->limit(1)->get()->each(function ($r) {   // the hour's limit is reached
-            for ($i = 0; $i < ReceiptRetries::PER_HOUR; $i++) {
-                ReceiptRetry::create(['token' => (string) \Illuminate\Support\Str::uuid()] + \Illuminate\Support\Arr::except($r->getAttributes(), ['id']));
-            }
-        });
         $this->sendWaiting();
         $this->assertCount(ReceiptRetries::PER_RUN, $this->mails());
-        $this->pass(61, 'minutes');
-        $this->sendWaiting();
-        $this->assertCount(ReceiptRetries::PER_RUN + 3, $this->mails());
+        for ($m = 0; $m < 55; $m++) {
+            $this->pass(1, 'minutes');
+            $this->sendWaiting();
+        }
+        $this->assertCount(ReceiptRetries::PER_HOUR, $this->mails());
+        for ($m = 0; $m < 20; $m++) {
+            $this->pass(1, 'minutes');
+            $this->sendWaiting();
+        }
+        $this->assertCount($all, $this->mails());
+        $this->assertCount($all, array_unique($this->mails()));
     }
 
     /** review: the button, while the same receipt waits and the server takes the e-mail without confirming it */
@@ -332,8 +342,10 @@ class ReceiptRetriesTest extends FeatureTestCase
         $this->sendWaiting();
         $this->assertCount(1, $this->mails());
 
-        // a person sends it again, knowingly
-        $form->set('receiptEmail', 'sender@example.test')->call('sendReceipt')->assertDispatched('toast', type: 'success');
+        // a person sends it again, knowingly: the first press asks
+        $form->set('receiptEmail', 'sender@example.test')->call('sendReceipt')->assertDispatched('toast', type: 'error');
+        $this->assertCount(1, $this->mails());
+        $form->call('sendReceipt')->assertDispatched('toast', type: 'success');
         $this->assertSame(ReceiptRetry::CLOSED, ReceiptRetry::sole()->status);
     }
 
@@ -364,19 +376,96 @@ class ReceiptRetriesTest extends FeatureTestCase
         $this->assertSame(3, ReceiptRetry::where('status', ReceiptRetry::PENDING)->count());
     }
 
-    /** a daily limit that is lifted the next day */
-    public function test_refused_for_now_is_tried_for_two_days(): void
+    public function test_refused_for_now_is_tried_twice_more_and_then_left_to_a_person(): void
     {
         $this->smtp('later');
         $this->assertSame([], $this->save()->warnings);
-        for ($h = 0; $h < 30; $h++) {
+        $before = $this->connections();
+        for ($h = 0; $h < 40; $h++) {
             $this->pass(1, 'hours');
             $this->sendWaiting();
         }
-        $this->assertSame(ReceiptRetry::PENDING, ReceiptRetry::sole()->status);
+        $this->assertSame(2, $this->connections() - $before);
+        $this->assertSame(ReceiptRetry::FAILED, ReceiptRetry::sole()->status);
+    }
+
+    /** a receipt the server calls spam is never given to it again, and everybody stops for a while */
+    public function test_a_receipt_refused_as_spam_is_offered_once(): void
+    {
+        $this->smtp('silent');
+        $this->save();
+        $this->smtp('spam');
+        for ($h = 0; $h < 40; $h++) {
+            $this->pass(1, 'hours');
+            $this->sendWaiting();
+        }
+        $this->assertCount(1, file($this->dir.'/refused'));
+        $this->assertSame(ReceiptRetry::FAILED, ReceiptRetry::sole()->status);
+    }
+
+    /** two people, or two tabs, for the same protocol and address: the second sends nothing and queues nothing */
+    public function test_one_at_a_time_for_a_protocol_and_address(): void
+    {
+        $p = Protocol::factory()->number(1)->create();
+        config(['database.connections.other' => config('database.connections.'.config('database.default'))]);
+        $name = 'receipt:'.sha1(ReceiptRetries::key('lock').$p->id.':'.sha1('sender@example.test'));
+        $this->assertSame(1, (int) \DB::connection('other')->selectOne('SELECT GET_LOCK(?, 0) AS got', [$name])->got);
+        $result = app(ProtocolWriter::class)->emailReceipt($this->writer(), $p, 'Sender@example.test');
+        $this->assertStringContainsString('στέλνεται αυτή τη στιγμή', (string) $result->receiptLater);
+        $this->assertSame([[], 0], [$this->mails(), ReceiptRetry::count()]);
+        \DB::connection('other')->disconnect();
+        app(ProtocolWriter::class)->emailReceipt($this->writer(), $p, 'sender@example.test');
+        $this->assertCount(1, $this->mails());
+    }
+
+    /** the whole computer put back to an older state (database and cache together), or a server that was off */
+    public function test_nothing_is_sent_by_itself_after_nobody_was_here(): void
+    {
+        $this->smtp('silent');
+        $this->save();
         $this->smtp('ok');
-        $this->pass(2, 'hours');
+        $this->travel(5)->hours();
+        SchedulerHeartbeat::beat();
         $this->sendWaiting();
+        $this->assertSame([], $this->mails());
+        $this->assertSame(ReceiptRetry::CHECK, ReceiptRetry::sole()->status);
+        // a receipt that begins to wait after a quiet time is not mistaken for that
+        $this->smtp('silent');
+        ReceiptRetries::askNow();
+        $this->save('two@example.test');
+        $this->smtp('ok');
+        $this->travel(ReceiptRetries::RETRY[0] + 1)->minutes();
+        SchedulerHeartbeat::beat();
+        $this->sendWaiting();
+        $this->assertSame(['two@example.test'], $this->mails());
+    }
+
+    /** to the old version, where they may be sent by hand, and back */
+    public function test_after_the_old_version_a_person_decides(): void
+    {
+        $this->smtp('silent');
+        $this->save();
+        $path = storage_path('framework/testing/r5zl-export.sql');
+        @mkdir(dirname($path), 0777, true);
+        $this->assertSame(1, app(\App\Services\Legacy\LegacyExporter::class)->export($path)['notes']['receipts_waiting']);
+        @unlink($path);
+        $this->smtp('ok');
+        $this->pass(1, 'hours');
+        $this->sendWaiting();
+        $this->assertSame([], $this->mails());
+        $this->assertSame(ReceiptRetry::CHECK, ReceiptRetry::sole()->status);
+    }
+
+    /** the application sent it while the user's own save was under way */
+    public function test_a_save_that_ends_after_the_application_sent_it_asks_too(): void
+    {
+        $this->smtp('silent');
+        $p = $this->save()->protocol;
+        $form = Livewire::actingAs($this->admin())->test(ProtocolForm::class, ['protocol' => $p->fresh()])->set('receiptEmail', 'sender@example.test');
+        $this->smtp('ok');
+        $this->pass(1, 'hours');
+        $this->sendWaiting();
+        $form->set('form.thema', 'Άλλο θέμα')->call('saveAndSendReceipt');
         $this->assertCount(1, $this->mails());
     }
 
@@ -405,7 +494,7 @@ class ReceiptRetriesTest extends FeatureTestCase
         ReceiptRetry::query()->insert($backup);
         $this->sendWaiting();
         $this->assertCount(1, $this->mails());
-        $this->assertSame(2, ReceiptRetry::where('status', ReceiptRetry::CLOSED)->count());
+        $this->assertSame(2, ReceiptRetry::where('status', ReceiptRetry::CHECK)->count());
     }
 
     public function test_who_was_told_it_would_be_sent_learns_that_it_was_not(): void
@@ -427,10 +516,88 @@ class ReceiptRetriesTest extends FeatureTestCase
         Livewire::actingAs($anna)->test(ProtocolForm::class, ['protocol' => $p->fresh()])->assertSee('δεν στάλθηκε.');
     }
 
+    /**
+     * Owner (2026-12-12): «zero chance that a delayed receipt is sent multiple times». Whatever the server does with the
+     * first delayed attempt, and whatever is lost afterwards, it takes the e-mail's text at most once without a person.
+     */
+    public function test_zero_chance_of_a_second_one(): void
+    {
+        $lose = [
+            'nothing' => fn () => null,
+            'the cache' => fn () => Cache::flush(),
+            'the database of after' => fn (array $rows) => [ReceiptRetry::query()->delete(), ReceiptRetry::query()->insert($rows)],
+            'both' => fn (array $rows) => [ReceiptRetry::query()->delete(), ReceiptRetry::query()->insert($rows), Cache::flush()],
+        ];
+        foreach (['ok', 'unsure', 'data-later', 'spam'] as $mode) {
+            foreach ($lose as $what => $how) {
+                ReceiptRetry::query()->delete();
+                ReceiptRetries::askNow();
+                @unlink($this->dir.'/mails');
+                $this->smtp('silent');
+                $this->save();
+                $rows = ReceiptRetry::query()->get()->map->getAttributes()->all();
+                $this->smtp($mode);
+                $this->pass(1, 'hours');
+                $this->sendWaiting();
+                $how($rows);
+                $this->smtp('ok');
+                for ($h = 0; $h < 60; $h += 4) {
+                    $this->pass(4, 'hours');
+                    $this->sendWaiting();
+                }
+                $this->assertCount($mode === 'spam' ? 0 : 1, $this->mails(), "$mode, then lost: $what");
+                $this->assertSame(0, ReceiptRetry::whereIn('status', ReceiptRetry::WAITING)->count());
+            }
+        }
+    }
+
+    /** a database copied to another computer, or a cache cleared while one waits: not sure, so not sent */
+    public function test_without_its_permit_nothing_is_sent(): void
+    {
+        $this->smtp('silent');
+        $this->save();
+        Cache::flush();
+        $this->smtp('ok');
+        $this->pass(1, 'hours');
+        $this->sendWaiting();
+        $this->assertSame([], $this->mails());
+        $this->assertSame(ReceiptRetry::CHECK, ReceiptRetry::sole()->status);
+        $this->assertSame('none', $this->sendWaiting());
+    }
+
+    public function test_two_schedulers_at_once_send_it_once(): void
+    {
+        $this->smtp('silent');
+        $this->save();
+        $row = ReceiptRetry::sole();
+        $this->smtp('ok');
+        $this->pass(1, 'hours');
+        $this->sendWaiting();
+        ReceiptRetry::query()->update(['status' => ReceiptRetry::PENDING, 'open_key' => $row->open_key]);   // as if the other had read it before
+        $this->sendWaiting();
+        $this->assertCount(1, $this->mails());
+        $this->assertSame(['<receipt.'.$row->token.'@'.substr(strrchr((string) config('mail.from.address'), '@'), 1).'>'], file($this->dir.'/ids', FILE_IGNORE_NEW_LINES));
+    }
+
+    /** a page opened before the application sent it */
+    public function test_a_user_is_asked_before_a_second_one(): void
+    {
+        $this->smtp('silent');
+        $p = $this->save()->protocol;
+        $form = Livewire::actingAs($this->writer())->test(ProtocolForm::class, ['protocol' => $p->fresh()])->set('receiptEmail', 'sender@example.test');
+        $this->smtp('ok');
+        $this->pass(1, 'hours');
+        $this->sendWaiting();
+        $form->call('sendReceipt')->assertDispatched('toast', type: 'error');
+        $this->assertCount(1, $this->mails());
+        $form->call('sendReceipt')->assertDispatched('toast', type: 'success');
+        $this->assertCount(2, $this->mails(), 'the second press is their decision');
+    }
+
     public function test_the_administrator_is_told_what_to_expect(): void
     {
         $html = Livewire::actingAs($this->admin())->test(SettingsPage::class)->set('section', 'notifications')->html();
-        foreach (['Αυτόματη αποστολή αργότερα', 'κλειστή από προεπιλογή', 'μόνο τις αποδείξεις παραλαβής', 'Στέλνεται ξανά μόνο ό,τι σίγουρα δεν στάλθηκε'] as $text) {
+        foreach (['Αυτόματη αποστολή αργότερα', 'κλειστή από προεπιλογή', 'μόνο τις αποδείξεις παραλαβής', 'Στέλνεται μόνο ό,τι σίγουρα δεν στάλθηκε, και μία φορά'] as $text) {
             $this->assertStringContainsString($text, $html);
         }
     }

@@ -193,14 +193,25 @@ failed one is a warning. `ProtocolWriter::emailReceipt()` sends one again from t
 **Receipts sent later** (R5zl, setting `receiptRetry`, off by default; `App\Services\Mail\ReceiptRetries`, `SendFailure`,
 model `ReceiptRetry`, table `receipt_retries`, command `receipts:retry`, list `ReceiptRetriesStatus` under *Ειδοποιήσεις*):
 - `SendFailure::of()` reads how far the SMTP conversation went (Symfony's debug log on the exception): `server` (nothing can
-  be sent now), `later` (this address refused for now, or a limit: 5.7.x), `refused` (for good), `unsure` (the whole e-mail
-  was given and no answer came). **`unsure` is never sent again by itself**: status `check`, a person decides.
+  be sent now), `blocked` (refused before any address: the login, the sender), `later` (this address refused for now),
+  `refused` (for good), `unsure` (from `DATA` on, anything but a final «no», also a «try later»). **`unsure` is never sent again by itself**: status `check`, a person decides.
 - One waiting row per protocol and address (`open_key`). **Whoever sends it, the scheduler or a user's button, claims it
   first** (`take()`, pending → sending); a row left `sending` by a process that ended becomes `check`.
-- A row that stops waiting is also remembered in the cache by its `token` (`settle()`), so a restored backup does not send
-  it again; «Αποστολή ξανά» gives it a new token.
+- **At most once by itself** (owner, 2026-12-12: «zero chance»). Each row has a permit in the cache, outside the database, used
+  up before the server is asked (`usePermit()`); no permit, no sending, but `check`. So a restored backup, a database copied
+  to another computer, a cleared cache, two schedulers or a crash cannot send a second one
+  (`test_zero_chance_of_a_second_one`). Only a send that certainly did not happen gives the permit back; a person's
+  «Αποστολή ξανά» makes a new one. Do not add a path that sends without it. The e-mail's Message-ID is the row's token.
+- One at a time for a protocol and address, whoever sends (`alone()`, the database's `GET_LOCK`). Nobody looked at the waiting
+  receipts for 15 minutes (`wasAway()`: the server was off, or the whole computer was put back to an older state): `check`.
+  `legacy:export` takes the permits away (`forgetPermits()`): the office may send them by hand in the old version.
+- A user who presses «Αποστολή» for an address the application already sent to (a page opened before) is asked first
+  (`alreadySent()`).
 - `server` or `unsure` ends the run and holds (`holding()`): meanwhile saves write their receipt here without asking the
-  server. Three `later` in a row count as the server's limit.
+  server. `brake()` decides after every failure, a user's or the
+  scheduler's: `blocked`, a refusal that speaks of the account (`SendFailure::aboutUs()`: x.7.x, limit, spam …) or two refusals
+  in a row hold everybody for 1, 3, then 6 hours. A refused address is never tried again; «later» twice more, an hour or two
+  apart. Each try counts in the limits, also one that fails.
 - Without a running scheduler nothing is promised: the warning as before. One not sent after all is said on the Inbox page to
   who asked for it and to who manages the protocols (`attentionFor()`), and on the protocol.
 - The receipt is made when it is sent; the note in *Παρατηρήσεις* is written then. Tests: `ReceiptRetriesTest` (a real SMTP

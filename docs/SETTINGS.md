@@ -522,8 +522,9 @@ full backup of the last **24 hours**, the removal waits **24 hours** after the l
 - **Values:** on / off. Never stored = **off** (`ReceiptRetries::enabled()`).
 - **Does (R5zl, owner, 2026-12-12):** a receipt (only a receipt: not the assignment e-mails) that the outgoing mail server
   did not take is written in `receipt_retries` and sent by the scheduler's `receipts:retry` (every minute; after 2, 5, 10,
-  then every 15 while the server is silent), for 48 hours, at most 10 a run and 120 an hour. While the server is known to
-  be silent a save does not ask it. Only what was certainly not sent is tried again. What waits or needs a person is listed
+  then every 15 while the server is silent), for 48 hours, at most 2 a minute, 60 an hour and 300 a day; when the server refuses us (its limit, the login, two
+  refusals in a row) nothing for 1, 3, then 6 hours. While the server is known to
+  be silent a save does not ask it. Only what was certainly not sent is tried again, and each with a single-use permit. What waits or needs a person is listed
   below the setting (`ReceiptRetriesStatus`). Off with receipts waiting: they are still sent. See [INBOX.md](INBOX.md).
 
 ## Not on the page

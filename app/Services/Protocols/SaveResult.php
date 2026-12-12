@@ -21,5 +21,8 @@ final class SaveResult
     /** R5zl: the receipt was not sent now; the application sends it by itself later (what is said about it) */
     public ?string $receiptLater = null;
 
+    /** R5zl: not sent: it was already, or may have been (said in $warnings); emailReceipt(again: true) sends a second one */
+    public bool $receiptAgain = false;
+
     public function __construct(public Protocol $protocol, public bool $replacedPlaceholder = false) {}
 }

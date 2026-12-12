@@ -283,12 +283,13 @@ class ProtocolForm extends Component
             $this->addError('receipt_email', 'Μη έγκυρη διεύθυνση email.');
             return null;
         }
+        $again = $this->secondReceiptAsked();
         $result = $this->persist();
         if (! $result) {
             return null;
         }
         try {
-            $sent = app(ProtocolWriter::class)->emailReceipt(Auth::user(), $result->protocol->fresh(), $to);
+            $sent = app(ProtocolWriter::class)->emailReceipt(Auth::user(), $result->protocol->fresh(), $to, $again);
             array_push($result->messages, ...array_map(fn ($note) => "Στάλθηκε η απόδειξη: $note", $sent->messages));
             array_push($result->warnings, ...$sent->warnings);
             if ($sent->receiptLater !== null) {
@@ -360,17 +361,30 @@ class ProtocolForm extends Component
         return $result;
     }
 
+    /** R5zl: the address the user was told about: a receipt went there already, or may have. The next press sends a second one */
+    public string $receiptAgain = '';
+
+    /** @return bool this press is the answer to that */
+    private function secondReceiptAsked(): bool
+    {
+        $asked = $this->receiptAgain !== '' && $this->receiptAgain === trim($this->receiptEmail);
+        $this->receiptAgain = '';
+
+        return $asked;
+    }
+
     public function sendReceipt(ProtocolWriter $writer): void
     {
         $protocol = $this->protocol();
         $before = (string) $protocol->paratiriseis;
         try {
-            $result = $writer->emailReceipt(Auth::user(), $protocol, $this->receiptEmail);
+            $result = $writer->emailReceipt(Auth::user(), $protocol, $this->receiptEmail, $this->secondReceiptAsked());
         } catch (AuthorizationException $e) {
             $this->dispatch('toast', message: $e->getMessage(), type: 'error');
             return;
         }
         if ($result->warnings) {
+            $this->receiptAgain = $result->receiptAgain ? trim($this->receiptEmail) : '';
             $this->dispatch('toast', message: $result->warnings[0], type: 'error');
             return;
         }

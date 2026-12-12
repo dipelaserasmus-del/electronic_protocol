@@ -37,10 +37,12 @@ class ReceiptRetriesStatus extends Component
 
     public function render()
     {
-        $since = ReceiptRetries::state()['failing_since'];
+        $state = ReceiptRetries::state();
+        $since = $state['failing_since'];
+        $at = fn (int $t): string => CarbonImmutable::createFromTimestamp($t, config('app.timezone'))->format('d/m/Y H:i');
 
         return view('livewire.receipt-retries-status', ['rows' => ReceiptRetries::open(),
-            'since' => $since === null ? null : CarbonImmutable::createFromTimestamp($since, config('app.timezone'))->format('d/m/Y H:i'),
+            'since' => $since === null ? null : $at($since), 'blocked' => $state['blocked'] ? $at($state['next_at']) : null,
             'on' => ReceiptRetries::enabled(), 'scheduler' => SchedulerHeartbeat::alive() && SchedulerHeartbeat::paused() === null]);
     }
 }

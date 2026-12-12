@@ -31,6 +31,8 @@ class SchemaGateTest extends FeatureTestCase
         // R5zj: a job of a feature that is off by default
         $this->setting('inboxPreload', '1');
         $this->setting('defaultImapEmail', 'default');
+        // R5zl: a job that runs only while a receipt waits
+        \App\Services\Mail\ReceiptRetries::add(\App\Models\Protocol::factory()->number(1)->create(), 'sender@example.test', null, null);
     }
 
     protected function tearDown(): void

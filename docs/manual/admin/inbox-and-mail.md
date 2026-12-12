@@ -195,11 +195,12 @@ e-mails.
 - On: when the outgoing mail server does not answer, the protocol is saved and the application sends the receipt by itself
   once the server answers. Until then the next registrations do not wait for the server. The protocol's *Παρατηρήσεις* show the time the receipt was
   really sent.
-- **Only what was certainly not sent is sent again.** If the server took the e-mail and did not confirm it, the receipt
-  waits for your decision.
+- **Only what was certainly not sent is sent, and once.** In any doubt (the server took the e-mail and did not confirm it, a
+  backup was restored, the application's server was off for more than 15 minutes) the receipt waits for your decision.
 - An address that the server refuses at once is not tried again. If the recipient's own server refuses the e-mail later,
   the application does not learn it: a message arrives in the protocol mailbox.
-- It tries for 48 hours, and sends at most 120 receipts an hour.
+- It tries for 48 hours and sends slowly: at most 2 receipts a minute, 60 an hour and 300 a day, far below the limits of
+  sch.gr. If the server says that a limit was passed, refuses the login, or refuses two receipts in a row, no receipt is tried for 1 hour, then 3, then 6.
 - If the protocol is deleted first, nothing is sent.
 
 *Αποδείξεις που δεν στάλθηκαν ακόμη*, below the setting, lists them. *Να μη σταλεί* cancels one that waits. One in yellow was

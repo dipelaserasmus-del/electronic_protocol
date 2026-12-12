@@ -5,7 +5,10 @@
         @unless ($scheduler)
             <x-notice type="warning" id="receipt-retries-scheduler">Η υπηρεσία προγραμματισμένων εργασιών (scheduler) δεν λειτουργεί: οι αποδείξεις δεν στέλνονται. Ενημερώστε τον υπεύθυνο του διακομιστή.</x-notice>
         @endunless
-        @if ($since)
+        @if ($blocked)
+            <x-notice type="warning" id="receipt-retries-blocked">Ο διακομιστής αλληλογραφίας αρνείται τα email της εφαρμογής (όριο αποστολών ή σύνδεση του λογαριασμού). Για να μη θεωρηθεί
+                κατάχρηση, καμία απόδειξη δεν στέλνεται πριν από τις {{ $blocked }}. Ελέγξτε τον λογαριασμό.</x-notice>
+        @elseif ($since)
             <x-notice type="info" id="receipt-retries-silent">Ο διακομιστής αλληλογραφίας δεν δέχεται email από {{ $since }}. Οι αποδείξεις θα σταλούν μόλις απαντήσει.</x-notice>
         @endif
         @if ($rows->isEmpty())

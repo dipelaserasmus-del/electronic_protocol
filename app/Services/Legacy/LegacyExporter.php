@@ -133,6 +133,8 @@ final class LegacyExporter
             @unlink($tmp);
             throw new RuntimeException("Cannot rename $tmp to $path");
         }
+        // R5zl: the office may send them by hand from the old version: never by itself after a return
+        \App\Services\Mail\ReceiptRetries::forgetPermits();
 
         return ['tables' => $tables, 'notes' => $this->notes];
     }
