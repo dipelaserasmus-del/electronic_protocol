@@ -162,6 +162,9 @@ final class InboxSync
         [$account, $folder] = $box = [self::account(), MailFolders::source()];
         $mailbox = $this->connector->open($account, $folder);
         $all = $this->publish($mailbox, $account, $folder);
+        // before anything is downloaded: on a full disk this is what makes room again
+        $this->cache->keepOnly($mailbox->id(), $mailbox->uidValidity(), $all, self::GRACE);
+        $this->cache->keepOnlyMailbox($mailbox->id());   // another folder or account was chosen: not for ever on the disk
         $missing = $this->missingOf($mailbox->id(), $mailbox->uidValidity(), $all);
         $skip = $this->skipped();
         $downloaded = 0;
@@ -202,10 +205,8 @@ final class InboxSync
             }
         }
         if ($downloaded > 0) {
-            $all = $this->publish($mailbox, $account, $folder);   // e-mails may have left (or come) during a long download
+            $this->publish($mailbox, $account, $folder);   // e-mails may have left (or come) during a long download
         }
-        $this->cache->keepOnly($mailbox->id(), $mailbox->uidValidity(), $all, self::GRACE);
-        $this->cache->keepOnlyMailbox($mailbox->id());   // another folder or account was chosen: not for ever on the disk
         self::remember(['full' => false]);
 
         return true;
