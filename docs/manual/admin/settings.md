@@ -214,6 +214,7 @@ The three e-mail sections are explained, with the tasks they serve, in [Inbox an
 | *Εισερχόμενα* | *Εποχικός στολισμός των φακέλων στα Εισερχόμενα*: a small change to the envelopes at Christmas, Easter and in summer; each user can turn it off for themselves. | On |
 | *Εισερχόμενα* | *Χρόνος αναμονής του διακομιστή email*: how long the Inbox waits for the mail server at each step (connecting, each reply): 30, 60 or 120 seconds. See [Inbox and e-mail](inbox-and-mail.md). | 60 seconds |
 | *Εισερχόμενα* | *Λήψη όλων των email στο παρασκήνιο*: the Inbox opens also while the mail server does not answer. See [Inbox and e-mail](inbox-and-mail.md). | Off |
+| *Εισερχόμενα* | *Καταχώριση χωρίς αναμονή του διακομιστή email*: an e-mail is registered at once and moved to its folder later, when the mail server answers. See [Inbox and e-mail](inbox-and-mail.md). | Off |
 | *Ειδοποιήσεις* | *Αποστολή email σε όποιον ανατίθεται πρωτόκολλο* | Off |
 | *Ειδοποιήσεις* | *Αποστολή απόδειξης για κάθε e-mail που καταχωρίζεται* | Off |
 

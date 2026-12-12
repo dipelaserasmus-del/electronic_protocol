@@ -62,8 +62,9 @@ Schedule::command('archive:detach')->everyMinute()->when($databaseReady)->withou
 
 // R5zj: the inbox's e-mails downloaded in the background, when an administrator turned it on (App\Services\Mail\InboxSync,
 // which knows when it is time). Its mutex names the database: the demo and the real-data copy share the cache folder, and
-// one's silent mail server would hold back the other's downloads
-Schedule::command('inbox:sync')->everyMinute()->when($databaseReady)->when(fn (): bool => \App\Services\Mail\InboxSync::enabled())
+// one's silent mail server would hold back the other's downloads. R5zk: and the e-mails registered without the mail
+// server are moved (InboxMover), also after that was turned off
+Schedule::command('inbox:sync')->everyMinute()->when($databaseReady)->when(fn (): bool => \App\Services\Mail\InboxSync::enabled() || \App\Services\Mail\InboxMoves::anyOpen())
     ->createMutexNameUsing(\App\Services\Mail\InboxSync::key('mutex'))->withoutOverlapping(20)->runInBackground();
 
 // R6t: the scheduler says it is running, every minute; the backups page warns when it has not for a few minutes

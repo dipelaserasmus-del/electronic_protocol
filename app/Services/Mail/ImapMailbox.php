@@ -149,7 +149,34 @@ final class ImapMailbox implements Mailbox
 
     public function move(int $uid, string $folder): void
     {
-        MessageMover::move($this->client, $this->folder->path, $uid, $folder);
+        MessageMover::move($this->client, $this->folder->path, $uid, $folder, $this->uidValidity);
+    }
+
+    public function has(int $uid): bool
+    {
+        return in_array((string) $uid, $this->search(['UID', (string) $uid]), true);
+    }
+
+    public function findByMessageId(string $messageId): array
+    {
+        return array_map('intval', $this->search(['HEADER', 'Message-ID', $this->client->getConnection()->escapeString($messageId)]));
+    }
+
+    /**
+     * R5zk: a search in the folder as it is now (selected again), refused if the server renumbered it meanwhile. Only the
+     * numbers of its answer: without a match the library gives back the server's «OK» line.
+     *
+     * @param list<string> $what @return list<string>
+     */
+    private function search(array $what): array
+    {
+        $selected = (string) ($this->client->openFolder($this->folder->path, true)['uidvalidity'] ?? '');
+        if ($selected !== $this->uidValidity()) {
+            throw new \RuntimeException('the folder was renumbered (UIDVALIDITY) meanwhile');
+        }
+        $found = $this->client->getConnection()->search($what, IMAP::ST_UID)->setCanBeEmpty(true)->validatedData();
+
+        return array_values(array_filter((array) $found, fn ($v) => is_string($v) && ctype_digit($v)));
     }
 
     /**

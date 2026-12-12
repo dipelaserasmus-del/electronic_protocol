@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Policies\ProtocolPolicy;
 use App\Support\Roles;
 use App\Services\Attachments\Trash;
+use App\Services\Mail\InboxMoves;
 use App\Services\ProtocolNumbering;
 use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -95,6 +96,7 @@ final class ProtocolTrash
                     'protocol' => (array) $row,
                     'assignments' => DB::table('protocol_assignments')->where('protocol_id', $protocol->id)->get()->map(fn ($r) => (array) $r)->all(),
                     'attachments' => $attachments,
+                    'inbox_move' => InboxMoves::takeWith((int) $protocol->id),   // R5zk: its e-mail still waited to be moved
                 ],
                 'deleted_by' => $by->id,
                 'deleted_at' => Carbon::now(),
@@ -145,6 +147,9 @@ final class ProtocolTrash
             foreach ($t->data['assignments'] ?? [] as $a) {
                 unset($a['id']);
                 DB::table('protocol_assignments')->insert(['protocol_id' => $t->protocol_id] + $a);
+            }
+            if (is_array($t->data['inbox_move'] ?? null)) {
+                InboxMoves::putBack($t->data['inbox_move']);
             }
             $t->delete();
             return Protocol::findOrFail($t->protocol_id);

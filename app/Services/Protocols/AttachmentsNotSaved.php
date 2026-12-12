@@ -8,7 +8,8 @@ namespace App\Services\Protocols;
  */
 final class AttachmentsNotSaved extends \RuntimeException
 {
-    public function __construct(?\Throwable $previous = null)
+    /** @param bool $undone R5zk: false: the protocol could not be removed again; it is there without all its files */
+    public function __construct(?\Throwable $previous = null, public readonly bool $undone = true)
     {
         parent::__construct('Δεν ήταν δυνατή η αποθήκευση των συνημμένων αρχείων.', 0, $previous);
     }

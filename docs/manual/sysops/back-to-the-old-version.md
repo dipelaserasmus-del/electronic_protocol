@@ -28,6 +28,10 @@ Two differences while the old version runs:
   for good; the new version keeps files clean and stamps them only on screen.
 - **E-mail:** the old version uses its own `.env` in the XAMPP folder. If the mail or mailbox passwords changed since
   the move, change them there too.
+- **E-mails waiting to be moved:** with *Καταχώριση χωρίς αναμονή του διακομιστή email* on, registered e-mails may still be
+  in the mail server's inbox, and the old version would offer them as new. The export then prints a `WARNING` with their
+  number. Open the new version (`docker compose exec app php artisan up`), wait until *Ρυθμίσεις → Εισερχόμενα* lists no
+  *Email που περιμένουν μεταφορά*, and export again.
 
 ## New → old: the way back
 

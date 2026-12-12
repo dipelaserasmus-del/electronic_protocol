@@ -31,4 +31,37 @@
             <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Έλεγχος τώρα
         </button>
     @endif
+
+    {{-- R5zk: e-mails registered or read without the mail server; also after the setting was turned off --}}
+    @if ($moves->isNotEmpty())
+        <h3 class="h5 mt-4 mb-2" id="inbox-moves-title"><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>Email που περιμένουν μεταφορά ({{ $moves->count() }})</h3>
+        @if (! $scheduler && ! $on)
+            <x-notice type="warning" id="inbox-moves-scheduler">Η υπηρεσία προγραμματισμένων εργασιών (scheduler) δεν λειτουργεί: τα email δεν μεταφέρονται.</x-notice>
+        @endif
+        @if ($movesSince)
+            <x-notice type="info" id="inbox-moves-silent">@if ($movesKind === 'login')Ο διακομιστής email αρνείται τη σύνδεση από {{ $movesSince }}: ελέγξτε τον λογαριασμό και τον κωδικό του.@else
+Ο διακομιστής email δεν απαντά από {{ $movesSince }}. Θα μεταφερθούν μόλις απαντήσει.@endif</x-notice>
+        @endif
+        <ul class="list-group small" id="inbox-moves">
+            @foreach ($moves as $m)
+                <li class="list-group-item d-flex flex-wrap align-items-center gap-2 @if ($m->status === 'check') list-group-item-warning @endif" wire:key="move-{{ $m->id }}" data-status="{{ $m->status }}">
+                    <div class="flex-grow-1">
+                        @if ($m->action === 'registered')
+                            <a href="{{ url('/home/'.$m->protocol_id) }}" target="_blank">{{ $m->label }}</a>
+                        @else
+                            <span class="badge text-bg-secondary">αναγνωσμένο</span>
+                        @endif
+                        {{ $m->subject }}
+                        <div class="text-body-secondary">{{ $m->user_name }}, {{ $m->created_at->format('d/m/Y H:i') }}@if ($m->error) · <strong>{{ $m->error }}</strong>@endif</div>
+                    </div>
+                    @if ($m->status === 'check')
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" wire:click="retry({{ $m->id }})" wire:loading.attr="disabled" title="Το πρωτόκολλο είναι εντάξει: να μεταφερθεί το email">Δοκιμή ξανά</button>
+                    @endif
+                    @if (\App\Services\Mail\InboxMoves::closable($m))
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" wire:click="checked({{ $m->id }})" wire:loading.attr="disabled" title="Μετέφερα το email από το webmail: δεν χρειάζεται κάτι άλλο">Το μετέφερα από το webmail</button>
+                    @endif
+                </li>
+            @endforeach
+        </ul>
+    @endif
 </div>

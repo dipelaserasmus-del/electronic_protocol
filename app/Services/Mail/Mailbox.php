@@ -35,4 +35,10 @@ interface Mailbox
      * @throws \Throwable when the server refuses
      */
     public function move(int $uid, string $folder): void;
+
+    /** R5zk: the message is in the folder now (the server says OK to moving one that is not) */
+    public function has(int $uid): bool;
+
+    /** R5zk: the messages with this Message-ID, as far as the server's search goes (part of it matches too) @return list<int> */
+    public function findByMessageId(string $messageId): array;
 }

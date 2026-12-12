@@ -32,13 +32,13 @@ final class InboxClaims
 
     public function lock(string $mailboxId, string $uidValidity, int $uid): Lock
     {
-        return Cache::lock('inbox-claim-lock:'.$this->key($mailboxId, $uidValidity, $uid), self::LOCK_SECONDS);
+        return Cache::lock('inbox-claim-lock:'.self::key($mailboxId, $uidValidity, $uid), self::LOCK_SECONDS);
     }
 
     /** @return array<string, mixed>|null the state the page shows for a done e-mail, plus 'user' (who did it) */
     public function done(string $mailboxId, string $uidValidity, int $uid): ?array
     {
-        $state = Cache::get('inbox-claim:'.self::generation().':'.$this->key($mailboxId, $uidValidity, $uid));
+        $state = Cache::get('inbox-claim:'.self::generation().':'.self::key($mailboxId, $uidValidity, $uid));
 
         return is_array($state) ? $state : null;
     }
@@ -46,7 +46,13 @@ final class InboxClaims
     /** @param array<string, mixed> $state */
     public function remember(string $mailboxId, string $uidValidity, int $uid, array $state): void
     {
-        Cache::put('inbox-claim:'.self::generation().':'.$this->key($mailboxId, $uidValidity, $uid), $state, now()->addDays(self::KEEP_DAYS));
+        Cache::put('inbox-claim:'.self::generation().':'.self::key($mailboxId, $uidValidity, $uid), $state, now()->addDays(self::KEEP_DAYS));
+    }
+
+    /** R5zk: its protocol was deleted before the e-mail was moved: it may be registered again */
+    public function forget(string $mailboxId, string $uidValidity, int $uid): void
+    {
+        Cache::forget('inbox-claim:'.self::generation().':'.self::key($mailboxId, $uidValidity, $uid));
     }
 
     /** R6s: every claim forgotten at once (after a restore replaced the database); the old ones expire by themselves */
@@ -68,7 +74,8 @@ final class InboxClaims
         return 'inbox-claims-generation:'.($c['host'] ?? '').'/'.($c['database'] ?? '');
     }
 
-    private function key(string $mailboxId, string $uidValidity, int $uid): string
+    /** R5zk: also the unique key of inbox_moves */
+    public static function key(string $mailboxId, string $uidValidity, int $uid): string
     {
         return sha1($mailboxId).":$uidValidity:$uid";
     }

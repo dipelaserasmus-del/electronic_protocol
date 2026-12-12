@@ -114,6 +114,8 @@ file.
   own attachments, under *Εμφάνιση email*, open as they arrived, without the stamp. An e-mail moved to *Αναγνωσμένα*
   gets no number, so its files never have a stamp.
 - The e-mail leaves the inbox of the mailbox (it moves to a separate mail folder) and the red number goes down.
+- *Εκκρεμεί η μεταφορά του email* under it means that the mail server has not moved the e-mail yet. The registration is
+  complete: do not register the e-mail again, even if it still shows in the inbox or in the webmail.
 - *Εμφάνιση email ▾* opens the e-mail again; *Απόκρυψη ▴* folds it. *Επόμενο email ↓* goes to the next e-mail that
   waits.
 - With the e-mail beside the form (next section), the column on the right turns green too and lists the protocol's
