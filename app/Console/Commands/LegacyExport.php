@@ -45,6 +45,10 @@ class LegacyExport extends Command
         $this->line("  attachments of protocols in the trash (kept; the old version lists them in its trash): {$n['attachments_of_trashed_protocols']}");
         $this->line("  settings of the old version put back: {$n['settings_back']}");
         $this->line("  Υπεύθυνος Πρωτοκόλλου users written as Αναθέτων (the old version has no such role): {$n['managers_as_assigners']}");
+        if ($n['emails_waiting'] > 0) {
+            $this->warn("  WARNING: {$n['emails_waiting']} registered or read e-mail(s) still wait in the mail server's inbox (R5zk). The old version would offer them as new. "
+                .'Open the new version (php artisan up), wait for the mail server (php artisan inbox:sync --now), and export again; or move them in the webmail (the list: Ρυθμίσεις → Εισερχόμενα).');
+        }
         $this->info(sprintf('Written: %s (%.1f MB). Its last line starts with «%s».', $file, filesize($path) / 1048576, LegacyExporter::END_MARKER));
 
         return self::SUCCESS;

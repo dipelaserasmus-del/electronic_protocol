@@ -33,7 +33,8 @@ return new class extends Migration
             $table->char('sha256', 64)->nullable()->index();       // of the raw e-mail: the same one under another UID
             $table->text('message_id')->nullable();
             $table->string('status', 16)->index();                 // saving | pending | check | moved | gone | closed
-            $table->unsignedInteger('attempts')->default(0);
+            $table->unsignedInteger('attempts')->default(0);       // the server stopped answering on this e-mail
+            $table->unsignedInteger('refusals')->default(0);       // the server answered «no» for it
             $table->dateTime('sent_at')->nullable();               // a move was asked of the server (its answer may be lost)
             $table->dateTime('next_try_at')->nullable();
             $table->string('error', 500)->nullable();

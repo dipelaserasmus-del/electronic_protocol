@@ -42,6 +42,7 @@ class InboxMoveLaterTest extends FeatureTestCase
             'inboxPreload' => '1', 'inboxMoveLater' => '1'] as $k => $v) {
             $this->setting($k, $v);
         }
+        config(['imap.accounts.test' => ['host' => 'x']]);   // the fake mailbox's account
         $this->mailbox = FakeMailbox::install($this->app);
         $this->mailbox->folders['Άλλος'] = [];
         foreach (array_slice(glob(base_path('tests/fixtures/emails/synthetic/*.eml')), 0, 8) as $i => $file) {
@@ -375,6 +376,148 @@ class InboxMoveLaterTest extends FeatureTestCase
         $this->register($this->open($this->anna), $this->anna, 4)->assertHasNoErrors()->assertSet('done.4.type', 'registered');
         $this->move();
         $this->assertEqualsCanonicalizing([2, 4], InboxMove::pluck('uid')->all());
+    }
+
+    /** review of R5zk: «Ανανέωση» that fails drew the registered e-mails as new ones */
+    public function test_a_refresh_that_is_not_answered_keeps_what_was_registered(): void
+    {
+        $this->setting('inboxPreload', '0');
+        $page = $this->open($this->anna)->call('connect');
+        $this->down();
+        $this->register($page, $this->anna, 2);
+        $page->call('markRead', 1)->assertSee('Σημειώθηκε ως αναγνωσμένο, χωρίς πρωτόκολλο.')->assertDontSee('Μεταφέρθηκε στα αναγνωσμένα');
+        $page->call('refresh')->assertSet('done.2.type', 'registered')->assertSet('done.1.type', 'read');
+        $this->open($this->bob)->call('connect')->assertSet('done.2.type', 'registered')->assertSee('Εκκρεμεί η μεταφορά του email');
+    }
+
+    public function test_an_account_that_cannot_be_opened_does_not_hold_back_another(): void
+    {
+        $page = $this->open($this->anna);
+        foreach ([2, 3, 4] as $uid) {
+            $uid === 4 ? $page->call('gotoPage', 2) : null;
+            $this->register($page, $this->anna, $uid);
+        }
+        config(['imap.accounts.old' => ['host' => 'x']]);
+        $this->row(2)->update(['account' => 'old']);
+        $this->row(3)->update(['account' => 'removed']);
+        $mailbox = $this->mailbox;
+        $this->app->instance(\App\Services\Mail\MailboxConnector::class, new class($mailbox) extends \App\Services\Mail\MailboxConnector {
+            public function __construct(private FakeMailbox $m) {}
+            public function open(string $account, string $folder): \App\Services\Mail\Mailbox
+            {
+                return $account === 'old' ? throw new \Webklex\PHPIMAP\Exceptions\AuthFailedException('no') : $this->m;
+            }
+        });
+        $this->assertSame('failed', $this->move());
+        $this->assertSame([InboxMove::PENDING, InboxMove::CHECK, InboxMove::MOVED], [$this->row(2)->status, $this->row(3)->status, $this->row(4)->status]);
+        // the way out: the account is no longer the one in use
+        Livewire::actingAs($this->admin())->test(InboxSyncStatus::class)->assertSee('αρνείται τη σύνδεση')->assertSee('δεν υπάρχει πια στις ρυθμίσεις')
+            ->call('checked', $this->row(2)->id);
+        $this->assertSame(InboxMove::CLOSED, $this->row(2)->status);
+    }
+
+    public function test_an_email_the_server_stops_at_goes_behind_the_others_and_then_to_the_administrator(): void
+    {
+        $page = $this->open($this->anna);
+        $this->register($page, $this->anna, 2);
+        $this->register($page, $this->anna, 3);
+        $this->mailbox->beforeMove = fn (int $uid) => $uid === 2 ? throw new \RuntimeException('empty response') : null;
+        $this->assertSame('failed', $this->move());
+        $this->assertSame(InboxMove::PENDING, $this->row(3)->status);
+        $this->travel(InboxMover::RETRY[0])->minutes();
+        $this->move();
+        $this->assertSame(InboxMove::MOVED, $this->row(3)->status, 'the second run begins with the other one');
+        for ($i = 0; $i < InboxMover::HANGS; $i++) {
+            $this->travel(60)->minutes();
+            $this->move();
+        }
+        $this->assertSame(InboxMove::CHECK, $this->row(2)->status);
+        $this->assertSame(0, $this->row(2)->refusals);
+    }
+
+    public function test_a_run_that_was_ended_is_followed_by_a_wait_and_the_download_goes_on(): void
+    {
+        $this->register($this->open($this->anna), $this->anna, 2);
+        Cache::forever(InboxSync::key('moves'), ['running' => now()->getTimestamp()]);   // as a killed process leaves it
+        $opened = count($this->mailbox->opened);
+        $this->assertSame('wait', $this->move());
+        $this->assertCount($opened, $this->mailbox->opened);
+        $this->travel(InboxMover::RETRY[0])->minutes();
+        $this->assertSame('ok', $this->move());
+        $this->assertNull(InboxMover::state()['running']);
+    }
+
+    /** the same e-mail came twice, directly and through a list: one Message-ID, two contents */
+    public function test_a_second_copy_is_not_taken_for_the_one_that_left(): void
+    {
+        $this->register($this->open($this->anna), $this->anna, 2);
+        $this->mailbox->messages[30] = "Received: from list.example.test\r\n".$this->mailbox->messages[2];
+        unset($this->mailbox->messages[2]);
+        $this->assertSame('ok', $this->move());
+        $this->assertSame(InboxMove::GONE, $this->row(2)->status);
+        $this->assertSame([], $this->mailbox->moves);
+    }
+
+    public function test_a_protocol_deleted_after_its_email_was_looked_at_gives_it_back(): void
+    {
+        $this->register($this->open($this->anna), $this->anna, 2);
+        $this->row(2)->update(['status' => InboxMove::CHECK]);
+        Livewire::actingAs($this->admin())->test(InboxSyncStatus::class)->call('checked', $this->row(2)->id);
+        Protocol::sole()->delete();
+        $this->register($this->open($this->bob), $this->bob, 2)->assertHasNoErrors();
+        $this->assertSame('Βασίλης Δοκιμαστικός', $this->row(2)->user_name);
+
+        // the folder was renumbered and the protocol deleted: the old row does not say «registered» for ever
+        $this->row(2)->update(['status' => InboxMove::CHECK, 'message_key' => 'old', 'uid_validity' => '1']);
+        Protocol::sole()->delete();
+        $this->register($this->open($this->anna), $this->anna, 2)->assertHasNoErrors()->assertSet('done.2.type', 'registered');
+        $this->assertSame([1, 1], [Protocol::count(), InboxMove::count()]);
+    }
+
+    public function test_the_trash_takes_the_waiting_email_with_the_protocol_and_gives_it_back(): void
+    {
+        $trash = app(\App\Services\Protocols\ProtocolTrash::class);
+        $this->register($this->open($this->anna), $this->anna, 2);
+        $t = $trash->trash($this->anna, Protocol::sole());
+        $this->assertSame(0, InboxMove::count());
+        $this->assertArrayNotHasKey(2, $this->open($this->bob)->get('done'));
+        $trash->restore($this->anna, $t->fresh());
+        $this->assertSame(InboxMove::PENDING, $this->row(2)->status);
+        $this->register($this->open($this->bob), $this->bob, 2);
+        $this->assertSame(1, Protocol::count(), 'restored: registered again');
+
+        // registered by someone else while it was in the trash: that one keeps the e-mail
+        $t = $trash->trash($this->anna, Protocol::sole());
+        $this->register($this->open($this->bob), $this->bob, 2)->assertHasNoErrors();
+        $trash->restore($this->anna, $t->fresh());
+        $this->assertSame(2, Protocol::count());
+        $this->assertSame('Βασίλης Δοκιμαστικός', $this->row(2)->user_name);
+        $this->assertSame('ok', $this->move());
+        $this->assertCount(1, $this->mailbox->moves);
+    }
+
+    /** registered before the setting was turned on, its move had failed */
+    public function test_read_after_a_failed_move_keeps_its_protocol(): void
+    {
+        $this->setting('inboxMoveLater', '0');
+        $this->mailbox->refuseMoves = true;
+        $page = $this->open($this->anna);
+        $this->register($page, $this->anna, 2);
+        $label = $page->get('done.2.label');
+        $this->setting('inboxMoveLater', '1');
+        $page->call('markRead', 2)->assertSet('done.2.label', $label)->assertSee('θα μεταφερθεί στα αναγνωσμένα')->assertSee('Εκκρεμεί η μεταφορά του email');
+        $this->open($this->bob)->assertSet('done.2.type', 'registered')->assertSet('done.2.label', $label);
+        $this->assertSame(1, Protocol::count());
+    }
+
+    public function test_the_way_back_to_the_old_version_warns_about_waiting_emails(): void
+    {
+        $this->register($this->open($this->anna), $this->anna, 2);
+        $path = storage_path('framework/testing/r5zk-export.sql');
+        @mkdir(dirname($path), 0777, true);
+        $notes = app(\App\Services\Legacy\LegacyExporter::class)->export($path)['notes'];
+        @unlink($path);
+        $this->assertSame(1, $notes['emails_waiting']);
     }
 
     public function test_the_administrator_is_told_what_to_expect(): void

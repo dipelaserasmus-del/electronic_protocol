@@ -26,7 +26,7 @@ class InboxMove extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'uid' => 'integer', 'protocol_id' => 'integer', 'attempts' => 'integer',
+        'uid' => 'integer', 'protocol_id' => 'integer', 'attempts' => 'integer', 'refusals' => 'integer',
         'sent_at' => 'immutable_datetime', 'next_try_at' => 'immutable_datetime', 'created_at' => 'immutable_datetime', 'finished_at' => 'immutable_datetime',
     ];
 

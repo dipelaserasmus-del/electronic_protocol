@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Mail\InboxMover;
 use App\Services\Mail\InboxSync;
 use Illuminate\Console\Command;
 
@@ -27,15 +28,16 @@ class InboxSyncCommand extends Command
 
             return self::FAILURE;
         }
-        if (function_exists('pcntl_alarm') && ! app()->runningUnitTests()) {
-            pcntl_alarm(self::HARD_LIMIT);   // ends the process: the next run starts clean
-        }
+        // ends the process: the next run starts clean. One limit for each half, together under the scheduler's 20 minutes
+        $limit = fn (int $seconds) => function_exists('pcntl_alarm') && ! app()->runningUnitTests() ? pcntl_alarm($seconds) : 0;
         if ($this->option('now')) {
             InboxSync::askNow();
-            \App\Services\Mail\InboxMover::askNow();
+            InboxMover::askNow();
         }
         // R5zk: first what was registered without the mail server, also when the download is off
-        $this->line('moves: '.app(\App\Services\Mail\InboxMover::class)->run());
+        $limit(InboxMover::HARD_LIMIT);
+        $this->line('moves: '.app(InboxMover::class)->run());
+        $limit(self::HARD_LIMIT);
         $this->line('inbox:sync: '.$sync->run());
 
         return self::SUCCESS;   // a mail server that does not answer is not a failed job (InboxSync logs it once)

@@ -479,7 +479,20 @@ class EmailInbox extends Component
 
             return;
         } catch (\Illuminate\Database\QueryException $e) {
-            report($e);   // before the protocol was saved (later steps are warnings on it): two saves in each other's way
+            report($e);
+            try {
+                $row = InboxMoves::of($this->mailboxId, $this->uidValidity, [$uid])->get($uid);
+            } catch (\Illuminate\Database\QueryException) {
+                $this->addError("forms.$uid.form", 'Η βάση δεδομένων δεν απαντά: δεν είναι βέβαιο αν το email καταχωρίστηκε. Πατήστε «Ανανέωση» πριν δοκιμάσετε ξανά.');
+
+                return;
+            }
+            if ($row !== null) {   // the database was lost right after the protocol was saved
+                $this->done[$uid] = ['warnings' => ['Η καταχώριση διακόπηκε: ελέγξτε τα συνημμένα του πρωτοκόλλου.']] + InboxMoves::state($row);
+
+                return;
+            }
+            // before the protocol was saved: two saves in each other's way
             $this->addError("forms.$uid.form", 'Η καταχώριση δεν ολοκληρώθηκε: το email δεν καταχωρίστηκε. Δοκιμάστε ξανά. Κωδικός σφάλματος: '.\App\Exceptions\Handler::errorId());
 
             return;
@@ -492,14 +505,18 @@ class EmailInbox extends Component
     /** R5zk: «Αναγνωσμένο» without the mail server */
     private function readLater(int $uid): void
     {
+        // registered before without its e-mail being moved: it keeps its protocol
+        $registered = app(\App\Services\Mail\InboxClaims::class)->done($this->mailboxId, $this->uidValidity, $uid);
         try {
-            $this->ticket($uid, app(Inbox::class)->raw($this->mailboxId, $this->uidValidity, $uid))->read();
+            $this->ticket($uid, app(Inbox::class)->raw($this->mailboxId, $this->uidValidity, $uid))->read($registered['protocol_id'] ?? null, $registered['label'] ?? null);
         } catch (\App\Services\Mail\EmailAlreadyRegistered $e) {
             $this->alreadyDone($uid, $e);
 
             return;
         }
-        $this->done[$uid] = ['type' => 'read', 'move' => \App\Models\InboxMove::PENDING];
+        $this->done[$uid] = $registered === null ? ['type' => 'read', 'move' => \App\Models\InboxMove::PENDING]
+            : ['messages' => ['Το email είχε ήδη καταχωριστεί: θα μεταφερθεί στα αναγνωσμένα μόλις απαντήσει ο διακομιστής email.'], 'warnings' => [], 'move' => \App\Models\InboxMove::PENDING]
+                + array_diff_key($registered, ['moved' => 1]);
         $this->dispatch('inbox-done', uid: $uid);
         $this->waits();
     }
@@ -715,6 +732,7 @@ class EmailInbox extends Component
                 $this->total = 0;
             } else {
                 $this->stale = true;
+                $this->waiting();   // R5zk: refresh() and the others emptied $done
             }
             return;
         }
@@ -757,7 +775,12 @@ class EmailInbox extends Component
             $forms[$m->uid] = $this->forms[$m->uid] ?? EmailRegistration::defaults($m->summary, $user);
         }
         $this->forms = $forms;
-        // R5zk: done with, still on the server: never offered again as new, also after «Ανανέωση»
+        $this->waiting();
+    }
+
+    /** R5zk: done with, still on the server: never offered again as new, also after «Ανανέωση» (whether it was answered or not) */
+    private function waiting(): void
+    {
         foreach (InboxMoves::of($this->mailboxId, $this->uidValidity, $this->uids) as $uid => $row) {
             $this->done[$uid] = InboxMoves::state($row);
         }

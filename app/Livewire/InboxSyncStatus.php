@@ -38,7 +38,7 @@ class InboxSyncStatus extends Component
         }
     }
 
-    /** R5zk: «Το έλεγξα»: nothing more is done about it */
+    /** R5zk: «Το μετέφερα από το webmail»: nothing more is done about it */
     public function checked(int $id): void
     {
         InboxMover::close($id);
@@ -61,6 +61,6 @@ class InboxSyncStatus extends Component
             'okAt' => $at($state['ok_at']), 'failingSince' => $at($state['failing_since']),
             'nextAt' => $at($state['next_at'] ?: null), 'scheduler' => SchedulerHeartbeat::alive() && SchedulerHeartbeat::paused() === null,
             'folder' => MailFolders::label(MailFolders::source()),
-            'moves' => InboxMoves::open(), 'movesSince' => $at(InboxMover::state()['failing_since'])]);
+            'moves' => InboxMoves::open(), 'movesSince' => $at(InboxMover::state()['failing_since']), 'movesKind' => InboxMover::state()['kind']]);
     }
 }

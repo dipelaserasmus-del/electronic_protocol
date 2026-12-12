@@ -96,7 +96,8 @@ final class LegacyExporter
         $zone = DB::selectOne('SELECT @@session.time_zone AS z')->z;
         $tables = [];
         $this->notes = ['protocols_assignments_text' => 0, 'invalid_dates_back' => 0, 'trash_paths' => 0,
-            'attachments_of_trashed_protocols' => 0, 'settings_back' => 0, 'managers_as_assigners' => 0];
+            'attachments_of_trashed_protocols' => 0, 'settings_back' => 0, 'managers_as_assigners' => 0,
+            'emails_waiting' => \App\Services\Mail\InboxMoves::countOpen()];
 
         try {
             DB::statement("SET time_zone = '+00:00'");   // timestamps as stored, like mysqldump

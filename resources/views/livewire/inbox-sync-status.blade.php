@@ -39,7 +39,8 @@
             <x-notice type="warning" id="inbox-moves-scheduler">Η υπηρεσία προγραμματισμένων εργασιών (scheduler) δεν λειτουργεί: τα email δεν μεταφέρονται.</x-notice>
         @endif
         @if ($movesSince)
-            <x-notice type="info" id="inbox-moves-silent">Ο διακομιστής email δεν απαντά από {{ $movesSince }}. Θα μεταφερθούν μόλις απαντήσει.</x-notice>
+            <x-notice type="info" id="inbox-moves-silent">@if ($movesKind === 'login')Ο διακομιστής email αρνείται τη σύνδεση από {{ $movesSince }}: ελέγξτε τον λογαριασμό και τον κωδικό του.@else
+Ο διακομιστής email δεν απαντά από {{ $movesSince }}. Θα μεταφερθούν μόλις απαντήσει.@endif</x-notice>
         @endif
         <ul class="list-group small" id="inbox-moves">
             @foreach ($moves as $m)
@@ -55,7 +56,9 @@
                     </div>
                     @if ($m->status === 'check')
                         <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" wire:click="retry({{ $m->id }})" wire:loading.attr="disabled" title="Το πρωτόκολλο είναι εντάξει: να μεταφερθεί το email">Δοκιμή ξανά</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" wire:click="checked({{ $m->id }})" wire:loading.attr="disabled" title="Μετέφερα το email από το webmail: δεν χρειάζεται κάτι άλλο">Το έλεγξα</button>
+                    @endif
+                    @if (\App\Services\Mail\InboxMoves::closable($m))
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" wire:click="checked({{ $m->id }})" wire:loading.attr="disabled" title="Μετέφερα το email από το webmail: δεν χρειάζεται κάτι άλλο">Το μετέφερα από το webmail</button>
                     @endif
                 </li>
             @endforeach

@@ -71,7 +71,8 @@ final class InboxMoves
     /** @return bool the protocol is gone: the row was removed */
     public static function released(InboxMove $m): bool
     {
-        if ($m->action !== 'registered' || ! $m->open() || Protocol::allYears()->whereKey($m->protocol_id)->exists()) {
+        // also a closed one: the application never moved its e-mail
+        if ($m->action !== 'registered' || ! ($m->open() || $m->status === InboxMove::CLOSED) || Protocol::allYears()->whereKey($m->protocol_id)->exists()) {
             return false;
         }
         // only as it was read: a save may be undoing it at this moment
@@ -95,13 +96,15 @@ final class InboxMoves
             default => [],
         };
         $warnings = $m->status === InboxMove::CHECK ? ['Η μεταφορά του email χρειάζεται έλεγχο από διαχειριστή (Ρυθμίσεις → Εισερχόμενα).'] : [];
-        if ($m->action === 'read') {
+        if ($m->action === 'read' && $m->protocol_id === null) {
             return ['type' => 'read', 'messages' => ["Σημειώθηκε ως αναγνωσμένο ($who).", ...$waits, ...$warnings], 'warnings' => [], 'move' => $m->status];
         }
         $p = Protocol::allYears()->find($m->protocol_id);   // its number may have changed since
 
+        $by = $m->action === 'read' ? '' : " ($who)";   // marked read after its move had failed: by someone else, perhaps
+
         return ['type' => 'registered', 'protocol_id' => $m->protocol_id, 'label' => $p ? "{$p->protocolnum}/{$p->etos}" : (string) $m->label,
-            'messages' => ["Το email έχει ήδη καταχωριστεί ($who): δεν καταχωρίζεται ξανά.", ...$waits], 'warnings' => $warnings,
+            'messages' => ["Το email έχει ήδη καταχωριστεί$by: δεν καταχωρίζεται ξανά.", ...$waits], 'warnings' => $warnings,
             'move' => $m->status, 'user' => $m->user_name];
     }
 
@@ -126,7 +129,49 @@ final class InboxMoves
     /** @return Collection<int, InboxMove> for the administrator: what waits and what needs a look, oldest first */
     public static function open(): Collection
     {
-        return self::hasTable() ? InboxMove::whereIn('status', InboxMove::OPEN)->orderBy('id')->limit(200)->get() : collect();
+        return self::hasTable() ? InboxMove::whereIn('status', InboxMove::OPEN)->orderBy('id')->limit(200)->get()->reject(fn (InboxMove $m) => self::released($m))->values() : collect();
+    }
+
+    /** Registered or read e-mails still in the mail server's inbox (legacy:export warns: the old version would offer them again) */
+    public static function countOpen(): int
+    {
+        return self::hasTable() ? InboxMove::whereIn('status', InboxMove::OPEN)->count() : 0;
+    }
+
+    /** An administrator may say «Το μετέφερα από το webmail»: it needs a look, or waits for an account no longer in use */
+    public static function closable(InboxMove $m): bool
+    {
+        return $m->status === InboxMove::CHECK || ($m->status === InboxMove::PENDING && $m->account !== (string) Config::getConfigValueOf('defaultImapEmail'));
+    }
+
+    /**
+     * The protocol goes to the trash (ProtocolTrash, in its transaction): its e-mail is an ordinary one again. What is
+     * given back goes into the trash with it, for putBack().
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function takeWith(int $protocolId): ?array
+    {
+        if (! self::hasTable()) {
+            return null;
+        }
+        $row = InboxMove::where('protocol_id', $protocolId)->where('action', 'registered')->whereIn('status', [InboxMove::PENDING, InboxMove::CHECK])->lockForUpdate()->first();
+        if ($row === null) {
+            return null;
+        }
+        $row->delete();
+        app(InboxClaims::class)->forget($row->account.'/'.$row->folder, $row->uid_validity, $row->uid);
+
+        return \Illuminate\Support\Arr::except($row->getAttributes(), ['id']);
+    }
+
+    /** The protocol came back from the trash: so does its e-mail's row, unless the e-mail was registered again meanwhile @param array<string, mixed> $row */
+    public static function putBack(array $row): void
+    {
+        if (! self::hasTable() || ($row['sha256'] !== null && InboxMove::whereIn('status', InboxMove::OPEN)->where('sha256', $row['sha256'])->exists())) {
+            return;
+        }
+        InboxMove::query()->insertOrIgnore(['attempts' => 0, 'refusals' => 0, 'next_try_at' => null] + $row);   // the unique key refuses a second one
     }
 
     private static ?bool $table = null;
