@@ -1479,7 +1479,8 @@ Open *Εισερχόμενα*.
   addresses may be kept; the contacts always in the application, LDAP optional (an LDAP you already have, or one of
   your own that every Thunderbird reads). With your own LDAP, the application writes the contacts and groups to it.
   Your Thunderbird answers too (latest version, Windows 11/10 and Fedora; groups filled in either way; if Thunderbird
-  cannot use LDAP groups, groups are sent from the application; sch.gr's lists are not used). When FR01 starts: you
+  cannot use LDAP groups, groups are sent from the application; sch.gr's lists are not used). Forwarded as it came, with the number and date before the subject
+  (`10040/12-12-2026 Αίτηση άδειας εκπαιδευτικού`); forwarding never fills *Εξερχόμενο*. When FR01 starts: you
   try a test LDAP (invented schools and groups) in Thunderbird on one PC; and a report you run on the real copy of how well the sent folder's past forwards predict the
   recipients.
 - An MCP server over the application's data (2026-12-09, MC01–MC05): **on hold, for the future.** An assistant that

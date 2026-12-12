@@ -494,6 +494,12 @@ development cycle»). **On hold, for the future.** No code now.
   them, e.g. *primary schools of section A*, *all primary schools under our supervision*, *kindergartens of city B*,
   *the organisation's own staff*. One directory for both the application and the Thunderbirds ends the separate
   copy on every PC.
+- **What is forwarded** (owner, 2026-12-12): the e-mail as it came, with the protocol's number and date put before
+  its subject: `Αίτηση άδειας εκπαιδευτικού` → `10040/12-12-2026 Αίτηση άδειας εκπαιδευτικού` (*Προώθηση* alone, with
+  no protocol, keeps the subject as it is).
+- **Forwarding never fills *Εξερχόμενο*** (owner, 2026-12-12): those fields are for an outgoing document a user writes
+  as an answer and fills in themselves; some protocols are only informational and never get them; this has nothing to
+  do with whether the protocol is *Διεκπεραιωμένο*. The forward is recorded in the history and on the protocol only.
 - **Thunderbird and groups** (owner, 2026-12-12): the latest Thunderbird, on Windows 11 (most PCs), a few Windows 10
   and one Fedora Linux. Typing a group's name may either fill in every member's address or give one entry that
   expands when sent: both are fine. The test with a test LDAP of invented schools and groups is done by the owner on
@@ -514,8 +520,8 @@ development cycle»). **On hold, for the future.** No code now.
     office;
   - outgoing from a department of the office → **a group of schools or teachers**.
 - **What the application would offer**, on each e-mail in *Εισερχόμενα*, three ways, chosen by the user:
-  1. *Καταχώριση και προώθηση*: register it and forward it, the protocol number in the forwarded subject and text
-     (optional, a tick);
+  1. *Καταχώριση και προώθηση*: register it and forward it, the protocol number and date before the forwarded
+     subject (owner, 2026-12-12: `Αίτηση άδειας εκπαιδευτικού` → `10040/12-12-2026 Αίτηση άδειας εκπαιδευτικού`);
   2. *Προώθηση*: forward it only and move it out as *Αναγνωσμένο*, no protocol;
   3. *Καταχώριση*: register only, as today.
   The recipients field under the form is filled with a **suggestion** (groups first, then single contacts), which the
@@ -561,10 +567,10 @@ development cycle»). **On hold, for the future.** No code now.
     every Thunderbird reads them. FR01 still tests how
     Thunderbird shows an LDAP group (`groupOfNames`) when composing, since the groups are the point.
 - **Sending**: through `OutgoingMail` (the one way out, as the receipt), from the office's account; the e-mail forwarded
-  as it came (its text and attachments, or the original `.eml` attached: decided in FR01); **groups in Bcc**, so
+  as it came, the number and date before its subject (owner, 2026-12-12); **groups in Bcc**, so
   schools do not see each other's addresses; sent in batches within the mail server's limits, with a queue so the
   page does not wait for 300 recipients; each forward recorded in *Ιστορικό ενεργειών* and on the protocol (whom, when;
-  *Αποστολή* `out_to` / `out_date` filled from it, the owner decides), failures shown with *Ξανά*. The protocol is
+  never in *Εξερχόμενο*'s fields, owner 2026-12-12), failures shown with *Ξανά*. The protocol is
   registered **before** the send (the number exists to put in the subject); a failed send never undoes it.
 - **Outgoing from a department** (FR06): the same recipients field on a new protocol's form (an outgoing document
   sent to a group of schools or teachers), suggested from the user, the folder and the subject.
@@ -580,10 +586,10 @@ development cycle»). **On hold, for the future.** No code now.
 
 | ID | Task | Cat | Pri | Size | Depends |
 |----|------|-----|-----|------|---------|
-| FR01 | **The owner's decisions and a measurement** (on hold; decided 2026-12-12: at most ~100 recipients, large groups only Υπεύθυνος Πρωτοκόλλου and administrators, teachers' names and addresses may be kept, the directory in the application with LDAP optional): with the office's own LDAP the application writes to it, Thunderbird's groups tested by the owner on one PC, groups never on the mail server (decided 2026-12-12); forwarded as it came or as `.eml`; whether `out_to` / `out_date` are filled; a read-only report on the real copy (owner runs it, totals only) of how well the **sent folder**'s past forwards can be matched to protocols and predicted (as FS01) | Decision | P3 | M | FS04 |
+| FR01 | **The owner's decisions and a measurement** (on hold; decided 2026-12-12: at most ~100 recipients, large groups only Υπεύθυνος Πρωτοκόλλου and administrators, teachers' names and addresses may be kept, the directory in the application with LDAP optional): with the office's own LDAP the application writes to it, Thunderbird's groups tested by the owner on one PC, groups never on the mail server, forwarded as it came with `N/DD-MM-YYYY` before the subject, *Εξερχόμενο* never filled by a forward (decided 2026-12-12); a read-only report on the real copy (owner runs it, totals only) of how well the **sent folder**'s past forwards can be matched to protocols and predicted (as FS01) | Decision | P3 | M | FS04 |
 | FR02 | **The directory** (on hold): contacts (correct name, addresses, labels / nicknames, kind, school code) and groups (which ones are large); an administrator's page; import from CSV and Thunderbird's address books; **optional** LDAP behind a thin layer (off by default): an existing LDAP read when asked, or the office's own LDAP **written by the application** and read by every Thunderbird | Feature | P3 | L | FR01 |
 | FR03 | **Senders recognised by their address** (on hold): the correct name shown in the inbox and filled into *Αρχή έκδοσης*; «Προσθήκη ως …» for an unknown sender with the nearest contacts (accents, case, Greeklish); a report of old protocols whose sender would be renamed, the rewrite only if the owner wants it | Feature | P3 | M | FR02 |
-| FR04 | **Forwarding from the inbox** (on hold): *Καταχώριση και προώθηση* / *Προώθηση* (+ *Αναγνωσμένο*) / *Καταχώριση*, the recipients field (groups and contacts), the number optional in the subject, Bcc for groups, a queue in batches, failures with *Ξανά*, the history and the protocol record each forward | Feature | P3 | L | FR02 |
+| FR04 | **Forwarding from the inbox** (on hold): *Καταχώριση και προώθηση* / *Προώθηση* (+ *Αναγνωσμένο*) / *Καταχώριση*, the recipients field (groups and contacts), the number and date before the subject (`10040/12-12-2026 …`), *Εξερχόμενο* not filled, Bcc for groups, a queue in batches, failures with *Ξανά*, the history and the protocol record each forward | Feature | P3 | L | FR02 |
 | FR05 | **Suggested recipients** (on hold): rules (FS04's conditions → a list of recipients), then learning (FS01's features + the sender's contact and groups) from the application's forwards and, to start with, the sent folder; shown / taken / changed counted as FS03; settings and minimum confidence as FS02 | Feature | P3 | L | FR03, FR04 |
 | FR06 | **Outgoing protocols to a group** (on hold): the recipients field on a new protocol's form, its file sent to the chosen groups; suggested from the user, the folder and the subject | Feature | P3 | M | FR05 |
 | FR07 | **Security review, tests per role, manual and guide** (on hold): mass-mailing limits and rights, LDAP credentials, personal data; the manual's user / administrator / sysops pages; a feature guide `docs/FORWARDING.md` | Feature | P3 | M | FR04, FR05, FR06 |
