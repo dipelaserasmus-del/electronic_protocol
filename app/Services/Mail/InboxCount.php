@@ -14,6 +14,10 @@ use Illuminate\Support\Facades\Cache;
  * One count for everybody, kept for a minute: the badges of all users ask the mail server at most once a minute
  * together. Registering or marking an e-mail as read, by any user, refreshes it, so the others see it within their
  * next check (every minute, and when they come back to the tab).
+ *
+ * R5zi (owner, 2026-12-12): with the count, the newest e-mail's UID (and the mailbox it belongs to), so an open inbox
+ * page knows that e-mails arrived after it was read (the red dot on «Ανανέωση»). Not the count: one registered and one
+ * arrived leave it the same.
  */
 final class InboxCount
 {
@@ -32,49 +36,79 @@ final class InboxCount
         return Carbon::now()->subDays((int) Config::getConfigValueOf('daysToCheckEmailBack'))->startOfDay();
     }
 
-    /** The count, from the server at most once a minute; null when the server cannot be reached */
     public function count(): ?int
     {
-        $known = self::cached();
+        return $this->check()['count'] ?? null;
+    }
+
+    /**
+     * The count and the newest e-mail, from the server at most once a minute; null when the server cannot be reached
+     *
+     * @return array{count: int, newest: int, box: string}|null
+     */
+    public function check(): ?array
+    {
+        $known = self::known();
         if ($known !== null) {
             return $known;
         }
         // review of R5f: one request asks the server; the others wait for it and take its count
         try {
-            return Cache::lock(self::KEY.':lock', self::$lockWait * 2)->block(self::$lockWait, fn () => self::cached() ?? $this->ask());
+            return Cache::lock(self::KEY.':lock', self::$lockWait * 2)->block(self::$lockWait, fn () => self::known() ?? $this->ask());
         } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
-            return self::cached();   // still counting elsewhere: what is known (the badge keeps what it shows)
+            return self::known();   // still counting elsewhere: what is known (the badge keeps what it shows)
         }
     }
 
-    private function ask(): ?int
+    /** @return array{count: int, newest: int, box: string}|null */
+    private function ask(): ?array
     {
         try {
             $mailbox = $this->connector->open((string) Config::getConfigValueOf('defaultImapEmail'), MailFolders::source());
-            $count = count($mailbox->uidsSince(self::since()));
+            $box = self::box($mailbox->id(), $mailbox->uidValidity());
+            $uids = $mailbox->uidsSince(self::since());
         } catch (MailFolderMissing) {
             return null;   // R7c: the inbox page says so; not one log entry a minute
         } catch (\Throwable $e) {
             report($e);
             return null;
         }
-        self::put($count);
+        $found = ['count' => count($uids), 'newest' => self::newest($uids), 'box' => $box];
+        self::put(...$found);
 
-        return $count;
+        return $found;
     }
 
     /** What is known without asking the server (for drawing the page) */
     public static function cached(): ?int
     {
+        return self::known()['count'] ?? null;
+    }
+
+    /** @return array{count: int, newest: int, box: string}|null */
+    private static function known(): ?array
+    {
         $value = Cache::get(self::KEY);
 
-        return is_int($value) ? $value : null;
+        return is_array($value) && isset($value['count'], $value['newest'], $value['box']) ? $value : null;
+    }
+
+    /** @param list<int> $uids the highest UID: a message that arrives later always gets a higher one */
+    public static function newest(array $uids): int
+    {
+        return $uids === [] ? 0 : (int) max($uids);
+    }
+
+    /** UIDs compare only within one folder and UIDVALIDITY; a short mark of the two, for the browser */
+    public static function box(string $mailboxId, string $uidValidity): string
+    {
+        return substr(sha1($mailboxId.'|'.$uidValidity), 0, 12);
     }
 
     /** The inbox page just counted them */
-    public static function put(int $count): void
+    public static function put(int $count, int $newest = 0, string $box = ''): void
     {
-        Cache::put(self::KEY, $count, self::SECONDS);
+        Cache::put(self::KEY, ['count' => $count, 'newest' => $newest, 'box' => $box], self::SECONDS);
     }
 
     /** An e-mail left the inbox: count again at the next check */

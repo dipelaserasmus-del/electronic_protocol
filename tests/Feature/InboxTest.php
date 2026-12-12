@@ -900,7 +900,7 @@ class InboxTest extends FeatureTestCase
         // the four looks, the chosen one pressed; R5u (owner, 2026-11-25): only on the inbox's page. R3l (owner,
         // 2026-11-30): under ⚙ right after «Ανανέωση», with a tooltip; not in the user menu
         $menu = $this->actingAs($a->fresh())->get('/inbox')->getContent();
-        $this->assertMatchesRegularExpression('~Ανανέωση\s*</button>\s*(<!--\[if BLOCK\]><!\[endif\]-->)?<div class="dropdown page-prefs" wire:ignore>~', $menu);
+        $this->assertMatchesRegularExpression('~Ανανέωση\s*(?:<span (?:(?!</button>).)*)?</button>\s*(<!--\[if BLOCK\]><!\[endif\]-->)?<div class="dropdown page-prefs" wire:ignore>~s', $menu);
         $this->assertMatchesRegularExpression('~data-pref-tip="envelope" title="Πώς ξεχωρίζουν[^"]*".*?Εμφάνιση των e-mail.*?data-value="none".*?Καμία.*?data-value="airmail".*?data-value="paper".*?data-value="plain"~s', $menu);
         $this->assertStringNotContainsString('data-preference="home"', $menu, 'Αρχική σελίδα: only on the list');
         $userMenu = substr($menu, strpos($menu, 'user-menu"'));
@@ -1219,9 +1219,9 @@ class InboxTest extends FeatureTestCase
         \Illuminate\Support\Facades\Cache::forget(\App\Services\Mail\InboxCount::KEY);
         [$a, $b] = [$this->writer(), $this->writer()];
 
-        $this->actingAs($a)->getJson('/inbox/count')->assertOk()->assertExactJson(['count' => 8]);
+        $this->actingAs($a)->getJson('/inbox/count')->assertOk()->assertJsonPath('count', 8);
         $this->mailbox->messages[50] = $this->mailbox->messages[1];
-        $this->actingAs($b)->getJson('/inbox/count')->assertExactJson(['count' => 8], 'the same minute: the shared count, no new question');
+        $this->actingAs($b)->getJson('/inbox/count')->assertJsonPath('count', 8);   // the same minute: the shared count, no new question
 
         // the badge, drawn on any page from the shared count
         $this->assertMatchesRegularExpression('~data-inbox-count="'.preg_quote(url('/inbox/count'), '~').'"\s+title="8 e-mail στα Εισερχόμενα"\s*>8</span>~',
@@ -1230,12 +1230,12 @@ class InboxTest extends FeatureTestCase
         // user A opens the inbox (counted again: 9) and marks one as read; B's next check says 8
         $page = Livewire::actingAs($a)->test(EmailInbox::class)->assertDispatched('inbox-count', count: 9);
         $page->call('markRead', 2)->assertDispatched('inbox-count', count: 8);
-        $this->actingAs($b)->getJson('/inbox/count')->assertExactJson(['count' => 8]);
+        $this->actingAs($b)->getJson('/inbox/count')->assertJsonPath('count', 8);
 
         // empty: no badge
         $this->mailbox->messages = [];
         \Illuminate\Support\Facades\Cache::forget(\App\Services\Mail\InboxCount::KEY);
-        $this->actingAs($b)->getJson('/inbox/count')->assertExactJson(['count' => 0]);
+        $this->actingAs($b)->getJson('/inbox/count')->assertJsonPath('count', 0);
         $this->assertMatchesRegularExpression('~data-inbox-count="[^"]+"\s+hidden\s*>\s*</span>~', $this->actingAs($b)->get('/about')->getContent());
 
         // only for who uses the inbox
@@ -1330,18 +1330,18 @@ class InboxTest extends FeatureTestCase
         $lock = \Illuminate\Support\Facades\Cache::lock(\App\Services\Mail\InboxCount::KEY.':lock', 10);
         $this->assertTrue($lock->get(), 'another request is counting');
         try {
-            $this->actingAs($this->writer())->getJson('/inbox/count')->assertOk()->assertExactJson(['count' => null]);
+            $this->actingAs($this->writer())->getJson('/inbox/count')->assertOk()->assertJsonPath('count', null);
             $this->assertSame(0, $this->mailbox->searches, 'it waited, then did not ask the server itself');
 
             \App\Services\Mail\InboxCount::put(8);   // the other request finished
-            $this->actingAs($this->writer())->getJson('/inbox/count')->assertExactJson(['count' => 8]);
+            $this->actingAs($this->writer())->getJson('/inbox/count')->assertJsonPath('count', 8);
             $this->assertSame(0, $this->mailbox->searches);
         } finally {
             $lock->release();
             \App\Services\Mail\InboxCount::$lockWait = 10;
         }
         \Illuminate\Support\Facades\Cache::forget(\App\Services\Mail\InboxCount::KEY);
-        $this->actingAs($this->writer())->getJson('/inbox/count')->assertExactJson(['count' => 8]);
+        $this->actingAs($this->writer())->getJson('/inbox/count')->assertJsonPath('count', 8);
         $this->assertSame(1, $this->mailbox->searches, 'free: one request asks');
     }
 
@@ -1351,5 +1351,31 @@ class InboxTest extends FeatureTestCase
         $page = Livewire::actingAs($this->writer())->test(EmailInbox::class);   // 8 when the page was loaded
         unset($this->mailbox->messages[4], $this->mailbox->messages[5], $this->mailbox->messages[6], $this->mailbox->messages[7], $this->mailbox->messages[8]);   // another user
         $page->call('markRead', 1)->assertDispatched('inbox-count', count: 2);
+    }
+
+    /** R5zi (owner, 2026-12-12): the open page can tell that e-mails arrived after its list was read */
+    public function test_the_page_and_the_minutes_check_tell_the_newest_email(): void
+    {
+        $again = fn () => \Illuminate\Support\Facades\Cache::forget(\App\Services\Mail\InboxCount::KEY);
+        $user = $this->writer();
+        $page = Livewire::actingAs($user)->test(EmailInbox::class)->assertSet('uids', [1, 2, 3])
+            ->assertSet('newest', 8);   // of the whole inbox, not of the page shown
+        $box = $page->get('box');
+        $this->assertMatchesRegularExpression('~^[0-9a-f]{12}$~', $box);
+        $again();
+        $this->actingAs($user)->getJson('/inbox/count')->assertExactJson(['count' => 8, 'newest' => 8, 'box' => $box]);
+
+        // one registered or read, one arrived: the same count, but a newer e-mail
+        $this->mailbox->messages[50] = $this->mailbox->messages[1];
+        $page->call('markRead', 2)->assertDispatched('inbox-count', count: 8)
+            ->assertDispatched('inbox-newest', newest: 50, box: $box)
+            ->assertSet('newest', 8);   // the list itself was not read again
+        $this->actingAs($user)->getJson('/inbox/count')->assertExactJson(['count' => 8, 'newest' => 50, 'box' => $box]);
+        $page->call('refresh')->assertSet('newest', 50)->assertDispatched('inbox-newest', newest: 50, box: $box);
+
+        // an empty inbox
+        $this->mailbox->messages = [];
+        $again();
+        $this->actingAs($user)->getJson('/inbox/count')->assertExactJson(['count' => 0, 'newest' => 0, 'box' => $box]);
     }
 }

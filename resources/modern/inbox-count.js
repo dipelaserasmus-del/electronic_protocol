@@ -13,7 +13,11 @@ function show(badge, count) {
 async function check(badge) {
     try {
         const r = await fetch(badge.dataset.inboxCount, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
-        if (r.ok) show(badge, (await r.json()).count);
+        if (!r.ok) return;
+        const found = await r.json();
+        show(badge, found.count);
+        // R5zi: the inbox page compares it with the newest e-mail it shows (the dot on «Ανανέωση»)
+        if (found.box) window.dispatchEvent(new CustomEvent('inbox-newest', { detail: { newest: found.newest, box: found.box } }));
     } catch {
         // offline for a moment: the next check will tell
     }

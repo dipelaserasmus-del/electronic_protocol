@@ -20,7 +20,7 @@
 @endphp
 {{-- R5zb (owner, 2026-12-08): «inbox-beside»: the user wants each e-mail beside its form (⚙ «Περιεχόμενο των email»); app.scss shows
      the pane only where the page is wide enough, otherwise the page is as before (the e-mail below its form) --}}
-<div class="inbox-page @if ($beside) inbox-beside @endif" x-data="inboxPage" x-on:inbox-done.window="done(Number($event.detail.uid))" data-inbox-state="{{ $connecting ? 'connecting' : ($failure ? 'failed' : 'ready') }}"
+<div class="inbox-page @if ($beside) inbox-beside @endif" x-data="inboxPage" x-on:inbox-done.window="done(Number($event.detail.uid))" x-on:inbox-newest.window="server = $event.detail" data-inbox-state="{{ $connecting ? 'connecting' : ($failure ? 'failed' : 'ready') }}"
      @if ($connecting) wire:init="connect" @endif>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
         <h1 class="h4 mb-0"><i class="bi bi-inbox me-1" aria-hidden="true"></i>Εισερχόμενα email</h1>
@@ -37,8 +37,12 @@
         @if ($checkedAt)
             <span class="small text-body-secondary" id="inbox-checked-at" title="Τελευταία φορά που ήρθαν τα email από τον διακομιστή">Τελευταία ανανέωση: {{ $checkedAt }}</span>
         @endif
-        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" wire:click="refresh" wire:loading.attr="disabled" title="Νέα email από τον διακομιστή">
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill position-relative" id="inbox-refresh" wire:click="refresh" wire:loading.attr="disabled" title="Νέα email από τον διακομιστή">
             <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Ανανέωση
+            {{-- R5zi (owner, 2026-12-12): a red dot when e-mails arrived after this list was read; never refreshed by itself,
+                 someone may be filling in a form --}}
+            <span class="position-absolute top-0 end-0 p-1 bg-danger border border-light rounded-circle" id="inbox-new-mail" style="display: none"
+                  x-show="newMail()" title="Ήρθαν νέα email"><span class="visually-hidden">(ήρθαν νέα email)</span></span>
         </button>
         <x-page-preferences envelope />   {{-- R3l: the page's own choices (⚙) --}}
     </div>

@@ -69,6 +69,13 @@ class EmailInbox extends Component
     #[Locked]
     public int $total = 0;
 
+    /** R5zi: the newest e-mail (UID) when this list was read, on any page of it, and its mailbox (InboxCount::box) */
+    #[Locked]
+    public int $newest = 0;
+
+    #[Locked]
+    public string $box = '';
+
     #[Locked]
     public int $perPage = 1;
 
@@ -471,9 +478,10 @@ class EmailInbox extends Component
     private function leftInbox(): void
     {
         \App\Services\Mail\InboxCount::forget();
-        $count = app(\App\Services\Mail\InboxCount::class)->count();
-        if ($count !== null) {
-            $this->dispatch('inbox-count', count: $count);
+        $check = app(\App\Services\Mail\InboxCount::class)->check();
+        if ($check !== null) {
+            $this->dispatch('inbox-count', count: $check['count']);
+            $this->dispatch('inbox-newest', newest: $check['newest'], box: $check['box']);   // R5zi: others arrived meanwhile?
         }
     }
 
@@ -542,9 +550,10 @@ class EmailInbox extends Component
         $this->checkedAt = now()->setTimezone(EmailRegistration::zone())->format('H:i');
         app(Inbox::class)->rememberSnapshot((string) Config::getConfigValueOf('defaultImapEmail'), MailFolders::source(), $page);
         // R5f: the top bar's badge, for everybody, and at once on this page
-        \App\Services\Mail\InboxCount::put($page->total);
+        \App\Services\Mail\InboxCount::put($page->total, \App\Services\Mail\InboxCount::newest($page->all), \App\Services\Mail\InboxCount::box($page->mailboxId, $page->uidValidity));
         $this->dispatch('inbox-count', count: $page->total);
         $this->show($page);
+        $this->dispatch('inbox-newest', newest: $this->newest, box: $this->box);   // R5zi: nothing newer now: no dot
     }
 
     /** The page's e-mails (from the server, or R5n: from the snapshot); forms keep what was typed */
@@ -560,6 +569,8 @@ class EmailInbox extends Component
         $this->mailboxId = $page->mailboxId;
         $this->uidValidity = $page->uidValidity;
         $this->total = $page->total;
+        $this->newest = \App\Services\Mail\InboxCount::newest($page->all);
+        $this->box = \App\Services\Mail\InboxCount::box($page->mailboxId, $page->uidValidity);
         $this->perPage = $page->perPage;
         $this->uids = array_map(fn ($m) => $m->uid, $page->messages);
         // the attachment and HTML addresses read the messages this user's page shows (R5a)
