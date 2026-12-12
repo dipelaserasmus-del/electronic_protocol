@@ -71,12 +71,16 @@ final class InboxMoves
     /** @return bool the protocol is gone: the row was removed */
     public static function released(InboxMove $m): bool
     {
-        // also a closed one: the application never moved its e-mail
-        if ($m->action !== 'registered' || ! ($m->open() || $m->status === InboxMove::CLOSED) || Protocol::allYears()->whereKey($m->protocol_id)->exists()) {
+        if ($m->action !== 'registered' || Protocol::allYears()->whereKey($m->protocol_id)->exists()) {
             return false;
         }
-        // only as it was read: a save may be undoing it at this moment
-        InboxMove::whereKey($m->id)->where('status', $m->status)->delete();
+        // also a closed one: the application never moved its e-mail. And the second row of a renumbered e-mail (also())
+        // while the first one waits
+        if (! $m->open() && $m->status !== InboxMove::CLOSED
+            && ! InboxMove::where('protocol_id', $m->protocol_id)->where('action', 'registered')->whereIn('status', InboxMove::OPEN)->exists()) {
+            return false;
+        }
+        InboxMove::where('protocol_id', $m->protocol_id)->where('action', 'registered')->delete();
         app(InboxClaims::class)->forget($m->account.'/'.$m->folder, $m->uid_validity, $m->uid);
 
         return true;
@@ -138,6 +142,18 @@ final class InboxMoves
         return self::hasTable() ? InboxMove::whereIn('status', InboxMove::OPEN)->count() : 0;
     }
 
+    /**
+     * The server gave the e-mail another number (renumbered the folder, or it was moved out and back) and it is about to be
+     * moved under that one: a second, finished row, so that a page showing either number never offers it again. The same
+     * content is refused only while a row is open: once moved, an e-mail may be brought back on purpose.
+     */
+    public static function also(InboxMove $m, string $uidValidity, int $uid): void
+    {
+        InboxMove::query()->insertOrIgnore(['message_key' => InboxClaims::key($m->account.'/'.$m->folder, $uidValidity, $uid), 'uid_validity' => $uidValidity,
+            'uid' => $uid, 'status' => InboxMove::MOVED, 'error' => null, 'next_try_at' => null, 'finished_at' => now()]
+            + \Illuminate\Support\Arr::except($m->getAttributes(), ['id']));
+    }
+
     /** An administrator may say «Το μετέφερα από το webmail»: it needs a look, or waits for an account no longer in use */
     public static function closable(InboxMove $m): bool
     {
@@ -159,7 +175,7 @@ final class InboxMoves
         if ($row === null) {
             return null;
         }
-        $row->delete();
+        InboxMove::where('protocol_id', $protocolId)->where('action', 'registered')->delete();   // and its second row, also()
         app(InboxClaims::class)->forget($row->account.'/'.$row->folder, $row->uid_validity, $row->uid);
 
         return \Illuminate\Support\Arr::except($row->getAttributes(), ['id']);

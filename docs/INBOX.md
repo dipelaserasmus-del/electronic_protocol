@@ -149,6 +149,9 @@ preference `inboxOrder`) ask the server again. `config('imap.deferred_inbox')` f
   under the same UIDVALIDITY, else Message-ID **and** SHA-256, one match). An account that cannot be opened leaves the
   others going; a refusal counts for that e-mail (`refusals`, 5 → `check`); one at which the server stops answering goes
   behind the others (`attempts`, 10 → `check`).
+- An e-mail found under another number gets a second, finished row under it before it is moved (`InboxMoves::also()`): a page
+  that still shows either number is refused. A run that was killed left in the state which e-mail or account it was at:
+  that one goes behind the others.
 - A protocol deleted while its e-mail waits gives it back (`released()`). The trash takes the row with it and restoring
   brings it back, unless the e-mail was registered again (`takeWith()`, `putBack()`).
 - `legacy:export` warns when rows are open: the old version would offer those e-mails as new.

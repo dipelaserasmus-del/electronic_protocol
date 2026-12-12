@@ -520,6 +520,64 @@ class InboxMoveLaterTest extends FeatureTestCase
         $this->assertSame(1, $notes['emails_waiting']);
     }
 
+    /** Codex on #378: moved under its new number, a page showing either number could register it again */
+    public function test_a_renumbered_email_is_not_registered_again_after_it_was_moved(): void
+    {
+        $this->setting('inboxPreload', '0');
+        $old = $this->open($this->bob)->call('connect');
+        $this->register($this->open($this->anna)->call('connect'), $this->anna, 2);
+        $this->mailbox->validity = '2002';
+        $new = $this->open($this->bob)->call('connect')->assertSet('uidValidity', '2002');
+        $this->assertSame('ok', $this->move());
+        $this->assertSame([[2, MailFolders::registered()]], $this->mailbox->moves);
+        foreach ([$old, $new] as $page) {
+            $this->register($page, $this->bob, 2)->assertSet('done.2.type', 'registered');
+        }
+        $this->assertSame(1, Protocol::count());
+        $this->assertSame(0, InboxMove::whereIn('status', InboxMove::OPEN)->count());
+    }
+
+    /** the move failed after the second row was written, and then the protocol was deleted: both rows go */
+    public function test_a_renumbered_email_whose_protocol_is_deleted_is_given_back(): void
+    {
+        $this->register($this->open($this->anna), $this->anna, 2);
+        $this->mailbox->validity = '2002';
+        $this->mailbox->beforeMove = fn () => throw new ImapServerErrorException('NO');
+        $this->move();
+        $this->assertSame(2, InboxMove::count());
+        Protocol::sole()->delete();
+        $this->setting('inboxPreload', '0');
+        $page = $this->open($this->bob)->call('connect');
+        $this->assertArrayNotHasKey(2, $page->get('done'));
+        $this->assertSame(0, InboxMove::count());
+        $this->register($page, $this->bob, 2)->assertHasNoErrors();
+        $this->assertSame(1, Protocol::count());
+    }
+
+    /** Codex on #378: a run killed at an e-mail began with the same one every time */
+    public function test_a_run_ended_at_an_email_begins_with_the_others(): void
+    {
+        $page = $this->open($this->anna);
+        $this->register($page, $this->anna, 2);
+        $this->register($page, $this->anna, 3);
+        $seen = null;
+        $this->mailbox->beforeMove = function () use (&$seen) { $seen ??= InboxMover::state(); };
+        $this->row(3)->update(['next_try_at' => now()->addHour()]);
+        $this->row(2)->update(['attempts' => 0]);
+        $this->mailbox->refuseMoves = true;
+        $this->move();
+        $this->assertSame($this->row(2)->id, $seen['row'], 'written down before the server is asked');
+
+        InboxMove::query()->update(['attempts' => 0, 'next_try_at' => null]);
+        Cache::forever(InboxSync::key('moves'), $seen);   // as a killed process leaves it
+        $this->mailbox->refuseMoves = false;
+        $this->assertSame('wait', $this->move());
+        $this->assertSame(1, $this->row(2)->attempts);
+        $this->travel(InboxMover::RETRY[0])->minutes();
+        $this->assertSame('ok', $this->move());
+        $this->assertSame([3, 2], array_column($this->mailbox->moves, 0));
+    }
+
     public function test_the_administrator_is_told_what_to_expect(): void
     {
         $html = Livewire::actingAs($this->admin())->test(SettingsPage::class)->set('section', 'inbox')->html();

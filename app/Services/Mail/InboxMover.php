@@ -58,18 +58,25 @@ final class InboxMover
             return 'wait';
         }
         if ($state['running'] !== null) {   // never came to its end: kept waiting by the server, or the container was restarted
-            $this->silent(new \RuntimeException('the last run was ended before it finished'), MailboxFailure::SLOW);
+            $e = new \RuntimeException('the last run was ended before it finished');
+            $row = $state['row'] === null ? null : InboxMove::find($state['row']);
+            if ($row !== null) {
+                $this->hung($row, $e);   // it ended there: the others first
+            }
+            $this->silent($e, MailboxFailure::SLOW, $row === null ? $state['account'] : null);
 
             return 'wait';
         }
         // written before the server is asked (and gone after an answer): a run that was ended is followed by a wait
-        Cache::forever(InboxSync::key('moves'), ['running' => now()->getTimestamp()] + $state);
+        $at = fn (?string $account, ?int $row) => Cache::forever(InboxSync::key('moves'), ['running' => now()->getTimestamp(), 'account' => $account, 'row' => $row] + $state);
+        $at(null, null);
         $until = microtime(true) + self::RUN_SECONDS;
         $failed = null;
         $skip = [];
         $rows = InboxMove::where('status', InboxMove::PENDING)
             ->where(fn ($q) => $q->whereNull('next_try_at')->orWhere('next_try_at', '<=', now()))->orderBy('attempts')->orderBy('id')->get();
-        foreach ($rows->groupBy(fn (InboxMove $m) => $m->account.'/'.$m->folder) as $group) {
+        $groups = $rows->groupBy(fn (InboxMove $m) => $m->account.'/'.$m->folder)->sortBy(fn ($g) => $g[0]->account === $state['last']);   // stable: the order stays
+        foreach ($groups as $group) {
             $account = $group[0]->account;
             if (isset($skip[$account])) {
                 continue;
@@ -81,6 +88,7 @@ final class InboxMover
                 continue;
             }
             $started = microtime(true);
+            $at($account, null);
             try {
                 $mailbox = $this->connector->open($account, $group[0]->folder);
                 $validity = $mailbox->uidValidity();
@@ -105,6 +113,7 @@ final class InboxMover
                 if ($row === null || $row->status !== InboxMove::PENDING || InboxMoves::released($row)) {
                     continue;
                 }
+                $at($account, $row->id);
                 try {
                     $this->move($mailbox, $validity, $row);
                 } catch (ImapServerErrorException|ImapBadRequestException $e) {
@@ -134,12 +143,25 @@ final class InboxMover
         if ($uid === null) {
             return;   // finished by find()
         }
+        $now = $mailbox->uidValidity();
+        if ($uid !== $row->uid || $now !== $row->uid_validity) {
+            InboxMoves::also($row, $now, $uid);   // before the move: its answer may be lost
+        }
         InboxMove::whereKey($row->id)->update(['sent_at' => now()]);
         $mailbox->move($uid, $row->action === 'read' ? MailFolders::read() : MailFolders::registered());
         if ($mailbox->has($uid)) {
             throw new ImapServerErrorException('the server said OK but the e-mail is still in the folder');
         }
         $this->finish($row, InboxMove::MOVED);
+        $this->left($row, $now, $uid);
+    }
+
+    /** Out of the list and the kept e-mails of every page */
+    private function left(InboxMove $row, string $uidValidity, int $uid): void
+    {
+        $id = $row->account.'/'.$row->folder;
+        $this->cache->left($id, $uidValidity, $uid);
+        $this->inbox->leftSnapshot($row->account, MailFolders::source(), $id, $uidValidity, $uid);
     }
 
     /** The e-mail is not where it was: the folder was renumbered, or someone moved it. Null: the row is finished. */
@@ -181,9 +203,7 @@ final class InboxMover
         $changed = InboxMove::whereKey($row->id)->where('status', InboxMove::PENDING)
             ->update(['status' => $status, 'error' => $note, 'finished_at' => $done ? now() : null]);
         if ($changed && $done) {
-            $id = $row->account.'/'.$row->folder;
-            $this->cache->left($id, $row->uid_validity, $row->uid);
-            $this->inbox->leftSnapshot($row->account, MailFolders::source(), $id, $row->uid_validity, $row->uid);
+            $this->left($row, $row->uid_validity, $row->uid);
         } elseif ($changed) {
             Log::warning('inbox:sync: the e-mail of row '.$row->id.' of inbox_moves needs an administrator (Ρυθμίσεις → Εισερχόμενα)');
         }
@@ -224,14 +244,14 @@ final class InboxMover
         }
     }
 
-    private function silent(\Throwable $e, string $kind): string
+    private function silent(\Throwable $e, string $kind, ?string $last = null): string
     {
         $state = self::state();
         if ($state['failing_since'] === null) {
             Log::warning('inbox:sync: e-mails wait to be moved, the mail server could not be used ('.$kind.'): '.$e->getMessage().'; tried again every few minutes');
         }
         $wait = self::RETRY[min($state['failures'], count(self::RETRY) - 1)];
-        Cache::forever(InboxSync::key('moves'), ['failing_since' => $state['failing_since'] ?? now()->getTimestamp(), 'failures' => $state['failures'] + 1, 'kind' => $kind,
+        Cache::forever(InboxSync::key('moves'), ['failing_since' => $state['failing_since'] ?? now()->getTimestamp(), 'failures' => $state['failures'] + 1, 'kind' => $kind, 'last' => $last,   // the account a run was ended at: after the others
             'next_at' => now()->startOfMinute()->addMinutes($wait)->getTimestamp()]);
 
         return 'failed';
@@ -251,12 +271,12 @@ final class InboxMover
         Cache::forget(InboxSync::key('moves'));
     }
 
-    /** @return array{failing_since: ?int, failures: int, next_at: int, kind: string, running: ?int} */
+    /** @return array{failing_since: ?int, failures: int, next_at: int, kind: string, running: ?int, account: ?string, row: ?int, last: ?string} */
     public static function state(): array
     {
         $state = Cache::get(InboxSync::key('moves'));
 
-        return (is_array($state) ? $state : []) + ['failing_since' => null, 'failures' => 0, 'next_at' => 0, 'kind' => '', 'running' => null];
+        return (is_array($state) ? $state : []) + ['failing_since' => null, 'failures' => 0, 'next_at' => 0, 'kind' => '', 'running' => null, 'account' => null, 'row' => null, 'last' => null];
     }
 
     /** «Δοκιμή ξανά» */
