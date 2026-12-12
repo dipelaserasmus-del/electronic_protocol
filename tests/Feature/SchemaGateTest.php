@@ -19,7 +19,7 @@ class SchemaGateTest extends FeatureTestCase
     private ?string $extra = null;
 
     /** the jobs that use the database: each must be skipped while the gate is closed */
-    private const GUARDED = ['attachments:purge-trash', 'audit:purge', 'backups:daily', 'backups:full', 'archive:packages', 'archive:detach', 'inbox:sync'];
+    private const GUARDED = ['attachments:purge-trash', 'audit:purge', 'backups:daily', 'backups:full', 'archive:packages', 'archive:detach', 'inbox:sync', 'receipts:retry'];
 
     protected function setUp(): void
     {

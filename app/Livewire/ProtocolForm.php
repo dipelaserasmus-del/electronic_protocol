@@ -291,6 +291,9 @@ class ProtocolForm extends Component
             $sent = app(ProtocolWriter::class)->emailReceipt(Auth::user(), $result->protocol->fresh(), $to);
             array_push($result->messages, ...array_map(fn ($note) => "Στάλθηκε η απόδειξη: $note", $sent->messages));
             array_push($result->warnings, ...$sent->warnings);
+            if ($sent->receiptLater !== null) {
+                $result->messages[] = $sent->receiptLater;   // R5zl
+            }
         } catch (AuthorizationException|\Illuminate\Validation\ValidationException $e) {
             $result->warnings[] = 'Η απόδειξη δεν στάλθηκε: ' . ($e instanceof AuthorizationException ? $e->getMessage() : $e->validator->errors()->first());
         }
@@ -372,6 +375,10 @@ class ProtocolForm extends Component
             return;
         }
         $this->receiptEmail = '';
+        if ($result->receiptLater !== null) {   // R5zl: no note yet: it is written when it is sent
+            $this->dispatch('toast', message: $result->receiptLater, type: 'info');
+            return;
+        }
         // R1x (owner, 2026-12-03): the note the writer stored in Παρατηρήσεις shows in the field at once, appended to
         // what the field holds (text typed and not yet saved stays); before, the field kept its old text and a later
         // save wrote it back over the note

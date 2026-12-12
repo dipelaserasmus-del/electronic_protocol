@@ -673,6 +673,14 @@
                             @if ($e('receipt_email'))<div class="invalid-feedback">{{ $e('receipt_email') }}</div>@endif
                         </div>
                         <div class="form-text">Στέλνεται η απόδειξη του πρωτοκόλλου και σημειώνεται στις Παρατηρήσεις.</div>
+                        {{-- R5zl: what waits for the mail server, or was not sent --}}
+                        @foreach (\App\Services\Mail\ReceiptRetries::of($protocol->id) as $r)
+                            @if (in_array($r->status, \App\Models\ReceiptRetry::WAITING, true))
+                                <div class="small mt-2 receipt-waiting"><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>Η απόδειξη σε {{ $r->to_address }} θα σταλεί αυτόματα μόλις απαντήσει ο διακομιστής αλληλογραφίας.</div>
+                            @else
+                                <div class="small mt-2 text-danger-emphasis receipt-not-sent"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>Απόδειξη σε {{ $r->to_address }} ({{ $r->created_at->format('d/m/Y H:i') }}): {{ $r->status === 'check' ? 'δεν είναι βέβαιο αν στάλθηκε.' : 'δεν στάλθηκε.' }}</div>
+                            @endif
+                        @endforeach
                     </div>
                 </section>
             @endif

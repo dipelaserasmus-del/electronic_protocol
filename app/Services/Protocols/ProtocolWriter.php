@@ -7,6 +7,8 @@ use App\Models\Config;
 use App\Models\Keepvalue;
 use App\Models\Protocol;
 use App\Models\User;
+use App\Services\Mail\ReceiptRetries;
+use App\Services\Mail\SendFailure;
 use App\Services\OutgoingMail;
 use App\Services\ProtocolNumberTaken;
 use App\Services\ProtocolNumbering;
@@ -1095,6 +1097,9 @@ final class ProtocolWriter
         }
         \Illuminate\Support\Facades\RateLimiter::hit($key, 3600);
         $this->sendReceipt($result, $to, $emaildate);
+        if ($result->receiptLater !== null) {
+            $result->messages[] = $result->receiptLater;
+        }
     }
 
     public const RECEIPTS_ON_SAVE_PER_HOUR = 120;
@@ -1123,6 +1128,11 @@ final class ProtocolWriter
             return;
         }
         $protocol = $result->protocol;
+        // R5zl: the server was found silent a moment ago: the user does not wait for it again
+        if (ReceiptRetries::holding() && ReceiptRetries::add($protocol, $to, $emaildate, \Illuminate\Support\Facades\Auth::user())) {
+            $result->receiptLater = ReceiptRetries::later($to);
+            return;
+        }
         // R7a: laid out as the printable receipt, with the stamp; an e-mail registered from the inbox gets its own
         // heading and lead (as before R5c)
         $mail = ReceiptMail::build($protocol, $emaildate, \Illuminate\Support\Facades\Auth::user()?->name);
@@ -1131,6 +1141,11 @@ final class ProtocolWriter
             $protocol->paratiriseis = ($protocol->paratiriseis ? $protocol->paratiriseis . ', ' : '') . $note;
             self::saveNote($protocol);
             $result->messages[] = $note;
+            ReceiptRetries::sentByHand($protocol, $to);
+        } elseif (ReceiptRetries::failed($this->outgoing, $protocol, $to, $emaildate, \Illuminate\Support\Facades\Auth::user())) {
+            $result->receiptLater = ReceiptRetries::later($to);
+        } elseif ($this->outgoing->lastFailure === SendFailure::UNSURE && ReceiptRetries::enabled()) {
+            $result->warnings[] = "Δεν είναι βέβαιο αν στάλθηκε η απόδειξη παραλαβής σε $to: ο διακομιστής αλληλογραφίας δεν το επιβεβαίωσε. Δεν στέλνεται ξανά μόνη της.";
         } else {
             $result->warnings[] = "Μη δυνατή αποστολή βεβαίωσης καταχώρισης με email σε $to.";
         }

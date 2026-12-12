@@ -18,5 +18,8 @@ final class SaveResult
     /** R5zj: the registered e-mail left the inbox (false: its move failed, it is still there) */
     public bool $emailMoved = false;
 
+    /** R5zl: the receipt was not sent now; the application sends it by itself later (what is said about it) */
+    public ?string $receiptLater = null;
+
     public function __construct(public Protocol $protocol, public bool $replacedPlaceholder = false) {}
 }

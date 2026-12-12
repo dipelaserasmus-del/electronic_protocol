@@ -17,13 +17,16 @@ class OutgoingMail
     /** Last error message (for the user notification), null after a successful send. */
     public ?string $lastError = null;
 
+    /** R5zl: what the failure means for trying again (Mail\SendFailure), null after a successful send */
+    public ?string $lastFailure = null;
+
     /**
      * @param string|null $mailer  null = default mailer; 'intra-mail' = mailer for internal notifications
      * @param array<string, array{data: string, mime: string}> $inline  R7a: pictures the HTML shows as `cid:<name>`
      */
     public function sendHtml(string $to, string $subject, string $html, ?string $mailer = null, array $inline = []): bool
     {
-        $this->lastError = null;
+        $this->lastError = $this->lastFailure = null;
         try {
             Mail::mailer($mailer)->html($html, function ($message) use ($to, $subject, $inline) {
                 $message->to($to)->subject($subject);
@@ -37,6 +40,7 @@ class OutgoingMail
             return true;
         } catch (\Throwable $e) {
             $this->lastError = $e->getMessage();
+            $this->lastFailure = \App\Services\Mail\SendFailure::of($e);
             Log::warning('Outgoing e-mail failed', ['to' => $to, 'subject' => $subject, 'mailer' => $mailer, 'error' => $e->getMessage()]);
             return false;
         }

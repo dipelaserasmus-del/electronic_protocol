@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Config;
 use App\Services\Mail\InboxMoves;
 use App\Services\Mail\InboxSync;
+use App\Services\Mail\ReceiptRetries;
 
 /**
  * R6c: every setting of "Ρυθμίσεις" in one place: its group, label, help, kind and validation. The page
@@ -385,7 +386,8 @@ final class SettingsCatalog
                         .'στους Διαχειριστές.'],
             ]],
             'email' => ['title' => 'E-mail', 'icon' => 'envelope',
-                'parts' => ['offline' => ['title' => 'Όταν ο διακομιστής email δεν απαντά', 'icon' => 'cloud-slash', 'notice' => 'partials.inbox-offline-notice']],
+                'parts' => ['offline' => ['title' => 'Όταν ο διακομιστής email δεν απαντά', 'icon' => 'cloud-slash', 'notice' => 'partials.inbox-offline-notice'],
+                    'receipts' => ['title' => 'Αποδείξεις που δεν στάλθηκαν', 'icon' => 'envelope-exclamation', 'notice' => 'partials.receipt-retries-notice']],
                 'settings' => [
                 'defaultImapEmail' => ['label' => 'Λογαριασμός εισερχομένων', 'kind' => 'select', 'options' => self::imapAccounts(),
                     'rules' => ['nullable', 'in:'.implode(',', array_keys(self::imapAccounts()))],
@@ -468,6 +470,11 @@ final class SettingsCatalog
                     'more' => 'Το κουμπί «Καταχώριση» αντικαθίσταται από το «Καταχώριση και απόδειξη». Εάν ένα e-mail δεν έχει δηλωμένη '
                         .'διεύθυνση απάντησης, συμπληρώνεται αυτόματα η διεύθυνση αποστολέα· αν δεν βρεθεί καμία, για να πρωτοκολληθεί το email '
                         .'απαιτείται να τη συμπληρώσετε ώστε να αποσταλεί απόδειξη.'],
+                // R5zl (owner, 2026-12-12): off by default
+                ReceiptRetries::SETTING => ['label' => 'Αυτόματη αποστολή αργότερα, για τις αποδείξεις που δεν στάλθηκαν', 'kind' => 'bool', 'default' => '0', 'part' => 'receipts',
+                    'help' => 'Όταν ο διακομιστής αλληλογραφίας δεν απαντά, η απόδειξη παραλαβής στέλνεται μόνη της μόλις απαντήσει.',
+                    'more' => 'Μόνο για αποδείξεις παραλαβής. Δοκιμάζει κάθε λίγα λεπτά, έως '.ReceiptRetries::GIVE_UP_HOURS.' ώρες. Κλειστό (προεπιλογή): μια απόδειξη '
+                        .'που δεν στάλθηκε εμφανίζεται ως προειδοποίηση και τη στέλνετε εσείς από το πρωτόκολλο.'],
             ]],
             // S06 (owner, 2026-12-03): two-step sign-in, off by default
             'security' => ['title' => 'Ασφάλεια σύνδεσης', 'icon' => 'shield-check', 'settings' => [
@@ -533,7 +540,7 @@ final class SettingsCatalog
         'inbox' => ['E-mail', 'Εισερχόμενα', 'envelope', 'Πόσο πίσω φαίνονται τα e-mail, πόσα ανά σελίδα, με ποια σειρά, πώς ξεχωρίζουν και πόσο περιμένουν τον διακομιστή.',
             ['daysToCheckEmailBack', 'emailNumFetch', 'emailFetchOrderDesc', 'inboxEnvelope', 'inboxSeasonal', 'imapTimeout', InboxSync::SETTING, InboxMoves::SETTING]],
         'notifications' => ['E-mail', 'Ειδοποιήσεις', 'bell', 'Τα e-mail που στέλνει η εφαρμογή: στους χρήστες για τις αναθέσεις και στον αποστολέα ως απόδειξη.',
-            ['sendEmailOnDiekperaiosiChange', 'alwaysSendReceitForEmails']],
+            ['sendEmailOnDiekperaiosiChange', 'alwaysSendReceitForEmails', ReceiptRetries::SETTING]],
     ];
 
     /**
@@ -541,7 +548,7 @@ final class SettingsCatalog
      * settings if it has any); these were pages of the user menu (/branding, /stamp, /folder-suggestions now redirect here).
      */
     public const PAGES = ['branding' => 'branding-page', 'suggestions' => 'folder-suggestions', 'stamp' => 'stamp-designer',
-        'inbox' => 'inbox-sync-status'];   // R5zj
+        'inbox' => 'inbox-sync-status', 'notifications' => 'receipt-retries-status'];   // R5zj, R5zl
 
     /**
      * The sections in their order, each with its settings (definitions in SECTIONS' order) and the boxes they use.
