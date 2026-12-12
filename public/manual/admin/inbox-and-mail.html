@@ -173,7 +173,8 @@ anything, and it must not be registered again.</li>
 <li>In the <strong>webmail</strong> the e-mail still shows in the inbox while it waits. Do not use the webmail to tell whether an e-mail was
 registered.</li>
 <li>Receipts and assignment e-mails are sent at the moment of registering, as always. If the outgoing server does not answer
-either, the registration takes a little longer and a warning says what was not sent; it is not sent later by itself.</li>
+either, the registration takes a little longer and a warning says what was not sent. Receipts can be sent later by
+themselves: see <a href="#receipts-that-could-not-be-sent">Receipts that could not be sent</a>.</li>
 <li>If you delete the protocol before its e-mail is moved, the e-mail can be registered again. Restoring the protocol from
 the trash takes the e-mail back, unless someone registered it meanwhile.</li>
 <li>You can turn it off at any time. The e-mails that wait are still moved.</li>
@@ -216,6 +217,26 @@ one.</li>
 <li>Marking an e-mail <em>Αναγνωσμένο</em> sends nothing.</li>
 <li>The receipt of the protocol form (<em>Απόδειξη</em>) is not affected by this setting.</li>
 </ul>
+<h3 id="receipts-that-could-not-be-sent">Receipts that could not be sent<a href="#receipts-that-could-not-be-sent" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p><em>Αυτόματη αποστολή αργότερα, για τις αποδείξεις που δεν στάλθηκαν</em> (default off). It concerns receipts only, not assignment
+e-mails.</p>
+<ul>
+<li>Off: a receipt that could not be sent is a warning, and the user sends it again from the protocol.</li>
+<li>On: when the outgoing mail server does not answer, the protocol is saved and the application sends the receipt by itself
+once the server answers. Until then the next registrations do not wait for the server. The protocol's <em>Παρατηρήσεις</em> show the time the receipt was
+really sent.</li>
+<li><strong>Only what was certainly not sent is sent, and once.</strong> In any doubt (the server took the e-mail and did not confirm it, a
+backup was restored, the application's server was off for more than 15 minutes) the receipt waits for your decision.</li>
+<li>An address that the server refuses at once is not tried again. If the recipient's own server refuses the e-mail later,
+the application does not learn it: a message arrives in the protocol mailbox.</li>
+<li>It tries for 48 hours and sends slowly: at most 2 receipts a minute, 60 an hour and 300 a day, far below the limits of
+sch.gr. If the server says that a limit was passed, refuses the login, or refuses two receipts in a row, no receipt is tried for 1 hour, then 3, then 6.</li>
+<li>If the protocol is deleted first, nothing is sent.</li>
+</ul>
+<p><em>Αποδείξεις που δεν στάλθηκαν ακόμη</em>, below the setting, lists them. <em>Να μη σταλεί</em> cancels one that waits. One in yellow was
+not sent, or may have been; the line says why. Press <em>Αποστολή ξανά</em> to send it, or <em>Εντάξει</em> to take it off the list. The
+Inbox also names these to the user who asked for the receipt, to administrators and to protocol managers. If you turn the setting off, the
+receipts that wait are still sent.</p>
 <h2 id="when-e-mail-does-not-work">When e-mail does not work<a href="#when-e-mail-does-not-work" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <ul>
 <li><strong>The Inbox says that its folder was not found</strong>: the folder of <em>Φάκελος εισερχομένων</em> is no longer on the mail

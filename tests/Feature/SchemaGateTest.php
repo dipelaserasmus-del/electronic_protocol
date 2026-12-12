@@ -19,7 +19,7 @@ class SchemaGateTest extends FeatureTestCase
     private ?string $extra = null;
 
     /** the jobs that use the database: each must be skipped while the gate is closed */
-    private const GUARDED = ['attachments:purge-trash', 'audit:purge', 'backups:daily', 'backups:full', 'archive:packages', 'archive:detach', 'inbox:sync'];
+    private const GUARDED = ['attachments:purge-trash', 'audit:purge', 'backups:daily', 'backups:full', 'archive:packages', 'archive:detach', 'inbox:sync', 'receipts:retry'];
 
     protected function setUp(): void
     {
@@ -31,6 +31,8 @@ class SchemaGateTest extends FeatureTestCase
         // R5zj: a job of a feature that is off by default
         $this->setting('inboxPreload', '1');
         $this->setting('defaultImapEmail', 'default');
+        // R5zl: a job that runs only while a receipt waits
+        \App\Services\Mail\ReceiptRetries::add(\App\Models\Protocol::factory()->number(1)->create(), 'sender@example.test', null, null);
     }
 
     protected function tearDown(): void

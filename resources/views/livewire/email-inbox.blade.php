@@ -66,6 +66,16 @@
 
     @endunless
 
+    {{-- R5zl: the user was told that a receipt would be sent, and it was not --}}
+    @php $notSent = \App\Services\Mail\ReceiptRetries::attentionFor(auth()->user()); @endphp
+    @if ($notSent->isNotEmpty())
+        <x-notice type="warning" id="receipts-not-sent">
+            <strong>Αποδείξεις παραλαβής που δεν στάλθηκαν ή δεν είναι βέβαιο ότι στάλθηκαν:</strong>
+            @foreach ($notSent as $r)<a href="{{ url('/home/'.$r->protocol_id) }}" target="_blank">{{ $r->label }}</a> ({{ $r->to_address }})@if (! $loop->last), @endif @endforeach.
+            Ανοίξτε το πρωτόκολλο για να τη στείλετε ξανά.
+        </x-notice>
+    @endif
+
     {{-- R5zj: the e-mails come from the background download; the server has stopped answering it --}}
     @if ($silentSince && ! $failure)
         <x-notice type="warning" id="inbox-silent">

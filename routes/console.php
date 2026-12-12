@@ -67,6 +67,11 @@ Schedule::command('archive:detach')->everyMinute()->when($databaseReady)->withou
 Schedule::command('inbox:sync')->everyMinute()->when($databaseReady)->when(fn (): bool => \App\Services\Mail\InboxSync::enabled() || \App\Services\Mail\InboxMoves::anyOpen())
     ->createMutexNameUsing(\App\Services\Mail\InboxSync::key('mutex'))->withoutOverlapping(20)->runInBackground();
 
+// R5zl: the receipts that wait for the outgoing mail server (App\Services\Mail\ReceiptRetries), also after the setting was
+// turned off; in the background: a silent server holds a run for a minute
+Schedule::command('receipts:retry')->everyMinute()->when($databaseReady)->when(fn (): bool => \App\Services\Mail\ReceiptRetries::anyWaiting())
+    ->createMutexNameUsing(\App\Services\Mail\ReceiptRetries::key('mutex'))->withoutOverlapping(10)->runInBackground();
+
 // R6t: the scheduler says it is running, every minute; the backups page warns when it has not for a few minutes
 // (App\Support\SchedulerHeartbeat)
 Schedule::call(fn () => \App\Support\SchedulerHeartbeat::beat())->everyMinute()->name('scheduler-heartbeat');

@@ -97,7 +97,8 @@ final class LegacyExporter
         $tables = [];
         $this->notes = ['protocols_assignments_text' => 0, 'invalid_dates_back' => 0, 'trash_paths' => 0,
             'attachments_of_trashed_protocols' => 0, 'settings_back' => 0, 'managers_as_assigners' => 0,
-            'emails_waiting' => \App\Services\Mail\InboxMoves::countOpen()];
+            'emails_waiting' => \App\Services\Mail\InboxMoves::countOpen(),
+            'receipts_waiting' => \App\Services\Mail\ReceiptRetries::countWaiting()];
 
         try {
             DB::statement("SET time_zone = '+00:00'");   // timestamps as stored, like mysqldump
@@ -132,6 +133,8 @@ final class LegacyExporter
             @unlink($tmp);
             throw new RuntimeException("Cannot rename $tmp to $path");
         }
+        // R5zl: the office may send them by hand from the old version: never by itself after a return
+        \App\Services\Mail\ReceiptRetries::forgetPermits();
 
         return ['tables' => $tables, 'notes' => $this->notes];
     }

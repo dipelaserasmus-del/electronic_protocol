@@ -283,14 +283,23 @@ class ProtocolForm extends Component
             $this->addError('receipt_email', 'Μη έγκυρη διεύθυνση email.');
             return null;
         }
+        $again = $this->secondReceiptAsked();
+        if (! $again && ($sent = \App\Services\Mail\ReceiptRetries::alreadySent((int) $this->protocolId, $to)) !== null) {
+            $this->receiptAgain = $to;   // asked here, before the save takes the page away
+            $this->dispatch('toast', message: $sent, type: 'error');
+            return null;
+        }
         $result = $this->persist();
         if (! $result) {
             return null;
         }
         try {
-            $sent = app(ProtocolWriter::class)->emailReceipt(Auth::user(), $result->protocol->fresh(), $to);
+            $sent = app(ProtocolWriter::class)->emailReceipt(Auth::user(), $result->protocol->fresh(), $to, $again);
             array_push($result->messages, ...array_map(fn ($note) => "Στάλθηκε η απόδειξη: $note", $sent->messages));
             array_push($result->warnings, ...$sent->warnings);
+            if ($sent->receiptLater !== null) {
+                $result->messages[] = $sent->receiptLater;   // R5zl
+            }
         } catch (AuthorizationException|\Illuminate\Validation\ValidationException $e) {
             $result->warnings[] = 'Η απόδειξη δεν στάλθηκε: ' . ($e instanceof AuthorizationException ? $e->getMessage() : $e->validator->errors()->first());
         }
@@ -357,21 +366,38 @@ class ProtocolForm extends Component
         return $result;
     }
 
+    /** R5zl: the address the user was told about: a receipt went there already, or may have. The next press sends a second one */
+    public string $receiptAgain = '';
+
+    /** @return bool this press is the answer to that */
+    private function secondReceiptAsked(): bool
+    {
+        $asked = $this->receiptAgain !== '' && $this->receiptAgain === trim($this->receiptEmail);
+        $this->receiptAgain = '';
+
+        return $asked;
+    }
+
     public function sendReceipt(ProtocolWriter $writer): void
     {
         $protocol = $this->protocol();
         $before = (string) $protocol->paratiriseis;
         try {
-            $result = $writer->emailReceipt(Auth::user(), $protocol, $this->receiptEmail);
+            $result = $writer->emailReceipt(Auth::user(), $protocol, $this->receiptEmail, $this->secondReceiptAsked());
         } catch (AuthorizationException $e) {
             $this->dispatch('toast', message: $e->getMessage(), type: 'error');
             return;
         }
         if ($result->warnings) {
+            $this->receiptAgain = $result->receiptAgain ? trim($this->receiptEmail) : '';
             $this->dispatch('toast', message: $result->warnings[0], type: 'error');
             return;
         }
         $this->receiptEmail = '';
+        if ($result->receiptLater !== null) {   // R5zl: no note yet: it is written when it is sent
+            $this->dispatch('toast', message: $result->receiptLater, type: 'info');
+            return;
+        }
         // R1x (owner, 2026-12-03): the note the writer stored in Παρατηρήσεις shows in the field at once, appended to
         // what the field holds (text typed and not yet saved stays); before, the field kept its old text and a later
         // save wrote it back over the note

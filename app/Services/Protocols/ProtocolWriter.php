@@ -7,6 +7,8 @@ use App\Models\Config;
 use App\Models\Keepvalue;
 use App\Models\Protocol;
 use App\Models\User;
+use App\Services\Mail\ReceiptRetries;
+use App\Services\Mail\SendFailure;
 use App\Services\OutgoingMail;
 use App\Services\ProtocolNumberTaken;
 use App\Services\ProtocolNumbering;
@@ -1047,7 +1049,7 @@ final class ProtocolWriter
      * R1b: send (or send again) the receipt of an existing protocol by e-mail, as the old form's button did. Users who
      * may see the protocol, except readers (the old route had the writer middleware).
      */
-    public function emailReceipt(User $user, Protocol $protocol, ?string $to): SaveResult
+    public function emailReceipt(User $user, Protocol $protocol, ?string $to, bool $again = false): SaveResult
     {
         \App\Services\Archive\DetachedYears::assertProtocolWritable($protocol);   // AR01c: it writes Παρατηρήσεις
         if (\App\Policies\ProtocolPolicy::role($user) === \App\Policies\ProtocolPolicy::READER || \Illuminate\Support\Facades\Gate::forUser($user)->denies('view', $protocol)) {
@@ -1065,7 +1067,7 @@ final class ProtocolWriter
             throw ValidationException::withMessages(['receipt_email' => 'Μη έγκυρη διεύθυνση email.']);
         }
         $result = new SaveResult($protocol);
-        $this->sendReceipt($result, $to);
+        $this->sendReceipt($result, $to, again: $again);
         return $result;
     }
 
@@ -1095,6 +1097,9 @@ final class ProtocolWriter
         }
         \Illuminate\Support\Facades\RateLimiter::hit($key, 3600);
         $this->sendReceipt($result, $to, $emaildate);
+        if ($result->receiptLater !== null) {
+            $result->messages[] = $result->receiptLater;
+        }
     }
 
     public const RECEIPTS_ON_SAVE_PER_HOUR = 120;
@@ -1117,20 +1122,65 @@ final class ProtocolWriter
     }
 
     /** "Απόδειξη παραλαβής" to the sender's e-mail, noted in Παρατηρήσεις (legacy rule). */
-    private function sendReceipt(SaveResult $result, ?string $to, ?string $emaildate = null): void
+    private function sendReceipt(SaveResult $result, ?string $to, ?string $emaildate = null, bool $again = false): void
     {
         if ($to === null) {
             return;
         }
+        // R5zl: one at a time for this protocol and address: never a colleague, or the scheduler, at the same moment
+        $done = ReceiptRetries::alone($result->protocol->id, $to, function () use ($result, $to, $emaildate, $again): bool {
+            $this->sendReceiptAlone($result, $to, $emaildate, $again);
+
+            return true;
+        });
+        if ($done === null) {
+            $result->receiptLater = self::receiptBeingSent($to);
+        }
+    }
+
+    private static function receiptBeingSent(string $to): string
+    {
+        return "Η απόδειξη παραλαβής σε $to στέλνεται αυτή τη στιγμή.";
+    }
+
+    private function sendReceiptAlone(SaveResult $result, string $to, ?string $emaildate, bool $again): void
+    {
         $protocol = $result->protocol;
+        ReceiptRetries::cutOff();
+        // the application sent it, or may have, since the user's page was opened: asked first
+        if (! $again && ($sent = ReceiptRetries::alreadySent($protocol->id, $to)) !== null) {
+            $result->warnings[] = $sent;
+            $result->receiptAgain = true;
+            return;
+        }
+        // R5zl: the server was found silent a moment ago: the user does not wait for it again
+        if (ReceiptRetries::holding() && ReceiptRetries::add($protocol, $to, $emaildate, \Illuminate\Support\Facades\Auth::user())) {
+            $result->receiptLater = ReceiptRetries::later($to);
+            return;
+        }
+        $claim = ReceiptRetries::claim($protocol, $to);
+        if ($claim === false) {
+            $result->receiptLater = self::receiptBeingSent($to);
+            return;
+        }
         // R7a: laid out as the printable receipt, with the stamp; an e-mail registered from the inbox gets its own
         // heading and lead (as before R5c)
-        $mail = ReceiptMail::build($protocol, $emaildate, \Illuminate\Support\Facades\Auth::user()?->name);
+        try {
+            $mail = ReceiptMail::build($protocol, $emaildate, \Illuminate\Support\Facades\Auth::user()?->name);
+        } catch (\Throwable $e) {
+            ReceiptRetries::giveBack($claim);
+            throw $e;
+        }
         if ($this->outgoing->sendHtml($to, $mail['subject'], $mail['html'], null, $mail['inline'])) {
+            ReceiptRetries::sentByHand($claim, $protocol, $to);   // before the note: it was sent, whatever follows
             $note = Carbon::now()->format('d/m/Y H:i:s') . " απόδειξη παραλαβής σε $to";
             $protocol->paratiriseis = ($protocol->paratiriseis ? $protocol->paratiriseis . ', ' : '') . $note;
             self::saveNote($protocol);
             $result->messages[] = $note;
+        } elseif (ReceiptRetries::failed($this->outgoing, $claim, $protocol, $to, $emaildate, \Illuminate\Support\Facades\Auth::user())) {
+            $result->receiptLater = ReceiptRetries::later($to);
+        } elseif ($this->outgoing->lastFailure === SendFailure::UNSURE && ($claim !== null || ReceiptRetries::enabled())) {
+            $result->warnings[] = "Δεν είναι βέβαιο αν στάλθηκε η απόδειξη παραλαβής σε $to: ο διακομιστής αλληλογραφίας δεν το επιβεβαίωσε. Δεν στέλνεται ξανά μόνη της.";
         } else {
             $result->warnings[] = "Μη δυνατή αποστολή βεβαίωσης καταχώρισης με email σε $to.";
         }
