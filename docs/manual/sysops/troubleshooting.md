@@ -82,6 +82,9 @@ Receipts, assignment notices and password-reset e-mails use `MAIL_…` in `.env`
 4. Look in the log for the error of a failed sending (*Διαχείριση → Αρχεία καταγραφής*, search «mail» or the server's
    name).
 5. If it waits and then fails: the network may block outgoing port 587 or 465. Ask whoever manages the network.
+6. Receipts that failed while the server was silent are sent later by themselves only when an administrator has turned on
+   *Αυτόματη αποστολή αργότερα, για τις αποδείξεις που δεν στάλθηκαν* (*Ρυθμίσεις → Ειδοποιήσεις*); the list below that
+   setting shows what waits and why.
 
 ## *Εισερχόμενα* is empty or slow
 
@@ -91,7 +94,9 @@ Receipts, assignment notices and password-reset e-mails use `MAIL_…` in `.env`
    `docker compose restart app`.
 3. The inbox page says what went wrong:
    - the server was **slow**: try again later, or ask an administrator to choose a longer *Χρόνος αναμονής του
-     διακομιστή email* (*Ρυθμίσεις* → *Εισερχόμενα*);
+     διακομιστή email* (*Ρυθμίσεις* → *Εισερχόμενα*). If it happens often, or for hours, the administrator can turn on
+     *Λήψη όλων των email στο παρασκήνιο* and *Καταχώριση χωρίς αναμονή του διακομιστή email* there, so that work goes on
+     ([Inbox and e-mail](../admin/inbox-and-mail.md#when-the-mail-server-does-not-answer));
    - the server **refused the user name or password**: check the account;
    - **other** (name not found, connection refused, certificate): search the log for the error code it shows;
    - the **folder** was not found: the folder chosen in *Ρυθμίσεις → Λογαριασμός εισερχομένων → Φάκελος

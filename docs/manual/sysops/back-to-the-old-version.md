@@ -22,7 +22,7 @@ What the old version cannot show stays in the database, unseen, and comes back w
 history (*Ιστορικό ενεργειών*), the notepads, the folder suggestions, the protocols in the new version's trash, the
 stamp's place per file.
 
-Two differences while the old version runs:
+Differences while the old version runs:
 
 - **The stamp:** the setting *putStamp* is written as *off*. The old version would put the stamp *into* the files
   for good; the new version keeps files clean and stamps them only on screen.
@@ -32,6 +32,10 @@ Two differences while the old version runs:
   in the mail server's inbox, and the old version would offer them as new. The export then prints a `WARNING` with their
   number. Open the new version (`docker compose exec app php artisan up`), wait until *Ρυθμίσεις → Εισερχόμενα* lists no
   *Email που περιμένουν μεταφορά*, and export again.
+- **Receipts waiting to be sent:** with *Αυτόματη αποστολή αργότερα, για τις αποδείξεις που δεν στάλθηκαν* on, some may not
+  have been sent yet. The export prints a `WARNING` with their number. The old version does not send them: send them by
+  hand from there. After the return to the new version they are not sent by themselves either: an administrator decides in
+  *Ρυθμίσεις → Ειδοποιήσεις*.
 
 ## New → old: the way back
 

@@ -50,6 +50,11 @@ it: if it is stopped, no backup is made and the administrators see a yellow mess
 ασφαλείας* (*Προγραμματισμένο πλήρες αντίγραφο*, outside the working hours), or when an administrator clicks
 *Πλήρες αντίγραφο τώρα*.
 
+**The Inbox and the receipts** (when an administrator has turned these on in *Ρυθμίσεις → Εισερχόμενα* and
+*Ειδοποιήσεις*): the same container downloads the Inbox, moves the registered e-mails to their folder and sends the receipts
+that could not be sent, also during the working hours. If it is stopped, none of this happens and the settings page says so;
+`docker compose up -d` starts it again. See [Inbox and e-mail](../admin/inbox-and-mail.md#when-the-mail-server-does-not-answer).
+
 ## The logs
 
 | Log | Where | How to read it |

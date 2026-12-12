@@ -139,6 +139,8 @@ Make a backup before any command marked **changes data** ([Backups and restore](
 | `backups:restore`, `backups:export`, `backups:restore-test` | `backups:restore` **yes** (replaces) | run by `./ops.sh restore-full`, `export-full`, `restore-test`: use those |
 | `backups:keep-records <file>` / `--put-back` | without `--put-back` no (writes `<file>`); `--put-back` **yes** (the in-app backups' records and settings) | run by `./ops.sh restore` (and `update --back`) before and after loading an older database, so the backups page keeps the backups made since: use those |
 | `archive:packages` | no (writes the year packages) | run by the `scheduler` container every minute |
+| `inbox:sync [--now]` | **yes** (moves waiting e-mails to their folder, downloads the Inbox) | run by the `scheduler` container every minute, when *Λήψη όλων των email στο παρασκήνιο* is on or e-mails wait to be moved; `--now`: without waiting for the next try. Only as `www-data`: `docker compose exec -u www-data app php artisan inbox:sync --now` |
+| `receipts:retry [--now]` | **yes** (sends waiting receipts) | run by the `scheduler` container every minute while receipts wait; `--now` as above, also only as `www-data` |
 | `attachments:purge-trash` | **yes** (deletes for good) | runs by itself daily; by hand if needed |
 | `audit:purge` | **yes** (deletes old history) | runs by itself daily; by hand if needed |
 | `logs:prune` | **yes** (deletes log files older than `LOG_DAILY_DAYS`, 30 days) | runs by itself nightly; by hand if needed ([how long the logs are kept](daily-operation.md#how-long-the-logs-are-kept)) |

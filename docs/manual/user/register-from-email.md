@@ -22,6 +22,15 @@ it. The red number next to it shows how many e-mails wait in the mailbox.
    *Η σύνδεση με τον λογαριασμό email απέτυχε* with a *Κωδικός σφάλματος* (try again later; if it stays, give the code
    to an administrator). If e-mails of an earlier refresh are shown below the note, they may not be the current ones.
 
+The administrator may have turned on the download of the e-mails in the background. Then the Inbox and its other pages
+open at once, without waiting for the mail server. A yellow note *Ο διακομιστής email … δεν απαντά από τις …* means
+that you see the e-mails downloaded until then: go on working with them, newer ones appear when the server answers. A
+blue note says when some e-mails of the page are not downloaded yet. *Ανανέωση* still asks the mail server, so it may
+wait.
+
+A yellow note *Αποδείξεις παραλαβής που δεν στάλθηκαν ή δεν είναι βέβαιο ότι στάλθηκαν* names protocols whose receipt
+needs you: open each one and send it again (see [Printing](printing.md#send-the-receipt-by-e-mail)).
+
 Next to the title, *Φάκελος: …* names the folder of the mail account the e-mails come from: *INBOX*, or another
 folder an administrator chose. If that folder is no longer on the mail server, the page says so and shows no e-mails:
 tell an administrator.
@@ -124,7 +133,8 @@ file.
 ## An e-mail that is not a protocol
 
 Press *Αναγνωσμένο*. The e-mail leaves the inbox without a protocol and turns grey: *Μεταφέρθηκε στα αναγνωσμένα,
-χωρίς πρωτόκολλο.*
+χωρίς πρωτόκολλο.* If it says *Σημειώθηκε ως αναγνωσμένο, χωρίς πρωτόκολλο.* with *Εκκρεμεί η μεταφορά του email*, the
+application moves it later by itself: you need do nothing.
 
 ## See the e-mail beside its form
 

@@ -128,7 +128,7 @@
 </tr>
 <tr>
 <td><code>store/</code></td>
-<td>το περιεχόμενο κάθε αρχείου του <code>storage/app</code> (συνημμένα, κάδος, σφραγίδα, λογότυπο· όχι τα αντίγραφα ασφαλείας, τα σφραγισμένα αντίγραφα των αρχείων ή τα υπολείμματα ανεβάσματος), <strong>όχι</strong> με το δικό του όνομα: με το αποτύπωμά του, μία φορά, όσα αντίγραφα κι αν το περιέχουν. Έτσι το πρώτο αντίγραφο αντιγράφει τα πάντα και τα επόμενα προσθέτουν μόνο ό,τι είναι καινούργιο ή άλλαξε</td>
+<td>το περιεχόμενο κάθε αρχείου του <code>storage/app</code> (συνημμένα, κάδος, σφραγίδα, λογότυπο· όχι τα αντίγραφα ασφαλείας, τα σφραγισμένα αντίγραφα των αρχείων, τα e-mail των <em>Εισερχομένων</em> που κρατιούνται στον δίσκο ή τα υπολείμματα ανεβάσματος), <strong>όχι</strong> με το δικό του όνομα: με το αποτύπωμά του, μία φορά, όσα αντίγραφα κι αν το περιέχουν. Έτσι το πρώτο αντίγραφο αντιγράφει τα πάντα και τα επόμενα προσθέτουν μόνο ό,τι είναι καινούργιο ή άλλαξε</td>
 </tr>
 <tr>
 <td><code>manifest.json</code></td>
@@ -382,7 +382,7 @@ sudo mount -t drvfs E: /mnt/e
 του δίσκου. Η αποθήκη των πλήρων αντιγράφων εξαιρείται (αντιγράψτε τον φάκελο <code>full-backups</code> όπως είναι, αν τον θέλετε
 κι αυτόν εκεί).</p>
 <pre><code class="language-bash">cd ~/electronic_protocol
-tar -czf /mnt/e/protocol-files-$(date +%Y-%m-%d).tar.gz --exclude=app/arxeio/backups/full-backups -C storage app
+tar -czf /mnt/e/protocol-files-$(date +%Y-%m-%d).tar.gz --exclude=app/arxeio/backups/full-backups --exclude=app/mail-cache -C storage app
 ls -lh /mnt/e/protocol-files-*.tar.gz
 </code></pre>
 <p>Μπορείτε επίσης να αντιγράψετε τον φάκελο <code>\\wsl$\Ubuntu\home\&lt;your user&gt;\electronic_protocol\storage\app</code> με την

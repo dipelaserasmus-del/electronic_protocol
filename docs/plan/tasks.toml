@@ -628,6 +628,8 @@ tasks = [
   { id = "R5zk", title = "Register first, move later (setting off by default): registering and «Αναγνωσμένο» without the mail server, once per e-mail by the database, the scheduler moves the e-mails when it answers", phase = "R", batch = 20, size = "L", deps = ["R5zj"], status = "done", pr = 378 },
   # owner, 2026-12-12: «do the Automatic retries (R5zl) refer to protocol receipt emails only? if yes implement this next»
   { id = "R5zl", title = "A receipt that could not be sent is sent by itself once the outgoing mail server answers (setting, off by default): only what was certainly not sent, within sch.gr's sending limits", phase = "R", batch = 20, size = "M", deps = ["R5zk"], status = "done", pr = 379 },
+  # owner, 2026-12-12: «yes, do the docs audit»
+  { id = "Z46", title = "Docs audit of everything after Z43: the trial and the rehearsal's order in OWNER-TODO, the rehearsal and the real mailbox in the move guide, the three mail settings in the manual and the guides", phase = "Z", batch = 20, size = "S", deps = ["Z43", "R5zl"], status = "done" },
 ]
 
 [sizes]

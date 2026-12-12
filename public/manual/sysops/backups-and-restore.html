@@ -124,7 +124,7 @@ backups have it, so only the first one copies everything.</p>
 </tr>
 <tr>
 <td><code>store/</code></td>
-<td>the content of every file of <code>storage/app</code> (attachments, trash, stamp, logo; not the backups, the stamped copies or upload leftovers), <strong>not</strong> under its own name: under its fingerprint, once, however many backups have it. So the first backup copies everything and later ones add only what is new or changed</td>
+<td>the content of every file of <code>storage/app</code> (attachments, trash, stamp, logo; not the backups, the stamped copies, the e-mails of the Inbox kept on the disk or upload leftovers), <strong>not</strong> under its own name: under its fingerprint, once, however many backups have it. So the first backup copies everything and later ones add only what is new or changed</td>
 </tr>
 <tr>
 <td><code>manifest.json</code></td>
@@ -352,7 +352,7 @@ sudo mount -t drvfs E: /mnt/e
 Greek file names as they are, whatever the disk's format. The full backups' store is left out (copy the <code>full-backups</code> folder
 as it is, if you want it there too).</p>
 <pre><code class="language-bash">cd ~/electronic_protocol
-tar -czf /mnt/e/protocol-files-$(date +%Y-%m-%d).tar.gz --exclude=app/arxeio/backups/full-backups -C storage app
+tar -czf /mnt/e/protocol-files-$(date +%Y-%m-%d).tar.gz --exclude=app/arxeio/backups/full-backups --exclude=app/mail-cache -C storage app
 ls -lh /mnt/e/protocol-files-*.tar.gz
 </code></pre>
 <p>You can also copy the folder <code>\\wsl$\Ubuntu\home\&lt;your user&gt;\electronic_protocol\storage\app</code> with Windows Explorer.</p>

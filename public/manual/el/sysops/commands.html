@@ -363,6 +363,16 @@ docker compose exec app php artisan help attachments:import
 <td>το εκτελεί το container <code>scheduler</code> κάθε λεπτό</td>
 </tr>
 <tr>
+<td><code>inbox:sync [--now]</code></td>
+<td><strong>ναι</strong> (μεταφέρει στον φάκελό τους τα e-mail που περιμένουν, κατεβάζει τα <em>Εισερχόμενα</em>)</td>
+<td>το εκτελεί το container <code>scheduler</code> κάθε λεπτό, όταν είναι ενεργό το <em>Λήψη όλων των email στο παρασκήνιο</em> ή περιμένουν e-mail για μεταφορά· <code>--now</code>: χωρίς αναμονή για την επόμενη προσπάθεια. Μόνο ως <code>www-data</code>: <code>docker compose exec -u www-data app php artisan inbox:sync --now</code></td>
+</tr>
+<tr>
+<td><code>receipts:retry [--now]</code></td>
+<td><strong>ναι</strong> (στέλνει τις αποδείξεις που περιμένουν)</td>
+<td>το εκτελεί το container <code>scheduler</code> κάθε λεπτό όσο περιμένουν αποδείξεις· <code>--now</code> όπως παραπάνω, επίσης μόνο ως <code>www-data</code></td>
+</tr>
+<tr>
 <td><code>attachments:purge-trash</code></td>
 <td><strong>ναι</strong> (διαγράφει οριστικά)</td>
 <td>εκτελείται μόνο του καθημερινά· με το χέρι αν χρειαστεί</td>

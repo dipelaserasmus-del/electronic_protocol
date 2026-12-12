@@ -351,6 +351,16 @@ server:</p>
 <td>run by the <code>scheduler</code> container every minute</td>
 </tr>
 <tr>
+<td><code>inbox:sync [--now]</code></td>
+<td><strong>yes</strong> (moves waiting e-mails to their folder, downloads the Inbox)</td>
+<td>run by the <code>scheduler</code> container every minute, when <em>Λήψη όλων των email στο παρασκήνιο</em> is on or e-mails wait to be moved; <code>--now</code>: without waiting for the next try. Only as <code>www-data</code>: <code>docker compose exec -u www-data app php artisan inbox:sync --now</code></td>
+</tr>
+<tr>
+<td><code>receipts:retry [--now]</code></td>
+<td><strong>yes</strong> (sends waiting receipts)</td>
+<td>run by the <code>scheduler</code> container every minute while receipts wait; <code>--now</code> as above, also only as <code>www-data</code></td>
+</tr>
+<tr>
 <td><code>attachments:purge-trash</code></td>
 <td><strong>yes</strong> (deletes for good)</td>
 <td>runs by itself daily; by hand if needed</td>

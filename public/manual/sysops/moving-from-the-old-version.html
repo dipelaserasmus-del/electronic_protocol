@@ -103,6 +103,9 @@ cd ~/electronic_protocol
 <h2 id="2-a-rehearsal-next-to-the-old-version">2. A rehearsal next to the old version<a href="#2-a-rehearsal-next-to-the-old-version" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <p>Do steps 3–6 once <strong>with <code>APP_PORT=8090</code></strong> while XAMPP keeps working on port 80. The new version then opens at
 <code>http://localhost:8090</code> with a copy of today's data, and nobody is disturbed. Check it (step 6).</p>
+<p><strong>Careful with e-mail:</strong> with the real <code>IMAP_…</code> and <code>MAIL_…</code> lines the rehearsal works on the <strong>real mailbox</strong> and sends <strong>real
+e-mails</strong>. Look at <em>Εισερχόμενα</em> there, but press neither <em>Καταχώριση</em> nor <em>Αναγνωσμένο</em>: the e-mail would leave the real inbox,
+and its protocol is deleted with the rehearsal. Send no receipt and assign nothing to a colleague.</p>
 <p>To let colleagues test it from their own PCs, put the server's name and its IP address in <code>APP_EXTRA_HOSTS</code>
 (step 3), for example <code>APP_EXTRA_HOSTS=protocol-pc,192.168.1.10</code>, then <code>docker compose restart app</code>. They open
 <code>http://protocol-pc:8090</code> or <code>http://192.168.1.10:8090</code>. <em>400 Bad Request</em> means the name they typed is missing from

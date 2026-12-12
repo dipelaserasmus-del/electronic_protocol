@@ -80,6 +80,10 @@ it: if it is stopped, no backup is made and the administrators see a yellow mess
 <em>Διαχείριση → Αντίγραφα ασφαλείας</em> are made by the same container at the time set in <em>Ρυθμίσεις → Αντίγραφα
 ασφαλείας</em> (<em>Προγραμματισμένο πλήρες αντίγραφο</em>, outside the working hours), or when an administrator clicks
 <em>Πλήρες αντίγραφο τώρα</em>.</p>
+<p><strong>The Inbox and the receipts</strong> (when an administrator has turned these on in <em>Ρυθμίσεις → Εισερχόμενα</em> and
+<em>Ειδοποιήσεις</em>): the same container downloads the Inbox, moves the registered e-mails to their folder and sends the receipts
+that could not be sent, also during the working hours. If it is stopped, none of this happens and the settings page says so;
+<code>docker compose up -d</code> starts it again. See <a href="../admin/inbox-and-mail.html#when-the-mail-server-does-not-answer">Inbox and e-mail</a>.</p>
 <h2 id="the-logs">The logs<a href="#the-logs" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <table>
 <thead>
