@@ -176,7 +176,7 @@ do_backup() {   # do_backup <parent folder> [name]: prints the backup folder on 
   # R6q: the in-app full backups (arxeio/backups/full-backups; plires before R6z) are a backup already, and hold every
   # file of every year again
   open_for_reading
-  local rc=0; tar -czf "$dir/files.tar.gz" --exclude=app/arxeio/backups/full-backups --exclude=app/arxeio/backups/plires -C storage app || rc=$?
+  local rc=0; tar -czf "$dir/files.tar.gz" --exclude=app/arxeio/backups/full-backups --exclude=app/arxeio/backups/plires --exclude=app/mail-cache -C storage app || rc=$?
   [ "$rc" -le 1 ] || die "the files could not be archived (tar exit $rc). «Permission denied» above: a folder the application made is closed to you; with the containers running (docker compose up -d), ./ops.sh opens it first: run it again."
   [ "$rc" -eq 0 ] || echo "  (a file changed while it was copied: someone was working; the archive is still usable)" >&2
   if [ -f .env ]; then   # readable only by you from the first byte (umask), checked: a backup without it is not a backup

@@ -141,6 +141,28 @@ opens, on every change of page and refresh, to the count next to <em>Εισερ�
 says sooner that the server did not answer.</li>
 </ul>
 <p>An e-mail leaves the Inbox when it is registered, or when a user marks it <em>Αναγνωσμένο</em>.</p>
+<h3 id="when-the-mail-server-does-not-answer">When the mail server does not answer<a href="#when-the-mail-server-does-not-answer" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>If your mail server is sometimes slow or silent for hours, turn on <em>Λήψη όλων των email στο παρασκήνιο</em> (off by default).
+The application then downloads all the e-mails of the Inbox by itself, every 2 minutes in the working hours and every 15
+outside them, and the Inbox and all its pages open at once, also while the mail server does not answer. Try it with a few
+users first; you can turn it off at any time and nothing is lost. What to expect:</p>
+<ul>
+<li>While the server does not answer, the Inbox says since when, and shows what had been downloaded. E-mails that arrive
+after that appear when it answers again.</li>
+<li><em>Καταχώριση</em> and <em>Αναγνωσμένο</em> still need the mail server. If it does not answer, the e-mail is not registered and stays
+in the Inbox.</li>
+<li>The first download may take several minutes. The e-mails stay on the application's disk while they are in the Inbox
+(about 2 MB each) and are deleted within about an hour after they leave it; with less than 500 MB free the download stops. They are not copied into the full backups.</li>
+<li>The download does not mark the e-mails as read in the webmail. They are marked when they are registered or moved with
+<em>Αναγνωσμένο</em>; those that <em>Ανανέωση</em> brings before the download are marked at once.</li>
+<li>E-mails over 48 MB are not downloaded: open them in the webmail.</li>
+<li>An e-mail moved or deleted in the webmail may still show here for a few minutes, or for as long as the server is silent.</li>
+<li><em>Ανανέωση</em> always asks the mail server, so it waits when the server is slow.</li>
+</ul>
+<p><em>Κατάσταση λήψης στο παρασκήνιο</em>, below the settings, shows the last successful download, how many e-mails are waiting to
+be downloaded and since when the server does not answer. <em>Έλεγχος τώρα</em> asks for a check within a minute. The download is
+done by the scheduler; if that stops, the state says so, and within half an hour the Inbox asks the mail server again for
+each page, as with the setting off.</p>
 <h2 id="how-a-registered-e-mail-is-kept">How a registered e-mail is kept<a href="#how-a-registered-e-mail-is-kept" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <p>Section <em>Ρυθμίσεις</em> → <em>Συνημμένα</em>, <em>Μορφή αποθήκευσης των αρχείων email</em>:</p>
 <ul>

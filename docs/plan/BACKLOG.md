@@ -334,6 +334,37 @@ we can also upload it to the repository's wiki»; «publish the wiki too, Englis
 | Z38 | Question 20 (owner, 2026-12-10: «add it», Z33 C28): an encrypted year archive no longer needs about twice the year's size free on the server; streamed with `maennchen/zipstream-php` (MIT) | security | P2 | M | Z33 |
 | GR03 | ΑΡΙΑΔΝΗ's manual in Greek (its repository), with the same glossary; its wiki too, both editions (owner, 2026-12-10: «publish ΑΡΙΑΔΝΗ's wiki too, English and Greek») | docs | P3 | M | GR01, GR02 |
 
+### The inbox when the mail server does not answer (owner, 2026-12-12): R5zj, R5zk, R5zl
+
+Owner: «the mail server we (have to) use is responding slowly, or not at all, at least once a week for at least 2-3 hours
+meaning that our work in protocol falls behind»; «could this mechanism be optional for the admin to enable/disable?»;
+«yes, add them to the backlog, both switches off by default. include the relevant information, limitations and warnings to
+the settings page so the admin understands what may happen when they enable this feature … we'll give it a go with 2 or 3
+users soon and report back».
+
+| ID | Task | Area | Pri | Size | Deps |
+|---|---|---|---|---|---|
+| R5zj | The whole inbox downloaded in the background, its pages opened without the mail server (setting `inboxPreload`, off) | inbox | P1 | M | R5zi |
+| R5zk | Register first, move the e-mail later: registering and «Αναγνωσμένο» without the mail server (setting `inboxMoveLater`, off) | inbox | P1 | L | R5zj |
+| R5zl | Optional: a receipt whose sending failed is tried again by itself (sch.gr's [sending limits](https://www.sch.gr/assist/odigies/ilektroniki-allilografia-e-mail/ilektroniki-allilografia-sto-psd/) kept) | inbox | P3 | M | R5zk |
+
+Both settings: off = as before; turned on and off at any moment, each alone; what may happen is said on the settings page.
+Four reviewers tried to break the design before any code was written; what they changed is part of it:
+
+- **R5zj.** `inbox:sync` every minute in the scheduler (a mutex named after the database: the demo and the real copy share
+  the cache folder): lists the folder every 2 minutes in the working hours, 15 outside them, 5 then 10 after a failure;
+  downloads what is missing, newest first, one at a time, without marking it read. While it works, opening and changing
+  pages and the badge never ask the server; a page says how many of its e-mails are not downloaded. «Ανανέωση» asks it.
+  The downloaded e-mails stay out of new full backups, not through `EXCLUDED` (older backups would be refused).
+- **R5zk.** A row in `inbox_moves`, unique per e-mail, written **in the protocol's own transaction**: a second
+  registration rolls back whole, with no number used. The scheduler moves the pending ones, in the mailbox each was
+  registered from; a renumbered or moved e-mail is looked for by Message-ID and content, and nothing is moved in doubt
+  (an administrator sees it under the settings). A request killed between the protocol and its files is never moved by
+  itself. A protocol deleted while its e-mail still waits gives the e-mail back to the inbox.
+- **Tests:** two registrations at the same moment in two processes; the server down, hanging, or lost before, during and
+  after a move; a process killed at each step; e-mails moved in the webmail; a renumbered folder; the settings turned off
+  with moves pending; in the browser, a day with the mail server really frozen (`docker pause`, also in CI).
+
 ### Later — not in the current development cycle
 Recorded for future consideration; `status = "on-hold"` in the tracker, so it stays out of the plan's totals and
 batches until the owner schedules it.

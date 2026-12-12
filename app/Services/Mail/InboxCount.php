@@ -18,6 +18,9 @@ use Illuminate\Support\Facades\Cache;
  * R5zi (owner, 2026-12-12): with the count, the newest e-mail's UID (and the mailbox it belongs to), so an open inbox
  * page knows that e-mails arrived after it was read (the red dot on «Ανανέωση»). Not the count: one registered and one
  * arrived leave it the same.
+ *
+ * R5zj: while the inbox is downloaded in the background (InboxSync::active()) the list it published is the answer: no
+ * page asks, or waits for, the mail server.
  */
 final class InboxCount
 {
@@ -88,6 +91,9 @@ final class InboxCount
     /** @return array{count: int, newest: int, box: string}|null */
     private static function known(): ?array
     {
+        if (InboxSync::active() && ($s = InboxSync::snapshot()) !== null) {
+            return ['count' => count($s['all']), 'newest' => self::newest($s['all']), 'box' => self::box($s['mailboxId'], $s['uidValidity'])];
+        }
         $value = Cache::get(self::KEY);
 
         return is_array($value) && isset($value['count'], $value['newest'], $value['box']) ? $value : null;

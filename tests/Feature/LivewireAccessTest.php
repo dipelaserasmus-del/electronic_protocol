@@ -23,6 +23,7 @@ class LivewireAccessTest extends FeatureTestCase
         Livewire\FolderSuggestions::class => ['manager', 'assigner', 'writer', 'reader'],   // FS02
         Livewire\BrandingPage::class => ['manager', 'assigner', 'writer', 'reader'],   // W03
         Livewire\SettingsPage::class => ['manager', 'assigner', 'writer', 'reader'],
+        Livewire\InboxSyncStatus::class => ['manager', 'assigner', 'writer', 'reader'],   // R5zj
         Livewire\UserAdmin::class => ['manager', 'assigner', 'writer', 'reader'],
         Livewire\IntegrityChecks::class => ['reader'],
         Livewire\TrashPage::class => ['reader'],

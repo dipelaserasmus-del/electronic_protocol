@@ -24,9 +24,11 @@ interface Mailbox
      * Complete raw messages (headers + body). Missing UIDs are left out. Z17b: may be a generator that downloads a few
      * at a time, so a page of large e-mails is never in memory at once (the caller stores each as it comes).
      *
+     * R5zj: $peek: without marking them read on the server (the background download: nobody has seen them yet).
+     *
      * @param list<int> $uids @return iterable<int, string>
      */
-    public function fetchRaw(array $uids): iterable;
+    public function fetchRaw(array $uids, bool $peek = false): iterable;
 
     /**
      * R5c: move a message to another folder of the account (registered → inProtocol, read → beenRead).

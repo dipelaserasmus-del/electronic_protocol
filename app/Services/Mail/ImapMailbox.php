@@ -57,53 +57,83 @@ final class ImapMailbox implements Mailbox
 
     public const TOO_LARGE_HEADER = 'X-Protocol-Too-Large';
 
-    public function fetchRaw(array $uids): iterable
+    public function fetchRaw(array $uids, bool $peek = false): iterable
     {
         if ($uids === []) {
             return;
         }
-        $this->client->openFolder($this->folder->path);
+        // R5zj: the folder selected now must be the one the UIDs were listed in: after a lost connection the library
+        // connects again by itself, and a server that renumbered the folder meanwhile would give other e-mails
+        $selected = (string) ($this->client->openFolder($this->folder->path, true)['uidvalidity'] ?? '');
+        if ($this->uidValidity !== null && $selected !== '' && $selected !== $this->uidValidity) {
+            throw new \RuntimeException('the folder was renumbered (UIDVALIDITY) while its e-mails were read');
+        }
         $connection = $this->client->getConnection();
-        $sizes = array_map('intval', (array) $connection->sizes($uids, IMAP::ST_UID)->validatedData());
+        // R5zj: an empty answer is not an error: e-mails moved out since the list was read
+        $sizes = array_map('intval', (array) $connection->sizes($uids, IMAP::ST_UID)->setCanBeEmpty(true)->validatedData());
 
         $group = [];
         $bytes = 0;
         foreach ($uids as $uid) {
             $size = $sizes[$uid] ?? 0;
             if ($size > self::TOO_LARGE) {
-                $header = $connection->headers([$uid], 'RFC822', IMAP::ST_UID)->validatedData()[$uid] ?? null;
+                $header = $connection->headers([$uid], 'RFC822', IMAP::ST_UID)->setCanBeEmpty(true)->validatedData()[$uid] ?? null;
                 if ($header !== null) {
                     yield $uid => self::tooLarge($header, $size);
                 }
                 continue;
             }
             if ($group !== [] && $bytes + $size > self::CHUNK_BYTES) {
-                yield from $this->download($connection, $group);
+                yield from $this->download($connection, $group, $peek);
                 [$group, $bytes] = [[], 0];
             }
             $group[] = $uid;
             $bytes += $size;
         }
         if ($group !== []) {
-            yield from $this->download($connection, $group);
+            yield from $this->download($connection, $group, $peek);
         }
     }
 
     /** @param list<int> $uids @return array<int, string> */
-    private function download(mixed $connection, array $uids): array
+    private function download(mixed $connection, array $uids, bool $peek): array
     {
         // the same two parts the inbox always fetched (header + text); the text fetch marks the message as seen
-        $headers = $connection->headers($uids, 'RFC822', IMAP::ST_UID)->validatedData();
-        $bodies = $connection->content($uids, 'RFC822', IMAP::ST_UID)->validatedData();
+        $headers = $connection->headers($uids, 'RFC822', IMAP::ST_UID)->setCanBeEmpty(true)->validatedData();
+        $bodies = $peek ? self::peek($connection, $uids)
+            : $connection->content($uids, 'RFC822', IMAP::ST_UID)->setCanBeEmpty(true)->validatedData();
 
         $raw = [];
         foreach ($uids as $uid) {
-            if (isset($headers[$uid])) {
-                $raw[$uid] = self::join($headers[$uid], $bodies[$uid] ?? '');
+            // R5zj: both parts or nothing: without its text an e-mail would be kept, and registered, as an empty one
+            if (isset($headers[$uid], $bodies[$uid])) {
+                $raw[$uid] = self::join($headers[$uid], $bodies[$uid]);
             }
         }
 
         return $raw;
+    }
+
+    /**
+     * R5zj: the text without marking the e-mail read. Two items are asked for on purpose: the server answers
+     * BODY.PEEK[TEXT] as BODY[TEXT], and for one item the library drops an answer whose name is not the one asked. With
+     * several items a later line about the same e-mail (someone opened it in the webmail: FLAGS) replaces its text: such
+     * an e-mail, or one with anything unexpected in its answer, is left out (the next download gets it).
+     *
+     * @param list<int> $uids @return array<int, string>
+     */
+    private static function peek(mixed $connection, array $uids): array
+    {
+        $rows = $connection->fetch(['UID', 'BODY.PEEK[TEXT]'], $uids, null, IMAP::ST_UID)->setCanBeEmpty(true)->validatedData();
+        $bodies = [];
+        foreach ($uids as $uid) {
+            $row = $rows[$uid] ?? null;
+            if (is_array($row) && is_string($row['BODY[TEXT]'] ?? null) && array_diff(array_keys($row), ['UID', 'BODY[TEXT]', 'FLAGS']) === []) {
+                $bodies[$uid] = $row['BODY[TEXT]'];
+            }
+        }
+
+        return $bodies;
     }
 
     /** The stand-in of a message too large to download: its headers, a marker header and a note as the text */

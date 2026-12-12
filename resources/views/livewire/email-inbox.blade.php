@@ -66,8 +66,24 @@
 
     @endunless
 
-    {{-- R5m: while «Ανανέωση» / a page change waits for the mail server --}}
-    <div wire:loading.block wire:target="refresh,gotoPage,previousPage,nextPage">
+    {{-- R5zj: the e-mails come from the background download; the server has stopped answering it --}}
+    @if ($silentSince && ! $failure)
+        <x-notice type="warning" id="inbox-silent">
+            @if ($silentKind === 'login')
+                <strong>Ο διακομιστής email{{ $host !== '' ? " ($host)" : '' }} δεν δέχεται τη σύνδεση του λογαριασμού από τις {{ $silentSince }}.</strong>
+                Ενημερώστε τον διαχειριστή. Βλέπετε τα email που είχαν ήδη κατέβει ({{ $checkedAt }}).
+            @else
+                <strong>Ο διακομιστής email{{ $host !== '' ? " ($host)" : '' }} δεν απαντά από τις {{ $silentSince }}.</strong>
+                Βλέπετε τα email που είχαν ήδη κατέβει ({{ $checkedAt }}). Όσα ήρθαν μετά θα εμφανιστούν μόλις απαντήσει.
+            @endif
+        </x-notice>
+    @endif
+    @if ($missing > 0)
+        <x-notice type="info" id="inbox-missing">{{ $missing === 1 ? 'Ένα email αυτής της σελίδας δεν έχει' : $missing.' email αυτής της σελίδας δεν έχουν' }} κατέβει ακόμη από τον διακομιστή.</x-notice>
+    @endif
+
+    {{-- R5m: while «Ανανέωση» / a page change waits for the mail server (R5zj: downloaded, only «Ανανέωση» does) --}}
+    <div wire:loading.block wire:target="{{ $downloaded ? 'refresh' : 'refresh,gotoPage,previousPage,nextPage' }}">
         @include('livewire.partials.inbox-connecting', ['initial' => false])
     </div>
 
@@ -221,6 +237,11 @@
                                                 @foreach ($state['messages'] as $line)<li>{{ $line }}</li>@endforeach
                                                 @foreach ($state['warnings'] as $line)<li><strong>{{ $line }}</strong></li>@endforeach
                                             </ul>
+                                        @endif
+                                        @if ($downloaded && ($state['moved'] ?? null) === false)
+                                            {{-- R5zj: its move failed; the list is not read from the server, so the way out is here --}}
+                                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill mt-1" wire:click="markRead({{ $uid }})"
+                                                    wire:loading.attr="disabled" wire:target="register,markRead" data-action="mark-read">Αναγνωσμένο</button>
                                         @endif
                                     </x-notice>
                                     {{-- R5t: the protocol's files, with the stamp. R5zb: with the e-mail beside the form they are in the pane

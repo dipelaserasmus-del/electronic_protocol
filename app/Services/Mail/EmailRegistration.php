@@ -82,6 +82,7 @@ final class EmailRegistration
         if ($mailbox !== null && $uid !== null) {
             try {
                 $mailbox->move($uid, MailFolders::registered());
+                $result->emailMoved = true;
             } catch (\Throwable $e) {
                 report($e);
                 $result->warnings[] = 'Το email δεν μεταφέρθηκε στον φάκελο των πρωτοκολλημένων και παραμένει στα εισερχόμενα: '

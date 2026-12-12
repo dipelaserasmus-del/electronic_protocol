@@ -113,9 +113,21 @@ final class FakeMailbox implements Mailbox
         return $uids;
     }
 
-    public function fetchRaw(array $uids): iterable
+    /** R5zj: UIDs downloaded without marking them read @var list<int> */
+    public array $peeked = [];
+
+    /** R5zj: called before every download (a server that stops half-way, a colleague at work meanwhile) */
+    public ?\Closure $beforeFetch = null;
+
+    public function fetchRaw(array $uids, bool $peek = false): iterable
     {
+        if ($this->beforeFetch !== null) {
+            ($this->beforeFetch)($uids);
+        }
         $this->fetches[] = $uids;
+        if ($peek) {
+            array_push($this->peeked, ...$uids);
+        }
 
         return array_intersect_key($this->messages, array_flip($uids));
     }

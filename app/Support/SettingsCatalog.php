@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Config;
+use App\Services\Mail\InboxSync;
 
 /**
  * R6c: every setting of "Ρυθμίσεις" in one place: its group, label, help, kind and validation. The page
@@ -382,7 +383,9 @@ final class SettingsCatalog
                         .'λογαριασμό με τη ρύθμιση BACKUP_NOTIFY_EMAILS του .env. Ένα σφάλμα φαίνεται και ως μήνυμα στην εφαρμογή '
                         .'στους Διαχειριστές.'],
             ]],
-            'email' => ['title' => 'E-mail', 'icon' => 'envelope', 'settings' => [
+            'email' => ['title' => 'E-mail', 'icon' => 'envelope',
+                'parts' => ['offline' => ['title' => 'Όταν ο διακομιστής email δεν απαντά', 'icon' => 'cloud-slash', 'notice' => 'partials.inbox-offline-notice']],
+                'settings' => [
                 'defaultImapEmail' => ['label' => 'Λογαριασμός εισερχομένων', 'kind' => 'select', 'options' => self::imapAccounts(),
                     'rules' => ['nullable', 'in:'.implode(',', array_keys(self::imapAccounts()))],
                     'help' => 'Κενό: χωρίς Εισερχόμενα. Οι λογαριασμοί ορίζονται στο .env (IMAP_HOST, IMAP_USERNAME, IMAP_PASSWORD …).',
@@ -441,6 +444,12 @@ final class SettingsCatalog
                     'more' => 'Χριστούγεννα (1 Δεκεμβρίου – 15 Ιανουαρίου), Πάσχα (από 15 μέρες πριν ως τη Δευτέρα του Πάσχα) και '
                         .'καλοκαίρι (1 Ιουνίου – 30 Αυγούστου). Ανοιχτό (προεπιλογή): κάθε χρήστης το κλείνει για τον εαυτό του από το ⚙ '
                         .'των Εισερχομένων ως την επόμενη περίοδο. Κλειστό: κανείς δεν το βλέπει. Η επιλογή «Καμία» δεν αλλάζει ποτέ.'],
+                // R5zj (owner, 2026-12-12): off by default; what to expect is in the part's notice
+                InboxSync::SETTING => ['label' => 'Λήψη όλων των email στο παρασκήνιο', 'kind' => 'bool', 'default' => '0', 'part' => 'offline',
+                    'help' => 'Η εφαρμογή κατεβάζει μόνη της όλα τα εισερχόμενα, ώστε οι σελίδες τους να ανοίγουν αμέσως, και όταν ο διακομιστής email δεν απαντά.',
+                    'more' => 'Στο ωράριο λειτουργίας ελέγχει για νέα email κάθε '.InboxSync::EVERY.' λεπτά, εκτός ωραρίου κάθε '.InboxSync::EVERY_QUIET
+                        .'. Κάθε email κατεβαίνει μία φορά. Το «Ανανέωση» ρωτά πάντα τον διακομιστή. Κλειστό (προεπιλογή): κάθε σελίδα των '
+                        .'Εισερχομένων ζητά τα email της από τον διακομιστή όταν την ανοίγετε.'],
                 'sendEmailOnDiekperaiosiChange' => ['label' => 'Αποστολή email σε όποιον ανατίθεται πρωτόκολλο', 'kind' => 'bool',
                     'help' => 'Αποστολή email σε χρήστες στους οποίους ανατίθεται ένα πρωτόκολλο.',
                     'more' => 'Για Διεκπεραίωση και για Ενημέρωση, και για τις αυτόματες αναθέσεις των φακέλων. Αποστέλλεται μόνο για νέες '
@@ -515,7 +524,7 @@ final class SettingsCatalog
         'mailbox' => ['E-mail', 'Λογαριασμός εισερχομένων', 'inbox', 'Από ποιον λογαριασμό και φάκελο έρχονται τα εισερχόμενα και ποιοι τα καταχωρίζουν.',
             ['defaultImapEmail', \App\Services\Mail\MailFolders::SETTING, 'allowedEmailUsers']],
         'inbox' => ['E-mail', 'Εισερχόμενα', 'envelope', 'Πόσο πίσω φαίνονται τα e-mail, πόσα ανά σελίδα, με ποια σειρά, πώς ξεχωρίζουν και πόσο περιμένουν τον διακομιστή.',
-            ['daysToCheckEmailBack', 'emailNumFetch', 'emailFetchOrderDesc', 'inboxEnvelope', 'inboxSeasonal', 'imapTimeout']],
+            ['daysToCheckEmailBack', 'emailNumFetch', 'emailFetchOrderDesc', 'inboxEnvelope', 'inboxSeasonal', 'imapTimeout', InboxSync::SETTING]],
         'notifications' => ['E-mail', 'Ειδοποιήσεις', 'bell', 'Τα e-mail που στέλνει η εφαρμογή: στους χρήστες για τις αναθέσεις και στον αποστολέα ως απόδειξη.',
             ['sendEmailOnDiekperaiosiChange', 'alwaysSendReceitForEmails']],
     ];
@@ -524,7 +533,8 @@ final class SettingsCatalog
      * R6n (owner, 2026-12-02): the sections drawn by a page of their own (a Livewire component, under the section's
      * settings if it has any); these were pages of the user menu (/branding, /stamp, /folder-suggestions now redirect here).
      */
-    public const PAGES = ['branding' => 'branding-page', 'suggestions' => 'folder-suggestions', 'stamp' => 'stamp-designer'];
+    public const PAGES = ['branding' => 'branding-page', 'suggestions' => 'folder-suggestions', 'stamp' => 'stamp-designer',
+        'inbox' => 'inbox-sync-status'];   // R5zj
 
     /**
      * The sections in their order, each with its settings (definitions in SECTIONS' order) and the boxes they use.

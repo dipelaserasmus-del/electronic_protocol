@@ -73,6 +73,7 @@ class FullBackupTest extends FeatureTestCase
         Storage::put('trash/Φ.1/old.pdf', 'in the trash');
         Storage::put('stamp/emblem.png', 'emblem');
         Storage::put('stamped/1-abc.pdf', 'disposable');
+        Storage::put('mail-cache/default_INBOX/1001/5.eml', 'an e-mail still on the mail server');   // R5zj
         Storage::put('arxeio/backups/daily/daily-2026-12-03_2000.zip', 'a daily archive');
         Storage::put('arxeio/backups/x_back_1.sql.gz', 'an old database copy');
 

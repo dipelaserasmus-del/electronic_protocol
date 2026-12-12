@@ -49,9 +49,12 @@ final class MailCache
      * (Inbox does). It never removes what another request may be writing or has just added: files being written
      * (".part", unless left over for an hour) and UIDs newer than the list it was given (new mail; UIDs only grow).
      *
+     * R5zj: $grace: files that left within these seconds (left()) stay, for the pages that still show them; and a UID
+     * above the list's is new mail only for an hour: an empty inbox kept every file until the next e-mail came.
+     *
      * @param list<int> $uids
      */
-    public function keepOnly(string $mailbox, string $uidValidity, array $uids): void
+    public function keepOnly(string $mailbox, string $uidValidity, array $uids, int $grace = 0): void
     {
         $base = self::ROOT.'/'.$this->key($mailbox);
         foreach ($this->disk()->directories($base) as $dir) {
@@ -70,8 +73,30 @@ final class MailCache
                 continue;
             }
             $uid = (int) basename($name, '.eml');
-            if (! isset($keep[$uid]) && $uid <= $newest) {
-                $this->disk()->delete($file);
+            if (! isset($keep[$uid])) {
+                $age = time() - $this->disk()->lastModified($file);
+                if ($uid <= $newest ? $age >= $grace : $age > 3600) {
+                    $this->disk()->delete($file);
+                }
+            }
+        }
+    }
+
+    /** R5zj: the e-mail has just left the inbox: its file counts from now (keepOnly()'s $grace) */
+    public function left(string $mailbox, string $uidValidity, int $uid): void
+    {
+        $path = $this->path($mailbox, $uidValidity, $uid);
+        if ($this->disk()->exists($path)) {
+            @touch($this->disk()->path($path));
+        }
+    }
+
+    /** R5zj: the files of every other mailbox (a folder or account no longer chosen) are removed */
+    public function keepOnlyMailbox(string $mailbox): void
+    {
+        foreach ($this->disk()->directories(self::ROOT) as $dir) {
+            if (basename($dir) !== $this->key($mailbox)) {
+                $this->disk()->deleteDirectory($dir);
             }
         }
     }

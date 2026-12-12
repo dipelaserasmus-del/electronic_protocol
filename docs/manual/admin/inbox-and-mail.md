@@ -101,6 +101,30 @@ Section *Ρυθμίσεις* → *Εισερχόμενα*:
 
 An e-mail leaves the Inbox when it is registered, or when a user marks it *Αναγνωσμένο*.
 
+### When the mail server does not answer
+
+If your mail server is sometimes slow or silent for hours, turn on *Λήψη όλων των email στο παρασκήνιο* (off by default).
+The application then downloads all the e-mails of the Inbox by itself, every 2 minutes in the working hours and every 15
+outside them, and the Inbox and all its pages open at once, also while the mail server does not answer. Try it with a few
+users first; you can turn it off at any time and nothing is lost. What to expect:
+
+- While the server does not answer, the Inbox says since when, and shows what had been downloaded. E-mails that arrive
+  after that appear when it answers again.
+- *Καταχώριση* and *Αναγνωσμένο* still need the mail server. If it does not answer, the e-mail is not registered and stays
+  in the Inbox.
+- The first download may take several minutes. The e-mails stay on the application's disk while they are in the Inbox
+  (about 2 MB each) and are deleted within about an hour after they leave it; with less than 500 MB free the download stops. They are not copied into the full backups.
+- The download does not mark the e-mails as read in the webmail. They are marked when they are registered or moved with
+  *Αναγνωσμένο*; those that *Ανανέωση* brings before the download are marked at once.
+- E-mails over 48 MB are not downloaded: open them in the webmail.
+- An e-mail moved or deleted in the webmail may still show here for a few minutes, or for as long as the server is silent.
+- *Ανανέωση* always asks the mail server, so it waits when the server is slow.
+
+*Κατάσταση λήψης στο παρασκήνιο*, below the settings, shows the last successful download, how many e-mails are waiting to
+be downloaded and since when the server does not answer. *Έλεγχος τώρα* asks for a check within a minute. The download is
+done by the scheduler; if that stops, the state says so, and within half an hour the Inbox asks the mail server again for
+each page, as with the setting off.
+
 ## How a registered e-mail is kept
 
 Section *Ρυθμίσεις* → *Συνημμένα*, *Μορφή αποθήκευσης των αρχείων email*:

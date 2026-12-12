@@ -15,5 +15,8 @@ final class SaveResult
 
     public int $attachmentsAdded = 0;
 
+    /** R5zj: the registered e-mail left the inbox (false: its move failed, it is still there) */
+    public bool $emailMoved = false;
+
     public function __construct(public Protocol $protocol, public bool $replacedPlaceholder = false) {}
 }
