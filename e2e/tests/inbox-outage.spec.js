@@ -14,6 +14,12 @@ const docker = (...args) => execFileSync('docker', args, { encoding: 'utf8', tim
 /** one run of the background download now, as the scheduler does every minute */
 const sync = () => docker('exec', '-u', USER, APP, 'php', 'artisan', 'inbox:sync', '--now');
 
+/** a part of the page that may be taller than the window */
+const whole = (part) => part.evaluate((el) => {
+  const r = el.getBoundingClientRect();
+  return { fullPage: true, clip: { x: r.x + window.scrollX, y: r.y + window.scrollY, width: r.width, height: r.height } };
+});
+
 let reachable = true;
 try {
   docker('inspect', APP, MAIL);
@@ -38,10 +44,8 @@ test.describe('the mail server does not answer', () => {
       expect(sync()).toContain('ok');
       await page.goto('/settings?section=inbox');
       await expect(page.locator('#inbox-sync-facts')).toContainText('έχουν κατέβει όλα');
-      await page.locator('#part-offline-notice').evaluate((el) => el.scrollIntoView({ block: 'center' }));
-      await evidence(page, 'r5zj-settings', { clip: await page.locator('#part-offline-notice').boundingBox() });
-      await page.locator('#inbox-sync-status').evaluate((el) => el.scrollIntoView({ block: 'center' }));
-      await evidence(page, 'r5zj-status', { clip: await page.locator('#inbox-sync-status').boundingBox() });
+      await evidence(page, 'r5zj-settings', await whole(page.locator('#part-offline-notice')));
+      await evidence(page, 'r5zj-status', await whole(page.locator('#inbox-sync-status')));
 
       freeze();
       expect(sync()).toContain('failed');   // the next check finds out (30 s)
