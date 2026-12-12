@@ -78,6 +78,10 @@ stamp's place per file.</p>
 for good; the new version keeps files clean and stamps them only on screen.</li>
 <li><strong>E-mail:</strong> the old version uses its own <code>.env</code> in the XAMPP folder. If the mail or mailbox passwords changed since
 the move, change them there too.</li>
+<li><strong>E-mails waiting to be moved:</strong> with <em>Καταχώριση χωρίς αναμονή του διακομιστή email</em> on, registered e-mails may still be
+in the mail server's inbox, and the old version would offer them as new. The export then prints a <code>WARNING</code> with their
+number. Open the new version (<code>docker compose exec app php artisan up</code>), wait until <em>Ρυθμίσεις → Εισερχόμενα</em> lists no
+<em>Email που περιμένουν μεταφορά</em>, and export again.</li>
 </ul>
 <h2 id="new--old-the-way-back">New → old: the way back<a href="#new--old-the-way-back" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <p>Time: about 30 minutes. From the first command on, nobody can register in the new version.</p>

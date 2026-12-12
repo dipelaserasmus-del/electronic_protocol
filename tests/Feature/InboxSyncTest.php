@@ -319,7 +319,7 @@ class InboxSyncTest extends FeatureTestCase
         $this->setting('inboxPreload', '0');
         Cache::forever(InboxSync::key('state'), ['next_at' => now()->addHour()->getTimestamp()]);
         Livewire::actingAs($this->admin())->test(SettingsPage::class, ['section' => 'inbox'])->set('section', 'inbox')
-            ->assertSee('id="part-offline-notice"', false)->assertSee('κλειστή από προεπιλογή')->assertSee('μετακινήσει ή διαγράψει ένα email από το webmail')
+            ->assertSee('id="part-offline-notice"', false)->assertSee('κλειστές από προεπιλογή')->assertSee('μετακινήσει ή διαγράψει ένα email από το webmail')
             ->set('values.inboxPreload', '1')->call('save')->assertHasNoErrors();
         $this->assertTrue(InboxSync::enabled());
         $this->assertSame('ok', $this->sync());

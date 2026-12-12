@@ -91,7 +91,7 @@ class InboxMoveLaterTest extends FeatureTestCase
         $b = $this->open($this->bob);
         $this->register($a, $this->anna, 2)->assertHasNoErrors()->assertSet('done.2.type', 'registered')->assertSee('Εκκρεμεί η μεταφορά του email')
             ->assertDispatched('inbox-count', count: 7);
-        $this->register($b, $this->bob, 2)->assertHasNoErrors()->assertSee('Το email έχει ήδη καταχωριστεί (Άννα Δοκιμαστική): δεν καταχωρίζεται ξανά.');
+        $this->register($b, $this->bob, 2)->assertHasNoErrors()->assertSee('Το email έχει ήδη καταχωριστεί (Άννα Δοκιμαστική): δεν καταχωρίζεται ξανά.')->assertDispatched('inbox-count', count: 7);
         $this->register($b, $this->bob, 3)->assertHasNoErrors()->assertDispatched('inbox-count', count: 6);
         $b->call('markRead', 1)->assertHasNoErrors()->assertSet('done.1.type', 'read')->assertDispatched('inbox-count', count: 5);
         $this->assertSame(2, Protocol::count());

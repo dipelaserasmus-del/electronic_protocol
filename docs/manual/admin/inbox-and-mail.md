@@ -110,8 +110,7 @@ users first; you can turn it off at any time and nothing is lost. What to expect
 
 - While the server does not answer, the Inbox says since when, and shows what had been downloaded. E-mails that arrive
   after that appear when it answers again.
-- *Καταχώριση* and *Αναγνωσμένο* still need the mail server. If it does not answer, the e-mail is not registered and stays
-  in the Inbox.
+- *Καταχώριση* and *Αναγνωσμένο* still need the mail server, unless you also turn on the setting below.
 - The first download may take several minutes. The e-mails stay on the application's disk while they are in the Inbox
   (about 2 MB each) and are deleted within about an hour after they leave it; with less than 500 MB free the download stops. They are not copied into the full backups.
 - The download does not mark the e-mails as read in the webmail. They are marked when they are registered or moved with
@@ -124,6 +123,31 @@ users first; you can turn it off at any time and nothing is lost. What to expect
 be downloaded and since when the server does not answer. *Έλεγχος τώρα* asks for a check within a minute. The download is
 done by the scheduler; if that stops, the state says so, and within half an hour the Inbox asks the mail server again for
 each page, as with the setting off.
+
+#### Registering without waiting for the mail server
+
+With *Καταχώριση χωρίς αναμονή του διακομιστή email* (off by default) *Καταχώριση* and *Αναγνωσμένο* finish at once. The
+protocol is saved with its number and files, and the application moves the e-mail to its folder later, when the mail server
+answers. Together with the setting above, work goes on while the server is silent. What to expect:
+
+- Until it is moved, the e-mail stays in the Inbox as registered, with *Εκκρεμεί η μεταφορά του email*. Nobody needs to do
+  anything, and it must not be registered again.
+- If two users register the same e-mail, one protocol is made; the second user sees who registered it.
+- In the **webmail** the e-mail still shows in the inbox while it waits. Do not use the webmail to tell whether an e-mail was
+  registered.
+- Receipts and assignment e-mails are sent at the moment of registering, as always. If the outgoing server does not answer
+  either, the registration takes a little longer and a warning says what was not sent; it is not sent later by itself.
+- If you delete the protocol before its e-mail is moved, the e-mail can be registered again. Restoring the protocol from
+  the trash takes the e-mail back, unless someone registered it meanwhile.
+- You can turn it off at any time. The e-mails that wait are still moved.
+
+*Email που περιμένουν μεταφορά*, below the settings, lists the e-mails not moved yet. One in yellow needs you, because the
+application was not certain and moved nothing; the line says why:
+
+- the mail server renumbered its e-mails, or refused this one, or stops answering at it: press *Δοκιμή ξανά*, or move the
+  e-mail in the webmail and press *Το μετέφερα από το webmail*;
+- the registration was interrupted: open the protocol and check its files, then *Δοκιμή ξανά*. If files are missing, delete
+  the protocol and register the e-mail again.
 
 ## How a registered e-mail is kept
 

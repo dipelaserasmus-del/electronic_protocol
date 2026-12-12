@@ -7,12 +7,12 @@
 
 | | |
 |---|---|
-| Tasks done | **332 / 333** `██████████████████████████████` 100% |
-| Effort done (PERT) | **136.4 / 137.5 h** `██████████████████████████████` 99% |
-| Remaining effort, one agent in sequence | **1.1 h ± 0.2** of agent working time (calendar time depends on plan usage limits and your reviews) |
+| Tasks done | **333 / 333** `██████████████████████████████` 100% |
+| Effort done (PERT) | **137.5 / 137.5 h** `██████████████████████████████` 100% |
+| Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 4.9 h ± 0.5 |
 | In progress | — |
-| Next task | **R5zk** — Register first, move later (setting off by default): registering and «Αναγνωσμένο» without the mail server, once per e-mail by the database, the scheduler moves the e-mails when it answers |
+| Next task | **—** |
 | On hold | R4r (Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong)), PC02 (Compress the PDF attachments at night: never signed / encrypted / forms / PDF/A, conservative settings, kept only when clearly smaller, checked, originals kept for a while, audit), MC01 (MCP server, the owner's decisions: where the data may go (cloud with the DPO's opinion / counts only / a local model), what «handled» means for a file, which roles), MC02 (Read-only MCP server: a route behind nginx, tools on ProtocolSearch / ProtocolPolicy / AuditEntry (search, one protocol, a user's activity, files, assignments, checks), results capped), MC03 (MCP server: per-user tokens under ⚙ (expiry, revocable, administrators see all); every tool answers as that user), MC04 (MCP server: every call in Ιστορικό ενεργειών, tests per tool and role, security review, manual and guide), MC05 (MCP server: writing tools (register, assign) with a confirmation, through ProtocolWriter; maybe never), FR01 (Forwarding, the owner's decisions and a measurement (decided 2026-12-12: ~100 recipients at most, large groups only Υπεύθυνος Πρωτοκόλλου and admins, teachers' addresses may be kept, LDAP optional, the office's own LDAP written by the application, Thunderbird groups tested by the owner when FR01 starts): what is sent, out_to; a report on how well the sent folder's past forwards predict recipients), FR02 (Directory of recipients: contacts (correct name, addresses, labels / nicknames, kind, school code) and groups; administrator's page, CSV and Thunderbird import, optional LDAP (an existing one read, or the office's own shared with every Thunderbird)), FR03 (Senders recognised by their address: the correct name in the inbox and Αρχή έκδοσης; «Προσθήκη ως …» with the nearest contacts (accents, case, Greeklish); a report on renaming old protocols), FR04 (Forwarding from the inbox: register and forward / forward and mark read / register; recipients field, number/date before the subject, Εξερχόμενο not filled, Bcc for groups, a queue in batches, retries, history), FR05 (Suggested recipients: rules, then learning (as FS01–FS04) from the application's forwards and the sent folder; counted shown / taken / changed), FR06 (Outgoing protocols sent to a group: the recipients field on a new protocol's form, suggested from the user, the folder and the subject), FR07 (Forwarding: security review (mass mail, LDAP credentials, personal data), tests per role, manual and guide), R5zl (Optional: a receipt whose sending failed is tried again by itself, within sch.gr's sending limits) |
 
 **Critical path (remaining):** FR01 → FR02 → FR04 → FR05 → FR06 → FR07
@@ -47,7 +47,7 @@
 | 17 | ✅AR05 ✅R7e ✅R2x ✅R3o ✅R7f ✅R3p ✅R1za ✅R5za ✅R7g ✅P06 ✅Z25 ✅R5zb ✅R1zb ✅R5zd ✅P07 ✅R7h ✅P08 ✅P09 ✅P10 ✅P11 ✅Z26 ✅R5zc ✅Z27 ✅Z28 ✅R7i ✅Z29 ✅Z30 | 27/27 | `██████████` |
 | 18 | ✅Z34 ✅Z31 ✅Z32 ✅Z33 ✅Z35 ✅Z36 | 6/6 | `██████████` |
 | 19 | ✅GR01 ✅GR02 ✅GR03 ✅W04 ✅Z37 | 5/5 | `██████████` |
-| 20 | ✅X03 ✅X04 ✅Z38 ✅V05 ✅V06 ✅Z39 ✅Z40 ✅Z42 ✅P12 ✅P13 ✅P14 ✅P15 ✅P16 ✅Z41 ✅Z43 ✅V07 ✅R3q ✅Z44 ✅R5ze ✅Z45 ✅R5zf ✅R1zc ✅R5zg ✅R5zh ✅R5zi ✅R2z ✅R5zj ⬜R5zk | 27/28 | `██████████` |
+| 20 | ✅X03 ✅X04 ✅Z38 ✅V05 ✅V06 ✅Z39 ✅Z40 ✅Z42 ✅P12 ✅P13 ✅P14 ✅P15 ✅P16 ✅Z41 ✅Z43 ✅V07 ✅R3q ✅Z44 ✅R5ze ✅Z45 ✅R5zf ✅R1zc ✅R5zg ✅R5zh ✅R5zi ✅R2z ✅R5zj ✅R5zk | 28/28 | `██████████` |
 
 ## Dependency network
 
@@ -867,8 +867,7 @@ flowchart LR
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37,X03,X04,Z38,V05,V06,Z39,Z40,Z42,P12,P13,P14,P15,P16,Z41,Z43,V07,R3q,Z44,R5ze,Z45,R5zf,R1zc,R5zg,R5zh,R5zi,R2z,R5zj done
-  class R5zk todo
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37,X03,X04,Z38,V05,V06,Z39,Z40,Z42,P12,P13,P14,P15,P16,Z41,Z43,V07,R3q,Z44,R5ze,Z45,R5zf,R1zc,R5zg,R5zh,R5zi,R2z,R5zj,R5zk done
   class R4r,PC02,MC01,MC02,MC03,MC04,MC05,FR01,FR02,FR03,FR04,FR05,FR06,FR07,R5zl onhold
   class FR01,FR02,FR04,FR05,FR06,FR07 critical
 ```
@@ -1241,7 +1240,7 @@ gantt
   R5zi The inbox  a small red dot on «Ανανέωση» when e-mails arrived after the list was read (the newest e-mail compared, not the count); the list is never refreshed by itself :done, r5zi, 2026-11-17 22:20, 19m
   R2z The list  «Ανανέωση» and «Τελευταία ανανέωση  HH MM» before ⚙, as in the inbox; ↻ in the top bar stays :done, r2z, 2026-11-17 22:39, 19m
   R5zj The whole inbox downloaded in the background (setting «Λήψη όλων των email στο παρασκήνιο», off by default)  its pages and the badge open without the mail server; limits and warnings on the settings page, a status under it; the downloaded e-mails out of the full backups :done, r5zj, 2026-11-17 22:58, 33m
-  R5zk Register first, move later (setting off by default)  registering and «Αναγνωσμένο» without the mail server, once per e-mail by the database, the scheduler moves the e-mails when it answers :r5zk, 2026-11-17 23:31, 66m
+  R5zk Register first, move later (setting off by default)  registering and «Αναγνωσμένο» without the mail server, once per e-mail by the database, the scheduler moves the e-mails when it answers :done, r5zk, 2026-11-17 23:31, 66m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -1581,7 +1580,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R5zi** | The inbox: a small red dot on «Ανανέωση» when e-mails arrived after the list was read (the newest e-mail compared, not the count); the list is never refreshed by itself | R5f | 0.3 | 0.1 | 6.6 | 6.9 | 14.1 | 14.4 | 7.5 | #374 |
 | ✅ | **R2z** | The list: «Ανανέωση» and «Τελευταία ανανέωση: HH:MM» before ⚙, as in the inbox; ↻ in the top bar stays | R2m | 0.3 | 0.1 | 7.9 | 8.2 | 16.3 | 16.6 | 8.4 | #375 |
 | ✅ | **R5zj** | The whole inbox downloaded in the background (setting «Λήψη όλων των email στο παρασκήνιο», off by default): its pages and the badge open without the mail server; limits and warnings on the settings page, a status under it; the downloaded e-mails out of the full backups | R5zi | 0.5 | 0.1 | 6.9 | 7.4 | 14.4 | 15.0 | 7.5 | #377 |
-| ⬜ | **R5zk** | Register first, move later (setting off by default): registering and «Αναγνωσμένο» without the mail server, once per e-mail by the database, the scheduler moves the e-mails when it answers | R5zj | 1.1 | 0.2 | 7.4 | 8.5 | 15.0 | 16.1 | 7.5 |  |
+| ✅ | **R5zk** | Register first, move later (setting off by default): registering and «Αναγνωσμένο» without the mail server, once per e-mail by the database, the scheduler moves the e-mails when it answers | R5zj | 1.1 | 0.2 | 7.4 | 8.5 | 15.0 | 16.1 | 7.5 |  |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 16.3 | 16.6 | 16.3 | #169 |
 | ⏸️ | **R4r** | Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong) | R4c | 0.5 | 0.1 | 2.8 | 3.4 | 16.1 | 16.6 | 13.2 |  |
 | ⏸️ | **PC02** | Compress the PDF attachments at night: never signed / encrypted / forms / PDF/A, conservative settings, kept only when clearly smaller, checked, originals kept for a while, audit | PC01 | 0.5 | 0.1 | 0.5 | 1.1 | 16.1 | 16.6 | 15.5 |  |

@@ -333,7 +333,7 @@ class EmailInbox extends Component
         if ((string) Config::getConfigValueOf('alwaysSendReceitForEmails') === '1') {
             $receipt = true;
         }
-        if (! in_array($uid, $this->uids, true) || isset($this->done[$uid]) || $this->doneByOther($uid)) {
+        if (! in_array($uid, $this->uids, true) || isset($this->done[$uid]) || $this->doneMeanwhile($uid)) {
             return;
         }
         $raw = app(Inbox::class)->raw($this->mailboxId, $this->uidValidity, $uid);
@@ -561,7 +561,7 @@ class EmailInbox extends Component
         }
         // review of R5m: registered, but its move failed (it stayed in the inbox on purpose): «Αναγνωσμένο» still moves
         // it out, as before; it is never registered again. Read already: nothing to do.
-        if ($this->doneByOther($uid, moveOnly: true)) {
+        if ($this->doneMeanwhile($uid, moveOnly: true)) {
             return;
         }
         $this->claimed($uid, fn () => $this->markReadNow($uid), moveOnly: true);
@@ -608,7 +608,7 @@ class EmailInbox extends Component
             return;
         }
         try {
-            if ($this->doneByOther($uid, $moveOnly)) {
+            if ($this->doneMeanwhile($uid, $moveOnly)) {
                 return;
             }
             $registered = $claims->done($this->mailboxId, $this->uidValidity, $uid);   // only with $moveOnly: registered, not moved
@@ -623,6 +623,19 @@ class EmailInbox extends Component
         } finally {
             $lock->release();
         }
+    }
+
+    /** doneByOther() at a click: the badge too is one less, as for the one who did it (R5zk: without asking the server) */
+    private function doneMeanwhile(int $uid, bool $moveOnly = false): bool
+    {
+        if (! $this->doneByOther($uid, $moveOnly)) {
+            return false;
+        }
+        if (isset($this->done[$uid]['move']) && ($count = \App\Services\Mail\InboxCount::cached()) !== null) {
+            $this->dispatch('inbox-count', count: $count);
+        }
+
+        return true;
     }
 
     /**
