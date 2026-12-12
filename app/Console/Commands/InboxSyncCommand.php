@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 /**
  * R5zj: the inbox's e-mails downloaded in the background (App\Services\Mail\InboxSync), every minute by the scheduler
  * container (routes/console.php); it decides by itself whether it is time. --now: without waiting for it.
+ * R5zk: before it, the e-mails registered without the mail server are moved (InboxMover).
  */
 class InboxSyncCommand extends Command
 {
@@ -16,7 +17,7 @@ class InboxSyncCommand extends Command
 
     protected $signature = 'inbox:sync {--now : χωρίς αναμονή για την επόμενη ώρα ελέγχου}';
 
-    protected $description = 'Λήψη των εισερχόμενων email στο παρασκήνιο (ρύθμιση «Λήψη όλων των email στο παρασκήνιο»)';
+    protected $description = 'Μεταφορά των email που καταχωρίστηκαν χωρίς τον διακομιστή και λήψη των εισερχόμενων στο παρασκήνιο (Ρυθμίσεις → Εισερχόμενα)';
 
     public function handle(InboxSync $sync): int
     {
@@ -31,7 +32,10 @@ class InboxSyncCommand extends Command
         }
         if ($this->option('now')) {
             InboxSync::askNow();
+            \App\Services\Mail\InboxMover::askNow();
         }
+        // R5zk: first what was registered without the mail server, also when the download is off
+        $this->line('moves: '.app(\App\Services\Mail\InboxMover::class)->run());
         $this->line('inbox:sync: '.$sync->run());
 
         return self::SUCCESS;   // a mail server that does not answer is not a failed job (InboxSync logs it once)

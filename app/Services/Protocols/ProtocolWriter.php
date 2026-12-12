@@ -18,6 +18,7 @@ use App\Support\TextInput;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -97,8 +98,11 @@ final class ProtocolWriter
     /**
      * @param bool $askFolder R1t: the form's first save: a new protocol that normally has a folder and has none is not
      *        saved; FolderNotChosen is thrown once everything else is valid (the user then chooses, see asksForFolder())
+     * @param \App\Services\Mail\InboxTicket|null $ticket R5zk: the e-mail registered without the mail server; with
+     *        $allOrNothing: claimed in the protocol's transaction, released to the mover once the files are stored
+     * @throws \App\Services\Mail\EmailAlreadyRegistered nothing was saved
      */
-    public function create(User $user, array $input, array $attachments = [], bool $allOrNothing = false, bool $askFolder = false): SaveResult
+    public function create(User $user, array $input, array $attachments = [], bool $allOrNothing = false, bool $askFolder = false, ?\App\Services\Mail\InboxTicket $ticket = null): SaveResult
     {
         $access = ProtocolAccess::for($user, new Protocol());
         // readers may not register protocols (review of R1b: the form's save could be called directly; the old POST
@@ -132,7 +136,8 @@ final class ProtocolWriter
         $replaced = false;
         // FS03: the folder suggested while registering (the inbox or the form say which), counted in the save's own
         // transaction: taken or another folder
-        $counted = function (Protocol $protocol) use ($input, $record): Protocol {
+        $counted = function (Protocol $protocol) use ($input, $record, $ticket): Protocol {
+            $ticket?->claim($protocol);
             \App\Services\Folders\Suggestions\FolderSuggestion::count($input['folder_suggested'] ?? null, $record['fakelos'] ?? null);
             return $protocol;
         };
@@ -173,8 +178,15 @@ final class ProtocolWriter
                 $this->storeAttachments($result, $attachments, $v, $written);
             } catch (\Throwable $e) {
                 report($e);
-                $this->undoCreate($result->protocol, $written);
-                throw new AttachmentsNotSaved(previous: $e);
+                throw new AttachmentsNotSaved(previous: $e, undone: $this->undoCreate($result->protocol, $written, $ticket));
+            }
+            if ($ticket !== null) {
+                // before the e-mails below: a request cut off while they are sent left a complete protocol
+                try {
+                    $ticket->stored();
+                } catch (\Throwable $e) {
+                    report($e);   // stays «saving»: an administrator is asked, nothing is lost
+                }
             }
             $attachments = [];
         }
@@ -955,18 +967,26 @@ final class ProtocolWriter
     }
 
     /** R5c: remove a protocol whose files could not all be stored: its files, attachment rows, assignments, the row. */
-    private function undoCreate(Protocol $protocol, array $written): void
+    private function undoCreate(Protocol $protocol, array $written, ?\App\Services\Mail\InboxTicket $ticket = null): bool
     {
         try {
+            // R5zk: all or none (a protocol left without its e-mail's row could be registered twice), the files after it
+            DB::transaction(function () use ($protocol, $ticket) {
+                // Attachment has SoftDeletes: delete for good, or "ghosts" stay in the trash
+                Attachment::withTrashed()->where('protocol_id', $protocol->id)->forceDelete();
+                $protocol->assignments()->delete();
+                $protocol->delete();
+                $ticket?->undo();
+            });
             foreach ($written as $path) {
                 Storage::delete($path);
             }
-            // Attachment has SoftDeletes: delete for good, or "ghosts" stay in the trash
-            Attachment::withTrashed()->where('protocol_id', $protocol->id)->forceDelete();
-            $protocol->assignments()->delete();
-            $protocol->delete();
+
+            return true;
         } catch (\Throwable $e) {
             report($e);
+
+            return false;
         }
     }
 

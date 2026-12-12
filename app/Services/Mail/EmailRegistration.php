@@ -30,13 +30,14 @@ final class EmailRegistration
      * @param array<string, mixed> $input the form's fields (ProtocolWriter names; assignments as ["d14", "e10"])
      * @param list<string> $keys attachment keys to store (MailContent::summary)
      * @param string|null $receiptTo send the receipt ("απόδειξη παραλαβής") to this address
+     * @param InboxTicket|null $ticket R5zk: registered without the mail server ($mailbox null): the scheduler moves it later
      * @param \Closure(SaveResult): void|null $saved called once the protocol is saved, before the e-mail is moved (Z33)
      *
      * @throws ValidationException fields the user can fix (keys as in the form)
      * @throws \App\Services\Protocols\AttachmentsNotSaved nothing was registered
      * @throws \Illuminate\Auth\Access\AuthorizationException the user may not register protocols
      */
-    public function register(User $user, string $raw, array $input, array $keys, ?string $receiptTo, ?Mailbox $mailbox = null, ?int $uid = null, ?\Closure $saved = null): SaveResult
+    public function register(User $user, string $raw, array $input, array $keys, ?string $receiptTo, ?Mailbox $mailbox = null, ?int $uid = null, ?\Closure $saved = null, ?InboxTicket $ticket = null): SaveResult
     {
         $mail = MailParser::parse($raw);
         $date = MailContent::date($mail);
@@ -63,7 +64,7 @@ final class EmailRegistration
         $input['reply_to_email'] = $receiptTo;
         $input['email_date'] = ($date ?? new \DateTimeImmutable())->setTimezone(self::zone())->format('d/m/Y H:i:s');
 
-        $result = $this->writer->create($user, $input, $files, allOrNothing: true);
+        $result = $this->writer->create($user, $input, $files, allOrNothing: true, ticket: $ticket);
         // X01: the protocol's own «created» entry says what was saved; this one says it came from the inbox
         \App\Services\Audit\AuditLog::protocol('email_registered', $result->protocol, ['attachments' => $result->attachmentsAdded], $user);
 

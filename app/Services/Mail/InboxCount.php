@@ -70,13 +70,14 @@ final class InboxCount
             $mailbox = $this->connector->open((string) Config::getConfigValueOf('defaultImapEmail'), MailFolders::source());
             $box = self::box($mailbox->id(), $mailbox->uidValidity());
             $uids = $mailbox->uidsSince(self::since());
+            $waiting = InboxMoves::waitingAmong($mailbox->id(), $mailbox->uidValidity(), $uids);   // R5zk: done, only not moved yet
         } catch (MailFolderMissing) {
             return null;   // R7c: the inbox page says so; not one log entry a minute
         } catch (\Throwable $e) {
             report($e);
             return null;
         }
-        $found = ['count' => count($uids), 'newest' => self::newest($uids), 'box' => $box];
+        $found = ['count' => count($uids) - $waiting, 'newest' => self::newest($uids), 'box' => $box];
         self::put(...$found);
 
         return $found;
@@ -92,7 +93,7 @@ final class InboxCount
     private static function known(): ?array
     {
         if (InboxSync::active() && ($s = InboxSync::snapshot()) !== null) {
-            return ['count' => count($s['all']), 'newest' => self::newest($s['all']), 'box' => self::box($s['mailboxId'], $s['uidValidity'])];
+            return ['count' => count($s['all']) - InboxMoves::waitingAmong($s['mailboxId'], $s['uidValidity'], $s['all']), 'newest' => self::newest($s['all']), 'box' => self::box($s['mailboxId'], $s['uidValidity'])];
         }
         $value = Cache::get(self::KEY);
 
@@ -115,6 +116,21 @@ final class InboxCount
     public static function put(int $count, int $newest = 0, string $box = ''): void
     {
         Cache::put(self::KEY, ['count' => $count, 'newest' => $newest, 'box' => $box], self::SECONDS);
+    }
+
+    /** R5zk: an e-mail was done without the mail server: what is known, one less; the server is not asked */
+    public static function oneLess(): ?int
+    {
+        if (InboxSync::active()) {
+            return self::cached();   // from the list and the rows, already without it
+        }
+        $known = self::known();
+        if ($known === null) {
+            return null;
+        }
+        self::put(max(0, $known['count'] - 1), $known['newest'], $known['box']);
+
+        return max(0, $known['count'] - 1);
     }
 
     /** An e-mail left the inbox: count again at the next check */

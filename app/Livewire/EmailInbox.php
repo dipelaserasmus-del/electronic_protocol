@@ -9,6 +9,7 @@ use App\Policies\ProtocolPolicy;
 use App\Services\Folders\Suggestions\FolderSuggestion;
 use App\Services\Mail\EmailRegistration;
 use App\Services\Mail\Inbox;
+use App\Services\Mail\InboxMoves;
 use App\Services\Mail\InboxSync;
 use App\Services\Mail\Mailbox;
 use App\Services\Mail\MailboxConnector;
@@ -46,6 +47,9 @@ use Livewire\Component;
  *
  * R5zj: with the background download on (InboxSync), opening the page and changing pages read what was downloaded and
  * never ask the mail server; «Ανανέωση» does.
+ *
+ * R5zk: with «Καταχώριση χωρίς αναμονή» on, registering and «Αναγνωσμένο» do not ask the mail server either: a row of
+ * inbox_moves, unique per e-mail, is written with the protocol and the scheduler moves the e-mail later (InboxMover).
  *
  * R5m: the page arrives at once with «Σύνδεση με τον διακομιστή email…» and a seconds counter (placeholder);
  * the component then connects in a second request. The organisation's server is often slow in the mornings: the
@@ -205,7 +209,7 @@ class EmailInbox extends Component
         foreach ($this->uids as $uid) {
             $this->doneByOther($uid);   // registered or read since the list was made
         }
-        $this->dispatch('inbox-count', count: $page->total);
+        $this->dispatch('inbox-count', count: \App\Services\Mail\InboxCount::cached() ?? $page->total);
         $this->dispatch('inbox-newest', newest: $this->newest, box: $this->box);
 
         return true;
@@ -393,6 +397,11 @@ class EmailInbox extends Component
     /** register(), once this user holds the e-mail (R5m: claimed) */
     private function registerNow(int $uid, User $user, string $raw, array $input, array $keys, ?string $to): void
     {
+        if ($this->later()) {
+            $this->registerLater($uid, $user, $raw, $input, $keys, $to);
+
+            return;
+        }
         try {
             $mailbox = $this->mailbox();
             $other = $this->otherMailbox($mailbox);
@@ -414,23 +423,106 @@ class EmailInbox extends Component
             $result = app(EmailRegistration::class)->register($user, $raw, $input, $keys, $to, $mailbox, $uid,
                 fn (\App\Services\Protocols\SaveResult $saved) => app(\App\Services\Mail\InboxClaims::class)
                     ->remember($this->mailboxId, $this->uidValidity, $uid, $this->registered($saved) + ['user' => (string) $user->name]));
-        } catch (ValidationException $e) {
-            foreach ($e->errors() as $field => $messages) {
-                $field = $field === 'diekperaiosi' ? 'handle' : $field;
-                // an error about something the page has no field for is said above the form, never lost (review of R5c)
-                $this->addError('forms.'.$uid.'.'.(in_array($field, self::FIELDS, true) ? $field : 'form'), $messages[0]);
-            }
-            return;
-        } catch (AttachmentsNotSaved $e) {
-            $this->addError("forms.$uid.form", 'Δεν ήταν δυνατή η αποθήκευση των συνημμένων αρχείων: το email δεν καταχωρίστηκε και παραμένει στα εισερχόμενα. Κωδικός σφάλματος: '.\App\Exceptions\Handler::errorId());
-            return;
-        } catch (AuthorizationException $e) {
-            $this->addError("forms.$uid.form", $e->getMessage());
+        } catch (ValidationException|AttachmentsNotSaved|AuthorizationException $e) {
+            $this->notRegistered($uid, $e);
+
             return;
         }
         $this->leftInbox($result->emailMoved ? $uid : null);
         $this->done[$uid] = $this->registered($result) + ['moved' => $result->emailMoved];
         $this->dispatch('inbox-done', uid: $uid);   // R5y: the page follows the e-mail, now much shorter
+    }
+
+    /** Why an e-mail was not registered, at the field it is about */
+    private function notRegistered(int $uid, ValidationException|AttachmentsNotSaved|AuthorizationException $e): void
+    {
+        if ($e instanceof ValidationException) {
+            foreach ($e->errors() as $field => $messages) {
+                $field = $field === 'diekperaiosi' ? 'handle' : $field;
+                // an error about something the page has no field for is said above the form, never lost (review of R5c)
+                $this->addError('forms.'.$uid.'.'.(in_array($field, self::FIELDS, true) ? $field : 'form'), $messages[0]);
+            }
+        } elseif ($e instanceof AttachmentsNotSaved) {
+            $this->addError("forms.$uid.form", ($e->undone
+                ? 'Δεν ήταν δυνατή η αποθήκευση των συνημμένων αρχείων: το email δεν καταχωρίστηκε και παραμένει στα εισερχόμενα.'
+                : 'Δεν ήταν δυνατή η αποθήκευση των συνημμένων αρχείων και το πρωτόκολλο μπορεί να έμεινε χωρίς αυτά: μην το καταχωρίσετε ξανά, ενημερώστε τον διαχειριστή.')
+                .' Κωδικός σφάλματος: '.\App\Exceptions\Handler::errorId());
+        } else {
+            $this->addError("forms.$uid.form", $e->getMessage());
+        }
+    }
+
+    /** R5zk: this e-mail is done without the mail server (the setting, a mailbox whose numbering can be trusted) */
+    private function later(): bool
+    {
+        return InboxMoves::enabled() && InboxMoves::usable($this->mailboxId, $this->uidValidity);
+    }
+
+    private function ticket(int $uid, ?string $raw): \App\Services\Mail\InboxTicket
+    {
+        $subject = app(Inbox::class)->summary($this->mailboxId, $this->uidValidity, $uid)['subject'] ?? null;
+
+        return InboxMoves::ticket($this->mailboxId, $this->uidValidity, $uid, $raw, $subject, Auth::user());
+    }
+
+    /** R5zk: saved now, moved later by the scheduler; nothing here asks the mail server */
+    private function registerLater(int $uid, User $user, string $raw, array $input, array $keys, ?string $to): void
+    {
+        try {
+            $result = app(EmailRegistration::class)->register($user, $raw, $input, $keys, $to, ticket: $this->ticket($uid, $raw));
+        } catch (\App\Services\Mail\EmailAlreadyRegistered $e) {
+            $this->alreadyDone($uid, $e);
+
+            return;
+        } catch (ValidationException|AttachmentsNotSaved|AuthorizationException $e) {
+            $this->notRegistered($uid, $e);
+
+            return;
+        } catch (\Illuminate\Database\QueryException $e) {
+            report($e);   // before the protocol was saved (later steps are warnings on it): two saves in each other's way
+            $this->addError("forms.$uid.form", 'Η καταχώριση δεν ολοκληρώθηκε: το email δεν καταχωρίστηκε. Δοκιμάστε ξανά. Κωδικός σφάλματος: '.\App\Exceptions\Handler::errorId());
+
+            return;
+        }
+        $this->done[$uid] = $this->registered($result) + ['move' => \App\Models\InboxMove::PENDING];
+        $this->dispatch('inbox-done', uid: $uid);
+        $this->waits();
+    }
+
+    /** R5zk: «Αναγνωσμένο» without the mail server */
+    private function readLater(int $uid): void
+    {
+        try {
+            $this->ticket($uid, app(Inbox::class)->raw($this->mailboxId, $this->uidValidity, $uid))->read();
+        } catch (\App\Services\Mail\EmailAlreadyRegistered $e) {
+            $this->alreadyDone($uid, $e);
+
+            return;
+        }
+        $this->done[$uid] = ['type' => 'read', 'move' => \App\Models\InboxMove::PENDING];
+        $this->dispatch('inbox-done', uid: $uid);
+        $this->waits();
+    }
+
+    /** R5zk: someone was first (the database said so) */
+    private function alreadyDone(int $uid, \App\Services\Mail\EmailAlreadyRegistered $e): void
+    {
+        if ($e->move === null) {
+            $this->addError("forms.$uid.form", 'Το email καταχωρίζεται αυτή τη στιγμή από άλλον χρήστη. Πατήστε «Ανανέωση» σε λίγο.');
+
+            return;
+        }
+        $this->resetErrorBag("forms.$uid");
+        $this->done[$uid] = InboxMoves::state($e->move);
+    }
+
+    /** R5zk: one e-mail less to do, for the badge, without asking the server */
+    private function waits(): void
+    {
+        $count = \App\Services\Mail\InboxCount::oneLess();
+        if ($count !== null) {
+            $this->dispatch('inbox-count', count: $count);
+        }
     }
 
     /** @return array<string, mixed> what the page shows (and InboxClaims keeps) of a registered e-mail */
@@ -460,6 +552,11 @@ class EmailInbox extends Component
 
     private function markReadNow(int $uid): void
     {
+        if ($this->later()) {
+            $this->readLater($uid);
+
+            return;
+        }
         try {
             $mailbox = $this->mailbox();
             if (($other = $this->otherMailbox($mailbox)) !== null) {
@@ -503,7 +600,7 @@ class EmailInbox extends Component
                 // moved now: the page says what it was (number, by whom); the record stays "registered"
                 $who = trim((string) ($registered['user'] ?? '')) ?: 'άλλος χρήστης';
                 $this->done[$uid] = ['messages' => ["Το email είχε ήδη καταχωριστεί ($who): μεταφέρθηκε τώρα στα αναγνωσμένα."], 'warnings' => [], 'moved' => true] + $registered;
-            } elseif (isset($this->done[$uid])) {
+            } elseif (isset($this->done[$uid]) && ! isset($this->done[$uid]['move'])) {   // R5zk: those have their row
                 $claims->remember($this->mailboxId, $this->uidValidity, $uid, $this->done[$uid] + ['user' => (string) Auth::user()->name]);
             }
         } finally {
@@ -517,6 +614,13 @@ class EmailInbox extends Component
      */
     private function doneByOther(int $uid, bool $moveOnly = false): bool
     {
+        // R5zk: an e-mail with a row is the mover's, whatever the setting is now («Αναγνωσμένο» too)
+        if (($row = InboxMoves::of($this->mailboxId, $this->uidValidity, [$uid])->get($uid)) !== null) {
+            $this->done[$uid] = InboxMoves::state($row);
+            $this->resetErrorBag("forms.$uid");
+
+            return true;
+        }
         $state = app(\App\Services\Mail\InboxClaims::class)->done($this->mailboxId, $this->uidValidity, $uid);
         if ($state === null || ($moveOnly && ($state['type'] ?? null) === 'registered')) {
             return false;
@@ -619,8 +723,9 @@ class EmailInbox extends Component
         $this->checkedAt = now()->setTimezone(EmailRegistration::zone())->format('H:i');
         app(Inbox::class)->rememberSnapshot((string) Config::getConfigValueOf('defaultImapEmail'), MailFolders::source(), $page);
         // R5f: the top bar's badge, for everybody, and at once on this page
-        \App\Services\Mail\InboxCount::put($page->total, \App\Services\Mail\InboxCount::newest($page->all), \App\Services\Mail\InboxCount::box($page->mailboxId, $page->uidValidity));
-        $this->dispatch('inbox-count', count: $page->total);
+        $waiting = $page->total - InboxMoves::waitingAmong($page->mailboxId, $page->uidValidity, $page->all);   // R5zk: done, only not moved yet
+        \App\Services\Mail\InboxCount::put($waiting, \App\Services\Mail\InboxCount::newest($page->all), \App\Services\Mail\InboxCount::box($page->mailboxId, $page->uidValidity));
+        $this->dispatch('inbox-count', count: $waiting);
         $this->show($page);
         $this->dispatch('inbox-newest', newest: $this->newest, box: $this->box);   // R5zi: nothing newer now: no dot
         InboxSync::answered();   // R5zj: the page must not go on saying that the server is silent
@@ -652,6 +757,10 @@ class EmailInbox extends Component
             $forms[$m->uid] = $this->forms[$m->uid] ?? EmailRegistration::defaults($m->summary, $user);
         }
         $this->forms = $forms;
+        // R5zk: done with, still on the server: never offered again as new, also after «Ανανέωση»
+        foreach (InboxMoves::of($this->mailboxId, $this->uidValidity, $this->uids) as $uid => $row) {
+            $this->done[$uid] = InboxMoves::state($row);
+        }
     }
 
     private function mailbox(): Mailbox

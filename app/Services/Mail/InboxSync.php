@@ -112,6 +112,9 @@ final class InboxSync
     /** The server answered (a run, or a user's «Ανανέωση» before the next try): the outage is over */
     public static function answered(): void
     {
+        if (InboxMover::state()['failing_since'] !== null) {
+            InboxMover::askNow();   // R5zk: the e-mails that wait are moved at the next minute
+        }
         $since = self::state()['failing_since'];
         if ($since === null || ! self::enabled()) {
             return;

@@ -42,12 +42,15 @@ class MessageMover
         return self::folder($client, $folder) ?? $client->createFolder($folder, false);
     }
 
-    public static function move(Client $client, string $sourceFolder, int|string $uid, string $targetFolder): void
+    public static function move(Client $client, string $sourceFolder, int|string $uid, string $targetFolder, ?string $uidValidity = null): void
     {
         $target = self::ensureFolder($client, $targetFolder)->path;
         $source = self::ensureFolder($client, $sourceFolder)->path;
 
-        $client->openFolder($source, true);   // force a real SELECT (read-write) of the source
+        $selected = (string) ($client->openFolder($source, true)['uidvalidity'] ?? '');   // force a real SELECT (read-write) of the source
+        if ($uidValidity !== null && $selected !== '' && $selected !== $uidValidity) {
+            throw new \RuntimeException('the folder was renumbered (UIDVALIDITY): the UID may be another e-mail');   // R5zk
+        }
         $connection = $client->getConnection();
         try {
             // R5zj: e-mails downloaded in the background are not marked read: done with, they are (as before, when the

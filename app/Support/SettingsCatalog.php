@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Config;
+use App\Services\Mail\InboxMoves;
 use App\Services\Mail\InboxSync;
 
 /**
@@ -450,6 +451,12 @@ final class SettingsCatalog
                     'more' => 'Στο ωράριο λειτουργίας ελέγχει για νέα email κάθε '.InboxSync::EVERY.' λεπτά, εκτός ωραρίου κάθε '.InboxSync::EVERY_QUIET
                         .'. Κάθε email κατεβαίνει μία φορά. Το «Ανανέωση» ρωτά πάντα τον διακομιστή. Κλειστό (προεπιλογή): κάθε σελίδα των '
                         .'Εισερχομένων ζητά τα email της από τον διακομιστή όταν την ανοίγετε.'],
+                // R5zk (owner, 2026-12-12): off by default
+                InboxMoves::SETTING => ['label' => 'Καταχώριση χωρίς αναμονή του διακομιστή email', 'kind' => 'bool', 'default' => '0',
+                    'help' => 'Η «Καταχώριση» και το «Αναγνωσμένο» ολοκληρώνονται αμέσως· το email μεταφέρεται στον φάκελό του αργότερα, όταν απαντήσει ο διακομιστής.',
+                    'more' => 'Κάθε email καταχωρίζεται μία φορά, όσοι χρήστες κι αν το έχουν ανοιχτό. Μέχρι να μεταφερθεί φαίνεται στα Εισερχόμενα ως '
+                        .'καταχωρισμένο. Η εφαρμογή δοκιμάζει κάθε λεπτό, και κάθε λίγα λεπτά όσο ο διακομιστής δεν απαντά. Αν κλείσετε τη ρύθμιση, όσα '
+                        .'περιμένουν μεταφέρονται κανονικά. Κλειστό (προεπιλογή): η καταχώριση γίνεται μόνο αν απαντήσει πρώτα ο διακομιστής.'],
                 'sendEmailOnDiekperaiosiChange' => ['label' => 'Αποστολή email σε όποιον ανατίθεται πρωτόκολλο', 'kind' => 'bool',
                     'help' => 'Αποστολή email σε χρήστες στους οποίους ανατίθεται ένα πρωτόκολλο.',
                     'more' => 'Για Διεκπεραίωση και για Ενημέρωση, και για τις αυτόματες αναθέσεις των φακέλων. Αποστέλλεται μόνο για νέες '
@@ -524,7 +531,7 @@ final class SettingsCatalog
         'mailbox' => ['E-mail', 'Λογαριασμός εισερχομένων', 'inbox', 'Από ποιον λογαριασμό και φάκελο έρχονται τα εισερχόμενα και ποιοι τα καταχωρίζουν.',
             ['defaultImapEmail', \App\Services\Mail\MailFolders::SETTING, 'allowedEmailUsers']],
         'inbox' => ['E-mail', 'Εισερχόμενα', 'envelope', 'Πόσο πίσω φαίνονται τα e-mail, πόσα ανά σελίδα, με ποια σειρά, πώς ξεχωρίζουν και πόσο περιμένουν τον διακομιστή.',
-            ['daysToCheckEmailBack', 'emailNumFetch', 'emailFetchOrderDesc', 'inboxEnvelope', 'inboxSeasonal', 'imapTimeout', InboxSync::SETTING]],
+            ['daysToCheckEmailBack', 'emailNumFetch', 'emailFetchOrderDesc', 'inboxEnvelope', 'inboxSeasonal', 'imapTimeout', InboxSync::SETTING, InboxMoves::SETTING]],
         'notifications' => ['E-mail', 'Ειδοποιήσεις', 'bell', 'Τα e-mail που στέλνει η εφαρμογή: στους χρήστες για τις αναθέσεις και στον αποστολέα ως απόδειξη.',
             ['sendEmailOnDiekperaiosiChange', 'alwaysSendReceitForEmails']],
     ];

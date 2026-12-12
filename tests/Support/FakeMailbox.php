@@ -142,6 +142,22 @@ final class FakeMailbox implements Mailbox
         }
         $this->moves[] = [$uid, $folder];
         unset($this->messages[$uid]);
+        if ($this->loseAnswers) {
+            throw new \RuntimeException('empty response');
+        }
+    }
+
+    /** R5zk: a server that moves the e-mail but whose answer is lost */
+    public bool $loseAnswers = false;
+
+    public function has(int $uid): bool
+    {
+        return isset($this->messages[$uid]);
+    }
+
+    public function findByMessageId(string $messageId): array
+    {
+        return array_keys(array_filter($this->messages, fn (string $raw) => stripos($raw, $messageId) !== false));
     }
 
     /** UIDs downloaded so far, in order. @return list<int> */

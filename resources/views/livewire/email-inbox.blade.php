@@ -238,6 +238,9 @@
                                                 @foreach ($state['warnings'] as $line)<li><strong>{{ $line }}</strong></li>@endforeach
                                             </ul>
                                         @endif
+                                        @if (in_array($state['move'] ?? null, ['pending', 'saving'], true))
+                                            <span class="badge text-bg-light border fw-normal mt-1 inbox-move-pending"><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>Εκκρεμεί η μεταφορά του email</span>
+                                        @endif
                                         @if ($downloaded && ($state['moved'] ?? null) === false)
                                             {{-- R5zj: its move failed; the list is not read from the server, so the way out is here --}}
                                             <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill mt-1" wire:click="markRead({{ $uid }})"
