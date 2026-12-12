@@ -1478,7 +1478,9 @@ Open *Εισερχόμενα*.
   recipients for one e-mail; only *Υπεύθυνος Πρωτοκόλλου* and administrators send to large groups; teachers' names and
   addresses may be kept; the contacts always in the application, LDAP optional (an LDAP you already have, or one of
   your own that every Thunderbird reads). With your own LDAP, the application writes the contacts and groups to it.
-  Still open for FR01: how Thunderbird shows an LDAP group; and a report you run on the real copy of how well the sent folder's past forwards predict the
+  Your Thunderbird answers too (latest version, Windows 11/10 and Fedora; groups filled in either way; if Thunderbird
+  cannot use LDAP groups, groups are sent from the application; sch.gr's lists are not used). When FR01 starts: you
+  try a test LDAP (invented schools and groups) in Thunderbird on one PC; and a report you run on the real copy of how well the sent folder's past forwards predict the
   recipients.
 - An MCP server over the application's data (2026-12-09, MC01–MC05): **on hold, for the future.** An assistant that
   answers «what did X change last week», «which files did X handle» from the data, as each user's own screens allow,

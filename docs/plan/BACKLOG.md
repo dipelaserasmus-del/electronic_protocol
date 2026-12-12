@@ -494,6 +494,16 @@ development cycle»). **On hold, for the future.** No code now.
   them, e.g. *primary schools of section A*, *all primary schools under our supervision*, *kindergartens of city B*,
   *the organisation's own staff*. One directory for both the application and the Thunderbirds ends the separate
   copy on every PC.
+- **Thunderbird and groups** (owner, 2026-12-12): the latest Thunderbird, on Windows 11 (most PCs), a few Windows 10
+  and one Fedora Linux. Typing a group's name may either fill in every member's address or give one entry that
+  expands when sent: both are fine. The test with a test LDAP of invented schools and groups is done by the owner on
+  one PC when FR01 starts. **If Thunderbird cannot use LDAP groups**, it reads only the individual contacts from the
+  LDAP and e-mails to groups are sent from the application (FR04): accepted.
+- **No distribution lists on the mail server.** sch.gr runs and maintains the mail server; its own mailing lists are
+  organised by sch.gr's criteria (sch.gr/1343) and do not cover the office's needs, so the office does not use them
+  and keeps its own groups, each school unit or staff member in specific groups. E-mails also go to individuals
+  directly, not always to groups. So the groups live in the application (and its LDAP), never as lists on the mail
+  server.
 
 - **How the office works today** (owner): almost every e-mail in the inbox gets a protocol number, and many must also
   reach people or schools that are to be informed or act on it (what *Διεκπεραίωση* is for). This is done in a
@@ -570,7 +580,7 @@ development cycle»). **On hold, for the future.** No code now.
 
 | ID | Task | Cat | Pri | Size | Depends |
 |----|------|-----|-----|------|---------|
-| FR01 | **The owner's decisions and a measurement** (on hold; decided 2026-12-12: at most ~100 recipients, large groups only Υπεύθυνος Πρωτοκόλλου and administrators, teachers' names and addresses may be kept, the directory in the application with LDAP optional): with the office's own LDAP the application writes to it (decided 2026-12-12); how Thunderbird shows its groups; forwarded as it came or as `.eml`; whether `out_to` / `out_date` are filled; a read-only report on the real copy (owner runs it, totals only) of how well the **sent folder**'s past forwards can be matched to protocols and predicted (as FS01) | Decision | P3 | M | FS04 |
+| FR01 | **The owner's decisions and a measurement** (on hold; decided 2026-12-12: at most ~100 recipients, large groups only Υπεύθυνος Πρωτοκόλλου and administrators, teachers' names and addresses may be kept, the directory in the application with LDAP optional): with the office's own LDAP the application writes to it, Thunderbird's groups tested by the owner on one PC, groups never on the mail server (decided 2026-12-12); forwarded as it came or as `.eml`; whether `out_to` / `out_date` are filled; a read-only report on the real copy (owner runs it, totals only) of how well the **sent folder**'s past forwards can be matched to protocols and predicted (as FS01) | Decision | P3 | M | FS04 |
 | FR02 | **The directory** (on hold): contacts (correct name, addresses, labels / nicknames, kind, school code) and groups (which ones are large); an administrator's page; import from CSV and Thunderbird's address books; **optional** LDAP behind a thin layer (off by default): an existing LDAP read when asked, or the office's own LDAP **written by the application** and read by every Thunderbird | Feature | P3 | L | FR01 |
 | FR03 | **Senders recognised by their address** (on hold): the correct name shown in the inbox and filled into *Αρχή έκδοσης*; «Προσθήκη ως …» for an unknown sender with the nearest contacts (accents, case, Greeklish); a report of old protocols whose sender would be renamed, the rewrite only if the owner wants it | Feature | P3 | M | FR02 |
 | FR04 | **Forwarding from the inbox** (on hold): *Καταχώριση και προώθηση* / *Προώθηση* (+ *Αναγνωσμένο*) / *Καταχώριση*, the recipients field (groups and contacts), the number optional in the subject, Bcc for groups, a queue in batches, failures with *Ξανά*, the history and the protocol record each forward | Feature | P3 | L | FR02 |
