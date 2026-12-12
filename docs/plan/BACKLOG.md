@@ -546,9 +546,9 @@ development cycle»). **On hold, for the future.** No code now.
     credentials in `.env`): either an LDAP the organisation **already has** (the school network's directory, if the
     office has read access), read only and synchronised when an administrator asks, its entries not edited in the
     application but labels and groups of the office's own added on top; or an LDAP **of the office's own**, there so
-    that every Thunderbird reads the same contacts and groups. FR01 decides, for the office's own LDAP, which side is
-    the master: the application writing its contacts and groups to it (edited in one place, on the application's
-    page; the recommendation) or an LDAP tool editing it and the application reading it. FR01 also tests how
+    that every Thunderbird reads the same contacts and groups. With the office's own LDAP **the application writes its
+    contacts and groups to it** (owner, 2026-12-12): they are edited in one place, on the application's page, and
+    every Thunderbird reads them. FR01 still tests how
     Thunderbird shows an LDAP group (`groupOfNames`) when composing, since the groups are the point.
 - **Sending**: through `OutgoingMail` (the one way out, as the receipt), from the office's account; the e-mail forwarded
   as it came (its text and attachments, or the original `.eml` attached: decided in FR01); **groups in Bcc**, so
@@ -570,8 +570,8 @@ development cycle»). **On hold, for the future.** No code now.
 
 | ID | Task | Cat | Pri | Size | Depends |
 |----|------|-----|-----|------|---------|
-| FR01 | **The owner's decisions and a measurement** (on hold; decided 2026-12-12: at most ~100 recipients, large groups only Υπεύθυνος Πρωτοκόλλου and administrators, teachers' names and addresses may be kept, the directory in the application with LDAP optional): for the office's own LDAP, which side is the master (the application writing to it, or it read by the application) and how Thunderbird shows its groups; forwarded as it came or as `.eml`; whether `out_to` / `out_date` are filled; a read-only report on the real copy (owner runs it, totals only) of how well the **sent folder**'s past forwards can be matched to protocols and predicted (as FS01) | Decision | P3 | M | FS04 |
-| FR02 | **The directory** (on hold): contacts (correct name, addresses, labels / nicknames, kind, school code) and groups (which ones are large); an administrator's page; import from CSV and Thunderbird's address books; **optional** LDAP behind a thin layer (off by default): an existing LDAP read when asked, or the office's own LDAP shared with every Thunderbird, as FR01 decides | Feature | P3 | L | FR01 |
+| FR01 | **The owner's decisions and a measurement** (on hold; decided 2026-12-12: at most ~100 recipients, large groups only Υπεύθυνος Πρωτοκόλλου and administrators, teachers' names and addresses may be kept, the directory in the application with LDAP optional): with the office's own LDAP the application writes to it (decided 2026-12-12); how Thunderbird shows its groups; forwarded as it came or as `.eml`; whether `out_to` / `out_date` are filled; a read-only report on the real copy (owner runs it, totals only) of how well the **sent folder**'s past forwards can be matched to protocols and predicted (as FS01) | Decision | P3 | M | FS04 |
+| FR02 | **The directory** (on hold): contacts (correct name, addresses, labels / nicknames, kind, school code) and groups (which ones are large); an administrator's page; import from CSV and Thunderbird's address books; **optional** LDAP behind a thin layer (off by default): an existing LDAP read when asked, or the office's own LDAP **written by the application** and read by every Thunderbird | Feature | P3 | L | FR01 |
 | FR03 | **Senders recognised by their address** (on hold): the correct name shown in the inbox and filled into *Αρχή έκδοσης*; «Προσθήκη ως …» for an unknown sender with the nearest contacts (accents, case, Greeklish); a report of old protocols whose sender would be renamed, the rewrite only if the owner wants it | Feature | P3 | M | FR02 |
 | FR04 | **Forwarding from the inbox** (on hold): *Καταχώριση και προώθηση* / *Προώθηση* (+ *Αναγνωσμένο*) / *Καταχώριση*, the recipients field (groups and contacts), the number optional in the subject, Bcc for groups, a queue in batches, failures with *Ξανά*, the history and the protocol record each forward | Feature | P3 | L | FR02 |
 | FR05 | **Suggested recipients** (on hold): rules (FS04's conditions → a list of recipients), then learning (FS01's features + the sender's contact and groups) from the application's forwards and, to start with, the sent folder; shown / taken / changed counted as FS03; settings and minimum confidence as FS02 | Feature | P3 | L | FR03, FR04 |

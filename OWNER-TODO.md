@@ -1477,8 +1477,8 @@ Open *Εισερχόμενα*.
   [BACKLOG.md](docs/plan/BACKLOG.md) («Later»). Your decisions of 2026-12-12 are recorded: at most about 100
   recipients for one e-mail; only *Υπεύθυνος Πρωτοκόλλου* and administrators send to large groups; teachers' names and
   addresses may be kept; the contacts always in the application, LDAP optional (an LDAP you already have, or one of
-  your own that every Thunderbird reads). Still open for FR01: with your own LDAP, whether the application writes to
-  it or only reads it; and a report you run on the real copy of how well the sent folder's past forwards predict the
+  your own that every Thunderbird reads). With your own LDAP, the application writes the contacts and groups to it.
+  Still open for FR01: how Thunderbird shows an LDAP group; and a report you run on the real copy of how well the sent folder's past forwards predict the
   recipients.
 - An MCP server over the application's data (2026-12-09, MC01–MC05): **on hold, for the future.** An assistant that
   answers «what did X change last week», «which files did X handle» from the data, as each user's own screens allow,
