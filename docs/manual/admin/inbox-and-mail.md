@@ -136,7 +136,8 @@ answers. Together with the setting above, work goes on while the server is silen
 - In the **webmail** the e-mail still shows in the inbox while it waits. Do not use the webmail to tell whether an e-mail was
   registered.
 - Receipts and assignment e-mails are sent at the moment of registering, as always. If the outgoing server does not answer
-  either, the registration takes a little longer and a warning says what was not sent; it is not sent later by itself.
+  either, the registration takes a little longer and a warning says what was not sent. Receipts can be sent later by
+  themselves: see [Receipts that could not be sent](#receipts-that-could-not-be-sent).
 - If you delete the protocol before its e-mail is moved, the e-mail can be registered again. Restoring the protocol from
   the trash takes the e-mail back, unless someone registered it meanwhile.
 - You can turn it off at any time. The e-mails that wait are still moved.
@@ -184,6 +185,27 @@ Section *Ρυθμίσεις* → *Ειδοποιήσεις*.
   one.
 - Marking an e-mail *Αναγνωσμένο* sends nothing.
 - The receipt of the protocol form (*Απόδειξη*) is not affected by this setting.
+
+### Receipts that could not be sent
+
+*Αυτόματη αποστολή αργότερα, για τις αποδείξεις που δεν στάλθηκαν* (default off). It concerns receipts only, not assignment
+e-mails.
+
+- Off: a receipt that could not be sent is a warning, and the user sends it again from the protocol.
+- On: when the outgoing mail server does not answer, the protocol is saved and the application sends the receipt by itself
+  once the server answers. Until then the next registrations do not wait for the server. The protocol's *Παρατηρήσεις* show the time the receipt was
+  really sent.
+- **Only what was certainly not sent is sent again.** If the server took the e-mail and did not confirm it, the receipt
+  waits for your decision.
+- An address that the server refuses at once is not tried again. If the recipient's own server refuses the e-mail later,
+  the application does not learn it: a message arrives in the protocol mailbox.
+- It tries for 48 hours, and sends at most 120 receipts an hour.
+- If the protocol is deleted first, nothing is sent.
+
+*Αποδείξεις που δεν στάλθηκαν ακόμη*, below the setting, lists them. *Να μη σταλεί* cancels one that waits. One in yellow was
+not sent, or may have been; the line says why. Press *Αποστολή ξανά* to send it, or *Εντάξει* to take it off the list. The
+Inbox also names these to the user who asked for the receipt, to administrators and to protocol managers. If you turn the setting off, the
+receipts that wait are still sent.
 
 ## When e-mail does not work
 

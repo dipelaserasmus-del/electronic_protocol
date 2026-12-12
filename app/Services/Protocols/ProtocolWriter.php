@@ -1133,18 +1133,28 @@ final class ProtocolWriter
             $result->receiptLater = ReceiptRetries::later($to);
             return;
         }
+        $claim = ReceiptRetries::claim($protocol, $to);
+        if ($claim === false) {
+            $result->receiptLater = "Η απόδειξη παραλαβής σε $to στέλνεται αυτή τη στιγμή από την εφαρμογή.";
+            return;
+        }
         // R7a: laid out as the printable receipt, with the stamp; an e-mail registered from the inbox gets its own
         // heading and lead (as before R5c)
-        $mail = ReceiptMail::build($protocol, $emaildate, \Illuminate\Support\Facades\Auth::user()?->name);
+        try {
+            $mail = ReceiptMail::build($protocol, $emaildate, \Illuminate\Support\Facades\Auth::user()?->name);
+        } catch (\Throwable $e) {
+            ReceiptRetries::giveBack($claim);
+            throw $e;
+        }
         if ($this->outgoing->sendHtml($to, $mail['subject'], $mail['html'], null, $mail['inline'])) {
+            ReceiptRetries::sentByHand($claim, $protocol, $to);   // before the note: it was sent, whatever follows
             $note = Carbon::now()->format('d/m/Y H:i:s') . " απόδειξη παραλαβής σε $to";
             $protocol->paratiriseis = ($protocol->paratiriseis ? $protocol->paratiriseis . ', ' : '') . $note;
             self::saveNote($protocol);
             $result->messages[] = $note;
-            ReceiptRetries::sentByHand($protocol, $to);
-        } elseif (ReceiptRetries::failed($this->outgoing, $protocol, $to, $emaildate, \Illuminate\Support\Facades\Auth::user())) {
+        } elseif (ReceiptRetries::failed($this->outgoing, $claim, $protocol, $to, $emaildate, \Illuminate\Support\Facades\Auth::user())) {
             $result->receiptLater = ReceiptRetries::later($to);
-        } elseif ($this->outgoing->lastFailure === SendFailure::UNSURE && ReceiptRetries::enabled()) {
+        } elseif ($this->outgoing->lastFailure === SendFailure::UNSURE && ($claim !== null || ReceiptRetries::enabled())) {
             $result->warnings[] = "Δεν είναι βέβαιο αν στάλθηκε η απόδειξη παραλαβής σε $to: ο διακομιστής αλληλογραφίας δεν το επιβεβαίωσε. Δεν στέλνεται ξανά μόνη της.";
         } else {
             $result->warnings[] = "Μη δυνατή αποστολή βεβαίωσης καταχώρισης με email σε $to.";
