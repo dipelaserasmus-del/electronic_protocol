@@ -50,15 +50,25 @@ up-to-date `master` (not a `task/` branch: a refresh is not a planned task, so t
 ## 2. Ship of Theseus Ledger
 
 1. `N=$(gh api 'repos/dipelaserasmus-del/electronic_protocol/pulls?state=all&per_page=1' --jq '.[0].number')`, then
-   `python3 tools/project_pages/ledger_stats.py --prs $N --out <scratchpad>/ledger.json` (about half a minute).
-2. Copy its figures into both `pages/theseus*.html`, keeping each page's labels:
-   `N` / `OLD` ← `planks` / `old_planks`; `kinds` ← `original_by_kind`; `years` ← `original_by_year`; `days` ←
-   `commits_per_day` (from `commits_per_day_from`, `d0`); `raw` ← `commit_grid_raw`; `ph` ← `done_tasks_by_phase`
-   (phase letters → the page's phase names); `cmp` ← `compare` (before → now, and the ratio column); `cmp2` / `left`
-   ← `lines` / `original_left_by_folder`; `tlL` and the timeline to today.
+   `python3 tools/project_pages/ledger_stats.py --prs $N --out <scratchpad>/ledger.json` (about half a minute; the
+   first run in a session also clones laravel/laravel, laravel/framework and laravel/ui without file contents and
+   builds the stock-Laravel line list, about four minutes, cached in `~/.cache/theseus-ledger`). The script's rules
+   are the page's method; they were calibrated against the page as first published (`8507005`), where they give the
+   same figures or within 3% (see its docstring). Do not count by any other rule.
+2. Copy its figures into both `pages/theseus*.html`, keeping each page's labels (each key says where it goes):
+   `N` / `OLD` ← `planks` / `old_planks` (the hull: only these two change it; never touch the drawing code);
+   `cmp2` ← `lines.everything` / `stock_left_out` / `packages_config_left_out`; `kinds` ← `original_by_kind`;
+   `left` ← `original_left_by_folder` (and the bar scale `c/<largest>`); `years` ← `commits_per_year` (and
+   `c/<2026 count>`, the «(N days)» label); `days` ← `commits_per_day`; `raw` ← `commit_grid_raw`; `ph` ←
+   `tasks.by_phase` (phase letters → the page's phase names; the bar scale `c/<largest>`, and in Greek the
+   highlight test `c==<largest>`); `cmp` ← `compare` (before → now, ratio = now / before to one decimal).
 3. Then the prose: the date and `master` sha in the first paragraph, every number written in a sentence (planks,
-   percentages, lines in `app/`, words of docs, PR count), the hull's `aria-label`, and the method note if the method
-   changed. `grep -n` each old number in both files afterwards: none may be left.
+   the legend's new planks = N − OLD, percentages, `lines.*` counts, `original_author_lines` and
+   `author_replaced_pct`, `app_original` / `app_total`, `seed_two_files`, `packages_config_original_lines`,
+   `rebuild_commits` / `rebuild_days` / `commits_per_day_avg` / the peak, `last_commit_athens`, the axis's last day,
+   `tasks.*` with `agent_hours_not_on_hold`, Markdown files and `markdown_words` rounded to ten thousands), the
+   hull's `aria-label` and the comment block at the top. `grep -n` each old number in both files afterwards: none
+   may be left. Check the hull at 1280 and 390 px: the same ship, only more or fewer planks.
 
 ## 3. GitHub PR Log
 
