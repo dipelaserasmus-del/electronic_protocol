@@ -7,6 +7,7 @@ on:
     branches: [master]
     paths:
       - 'docs/manual/**'
+      - 'docs/wiki/**'
       - 'tools/manual_wiki.py'
       - '.github/workflows/wiki.yml'
   workflow_dispatch:
