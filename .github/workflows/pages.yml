@@ -1,0 +1,35 @@
+# W07: the project pages (pages/: versions report, Ship of Theseus Ledger, in Greek and English) as a plain
+# GitHub Pages site, so visitors open them without an account anywhere. Static files only, no build step.
+name: Pages
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'pages/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: pages
+      - id: deployment
+        uses: actions/deploy-pages@v4
