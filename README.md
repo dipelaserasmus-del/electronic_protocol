@@ -54,6 +54,20 @@
 | Τους διαχειριστές: χρήστες, ρυθμίσεις, φάκελοι, σφραγίδα, αντίγραφα | [Εγχειρίδιο διαχειριστή](docs/manual/admin/index.md) |
 | Όποιον εγκαθιστά και συντηρεί τον server | [Εγχειρίδιο διαχειριστή συστήματος](docs/manual/sysops/index.md) |
 
+## Σελίδες για το έργο
+
+Τρεις σελίδες για την πορεία της νέας έκδοσης, που τις ενημερώνει το Claude (ανοίγουν στο claude.ai):
+
+- [**Εκδόσεις πλατφόρμας και βιβλιοθηκών**](https://claude.ai/artifact/RcJieW2JyUHXu2b8sJsnrB): κάθε framework,
+  βιβλιοθήκη και server, η αρχική, η σημερινή και η νεότερη έκδοση, με χρώματα (το ίδιο με το
+  [VERSIONS.md](docs/reports/VERSIONS.md)).
+- [**Το πλοίο του Θησέα**](https://claude.ai/artifact/GCReAGwqKnFGQw66WnTQay): πόσο από τον σημερινό κώδικα είναι
+  ακόμη ο αρχικός, γραμμή προς γραμμή.
+- [**Ημερολόγιο PR**](https://claude.ai/artifact/Fnbw8x9QdsMwXmrd39xs8e): τα pull requests και ο έλεγχος CI μέρα με
+  τη μέρα, και η πρόοδος του σχεδίου.
+
+Οι ίδιες σελίδες και στο [wiki](https://github.com/dipelaserasmus-del/electronic_protocol/wiki/Σελίδες-για-το-έργο-Pages-about-the-project).
+
 ## Εγκατάσταση
 
 Χρειάζονται μόνο **Docker** και **Git**. Δεν χρειάζεται εγκατάσταση PHP, web server ή βάσης· όλα τρέχουν σε

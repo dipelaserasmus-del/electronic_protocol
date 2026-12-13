@@ -97,6 +97,26 @@ class ManualWikiTest(unittest.TestCase):
         self.assertLess(sidebar.index('Ελληνικά'), sidebar.index('English'))
         self.assertIn('docs/manual', self.page('_Footer'))
 
+    def test_the_project_pages_in_docs_wiki_are_added_and_linked(self):
+        pathlib.Path('docs/wiki').mkdir()
+        pathlib.Path('docs/wiki/project-pages.md').write_text(
+            '# Σελίδες για το έργο · Pages about the project\n\n[Versions](https://claude.ai/artifact/abc) · '
+            '[the report](../reports/VERSIONS.md)\n', encoding='utf-8')
+        pathlib.Path('docs/reports').mkdir()
+        pathlib.Path('docs/reports/VERSIONS.md').write_text('# Versions\n', encoding='utf-8')
+        self.assertEqual(len(PAGES), self.build(), 'the count is the manual\'s pages')
+        page = self.page('Σελίδες-για-το-έργο-Pages-about-the-project')
+        self.assertNotIn('# Σελίδες', page, 'the first heading: the wiki shows the name instead')
+        self.assertIn('[Versions](https://claude.ai/artifact/abc)', page)
+        self.assertIn('[the report](' + wiki.BLOB + 'docs/reports/VERSIONS.md)', page)
+        for name in ['Home', '_Sidebar']:
+            self.assertIn('](Σελίδες-για-το-έργο-Pages-about-the-project)', self.page(name))
+        self.assertIn('docs/wiki', self.page('Home'))
+
+    def test_without_docs_wiki_home_and_sidebar_are_as_before(self):
+        self.build()
+        self.assertNotIn('Το έργο', self.page('Home') + self.page('_Sidebar'))
+
     def test_a_rebuild_keeps_the_wikis_git_and_drops_removed_pages(self):
         self.out.mkdir()
         (self.out / '.git').mkdir()
