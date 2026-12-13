@@ -198,6 +198,8 @@ docker compose exec app php artisan about
 </code></pre>
 <p>Το <code>php artisan about</code> δείχνει την έκδοση του Laravel, το περιβάλλον (<code>production</code>), αν η αποσφαλμάτωση (debug) είναι
 ανενεργή, και τους οδηγούς (drivers) που χρησιμοποιούνται.</p>
+<p>Την έκδοση της ίδιας της εφαρμογής τη βλέπει χωρίς εντολή όποιος έχει συνδεθεί: <em>Πληροφορίες εφαρμογής…</em> στο μενού
+χρήστη, <em>Έκδοση</em>, η ημερομηνία και το αναγνωριστικό της τελευταίας αλλαγής (τα ίδια με του <code>git log</code> πιο πάνω).</p>
 <p>Για να δείτε αν έχει εφαρμοστεί κάθε αλλαγή της βάσης δεδομένων της έκδοσης:</p>
 <pre><code class="language-bash">docker compose exec app php artisan migrate:status
 </code></pre>

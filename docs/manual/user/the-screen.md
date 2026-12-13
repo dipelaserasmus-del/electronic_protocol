@@ -48,7 +48,7 @@ the administrator manual):
 **At the bottom**: *Έλεγχος δύο βημάτων…* (a code from your phone at sign-in, only when the administrator has turned it
 on: see [Signing in and out](sign-in.md#a-code-from-your-phone-έλεγχος-δύο-βημάτων)), *Εγχειρίδιο χρήστη* (this
 manual, in a new tab; administrators also see *Εγχειρίδιο διαχειριστή* and *Εγχειρίδιο διακομιστή*), *Πληροφορίες εφαρμογής…*
-(information about the application) and *Έξοδος* (sign out).
+(information about the application, with the installed version) and *Έξοδος* (sign out).
 
 ## Your preferences (⚙)
 
