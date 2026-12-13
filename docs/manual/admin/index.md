@@ -32,6 +32,9 @@ from outside the application (a new PC, a backup the page cannot read). They are
    - *Εκτύπωση*: *Εκτύπωση πρωτοκόλλου* and *Εκτύπωση συνημμένων* (see the user manual).
 3. Click the page that you want.
 
+At the bottom of the same menu, administrators open all three manuals, each in a new tab: *Εγχειρίδιο διαχειριστή*
+(this one), *Εγχειρίδιο χρήστη* and *Εγχειρίδιο διακομιστή*. Every other user sees only *Εγχειρίδιο χρήστη*.
+
 Only administrators see the *Διαχείριση* group and *Εκκαθάριση*. Other users see *Φάκελοι και διατήρηση* too,
 but they cannot change it.
 

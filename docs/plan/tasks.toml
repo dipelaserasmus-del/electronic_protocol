@@ -631,6 +631,8 @@ tasks = [
   { id = "R5zl", title = "A receipt that could not be sent is sent by itself once the outgoing mail server answers (setting, off by default): only what was certainly not sent, within sch.gr's sending limits", phase = "R", batch = 20, size = "M", deps = ["R5zk"], status = "done", pr = 379 },
   # owner, 2026-12-12: «yes, do the docs audit»
   { id = "Z46", title = "Docs audit of everything after Z43: the trial and the rehearsal's order in OWNER-TODO, the rehearsal and the real mailbox in the move guide, the three mail settings in the manual and the guides", phase = "Z", batch = 20, size = "S", deps = ["Z43", "R5zl"], status = "done", pr = 380 },
+  # owner, 2026-12-13: «provide a link to the manual inside the user menu. link the manual relevant to the specific user role»; «for the admins specifically provide links for all the manuals»
+  { id = "R3r", title = "The user menu links to the manual of the user's role (administrators: all three), in a new tab; a menu taller than the window scrolls", phase = "R", batch = 20, size = "S", deps = ["W04", "R3l"], status = "done" },
 ]
 
 [sizes]

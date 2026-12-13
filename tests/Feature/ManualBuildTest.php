@@ -155,4 +155,39 @@ class ManualBuildTest extends FeatureTestCase
             $this->app->usePublicPath($realPublic);
         }
     }
+
+    /** R3r (owner, 2026-12-13): the user menu links to the manual of the user's role; administrators to all three. */
+    public function test_the_user_menu_links_to_the_manuals_of_the_users_role(): void
+    {
+        $public = dirname($this->out).'/public';
+        File::ensureDirectoryExists($public);
+        $realPublic = public_path();
+        $this->app->usePublicPath($public);
+        $titles = ['admin' => 'Εγχειρίδιο διαχειριστή', 'user' => 'Εγχειρίδιο χρήστη', 'sysops' => 'Εγχειρίδιο διακομιστή'];
+        $expected = ['admin' => ['admin', 'user', 'sysops'], 'manager' => ['user'], 'assigner' => ['user'], 'writer' => ['user'], 'reader' => ['user']];
+        $users = ['admin' => $this->admin(), 'manager' => $this->manager(), 'assigner' => $this->assigner(),
+            'writer' => $this->writer(), 'reader' => $this->reader()];
+        try {
+            foreach ($users as $role => $user) {
+                $this->assertSame([], Manual::forUser($user), "$role: not built, no link");
+            }
+            $this->actingAs($users['admin'])->get('/about')->assertOk()->assertDontSee('user-menu-manual', false);
+
+            foreach (['manual', 'manual/el'] as $edition) {   // the English pages only, then the Greek ones too
+                foreach (array_keys($titles) as $part) {
+                    File::ensureDirectoryExists("$public/$edition/$part");
+                    file_put_contents("$public/$edition/$part/index.html", 'x');
+                }
+                foreach ($users as $role => $user) {
+                    $html = $this->actingAs($user)->get('/about')->assertOk()->getContent();
+                    preg_match_all('~<a [^>]*href="([^"]+)" target="_blank" rel="noopener" id="user-menu-manual-(\w+)"><i [^>]*></i>([^<]+)</a>~u', $html, $m, PREG_SET_ORDER);
+                    $this->assertSame(
+                        array_map(fn ($part) => [asset("$edition/$part/index.html"), $part, $titles[$part]], $expected[$role]),
+                        array_map(fn ($link) => array_slice($link, 1), $m), "$role, $edition");
+                }
+            }
+        } finally {
+            $this->app->usePublicPath($realPublic);
+        }
+    }
 }
