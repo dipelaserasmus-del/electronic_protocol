@@ -7,8 +7,8 @@
 
 | | |
 |---|---|
-| Tasks done | **340 / 340** `██████████████████████████████` 100% |
-| Effort done (PERT) | **140.0 / 140.0 h** `██████████████████████████████` 100% |
+| Tasks done | **341 / 341** `██████████████████████████████` 100% |
+| Effort done (PERT) | **140.6 / 140.6 h** `██████████████████████████████` 100% |
 | Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 4.9 h ± 0.5 |
 | In progress | — |
@@ -47,7 +47,7 @@
 | 17 | ✅AR05 ✅R7e ✅R2x ✅R3o ✅R7f ✅R3p ✅R1za ✅R5za ✅R7g ✅P06 ✅Z25 ✅R5zb ✅R1zb ✅R5zd ✅P07 ✅R7h ✅P08 ✅P09 ✅P10 ✅P11 ✅Z26 ✅R5zc ✅Z27 ✅Z28 ✅R7i ✅Z29 ✅Z30 | 27/27 | `██████████` |
 | 18 | ✅Z34 ✅Z31 ✅Z32 ✅Z33 ✅Z35 ✅Z36 | 6/6 | `██████████` |
 | 19 | ✅GR01 ✅GR02 ✅GR03 ✅W04 ✅Z37 | 5/5 | `██████████` |
-| 20 | ✅X03 ✅X04 ✅Z38 ✅V05 ✅V06 ✅Z39 ✅Z40 ✅Z42 ✅P12 ✅P13 ✅P14 ✅P15 ✅P16 ✅Z41 ✅Z43 ✅V07 ✅V08 ✅W06 ✅W07 ✅W05 ✅R3q ✅Z44 ✅R5ze ✅Z45 ✅R5zf ✅R1zc ✅R5zg ✅R5zh ✅R5zi ✅R2z ✅R5zj ✅R5zk ✅R5zl ✅Z46 ✅R3r | 35/35 | `██████████` |
+| 20 | ✅X03 ✅X04 ✅Z38 ✅V05 ✅V06 ✅Z39 ✅Z40 ✅Z42 ✅P12 ✅P13 ✅P14 ✅P15 ✅P16 ✅Z41 ✅Z43 ✅V07 ✅V08 ✅W06 ✅W07 ✅W08 ✅W05 ✅R3q ✅Z44 ✅R5ze ✅Z45 ✅R5zf ✅R1zc ✅R5zg ✅R5zh ✅R5zi ✅R2z ✅R5zj ✅R5zk ✅R5zl ✅Z46 ✅R3r | 36/36 | `██████████` |
 
 ## Dependency network
 
@@ -383,6 +383,7 @@ flowchart LR
     V08["V08<br/>The two releases of 10 December found on 2026-12-12: guzzlehttp/guzzle 8.7.0, league/commonmark 2.10.12; VERSIONS.md and the versions page"]
     W06["W06<br/>Πληροφορίες: the manual's link for everyone, the installed version for signed-in users; the README says the manual is in Greek too and links it"]
     W07["W07<br/>The project pages (versions, Ship of Theseus Ledger) in Greek and English as a GitHub Pages site (pages/), linked from the README and the wiki, so visitors need no claude.ai account"]
+    W08["W08<br/>refresh-project-pages skill: the versions page, the Ship of Theseus Ledger and the GitHub PR Log refreshed in English and Greek on the site, the wiki and claude.ai; PR Log pages on the site; ledger measured by a script"]
     W05["W05<br/>The project pages (versions, Ship of Theseus Ledger, GitHub PR Log) linked from the README and a wiki page built from docs/wiki"]
     Z44["Z44<br/>The real-data copy's web page opened to the network on the owner's choice (APP_BIND in .env.real, default 127.0.0.1; database and Mailpit stay local); dev.sh adds this computer's name, name.local and IPv4 addresses to APP_EXTRA_HOSTS"]
     Z45["Z45<br/>CI: the browser tests in five parts at once (e2e/parts.txt: three Playwright shards of the untagged tests, two of the scheduler-waiting tests tagged @scheduler-a / @scheduler-b), each with its own dev stack; e2e-all keeps the required name; check-parts.sh: every test in exactly one part, the matrix matches"]
@@ -855,6 +856,7 @@ flowchart LR
   W04 --> W06
   V08 --> W06
   W05 --> W07
+  W07 --> W08
   W04 --> W05
   V08 --> W05
   R3m --> R3q
@@ -883,7 +885,7 @@ flowchart LR
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37,X03,X04,Z38,V05,V06,Z39,Z40,Z42,P12,P13,P14,P15,P16,Z41,Z43,V07,V08,W06,W07,W05,R3q,Z44,R5ze,Z45,R5zf,R1zc,R5zg,R5zh,R5zi,R2z,R5zj,R5zk,R5zl,Z46,R3r done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37,X03,X04,Z38,V05,V06,Z39,Z40,Z42,P12,P13,P14,P15,P16,Z41,Z43,V07,V08,W06,W07,W08,W05,R3q,Z44,R5ze,Z45,R5zf,R1zc,R5zg,R5zh,R5zi,R2z,R5zj,R5zk,R5zl,Z46,R3r done
   class R4r,PC02,MC01,MC02,MC03,MC04,MC05,FR01,FR02,FR03,FR04,FR05,FR06,FR07 onhold
   class FR01,FR02,FR04,FR05,FR06,FR07 critical
 ```
@@ -1248,22 +1250,23 @@ gantt
   V08 The two releases of 10 December found on 2026-12-12  guzzlehttp/guzzle 8.7.0, league/commonmark 2.10.12; VERSIONS.md and the versions page :done, v08, 2026-11-17 19:48, 19m
   W06 Πληροφορίες  the manual's link for everyone, the installed version for signed-in users; the README says the manual is in Greek too and links it :done, w06, 2026-11-17 20:07, 19m
   W07 The project pages (versions, Ship of Theseus Ledger) in Greek and English as a GitHub Pages site (pages/), linked from the README and the wiki, so visitors need no claude.ai account :done, w07, 2026-11-17 20:26, 19m
-  W05 The project pages (versions, Ship of Theseus Ledger, GitHub PR Log) linked from the README and a wiki page built from docs/wiki :done, w05, 2026-11-17 20:45, 19m
-  R3q Waiting notices  the inbox's order under ⚙ and the list's column sort say they are working (list dimmed); Επεξεργασία of a user scrolls to the top where its form opens :done, r3q, 2026-11-17 21:04, 19m
-  Z44 The real-data copy's web page opened to the network on the owner's choice (APP_BIND in .env.real, default 127.0.0.1; database and Mailpit stay local); dev.sh adds this computer's name, name.local and IPv4 addresses to APP_EXTRA_HOSTS :done, z44, 2026-11-17 21:23, 19m
-  R5ze The inbox beside its e-mail  the form shown in the pane carries a sticky «N από M ▸» tab (its pair «◂ N από M» in the pane); a click in the list on the left scrolls the whole envelope below the top bar; Enter on «Μετάβαση στο email (δεξιά)» focuses the pane in Firefox too :done, r5ze, 2026-11-17 21:42, 19m
-  Z45 CI  the browser tests in five parts at once (e2e/parts.txt  three Playwright shards of the untagged tests, two of the scheduler-waiting tests tagged @scheduler-a / @scheduler-b), each with its own dev stack; e2e-all keeps the required name; check-parts.sh  every test in exactly one part, the matrix matches :done, z45, 2026-11-17 22:01, 19m
-  R5zf The inbox's preview honest about the stamp  «Με σφραγίδα» greyed out only while an e-mail is still to be done (none once registered or read); a Word file's window says the stamp is in the downloaded file; printing stays the browser's (owner), the manual says how in Firefox and Safari :done, r5zf, 2026-11-17 22:20, 19m
-  R1zc The protocol form  Αρχή έκδοσης above Τόπος έκδοσης and Παραλήπτης; the date fields' labels as the form's others (x-date-input label-class), so each date is level with the field beside it :done, r1zc, 2026-11-17 22:39, 19m
-  R5zg The inbox  a file open in the preview while its e-mail is registered turns to the new protocol's copy with the real «Με σφραγίδα» at once; no link to a blank HTML part of an e-mail without text :done, r5zg, 2026-11-17 22:58, 19m
-  R5zh «Με σφραγίδα» as a round button with a rubber stamp (owner's option B of six), purple when on, greyed before a number; the checkbox kept over it see-through (preview.js, keyboard, screen readers unchanged); manual wording and pictures :done, r5zh, 2026-11-17 23:17, 19m
-  R5zi The inbox  a small red dot on «Ανανέωση» when e-mails arrived after the list was read (the newest e-mail compared, not the count); the list is never refreshed by itself :done, r5zi, 2026-11-17 23:36, 19m
-  R2z The list  «Ανανέωση» and «Τελευταία ανανέωση  HH MM» before ⚙, as in the inbox; ↻ in the top bar stays :done, r2z, 2026-11-17 23:55, 19m
-  R5zj The whole inbox downloaded in the background (setting «Λήψη όλων των email στο παρασκήνιο», off by default)  its pages and the badge open without the mail server; limits and warnings on the settings page, a status under it; the downloaded e-mails out of the full backups :done, r5zj, 2026-11-18 00:14, 33m
-  R5zk Register first, move later (setting off by default)  registering and «Αναγνωσμένο» without the mail server, once per e-mail by the database, the scheduler moves the e-mails when it answers :done, r5zk, 2026-11-18 00:47, 66m
-  R5zl A receipt that could not be sent is sent by itself once the outgoing mail server answers (setting, off by default)  only what was certainly not sent, within sch.gr's sending limits :done, r5zl, 2026-11-18 01:53, 33m
-  Z46 Docs audit of everything after Z43  the trial and the rehearsal's order in OWNER-TODO, the rehearsal and the real mailbox in the move guide, the three mail settings in the manual and the guides :done, z46, 2026-11-18 02:26, 19m
-  R3r The user menu links to the manual of the user's role (administrators  all three), in a new tab; a menu taller than the window scrolls :done, r3r, 2026-11-18 02:45, 19m
+  W08 refresh-project-pages skill  the versions page, the Ship of Theseus Ledger and the GitHub PR Log refreshed in English and Greek on the site, the wiki and claude.ai; PR Log pages on the site; ledger measured by a script :done, w08, 2026-11-17 20:45, 33m
+  W05 The project pages (versions, Ship of Theseus Ledger, GitHub PR Log) linked from the README and a wiki page built from docs/wiki :done, w05, 2026-11-17 21:18, 19m
+  R3q Waiting notices  the inbox's order under ⚙ and the list's column sort say they are working (list dimmed); Επεξεργασία of a user scrolls to the top where its form opens :done, r3q, 2026-11-17 21:37, 19m
+  Z44 The real-data copy's web page opened to the network on the owner's choice (APP_BIND in .env.real, default 127.0.0.1; database and Mailpit stay local); dev.sh adds this computer's name, name.local and IPv4 addresses to APP_EXTRA_HOSTS :done, z44, 2026-11-17 21:56, 19m
+  R5ze The inbox beside its e-mail  the form shown in the pane carries a sticky «N από M ▸» tab (its pair «◂ N από M» in the pane); a click in the list on the left scrolls the whole envelope below the top bar; Enter on «Μετάβαση στο email (δεξιά)» focuses the pane in Firefox too :done, r5ze, 2026-11-17 22:15, 19m
+  Z45 CI  the browser tests in five parts at once (e2e/parts.txt  three Playwright shards of the untagged tests, two of the scheduler-waiting tests tagged @scheduler-a / @scheduler-b), each with its own dev stack; e2e-all keeps the required name; check-parts.sh  every test in exactly one part, the matrix matches :done, z45, 2026-11-17 22:34, 19m
+  R5zf The inbox's preview honest about the stamp  «Με σφραγίδα» greyed out only while an e-mail is still to be done (none once registered or read); a Word file's window says the stamp is in the downloaded file; printing stays the browser's (owner), the manual says how in Firefox and Safari :done, r5zf, 2026-11-17 22:53, 19m
+  R1zc The protocol form  Αρχή έκδοσης above Τόπος έκδοσης and Παραλήπτης; the date fields' labels as the form's others (x-date-input label-class), so each date is level with the field beside it :done, r1zc, 2026-11-17 23:12, 19m
+  R5zg The inbox  a file open in the preview while its e-mail is registered turns to the new protocol's copy with the real «Με σφραγίδα» at once; no link to a blank HTML part of an e-mail without text :done, r5zg, 2026-11-17 23:31, 19m
+  R5zh «Με σφραγίδα» as a round button with a rubber stamp (owner's option B of six), purple when on, greyed before a number; the checkbox kept over it see-through (preview.js, keyboard, screen readers unchanged); manual wording and pictures :done, r5zh, 2026-11-17 23:50, 19m
+  R5zi The inbox  a small red dot on «Ανανέωση» when e-mails arrived after the list was read (the newest e-mail compared, not the count); the list is never refreshed by itself :done, r5zi, 2026-11-18 00:09, 19m
+  R2z The list  «Ανανέωση» and «Τελευταία ανανέωση  HH MM» before ⚙, as in the inbox; ↻ in the top bar stays :done, r2z, 2026-11-18 00:28, 19m
+  R5zj The whole inbox downloaded in the background (setting «Λήψη όλων των email στο παρασκήνιο», off by default)  its pages and the badge open without the mail server; limits and warnings on the settings page, a status under it; the downloaded e-mails out of the full backups :done, r5zj, 2026-11-18 00:47, 33m
+  R5zk Register first, move later (setting off by default)  registering and «Αναγνωσμένο» without the mail server, once per e-mail by the database, the scheduler moves the e-mails when it answers :done, r5zk, 2026-11-18 01:20, 66m
+  R5zl A receipt that could not be sent is sent by itself once the outgoing mail server answers (setting, off by default)  only what was certainly not sent, within sch.gr's sending limits :done, r5zl, 2026-11-18 02:26, 33m
+  Z46 Docs audit of everything after Z43  the trial and the rehearsal's order in OWNER-TODO, the rehearsal and the real mailbox in the move guide, the three mail settings in the manual and the guides :done, z46, 2026-11-18 02:59, 19m
+  R3r The user menu links to the manual of the user's role (administrators  all three), in a new tab; a menu taller than the window scrolls :done, r3r, 2026-11-18 03:18, 19m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -1282,7 +1285,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **A02** | Missing-number reminder | B08 | 0.5 | 0.1 | 2.0 | 2.5 | 15.2 | 15.7 | 13.2 | #9 |
 | ✅ | **B09** | Fix all outgoing email (500s) | F02 | 0.3 | 0.1 | 1.4 | 1.7 | 16.3 | 16.6 | 14.9 | #14 |
 | ✅ | **F04** | Real-data loader (owner runs it) | F03 | 0.3 | 0.1 | 0.5 | 0.9 | 2.7 | 3.1 | 2.2 | #15 |
-| ✅ | **L01** | Owner's VS Code + local stack with real data | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 13.5 | 13.8 | 12.6 | #16 |
+| ✅ | **L01** | Owner's VS Code + local stack with real data | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 13.2 | 13.6 | 12.4 | #16 |
 | ✅ | **L02** | Two computers: macOS guide, RPM VS Code, switching | L01 | 0.3 | 0.1 | 1.2 | 1.5 | 16.3 | 16.6 | 15.1 | #21 |
 | ✅ | **F05** | Playwright evidence tooling | F02, F03 | 0.5 | 0.1 | 1.4 | 2.0 | 2.0 | 2.5 | 0.5 | #17 |
 | ✅ | **F06** | nginx finds a recreated app container (no 502) | F03 | 0.3 | 0.1 | 0.5 | 0.9 | 16.3 | 16.6 | 15.7 | #23 |
@@ -1295,7 +1298,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **N02** 🔴 | Laravel structure modernization | N01 | 0.5 | 0.1 | 2.0 | 2.5 | 2.0 | 2.5 | -0.0 | #28 |
 | ✅ | **N03** 🔴 | Vite + Bootstrap 5 + Livewire, top nav layout | N02, F05 | 0.5 | 0.1 | 2.5 | 3.1 | 2.5 | 3.1 | -0.0 | #31 |
 | ✅ | **N04** 🔴 | Shared UI components (pills, date input…) | N03 | 0.5 | 0.1 | 3.1 | 3.6 | 3.1 | 3.6 | -0.0 | #33 |
-| ✅ | **D05** | Tables → utf8mb4 | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 12.2 | 12.5 | 11.3 | #34 |
+| ✅ | **D05** | Tables → utf8mb4 | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 12.0 | 12.3 | 11.1 | #34 |
 | ✅ | **D01** | Subject/summary → TEXT | F02 | 0.3 | 0.1 | 1.4 | 1.7 | 4.2 | 4.5 | 2.7 | #35 |
 | ✅ | **R5a** | Email service, EML cache, charsets | N01 | 1.1 | 0.2 | 2.0 | 3.1 | 4.6 | 5.7 | 2.6 | #36 |
 | ✅ | **F08** | Attachment names fit 255 bytes (Linux/Docker) | F04 | 0.3 | 0.1 | 0.9 | 1.2 | 16.3 | 16.6 | 15.4 | #37 |
@@ -1311,7 +1314,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R1e** | Form feedback: drop (Firefox), related tags, notices | R1c, R4b | 0.3 | 0.1 | 4.7 | 5.0 | 14.5 | 14.9 | 9.8 | #48 |
 | ✅ | **R2b** | List feedback: user filter, detailed view, file names | R2 | 0.5 | 0.1 | 4.2 | 4.7 | 15.2 | 15.7 | 11.0 | #49 |
 | ✅ | **R2c** | Missing numbers as rows in the list | R2b, A02 | 0.5 | 0.1 | 4.7 | 5.3 | 15.7 | 16.3 | 11.0 | #50 |
-| ✅ | **D06** | Folder description → TEXT | D05 | 0.3 | 0.1 | 1.2 | 1.5 | 12.5 | 12.8 | 11.3 | #51 |
+| ✅ | **D06** | Folder description → TEXT | D05 | 0.3 | 0.1 | 1.2 | 1.5 | 12.3 | 12.6 | 11.1 | #51 |
 | ✅ | **R1f** | Form: checked tags (related, keywords), folder filter | R1e, D06 | 0.5 | 0.1 | 5.0 | 5.6 | 14.9 | 15.4 | 9.8 | #53 |
 | ✅ | **R1g** | Form layout: number in the centre, rarely used sections lower | R1f | 0.3 | 0.1 | 5.6 | 5.9 | 15.4 | 15.7 | 9.8 | #54 |
 | ✅ | **R2d** | Missing-number rows: new look | R2c | 0.3 | 0.1 | 5.3 | 5.6 | 16.3 | 16.6 | 11.0 | #52 |
@@ -1336,8 +1339,8 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R2g** | List pager on every paged screen (search, trash, users, clean-up); past the last page → the last page | R2e | 0.3 | 0.1 | 4.5 | 4.8 | 6.2 | 6.6 | 1.7 | #74 |
 | ✅ | **R2h** | List: the row actions (copy, receipt) under a ⋮ menu | R2 | 0.3 | 0.1 | 4.2 | 4.5 | 14.4 | 14.7 | 10.2 | #75 |
 | ✅ | **R5e** | Inbox: the app's date field for the incoming date; keyword suggestions from the file names too, accents from earlier subjects | R5d, N04 | 0.3 | 0.1 | 4.7 | 5.0 | 16.3 | 16.6 | 11.6 | #76 |
-| ✅ | **D07** | Folder glossary: the owner's list (full descriptions) applied by command; merge Φ.43 → Φ.46 (protocols, files, rules) | R6b, D06 | 0.3 | 0.1 | 4.2 | 4.5 | 12.8 | 13.2 | 8.7 | #77 |
-| ✅ | **D08** | Folder codes without the dot (Φ12 = Φ.12): search and merge find every spelling the protocols use | D07, R3c | 0.3 | 0.1 | 5.3 | 5.6 | 13.2 | 13.5 | 7.9 | #87 |
+| ✅ | **D07** | Folder glossary: the owner's list (full descriptions) applied by command; merge Φ.43 → Φ.46 (protocols, files, rules) | R6b, D06 | 0.3 | 0.1 | 4.2 | 4.5 | 12.6 | 12.9 | 8.4 | #77 |
+| ✅ | **D08** | Folder codes without the dot (Φ12 = Φ.12): search and merge find every spelling the protocols use | D07, R3c | 0.3 | 0.1 | 5.3 | 5.6 | 12.9 | 13.2 | 7.7 | #87 |
 | ✅ | **R1j** 🔴 | Protocol form: one Αποθήκευση floating at the bottom right; no Νέο / Λίστα in the form; copy and receipt at the far right with icons; Λίστα in the top bar is a link | R1b, R3d | 0.3 | 0.1 | 5.6 | 5.9 | 5.6 | 5.9 | -0.0 | #78 |
 | ✅ | **R3e** 🔴 | Each user chooses their home page (all / προς Διεκπεραίωση / προς Ενημέρωση); the top bar's menu stays open from 768px | R1j, R3d | 0.3 | 0.1 | 5.9 | 6.2 | 5.9 | 6.2 | -0.0 | #79 |
 | ✅ | **R2i** | List: rows in alternating colours, fixed column widths, each row short (two lines, two files) with ▾ to show all | R2h, R3e | 0.3 | 0.1 | 6.2 | 6.6 | 14.7 | 15.0 | 8.4 | #80 |
@@ -1357,8 +1360,8 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R5n** 🔴 | Inbox: while the mail server is slow, show the e-mails of the last check from the cache (registering still needs the server) | R5m | 0.5 | 0.1 | 9.1 | 9.6 | 9.1 | 9.6 | 0.0 | #96 |
 | ✅ | **R5o** 🔴 | Inbox: no jump when Κείμενο / HTML opens; Εξερχόμενο fields (collapsed); section colours as in the protocol form; HTML tab icon; list positions + ✓ number; lavender headers | R5n | 0.5 | 0.1 | 9.6 | 10.2 | 9.6 | 10.2 | 0.0 | #97 |
 | ✅ | **R2l** | List: remove the «Αναζήτηση» button (the search field has its own) | R2k | 0.3 | 0.1 | 7.2 | 7.5 | 15.6 | 16.0 | 8.4 | #100 |
-| ✅ | **D09** | Folder glossary: aliases — the same folder under another code on the copy is updated and keeps its code (Φ32.β, Φ29Α, Φ33.β) | D07, D08 | 0.3 | 0.1 | 5.6 | 5.9 | 13.5 | 13.8 | 7.9 | #98 |
-| ✅ | **D10** | Real data: load copies the server's files by the database (local-data/server-files → storage/app, attachments:import) and applies the folder glossary | D09, L01, D03 | 0.5 | 0.1 | 5.9 | 6.5 | 13.8 | 14.4 | 7.9 | #102 |
+| ✅ | **D09** | Folder glossary: aliases — the same folder under another code on the copy is updated and keeps its code (Φ32.β, Φ29Α, Φ33.β) | D07, D08 | 0.3 | 0.1 | 5.6 | 5.9 | 13.2 | 13.6 | 7.7 | #98 |
+| ✅ | **D10** | Real data: load copies the server's files by the database (local-data/server-files → storage/app, attachments:import) and applies the folder glossary | D09, L01, D03 | 0.5 | 0.1 | 5.9 | 6.5 | 13.6 | 14.1 | 7.7 | #102 |
 | ✅ | **D11** | attachments:import: server files that are not attachments counted apart; --list says why each other file has no row | D10 | 0.3 | 0.1 | 6.5 | 6.8 | 16.3 | 16.6 | 9.8 | #103 |
 | ✅ | **R5l** 🔴 | Inbox: a registered / read e-mail folds; «Εμφάνιση email» opens it, «Επόμενο email» goes on | R5k | 0.3 | 0.1 | 8.2 | 8.5 | 8.2 | 8.5 | 0.0 | #93 |
 | ✅ | **R3h** | Direct links /protocol/N and /protocol/N/YYYY; one «Δεν υπάρχει» page; «Σύνδεσμος» pill | R1b | 0.3 | 0.1 | 4.2 | 4.5 | 16.3 | 16.6 | 12.1 | #105 |
@@ -1406,7 +1409,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R2s** | Printed protocol book laid out for paper (sheet on screen, page numbers, cleaner table) | R7 | 0.3 | 0.1 | 4.7 | 5.0 | 16.0 | 16.3 | 11.2 | #146 |
 | ✅ | **R4m** | Old server never stamped: the migration marks no file when putStamp is off; stamp:old --none-stamped | R4g | 0.3 | 0.1 | 5.6 | 5.9 | 16.3 | 16.6 | 10.7 | #149 |
 | ✅ | **R5w** | Inbox: the round ↑ «back to the top» of the list | R2m | 0.3 | 0.1 | 7.9 | 8.2 | 16.3 | 16.6 | 8.4 | #150 |
-| ✅ | **V01** | Versions report: original / current / newest, flagged (docs/reports/VERSIONS.md) | — | 0.3 | 0.1 | 0.0 | 0.3 | 13.2 | 13.5 | 13.2 | #148 |
+| ✅ | **V01** | Versions report: original / current / newest, flagged (docs/reports/VERSIONS.md) | — | 0.3 | 0.1 | 0.0 | 0.3 | 12.6 | 12.9 | 12.6 | #148 |
 | ✅ | **V01b** | Versions report: a description of each component (tooltips + list) and the forecast for after Batch 10 | V01 | 0.3 | 0.1 | 0.3 | 0.6 | 16.3 | 16.6 | 16.0 | #164 |
 | ✅ | **R4n** | Stamp place per file: top left / centre / right from the preview, for every user | R4f | 0.3 | 0.1 | 5.3 | 5.6 | 16.0 | 16.3 | 10.7 | #151 |
 | ✅ | **R4o** | The stamp on JPG and PNG pictures (as an A4 page; EXIF orientation; per-file place) | R4n | 0.3 | 0.1 | 5.6 | 5.9 | 16.3 | 16.6 | 10.7 | #153 |
@@ -1433,14 +1436,14 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z01d** | Legacy: real dates (LegacyYmdDate cast removed) | Z01c | 0.5 | 0.1 | 6.7 | 7.2 | 10.8 | 11.4 | 4.1 | #179 |
 | ✅ | **Z01** | Remove legacy code (Z01a–Z01d) | Z01d | 0.3 | 0.1 | 7.2 | 7.6 | 11.4 | 11.7 | 4.1 | #179 |
 | ✅ | **Z02** | Auth hardening, security headers | Z01 | 0.3 | 0.1 | 7.6 | 7.9 | 11.7 | 12.0 | 4.1 | #180 |
-| ✅ | **Z03** | Final security review | Z02 | 0.5 | 0.1 | 7.9 | 8.4 | 12.9 | 13.5 | 5.0 | #181 |
+| ✅ | **Z03** | Final security review | Z02 | 0.5 | 0.1 | 7.9 | 8.4 | 12.4 | 12.9 | 4.5 | #181 |
 | ✅ | **R2w** | List: one band for missing numbers and the checks | A06 | 0.3 | 0.1 | 5.0 | 5.4 | 16.3 | 16.6 | 11.2 | #185 |
 | ✅ | **P01** | Deployment guide: XAMPP → Docker on the same PC | V02 | 0.3 | 0.1 | 8.8 | 9.1 | 13.9 | 14.2 | 5.1 | #183 |
 | ✅ | **Z04** | Manual: user, administrator, sysops (English; Greek later) | P01 | 0.5 | 0.1 | 9.1 | 9.6 | 14.2 | 14.8 | 5.1 | #186 |
 | ✅ | **K01** | Knowledge base for agents: docs/agent/, five feature guides, HANDOFF split from the task log | Z04 | 0.3 | 0.1 | 9.6 | 10.0 | 15.6 | 16.0 | 6.0 | #187 |
 | ✅ | **Z05** | The .env values LOG_LEVEL and CACHE_STORE read by the application | K01 | 0.3 | 0.1 | 10.0 | 10.3 | 16.0 | 16.3 | 6.0 | #189 |
 | ✅ | **Z06** | Access checks: Livewire endpoints and view routes in the route test, components refuse by themselves, the print page checks the list limit | Z05 | 0.3 | 0.1 | 10.3 | 10.6 | 16.3 | 16.6 | 6.0 | #190 |
-| ✅ | **V02** | Versions report updated with the release versions | Z03, V01 | 0.3 | 0.1 | 8.4 | 8.8 | 13.5 | 13.8 | 5.0 | #182 |
+| ✅ | **V02** | Versions report updated with the release versions | Z03, V01 | 0.3 | 0.1 | 8.4 | 8.8 | 12.9 | 13.2 | 4.5 | #182 |
 | ✅ | **A07** | Checks: a table per protocol (tooltips, sorting, a new window) | A06 | 0.3 | 0.1 | 5.0 | 5.4 | 8.4 | 8.7 | 3.3 | #191 |
 | ✅ | **A08** | Checks table: a missing number is a row (Καταχώριση με το N); columns tinted, rows striped | A07 | 0.3 | 0.1 | 5.4 | 5.7 | 8.7 | 9.0 | 3.3 | #192 |
 | ✅ | **A09** | Checks: «Χωρίς φάκελο», a table column for every check, collapsible boxes, 10 ημέρες, a spinner | A08 | 0.3 | 0.1 | 5.7 | 6.0 | 9.0 | 9.4 | 3.3 | #193 |
@@ -1460,10 +1463,10 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **FS02** | Folder suggestions: stored model, folders:learn (360 days / all / range) on request, settings, admin status | FS01 | 0.5 | 0.1 | 6.7 | 7.2 | 10.0 | 10.6 | 3.3 | #198 |
 | ✅ | **FS03** | Folder suggestions: one suggestion under Φάκελος in the inbox and the form; choices counted | FS02 | 0.5 | 0.1 | 7.2 | 7.8 | 10.6 | 11.1 | 3.3 | #203 |
 | ✅ | **FS04** | Folder suggestions: administrators' rules (if this then that, regular expressions), «Δοκιμή» | FS03 | 0.5 | 0.1 | 7.8 | 8.3 | 11.1 | 11.7 | 3.3 | #209 |
-| ✅ | **D12** | Real data: load also loads the stamp of local-data/stamp (stamp:import) | D10 | 0.3 | 0.1 | 6.5 | 6.8 | 14.4 | 14.7 | 7.9 | #199 |
+| ✅ | **D12** | Real data: load also loads the stamp of local-data/stamp (stamp:import) | D10 | 0.3 | 0.1 | 6.5 | 6.8 | 14.1 | 14.4 | 7.7 | #199 |
 | ✅ | **R5z** | Inbox: an e-mail's attachment previewed before registering shows «Με σφραγίδα» greyed out, with a tooltip | R5t | 0.3 | 0.1 | 5.9 | 6.2 | 15.3 | 15.6 | 9.4 | #204 |
-| ✅ | **W01** | First page = sign-in form under the banner, room for about/manual; optional logo top left on every page | D12 | 0.3 | 0.1 | 6.8 | 7.1 | 14.7 | 15.0 | 7.9 | #202 |
-| ✅ | **W02** | Πληροφορίες open to every visitor; manual:build (HTML manual), not run until the owner says | W01 | 0.3 | 0.1 | 7.1 | 7.4 | 15.0 | 15.3 | 7.9 | #205 |
+| ✅ | **W01** | First page = sign-in form under the banner, room for about/manual; optional logo top left on every page | D12 | 0.3 | 0.1 | 6.8 | 7.1 | 14.4 | 14.8 | 7.7 | #202 |
+| ✅ | **W02** | Πληροφορίες open to every visitor; manual:build (HTML manual), not run until the owner says | W01 | 0.3 | 0.1 | 7.1 | 7.4 | 14.8 | 15.1 | 7.6 | #205 |
 | ✅ | **W03** | Διαχείριση → Λογότυπο και banner: what pictures are needed; the administrator uploads their own (WebP made on the server), restore | W01 | 0.5 | 0.1 | 7.1 | 7.7 | 15.4 | 16.0 | 8.3 | #208 |
 | ✅ | **R1r** | Protocol form: an e-mail file (.eml) chosen or dropped in a new protocol fills the form in as the inbox does; its attachments become new files | R1c, R5c | 0.3 | 0.1 | 4.7 | 5.0 | 15.3 | 15.6 | 10.6 | #211 |
 | ✅ | **R1s** | Protocol form: legend headers inside the card in Safari (fieldset.card a block); the .eml note scrolled into view | R1r | 0.3 | 0.1 | 5.0 | 5.4 | 16.3 | 16.6 | 11.2 | #214 |
@@ -1488,7 +1491,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R1x** | Form: the receipt note shows in Παρατηρήσεις at once and a later save keeps it (was overwritten) | R1w | 0.3 | 0.1 | 9.1 | 9.4 | 15.6 | 16.0 | 6.6 | #250 |
 | ✅ | **R4s** | Trash: writers and assigners see, download and restore the files they removed (restore while they may edit the protocol); the message links to the trash | R4h | 0.3 | 0.1 | 3.4 | 3.7 | 15.6 | 16.0 | 12.2 | #243 |
 | ✅ | **R3n** | Advanced search (/find): title «Σύνθετη αναζήτηση πρωτοκόλλων», no «Λίστα» / «Νέο» pills in its title row | R3l | 0.3 | 0.1 | 6.7 | 7.0 | 15.6 | 16.0 | 9.0 | #245 |
-| ✅ | **V03** | Upgrades: Node 26, Vite 8, Guzzle 8, Playwright 1.65, GitHub Actions, newest patches; CI on PHP 8.6; markpdf kept only as the fail-over | V02 | 0.5 | 0.1 | 8.8 | 9.3 | 13.8 | 14.4 | 5.0 | #241 |
+| ✅ | **V03** | Upgrades: Node 26, Vite 8, Guzzle 8, Playwright 1.65, GitHub Actions, newest patches; CI on PHP 8.6; markpdf kept only as the fail-over | V02 | 0.5 | 0.1 | 8.8 | 9.3 | 13.2 | 13.8 | 4.5 | #241 |
 | ✅ | **S05** | Sign-in, passwords and registration without laravel/ui (Laravel's Auth, RateLimiter, password broker); package removed | Z17a | 0.3 | 0.1 | 12.0 | 12.3 | 15.7 | 16.1 | 3.7 | #253 |
 | ✅ | **S06** | Two-step sign-in: TOTP code from a phone app, off by default; required per user by the administrator; reset; 5-day remembered computer | S05 | 0.5 | 0.1 | 12.3 | 12.9 | 16.1 | 16.6 | 3.7 | #254 |
 | ✅ | **R7a** | Receipt e-mail laid out as the printable receipt: the stamp (number, date) as an inline picture, the receiver, one view for both receipts | R7, R4e | 0.3 | 0.1 | 4.7 | 5.0 | 16.0 | 16.3 | 11.2 | #248 |
@@ -1524,7 +1527,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **S08** | Fifth role «Υπεύθυνος Πρωτοκόλλου»: the administrator's powers over protocols (all fields, number / date / delete with the checks off, gaps, restore from the trash), above Αναθέτων, no administration; gaps no longer for Αναθέτων | S02, S07, A11 | 0.5 | 0.1 | 6.7 | 7.2 | 15.1 | 15.6 | 8.4 | #287 |
 | ✅ | **RD01** | README rewritten for the new version: features, the manual, Docker quick start and links to the guides, the licence unchanged, Συντελεστές (Claude Code too, and on Πληροφορίες); the old XAMPP / SQLite steps out | S08, LIC01 | 0.3 | 0.1 | 7.8 | 8.1 | 15.6 | 16.0 | 7.9 | #288 |
 | ✅ | **LIC02** | NOTICE: LICENSE applies from 2026-12-04 (PR #266); older versions keep the licence file they came with | LIC01 | 0.3 | 0.1 | 7.8 | 8.1 | 16.0 | 16.3 | 8.2 | #292 |
-| ✅ | **V04** | Versions report brought in line with the artifact page: state after V03 / S05, upgrades done / left / kept, rechecked 2026-12-05; PHPUnit 13.5.1, the one newer release, taken (owner) | V03 | 0.3 | 0.1 | 9.3 | 9.6 | 14.4 | 14.7 | 5.0 | #291 |
+| ✅ | **V04** | Versions report brought in line with the artifact page: state after V03 / S05, upgrades done / left / kept, rechecked 2026-12-05; PHPUnit 13.5.1, the one newer release, taken (owner) | V03 | 0.3 | 0.1 | 9.3 | 9.6 | 13.8 | 14.1 | 4.5 | #291 |
 | ✅ | **RD02** | Old files removed: docker-install.sh / .bat, .env-docker, server.php, public/web.config and .htaccess, config/ide-helper.php and broadcasting.php | RD01 | 0.3 | 0.1 | 8.1 | 8.4 | 16.3 | 16.6 | 8.2 | #290 |
 | ✅ | **R7c** | Inbox: the folder it reads chosen by an administrator (Ρυθμίσεις → Φάκελος εισερχομένων), for everyone, its name shown, a missing one said and never created; config/imapFolders.php and the sch / gmail accounts out, every value in .env (complete .env.example, CI check); the move carries the old code's mailbox settings over | R5c, R6m | 0.5 | 0.1 | 5.6 | 6.1 | 15.7 | 16.3 | 10.1 | #294 |
 | ✅ | **Z23** | Batch 15 closed: BATCH-15.md; docs audit (S08 in Final deployment, Your next message, HANDOFF Next, execution order 12–16, ARCHITECTURE); Batch 16 (ΑΡΙΑΔΝΗ) scheduled with AR04 | D13 | 0.3 | 0.1 | 4.8 | 5.1 | 16.3 | 16.6 | 11.5 | #300 |
@@ -1571,16 +1574,16 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z33** 🔴 | Third security review and bug hunt over the whole code (nine areas, each finding refuted or confirmed by independent reviewers); the confirmed ones fixed with tests: 45 findings (2 high), 42 fixed, C8 deferred and C28/C29 partly (owner decisions); a review of the fixes found 18 more, all fixed | Z32 | 1.1 | 0.2 | 13.8 | 14.9 | 13.8 | 14.9 | 0.0 | #343 |
 | ✅ | **Z35** 🔴 | Penetration test of the running application (access control, files, injection, e-mail, server and configuration, sign-in and sessions), each finding reproduced by a second tester; mitigations with tests; report: 14 low or informational findings, 13 mitigated, P1 an owner question; a review of the mitigations found 5 gaps, all fixed | Z33 | 1.1 | 0.2 | 14.9 | 16.0 | 14.9 | 16.0 | 0.0 | #343 |
 | ✅ | **Z36** | Batch 18 closed: the review of the pentest mitigations (5 gaps fixed, one medium), BATCH-18.md, the last docs audit (27 findings fixed), OWNER-TODO | Z35 | 0.3 | 0.1 | 16.0 | 16.3 | 16.3 | 16.6 | 0.3 | #343 |
-| ✅ | **GR01** | The manual in Greek (docs/manual/el, 46 pages): a glossary from the app's own words, translated and reviewed group by group, kept equal to the English by tools/manual_parity.py (CI); <a id> anchors in the HTML manual | Z32 | 1.1 | 0.2 | 13.8 | 14.9 | 14.4 | 15.5 | 0.6 | #344 |
+| ✅ | **GR01** | The manual in Greek (docs/manual/el, 46 pages): a glossary from the app's own words, translated and reviewed group by group, kept equal to the English by tools/manual_parity.py (CI); <a id> anchors in the HTML manual | Z32 | 1.1 | 0.2 | 13.8 | 14.9 | 14.0 | 15.1 | 0.2 | #344 |
 | ✅ | **GR02** | The manual, English and Greek, published to the repository's wiki after each merge (tools/manual_wiki.py, the Wiki workflow) | GR01 | 0.5 | 0.1 | 14.9 | 15.4 | 15.5 | 16.1 | 0.6 | #344 |
 | ✅ | **GR03** | ΑΡΙΑΔΝΗ's manual in Greek (its docs/manual/el, 14 pages, the same glossary and parity check) and its wiki, both editions (ariadne PR #6); ΘΗΣΕΑΣ's Greek pages link ΑΡΙΑΔΝΗ's Greek ones | GR01, GR02 | 0.5 | 0.1 | 15.4 | 16.0 | 16.1 | 16.6 | 0.6 | #344 |
-| ✅ | **W04** | The manual built as web pages (public/manual, both editions; the first page opens the Greek one), kept current by ManualBuiltTest; #section links stop below the sticky bar | GR01, W02 | 0.3 | 0.1 | 14.9 | 15.2 | 15.6 | 16.0 | 0.8 | #346 |
+| ✅ | **W04** | The manual built as web pages (public/manual, both editions; the first page opens the Greek one), kept current by ManualBuiltTest; #section links stop below the sticky bar | GR01, W02 | 0.3 | 0.1 | 14.9 | 15.2 | 15.1 | 15.4 | 0.2 | #346 |
 | ✅ | **Z37** | Question 18 answered: readers may not move the stamp or change its opacity on a file (Z35 P1): refused on the server, no buttons in their preview | Z35 | 0.3 | 0.1 | 16.0 | 16.3 | 16.3 | 16.6 | 0.3 | #346 |
 | ✅ | **X03** | The protocol's history under «Τελευταία αλλαγή»: a popover loaded on demand for Διαχειριστής and Υπεύθυνος Πρωτοκόλλου (403 for the others), newest 15 entries, «Όλο το ιστορικό» for administrators; the owner's answers to questions 16–20 recorded | X02, S08 | 0.5 | 0.1 | 7.2 | 7.8 | 15.7 | 16.3 | 8.5 | #347 |
 | ✅ | **X04** | The history under «Τελευταία αλλαγή» restyled: a light timeline at 12px, a dot per action, at most two lines per entry, closed in the page itself until clicked, floating over the page, no «Όλο το ιστορικό» link | X03 | 0.3 | 0.1 | 7.8 | 8.1 | 16.3 | 16.6 | 8.5 | #363 |
 | ✅ | **Z38** | Encrypted year archives without twice the year's free space: the archive streamed with maennchen/zipstream-php, encrypted as it is written (SealWriterStream), the free-space refusal gone | Z33 | 0.5 | 0.1 | 14.9 | 15.4 | 16.1 | 16.6 | 1.2 | #348 |
-| ✅ | **V05** | Patch releases of 2026-12-10: Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; VERSIONS.md and the versions page in line (google2fa, bacon-qr-code, zipstream rows) | V04 | 0.3 | 0.1 | 9.6 | 10.0 | 14.7 | 15.0 | 5.0 | #352 |
-| ✅ | **V06** | Guzzle checked again: 8.6.5 still the newest, its advisory GHSA-q8xj-qg45-4pvq (low) noted in VERSIONS.md and the versions page; filp/whoops 2.19.4 | V05 | 0.3 | 0.1 | 10.0 | 10.3 | 15.0 | 15.3 | 5.0 | #354 |
+| ✅ | **V05** | Patch releases of 2026-12-10: Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; VERSIONS.md and the versions page in line (google2fa, bacon-qr-code, zipstream rows) | V04 | 0.3 | 0.1 | 9.6 | 10.0 | 14.1 | 14.4 | 4.5 | #352 |
+| ✅ | **V06** | Guzzle checked again: 8.6.5 still the newest, its advisory GHSA-q8xj-qg45-4pvq (low) noted in VERSIONS.md and the versions page; filp/whoops 2.19.4 | V05 | 0.3 | 0.1 | 10.0 | 10.3 | 14.4 | 14.8 | 4.5 | #354 |
 | ✅ | **Z39** | An e-mail body whose declared charset cannot read it (UTF-8 Greek labelled windows-1253, an unknown charset name) read as UTF-8, else Windows-1253, else ISO-8859-1: no longer «unreadable» in the inbox, a 500 in its HTML frame or a failed registration | Z33 | 0.3 | 0.1 | 14.9 | 15.2 | 15.1 | 15.4 | 0.2 | #351 |
 | ✅ | **Z40** | The browser tests' saveProtocol waits for the save's own redirect: a second save to the page already open (/home/N) returned at once and the redirect reloaded the page in the next step (X03 red in CI); a spec that slows the redirect | X03 | 0.3 | 0.1 | 7.8 | 8.1 | 16.3 | 16.6 | 8.5 | #355 |
 | ✅ | **Z42** | OWNER-TODO: Your next message in two parts — the application (239, 241, 240, 192) and the rehearsal on 8090 in order (242, 243, 218–222) | V06 | 0.3 | 0.1 | 10.3 | 10.6 | 15.4 | 15.7 | 5.1 | #356 |
@@ -1591,11 +1594,12 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **P16** | ops.sh backs up the folders the application closed: the local disk makes folders 0755 (not Flysystem's 0700), ops.sh opens older ones for reading from inside the container before tar / export-old's copy; manual (updates, troubleshooting) | P02, P09 | 0.3 | 0.1 | 10.8 | 11.2 | 16.3 | 16.6 | 5.4 | #369 |
 | ✅ | **Z41** | File names the same on Windows, Linux and macOS: a stored name in Unicode NFC and never ending in a dot or a space, a new folder code neither; no two names in a folder differing only in capitals (two files in one save had one row); new stored paths within 160 characters; the names checker counts both; keyword suggestions read a Mac's names whole | Z39 | 0.3 | 0.1 | 15.2 | 15.5 | 15.4 | 15.7 | 0.2 | #353 |
 | ✅ | **Z43** | Docs audit of Batch 19, Batch 20 and the tasks after it: 45 findings, 41 confirmed and fixed (OWNER-TODO's newest steps and the rehearsal's order, Batch 20's summary, P13 in Batch 20, ARCHITECTURE, PITFALLS, CONVENTIONS, seven guides, eight manual pages in both editions), 4 refuted | Z41, Z42 | 0.5 | 0.1 | 15.5 | 16.1 | 15.7 | 16.3 | 0.2 | #357 |
-| ✅ | **V07** | The development debug bar (fruitcake/laravel-debugbar) removed: the package and the two only it used, SecurityHeaders' Z29 switch, the real copy's DEBUGBAR_OPEN_STORAGE, the browser tests' workarounds; a test that it stays gone | V06 | 0.3 | 0.1 | 10.3 | 10.6 | 15.3 | 15.6 | 5.0 | #359 |
-| ✅ | **V08** | The two releases of 10 December found on 2026-12-12: guzzlehttp/guzzle 8.7.0, league/commonmark 2.10.12; VERSIONS.md and the versions page | V07 | 0.3 | 0.1 | 10.6 | 10.9 | 15.6 | 16.0 | 5.0 | #381 |
+| ✅ | **V07** | The development debug bar (fruitcake/laravel-debugbar) removed: the package and the two only it used, SecurityHeaders' Z29 switch, the real copy's DEBUGBAR_OPEN_STORAGE, the browser tests' workarounds; a test that it stays gone | V06 | 0.3 | 0.1 | 10.3 | 10.6 | 14.8 | 15.1 | 4.5 | #359 |
+| ✅ | **V08** | The two releases of 10 December found on 2026-12-12: guzzlehttp/guzzle 8.7.0, league/commonmark 2.10.12; VERSIONS.md and the versions page | V07 | 0.3 | 0.1 | 10.6 | 10.9 | 15.1 | 15.4 | 4.5 | #381 |
 | ✅ | **W06** | Πληροφορίες: the manual's link for everyone, the installed version for signed-in users; the README says the manual is in Greek too and links it | W04, V08 | 0.3 | 0.1 | 15.2 | 15.5 | 16.3 | 16.6 | 1.1 | #384 |
-| ✅ | **W07** | The project pages (versions, Ship of Theseus Ledger) in Greek and English as a GitHub Pages site (pages/), linked from the README and the wiki, so visitors need no claude.ai account | W05 | 0.3 | 0.1 | 15.5 | 15.8 | 16.3 | 16.6 | 0.8 | #386 |
-| ✅ | **W05** | The project pages (versions, Ship of Theseus Ledger, GitHub PR Log) linked from the README and a wiki page built from docs/wiki | W04, V08 | 0.3 | 0.1 | 15.2 | 15.5 | 16.0 | 16.3 | 0.8 | #382 |
+| ✅ | **W07** | The project pages (versions, Ship of Theseus Ledger) in Greek and English as a GitHub Pages site (pages/), linked from the README and the wiki, so visitors need no claude.ai account | W05 | 0.3 | 0.1 | 15.5 | 15.8 | 15.7 | 16.1 | 0.2 | #386 |
+| ✅ | **W08** | refresh-project-pages skill: the versions page, the Ship of Theseus Ledger and the GitHub PR Log refreshed in English and Greek on the site, the wiki and claude.ai; PR Log pages on the site; ledger measured by a script | W07 | 0.5 | 0.1 | 15.8 | 16.4 | 16.1 | 16.6 | 0.2 | #388 |
+| ✅ | **W05** | The project pages (versions, Ship of Theseus Ledger, GitHub PR Log) linked from the README and a wiki page built from docs/wiki | W04, V08 | 0.3 | 0.1 | 15.2 | 15.5 | 15.4 | 15.7 | 0.2 | #382 |
 | ✅ | **R3q** | Waiting notices: the inbox's order under ⚙ and the list's column sort say they are working (list dimmed); Επεξεργασία of a user scrolls to the top where its form opens | R3m, R6a | 0.3 | 0.1 | 7.5 | 7.9 | 16.3 | 16.6 | 8.7 | #360 |
 | ✅ | **Z44** 🔴 | The real-data copy's web page opened to the network on the owner's choice (APP_BIND in .env.real, default 127.0.0.1; database and Mailpit stay local); dev.sh adds this computer's name, name.local and IPv4 addresses to APP_EXTRA_HOSTS | Z33, Z35 | 0.3 | 0.1 | 16.0 | 16.3 | 16.0 | 16.3 | 0.0 | #361 |
 | ✅ | **R5ze** | The inbox beside its e-mail: the form shown in the pane carries a sticky «N από M ▸» tab (its pair «◂ N από M» in the pane); a click in the list on the left scrolls the whole envelope below the top bar; Enter on «Μετάβαση στο email (δεξιά)» focuses the pane in Firefox too | R5zb | 0.3 | 0.1 | 12.0 | 12.3 | 16.3 | 16.6 | 4.3 | #368 |
