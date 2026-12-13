@@ -183,3 +183,18 @@ test('TH01 the name in the top bar; the ship and the maintainer\'s GitHub profil
   await expect(page.locator('#about-maintainer a[href="https://github.com/dipelaserasmus-del"]')).toHaveText('dipelaserasmus-del');
   await evidence(page, 'th01-about', { clip: { x: 0, y: 0, width: 1280, height: 620 } });
 });
+
+// W06 (owner, 2026-12-13): «Πληροφορίες» links to the manual (everyone) and tells signed-in users the installed version
+test('W06 Πληροφορίες: the manual for everyone, the installed version only after signing in', async ({ page }) => {
+  await page.goto('/about');
+  await expect(page.locator('#about-manual a')).toHaveAttribute('href', /\/manual\/el\/index\.html$/);
+  await expect(page.locator('#about-version')).toHaveCount(0);
+
+  await login(page, 'writer');
+  await page.goto('/about');
+  // the date and the short id of the code's last commit, as ./ops.sh update prints them
+  await expect(page.locator('#about-version')).toHaveText(/^Έκδοση: \d{4}-\d{2}-\d{2} \([0-9a-f]{8}\)$/);
+  await evidence(page, 'w06-about', { fullPage: true });
+  const [guide] = await Promise.all([page.waitForEvent('popup'), page.click('#about-manual a')]);
+  await expect(guide.locator('main h1')).toContainText('Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ: εγχειρίδιο');
+});

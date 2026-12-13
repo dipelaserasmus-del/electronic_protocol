@@ -2,7 +2,8 @@
 {{-- N03: first page on the new layout. W02 (owner, 2026-12-01): open to every visitor (linked from the first page).
      LIC01 (owner, 2026-12-04): rewritten for the new version and its licence (LICENSE, NOTICE); the original developers
      stay named in «Ιστορικό»; no e-mail addresses and no donation button.
-     RD01 (owner, 2026-12-05): Claude Code named as the programmer of the new version, as in the README. --}}
+     RD01 (owner, 2026-12-05): Claude Code named as the programmer of the new version, as in the README.
+     W06 (owner, 2026-12-13): the manual's link, and for signed-in users the installed version. --}}
 @section('title', 'Πληροφορίες')
 @section('content')
     {{-- W02: open to every visitor; one not signed in goes back to the sign-in page from here --}}
@@ -36,6 +37,17 @@
                         (Anthropic), βοηθός προγραμματισμού με τεχνητή νοημοσύνη, με την καθοδήγηση και τον έλεγχο του
                         thagorastos.
                     </p>
+                    @if ($manualUrl = \App\Support\Manual::url())
+                        <p class="mb-0 mt-1" id="about-manual">
+                            Οδηγίες: <a href="{{ $manualUrl }}" target="_blank" rel="noopener"><strong>Εγχειρίδιο χρήσης</strong></a>
+                        </p>
+                    @endif
+                    {{-- W06: not for visitors: which version runs is nobody else's business --}}
+                    @auth
+                        @if ($version = \App\Support\AppVersion::label())
+                            <p class="mb-0 mt-1" id="about-version">Έκδοση: <strong>{{ $version }}</strong></p>
+                        @endif
+                    @endauth
                 </div>
             </div>
 

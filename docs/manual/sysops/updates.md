@@ -170,6 +170,9 @@ docker compose exec app php artisan about
 `php artisan about` shows the Laravel version, the environment (`production`), whether debug is off, and the
 drivers in use.
 
+Anyone signed in sees the application's own version without a command: *Πληροφορίες εφαρμογής…* in the user menu,
+*Έκδοση*, the date and the id of the last change (the same as `git log` above).
+
 To see whether every database change of the version has been applied:
 
 ```bash
