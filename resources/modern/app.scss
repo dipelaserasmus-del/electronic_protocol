@@ -19,6 +19,9 @@ $font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Noto San
 /* R3g: the user menu holds Διαχείριση in groups. R3l (owner, 2026-11-30): one column (Προτιμήσεις moved to the ⚙ of
    each page) */
 .user-menu { padding-block: .25rem; min-width: 15rem; }
+/* R3r: the bar is sticky, so the page cannot be scrolled to the end of a menu taller than the window (an administrator's
+   on a small laptop): the menu scrolls itself. Under 768px it is part of the folded menu */
+@media (min-width: 768px) { .user-menu { max-height: calc(100vh - var(--app-topbar-height, 3.2rem) - .5rem); overflow-y: auto; } }
 .user-menu .dropdown-header { padding-top: .5rem; padding-bottom: .15rem; }
 
 /* R3l: the page's own choices under ⚙ at the right end of its title row; the ⓘ of a section shows its tooltip */

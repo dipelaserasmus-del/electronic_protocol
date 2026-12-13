@@ -606,6 +606,7 @@ tasks = [
   { id = "V08", title = "The two releases of 10 December found on 2026-12-12: guzzlehttp/guzzle 8.7.0, league/commonmark 2.10.12; VERSIONS.md and the versions page", phase = "Z", batch = 20, size = "S", deps = ["V07"], status = "done", pr = 381 },
   # owner, 2026-12-13: «is the about page/screen up to date?» → «yes, add the manual link and version, fix the README»
   { id = "W06", title = "Πληροφορίες: the manual's link for everyone, the installed version for signed-in users; the README says the manual is in Greek too and links it", phase = "Z", batch = 20, size = "S", deps = ["W04", "V08"], status = "done" },
+  { id = "W05", title = "The project pages (versions, Ship of Theseus Ledger, GitHub PR Log) linked from the README and a wiki page built from docs/wiki", phase = "Z", batch = 20, size = "S", deps = ["W04", "V08"], status = "done", pr = 382 },
   # owner, 2026-12-11: «changing the emails order … takes several seconds and … there is no indication … the same applies when reordering by a column in the main protocol list»; «clicking "Επεξεργασία" should also scroll back to the top»
   { id = "R3q", title = "Waiting notices: the inbox's order under ⚙ and the list's column sort say they are working (list dimmed); Επεξεργασία of a user scrolls to the top where its form opens", phase = "R", batch = 20, size = "S", deps = ["R3m", "R6a"], status = "done", pr = 360 },
   # owner, 2026-12-11: «it does not [open] when I try … the IP of my machine http://<IP address>:8081/», then «add that opt-in network setting for the web page … also make the app available using the hostname of my machine»
@@ -633,6 +634,8 @@ tasks = [
   { id = "R5zl", title = "A receipt that could not be sent is sent by itself once the outgoing mail server answers (setting, off by default): only what was certainly not sent, within sch.gr's sending limits", phase = "R", batch = 20, size = "M", deps = ["R5zk"], status = "done", pr = 379 },
   # owner, 2026-12-12: «yes, do the docs audit»
   { id = "Z46", title = "Docs audit of everything after Z43: the trial and the rehearsal's order in OWNER-TODO, the rehearsal and the real mailbox in the move guide, the three mail settings in the manual and the guides", phase = "Z", batch = 20, size = "S", deps = ["Z43", "R5zl"], status = "done", pr = 380 },
+  # owner, 2026-12-13: «provide a link to the manual inside the user menu. link the manual relevant to the specific user role»; «for the admins specifically provide links for all the manuals»
+  { id = "R3r", title = "The user menu links to the manual of the user's role (administrators: all three), in a new tab; a menu taller than the window scrolls", phase = "R", batch = 20, size = "S", deps = ["W04", "R3l"], status = "done", pr = 383 },
 ]
 
 [sizes]

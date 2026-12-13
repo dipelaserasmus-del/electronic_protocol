@@ -255,3 +255,33 @@ test('Διαχείριση is in the user menu, in groups; the user\'s own choic
   await evidence(page, 'r3g-user-menu-phone');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test('the user menu opens the manual of the user\'s role, all three for an administrator (R3r)', async ({ page }) => {
+  const titles = { admin: 'Εγχειρίδιο διαχειριστή', user: 'Εγχειρίδιο χρήστη', sysops: 'Εγχειρίδιο διακομιστή' };
+  for (const [user, parts] of [['writer', ['user']], ['admin', ['admin', 'user', 'sysops']]]) {
+    await page.context().clearCookies();
+    await login(page, user);
+    await page.goto('/about');
+    const name = page.locator('nav.app-topbar #nav-user');
+    const links = page.locator('.user-menu [id^="user-menu-manual-"]');
+    await name.click();
+    await expect(links).toHaveText(parts.map((part) => titles[part]));
+    await evidence(page, `r3r-user-menu-${user}`);
+    for (const part of parts) {
+      if (!await links.first().isVisible()) await name.click();   // a click on a link closes the menu
+      const [manual] = await Promise.all([page.waitForEvent('popup'), page.locator(`#user-menu-manual-${part}`).click()]);
+      await expect(manual).toHaveURL(new RegExp(`/manual/el/${part}/index\\.html$`));
+      await expect(manual.getByRole('heading', { level: 1 })).toContainText(titles[part]);   // then its # link
+      await manual.close();
+    }
+  }
+  // a small laptop's window: the administrator's menu is taller, and Έξοδος can still be reached
+  await page.setViewportSize({ width: 1366, height: 600 });
+  const menu = page.locator('.user-menu');
+  if (!await menu.isVisible()) await page.locator('nav.app-topbar #nav-user').click();
+  const box = await menu.boundingBox();
+  expect(box.y + box.height).toBeLessThanOrEqual(600);
+  await menu.hover();
+  await page.mouse.wheel(0, 1000);
+  await expect(menu.getByRole('button', { name: 'Έξοδος' })).toBeInViewport({ ratio: 1 });
+});

@@ -1,6 +1,6 @@
 # Το εγχειρίδιο σε HTML (the manual as web pages)
 
-Last update: 2026-12-10 11:00 (W04: built and committed, both editions; ManualBuiltTest keeps it current); 2026-12-10 10:02 (GR01: the Greek edition `manual/el/`, the first page's link opens it, `<a id>` anchors); 2026-12-10 04:40 (Z35: nginx's headers and page rule for `/manual/`, P10); 2026-12-01 12:34 (W02)
+Last update: 2026-12-13 10:43 (R3r: the user menu links to the manual of the user's role); 2026-12-10 11:00 (W04: built and committed, both editions; ManualBuiltTest keeps it current); 2026-12-10 10:02 (GR01: the Greek edition `manual/el/`, the first page's link opens it, `<a id>` anchors); 2026-12-10 04:40 (Z35: nginx's headers and page rule for `/manual/`, P10); 2026-12-01 12:34 (W02)
 
 The manual is written in Markdown in [docs/manual/](manual/README.md). `php artisan manual:build` turns it into a
 folder of web pages, `public/manual/`, which the web server sends to anyone (no sign-in): the first page's
@@ -22,7 +22,7 @@ every later change of the Markdown comes with a new build in the same PR (a test
 | The command | `app/Console/Commands/ManualBuild.php`: `manual:build [--source=docs/manual] [--target=public/manual]` |
 | The conversion | `app/Services/Manual/ManualBuilder.php` (league/commonmark, which Laravel already uses: GitHub-flavoured Markdown, tables, heading ids) |
 | One page's frame | `resources/views/manual/page.blade.php` (its own styles, no script: the folder also opens from a disk) |
-| «Is it built?», the link | `App\Support\Manual` (`isBuilt()`, `url()`), used by `welcome.blade.php` |
+| «Is it built?», the link | `App\Support\Manual` (`isBuilt()`, `url()`), used by `welcome.blade.php`; `forUser()` (R3r), used by the user menu in `layouts/modern.blade.php` |
 
 ### How it works
 
@@ -30,6 +30,9 @@ every later change of the Markdown comes with a new build in the same PR (a test
 - **Two editions** (GR01): the Greek one, `docs/manual/el/`, becomes `manual/el/` (its pages' *Εγχειρίδιο χρήσης*
   leads to `el/index.html`, `lang="el"`); the English pages are `lang="en"`. The first page's link opens the Greek
   edition when it is built, the English one otherwise (`Manual::url()`).
+- **The user menu** (R3r): administrators get all three parts (`admin`, `user`, `sysops`), every other role the user
+  manual, each part's `index.html` in a new tab, Greek when it is there. Which links are shown only: the pages stay open
+  to everyone. A part renamed in `docs/manual` is renamed in `Manual::PARTS` too.
 - Links between pages go to the `.html` pages, anchors kept: headings get GitHub-style ids (`## For users` →
   `#for-users`). Links to repository files outside the manual (e.g. `../DEPLOYMENT.md`) go to the file on GitHub.
   Other sites are untouched.
@@ -58,4 +61,4 @@ every later change of the Markdown comes with a new build in the same PR (a test
   picture, a table, escaped HTML, rebuild, a foreign folder kept, the command), and the first page's link
   («σύντομα» while not built, a link once built, to the Greek edition when there is one; GR01: named places, the
   Greek edition's first page and language) on a temporary public folder: the tests hold whether the real
-  `public/manual` is built or not. `e2e/tests/welcome.spec.js` accepts both states too.
+  `public/manual` is built or not. R3r: the links of each role; in the browser `e2e/tests/modern-layout.spec.js`. `e2e/tests/welcome.spec.js` accepts both states too.

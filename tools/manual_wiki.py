@@ -9,6 +9,8 @@ A wiki has no folders: every page is named after its first heading, in its own l
 two pages with the same title get their part after a dash (`Ο κάδος – Διαχειριστής`). Links between the manual's
 pages become links to wiki pages (anchors kept), pictures are shown from the repository (raw.githubusercontent.com,
 master), links to other repository files go to GitHub. Home (both editions), _Sidebar and _Footer are written too.
+W05: the pages in docs/wiki/ (optional; pages about the project, not the manual) are added as they are, named the same
+way, and Home and _Sidebar link them under «Το έργο · The project».
 The repository stays the source: the CI job «Publish the manual to the wiki» (.github/workflows/wiki.yml) runs this
 after each merge to master. Guide: docs/MANUAL-WIKI.md; ΑΡΙΑΔΝΗ's repository holds a copy of this file.
 """
@@ -23,6 +25,7 @@ import tempfile
 import urllib.parse
 
 ROOT = pathlib.Path('docs/manual')
+EXTRA = pathlib.Path('docs/wiki')   # W05: the wiki's pages about the project (optional)
 def repository_from_url(url):
     """`owner/name` of a GitHub remote address (https or ssh), else None."""
     m = re.search(r'github\.com[:/]([^/\s]+/[^/\s]+?)(?:\.git)?/?$', url or '')
@@ -64,6 +67,17 @@ def pages():
                 continue
             inner = p.relative_to(base).as_posix()
             found.append((rel, folder, inner.split('/')[0] if '/' in inner else ''))
+    return found
+
+
+def extra_pages():
+    """W05: [(path relative to docs/manual, wiki page name, text)] of docs/wiki/*.md; none when the folder is missing."""
+    if not EXTRA.is_dir():
+        return []
+    found = []
+    for p in sorted(EXTRA.glob('*.md')):
+        text = p.read_text(encoding='utf-8')
+        found.append(('../wiki/' + p.name, wiki_name(title(text) or p.stem), text))
     return found
 
 
@@ -154,7 +168,7 @@ def convert(rel, text, pagenames, problems):
     return '\n'.join(out)
 
 
-def home(pagenames):
+def home(pagenames, extras=()):
     def link(rel, text=None):
         return f'[{text or pagenames[rel].replace("-", " ")}]({pagenames[rel]})'
 
@@ -165,12 +179,15 @@ def home(pagenames):
             ('Διακομιστής · System operators', 'sysops/index.md')]
     for label, rel in rows:
         lines.append(f'| {label or "Αρχή · Start"} | {link("el/" + rel)} | {link(rel)} |')
-    lines += ['', 'Οι σελίδες παράγονται από τον φάκελο `docs/manual` του αποθετηρίου: διορθώσεις γίνονται εκεί. '
-              'The pages are generated from the repository\'s `docs/manual` folder: make changes there.', '']
+    if extras:
+        lines += ['', '**Το έργο · The project:** ' + ' · '.join(f'[{name.replace("-", " ")}]({name})' for _, name, _ in extras)]
+    where = ('`docs/manual` (και `docs/wiki`)', '`docs/manual` (and `docs/wiki`) folders') if extras else ('`docs/manual`', '`docs/manual` folder')
+    lines += ['', f'Οι σελίδες παράγονται από τον φάκελο {where[0]} του αποθετηρίου: διορθώσεις γίνονται εκεί. '
+              f'The pages are generated from the repository\'s {where[1]}: make changes there.', '']
     return '\n'.join(lines)
 
 
-def sidebar(pagenames):
+def sidebar(pagenames, extras=()):
     lines = []
     for folder, label, _ in EDITIONS:
         prefix = folder + '/' if folder else ''
@@ -180,6 +197,8 @@ def sidebar(pagenames):
             name = pagenames[prefix + rel]
             lines.append(f'- [{name.replace("-", " ")}]({name})')
         lines.append('')
+    if extras:
+        lines += ['**Το έργο · The project**', ''] + [f'- [{name.replace("-", " ")}]({name})' for _, name, _ in extras] + ['']
     return '\n'.join(lines)
 
 
@@ -200,8 +219,15 @@ def build(out):
     problems = []
     for rel, _, _ in found:
         (out / (pagenames[rel] + '.md')).write_text(convert(rel, texts[rel], pagenames, problems), encoding='utf-8')
-    (out / 'Home.md').write_text(home(pagenames), encoding='utf-8')
-    (out / '_Sidebar.md').write_text(sidebar(pagenames), encoding='utf-8')
+    extras = extra_pages()
+    taken = {name.lower() for name in pagenames.values()} | {'home', '_sidebar', '_footer'}
+    for rel, name, text in extras:
+        if name.lower() in taken:
+            raise SystemExit(f'Two wiki pages named {name}: docs/wiki/{rel[8:]} and a page of the manual')
+        taken.add(name.lower())
+        (out / (name + '.md')).write_text(convert(rel, text, pagenames, problems), encoding='utf-8')
+    (out / 'Home.md').write_text(home(pagenames, extras), encoding='utf-8')
+    (out / '_Sidebar.md').write_text(sidebar(pagenames, extras), encoding='utf-8')
     (out / '_Footer.md').write_text(FOOTER, encoding='utf-8')
     return len(found), problems
 
