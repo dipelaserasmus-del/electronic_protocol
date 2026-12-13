@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-13 11:09 | W06 | #PRNUM | *Πληροφορίες*: the manual's link (`#about-manual`, `Manual::url()`) for everyone, the installed version (`#about-version`, new `AppVersion::label()`: date and short id of the last commit, as `ops.sh update` prints) for signed-in users only; the README's manual links open the Greek edition; `AboutPageTest` |
+| 2026-12-13 11:09 | W06 | #384 | *Πληροφορίες*: the manual's link (`#about-manual`, `Manual::url()`) for everyone, the installed version (`#about-version`, new `AppVersion::label()`: date and short id of the last commit, as `ops.sh update` prints) for signed-in users only; the README's manual links open the Greek edition; `AboutPageTest` |
 | 2026-12-13 10:43 | R3r | #383 | Owner: the manual in the user menu by role: `Manual::forUser()` (administrators all three parts, every other role the user manual; Greek, else English; none while not built), `#user-menu-manual-<part>`, new tab; `.user-menu` scrolls when taller than the window; manual (both editions) and two pictures; step 265 ([R3r](../reports/R3r.md)) |
 | 2026-12-13 10:41 | W05 | #382 | The three project pages (versions, Ship of Theseus Ledger, GitHub PR Log) linked from the README (*Σελίδες για το έργο*) and a wiki page: `tools/manual_wiki.py` adds `docs/wiki/*.md` as they are, linked from Home and _Sidebar; 2 new wiki tests. The pages are private until the owner shares them (step 264). |
 | 2026-12-13 09:53 | V08 | #381 | composer.lock: guzzlehttp/guzzle 8.6.5 → 8.7.0 (minor, released just after V06's check), league/commonmark 2.10.11 → 2.10.12; nothing else moved; `composer audit` clean; VERSIONS.md and the versions page current again |
