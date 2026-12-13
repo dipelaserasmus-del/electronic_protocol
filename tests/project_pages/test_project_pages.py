@@ -91,9 +91,36 @@ class LedgerRules(unittest.TestCase):
             self.assertTrue(ledger_stats.counted(line), repr(line))
 
     def test_excluded_paths(self):
-        for path in ['docs/a.md', 'composer.lock', 'public/build/app.js', 'x.png', 'vendor/a.php']:
+        for path in ['docs/a.md', 'composer.lock', 'public/build/app.js', 'x.png', 'vendor/a.php', 'README.md',
+                     'LICENSE', 'NOTICE', 'tests/fixtures/a.eml', '.gitignore', '.env.example', 'public/css/app.css']:
             self.assertTrue(ledger_stats.EXCLUDE.search(path), path)
-        self.assertFalse(ledger_stats.EXCLUDE.search('app/Models/Protocol.php'))
+        for path in ['app/Models/Protocol.php', 'config/app.php', 'e2e/tests/a.spec.js', 'Dockerfile']:
+            self.assertFalse(ledger_stats.EXCLUDE.search(path), path)
+
+    def test_stock_lines_match_by_file_name_and_trimmed_text(self):
+        stock = {'app.php': {"'name' => env('APP_NAME', 'Laravel'),"}}
+        self.assertTrue(ledger_stats.is_stock('config/app.php', "    'name' => env('APP_NAME', 'Laravel'),", stock))
+        self.assertFalse(ledger_stats.is_stock('config/app.php', "'name' => 'Protocol',", stock))
+        self.assertFalse(ledger_stats.is_stock('config/other.php', "'name' => env('APP_NAME', 'Laravel'),", stock))
+
+    def test_planks_count_own_code_without_stock_lines(self):
+        stock = {'app.php': {'return [', "'debug' => true,"}}
+        files = {
+            'config/app.php': [(True, '<?php'), (True, "'debug' => true,"), (True, ''), (False, "'tz' => 'Athens',")],
+            'app/A.php': [(True, '$a = 1;')] + [(False, '$b = %d;' % i) for i in range(5)] + [(False, '}')],
+            'docs/x.md': [(False, 'words')],
+        }
+        c, kinds, left = ledger_stats.tally(files, stock)
+        self.assertEqual((c['old'], c['new']), (3, 6))         # counted lines: '<?php' counts, '}', '' and docs do not
+        self.assertEqual((c['old_ns'], c['new_ns']), (2, 6))   # the stock 'debug' line is left out
+        self.assertEqual(dict(left), {'config/': 1, 'app/': 1})
+        self.assertEqual(c['old_raw'], 4)                      # raw original lines, the blank one included
+        self.assertEqual(kinds['Laravel boilerplate'], 2)      # the stock line and the blank line after it
+        self.assertEqual(kinds['Original product code'], 2)
+
+    def test_release_tags_first_and_last_of_each_series(self):
+        tags = ['v5.4.0', 'v5.4.30', 'v5.5.0', 'v5.5.1', 'v5.5.28', 'v8.0.0', 'v8.6.12', 'v8.3.0']
+        self.assertEqual(ledger_stats.release_tags(tags), ['v5.4.0', 'v5.4.30', 'v5.5.0', 'v5.5.28', 'v8.0.0', 'v8.6.12'])
 
 
 if __name__ == '__main__':

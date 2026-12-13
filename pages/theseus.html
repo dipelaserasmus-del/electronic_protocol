@@ -10,7 +10,7 @@
 <style>
 /* VOICE work, with one picture from the subject
    IDEA the Ship of Theseus: today's codebase drawn as a hull of planks, original timber in oak, new timber in sky
-   PICTURE a triakontoros (30-oared galley) whose hull is 724 planks (1 plank = 100 lines), 13 of them original
+   PICTURE a triakontoros (30-oared galley) whose hull is 745 planks (1 plank = 100 lines), 13 of them original
    COLOUR deep sea ground, white ink, sky = rebuild, oak = original, pink = the point that matters
    TYPE Hanken Grotesk 300 large + Hanken Grotesk
    LAYOUT title across the top, the hull full width beneath, figures in a row; then strips on the same sea */
@@ -82,20 +82,20 @@ a{color:var(--new)}
 <body>
 <section class="band"><div class="in">
   <h1>98% of the code is new. The cargo is still the same.</h1>
-  <p class="lede">Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ, as it stands on 12 December 2026 (<code>master</code> at <code>8507005</code>), compared line by line with the original repository on its last commit before the rebuild (<code>2f06ea6</code>, 9 January 2025). Each plank below is 100 lines of today's own code, coloured by when each line was last written. Stock Laravel lines, docs, blank lines, braces and comments are left out. The ship is a τριακόντορος, the thirty-oared galley of the original paradox. <a href="theseus.el.html" lang="el">Ελληνικά</a></p>
-  <div class="fig" id="hull" role="img" aria-label="A thirty-oared Greek galley whose hull is made of 724 planks, 13 of them original"></div>
+  <p class="lede">Ηλεκτρονικό Πρωτόκολλο ΘΗΣΕΑΣ, as it stands on 13 December 2026 (<code>master</code> at <code>fc87fe7</code>), compared line by line with the original repository on its last commit before the rebuild (<code>2f06ea6</code>, 9 January 2025). Each plank below is 100 lines of today's own code, coloured by when each line was last written. Stock Laravel lines, docs, blank lines, braces and comments are left out. The ship is a τριακόντορος, the thirty-oared galley of the original paradox. <a href="theseus.el.html" lang="el">Ελληνικά</a></p>
+  <div class="fig" id="hull" role="img" aria-label="A thirty-oared Greek galley whose hull is made of 745 planks, 13 of them original"></div>
   <div class="legend">
     <span><i class="sw" style="background:var(--old)"></i>Original, 2017–2025: <b class="o">13 planks</b></span>
-    <span><i class="sw" style="background:var(--new)"></i>Rebuild, Nov–Dec 2026: <b class="n">711 planks</b></span>
+    <span><i class="sw" style="background:var(--new)"></i>Rebuild, Nov–Dec 2026: <b class="n">732 planks</b></span>
     <div class="seg" role="group" aria-label="Show planks">
       <button id="b-all" aria-pressed="true">All planks</button>
       <button id="b-old" aria-pressed="false">Original only</button>
     </div>
   </div>
   <div class="kpis">
-    <div class="kpi"><b class="h">1.8%</b><span>of today's own code is original (1,267 of 72,357 lines, with Laravel's stock lines left out)</span></div>
+    <div class="kpi"><b class="h">1.7%</b><span>of today's own code is original (1,293 of 74,516 lines, with Laravel's stock lines left out)</span></div>
     <div class="kpi"><b>48 / 230</b><span>original files still byte-for-byte identical, almost all framework boilerplate, fonts and placeholders</span></div>
-    <div class="kpi"><b>33 days</b><span>for the rebuild's 1,787 commits, against 322 commits in the original's 8 years</span></div>
+    <div class="kpi"><b>34 days</b><span>for the rebuild's 1,813 commits, against 322 commits in the original's 8 years</span></div>
     <div class="kpi"><b>2,742 → 190</b><span>lines in <code>ProtocolController.php</code>; it had 67 methods and has 17, the rest now live in services and Livewire components</span></div>
   </div>
 </div></section>
@@ -105,7 +105,7 @@ a{color:var(--new)}
     <h2>Then and now: every measure grew except the controller</h2>
     <p class="note">Line counts are text files only; lock files, images and the generated 11,869-line <code>_ide_helper.php</code> are left out, and so are the manual's generated HTML pages in <code>public/manual</code>.</p>
     <div class="scroll"><table>
-      <thead><tr><th>Measure</th><th>Jan 2025</th><th>12 Dec 2026</th><th>Change</th></tr></thead>
+      <thead><tr><th>Measure</th><th>Jan 2025</th><th>13 Dec 2026</th><th>Change</th></tr></thead>
       <tbody id="cmp"></tbody>
     </table></div>
   </div>
@@ -125,10 +125,10 @@ a{color:var(--new)}
     <div class="rows" id="years" style="margin-top:14px"></div>
   </div>
   <div>
-    <h2>Commits per day: 54 a day, peaking at 179</h2>
-    <p class="note">10 November to 12 December 2026 (the last day until 21:42). The first commit of the rebuild era was the original author's upgrade to Laravel 13.</p>
+    <h2>Commits per day: 53 a day, peaking at 178</h2>
+    <p class="note">10 November to 13 December 2026 (the last day until 14:42). The first commit of the rebuild era was the original author's upgrade to Laravel 13.</p>
     <div class="cols" id="days" aria-label="Commits per day"></div>
-    <div class="ax"><span>10 Nov</span><span>16 Nov: the old code goes under test</span><span>12 Dec</span></div>
+    <div class="ax"><span>10 Nov</span><span>16 Nov: the old code goes under test</span><span>13 Dec</span></div>
   </div>
 </div></section>
 
@@ -139,20 +139,20 @@ a{color:var(--new)}
     <div class="heat" id="heat"></div>
   </div>
   <div>
-    <h2>349 tasks, 335 done, every one with its own PR</h2>
-    <p class="note">Tasks by phase of the plan (<code>docs/plan/tasks.toml</code>). 235 small, 99 medium, 15 large; 138.4 estimated agent-hours. Fourteen are on hold: R4r (Word/Excel preview), PC02 (compressing PDF attachments), MC01–MC05 (an MCP server) and FR01–FR07 (forwarding e-mails to recipients and groups).</p>
+    <h2>355 tasks, 341 done, every one with its own PR</h2>
+    <p class="note">Tasks by phase of the plan (<code>docs/plan/tasks.toml</code>). 240 small, 100 medium, 15 large; 140.6 estimated agent-hours. Fourteen are on hold: R4r (Word/Excel preview), PC02 (compressing PDF attachments), MC01–MC05 (an MCP server) and FR01–FR07 (forwarding e-mails to recipients and groups).</p>
     <div class="rows" id="phases" style="margin-top:14px"></div>
   </div>
 </div></section>
 
 <section class="band"><div class="in two">
   <div>
-    <h2>Leave out Laravel's own lines and the original is 1.8% of the code</h2>
+    <h2>Leave out Laravel's own lines and the original is 1.7% of the code</h2>
     <p>Code only: no docs, README or LICENSE, and no blank lines, braces or comments. A line counts as stock Laravel when the same text appears in a file of the same name in any Laravel skeleton from 5.x to 13.x, the framework's published config, language files and views, or the <code>laravel/ui</code> auth stubs.</p>
     <div class="kpis" style="margin-top:8px">
-      <div class="kpi"><b class="h">1.8%</b><span>of today's custom code is original: 1,267 of 72,357 lines</span></div>
-      <div class="kpi"><b>87%</b><span>of the original author's 9,506 lines of code have been replaced</span></div>
-      <div class="kpi"><b>1.2%</b><span>original share in <code>app/</code> alone: 252 of about 21,300 lines</span></div>
+      <div class="kpi"><b class="h">1.7%</b><span>of today's custom code is original: 1,293 of 74,516 lines</span></div>
+      <div class="kpi"><b>86%</b><span>of the original author's 9,376 lines of code have been replaced</span></div>
+      <div class="kpi"><b>1.2%</b><span>original share in <code>app/</code> alone: 266 of about 21,600 lines</span></div>
     </div>
     <div class="scroll" style="margin-top:20px"><table>
       <thead><tr><th>Counted</th><th>Original</th><th>Rebuild</th><th>Share</th></tr></thead>
@@ -161,9 +161,9 @@ a{color:var(--new)}
   </div>
   <div>
     <h2>What's left is seed data, old templates and the schema</h2>
-    <p>Where the 1,267 surviving original lines are. More than half of the old lines left in the code are Laravel's own (1,444 against the author's 1,267).</p>
+    <p>Where the 1,293 surviving original lines are. More than half of the old lines left in the code are Laravel's own (1,428 against the author's 1,293).</p>
     <div class="rows" id="left" style="margin-top:14px"></div>
-    <p class="note" style="margin-top:16px">Of the 499 in <code>database/</code>, 393 are two seed files (<code>KeepvaluesTableSeeder</code>, <code>DatabaseSeeder</code>); the rest are the 2016 migrations that define the data's shape, the part worth keeping. 84 of the config lines are two packages' published config (<code>ide-helper</code>, <code>imap</code>).</p>
+    <p class="note" style="margin-top:16px">Of the 506 in <code>database/</code>, 394 are two seed files (<code>KeepvaluesTableSeeder</code>, <code>DatabaseSeeder</code>); the rest are the 2016 migrations that define the data's shape, the part worth keeping. 85 of the config lines are two packages' published config (<code>ide-helper</code>, <code>imap</code>).</p>
   </div>
 </div></section>
 
@@ -171,12 +171,12 @@ a{color:var(--new)}
   <h2>So, is it still the Ship of Theseus?</h2>
   <p class="lede">By timber, no: it is a new ship. By purpose, route and cargo, yes. It also has the twist from Hobbes's version of the puzzle: the old ship can still be put back together.</p>
   <div class="verdict" style="margin-top:20px">
-    <div class="panel"><h3 class="n">The hull: replaced</h3><p>Laravel 8 → 13, PHP 8.1 → 8.5, jQuery, Vue 2 and Laravel Mix → Livewire 4, Bootstrap 5 and Vite 8, SQLite or MariaDB → MySQL only. Every screen was rebuilt. With Laravel's own lines left out, 252 original lines remain in <code>app/</code>: 1.2% of it today.</p></div>
+    <div class="panel"><h3 class="n">The hull: replaced</h3><p>Laravel 8 → 13, PHP 8.1 → 8.5, jQuery, Vue 2 and Laravel Mix → Livewire 4, Bootstrap 5 and Vite 8, SQLite or MariaDB → MySQL only. Every screen was rebuilt. With Laravel's own lines left out, 266 original lines remain in <code>app/</code>: 1.2% of it today.</p></div>
     <div class="panel"><h3 class="o">The cargo: kept</h3><p>The 2016 migration that creates the <code>protocols</code> table is still byte-identical. Numbering, Greek field names such as <code>diekp_date</code> and <code>in_paraliptis</code>, and the office's years of records carry straight over.</p></div>
     <div class="panel"><h3 class="h">Hobbes's twist</h3><p>The old ship was not scrapped. <code>ops.sh export-old</code> and <code>legacy:export</code> write today's data back in the old shape, tested against the original code on MariaDB 10.4, and a CI job keeps that way back working.</p></div>
   </div>
   <p class="note" style="margin-top:22px">The ship in the picture: Plutarch (<em>Theseus</em> 23) says the Athenians kept the τριακόντορος, the thirty-oared galley Theseus sailed home from Crete in, replacing each plank as it rotted, until philosophers argued over whether it was still the same ship. Fifteen oars a side, one row of rowers, a square sail and a small foresail, a stern post curling forward into a fan, a ram at the waterline and an eye on the bow.</p>
-  <p class="note">Method: <code>git blame -w</code> over every tracked text file at HEAD; a line counts as original when it was last written before 10 November 2026. Moved or reformatted lines count as new, so 1.8% is a lower bound on what was <em>reused</em>. It is an exact count of what was left <em>untouched</em>. Docs: 491 Markdown files and about 540,000 words, more than four times the Odyssey in English, where the original had a 633-line README.</p>
+  <p class="note">Method: <code>git blame -w</code> over every tracked text file at HEAD; a line counts as original when it was last written before 10 November 2026. Moved or reformatted lines count as new, so 1.7% is a lower bound on what was <em>reused</em>. It is an exact count of what was left <em>untouched</em>. Docs: 499 Markdown files and about 620,000 words, more than four times the Odyssey in English, where the original had a 633-line README.</p>
 </div></section>
 
 <section class="band"><div class="in">
@@ -212,38 +212,38 @@ a{color:var(--new)}
 
 <script>
 {
-const N=724,OLD=13;
+const N=745,OLD=13;
 const cmp=[
- ["Hand-written lines","17,171","164,780","9.6×"],
- ["Files in the repo","230","2,177","9.5×"],
- ["PHP lines in app/","4,829","41,084","8.5×"],
- ["Blade views","39","125","3.2×"],
- ["PHPUnit test lines","71","36,473","514×"],
- ["Test methods","1 example","1,633","—"],
- ["Browser tests (Playwright)","0","322","new"],
- ["Markdown files","1","491","491×"],
- ["Evidence reports","0","355","new"],
- ["Screenshots as evidence","0","590","new"],
- ["Pull requests","0","380","new"],
- ["CI workflows","0","3","new"],
+ ["Hand-written lines","17,171","167,792","9.8×"],
+ ["Files in the repo","230","2,200","9.6×"],
+ ["PHP lines in app/","4,829","41,144","8.5×"],
+ ["Blade views","39","126","3.2×"],
+ ["PHPUnit test lines","71","36,602","516×"],
+ ["Test methods","1 example","1,642","—"],
+ ["Browser tests (Playwright)","0","324","new"],
+ ["Markdown files","1","499","499×"],
+ ["Evidence reports","0","361","new"],
+ ["Screenshots as evidence","0","593","new"],
+ ["Pull requests","0","388","new"],
+ ["CI workflows","0","4","new"],
  ["ProtocolController.php lines","2,742","190","−93%"]
 ];
 document.getElementById('cmp').innerHTML=cmp.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="x">${r[3]}</td></tr>`).join('');
 
-const kinds=[["Laravel boilerplate",2022,"#6f8fb0"],["Original product code",1254,"var(--old)"],["Seed data",493,"#b07a3e"],["DB schema",300,"var(--hot)"],["Greek strings",177,"#f0c48a"],["Build, Docker",143,"#8c6a44"],["README",4,"#c98d4a"]];
+const kinds=[["Laravel boilerplate",2061,"#6f8fb0"],["Original product code",1215,"var(--old)"],["Seed data",493,"#b07a3e"],["DB schema",300,"var(--hot)"],["Greek strings",177,"#f0c48a"],["Build, Docker",143,"#8c6a44"],["README",4,"#c98d4a"]];
 const kt=kinds.reduce((s,k)=>s+k[1],0);
 document.getElementById('stack').innerHTML=kinds.map(k=>`<i style="width:${k[1]/kt*100}%;background:${k[2]}"></i>`).join('');
 document.getElementById('kinds').innerHTML=kinds.map(k=>`<div class="row"><span class="l">${k[0]}</span><span class="bar" style="width:${k[1]/kinds[0][1]*100}%;background:${k[2]}"></span><span class="v">${k[1].toLocaleString('en')}</span></div>`).join('');
 
-const years=[[2017,106],[2018,22],[2019,68],[2020,38],[2021,48],[2022,22],[2023,15],[2024,2],[2025,1],[2026,1787]];
-document.getElementById('years').innerHTML=years.map(([y,c])=>`<div class="row"><span class="l">${y}${y==2026?' (33 days)':''}</span><span class="bar" style="width:${Math.max(c/1787*100,.6)}%;background:${y==2026?'var(--new)':'var(--old)'}"></span><span class="v">${c.toLocaleString('en')}</span></div>`).join('');
+const years=[[2017,106],[2018,22],[2019,68],[2020,38],[2021,48],[2022,22],[2023,15],[2024,2],[2025,1],[2026,1813]];
+document.getElementById('years').innerHTML=years.map(([y,c])=>`<div class="row"><span class="l">${y}${y==2026?' (34 days)':''}</span><span class="bar" style="width:${Math.max(c/1813*100,.6)}%;background:${y==2026?'var(--new)':'var(--old)'}"></span><span class="v">${c.toLocaleString('en')}</span></div>`).join('');
 
-const days=[2,1,39,36,5,2,85,20,92,34,80,0,0,6,102,62,52,37,45,6,41,76,83,141,108,83,8,61,83,104,179,78,36];
+const days=[2,1,39,36,5,2,85,20,92,34,80,0,0,6,102,62,52,37,45,6,41,76,83,141,108,83,8,61,83,99,178,84,36,26];
 const dmax=Math.max(...days);
 const d0=new Date(2026,10,10);
 document.getElementById('days').innerHTML=days.map((c,i)=>{const d=new Date(d0);d.setDate(d.getDate()+i);const t=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+': '+c+' commits';return `<div class="${c==dmax?'top':''}" style="height:${c/dmax*100}%" title="${t}"></div>`}).join('');
 
-const raw="1:00:3 1:08:4 1:09:8 1:10:15 1:11:24 1:12:31 1:13:34 1:14:24 1:15:9 1:16:12 1:17:2 1:18:7 1:19:5 1:20:3 1:22:2 1:23:10 2:00:8 2:01:9 2:02:1 2:08:2 2:09:12 2:10:11 2:11:20 2:12:41 2:13:29 2:14:34 2:15:27 2:16:23 2:17:3 2:18:16 2:19:19 2:20:13 2:21:2 2:22:4 2:23:9 3:00:5 3:01:7 3:07:2 3:08:1 3:09:23 3:10:22 3:11:44 3:12:49 3:13:47 3:14:34 3:15:20 3:16:12 3:17:2 3:18:21 3:19:7 3:20:6 3:21:9 3:22:10 3:23:21 4:00:16 4:01:43 4:02:40 4:03:16 4:07:5 4:08:9 4:09:12 4:10:35 4:11:36 4:12:38 4:13:24 4:14:35 4:15:23 4:16:15 4:17:31 4:18:10 4:19:21 4:20:11 4:21:9 4:22:7 4:23:9 5:00:5 5:01:3 5:02:1 5:07:10 5:08:10 5:09:52 5:10:39 5:11:48 5:12:49 5:13:35 5:14:23 5:15:10 5:16:12 5:17:7 5:18:4 5:19:3 5:20:18 5:21:6 5:23:4 6:00:7 6:01:8 6:02:5 6:03:5 6:09:2 6:10:17 6:11:12 6:12:21 6:13:21 6:14:15 6:15:10 6:16:15 6:17:13 6:18:7 6:19:3 6:21:3 6:22:5 7:00:2 7:01:4 7:07:2 7:08:1 7:10:1 7:12:2 7:14:1 7:15:2 7:19:1";
+const raw="1:00:3 1:08:4 1:09:8 1:10:15 1:11:17 1:12:24 1:13:39 1:14:31 1:15:11 1:16:12 1:17:2 1:18:7 1:19:4 1:20:3 1:21:1 1:22:2 1:23:10 2:00:8 2:01:9 2:02:1 2:08:1 2:09:10 2:10:12 2:11:16 2:12:38 2:13:31 2:14:33 2:15:31 2:16:27 2:17:2 2:18:16 2:19:20 2:20:13 2:21:2 2:22:4 2:23:9 3:00:5 3:01:7 3:07:2 3:08:1 3:09:21 3:10:19 3:11:39 3:12:39 3:13:49 3:14:41 3:15:19 3:16:15 3:17:7 3:18:24 3:19:8 3:20:1 3:21:5 3:22:10 3:23:25 4:00:21 4:01:9 4:03:35 4:04:40 4:05:15 4:07:1 4:08:1 4:09:12 4:10:42 4:11:30 4:12:25 4:13:28 4:14:45 4:15:28 4:16:14 4:17:3 4:18:9 4:19:45 4:20:13 4:21:13 4:22:9 4:23:6 5:00:5 5:01:7 5:02:3 5:08:7 5:09:50 5:10:38 5:11:41 5:12:35 5:13:42 5:14:41 5:15:22 5:16:12 5:17:2 5:18:3 5:19:8 5:20:11 5:21:6 5:22:8 5:23:4 6:00:7 6:01:8 6:02:5 6:03:5 6:09:2 6:10:13 6:11:12 6:12:17 6:13:14 6:14:14 6:15:14 6:16:22 6:17:16 6:18:8 6:19:3 6:20:1 6:21:3 6:22:5 7:00:2 7:01:4 7:09:2 7:10:11 7:11:7 7:12:5 7:13:1 7:14:7 7:17:2 7:19:1";
 const grid=Array.from({length:7},()=>Array(24).fill(0));
 raw.split(' ').forEach(s=>{const [d,h,c]=s.split(':').map(Number);grid[d-1][h]=c});
 const mx=Math.max(...grid.flat());
@@ -256,13 +256,13 @@ const late=byH[22]+byH[23]+byH[0]+byH[1]+byH[2];
 const tot=byH.reduce((a,b)=>a+b,0);
 document.getElementById('heat-h').textContent=`Weekday office hours, with a night shift: ${Math.round(late/tot*100)}% after 22:00`;
 
-const ph=[["Foundation",13],["Urgent patches",11],["Platform",10],["Data model",13],["Module rebuilds",161],["Finish",108],["Extensions",33]];
-document.getElementById('phases').innerHTML=ph.map(([n,c])=>`<div class="row"><span class="l">${n}</span><span class="bar" style="width:${c/161*100}%;background:${n=='Module rebuilds'?'var(--hot)':'var(--new)'}"></span><span class="v">${c}</span></div>`).join('');
+const ph=[["Foundation",13],["Urgent patches",11],["Platform",10],["Data model",13],["Module rebuilds",162],["Finish",113],["Extensions",33]];
+document.getElementById('phases').innerHTML=ph.map(([n,c])=>`<div class="row"><span class="l">${n}</span><span class="bar" style="width:${c/162*100}%;background:${n=='Module rebuilds'?'var(--hot)':'var(--new)'}"></span><span class="v">${c}</span></div>`).join('');
 
-const cmp2=[["Everything","2,711","71,225","3.7%"],["Stock Laravel left out","1,267","71,090","1.8%"],["Also two packages' config","1,183","71,090","1.6%"]];
+const cmp2=[["Everything","2,721","73,340","3.6%"],["Stock Laravel left out","1,293","73,223","1.7%"],["Also two packages' config","1,208","73,223","1.6%"]];
 document.getElementById('cmp2').innerHTML=cmp2.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="x">${r[3]}</td></tr>`).join('');
-const left=[["database/",499,"seed data and 2016 migrations"],["Views",285,"old e-mail and print templates"],["app/",252,"ProtocolController skeleton, export, models"],["config/",112,"mostly two packages' config"],["Greek strings",66,"lang/el/validation.php"],["Build, other",53,"build and remaining files"]];
-document.getElementById('left').innerHTML=left.map(([n,c,d])=>`<div class="row" title="${d}"><span class="l">${n}</span><span class="bar" style="width:${c/499*100}%;background:var(--old)"></span><span class="v">${c}</span></div>`).join('');
+const left=[["database/",506,"seed data and 2016 migrations"],["Views",285,"old e-mail and print templates"],["app/",266,"ProtocolController skeleton, export, models"],["config/",116,"mostly two packages' config"],["Greek strings",67,"lang/el/validation.php"],["Build, other",53,"build and remaining files"]];
+document.getElementById('left').innerHTML=left.map(([n,c,d])=>`<div class="row" title="${d}"><span class="l">${n}</span><span class="bar" style="width:${c/506*100}%;background:var(--old)"></span><span class="v">${c}</span></div>`).join('');
 
 const tl0=new Date(2017,0,21),tlR=new Date(2026,10,10),tlL=new Date(2026,11,4);
 const span=tlL-tl0,share=88;
