@@ -56,7 +56,7 @@
 
 ## Σελίδες για το έργο
 
-Δύο σελίδες για την πορεία της νέας έκδοσης, στα ελληνικά και στα αγγλικά, στον [ιστότοπο του έργου](https://dipelaserasmus-del.github.io/electronic_protocol/) (ανοίγουν
+Τρεις σελίδες για την πορεία της νέας έκδοσης, στα ελληνικά και στα αγγλικά, στον [ιστότοπο του έργου](https://dipelaserasmus-del.github.io/electronic_protocol/) (ανοίγουν
 χωρίς λογαριασμό):
 
 - **Εκδόσεις πλατφόρμας και βιβλιοθηκών** ([ελληνικά](https://dipelaserasmus-del.github.io/electronic_protocol/versions.el.html) · [English](https://dipelaserasmus-del.github.io/electronic_protocol/versions.html)):
@@ -64,6 +64,8 @@
   [VERSIONS.md](docs/reports/VERSIONS.md)).
 - **Το πλοίο του Θησέα** ([ελληνικά](https://dipelaserasmus-del.github.io/electronic_protocol/theseus.el.html) · [English](https://dipelaserasmus-del.github.io/electronic_protocol/theseus.html)): πόσο από τον σημερινό
   κώδικα είναι ακόμη ο αρχικός, γραμμή προς γραμμή· commits, εργασίες και η άδεια χρήσης στον χρόνο.
+- **Ημερολόγιο PR GitHub** ([ελληνικά](https://dipelaserasmus-del.github.io/electronic_protocol/prlog.el.html) · [English](https://dipelaserasmus-del.github.io/electronic_protocol/prlog.html)): κάθε μέρα της
+  ανακατασκευής, τα pull requests, τα ευρήματα του αυτόματου ελέγχου και τα αποτελέσματα του CI.
 
 Οι ίδιες σελίδες και στο [wiki](https://github.com/dipelaserasmus-del/electronic_protocol/wiki/Σελίδες-για-το-έργο-Pages-about-the-project).
 
