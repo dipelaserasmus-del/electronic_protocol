@@ -1,6 +1,6 @@
-# V01–V07 — Versions of the platform, frameworks and libraries
+# V01–V08 — Versions of the platform, frameworks and libraries
 
-Last update: 2026-12-11 01:32 (V07: fruitcake/laravel-debugbar removed, owner: no longer needed; with it php-debugbar/php-debugbar and php-debugbar/symfony-bridge). 2026-12-10 19:00 (V06: Guzzle 8.6.5 is still the newest, and the advisory it closes, GHSA-q8xj-qg45-4pvq (low), is now noted in its row and in V05's, which said no security fix; filp/whoops 2.19.4, development only). 2026-12-10 15:26 (V05: the patch releases found on 2026-12-10 taken — Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; GreenMail stays at 2.1.16 (2.1.17 garbles the 8-bit headers of a test e-mail); the image rebuilt with Node 26.15.0 and Ubuntu's php8.5 8.5.4-0ubuntu1.8; rows for google2fa and bacon-qr-code (S06) added; everything 🟢 except document-watermark). 2026-12-10 14:00 (Z38: maennchen/zipstream-php 3.2.2 a direct requirement, MIT). 2026-12-05 15:50 (Greek time). **V04 (2026-12-05): checked again against `master` and brought in line with the
+Last update: 2026-12-13 09:53 (V08: guzzlehttp/guzzle 8.7.0 and league/commonmark 2.10.12, both of 10 December, no security fixes; nothing else behind, servers and images unchanged). 2026-12-11 01:32 (V07: fruitcake/laravel-debugbar removed, owner: no longer needed; with it php-debugbar/php-debugbar and php-debugbar/symfony-bridge). 2026-12-10 19:00 (V06: Guzzle 8.6.5 is still the newest, and the advisory it closes, GHSA-q8xj-qg45-4pvq (low), is now noted in its row and in V05's, which said no security fix; filp/whoops 2.19.4, development only). 2026-12-10 15:26 (V05: the patch releases found on 2026-12-10 taken — Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; GreenMail stays at 2.1.16 (2.1.17 garbles the 8-bit headers of a test e-mail); the image rebuilt with Node 26.15.0 and Ubuntu's php8.5 8.5.4-0ubuntu1.8; rows for google2fa and bacon-qr-code (S06) added; everything 🟢 except document-watermark). 2026-12-10 14:00 (Z38: maennchen/zipstream-php 3.2.2 a direct requirement, MIT). 2026-12-05 15:50 (Greek time). **V04 (2026-12-05): checked again against `master` and brought in line with the
 [artifact page](https://claude.ai/artifact/RcJieW2JyUHXu2b8sJsnrB)** (same rows, flags and upgrade lists). Current rows:
 🔴 0, 🟠 1 (document-watermark, kept on purpose), 🟢 the rest. PHPUnit, the one newer release found, was upgraded to 13.5.1 (owner).
 **V03 (2026-12-03): everything brought to the current versions** except
@@ -35,8 +35,8 @@ Laravel 13 upgrade of 2026-11-10; that upgrade never reached the production serv
 
 | | Original | Current |
 |---|---|---|
-| Known PHP-package vulnerabilities (`composer audit`) | 🔴 **86 advisories in 19 packages** (5 critical: Laravel, PhpSpreadsheet ×2, webklex laravel-imap, webklex php-imap) | 🟢 **0** (2026-12-10) |
-| Known npm vulnerabilities (`npm audit`, app + e2e) | not measured (Laravel Mix 4 / webpack 4, no lock file) | 🟢 0 (2026-12-10) |
+| Known PHP-package vulnerabilities (`composer audit`) | 🔴 **86 advisories in 19 packages** (5 critical: Laravel, PhpSpreadsheet ×2, webklex laravel-imap, webklex php-imap) | 🟢 **0** (2026-12-13) |
+| Known npm vulnerabilities (`npm audit`, app + e2e) | not measured (Laravel Mix 4 / webpack 4, no lock file) | 🟢 0 (2026-12-13) |
 | PHP | 🔴 8.1 (end of life since 2025-12-31) | 🟢 8.5 in the image, Ubuntu's newest package at each build (`8.5.4-0ubuntu1.8` on 2026-12-10); CI tests 8.4, 8.5 and 8.6 |
 | Framework | 🔴 Laravel 8 (security fixes ended 2023-01-24) | 🟢 Laravel 13.46.0, the newest (supported until 2028-03-17) |
 | Database | 🔴 MariaDB 10.4 (end of life 2024-06-18) / MySQL 8.0 in Docker (end of life 2026-04) | 🟢 MySQL 8.4 LTS |
@@ -75,8 +75,8 @@ Laravel 13 upgrade of 2026-11-10; that upgrade never reached the production serv
 | [pragmarx/google2fa](#c-pragmarx-google2fa "Makes and checks the six-digit codes of a phone authenticator app (TOTP), for the optional two-step sign-in (S06). The app keeps each user's secret encrypted.") | — | 9.1.0 (S06) | 9.1.0 | 🟢 | MIT. Added 2026-12-03 (S06); with paragonie/constant_time_encoding 3.1.5. |
 | [bacon/bacon-qr-code](#c-bacon-bacon-qr-code "Draws the QR code that a phone authenticator app scans when a user turns on two-step sign-in (S06), as a picture made on the server, so no outside site sees the secret.") | — | 3.1.1 (S06) | 3.1.1 | 🟢 | BSD-2-Clause. Added 2026-12-03 (S06); with dasprid/enum 1.0.7. |
 | [yasapurnama/document-watermark](#c-yasapurnama-document-watermark "The original app's tool for putting the stamp on PDF files (through the markpdf program). Since R4e the app has its own PDF stamper; this library is kept only as a fallback for PDFs the new stamper cannot read.") | 1.0.1 | `dev-main` of the fork `g-theodoroy/document-watermark` (da116bc, 2026-11-10) | upstream 1.0.1 (2022) | 🟠 | Unmaintained upstream. **Kept on purpose, only as the fail-over** (markpdf) for the rare PDF the app's own stamper cannot read (owner, 2026-12-03, V03): not a candidate for removal. The pin stays at da116bc: the fork's newer commit (2538f18) changes how it stamps (first page only, position, new binaries); moving it is a task of its own. |
-| [guzzlehttp/guzzle (via Laravel)](#c-guzzlehttp-guzzle-via-laravel "An HTTP client: lets PHP code call other web services. Laravel uses it for outgoing web requests; the app itself makes few or none.") | — (only `guzzlehttp/psr7` 2.5.0 🔴) | **8.6.5** (V05; with psr7 3.6.1, promises 3.2) | 8.6.5 | 🟢 | Required directly since V03 so that Laravel takes version 8; 8.6.5 also closes advisory GHSA-q8xj-qg45-4pvq (low: response header lines misread as separate headers; affects < 8.6.4; Z39, V05). The app makes no HTTP calls of its own. Original `guzzlehttp/psr7` 2.5.0: 4 medium advisories. |
-| [league/commonmark (via Laravel)](#c-league-commonmark-via-laravel "Turns Markdown text into HTML. Laravel uses it for its own formatted messages, for example in e-mails written in Markdown.") | 🔴 2.4.0 | **2.10.11** | 2.10.11 | 🔴 original / 🟢 current | Original: 15 advisories (9 high). |
+| [guzzlehttp/guzzle (via Laravel)](#c-guzzlehttp-guzzle-via-laravel "An HTTP client: lets PHP code call other web services. Laravel uses it for outgoing web requests; the app itself makes few or none.") | — (only `guzzlehttp/psr7` 2.5.0 🔴) | **8.7.0** (V08; with psr7 3.6.1, promises 3.2) | 8.7.0 | 🟢 | Required directly since V03 so that Laravel takes version 8; 8.7.0 (2026-12-10, minor) since V08; 8.6.5 closed advisory GHSA-q8xj-qg45-4pvq (low: response header lines misread as separate headers; affects < 8.6.4; Z39, V05). The app makes no HTTP calls of its own. Original `guzzlehttp/psr7` 2.5.0: 4 medium advisories. |
+| [league/commonmark (via Laravel)](#c-league-commonmark-via-laravel "Turns Markdown text into HTML. Laravel uses it for its own formatted messages, for example in e-mails written in Markdown.") | 🔴 2.4.0 | **2.10.12** (V08) | 2.10.12 | 🔴 original / 🟢 current | Original: 15 advisories (9 high). |
 | [league/flysystem (via Laravel)](#c-league-flysystem-via-laravel "The file-storage layer behind Laravel's Storage: it saves, moves, reads and deletes the attachment files in the archive and the trash.") | 🔴 1.1.10 | 3.36.0 | 3.36.0 | 🔴 original / 🟢 current | Flysystem 1 is unmaintained; 1 low advisory. |
 | [monolog/monolog](#c-monolog-monolog "Writes the application log (storage/logs): errors, warnings and notices, which the Αρχεία καταγραφής page shows.") | 2.9.1 | **3.13.0** | 3.13.0 | 🟢 | |
 | [nesbot/carbon](#c-nesbot-carbon "Date and time handling: protocol dates, «σήμερα / χθες / εβδομάδα» searches, retention days for the trash, and dates shown in Greek.") | 🔴 2.66.0 | 3.15.2 | 3.15.2 | 🔴 original / 🟢 current | Original: 1 medium advisory. |
@@ -147,6 +147,7 @@ release.
 | V05, 2026-12-10 | Patch releases of 2026-12-10 | Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; Guzzle 8.6.5 also closes advisory GHSA-q8xj-qg45-4pvq (low; Z39 took the same version), the others are no security fixes. GreenMail 2.1.17 tried and held back (it garbles raw 8-bit headers in preloaded e-mails). The image rebuilt: Node 26.15.0 (security release), Ubuntu's php8.5 `8.5.4-0ubuntu1.8`. |
 | V06, 2026-12-10 | Checked again | Guzzle 8.6.5 still the newest (advisory GHSA-q8xj-qg45-4pvq, low, closed by it, now noted); filp/whoops 2.19.3 → 2.19.4 (the error page in development, via Laravel's dev tools). |
 | V07, 2026-12-11 | Removed | fruitcake/laravel-debugbar 4.4.5 (dev), with php-debugbar/php-debugbar and php-debugbar/symfony-bridge: the development toolbar at the bottom of each page, no longer needed (owner, 2026-12-10). |
+| V08, 2026-12-13 | Two releases of 10 December | guzzlehttp/guzzle 8.6.5 → 8.7.0 (minor; came out just after V06's check), league/commonmark 2.10.11 → 2.10.12; no security fix (no advisory for the old ones), nothing else moved. |
 
 **Left** (each waits for its moment)
 
@@ -154,7 +155,7 @@ release.
 |---|---|---|
 | at the move | Build the image fresh and pull `mysql:8.4` / `nginx:stable` | `docker compose build --pull`: brings Ubuntu's newest PHP fixes and the newest 8.4.x / 1.30.x; then every few months. Already in the deployment guide. The old server (PHP 8.1, Apache 2.4.58, MariaDB 10.4, Laravel 8 code with 86 known advisories) is replaced then, not before (owner's rule of 2026-11-16); until then keep it reachable only from the internal network. |
 | Q1–Q3 2027 | Laravel 14 | Expected Q1 2027; its own task, before Laravel 13's bug fixes end (Q3 2027). |
-| watch | New patch releases | Nothing is behind on 2026-12-10 (V05; checked again in V06 at 19:00); repeat the check before the move. |
+| watch | New patch releases | Nothing is behind on 2026-12-13 (V08; the check of 2026-12-12 found Guzzle 8.7.0 and commonmark 2.10.12); repeat the check before the move. |
 
 **Kept on purpose** (the owner's decisions, V03)
 
@@ -174,7 +175,7 @@ for years); CI runs the tests on PHP 8.6 too, so the code is ready when the imag
 |---|---|---|
 | Node.js (image, CI) | Ubuntu's 22.22, npm 9.2 | **26.14** from the official image, npm 11.21 |
 | Vite, laravel-vite-plugin | 7.3.8, 2.1.0 | **8.4.1, 3.2.1** |
-| Guzzle (psr7, promises) | 7.16.1 (2.13, 2.6) | **8.6.5** (3.6.1, 3.2) |
+| Guzzle (psr7, promises) | 7.16.1 (2.13, 2.6) | **8.7.0** (3.6.1, 3.2) |
 | Laravel, Livewire, commonmark, Carbon … | 13.44.1, 4.4.10 … | 13.45.0, 4.4.11 … (newest patches) |
 | Playwright, GreenMail | 1.63.0, 2.1.3 | 1.65.2, 2.1.16 |
 | GitHub Actions | `@v4` / `@v5` | `@v7` (cache `@v6`) |
