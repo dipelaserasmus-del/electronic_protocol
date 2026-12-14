@@ -187,7 +187,8 @@ asks <code>yes</code> first; details in <a href="ops-sh.html#cleanup-what-piles-
 <li><code>storage/app-before-restore-…</code> (the files as they were before a restore) and <code>.env.before-backup-key-…</code>, once a
 week old;</li>
 <li><code>local-data/server-files</code> (the old server's files copied in by the move), once a month old;</li>
-<li>Docker's unused images, and its build cache unused for 30 days.</li>
+<li>Docker's images with no name (replaced by an update's rebuild), and its build cache older than 30 days.
+At the end it says how much space it freed.</li>
 </ul>
 </li>
 <li>Delete old backups in <em>Διαχείριση → Αντίγραφα ασφαλείας</em>, after they have been copied off the PC; the daily ones go

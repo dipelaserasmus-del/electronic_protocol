@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Exceptions\TwoLanguageException;
 use App\Models\FullBackup;
 use App\Services\Backups\FullBackupExport;
 use App\Support\FileBadge;
@@ -14,29 +15,29 @@ use Illuminate\Console\Command;
  */
 class FullBackupExportCommand extends Command
 {
-    protected $signature = 'backups:export {backup : το όνομα του πλήρους αντιγράφου (full-…)} {target : ο φάκελος όπου γράφεται}';
+    protected $signature = 'backups:export {backup : the full backup\'s name (full-…)} {target : the folder to write into}';
 
-    protected $description = 'Ένα πλήρες αντίγραφο ως κανονικός φάκελος: η βάση (database.sql.gz) και τα αρχεία με τα ονόματά τους';
+    protected $description = 'A full backup as an ordinary folder: the database (database.sql.gz) and the files under their names';
 
     public function handle(FullBackupExport $export): int
     {
         $backup = FullBackup::where('name', (string) $this->argument('backup'))->where('status', FullBackup::OK)->first();
         if ($backup === null) {
-            $this->error('Δεν υπάρχει ολοκληρωμένο πλήρες αντίγραφο με το όνομα «'.$this->argument('backup').'». Αυτά υπάρχουν:');
+            $this->error('There is no finished full backup named «'.$this->argument('backup').'». These are there:');
             foreach (FullBackup::where('status', FullBackup::OK)->whereNotNull('name')->orderByDesc('id')->limit(30)->get() as $b) {
-                $this->line('  '.$b->name.'  '.$b->finished_at?->format('d/m/Y H:i').'  '.$b->files.' αρχεία');
+                $this->line('  '.$b->name.'  '.$b->finished_at?->format('d/m/Y H:i').'  '.$b->files.' files');
             }
 
             return self::FAILURE;
         }
         try {
-            $done = $export->export($backup, (string) $this->argument('target'), fn (string $line) => $this->line($line));
+            $done = $export->export($backup, (string) $this->argument('target'), fn (string $greek, string $english) => $this->line($english));
         } catch (\Throwable $e) {
-            $this->error($e->getMessage());
+            $this->error(TwoLanguageException::english($e));
 
             return self::FAILURE;
         }
-        $this->info('Έτοιμο: '.$done['folder'].' ('.$done['files'].' αρχεία, '.FileBadge::size($done['bytes']).', και database.sql.gz).');
+        $this->info('Ready: '.$done['folder'].' ('.$done['files'].' files, '.FileBadge::size($done['bytes']).', and database.sql.gz).');
 
         return self::SUCCESS;
     }

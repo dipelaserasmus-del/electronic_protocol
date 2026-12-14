@@ -200,7 +200,15 @@ sudo mount -t drvfs E: /mnt/e
 <code>could not read the database's changes (the error above)</code>.</p>
 </li>
 <li>
-<p><strong>Last backups</strong>: τους τρεις νεότερους φακέλους του <code>./ops.sh backup</code> στο <code>~/protocol-backups</code>.</p>
+<p><strong>Last backups</strong>: τα αντίγραφα ασφαλείας στο <code>~/protocol-backups</code> (ή στο <code>OPS_BACKUP_DIR</code>), τα νεότερα πρώτα: τα
+τρία νεότερα δικά σας (<code>./ops.sh backup</code>) και τα πέντε νεότερα που έγιναν <strong>πριν από μια αλλαγή</strong> (<code>before-update-…</code>,
+<code>before-back-…</code>, <code>before-restore-…</code>, <code>before-import-old-…</code>, <code>before-export-old-…</code>· και το αντίγραφο του <code>.env</code> από το
+<code>backup-key</code>, στον φάκελο του κώδικα). Κάθε γραμμή: η ημερομηνία και η ώρα του, το μέγεθός του, τι το έφτιαξε, ο
+φάκελός του. Έπειτα πόσα υπάρχουν από το καθένα:</p>
+<pre><code class="language-text">  2026-12-14 10:30  1.4G   before an update               /home/&lt;you&gt;/protocol-backups/before-update-2026-12-14_103000
+  2026-12-06 21:00  1.3G   ./ops.sh backup                /home/&lt;you&gt;/protocol-backups/protocol-backup-2026-12-06_210000
+  In all: 1 made by ./ops.sh backup, 6 made before changes (./ops.sh cleanup keeps the newest 3 of these).
+</code></pre>
 </li>
 <li>
 <p><strong>Last full backups in the application</strong>: τα πλήρη αντίγραφα που φτιάχτηκαν από τη σελίδα των αντιγράφων ασφαλείας
@@ -460,7 +468,7 @@ Bitwarden), μαζί με το αποτύπωμά του, χωριστά από 
 <li><strong>5/7</strong> Βάζει κάθε αρχείο στη θέση του, σύμφωνα με τη βάση δεδομένων· τα μετρά· αντιστοιχίζει τους φακέλους
 αρχειοθέτησης. Τα αντίγραφα ασφαλείας της ίδιας της εφαρμογής παραμένουν.</li>
 <li><strong>6/7</strong> Φορτώνει τη σφραγίδα, αν υπάρχει το <code>local-data/stamp/template.json</code>, και ελέγχει τις παλιές σφραγίδες. Η
-γραμμή «PDF όπου η παλιά σφραγίδα αφαιρείται» πρέπει να λέει 0.</li>
+γραμμή «PDFs whose old stamp is taken out» πρέπει να λέει 0.</li>
 <li><strong>7/7</strong> Ανοίγει την εφαρμογή.</li>
 </ol>
 <p>Μετά, κάντε τους ελέγχους της σελίδας
@@ -508,7 +516,7 @@ Bitwarden), μαζί με το αποτύπωμά του, χωριστά από 
 αντίγραφο (πρώτα <code>yes</code>). Όλα στη σελίδα <a href="updates.html">Ενημερώσεις της εφαρμογής</a>.</p>
 <p><a id="cleanup-what-piles-up"></a></p>
 <h2 id="cleanup-ότι-συσσωρεύεται"><code>cleanup</code>: ό,τι συσσωρεύεται<a href="#cleanup-ότι-συσσωρεύεται" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
-<pre><code class="language-bash">./ops.sh cleanup             # παραθέτει τι θα διέγραφε, με τα μεγέθη· ζητά yes
+<pre><code class="language-bash">./ops.sh cleanup             # παραθέτει τι θα διέγραφε, με τα μεγέθη· ζητά yes· λέει πόσο χώρο ελευθέρωσε
 ./ops.sh cleanup --keep 5    # κρατά τα 5 νεότερα αντίγραφα που έγιναν πριν από αλλαγές, αντί για 3
 </code></pre>
 <p>Ό,τι αφήνουν πίσω τους το <code>ops.sh</code> και οι ενημερώσεις της εφαρμογής, και δεν το διαγράφει τίποτε άλλο:</p>
@@ -542,7 +550,7 @@ Bitwarden), μαζί με το αποτύπωμά του, χωριστά από 
 <td><code>import-old</code></td>
 </tr>
 <tr>
-<td>Τα image του Docker που δεν χρησιμοποιούνται, και η cache της δημιουργίας (build cache) που δεν έχει χρησιμοποιηθεί για 30 ημέρες</td>
+<td>Τα image του Docker χωρίς όνομα (όσα αντικατέστησε η αναδημιουργία σε μια ενημέρωση), και η cache της δημιουργίας (build cache) που είναι παλαιότερη από 30 ημέρες</td>
 <td>πάντα</td>
 <td>ενημερώσεις της εφαρμογής, ενημερώσεις ασφαλείας</td>
 </tr>
@@ -553,6 +561,13 @@ Bitwarden), μαζί με το αποτύπωμά του, χωριστά από 
 τα κρατά σύμφωνα με την κλίμακα διατήρησης, και οι Διαχειριστές τα διαγράφουν στη σελίδα) και το volume της βάσης
 δεδομένων. Ένας φάκελος που έγραψαν τα container διαγράφεται μέσα από το container <code>app</code>· όποιος δεν μπορεί να
 διαγραφεί ούτε έτσι εμφανίζεται ως <em>NOT deleted</em>.</p>
+<p>Η λίστα δείχνει το μέγεθος κάθε φακέλου και το σύνολό τους (<code>total</code>· <code>at least …</code> μόνο όταν ένας φάκελος δεν
+διαβάστηκε ολόκληρος), έπειτα τι <strong>θα διαγράψει πραγματικά</strong> το Docker: τα image χωρίς όνομα (πόσα, πόσο μεγάλα) και
+την cache της δημιουργίας που είναι παλαιότερη από 30 ημέρες, δίπλα σε όλη την cache της δημιουργίας. Η νεότερη cache
+μένει (κάνει πιο γρήγορη την αναδημιουργία στην επόμενη ενημέρωση), οπότε μια μεγάλη cache μπορεί να ελευθερώσει <code>0B</code>
+εδώ: το <code>docker builder prune -f</code> τη διαγράφει όλη, αν χρειαστεί. Στο τέλος:</p>
+<pre><code class="language-text">Done. Freed in all: 1.3 GB (folders and files 98.0 MB, Docker 1.2 GB).
+</code></pre>
 <p>Στα Windows ο χώρος επιστρέφει στη μονάδα δίσκου μόνο αφού γίνει συμπύκνωση των εικονικών δίσκων
 (<a href="data-on-another-drive.html#free-space-and-getting-it-back">Ελεύθερος χώρος και πώς τον παίρνετε πίσω</a>).</p>
 <h2 id="ρυθμίσεις-για-την-εντολή">Ρυθμίσεις για την εντολή<a href="#ρυθμίσεις-για-την-εντολή" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>

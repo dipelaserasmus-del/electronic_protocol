@@ -17,7 +17,7 @@ class KeepBackupRecordsCommand extends Command
 {
     protected $signature = 'backups:keep-records {file : the JSON file} {--put-back : put the records of <file> back}';
 
-    protected $description = 'Οι εγγραφές των αντιγράφων ασφαλείας κρατούνται πριν από τη φόρτωση μιας βάσης και επανέρχονται μετά';
+    protected $description = 'The backups\' records, kept before a database is loaded and put back after it';
 
     public function handle(FullRestores $restores): int
     {
@@ -28,38 +28,38 @@ class KeepBackupRecordsCommand extends Command
             $old = umask(0077);   // the backups' records name folders and people: readable only by whoever wrote them
             try {
                 if (@file_put_contents($file, $json) !== strlen($json)) {
-                    $this->error("Δεν γράφτηκε το $file.");
+                    $this->error("$file was not written.");
 
                     return self::FAILURE;
                 }
             } finally {
                 umask($old);
             }
-            $this->line($kept['tables'] === [] ? 'Η βάση δεν έχει εγγραφές αντιγράφων ασφαλείας: μετά τη φόρτωση μένουν όπως στη βάση που φορτώνεται.'
-                : 'Κρατήθηκαν οι εγγραφές των αντιγράφων ασφαλείας: '.$file);
+            $this->line($kept['tables'] === [] ? 'The database has no backup records: after the load they stay as the loaded database has them.'
+                : 'The backups\' records are kept: '.$file);
 
             return self::SUCCESS;
         }
         $kept = json_decode((string) @file_get_contents($file), true);
         if (! is_array($kept) || ! is_array($kept['tables'] ?? null) || ! is_array($kept['settings'] ?? null)) {
-            $this->error("Το $file λείπει ή δεν διαβάζεται: οι εγγραφές των αντιγράφων ασφαλείας είναι όπως στη βάση που φορτώθηκε.");
+            $this->error("$file is missing or cannot be read: the backups' records are as the loaded database has them.");
 
             return self::FAILURE;
         }
         if ($kept['tables'] === [] && $kept['settings'] === []) {
             // Z33 (R5): the database before the load had none (a new PC): the loaded database's records stay
-            $this->line('Η βάση πριν από τη φόρτωση δεν είχε εγγραφές αντιγράφων ασφαλείας: μένουν όπως στη βάση που φορτώθηκε.');
+            $this->line('The database before the load had no backup records: they stay as the loaded database has them.');
 
             return self::SUCCESS;
         }
         try {
             $restores->putBack($kept);   // Z33 (R6): one transaction
         } catch (\Throwable $e) {
-            $this->error('Οι εγγραφές των αντιγράφων ασφαλείας δεν επανήλθαν ('.$e->getMessage().'): έμειναν όπως στη βάση που φορτώθηκε.');
+            $this->error('The backups\' records were not put back ('.$e->getMessage().'): they stay as the loaded database has them.');
 
             return self::FAILURE;
         }
-        $this->line('Οι εγγραφές των αντιγράφων ασφαλείας επανήλθαν όπως ήταν πριν από τη φόρτωση.');
+        $this->line('The backups\' records are put back as they were before the load.');
 
         return self::SUCCESS;
     }

@@ -1,6 +1,6 @@
 # Conventions
 
-Last update: 2026-12-11 00:25 (Z43 docs audit: stored file names through FileNames, Z41; GR01: the Greek manual is the exception to English docs, both editions and public/manual in the same PR); 2026-12-10 05:41 (Z33/Z35: untrusted requests — SafeBack, 18-digit route ids, string-only values, env() only in config); 2026-12-08 12:25 (R5za: task IDs with two letters after R5z; RD01: the README is a front page; S08: role rules through Roles::writes / assigns / managesProtocols; Z14: update-manual, docs-audit, Task documents check; Z12: the close-task skill; K01)
+Last update: 2026-12-14 10:43 (P17: terminal output English, TwoLanguageException); 2026-12-11 00:25 (Z43 docs audit: stored file names through FileNames, Z41; GR01: the Greek manual is the exception to English docs, both editions and public/manual in the same PR); 2026-12-10 05:41 (Z33/Z35: untrusted requests — SafeBack, 18-digit route ids, string-only values, env() only in config); 2026-12-08 12:25 (R5za: task IDs with two letters after R5z; RD01: the README is a front page; S08: role rules through Roles::writes / assigns / managesProtocols; Z14: update-manual, docs-audit, Task documents check; Z12: the close-task skill; K01)
 
 How code and documents are written in this repository, and why. The working rules (branches, PRs, evidence, the
 hard rules on real data) are in [`CLAUDE.md`](../../CLAUDE.md) and are not repeated here.
@@ -47,6 +47,12 @@ hard rules on real data) are in [`CLAUDE.md`](../../CLAUDE.md) and are not repea
 - **Comments say why**, with the task ID that decided it, e.g. `// R2w (owner, 2026-11-28): one band …`, so the
   report can be found. User-facing texts are Greek; code, comments and docs are English, except `README.md` and the
   manual's Greek edition (`docs/manual/el/`, its words from [GLOSSARY-EL.md](GLOSSARY-EL.md), GR01).
+- **Terminal output is English** (P17, owner 2026-12-14): `ops.sh`, `dev.sh` and every artisan command they call print
+  English (lines, descriptions, argument help). A Greek screen label the operator must find stays Greek inside «…»
+  (`Check: sign in, «Λίστα», …`); the names ΘΗΣΕΑΣ / ΑΡΙΑΔΝΗ and folder codes (`Φ.12`) too. A service failure shown both
+  on a page (Greek) and in a command (English) is a `App\Exceptions\TwoLanguageException($greek, $english)`; the command
+  prints `TwoLanguageException::english($e)`. Stored data (a backup's or restore's error) stays Greek. `ConsoleEnglishTest`
+  checks the scripts and the commands they call.
 - **No model names or IDs** in commits, PRs or code.
 
 ## Tests

@@ -14,24 +14,24 @@ class BackupKeyCommand extends Command
 {
     protected $signature = 'backups:key';
 
-    protected $description = 'Το αποτύπωμα του κλειδιού κρυπτογράφησης των πλήρων αντιγράφων (BACKUP_KEY)';
+    protected $description = 'The fingerprint of the full backups\' encryption key (BACKUP_KEY)';
 
     public function handle(): int
     {
         $key = BackupKey::current();
         if ($key === null) {
-            $this->warn((string) BackupKey::problem());
+            $this->warn((string) BackupKey::problem(english: true));
 
             return self::FAILURE;
         }
-        $this->line('Αποτύπωμα του κλειδιού: '.BackupKey::display($key->fingerprint));
+        $this->line('Key fingerprint: '.BackupKey::display($key->fingerprint));
         foreach (array_filter(array_map('trim', explode(',', (string) config('backups.old_keys', '')))) as $text) {
             $old = BackupKey::fromString($text);
-            $this->line('Παλαιότερο κλειδί: '.($old ? BackupKey::display($old->fingerprint) : 'μη έγκυρο (BACKUP_OLD_KEYS)'));
+            $this->line('Older key: '.($old ? BackupKey::display($old->fingerprint) : 'not valid (BACKUP_OLD_KEYS)'));
         }
         $this->line((string) Config::getConfigValueOf('fullBackupEncrypt') === '1'
-            ? 'Η κρυπτογράφηση είναι ενεργή.'
-            : 'Η κρυπτογράφηση δεν είναι ενεργή (Ρυθμίσεις → Αντίγραφα ασφαλείας → Κρυπτογράφηση των πλήρων αντιγράφων).');
+            ? 'Encryption is on.'
+            : 'Encryption is off (to turn it on: «Ρυθμίσεις → Αντίγραφα ασφαλείας → Κρυπτογράφηση των πλήρων αντιγράφων»).');
 
         return self::SUCCESS;
     }

@@ -88,12 +88,15 @@ final class FullRestores
     }
 
     /** AR01c: a year being locked or removed: no restore until that step ends (recover() does not wait: the emergency) */
-    public static function detaching(): ?string
+    public static function detaching(bool $english = false): ?string
     {
         \App\Services\Archive\DetachedYears::forget();
         $year = \App\Services\Archive\DetachedYears::activeYear();
+        if ($year === null) {
+            return null;
+        }
 
-        return $year === null ? null : "Γίνεται απόσπαση του έτους {$year}· δοκιμάστε όταν τελειώσει.";
+        return $english ? "The year {$year} is being detached: try again when it is done." : "Γίνεται απόσπαση του έτους {$year}· δοκιμάστε όταν τελειώσει.";
     }
 
     /** The date to type: the backup's own, as the page shows it */
@@ -155,7 +158,7 @@ final class FullRestores
     public function performNow(FullBackup $backup, ?int $userId = null): FullRestore
     {
         if (($why = self::detaching()) !== null) {
-            throw new RuntimeException($why);   // AR01c
+            throw new \App\Exceptions\TwoLanguageException($why, self::detaching(true));   // AR01c
         }
         $restore = FullRestore::create(['full_backup_id' => $backup->id, 'backup_name' => $backup->name, 'status' => FullRestore::QUEUED,
             'requested_at' => CarbonImmutable::now(), 'user_id' => $userId]);
@@ -168,7 +171,8 @@ final class FullRestores
             // not left waiting: the scheduler would then do it by itself later, after the operator saw an error
             FullRestore::whereKey($restore->id)->update(['status' => FullRestore::CANCELLED, 'finished_at' => CarbonImmutable::now(),
                 'error' => 'Δεν ξεκίνησε: γινόταν ένα αντίγραφο ή ένας έλεγχος.']);
-            throw new RuntimeException('Γίνεται ένα αντίγραφο ή ένας έλεγχος· δοκιμάστε ξανά όταν τελειώσει.');
+            throw new \App\Exceptions\TwoLanguageException('Γίνεται ένα αντίγραφο ή ένας έλεγχος· δοκιμάστε ξανά όταν τελειώσει.',
+                'A backup or a check is under way: try again when it is done.');
         }
 
         return $done;
@@ -344,8 +348,11 @@ final class FullRestores
         }
         $manifest = FullBackups::readManifest($folder);
         if ($manifest === null) {
-            throw new RuntimeException(is_file($folder.'/'.FullBackups::MANIFEST.Sealed::SUFFIX) ? FullBackups::manifestProblem($folder)
-                : 'Ο φάκελος '.$folder.' δεν έχει πλήρες αντίγραφο (manifest.json).');
+            if (is_file($folder.'/'.FullBackups::MANIFEST.Sealed::SUFFIX)) {
+                throw new RuntimeException(FullBackups::manifestProblem($folder));
+            }
+            throw new \App\Exceptions\TwoLanguageException('Ο φάκελος '.$folder.' δεν έχει πλήρες αντίγραφο (manifest.json).',
+                'The folder '.$folder.' holds no full backup (manifest.json).');
         }
         // <directory>/copies/<name>: the store is <directory>/store
         $directory = dirname($folder, 2);
@@ -391,7 +398,8 @@ final class FullRestores
             return true;
         });
         if ($done === null) {
-            throw new RuntimeException('Γίνεται ένα αντίγραφο ή ένας έλεγχος· δοκιμάστε ξανά όταν τελειώσει.');
+            throw new \App\Exceptions\TwoLanguageException('Γίνεται ένα αντίγραφο ή ένας έλεγχος· δοκιμάστε ξανά όταν τελειώσει.',
+                'A backup or a check is under way: try again when it is done.');
         }
 
         return $manifest;

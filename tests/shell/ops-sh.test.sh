@@ -35,6 +35,12 @@ case "$*" in
     if [ -n "${FAKE_EXPORT_BAD:-}" ]; then echo "damaged: stamp/emblem.png" >&2; exit 1; fi
     mkdir -p "$src/$n/files/arxeio"; echo db > "$src/$n/database.sql.gz" ;;
   *"ps -q app"*) [ -n "${FAKE_DOWN:-}" ] || echo 0123abcd ;;
+  # P17: what cleanup measures and frees: two nameless images, and build cache of which none is older than 30 days
+  *"image ls --filter dangling=true"*) printf '1.03GB\n170MB\n' ;;
+  *"buildx du --filter until=720h"*) printf 'Reclaimable:\t0B\nTotal:\t\t0B\n' ;;
+  *"buildx du"*) printf 'ID\tRECLAIMABLE\tSIZE\nab12\ttrue\t836.5MB\nShared:\t\t0B\nPrivate:\t836.5MB\nReclaimable:\t836.5MB\nTotal:\t\t836.5MB\n' ;;
+  *"image prune -f"*) printf 'Deleted Images:\ndeleted: sha256:1234\n\nTotal reclaimed space: 1.2GB\n' ;;
+  *"builder prune -f"*) printf 'Total:\t0B\n' ;;
   # P12: artisan prints a failed command's error on stdout, as Laravel does (Handler::renderForConsole)
   *"migrate:status"*)
     if [ -n "${FAKE_DB_EMPTY:-}" ]; then printf '\n   ERROR  Migration table not found.\n\n'; exit 1; fi
@@ -113,6 +119,30 @@ if section "$out" "Database changes" | grep -q "Connection refused" && section "
 out=$(status_out)
 if [ "$(section "$out" "Database changes")" = "none" ] && [ "$(section "$out" "Last full backups")" = "2026-12-09 21:00  ok  full-2026-12-09_210000" ]; then
   ok "status on a loaded database: «none» and the full backups' list as before (P12)"; else printf '%s\n' "$out"; fail "status on a loaded database"; fi
+# P17 (owner, the rehearsal 2026-12-14): «none there» while six backups made before changes were in the folder. Now
+# both kinds, newest first (by the date in the name), what made each and its size, and how many of each in all
+out=$(status_out)
+if [ "$(section "$out" "Last backups")" = "none there
+  In all: 0 made by ./ops.sh backup, 0 made before changes (./ops.sh cleanup keeps the newest 3 of these)." ]; then
+  ok "status: no backups at all → «none there» (P17)"; else printf '%s\n' "$out"; fail "status with no backups"; fi
+for d in before-update-2026-12-01_100000 before-update-2026-12-02_100000 before-back-2026-12-03_100000 before-restore-2026-12-04_100000 \
+         before-import-old-2026-11-01_100000 before-export-old-2026-12-05_100000 protocol-backup-2026-12-06_100000 protocol-backup-2026-10-01_100000; do
+  mkdir -p "$WORK/backups/$d"; echo x > "$WORK/backups/$d/database.sql.gz"; done
+echo k > "$WORK/repo/.env.before-backup-key-2026-12-07_100000"
+out=$(status_out); list=$(section "$out" "Last backups")
+if [ "$(printf '%s\n' "$list" | grep -c '^  2026-')" = 7 ] \
+   && printf '%s\n' "$list" | sed -n 1p | grep -q '^  2026-12-07 10:00 .* before backup-key (.env only) .*/repo/.env.before-backup-key-2026-12-07_100000$' \
+   && printf '%s\n' "$list" | sed -n 2p | grep -q "^  2026-12-06 10:00 .* ./ops.sh backup .*/backups/protocol-backup-2026-12-06_100000$" \
+   && printf '%s\n' "$list" | sed -n 3p | grep -q "before export-old .*before-export-old-2026-12-05_100000$" \
+   && printf '%s\n' "$list" | sed -n 4p | grep -q "before a restore .*before-restore-2026-12-04_100000$" \
+   && printf '%s\n' "$list" | sed -n 5p | grep -q "before update --back .*before-back-2026-12-03_100000$" \
+   && printf '%s\n' "$list" | sed -n 6p | grep -q "before an update .*before-update-2026-12-02_100000$" \
+   && printf '%s\n' "$list" | sed -n 7p | grep -q "./ops.sh backup .*protocol-backup-2026-10-01_100000$" \
+   && printf '%s\n' "$list" | sed -n 2p | grep -qE ' [0-9.]+K ' \
+   && printf '%s\n' "$list" | grep -q "In all: 2 made by ./ops.sh backup, 6 made before changes" \
+   && ! printf '%s\n' "$list" | grep -q "before-update-2026-12-01\|before-import-old\|none there"; then
+  ok "status: the backups made before changes listed with yours, newest first, what made each, its size (P17)"; else printf '%s\n' "$out"; fail "status: the backups"; fi
+rm -rf "$WORK/backups"/* "$WORK/repo/.env.before-backup-key-2026-12-07_100000"
 
 # backup: database (checked), files, .env, a README
 : > "$LOG"
@@ -502,10 +532,22 @@ if ! out=$(echo no | ops cleanup 2>&1) && [ -d "$WORK/backups/before-update-2026
    && printf '%s' "$out" | grep -q "before-update-2026-01-01_120000" && ! printf '%s' "$out" | grep -q "before-update-2026-01-05" \
    && ! printf '%s' "$out" | grep -q "protocol-backup-2020" && ! grep -q "prune" "$LOG"; then
   ok "cleanup: lists what it would delete, nothing without yes"; else printf '%s\n' "$out"; fail "cleanup without yes"; fi
+# P17: the promise is what is really deleted (on the server: «RECLAIMABLE 836.5MB», then 0B freed); «at least» only
+# when du failed on something
+if printf '%s\n' "$out" | grep -q "^  total: [0-9.]* [kM]*B$" \
+   && printf '%s\n' "$out" | grep -q "images with no name (left by an update that rebuilt the image): 2, 1.2 GB$" \
+   && printf '%s\n' "$out" | grep -q "build cache older than 30 days: 0B (of all the build cache, 836.5MB; the newer part stays" \
+   && ! printf '%s\n' "$out" | grep -q "at least\|RECLAIMABLE"; then
+  ok "cleanup: lists what Docker will really delete; no «at least» when every folder was read (P17)"; else printf '%s\n' "$out"; fail "cleanup's listing"; fi
 if ! ops cleanup --keep x >/dev/null 2>&1 && ! ops cleanup --kep 2 >/dev/null 2>&1; then ok "cleanup: a wrong option or number stops it"; else fail "cleanup options"; fi
 : > "$LOG"
 if out=$(echo yes | ops cleanup 2>&1) && cleaned && grep -q "docker image prune -f" "$LOG" && grep -q "docker builder prune -f --filter until=720h" "$LOG"; then
   ok "cleanup: keeps the newest 3 and your own backups, deletes the old ones, prunes Docker"; else printf '%s\n' "$out"; ls "$WORK/backups"; fail "cleanup"; fi
+# P17: it ends with what it freed: the folders deleted (measured before) and what Docker reported
+listed=$(printf '%s\n' "$out" | sed -n 's/^  total: //p')
+if printf '%s\n' "$out" | grep -q "^  Docker: 1.2 GB$" \
+   && printf '%s\n' "$out" | tail -n 1 | grep -q "^Done. Freed in all: 1.2 GB (folders and files $listed, Docker 1.2 GB).$"; then
+  ok "cleanup: ends with the space freed, folders and Docker (P17)"; else printf '%s\n' "$out"; fail "cleanup's total freed"; fi
 if out=$(ops cleanup --yes 2>&1) && printf '%s' "$out" | grep -q "nothing:"; then ok "cleanup: again, nothing left to delete"; else fail "cleanup twice"; fi
 : > "$LOG"
 if ops cleanup --keep 1 --yes >/dev/null 2>&1 && [ ! -e "$WORK/backups/before-update-2026-01-03_120000" ] \
@@ -524,6 +566,7 @@ if [ "$(id -u)" != 0 ]; then
   chmod 000 "$locked/www"; : > "$LOG"
   if out=$(ops cleanup --yes 2>&1) && [ ! -e "$WORK/backups/before-update-2026-01-01_120000" ] \
      && printf '%s' "$out" | grep -q "NOT deleted.*app-before-restore-2020-02-02_000000" \
+     && printf '%s' "$out" | grep -q "total: at least .* (a folder could not be read whole)" \
      && grep -q "exec -T app rm -rf /var/www/html/storage/app-before-restore-2020-02-02_000000" "$LOG"; then
     ok "cleanup: an unreadable folder does not stop it; tried in the container, named NOT deleted"; else printf '%s\n' "$out"; fail "cleanup with an unreadable folder"; fi
   chmod 755 "$locked/www"; rm -rf "$locked"

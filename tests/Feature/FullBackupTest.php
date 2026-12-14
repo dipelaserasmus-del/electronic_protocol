@@ -486,7 +486,7 @@ class FullBackupTest extends FeatureTestCase
     public function test_the_command_and_the_schedule(): void
     {
         Protocol::factory()->create();
-        $this->artisan('backups:full --now')->assertSuccessful()->expectsOutputToContain('Ολοκληρώθηκε');
+        $this->artisan('backups:full --now')->assertSuccessful()->expectsOutputToContain('Done: ');
         $this->artisan('backups:full --list')->assertSuccessful()->expectsOutputToContain(' ok ');
 
         $event = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())

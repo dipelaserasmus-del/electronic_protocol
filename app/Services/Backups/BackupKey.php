@@ -48,14 +48,19 @@ final class BackupKey
     }
 
     /** Why BACKUP_KEY cannot be used, or null when it can */
-    public static function problem(): ?string
+    public static function problem(bool $english = false): ?string
     {
         $text = trim((string) config('backups.key', ''));
         if ($text === '') {
-            return 'Δεν έχει οριστεί κλειδί (BACKUP_KEY στο .env του διακομιστή· ./ops.sh backup-key).';
+            return $english ? 'No key is set (BACKUP_KEY in the server\'s .env; ./ops.sh backup-key).'
+                : 'Δεν έχει οριστεί κλειδί (BACKUP_KEY στο .env του διακομιστή· ./ops.sh backup-key).';
+        }
+        if (self::fromString($text) !== null) {
+            return null;
         }
 
-        return self::fromString($text) === null ? 'Το BACKUP_KEY του .env δεν είναι έγκυρο κλειδί (44 χαρακτήρες· ./ops.sh backup-key).' : null;
+        return $english ? 'BACKUP_KEY in .env is not a valid key (44 characters; ./ops.sh backup-key).'
+            : 'Το BACKUP_KEY του .env δεν είναι έγκυρο κλειδί (44 χαρακτήρες· ./ops.sh backup-key).';
     }
 
     /** The key with this fingerprint: BACKUP_KEY or one of BACKUP_OLD_KEYS */

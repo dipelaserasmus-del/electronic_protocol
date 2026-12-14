@@ -180,7 +180,7 @@ with step 6. The steps by hand, which do the same:
    docker compose exec app php artisan stamp:import local-data/stamp
    docker compose exec app php artisan stamp:old
    ```
-   `stamp:old` must say «PDF όπου η παλιά σφραγίδα αφαιρείται: 0» (the old server never stamped files). If it counts
+   `stamp:old` must say «PDFs whose old stamp is taken out: 0» (the old server never stamped files). If it counts
    any file, run `docker compose exec app php artisan stamp:old --none-stamped` (no file is touched). Never run
    `stamp:old --apply` for this server.
 

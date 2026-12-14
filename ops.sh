@@ -134,6 +134,41 @@ stamp_of() {
 }
 # P10: the date-time <n> days ago in the same form (GNU date on the server; BSD date on a Mac)
 days_ago() { date -d "$1 days ago" +%Y-%m-%d_%H%M%S 2>/dev/null || date -v-"$1"d +%Y-%m-%d_%H%M%S; }
+# P17: «<date-time>\t<path>» of the newest <n> of the paths given, by the date-time in their names (sed, not head: a
+# closed pipe would end the loop with SIGPIPE under pipefail)
+newest() {   # newest <n> <path>...
+  local n=$1 p st; shift
+  for p in "$@"; do
+    [ -e "$p" ] || continue
+    st=$(stamp_of "$p"); [ -n "$st" ] || continue
+    printf '%s\t%s\n' "$st" "$p"
+  done | sort -r | sed -n "1,${n}p"
+}
+# P17: what made a backup, from its name
+made_by() {
+  case "$(basename "$1")" in
+    protocol-backup-*) echo "./ops.sh backup" ;;
+    before-update-*) echo "before an update" ;;
+    before-back-*) echo "before update --back" ;;
+    before-restore-*) echo "before a restore" ;;
+    before-import-old-*) echo "before import-old" ;;
+    before-export-old-*) echo "before export-old" ;;
+    .env.before-backup-key-*) echo "before backup-key (.env only)" ;;
+    *) echo "before a change" ;;
+  esac
+}
+# P17: sizes added up exactly: Docker's («836.5MB», «1.2GB», «0B»; powers of 1000) to bytes, and bytes for people
+to_bytes() {
+  printf '%s\n' "$1" | awk '{ v = $0; sub(/[A-Za-z]+$/, "", v); u = substr($0, length(v) + 1)
+    if (v == "" || v !~ /^[0-9.]+$/) { print ""; exit }
+    m = 1; if (u == "kB" || u == "KB") m = 1e3; else if (u == "MB") m = 1e6; else if (u == "GB") m = 1e9; else if (u == "TB") m = 1e12
+    else if (u != "B") { print ""; exit }
+    printf "%.0f\n", v * m }'
+}
+human() {   # human <bytes>
+  awk -v b="$1" 'BEGIN { split("B kB MB GB TB", u, " "); i = 1; while (b >= 1000 && i < 5) { b /= 1000; i++ }
+    if (i == 1) printf "%d B\n", b; else printf "%.1f %s\n", b, u[i] }'
+}
 WIN_DRIVES=${OPS_WIN_DRIVES:-/mnt}   # where WSL shows the Windows drives (tests point it elsewhere)
 # P03: the Windows folder of this Ubuntu's disk (from WSL's registry entry), or nothing outside WSL
 wsl_disk_folder() {
@@ -215,8 +250,23 @@ case "${1:-help}" in
       printf '%s\n' "$mstatus"
       echo "could not read the database's changes (the error above)"
     fi
-    say "Last backups (~/protocol-backups)"
-    ls -1dt "$BACKUPS"/protocol-backup-* 2>/dev/null | head -3 || echo "none there"
+    # P17 (owner, the rehearsal 2026-12-14): yours (./ops.sh backup) and those ops.sh made before a change (update,
+    # update --back, restore, import-old, export-old; backup-key's copy of .env, in the code folder), newest first
+    say "Last backups ($BACKUPS)"
+    own=$(newest 3 "$BACKUPS"/protocol-backup-*)
+    befores=$(newest 5 "$BACKUPS"/before-* .env.before-backup-key-*)
+    n_own=$(newest 100000 "$BACKUPS"/protocol-backup-* | grep -c . || true)
+    n_before=$(newest 100000 "$BACKUPS"/before-* | grep -c . || true)
+    if [ -z "$own$befores" ]; then
+      echo "none there"
+    else
+      printf '%s\n%s\n' "$own" "$befores" | grep . | sort -r | while IFS="$(printf '\t')" read -r st p; do
+        size=$(du -sh "$p" 2>/dev/null | cut -f1 || true)
+        printf '  %s %s:%s  %-6s %-30s %s\n' "${st%_*}" "$(printf '%s' "${st#*_}" | cut -c1-2)" "$(printf '%s' "${st#*_}" | cut -c3-4)" \
+          "${size:-?}" "$(made_by "$p")" "$(abs "$p")"
+      done
+    fi
+    echo "  In all: $n_own made by ./ops.sh backup, $n_before made before changes (./ops.sh cleanup keeps the newest 3 of these)."
     say "Last full backups in the application (R6q)"
     if [ -n "$db_empty" ]; then
       echo "none: the database is still empty"
@@ -296,10 +346,10 @@ case "${1:-help}" in
       say "3/4 No files.tar.gz: the files stay as they are"
     fi
     # AR01c: a year detached to ΑΡΙΑΔΝΗ stays out of the application (its rows, if the backup had them, deleted again)
-    artisan_www archive:detach --heal --no-ansi || echo "archive:detach --heal did not finish (above): check Παλαιά έτη before opening." >&2
+    artisan_www archive:detach --heal --no-ansi || echo "archive:detach --heal did not finish (above): check «Διαχείριση → Παλαιά έτη (ΑΡΙΑΔΝΗ)» before opening." >&2
     say "4/4 Open"
     artisan up
-    echo "Restored. Check: sign in, Λίστα, open two attachments. When all is well, delete storage/app-before-restore-$STAMP."
+    echo "Restored. Check: sign in, «Λίστα», open two attachments. When all is well, delete storage/app-before-restore-$STAMP."
     ;;
 
   restore-full)
@@ -317,13 +367,13 @@ case "${1:-help}" in
       confirm "EMERGENCY RESTORE from $folder: the database and the files become as in that backup, with no safety backup of the present (broken) state. Everyone signs in again."
       artisan_www backups:restore --recover="$folder" --no-ansi || die "the emergency restore did not finish (above)."
       artisan_www archive:detach --heal --no-ansi || true   # AR01c
-      echo "Restored. Check: sign in, Λίστα, open two attachments."
+      echo "Restored. Check: sign in, «Λίστα», open two attachments."
       exit 0
     fi
     confirm "RESTORE the full backup $name: the database and the files become as they were then; what was registered after it leaves the application (a safety backup of now is made first, and put back if anything fails). Everyone signs in again."
     artisan_www backups:restore "$name" --no-ansi || die "the restore did not finish (above). If the application stayed closed, the message says which safety backup to restore."
     artisan_www archive:detach --heal --no-ansi || true   # AR01c: the restore already re-applied the detached years; again, harmless
-    echo "Restored. Check: sign in, Λίστα, open two attachments."
+    echo "Restored. Check: sign in, «Λίστα», open two attachments."
     ;;
 
   export-full)
@@ -396,7 +446,7 @@ case "${1:-help}" in
     echo "Write it down or print it, or keep it in a password manager (e.g. Bitwarden), with its fingerprint:"
     echo "NOT on the backup disk. Without it nobody can read the encrypted backups, not even to restore them."
     echo "It is in .env (BACKUP_KEY); the .env before this change: .env.before-backup-key-$STAMP (delete it once checked)."
-    echo "Then turn it on: Ρυθμίσεις → Αντίγραφα ασφαλείας → Κρυπτογράφηση των πλήρων αντιγράφων."
+    echo "Then turn it on: «Ρυθμίσεις → Αντίγραφα ασφαλείας → Κρυπτογράφηση των πλήρων αντιγράφων»."
     ;;
 
   import-old)
@@ -449,7 +499,7 @@ case "${1:-help}" in
     if [ -f local-data/stamp/template.json ]; then artisan stamp:import local-data/stamp --no-ansi || echo "STAMP NOT LOADED (above): the rest is loaded." >&2
     else echo "No local-data/stamp/template.json: the stamp stays as it is."; fi
     artisan stamp:old --no-ansi || true
-    echo "(«PDF όπου η παλιά σφραγίδα αφαιρείται» must be 0; if not: docker compose exec app php artisan stamp:old --none-stamped)"
+    echo "(«PDFs whose old stamp is taken out» must be 0; if not: docker compose exec app php artisan stamp:old --none-stamped)"
     # Z33 (C30): after the stamp too (stamp:import runs as root: its emblem and folder were root's, and the stamp
     # designer, www-data, could neither replace nor remove the emblem, nor even see it)
     in_app chmod -R a+rwX storage/app
@@ -675,7 +725,7 @@ EOF
     [ -z "$pending" ] || echo "WARNING: database changes still not applied (docker compose exec app php artisan migrate:status)." >&2
     echo
     echo "Updated: $(git log -1 --format='%h %cd %s' --date=short)"
-    echo "Check: sign in, Λίστα, open one protocol. The first page may take a minute while the styles are built."
+    echo "Check: sign in, «Λίστα», open one protocol. The first page may take a minute while the styles are built."
     # P10: the image the rebuild replaced is left with no name (a «dangling» image): removed, it is never used again
     if [ -n "${rebuilt:-}" ]; then $DOCKER image prune -f >/dev/null 2>&1 || true; fi
     echo "The backup made before: $before"
@@ -691,7 +741,7 @@ EOF
     if [ "${2:-}" = "--keep" ]; then keep=${3:-}; elif [ -n "${2:-}" ]; then die "unknown option «$2»: ./ops.sh cleanup [--keep <n>]"; fi
     case "$keep" in ''|*[!0-9]*) die "--keep needs a number: ./ops.sh cleanup --keep 5" ;; esac
     week=$(days_ago 7); month=$(days_ago 30)
-    list=$(mktemp); trap 'rm -f "$list"' EXIT
+    list=$(mktemp); sized=$(mktemp); trap 'rm -f "$list" "$sized"' EXIT
     # 1. the backups made before a change (update, restore, import-old, export-old), newest first by the date in the name
     if [ -d "$BACKUPS" ]; then
       for d in "$BACKUPS"/before-*; do [ -d "$d" ] && [ -n "$(stamp_of "$d")" ] && printf '%s\t%s\n' "$(stamp_of "$d")" "$d"; done \
@@ -706,34 +756,64 @@ EOF
     [ -d local-data/server-files ] && [ -n "$(find local-data -maxdepth 1 -name server-files -mtime +30 2>/dev/null)" ] \
       && abs local-data/server-files >> "$list"
     say "To delete (your own ./ops.sh backup folders and the application's data are never touched)"
+    tab=$(printf '\t')
     if [ -s "$list" ]; then
       # review of P10: a folder with a part you cannot read makes du fail (with what it could count): sizes are only
-      # shown, never a reason to stop before the deleting, which has its own way in through the container
+      # shown, never a reason to stop before the deleting, which has its own way in through the container.
+      # P17: measured once here (KiB), kept for the «freed» total; «at least» only where du really failed
+      partial=""; total=0
       while IFS= read -r p; do
-        size=$(du -sh "$p" 2>/dev/null | cut -f1 || true)
-        printf '  %s\t%s\n' "${size:-?}" "$p"
+        # «-» or «1» (a tab is whitespace to read: an empty field between two would vanish)
+        if kb=$(du -sk "$p" 2>/dev/null); then low=-; else low=1; partial=1; fi
+        kb=$(printf '%s' "$kb" | cut -f1); case "$kb" in ''|*[!0-9]*) kb=0; low=1; partial=1 ;; esac
+        total=$((total + kb))
+        printf '%s\t%s\t%s\n' "$kb" "$low" "$p" >> "$sized"
+        printf '  %s%s\t%s\n' "$([ "$low" = 1 ] && echo 'at least ')" "$(human $((kb * 1024)))" "$p"
       done < "$list"
-      total=$(tr '\n' '\0' < "$list" | xargs -0 du -sch 2>/dev/null | tail -n 1 | cut -f1 || true)
-      echo "  total: ${total:-?} (at least, where a folder could not be read)"
+      echo "  total: ${partial:+at least }$(human $((total * 1024)))${partial:+ (a folder could not be read whole)}"
     else
       echo "  nothing: at most $keep backups made before changes, nothing older than a week from a restore or a new key."
     fi
-    echo "  and Docker's unused images and build cache older than 30 days; now (RECLAIMABLE):"
-    $DOCKER system df 2>/dev/null | grep -E '^(TYPE|Images|Build Cache)' | sed 's/^/    /' || true
-    confirm "CLEAN UP: the folders and files above are DELETED (keep the newest $keep backups made before changes; ./ops.sh cleanup --keep <n> keeps more), and Docker's unused images and old build cache."
+    # P17 (owner, the rehearsal 2026-12-14): what Docker will really delete, not `system df`'s RECLAIMABLE (every unused
+    # image and all the build cache, while only the nameless images and the cache older than 30 days go)
+    echo "  Docker:"
+    dangling=$($DOCKER image ls --filter dangling=true --format '{{.Size}}' 2>/dev/null || true)
+    n_img=$(printf '%s\n' "$dangling" | grep -c . || true); img_b=0
+    for z in $dangling; do b=$(to_bytes "$z"); img_b=$((img_b + ${b:-0})); done
+    echo "    images with no name (left by an update that rebuilt the image): $n_img, $(human "$img_b")"
+    old_cache=$($DOCKER buildx du --filter until=720h 2>/dev/null | sed -n 's/^Reclaimable:[[:space:]]*//p' | tail -n 1 || true)
+    all_cache=$($DOCKER buildx du 2>/dev/null | sed -n 's/^Reclaimable:[[:space:]]*//p' | tail -n 1 || true)
+    if [ -n "$old_cache" ]; then
+      echo "    build cache older than 30 days: $old_cache (of all the build cache, $all_cache; the newer part stays: it makes the next rebuild faster)"
+    else
+      echo "    build cache older than 30 days (its size could not be read; the newer cache stays: it makes the next rebuild faster)"
+    fi
+    confirm "CLEAN UP: the folders and files above are DELETED (keep the newest $keep backups made before changes; ./ops.sh cleanup --keep <n> keeps more), and Docker's nameless images and build cache older than 30 days."
     say "Deleting"
-    while IFS= read -r p; do
+    freed=0; freed_low=""
+    while IFS="$tab" read -r kb low p; do
+      [ -n "$p" ] || continue
       rm -rf "$p" 2>/dev/null || true
       if [ -e "$p" ]; then   # a folder the containers wrote (owned by www-data or root): deleted from inside
         case "$p" in "$PWD"/*) running && in_app rm -rf "/var/www/html/${p#"$PWD"/}" || true ;; esac
       fi
-      if [ -e "$p" ]; then echo "  NOT deleted (no right to): $p" >&2; else echo "  deleted: $p"; fi
-    done < "$list"
-    $DOCKER image prune -f 2>/dev/null | tail -n 1 | sed 's/^/  images: /' || true
-    $DOCKER builder prune -f --filter until=720h 2>/dev/null | tail -n 1 | sed 's/^/  build cache: /' || true
+      if [ -e "$p" ]; then echo "  NOT deleted (no right to): $p" >&2
+      else echo "  deleted: $p"; freed=$((freed + kb * 1024)); [ "$low" != 1 ] || freed_low=1; fi
+    done < "$sized"
+    docker_b=0; docker_unknown=""
+    # «Total reclaimed space: 1.2GB» (images) and «Total: 836.5MB» (build cache): the last word of the last line
+    for what in images cache; do
+      if [ "$what" = images ]; then out=$($DOCKER image prune -f 2>/dev/null) || docker_unknown=1
+      else out=$($DOCKER builder prune -f --filter until=720h 2>/dev/null) || docker_unknown=1; fi
+      [ -n "$out" ] || continue   # nothing to delete: nothing said
+      z=$(printf '%s\n' "$out" | tail -n 1 | awk '{ print $NF }'); b=$(to_bytes "$z")
+      if [ -n "$b" ]; then docker_b=$((docker_b + b)); else docker_unknown=1; fi
+    done
+    echo "  Docker: $(human "$docker_b")${docker_unknown:+ (or more: Docker did not say all it freed)}"
     echo
-    echo "Done. On Windows the space returns to the drive only after the virtual disks are compacted (rarely needed):"
+    echo "On Windows the space returns to the drive only after the virtual disks are compacted (rarely needed):"
     echo "docs/manual/sysops/data-on-another-drive.md, «Free space, and getting it back»."
+    echo "Done. Freed in all: ${freed_low:+at least }$(human $((freed + docker_b))) (folders and files $(human "$freed"), Docker $(human "$docker_b"))."
     ;;
 
   help|-h|--help)

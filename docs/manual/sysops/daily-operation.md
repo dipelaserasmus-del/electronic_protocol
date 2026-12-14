@@ -148,7 +148,8 @@ To free space:
   - `storage/app-before-restore-…` (the files as they were before a restore) and `.env.before-backup-key-…`, once a
     week old;
   - `local-data/server-files` (the old server's files copied in by the move), once a month old;
-  - Docker's unused images, and its build cache unused for 30 days.
+  - Docker's images with no name (replaced by an update's rebuild), and its build cache older than 30 days.
+  At the end it says how much space it freed.
 - Delete old backups in *Διαχείριση → Αντίγραφα ασφαλείας*, after they have been copied off the PC; the daily ones go
   by themselves after the days set in *Ρυθμίσεις → Αντίγραφα ασφαλείας*, the scheduled full ones by their tiers.
 - Space freed inside Ubuntu does not go back to the Windows drive by itself: a virtual disk only grows. After a large

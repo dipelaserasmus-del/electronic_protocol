@@ -25,7 +25,7 @@ class ImportStamp extends Command
         $json = @file_get_contents("$dir/template.json");
         $data = $json === false ? null : json_decode($json, true);
         if (! is_array($data)) {
-            $this->error("Δεν βρέθηκε ή δεν διαβάζεται το $dir/template.json.");
+            $this->error("$dir/template.json was not found or cannot be read.");
             return self::FAILURE;
         }
         $template = StampTemplate::fromArray($data);
@@ -33,7 +33,7 @@ class ImportStamp extends Command
         if ($emblem) {
             $info = @getimagesize($emblem);
             if (! $info || $info[2] !== IMAGETYPE_PNG || $info[0] * $info[1] > StampRenderer::MAX_EMBLEM_PIXELS) {
-                $this->error("Το $emblem δεν είναι εικόνα PNG έως 6000 × 6000.");
+                $this->error("$emblem is not a PNG image of at most 6000 × 6000.");
                 return self::FAILURE;
             }
             $template->emblemFile = $emblem;
@@ -43,7 +43,7 @@ class ImportStamp extends Command
         if ($this->option('preview')) {
             $png = (new StampRenderer())->png($template, StampTemplate::sampleValues(), 300);
             file_put_contents("$dir/preview.png", $png);
-            $this->info("Σχέδιο: $dir/preview.png (300 dpi). Δεν αποθηκεύτηκε τίποτα.");
+            $this->info("Drawing: $dir/preview.png (300 dpi). Nothing was saved.");
             return self::SUCCESS;
         }
         if ($emblem) {
@@ -53,7 +53,7 @@ class ImportStamp extends Command
         }
         $template->emblemFile = null;
         $template->save();
-        $this->info('Η σφραγίδα φορτώθηκε: ' . count($template->lines) . ' γραμμές' . ($emblem ? ', με έμβλημα' : '') . '.');
+        $this->info('Stamp loaded: ' . count($template->lines) . ' line(s)' . ($emblem ? ', with an emblem' : '') . '.');
         return self::SUCCESS;
     }
 }
