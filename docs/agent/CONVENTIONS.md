@@ -51,7 +51,7 @@ hard rules on real data) are in [`CLAUDE.md`](../../CLAUDE.md) and are not repea
   English (lines, descriptions, argument help). A Greek screen label the operator must find stays Greek inside «…»
   (`Check: sign in, «Λίστα», …`); the names ΘΗΣΕΑΣ / ΑΡΙΑΔΝΗ and folder codes (`Φ.12`) too. A service failure shown both
   on a page (Greek) and in a command (English) is a `App\Exceptions\TwoLanguageException($greek, $english)`; the command
-  prints `TwoLanguageException::english($e)`. Stored data (a backup's or restore's error) stays Greek. `ConsoleEnglishTest`
+  prints `TwoLanguageException::english($e)`. Stored data (a backup's, restore's or year package's error) stays Greek, also where a command prints it (owner, 2026-12-14, question 21). `ConsoleEnglishTest`
   checks the scripts and the commands they call; P18 added the scheduler's jobs (taken from the schedule) and `users:reset-2fa`; P19 every `App\` command and every shell script (a service message both a page and a command show: Greek + English, e.g. `PackageChecker` `problems` / `problems_en`, `FolderMerge` `error` / `error_en`).
 - **No model names or IDs** in commits, PRs or code.
 
