@@ -67,6 +67,7 @@ class ProtocolNumbering
      * @param int|null $manual  exact number chosen by the user, or null for "next free number"
      * @param callable(int $number): Protocol $create
      * @throws ProtocolNumberTaken when the manual number is already used
+     * @throws ProtocolNumberingBusy when the lock is not free in time (nothing done)
      */
     public function create(int $etos, ?int $manual, callable $create, int $attempts = 5): Protocol
     {
@@ -97,6 +98,8 @@ class ProtocolNumbering
     /**
      * R1a: run $fn under the same lock and in a transaction (e.g. check a number and replace the ΕΛΕΥΘΕΡΟ placeholder
      * that holds it, without another save taking the number in between).
+     *
+     * @throws ProtocolNumberingBusy when the lock is not free in time ($fn not called)
      */
     public function locked(callable $fn): mixed
     {
@@ -110,12 +113,34 @@ class ProtocolNumbering
         }
     }
 
+    /** How long a save waits for the lock, in seconds */
+    public int $lockSeconds = 15;
+
+    /**
+     * Z49 (Codex review R03): the lock taken, or ProtocolNumberingBusy and nothing done. A timeout (0) or an error (NULL)
+     * used to be read as «not taken» and the work went ahead anyway, without the lock its callers rely on (the numbers
+     * stayed unique by the index, but a placeholder's replacement, a restore from the trash or a year's lock did not
+     * wait). Only on MySQL: other drivers have no such lock.
+     *
+     * @throws ProtocolNumberingBusy
+     */
     private function acquireLock(): bool
     {
         if (DB::getDriverName() !== 'mysql') {
             return false;
         }
-        return (bool) (DB::selectOne('SELECT GET_LOCK(?, 15) AS l', [self::LOCK])->l ?? false);
+        if ($this->getLock() !== 1) {
+            throw new ProtocolNumberingBusy();
+        }
+        return true;
+    }
+
+    /** GET_LOCK's answer: 1 taken, 0 timed out, null an error */
+    protected function getLock(): ?int
+    {
+        $l = DB::selectOne('SELECT GET_LOCK(?, ?) AS l', [self::LOCK, $this->lockSeconds])->l ?? null;
+
+        return $l === null ? null : (int) $l;
     }
 
     private function releaseLock(): void

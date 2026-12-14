@@ -162,6 +162,8 @@ final class ProtocolWriter
                     return $counted($holder);
                 });
             }
+        } catch (\App\Services\ProtocolNumberingBusy $e) {
+            throw ValidationException::withMessages(['protocolnum' => $e->getMessage()]);   // Z49: nothing saved, the form kept
         } catch (ProtocolNumberTaken|\Illuminate\Database\UniqueConstraintViolationException) {
             // Z33 (C32): no number chosen, the numbering found none free: its own message (it said «αριθμός 0 υπάρχει ήδη»)
             throw ValidationException::withMessages(['protocolnum' => $chosen === null ? self::NO_FREE_NUMBER : $this->takenMessage($chosen, $etos)]);
@@ -242,6 +244,57 @@ final class ProtocolWriter
      */
     public function update(User $user, Protocol $protocol, array $input, array $attachments = [], ?array $loaded = null): SaveResult
     {
+        $s = $this->prepareUpdate($user, $protocol, $input, $attachments, $loaded);
+        try {
+            // Z49 (Codex review R02): the merge above read the protocol before the lock. Two saves of the same protocol
+            // at the same moment both merged against the row as it was, and the second wrote its answer over the
+            // first's: its assignments, computed before, removed one the first had just added. Under the lock the row
+            // is locked and read again; when it changed in between, everything is worked out again against it.
+            $this->numbering->locked(function () use ($user, &$protocol, $input, $attachments, $loaded, &$s) {
+                $fresh = Protocol::whereKey($protocol->getKey())->lockForUpdate()->first();
+                if ($fresh === null) {
+                    throw new \Illuminate\Database\Eloquent\ModelNotFoundException('protocol '.$protocol->getKey().' is gone');
+                }
+                if (self::formValues($fresh) !== $s['basis']) {
+                    $protocol = $fresh;
+                    $s = $this->prepareUpdate($user, $fresh, $input, $attachments, $loaded);
+                }
+                if (Protocol::where('etos', $s['etos'])->where('protocolnum', $s['num'])->where('id', '!=', $protocol->id)->exists()) {
+                    throw new ProtocolNumberTaken($s['num'], $s['etos']);
+                }
+                $protocol->forceFill($s['data']);
+                $protocol->diekperaiosi = Assignments::asText($s['assignments']);
+                $protocol->save();
+            });
+        } catch (\App\Services\ProtocolNumberingBusy $e) {
+            throw ValidationException::withMessages(['protocolnum' => $e->getMessage()]);   // Z49: nothing saved, the form kept
+        } catch (ProtocolNumberTaken|\Illuminate\Database\UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['protocolnum' => $this->takenMessage($s['num'], $s['etos'])]);
+        }
+
+        $result = new SaveResult($protocol->fresh());
+        if ($s['auto']) {
+            $result->messages[] = FolderRules::describe((string) $s['record']['fakelos'], $s['auto']);
+        }
+        if ($s['oldFolder'] !== (string) $result->protocol->fakelos) {
+            $oldFolder = $s['oldFolder'];
+            $this->afterCommit($result, fn () => $this->moveFiles($result, $oldFolder));
+        }
+        $this->afterCommit($result, fn () => $this->afterSave($result, $s['v'], $s['before'], $s['assignments'], $attachments, $user));
+
+        return $result;
+    }
+
+    /**
+     * What update() writes, worked out from the protocol as given: the access check, the merge with what the form
+     * started from, the checks. Z49: also called again under the lock when the protocol changed meanwhile.
+     *
+     * @return array{basis: array<string, mixed>, v: array<string, mixed>, record: array<string, mixed>, before: list<array{user_id:int, type:string}>,
+     *               assignments: list<array{user_id:int, type:string}>, auto: array, oldFolder: string, data: array<string, mixed>, etos: int, num: int}
+     */
+    private function prepareUpdate(User $user, Protocol $protocol, array $input, array $attachments, ?array $loaded): array
+    {
+        $basis = self::formValues($protocol);
         $access = ProtocolAccess::for($user, $protocol);
         if (! $access->canSave || \Illuminate\Support\Facades\Gate::forUser($user)->denies('update', $protocol)) {
             throw new \Illuminate\Auth\Access\AuthorizationException('Δεν επιτρέπεται η αλλαγή αυτού του πρωτοκόλλου.');
@@ -279,29 +332,8 @@ final class ProtocolWriter
         // user sees); it used to become whoever saved last, which handed the protocol, and its rights, to the saver.
         // Who changed what is in the audit log (X01).
         $data = $this->toColumns($record) + ['etos' => $etos, 'protocolnum' => $num];
-        try {
-            $this->numbering->locked(function () use ($protocol, $data, $assignments, $etos, $num) {
-                if (Protocol::where('etos', $etos)->where('protocolnum', $num)->where('id', '!=', $protocol->id)->exists()) {
-                    throw new ProtocolNumberTaken($num, $etos);
-                }
-                $protocol->forceFill($data);
-                $protocol->diekperaiosi = Assignments::asText($assignments);
-                $protocol->save();
-            });
-        } catch (ProtocolNumberTaken|\Illuminate\Database\UniqueConstraintViolationException) {
-            throw ValidationException::withMessages(['protocolnum' => $this->takenMessage($num, $etos)]);
-        }
 
-        $result = new SaveResult($protocol->fresh());
-        if ($auto) {
-            $result->messages[] = FolderRules::describe((string) $record['fakelos'], $auto);
-        }
-        if ($oldFolder !== (string) $result->protocol->fakelos) {
-            $this->afterCommit($result, fn () => $this->moveFiles($result, $oldFolder));
-        }
-        $this->afterCommit($result, fn () => $this->afterSave($result, $v, $before, $assignments, $attachments, $user));
-
-        return $result;
+        return compact('basis', 'v', 'record', 'before', 'assignments', 'auto', 'oldFolder', 'data', 'etos', 'num');
     }
 
     /**

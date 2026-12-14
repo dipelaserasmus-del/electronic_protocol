@@ -254,4 +254,97 @@ class ProtocolConcurrentEditTest extends FeatureTestCase
         $this->assertSame('λέξη', $p->fresh()->keywords);
         $this->assertSame($long, $p->fresh()->paratiriseis);
     }
+
+    /**
+     * Z49 (Codex review R02): the merge read the protocol before the numbering lock. Two saves at the same moment both
+     * worked against the row as it was before either: the second's assignments, computed then, removed the one the first
+     * had just added. Here the second save gets the model as its request read it, before the first save committed.
+     */
+    private function readBy(Protocol $p, array $changes): array
+    {
+        $stale = Protocol::findOrFail($p->id);
+        $stale->load('assignments');
+        $values = ProtocolWriter::formValues($stale);
+
+        return [$stale, $changes + $values + ['protocolnum_proposed' => ''], $this->writer_()->fingerprints($values)];
+    }
+
+    public function test_an_assignment_committed_between_the_merge_and_the_lock_is_not_removed(): void
+    {
+        [$first, $added] = [$this->writer(), $this->writer()];
+        $p = $this->protocol();
+        $p->diekperaiosi = "d{$first->id}";
+        $p->save();
+        $manager = $this->manager();
+        [$stale, $input, $loaded] = $this->readBy($p, ['keywords' => 'μισθοδοσία']);
+
+        $assigner = $this->assigner();
+        $this->writer_()->assign($assigner, $p->fresh(), ["d{$first->id}", "d{$added->id}"], null);   // commits first
+
+        $this->actingAs($manager);
+        $this->writer_()->update($manager, $stale, $input, [], $loaded);
+
+        $p->refresh();
+        $this->assertSame('μισθοδοσία', $p->keywords);
+        $this->assertEqualsCanonicalizing(["d{$first->id}", "d{$added->id}"],
+            $p->assignments->map(fn ($a) => $a->type.$a->user_id)->all(), 'the assignment made meanwhile stays');
+    }
+
+    public function test_different_fields_changed_by_two_saves_at_once_both_stay(): void
+    {
+        $p = $this->protocol();
+        [$admin, $manager] = [$this->admin(), $this->manager()];
+        [$staleA, $inputA, $loadedA] = $this->readBy($p, ['thema' => 'Θέμα του πρώτου']);
+        [$staleB, $inputB, $loadedB] = $this->readBy($p, ['keywords' => 'λέξη του δεύτερου']);
+
+        $this->actingAs($admin);
+        $this->writer_()->update($admin, $staleA, $inputA, [], $loadedA);
+        $this->actingAs($manager);
+        $this->writer_()->update($manager, $staleB, $inputB, [], $loadedB);
+
+        $p->refresh();
+        $this->assertSame('Θέμα του πρώτου', $p->thema);
+        $this->assertSame('λέξη του δεύτερου', $p->keywords);
+    }
+
+    public function test_the_same_field_changed_differently_by_two_saves_at_once_is_refused_for_the_second(): void
+    {
+        $p = $this->protocol();
+        [$admin, $manager] = [$this->admin(), $this->manager()];
+        [$staleA, $inputA, $loadedA] = $this->readBy($p, ['thema' => 'Θέμα του πρώτου']);
+        [$staleB, $inputB, $loadedB] = $this->readBy($p, ['thema' => 'Θέμα του δεύτερου']);
+
+        $this->actingAs($admin);
+        $this->writer_()->update($admin, $staleA, $inputA, [], $loadedA);
+        $this->actingAs($manager);
+        try {
+            $this->writer_()->update($manager, $staleB, $inputB, [], $loadedB);
+            $this->fail('the second save was not refused');
+        } catch (\App\Services\Protocols\ProtocolChanged $e) {
+            $this->assertArrayHasKey('thema', $e->errors());
+        }
+        $this->assertSame('Θέμα του πρώτου', $p->fresh()->thema, 'the first one\'s value stays');
+    }
+
+    public function test_a_save_by_someone_who_cannot_assign_keeps_an_assignment_made_meanwhile(): void
+    {
+        [$first, $added] = [$this->writer(), $this->writer()];
+        $p = $this->protocol();
+        $p->diekperaiosi = "d{$first->id}";
+        $p->save();
+        $stale = Protocol::findOrFail($p->id);
+        $stale->load('assignments');
+        $this->writer_()->assign($this->assigner(), $p->fresh(), ["d{$first->id}", "d{$added->id}"], null);
+
+        // a script's save without the form's starting point (no merge): it writes what it posts, but the assignments
+        // of someone who may not change them are the ones the protocol holds at the save
+        $writer = $this->writer();
+        $p->forceFill(['user_id' => $writer->id])->saveQuietly();
+        $stale->forceFill(['user_id' => $writer->id])->syncOriginal();
+        $this->actingAs($writer);
+        $this->writer_()->update($writer, $stale, ProtocolWriter::formValues($stale) + ['protocolnum_proposed' => '', 'keywords' => 'κάτι']);
+
+        $this->assertEqualsCanonicalizing(["d{$first->id}", "d{$added->id}"],
+            $p->fresh()->assignments->map(fn ($a) => $a->type.$a->user_id)->all());
+    }
 }

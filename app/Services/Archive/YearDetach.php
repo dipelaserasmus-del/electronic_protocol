@@ -122,33 +122,37 @@ final class YearDetach
         $now = CarbonImmutable::now();
 
         // under the numbering lock: no protocol of the year is registered or restored from the trash in between
-        $problem = app(ProtocolNumbering::class)->locked(function () use ($year, $user, $package, $backup, $manifest, $now) {
-            $row = DetachedYear::where('year', $year)->lockForUpdate()->first();
-            if ($row !== null && $row->state !== DetachedYear::OPEN) {
-                return "Το $year είναι ήδη κλειδωμένο ή αποσπασμένο.";
-            }
-            if (DetachedYear::whereIn('state', DetachedYear::ACTIVE)->lockForUpdate()->exists()) {
-                return 'Γίνεται ήδη η απόσπαση ενός έτους: ένα κάθε φορά.';
-            }
-            DetachedYear::updateOrCreate(['year' => $year], [
-                'state' => DetachedYear::LOCK_REQUESTED,
-                'package_id' => $package->id,
-                'package_directory' => rtrim((string) $package->directory, '/'),
-                'package_manifest_sha256' => $package->manifest_sha256,
-                'package_counts' => $manifest['counts'] ?? [],
-                'digest' => $package->digest,
-                'backup_id' => $backup->id,
-                'backup_name' => $backup->name,
-                'confirmations' => ['ariadne_shows_year' => true, 'second_copy' => true, 'user_id' => $user->id, 'at' => $now->toIso8601String()],
-                'requested_by' => $user->id, 'requested_at' => $now,
-                'locked_by' => null, 'locked_at' => null, 'remove_after' => null,
-                'remove_requested_by' => null, 'remove_requested_at' => null, 'removal_started_at' => null,
-                'progress' => 'Σε αναμονή του ελέγχου', 'error' => null, 'blocked' => false, 'attempts' => 0,
-                'cancel_requested_at' => null, 'alert_seen_at' => null,
-            ]);
+        try {
+            $problem = app(ProtocolNumbering::class)->locked(function () use ($year, $user, $package, $backup, $manifest, $now) {
+                $row = DetachedYear::where('year', $year)->lockForUpdate()->first();
+                if ($row !== null && $row->state !== DetachedYear::OPEN) {
+                    return "Το $year είναι ήδη κλειδωμένο ή αποσπασμένο.";
+                }
+                if (DetachedYear::whereIn('state', DetachedYear::ACTIVE)->lockForUpdate()->exists()) {
+                    return 'Γίνεται ήδη η απόσπαση ενός έτους: ένα κάθε φορά.';
+                }
+                DetachedYear::updateOrCreate(['year' => $year], [
+                    'state' => DetachedYear::LOCK_REQUESTED,
+                    'package_id' => $package->id,
+                    'package_directory' => rtrim((string) $package->directory, '/'),
+                    'package_manifest_sha256' => $package->manifest_sha256,
+                    'package_counts' => $manifest['counts'] ?? [],
+                    'digest' => $package->digest,
+                    'backup_id' => $backup->id,
+                    'backup_name' => $backup->name,
+                    'confirmations' => ['ariadne_shows_year' => true, 'second_copy' => true, 'user_id' => $user->id, 'at' => $now->toIso8601String()],
+                    'requested_by' => $user->id, 'requested_at' => $now,
+                    'locked_by' => null, 'locked_at' => null, 'remove_after' => null,
+                    'remove_requested_by' => null, 'remove_requested_at' => null, 'removal_started_at' => null,
+                    'progress' => 'Σε αναμονή του ελέγχου', 'error' => null, 'blocked' => false, 'attempts' => 0,
+                    'cancel_requested_at' => null, 'alert_seen_at' => null,
+                ]);
 
-            return null;
-        });
+                return null;
+            });
+        } catch (\App\Services\ProtocolNumberingBusy $e) {
+            return $e->getMessage();   // Z49: the numbering lock not free in time: nothing done
+        }
         if ($problem !== null) {
             return $problem;
         }
