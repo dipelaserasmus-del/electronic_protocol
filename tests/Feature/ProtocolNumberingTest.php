@@ -6,6 +6,7 @@ use App\Models\Protocol;
 use App\Services\ProtocolNumberTaken;
 use App\Services\ProtocolNumbering;
 use App\Services\ProtocolNumberingBusy;
+use App\Services\ProtocolNumbersExhausted;
 use Illuminate\Support\Facades\DB;
 
 /** B08: number allocation is atomic and survives concurrent inserts. */
@@ -210,5 +211,47 @@ class ProtocolNumberingTest extends FeatureTestCase
             $this->assertSame(ProtocolNumberingBusy::MESSAGE, $errors['protocolnum'] ?? null);
         });
         $this->assertSame(0, Protocol::where('thema', 'περιμένει')->count());
+    }
+
+    /** Z50 (Codex review R04, owner's answer to question 22): six digits is the rule for the automatic numbers too */
+    public function test_the_automatic_numbers_stop_at_999999(): void
+    {
+        $this->make(999998, 2026);
+        $numbering = app(ProtocolNumbering::class);
+        $p = $numbering->create(2026, null, fn (int $n) => Protocol::factory()->number($n, 2026)->create());
+        $this->assertSame(999999, (int) $p->protocolnum, 'the last one is given');
+
+        $calls = 0;
+        try {
+            $numbering->create(2026, null, function (int $n) use (&$calls) { $calls++; return Protocol::factory()->number($n, 2026)->create(); });
+            $this->fail('a number past 999999 was given');
+        } catch (ProtocolNumbersExhausted $e) {
+            $this->assertSame(2026, $e->etos);
+        }
+        $this->assertSame(0, $calls);
+        $this->assertSame(2, Protocol::count());
+        $this->assertSame(1, app(ProtocolNumbering::class)->nextWithin(2027), 'another year starts again');
+    }
+
+    public function test_a_retry_after_a_duplicate_at_the_last_number_stops_there(): void
+    {
+        $this->make(999998, 2026);
+        $this->make(999999, 2026);   // stored by "another request" after this one read the maximum
+        $numbering = new class extends ProtocolNumbering {
+            public int $reads = 0;
+            public function next(int $etos): int { return ++$this->reads === 1 ? 999999 : parent::next($etos); }
+        };
+        $this->expectException(ProtocolNumbersExhausted::class);
+        $numbering->create(2026, null, fn (int $n) => Protocol::factory()->number($n, 2026)->create());
+    }
+
+    public function test_a_save_when_the_numbers_are_exhausted_is_refused_with_the_form_kept(): void
+    {
+        $year = (int) now()->year;
+        $this->setting('yearInUse', $year);
+        $this->make(999999, $year);
+        $errors = $this->saveErrors(fn () => $this->saveProtocol($this->writer(), ['thema' => 'ένα ακόμη']));
+        $this->assertStringContainsString('εξαντλήθηκαν', $errors['protocolnum'] ?? '');
+        $this->assertSame(0, Protocol::where('thema', 'ένα ακόμη')->count());
     }
 }

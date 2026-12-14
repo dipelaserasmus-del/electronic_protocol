@@ -90,6 +90,26 @@ class ProtocolTrashTest extends FeatureTestCase
         $this->assertSame(0, TrashedProtocol::count());
     }
 
+    /** Z50 (Codex review R04, owner's answer to question 22): no new number past 999999: the trash item stays */
+    public function test_a_restore_needing_a_new_number_past_the_last_one_leaves_the_trash_item_as_it_was(): void
+    {
+        $this->setting('yearInUse', (int) now()->format('Y'));
+        $p = $this->protocol(30, [], (int) now()->format('Y'));
+        $t = $this->toTrash($p);
+        Protocol::factory()->number(30)->create(['thema' => 'Άλλο με τον ίδιο αριθμό']);
+        Protocol::factory()->number(999999)->create();
+
+        try {
+            $this->trash()->restore($this->admin(), $t);
+            $this->fail('restored with a number past 999999');
+        } catch (\App\Services\ProtocolNumbersExhausted $e) {
+            $this->assertStringContainsString('999.999', $e->getMessage());
+        }
+        $this->assertSame(1, TrashedProtocol::whereKey($t->id)->count(), 'still in the trash');
+        $this->assertNull(Protocol::find($p->id));
+        $this->assertSame(0, Protocol::where('protocolnum', '>', 999999)->count());
+    }
+
     public function test_restore_with_a_new_number_when_the_original_was_given_again(): void
     {
         $this->setting('yearInUse', (int) now()->format('Y'));

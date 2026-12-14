@@ -12,6 +12,28 @@ use Illuminate\Support\Facades\DB;
  */
 class ProtocolNumbering
 {
+    /**
+     * The highest protocol number (Z17c, for a typed one; Z50, owner's answer to question 22: «999999 is already way too
+     * big for realistic use», six digits is the rule for the automatic ones too)
+     */
+    public const MAX_NUMBER = 999999;
+
+    /**
+     * Z50 (Codex review R04): next(), or ProtocolNumbersExhausted when it is past MAX_NUMBER. Every number given
+     * automatically comes from here: a new protocol (and its retries) and a restore from the trash with a new number.
+     *
+     * @throws ProtocolNumbersExhausted
+     */
+    public function nextWithin(int $etos): int
+    {
+        $n = $this->next($etos);
+        if ($n > self::MAX_NUMBER) {
+            throw new ProtocolNumbersExhausted($etos);
+        }
+
+        return $n;
+    }
+
     /** Next free number for the year: max(number of year)+1, or the configured first number on an empty book. */
     public function next(int $etos): int
     {
@@ -68,6 +90,7 @@ class ProtocolNumbering
      * @param callable(int $number): Protocol $create
      * @throws ProtocolNumberTaken when the manual number is already used
      * @throws ProtocolNumberingBusy when the lock is not free in time (nothing done)
+     * @throws ProtocolNumbersExhausted when no automatic number up to MAX_NUMBER is left (nothing done)
      */
     public function create(int $etos, ?int $manual, callable $create, int $attempts = 5): Protocol
     {
@@ -76,7 +99,10 @@ class ProtocolNumbering
             $number = null;
             for ($i = 1; ; $i++) {
                 // Z33 (C32): a retry moves on from the number that clashed, even if the reading gives it again
-                $number = $manual ?? max($this->next($etos), $number === null ? 0 : $number + 1);
+                $number = $manual ?? max($this->nextWithin($etos), $number === null ? 0 : $number + 1);
+                if ($number > self::MAX_NUMBER) {
+                    throw new ProtocolNumbersExhausted($etos);   // Z50: a retry past the last number
+                }
                 try {
                     return DB::transaction(fn () => $create($number));
                 } catch (UniqueConstraintViolationException $e) {

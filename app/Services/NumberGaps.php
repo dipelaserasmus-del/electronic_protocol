@@ -21,7 +21,7 @@ class NumberGaps
     /**
      * Z17c (second security review): a run of missing numbers longer than this is a mistyped number (99999999 instead
      * of 99), not lost protocols: it is not listed. Listing it took every number before it (range(): gigabytes, the
-     * list failed for everybody). Numbers above ProtocolWriter::MAX_NUMBER cannot be saved any more.
+     * list failed for everybody). Numbers above ProtocolNumbering::MAX_NUMBER cannot be saved any more, typed or (Z50) automatic.
      */
     public const MAX_RUN = 10000;
 

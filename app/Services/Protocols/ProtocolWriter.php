@@ -162,8 +162,8 @@ final class ProtocolWriter
                     return $counted($holder);
                 });
             }
-        } catch (\App\Services\ProtocolNumberingBusy $e) {
-            throw ValidationException::withMessages(['protocolnum' => $e->getMessage()]);   // Z49: nothing saved, the form kept
+        } catch (\App\Services\ProtocolNumberingBusy|\App\Services\ProtocolNumbersExhausted $e) {
+            throw ValidationException::withMessages(['protocolnum' => $e->getMessage()]);   // Z49, Z50: nothing saved, the form kept
         } catch (ProtocolNumberTaken|\Illuminate\Database\UniqueConstraintViolationException) {
             // Z33 (C32): no number chosen, the numbering found none free: its own message (it said «αριθμός 0 υπάρχει ήδη»)
             throw ValidationException::withMessages(['protocolnum' => $chosen === null ? self::NO_FREE_NUMBER : $this->takenMessage($chosen, $etos)]);
@@ -266,8 +266,8 @@ final class ProtocolWriter
                 $protocol->diekperaiosi = Assignments::asText($s['assignments']);
                 $protocol->save();
             });
-        } catch (\App\Services\ProtocolNumberingBusy $e) {
-            throw ValidationException::withMessages(['protocolnum' => $e->getMessage()]);   // Z49: nothing saved, the form kept
+        } catch (\App\Services\ProtocolNumberingBusy|\App\Services\ProtocolNumbersExhausted $e) {
+            throw ValidationException::withMessages(['protocolnum' => $e->getMessage()]);   // Z49, Z50: nothing saved, the form kept
         } catch (ProtocolNumberTaken|\Illuminate\Database\UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['protocolnum' => $this->takenMessage($s['num'], $s['etos'])]);
         }
@@ -1108,7 +1108,7 @@ final class ProtocolWriter
     /** Z33 (C32): the automatic number could not be given (every attempt clashed) */
     public const NO_FREE_NUMBER = 'Δεν δόθηκε αριθμός πρωτοκόλλου: οι αριθμοί που δοκιμάστηκαν υπάρχουν ήδη. Δοκιμάστε ξανά την αποθήκευση· αν επαναληφθεί, ενημερώστε τον διαχειριστή.';
 
-    public const MAX_NUMBER = 999999;
+    public const MAX_NUMBER = \App\Services\ProtocolNumbering::MAX_NUMBER;
 
     /**
      * Z33 (C17): the receipt asked for with a save (a new protocol's «Αποστολή απόδειξης στο email», the inbox's
