@@ -13,7 +13,7 @@
     <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mb-2">
         <h2 class="h5 mb-0 me-auto"><i class="bi bi-safe me-1" aria-hidden="true"></i>Πλήρη αντίγραφα</h2>
         <x-pill-actions class="flex-grow-0">
-            <x-pill variant="primary" wire:click="requestFull" wire:loading.attr="disabled" wire:target="requestFull" id="full-run" :disabled="$fullBusy"
+            <x-pill variant="primary" wire:click="requestFull" wire:loading.attr="disabled" wire:target="requestFull" id="full-run" :disabled="$fullBlocked"
                     :wire:confirm="$detachedLines ? 'Νέο πλήρες αντίγραφο. '.implode(' ', $detachedLines) : null">
                 <i class="bi bi-play-circle me-1" aria-hidden="true"></i>Πλήρες αντίγραφο τώρα
             </x-pill>
@@ -464,7 +464,7 @@
     <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mb-2">
         <h3 class="h6 mb-0 me-auto"><i class="bi bi-clipboard-check me-1" aria-hidden="true"></i>Δοκιμαστικές επαναφορές</h3>
         <x-pill-actions class="flex-grow-0">
-            <x-pill variant="secondary" wire:click="requestTest" wire:loading.attr="disabled" wire:target="requestTest" id="test-run" :disabled="$testBusy || ! $testable">
+            <x-pill variant="secondary" wire:click="requestTest" wire:loading.attr="disabled" wire:target="requestTest" id="test-run" :disabled="$testBlocked || ! $testable">
                 <i class="bi bi-clipboard-check me-1" aria-hidden="true"></i>Δοκιμαστική επαναφορά τώρα
             </x-pill>
         </x-pill-actions>

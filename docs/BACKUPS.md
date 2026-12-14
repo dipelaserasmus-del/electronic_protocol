@@ -87,7 +87,8 @@ backup catches up after. The archive folder (`ARCHIVE_DIR`, `/mnt/archive`) is n
 
 **Asked for, made in the background.** *Πλήρες αντίγραφο τώρα* (`FullBackups::request()`) only adds a `queued` row (one
 at a time: none while another is `queued` or `running`; Z51: during the working hours an administrator's is not refused
-for a scheduled one that only waits for their end). The `scheduler` container runs `backups:full` every minute
+for a scheduled one that only waits for their end, and the page does not grey out its button for one either:
+`heldForHours()` on `FullBackup` and `RestoreTest`, the page's `fullBlocked` and `testBlocked`). The `scheduler` container runs `backups:full` every minute
 (`runInBackground`, `withoutOverlapping`, not in maintenance mode); `FullBackups::work()` takes the cache lock
 `full-backup`, marks a row still `running` as failed (holding the lock, nothing else runs: the server was switched off;
 its `.partial` folder is removed), then makes the queued backups and the queued checks. Z51 (Codex review R05): which
