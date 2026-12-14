@@ -84,7 +84,7 @@ docker compose exec app chmod a+rwx /mnt/archive
 <pre><code class="language-bash">docker compose exec app php artisan archive:check /mnt/archive/2019            # every file (hours for 72 GB)
 docker compose exec app php artisan archive:check /mnt/archive/2019 --quick    # sizes only (minutes)
 </code></pre>
-<p><code>✓ Έτος 2019: … όλα σωστά</code> or the list of problems. With no application at all, from the package's folder:
+<p><code>✓ Year 2019: … all correct</code> or the list of problems (in English; the «Παλαιά έτη (ΑΡΙΑΔΝΗ)» page shows them in Greek). With no application at all, from the package's folder:
 <code>sha256sum -c --quiet SHA256SUMS</code> on Linux, or the PowerShell line in its <code>README.txt</code> on Windows.</p>
 <h2 id="αριαδνη-the-reader">ΑΡΙΑΔΝΗ, the reader<a href="#αριαδνη-the-reader" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <p>ΑΡΙΑΔΝΗ is installed from its own repository next to this application (usually on the same computer) and reads the

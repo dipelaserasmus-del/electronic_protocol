@@ -12,22 +12,22 @@ use Illuminate\Console\Command;
  */
 class ArchiveCheckCommand extends Command
 {
-    protected $signature = 'archive:check {path : ο φάκελος του πακέτου ενός έτους} {--quick : μόνο μεγέθη, χωρίς SHA-256}';
+    protected $signature = 'archive:check {path : the folder of one year\'s package} {--quick : sizes only, no SHA-256}';
 
-    protected $description = 'Έλεγχος ενός πακέτου έτους (αρχείο παλαιών ετών, ΑΡΙΑΔΝΗ): αρχεία, manifest, βάση';
+    protected $description = 'Checks one year package (the archive of old years, ΑΡΙΑΔΝΗ): files, manifest, database';
 
     public function handle(PackageChecker $checker): int
     {
         $result = $checker->check($this->argument('path'), ! $this->option('quick'));
         $m = $result['manifest'];
         if ($result['ok']) {
-            $this->info(sprintf('✓ Έτος %d: %d πρωτόκολλα, %d αρχεία (%s), όλα σωστά%s.', $m['year'], $m['counts']['protocols'],
-                $m['counts']['files'], number_format($m['counts']['bytes'] / 1048576, 1).' MB', $this->option('quick') ? ' (γρήγορος έλεγχος: μόνο μεγέθη)' : ''));
+            $this->info(sprintf('✓ Year %d: %d protocols, %d files (%s), all correct%s.', $m['year'], $m['counts']['protocols'],
+                $m['counts']['files'], number_format($m['counts']['bytes'] / 1048576, 1).' MB', $this->option('quick') ? ' (quick check: sizes only)' : ''));
 
             return self::SUCCESS;
         }
-        $this->error('✗ Το πακέτο έχει προβλήματα:');
-        foreach ($result['problems'] as $p) {
+        $this->error('✗ The package has problems:');
+        foreach ($result['problems_en'] as $p) {
             $this->line('  - '.$p);
         }
 

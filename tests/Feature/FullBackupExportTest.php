@@ -105,7 +105,7 @@ class FullBackupExportTest extends FeatureTestCase
         $b->update(['manifest_sha256' => hash('sha256', $json)]);   // Z33: as if the backup had been made so
 
         $this->artisan('backups:export', ['backup' => $b->name, 'target' => $this->target])
-            ->expectsOutputToContain('με άλλο όνομα')->assertSuccessful();
+            ->expectsOutputToContain('1 file(s) written under another name')->assertSuccessful();
 
         $out = $this->target.'/'.$b->name;
         $this->assertSame('the decision', file_get_contents($out.'/files/arxeio/Φ.12/4-copy.pdf'), 'the first one is not overwritten');
@@ -132,10 +132,10 @@ class FullBackupExportTest extends FeatureTestCase
 
         File::ensureDirectoryExists($this->target.'/'.$b->name);
         $this->artisan('backups:export', ['backup' => $b->name, 'target' => $this->target])
-            ->expectsOutputToContain('υπάρχει ήδη')->assertFailed();
+            ->expectsOutputToContain('exists already: choose another or delete it')->assertFailed();
 
         $this->artisan('backups:export', ['backup' => $b->name, 'target' => $this->target.'/no/such/folder'])
-            ->expectsOutputToContain('δεν υπάρχει')->assertFailed();
+            ->expectsOutputToContain('/no/such/folder does not exist.')->assertFailed();
     }
 
     public function test_it_waits_for_a_backup_being_written(): void
@@ -145,7 +145,7 @@ class FullBackupExportTest extends FeatureTestCase
         $this->assertTrue($lock->get());
         try {
             $this->artisan('backups:export', ['backup' => $b->name, 'target' => $this->target])
-                ->expectsOutputToContain('δοκιμάστε ξανά')->assertFailed();
+                ->expectsOutputToContain('try again when it is done')->assertFailed();
         } finally {
             $lock->release();
         }

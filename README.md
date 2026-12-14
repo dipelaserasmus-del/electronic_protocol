@@ -45,14 +45,29 @@
 
 ## Εγχειρίδιο
 
-Το εγχειρίδιο είναι στον φάκελο [`docs/manual/`](docs/manual/README.md), σε τρία μέρη (στα αγγλικά προς το παρόν· η
-ελληνική έκδοση θα ακολουθήσει):
+Το εγχειρίδιο υπάρχει στα ελληνικά, στον φάκελο [`docs/manual/el/`](docs/manual/el/README.md), και στα
+[αγγλικά](docs/manual/README.md), σε τρία μέρη:
 
 | Για | Ξεκινήστε από |
 |---|---|
-| Τους χρήστες: πρωτοκόλληση, αναζήτηση, εκτυπώσεις, αναθέσεις | [Εγχειρίδιο χρήστη](docs/manual/user/index.md) |
-| Τους διαχειριστές: χρήστες, ρυθμίσεις, φάκελοι, σφραγίδα, αντίγραφα | [Εγχειρίδιο διαχειριστή](docs/manual/admin/index.md) |
-| Όποιον εγκαθιστά και συντηρεί τον server | [Εγχειρίδιο διαχειριστή συστήματος](docs/manual/sysops/index.md) |
+| Τους χρήστες: πρωτοκόλληση, αναζήτηση, εκτυπώσεις, αναθέσεις | [Εγχειρίδιο χρήστη](docs/manual/el/user/index.md) |
+| Τους διαχειριστές: χρήστες, ρυθμίσεις, φάκελοι, σφραγίδα, αντίγραφα | [Εγχειρίδιο διαχειριστή](docs/manual/el/admin/index.md) |
+| Όποιον εγκαθιστά και συντηρεί τον server | [Εγχειρίδιο διαχειριστή συστήματος](docs/manual/el/sysops/index.md) |
+
+## Σελίδες για το έργο
+
+Τρεις σελίδες για την πορεία της νέας έκδοσης, στα ελληνικά και στα αγγλικά, στον [ιστότοπο του έργου](https://dipelaserasmus-del.github.io/electronic_protocol/) (ανοίγουν
+χωρίς λογαριασμό):
+
+- **Εκδόσεις πλατφόρμας και βιβλιοθηκών** ([ελληνικά](https://dipelaserasmus-del.github.io/electronic_protocol/versions.el.html) · [English](https://dipelaserasmus-del.github.io/electronic_protocol/versions.html)):
+  κάθε framework, βιβλιοθήκη και server, η αρχική, η σημερινή και η νεότερη έκδοση, με χρώματα (το ίδιο με το
+  [VERSIONS.md](docs/reports/VERSIONS.md)).
+- **Το πλοίο του Θησέα** ([ελληνικά](https://dipelaserasmus-del.github.io/electronic_protocol/theseus.el.html) · [English](https://dipelaserasmus-del.github.io/electronic_protocol/theseus.html)): πόσο από τον σημερινό
+  κώδικα είναι ακόμη ο αρχικός, γραμμή προς γραμμή· commits, εργασίες και η άδεια χρήσης στον χρόνο.
+- **Ημερολόγιο PR GitHub** ([ελληνικά](https://dipelaserasmus-del.github.io/electronic_protocol/prlog.el.html) · [English](https://dipelaserasmus-del.github.io/electronic_protocol/prlog.html)): κάθε μέρα της
+  ανακατασκευής, τα pull requests, τα ευρήματα του αυτόματου ελέγχου και τα αποτελέσματα του CI.
+
+Οι ίδιες σελίδες και στο [wiki](https://github.com/dipelaserasmus-del/electronic_protocol/wiki/Σελίδες-για-το-έργο-Pages-about-the-project).
 
 ## Εγκατάσταση
 
@@ -60,7 +75,7 @@
 containers (nginx, PHP 8.5, MySQL 8.4 και ένας scheduler για τα προγραμματισμένα αντίγραφα).
 
 - **Νέα εγκατάσταση** (Windows 11 με Docker Desktop και Ubuntu στο WSL, ή Linux):
-  [Install a new server](docs/manual/sysops/install.md), περίπου μία ώρα. Σε συντομία:
+  [Εγκατάσταση νέου διακομιστή](docs/manual/el/sysops/install.md), περίπου μία ώρα. Σε συντομία:
 
   ```bash
   git clone https://github.com/dipelaserasmus-del/electronic_protocol.git
@@ -75,10 +90,10 @@ containers (nginx, PHP 8.5, MySQL 8.4 και ένας scheduler για τα πρ
 
   Ανοίγετε τη διεύθυνση του `APP_URL` και κάνετε *Εγγραφή*: ο πρώτος χρήστης γίνεται *Διαχειριστής* και η εγγραφή
   κλείνει. Τα βήματα αναλυτικά (δικαιώματα φακέλων, firewall, αντίγραφα) είναι στον οδηγό.
-- **Από την παλιά έκδοση** (XAMPP / Apache, PHP 8.1, MariaDB): [Move from the old version](docs/manual/sysops/moving-from-the-old-version.md)
+- **Από την παλιά έκδοση** (XAMPP / Apache, PHP 8.1, MariaDB): [Μετάβαση από την παλιά έκδοση](docs/manual/el/sysops/moving-from-the-old-version.md)
   και ο οδηγός μετάβασης [DEPLOYMENT.md](docs/DEPLOYMENT.md). Η παλιά εγκατάσταση δεν αλλάζει· μόνο διαβάζεται.
-- **Ενημέρωση σε νέα έκδοση**: [Updates](docs/manual/sysops/updates.md).
-- **Αντίγραφα ασφαλείας και επαναφορά**: [Backups and restore](docs/manual/sysops/backups-and-restore.md).
+- **Ενημέρωση σε νέα έκδοση**: [Ενημερώσεις της εφαρμογής](docs/manual/el/sysops/updates.md).
+- **Αντίγραφα ασφαλείας και επαναφορά**: [ο οδηγός](docs/manual/el/sysops/backups-and-restore.md).
 
 > Οι οδηγίες της παλιάς έκδοσης (XAMPP, SQLite, Apache Alias, `git stash` / `git pull`) **δεν ισχύουν** για τη νέα.
 > Η SQLite δεν υποστηρίζεται πλέον. Για την παλιά έκδοση δείτε το

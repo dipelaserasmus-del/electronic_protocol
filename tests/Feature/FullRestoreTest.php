@@ -525,7 +525,7 @@ class FullRestoreTest extends TestCase
     {
         $b = $this->scenario();
         $this->artisan('backups:restore --list')->assertSuccessful()->expectsOutputToContain($b->name);
-        $this->artisan('backups:restore', ['backup' => $b->name])->assertSuccessful()->expectsOutputToContain('Ολοκληρώθηκε η επαναφορά');
+        $this->artisan('backups:restore', ['backup' => $b->name])->assertSuccessful()->expectsOutputToContain('Restored '.$b->name.'. The backup of the state before it: full-');
         $this->assertSame(1, Protocol::count());
 
         $cut = FullRestore::create(['full_backup_id' => $b->id, 'backup_name' => $b->name, 'status' => FullRestore::RUNNING,

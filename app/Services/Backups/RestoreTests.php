@@ -257,12 +257,14 @@ final class RestoreTests
     /** Asked for and made at once, in this process (`backups:restore-test`, ops.sh, tests) */
     public function runNow(?int $userId = null): RestoreTest
     {
-        $test = $this->request($userId) ?? throw new RuntimeException('Μια δοκιμαστική επαναφορά περιμένει ή γίνεται ήδη.');
+        $test = $this->request($userId) ?? throw new \App\Exceptions\TwoLanguageException('Μια δοκιμαστική επαναφορά περιμένει ή γίνεται ήδη.',
+            'A test restore is waiting or under way already.');
         $done = $this->work();
         if ($done === null) {
             RestoreTest::whereKey($test->id)->update(['status' => RestoreTest::CANCELLED, 'finished_at' => CarbonImmutable::now(),
                 'error' => 'Δεν ξεκίνησε: γινόταν ένα αντίγραφο ή ένας έλεγχος.']);
-            throw new RuntimeException('Γίνεται ένα αντίγραφο ή ένας έλεγχος· δοκιμάστε ξανά όταν τελειώσει.');
+            throw new \App\Exceptions\TwoLanguageException('Γίνεται ένα αντίγραφο ή ένας έλεγχος· δοκιμάστε ξανά όταν τελειώσει.',
+                'A backup or a check is under way: try again when it is done.');
         }
 
         return $done;

@@ -121,7 +121,7 @@ what each one does, and whether it changes data. All of them are typed in the <s
 </tr>
 <tr>
 <td><code>./ops.sh cleanup [--keep &lt;n&gt;]</code></td>
-<td>deletes what piles up: the backups made before changes (all but the newest 3), a restore's old files and the <code>.env</code> copies after a week, the old server's copied files after a month, Docker's unused images and old build cache; lists it with sizes first (<a href="ops-sh.html#cleanup-what-piles-up">details</a>)</td>
+<td>deletes what piles up: the backups made before changes (all but the newest 3), a restore's old files and the <code>.env</code> copies after a week, the old server's copied files after a month, Docker's nameless images and build cache older than 30 days; lists it with sizes first, and ends with the space freed (<a href="ops-sh.html#cleanup-what-piles-up">details</a>)</td>
 <td><strong>yes</strong> (deletes)</td>
 </tr>
 <tr>

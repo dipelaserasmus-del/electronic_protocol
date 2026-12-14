@@ -41,7 +41,7 @@ Schedule::command('attachments:purge-trash')->daily()->when($databaseReady)->whe
 
 // X01: the audit log's retention (AUDIT_KEEP_DAYS); also run by PurgeTrashDaily with the trash's clean-up
 Artisan::command('audit:purge', function () {
-    $this->info('Εγγραφές ιστορικού που αφαιρέθηκαν: '.\App\Services\Audit\AuditLog::purgeExpired());
+    $this->info('Audit log entries removed: '.\App\Services\Audit\AuditLog::purgeExpired());
 })->describe('Remove audit log entries older than AUDIT_KEEP_DAYS');
 Schedule::command('audit:purge')->daily()->when($databaseReady)->when($outsideWorkingHours)->when($cleanupsTurn);
 

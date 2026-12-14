@@ -256,7 +256,7 @@ docker compose exec app chmod -R a+rwX storage/app
 docker compose exec app php artisan stamp:import local-data/stamp
 docker compose exec app php artisan stamp:old
 </code></pre>
-Το <code>stamp:old</code> πρέπει να δείξει «PDF όπου η παλιά σφραγίδα αφαιρείται: 0» (ο παλιός διακομιστής δεν σφράγιζε ποτέ
+Το <code>stamp:old</code> πρέπει να δείξει «PDFs whose old stamp is taken out: 0» (ο παλιός διακομιστής δεν σφράγιζε ποτέ
 αρχεία). Αν μετρήσει κάποιο αρχείο, εκτελέστε <code>docker compose exec app php artisan stamp:old --none-stamped</code> (κανένα
 αρχείο δεν αλλάζει). Μην εκτελέσετε ποτέ <code>stamp:old --apply</code> για αυτόν τον διακομιστή.</li>
 </ol>

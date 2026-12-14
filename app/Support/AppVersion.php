@@ -3,11 +3,13 @@
 namespace App\Support;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Process;
+use Throwable;
 
 /**
  * R6q: which code and which database shape the app is at, for the full backup's manifest (a restore checks that a
- * backup is not from a newer version: R6s). Read from the files of .git (the container has no git program); a
- * worktree's «.git» file is followed. Null when it cannot be told.
+ * backup is not from a newer version: R6s). Read from the files of .git, without the git program; a worktree's «.git»
+ * file is followed. Null when it cannot be told. W06: label() is the version shown on «Πληροφορίες».
  */
 final class AppVersion
 {
@@ -40,6 +42,31 @@ final class AppVersion
         }
 
         return null;
+    }
+
+    /**
+     * W06 (owner, 2026-12-13): the installed version for people, «2026-12-13 (57b1ba65)»: the date and short id of the
+     * code's last commit, the two `./ops.sh update` prints. The date needs the git program (the image has it for
+     * Composer); without its answer the id alone. Null when the commit cannot be told.
+     */
+    public static function label(): ?string
+    {
+        $commit = self::commit();
+        if ($commit === null) {
+            return null;
+        }
+        $short = substr($commit, 0, 8);
+        try {
+            // --git-dir: no «dubious ownership» error, the web server does not own the code folder
+            $result = Process::timeout(5)->run([
+                'git', '--git-dir='.base_path('.git'), '--no-pager', 'log', '-1', '--no-show-signature', '--date=short', '--format=%cd', $commit,
+            ]);
+            $date = $result->successful() ? trim($result->output()) : '';
+        } catch (Throwable) {
+            $date = '';   // no git program, or no answer in time
+        }
+
+        return preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1 ? "$date ($short)" : $short;
     }
 
     /** The newest migration run (by its dated name): the database's shape */

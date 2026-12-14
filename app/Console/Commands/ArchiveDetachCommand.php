@@ -17,30 +17,30 @@ class ArchiveDetachCommand extends Command
 {
     protected $signature = 'archive:detach {--heal : after a database was loaded by hand: the record merged and a removed year\'s rows deleted again, now}';
 
-    protected $description = 'Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ): τα αποσπασμένα έτη μένουν εκτός εφαρμογής (και μετά από επαναφορά)';
+    protected $description = 'The archive of old years (ΑΡΙΑΔΝΗ): the detached years stay out of the application (also after a restore)';
 
     public function handle(): int
     {
         DetachedYears::forget();
         $done = DetachedYears::guard();
         foreach ($done['purged'] as $year) {
-            $this->line("Το $year αφαιρέθηκε ξανά (είχε επανέλθει με φόρτωση βάσης).");
+            $this->line("$year removed again (a database load had brought it back).");
         }
         foreach ($done['released'] as $year) {
-            $this->line("Τα αντίγραφα άφησαν τα αρχεία του $year.");
+            $this->line("The backups let go of the files of $year.");
         }
         if ($this->option('heal')) {
             $hidden = DetachedYears::hidden();
-            $this->line($hidden === [] ? 'Κανένα αποσπασμένο έτος.' : 'Αποσπασμένα ή κλειδωμένα έτη (εκτός εφαρμογής): '.implode(', ', $hidden).'.');
+            $this->line($hidden === [] ? 'No detached year.' : 'Detached or locked years (out of the application): '.implode(', ', $hidden).'.');
 
             return self::SUCCESS;
         }
         $worked = app(YearDetach::class)->work();
         if ($worked === null) {
-            $this->line('Γίνεται άλλη εργασία αντιγράφων· ξαναδοκιμάζεται σε ένα λεπτό.');
+            $this->line('Another backup job is under way; tried again in a minute.');
         }
         foreach ($worked ?? [] as $year) {
-            $this->line("Έτος $year: ".DetachedYears::state($year).'.');
+            $this->line("Year $year: ".DetachedYears::state($year).'.');
         }
 
         return self::SUCCESS;

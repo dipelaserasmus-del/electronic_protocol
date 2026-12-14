@@ -30,6 +30,9 @@ final class FolderCatalog
     /** Codex review on #353: a new code leaves room for its files' names in FileNames::PORTABLE_PATH_CHARS */
     public const CODE_MAX_CHARS = 40;
 
+    /** P19: the same rule for the terminal (folders:glossary) */
+    public const CODE_MESSAGE_EN = 'A code starts with «Φ.» and a number or letter (e.g. Φ.1, Φ.11.2). Letters, numbers, space, dot, dash and underscore are allowed, but no dot or space at the end.';
+
     public const CODE_MESSAGE = 'Ο κωδικός ξεκινά με «Φ.» και έναν αριθμό ή γράμμα (π.χ. Φ.1, Φ.11.2). Επιτρέπονται γράμματα, αριθμοί, κενό, τελεία, παύλα και κάτω παύλα, όχι όμως τελεία ή κενό στο τέλος.';
 
     /**
@@ -244,8 +247,20 @@ final class FolderCatalog
      * parseImport for rows already split into cells (D07: the folder glossary, database/data/folders.json).
      *
      * @param  list<array{0: int, 1: list<string>}>  $records  [line, cells]
+     * @param  bool  $english  P19: the rows' errors in English (folders:glossary prints them in the terminal)
      */
-    public function parseRecords(array $records): array
+    public function parseRecords(array $records, bool $english = false): array
+    {
+        $locale = app()->getLocale();
+        $english && app()->setLocale('en');
+        try {
+            return $this->parseRecordsIn($records, $english);
+        } finally {
+            app()->setLocale($locale);
+        }
+    }
+
+    private function parseRecordsIn(array $records, bool $english): array
     {
         $rows = [];
         $seen = [];
@@ -280,9 +295,11 @@ final class FolderCatalog
                     'keep_alt' => ['nullable', 'max:255'],
                     'describe' => ['nullable', 'max:'.Keepvalue::TEXT_MAX],
                     'remarks' => ['nullable', 'max:'.Keepvalue::TEXT_MAX],
-                ], ['fakelos.regex' => self::CODE_MESSAGE], ['fakelos' => 'Κωδικός', 'keep_alt' => 'Διατήρηση'])->validate();
+                ], ['fakelos.regex' => $english ? self::CODE_MESSAGE_EN : self::CODE_MESSAGE],
+                    $english ? ['fakelos' => 'code', 'keep_alt' => 'keep'] : ['fakelos' => 'Κωδικός', 'keep_alt' => 'Διατήρηση'])->validate();
                 if (isset($seen[$key])) {
-                    throw ValidationException::withMessages(['fakelos' => 'Ο ίδιος κωδικός υπάρχει και στη γραμμή '.$seen[$key].'.']);
+                    throw ValidationException::withMessages(['fakelos' => $english ? 'The same code is also on line '.$seen[$key].'.'
+                        : 'Ο ίδιος κωδικός υπάρχει και στη γραμμή '.$seen[$key].'.']);
                 }
                 if ($old) {
                     // the folder keeps its code as written (protocols use it): only the other cells count

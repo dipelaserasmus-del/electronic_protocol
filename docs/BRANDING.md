@@ -1,6 +1,6 @@
 # Η πρώτη σελίδα και το λογότυπο (first page, logo and banner)
 
-Last update: 2026-12-06 17:24 (TH02: the name in the licence, the e-mails, MAIL_FROM_NAME and the operator's output; TH01: the name ΘΗΣΕΑΣ, the ship behind the form and on the about page, no credit line; LIC01: the about page rewritten with the licence; Z16: R6n's move into Ρυθμίσεις recorded in this stamp; R6n: the upload page is a section of Ρυθμίσεις; W03: the administrator's own pictures; W02: Πληροφορίες open to all, the manual link; W01)
+Last update: 2026-12-13 10:43 (W06: the manual and the installed version on the about page); 2026-12-06 17:24 (TH02: the name in the licence, the e-mails, MAIL_FROM_NAME and the operator's output; TH01: the name ΘΗΣΕΑΣ, the ship behind the form and on the about page, no credit line; LIC01: the about page rewritten with the licence; Z16: R6n's move into Ρυθμίσεις recorded in this stamp; R6n: the upload page is a section of Ρυθμίσεις; W03: the administrator's own pictures; W02: Πληροφορίες open to all, the manual link; W01)
 
 The first page of the application **is** the sign-in page: the office's banner (logo and lettering), right under it the
 sign-in form, and at the bottom *Πληροφορίες* (the about page, open to every visitor since W02) and *Εγχειρίδιο χρήσης*
@@ -101,9 +101,14 @@ faded by a CSS mask, so a banner on a light background melts into the page's bac
   (the original developers stay named, without e-mail addresses), *Λογισμικό τρίτων*; no donation button
   (`LicenceTest`). A change to the licence changes `LICENSE`, this page, the README section and `LicenceTest` together.
   `#welcome-manual` links to `public/manual/index.html` once `manual:build` has run (`App\Support\Manual::url()`).
+- W06 (owner, 2026-12-13): the about page links to the manual too (`#about-manual`, same `Manual::url()`), and tells
+  **signed-in users only** the installed version (`#about-version`, `AppVersion::label()`): the date and short id of the
+  last commit, as `./ops.sh update` prints them. Nothing to bump at a release. `AppVersion::commit()` is also the
+  backups' (manifest): it stays the full id. Without git's answer the id alone; without a readable `.git` no line.
 
 ### Tests
 
+- W06: `tests/Feature/AboutPageTest.php`; `e2e/tests/welcome.spec.js` (W06).
 - `tests/Feature/WelcomePageTest.php`, `tests/Feature/SignInPagesTest.php`, `RouteAccessTest` (the snapshot: `GET /`
   has `guest`; W03: `GET brand/{file}` public).
 - W03: `tests/Feature/BrandingTest.php` (administrators only, the files and their sizes, served to everyone, refused

@@ -154,7 +154,7 @@ real_cmd() {
         echo "  Anyone on this network can reach the sign-in page of a copy with real data. Back to this computer only: APP_BIND=127.0.0.1 in $REAL_ENV, then ./dev.sh real up"
       fi
       if grep -qE '^TEST_IMAP_HOST=.+' local-data/test-mailbox.env; then
-        echo "Test mailbox: set (local-data/test-mailbox.env) - choose it in Ρυθμίσεις → E-mail → Λογαριασμός εισερχομένων"
+        echo "Test mailbox: set (local-data/test-mailbox.env) - choose it in «Ρυθμίσεις → E-mail → Λογαριασμός εισερχομένων»"
       fi
       if grep -qE '^TEST_SMTP_HOST=.+' local-data/test-mailbox.env; then
         echo "Test SMTP: set - e-mails reach only TEST_MAIL_ONLY_TO (default: the test mailbox); others stay off"

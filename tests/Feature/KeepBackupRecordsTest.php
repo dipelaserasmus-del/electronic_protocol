@@ -97,7 +97,7 @@ class KeepBackupRecordsTest extends FeatureTestCase
         Config::setConfigValueOf('fullBackupTime', '21:00');
 
         $this->artisan('backups:keep-records', ['file' => $this->file, '--put-back' => true])
-            ->expectsOutputToContain('όπως στη βάση που φορτώθηκε')->assertFailed();
+            ->expectsOutputToContain('they stay as the loaded database has them')->assertFailed();
 
         $this->assertSame([$loaded->name], FullBackup::pluck('name')->all());
         $this->assertSame('21:00', (string) Config::getConfigValueOf('fullBackupTime'));
@@ -107,7 +107,7 @@ class KeepBackupRecordsTest extends FeatureTestCase
     {
         FullBackup::create(['name' => 'full-2026-11-01_210000', 'kind' => 'scheduled', 'status' => FullBackup::OK, 'requested_at' => now()]);
         $this->artisan('backups:keep-records', ['file' => $this->file, '--put-back' => true])
-            ->expectsOutputToContain('δεν διαβάζεται')->assertFailed();
+            ->expectsOutputToContain('is missing or cannot be read')->assertFailed();
         $this->assertSame(1, FullBackup::count());
     }
 }

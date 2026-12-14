@@ -245,7 +245,7 @@ files.</li>
 docker compose exec app php artisan stamp:import local-data/stamp
 docker compose exec app php artisan stamp:old
 </code></pre>
-<code>stamp:old</code> must say «PDF όπου η παλιά σφραγίδα αφαιρείται: 0» (the old server never stamped files). If it counts
+<code>stamp:old</code> must say «PDFs whose old stamp is taken out: 0» (the old server never stamped files). If it counts
 any file, run <code>docker compose exec app php artisan stamp:old --none-stamped</code> (no file is touched). Never run
 <code>stamp:old --apply</code> for this server.</li>
 </ol>

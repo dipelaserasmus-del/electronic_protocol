@@ -157,6 +157,8 @@ jobs:
         run: |
           python3 tests/wiki/test_manual_wiki.py -v
           python3 tools/manual_wiki.py --check
+      - name: The project-page tools (W08)
+        run: python3 tests/project_pages/test_project_pages.py -v
       - name: No user data committed (stored files, local-data/, real .env files)
         run: |
           bad=$(git ls-files storage/app local-data .env .env.development .env.real \

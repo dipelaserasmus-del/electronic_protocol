@@ -16,9 +16,9 @@ class InboxSyncCommand extends Command
     /** Longest a run may take, in seconds: a server that sends a byte at a time never times out by itself */
     public const HARD_LIMIT = 900;
 
-    protected $signature = 'inbox:sync {--now : χωρίς αναμονή για την επόμενη ώρα ελέγχου}';
+    protected $signature = 'inbox:sync {--now : without waiting for the next check time}';
 
-    protected $description = 'Μεταφορά των email που καταχωρίστηκαν χωρίς τον διακομιστή και λήψη των εισερχόμενων στο παρασκήνιο (Ρυθμίσεις → Εισερχόμενα)';
+    protected $description = 'Moves the e-mails registered without the mail server and downloads the inbox in the background («Ρυθμίσεις → Εισερχόμενα»)';
 
     public function handle(InboxSync $sync): int
     {

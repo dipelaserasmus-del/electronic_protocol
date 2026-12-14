@@ -135,6 +135,9 @@
                                 @if (\App\Services\Auth\TwoFactor::enabled())   {{-- S06 --}}
                                     <a class="dropdown-item w-100" href="{{ route('two-factor.settings') }}" id="user-menu-two-factor"><i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Έλεγχος δύο βημάτων…</a>
                                 @endif
+                                @foreach (\App\Support\Manual::forUser($user) as $part => $manual)   {{-- R3r: the manuals of the user's role --}}
+                                    <a class="dropdown-item w-100" href="{{ $manual['url'] }}" target="_blank" rel="noopener" id="user-menu-manual-{{ $part }}"><i class="bi bi-book me-2" aria-hidden="true"></i>{{ $manual['label'] }}</a>
+                                @endforeach
                                 <a class="dropdown-item w-auto flex-grow-1" href="{{ url('/about') }}"><i class="bi bi-info-circle me-2" aria-hidden="true"></i>Πληροφορίες εφαρμογής…</a>
                                 <form method="POST" action="{{ url('/logout') }}" class="flex-grow-1">
                                     @csrf

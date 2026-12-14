@@ -176,7 +176,10 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
   also an e-mail's HTML in its sandboxed frame (`style-src 'unsafe-inline'` only), where its stylesheet link is blocked
   and the bar shows as text; Z02's page-rule test reported it as `/inbox` breaking its rule whenever such a frame
   scrolled into view. `SecurityHeaders` disabled the bar on a response that carries its own CSP; V07 removed the
-  package, so no test needs to hide `.phpdebugbar` any more.
+  package, so no test needs to hide `.phpdebugbar` any more. A dev stack started before V07 still lists it in its
+  package cache, `/tmp/ep-dev-packages.php` / `ep-dev-services.php` inside the app container (`APP_PACKAGES_CACHE`),
+  so every artisan command, `./dev.sh test` included, fails with «Class "Fruitcake\LaravelDebugbar\ServiceProvider" not
+  found» (`./dev.sh test` silently: exit 1): `rm -f /tmp/ep-dev-*.php` in the container, or recreate it (V08).
 - **A test that checks a once-an-hour message may find an older one** (Z30): `SchemaGate` warns once an hour; the dev
   stack's start had written it, so `scheduler-paused.spec.js` found that one before midnight and nothing after. A test
   that checks such a message clears its mark first (`clearHourlyWarningMark()`).

@@ -45,7 +45,7 @@ class OldStamps extends Command
                 $ext = strtolower(pathinfo((string) ($path ?? $a->name), PATHINFO_EXTENSION));
                 if ($ext !== 'pdf') {
                     $counts['word']++;
-                    $this->listLine($a, 'Word: μένει ως έχει');
+                    $this->listLine($a, 'Word: stays as it is');
                     continue;
                 }
                 if ($path === null) {
@@ -56,13 +56,13 @@ class OldStamps extends Command
                 $found = $remover->analyse($pdf);
                 if ($found['stamped']) {
                     $counts['removable']++;
-                    $this->listLine($a, 'η παλιά σφραγίδα αφαιρείται (' . $found['pages'] . ' σελ.)');
+                    $this->listLine($a, 'the old stamp is taken out (' . $found['pages'] . ' page(s))');
                     if ($apply && $this->unstamp($a, $path, $pdf, $remover)) {
                         $counts['done']++;
                     }
-                } elseif (str_starts_with($found['reason'], 'δεν το έγραψε')) {
+                } elseif ($found['reason'] === OldStampRemover::NOT_OLD_TOOL) {
                     $counts['no-old-stamp']++;   // never went through the old tool: no stamp inside
-                    $this->listLine($a, 'χωρίς παλιά σφραγίδα');
+                    $this->listLine($a, 'no old stamp');
                     if ($apply) {
                         $a->stamp_in_file = false;
                         $a->saveQuietly();
@@ -70,19 +70,19 @@ class OldStamps extends Command
                     }
                 } else {
                     $counts['unknown']++;
-                    $this->listLine($a, 'μένει ως έχει: ' . $found['reason']);
+                    $this->listLine($a, 'stays as it is: ' . $found['reason']);
                 }
             }
         });
 
-        $this->info('Αρχεία με την παλιά σφραγίδα (αποθηκευμένα πριν από την R4f):');
-        $this->line("  PDF όπου η παλιά σφραγίδα αφαιρείται: {$counts['removable']}" . ($apply ? " (αφαιρέθηκε: {$counts['done']})" : ''));
-        $this->line("  PDF χωρίς παλιά σφραγίδα: {$counts['no-old-stamp']}" . ($apply ? " (θα παίρνουν τη νέα σφραγίδα όταν ανοίγουν: {$counts['cleared']})" : ''));
-        $this->line("  PDF που μένουν ως έχουν (κρυπτογραφημένα, άλλη μορφή): {$counts['unknown']}");
-        $this->line("  Word (docx, odt), μένουν ως έχουν: {$counts['word']}");
-        $this->line("  Χωρίς αρχείο στον δίσκο: {$counts['missing']}");
+        $this->info('Files with the old stamp (saved before R4f):');
+        $this->line("  PDFs whose old stamp is taken out: {$counts['removable']}" . ($apply ? " (taken out: {$counts['done']})" : ''));
+        $this->line("  PDFs without the old stamp: {$counts['no-old-stamp']}" . ($apply ? " (they get the new stamp when opened: {$counts['cleared']})" : ''));
+        $this->line("  PDFs that stay as they are (encrypted, another form): {$counts['unknown']}");
+        $this->line("  Word (docx, odt), staying as they are: {$counts['word']}");
+        $this->line("  Without a file on the disk: {$counts['missing']}");
         if (! $apply && $counts['removable'] + $counts['no-old-stamp'] > 0) {
-            $this->line('Για να γίνει: php artisan stamp:old --apply (τα αρχεία όπως είναι τώρα κρατιούνται στο storage/app/' . self::ORIGINALS . ').');
+            $this->line('To do it: php artisan stamp:old --apply (the files as they are now are kept in storage/app/' . self::ORIGINALS . ').');
         }
         return self::SUCCESS;
     }
@@ -92,8 +92,8 @@ class OldStamps extends Command
     {
         // review of R4m: also the attachments in the trash, so one restored later follows «Με σφραγίδα» too
         $cleared = \App\Services\Archive\DetachedYears::excludeAttachments(Attachment::withTrashed(), frozen: true)->where('stamp_in_file', true)->update(['stamp_in_file' => false]);   // AR01c
-        $this->info("Η παλιά εφαρμογή δεν σφράγιζε: {$cleared} αρχεία δεν σημειώνονται πια ως σφραγισμένα.");
-        $this->line('Ακολουθούν όλα το «Με σφραγίδα» όπως τα νέα. Κανένα αρχείο δεν άλλαξε.');
+        $this->info("The old application did not stamp: {$cleared} file(s) no longer marked as stamped.");
+        $this->line('They all follow «Με σφραγίδα» like the new ones. No file was changed.');
         return self::SUCCESS;
     }
 
@@ -117,11 +117,11 @@ class OldStamps extends Command
             }
         };
         if (! Storage::exists($keep) && ! $write($keep, $pdf)) {
-            $this->warn("#{$a->id}: δεν κρατήθηκε αντίγραφο· το αρχείο έμεινε ως έχει.");
+            $this->warn("#{$a->id}: no copy could be kept; the file stays as it is.");
             return false;
         }
         if (! $write($path, $clean)) {
-            $this->warn("#{$a->id}: δεν γράφτηκε· το αρχείο έμεινε ως έχει.");
+            $this->warn("#{$a->id}: not written; the file stays as it is.");
             return false;
         }
         $a->stamp_in_file = false;
