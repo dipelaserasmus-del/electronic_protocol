@@ -648,7 +648,7 @@ tasks = [
   # owner, 2026-12-14: a server switched off at 21:00 (on at 06:00 on weekdays, off at weekends): when do the backups and the test restores run? And pending scheduled jobs must run one after the other, not at the same time
   { id = "Z47", title = "The scheduler's jobs one after the other (ScheduledJobs: daily backup → full backup → test restore → clean-ups, one lock); a missed test restore as soon as the server is on outside the working hours; two runs cut off in a row named in the banner; logs:prune hourly; the manual for a server switched off every evening", phase = "Z", batch = 20, size = "M", deps = ["Z26", "R6v"], status = "done", pr = 393 },
   # owner, 2026-12-14: «this is a handoff from codex's security review … can you take a look and report back?» → «please take into account the work that has been done in PR#393 before starting your tasks»
-  { id = "Z48", title = "Codex review R01: a missed full backup waits for the next scheduled one only when that one is outside the working hours (leftToNext); a backup time inside hours ending past midnight was never made up and the banner said nothing", phase = "Z", batch = 20, size = "S", deps = ["Z26", "Z47"], status = "done" },
+  { id = "Z48", title = "Codex review R01: a missed full backup waits for the next scheduled one only when that one is outside the working hours (leftToNext); a backup time inside hours ending past midnight was never made up and the banner said nothing", phase = "Z", batch = 20, size = "S", deps = ["Z26", "Z47"], status = "done", pr = 394 },
 ]
 
 [sizes]
