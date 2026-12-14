@@ -339,7 +339,7 @@ class YearPackagesTest extends FeatureTestCase
         $this->year2019();
         app(YearPackages::class)->request(2019, null);
         $this->artisan('archive:packages')->expectsOutputToContain('2019: ok')->assertSuccessful();
-        $this->artisan('archive:check', ['path' => $this->root.'/2019'])->expectsOutputToContain('✓ Έτος 2019: 3 πρωτόκολλα, 6 αρχεία')->assertSuccessful();
+        $this->artisan('archive:check', ['path' => $this->root.'/2019'])->expectsOutputToContain('✓ Year 2019: 3 protocols, 6 files')->assertSuccessful();
         $this->assertSame(PackageFormat::protocolPage(4), $this->db()->query('SELECT page FROM protocols WHERE number = 4')->fetchColumn());
     }
 }

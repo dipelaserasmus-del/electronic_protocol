@@ -51,7 +51,7 @@ docker compose exec app php artisan archive:check /mnt/archive/2019            #
 docker compose exec app php artisan archive:check /mnt/archive/2019 --quick    # μόνο τα μεγέθη (λεπτά)
 ```
 
-`✓ Έτος 2019: … όλα σωστά` ή ο κατάλογος των προβλημάτων. Χωρίς καμία εφαρμογή, από τον φάκελο του πακέτου:
+`✓ Year 2019: … all correct` ή ο κατάλογος των προβλημάτων (στα αγγλικά, όπως όλα τα μηνύματα στο τερματικό· η σελίδα «Παλαιά έτη (ΑΡΙΑΔΝΗ)» τα δείχνει στα ελληνικά). Χωρίς καμία εφαρμογή, από τον φάκελο του πακέτου:
 `sha256sum -c --quiet SHA256SUMS` στο Linux, ή η γραμμή PowerShell στο `README.txt` του πακέτου στα Windows.
 
 ## ΑΡΙΑΔΝΗ, η εφαρμογή ανάγνωσης

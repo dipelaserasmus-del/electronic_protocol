@@ -32,7 +32,7 @@ class FolderGlossaryCommand extends Command
         }
 
         ['records' => $records, 'respelled' => $respelled] = FolderGlossary::records($glossary);
-        $rows = collect($catalog->parseRecords($records));
+        $rows = collect($catalog->parseRecords($records, english: true));
         $by = fn (string $status) => $rows->where('status', $status)->pluck('fakelos')->all();
         $listed = array_map([$catalog, 'matchKey'], $rows->pluck('fakelos')->all());
         $untouched = Keepvalue::pluck('fakelos')->reject(fn ($c) => in_array($catalog->matchKey($c), $listed, true))->values()->all();
@@ -58,7 +58,7 @@ class FolderGlossaryCommand extends Command
             $p = $merge->plan($m['from'], $m['into']);
             $addedFirst = ! $p['intoListed'] && in_array(mb_strtolower($p['into']), $glossaryCodes, true);
             $this->line("Merge {$p['from']} → {$p['into']}: ".match (true) {
-                $p['error'] !== null && ! $addedFirst => 'ERROR: '.$p['error'],
+                $p['error'] !== null && ! $addedFirst => 'ERROR: '.$p['error_en'],
                 $p['done'] => 'already done.',
                 default => "{$p['protocols']} protocols, {$p['files']} attachment files, {$p['rules']} automatic assignments"
                     .($addedFirst ? " ({$p['into']} is added first)" : '')
@@ -86,7 +86,7 @@ class FolderGlossaryCommand extends Command
         foreach ($glossary['merges'] as $m) {
             $p = $merge->plan($m['from'], $m['into']);   // again: the import may have added the target folder
             if ($p['error'] !== null) {
-                $this->error("Merge {$m['from']} → {$m['into']} not applied: {$p['error']}");
+                $this->error("Merge {$m['from']} → {$m['into']} not applied: {$p['error_en']}");
 
                 return self::FAILURE;
             }

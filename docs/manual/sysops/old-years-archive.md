@@ -48,7 +48,7 @@ docker compose exec app php artisan archive:check /mnt/archive/2019            #
 docker compose exec app php artisan archive:check /mnt/archive/2019 --quick    # sizes only (minutes)
 ```
 
-`✓ Έτος 2019: … όλα σωστά` or the list of problems. With no application at all, from the package's folder:
+`✓ Year 2019: … all correct` or the list of problems (in English; the «Παλαιά έτη (ΑΡΙΑΔΝΗ)» page shows them in Greek). With no application at all, from the package's folder:
 `sha256sum -c --quiet SHA256SUMS` on Linux, or the PowerShell line in its `README.txt` on Windows.
 
 ## ΑΡΙΑΔΝΗ, the reader
