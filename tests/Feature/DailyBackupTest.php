@@ -386,6 +386,25 @@ class DailyBackupTest extends FeatureTestCase
         $this->assertNull(DailyBackups::alert(), 'a later good backup clears the banner');
     }
 
+    /** Z52 (Codex review R06): the first window starts at midnight of the day they were turned on, that moment included */
+    public function test_the_first_backup_has_a_change_made_at_midnight_exactly_and_each_change_is_in_one_backup(): void
+    {
+        $this->travelTo(CarbonImmutable::parse(self::DAY.' 00:00:00'));
+        $this->protocol(['protocolnum' => 1]);
+        $this->travelTo(CarbonImmutable::parse(self::DAY.' 00:00:01'));
+        $this->protocol(['protocolnum' => 2]);
+        $this->travelTo(CarbonImmutable::parse(self::DAY.' 20:00:00'));
+        $this->protocol(['protocolnum' => 3]);   // at the cutoff: in this one
+        [$first] = $this->runAt(self::DAY.' 20:00');
+        $this->assertSame(self::DAY.' 00:00', $first->window_from->format('Y-m-d H:i'), 'the stored window still says midnight');
+        $this->assertSame(['1', '2', '3'], array_column($this->open($first)['rows'], 'Αρ. πρωτοκόλλου'));
+
+        $this->travelTo(CarbonImmutable::parse('2026-12-04 10:00'));
+        $this->protocol(['protocolnum' => 4]);
+        [$next] = $this->runAt('2026-12-04 20:00');
+        $this->assertSame(['4'], array_column($this->open($next)['rows'], 'Αρ. πρωτοκόλλου'), 'later windows start after the cutoff: none twice');
+    }
+
     public function test_the_failed_days_changes_are_not_lost(): void
     {
         $this->setting('dailyBackupSince', '2026-12-01 08:00:00');

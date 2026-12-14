@@ -225,6 +225,11 @@ final class DailyBackups
             $from = null;   // a manual run after the day's time: only this day's
         }
         $day = $to->startOfDay();
+        // Z52 (Codex review R06): each window starts just after the previous good run's end (a change at that moment is
+        // in that run). The first one starts at midnight of the day the backups were turned on, which belongs to it: a
+        // change at exactly 00:00:00 was left out of every backup. Its query starts a second before (the stored window
+        // still says 00:00); a manual run after the day's time ($from null) already did
+        $since = $from !== null && self::lastCutoff() === null ? $from->subSecond() : $from;
         $run = DailyBackup::create([
             'day' => $day, 'kind' => $kind, 'status' => DailyBackup::RUNNING, 'window_from' => $from, 'window_to' => $to,
             'started_at' => CarbonImmutable::now(), 'user_id' => $userId,
@@ -238,7 +243,7 @@ final class DailyBackups
                 if ($problem !== null) {
                     throw new \RuntimeException($problem);
                 }
-                $stats = $this->archive->write($dir, $name, $day, $from, $to);
+                $stats = $this->archive->write($dir, $name, $day, $since, $to);
                 $run->fill($stats + ['archive' => $name, 'directory' => $dir, 'fell_back' => $errors !== []]);
                 break;
             } catch (\Throwable $e) {
