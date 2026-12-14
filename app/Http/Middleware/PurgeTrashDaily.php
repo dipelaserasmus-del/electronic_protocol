@@ -14,6 +14,8 @@ use Illuminate\Http\Request;
  * Z26 (owner, 2026-12-09): not during the working hours (App\Support\WorkingHours): the date is left unclaimed, and the
  * scheduler (every hour, runOnce()) or the first request after them does it.
  * Z47: never at the same time as another scheduled job, and after the backups that wait (App\Support\ScheduledJobs).
+ * Z53 (Codex review R07): the scheduler's only way to the day's clean-up (`daily-cleanup`, every hour; the commands
+ * `attachments:purge-trash` and `audit:purge` are for running by hand), and a step that fails gives the day back.
  */
 class PurgeTrashDaily
 {
@@ -47,15 +49,35 @@ class PurgeTrashDaily
             // scheduled job runs (ScheduledJobs); not its turn: the date is left unclaimed, tried again later
             return \App\Support\ScheduledJobs::run(\App\Support\ScheduledJobs::CLEANUP, function () use ($today): bool {
                 Config::getConfigValueOf('trashLastPurge');   // makes sure the row exists
+                $before = Config::where('key', 'trashLastPurge')->value('value');
                 $claimed = Config::where('key', 'trashLastPurge')
                     ->where(fn ($q) => $q->whereNull('value')->orWhere('value', '!=', $today))
                     ->update(['value' => $today]);
                 if (! $claimed) {
                     return false;
                 }
-                app(\App\Services\Protocols\ProtocolTrash::class)->purgeExpired();   // R4h: protocols first, with their files
-                app(Trash::class)->purgeExpired();
-                \App\Services\Audit\AuditLog::purgeExpired();   // X01: the audit log's retention (AUDIT_KEEP_DAYS)
+                // Z53 (Codex review R07): each step on its own, so one that fails does not stop the others; when one
+                // failed the day is given back (the date it had), so the next hour's `daily-cleanup` or the next
+                // request tries again instead of waiting for tomorrow. Each step only deletes what is past its days,
+                // so running it again is harmless.
+                $failed = null;
+                foreach ([
+                    fn () => app(\App\Services\Protocols\ProtocolTrash::class)->purgeExpired(),   // R4h: protocols first, with their files
+                    fn () => app(Trash::class)->purgeExpired(),
+                    fn () => \App\Services\Audit\AuditLog::purgeExpired(),   // X01: the audit log's retention (AUDIT_KEEP_DAYS)
+                ] as $step) {
+                    try {
+                        $step();
+                    } catch (\Throwable $e) {
+                        report($e);
+                        $failed ??= $e;
+                    }
+                }
+                if ($failed !== null) {
+                    Config::where('key', 'trashLastPurge')->where('value', $today)->update(['value' => $before]);
+
+                    return false;
+                }
 
                 return true;
             }) ?? false;

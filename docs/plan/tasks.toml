@@ -656,6 +656,7 @@ tasks = [
   # owner, 2026-12-15: «continue with the rest of the tasks without waiting for my prompt»
   { id = "Z51", title = "Codex review R05: a scheduled or catch-up full backup or test restore already queued waits while the working hours hold, decided at each start (FullBackups::claimable(), RestoreTests::work()); an administrator's is not refused for it meanwhile", phase = "Z", batch = 20, size = "S", deps = ["Z47", "Z50"], status = "done" },
   { id = "Z52", title = "Codex review R06: the first daily backup (no good run yet) includes a change made at exactly 00:00:00 of the day the backups were turned on; later windows unchanged", phase = "Z", batch = 20, size = "S", deps = ["Z51"], status = "done" },
+  { id = "Z53", title = "Codex review R07: the day's clean-up has one way in from the scheduler (`daily-cleanup`, in its turn; the purge commands by hand only); each step runs, and one that fails gives the day back so the next hour tries again", phase = "Z", batch = 20, size = "S", deps = ["Z52"], status = "done" },
 ]
 
 [sizes]

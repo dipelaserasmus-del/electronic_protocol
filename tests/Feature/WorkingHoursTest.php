@@ -248,15 +248,27 @@ class WorkingHoursTest extends FeatureTestCase
         $this->assertFalse(PurgeTrashDaily::runOnce(), 'once a day');
 
         $events = collect(app(Schedule::class)->events());
-        foreach (['attachments:purge-trash', 'audit:purge', 'logs:prune'] as $command) {
-            $event = $events->first(fn ($e) => str_contains((string) $e->command, $command));
-            $this->at('2026-12-07 10:00');
-            $this->assertFalse($event->filtersPass($this->app), $command.' waits in the working hours');
-            $this->at('2026-12-07 23:00');
-            $this->assertTrue($event->filtersPass($this->app), $command.' runs after them');
-        }
         $cleanup = $events->first(fn ($e) => $e->description === 'daily-cleanup');
         $this->assertNotNull($cleanup, 'the hourly clean-up of the day');
+        $logs = $events->first(fn ($e) => str_contains((string) $e->command, 'logs:prune'));
+        foreach (['daily-cleanup' => $cleanup, 'logs:prune' => $logs] as $name => $event) {
+            $this->at('2026-12-07 10:00');
+            $this->assertFalse($event->filtersPass($this->app), $name.' waits in the working hours');
+            $this->at('2026-12-07 23:00');
+            $this->assertTrue($event->filtersPass($this->app), $name.' runs after them');
+        }
+    }
+
+    public function test_the_scheduler_has_one_way_to_the_clean_up_of_the_day(): void
+    {
+        // Z53 (Codex review R07): `attachments:purge-trash` and `audit:purge` were also scheduled at midnight, a second
+        // path next to `daily-cleanup` the same night; they stay as commands for running by hand
+        $events = collect(app(Schedule::class)->events());
+        foreach (['attachments:purge-trash', 'audit:purge'] as $command) {
+            $this->assertNull($events->first(fn ($e) => str_contains((string) $e->command, $command)), $command.' not scheduled');
+            $this->assertArrayHasKey($command, \Illuminate\Support\Facades\Artisan::all(), $command.' still there by hand');
+        }
+        $this->assertSame(1, $events->filter(fn ($e) => $e->description === 'daily-cleanup')->count());
     }
 
     public function test_the_administrator_sets_the_days_and_hours_with_an_explanation(): void
