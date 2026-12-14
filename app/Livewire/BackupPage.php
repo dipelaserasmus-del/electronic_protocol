@@ -253,13 +253,18 @@ class BackupPage extends Component
         $exports = FullExport::with('requester')->where(fn ($q) => $q->whereIn('id', $recent)->orWhere('status', FullExport::OK))
             ->orderByDesc('id')->get();
         $exportBusy = $exports->contains(fn (FullExport $e) => $e->busy());
+        // Z51 (Codex review): a scheduled one that only waits for the working hours to end does not grey out «… τώρα»
+        $blocks = fn ($job) => $job->busy() && ! $job->heldForHours();
 
         return view('livewire.backup-page', ['full' => $full, 'fullRoot' => BackupDestination::fullRoot(),
             'fullBusy' => $full->contains(fn (FullBackup $b) => $b->busy()) || $restores->contains(fn (FullRestore $r) => $r->busy())
                 || $tests->contains(fn (RestoreTest $t) => $t->busy()) || $exportBusy,
             // P06: the exports to folders, and whether one waits or runs (no second «Εξαγωγή σε φακέλους» meanwhile)
+            'fullBlocked' => $full->contains($blocks) || $restores->contains(fn (FullRestore $r) => $r->busy())
+                || $tests->contains($blocks) || $exportBusy,
             'exports' => $exports, 'exportBusy' => $exportBusy,
-            'tests' => $tests, 'testable' => RestoreTests::candidate() !== null, 'testBusy' => $tests->contains(fn (RestoreTest $t) => $t->busy()), 'testOn' => RestoreTests::enabled(),
+            'tests' => $tests, 'testable' => RestoreTests::candidate() !== null, 'testBusy' => $tests->contains(fn (RestoreTest $t) => $t->busy()),
+            'testBlocked' => $tests->contains($blocks), 'testOn' => RestoreTests::enabled(),
             'testNext' => RestoreTests::nextLabel($now), 'testTime' => RestoreTests::time(),
             'testReport' => RestoreTests::enabled() || $tests->isNotEmpty() ? RestoreTests::report($now) : [],
             'restores' => $restores, 'restoring' => $this->restoreId ? $full->firstWhere('id', $this->restoreId) : null,
