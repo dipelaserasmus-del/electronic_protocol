@@ -7,6 +7,7 @@ use App\Models\DailyBackup;
 use App\Models\FullBackup;
 use App\Models\YearArchive;
 use App\Support\SchedulerHeartbeat;
+use App\Support\ScheduledJobs;
 use App\Support\WorkingHours;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -172,15 +173,19 @@ final class ScheduledFullBackups
         if (! WorkingHours::holds($now) && ($kind = $this->due($now)) !== null) {
             $this->backups->request(null, $kind, self::latestDue($now));
         }
-        $done = $this->backups->work();
-        $good = collect($done)->first(fn (FullBackup $b) => $b->status === FullBackup::OK && in_array($b->kind, self::SCHEDULED, true)
-            && $b->wasChanged('status'));
-        if ($good !== null) {
-            $this->prune();
-            $this->years->makeDue($good);
-        }
+        // Z47: made in its turn (after a daily backup that waits or runs; ScheduledJobs), with the tiers' clean-up and the
+        // year archive after it; asked for above at once, so the page shows it waiting
+        return ScheduledJobs::run(ScheduledJobs::FULL_BACKUP, function (): array {
+            $done = $this->backups->work();
+            $good = collect($done)->first(fn (FullBackup $b) => $b->status === FullBackup::OK && in_array($b->kind, self::SCHEDULED, true)
+                && $b->wasChanged('status'));
+            if ($good !== null) {
+                $this->prune();
+                $this->years->makeDue($good);
+            }
 
-        return $done;
+            return $done;
+        }, $now) ?? [];
     }
 
     /**

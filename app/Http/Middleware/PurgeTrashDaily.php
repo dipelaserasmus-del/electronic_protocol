@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
  * requests at the same moment don't both run it. Where a scheduler runs, routes/console.php does the same.
  * Z26 (owner, 2026-12-09): not during the working hours (App\Support\WorkingHours): the date is left unclaimed, and the
  * scheduler (every hour, runOnce()) or the first request after them does it.
+ * Z47: never at the same time as another scheduled job, and after the backups that wait (App\Support\ScheduledJobs).
  */
 class PurgeTrashDaily
 {
@@ -42,17 +43,22 @@ class PurgeTrashDaily
             if (! \App\Support\SchemaGate::ready() || \App\Support\WorkingHours::holds()) {
                 return false;
             }
-            Config::getConfigValueOf('trashLastPurge');   // makes sure the row exists
-            $claimed = Config::where('key', 'trashLastPurge')
-                ->where(fn ($q) => $q->whereNull('value')->orWhere('value', '!=', $today))
-                ->update(['value' => $today]);
-            if ($claimed) {
+            // Z47: in its turn, after the backups that wait (they still hold what it deletes) and never while another
+            // scheduled job runs (ScheduledJobs); not its turn: the date is left unclaimed, tried again later
+            return \App\Support\ScheduledJobs::run(\App\Support\ScheduledJobs::CLEANUP, function () use ($today): bool {
+                Config::getConfigValueOf('trashLastPurge');   // makes sure the row exists
+                $claimed = Config::where('key', 'trashLastPurge')
+                    ->where(fn ($q) => $q->whereNull('value')->orWhere('value', '!=', $today))
+                    ->update(['value' => $today]);
+                if (! $claimed) {
+                    return false;
+                }
                 app(\App\Services\Protocols\ProtocolTrash::class)->purgeExpired();   // R4h: protocols first, with their files
                 app(Trash::class)->purgeExpired();
                 \App\Services\Audit\AuditLog::purgeExpired();   // X01: the audit log's retention (AUDIT_KEEP_DAYS)
 
                 return true;
-            }
+            }) ?? false;
         } catch (\Throwable $e) {
             report($e);
         }

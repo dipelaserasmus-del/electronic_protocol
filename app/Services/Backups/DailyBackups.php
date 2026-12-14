@@ -5,6 +5,7 @@ namespace App\Services\Backups;
 use App\Models\Config;
 use App\Models\DailyBackup;
 use App\Support\SchedulerHeartbeat;
+use App\Support\ScheduledJobs;
 use App\Support\WorkingHours;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
@@ -164,6 +165,14 @@ final class DailyBackups
         if (! self::enabled() || WorkingHours::holds($now)) {
             return [];
         }
+
+        // Z47: in its turn, never while another scheduled job runs (ScheduledJobs); first in the order
+        return ScheduledJobs::run(ScheduledJobs::DAILY_BACKUP, fn () => $this->runDueNow($now), $now) ?? [];
+    }
+
+    /** @return list<DailyBackup> */
+    private function runDueNow(CarbonImmutable $now): array
+    {
         $lock = Cache::lock('daily-backup', self::STALE_MINUTES * 60);
         if (! $lock->get()) {
             return [];
@@ -305,7 +314,8 @@ final class DailyBackups
         $last = DailyBackup::where('status', '!=', DailyBackup::RUNNING)->orderByDesc('id')->first();
         if ($last && $last->status === DailyBackup::FAILED && $last->alert_seen_at === null) {
             return ['type' => 'danger', 'id' => $last->id,
-                'message' => 'Το αντίγραφο ασφαλείας της '.$last->day->format('d/m/Y').' απέτυχε: '.strtok((string) $last->error, "\n")];
+                'message' => 'Το αντίγραφο ασφαλείας της '.$last->day->format('d/m/Y').' απέτυχε: '.strtok((string) $last->error, "\n")
+                    .ScheduledJobs::cutOffAdvice(DailyBackup::where('status', '!=', DailyBackup::RUNNING))];   // Z47
         }
         if ($last && $last->status === DailyBackup::OK && $last->missing_files > 0 && $last->alert_seen_at === null) {
             // review of R6p: an archive without some of its files is not a complete backup
@@ -320,8 +330,10 @@ final class DailyBackups
         }
         $expected = self::latestDue($now->subMinutes(self::OVERDUE_MINUTES));
         $since = Config::getConfigValueOf('dailyBackupSince');
-        // Z26: with the scheduler running, one that waits for the end of the working hours is not «not made»
-        if ($since && $expected->greaterThan(CarbonImmutable::parse($since)) && ! (WorkingHours::holds($now) && SchedulerHeartbeat::alive())
+        // Z26: with the scheduler running, one that waits for the end of the working hours is not «not made»; Z47: nor one
+        // that waits for another scheduled job to finish (a long full backup)
+        if ($since && $expected->greaterThan(CarbonImmutable::parse($since))
+            && ! (SchedulerHeartbeat::alive() && (WorkingHours::holds($now) || ScheduledJobs::busy()))
             && ! DailyBackup::where('window_to', '>=', $expected)->exists()) {
             return ['type' => 'warning', 'id' => null,
                 'message' => 'Δεν έγινε το αντίγραφο ασφαλείας της '.$expected->format('d/m/Y H:i').'. Ελέγξτε ότι λειτουργεί '

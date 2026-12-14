@@ -26,9 +26,10 @@ use RuntimeException;
  * Nothing is written to the live database but this test's own row, nor to the files.
  *
  * When (owner, 2026-12-04): the first Sunday of each month at restoreTestTime (default 23:00, after the scheduled full
- * backup at 21:00). The server may be off at weekends: a missed test runs at the same time on the next day the server
- * is on (until the next month's); Z26: never during the working hours (App\Support\WorkingHours), it then waits for
- * them to end. The administrators are told in advance: the next date on the backups page and in
+ * backup at 21:00). The server may be off at weekends: a missed test runs as soon as the server is on again (until the
+ * next month's; Z47, owner 2026-12-14: no longer at the same time on a later day, which a server switched off every
+ * evening never reached); Z26: never during the working hours (App\Support\WorkingHours), it then waits for them to
+ * end; Z47: after the daily and the full backups that wait, never at the same time (App\Support\ScheduledJobs). The administrators are told in advance: the next date on the backups page and in
  * Ρυθμίσεις, and an e-mail NOTICE_DAYS days before. «Δοκιμαστική επαναφορά τώρα» on the page asks for one at once.
  * The result: a row in the list, an e-mail, a banner when it failed, a row in the report of the tiers.
  *
@@ -109,8 +110,8 @@ final class RestoreTests
             $missed = self::missed($now);
             $next = self::next($now);
 
-            return ($missed !== null ? 'Η δοκιμή της Κυριακής '.$missed->format('d/m/Y').' δεν έγινε ακόμη: γίνεται στις '
-                .$missed->format('H:i').' της πρώτης μέρας που ο διακομιστής είναι ανοιχτός. ' : '')
+            return ($missed !== null ? 'Η δοκιμή της Κυριακής '.$missed->format('d/m/Y').' δεν έγινε ακόμη: γίνεται μόλις ο '
+                .'διακομιστής είναι ανοιχτός'.(\App\Support\WorkingHours::label() !== null ? ', εκτός του ωραρίου λειτουργίας' : '').'. ' : '')
                 .'Επόμενη: Κυριακή '.$next->format('d/m/Y').' στις '.$next->format('H:i').'.';
         } catch (\Throwable) {
             return '';   // the catalog is also read without a database (docs, tests)
@@ -139,7 +140,7 @@ final class RestoreTests
             || RestoreTest::where('requested_at', '>=', $at)->where('status', RestoreTest::OK)->exists();
     }
 
-    /** The kind of test to ask for now («scheduled», or «catch-up» on a later day, at the same time), or null */
+    /** The kind of test to ask for now («scheduled», or «catch-up» on a later day), or null; run() keeps the working hours */
     public function due(CarbonImmutable $now): ?string
     {
         $at = self::missed($now);
@@ -149,10 +150,10 @@ final class RestoreTests
         if ($now->isSameDay($at)) {
             return 'scheduled';
         }
-        // owner, 2026-12-04: the server may be off at weekends; a missed test runs at the same time on the next day it is on
-        [$h, $m] = array_map('intval', explode(':', self::time()));
-
-        return $now->greaterThanOrEqualTo($now->setTime($h, $m)) ? 'catch-up' : null;
+        // owner, 2026-12-04: the server may be off at weekends; Z47 (owner, 2026-12-14): a missed test runs as soon as the
+        // server is on (outside the working hours), not at its time on a later day: a server switched off every evening
+        // before it never ran one
+        return 'catch-up';
     }
 
     /**
@@ -167,7 +168,8 @@ final class RestoreTests
             $this->request(null, $kind, self::latestDue($now));
         }
 
-        return $this->work();
+        // Z47: in its turn, after the daily and the full backups that wait (ScheduledJobs): it tests the newest one
+        return \App\Support\ScheduledJobs::run(\App\Support\ScheduledJobs::RESTORE_TEST, fn () => $this->work(), $now);
     }
 
     /** The e-mail NOTICE_DAYS days before the next test (once for each test time) */
@@ -573,6 +575,7 @@ final class RestoreTests
         }
 
         return ['type' => 'danger', 'id' => $last->id, 'kind' => 'test',
-            'message' => 'Η δοκιμαστική επαναφορά της '.$last->requested_at->format('d/m/Y H:i').' απέτυχε: '.strtok((string) $last->error, "\n")];
+            'message' => 'Η δοκιμαστική επαναφορά της '.$last->requested_at->format('d/m/Y H:i').' απέτυχε: '.strtok((string) $last->error, "\n")
+                .\App\Support\ScheduledJobs::cutOffAdvice(RestoreTest::whereIn('status', [RestoreTest::OK, RestoreTest::FAILED]))];   // Z47
     }
 }

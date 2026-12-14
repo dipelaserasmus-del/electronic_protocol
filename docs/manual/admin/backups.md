@@ -222,8 +222,8 @@ Then the test database is deleted.
 - **Every month:** turn on *Μηνιαία δοκιμαστική επαναφορά* in *Ρυθμίσεις → Αντίγραφα ασφαλείας*. It runs on the
   **first Sunday of each month** at *Ώρα της δοκιμαστικής επαναφοράς* (default 23:00, after the scheduled full backup).
   Every administrator gets an e-mail **3 days before**, because the server must be on that evening. If it was off, the
-  test runs at the same time on the next day it is on, never during the [working hours](settings.md#working-hours). The
-  page and the settings show the next date.
+  test runs as soon as the server is on again, outside the [working hours](settings.md#working-hours), after the backups
+  that wait ([one after the other](settings.md#one-after-the-other)). The page and the settings show the next date.
 - **Now:** *Δοκιμαστική επαναφορά τώρα* under *Δοκιμαστικές επαναφορές*. It starts within a minute; *Ακύρωση* stops it.
   While there is no full backup it could load (none yet, or only ones whose *Έλεγχος* found damage), the button is
   greyed out and the note says «Δεν υπάρχει ακόμη πλήρες αντίγραφο για δοκιμή»: make one with *Πλήρες αντίγραφο τώρα*.

@@ -156,7 +156,7 @@ the full backups.
 | *Διατήρηση: ημερήσια / εβδομαδιαία / μηνιαία / ετήσια πλήρη αντίγραφα* | How many days, weeks, months and years keep a full backup (the newest of each). | Empty: 7, 4, 12, for ever |
 | *Αρχείο κάθε έτους που κλείνει* | When a protocol year closes, one archive of it (its files and the database) that opens without the application. Made once. | Off |
 | *Κρυπτογράφηση των πλήρων αντιγράφων* | New full backups and year archives are written encrypted, for a backup folder others can reach. **Without the key nobody can read them, not even to restore them.** The key is on the server (`.env`), made by the system operator with `./ops.sh backup-key`; its help shows the key's fingerprint, or what is missing (then it cannot be turned on). The daily backups are not encrypted. See [Encryption](backups.md#encryption). | Off |
-| *Μηνιαία δοκιμαστική επαναφορά* | On the first Sunday of each month the newest full backup is loaded into a separate test database and checked; the application does not change. An e-mail 3 days before; a missed one runs the next day the server is on. See [Test restores](backups.md#test-restores). | Off |
+| *Μηνιαία δοκιμαστική επαναφορά* | On the first Sunday of each month the newest full backup is loaded into a separate test database and checked; the application does not change. An e-mail 3 days before; a missed one runs as soon as the server is on again, outside the working hours. See [Test restores](backups.md#test-restores). | Off |
 | *Ώρα της δοκιμαστικής επαναφοράς* | When the monthly test runs, every half hour from 12:00 to 23:30. | 23:00 |
 
 **Και για τα δύο.**
@@ -179,6 +179,20 @@ when the server comes on in the morning. What you ask for yourself with the *…
 | *Εργάσιμες μέρες* | The days with working hours: a button for each day, Δε to Κυ. None chosen: no working hours, every job at its own time. | Monday to Friday |
 | *Ωράριο: από* | When the users start. Jobs do not start from an hour before (with 07:00, from 06:00). | 07:00 |
 | *Ωράριο: έως* | When the last user leaves; the jobs that waited are made from then. An end before the start means hours past midnight. | 17:00 |
+
+<a id="one-after-the-other"></a>
+**One after the other.** The scheduled jobs never run at the same time. When several wait (the server was off at
+their times, or the working hours held them back), they run in this order, each when the one before has finished:
+the daily backup, the full backup, the test restore, then the clean-ups. So a long full backup only delays the
+daily backup of that evening; it is not «not made».
+
+**A server switched off every evening.** Choose times when the server is on and outside the working hours. For
+example, with working hours 07:00–19:00 and the server switched off at 21:00, nothing may start before 19:00 and
+everything must finish before 21:00: *Ώρα του ημερήσιου αντιγράφου* 19:00, *Ώρα του πλήρους αντιγράφου* 19:30 (a
+missed test restore follows them by itself). A full backup still running when the server switches off is cut off and
+tried again the next evening; when two in a row were cut off, the red message on every page says so. Then choose an
+earlier time, or ask the system operator to switch the server off later
+([Switching the server off at night](../sysops/daily-operation.md#switching-the-server-off-at-night)).
 
 ![Ωράριο λειτουργίας in the section Αντίγραφα ασφαλείας of Ρυθμίσεις](../img/admin-settings-working-hours.png)
 

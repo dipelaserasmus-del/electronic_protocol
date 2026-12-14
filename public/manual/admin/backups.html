@@ -299,8 +299,8 @@ stop working.</p>
 <li><strong>Every month:</strong> turn on <em>Μηνιαία δοκιμαστική επαναφορά</em> in <em>Ρυθμίσεις → Αντίγραφα ασφαλείας</em>. It runs on the
 <strong>first Sunday of each month</strong> at <em>Ώρα της δοκιμαστικής επαναφοράς</em> (default 23:00, after the scheduled full backup).
 Every administrator gets an e-mail <strong>3 days before</strong>, because the server must be on that evening. If it was off, the
-test runs at the same time on the next day it is on, never during the <a href="settings.html#working-hours">working hours</a>. The
-page and the settings show the next date.</li>
+test runs as soon as the server is on again, outside the <a href="settings.html#working-hours">working hours</a>, after the backups
+that wait (<a href="settings.html#one-after-the-other">one after the other</a>). The page and the settings show the next date.</li>
 <li><strong>Now:</strong> <em>Δοκιμαστική επαναφορά τώρα</em> under <em>Δοκιμαστικές επαναφορές</em>. It starts within a minute; <em>Ακύρωση</em> stops it.
 While there is no full backup it could load (none yet, or only ones whose <em>Έλεγχος</em> found damage), the button is
 greyed out and the note says «Δεν υπάρχει ακόμη πλήρες αντίγραφο για δοκιμή»: make one with <em>Πλήρες αντίγραφο τώρα</em>.</li>
