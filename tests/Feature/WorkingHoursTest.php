@@ -166,7 +166,10 @@ class WorkingHoursTest extends FeatureTestCase
         $this->assertSame([], app(\App\Services\Backups\FullBackups::class)->work(), 'not in the working hours');
         $this->assertSame(FullBackup::QUEUED, $scheduled->fresh()->status);
 
-        $manual = app(\App\Services\Backups\FullBackups::class)->makeNow(null);
+        // «Πλήρες αντίγραφο τώρα» on the page: not greyed out, and asked for (Codex review of Z51: the page checked any waiting row)
+        Livewire::actingAs($this->admin())->test(\App\Livewire\BackupPage::class)
+            ->assertViewHas('fullBlocked', false)->call('requestFull')->assertDispatched('toast', type: 'success');
+        [$manual] = app(\App\Services\Backups\FullBackups::class)->work();
         $this->assertNotNull($manual, 'an administrator\'s is not refused for the one that waits');
         $this->assertSame([FullBackup::OK, 'manual'], [$manual->status, $manual->kind], (string) $manual->error);
         $this->assertSame(FullBackup::QUEUED, $scheduled->fresh()->status, 'and it did not take the waiting one along');
@@ -185,7 +188,10 @@ class WorkingHoursTest extends FeatureTestCase
         $this->at('2026-12-07 06:30');
         $this->assertNull(app(RestoreTests::class)->work());
         $this->assertSame(RestoreTest::QUEUED, $test->fresh()->status);
+        Livewire::actingAs($this->admin())->test(\App\Livewire\BackupPage::class)->assertViewHas('testBlocked', false);
         $this->assertNotNull(app(RestoreTests::class)->request(null, 'manual'), 'an administrator\'s may be asked for meanwhile');
+        Livewire::actingAs($this->admin())->test(\App\Livewire\BackupPage::class)->assertViewHas('testBlocked', true)
+            ->assertViewHas('fullBlocked', true);   // the administrator's waits to start: as before
         $this->assertNull(app(RestoreTests::class)->request(null, 'catch-up'), 'a second scheduled one is not');
     }
 

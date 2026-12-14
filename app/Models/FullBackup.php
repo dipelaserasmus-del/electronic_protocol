@@ -83,4 +83,11 @@ class FullBackup extends Model
         return in_array($this->status, [self::QUEUED, self::RUNNING], true)
             || in_array($this->verify_status, [self::QUEUED, self::RUNNING], true);
     }
+
+    /** Z51: a scheduled or catch-up backup waiting only for the working hours to end: it does not hold back an administrator's */
+    public function heldForHours(): bool
+    {
+        return $this->status === self::QUEUED && ! in_array($this->verify_status, [self::QUEUED, self::RUNNING], true)
+            && in_array($this->kind, \App\Services\Backups\ScheduledFullBackups::SCHEDULED, true) && \App\Support\WorkingHours::holds();
+    }
 }
