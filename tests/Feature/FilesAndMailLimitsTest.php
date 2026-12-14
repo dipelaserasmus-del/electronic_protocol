@@ -238,7 +238,22 @@ class FilesAndMailLimitsTest extends FeatureTestCase
         $columns = $this->xrefStreamPdf('/Size 3 /W [1 2 1] /DecodeParms << /Predictor 12 /Columns 1000000000 >>', gzcompress(str_repeat("\0", 20)));
         $this->assertStringStartsWith('refused', $this->readUnderMemoryLimit($columns), 'before Z33: Allowed memory size exhausted');
 
-        $entries = $this->xrefStreamPdf('/Size 60000000 /W [1 0 0] /Index [0 60000000]', gzcompress(str_repeat("\0", 60_000_000), 9));
+        // the 60 MB of zero bytes compressed a megabyte at a time: the whole string and its copy inside gzcompress() came
+        // to 120 MB at once, over the container's memory_limit (256 MB) once the tests before it held a little more
+        $z = deflate_init(ZLIB_ENCODING_DEFLATE, ['level' => 9]);
+        $zeros = str_repeat("\0", 1_000_000);
+        $stream = '';
+        for ($i = 0; $i < 60; $i++) {
+            $stream .= deflate_add($z, $zeros, ZLIB_NO_FLUSH);
+        }
+        $stream .= deflate_add($z, '', ZLIB_FINISH);
+        $in = inflate_init(ZLIB_ENCODING_DEFLATE);
+        $size = 0;
+        foreach (str_split($stream, 500) as $piece) {
+            $size += strlen(inflate_add($in, $piece));
+        }
+        $this->assertSame(60_000_000, $size, 'the same stream as before: 60 million zero bytes');
+        $entries = $this->xrefStreamPdf('/Size 60000000 /W [1 0 0] /Index [0 60000000]', $stream);
         $this->assertLessThan(100_000, strlen($entries));
         $this->assertStringStartsWith('refused', $this->readUnderMemoryLimit($entries), 'before Z33: Allowed memory size exhausted');
     }
