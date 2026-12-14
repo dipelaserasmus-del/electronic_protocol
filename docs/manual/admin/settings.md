@@ -152,7 +152,7 @@ the full backups.
 | Setting | What it does | Default |
 |---|---|---|
 | *Προγραμματισμένο πλήρες αντίγραφο* | Every day a full backup (the whole database and every file); the tiers below decide which are kept. | Off |
-| *Ώρα του πλήρους αντιγράφου* | When it is made, every half hour from 12:00 to 23:30. If the server is off then, it is made when it is on again, after the [working hours](#working-hours); if the next one is due within 12 hours (the server back on in the morning), that evening's one covers it. | 21:00 |
+| *Ώρα του πλήρους αντιγράφου* | When it is made, every half hour from 12:00 to 23:30. If the server is off then, it is made when it is on again, after the [working hours](#working-hours); if the next one is due within 12 hours, outside the working hours (the server back on in the morning), that evening's one covers it. | 21:00 |
 | *Διατήρηση: ημερήσια / εβδομαδιαία / μηνιαία / ετήσια πλήρη αντίγραφα* | How many days, weeks, months and years keep a full backup (the newest of each). | Empty: 7, 4, 12, for ever |
 | *Αρχείο κάθε έτους που κλείνει* | When a protocol year closes, one archive of it (its files and the database) that opens without the application. Made once. | Off |
 | *Κρυπτογράφηση των πλήρων αντιγράφων* | New full backups and year archives are written encrypted, for a backup folder others can reach. **Without the key nobody can read them, not even to restore them.** The key is on the server (`.env`), made by the system operator with `./ops.sh backup-key`; its help shows the key's fingerprint, or what is missing (then it cannot be turned on). The daily backups are not encrypted. See [Encryption](backups.md#encryption). | Off |

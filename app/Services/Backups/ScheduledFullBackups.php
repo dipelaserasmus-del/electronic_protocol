@@ -21,7 +21,8 @@ use Illuminate\Support\Collection;
  * RETRY_MINUTES, at most MAX_TRIES times.
  * Z26 (owner, 2026-12-09): never during the working hours (App\Support\WorkingHours): a backup due or missed then waits
  * until they end; and a missed one is not made up when the next scheduled one comes within CATCH_UP_SKIP_HOURS (the
- * server back on in the morning: tonight's covers it), so the HDD is not read through twice in one evening.
+ * server back on in the morning: tonight's covers it), so the HDD is not read through twice in one evening; Z48: only when
+ * that next one is outside the working hours, so it really starts at its time.
  *
  * Kept (owner's choice): the newest backup of each of the last 7 days, 4 weeks, 12 months, and of every year for ever
  * (numbers in Ρυθμίσεις). A backup may count for several tiers; one no tier needs is deleted after the next scheduled
@@ -111,10 +112,18 @@ final class ScheduledFullBackups
         return $today->greaterThan($now) ? $today : self::scheduledAt($now->addDay());
     }
 
-    /** Z26: a missed backup waits for the next scheduled one, which comes soon (see CATCH_UP_SKIP_HOURS) */
+    /**
+     * Z26: a missed backup waits for the next scheduled one, which comes soon (see CATCH_UP_SKIP_HOURS).
+     * Z48 (Codex review R01): only when that one can start at its time. A backup time inside the working hours is held
+     * until they end, and then it is a missed backup itself: with hours that end within CATCH_UP_SKIP_HOURS before the
+     * backup time (e.g. 11:00–00:30 with the backup at 12:00) each one waited for the next, none was made, and the
+     * banner, asking the same question, said nothing.
+     */
     public static function leftToNext(CarbonImmutable $now): bool
     {
-        return self::nextAt($now)->lessThanOrEqualTo($now->addHours(self::CATCH_UP_SKIP_HOURS));
+        $next = self::nextAt($now);
+
+        return $next->lessThanOrEqualTo($now->addHours(self::CATCH_UP_SKIP_HOURS)) && ! WorkingHours::holds($next);
     }
 
     /**
