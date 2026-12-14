@@ -7,6 +7,7 @@ use App\Services\Backups\BackupKey;
 use App\Services\Backups\FullBackupExport;
 use App\Services\Backups\FullRestores;
 use App\Services\Backups\RestoreTests;
+use App\Services\Folders\FolderCatalog;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Cache;
 
@@ -97,9 +98,35 @@ class ConsoleEnglishTest extends FeatureTestCase
         return $checked;
     }
 
+    /** P19 (owner, 2026-12-14): «all the commands/scripts we've made for the terminal», whoever runs them */
+    public function test_every_command_of_the_application_prints_english(): void
+    {
+        $own = array_keys(array_filter(app(Kernel::class)->all(), fn ($c) => str_starts_with(get_class($c), 'App\\')));
+        $this->assertContains('archive:check', $own);
+        $this->assertSame(count($own), $this->assertCommandsEnglish($own));
+        $this->assertGreaterThanOrEqual(26, count($own));
+    }
+
+    /** @return list<string> every shell script of the repository (ops.sh, dev.sh, the containers' scripts) */
+    private static function shellScripts(): array
+    {
+        $scripts = ['ops.sh', 'dev.sh'];
+        foreach (['docker', 'tools'] as $dir) {
+            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(base_path($dir), \FilesystemIterator::SKIP_DOTS)) as $file) {
+                if (str_ends_with($file->getFilename(), '.sh')) {
+                    $scripts[] = substr($file->getPathname(), strlen(base_path()) + 1);
+                }
+            }
+        }
+
+        return $scripts;
+    }
+
     public function test_ops_sh_and_dev_sh_print_english(): void
     {
-        foreach (['ops.sh', 'dev.sh'] as $script) {
+        $scripts = self::shellScripts();
+        $this->assertGreaterThan(2, count($scripts), 'the containers\' scripts too');
+        foreach ($scripts as $script) {
             foreach (file(base_path($script)) as $i => $line) {
                 if (preg_match('/^\s*#/', $line)) {
                     continue;   // a comment
@@ -163,5 +190,57 @@ class ConsoleEnglishTest extends FeatureTestCase
             $this->assertSame('The folder /nowhere does not exist.', $e->english);
         }
         $this->assertNull(FullRestores::detaching(true));
+    }
+
+    public function test_archive_check_prints_the_problems_in_english_and_the_page_keeps_greek(): void
+    {
+        $dir = sys_get_temp_dir().'/p19-'.bin2hex(random_bytes(4)).'/2019';
+        try {
+            \Tests\Support\YearPackageSample::write($dir);
+            $this->artisan('archive:check', ['path' => $dir, '--quick' => true])
+                ->expectsOutputToContain('✓ Year 2019: 3 protocols, 4 files')->expectsOutputToContain('(quick check: sizes only)')
+                ->assertSuccessful();
+            file_put_contents("$dir/extra.txt", 'not listed');
+            unlink("$dir/manifest.json");
+            $this->artisan('archive:check', ['path' => $dir])
+                ->expectsOutput('✗ The package has problems:')
+                ->expectsOutput('  - manifest.json is missing.')
+                ->assertFailed();
+            file_put_contents("$dir/manifest.json", '{');
+            $result = (new \App\Services\Archive\PackageChecker)->check($dir);
+            $this->assertSame(['manifest.json cannot be read (it is not JSON).'], $result['problems_en']);
+            $this->assertSame(['Το manifest.json δεν διαβάζεται (δεν είναι JSON).'], $result['problems'], 'the page keeps Greek');
+        } finally {
+            \Illuminate\Support\Facades\File::deleteDirectory(dirname($dir));
+        }
+        $this->artisan('archive:check', ['path' => '/nowhere/2019'])
+            ->expectsOutput('  - The folder /nowhere/2019 does not exist.')->assertFailed();
+
+        // every Greek problem has its English one: the same number, none Greek
+        $source = (string) file_get_contents(app_path('Services/Archive/PackageChecker.php'));
+        $this->assertSame(0, substr_count($source, '$this->problems[] = '.'"') + substr_count($source, '$this->problems[] = '."'"));
+    }
+
+    public function test_folders_glossary_errors_are_english_and_the_pages_keep_greek(): void
+    {
+        $plan = app(\App\Services\Folders\FolderMerge::class)->plan('Φ.7', 'Φ.7');
+        $this->assertSame(['Ο φάκελος δεν συγχωνεύεται με τον εαυτό του.', 'A folder is not merged into itself.'], [$plan['error'], $plan['error_en']]);
+        $plan = app(\App\Services\Folders\FolderMerge::class)->plan('Φ.7', 'Φ.999');
+        $this->assertSame('The folder Φ.999 is not in the list.', $plan['error_en']);
+        try {
+            app(\App\Services\Folders\FolderMerge::class)->apply('Φ.7', 'Φ.7');
+            $this->fail('a folder merged into itself');
+        } catch (\App\Exceptions\TwoLanguageException $e) {
+            $this->assertSame(['Ο φάκελος δεν συγχωνεύεται με τον εαυτό του.', 'A folder is not merged into itself.'], [$e->getMessage(), $e->english]);
+        }
+
+        $catalog = app(\App\Services\Folders\FolderCatalog::class);
+        $records = [[1, ['Φ.1', 'Ένα']], [2, ['Φ.1', 'Δύο']], [3, ['Χ12', 'Λάθος']], [4, ['Φ.2', 'Τρία', 'όχι αριθμός']]];
+        $en = array_column($catalog->parseRecords($records, english: true), 'error');
+        $this->assertSame([null, 'The same code is also on line 1.', FolderCatalog::CODE_MESSAGE_EN], array_slice($en, 0, 3));
+        $this->assertSame('', self::greekLeft((string) $en[3]), 'Laravel\'s own message in English: '.$en[3]);
+        $this->assertSame('el', app()->getLocale(), 'the locale is put back');
+        $el = array_column($catalog->parseRecords($records), 'error');
+        $this->assertSame([null, 'Ο ίδιος κωδικός υπάρχει και στη γραμμή 1.', FolderCatalog::CODE_MESSAGE], array_slice($el, 0, 3));
     }
 }

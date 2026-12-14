@@ -40,7 +40,7 @@ class FolderLearn extends Command
         $this->line(sprintf('Learned from %d protocols (%s to %s): %d folders, %d words, %d pairs, in %.2f s.',
             $info['protocols'], $from ?? 'the first', $to ?? 'today', $info['folders'], $info['words'], $info['pairs'], $info['seconds']));
         if (FolderSuggester::mode() !== 'learn') {
-            $this->warn('Suggestions from learning are off: Ρυθμίσεις → Προτεινόμενος φάκελος.');
+            $this->warn('Suggestions from learning are off: «Ρυθμίσεις → Προτεινόμενος φάκελος».');
         }
 
         return self::SUCCESS;

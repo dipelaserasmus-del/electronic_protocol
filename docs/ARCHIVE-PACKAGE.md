@@ -1,6 +1,6 @@
 # The year package (format 1)
 
-Last update: 2026-12-11 00:25 (Z43 docs audit: Z41 caught up: stored file names in Unicode NFC); 2026-12-08 09:30 (Z24: this stamp caught up; AR01a: `missing_files` and `counts.missing_files`,
+Last update: 2026-12-14 14:09 (P19: `archive:check` prints the problems in English, `problems_en`); 2026-12-11 00:25 (Z43 docs audit: Z41 caught up: stored file names in Unicode NFC); 2026-12-08 09:30 (Z24: this stamp caught up; AR01a: `missing_files` and `counts.missing_files`,
 `register/deleted.html`, history's Greek `label` and `deleted_protocol` (a deleted protocol's history kept apart), a
 protocol dated in another year allowed; AR02: the backlog link absolute, so ΑΡΙΑΔΝΗ's copy works; AR00: format 1
 written: the folder, year.sqlite, manifest.json, SHA256SUMS, the pages, the search rule; the checker `archive:check`)
@@ -154,6 +154,8 @@ minutes instead of hours for 72 GB), no file that is not listed, no path leaving
 (`integrity_check`; `--quick`: `quick_check`) and matching the manifest: the counts, the files row by row, every
 protocol's page, the first, last and missing numbers, the first and last dates. A protocol dated in another year
 is not an error (the application allows it and flags it, R2f); its files go under that date's month. It only reads.
+Each problem comes in Greek (`problems`: stored, the «Παλαιά έτη (ΑΡΙΑΔΝΗ)» page) and English (`problems_en`: what
+`archive:check` prints; P19). ΑΡΙΑΔΝΗ's copy of `PackageChecker` may take the same change when next synced.
 Code: `App\Services\Archive\PackageChecker`; the format's helpers (`fold`, `fileName`, `filePath`, `protocolPage`):
 `App\Services\Archive\PackageFormat`; tests: `tests/Feature/YearPackageFormatTest.php` with a small package of
 invented data written by `tests/Support/YearPackageSample.php`.

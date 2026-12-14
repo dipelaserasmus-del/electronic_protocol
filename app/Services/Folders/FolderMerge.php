@@ -31,7 +31,7 @@ final class FolderMerge
 {
     /**
      * @return array{from: string, into: string, protocols: int, files: int, rules: int, fromListed: bool,
-     *               intoListed: bool, done: bool, subfolders: list<string>, error: ?string}
+     *               intoListed: bool, done: bool, subfolders: list<string>, error: ?string, error_en: ?string}
      */
     public function plan(string $from, string $into): array
     {
@@ -48,16 +48,20 @@ final class FolderMerge
             // sub-folders (Φ.43.1 …) are separate folders: not merged, only named so the owner can decide
             'subfolders' => Keepvalue::pluck('fakelos')->filter(fn ($c) => str_starts_with(FolderCode::key((string) $c), FolderCode::key($from).'.'))
                 ->values()->all(),
-            'error' => null,
+            'error' => null, 'error_en' => null,   // P19: error_en for the terminal (folders:glossary)
         ];
         if (FolderCode::key($from) === FolderCode::key($into)) {
             $plan['error'] = 'Ο φάκελος δεν συγχωνεύεται με τον εαυτό του.';
+            $plan['error_en'] = 'A folder is not merged into itself.';
         } elseif (($frozen = $this->frozenYears($from)) !== []) {
             // AR01c: a year locked or detached to ΑΡΙΑΔΝΗ keeps its protocols' folder as the package has it
             $plan['error'] = 'Ο φάκελος έχει πρωτόκολλα του κλειδωμένου έτους '.implode(', ', $frozen)
                 .': κάντε Επαναφορά του έτους ή ολοκληρώστε την αφαίρεση.';
+            $plan['error_en'] = 'The folder has protocols of the locked year '.implode(', ', $frozen)
+                .': restore the year («Επαναφορά») or finish its removal.';
         } elseif (! $plan['done'] && ! $plan['intoListed']) {
             $plan['error'] = "Ο φάκελος $into δεν υπάρχει στη λίστα.";
+            $plan['error_en'] = "The folder $into is not in the list.";
         }
 
         return $plan;
@@ -71,7 +75,7 @@ final class FolderMerge
     {
         $plan = $this->plan($from, $into);
         if ($plan['error'] !== null) {
-            throw new \RuntimeException($plan['error']);
+            throw new \App\Exceptions\TwoLanguageException($plan['error'], (string) $plan['error_en']);
         }
         $result = ['protocols' => 0, 'moved' => 0, 'renamed' => 0, 'missing' => 0, 'failed' => 0, 'rules' => 0];
         if ($plan['done']) {

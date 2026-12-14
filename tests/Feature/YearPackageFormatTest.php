@@ -50,7 +50,7 @@ class YearPackageFormatTest extends TestCase
         $this->assertSame([], $this->problems());
         $this->assertSame([], $this->problems(false));
         $this->artisan('archive:check', ['path' => $this->dir])
-            ->expectsOutputToContain('✓ Έτος 2019: 3 πρωτόκολλα, 4 αρχεία')
+            ->expectsOutputToContain('✓ Year 2019: 3 protocols, 4 files')
             ->assertSuccessful();
     }
 
