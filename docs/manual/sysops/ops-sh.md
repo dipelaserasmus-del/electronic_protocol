@@ -99,7 +99,16 @@ Changes nothing. It shows, in order:
 
    That is expected there: `import-old` loads the data and applies the changes. Any other error (for example the
    database not answering) is shown in full, followed by `could not read the database's changes (the error above)`.
-4. **Last backups**: the three newest `./ops.sh backup` folders in `~/protocol-backups`.
+4. **Last backups**: the backups in `~/protocol-backups` (or `OPS_BACKUP_DIR`), newest first: the three newest of your
+   own (`./ops.sh backup`) and the five newest made **before a change** (`before-update-…`, `before-back-…`,
+   `before-restore-…`, `before-import-old-…`, `before-export-old-…`; and `backup-key`'s copy of `.env` in the code
+   folder). Each line: its date and time, its size, what made it, its folder. Then how many there are of each:
+
+   ```text
+     2026-12-14 10:30  1.4G   before an update               /home/<you>/protocol-backups/before-update-2026-12-14_103000
+     2026-12-06 21:00  1.3G   ./ops.sh backup                /home/<you>/protocol-backups/protocol-backup-2026-12-06_210000
+     In all: 1 made by ./ops.sh backup, 6 made before changes (./ops.sh cleanup keeps the newest 3 of these).
+   ```
 5. **Last full backups in the application**: the ones made from the backups page or by the schedule. On an empty
    database: `none: the database is still empty`; if the database changes that create their table are not applied
    yet: `none: their table is not there yet (database changes not applied, see above)`. Any other error is shown in
@@ -328,7 +337,7 @@ What it does, after `yes`:
 6. **5/7** Puts every file in its place, by the database; measures them; matches the folders. The application's own
    backups are kept.
 7. **6/7** Loads the stamp, if `local-data/stamp/template.json` is there, and checks the old stamps. The line
-   «PDF όπου η παλιά σφραγίδα αφαιρείται» must say 0.
+   «PDFs whose old stamp is taken out» must say 0.
 8. **7/7** Opens the application.
 
 Afterwards, run the checks of [Move from the old version, step 6](moving-from-the-old-version.md#6-checks-in-the-application).
@@ -381,7 +390,7 @@ restart as the version before the update had them, then `restore` with that back
 ## `cleanup`: what piles up
 
 ```bash
-./ops.sh cleanup             # lists what it would delete, with sizes; asks yes
+./ops.sh cleanup             # lists what it would delete, with sizes; asks yes; says what it freed
 ./ops.sh cleanup --keep 5    # keeps the newest 5 backups made before changes instead of 3
 ```
 
@@ -393,12 +402,21 @@ What `ops.sh` and the updates leave behind, which nothing else deletes:
 | `storage/app-before-restore-…` (the files as they were before a restore) | a week old | `restore`, or a restore by hand |
 | `.env.before-backup-key-…` (the `.env` before a new key: passwords) | a week old | `backup-key` |
 | `local-data/server-files` (the old server's files, copied in by the move) | a month old | `import-old` |
-| Docker's unused images, and its build cache unused for 30 days | always | updates, security updates |
+| Docker's images with no name (the ones an update's rebuild replaced), and its build cache older than 30 days | always | updates, security updates |
 
 **Never touched:** your own `./ops.sh backup` folders (`protocol-backup-…`: delete the ones you no longer need by
 hand), the application's data, its in-app backups (the scheduler keeps them by their tiers, and the administrators
 delete them on the page) and the database's volume. A folder the containers wrote is deleted from inside the `app`
 container; one it still cannot delete is listed as *NOT deleted*.
+
+The list shows each folder's size and their `total` (`at least …` only when a folder could not be read whole), then
+what Docker **will really delete**: the images with no name (how many, how big) and the build cache older than 30 days,
+next to all of the build cache. The newer cache stays (it makes the next update's rebuild faster), so a big build
+cache can free `0B` here: `docker builder prune -f` deletes all of it, if you must. At the end:
+
+```text
+Done. Freed in all: 1.3 GB (folders and files 98.0 MB, Docker 1.2 GB).
+```
 
 On Windows the space returns to the drive only after the virtual disks are compacted
 ([Free space, and getting it back](data-on-another-drive.md#free-space-and-getting-it-back)).

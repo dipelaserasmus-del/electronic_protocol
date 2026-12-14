@@ -191,7 +191,14 @@ instead:</p>
 database not answering) is shown in full, followed by <code>could not read the database's changes (the error above)</code>.</p>
 </li>
 <li>
-<p><strong>Last backups</strong>: the three newest <code>./ops.sh backup</code> folders in <code>~/protocol-backups</code>.</p>
+<p><strong>Last backups</strong>: the backups in <code>~/protocol-backups</code> (or <code>OPS_BACKUP_DIR</code>), newest first: the three newest of your
+own (<code>./ops.sh backup</code>) and the five newest made <strong>before a change</strong> (<code>before-update-…</code>, <code>before-back-…</code>,
+<code>before-restore-…</code>, <code>before-import-old-…</code>, <code>before-export-old-…</code>; and <code>backup-key</code>'s copy of <code>.env</code> in the code
+folder). Each line: its date and time, its size, what made it, its folder. Then how many there are of each:</p>
+<pre><code class="language-text">  2026-12-14 10:30  1.4G   before an update               /home/&lt;you&gt;/protocol-backups/before-update-2026-12-14_103000
+  2026-12-06 21:00  1.3G   ./ops.sh backup                /home/&lt;you&gt;/protocol-backups/protocol-backup-2026-12-06_210000
+  In all: 1 made by ./ops.sh backup, 6 made before changes (./ops.sh cleanup keeps the newest 3 of these).
+</code></pre>
 </li>
 <li>
 <p><strong>Last full backups in the application</strong>: the ones made from the backups page or by the schedule. On an empty
@@ -421,7 +428,7 @@ Linux stops it here, with the name, before anything is loaded.</li>
 <li><strong>5/7</strong> Puts every file in its place, by the database; measures them; matches the folders. The application's own
 backups are kept.</li>
 <li><strong>6/7</strong> Loads the stamp, if <code>local-data/stamp/template.json</code> is there, and checks the old stamps. The line
-«PDF όπου η παλιά σφραγίδα αφαιρείται» must say 0.</li>
+«PDFs whose old stamp is taken out» must say 0.</li>
 <li><strong>7/7</strong> Opens the application.</li>
 </ol>
 <p>Afterwards, run the checks of <a href="moving-from-the-old-version.html#6-checks-in-the-application">Move from the old version, step 6</a>.
@@ -462,7 +469,7 @@ before the code moves, so it names the version running now), then the code, the 
 restart as the version before the update had them, then <code>restore</code> with that backup (<code>yes</code> first). Everything in
 <a href="updates.html">Updates</a>.</p>
 <h2 id="cleanup-what-piles-up"><code>cleanup</code>: what piles up<a href="#cleanup-what-piles-up" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
-<pre><code class="language-bash">./ops.sh cleanup             # lists what it would delete, with sizes; asks yes
+<pre><code class="language-bash">./ops.sh cleanup             # lists what it would delete, with sizes; asks yes; says what it freed
 ./ops.sh cleanup --keep 5    # keeps the newest 5 backups made before changes instead of 3
 </code></pre>
 <p>What <code>ops.sh</code> and the updates leave behind, which nothing else deletes:</p>
@@ -496,7 +503,7 @@ restart as the version before the update had them, then <code>restore</code> wit
 <td><code>import-old</code></td>
 </tr>
 <tr>
-<td>Docker's unused images, and its build cache unused for 30 days</td>
+<td>Docker's images with no name (the ones an update's rebuild replaced), and its build cache older than 30 days</td>
 <td>always</td>
 <td>updates, security updates</td>
 </tr>
@@ -506,6 +513,12 @@ restart as the version before the update had them, then <code>restore</code> wit
 hand), the application's data, its in-app backups (the scheduler keeps them by their tiers, and the administrators
 delete them on the page) and the database's volume. A folder the containers wrote is deleted from inside the <code>app</code>
 container; one it still cannot delete is listed as <em>NOT deleted</em>.</p>
+<p>The list shows each folder's size and their <code>total</code> (<code>at least …</code> only when a folder could not be read whole), then
+what Docker <strong>will really delete</strong>: the images with no name (how many, how big) and the build cache older than 30 days,
+next to all of the build cache. The newer cache stays (it makes the next update's rebuild faster), so a big build
+cache can free <code>0B</code> here: <code>docker builder prune -f</code> deletes all of it, if you must. At the end:</p>
+<pre><code class="language-text">Done. Freed in all: 1.3 GB (folders and files 98.0 MB, Docker 1.2 GB).
+</code></pre>
 <p>On Windows the space returns to the drive only after the virtual disks are compacted
 (<a href="data-on-another-drive.html#free-space-and-getting-it-back">Free space, and getting it back</a>).</p>
 <h2 id="settings-for-the-command">Settings for the command<a href="#settings-for-the-command" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>

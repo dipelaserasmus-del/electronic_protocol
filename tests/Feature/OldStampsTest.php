@@ -35,7 +35,7 @@ class OldStampsTest extends FeatureTestCase
         foreach ([false, true] as $xrefStream) {
             $pdf = $this->oldStamped(3, null, [220, 40], $xrefStream);
             $remover = new OldStampRemover();
-            $this->assertSame(['stamped' => true, 'reason' => 'σφραγίδα του παλιού εργαλείου', 'pages' => 3], $remover->analyse($pdf));
+            $this->assertSame(['stamped' => true, 'reason' => 'the old tool\'s stamp', 'pages' => 3], $remover->analyse($pdf));
 
             $clean = $remover->remove($pdf);
             $this->assertStringStartsWith($pdf, $clean, 'an update after the bytes as they were');
@@ -55,10 +55,10 @@ class OldStampsTest extends FeatureTestCase
     public function test_only_exactly_that_stamp_counts(): void
     {
         $r = new OldStampRemover();
-        $this->assertSame('δεν το έγραψε το παλιό εργαλείο σφραγίδας', $r->analyse(PdfBuilder::make())['reason']);
-        $this->assertSame('δεν βρέθηκε η σφραγίδα σε όλες τις σελίδες', $r->analyse($this->oldStamped(2, [0]))['reason']);
-        $this->assertSame('η εικόνα στο τέλος δεν είναι η σφραγίδα', $r->analyse($this->oldStamped(1, null, [440, 80]))['reason'], 'drawn at another size');
-        $this->assertStringStartsWith('δεν διαβάζεται', $r->analyse('not a pdf')['reason']);
+        $this->assertSame(OldStampRemover::NOT_OLD_TOOL, $r->analyse(PdfBuilder::make())['reason']);
+        $this->assertSame('the stamp is not on every page', $r->analyse($this->oldStamped(2, [0]))['reason']);
+        $this->assertSame('the image at the end is not the stamp', $r->analyse($this->oldStamped(1, null, [440, 80]))['reason'], 'drawn at another size');
+        $this->assertStringStartsWith('cannot be read', $r->analyse('not a pdf')['reason']);
         $this->expectException(\App\Services\Stamp\Pdf\PdfException::class);
         $r->remove(PdfBuilder::make());
     }
@@ -110,15 +110,15 @@ class OldStampsTest extends FeatureTestCase
         $make('χαμένο.pdf', null);
 
         $this->artisan('stamp:old', ['--list' => true])
-            ->expectsOutputToContain("#{$old->id}  η παλιά σφραγίδα αφαιρείται (2 σελ.)")
-            ->expectsOutputToContain('PDF όπου η παλιά σφραγίδα αφαιρείται: 1')
-            ->expectsOutputToContain('PDF χωρίς παλιά σφραγίδα: 1')
-            ->expectsOutputToContain('Word (docx, odt), μένουν ως έχουν: 1')
-            ->expectsOutputToContain('Χωρίς αρχείο στον δίσκο: 1')
+            ->expectsOutputToContain("#{$old->id}  the old stamp is taken out (2 page(s))")
+            ->expectsOutputToContain('PDFs whose old stamp is taken out: 1')
+            ->expectsOutputToContain('PDFs without the old stamp: 1')
+            ->expectsOutputToContain('Word (docx, odt), staying as they are: 1')
+            ->expectsOutputToContain('Without a file on the disk: 1')
             ->assertSuccessful();
         $this->assertSame($stampedPdf, Storage::get($old->savedPath), 'only a report without --apply');
 
-        $this->artisan('stamp:old', ['--apply' => true])->expectsOutputToContain('(αφαιρέθηκε: 1)')->assertSuccessful();
+        $this->artisan('stamp:old', ['--apply' => true])->expectsOutputToContain('(taken out: 1)')->assertSuccessful();
         $this->assertSame($stampedPdf, Storage::get(OldStamps::ORIGINALS . '/' . $old->savedPath), 'the file as it was is kept');
         $this->assertFalse((new OldStampRemover())->analyse(Storage::get($old->savedPath))['stamped']);
         $this->assertSame([false, false, true], [$old->fresh()->stamp_in_file, $plain->fresh()->stamp_in_file, $word->fresh()->stamp_in_file]);
@@ -126,7 +126,7 @@ class OldStampsTest extends FeatureTestCase
         $this->assertSame($plainPdf, Storage::get($plain->savedPath), 'a PDF without the old stamp is not changed');
 
         // run again: nothing more to do
-        $this->artisan('stamp:old')->expectsOutputToContain('PDF όπου η παλιά σφραγίδα αφαιρείται: 0')->assertSuccessful();
+        $this->artisan('stamp:old')->expectsOutputToContain('PDFs whose old stamp is taken out: 0')->assertSuccessful();
     }
 
     /** review of R4g: a stamp added by this application (R4e) is recognised and cut off exactly; failed writes change nothing */
@@ -155,12 +155,12 @@ class OldStampsTest extends FeatureTestCase
 
         $word->delete();   // review of R4m: in the trash (soft-deleted) when the marks are cleared
         $this->artisan('stamp:old', ['--none-stamped' => true])
-            ->expectsOutputToContain('2 αρχεία δεν σημειώνονται πια ως σφραγισμένα')->assertSuccessful();
+            ->expectsOutputToContain('2 file(s) no longer marked as stamped')->assertSuccessful();
         $word->restore();
         $this->assertSame([false, false], $marks(), 'also the one in the trash, restored later');
         $this->assertSame($bytes, Storage::get('arxeio/test/α.pdf'), 'no file changed');
         $this->assertFalse(Storage::exists(OldStamps::ORIGINALS.'/arxeio/test/α.pdf'));
-        $this->artisan('stamp:old', ['--none-stamped' => true])->expectsOutputToContain(': 0 αρχεία')->assertSuccessful();
+        $this->artisan('stamp:old', ['--none-stamped' => true])->expectsOutputToContain(': 0 file(s)')->assertSuccessful();
     }
 
     public function test_a_stamp_of_this_application_and_failed_writes(): void
@@ -178,7 +178,7 @@ class OldStampsTest extends FeatureTestCase
         Storage::put($a->savedPath, $stamped);
         $a->stamp_in_file = true;
         $a->save();
-        $this->artisan('stamp:old', ['--list' => true])->expectsOutputToContain('η παλιά σφραγίδα αφαιρείται')->assertSuccessful();
+        $this->artisan('stamp:old', ['--list' => true])->expectsOutputToContain('the old stamp is taken out')->assertSuccessful();
         $this->artisan('stamp:old', ['--apply' => true])->assertSuccessful();
         $this->assertSame($plain, Storage::get($a->savedPath));
         $this->assertFalse($a->fresh()->stamp_in_file);
@@ -191,7 +191,7 @@ class OldStampsTest extends FeatureTestCase
         $b->save();
         Storage::deleteDirectory(OldStamps::ORIGINALS);
         Storage::put(OldStamps::ORIGINALS . '/arxeio', 'a file where the folder must go');   // the copy cannot be written
-        $this->artisan('stamp:old', ['--apply' => true])->expectsOutputToContain('δεν κρατήθηκε αντίγραφο')->assertSuccessful();
+        $this->artisan('stamp:old', ['--apply' => true])->expectsOutputToContain('no copy could be kept')->assertSuccessful();
         $this->assertTrue($b->fresh()->stamp_in_file);
         $this->assertSame($stamped, Storage::get($b->savedPath), 'not changed');
     }

@@ -89,7 +89,7 @@ class FullExportTest extends FeatureTestCase
         $appFiles = fn () => array_values(array_filter(Storage::allFiles(), fn ($f) => ! str_starts_with($f, 'arxeio/backups/')));
         $before = $appFiles();
 
-        $this->artisan('backups:full')->expectsOutputToContain('Εξαγωγή σε φακέλους ('.$b->name.'): ok')->assertSuccessful();   // the scheduler's minute
+        $this->artisan('backups:full')->expectsOutputToContain('Export to folders ('.$b->name.'): ok')->assertSuccessful();   // the scheduler's minute
 
         $e->refresh();
         $out = $this->out($b);

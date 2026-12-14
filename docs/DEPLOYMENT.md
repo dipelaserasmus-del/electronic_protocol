@@ -190,7 +190,7 @@ stops at the first step that fails). The steps by hand follow; the system operat
    docker compose exec app php artisan stamp:import local-data/stamp
    docker compose exec app php artisan stamp:old
    ```
-   `stamp:old` must say «PDF όπου η παλιά σφραγίδα αφαιρείται: 0» (the old server never stamped, R4m). If it counts
+   `stamp:old` must say «PDFs whose old stamp is taken out: 0» (the old server never stamped, R4m). If it counts
    any file: `docker compose exec app php artisan stamp:old --none-stamped` (no file is touched).
 
 ## 6. Checks in the application
@@ -297,8 +297,8 @@ power cut the application comes back once Windows has signed in.
   leaves it closed and prints `./ops.sh update --again` and the way back. The steps by hand and what to do when it
   stops: [updates.md](manual/sysops/updates.md).
 - **Clean-up** (every few months, P10): `./ops.sh cleanup` deletes the backups made before changes but the newest 3,
-  a restore's old files, the old server's copied files a month after the move, and Docker's unused images and old
-  build cache; it lists them with sizes and asks `yes`. Your own `./ops.sh backup` folders stay
+  a restore's old files, the old server's copied files a month after the move, and Docker's nameless images and build
+  cache older than 30 days; it lists them with sizes, asks `yes` and ends with the space freed. Your own `./ops.sh backup` folders stay
   ([ops-sh.md](manual/sysops/ops-sh.md#cleanup-what-piles-up)).
 - **Security updates of PHP, MySQL, nginx** (every few months): `docker compose build --pull && docker compose pull db nginx && docker compose up -d`.
 - **The log:** *Διαχείριση → Αρχεία καταγραφής*; **who did what:** *Διαχείριση → Ιστορικό ενεργειών*.

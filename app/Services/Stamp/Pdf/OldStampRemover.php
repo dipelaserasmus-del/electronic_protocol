@@ -22,17 +22,17 @@ final class OldStampRemover
     public function analyse(string $pdf): array
     {
         if (self::appended($pdf) !== null) {   // review of R4g: a stamp added by this application (R4e)
-            return ['stamped' => true, 'reason' => 'σφραγίδα της εφαρμογής (R4e)', 'pages' => 0];
+            return ['stamped' => true, 'reason' => 'the application\'s stamp (R4e)', 'pages' => 0];
         }
         try {
             $reader = new PdfReader($pdf);
             if ($reader->encrypted()) {
-                return ['stamped' => false, 'reason' => 'κρυπτογραφημένο', 'pages' => 0];
+                return ['stamped' => false, 'reason' => 'encrypted', 'pages' => 0];
             }
             $found = $this->find($reader);
-            return ['stamped' => $found !== null, 'reason' => $found === null ? $this->why : 'σφραγίδα του παλιού εργαλείου', 'pages' => count($reader->pages())];
+            return ['stamped' => $found !== null, 'reason' => $found === null ? $this->why : 'the old tool\'s stamp', 'pages' => count($reader->pages())];
         } catch (PdfException $e) {
-            return ['stamped' => false, 'reason' => 'δεν διαβάζεται (' . $e->getMessage() . ')', 'pages' => 0];
+            return ['stamped' => false, 'reason' => 'cannot be read (' . $e->getMessage() . ')', 'pages' => 0];
         }
     }
 
@@ -70,6 +70,9 @@ final class OldStampRemover
         return (new IncrementalUpdate())->append($pdf, $reader, $objects, $next, "%EP-UNSTAMP");
     }
 
+    /** P17: the reasons are English (only stamp:old prints them); this one means «no old stamp inside» */
+    public const NOT_OLD_TOOL = 'not written by the old stamp tool';
+
     private string $why = '';
 
     /** where a stamp added by PdfStamper (R4e) begins: its marker line, after the file's own bytes; or null */
@@ -84,7 +87,7 @@ final class OldStampRemover
     {
         $producer = $reader->resolve(($info = $reader->resolve($reader->trailer['Info'] ?? null)) ? ($info['Producer'] ?? null) : null);
         if (! $producer instanceof PdfString || stripos($producer->bytes, 'unidoc') === false) {
-            $this->why = 'δεν το έγραψε το παλιό εργαλείο σφραγίδας';
+            $this->why = self::NOT_OLD_TOOL;
             return null;
         }
         $found = [];
@@ -95,13 +98,13 @@ final class OldStampRemover
             foreach ($contents instanceof PdfStream ? [$contents] : (is_array($contents) ? $contents : []) as $ref) {
                 $s = $reader->resolve($ref);
                 if (! $s instanceof PdfStream) {
-                    $this->why = 'σελίδα χωρίς σχέδιο';
+                    $this->why = 'a page without drawing';
                     return null;
                 }
                 $data .= $reader->decode($s) . "\n";
             }
             if (! preg_match(self::TAIL, $data, $m, PREG_OFFSET_CAPTURE)) {
-                $this->why = 'δεν βρέθηκε η σφραγίδα σε όλες τις σελίδες';
+                $this->why = 'the stamp is not on every page';
                 return null;
             }
             [$gs, $w, $h, $img] = [$m[1][0], (float) $m[2][0], (float) $m[3][0], $m[4][0]];
@@ -112,7 +115,7 @@ final class OldStampRemover
             $same = $ref instanceof PdfRef && ($image === null || $image === $ref->num);
             if (! $object instanceof PdfStream || ! $same
                 || abs((float) ($object->dict['Width'] ?? 0) - $w) > 0.01 || abs((float) ($object->dict['Height'] ?? 0) - $h) > 0.01) {
-                $this->why = 'η εικόνα στο τέλος δεν είναι η σφραγίδα';
+                $this->why = 'the image at the end is not the stamp';
                 return null;
             }
             $image = $ref->num;

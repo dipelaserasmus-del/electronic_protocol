@@ -327,7 +327,7 @@ class StampTest extends FeatureTestCase
         $this->assertFileExists("$dir/preview.png");
         $this->assertNull(StampTemplate::emblemPath(), 'a preview saves nothing');
 
-        $this->artisan('stamp:import', ['dir' => $dir])->expectsOutputToContain('1 γραμμές, με έμβλημα')->assertSuccessful();
+        $this->artisan('stamp:import', ['dir' => $dir])->expectsOutputToContain('1 line(s), with an emblem')->assertSuccessful();
         $this->assertSame([55.0, true, 'ΔΟΚΙΜΗ {αριθμός}'], [StampTemplate::current()->width, StampTemplate::current()->emblem, StampTemplate::current()->lines[0]['text']]);
         $this->assertSame($this->emblem(), Storage::get(StampTemplate::EMBLEM));
 
