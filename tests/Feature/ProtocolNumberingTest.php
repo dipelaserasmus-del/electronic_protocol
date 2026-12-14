@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Protocol;
 use App\Services\ProtocolNumberTaken;
 use App\Services\ProtocolNumbering;
+use App\Services\ProtocolNumberingBusy;
 use Illuminate\Support\Facades\DB;
 
 /** B08: number allocation is atomic and survives concurrent inserts. */
@@ -135,5 +136,79 @@ class ProtocolNumberingTest extends FeatureTestCase
         $errors = $this->saveErrors(fn () => $this->saveProtocol($this->writer(), ['thema' => 'χωρίς αριθμό']));
 
         $this->assertSame(\App\Services\Protocols\ProtocolWriter::NO_FREE_NUMBER, $errors['protocolnum'] ?? null);
+    }
+
+    /** Z49 (Codex review R03): another connection, as another request, holding the numbering lock */
+    private function otherConnection(): \Illuminate\Database\Connection
+    {
+        config(['database.connections.z49_other' => config('database.connections.'.config('database.default'))]);
+
+        return DB::connection('z49_other');
+    }
+
+    private function lockedOut(callable $call): void
+    {
+        $other = $this->otherConnection();
+        $this->assertSame(1, (int) $other->selectOne('SELECT GET_LOCK(?, 1) AS l', [ProtocolNumbering::LOCK])->l);
+        $owner = (int) $other->selectOne('SELECT CONNECTION_ID() AS id')->id;
+        try {
+            $call();
+        } finally {
+            $heldBy = (int) DB::selectOne('SELECT IS_USED_LOCK(?) AS u', [ProtocolNumbering::LOCK])->u;
+            $other->selectOne('SELECT RELEASE_LOCK(?) AS l', [ProtocolNumbering::LOCK]);
+            DB::purge('z49_other');
+        }
+        $this->assertSame($owner, $heldBy, 'the other request still holds it: nothing released what it did not take');
+    }
+
+    public function test_a_lock_not_free_in_time_runs_nothing_and_says_so(): void
+    {
+        $numbering = app(ProtocolNumbering::class);
+        $numbering->lockSeconds = 1;
+        $calls = 0;
+        $this->lockedOut(function () use ($numbering, &$calls) {
+            foreach ([
+                fn () => $numbering->create(2026, null, function (int $n) use (&$calls) { $calls++; return Protocol::factory()->number($n, 2026)->create(); }),
+                fn () => $numbering->locked(function () use (&$calls) { $calls++; }),
+            ] as $call) {
+                try {
+                    $call();
+                    $this->fail('ran without the lock');
+                } catch (ProtocolNumberingBusy) {
+                }
+            }
+        });
+        $this->assertSame(0, $calls, 'the work was not run');
+        $this->assertSame(0, Protocol::count(), 'nothing written');
+    }
+
+    public function test_an_error_from_get_lock_runs_nothing_either(): void
+    {
+        $numbering = new class extends ProtocolNumbering {
+            protected function getLock(): ?int { return null; }   // GET_LOCK's NULL: an error, e.g. the thread killed
+        };
+        $this->expectException(ProtocolNumberingBusy::class);
+        $numbering->locked(fn () => $this->fail('ran without the lock'));
+    }
+
+    public function test_the_lock_is_released_after_the_work_fails(): void
+    {
+        try {
+            app(ProtocolNumbering::class)->locked(fn () => throw new \RuntimeException('the work failed'));
+        } catch (\RuntimeException) {
+        }
+        $this->assertSame(1, (int) DB::selectOne('SELECT IS_FREE_LOCK(?) AS f', [ProtocolNumbering::LOCK])->f);
+    }
+
+    public function test_a_save_while_the_lock_is_busy_is_refused_with_the_form_kept(): void
+    {
+        $numbering = new ProtocolNumbering();
+        $numbering->lockSeconds = 1;
+        $this->app->instance(ProtocolNumbering::class, $numbering);   // the writer's, waiting 1 s instead of 15
+        $this->lockedOut(function () {
+            $errors = $this->saveErrors(fn () => $this->saveProtocol($this->writer(), ['thema' => 'περιμένει']));
+            $this->assertSame(ProtocolNumberingBusy::MESSAGE, $errors['protocolnum'] ?? null);
+        });
+        $this->assertSame(0, Protocol::where('thema', 'περιμένει')->count());
     }
 }

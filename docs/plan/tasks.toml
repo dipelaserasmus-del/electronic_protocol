@@ -649,6 +649,8 @@ tasks = [
   { id = "Z47", title = "The scheduler's jobs one after the other (ScheduledJobs: daily backup → full backup → test restore → clean-ups, one lock); a missed test restore as soon as the server is on outside the working hours; two runs cut off in a row named in the banner; logs:prune hourly; the manual for a server switched off every evening", phase = "Z", batch = 20, size = "M", deps = ["Z26", "R6v"], status = "done", pr = 393 },
   # owner, 2026-12-14: «this is a handoff from codex's security review … can you take a look and report back?» → «please take into account the work that has been done in PR#393 before starting your tasks»
   { id = "Z48", title = "Codex review R01: a missed full backup waits for the next scheduled one only when that one is outside the working hours (leftToNext); a backup time inside hours ending past midnight was never made up and the banner said nothing", phase = "Z", batch = 20, size = "S", deps = ["Z26", "Z47"], status = "done", pr = 394 },
+  # owner, 2026-12-15: «start r02 and r03 concurrently»; «when you finish with them continue with the rest of the tasks without waiting for my prompt»
+  { id = "Z49", title = "Codex review R02 + R03: update() worked out again under the numbering lock against the row locked and read again (two saves at the same moment no longer remove an assignment or skip the same-field refusal); a numbering lock not free in time (GET_LOCK 0 / NULL) runs nothing, ProtocolNumberingBusy, the form kept", phase = "Z", batch = 20, size = "S", deps = ["Z48"], status = "done", pr = 395 },
 ]
 
 [sizes]
