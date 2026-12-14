@@ -40,6 +40,13 @@ class RestoreTest extends Model
         return in_array($this->status, [self::QUEUED, self::RUNNING], true);
     }
 
+    /** Z51: a scheduled or catch-up test waiting only for the working hours to end: it does not hold back an administrator's */
+    public function heldForHours(): bool
+    {
+        return $this->status === self::QUEUED && in_array($this->kind, \App\Services\Backups\RestoreTests::SCHEDULED, true)
+            && \App\Support\WorkingHours::holds();
+    }
+
     /** How long it took, in whole seconds (null while it has not ended) */
     public function seconds(): ?int
     {
