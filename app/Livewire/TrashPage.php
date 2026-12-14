@@ -78,7 +78,7 @@ class TrashPage extends Component
         $t = TrashedProtocol::findOrFail($id);
         try {
             $r = $trash->restore(auth()->user(), $t);
-        } catch (\Illuminate\Auth\Access\AuthorizationException|\App\Services\ProtocolNumberingBusy $e) {   // Z49: busy, nothing done
+        } catch (\Illuminate\Auth\Access\AuthorizationException|\App\Services\ProtocolNumberingBusy|\App\Services\ProtocolNumbersExhausted $e) {   // Z49, Z50: nothing done
             $this->dispatch('toast', message: $e->getMessage(), type: 'error');
             return;
         }

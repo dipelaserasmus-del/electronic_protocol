@@ -135,7 +135,7 @@ final class ProtocolTrash
                 $newNumber = true;
                 $year = (int) (Config::getConfigValueOf('yearInUse') ?: Carbon::now()->year);
                 $values['etos'] = $year;
-                $values['protocolnum'] = $this->numbering->next($year);
+                $values['protocolnum'] = $this->numbering->nextWithin($year);   // Z50: none past 999999; the trash item stays
                 $values['protocoldate'] = Carbon::now()->format('Y-m-d');
             }
             $date = $t->protocoldate?->format('d/m/Y') ?? '—';
