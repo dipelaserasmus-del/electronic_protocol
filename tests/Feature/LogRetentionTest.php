@@ -86,11 +86,12 @@ class LogRetentionTest extends TestCase
         $this->assertInstanceOf(\Monolog\Handler\NullHandler::class, $handlers[0]);
     }
 
-    public function test_logs_prune_is_scheduled_daily_and_prunes_the_application_logs(): void
+    /** Z47: every hour at :17, no longer only at 03:17, which a server switched off at night never reached */
+    public function test_logs_prune_is_scheduled_hourly_and_prunes_the_application_logs(): void
     {
         $event = collect(app(Schedule::class)->events())->first(fn ($e) => str_contains((string) $e->command, 'logs:prune'));
         $this->assertNotNull($event, 'logs:prune is scheduled');
-        $this->assertSame('17 3 * * *', $event->expression);
+        $this->assertSame('17 * * * *', $event->expression);
 
         $this->touchFile('laravel-2000-01-01.log');
         $this->app->instance(LogRetention::class, new LogRetention($this->dir));

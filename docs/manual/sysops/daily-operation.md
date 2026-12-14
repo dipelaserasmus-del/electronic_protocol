@@ -2,6 +2,7 @@
 
 This page explains what the server does by itself, where the logs are, and what to look at from time to time.
 
+<a id="what-starts-by-itself"></a>
 ## What starts by itself
 
 - **Docker Desktop** starts when a user signs in to Windows (if *Settings → General → Start Docker Desktop when you
@@ -50,6 +51,29 @@ it: if it is stopped, no backup is made and the administrators see a yellow mess
 ασφαλείας* (*Προγραμματισμένο πλήρες αντίγραφο*, outside the working hours), or when an administrator clicks
 *Πλήρες αντίγραφο τώρα*.
 
+These jobs never run at the same time: when several wait, they run [one after the
+other](../admin/settings.md#one-after-the-other), the daily backup first, then the full backup, the test restore and
+the clean-ups.
+
+<a id="switching-the-server-off-at-night"></a>
+### Switching the server off at night
+
+If the PC is switched off every evening (a Windows scheduled task) and switched on in the morning (the BIOS), the
+jobs can only run in the hours between the end of the working hours and the shutdown. Check three things:
+
+1. **Someone signs in to Windows after the PC switches on.** Docker Desktop, and with it the `scheduler` container,
+   starts only then (see [What starts by itself](#what-starts-by-itself)). A PC that switches itself on and waits at
+   the sign-in screen runs nothing.
+2. **The times fit in that window.** The administrator sets them in *Ρυθμίσεις → Αντίγραφα ασφαλείας* (an example is in
+   [A server switched off every evening](../admin/settings.md#one-after-the-other)). A full backup must also finish
+   before the shutdown: the first one copies every file and can take hours, the later ones only the new files. On the
+   backups page each row shows how long it took.
+3. **The shutdown stops Docker first.** In the scheduled task, quit Docker Desktop a few minutes before the shutdown
+   (or switch off later), so a job is not cut off half-way. A job that was cut off is marked «Διακόπηκε πριν
+   ολοκληρωθεί» and tried again the next evening; two in a row show a red message to the administrators.
+
+If the evening is too short for a full backup, switch the PC off later on one evening a week, or leave it on.
+
 **The Inbox and the receipts** (when an administrator has turned these on in *Ρυθμίσεις → Εισερχόμενα* and
 *Ειδοποιήσεις*): the same container downloads the Inbox, moves the registered e-mails to their folder and sends the receipts
 that could not be sent, also during the working hours. If it is stopped, none of this happens and the settings page says so;
@@ -73,10 +97,10 @@ templates' value; the older value `stack` now writes the same daily files).
 The application's log is kept for **30 days** (`LOG_DAILY_DAYS=30`), then deleted by itself:
 
 - A day's file is deleted when it is more than 30 days old: by the logging itself when a new day starts, and by the
-  `scheduler` container every night at 03:17 (`php artisan logs:prune`), which also catches the days the first way
-  misses.
+  `scheduler` container every hour at :17 outside the working hours (`php artisan logs:prune`), which also catches the
+  days the first way misses.
 - An old single `storage/logs/laravel.log` (from the `stack` setting of earlier versions) is deleted by the same
-  nightly job once nothing has been written to it for 30 days.
+  job once nothing has been written to it for 30 days.
 - Nothing else in `storage/logs` is touched.
 - Each day's file is created readable and writable for every process (`0666`), so a command run as `root`
   (`docker compose exec app php artisan …`, `ops.sh`) that writes the day's first line does not lock the web server

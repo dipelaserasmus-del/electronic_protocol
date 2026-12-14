@@ -302,11 +302,11 @@ class RestoreTestTest extends TestCase
 
         $this->assertNull($tests->due(CarbonImmutable::parse('2026-12-06 22:59')));
         $this->assertSame('scheduled', $tests->due(CarbonImmutable::parse('2026-12-06 23:00')));
-        // the server was off that Sunday: on Monday not before the same time, then once
-        $this->assertNull($tests->due(CarbonImmutable::parse('2026-12-07 10:00')));
-        $this->assertStringContainsString('δεν έγινε ακόμη', RestoreTests::nextLabel(CarbonImmutable::parse('2026-12-07 10:00')));
-        $this->assertSame('catch-up', $tests->due(CarbonImmutable::parse('2026-12-07 23:00')));
-        $tests->request(null, 'catch-up', RestoreTests::latestDue(CarbonImmutable::parse('2026-12-07 23:00')));
+        // the server was off that Sunday: Z47, on Monday as soon as it is on (run() keeps the working hours), then once
+        $this->assertSame('catch-up', $tests->due(CarbonImmutable::parse('2026-12-07 06:00')));
+        $this->assertStringContainsString('δεν έγινε ακόμη: γίνεται μόλις ο διακομιστής είναι ανοιχτός, εκτός του ωραρίου λειτουργίας.',
+            RestoreTests::nextLabel(CarbonImmutable::parse('2026-12-07 10:00')));
+        $tests->request(null, 'catch-up', RestoreTests::latestDue(CarbonImmutable::parse('2026-12-07 19:00')));
         $this->assertNull($tests->due(CarbonImmutable::parse('2026-12-08 23:00')), 'one for each first Sunday');
 
         // the report: December asked for; November before it was turned on; January not yet

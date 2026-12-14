@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ScheduledJobs;
 use App\Support\SchemaGate;
 use App\Support\WorkingHours;
 use Illuminate\Foundation\Inspiring;
@@ -26,18 +27,23 @@ $databaseReady = fn (): bool => SchemaGate::ready();
 // backups and the test restore keep the same rule in their services, so what an administrator asks for runs at once
 $outsideWorkingHours = fn (): bool => ! WorkingHours::holds();
 
+// Z47 (owner, 2026-12-14): the scheduler's jobs one after the other, never at the same time (App\Support\ScheduledJobs):
+// the daily backup, the full backup, the test restore, then the clean-ups; a clean-up's turn comes when no backup waits
+// and none runs (one skipped is done by the next one: `daily-cleanup` every hour)
+$cleanupsTurn = fn (): bool => ScheduledJobs::waitingBefore(ScheduledJobs::CLEANUP) === null && ! ScheduledJobs::busy();
+
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->describe('Display an inspiring quote');
 
 // R4b: the trash's clean-up. The Docker stack has no scheduler; App\Http\Middleware\PurgeTrashDaily runs it once a day.
-Schedule::command('attachments:purge-trash')->daily()->when($databaseReady)->when($outsideWorkingHours);
+Schedule::command('attachments:purge-trash')->daily()->when($databaseReady)->when($outsideWorkingHours)->when($cleanupsTurn);
 
 // X01: the audit log's retention (AUDIT_KEEP_DAYS); also run by PurgeTrashDaily with the trash's clean-up
 Artisan::command('audit:purge', function () {
     $this->info('Εγγραφές ιστορικού που αφαιρέθηκαν: '.\App\Services\Audit\AuditLog::purgeExpired());
 })->describe('Remove audit log entries older than AUDIT_KEEP_DAYS');
-Schedule::command('audit:purge')->daily()->when($databaseReady)->when($outsideWorkingHours);
+Schedule::command('audit:purge')->daily()->when($databaseReady)->when($outsideWorkingHours)->when($cleanupsTurn);
 
 // Z26: the day's clean-up of the trash and the audit log once a day outside the working hours, also when the server was
 // off at midnight (the date claimed: App\Http\Middleware\PurgeTrashDaily::runOnce())
@@ -76,5 +82,7 @@ Schedule::command('receipts:retry')->everyMinute()->when($databaseReady)->when(f
 // (App\Support\SchedulerHeartbeat)
 Schedule::call(fn () => \App\Support\SchedulerHeartbeat::beat())->everyMinute()->name('scheduler-heartbeat');
 
-// Z25: the log files' retention, LOG_DAILY_DAYS (30) days (App\Services\Logs\LogRetention); no database needed
-Schedule::command('logs:prune')->dailyAt('03:17')->when($outsideWorkingHours);
+// Z25: the log files' retention, LOG_DAILY_DAYS (30) days (App\Services\Logs\LogRetention); no database needed. Z47: every
+// hour (it deletes only files past the policy, so a second pass does nothing): at 03:17 alone it never ran on a server
+// switched off at night
+Schedule::command('logs:prune')->hourlyAt(17)->when($outsideWorkingHours)->when(fn (): bool => ! ScheduledJobs::busy());

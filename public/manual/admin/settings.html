@@ -406,7 +406,7 @@ the full backups.</p>
 </tr>
 <tr>
 <td><em>Μηνιαία δοκιμαστική επαναφορά</em></td>
-<td>On the first Sunday of each month the newest full backup is loaded into a separate test database and checked; the application does not change. An e-mail 3 days before; a missed one runs the next day the server is on. See <a href="backups.html#test-restores">Test restores</a>.</td>
+<td>On the first Sunday of each month the newest full backup is loaded into a separate test database and checked; the application does not change. An e-mail 3 days before; a missed one runs as soon as the server is on again, outside the working hours. See <a href="backups.html#test-restores">Test restores</a>.</td>
 <td>Off</td>
 </tr>
 <tr>
@@ -471,6 +471,18 @@ when the server comes on in the morning. What you ask for yourself with the <em>
 </tr>
 </tbody>
 </table>
+<p><a id="one-after-the-other"></a>
+<strong>One after the other.</strong> The scheduled jobs never run at the same time. When several wait (the server was off at
+their times, or the working hours held them back), they run in this order, each when the one before has finished:
+the daily backup, the full backup, the test restore, then the clean-ups. So a long full backup only delays the
+daily backup of that evening; it is not «not made».</p>
+<p><strong>A server switched off every evening.</strong> Choose times when the server is on and outside the working hours. For
+example, with working hours 07:00–19:00 and the server switched off at 21:00, nothing may start before 19:00 and
+everything must finish before 21:00: <em>Ώρα του ημερήσιου αντιγράφου</em> 19:00, <em>Ώρα του πλήρους αντιγράφου</em> 19:30 (a
+missed test restore follows them by itself). A full backup still running when the server switches off is cut off and
+tried again the next evening; when two in a row were cut off, the red message on every page says so. Then choose an
+earlier time, or ask the system operator to switch the server off later
+(<a href="../sysops/daily-operation.html#switching-the-server-off-at-night">Switching the server off at night</a>).</p>
 <p><img src="../img/admin-settings-working-hours.png" alt="Ωράριο λειτουργίας in the section Αντίγραφα ασφαλείας of Ρυθμίσεις" /></p>
 <p><img src="../img/admin-settings-backups.png" alt="The section Αντίγραφα ασφαλείας of Ρυθμίσεις" /></p>
 <p>See <a href="backups.html">Backups</a>: <a href="backups.html#full-backups">full backups</a>, <a href="backups.html#daily-backups">daily backups</a>.</p>

@@ -963,7 +963,10 @@ final class FullBackups
         $last = FullBackup::whereIn('status', [FullBackup::OK, FullBackup::FAILED])->orderByDesc('id')->first();
         if ($last && $last->status === FullBackup::FAILED && $last->alert_seen_at === null) {
             return ['type' => 'danger', 'id' => $last->id, 'kind' => 'full',
-                'message' => 'Το πλήρες αντίγραφο ασφαλείας της '.$last->requested_at->format('d/m/Y H:i').' απέτυχε: '.strtok((string) $last->error, "\n")];
+                'message' => 'Το πλήρες αντίγραφο ασφαλείας της '.$last->requested_at->format('d/m/Y H:i').' απέτυχε: '.strtok((string) $last->error, "\n")
+                    // Z47: the scheduled ones cut off twice in a row: the server is switched off before they finish?
+                    .(in_array($last->kind, ScheduledFullBackups::SCHEDULED, true) ? \App\Support\ScheduledJobs::cutOffAdvice(
+                        FullBackup::whereIn('kind', ScheduledFullBackups::SCHEDULED)->whereIn('status', [FullBackup::OK, FullBackup::FAILED])) : '')];
         }
         $damaged = FullBackup::where('verify_status', FullBackup::FAILED)->whereNull('alert_seen_at')->orderByDesc('id')->first();
         if ($damaged) {
