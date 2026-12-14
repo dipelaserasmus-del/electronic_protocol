@@ -52,17 +52,18 @@ class ConsoleEnglishTest extends FeatureTestCase
     /** P18 (owner, 2026-12-14): the scheduler's jobs (their output is in the scheduler's log) and users:reset-2fa too */
     public function test_the_scheduled_commands_and_users_reset_2fa_print_english(): void
     {
-        $names = ['users:reset-2fa'];
+        $names = ['users:reset-2fa', 'attachments:purge-trash'];   // Z53: by hand, no longer scheduled
         foreach (app(\Illuminate\Console\Scheduling\Schedule::class)->events() as $event) {
             if (preg_match("/artisan'?\\s+'?([a-z][a-z0-9-]*:[a-z0-9-]+)/", (string) $event->command, $m)) {
                 $names[] = $m[1];
             }
         }
-        foreach (['attachments:purge-trash', 'audit:purge', 'backups:daily', 'backups:full', 'archive:packages', 'archive:detach',
+        foreach (['backups:daily', 'backups:full', 'archive:packages', 'archive:detach',
             'inbox:sync', 'receipts:retry', 'logs:prune'] as $expected) {
             $this->assertContains($expected, $names, 'scheduled');
         }
         $this->assertSame(9, $this->assertCommandsEnglish(array_values(array_unique($names))), 'audit:purge is a closure: below');
+        $this->assertNotContains('audit:purge', $names, 'Z53: by hand only, the scheduler runs its work in daily-cleanup');
 
         // the closure commands of routes/console.php
         foreach (file(base_path('routes/console.php')) as $i => $line) {

@@ -71,7 +71,8 @@ an administrator empties the trash).</li>
 everything).</li>
 </ol>
 <p>It runs only once per day, even if many users sign in at the same moment. If the server was off, it runs at the first
-hour outside the working hours once it is on again. What it deletes is written in the history as an automatic action.</p>
+hour outside the working hours once it is on again. If one of its steps fails (the disk or the database not
+answering, say), the others still run and the whole clean-up is tried again the next hour. What it deletes is written in the history as an automatic action.</p>
 <p>You can also run the same work by hand: see <a href="commands.html">Command-line tools</a> (<code>attachments:purge-trash</code>, <code>audit:purge</code>).</p>
 <p><strong>The daily backup</strong> (when an administrator has turned it on in <em>Ρυθμίσεις → Αντίγραφα ασφαλείας</em>) is made by the
 <code>scheduler</code> container at the chosen time or, if the PC was off then, when it is on again, but not during the working
