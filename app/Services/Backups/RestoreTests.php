@@ -205,11 +205,21 @@ final class RestoreTests
             ->orderByDesc('id')->first();
     }
 
-    /** «Δοκιμαστική επαναφορά τώρα» (or the scheduled one): null when one already waits or runs */
+    /** The kinds the scheduler asks for (due()); they never start during the working hours (Z26, Z51) */
+    public const SCHEDULED = ['scheduled', 'catch-up'];
+
+    /**
+     * «Δοκιμαστική επαναφορά τώρα» (or the scheduled one): null when one already waits or runs. Z51: an administrator's
+     * is not refused for a scheduled one that only waits for the working hours to end.
+     */
     public function request(?int $userId, string $kind = 'manual', ?CarbonImmutable $dueFor = null): ?RestoreTest
     {
         return DB::transaction(function () use ($userId, $kind, $dueFor) {
-            if (RestoreTest::whereIn('status', [RestoreTest::QUEUED, RestoreTest::RUNNING])->lockForUpdate()->exists()) {
+            $busy = RestoreTest::whereIn('status', [RestoreTest::QUEUED, RestoreTest::RUNNING])->lockForUpdate();
+            if (! in_array($kind, self::SCHEDULED, true) && \App\Support\WorkingHours::holds()) {
+                $busy->where(fn ($q) => $q->where('status', RestoreTest::RUNNING)->orWhereNotIn('kind', self::SCHEDULED));
+            }
+            if ($busy->exists()) {
                 return null;
             }
 
@@ -243,7 +253,11 @@ final class RestoreTests
 
         return $this->backups->exclusively(function () {
             $this->closeStale();
-            $next = RestoreTest::where('status', RestoreTest::QUEUED)->orderBy('id')->first();
+            // Z51 (Codex review R05): a scheduled or catch-up test waiting since before the working hours waits for their
+            // end (it started when the lock was free, also in them); an administrator's starts at once
+            $next = RestoreTest::where('status', RestoreTest::QUEUED)
+                ->when(\App\Support\WorkingHours::holds(), fn ($q) => $q->whereNotIn('kind', self::SCHEDULED))
+                ->orderBy('id')->first();
             // claimed only if still waiting (it may have been cancelled since it was read)
             if ($next === null || RestoreTest::whereKey($next->id)->where('status', RestoreTest::QUEUED)
                 ->update(['status' => RestoreTest::RUNNING, 'started_at' => CarbonImmutable::now()]) === 0) {

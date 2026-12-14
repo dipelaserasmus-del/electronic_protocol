@@ -151,6 +151,44 @@ class WorkingHoursTest extends FeatureTestCase
         $this->assertSame(2, FullBackup::count());
     }
 
+    /**
+     * Z51 (Codex review R05): the working hours stopped only new requests. A scheduled backup asked for just before them
+     * (and kept waiting by a busy lock) started inside them; now it waits for their end. An administrator's does not.
+     */
+    public function test_a_scheduled_backup_waiting_when_the_working_hours_begin_waits_for_their_end(): void
+    {
+        Protocol::factory()->create();
+        $this->at('2026-12-07 05:59');   // Monday, one minute before the hour before 07:00
+        $scheduled = app(\App\Services\Backups\FullBackups::class)->request(null, 'catch-up', CarbonImmutable::parse('2026-12-06 21:00'));
+        $this->assertNotNull($scheduled);
+
+        $this->at('2026-12-07 06:30');   // the lock was busy until now
+        $this->assertSame([], app(\App\Services\Backups\FullBackups::class)->work(), 'not in the working hours');
+        $this->assertSame(FullBackup::QUEUED, $scheduled->fresh()->status);
+
+        $manual = app(\App\Services\Backups\FullBackups::class)->makeNow(null);
+        $this->assertNotNull($manual, 'an administrator\'s is not refused for the one that waits');
+        $this->assertSame([FullBackup::OK, 'manual'], [$manual->status, $manual->kind], (string) $manual->error);
+        $this->assertSame(FullBackup::QUEUED, $scheduled->fresh()->status, 'and it did not take the waiting one along');
+
+        $this->at('2026-12-07 17:00');
+        app(\App\Services\Backups\FullBackups::class)->work();
+        $this->assertSame(FullBackup::OK, $scheduled->fresh()->status, 'made once the working hours end');
+        $this->assertSame(2, FullBackup::count());
+    }
+
+    public function test_a_scheduled_test_restore_waiting_when_the_working_hours_begin_waits_for_their_end(): void
+    {
+        $this->at('2026-12-07 05:59');
+        $test = app(RestoreTests::class)->request(null, 'catch-up', CarbonImmutable::parse('2026-12-06 23:00'));
+        $this->assertNotNull($test);
+        $this->at('2026-12-07 06:30');
+        $this->assertNull(app(RestoreTests::class)->work());
+        $this->assertSame(RestoreTest::QUEUED, $test->fresh()->status);
+        $this->assertNotNull(app(RestoreTests::class)->request(null, 'manual'), 'an administrator\'s may be asked for meanwhile');
+        $this->assertNull(app(RestoreTests::class)->request(null, 'catch-up'), 'a second scheduled one is not');
+    }
+
     public function test_with_no_working_hours_a_missed_backup_is_made_when_the_server_is_on_as_before(): void
     {
         $this->setting('workDays', '');
