@@ -39,18 +39,51 @@ class ConsoleEnglishTest extends FeatureTestCase
 
     public function test_the_commands_ops_sh_and_dev_sh_run_print_english(): void
     {
-        $commands = app(Kernel::class)->all();
         $names = self::commandsTheScriptsRun();
         foreach (['backups:full', 'backups:keep-records', 'backups:key', 'backups:restore', 'backups:restore-test', 'backups:export',
             'archive:detach', 'migrate:adopt-legacy', 'attachments:import', 'attachments:fill-metadata', 'folders:glossary',
             'stamp:import', 'stamp:old', 'legacy:export'] as $expected) {
             $this->assertContains($expected, $names, 'found in the scripts');
         }
+        $this->assertGreaterThanOrEqual(13, $this->assertCommandsEnglish($names));
+    }
+
+    /** P18 (owner, 2026-12-14): the scheduler's jobs (their output is in the scheduler's log) and users:reset-2fa too */
+    public function test_the_scheduled_commands_and_users_reset_2fa_print_english(): void
+    {
+        $names = ['users:reset-2fa'];
+        foreach (app(\Illuminate\Console\Scheduling\Schedule::class)->events() as $event) {
+            if (preg_match("/artisan'?\\s+'?([a-z][a-z0-9-]*:[a-z0-9-]+)/", (string) $event->command, $m)) {
+                $names[] = $m[1];
+            }
+        }
+        foreach (['attachments:purge-trash', 'audit:purge', 'backups:daily', 'backups:full', 'archive:packages', 'archive:detach',
+            'inbox:sync', 'receipts:retry', 'logs:prune'] as $expected) {
+            $this->assertContains($expected, $names, 'scheduled');
+        }
+        $this->assertSame(9, $this->assertCommandsEnglish(array_values(array_unique($names))), 'audit:purge is a closure: below');
+
+        // the closure commands of routes/console.php
+        foreach (file(base_path('routes/console.php')) as $i => $line) {
+            if (! preg_match('#^\s*(//|\*|/\*)#', $line)) {
+                $this->assertSame('', self::greekLeft(preg_replace('#\s//\s.*$#u', '', $line)), 'routes/console.php:'.($i + 1));
+            }
+        }
+        $this->artisan('audit:purge')->expectsOutputToContain('Audit log entries removed: ')->assertSuccessful();
+        $this->artisan('logs:prune')->expectsOutputToContain('Log files deleted')->assertSuccessful();
+        $this->artisan('users:reset-2fa')->expectsOutput('Give the username, or --all for everyone.')->assertFailed();
+        $this->artisan('users:reset-2fa', ['username' => 'nobody'])->expectsOutput('No user has this username.')->assertFailed();
+    }
+
+    /** @param  list<string>  $names @return int how many of the application's own commands were read */
+    private function assertCommandsEnglish(array $names): int
+    {
+        $commands = app(Kernel::class)->all();
         $checked = 0;
         foreach ($names as $name) {
             $command = $commands[$name] ?? null;
             if ($command === null || ! str_starts_with(get_class($command), 'App\\')) {
-                continue;   // Laravel's own (migrate, up, down, about, tinker…): English already
+                continue;   // Laravel's own (migrate, up, down, about, tinker…): English already; closures: see above
             }
             $file = (new \ReflectionClass($command))->getFileName();
             foreach (token_get_all((string) file_get_contents($file)) as $token) {
@@ -60,7 +93,8 @@ class ConsoleEnglishTest extends FeatureTestCase
             }
             $checked++;
         }
-        $this->assertGreaterThanOrEqual(13, $checked);
+
+        return $checked;
     }
 
     public function test_ops_sh_and_dev_sh_print_english(): void
