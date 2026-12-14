@@ -117,6 +117,40 @@ class WorkingHoursTest extends FeatureTestCase
         $this->assertSame('2026-12-07 13:00', ScheduledFullBackups::coveredAt($b)->format('Y-m-d H:i'));
     }
 
+    /**
+     * Z48 (Codex review R01): hours that end within 12 hours before a backup time inside them (every day 11:00–00:30,
+     * the backup at 12:00). The free night always had the next 12:00 within 12 hours, which is itself held: each missed
+     * backup waited for the next, none was ever made, and the banner said nothing while the scheduler ran.
+     */
+    public function test_a_backup_time_inside_hours_that_end_late_is_made_up_when_they_end_and_told_until_then(): void
+    {
+        $this->setting('workDays', '1,2,3,4,5,6,7');
+        $this->setting('workStart', '11:00');
+        $this->setting('workEnd', '00:30');
+        $this->setting('fullBackup', '1');
+        $this->setting('fullBackupTime', '12:00');
+        $this->setting('fullBackupSince', '2026-12-04 09:00:00');
+        Protocol::factory()->create();
+
+        $this->at('2026-12-07 12:00');
+        $this->assertSame([], app(ScheduledFullBackups::class)->run(CarbonImmutable::now()), 'in the working hours');
+        $this->at('2026-12-08 00:30');
+        $this->assertFalse(ScheduledFullBackups::leftToNext(CarbonImmutable::now()), 'the next 12:00 is held too: it does not cover this one');
+        SchedulerHeartbeat::beat();
+        $this->assertNotNull(ScheduledFullBackups::alert(), 'not asked for although the hours ended: told, though the scheduler runs');
+        [$b] = app(ScheduledFullBackups::class)->run(CarbonImmutable::now());
+        $this->assertSame([FullBackup::OK, 'catch-up'], [$b->status, $b->kind], (string) $b->error);
+        $this->assertSame('2026-12-07 12:00', ScheduledFullBackups::coveredAt($b)->format('Y-m-d H:i'));
+        $this->assertNull(ScheduledFullBackups::alert());
+
+        $this->at('2026-12-08 09:00');
+        $this->assertSame([], app(ScheduledFullBackups::class)->run(CarbonImmutable::now()), 'one a day: 2026-12-07 12:00 is covered');
+        $this->at('2026-12-09 00:30');
+        [$b] = app(ScheduledFullBackups::class)->run(CarbonImmutable::now());
+        $this->assertSame('2026-12-08 12:00', ScheduledFullBackups::coveredAt($b)->format('Y-m-d H:i'), 'and the next night the next one');
+        $this->assertSame(2, FullBackup::count());
+    }
+
     public function test_with_no_working_hours_a_missed_backup_is_made_when_the_server_is_on_as_before(): void
     {
         $this->setting('workDays', '');
