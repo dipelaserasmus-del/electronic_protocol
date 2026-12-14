@@ -27,30 +27,30 @@ class ResetTwoFactor extends Command
             foreach ($users as $user) {
                 $this->reset($user);
             }
-            $this->info("Επαναφέρθηκε ο έλεγχος δύο βημάτων {$users->count()} χρηστών.");
+            $this->info("Two-step sign-in reset for {$users->count()} users.");
 
             return self::SUCCESS;
         }
         if ((string) $this->argument('username') === '') {
-            $this->error('Γράψτε το username, ή --all για όλους.');
+            $this->error('Give the username, or --all for everyone.');
 
             return self::FAILURE;
         }
         $user = User::where('username', (string) $this->argument('username'))->first();
         if (! $user) {
-            $this->error('Δεν υπάρχει χρήστης με αυτό το username.');
+            $this->error('No user has this username.');
 
             return self::FAILURE;
         }
         if (! $user->hasTwoFactor()) {
-            $this->info("Ο «{$user->username}» δεν έχει ρυθμισμένο έλεγχο δύο βημάτων: τίποτα να γίνει.");
+            $this->info("{$user->username} has no two-step sign-in set up: nothing to do.");
 
             return self::SUCCESS;
         }
 
         $this->reset($user);
-        $this->info("Ο έλεγχος δύο βημάτων του «{$user->username}» επαναφέρθηκε."
-            .($user->two_factor_required ? ' Στην επόμενη είσοδο θα τον ρυθμίσει ξανά.' : ''));
+        $this->info("Two-step sign-in of {$user->username} reset."
+            .($user->two_factor_required ? ' It is set up again at the next sign-in.' : ''));
 
         return self::SUCCESS;
     }

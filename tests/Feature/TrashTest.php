@@ -109,7 +109,7 @@ class TrashTest extends FeatureTestCase
         $this->assertSame(0, $this->trash()->purgeExpired());
 
         $this->setting('trashRetentionDays', '');   // default 30
-        $this->artisan('attachments:purge-trash')->expectsOutputToContain('Διαγράφηκαν οριστικά: 1')->assertSuccessful();
+        $this->artisan('attachments:purge-trash')->expectsOutputToContain('Deleted for good: 1')->assertSuccessful();
         $this->assertNull(Attachment::withTrashed()->find($old->id));
         Storage::assertMissing($oldPath);
         $this->assertNotNull(Attachment::withTrashed()->find($new->id));

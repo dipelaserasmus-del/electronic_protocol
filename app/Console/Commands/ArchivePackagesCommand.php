@@ -13,16 +13,16 @@ class ArchivePackagesCommand extends Command
 {
     protected $signature = 'archive:packages';
 
-    protected $description = 'Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ): γράφει και ελέγχει τα πακέτα ετών που ζητήθηκαν';
+    protected $description = 'Archive of old years (ΑΡΙΑΔΝΗ): writes and checks the year packages asked for';
 
     public function handle(YearPackages $packages): int
     {
         $done = $packages->work();
         if ($done === null) {
-            $this->line('Περιμένει: τρέχει πλήρες αντίγραφο ή επαναφορά.');
+            $this->line('Waiting: a full backup or a restore is running.');
         }
         foreach ($done ?? [] as $p) {
-            $this->line($p->year.': '.$p->status.($p->error ? ' — '.strtok($p->error, "\n") : '').($p->check_status ? ' (έλεγχος: '.$p->check_status.')' : ''));
+            $this->line($p->year.': '.$p->status.($p->error ? ' — '.strtok($p->error, "\n") : '').($p->check_status ? ' (check: '.$p->check_status.')' : ''));
         }
 
         return self::SUCCESS;

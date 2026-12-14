@@ -461,7 +461,7 @@ class TwoFactorTest extends FeatureTestCase
         $second = $this->withOldKeysSecret();
         $without = $this->writer();
 
-        $this->artisan('users:reset-2fa', ['--all' => true])->expectsOutputToContain('2 χρηστών')->assertSuccessful();
+        $this->artisan('users:reset-2fa', ['--all' => true])->expectsOutputToContain('reset for 2 users')->assertSuccessful();
         $this->artisan('users:reset-2fa')->assertFailed();
 
         $this->assertFalse($first->fresh()->hasTwoFactor());

@@ -12,16 +12,16 @@ use Illuminate\Console\Command;
  */
 class DailyBackupCommand extends Command
 {
-    protected $signature = 'backups:daily {--now : ένα αντίγραφο τώρα, ό,τι κι αν λέει η ώρα του}';
+    protected $signature = 'backups:daily {--now : one backup now, whatever its set time}';
 
-    protected $description = 'Ημερήσιο αντίγραφο ασφαλείας (πρωτόκολλα της ημέρας με τα συνημμένα, και η βάση αν ζητήθηκε)';
+    protected $description = 'Daily backup (the day\'s protocols with their attachments, and the database if asked for)';
 
     public function handle(DailyBackups $backups): int
     {
         if ($this->option('now')) {
             $run = $backups->runNow(null);
             if ($run === null) {
-                $this->warn('Ένα αντίγραφο γίνεται ήδη.');
+                $this->warn('A backup is already running.');
                 return self::FAILURE;
             }
             $runs = [$run];
@@ -29,7 +29,7 @@ class DailyBackupCommand extends Command
             $runs = $backups->runDue();
         }
         foreach ($runs as $r) {
-            $line = $r->day->format('d/m/Y').': '.($r->status === DailyBackup::OK ? 'ολοκληρώθηκε, '.$r->directory.'/'.$r->archive : 'ΣΦΑΛΜΑ: '.$r->error);
+            $line = $r->day->format('d/m/Y').': '.($r->status === DailyBackup::OK ? 'done, '.$r->directory.'/'.$r->archive : 'ERROR: '.$r->error);
             $r->status === DailyBackup::OK ? $this->info($line) : $this->error($line);
         }
 

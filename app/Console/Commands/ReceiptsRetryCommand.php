@@ -9,9 +9,9 @@ use Illuminate\Support\Facades\Mail;
 /** R5zl: the receipts that wait for the outgoing mail server (App\Services\Mail\ReceiptRetries), every minute by the scheduler */
 class ReceiptsRetryCommand extends Command
 {
-    protected $signature = 'receipts:retry {--now : χωρίς αναμονή για την επόμενη ώρα προσπάθειας}';
+    protected $signature = 'receipts:retry {--now : without waiting for the next try}';
 
-    protected $description = 'Αποστολή των αποδείξεων παραλαβής που δεν στάλθηκαν (Ρυθμίσεις → Ειδοποιήσεις)';
+    protected $description = 'Sends the receipts not sent yet («Ρυθμίσεις → Ειδοποιήσεις»)';
 
     public function handle(): int
     {

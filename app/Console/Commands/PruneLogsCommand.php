@@ -10,12 +10,12 @@ class PruneLogsCommand extends Command
 {
     protected $signature = 'logs:prune';
 
-    protected $description = 'Αρχεία καταγραφής: σβήνει όσα είναι παλαιότερα από LOG_DAILY_DAYS ημέρες';
+    protected $description = 'Log files: deletes those older than LOG_DAILY_DAYS days';
 
     public function handle(LogRetention $retention): int
     {
         $deleted = $retention->prune();
-        $this->line('Αρχεία καταγραφής που σβήστηκαν ('.LogRetention::days().' ημέρες): '.($deleted ? implode(', ', $deleted) : 'κανένα'));
+        $this->line('Log files deleted ('.LogRetention::days().' days): '.($deleted ? implode(', ', $deleted) : 'none'));
 
         return self::SUCCESS;
     }
