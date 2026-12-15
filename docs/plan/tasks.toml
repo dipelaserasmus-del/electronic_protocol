@@ -656,7 +656,7 @@ tasks = [
   # owner, 2026-12-15: «continue with the rest of the tasks without waiting for my prompt»
   { id = "Z51", title = "Codex review R05: a scheduled or catch-up full backup or test restore already queued waits while the working hours hold, decided at each start (FullBackups::claimable(), RestoreTests::work()); an administrator's is not refused for it meanwhile", phase = "Z", batch = 20, size = "S", deps = ["Z47", "Z50"], status = "done", pr = 397 },
   { id = "Z52", title = "Codex review R06: the first daily backup (no good run yet) includes a change made at exactly 00:00:00 of the day the backups were turned on; later windows unchanged", phase = "Z", batch = 20, size = "S", deps = ["Z51"], status = "done", pr = 398 },
-  { id = "Z53", title = "Codex review R07: the day's clean-up has one way in from the scheduler (`daily-cleanup`, in its turn; the purge commands by hand only); each step runs, and one that fails gives the day back so the next hour tries again", phase = "Z", batch = 20, size = "S", deps = ["Z52"], status = "done" },
+  { id = "Z53", title = "Codex review R07: the day's clean-up has one way in from the scheduler (`daily-cleanup`, in its turn; the purge commands by hand only); each step runs, and one that fails gives the day back so the next hour tries again", phase = "Z", batch = 20, size = "S", deps = ["Z52"], status = "done", pr = 399 },
   { id = "Z54", title = "Codex review R08: «Αποστολή ξανά» on two rows for the same protocol and address at once leaves one waiting and closes the other (the unique open_key handled like the check before it), no error page; an unused permit is taken back", phase = "Z", batch = 20, size = "S", deps = ["Z53"], status = "done" },
 ]
 
