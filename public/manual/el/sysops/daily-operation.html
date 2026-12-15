@@ -57,6 +57,28 @@ sign in</em> είναι ενεργή).</li>
 docker compose ps
 </code></pre>
 <p>Και τα τέσσερα πρέπει να είναι <em>running</em> (το <code>db</code> επίσης <em>healthy</em>).</p>
+<p><a id="signing-in-by-itself"></a></p>
+<h3 id="αυτόματη-σύνδεση-και-αμέσως-κλείδωμα-της-οθόνης">Αυτόματη σύνδεση και αμέσως κλείδωμα της οθόνης<a href="#αυτόματη-σύνδεση-και-αμέσως-κλείδωμα-της-οθόνης" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>Για να μη χρειάζεται κάποιος να συνδεθεί μετά από επανεκκίνηση (ή αφού το BIOS ανοίξει τον υπολογιστή), τα Windows
+μπορούν να συνδεθούν μόνα τους στον λογαριασμό του διαχειριστή και να κλειδώσουν αμέσως την οθόνη. Το Docker Desktop και
+οι άλλες εφαρμογές εκκίνησης συνεχίζουν να ξεκινούν και να λειτουργούν πίσω από την κλειδωμένη οθόνη· όποιος βρεθεί στον
+υπολογιστή πρέπει να πληκτρολογήσει τον κωδικό του διαχειριστή. Εφαρμόστηκε στον διακομιστή του γραφείου τον Δεκέμβριο
+του 2026 (ιδιοκτήτης) και λειτουργεί.</p>
+<ol>
+<li><strong>Αυτόματη σύνδεση:</strong> το <strong>Autologon</strong> της Microsoft Sysinternals (<code>autologon.exe</code>), ως διαχειριστής: όνομα χρήστη,
+τομέας (το όνομα του υπολογιστή) και κωδικός, και <em>Enable</em>. Κρατά τον κωδικό κρυπτογραφημένο ως μυστικό LSA, όχι ως
+απλό κείμενο στο μητρώο. Αναίρεση: ξανά <code>autologon.exe</code> και <em>Disable</em>.</li>
+<li><strong>Κλείδωμα αμέσως:</strong> μια προγραμματισμένη εργασία <em>Lock after auto-logon</em>: στη σύνδεση αυτού του χρήστη, 10
+δευτερόλεπτα μετά, εκτελεί <code>rundll32.exe user32.dll,LockWorkStation</code> διαδραστικά ως αυτός ο χρήστης, και με
+μπαταρία. Δημιουργείται στο <em>PowerShell</em> ως διαχειριστής, <strong>επικολλημένη ως μία γραμμή</strong> (επικολλημένες ως πολλές
+γραμμές, οι εντολές εκτελέστηκαν με λάθος σειρά και απέτυχαν όλες):
+<pre><code class="language-powershell">$user = &quot;$env:USERDOMAIN\$env:USERNAME&quot;; $a = New-ScheduledTaskAction -Execute &quot;rundll32.exe&quot; -Argument &quot;user32.dll,LockWorkStation&quot;; $t = New-ScheduledTaskTrigger -AtLogOn -User $user; $t.Delay = &quot;PT10S&quot;; $p = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive; $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries; Register-ScheduledTask -TaskName &quot;Lock after auto-logon&quot; -Action $a -Trigger $t -Principal $p -Settings $s
+</code></pre>
+Δοκιμή χωρίς επανεκκίνηση: <code>Start-ScheduledTask -TaskName &quot;Lock after auto-logon&quot;</code> (η οθόνη κλειδώνει).</li>
+</ol>
+<p>Ασφάλεια: ενεργοποιήστε το <strong>BitLocker</strong> στον δίσκο του συστήματος (ο κωδικός της αυτόματης σύνδεσης αποθηκεύεται στον
+δίσκο)· δώστε σε όλους τους άλλους απλό λογαριασμό Windows (όχι διαχειριστή)· μετά από κάθε εκκίνηση η επιφάνεια
+εργασίας είναι ανοιχτή ως διαχειριστής για περίπου 10 δευτερόλεπτα, πριν το κλείδωμα.</p>
 <h2 id="τι-εκτελείται-μόνο-του-μία-φορά-την-ημέρα">Τι εκτελείται μόνο του μία φορά την ημέρα<a href="#τι-εκτελείται-μόνο-του-μία-φορά-την-ημέρα" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <p>Το container <code>scheduler</code> εκτελεί τις προγραμματισμένες εργασίες της εφαρμογής (τον scheduler του Laravel, που ελέγχεται
 κάθε λεπτό). Ο ημερήσιος καθαρισμός εκτελείται τα μεσάνυχτα, και μετά μία φορά την ώρα μέχρι να εκτελεστεί εκείνη την
@@ -96,7 +118,8 @@ container <code>scheduler</code> την ώρα που επιλέχθηκε ή, �
 <ol>
 <li><strong>Κάποιος συνδέεται στα Windows αφού ανοίξει ο υπολογιστής.</strong> Το Docker Desktop, και μαζί του το container
 <code>scheduler</code>, ξεκινά μόνο τότε (δείτε <a href="#what-starts-by-itself">Τι ξεκινά μόνο του</a>). Ένας υπολογιστής που ανοίγει
-μόνος του και περιμένει στην οθόνη σύνδεσης δεν εκτελεί τίποτα.</li>
+μόνος του και περιμένει στην οθόνη σύνδεσης δεν εκτελεί τίποτα, εκτός αν συνδέεται μόνος του
+(<a href="#signing-in-by-itself">Αυτόματη σύνδεση και αμέσως κλείδωμα της οθόνης</a>).</li>
 <li><strong>Οι ώρες χωρούν σε αυτό το διάστημα.</strong> Τις ορίζει ο Διαχειριστής στις <em>Ρυθμίσεις → Αντίγραφα ασφαλείας</em> (ένα
 παράδειγμα στο <a href="../admin/settings.html#one-after-the-other">Διακομιστής που κλείνει κάθε βράδυ</a>). Ένα πλήρες αντίγραφο
 πρέπει επίσης να τελειώσει πριν το κλείσιμο: το πρώτο αντιγράφει όλα τα αρχεία και μπορεί να διαρκέσει ώρες, τα
