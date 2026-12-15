@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Τα ονόματα του γραφείου: theseus.protokollo.local και ariadne.protokollo.local · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="τα-ονόματα-του-γραφείου-theseusprotokollolocal-και-ariadneprotokollolocal">Τα ονόματα του γραφείου: theseus.protokollo.local και ariadne.protokollo.local<a href="#τα-ονόματα-του-γραφείου-theseusprotokollolocal-και-ariadneprotokollolocal" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>Οι χρήστες μπορούν να ανοίγουν τις δύο εφαρμογές με όνομα αντί για τη διεύθυνση IP του διακομιστή:</p>
+<table>
+<thead>
+<tr>
+<th>Εφαρμογή</th>
+<th>Διεύθυνση</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ΘΗΣΕΑΣ (αυτή η εφαρμογή)</td>
+<td><code>http://theseus.protokollo.local</code></td>
+</tr>
+<tr>
+<td>ΑΡΙΑΔΝΗ (το αρχείο παλαιών ετών)</td>
+<td><code>http://ariadne.protokollo.local:8088</code></td>
+</tr>
+</tbody>
+</table>
+<p>Τα ονόματα γράφονται στο <strong>αρχείο hosts</strong> κάθε υπολογιστή, έναν κατάλογο ονομάτων που τα Windows διαβάζουν πριν
+ρωτήσουν οποιονδήποτε διακομιστή DNS. Έτσι λειτουργούν χωρίς διακομιστή DNS, και <strong>ακόμη κι όταν η σύνδεση στο
+διαδίκτυο έχει πέσει</strong>. Δεν χρειάζεται καμία ρύθμιση στον δρομολογητή (router) ή στο sch.gr. Τα ονόματα είναι
+προαιρετικά: η διεύθυνση IP (π.χ. <code>http://192.168.1.10</code>) και το όνομα του διακομιστή στα Windows εξακολουθούν να λειτουργούν.</p>
+<p>Η σελίδα αφορά υπολογιστές με Windows 10 και 11. Και τα δύο ονόματα οδηγούν στον ίδιο διακομιστή: ο ΘΗΣΕΑΣ απαντά στη
+θύρα 80 και η ΑΡΙΑΔΝΗ στη δική της θύρα, την 8088. Δεν υπάρχει άλλος διακομιστής ιστού μπροστά τους.</p>
+<ul>
+<li><a href="#before-you-start-a-fixed-address">Πριν ξεκινήσετε: σταθερή διεύθυνση</a></li>
+<li><a href="#1-the-names-on-each-pc">1. Τα ονόματα σε κάθε υπολογιστή</a></li>
+<li><a href="#2-the-settings-on-the-server">2. Οι ρυθμίσεις στον διακομιστή</a></li>
+<li><a href="#3-check">3. Έλεγχος</a></li>
+<li><a href="#when-the-servers-address-changes">Όταν αλλάζει η διεύθυνση του διακομιστή</a></li>
+<li><a href="#taking-the-names-away">Αφαίρεση των ονομάτων</a></li>
+<li><a href="#troubleshooting">Αντιμετώπιση προβλημάτων</a></li>
+</ul>
+<p><a id="before-you-start-a-fixed-address"></a></p>
+<h2 id="πριν-ξεκινήσετε-σταθερή-διεύθυνση">Πριν ξεκινήσετε: σταθερή διεύθυνση<a href="#πριν-ξεκινήσετε-σταθερή-διεύθυνση" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Το αρχείο hosts κάθε υπολογιστή δείχνει στη διεύθυνση IP του διακομιστή, οπότε αυτή η διεύθυνση δεν πρέπει να αλλάζει
+ποτέ. Ένας διακομιστής που παίρνει τη διεύθυνσή του από τον δρομολογητή (DHCP) μπορεί κάποια μέρα να πάρει άλλη. Είτε:</p>
+<ul>
+<li>ζητήστε από όποιον διαχειρίζεται τον δρομολογητή (σε σχολείο του sch.gr, συνήθως την τεχνική υποστήριξη του
+δικτύου) να <strong>δεσμεύσει</strong> την τρέχουσα διεύθυνση του διακομιστή γι' αυτόν· είτε</li>
+<li>δώστε στον διακομιστή <strong>στατική</strong> διεύθυνση έξω από το εύρος που μοιράζει ο δρομολογητής: <em>Settings → Network &amp;
+internet → Ethernet → IP assignment → Edit → Manual</em> (στα ελληνικά Windows: Ρυθμίσεις → Δίκτυο και Internet), IPv4
+ενεργό: η διεύθυνση, η μάσκα (συνήθως <code>255.255.255.0</code>), η πύλη (η διεύθυνση του δρομολογητή) και, ως DNS, πάλι η
+διεύθυνση του δρομολογητή, ώστε να συνεχίσει να λειτουργεί το διαδίκτυο.</li>
+</ul>
+<p>Η εντολή <code>ipconfig</code> στον διακομιστή δείχνει τη διεύθυνση (γραμμή <em>IPv4 Address</em>).</p>
+<p><a id="1-the-names-on-each-pc"></a></p>
+<h2 id="1-τα-ονόματα-σε-κάθε-υπολογιστή">1. Τα ονόματα σε κάθε υπολογιστή<a href="#1-τα-ονόματα-σε-κάθε-υπολογιστή" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Γίνεται μία φορά σε <strong>κάθε υπολογιστή</strong> που χρησιμοποιεί τις εφαρμογές, <strong>και στον διακομιστή</strong>. Χρειάζεται διαχειριστή
+(administrator) αυτού του υπολογιστή.</p>
+<ol>
+<li>Αντιγράψτε τα δύο αρχεία <code>protokollo-hosts.cmd</code> και <code>protokollo-hosts.ps1</code> από τον φάκελο <code>tools\windows</code> του
+κώδικα σε ένα USB stick (από τα Windows ο φάκελος είναι <code>\\wsl$\Ubuntu\home\&lt;your user&gt;\electronic_protocol\tools\windows</code>).
+Κρατήστε τα δύο αρχεία μαζί.</li>
+<li>Στον υπολογιστή, κάντε διπλό κλικ στο <code>protokollo-hosts.cmd</code> και απαντήστε <em>Yes</em> (<em>Ναι</em>) όταν τα Windows ρωτήσουν
+αν επιτρέπετε αλλαγές.</li>
+<li>Πληκτρολογήστε τη σταθερή διεύθυνση του διακομιστή και πατήστε Enter. Το παράθυρο γράφει
+<code>Done: on this PC theseus.protokollo.local and ariadne.protokollo.local now mean …</code>. Πατήστε ένα πλήκτρο για να κλείσει.</li>
+</ol>
+<p>Το ίδιο στο <em>PowerShell as administrator</em>, στον φάκελο των δύο αρχείων:</p>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File protokollo-hosts.ps1 -ServerAddress 192.168.1.10
+</code></pre>
+<p>Τι κάνει το εργαλείο: προσθέτει δύο γραμμές στο <code>C:\Windows\System32\drivers\etc\hosts</code>, κάτω από τη γραμμή
+<code># theseus / ariadne: protokollo-hosts.ps1 (P20)</code>, και αφήνει κάθε άλλη γραμμή όπως ήταν. Αν το τρέξετε ξανά, τίποτα
+δεν διπλασιάζεται· αν το τρέξετε με άλλη διεύθυνση, οι παλιές γραμμές αντικαθίστανται. Την πρώτη φορά κρατά το αρχείο
+όπως ήταν στο <code>hosts.before-protokollo</code>, δίπλα του. Επίσης κάνει τα Windows να ξεχάσουν τις παλιές απαντήσεις για τα
+ονόματα, ώστε να λειτουργήσουν αμέσως.</p>
+<p>Αν ο οργανισμός δεν επιτρέπει σενάρια PowerShell σε κάποιον υπολογιστή, προσθέστε τις δύο γραμμές με το χέρι: ανοίξτε
+το <em>Notepad</em> (Σημειωματάριο) ως διαχειριστής, ανοίξτε το <code>C:\Windows\System32\drivers\etc\hosts</code> (τύπος αρχείου
+<em>All files</em>), προσθέστε στο τέλος</p>
+<pre><code>192.168.1.10 theseus.protokollo.local
+192.168.1.10 ariadne.protokollo.local
+</code></pre>
+<p>με τη διεύθυνση του διακομιστή, και αποθηκεύστε.</p>
+<p><a id="2-the-settings-on-the-server"></a></p>
+<h2 id="2-οι-ρυθμίσεις-στον-διακομιστή">2. Οι ρυθμίσεις στον διακομιστή<a href="#2-οι-ρυθμίσεις-στον-διακομιστή" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li><strong>Το <code>.env</code> του ΘΗΣΕΑ</strong> (στον φάκελο του κώδικα, <a href="configuration.html">Ρυθμίσεις του διακομιστή</a>):
+<pre><code>APP_URL=http://theseus.protokollo.local
+APP_EXTRA_HOSTS=192.168.1.10,PROTOCOL-PC
+</code></pre>
+Το <code>APP_URL</code> είναι η διεύθυνση που χρησιμοποιούν οι σύνδεσμοι στα e-mail. Το <code>APP_EXTRA_HOSTS</code> κρατά σε λειτουργία
+τη διεύθυνση IP του διακομιστή και το όνομά του στα Windows (<code>hostname</code> στον διακομιστή): η εφαρμογή δεν απαντά σε
+όνομα που δεν της έχει δοθεί (<a href="security.html#the-servers-names">Ασφάλεια</a>). Μετά <code>docker compose restart app scheduler</code>.</li>
+<li><strong>Το <code>.env</code> της ΑΡΙΑΔΝΗΣ</strong> (στον φάκελο της ΑΡΙΑΔΝΗΣ): <code>APP_URL=http://ariadne.protokollo.local:8088</code>, μετά <code>./ariadne.sh up</code>.</li>
+<li><strong>Η διεύθυνση με την οποία ο διακομιστής του ΘΗΣΕΑ βρίσκει την ΑΡΙΑΔΝΗ:</strong> τα containers δεν διαβάζουν το αρχείο
+hosts των Windows, οπότε κρατήστε το <code>ARIADNE_INTERNAL_URL=http://host.docker.internal:8088</code> στο <code>.env</code> του ΘΗΣΕΑ
+(<a href="old-years-archive.html#ariadnes-address">Η διεύθυνση της ΑΡΙΑΔΝΗΣ</a>), μετά <code>docker compose restart app</code>.</li>
+<li><strong>Μέσα στην εφαρμογή</strong>, ένας διαχειριστής: <em>Ρυθμίσεις → Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ) → Διεύθυνση της ΑΡΙΑΔΝΗΣ</em> =
+<code>http://ariadne.protokollo.local:8088</code>. Αυτή είναι η διεύθυνση που ανοίγουν οι φυλλομετρητές των χρηστών.</li>
+<li><strong>Το τείχος προστασίας (firewall)</strong> αφήνει τους άλλους υπολογιστές να συνδεθούν στις θύρες TCP 80 και 8088, μόνο
+για δίκτυα <em>Private</em> (ιδιωτικά)
+(<a href="install.html#7-open-it-to-the-office-network">Εγκατάσταση νέου διακομιστή: Άνοιγμα προς το τοπικό δίκτυο της υπηρεσίας</a>).</li>
+</ol>
+<p><a id="3-check"></a></p>
+<h2 id="3-έλεγχος">3. Έλεγχος<a href="#3-έλεγχος" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Σε έναν υπολογιστή όπου έγινε το βήμα 1:</p>
+<ol>
+<li>Ανοίξτε το <code>http://theseus.protokollo.local</code>: η σελίδα σύνδεσης. Κάντε το <strong>σελιδοδείκτη</strong>, ή συντόμευση στην
+επιφάνεια εργασίας, με το <code>http://</code> μπροστά: ένας φυλλομετρητής μπορεί να πάρει ένα όνομα πληκτρολογημένο χωρίς
+αυτό για αναζήτηση στο διαδίκτυο.</li>
+<li>Ανοίξτε το <code>http://ariadne.protokollo.local:8088</code>: η πρώτη σελίδα της ΑΡΙΑΔΝΗΣ. Στον ΘΗΣΕΑ το <em>Άνοιγμα στην ΑΡΙΑΔΝΗ</em>
+την ανοίγει επίσης.</li>
+<li>Σε μια γραμμή εντολών, το <code>ping theseus.protokollo.local</code> δείχνει τη διεύθυνση του διακομιστή.</li>
+</ol>
+<p>Τα ονόματα λειτουργούν και με το καλώδιο του διαδικτύου αποσυνδεδεμένο: δοκιμάστε το μία φορά.</p>
+<p><a id="when-the-servers-address-changes"></a></p>
+<h2 id="όταν-αλλάζει-η-διεύθυνση-του-διακομιστή">Όταν αλλάζει η διεύθυνση του διακομιστή<a href="#όταν-αλλάζει-η-διεύθυνση-του-διακομιστή" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Τρέξτε ξανά το εργαλείο, με τη νέα διεύθυνση, σε <strong>κάθε υπολογιστή και στον διακομιστή</strong>· μετά αλλάξτε τη διεύθυνση στο
+<code>APP_EXTRA_HOSTS</code> και <code>docker compose restart app scheduler</code>. Μέχρι ένας υπολογιστής να πάρει τη νέα διεύθυνση, τα
+ονόματά του οδηγούν στην παλιά.</p>
+<p><a id="taking-the-names-away"></a></p>
+<h2 id="αφαίρεση-των-ονομάτων">Αφαίρεση των ονομάτων<a href="#αφαίρεση-των-ονομάτων" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Το <code>protokollo-hosts.cmd -Remove</code> (ή το <code>protokollo-hosts.ps1 -Remove</code>, ως διαχειριστής) βγάζει τις δύο γραμμές και
+αφήνει το υπόλοιπο αρχείο όπως είναι. Τότε οι χρήστες ανοίγουν ξανά τις εφαρμογές με τη διεύθυνση IP του διακομιστή:
+πρώτα επαναφέρετε το <code>APP_URL</code> σε αυτήν.</p>
+<p><a id="troubleshooting"></a></p>
+<h2 id="αντιμετώπιση-προβλημάτων">Αντιμετώπιση προβλημάτων<a href="#αντιμετώπιση-προβλημάτων" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>Τι βλέπετε</th>
+<th>Γιατί, και τι κάνετε</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ο φυλλομετρητής δείχνει αναζήτηση στο διαδίκτυο αντί για τη σελίδα</td>
+<td>Το όνομα πληκτρολογήθηκε χωρίς <code>http://</code>. Πληκτρολογήστε <code>http://theseus.protokollo.local</code> και κάντε το σελιδοδείκτη.</td>
+</tr>
+<tr>
+<td><em>This site can't be reached</em> / <em>Unable to connect</em></td>
+<td><code>ping theseus.protokollo.local</code>: καμία διεύθυνση → το βήμα 1 δεν έγινε σε αυτόν τον υπολογιστή ή δεν ολοκληρώθηκε (τρέξτε το ξανά). Η σωστή διεύθυνση → ο διακομιστής, ή το τείχος προστασίας του (βήμα 2.5). Άλλη διεύθυνση → τρέξτε ξανά το εργαλείο με τη σωστή.</td>
+</tr>
+<tr>
+<td><em>400 Bad Request</em></td>
+<td>Το όνομα δεν είναι αυτό του <code>APP_URL</code> ούτε βρίσκεται στο <code>APP_EXTRA_HOSTS</code> (βήμα 2.1).</td>
+</tr>
+<tr>
+<td>Ο Firefox δεν βρίσκει το όνομα, οι άλλοι φυλλομετρητές το βρίσκουν</td>
+<td>Το <em>DNS over HTTPS</em> του Firefox μπορεί να ρωτά έναν διακομιστή στο διαδίκτυο. <em>Settings → Privacy &amp; Security → DNS over HTTPS</em>: <em>Default Protection</em> ή <em>Off</em>· ή προσθέστε το <code>protokollo.local</code> στις εξαιρέσεις του.</td>
+</tr>
+<tr>
+<td><code>STOPPED: Could not write …hosts</code></td>
+<td>Ένα πρόγραμμα προστασίας από ιούς (antivirus) προστατεύει το αρχείο hosts. Επιτρέψτε την αλλαγή σε αυτό και τρέξτε ξανά το εργαλείο.</td>
+</tr>
+<tr>
+<td><code>STOPPED: Run it as administrator</code></td>
+<td>Απαντήστε <em>Yes</em> όταν ρωτήσουν τα Windows, ή τρέξτε το <em>PowerShell as administrator</em>.</td>
+</tr>
+<tr>
+<td>Ο σύνδεσμος <em>Άνοιγμα στην ΑΡΙΑΔΝΗ</em> ανοίγει την παλιά διεύθυνση</td>
+<td>Βήμα 2.4.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="δείτε-επίσης">Δείτε επίσης<a href="#δείτε-επίσης" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="install.html">Εγκατάσταση νέου διακομιστή</a></li>
+<li><a href="configuration.html">Ρυθμίσεις του διακομιστή</a></li>
+<li><a href="old-years-archive.html">Το αρχείο παλαιών ετών</a></li>
+<li><a href="security.html">Ασφάλεια</a></li>
+</ul>
+
+</main>
+</body>
+</html>

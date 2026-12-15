@@ -169,6 +169,11 @@ run.</li>
 quit: gives back to the Windows drive the space freed inside Ubuntu's and Docker's virtual disks (they only grow by
 themselves). Changes no data. Options <code>-Distro &lt;name&gt;</code>, <code>-DockerDisk &lt;path&gt;</code>.
 <a href="data-on-another-drive.html#free-space-and-getting-it-back">Keep the data on another drive</a>.</p>
+<h2 id="on-windows-the-offices-names-on-a-pc">On Windows: the office's names on a PC<a href="#on-windows-the-offices-names-on-a-pc" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><code>tools\windows\protokollo-hosts.cmd</code> (double-click; it asks for administrator rights and the server's address) or
+<code>protokollo-hosts.ps1 -ServerAddress &lt;address&gt;</code> / <code>-Remove</code>: writes <code>theseus.protokollo.local</code> and
+<code>ariadne.protokollo.local</code> into that PC's hosts file, so the names work without a DNS server or the internet.
+<a href="lan-names.html">The office's names</a>.</p>
 <h2 id="docker-compose-the-containers"><code>docker compose</code>: the containers<a href="#docker-compose-the-containers" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <table>
 <thead>

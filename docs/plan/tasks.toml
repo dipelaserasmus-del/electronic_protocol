@@ -663,7 +663,7 @@ tasks = [
   # owner, 2026-12-15: «go with Theseus and Ariadne», the addresses theseus/ariadne.protokollo.local, all PCs Windows
   # 10/11, «working throughout our LAN even if our internet connection is down», sch.gr's DNS kept out, HTTPS optional
   # owner, 2026-12-15: «as of now, the fixed address for the production server is …» (not in the repository)
-  { id = "P20", title = "The LAN names theseus.protokollo.local (port 80) and ariadne.protokollo.local:8088 without a front server or the internet: a script for each PC's hosts file, the server's fixed address, APP_URL / APP_EXTRA_HOSTS / ΑΡΙΑΔΝΗ's address in the deployment guide and the sysops manual (English and Greek)", phase = "Z", batch = 21, size = "M", deps = ["P01", "AR05"], status = "done" },
+  { id = "P20", title = "The LAN names theseus.protokollo.local (port 80) and ariadne.protokollo.local:8088 without a front server or the internet: a script for each PC's hosts file, the server's fixed address, APP_URL / APP_EXTRA_HOSTS / ΑΡΙΑΔΝΗ's address in the deployment guide and the sysops manual (English and Greek)", phase = "Z", batch = 21, size = "M", deps = ["P01", "AR05"], status = "done", pr = 406 },
 ]
 
 [sizes]
