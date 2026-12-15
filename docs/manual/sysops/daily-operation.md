@@ -38,7 +38,8 @@ outside the working hours** starts it too, after the page has been sent (the use
    everything).
 
 It runs only once per day, even if many users sign in at the same moment. If the server was off, it runs at the first
-hour outside the working hours once it is on again. What it deletes is written in the history as an automatic action.
+hour outside the working hours once it is on again. If one of its steps fails (the disk or the database not
+answering, say), the others still run and the whole clean-up is tried again the next hour. What it deletes is written in the history as an automatic action.
 
 You can also run the same work by hand: see [Command-line tools](commands.md) (`attachments:purge-trash`, `audit:purge`).
 

@@ -151,6 +151,38 @@ class TrashTest extends FeatureTestCase
         $this->assertNotNull(Attachment::withTrashed()->find($again->id), 'only once a day');
     }
 
+    public function test_a_step_of_the_clean_up_that_fails_gives_the_day_back_and_the_others_still_run(): void
+    {
+        // Z53 (Codex review R07): the day was claimed before the steps; one that failed left it claimed, so nothing was
+        // tried again until the next day, and the steps after it did not run
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-07 18:00'));
+        $p = Protocol::factory()->number(1)->create();
+        $old = $this->file($p, 'παλιό.pdf');
+        $this->trash()->trash($old);
+        DB::table('attachments')->where('id', $old->id)->update(['deleted_at' => now()->subDays(40)]);
+        $this->setting('trashLastPurge', '2026-12-06');
+        // a protocol in the trash too, and its step fails as a whole (the database not answering, say)
+        $gone = app(\App\Services\Protocols\ProtocolTrash::class)->trash($this->admin(), Protocol::factory()->number(2)->create());
+        \App\Models\TrashedProtocol::whereKey($gone->id)->update(['deleted_at' => now()->subDays(40)]);
+        $broken = true;
+        \App\Models\TrashedProtocol::retrieved(function () use (&$broken) {
+            if ($broken) {
+                throw new \RuntimeException('Η βάση δεν απαντά (δοκιμή).');
+            }
+        });
+
+        $this->assertFalse(\App\Http\Middleware\PurgeTrashDaily::runOnce());
+        $this->assertNull(Attachment::withTrashed()->find($old->id), 'the attachments\' step still ran');
+        $this->assertSame('2026-12-06', Config::getConfigValueOf('trashLastPurge'), 'the day given back');
+
+        $broken = false;
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-07 19:00'));   // the next hour's `daily-cleanup`
+        $this->assertTrue(\App\Http\Middleware\PurgeTrashDaily::runOnce(), 'tried again the same day');
+        $this->assertSame('2026-12-07', Config::getConfigValueOf('trashLastPurge'));
+        $this->assertNull(\App\Models\TrashedProtocol::find($gone->id), 'the protocol deleted for good this time');
+        $this->assertFalse(\App\Http\Middleware\PurgeTrashDaily::runOnce(), 'then once a day as before');
+    }
+
     public function test_trash_page_for_administrators(): void
     {
         $writer = $this->writer();

@@ -152,10 +152,9 @@ class ScheduledJobsTest extends FeatureTestCase
         $this->allOn();
         $events = collect(app(Schedule::class)->events());
         $this->at('2026-12-07 19:00');
-        foreach (['attachments:purge-trash', 'audit:purge'] as $command) {
-            $event = $events->first(fn ($e) => str_contains((string) $e->command, $command));
-            $this->assertFalse($event->filtersPass($this->app), $command.' waits for the backups');
-        }
+        $cleanup = $events->first(fn ($e) => $e->description === 'daily-cleanup');
+        $this->assertFalse($cleanup->filtersPass($this->app), 'the clean-up of the day waits for the backups');
+        $this->assertFalse(PurgeTrashDaily::runOnce(), 'and so does what it runs');
         $logs = $events->first(fn ($e) => str_contains((string) $e->command, 'logs:prune'));
         $this->assertTrue($logs->filtersPass($this->app), 'the log files are no backup\'s business');
         $lock = Cache::lock(ScheduledJobs::key(), 86400);

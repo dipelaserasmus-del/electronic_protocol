@@ -36,19 +36,17 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->describe('Display an inspiring quote');
 
-// R4b: the trash's clean-up. The Docker stack has no scheduler; App\Http\Middleware\PurgeTrashDaily runs it once a day.
-Schedule::command('attachments:purge-trash')->daily()->when($databaseReady)->when($outsideWorkingHours)->when($cleanupsTurn);
-
-// X01: the audit log's retention (AUDIT_KEEP_DAYS); also run by PurgeTrashDaily with the trash's clean-up
+// X01: the audit log's retention (AUDIT_KEEP_DAYS), by hand; the scheduler runs it with the trash's clean-up below
 Artisan::command('audit:purge', function () {
     $this->info('Audit log entries removed: '.\App\Services\Audit\AuditLog::purgeExpired());
 })->describe('Remove audit log entries older than AUDIT_KEEP_DAYS');
-Schedule::command('audit:purge')->daily()->when($databaseReady)->when($outsideWorkingHours)->when($cleanupsTurn);
 
 // Z26: the day's clean-up of the trash and the audit log once a day outside the working hours, also when the server was
-// off at midnight (the date claimed: App\Http\Middleware\PurgeTrashDaily::runOnce())
+// off at midnight (the date claimed: App\Http\Middleware\PurgeTrashDaily::runOnce(), which also runs it on the first
+// request of the day). Z53 (Codex review R07): the scheduler's only way to it; `attachments:purge-trash` and
+// `audit:purge` were also scheduled daily at midnight, a second path the same night, and stay for running by hand
 Schedule::call(fn () => \App\Http\Middleware\PurgeTrashDaily::runOnce())->hourly()->name('daily-cleanup')
-    ->when($databaseReady)->when($outsideWorkingHours);
+    ->when($databaseReady)->when($outsideWorkingHours)->when($cleanupsTurn);
 
 // R6p: the daily backup. Checked every minute by the scheduler container (`schedule:work`); it does something only when
 // a backup is due (its time from Ρυθμίσεις, or a missed one when the server comes back on): App\Services\Backups\DailyBackups
