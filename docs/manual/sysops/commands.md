@@ -58,6 +58,13 @@ quit: gives back to the Windows drive the space freed inside Ubuntu's and Docker
 themselves). Changes no data. Options `-Distro <name>`, `-DockerDisk <path>`.
 [Keep the data on another drive](data-on-another-drive.md#free-space-and-getting-it-back).
 
+## On Windows: the office's names on a PC
+
+`tools\windows\protokollo-hosts.cmd` (double-click; it asks for administrator rights and the server's address) or
+`protokollo-hosts.ps1 -ServerAddress <address>` / `-Remove`: writes `theseus.protokollo.local` and
+`ariadne.protokollo.local` into that PC's hosts file, so the names work without a DNS server or the internet.
+[The office's names](lan-names.md).
+
 ## `docker compose`: the containers
 
 | Command | What it does |

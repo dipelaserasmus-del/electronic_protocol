@@ -65,6 +65,13 @@ cd ~/electronic_protocol
 `-Distro <name>`, `-DockerDisk <path>`.
 [Τα δεδομένα σε άλλη μονάδα δίσκου](data-on-another-drive.md#free-space-and-getting-it-back).
 
+## Στα Windows: τα ονόματα του γραφείου σε έναν υπολογιστή
+
+`tools\windows\protokollo-hosts.cmd` (διπλό κλικ· ζητά δικαιώματα διαχειριστή και τη διεύθυνση του διακομιστή) ή
+`protokollo-hosts.ps1 -ServerAddress <address>` / `-Remove`: γράφει τα `theseus.protokollo.local` και
+`ariadne.protokollo.local` στο αρχείο hosts του υπολογιστή, ώστε τα ονόματα να λειτουργούν χωρίς διακομιστή DNS ή
+διαδίκτυο. [Τα ονόματα του γραφείου](lan-names.md).
+
 <a id="docker-compose-the-containers"></a>
 ## `docker compose`: τα container
 

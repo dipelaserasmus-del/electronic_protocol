@@ -1,6 +1,6 @@
 # Glossary and style guide for the Greek manual (GR01)
 
-Last update: 2026-12-10 09:42 (GR01: first version, checked against the code)
+Last update: 2026-12-15 15:20 (P20: the page sysops/lan-names.md); 2026-12-10 09:42 (GR01: first version, checked against the code)
 
 The words and the style of the Greek edition of the manual (`docs/manual/el/`). Use it for every change of a Greek page
 (the `update-manual` skill), and check a page with `python3 tools/manual_parity.py <page>` (e.g. `user/search.md`).
@@ -22,7 +22,7 @@ This is the only reference for every translator of `docs/manual/` → `docs/manu
 
 ---
 
-## 1. Page titles (all 46 pages)
+## 1. Page titles (all 47 pages)
 
 Each Greek page's first heading is exactly the text below. **Every link to a page uses this title as its link text.** A link that adds a section after a colon translates that section the same way, e.g. `[Ρυθμίσεις: Αρχεία → Αντίγραφα ασφαλείας](settings.md#backups)`. The variants "Administrator manual" and "administrator manual" all become «Εγχειρίδιο διαχειριστή».
 
@@ -69,6 +69,7 @@ Each Greek page's first heading is exactly the text below. **Every link to a pag
 | sysops/moving-from-the-old-version.md | Move from the old version | Μετάβαση από την παλιά έκδοση |
 | sysops/back-to-the-old-version.md | Back to the old version, and forward again | Επιστροφή στην παλιά έκδοση και ξανά εμπρός |
 | sysops/old-years-archive.md | The archive of old years | Το αρχείο παλαιών ετών |
+| sysops/lan-names.md | The office's names: theseus.protokollo.local and ariadne.protokollo.local | Τα ονόματα του γραφείου: theseus.protokollo.local και ariadne.protokollo.local |
 | sysops/data-on-another-drive.md | Keep the data on another drive | Τα δεδομένα σε άλλη μονάδα δίσκου |
 | sysops/drive-layout-example.md | Where to put the data: an example with an SSD and an HDD | Πού να μπουν τα δεδομένα: ένα παράδειγμα με SSD και HDD |
 | sysops/commands.md | Command-line tools | Εργαλεία γραμμής εντολών |
