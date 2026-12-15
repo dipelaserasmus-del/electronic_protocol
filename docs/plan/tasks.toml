@@ -662,7 +662,8 @@ tasks = [
   { id = "Z55", title = "Docs audit of PRs #381–#400: OWNER-TODO (the trial held, steps 268–272), HANDOFF, BATCH-20, the knowledge base, DEPLOYMENT (backup times for a PC off every evening), the task log's docs-only PRs", phase = "Z", batch = 20, size = "S", deps = ["Z54"], status = "done", pr = 401 },
   # owner, 2026-12-15: «go with Theseus and Ariadne», the addresses theseus/ariadne.protokollo.local, all PCs Windows
   # 10/11, «working throughout our LAN even if our internet connection is down», sch.gr's DNS kept out, HTTPS optional
-  { id = "P20", title = "The LAN names theseus.protokollo.local (port 80) and ariadne.protokollo.local:8088 without a front server or the internet: a script for each PC's hosts file, the server's fixed address, APP_URL / APP_EXTRA_HOSTS / ΑΡΙΑΔΝΗ's address in the deployment guide and the sysops manual (English and Greek)", phase = "Z", batch = 21, size = "M", deps = ["P01", "AR05"], status = "todo" },
+  # owner, 2026-12-15: «as of now, the fixed address for the production server is …» (not in the repository)
+  { id = "P20", title = "The LAN names theseus.protokollo.local (port 80) and ariadne.protokollo.local:8088 without a front server or the internet: a script for each PC's hosts file, the server's fixed address, APP_URL / APP_EXTRA_HOSTS / ΑΡΙΑΔΝΗ's address in the deployment guide and the sysops manual (English and Greek)", phase = "Z", batch = 21, size = "M", deps = ["P01", "AR05"], status = "done", pr = 406 },
 ]
 
 [sizes]

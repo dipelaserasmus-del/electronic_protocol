@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The office&#039;s names: theseus.protokollo.local and ariadne.protokollo.local · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="the-offices-names-theseusprotokollolocal-and-ariadneprotokollolocal">The office's names: theseus.protokollo.local and ariadne.protokollo.local<a href="#the-offices-names-theseusprotokollolocal-and-ariadneprotokollolocal" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>The users can open the two applications by name instead of by the server's IP address:</p>
+<table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Address</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ΘΗΣΕΑΣ (this application)</td>
+<td><code>http://theseus.protokollo.local</code></td>
+</tr>
+<tr>
+<td>ΑΡΙΑΔΝΗ (the archive of old years)</td>
+<td><code>http://ariadne.protokollo.local:8088</code></td>
+</tr>
+</tbody>
+</table>
+<p>The names are written into each PC's <strong>hosts file</strong>, a list of names that Windows reads before it asks any DNS
+server. So they work without a DNS server, and <strong>even when the internet connection is down</strong>. Nothing has to be set
+up at the router or at sch.gr. The names are optional: the IP address (e.g. <code>http://192.168.1.10</code>) and the server's
+Windows name keep working.</p>
+<p>This page is written for Windows 10 and 11 PCs. Both names lead to the same server: ΘΗΣΕΑΣ answers on port 80 and
+ΑΡΙΑΔΝΗ on its own port, 8088. There is no other web server in front of them.</p>
+<ul>
+<li><a href="#before-you-start-a-fixed-address">Before you start: a fixed address</a></li>
+<li><a href="#1-the-names-on-each-pc">1. The names on each PC</a></li>
+<li><a href="#2-the-settings-on-the-server">2. The settings on the server</a></li>
+<li><a href="#3-check">3. Check</a></li>
+<li><a href="#when-the-servers-address-changes">When the server's address changes</a></li>
+<li><a href="#taking-the-names-away">Taking the names away</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+<h2 id="before-you-start-a-fixed-address">Before you start: a fixed address<a href="#before-you-start-a-fixed-address" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Every PC's hosts file points at the server's IP address, so that address must never change. A server that gets its
+address from the router (DHCP) may get another one some day. Either:</p>
+<ul>
+<li>ask whoever manages the router (in a sch.gr school, usually the network's technical support) to <strong>reserve</strong> the
+server's current address for it; or</li>
+<li>give the server a <strong>static</strong> address outside the range the router hands out: <em>Settings → Network &amp; internet →
+Ethernet → IP assignment → Edit → Manual</em>, IPv4 on: the address, the mask (usually <code>255.255.255.0</code>), the gateway
+(the router's address) and, as DNS, the router's address again, so the internet keeps working.</li>
+</ul>
+<p><code>ipconfig</code> on the server shows the address (line <em>IPv4 Address</em>).</p>
+<h2 id="1-the-names-on-each-pc">1. The names on each PC<a href="#1-the-names-on-each-pc" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Do this once on <strong>every PC</strong> that uses the applications, <strong>the server too</strong>. It needs an administrator of that PC.</p>
+<ol>
+<li>Copy the two files <code>protokollo-hosts.cmd</code> and <code>protokollo-hosts.ps1</code> from the code folder's <code>tools\windows</code> onto a
+USB stick (from Windows the folder is <code>\\wsl$\Ubuntu\home\&lt;your user&gt;\electronic_protocol\tools\windows</code>). Keep
+the two files together.</li>
+<li>On the PC, double-click <code>protokollo-hosts.cmd</code> and answer <em>Yes</em> when Windows asks whether it may make changes.</li>
+<li>Type the server's fixed address and press Enter. The window says
+<code>Done: on this PC theseus.protokollo.local and ariadne.protokollo.local now mean …</code>. Press a key to close it.</li>
+</ol>
+<p>The same in <em>PowerShell as administrator</em>, in the folder of the two files:</p>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File protokollo-hosts.ps1 -ServerAddress 192.168.1.10
+</code></pre>
+<p>What the tool does: it adds two lines to <code>C:\Windows\System32\drivers\etc\hosts</code>, under the line
+<code># theseus / ariadne: protokollo-hosts.ps1 (P20)</code>, and leaves every other line as it was. Run it again and nothing is
+doubled; run it with another address and the old lines are replaced. The first time, it keeps the file as it was in
+<code>hosts.before-protokollo</code> next to it. It also makes Windows forget the names' old answers, so they work at once.</p>
+<p>If the organisation does not allow PowerShell scripts on a PC, add the two lines by hand: <em>Notepad</em>, run as
+administrator, open <code>C:\Windows\System32\drivers\etc\hosts</code> (file type <em>All files</em>), add at the end</p>
+<pre><code>192.168.1.10 theseus.protokollo.local
+192.168.1.10 ariadne.protokollo.local
+</code></pre>
+<p>with the server's address, and save.</p>
+<h2 id="2-the-settings-on-the-server">2. The settings on the server<a href="#2-the-settings-on-the-server" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li><strong>ΘΗΣΕΑΣ's <code>.env</code></strong> (in the code folder, <a href="configuration.html">Configuration</a>):
+<pre><code>APP_URL=http://theseus.protokollo.local
+APP_EXTRA_HOSTS=192.168.1.10,PROTOCOL-PC
+</code></pre>
+<code>APP_URL</code> is the address the links in e-mails use. <code>APP_EXTRA_HOSTS</code> keeps the server's IP address and its Windows
+name (<code>hostname</code> on the server) working: the application answers no name it is not given
+(<a href="security.html#the-servers-names">Security</a>). Then <code>docker compose restart app scheduler</code>.</li>
+<li><strong>ΑΡΙΑΔΝΗ's <code>.env</code></strong> (in ΑΡΙΑΔΝΗ's folder): <code>APP_URL=http://ariadne.protokollo.local:8088</code>, then <code>./ariadne.sh up</code>.</li>
+<li><strong>The address ΘΗΣΕΑΣ's server uses for ΑΡΙΑΔΝΗ:</strong> the containers do not read Windows' hosts file, so keep
+<code>ARIADNE_INTERNAL_URL=http://host.docker.internal:8088</code> in ΘΗΣΕΑΣ's <code>.env</code>
+(<a href="old-years-archive.html#ariadnes-address">ΑΡΙΑΔΝΗ's address</a>), then <code>docker compose restart app</code>.</li>
+<li><strong>In the application</strong>, an administrator: <em>Ρυθμίσεις → Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ) → Διεύθυνση της ΑΡΙΑΔΝΗΣ</em> =
+<code>http://ariadne.protokollo.local:8088</code>. This is the address the users' browsers open.</li>
+<li><strong>The firewall</strong> lets the other PCs in on TCP 80 and 8088, for <em>Private</em> networks only
+(<a href="install.html#7-open-it-to-the-office-network">Install → Open it to the office network</a>).</li>
+</ol>
+<h2 id="3-check">3. Check<a href="#3-check" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>On a PC where step 1 was done:</p>
+<ol>
+<li>Open <code>http://theseus.protokollo.local</code>: the sign-in page. Make it a <strong>bookmark</strong>, or a shortcut on the desktop, with
+the <code>http://</code> in front: a browser may take a name typed without it for a web search.</li>
+<li>Open <code>http://ariadne.protokollo.local:8088</code>: ΑΡΙΑΔΝΗ's first page. In ΘΗΣΕΑΣ, <em>Άνοιγμα στην ΑΡΙΑΔΝΗ</em> opens it
+too.</li>
+<li>In a command prompt, <code>ping theseus.protokollo.local</code> names the server's address.</li>
+</ol>
+<p>The names keep working with the internet cable unplugged: try it once.</p>
+<h2 id="when-the-servers-address-changes">When the server's address changes<a href="#when-the-servers-address-changes" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Run the tool again, with the new address, on <strong>every PC and the server</strong>; then change the address in
+<code>APP_EXTRA_HOSTS</code> and <code>docker compose restart app scheduler</code>. Until a PC gets the new address, its names lead to the
+old one.</p>
+<h2 id="taking-the-names-away">Taking the names away<a href="#taking-the-names-away" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><code>protokollo-hosts.cmd -Remove</code> (or <code>protokollo-hosts.ps1 -Remove</code>, as administrator) takes the two lines out and leaves
+the rest of the file as it is. Then the users open the applications by the server's IP address again: set <code>APP_URL</code>
+back to it first.</p>
+<h2 id="troubleshooting">Troubleshooting<a href="#troubleshooting" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Why, and what to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The browser shows a web search instead of the page</td>
+<td>The name was typed without <code>http://</code>. Type <code>http://theseus.protokollo.local</code>, then bookmark it.</td>
+</tr>
+<tr>
+<td><em>This site can't be reached</em> / <em>Unable to connect</em></td>
+<td><code>ping theseus.protokollo.local</code>: no address → step 1 was not done on this PC, or did not finish (run it again). The right address → the server, or its firewall (step 2.5). Another address → run the tool again with the right one.</td>
+</tr>
+<tr>
+<td><em>400 Bad Request</em></td>
+<td>The name is not <code>APP_URL</code>'s and not in <code>APP_EXTRA_HOSTS</code> (step 2.1).</td>
+</tr>
+<tr>
+<td>Firefox does not find the name, other browsers do</td>
+<td>Firefox's <em>DNS over HTTPS</em> may ask a server on the internet. <em>Settings → Privacy &amp; Security → DNS over HTTPS</em>: <em>Default Protection</em> or <em>Off</em>; or add <code>protokollo.local</code> to its exceptions.</td>
+</tr>
+<tr>
+<td><code>STOPPED: Could not write …hosts</code></td>
+<td>An antivirus protects the hosts file. Allow the change in it, then run the tool again.</td>
+</tr>
+<tr>
+<td><code>STOPPED: Run it as administrator</code></td>
+<td>Answer <em>Yes</em> when Windows asks, or run <em>PowerShell as administrator</em>.</td>
+</tr>
+<tr>
+<td>The link <em>Άνοιγμα στην ΑΡΙΑΔΝΗ</em> opens the old address</td>
+<td>Step 2.4.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="see-also">See also<a href="#see-also" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="install.html">Install a new server</a></li>
+<li><a href="configuration.html">Configuration</a></li>
+<li><a href="old-years-archive.html">The archive of old years</a></li>
+<li><a href="security.html">Security</a></li>
+</ul>
+
+</main>
+</body>
+</html>

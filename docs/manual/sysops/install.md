@@ -146,6 +146,8 @@ How registration works:
    name is not in `APP_EXTRA_HOSTS` (step 3): add it, then `docker compose restart app`.
 2. If it does not open: *Windows Defender Firewall → Advanced settings → Inbound rules → New rule → Port → TCP 80 →
    Allow the connection*, for *Private* networks only. Use your `APP_PORT` if it is not 80.
+3. Optional: names instead of the IP address, `http://theseus.protokollo.local` and
+   `http://ariadne.protokollo.local:8088`, working even with the internet down: [The office's names](lan-names.md).
 
 ## 8. After the installation
 

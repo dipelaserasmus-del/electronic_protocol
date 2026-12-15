@@ -200,6 +200,7 @@ docker compose exec app chmod -R a+rwX storage bootstrap/cache
 <li>Όλους τους άλλους χρήστες τους δημιουργεί ένας Διαχειριστής στη σελίδα <em>Διαχείριση → Χρήστες</em> (δείτε το
 <a href="../admin/index.html">Εγχειρίδιο διαχειριστή</a>).</li>
 </ul>
+<p><a id="7-open-it-to-the-office-network"></a></p>
 <h2 id="7-άνοιγμα-προς-το-τοπικό-δίκτυο-της-υπηρεσίας">7. Άνοιγμα προς το τοπικό δίκτυο της υπηρεσίας<a href="#7-άνοιγμα-προς-το-τοπικό-δίκτυο-της-υπηρεσίας" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <ol>
 <li>Από έναν άλλο υπολογιστή της υπηρεσίας, ανοίξτε το <code>APP_URL</code> και κάθε άλλη διεύθυνση που πληκτρολογούν οι χρήστες.
@@ -207,6 +208,8 @@ docker compose exec app chmod -R a+rwX storage bootstrap/cache
 <code>docker compose restart app</code>.</li>
 <li>Αν δεν ανοίγει: <em>Windows Defender Firewall → Advanced settings → Inbound rules → New rule → Port → TCP 80 →
 Allow the connection</em>, μόνο για δίκτυα <em>Private</em>. Αν η θύρα σας (<code>APP_PORT</code>) δεν είναι 80, βάλτε αυτήν.</li>
+<li>Προαιρετικά: ονόματα αντί για τη διεύθυνση IP, <code>http://theseus.protokollo.local</code> και
+<code>http://ariadne.protokollo.local:8088</code>, που λειτουργούν και χωρίς διαδίκτυο: <a href="lan-names.html">Τα ονόματα του γραφείου</a>.</li>
 </ol>
 <h2 id="8-μετά-την-εγκατάσταση">8. Μετά την εγκατάσταση<a href="#8-μετά-την-εγκατάσταση" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <ul>
