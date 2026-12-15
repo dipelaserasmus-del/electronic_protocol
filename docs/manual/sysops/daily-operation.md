@@ -119,7 +119,8 @@ is logged on*, with *Start only if on AC power* unticked.
 
    The first stops the containers and gives MySQL up to 2 minutes to close cleanly (without `-t` it gets 10 seconds
    and is then killed). The second closes WSL, both `Ubuntu` and `docker-desktop` (it names no distribution), so their
-   disks are written before Windows switches off. No `/f`.
+   disks are written before Windows switches off. The third gives a minute's warning; with a waiting time, `shutdown`
+   also closes the programs still open without saving (as `/f`), so nothing must be left open on the server at night.
 2. **Start protocol after logon**: at the sign-in of the administrator, 30 seconds later, one action:
    `wsl.exe` with the arguments
    ```

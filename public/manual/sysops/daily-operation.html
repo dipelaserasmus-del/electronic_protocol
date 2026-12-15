@@ -158,7 +158,8 @@ other:</p>
 </table>
 <p>The first stops the containers and gives MySQL up to 2 minutes to close cleanly (without <code>-t</code> it gets 10 seconds
 and is then killed). The second closes WSL, both <code>Ubuntu</code> and <code>docker-desktop</code> (it names no distribution), so their
-disks are written before Windows switches off. No <code>/f</code>.</p>
+disks are written before Windows switches off. The third gives a minute's warning; with a waiting time, <code>shutdown</code>
+also closes the programs still open without saving (as <code>/f</code>), so nothing must be left open on the server at night.</p>
 </li>
 <li>
 <p><strong>Start protocol after logon</strong>: at the sign-in of the administrator, 30 seconds later, one action:
