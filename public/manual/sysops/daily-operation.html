@@ -56,6 +56,27 @@ Desktop has started (one or two minutes).</li>
 docker compose ps
 </code></pre>
 <p>All four must be <em>running</em> (<code>db</code> also <em>healthy</em>).</p>
+<p><a id="signing-in-by-itself"></a></p>
+<h3 id="signing-in-by-itself-then-locking-the-screen">Signing in by itself, then locking the screen<a href="#signing-in-by-itself-then-locking-the-screen" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>So that nobody has to sign in after a restart (or after the BIOS switches the PC on), Windows can sign in to the
+administrator's account by itself and lock the screen at once. Docker Desktop and the other startup apps keep starting
+and running behind the lock screen; anyone at the PC must still type the administrator's password. Applied on the
+office's server in December 2026 (owner) and working.</p>
+<ol>
+<li><strong>Sign in by itself:</strong> Microsoft Sysinternals <strong>Autologon</strong> (<code>autologon.exe</code>), run as the administrator: user name,
+domain (the PC's name) and password, then <em>Enable</em>. It keeps the password encrypted as an LSA secret, not in plain
+text in the registry. To undo: run <code>autologon.exe</code> again and click <em>Disable</em>.</li>
+<li><strong>Lock at once:</strong> a scheduled task <em>Lock after auto-logon</em>: at the sign-in of that user, 10 seconds later, it runs
+<code>rundll32.exe user32.dll,LockWorkStation</code> interactively as that user, also on battery. Create it in <em>PowerShell</em> as
+the administrator, <strong>pasted as one line</strong> (pasted as several lines, the commands ran in the wrong order and all
+failed):
+<pre><code class="language-powershell">$user = &quot;$env:USERDOMAIN\$env:USERNAME&quot;; $a = New-ScheduledTaskAction -Execute &quot;rundll32.exe&quot; -Argument &quot;user32.dll,LockWorkStation&quot;; $t = New-ScheduledTaskTrigger -AtLogOn -User $user; $t.Delay = &quot;PT10S&quot;; $p = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive; $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries; Register-ScheduledTask -TaskName &quot;Lock after auto-logon&quot; -Action $a -Trigger $t -Principal $p -Settings $s
+</code></pre>
+Try it without a restart: <code>Start-ScheduledTask -TaskName &quot;Lock after auto-logon&quot;</code> (the screen locks).</li>
+</ol>
+<p>Security: turn on <strong>BitLocker</strong> on the system drive (the password for the automatic sign-in is stored on the disk);
+give everyone else a standard (non-administrator) Windows account; after each start the desktop is open as the
+administrator for about 10 seconds, before the lock.</p>
 <h2 id="what-runs-once-a-day-by-itself">What runs once a day by itself<a href="#what-runs-once-a-day-by-itself" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <p>The container <code>scheduler</code> runs the application's timed jobs (Laravel's scheduler, checked every minute). The daily
 clean-up runs at midnight, and once an hour after that until it has run that day, but never during the
@@ -92,7 +113,8 @@ jobs can only run in the hours between the end of the working hours and the shut
 <ol>
 <li><strong>Someone signs in to Windows after the PC switches on.</strong> Docker Desktop, and with it the <code>scheduler</code> container,
 starts only then (see <a href="#what-starts-by-itself">What starts by itself</a>). A PC that switches itself on and waits at
-the sign-in screen runs nothing.</li>
+the sign-in screen runs nothing, unless it signs in by itself
+(<a href="#signing-in-by-itself">Signing in by itself, then locking the screen</a>).</li>
 <li><strong>The times fit in that window.</strong> The administrator sets them in <em>Ρυθμίσεις → Αντίγραφα ασφαλείας</em> (an example is in
 <a href="../admin/settings.html#one-after-the-other">A server switched off every evening</a>). A full backup must also finish
 before the shutdown: the first one copies every file and can take hours, the later ones only the new files. On the
