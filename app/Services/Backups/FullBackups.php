@@ -80,11 +80,18 @@ final class FullBackups
 
     public function __construct(private DatabaseBackup $database, private BackupNotifier $notifier) {}
 
-    /** «Πλήρες αντίγραφο τώρα»: asked for; the scheduler makes it within a minute. Null when one is already waiting or running */
+    /**
+     * «Πλήρες αντίγραφο τώρα»: asked for; the scheduler makes it within a minute. Null when one is already waiting or running.
+     * Z51: an administrator's is not refused for a scheduled one that only waits for the working hours to end.
+     */
     public function request(?int $userId, string $kind = 'manual', ?CarbonImmutable $coveredAt = null): ?FullBackup
     {
         return DB::transaction(function () use ($userId, $kind, $coveredAt) {
-            if (FullBackup::whereIn('status', [FullBackup::QUEUED, FullBackup::RUNNING])->lockForUpdate()->exists()) {
+            $busy = FullBackup::whereIn('status', [FullBackup::QUEUED, FullBackup::RUNNING])->lockForUpdate();
+            if (! in_array($kind, ScheduledFullBackups::SCHEDULED, true) && \App\Support\WorkingHours::holds()) {
+                $busy->where(fn ($q) => $q->where('status', FullBackup::RUNNING)->orWhereNotIn('kind', ScheduledFullBackups::SCHEDULED));
+            }
+            if ($busy->exists()) {
                 return null;
             }
 
@@ -163,6 +170,19 @@ final class FullBackups
     }
 
     /**
+     * Z51 (Codex review R05): the backups that may start now. The working hours stopped only new requests: a scheduled
+     * or catch-up backup already waiting (behind a busy lock, a long daily backup, a restart) started when the lock was
+     * free, also in the working hours. It now waits for their end; an administrator's starts at once.
+     *
+     * @return \Illuminate\Database\Eloquent\Builder<FullBackup>
+     */
+    public static function claimable(): \Illuminate\Database\Eloquent\Builder
+    {
+        return FullBackup::where('status', FullBackup::QUEUED)
+            ->when(\App\Support\WorkingHours::holds(), fn ($q) => $q->whereNotIn('kind', ScheduledFullBackups::SCHEDULED));
+    }
+
+    /**
      * The scheduler's call (every minute): the backups asked for, then the checks asked for.
      *
      * @return list<FullBackup> the backups made or checked (none when nothing waits or another run holds the lock)
@@ -187,7 +207,7 @@ final class FullBackups
             }
             $this->closeStale();
             $done = [];
-            while ($next = FullBackup::where('status', FullBackup::QUEUED)->orderBy('id')->first()) {
+            while ($next = self::claimable()->orderBy('id')->first()) {
                 // R6t: started only if still waiting (it may have been cancelled since it was read)
                 if (FullBackup::whereKey($next->id)->where('status', FullBackup::QUEUED)
                     ->update(['status' => FullBackup::RUNNING, 'started_at' => CarbonImmutable::now()]) === 0) {

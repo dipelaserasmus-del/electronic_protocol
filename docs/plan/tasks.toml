@@ -653,6 +653,8 @@ tasks = [
   { id = "Z49", title = "Codex review R02 + R03: update() worked out again under the numbering lock against the row locked and read again (two saves at the same moment no longer remove an assignment or skip the same-field refusal); a numbering lock not free in time (GET_LOCK 0 / NULL) runs nothing, ProtocolNumberingBusy, the form kept", phase = "Z", batch = 20, size = "S", deps = ["Z48"], status = "done", pr = 395 },
   # owner, 2026-12-15, question 22: «yes. 999999 is already way too big for realistic use»
   { id = "Z50", title = "Codex review R04: the automatic protocol numbers stop at 999,999 like the typed ones (ProtocolNumbering::MAX_NUMBER, nextWithin(), ProtocolNumbersExhausted): a new protocol, a retry and a restore from the trash with a new number; nothing written, the trash item kept", phase = "Z", batch = 20, size = "S", deps = ["Z49"], status = "done", pr = 396 },
+  # owner, 2026-12-15: «continue with the rest of the tasks without waiting for my prompt»
+  { id = "Z51", title = "Codex review R05: a scheduled or catch-up full backup or test restore already queued waits while the working hours hold, decided at each start (FullBackups::claimable(), RestoreTests::work()); an administrator's is not refused for it meanwhile", phase = "Z", batch = 20, size = "S", deps = ["Z47", "Z50"], status = "done", pr = 397 },
 ]
 
 [sizes]
