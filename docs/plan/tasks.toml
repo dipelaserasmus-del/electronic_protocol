@@ -658,6 +658,8 @@ tasks = [
   { id = "Z52", title = "Codex review R06: the first daily backup (no good run yet) includes a change made at exactly 00:00:00 of the day the backups were turned on; later windows unchanged", phase = "Z", batch = 20, size = "S", deps = ["Z51"], status = "done", pr = 398 },
   { id = "Z53", title = "Codex review R07: the day's clean-up has one way in from the scheduler (`daily-cleanup`, in its turn; the purge commands by hand only); each step runs, and one that fails gives the day back so the next hour tries again", phase = "Z", batch = 20, size = "S", deps = ["Z52"], status = "done", pr = 399 },
   { id = "Z54", title = "Codex review R08: «Αποστολή ξανά» on two rows for the same protocol and address at once leaves one waiting and closes the other (the unique open_key handled like the check before it), no error page; an unused permit is taken back", phase = "Z", batch = 20, size = "S", deps = ["Z53"], status = "done", pr = 400 },
+  # owner, 2026-12-15: «Run docs audit» (after the Codex review tasks Z48–Z54)
+  { id = "Z55", title = "Docs audit of PRs #381–#400: OWNER-TODO (the trial held, steps 268–272), HANDOFF, BATCH-20, the knowledge base, DEPLOYMENT (backup times for a PC off every evening), the task log's docs-only PRs", phase = "Z", batch = 20, size = "S", deps = ["Z54"], status = "done" },
 ]
 
 [sizes]

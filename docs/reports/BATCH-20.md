@@ -3,8 +3,8 @@
 Date: 2026-12-10 14:00 · Owner, 2026-12-10: the answers to questions 16–20, the M3 tag pushed, and «let's add a feature
 where the user clicks the "Τελευταία αλλαγή" and a small popup under it shows» the protocol's history. PRs #347 (X03),
 #348 (Z38), #349 (P12), #350 (P13), #351 (Z39), #352 (V05), #353 (Z41), #354 (V06), #355 (Z40) and #356 (Z42), then
-#357–#379 (the owner's requests of 2026-12-11 and 2026-12-12); the batch
-grew after it was first closed.
+#357–#379 (the owner's requests of 2026-12-11 and 2026-12-12), then #380–#400 (2026-12-12 to 2026-12-15: the project
+pages, English output, the scheduler, the Codex review); the batch grew after it was first closed.
 
 | Task | What | Report |
 |---|---|---|
@@ -29,6 +29,15 @@ grew after it was first closed.
 | R5ze, R5zf, R5zg, R5zh, R5zi | The inbox: which e-mail the column shows (#368), the stamp in the preview (#371, #372), its round button (#373), the red dot on *Ανανέωση* (#374) | [R5ze.md](R5ze.md), [R5zf.md](R5zf.md), [R5zg.md](R5zg.md), [R5zh.md](R5zh.md), [R5zi.md](R5zi.md) |
 | R2z | *Ανανέωση* and *Τελευταία ανανέωση* on the list (#375) | [R2z.md](R2z.md) |
 | R5zj, R5zk, R5zl | While the mail server does not answer, three settings, off by default: the inbox downloaded in the background (#377), registering first and moving the e-mail later (#378), receipts sent later (#379) | [R5zj.md](R5zj.md), [R5zk.md](R5zk.md), [R5zl.md](R5zl.md) |
+| Z46 | The docs audit of the tasks after Z43 (#380) | [Z46.md](Z46.md) |
+| V08 | Guzzle 8.7.0 and league/commonmark 2.10.12 (#381) | [V08.md](V08.md) |
+| R3r | The manual in the user menu, by role (#383; step 265) | [R3r.md](R3r.md) |
+| W05, W06, W07, W08 | The project pages in the README and the wiki (#382), the manual and installed version on *Πληροφορίες* (#384), the pages on GitHub Pages in Greek and English (#386; step 264), one skill that refreshes them everywhere (#388; step 267) | [W05.md](W05.md), [W06.md](W06.md), [W07.md](W07.md), [W08.md](W08.md) |
+| — | Docs-only PRs without a task: OWNER-TODO steps 265 and 266 ticked (#385), step 264 done, Pages live (#387), the project pages refreshed on 2026-12-13 with the ledger's measuring script fixed (#389, a follow-up to W08) | — |
+| P17, P18, P19 | Found at the rehearsal: `ops.sh status` lists every backup, `cleanup` shows what it really frees (#390; step 268); English output for the scheduler's jobs (#391; step 269) and every other command (#392; step 270) | [P17.md](P17.md), [P18.md](P18.md), [P19.md](P19.md) |
+| Z47 | A server switched off every evening: the scheduled jobs one after the other, a missed test restore at the first free time (#393; step 271) | [Z47.md](Z47.md) |
+| Z48–Z54 | The Codex reliability review of 2026-12-14 (R01–R09), checked and fixed: a missed full backup made up inside late working hours (#394; step 272), two saves of one protocol at once and the numbering lock's timeout (Z49, #395), automatic numbers stop at 999,999 (Z50, #396), a backup already waiting no longer starts in the working hours (Z51, #397), the first daily backup includes midnight (Z52, #398), the day's clean-up tried again when a step fails (Z53, #399), two *Αποστολή ξανά* at once send one receipt (Z54, #400); R09 was fixed by Z47 | [Z48.md](Z48.md) … [Z54.md](Z54.md) |
+| Z55 | The docs audit of the tasks after Z46 (#401) | [Z55.md](Z55.md) |
 
 ## The answers recorded
 
@@ -53,11 +62,11 @@ USERS-AND-ACCESS, BACKUPS and FILES, the knowledge base's ARCHITECTURE, the assi
 the task log, the tracker, MILESTONES and OWNER-TODO were searched for the old wording («twice», the room refusal,
 questions 16–20 waiting, the M3 tag waiting). One stale line was fixed (HANDOFF: «M3 waits for the owner»).
 `pert.py --check`, `manual_parity.py` and the task documents check pass. The batch grew after it was first closed (V05,
-V06, Z39, Z40, Z41, Z42, P12, P13); the docs audit Z43 covers them.
+V06, Z39, Z40, Z41, Z42, P12, P13); the docs audit Z43 covers them, Z46 the next 19 tasks and Z55 PRs #381–#400.
 
 ## Owner
 
 Steps **239** (X03, the history under *Τελευταία αλλαγή*), **240** (Z38, only if you use encryption: nothing to do),
 **241** (Z39), **242** (P12), **243** (P13), **244** and **245** (Z41), and for the later tasks **246**, **247**, **249**,
-**250**, **252–263** (248 and 251 ok; 261–263 in progress: the trial of 2026-12-14); OWNER-TODO's next message groups them.
+**250**, **252–263** (248 and 251 ok; 261–263: the trial of 2026-12-14, your notes), **267**–**272** (264–266 ok); OWNER-TODO's next message groups them.
 Nothing is planned after this batch; R4r, PC02, MC01–MC05 and FR01–FR07 stay on hold.
