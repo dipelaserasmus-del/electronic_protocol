@@ -22,6 +22,30 @@ docker compose ps
 
 All four must be *running* (`db` also *healthy*).
 
+<a id="signing-in-by-itself"></a>
+### Signing in by itself, then locking the screen
+
+So that nobody has to sign in after a restart (or after the BIOS switches the PC on), Windows can sign in to the
+administrator's account by itself and lock the screen at once. Docker Desktop and the other startup apps keep starting
+and running behind the lock screen; anyone at the PC must still type the administrator's password. Applied on the
+office's server in December 2026 (owner) and working.
+
+1. **Sign in by itself:** Microsoft Sysinternals **Autologon** (`autologon.exe`), run as the administrator: user name,
+   domain (the PC's name) and password, then *Enable*. It keeps the password encrypted as an LSA secret, not in plain
+   text in the registry. To undo: run `autologon.exe` again and click *Disable*.
+2. **Lock at once:** a scheduled task *Lock after auto-logon*: at the sign-in of that user, 10 seconds later, it runs
+   `rundll32.exe user32.dll,LockWorkStation` interactively as that user, also on battery. Create it in *PowerShell* as
+   the administrator, **pasted as one line** (pasted as several lines, the commands ran in the wrong order and all
+   failed):
+   ```powershell
+   $user = "$env:USERDOMAIN\$env:USERNAME"; $a = New-ScheduledTaskAction -Execute "rundll32.exe" -Argument "user32.dll,LockWorkStation"; $t = New-ScheduledTaskTrigger -AtLogOn -User $user; $t.Delay = "PT10S"; $p = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive; $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries; Register-ScheduledTask -TaskName "Lock after auto-logon" -Action $a -Trigger $t -Principal $p -Settings $s
+   ```
+   Try it without a restart: `Start-ScheduledTask -TaskName "Lock after auto-logon"` (the screen locks).
+
+Security: turn on **BitLocker** on the system drive (the password for the automatic sign-in is stored on the disk);
+give everyone else a standard (non-administrator) Windows account; after each start the desktop is open as the
+administrator for about 10 seconds, before the lock.
+
 ## What runs once a day by itself
 
 The container `scheduler` runs the application's timed jobs (Laravel's scheduler, checked every minute). The daily
@@ -64,7 +88,8 @@ jobs can only run in the hours between the end of the working hours and the shut
 
 1. **Someone signs in to Windows after the PC switches on.** Docker Desktop, and with it the `scheduler` container,
    starts only then (see [What starts by itself](#what-starts-by-itself)). A PC that switches itself on and waits at
-   the sign-in screen runs nothing.
+   the sign-in screen runs nothing, unless it signs in by itself
+   ([Signing in by itself, then locking the screen](#signing-in-by-itself)).
 2. **The times fit in that window.** The administrator sets them in *Ρυθμίσεις → Αντίγραφα ασφαλείας* (an example is in
    [A server switched off every evening](../admin/settings.md#one-after-the-other)). A full backup must also finish
    before the shutdown: the first one copies every file and can take hours, the later ones only the new files. On the
