@@ -543,8 +543,22 @@ final class ReceiptRetries
             self::here();   // as add(): a person asked now, nobody was away
         }
 
-        return ReceiptRetry::whereKey($id)->whereIn('status', ReceiptRetry::ATTENTION)->update(['status' => ReceiptRetry::PENDING, 'open_key' => $open,
-            'token' => $token, 'attempts' => 0, 'next_try_at' => null, 'error' => null, 'finished_at' => null, 'expires_at' => now()->addHours(self::GIVE_UP_HOURS)]) > 0;
+        // Z54 (Codex review R08): two administrators pressing «Αποστολή ξανά» at once on two rows for the same protocol
+        // and address both pass the check above; the second UPDATE then meets the unique open_key. It is the same as
+        // that check: the other one waits, this row is closed. Either way a permit not given to a row is taken back.
+        try {
+            $updated = ReceiptRetry::whereKey($id)->whereIn('status', ReceiptRetry::ATTENTION)->update(['status' => ReceiptRetry::PENDING, 'open_key' => $open,
+                'token' => $token, 'attempts' => 0, 'next_try_at' => null, 'error' => null, 'finished_at' => null, 'expires_at' => now()->addHours(self::GIVE_UP_HOURS)]) > 0;
+        } catch (\Illuminate\Database\UniqueConstraintViolationException) {
+            Cache::forget(self::permitKey($token));
+
+            return self::close($id);
+        }
+        if (! $updated) {
+            Cache::forget(self::permitKey($token));
+        }
+
+        return $updated;
     }
 
     /** «Να μη σταλεί» / «Εντάξει» */

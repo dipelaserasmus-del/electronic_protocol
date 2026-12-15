@@ -612,6 +612,43 @@ class ReceiptRetriesTest extends FeatureTestCase
         $this->assertCount(0, ReceiptRetries::open());
     }
 
+    public function test_two_administrators_sending_again_at_once_for_the_same_address_leave_one_waiting(): void
+    {
+        // Z54 (Codex review R08): two rows for the same protocol and address, «Αποστολή ξανά» on each at the same moment;
+        // both passed the check for one waiting, and the second save met the unique open_key: an error page
+        $p = $this->save('other@example.test')->protocol;
+        foreach ([ReceiptRetry::CHECK, ReceiptRetry::FAILED] as $status) {
+            ReceiptRetries::add($p, 'sender@example.test', null, null, $status);
+        }
+        $this->travel(20)->hours();
+        SchedulerHeartbeat::beat();
+        [$first, $second] = ReceiptRetry::orderBy('id')->pluck('id')->all();
+        $permits = [];
+        $raced = false;
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Cache\Events\KeyWritten::class, function ($e) use (&$permits, &$raced, $first) {
+            if (! str_starts_with($e->key, 'receipt-permit:')) {
+                return;
+            }
+            $permits[] = $e->key;
+            if (! $raced) {
+                $raced = true;   // the other administrator's press commits between this one's check and its save
+                $this->assertTrue(ReceiptRetries::retry($first));
+            }
+        });
+
+        $this->assertTrue(ReceiptRetries::retry($second), 'no error: the other one waits');
+
+        $this->assertSame([ReceiptRetry::PENDING, ReceiptRetry::CLOSED],
+            [ReceiptRetry::find($first)->status, ReceiptRetry::find($second)->status]);
+        $this->assertCount(2, $permits);
+        $kept = array_values(array_filter($permits, fn ($key) => Cache::has($key)));
+        $this->assertSame(['receipt-permit:'.ReceiptRetry::find($first)->token], $kept, 'the permit not used is taken back');
+        $this->travel(1)->minutes();
+        SchedulerHeartbeat::beat();
+        $this->sendWaiting();
+        $this->assertSame(['other@example.test', 'sender@example.test'], $this->mails(), 'sent once');
+    }
+
     public function test_with_unsaved_changes_the_second_press_sends_it(): void
     {
         $this->smtp('silent');
