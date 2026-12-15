@@ -121,9 +121,65 @@ before the shutdown: the first one copies every file and can take hours, the lat
 backups page each row shows how long it took.</li>
 <li><strong>The shutdown stops Docker first.</strong> In the scheduled task, quit Docker Desktop a few minutes before the shutdown
 (or switch off later), so a job is not cut off half-way. A job that was cut off is marked «Διακόπηκε πριν
-ολοκληρωθεί» and tried again the next evening; two in a row show a red message to the administrators.</li>
+ολοκληρωθεί» and tried again the next evening; two in a row show a red message to the administrators. The tasks:
+<a href="#the-shutdown-and-start-tasks">The shutdown task and the start task</a>.</li>
 </ol>
 <p>If the evening is too short for a full backup, switch the PC off later on one evening a week, or leave it on.</p>
+<p><a id="the-shutdown-and-start-tasks"></a></p>
+<h4 id="the-shutdown-task-and-the-start-task">The shutdown task and the start task<a href="#the-shutdown-task-and-the-start-task" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h4>
+<p>Applied on the office's server in December 2026 (owner) and checked with a reboot. Both are tasks of the Task
+Scheduler, run as the administrator (the account that <a href="#signing-in-by-itself">signs in by itself</a>), <em>Run only when user
+is logged on</em>, with <em>Start only if on AC power</em> unticked.</p>
+<ol>
+<li>
+<p><strong>Daily shutdown</strong> (e.g. at 04:00, after the night's backups): three actions, <em>Start a program</em>, run one after the
+other:</p>
+<table>
+<thead>
+<tr>
+<th>Program</th>
+<th>Arguments</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wsl.exe</code></td>
+<td><code>-d Ubuntu -- bash -lc &quot;cd ~/electronic_protocol &amp;&amp; docker compose stop -t 120&quot;</code></td>
+</tr>
+<tr>
+<td><code>wsl.exe</code></td>
+<td><code>--shutdown</code></td>
+</tr>
+<tr>
+<td><code>shutdown.exe</code></td>
+<td><code>/s /t 60</code></td>
+</tr>
+</tbody>
+</table>
+<p>The first stops the containers and gives MySQL up to 2 minutes to close cleanly (without <code>-t</code> it gets 10 seconds
+and is then killed). The second closes WSL, both <code>Ubuntu</code> and <code>docker-desktop</code> (it names no distribution), so their
+disks are written before Windows switches off. The third gives a minute's warning; with a waiting time, <code>shutdown</code>
+also closes the programs still open without saving (as <code>/f</code>), so nothing must be left open on the server at night.</p>
+</li>
+<li>
+<p><strong>Start protocol after logon</strong>: at the sign-in of the administrator, 30 seconds later, one action:
+<code>wsl.exe</code> with the arguments</p>
+<pre><code>-d Ubuntu -- bash -lc &quot;cd ~/electronic_protocol &amp;&amp; timeout 600 sh -c 'until docker info &gt;/dev/null 2&gt;&amp;1; do sleep 5; done' &amp;&amp; docker compose start&quot;
+</code></pre>
+<p>It is needed because the containers are <code>restart: unless-stopped</code>: after <code>docker compose stop</code> Docker leaves them
+stopped, even after a restart. It waits up to 10 minutes for Docker Desktop, then starts them; it also starts
+Ubuntu, whose disk holds the code. If they are already running (after a power cut), it changes nothing.</p>
+</li>
+</ol>
+<p>Try them by hand in <em>PowerShell</em> as the administrator, in the evening: the first action's command, then
+<code>docker compose ps</code> (inside <code>wsl -d Ubuntu -- bash -lc &quot;cd ~/electronic_protocol &amp;&amp; …&quot;</code>) shows nothing running;
+<code>wsl --shutdown</code>, then <code>wsl -l -v</code> shows both <em>Stopped</em>; <code>Start-ScheduledTask -TaskName &quot;Start protocol after logon&quot;</code>,
+then <code>docker compose ps</code> shows the four <em>running</em>, <code>db</code> <em>healthy</em>. Do not click <em>Run</em> on the shutdown task by day: it
+switches the PC off (<code>shutdown /a</code> within the minute cancels it).</p>
+<p><strong>Remote access over SSH</strong> (Windows' <em>OpenSSH Server</em>, if installed): its service starts by hand by default, so after a
+restart it does not answer. In <em>PowerShell</em> as the administrator:
+<code>Set-Service sshd -StartupType Automatic; Start-Service sshd</code>, and check with
+<code>Get-Service sshd | Select-Object Name, Status, StartType</code>.</p>
 <p><strong>The Inbox and the receipts</strong> (when an administrator has turned these on in <em>Ρυθμίσεις → Εισερχόμενα</em> and
 <em>Ειδοποιήσεις</em>): the same container downloads the Inbox, moves the registered e-mails to their folder and sends the receipts
 that could not be sent, also during the working hours. If it is stopped, none of this happens and the settings page says so;
