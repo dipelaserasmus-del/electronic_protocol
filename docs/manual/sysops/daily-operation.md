@@ -96,9 +96,49 @@ jobs can only run in the hours between the end of the working hours and the shut
    backups page each row shows how long it took.
 3. **The shutdown stops Docker first.** In the scheduled task, quit Docker Desktop a few minutes before the shutdown
    (or switch off later), so a job is not cut off half-way. A job that was cut off is marked «Διακόπηκε πριν
-   ολοκληρωθεί» and tried again the next evening; two in a row show a red message to the administrators.
+   ολοκληρωθεί» and tried again the next evening; two in a row show a red message to the administrators. The tasks:
+   [The shutdown task and the start task](#the-shutdown-and-start-tasks).
 
 If the evening is too short for a full backup, switch the PC off later on one evening a week, or leave it on.
+
+<a id="the-shutdown-and-start-tasks"></a>
+#### The shutdown task and the start task
+
+Applied on the office's server in December 2026 (owner) and checked with a reboot. Both are tasks of the Task
+Scheduler, run as the administrator (the account that [signs in by itself](#signing-in-by-itself)), *Run only when user
+is logged on*, with *Start only if on AC power* unticked.
+
+1. **Daily shutdown** (e.g. at 04:00, after the night's backups): three actions, *Start a program*, run one after the
+   other:
+
+   | Program | Arguments |
+   |---|---|
+   | `wsl.exe` | `-d Ubuntu -- bash -lc "cd ~/electronic_protocol && docker compose stop -t 120"` |
+   | `wsl.exe` | `--shutdown` |
+   | `shutdown.exe` | `/s /t 60` |
+
+   The first stops the containers and gives MySQL up to 2 minutes to close cleanly (without `-t` it gets 10 seconds
+   and is then killed). The second closes WSL, both `Ubuntu` and `docker-desktop` (it names no distribution), so their
+   disks are written before Windows switches off. No `/f`.
+2. **Start protocol after logon**: at the sign-in of the administrator, 30 seconds later, one action:
+   `wsl.exe` with the arguments
+   ```
+   -d Ubuntu -- bash -lc "cd ~/electronic_protocol && timeout 600 sh -c 'until docker info >/dev/null 2>&1; do sleep 5; done' && docker compose start"
+   ```
+   It is needed because the containers are `restart: unless-stopped`: after `docker compose stop` Docker leaves them
+   stopped, even after a restart. It waits up to 10 minutes for Docker Desktop, then starts them; it also starts
+   Ubuntu, whose disk holds the code. If they are already running (after a power cut), it changes nothing.
+
+Try them by hand in *PowerShell* as the administrator, in the evening: the first action's command, then
+`docker compose ps` (inside `wsl -d Ubuntu -- bash -lc "cd ~/electronic_protocol && …"`) shows nothing running;
+`wsl --shutdown`, then `wsl -l -v` shows both *Stopped*; `Start-ScheduledTask -TaskName "Start protocol after logon"`,
+then `docker compose ps` shows the four *running*, `db` *healthy*. Do not click *Run* on the shutdown task by day: it
+switches the PC off (`shutdown /a` within the minute cancels it).
+
+**Remote access over SSH** (Windows' *OpenSSH Server*, if installed): its service starts by hand by default, so after a
+restart it does not answer. In *PowerShell* as the administrator:
+`Set-Service sshd -StartupType Automatic; Start-Service sshd`, and check with
+`Get-Service sshd | Select-Object Name, Status, StartType`.
 
 **The Inbox and the receipts** (when an administrator has turned these on in *Ρυθμίσεις → Εισερχόμενα* and
 *Ειδοποιήσεις*): the same container downloads the Inbox, moves the registered e-mails to their folder and sends the receipts
