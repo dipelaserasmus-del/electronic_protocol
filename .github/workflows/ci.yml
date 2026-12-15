@@ -320,3 +320,18 @@ jobs:
         env:
           CONVERTER: cmd
         run: python tests/converter/test_convert.py -v
+      # P20: the hosts-file tool for the LAN names (theseus / ariadne.protokollo.local), on a file of invented lines
+      - name: protokollo-hosts.ps1 (PowerShell 7)
+        env:
+          HOSTS_TOOL: pwsh
+        run: python tests/windows/test_hosts.py -v
+      - name: protokollo-hosts.ps1 (Windows PowerShell 5.1)
+        if: runner.os == 'Windows'
+        env:
+          HOSTS_TOOL: powershell
+        run: python tests/windows/test_hosts.py -v
+      - name: protokollo-hosts.cmd (double-click entry point; the runner is an administrator)
+        if: runner.os == 'Windows'
+        env:
+          HOSTS_TOOL: cmd
+        run: python tests/windows/test_hosts.py -v

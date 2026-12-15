@@ -63,7 +63,8 @@ same folder, read-only: in its `.env`, `ARCHIVE_DIR` is the same path as here. I
 
 After ΑΡΙΑΔΝΗ is installed, give its address (as the users' browsers reach it, e.g. `http://192.168.1.10:8088`) to an
 administrator: *Ρυθμίσεις → Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)*. The protocol numbers of years moved to the archive then
-open there.
+open there. With the office's names, that address is `http://ariadne.protokollo.local:8088`
+([The office's names](lan-names.md)).
 
 ### The search in ΑΡΙΑΔΝΗ: the server must reach it
 

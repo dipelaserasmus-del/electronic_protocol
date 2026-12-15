@@ -152,6 +152,7 @@ docker compose exec app php artisan migrate --force --seed
 - Όλους τους άλλους χρήστες τους δημιουργεί ένας Διαχειριστής στη σελίδα *Διαχείριση → Χρήστες* (δείτε το
   [Εγχειρίδιο διαχειριστή](../admin/index.md)).
 
+<a id="7-open-it-to-the-office-network"></a>
 ## 7. Άνοιγμα προς το τοπικό δίκτυο της υπηρεσίας
 
 1. Από έναν άλλο υπολογιστή της υπηρεσίας, ανοίξτε το `APP_URL` και κάθε άλλη διεύθυνση που πληκτρολογούν οι χρήστες.
@@ -159,6 +160,8 @@ docker compose exec app php artisan migrate --force --seed
    `docker compose restart app`.
 2. Αν δεν ανοίγει: *Windows Defender Firewall → Advanced settings → Inbound rules → New rule → Port → TCP 80 →
    Allow the connection*, μόνο για δίκτυα *Private*. Αν η θύρα σας (`APP_PORT`) δεν είναι 80, βάλτε αυτήν.
+3. Προαιρετικά: ονόματα αντί για τη διεύθυνση IP, `http://theseus.protokollo.local` και
+   `http://ariadne.protokollo.local:8088`, που λειτουργούν και χωρίς διαδίκτυο: [Τα ονόματα του γραφείου](lan-names.md).
 
 ## 8. Μετά την εγκατάσταση
 

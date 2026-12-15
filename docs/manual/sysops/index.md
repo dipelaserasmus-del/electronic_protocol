@@ -19,6 +19,7 @@ application (*Διαχείριση*: users, settings, backups, logs) are in the 
 | And forward again when it is fixed? | [Back to the old version → Old → new](back-to-the-old-version.md#old--new-forward-again) (`./ops.sh import-old`) |
 | Where do the old years go (the archive ΑΡΙΑΔΝΗ reads), and how do I set its folder? | [The archive of old years](old-years-archive.md) (`ARCHIVE_DIR`) |
 | The search does not show what ΑΡΙΑΔΝΗ finds: how does the server reach ΑΡΙΑΔΝΗ? | [ΑΡΙΑΔΝΗ's address](old-years-archive.md#ariadnes-address) (`ARIADNE_INTERNAL_URL`) |
+| Can the users type a name (`theseus.protokollo.local`) instead of the server's IP address, even with the internet down? | [The office's names](lan-names.md) (each PC's hosts file) |
 | How do I back up all the data, and copy it off the PC? | [Backups and restore](backups-and-restore.md) (`./ops.sh backup`) |
 | What do the application's full backups hold, and where are they? | [Backups and restore → The full backup](backups-and-restore.md#the-full-backup-in-the-application) (not `.env`) |
 | How does someone get a full backup's files as normal folders, with or without the application (no system operator at hand)? | [Backups and restore → One backup as ordinary folders](backups-and-restore.md#normal-folders-without-the-application) (the page's *Εξαγωγή σε φακέλους*, `convert-to-folders.cmd` / `.py` next to the backups, `./ops.sh export-full`) |

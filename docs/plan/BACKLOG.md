@@ -32,6 +32,8 @@ Legend
 | Collapsed sections | Remembered per browser. |
 | Audit log | Required, low priority: who did what and when. |
 | Folder codes | (2026-11-20) **The dot after Φ is optional and never counts** (the old app wrote both `Φ.2` and `Φ12`): `Φ12` = `Φ.12` = `φ12` in search (fields, `φάκελος:`, free words), the folder picker and folder merges; protocols keep their code as written. The dots inside the number count (`Φ.1.1` ≠ `Φ.11`). `App\Support\FolderCode` (+ `folderKey` in tags.js). |
+| Names and addresses | (2026-12-15) Latin names **Theseus** and **Ariadne** (the myth's English spellings, [BRANDING.md](../BRANDING.md)). On the office LAN: `http://theseus.protokollo.local` (port 80) and `http://ariadne.protokollo.local:8088`, both names to the server's fixed address, **no front server** (task P20). The names work without the internet: each PC's `hosts` file, not the router's or sch.gr's DNS (kept out for now). |
+| HTTPS | (2026-12-15) **Optional, outside the project's scope**: the application runs over plain HTTP inside the LAN (passwords cross the LAN unencrypted: accepted). A system operator who puts it anywhere else brings and manages a reverse proxy with a certificate; the application only needs `APP_URL=https://…` and `TRUSTED_PROXIES` ([security.md](../manual/sysops/security.md#https-optional)). No HTTPS on the dev stack either. |
 | Folders | (2026-11-19) The owner's list is the folders glossary ([`docs/FOLDERS.md`](../FOLDERS.md)). Heading + text in one description. Φ.13 kept, «(Καταργήθηκε)». **Φ.43 is merged into Φ.46 — also in every later data migration / the move to the new version** (`merges` in `folders.json`). |
 
 ## Plan overview
@@ -364,6 +366,35 @@ Four reviewers tried to break the design before any code was written; what they 
 - **Tests:** two registrations at the same moment in two processes; the server down, hanging, or lost before, during and
   after a move; a process killed at each step; e-mails moved in the webmail; a renumbered folder; the settings turned off
   with moves pending; in the browser, a day with the mail server really frozen (`docker pause`, also in CI).
+
+### The LAN names (owner, 2026-12-15): P20
+
+Owner: «I like the idea to have thisseas.protokollo.local and ariadne.protokollo.local as the addresses for our apps»;
+«go with Theseus and Ariadne»; «assume all our PCs run windows 10 or 11»; «our sch.gr can provide custom entries but
+let's keep them out of this for now. I would like to be able to have the app working throughout our LAN even if our
+internet connection is down»; HTTPS «could be outside of our scope for some sysops».
+
+| ID | Task | Area | Pri | Size | Deps |
+|---|---|---|---|---|---|
+| P20 | The LAN names `theseus.protokollo.local` and `ariadne.protokollo.local`: the deployment guide and the sysops manual (English and Greek), a script for the PCs' `hosts` file | deployment | P2 | M | P01, AR05 |
+
+- **Why these choices.** Windows 10/11 look a two-part `.local` name up like any other, so `.local` is fine on an
+  all-Windows LAN. A name per application (not `protokollo.local/theseus`): Laravel runs at a site's root, and two
+  applications under one name would share cookies and protections. ΑΡΙΑΔΝΗ keeps its port 8088: users reach it through
+  ΘΗΣΕΑΣ's button, so no front server (no extra container, no `TRUSTED_PROXIES` to get right); one can be added later.
+- **Without the internet.** The PCs ask the router for names, and the router passes on what it does not know to the
+  internet (sch.gr): an entry there fails when the line is down. Each PC's `hosts` file
+  (`C:\Windows\System32\drivers\etc\hosts`) answers without either. The server's IP address and its Windows name
+  keep working as fall-backs.
+- **What the task does.** A PowerShell script, run once as administrator on each PC (and the server), that adds or
+  updates the two lines and can take them out again; the guide's steps: the server's fixed address first (outside the
+  router's DHCP range, or a reservation), `APP_URL=http://theseus.protokollo.local`, `APP_EXTRA_HOSTS` = the IP address
+  and the Windows name, *Διεύθυνση της ΑΡΙΑΔΝΗΣ* = `http://ariadne.protokollo.local:8088`,
+  `ARIADNE_INTERNAL_URL=http://host.docker.internal:8088` (the containers do not read Windows' `hosts` file),
+  ΑΡΙΑΔΝΗ's own allowed names, the firewall (80 and 8088, private network), a bookmark with `http://` (a typed name
+  may be taken for a search), Firefox's DNS over HTTPS checked once. Nothing on today's production server before the
+  move (working rule 9).
+- **Not in it.** HTTPS (owner: optional, outside the scope), DNS entries at the router or sch.gr (later, if wanted).
 
 ### Later — not in the current development cycle
 Recorded for future consideration; `status = "on-hold"` in the tracker, so it stays out of the plan's totals and
