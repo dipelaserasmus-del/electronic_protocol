@@ -1,6 +1,6 @@
 # Η πρώτη σελίδα και το λογότυπο (first page, logo and banner)
 
-Last update: 2026-12-13 10:43 (W06: the manual and the installed version on the about page); 2026-12-06 17:24 (TH02: the name in the licence, the e-mails, MAIL_FROM_NAME and the operator's output; TH01: the name ΘΗΣΕΑΣ, the ship behind the form and on the about page, no credit line; LIC01: the about page rewritten with the licence; Z16: R6n's move into Ρυθμίσεις recorded in this stamp; R6n: the upload page is a section of Ρυθμίσεις; W03: the administrator's own pictures; W02: Πληροφορίες open to all, the manual link; W01)
+Last update: 2026-12-15 13:54 (the Latin names Theseus and Ariadne, and the LAN addresses, owner); 2026-12-13 10:43 (W06: the manual and the installed version on the about page); 2026-12-06 17:24 (TH02: the name in the licence, the e-mails, MAIL_FROM_NAME and the operator's output; TH01: the name ΘΗΣΕΑΣ, the ship behind the form and on the about page, no credit line; LIC01: the about page rewritten with the licence; Z16: R6n's move into Ρυθμίσεις recorded in this stamp; R6n: the upload page is a section of Ρυθμίσεις; W03: the administrator's own pictures; W02: Πληροφορίες open to all, the manual link; W01)
 
 The first page of the application **is** the sign-in page: the office's banner (logo and lettering), right under it the
 sign-in form, and at the bottom *Πληροφορίες* (the about page, open to every visitor since W02) and *Εγχειρίδιο χρήσης*
@@ -56,6 +56,15 @@ backup manifests. TH02: `LICENSE`, `NOTICE` and the about page's licence sentenc
 the original work is always «Ηλεκτρονικό Πρωτόκολλο» του Γεωργίου Θεοδώρου.
 The first page has no credit line («GΘ © Laravel» removed); *Πληροφορίες → Συντήρηση* links to the maintainer's two
 GitHub profiles (`#about-maintainer`).
+
+### The names in Latin letters (owner, 2026-12-15)
+
+Where Greek letters cannot go (network addresses, file and folder names, identifiers), the two applications are
+**Theseus** (ΘΗΣΕΑΣ) and **Ariadne** (ΑΡΙΑΔΝΗ): the English spellings of the myth, which keep the pair recognisable
+(*Theseus and Ariadne*), not the ELOT 743 transliteration (*Thiseas*, *Ariadni*). The code already says `ariadne`
+(`ARIADNE_INTERNAL_URL`, `ariadne:check`, the repository) and `theseus-ship.svg`. On screens, in e-mails and in the
+manual the names stay Greek. The LAN addresses are `theseus.protokollo.local` and `ariadne.protokollo.local`
+(task P20, [BACKLOG.md](plan/BACKLOG.md#the-lan-names-owner-2026-12-15-p20)).
 
 ### The pictures (and how they were made)
 
