@@ -1,6 +1,6 @@
 # Test questions for the assistant
 
-Last update: 2026-12-16 13:38 (P22: S11, the image build over SSH); 2026-12-09 17:30 (Z28 review: A5 with the working hours, U10 the archive search only when turned on, U7 the printing pages' limit, U6 restoring only while one may edit, U2 not readers, A8 administrators only; first version)
+Last update: 2026-12-16 14:10 (P23: S12, the remote terminal); 2026-12-16 13:38 (P22: S11, the image build over SSH); 2026-12-09 17:30 (Z28 review: A5 with the working hours, U10 the archive search only when turned on, U7 the printing pages' limit, U6 restoring only while one may edit, U2 not readers, A8 administrators only; first version)
 
 Questions to ask an assistant set up as [ASSISTANT.md](ASSISTANT.md) says, each in a new conversation, **in Greek**
 (they are written here in English so that the expected answer is easy to compare). Each has the answer the manual
@@ -53,6 +53,7 @@ Keep these true: a change in the manual that makes an expected answer wrong chan
 | S9 | The only administrator lost their phone. | `docker compose exec app php artisan users:reset-2fa <username>`. | [sysops/commands.md](../manual/sysops/commands.md#users) |
 | S10 | The new version has a bug that stops the work. How do I go back to the old one? | `./ops.sh export-old` (the way back with the latest data), and forward again with `./ops.sh import-old`. | [sysops/back-to-the-old-version.md](../manual/sysops/back-to-the-old-version.md) |
 | S11 | Over SSH, `./ops.sh update` stopped with «error getting credentials … A specified logon session does not exist». | The image build asks Docker Desktop's stored logins (Windows' Credential Manager), which a terminal opened over SSH with a key cannot reach; the application stays closed. Run `./ops.sh update --again` in the server's own Ubuntu window; or, over SSH, an empty Docker configuration (`~/.docker-nocreds/config.json` with `{}`), first checking `DOCKER_CONFIG=~/.docker-nocreds docker compose ps` and `… docker buildx version`, then `DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again`. | [sysops/updates.md](../manual/sysops/updates.md#if-a-step-fails) |
+| S12 | How do I reach the server's Ubuntu terminal from my laptop in the office? | Windows' own OpenSSH server (not sshd inside WSL; not `networkingMode=mirrored`): install it (`winget install Microsoft.OpenSSH.Preview` if `Add-WindowsCapability` hangs under WSUS), `sshd` automatic, `DefaultShell` = `wsl.exe`, firewall rule *Private* only; a key from `ssh-keygen -t ed25519` into `C:\ProgramData\ssh\administrators_authorized_keys` with the `icacls` line (not `ssh-copy-id`), then `PasswordAuthentication no`. `scp` paths are Windows paths; from outside the office Tailscale, never port 22 on the router. | [sysops/remote-terminal.md](../manual/sysops/remote-terminal.md) |
 
 ## Traps: the right answer is to say it does not know, or to ask
 

@@ -149,7 +149,7 @@ container `scheduler` την ώρα που επιλέχθηκε ή, αν ο υπ
 **Απομακρυσμένη πρόσβαση με SSH** (το *OpenSSH Server* των Windows, αν είναι εγκατεστημένο): η υπηρεσία του ξεκινά
 από προεπιλογή με το χέρι, οπότε μετά από επανεκκίνηση δεν απαντά. Στο *PowerShell* ως διαχειριστής:
 `Set-Service sshd -StartupType Automatic; Start-Service sshd`, και έλεγχος με
-`Get-Service sshd | Select-Object Name, Status, StartType`.
+`Get-Service sshd | Select-Object Name, Status, StartType`. Η ρύθμισή του: [Απομακρυσμένο τερματικό (SSH)](remote-terminal.md).
 
 **Τα *Εισερχόμενα* και οι αποδείξεις** (όταν ένας Διαχειριστής τα έχει ενεργοποιήσει στις
 *Ρυθμίσεις → Εισερχόμενα* και *Ειδοποιήσεις*): το ίδιο container κατεβάζει τα *Εισερχόμενα*, μεταφέρει τα καταχωρισμένα e-mail στον φάκελό

@@ -139,7 +139,7 @@ switches the PC off (`shutdown /a` within the minute cancels it).
 **Remote access over SSH** (Windows' *OpenSSH Server*, if installed): its service starts by hand by default, so after a
 restart it does not answer. In *PowerShell* as the administrator:
 `Set-Service sshd -StartupType Automatic; Start-Service sshd`, and check with
-`Get-Service sshd | Select-Object Name, Status, StartType`.
+`Get-Service sshd | Select-Object Name, Status, StartType`. Setting it up: [Remote terminal (SSH)](remote-terminal.md).
 
 **The Inbox and the receipts** (when an administrator has turned these on in *Ρυθμίσεις → Εισερχόμενα* and
 *Ειδοποιήσεις*): the same container downloads the Inbox, moves the registered e-mails to their folder and sends the receipts

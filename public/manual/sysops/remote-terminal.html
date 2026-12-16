@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Remote terminal (SSH) · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="remote-terminal-ssh">Remote terminal (SSH)<a href="#remote-terminal-ssh" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>How to open the server's Ubuntu terminal from another computer of the office (Linux, macOS or Windows), so that the
+system operator can run <code>./ops.sh</code> without sitting at the server. Everything here is done once, on the server's
+<strong>Windows</strong> (in <em>PowerShell</em> run as the administrator) and on each client computer. Nothing changes in the application.</p>
+<p>In the examples: <code>&lt;server&gt;</code> is the server's computer name, <code>&lt;user&gt;</code> its Windows account (an administrator), <code>&lt;short&gt;</code>
+a short name you choose, <code>&lt;pc name&gt;</code> the client computer's name, <code>192.168.1.10</code> an address in the office network.</p>
+<h2 id="which-ssh-server-windows-own">Which SSH server: Windows' own<a href="#which-ssh-server-windows-own" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Use <strong>Windows' OpenSSH server</strong>, with Ubuntu as its shell. Not an SSH server inside Ubuntu (WSL):</p>
+<ul>
+<li>with WSL's default network (NAT) other computers cannot reach anything that listens inside Ubuntu;</li>
+<li>WSL forwards the ports Ubuntu listens on to Windows' <code>localhost</code>, so an SSH server in Ubuntu can take port 22 and
+block Windows' one. If one is installed, switch it off in Ubuntu:
+<pre><code class="language-bash">sudo systemctl disable --now ssh
+</code></pre>
+(or remove it: <code>sudo apt remove openssh-server</code>).</li>
+</ul>
+<p><strong>Do not</strong> switch WSL to <code>networkingMode=mirrored</code> (in <code>.wslconfig</code>) for this: with it, the application's ports
+published by Docker Desktop (80, and 8090 of a rehearsal) stopped answering from the other computers while
+<code>localhost</code> on the server still worked. If it was set: remove the line, <code>wsl --shutdown</code>, and start Ubuntu again.</p>
+<h2 id="install-the-ssh-server-on-windows">Install the SSH server on Windows<a href="#install-the-ssh-server-on-windows" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>In <em>PowerShell</em> as the administrator. The usual way is:</p>
+<pre><code class="language-powershell">Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
+</code></pre>
+<p>On a computer whose Windows Update is managed centrally (WSUS, as in many schools' networks) this can hang at about
+50 %. <code>dism</code> shows the reason instead:</p>
+<pre><code class="language-powershell">dism /Online /Add-Capability /CapabilityName:OpenSSH.Server~~~~0.0.1.0
+</code></pre>
+<p>Error <code>0x800f0954</code> means that the central management blocks it. Then install it with <code>winget</code>:</p>
+<pre><code class="language-powershell">winget install Microsoft.OpenSSH.Preview
+</code></pre>
+<p>It installs the <code>sshd</code> service; its settings are in <code>C:\ProgramData\ssh\</code>.</p>
+<h2 id="start-it-with-windows-with-ubuntu-as-the-shell">Start it with Windows, with Ubuntu as the shell<a href="#start-it-with-windows-with-ubuntu-as-the-shell" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-powershell">Set-Service -Name sshd -StartupType Automatic
+Start-Service sshd
+New-ItemProperty -Path &quot;HKLM:\SOFTWARE\OpenSSH&quot; -Name DefaultShell -Value &quot;C:\Windows\System32\wsl.exe&quot; -PropertyType String -Force
+</code></pre>
+<p>A sign-in now opens Ubuntu, in <code>/mnt/c/Users/&lt;user&gt;</code> (Windows' user folder). Go to the code folder first:</p>
+<pre><code class="language-bash">cd ~/electronic_protocol
+</code></pre>
+<h2 id="the-firewall-and-the-network">The firewall and the network<a href="#the-firewall-and-the-network" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>The installation makes a firewall rule for port 22. With <code>winget</code> its name is a code in braces (<code>{…}</code>). See it:</p>
+<pre><code class="language-powershell">Get-NetFirewallRule | Where-Object { $_.DisplayName -like &quot;*SSH*&quot; } | Format-Table Name, DisplayName, Enabled, Profile
+</code></pre>
+<p>It should be <code>Enabled</code> <code>True</code> and <code>Profile</code> <code>Private</code> only (never <code>Public</code>). To change a rule whose name is in braces,
+put the name in single quotes, for example <code>Set-NetFirewallRule -Name '{…}' -Profile Private</code>: without quotes
+PowerShell takes the braces for a script block.</p>
+<p>The server's network must be <em>Private</em> (<em>Settings → Network &amp; internet → Ethernet → Network profile type</em>).</p>
+<p>Check that it listens:</p>
+<pre><code class="language-powershell">netstat -ano | findstr &quot;:22 &quot;
+</code></pre>
+<p>A line <code>TCP 0.0.0.0:22 … LISTENING</code> is right.</p>
+<h2 id="sign-in-with-a-key-not-a-password">Sign in with a key, not a password<a href="#sign-in-with-a-key-not-a-password" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>On each <strong>client</strong> (Linux or macOS, in a terminal), make a key once:</p>
+<pre><code class="language-bash">ssh-keygen -t ed25519 -C &quot;&lt;pc name&gt;&quot;
+cat ~/.ssh/id_ed25519.pub
+</code></pre>
+<p>The second command prints one line starting with <code>ssh-ed25519</code>: the public key. On the <strong>server</strong>, for an
+administrator account the keys go in one file for all administrators, <code>C:\ProgramData\ssh\administrators_authorized_keys</code>
+(not the user's <code>.ssh</code> folder). In <em>PowerShell</em> as the administrator, at the server:</p>
+<pre><code class="language-powershell">Add-Content -Path C:\ProgramData\ssh\administrators_authorized_keys -Value '&lt;the key line&gt;'
+icacls.exe &quot;C:\ProgramData\ssh\administrators_authorized_keys&quot; /inheritance:r /grant &quot;Administrators:F&quot; /grant &quot;SYSTEM:F&quot;
+</code></pre>
+<p>The <code>icacls</code> line is needed: the server ignores the file if others may change it.</p>
+<p>The same from the client is possible: sign in with the password (<code>ssh &lt;user&gt;@&lt;server&gt;.local</code>), type <code>powershell.exe</code>,
+then the <code>Add-Content</code> line. If it says <em>access denied</em>, do it at the server.</p>
+<p><strong>Do not use <code>ssh-copy-id</code></strong>: with Ubuntu as the shell it writes the key into Ubuntu's <code>~/.ssh</code>, which Windows' SSH
+server does not read.</p>
+<p>Check from the client: <code>ssh &lt;user&gt;@&lt;server&gt;.local</code> should sign in <strong>without</strong> asking the password.</p>
+<h3 id="then-switch-off-passwords">Then switch off passwords<a href="#then-switch-off-passwords" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>When every client signs in with its key, in <em>PowerShell</em> as the administrator:</p>
+<pre><code class="language-powershell">(Get-Content C:\ProgramData\ssh\sshd_config) -replace '^#?PasswordAuthentication .*','PasswordAuthentication no' | Set-Content C:\ProgramData\ssh\sshd_config
+Restart-Service sshd
+</code></pre>
+<p>The restart may cut the session you typed it in: keep a second session open, and try a new sign-in before closing it.</p>
+<h3 id="a-short-name-on-the-client">A short name on the client<a href="#a-short-name-on-the-client" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
+<p>In the client's <code>~/.ssh/config</code>:</p>
+<pre><code>Host &lt;short&gt;
+    HostName &lt;server&gt;.local
+    User &lt;user&gt;
+</code></pre>
+<p>Then <code>ssh &lt;short&gt;</code> is enough. If the name <code>&lt;server&gt;.local</code> is not found, use the server's address
+(<code>HostName 192.168.1.10</code>).</p>
+<h2 id="what-works-differently-over-ssh">What works differently over SSH<a href="#what-works-differently-over-ssh" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><strong>Commands on the same line</strong> (<code>ssh &lt;short&gt; &quot;./ops.sh status&quot;</code>) may not work: Windows passes the command to
+<code>wsl.exe</code> in a form it does not take. Sign in, then type the command.</li>
+<li><strong>Copying files</strong> (<code>scp</code>, <code>sftp</code>) is served by Windows, not Ubuntu: the paths on the server are Windows paths. A
+relative path starts in <code>C:\Users\&lt;user&gt;</code>; an absolute one is written <code>/C:/Users/&lt;user&gt;/…</code>. Ubuntu's own folders
+(<code>~/protocol-backups</code>, the code folder) are not reachable this way. Windows' <code>C:\</code> is <code>/mnt/c</code> in Ubuntu, so move
+files through a folder both see, for example <code>C:\Users\&lt;user&gt;\transfer</code>:
+<pre><code class="language-bash"># once, signed in to the server (Ubuntu)
+mkdir -p /mnt/c/Users/&lt;user&gt;/transfer
+# on the client
+scp backup.tar.gz &lt;short&gt;:transfer/
+# then, signed in to the server (Ubuntu)
+cp /mnt/c/Users/&lt;user&gt;/transfer/backup.tar.gz ~/
+</code></pre>
+</li>
+<li><strong>Building the application's image</strong> over SSH stops with <em>error getting credentials … A specified logon session
+does not exist</em>: Docker Desktop keeps its logins in Windows' Credential Manager, which a session signed in with a key
+cannot reach. <code>./ops.sh</code> explains it and prints the two ways on: the same command in the server's own Ubuntu window,
+or once with an empty Docker configuration after a check (<a href="updates.html#if-a-step-fails">Updates → If a step fails</a>).
+Updates that do not rebuild the image, backups and restores work over SSH.</li>
+<li><strong>A dropped connection</strong> stops the command that was running in it. An interrupted update is finished with
+<code>./ops.sh update --again</code> (it makes a new backup first and runs every step again).</li>
+</ul>
+<h2 id="from-outside-the-office">From outside the office<a href="#from-outside-the-office" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><strong>Never</strong> forward port 22 from the office router to the server. If the system operator must reach the server from
+home, install <strong>Tailscale</strong> (a VPN) on the server's Windows and on the client, and use the server's Tailscale name or
+address in <code>HostName</code>. See also <a href="security.html#reaching-it-from-outside-the-office-only-if-the-owner-decides-so">Security → Reaching it from outside the office</a>.</p>
+<h2 id="see-also">See also<a href="#see-also" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="daily-operation.html">Daily operation</a>: the SSH service after a restart</li>
+<li><a href="updates.html">Updates</a></li>
+<li><a href="ops-sh.html">The <code>ops.sh</code> tool</a></li>
+<li><a href="security.html">Security</a></li>
+</ul>
+
+</main>
+</body>
+</html>
