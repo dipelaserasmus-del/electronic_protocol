@@ -35,6 +35,11 @@ case "$*" in
     if [ -n "${FAKE_EXPORT_BAD:-}" ]; then echo "damaged: stamp/emblem.png" >&2; exit 1; fi
     mkdir -p "$src/$n/files/arxeio"; echo db > "$src/$n/database.sql.gz" ;;
   *"ps -q app"*) [ -n "${FAKE_DOWN:-}" ] || echo 0123abcd ;;
+  # P22: the image build over SSH with a key, under Docker Desktop (its credential helper cannot reach Windows' store)
+  *"up -d --build"*)
+    if [ -n "${FAKE_CREDS_BAD:-}" ]; then echo "=> ERROR [app internal] load metadata for docker.io/library/ubuntu:26.04"
+      echo 'target app: failed to solve: error getting credentials - err: exit status 1, out: `A specified logon session does not exist. It may already have been terminated.`' >&2; exit 1; fi
+    if [ -n "${FAKE_BUILD_BAD:-}" ]; then echo "target app: failed to solve: process \"/bin/sh -c apt-get update\" did not complete successfully: exit code: 100" >&2; exit 1; fi ;;
   # P17: what cleanup measures and frees: two nameless images, and build cache of which none is older than 30 days
   *"image ls --filter dangling=true"*) printf '1.03GB\n170MB\n' ;;
   *"buildx du --filter until=720h"*) printf 'Reclaimable:\t0B\nTotal:\t\t0B\n' ;;
@@ -500,6 +505,27 @@ rm -rf "$WORK"/upd/srv/storage/app-before-restore-*
 if out=$(upd update --again --yes 2>&1) && grep -q "artisan migrate --force" "$LOG" && grep -q "artisan up" "$LOG" \
    && grep -q -- "up -d --build" "$LOG"; then
   ok "update --again: the steps again, the image rebuilt"; else printf '%s\n' "$out"; fail "update --again"; fi
+# P22: the build asks Docker Desktop's credential helper, which an SSH session signed in with a key cannot reach:
+# Docker's message, then what it means and the two ways on, then the usual STOPPED text; nothing else runs
+: > "$LOG"
+if out=$( (FAKE_CREDS_BAD=1 upd update --again --yes) 2>&1); then st=0; else st=1; fi
+if [ "$st" = 1 ] && printf '%s\n' "$out" | grep -q "error getting credentials - err" \
+   && printf '%s\n' "$out" | grep -q "^WHY: Docker could not read the logins it keeps" \
+   && printf '%s\n' "$out" | grep -q "server's own Ubuntu window" \
+   && printf '%s\n' "$out" | grep -q "DOCKER_CONFIG=~/.docker-nocreds docker compose ps && DOCKER_CONFIG=~/.docker-nocreds docker buildx version" \
+   && printf '%s\n' "$out" | grep -q "DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again" \
+   && [ "$(printf '%s\n' "$out" | grep -n "error getting credentials - err" | cut -d: -f1)" -lt "$(printf '%s\n' "$out" | grep -n "^WHY:" | cut -d: -f1)" ] \
+   && [ "$(printf '%s\n' "$out" | grep -n "^WHY:" | cut -d: -f1)" -lt "$(printf '%s\n' "$out" | grep -n "^STOPPED: the image could not be built" | cut -d: -f1)" ] \
+   && printf '%s\n' "$out" | grep -q "run the steps again:  ./ops.sh update --again" && printf '%s\n' "$out" | grep -q "update --back .*before-update-" \
+   && ! grep -q "composer install" "$LOG" && ! grep -q "artisan up" "$LOG"; then
+  ok "update: a build refused for Docker's stored logins → Docker's message, the hint, then STOPPED with --again / --back (P22)"
+else printf '%s\n' "$out"; fail "update with the credential helper's failure"; fi
+# another build failure: Docker's message and STOPPED as before, no hint
+: > "$LOG"
+if out=$( (FAKE_BUILD_BAD=1 upd update --again --yes) 2>&1); then st=0; else st=1; fi
+if [ "$st" = 1 ] && printf '%s\n' "$out" | grep -q "apt-get update.* exit code: 100" && ! printf '%s\n' "$out" | grep -q "WHY:\|DOCKER_CONFIG" \
+   && printf '%s\n' "$out" | grep -q "^STOPPED: the image could not be built" && ! grep -q "composer install" "$LOG"; then
+  ok "update: another build failure stops as before, without the logins' hint (P22)"; else printf '%s\n' "$out"; fail "update with another build failure"; fi
 # review of P09: far behind (more than a pipe holds of `git log`), the list is cut by git: no SIGPIPE stops the update
 long=$(printf 'x%.0s' $(seq 1 3000))
 (cd "$WORK/upd/dev" && for i in $(seq 1 40); do G commit -q --allow-empty -m "v5-$i $long"; done && G push -q origin HEAD:master 2>/dev/null)

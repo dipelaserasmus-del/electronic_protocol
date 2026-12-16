@@ -17,6 +17,7 @@ echo "docker $*" >> "$FAKE_LOG"
 case "$*" in
   *"version --format"*) echo 99.0 ;;
   *"compose version"*) echo 9.9 ;;
+  *"up -d --build"*) [ -z "${FAKE_CREDS_BAD:-}" ] || { echo 'failed to solve: error getting credentials - err: exit status 1, out: `A specified logon session does not exist.`' >&2; exit 1; } ;;   # P22
   *"Schema::hasTable"*) echo 1 ;;
   *"imap://imap"*) echo "* 9 EXISTS" ;;
   *"--default-character-set=utf8mb4"*) cat > /dev/null ;;   # the import reads the whole dump, like mysql
@@ -67,6 +68,12 @@ else echo "FAIL up: chmod of storage must come after migrate/seed"; fails=$((fai
 # Z35 (P3, P10): nothing under public/ is made world-writable (public/tmp is gone)
 if ! grep -q "public/" "$LOG"; then echo "ok   up: nothing under public/ made writable"
 else echo "FAIL up: a chmod under public/"; fails=$((fails+1)); fi
+# P22: a build refused for Docker's stored logins (a terminal over SSH): dev.sh stops, Docker's message then the hint
+: > "$LOG"
+if out=$(cd "$WORK/repo" && env FAKE_CREDS_BAD=1 PATH="$WORK/bin:$PATH" FAKE_LOG="$LOG" "$BASH_BIN" ./dev.sh up 2>&1); then st=0; else st=1; fi
+if [ "$st" = 1 ] && echo "$out" | grep -q "error getting credentials - err" && echo "$out" | grep -q "^WHY: Docker could not read the logins" \
+   && ! grep -q "composer install" "$LOG"; then echo "ok   up: a build refused for the stored logins stops, with the hint (P22)"
+else echo "FAIL up with the credential helper's failure"; echo "$out" | sed 's/^/     /'; fails=$((fails+1)); fi
 run "mail"                          "force-recreate imap"                mail
 run "down"                          "compose -p electronic-protocol-dev" down
 run "e2e on Linux: host network"    "--network=host"                     e2e

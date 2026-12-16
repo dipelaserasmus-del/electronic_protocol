@@ -97,6 +97,7 @@ docker compose logs -f app
 - **«the code on the server has its own commits that GitHub's version lacks»**: κάποιος έκανε commit στον διακομιστή.
   Δεν άλλαξε τίποτα· ρωτήστε τον προγραμματιστή πριν συνεχίσετε.
 
+<a id="if-a-step-fails"></a>
 ### Αν ένα βήμα αποτύχει
 
 Η εφαρμογή μένει **κλειστή** και το μήνυμα λέει τι απέτυχε (πιο πάνω) και τους δύο τρόπους να συνεχίσετε:
@@ -110,6 +111,27 @@ docker compose logs -f app
   όταν μια ενημέρωση διακόπηκε, για παράδειγμα από διακοπή ρεύματος.)
 - ή επιστρέψτε στην προηγούμενη έκδοση, με τα δεδομένα της: `./ops.sh update --back` (το μήνυμα το τυπώνει μαζί με τον
   φάκελο του αντιγράφου ασφαλείας), όπως στο [Αν μια ενημέρωση πάει στραβά](#if-an-update-goes-wrong).
+
+**«error getting credentials … A specified logon session does not exist»** κατά τη δημιουργία του image: το Docker ζητά
+τα στοιχεία σύνδεσης που φυλάει πριν από κάθε δημιουργία image, ακόμη κι όταν χρειάζεται μόνο δημόσια images· με το
+Docker Desktop φυλάσσονται στη Διαχείριση διαπιστευτηρίων των Windows (Credential Manager), όπου δεν φτάνει ένα
+τερματικό που άνοιξε μέσω SSH με κλειδί. Το `./ops.sh` το εξηγεί κάτω από το μήνυμα του Docker. Είτε:
+
+- εκτελέστε `./ops.sh update --again` στο δικό του παράθυρο Ubuntu του διακομιστή (στον ίδιο τον διακομιστή, ή μέσω
+  απομακρυσμένης επιφάνειας εργασίας)· είτε
+- μέσω SSH, αυτή τη φορά, με κενές ρυθμίσεις Docker. Ελέγξτε πρώτα ότι το Docker βρίσκει ακόμη τα μέρη του με αυτές
+  (πρέπει να απαντήσουν και οι δύο εντολές· αν αποτύχει μία, ακολουθήστε τον πρώτο τρόπο):
+  ```bash
+  mkdir -p ~/.docker-nocreds && echo '{}' > ~/.docker-nocreds/config.json
+  DOCKER_CONFIG=~/.docker-nocreds docker compose ps && DOCKER_CONFIG=~/.docker-nocreds docker buildx version
+  ```
+  και μετά:
+  ```bash
+  DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again
+  ```
+
+Οι ενημερώσεις που δεν ξαναδημιουργούν το image, τα αντίγραφα ασφαλείας και οι επαναφορές λειτουργούν μέσω SSH όπως
+είναι.
 
 <a id="by-hand"></a>
 ### Με το χέρι

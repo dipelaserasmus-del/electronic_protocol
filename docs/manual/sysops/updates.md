@@ -103,6 +103,25 @@ The application stays **closed** and the message says what failed (above it) and
 - or go back to the version before, with its data: `./ops.sh update --back` (the message prints it with the
   backup's folder), as in [If an update goes wrong](#if-an-update-goes-wrong).
 
+**«error getting credentials … A specified logon session does not exist»** while the image is built: Docker asks for
+the logins it keeps before every image build, even when it only needs public images; with Docker Desktop they are kept
+in Windows' Credential Manager, which a terminal opened over SSH with a key cannot reach. `./ops.sh` says so below
+Docker's message. Either:
+
+- run `./ops.sh update --again` in the server's own Ubuntu window (at the server itself, or over a remote desktop); or
+- over SSH, this once, with an empty Docker configuration. First check that Docker still finds its parts with it (both
+  commands must answer; if one fails, use the first way):
+  ```bash
+  mkdir -p ~/.docker-nocreds && echo '{}' > ~/.docker-nocreds/config.json
+  DOCKER_CONFIG=~/.docker-nocreds docker compose ps && DOCKER_CONFIG=~/.docker-nocreds docker buildx version
+  ```
+  then:
+  ```bash
+  DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again
+  ```
+
+Updates that do not rebuild the image, backups and restores work over SSH as they are.
+
 ### By hand
 
 What `./ops.sh update` does, step by step (for a server whose `ops.sh` does not have the command yet):
