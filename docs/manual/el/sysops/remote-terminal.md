@@ -19,9 +19,10 @@
 - το WSL προωθεί τις θύρες στις οποίες ακούει το Ubuntu στο `localhost` των Windows, οπότε ένας διακομιστής SSH στο
   Ubuntu μπορεί να πιάσει τη θύρα 22 και να εμποδίσει αυτόν των Windows. Αν υπάρχει, απενεργοποιήστε τον στο Ubuntu:
   ```bash
-  sudo systemctl disable --now ssh
+  sudo systemctl disable --now ssh.socket ssh.service
   ```
-  (ή αφαιρέστε τον: `sudo apt remove openssh-server`).
+  (και οι δύο μονάδες: από το Ubuntu 22.10 το `ssh.socket` ακούει στη θύρα 22 και ξεκινά την υπηρεσία όταν χρειαστεί·
+  ή αφαιρέστε τον: `sudo apt remove openssh-server`).
 
 **Μην** αλλάξετε το WSL σε `networkingMode=mirrored` (στο `.wslconfig`) γι' αυτό: με αυτή τη ρύθμιση οι θύρες της
 εφαρμογής που δημοσιεύει το Docker Desktop (η 80, και η 8090 μιας πρόβας) σταμάτησαν να απαντούν από τους άλλους

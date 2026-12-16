@@ -15,9 +15,10 @@ Use **Windows' OpenSSH server**, with Ubuntu as its shell. Not an SSH server ins
 - WSL forwards the ports Ubuntu listens on to Windows' `localhost`, so an SSH server in Ubuntu can take port 22 and
   block Windows' one. If one is installed, switch it off in Ubuntu:
   ```bash
-  sudo systemctl disable --now ssh
+  sudo systemctl disable --now ssh.socket ssh.service
   ```
-  (or remove it: `sudo apt remove openssh-server`).
+  (both units: since Ubuntu 22.10 `ssh.socket` listens on port 22 and starts the service when needed; or remove it:
+  `sudo apt remove openssh-server`).
 
 **Do not** switch WSL to `networkingMode=mirrored` (in `.wslconfig`) for this: with it, the application's ports
 published by Docker Desktop (80, and 8090 of a rehearsal) stopped answering from the other computers while

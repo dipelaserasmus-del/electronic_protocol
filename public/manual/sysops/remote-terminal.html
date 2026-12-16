@@ -50,9 +50,10 @@ a short name you choose, <code>&lt;pc name&gt;</code> the client computer's name
 <li>with WSL's default network (NAT) other computers cannot reach anything that listens inside Ubuntu;</li>
 <li>WSL forwards the ports Ubuntu listens on to Windows' <code>localhost</code>, so an SSH server in Ubuntu can take port 22 and
 block Windows' one. If one is installed, switch it off in Ubuntu:
-<pre><code class="language-bash">sudo systemctl disable --now ssh
+<pre><code class="language-bash">sudo systemctl disable --now ssh.socket ssh.service
 </code></pre>
-(or remove it: <code>sudo apt remove openssh-server</code>).</li>
+(both units: since Ubuntu 22.10 <code>ssh.socket</code> listens on port 22 and starts the service when needed; or remove it:
+<code>sudo apt remove openssh-server</code>).</li>
 </ul>
 <p><strong>Do not</strong> switch WSL to <code>networkingMode=mirrored</code> (in <code>.wslconfig</code>) for this: with it, the application's ports
 published by Docker Desktop (80, and 8090 of a rehearsal) stopped answering from the other computers while
