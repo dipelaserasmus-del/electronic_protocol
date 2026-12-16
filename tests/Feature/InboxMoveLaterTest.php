@@ -82,6 +82,107 @@ class InboxMoveLaterTest extends FeatureTestCase
         return InboxMove::where('uid', $uid)->firstOrFail();
     }
 
+    /**
+     * R5zm (owner, 2026-12-16): two users save the same e-mail half a second apart. The second one's form is not saved:
+     * the card says so in amber, by whom it was registered, and what they had typed that the protocol does not have
+     */
+    public function test_the_second_of_two_saves_says_its_form_was_not_saved(): void
+    {
+        $a = $this->open($this->anna);
+        $b = $this->open($this->bob);
+        $this->register($a, $this->anna, 2)->assertHasNoErrors()->assertDontSee('ΔΕΝ καταχωρίστηκε')->assertDontSee('is-lost', false);
+        $b->set('forms.2.in_perilipsi', 'Η περίληψη του δεύτερου');
+        $html = $this->register($b, $this->bob, 2)->assertHasNoErrors()->assertSet('done.2.by_whom', true)->html();
+        $this->assertSame(1, Protocol::count());
+        $label = $b->get('done')[2]['label'];
+        $this->assertStringContainsString('Η φόρμα σας ΔΕΝ καταχωρίστηκε', $html);
+        $this->assertMatchesRegularExpression('~λίγο πριν από εσάς, <strong>από τον χρήστη Άννα Δοκιμαστική</strong> με αριθμό <strong>'.preg_quote($label, '~').'</strong>~u', $html);
+        $this->assertStringContainsString('is-saved is-lost', $html, 'amber, not the green of a save of their own');
+        $this->assertStringContainsString('text-bg-warning inbox-sidebar-done', $html);
+        $this->assertSame([['Περίληψη εισερχομένου', 'Η περίληψη του δεύτερου', trim(Protocol::sole()->in_perilipsi)]], $b->get('done')[2]['lost']);
+        $this->assertStringContainsString('Η περίληψη του δεύτερου', $html);
+        $this->assertStringNotContainsString('δεν καταχωρίζεται ξανά', $html, 'said once, in the first line');
+
+        // after «Ανανέωση» it is only a registered e-mail, by whom: no alarm any more
+        $this->actingAs($this->bob);
+        $again = $b->call('refresh')->html();
+        $this->assertStringNotContainsString('ΔΕΝ καταχωρίστηκε', $again);
+        $this->assertStringContainsString('Καταχωρίστηκε <strong>από τον χρήστη Άννα Δοκιμαστική</strong>', $again);
+        // and to Anna her own save
+        $this->actingAs($this->anna);
+        $this->assertStringContainsString('Καταχωρίστηκε <strong>από εσάς</strong>', $this->open($this->anna)->html());
+    }
+
+    /** R5zm, Codex review on #409: the users chosen for Διεκπεραίωση / Ενημέρωση count too */
+    public function test_the_users_chosen_by_the_second_save_are_listed_too(): void
+    {
+        $assigner = User::factory()->assigner()->create(['name' => 'Γιώργος Αναθέτης']);
+        $handler = User::factory()->writer()->create(['name' => 'Ελένη Χειρίστρια']);
+        $a = $this->open($this->anna);
+        $b = $this->open($assigner);
+        $this->register($a, $this->anna, 2)->assertHasNoErrors();
+        $b->set('forms.2.handle', [$handler->id]);
+        $this->register($b, $assigner, 2)->assertHasNoErrors();
+        $this->assertSame([['Διεκπεραίωση', 'Ελένη Χειρίστρια', '']], $b->get('done')[2]['lost']);
+        $this->assertStringNotContainsString('υπάρχει ήδη στο πρωτόκολλο', $b->html());
+    }
+
+    /** R5zm, Codex review on #409: attachments ticked by the second save and not kept by the first */
+    public function test_attachments_ticked_by_the_second_save_are_listed_too(): void
+    {
+        $a = $this->open($this->anna);
+        $b = $this->open($this->bob);
+        $uid = collect($a->get('forms'))->search(fn ($f) => count((array) ($f['files'] ?? [])) >= 1);
+        $this->assertNotFalse($uid, 'an e-mail with an attachment');
+        $keys = array_keys($a->get('forms')[$uid]['files']);
+        $this->register($a, $this->anna, $uid)->assertHasNoErrors();   // none of its attachments kept
+        $this->actingAs($this->bob);
+        $b->set("forms.$uid.fakelos", 'Φ.1')->call('register', $uid, false, true)->assertHasNoErrors();   // all of them ticked
+        $lost = $b->get('done')[$uid]['lost'];
+        $this->assertCount(1, $lost);
+        [$label, $typed, $kept] = $lost[0];
+        $this->assertSame('Συνημμένα', $label);
+        $this->assertSame('κανένα', $kept);
+        $this->assertNotSame('κανένα', $typed);
+        $this->assertCount(count($keys), explode(', ', $typed));
+        $this->assertContains(0, $keys, 'the first attachment\'s key is 0');
+
+        // the same attachments ticked on both sides (key 0 included): nothing listed
+        $c = $this->open($this->anna);
+        $d = $this->open($this->bob);
+        $next = collect($c->get('forms'))->keys()->first(fn ($k) => $k !== $uid && count((array) ($c->get('forms')[$k]['files'] ?? [])) >= 1);
+        $this->assertNotNull($next, 'a second e-mail with an attachment');
+        $this->actingAs($this->anna);
+        $c->set("forms.$next.fakelos", 'Φ.1')->call('register', $next, false, true)->assertHasNoErrors();
+        $this->actingAs($this->bob);
+        $d->set("forms.$next.fakelos", 'Φ.1')->call('register', $next, false, true)->assertHasNoErrors();
+        $this->assertSame([], $d->get('done')[$next]['lost']);
+    }
+
+    /** R5zm, Codex review on #409: Διατήρηση too, when users may choose it */
+    public function test_a_retention_chosen_by_the_second_save_is_listed_too(): void
+    {
+        \App\Models\Config::setConfigValueOf('allowUserChangeKeepSelect', 1);
+        $a = $this->open($this->anna);
+        $b = $this->open($this->bob);
+        $folders = \App\Models\Keepvalue::retentionOf('Φ.1');
+        [$annas, $bobs] = $folders === '10' ? ['20', '30'] : ['10', '20'];
+        $this->actingAs($this->anna);
+        $a->set('forms.2.files', [])->set('forms.2.fakelos', 'Φ.1')->set('forms.2.keep', $annas)->call('register', 2, false, true)->assertHasNoErrors();
+        // stored on the protocol's files (the e-mail itself at least), not on the protocol
+        $this->assertSame($annas, (string) \App\Models\Attachment::where('protocol_id', Protocol::sole()->id)->value('keep'));
+        $this->actingAs($this->bob);
+        $b->set('forms.2.files', [])->set('forms.2.fakelos', 'Φ.1')->set('forms.2.keep', $bobs)->call('register', 2, false, true)->assertHasNoErrors();
+        $this->assertSame([['Διατήρηση', $bobs, $annas]], $b->get('done')[2]['lost']);
+
+        // the same retention as the protocol's: nothing lost (Codex review on #409: it read the protocol, always «—»)
+        $this->actingAs($this->anna);
+        $a->set('forms.3.files', [])->set('forms.3.fakelos', 'Φ.1')->set('forms.3.keep', $annas)->call('register', 3, false, true)->assertHasNoErrors();
+        $this->actingAs($this->bob);
+        $b->set('forms.3.files', [])->set('forms.3.fakelos', 'Φ.1')->set('forms.3.keep', $annas)->call('register', 3, false, true)->assertHasNoErrors();
+        $this->assertSame([], $b->get('done')[3]['lost']);
+    }
+
     /** the owner's question of 2026-12-12: three users, the mail server silent, two save the same e-mail */
     public function test_an_outage_from_beginning_to_end(): void
     {
@@ -91,7 +192,8 @@ class InboxMoveLaterTest extends FeatureTestCase
         $b = $this->open($this->bob);
         $this->register($a, $this->anna, 2)->assertHasNoErrors()->assertSet('done.2.type', 'registered')->assertSee('Εκκρεμεί η μεταφορά του email')
             ->assertDispatched('inbox-count', count: 7);
-        $this->register($b, $this->bob, 2)->assertHasNoErrors()->assertSee('Το email έχει ήδη καταχωριστεί (Άννα Δοκιμαστική): δεν καταχωρίζεται ξανά.')->assertDispatched('inbox-count', count: 7);
+        $this->register($b, $this->bob, 2)->assertHasNoErrors()->assertSee('Η φόρμα σας ΔΕΝ καταχωρίστηκε')->assertSee('από τον χρήστη Άννα Δοκιμαστική')
+            ->assertDispatched('inbox-count', count: 7);
         $this->register($b, $this->bob, 3)->assertHasNoErrors()->assertDispatched('inbox-count', count: 6);
         $b->call('markRead', 1)->assertHasNoErrors()->assertSet('done.1.type', 'read')->assertDispatched('inbox-count', count: 5);
         $this->assertSame(2, Protocol::count());

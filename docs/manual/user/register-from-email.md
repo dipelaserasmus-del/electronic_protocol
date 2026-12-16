@@ -118,8 +118,15 @@ file.
   through (for example the receipt could not be sent, or a file was not saved), the note is yellow and says what, in
   bold: open the protocol and do only that again. If the protocol was deleted since, the note says *το πρωτόκολλο είναι
   στον κάδο* instead of the link.
+- An e-mail registered by someone else says by whom: *Καταχωρίστηκε από τον χρήστη …* (*από εσάς* for your own).
+- **Someone else was first.** If another user pressed *Καταχώριση* on the same e-mail a moment before you, the e-mail
+  turns **amber, not green**, and says in large letters *Η φόρμα σας ΔΕΝ καταχωρίστηκε*: who registered it, with which
+  number, and a small table of what you had filled in that the protocol does not have (for example another *Φάκελος*).
+  Nothing of yours was saved. Agree with your colleague which is right and, if needed, open the protocol and correct
+  it. The e-mail is registered once, never twice.
 - Under it, *Τα αρχεία του πρωτοκόλλου …* lists the new protocol's files, each with 👁, and one button *Με σφραγίδα*,
-  so you can print them with the stamp (see [printing a file](attachments.md)). The e-mail's
+  so you can print them with the stamp (see [printing a file](attachments.md)). The button is there only when a file
+  takes a stamp (a PDF, a Word or LibreOffice document, a JPG or PNG picture): not for an e-mail saved on its own. The e-mail's
   own attachments, under *Εμφάνιση email*, open as they arrived, without the stamp. An e-mail moved to *Αναγνωσμένα*
   gets no number, so its files never have a stamp.
 - The e-mail leaves the inbox of the mailbox (it moves to a separate mail folder) and the red number goes down.

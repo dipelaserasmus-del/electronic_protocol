@@ -175,8 +175,8 @@ class InboxBesideTest extends FeatureTestCase
         $this->setting('limitProtocolAccessList', 1);
         auth()->setUser($other->fresh());   // the signed-in user of the requests below (Livewire tests share one)
         $seen->set('forms.1.fakelos', 'Φ.1')->call('register', 1, false);
-        $this->assertStringContainsString('είχε ήδη καταχωριστεί', $seen->html());
-        $this->assertMatchesRegularExpression('~class="card shadow-sm inbox-pane-mail is-saved"~', $this->section($seen->html(), 'pane-1'));
+        $this->assertStringContainsString('Η φόρμα σας ΔΕΝ καταχωρίστηκε', $seen->html());
+        $this->assertMatchesRegularExpression('~class="card shadow-sm inbox-pane-mail is-saved is-lost"~', $this->section($seen->html(), 'pane-1'));   // R5zm: amber
         $this->assertStringNotContainsString('inbox-saved-files', $seen->html(), 'not the creator nor assigned: no file names, card nor pane');
         $this->setting('limitProtocolAccessList', 0);
         $this->assertStringContainsString('data-saved-files="pane"', $seen->call('envelopeChanged')->html(), 'without the limit: as the list shows it');

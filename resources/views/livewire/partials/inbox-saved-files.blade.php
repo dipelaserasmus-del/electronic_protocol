@@ -9,7 +9,10 @@
     <div class="mt-2 inbox-saved-files" data-saved-files="{{ $where }}">
         <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
             <span class="small fw-semibold">Τα αρχεία του πρωτοκόλλου {{ $state['label'] }}</span>
-            <span class="ms-auto" wire:ignore><x-stamp-toggle :id="($where === 'pane' ? 'pane-stamp-' : 'saved-stamp-').$uid" /></span>
+            {{-- R5zm (owner, 2026-12-16): the stamp only where a file takes it (a PDF, an image, …), not for an .eml alone --}}
+            @if ($savedFiles->contains(fn ($a) => \App\Services\Stamp\StampedCopy::applies($a)))
+                <span class="ms-auto" wire:ignore><x-stamp-toggle :id="($where === 'pane' ? 'pane-stamp-' : 'saved-stamp-').$uid" /></span>
+            @endif
         </div>
         @foreach ($savedFiles as $a)
             {{-- R5zg (Codex review on #372): the e-mail's attachment it was saved from, by the key registration puts in the

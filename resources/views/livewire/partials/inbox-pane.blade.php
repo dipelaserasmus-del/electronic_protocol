@@ -15,7 +15,7 @@
     @foreach ($messages as $uid => $m)
         @php $f = $forms[$uid] ?? []; $state = $done[$uid] ?? null; $n = $first + $loop->index;
              $subject = $m['subject'] !== '' ? $m['subject'] : '(χωρίς θέμα)';
-             $mark = match ($state['type'] ?? null) { 'registered' => ' is-saved', 'read' => ' is-read', default => '' }; @endphp
+             $mark = match ($state['type'] ?? null) { 'registered' => ' is-saved', 'read' => ' is-read', default => '' }.(isset($state['lost']) ? ' is-lost' : ''); @endphp
         <section class="card shadow-sm inbox-pane-mail{{ $mark }}" id="pane-{{ $uid }}" wire:key="pane-{{ $uid }}" data-uid="{{ $uid }}" tabindex="-1"
                  aria-labelledby="pane-title-{{ $uid }}" data-label="Δεξιά: το email {{ $n }} από {{ $total }}, {{ $subject }}"
                  x-show="pane === {{ $uid }}" x-init="paneAdded()" @unless ($loop->first) style="display: none" @endunless>
