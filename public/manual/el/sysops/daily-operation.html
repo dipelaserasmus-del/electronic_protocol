@@ -189,7 +189,7 @@ container <code>scheduler</code> την ώρα που επιλέχθηκε ή, �
 <p><strong>Απομακρυσμένη πρόσβαση με SSH</strong> (το <em>OpenSSH Server</em> των Windows, αν είναι εγκατεστημένο): η υπηρεσία του ξεκινά
 από προεπιλογή με το χέρι, οπότε μετά από επανεκκίνηση δεν απαντά. Στο <em>PowerShell</em> ως διαχειριστής:
 <code>Set-Service sshd -StartupType Automatic; Start-Service sshd</code>, και έλεγχος με
-<code>Get-Service sshd | Select-Object Name, Status, StartType</code>.</p>
+<code>Get-Service sshd | Select-Object Name, Status, StartType</code>. Η ρύθμισή του: <a href="remote-terminal.html">Απομακρυσμένο τερματικό (SSH)</a>.</p>
 <p><strong>Τα <em>Εισερχόμενα</em> και οι αποδείξεις</strong> (όταν ένας Διαχειριστής τα έχει ενεργοποιήσει στις
 <em>Ρυθμίσεις → Εισερχόμενα</em> και <em>Ειδοποιήσεις</em>): το ίδιο container κατεβάζει τα <em>Εισερχόμενα</em>, μεταφέρει τα καταχωρισμένα e-mail στον φάκελό
 τους και στέλνει τις αποδείξεις που δεν στάλθηκαν, και μέσα στο ωράριο λειτουργίας. Αν είναι σταματημένο, δεν γίνεται τίποτα

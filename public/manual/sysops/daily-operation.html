@@ -179,7 +179,7 @@ switches the PC off (<code>shutdown /a</code> within the minute cancels it).</p>
 <p><strong>Remote access over SSH</strong> (Windows' <em>OpenSSH Server</em>, if installed): its service starts by hand by default, so after a
 restart it does not answer. In <em>PowerShell</em> as the administrator:
 <code>Set-Service sshd -StartupType Automatic; Start-Service sshd</code>, and check with
-<code>Get-Service sshd | Select-Object Name, Status, StartType</code>.</p>
+<code>Get-Service sshd | Select-Object Name, Status, StartType</code>. Setting it up: <a href="remote-terminal.html">Remote terminal (SSH)</a>.</p>
 <p><strong>The Inbox and the receipts</strong> (when an administrator has turned these on in <em>Ρυθμίσεις → Εισερχόμενα</em> and
 <em>Ειδοποιήσεις</em>): the same container downloads the Inbox, moves the registered e-mails to their folder and sends the receipts
 that could not be sent, also during the working hours. If it is stopped, none of this happens and the settings page says so;
