@@ -578,5 +578,55 @@ if ! upd update --yes 2>&1 | grep -q "git checkout master" || grep -q "artisan d
   fail "update on a detached HEAD"; else ok "update: on an older version by hand → says git checkout master"; fi
 
 echo "bash: $("$BASH_BIN" -c 'echo $BASH_VERSION') · $(uname -s 2>/dev/null)"
+# disk-report (P21): the drives' real free space for the application, from the user's cron
+mkdir -p "$WORK/win/c/Users/office/AppData/Roaming/Docker" "$WORK/win/d/protocol-backups" "$WORK/win/e" "$WORK/repo/storage/conf" "$WORK/repo/storage/logs"
+printf '{\n  "CustomWslDistroDir": "D:\\\\Docker",\n  "x": 1\n}\n' > "$WORK/win/c/Users/office/AppData/Roaming/Docker/settings-store.json"
+CRONTAB="$WORK/crontab"; printf '0 3 * * * echo mine\n' > "$CRONTAB"
+cat > "$WORK/bin/crontab" <<'FAKE'
+#!/bin/sh
+case "$1" in -l) [ -f "$FAKE_CRONTAB" ] && cat "$FAKE_CRONTAB" || exit 1 ;; -) cat > "$FAKE_CRONTAB" ;; esac
+FAKE
+cat > "$WORK/bin/pgrep" <<'FAKE'
+#!/bin/sh
+[ -n "${FAKE_CRON_OFF:-}" ] && exit 1; [ "$2" = cron ]
+FAKE
+chmod +x "$WORK/bin/crontab" "$WORK/bin/pgrep"
+cp "$WORK/repo/.env" "$WORK/env.saved"; echo "OFFSITE_BACKUP_DIR=$WORK/win/d/protocol-backups" >> "$WORK/repo/.env"
+dr() { (cd "$WORK/repo" && env PATH="$WORK/bin:$PATH" FAKE_LOG="$LOG" FAKE_CRONTAB="$CRONTAB" OPS_WIN_DRIVES="$WORK/win" "$BASH_BIN" ./ops.sh disk-report "$@" 2>&1); }
+REPORT="$WORK/repo/storage/conf/host-disks.json"
+out=$(OPS_WSL=1 OPS_UBUNTU_DRIVE=e dr) || true
+holds() { python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(" ".join(x["name"]+"="+",".join(x["holds"]) for x in d["drives"]), d["host"], all(x["size"]>0 and 0<=x["free"]<=x["size"] for x in d["drives"]))' "$REPORT"; }
+if [ "$(holds)" = "C:= D:=database,offsite E:=files,archive wsl True" ] && printf '%s\n' "$out" | grep -q "^  D: .* free of .*(the database, the backups' folder)" \
+   && ! ls "$WORK/repo/storage/conf" | grep -q tmp; then
+  ok "disk-report on WSL: every drive, Docker's disk from its setting, Ubuntu's, the backups' folder (P21)"; else printf '%s\n' "$out"; holds || true; fail "disk-report on WSL"; fi
+rm -f "$WORK/win/c/Users/office/AppData/Roaming/Docker/settings-store.json"; mkdir -p "$WORK/win/c/Users/office/AppData/Local/Docker/wsl"
+out=$(OPS_WSL=1 OPS_UBUNTU_DRIVE=e dr --quiet) || true
+if [ -z "$out" ] && [ "$(holds)" = "C:=database D:=offsite E:=files,archive wsl True" ]; then
+  ok "disk-report --quiet: nothing printed; Docker's disk on C: by default (P21)"; else printf '%s\n' "$out"; holds || true; fail "disk-report --quiet"; fi
+out=$(OPS_WSL=0 dr) || true
+if holds | grep -q "files" && holds | grep -q " linux True$" && [ "$(holds | tr ' ' '\n' | grep -c files)" = 1 ]; then
+  ok "disk-report on Linux: the filesystems of the data, each once (P21)"; else printf '%s\n' "$out"; holds || true; fail "disk-report on Linux"; fi
+# --install: the report, then two cron lines marked with this folder; again changes nothing; other lines stay
+out=$(OPS_WSL=1 OPS_UBUNTU_DRIVE=e dr --install) && out=$(OPS_WSL=1 OPS_UBUNTU_DRIVE=e dr --install) || true
+if [ "$(grep -c "protocol-disk-report $WORK/repo\$" "$CRONTAB")" = 2 ] && grep -q '^0 3 \* \* \* echo mine$' "$CRONTAB" \
+   && grep -q "^\*/30 \* \* \* \* cd '$WORK/repo' && OPS_WSL=1 OPS_UBUNTU_DRIVE=e OPS_DOCKER_DRIVE=c ./ops.sh disk-report --quiet > storage/logs/disk-report.log 2>&1 # " "$CRONTAB" \
+   && grep -q "^@reboot sleep 90 && cd '$WORK/repo' && " "$CRONTAB" && ! printf '%s\n' "$out" | grep -q "WARNING"; then
+  ok "disk-report --install: two marked cron lines with the drives, once; other lines kept (P21)"; else printf '%s\n' "$out"; cat "$CRONTAB"; fail "disk-report --install"; fi
+out=$(FAKE_CRON_OFF=1 OPS_WSL=1 OPS_UBUNTU_DRIVE=e dr --install) || true
+if printf '%s\n' "$out" | grep -q "WARNING: cron is not running" && printf '%s\n' "$out" | grep -q "systemd=true"; then
+  ok "disk-report --install: says when cron does not run, and how on WSL (P21)"; else printf '%s\n' "$out"; fail "disk-report --install without cron"; fi
+out=$(FAKE_CRONTAB="$CRONTAB" status_out)
+out="$out
+== end"   # the last section: section() drops the line before the next «== »
+if section "$out" "Free space" | grep -q "^Report for the application: measured 20" && section "$out" "Free space" | grep -q "kept up to date by cron$"; then
+  ok "status: the report's time and its cron lines (P21)"; else printf '%s\n' "$out"; fail "status with the report"; fi
+out=$(dr --remove) || true
+if ! grep -q "protocol-disk-report" "$CRONTAB" && grep -q 'echo mine' "$CRONTAB" && [ -f "$REPORT" ] \
+   && section "$(FAKE_CRONTAB="$CRONTAB" status_out; echo "== end")" "Free space" | grep -q "not kept up to date: ./ops.sh disk-report --install"; then
+  ok "disk-report --remove: only its own lines go (P21)"; else cat "$CRONTAB"; fail "disk-report --remove"; fi
+if ! dr --bogus >/dev/null && dr --bogus | grep -q "disk-report takes nothing, --install or --remove"; then
+  ok "disk-report: an unknown option fails (P21)"; else fail "disk-report --bogus"; fi
+cp "$WORK/env.saved" "$WORK/repo/.env"; rm -f "$WORK/bin/crontab" "$WORK/bin/pgrep" "$REPORT"
+
 [ "$fails" -eq 0 ] || { echo "$fails failure(s)"; exit 1; }
 echo "all ops.sh checks passed"
