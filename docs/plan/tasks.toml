@@ -681,6 +681,8 @@ tasks = [
   { id = "P23", title = "Manual page «Remote terminal (SSH)», English and Greek: Windows' OpenSSH server with wsl.exe as the shell (not sshd in WSL, not networkingMode=mirrored), install under WSUS (winget), firewall, keys in administrators_authorized_keys (not ssh-copy-id), passwords off, scp paths, the image build over SSH (P22), Tailscale from outside", phase = "Z", batch = 21, size = "S", deps = ["P22"], status = "done", pr = 415 },
   # owner, 2026-12-16: «yes, fix the update --again wording too» (it said «UPDATE to the newest version» and took nothing)
   { id = "P24", title = "ops.sh update --again with a newer version on GitHub: listed as NOT taken, the question and step 2/2 say the code stays, a closing note that ./ops.sh update takes it; behaviour unchanged; manual English and Greek", phase = "Z", batch = 21, size = "S", deps = ["P09"], status = "done", pr = 416 },
+  # owner, 2026-12-16: «run the docs-audit for batch 21»
+  { id = "Z56", title = "Docs audit of #402–#416 (Batch 21): BATCH-21.md; the docs-only #403, #407, #414 in the task log; OWNER-TODO's next message (Batch 21's steps 274–279); HANDOFF's waiting-on-owner and «Next»; agent README (LAN names, remote terminal); PITFALLS (cancelled runs, an apt mirror mid-sync, Docker's docs); test questions A11, S13", phase = "Z", batch = 21, size = "S", deps = ["P24"], status = "done", pr = 417 },
 ]
 
 [sizes]
