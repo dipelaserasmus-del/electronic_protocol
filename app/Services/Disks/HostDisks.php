@@ -144,6 +144,26 @@ final class HostDisks
         return null;
     }
 
+    /** Tests: the live free space of a path (default `disk_free_space`) */
+    public static ?\Closure $liveFree = null;
+
+    /**
+     * The free space the application's own checks use (InboxSync, FullExports, YearPackages): the smaller of the live
+     * measurement inside the container and the drive's free space in a fresh host report (review of P21: the report
+     * may be 30 minutes old while a download fills the disk, so it only ever lowers the live value; on WSL the live
+     * value is the growable WSL disk and the report's drive is the real limit). False when neither is known.
+     */
+    public static function free(string $path): int|float|false
+    {
+        $live = self::$liveFree !== null ? (self::$liveFree)($path) : @disk_free_space($path);
+        $host = self::freeFor($path);
+        if ($host === null) {
+            return $live;
+        }
+
+        return $live === false ? $host : min($live, $host);
+    }
+
     /**
      * The scheduler, hourly: today's row of each drive (from a fresh report) and of the application's size. Old rows go
      * after KEEP_DAYS.

@@ -556,8 +556,12 @@ growable WSL disk of up to 1 TB), so the **host** measures them and the applicat
 - **The reader**: `App\Services\Disks\HostDisks`. `report()` (null: none; `broken`: unreadable), `fresh()` (measured
   within `STALE_MINUTES` 120), `stale()` (old **and** the scheduler's heartbeat alive, so a server switched off at night
   gives no false alarm), `freeFor($path)`: the free space of the drive behind an application path from a fresh report
-  (`/mnt/offsite`, `/mnt/archive`, else the files' drive), used first by `InboxSync::free()`,
-  `FullExports` and `YearPackages::folder()`, which fall back to `disk_free_space()`.
+  (`/mnt/offsite`, `/mnt/archive`, else the files' drive). `free($path)`, used by `InboxSync::free()`, `FullExports`
+  and `YearPackages::folder()`, is the **smaller** of that and the live `disk_free_space()` (review of P21: a report up
+  to two hours old must not hide a disk a download filled since; on WSL the live value is the growable WSL disk).
+- **Cron lines**: `ops.sh` marks its two lines `# protocol-disk-report <folder>` and treats as its own only the lines
+  that **end** with the whole marker (`own_cron`), so `/srv/protocol` never touches `/srv/protocol-rehearsal`'s
+  (review of P21).
 - **The levels**: `limits()` from the settings `diskWarnPercent` (default 20) and `diskDangerPercent` (10), each 1–90,
   the smaller one red. Besides the percent, `needed()` is the room the application needs on a drive (owner: «compensate
   … for the cases that the app's data take up X GBs»): twice the database where it is, a month of attachments where

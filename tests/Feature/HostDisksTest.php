@@ -252,8 +252,24 @@ class HostDisksTest extends FeatureTestCase
         $this->assertSame(12 * self::GB, HostDisks::freeFor(storage_path('app')));
         $this->assertSame(12 * self::GB, HostDisks::freeFor('/mnt/archive'));
         $this->assertSame('files', HostDisks::roleOf('/mnt/offsiteX'));
+        HostDisks::$liveFree = fn () => 900 * self::GB;   // inside the container: WSL's growable disk
         config(['archive.root' => sys_get_temp_dir()]);
         $this->assertSame(12 * self::GB, YearPackages::folder()['free'], 'the archive\'s drive from the report');
+    }
+
+    public function test_the_checks_take_the_smaller_of_the_live_and_the_host_measurement(): void
+    {
+        // review of P21: a report up to two hours old must not hide a disk that a download filled since
+        $this->report([['C:', 477, 396, ['database']], ['E:', 1000, 120, ['files', 'archive']]]);
+        HostDisks::$liveFree = fn () => 900 * self::GB;
+        $this->assertSame(120 * self::GB, HostDisks::free(storage_path('app')), 'the real drive, not WSL\'s disk');
+        HostDisks::$liveFree = fn () => 100 * 1024 * 1024;
+        $this->assertSame(100 * 1024 * 1024, HostDisks::free(storage_path('app')), 'the live value once it is smaller');
+        HostDisks::$liveFree = fn () => false;
+        $this->assertSame(120 * self::GB, HostDisks::free(storage_path('app')));
+        $this->travel(3)->hours();   // the report is old: only the live value
+        HostDisks::$liveFree = fn () => 900 * self::GB;
+        $this->assertSame(900 * self::GB, HostDisks::free(storage_path('app')));
     }
 
     public function test_the_settings_page_has_the_limits(): void

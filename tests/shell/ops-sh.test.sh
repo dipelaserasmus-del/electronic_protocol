@@ -581,7 +581,8 @@ echo "bash: $("$BASH_BIN" -c 'echo $BASH_VERSION') · $(uname -s 2>/dev/null)"
 # disk-report (P21): the drives' real free space for the application, from the user's cron
 mkdir -p "$WORK/win/c/Users/office/AppData/Roaming/Docker" "$WORK/win/d/protocol-backups" "$WORK/win/e" "$WORK/repo/storage/conf" "$WORK/repo/storage/logs"
 printf '{\n  "CustomWslDistroDir": "D:\\\\Docker",\n  "x": 1\n}\n' > "$WORK/win/c/Users/office/AppData/Roaming/Docker/settings-store.json"
-CRONTAB="$WORK/crontab"; printf '0 3 * * * echo mine\n' > "$CRONTAB"
+CRONTAB="$WORK/crontab"   # with a rehearsal's lines in a folder whose name starts with this one's (review of P21)
+printf '0 3 * * * echo mine\n*/30 * * * * cd x && ./ops.sh disk-report --quiet # protocol-disk-report %s-rehearsal\n' "$WORK/repo" > "$CRONTAB"
 cat > "$WORK/bin/crontab" <<'FAKE'
 #!/bin/sh
 case "$1" in -l) [ -f "$FAKE_CRONTAB" ] && cat "$FAKE_CRONTAB" || exit 1 ;; -) cat > "$FAKE_CRONTAB" ;; esac
@@ -609,6 +610,7 @@ if holds | grep -q "files" && holds | grep -q " linux True$" && [ "$(holds | tr 
 # --install: the report, then two cron lines marked with this folder; again changes nothing; other lines stay
 out=$(OPS_WSL=1 OPS_UBUNTU_DRIVE=e dr --install) && out=$(OPS_WSL=1 OPS_UBUNTU_DRIVE=e dr --install) || true
 if [ "$(grep -c "protocol-disk-report $WORK/repo\$" "$CRONTAB")" = 2 ] && grep -q '^0 3 \* \* \* echo mine$' "$CRONTAB" \
+   && grep -q "protocol-disk-report $WORK/repo-rehearsal\$" "$CRONTAB" \
    && grep -q "^\*/30 \* \* \* \* cd '$WORK/repo' && OPS_WSL=1 OPS_UBUNTU_DRIVE=e OPS_DOCKER_DRIVE=c ./ops.sh disk-report --quiet > storage/logs/disk-report.log 2>&1 # " "$CRONTAB" \
    && grep -q "^@reboot sleep 90 && cd '$WORK/repo' && " "$CRONTAB" && ! printf '%s\n' "$out" | grep -q "WARNING"; then
   ok "disk-report --install: two marked cron lines with the drives, once; other lines kept (P21)"; else printf '%s\n' "$out"; cat "$CRONTAB"; fail "disk-report --install"; fi
@@ -621,9 +623,10 @@ out="$out
 if section "$out" "Free space" | grep -q "^Report for the application: measured 20" && section "$out" "Free space" | grep -q "kept up to date by cron$"; then
   ok "status: the report's time and its cron lines (P21)"; else printf '%s\n' "$out"; fail "status with the report"; fi
 out=$(dr --remove) || true
-if ! grep -q "protocol-disk-report" "$CRONTAB" && grep -q 'echo mine' "$CRONTAB" && [ -f "$REPORT" ] \
+if ! grep -q "protocol-disk-report $WORK/repo\$" "$CRONTAB" && grep -q "protocol-disk-report $WORK/repo-rehearsal\$" "$CRONTAB" \
+   && grep -q 'echo mine' "$CRONTAB" && [ -f "$REPORT" ] \
    && section "$(FAKE_CRONTAB="$CRONTAB" status_out; echo "== end")" "Free space" | grep -q "not kept up to date: ./ops.sh disk-report --install"; then
-  ok "disk-report --remove: only its own lines go (P21)"; else cat "$CRONTAB"; fail "disk-report --remove"; fi
+  ok "disk-report --remove: only its own lines go, not a rehearsal's in a folder of a longer name (P21)"; else cat "$CRONTAB"; fail "disk-report --remove"; fi
 if ! dr --bogus >/dev/null && dr --bogus | grep -q "disk-report takes nothing, --install or --remove"; then
   ok "disk-report: an unknown option fails (P21)"; else fail "disk-report --bogus"; fi
 cp "$WORK/env.saved" "$WORK/repo/.env"; rm -f "$WORK/bin/crontab" "$WORK/bin/pgrep" "$REPORT"

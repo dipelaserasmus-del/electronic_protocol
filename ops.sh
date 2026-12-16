@@ -271,7 +271,10 @@ disk_report() {   # disk_report [--quiet]: measures and writes $DISK_REPORT (a t
   done
 }
 cron_running() { pgrep -x cron >/dev/null 2>&1 || pgrep -x crond >/dev/null 2>&1; }
-cron_lines() { crontab -l 2>/dev/null | grep -vF -- "$DISK_MARK" || true; }
+# a line is this folder's when it ENDS with the whole marker (review of P21: /srv/protocol must not take
+# /srv/protocol-rehearsal's lines)
+own_cron() { awk -v m="$DISK_MARK" -v keep="$1" '{ own = length($0) >= length(m) && substr($0, length($0) - length(m) + 1) == m } (keep == "own") == own'; }
+cron_lines() { crontab -l 2>/dev/null | own_cron others || true; }
 
 dump_db() {   # dump_db <file.sql.gz>: the whole database, checked
   in_db 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --quick --no-tablespaces --routines --default-character-set=utf8mb4 "$MYSQL_DATABASE" 2>/dev/null' | gzip > "$1"
@@ -397,7 +400,7 @@ case "${1:-help}" in
     else
       echo "Report for the application: none yet (./ops.sh disk-report --install)"
     fi
-    if crontab -l 2>/dev/null | grep -qF -- "$DISK_MARK"; then echo "  kept up to date by cron$(cron_running || echo ', but cron is NOT running')"
+    if [ -n "$(crontab -l 2>/dev/null | own_cron own)" ]; then echo "  kept up to date by cron$(cron_running || echo ', but cron is NOT running')"
     else echo "  not kept up to date: ./ops.sh disk-report --install"; fi
     ;;
 

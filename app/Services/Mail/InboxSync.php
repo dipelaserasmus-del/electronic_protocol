@@ -304,7 +304,7 @@ final class InboxSync
     {
         // P21: the drive's real free space from the server's report (on Windows disk_free_space() measures Ubuntu's
         // virtual disk, its 1 TB maximum); as before without a recent one
-        $free = self::$freeSpace !== null ? (self::$freeSpace)() : (\App\Services\Disks\HostDisks::freeFor(storage_path('app')) ?? @disk_free_space(storage_path('app')));
+        $free = self::$freeSpace !== null ? (self::$freeSpace)() : \App\Services\Disks\HostDisks::free(storage_path('app'));
 
         return $free === false ? INF : (float) $free;
     }

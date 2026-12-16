@@ -47,7 +47,7 @@ final class YearPackages
             default => null,
         };
         // P21: the drive's real free space from the server's report, as before without a recent one
-        $free = is_dir($root) ? (\App\Services\Disks\HostDisks::freeFor($root) ?? @disk_free_space($root)) : false;
+        $free = is_dir($root) ? \App\Services\Disks\HostDisks::free($root) : false;
 
         return ['path' => $root, 'ready' => $problem === null, 'free' => $free === false ? null : (int) $free, 'problem' => $problem];
     }
