@@ -585,7 +585,7 @@ class EmailInbox extends Component
         sort($ticked);
         $held = $p === null ? null : \App\Models\Attachment::where('protocol_id', $p->id)->pluck('savedPath')
             ->map(fn ($path) => preg_match('~^\d+-\d{8}_(\d+(?:-\d+)*)_~', basename((string) $path), $m) ? $m[1] : null)
-            ->filter()->unique()->sort()->values()->all();
+            ->reject(fn ($key) => $key === null)->unique()->sort()->values()->all();   // the key «0» kept (Codex review on #409)
         $offeredFiles = $all->keys()->map(fn ($k) => (string) $k)->sort()->values()->all();
         $listed = fn (array $keys) => $keys === [] ? 'κανένα' : collect($keys)->map(fn ($k) => $all[$k] ?? $k)->implode(', ');
         if ($all->isNotEmpty() && ($held === null ? $ticked !== $offeredFiles : $ticked !== $held)) {

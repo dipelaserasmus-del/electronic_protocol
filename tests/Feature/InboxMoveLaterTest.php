@@ -145,6 +145,18 @@ class InboxMoveLaterTest extends FeatureTestCase
         $this->assertSame('κανένα', $kept);
         $this->assertNotSame('κανένα', $typed);
         $this->assertCount(count($keys), explode(', ', $typed));
+        $this->assertContains(0, $keys, 'the first attachment\'s key is 0');
+
+        // the same attachments ticked on both sides (key 0 included): nothing listed
+        $c = $this->open($this->anna);
+        $d = $this->open($this->bob);
+        $next = collect($c->get('forms'))->keys()->first(fn ($k) => $k !== $uid && count((array) ($c->get('forms')[$k]['files'] ?? [])) >= 1);
+        $this->assertNotNull($next, 'a second e-mail with an attachment');
+        $this->actingAs($this->anna);
+        $c->set("forms.$next.fakelos", 'Φ.1')->call('register', $next, false, true)->assertHasNoErrors();
+        $this->actingAs($this->bob);
+        $d->set("forms.$next.fakelos", 'Φ.1')->call('register', $next, false, true)->assertHasNoErrors();
+        $this->assertSame([], $d->get('done')[$next]['lost']);
     }
 
     /** R5zm, Codex review on #409: Διατήρηση too, when users may choose it */
