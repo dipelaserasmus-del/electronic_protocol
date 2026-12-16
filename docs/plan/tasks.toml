@@ -674,6 +674,9 @@ tasks = [
   { id = "P21b", title = "P21's docs completed: Troubleshooting for the free-space messages (English and Greek), the stale «administrators watch the free space» lines", phase = "Z", batch = 21, size = "S", deps = ["P21"], status = "done", pr = 412 },
   # owner, 2026-12-16: two users saved the same e-mail half a second apart; the second got a green «saved» card: «we should print something that stands out and works "against" the muscle memory of the user»; «the stamp … is useful only when the email has "stampable" attachments»
   { id = "R5zm", title = "A save beaten by another user's by a moment: the card amber, «Η φόρμα σας ΔΕΝ καταχωρίστηκε», by whom, and what was filled in that the protocol does not have; every e-mail done by someone else says by whom; the stamp button only when a file takes a stamp", phase = "R", batch = 20, size = "S", deps = ["R5zk"], status = "done", pr = 409 },
+  # owner, 2026-12-16: `./ops.sh update --again` over SSH (Windows' OpenSSH, key sign-in) stopped at the image build:
+  # «error getting credentials … A specified logon session does not exist» (Docker Desktop's credsStore desktop.exe)
+  { id = "P22", title = "ops.sh (update, --again, --back) and dev.sh up recognise «error getting credentials» from the image build over SSH: after Docker's message, why (no Windows sign-in, no Docker Desktop logins) and the two ways on (the server's own Ubuntu window; an empty DOCKER_CONFIG after a check that compose and buildx are found); no automatic retry; manual Updates English and Greek", phase = "Z", batch = 21, size = "S", deps = ["P09"], status = "done", pr = 413 },
 ]
 
 [sizes]

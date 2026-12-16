@@ -783,6 +783,11 @@ Ubuntu πρέπει να μένει ανοιχτό για να τρέχει το
 <td>διορθώστε την αιτία, <code>./ops.sh update --again</code>· ή <code>./ops.sh update --back</code></td>
 </tr>
 <tr>
+<td><code>error getting credentials … logon session does not exist</code>, μετά <code>WHY: Docker could not read the logins it keeps</code> και <code>STOPPED: the image could not be built</code> (<code>update</code>, μέσω SSH)</td>
+<td>η δημιουργία του image ζητά τα στοιχεία σύνδεσης που φυλάει το Docker Desktop (Διαχείριση διαπιστευτηρίων των Windows), όπου δεν φτάνει ένα τερματικό που άνοιξε μέσω SSH με κλειδί</td>
+<td><code>./ops.sh update --again</code> στο δικό του παράθυρο Ubuntu του διακομιστή· ή ο τρόπος με το κενό <code>DOCKER_CONFIG</code> που τυπώνει (<a href="updates.html#if-a-step-fails">Ενημερώσεις</a>)</td>
+</tr>
+<tr>
 <td><code>STOPPED: the backup does not name a version this code folder has</code> (<code>update --back</code>)</td>
 <td>το <code>README.txt</code> του αντιγράφου δεν έχει <code>code version:</code>, ή έχει μία που αυτός ο φάκελος δεν γνωρίζει</td>
 <td>δώστε τον σωστό φάκελο <code>before-update-…</code>· αλλιώς με το χέρι: <code>git reset --hard &lt;version&gt;</code>, τα βήματα της ενότητας <a href="updates.html#by-hand">Με το χέρι</a>, <code>./ops.sh restore &lt;folder&gt;</code></td>

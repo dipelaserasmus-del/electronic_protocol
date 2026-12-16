@@ -124,6 +124,40 @@ restore_placeholders() {
   echo "  $n placeholder file(s) of the code put back in storage/ (a data step had emptied their folder)."
 }
 running() { [ -n "$(compose ps -q app 2>/dev/null)" ]; }
+# P22 (the owner, over SSH, 2026-12-16): building the image asks Docker's credential helper first, even for public
+# images; under Docker Desktop that helper is Windows' Credential Manager (credsStore "desktop.exe"), which a Windows
+# OpenSSH session signed in with a key cannot reach: «error getting credentials … A specified logon session does not
+# exist». compose_up runs `compose up` with its output shown as it comes and kept, and after a failure that shows that
+# message prints what it means and the ways on (the caller's STOPPED text follows). The empty Docker configuration is
+# not used automatically: the CLI then finds compose and buildx only in the system's plugin folders (docker/cli,
+# cli-plugins/manager: <config dir>/cli-plugins, cliPluginsExtraDirs, then /usr/{local/,}{lib,libexec}/docker/cli-plugins),
+# which nobody could check on the server's Docker Desktop: the hint has the owner check it first.
+creds_hint() {   # creds_hint <file with Docker's output>
+  grep -qi -e 'error getting credentials' -e 'logon session does not exist' "$1" 2>/dev/null || return 0
+  cat >&2 <<'EOF'
+
+WHY: Docker could not read the logins it keeps («error getting credentials»). It asks for them before it builds the
+image, even when it only needs public images. With Docker Desktop they are kept in Windows' Credential Manager, which
+only a session with the Windows sign-in can reach: a terminal opened over SSH with a key (no password) cannot.
+Two ways on:
+  - run the command below again in the server's own Ubuntu window (at the server itself, or over a remote desktop);
+  - or, over SSH, this once, with an empty Docker configuration (public images need no login). First check that Docker
+    still finds its parts with it; if either command fails, use the first way:
+      mkdir -p ~/.docker-nocreds && echo '{}' > ~/.docker-nocreds/config.json
+      DOCKER_CONFIG=~/.docker-nocreds docker compose ps && DOCKER_CONFIG=~/.docker-nocreds docker buildx version
+    then put DOCKER_CONFIG=~/.docker-nocreds in front of the command below, e.g.
+      DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again
+Manual: docs/manual/sysops/updates.md («If a step fails»).
+EOF
+}
+compose_up() {   # compose_up <compose up's options>
+  local out rc
+  out=$(mktemp)
+  if compose up "$@" 2>&1 | tee "$out"; then rc=0; else rc=${PIPESTATUS[0]}; [ "$rc" != 0 ] || rc=1; fi
+  [ "$rc" = 0 ] || creds_hint "$out"
+  rm -f "$out"
+  return "$rc"
+}
 # P16 (the owner's rehearsal, 2026-12-11): Laravel makes every folder it creates 0700 (Flysystem's «private» default),
 # owned by www-data: stamped/, livewire-tmp/, mail-cache/, a new folder Φ.… under arxeio/. This tool runs as the
 # server's own user, so tar and cp could not open them («Permission denied»: no backup, and so no update). Before the
@@ -786,10 +820,10 @@ EOF
       fi
       if [ -n "$build" ]; then
         say "3/5 The containers, the app image rebuilt as that version had it (this can take some minutes)"
-        compose up -d --build || back_failed "the image could not be built (above)."
+        compose_up -d --build || back_failed "the image could not be built (above)."
       else
         say "3/5 The containers"
-        compose up -d || back_failed "the containers did not start (above)."
+        compose_up -d || back_failed "the containers did not start (above)."
       fi
       say "4/5 The PHP libraries of that version, and a restart"
       compose exec -T -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction \
@@ -855,11 +889,11 @@ EOF
     # the image again when the new version changed what it is built from (its PHP, the start scripts), or with --again
     if [ -n "$again" ] || [ -n "$(git diff --name-only "$old" HEAD -- Dockerfile docker/ 2>/dev/null)" ]; then
       say "1/5 The containers, the app image rebuilt (Dockerfile or docker/ changed: this can take some minutes)"
-      compose up -d --build || update_failed "the image could not be built or the containers did not start (above)."
+      compose_up -d --build || update_failed "the image could not be built or the containers did not start (above)."
       rebuilt=1
     else
       say "1/5 The containers (one the new version added starts too)"
-      compose up -d || update_failed "the containers did not start (above)."
+      compose_up -d || update_failed "the containers did not start (above)."
     fi
     say "2/5 The PHP libraries of the new version"
     compose exec -T -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction \

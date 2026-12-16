@@ -136,6 +136,23 @@ interrupted, for example by a power cut.)</li>
 <li>or go back to the version before, with its data: <code>./ops.sh update --back</code> (the message prints it with the
 backup's folder), as in <a href="#if-an-update-goes-wrong">If an update goes wrong</a>.</li>
 </ul>
+<p><strong>«error getting credentials … A specified logon session does not exist»</strong> while the image is built: Docker asks for
+the logins it keeps before every image build, even when it only needs public images; with Docker Desktop they are kept
+in Windows' Credential Manager, which a terminal opened over SSH with a key cannot reach. <code>./ops.sh</code> says so below
+Docker's message. Either:</p>
+<ul>
+<li>run <code>./ops.sh update --again</code> in the server's own Ubuntu window (at the server itself, or over a remote desktop); or</li>
+<li>over SSH, this once, with an empty Docker configuration. First check that Docker still finds its parts with it (both
+commands must answer; if one fails, use the first way):
+<pre><code class="language-bash">mkdir -p ~/.docker-nocreds &amp;&amp; echo '{}' &gt; ~/.docker-nocreds/config.json
+DOCKER_CONFIG=~/.docker-nocreds docker compose ps &amp;&amp; DOCKER_CONFIG=~/.docker-nocreds docker buildx version
+</code></pre>
+then:
+<pre><code class="language-bash">DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again
+</code></pre>
+</li>
+</ul>
+<p>Updates that do not rebuild the image, backups and restores work over SSH as they are.</p>
 <h3 id="by-hand">By hand<a href="#by-hand" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
 <p>What <code>./ops.sh update</code> does, step by step (for a server whose <code>ops.sh</code> does not have the command yet):</p>
 <pre><code class="language-bash">cd ~/electronic_protocol

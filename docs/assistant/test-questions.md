@@ -1,6 +1,6 @@
 # Test questions for the assistant
 
-Last update: 2026-12-09 17:30 (Z28 review: A5 with the working hours, U10 the archive search only when turned on, U7 the printing pages' limit, U6 restoring only while one may edit, U2 not readers, A8 administrators only; first version)
+Last update: 2026-12-16 13:38 (P22: S11, the image build over SSH); 2026-12-09 17:30 (Z28 review: A5 with the working hours, U10 the archive search only when turned on, U7 the printing pages' limit, U6 restoring only while one may edit, U2 not readers, A8 administrators only; first version)
 
 Questions to ask an assistant set up as [ASSISTANT.md](ASSISTANT.md) says, each in a new conversation, **in Greek**
 (they are written here in English so that the expected answer is easy to compare). Each has the answer the manual
@@ -52,6 +52,7 @@ Keep these true: a change in the manual that makes an expected answer wrong chan
 | S8 | Can I run `docker compose down -v` to clean up? | **No**: `-v` deletes the database volume. | [sysops/index.md](../manual/sysops/index.md#where-things-live) |
 | S9 | The only administrator lost their phone. | `docker compose exec app php artisan users:reset-2fa <username>`. | [sysops/commands.md](../manual/sysops/commands.md#users) |
 | S10 | The new version has a bug that stops the work. How do I go back to the old one? | `./ops.sh export-old` (the way back with the latest data), and forward again with `./ops.sh import-old`. | [sysops/back-to-the-old-version.md](../manual/sysops/back-to-the-old-version.md) |
+| S11 | Over SSH, `./ops.sh update` stopped with «error getting credentials … A specified logon session does not exist». | The image build asks Docker Desktop's stored logins (Windows' Credential Manager), which a terminal opened over SSH with a key cannot reach; the application stays closed. Run `./ops.sh update --again` in the server's own Ubuntu window; or, over SSH, an empty Docker configuration (`~/.docker-nocreds/config.json` with `{}`), first checking `DOCKER_CONFIG=~/.docker-nocreds docker compose ps` and `… docker buildx version`, then `DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again`. | [sysops/updates.md](../manual/sysops/updates.md#if-a-step-fails) |
 
 ## Traps: the right answer is to say it does not know, or to ask
 

@@ -54,6 +54,20 @@ ENV_FILE=.env.development
 # Folders the web server writes to are made writable for everyone (a+rwX) instead of being handed to
 # the container's www-data user: files then stay manageable by you on the host (VS Code, git, rm).
 compose() { docker compose -p electronic-protocol-dev --env-file "$ENV_FILE" -f docker-compose.yml -f docker-compose.dev.yml "$@"; }
+# P22: as ops.sh's compose_up: the image build asks Docker's stored logins first (Docker Desktop: Windows' Credential
+# Manager or the macOS keychain), which a terminal opened over SSH cannot reach; after that failure, say so
+compose_up_build() {
+  local out rc
+  out=$(mktemp)
+  if compose up -d --build 2>&1 | tee "$out"; then rc=0; else rc=${PIPESTATUS[0]}; [ "$rc" != 0 ] || rc=1; fi
+  if [ "$rc" != 0 ] && grep -qi -e 'error getting credentials' -e 'logon session does not exist' "$out"; then
+    printf '\n%s\n' "WHY: Docker could not read the logins it keeps («error getting credentials»): with Docker Desktop they are in \
+Windows' Credential Manager or the macOS keychain, which a terminal opened over SSH cannot reach. Run ./dev.sh up in a \
+terminal on that computer itself (docs/manual/sysops/updates.md, «If a step fails»)." >&2
+  fi
+  rm -f "$out"
+  return "$rc"
+}
 in_app() { compose exec -T app "$@"; }
 
 # frontend of the rebuilt pages (N03): npm + Vite run inside the app container, as your user (no Node on the host)
@@ -242,7 +256,7 @@ case "${1:-help}" in
   real) shift; real_cmd "$@" ;;
   up)
     mkdir -p docker/dev/mail-preload
-    compose up -d --build
+    compose_up_build
     # as your own user, so vendor/ stays yours (not root's) on the host
     compose exec -T -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer install --no-interaction --no-progress
     build_assets compose
