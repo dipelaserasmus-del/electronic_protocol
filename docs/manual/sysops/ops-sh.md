@@ -375,7 +375,7 @@ copied; Docker stopped; Apache started). To open the new version again instead:
 
 ```bash
 ./ops.sh update            # shows what is new, asks yes, then does it all
-./ops.sh update --again    # the steps once more on the same code (after a failed update)
+./ops.sh update --again    # the steps once more on the same code (after a failed update); never takes new code
 ./ops.sh update --back     # back to the version before the last update, with its backup's data
 ```
 

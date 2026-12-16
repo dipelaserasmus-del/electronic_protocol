@@ -99,7 +99,8 @@ The application stays **closed** and the message says what failed (above it) and
   ./ops.sh update --again
   ```
   (`--again` runs every step once more, the image rebuilt, after a new backup; also useful when an update was
-  interrupted, for example by a power cut.)
+  interrupted, for example by a power cut. It never takes new code: if GitHub has a newer version meanwhile, it lists
+  it as *NOT taken by --again* and says at the end that `./ops.sh update` takes it; run that afterwards.)
 - or go back to the version before, with its data: `./ops.sh update --back` (the message prints it with the
   backup's folder), as in [If an update goes wrong](#if-an-update-goes-wrong).
 
