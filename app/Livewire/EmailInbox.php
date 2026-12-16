@@ -569,6 +569,22 @@ class EmailInbox extends Component
                 $lost[] = [ProtocolForm::LABELS[$field], $typed, $saved];
             }
         }
+        // the users chosen for Διεκπεραίωση / Ενημέρωση (Codex review on #409), as names
+        $names = fn (array $ids) => \App\Models\User::whereIn('id', $ids)->orderBy('name')->pluck('name')->implode(', ');
+        foreach (['handle' => 'd', 'inform' => 'e'] as $field => $type) {
+            $chosen = array_values(array_unique(array_map('intval', (array) ($form[$field] ?? []))));
+            sort($chosen);
+            if ($chosen === []) {
+                continue;
+            }
+            $kept = $p === null ? null : array_values(array_unique(ProtocolPolicy::assignedIds($p, $type)));
+            if ($kept !== null) {
+                sort($kept);
+            }
+            if ($kept === null || $kept !== $chosen) {
+                $lost[] = [ProtocolForm::LABELS[$field], $names($chosen), $kept === null ? null : $names($kept)];
+            }
+        }
 
         return $lost;
     }

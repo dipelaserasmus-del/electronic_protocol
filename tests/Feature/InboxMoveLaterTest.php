@@ -113,6 +113,20 @@ class InboxMoveLaterTest extends FeatureTestCase
         $this->assertStringContainsString('Καταχωρίστηκε <strong>από εσάς</strong>', $this->open($this->anna)->html());
     }
 
+    /** R5zm, Codex review on #409: the users chosen for Διεκπεραίωση / Ενημέρωση count too */
+    public function test_the_users_chosen_by_the_second_save_are_listed_too(): void
+    {
+        $assigner = User::factory()->assigner()->create(['name' => 'Γιώργος Αναθέτης']);
+        $handler = User::factory()->writer()->create(['name' => 'Ελένη Χειρίστρια']);
+        $a = $this->open($this->anna);
+        $b = $this->open($assigner);
+        $this->register($a, $this->anna, 2)->assertHasNoErrors();
+        $b->set('forms.2.handle', [$handler->id]);
+        $this->register($b, $assigner, 2)->assertHasNoErrors();
+        $this->assertSame([['Διεκπεραίωση', 'Ελένη Χειρίστρια', '']], $b->get('done')[2]['lost']);
+        $this->assertStringNotContainsString('υπάρχει ήδη στο πρωτόκολλο', $b->html());
+    }
+
     /** the owner's question of 2026-12-12: three users, the mail server silent, two save the same e-mail */
     public function test_an_outage_from_beginning_to_end(): void
     {
