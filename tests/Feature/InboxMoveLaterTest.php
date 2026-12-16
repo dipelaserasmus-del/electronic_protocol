@@ -127,6 +127,20 @@ class InboxMoveLaterTest extends FeatureTestCase
         $this->assertStringNotContainsString('υπάρχει ήδη στο πρωτόκολλο', $b->html());
     }
 
+    /** R5zm, Codex review on #409: Διατήρηση too, when users may choose it */
+    public function test_a_retention_chosen_by_the_second_save_is_listed_too(): void
+    {
+        \App\Models\Config::setConfigValueOf('allowUserChangeKeepSelect', 1);
+        $a = $this->open($this->anna);
+        $b = $this->open($this->bob);
+        $this->register($a, $this->anna, 2)->assertHasNoErrors();
+        $saved = (string) Protocol::sole()->keep;
+        $other = $saved === '20' ? '10' : '20';
+        $this->actingAs($this->bob);
+        $b->set('forms.2.files', [])->set('forms.2.fakelos', 'Φ.1')->set('forms.2.keep', $other)->call('register', 2, false, true)->assertHasNoErrors();
+        $this->assertSame([['Διατήρηση', $other, $saved]], $b->get('done')[2]['lost']);
+    }
+
     /** the owner's question of 2026-12-12: three users, the mail server silent, two save the same e-mail */
     public function test_an_outage_from_beginning_to_end(): void
     {

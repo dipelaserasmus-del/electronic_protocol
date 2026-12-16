@@ -569,6 +569,14 @@ class EmailInbox extends Component
                 $lost[] = [ProtocolForm::LABELS[$field], $typed, $saved];
             }
         }
+        // Διατήρηση, when users may choose it: only a choice other than the folder's own (Codex review on #409)
+        $keep = trim((string) ($form['keep'] ?? ''));
+        if (Config::getConfigValueOf('allowUserChangeKeepSelect') && $keep !== '' && $keep !== self::keepFor((string) ($form['fakelos'] ?? ''))) {
+            $kept = $p === null ? null : trim((string) $p->getRawOriginal('keep'));
+            if ($kept === null || mb_strtolower($keep) !== mb_strtolower($kept)) {
+                $lost[] = [ProtocolForm::LABELS['keep'], $keep, $kept];
+            }
+        }
         // the users chosen for Διεκπεραίωση / Ενημέρωση (Codex review on #409), as names
         $names = fn (array $ids) => \App\Models\User::whereIn('id', $ids)->orderBy('name')->pluck('name')->implode(', ');
         foreach (['handle' => 'd', 'inform' => 'e'] as $field => $type) {
