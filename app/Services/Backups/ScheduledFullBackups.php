@@ -28,7 +28,7 @@ use Illuminate\Support\Collection;
  * (numbers in Ρυθμίσεις). A backup may count for several tiers; one no tier needs is deleted after the next scheduled
  * backup, then the store's files no backup needs. The periods counted are those that have a backup, so days the server
  * was off do not push older backups out. Manual backups are not touched: an administrator deletes them.
- * Free space is the administrators' (owner, 2026-12-04): the page shows how much the backups take.
+ * The page shows how much the backups take; the drives' free space is HostDisks' (P21, revising 2026-12-04).
  */
 final class ScheduledFullBackups
 {
@@ -326,7 +326,7 @@ final class ScheduledFullBackups
     }
 
     /**
-     * How much the backups take (owner, 2026-12-04: the administrators watch the free space themselves).
+     * How much the backups take (the drives' free space: HostDisks, P21).
      *
      * @return array{full: int, years: int, daily: int, total: int, full_dir: string}
      */
