@@ -505,6 +505,22 @@ rm -rf "$WORK"/upd/srv/storage/app-before-restore-*
 if out=$(upd update --again --yes 2>&1) && grep -q "artisan migrate --force" "$LOG" && grep -q "artisan up" "$LOG" \
    && grep -q -- "up -d --build" "$LOG"; then
   ok "update --again: the steps again, the image rebuilt"; else printf '%s\n' "$out"; fail "update --again"; fi
+# P24: a newer version on GitHub while --again runs: it is listed as NOT taken, the question does not say «UPDATE to the
+# newest version», the code stays, the steps run, and the end says ./ops.sh update takes it; a plain update then does
+push app.txt "v-again" "v-again: newer on GitHub"
+h=$(head_of srv)
+: > "$LOG"
+if out=$(upd update --again --yes 2>&1) && [ "$(head_of srv)" = "$h" ] \
+   && printf '%s\n' "$out" | grep -q "Newer on GitHub (1), NOT taken by --again" && printf '%s\n' "$out" | grep -q "v-again: newer on GitHub" \
+   && printf '%s\n' "$out" | grep -q "The update's steps run again on the code the server has" \
+   && ! printf '%s\n' "$out" | grep -q "UPDATE to the newest version" && printf '%s\n' "$out" | grep -q "2/2 The code stays as it is (--again)" \
+   && printf '%s\n' "$out" | grep -q "a newer version is on GitHub: once this is done, ./ops.sh update takes it" \
+   && grep -q "artisan migrate --force" "$LOG" && grep -q "artisan up" "$LOG"; then
+  ok "update --again with a newer version on GitHub: says it is not taken, the code stays, the steps run (P24)"
+else printf '%s\n' "$out"; fail "update --again with a newer version"; fi
+if out=$(upd update --yes 2>&1) && [ "$(head_of srv)" = "$(head_of dev)" ] && printf '%s\n' "$out" | grep -q "UPDATE to the newest version" \
+   && printf '%s\n' "$out" | grep -q "2/2 The new code" && ! printf '%s\n' "$out" | grep -q "NOT taken"; then
+  ok "update after it: takes the newer version, worded as before (P24)"; else printf '%s\n' "$out"; fail "update after --again"; fi
 # P22: the build asks Docker Desktop's credential helper, which an SSH session signed in with a key cannot reach:
 # Docker's message, then what it means and the two ways on, then the usual STOPPED text; nothing else runs
 : > "$LOG"

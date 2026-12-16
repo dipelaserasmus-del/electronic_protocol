@@ -132,7 +132,8 @@ Nothing was changed; ask the developer before going on.</p>
 <pre><code class="language-bash">./ops.sh update --again
 </code></pre>
 (<code>--again</code> runs every step once more, the image rebuilt, after a new backup; also useful when an update was
-interrupted, for example by a power cut.)</li>
+interrupted, for example by a power cut. It never takes new code: if GitHub has a newer version meanwhile, it lists
+it as <em>NOT taken by --again</em> and says at the end that <code>./ops.sh update</code> takes it; run that afterwards.)</li>
 <li>or go back to the version before, with its data: <code>./ops.sh update --back</code> (the message prints it with the
 backup's folder), as in <a href="#if-an-update-goes-wrong">If an update goes wrong</a>.</li>
 </ul>

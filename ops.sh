@@ -744,7 +744,7 @@ EOF
     # P09 (owner, 2026-12-09): the update of docs/manual/sysops/updates.md in one command. This part checks, backs up,
     # closes and pulls; the steps after the pull run in the NEW ops.sh (_update-steps), so a version that needs one more
     # step brings it with itself
-    again=""; back=""
+    again=""; back=""; newer=""
     case "${2:-}" in
       --again) again=1 ;;
       --back) back=1 ;;
@@ -848,10 +848,21 @@ EOF
     else
       git merge-base --is-ancestor HEAD "$upstream" \
         || die "the code on the server has its own commits that GitHub's version lacks: ask the developer. Nothing was changed."
-      echo "New changes ($(git rev-list --count "HEAD..$upstream")), newest first:"
+      if [ -n "$again" ]; then
+        echo "Newer on GitHub ($(git rev-list --count "HEAD..$upstream")), NOT taken by --again, newest first:"
+      else
+        echo "New changes ($(git rev-list --count "HEAD..$upstream")), newest first:"
+      fi
       # review of P09: limited by git, not by `head`: a closed pipe ended git with SIGPIPE and, under pipefail, the update
       git log --max-count=20 --format='  %h %cd %s' --date=short "HEAD..$upstream"
-      plan="UPDATE to the newest version ($(git log -1 --format='%h %cd' --date=short "$upstream"))."
+      # P24 (owner, 2026-12-16): --again never takes new code (it repeats the steps on the code there is); its question
+      # said «UPDATE to the newest version» when GitHub had a newer one
+      if [ -n "$again" ]; then
+        newer=1
+        plan="The update's steps run again on the code the server has ($(git log -1 --format='%h %cd' --date=short HEAD); --again). The newer version above is NOT taken: afterwards ./ops.sh update takes it."
+      else
+        plan="UPDATE to the newest version ($(git log -1 --format='%h %cd' --date=short "$upstream"))."
+      fi
     fi
     confirm "$plan The application CLOSES for a few minutes (the pages say it is under maintenance; nobody can register); first a backup of the database, the files and .env. Do it outside office hours."
     artisan down || true
@@ -859,12 +870,13 @@ EOF
     before=$(do_backup "$BACKUPS" "before-update-$STAMP" | tail -n 1) \
       || { artisan up || true; die "the backup failed (above), so nothing was updated; the application is open again."; }
     echo "  $before"
-    say "2/2 The new code"
+    if [ -n "$again" ]; then say "2/2 The code stays as it is (--again)"; else say "2/2 The new code"; fi
     if [ -z "$again" ] && ! git merge --ff-only --quiet "$upstream"; then
       artisan up || true
       die "the new code could not be taken (above); the application is open again on the version it had."
     fi
     git log -1 --format='  now: %h %cd %s' --date=short
+    [ -z "${newer:-}" ] || echo "  (a newer version is on GitHub: once this is done, ./ops.sh update takes it)"
     # the steps from the new ops.sh, read from the start: this one may have been replaced under it
     exec "${BASH:-bash}" ./ops.sh _update-steps "$old" "$before" ${again:+--again}
     ;;

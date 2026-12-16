@@ -462,7 +462,7 @@ copied; Docker stopped; Apache started). To open the new version again instead:
 <a href="back-to-the-old-version.html">Back to the old version</a>.</p>
 <h2 id="update-a-new-version"><code>update</code>: a new version<a href="#update-a-new-version" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <pre><code class="language-bash">./ops.sh update            # shows what is new, asks yes, then does it all
-./ops.sh update --again    # the steps once more on the same code (after a failed update)
+./ops.sh update --again    # the steps once more on the same code (after a failed update); never takes new code
 ./ops.sh update --back     # back to the version before the last update, with its backup's data
 </code></pre>
 <p>Checks that no code file was edited on the server, downloads the new version and lists what is new (with nothing new:

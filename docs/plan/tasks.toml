@@ -677,6 +677,8 @@ tasks = [
   # owner, 2026-12-16: `./ops.sh update --again` over SSH (Windows' OpenSSH, key sign-in) stopped at the image build:
   # «error getting credentials … A specified logon session does not exist» (Docker Desktop's credsStore desktop.exe)
   { id = "P22", title = "ops.sh (update, --again, --back) and dev.sh up recognise «error getting credentials» from the image build over SSH: after Docker's message, why (no Windows sign-in, no Docker Desktop logins) and the two ways on (the server's own Ubuntu window; an empty DOCKER_CONFIG after a check that compose and buildx are found); no automatic retry; manual Updates English and Greek", phase = "Z", batch = 21, size = "S", deps = ["P09"], status = "done", pr = 413 },
+  # owner, 2026-12-16: «yes, fix the update --again wording too» (it said «UPDATE to the newest version» and took nothing)
+  { id = "P24", title = "ops.sh update --again with a newer version on GitHub: listed as NOT taken, the question and step 2/2 say the code stays, a closing note that ./ops.sh update takes it; behaviour unchanged; manual English and Greek", phase = "Z", batch = 21, size = "S", deps = ["P09"], status = "done" },
 ]
 
 [sizes]
