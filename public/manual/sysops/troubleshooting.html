@@ -281,6 +281,24 @@ about the size of <code>storage/app</code> free in the backups' folder. Nothing 
 <li><em>Έλεγχος</em> found missing or damaged files (red): that backup is not safe to restore. Make a new full backup, and check
 the disk of the backups' folder.</li>
 </ul>
+<h2 id="a-drive-is-running-out-of-space-or-its-measurement-is-old">A drive is running out of space, or its measurement is old<a href="#a-drive-is-running-out-of-space-or-its-measurement-is-old" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>The administrators see a message on every page, and <em>Αντίγραφα ασφαλείας</em> shows the drive in yellow or red
+(<a href="../admin/backups.html">Backups, Space</a>):</p>
+<ul>
+<li><em>Ο δίσκος … έχει ελεύθερο μόνο το …</em> (yellow, or red under the red limit): the drive itself is filling. Free space
+on it: <code>./ops.sh cleanup</code> (<a href="ops-sh.html#cleanup-what-piles-up">details</a>), fewer full backups kept
+(<em>Ρυθμίσεις → Αντίγραφα ασφαλείας</em>), old files of other programs, or the data on a bigger drive
+(<a href="data-on-another-drive.html">Data on another drive</a>). The message goes away by itself at the next measurement
+(30 minutes) once there is room.</li>
+<li><em>Ο δίσκος … έχει ελεύθερα …, λιγότερα από όσα χρειάζεται η εφαρμογή εκεί …</em>: the percent is fine, but the drive has
+less room than the next backups or a restore need (the message says what it counts). The same remedies.</li>
+<li><em>Ο ελεύθερος χώρος των δίσκων μετρήθηκε τελευταία φορά …</em>: the server no longer measures. <code>./ops.sh status</code> says
+why under <em>Free space</em>: cron not running in WSL (<code>sudo systemctl enable --now cron</code>, see
+<a href="ops-sh.html#disk-report-the-drives-free-space"><code>disk-report</code></a>) or the cron lines gone (<code>./ops.sh disk-report --install</code>).
+<code>storage/logs/disk-report.log</code> has the last run's messages.</li>
+<li><em>Εκτίμηση: ο δίσκος … θα γεμίσει σε …</em>: only an estimate from the last weeks' growth; a year imported or a large
+deletion changes it at once. Check the drive and plan the space, but do not rely on the estimate alone.</li>
+</ul>
 <h2 id="a-test-restore-failed">A test restore failed<a href="#a-test-restore-failed" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <p>The page and the e-mail say why:</p>
 <ul>
