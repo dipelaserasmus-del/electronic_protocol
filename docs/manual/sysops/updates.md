@@ -121,7 +121,8 @@ Docker's message. Either:
   DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again
   ```
 
-Updates that do not rebuild the image, backups and restores work over SSH as they are.
+Updates that do not rebuild the image, backups and restores work over SSH as they are. Setting up SSH, and what else
+works differently over it: [Remote terminal (SSH)](remote-terminal.md).
 
 ### By hand
 

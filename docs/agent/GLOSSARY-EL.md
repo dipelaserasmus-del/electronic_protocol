@@ -1,6 +1,6 @@
 # Glossary and style guide for the Greek manual (GR01)
 
-Last update: 2026-12-15 15:20 (P20: the page sysops/lan-names.md); 2026-12-10 09:42 (GR01: first version, checked against the code)
+Last update: 2026-12-16 14:10 (P23: the page sysops/remote-terminal.md); 2026-12-15 15:20 (P20: the page sysops/lan-names.md); 2026-12-10 09:42 (GR01: first version, checked against the code)
 
 The words and the style of the Greek edition of the manual (`docs/manual/el/`). Use it for every change of a Greek page
 (the `update-manual` skill), and check a page with `python3 tools/manual_parity.py <page>` (e.g. `user/search.md`).
@@ -22,7 +22,7 @@ This is the only reference for every translator of `docs/manual/` → `docs/manu
 
 ---
 
-## 1. Page titles (all 47 pages)
+## 1. Page titles (all 48 pages)
 
 Each Greek page's first heading is exactly the text below. **Every link to a page uses this title as its link text.** A link that adds a section after a colon translates that section the same way, e.g. `[Ρυθμίσεις: Αρχεία → Αντίγραφα ασφαλείας](settings.md#backups)`. The variants "Administrator manual" and "administrator manual" all become «Εγχειρίδιο διαχειριστή».
 
@@ -74,6 +74,7 @@ Each Greek page's first heading is exactly the text below. **Every link to a pag
 | sysops/drive-layout-example.md | Where to put the data: an example with an SSD and an HDD | Πού να μπουν τα δεδομένα: ένα παράδειγμα με SSD και HDD |
 | sysops/commands.md | Command-line tools | Εργαλεία γραμμής εντολών |
 | sysops/ops-sh.md | `ops.sh`: the system operator's tool | `ops.sh`: το εργαλείο του υπεύθυνου του διακομιστή |
+| sysops/remote-terminal.md | Remote terminal (SSH) | Απομακρυσμένο τερματικό (SSH) |
 | sysops/troubleshooting.md | Troubleshooting | Αντιμετώπιση προβλημάτων |
 
 **Notes on the titles:**
