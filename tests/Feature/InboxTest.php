@@ -512,6 +512,19 @@ class InboxTest extends FeatureTestCase
         $this->assertSame(1, substr_count($html, 'is-saved'));
     }
 
+    /** R5zm (owner, 2026-12-16): the stamp button only when one of the protocol's files takes a stamp (not an .eml alone) */
+    public function test_no_stamp_button_for_a_protocol_with_only_its_email(): void
+    {
+        $this->setting('protocolValidate', 0);
+        $page = Livewire::actingAs($this->writer())->test(EmailInbox::class)->set('forms.1.files', [])
+            ->set('forms.1.fakelos', 'Φ.1')->call('register', 1, false)->assertHasNoErrors();
+        $html = $page->html();
+        $this->assertStringContainsString('inbox-saved-files', $html, 'the e-mail itself is listed');
+        $this->assertStringContainsString('.eml', $html);
+        $this->assertStringNotContainsString('saved-stamp-1-input', $html);
+        $this->assertStringNotContainsString('pane-stamp-1-input', $html);
+    }
+
     /**
      * R5t (owner, 2026-11-25): an e-mail's attachments have no number before registering: the preview window has no
      * «Με σφραγίδα» for them; once registered, the protocol's files are listed with 👁 and the switch
@@ -519,8 +532,9 @@ class InboxTest extends FeatureTestCase
     public function test_files_are_stamped_only_after_registering(): void
     {
         $this->setting('protocolValidate', 1);
-        $page = Livewire::actingAs($this->writer())->test(EmailInbox::class);
-        $other = Livewire::actingAs($this->writer())->test(EmailInbox::class);   // another writer, the same e-mails on screen
+        $page = Livewire::actingAs($creator = $this->writer())->test(EmailInbox::class);
+        $other = Livewire::actingAs($otherWriter = $this->writer())->test(EmailInbox::class);   // another writer, the same e-mails on screen
+        $this->actingAs($creator);   // Livewire tests share one signed-in user: each click as its own user
         $before = $page->html();
         $this->assertStringContainsString('data-preview-kind="pdf"', $before, 'e-mail 1 has a PDF');
         $this->assertStringNotContainsString('data-preview-stampable', $before);
@@ -547,8 +561,12 @@ class InboxTest extends FeatureTestCase
 
         // review of R5t: another user told «already registered» sees its files only if they may see the protocol
         $this->setting('limitProtocolAccessList', 1);
-        $other->set('forms.1.fakelos', 'Φ.1')->call('register', 1, false);
-        $this->assertStringContainsString('είχε ήδη καταχωριστεί', $other->html());
+        $this->actingAs($otherWriter);   // R5zm: what the form offered them is theirs (their own name as Παραλήπτης)
+        $other->set('forms.1.fakelos', 'Φ.1')->set('forms.1.keywords', 'δική μου')->call('register', 1, false);
+        $this->assertStringContainsString('Η φόρμα σας ΔΕΝ καταχωρίστηκε', $other->html());
+        // R5zm: what they typed, but not what the protocol has: not theirs to see
+        $this->assertSame([['Φάκελος', 'Φ.1', null], ['Λέξεις κλειδιά', 'δική μου', null]], $other->get('done')[1]['lost']);
+        $this->assertStringNotContainsString('Στο πρωτόκολλο</th>', $other->html());
         $this->assertStringNotContainsString('inbox-saved-files', $other->html(), 'not the creator nor assigned: no file names');
         $this->setting('limitProtocolAccessList', 0);
         $this->assertStringContainsString('inbox-saved-files', $other->call('envelopeChanged')->html(), 'without the limit: as the list shows it');
@@ -698,9 +716,8 @@ class InboxTest extends FeatureTestCase
         $this->setting('protocolValidate', 0);
         $anna = \App\Models\User::factory()->writer()->create(['name' => 'Άννα Δοκιμαστική']);
         $first = Livewire::actingAs($anna)->test(EmailInbox::class)->set('forms.2.files', []);
-        $second = Livewire::actingAs($this->writer())->test(EmailInbox::class)->set('forms.2.files', []);   // opened before
+        $second = Livewire::actingAs($writer = $this->writer())->test(EmailInbox::class)->set('forms.2.files', []);   // opened before
 
-        $writer = $this->writer();
         $this->actingAs($anna);   // each click as its own user (one request each in the browser)
         $first->set('forms.2.fakelos', 'Φ.1')->call('register', 2, false)->assertHasNoErrors();
         $this->assertSame(1, \App\Models\Protocol::count());
@@ -708,7 +725,8 @@ class InboxTest extends FeatureTestCase
         $label = $first->get('done')[2]['label'];
 
         $second->set('forms.2.fakelos', 'Φ.1')->call('register', 2, true)->assertHasNoErrors()
-            ->assertSee('Το email είχε ήδη καταχωριστεί (Άννα Δοκιμαστική): δεν καταχωρίστηκε ξανά.')->assertSee($label);
+            ->assertSee('Η φόρμα σας ΔΕΝ καταχωρίστηκε')->assertSee('από τον χρήστη Άννα Δοκιμαστική')->assertSee($label)
+            ->assertSee('Ό,τι είχατε συμπληρώσει υπάρχει ήδη στο πρωτόκολλο.');   // R5zm: the same folder
         $second->set('forms.2.fakelos', 'Φ.1')->call('register', 2, false, true);   // not even "register anyway"
         $this->assertSame(1, \App\Models\Protocol::count());
 

@@ -346,6 +346,10 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 // colours, so a dark theme gets its own shades.
 .inbox-envelope, .inbox-noenvelope { scroll-margin-top: calc(var(--app-topbar-height, 3.2rem) + .75rem); }
 .is-saved { --inbox-mark: var(--bs-success); --inbox-mark-rgb: var(--bs-success-rgb); --inbox-tint: var(--bs-success-bg-subtle); }
+// R5zm (owner, 2026-12-16): registered by someone else a moment before this user's own click: amber, not green
+.is-saved.is-lost { --inbox-mark: var(--bs-warning); --inbox-mark-rgb: var(--bs-warning-rgb); --inbox-tint: var(--bs-warning-bg-subtle); }
+.inbox-done-lost { border-left: 6px solid var(--bs-warning); }
+.inbox-lost-fields { --bs-table-bg: transparent; --bs-table-color: inherit; }
 .is-read { --inbox-mark: var(--bs-secondary); --inbox-mark-rgb: var(--bs-secondary-rgb); --inbox-tint: var(--bs-secondary-bg-subtle); }
 .inbox-envelope:is(.is-saved, .is-read) { outline: 3px solid var(--inbox-mark); outline-offset: 2px; }
 :is(.is-saved, .is-read) > .inbox-message { --bs-card-bg: var(--inbox-tint); border: 2px solid var(--inbox-mark); }

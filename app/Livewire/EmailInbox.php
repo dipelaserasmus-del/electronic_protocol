@@ -318,7 +318,13 @@ class EmailInbox extends Component
      */
     public function register(int $uid, bool $receipt = false, bool $confirmed = false): void
     {
+        $before = isset($this->done[$uid]);
         $this->registerChecked($uid, $receipt, $confirmed);
+        // R5zm (owner, 2026-12-16): someone else was first, by a moment: this user's form was not saved. The card says so
+        // apart from a save of their own (amber, by whom), with what they had filled in that the protocol does not have
+        if (! $before && ($this->done[$uid]['by_whom'] ?? false) && ($this->done[$uid]['type'] ?? null) === 'registered') {
+            $this->done[$uid]['lost'] = $this->lostEntries($uid, (int) $this->done[$uid]['protocol_id']);
+        }
         // R5r (owner, 2026-11-25): refused (a field to fill, the same document registered before, …): the browser brings
         // the reason into view, since the field can be far above the button (resources/modern/inbox.js)
         if (collect($this->getErrorBag()->keys())->contains(fn ($k) => str_starts_with($k, "forms.$uid."))) {
@@ -530,7 +536,41 @@ class EmailInbox extends Component
             return;
         }
         $this->resetErrorBag("forms.$uid");
-        $this->done[$uid] = InboxMoves::state($e->move);
+        $this->done[$uid] = InboxMoves::state($e->move) + ['by_whom' => true];
+    }
+
+    /**
+     * R5zm: what this user had filled in that the protocol saved by someone else does not have (its field's name, what
+     * was typed, what the protocol has), so that nothing typed is lost unseen. Only the fields the form shows.
+     *
+     * @return list<array{0: string, 1: string, 2: ?string}> null: the protocol is not this user's to see
+     */
+    private function lostEntries(int $uid, int $protocolId): array
+    {
+        $form = $this->forms[$uid] ?? [];
+        if ($form === []) {
+            return [];
+        }
+        $p = \App\Models\Protocol::allYears()->find($protocolId);
+        $p = $p !== null && Auth::user()->can('view', $p) ? $p : null;   // what it has: only for whoever may see it
+        // only what the user filled in: not what the form offered (the e-mail's subject, number, date; their own name)
+        $summary = app(Inbox::class)->summary($this->mailboxId, $this->uidValidity, $uid);
+        $offered = $summary !== null ? EmailRegistration::defaults($summary, Auth::user()) : [];
+        $dates = ['in_date', 'out_date', 'diekp_eos', 'diekp_date'];
+        $lost = [];
+        foreach (['fakelos', 'thema', 'in_num', 'in_date', 'in_topos_ekdosis', 'in_arxi_ekdosis', 'in_paraliptis', 'in_perilipsi',
+            'out_to', 'out_date', 'out_perilipsi', 'diekp_eos', 'diekp_date', 'keywords'] as $field) {
+            $typed = trim((string) ($form[$field] ?? ''));
+            $saved = $p === null ? null : (in_array($field, $dates, true) ? ($p->{$field}?->format('d/m/Y') ?? '') : trim((string) $p->getRawOriginal($field)));
+            if ($typed === '' || $typed === trim((string) ($offered[$field] ?? ''))) {
+                continue;
+            }
+            if ($saved === null || mb_strtolower($typed) !== mb_strtolower($saved)) {
+                $lost[] = [ProtocolForm::LABELS[$field], $typed, $saved];
+            }
+        }
+
+        return $lost;
     }
 
     /** R5zk: one e-mail less to do, for the badge, without asking the server */
@@ -646,7 +686,7 @@ class EmailInbox extends Component
     {
         // R5zk: an e-mail with a row is the mover's, whatever the setting is now («Αναγνωσμένο» too)
         if (($row = InboxMoves::of($this->mailboxId, $this->uidValidity, [$uid])->get($uid)) !== null) {
-            $this->done[$uid] = InboxMoves::state($row);
+            $this->done[$uid] = InboxMoves::state($row) + ['by_whom' => true];
             $this->resetErrorBag("forms.$uid");
 
             return true;
@@ -656,12 +696,11 @@ class EmailInbox extends Component
             return false;
         }
         $who = trim((string) ($state['user'] ?? '')) ?: 'άλλος χρήστης';
-        $state['messages'] = [($state['type'] ?? '') === 'registered'
-            ? "Το email είχε ήδη καταχωριστεί ($who): δεν καταχωρίστηκε ξανά."
-            : "Το email είχε ήδη μεταφερθεί στα αναγνωσμένα ($who)."];
+        // R5zm: a registered one says by whom in its first line («Καταχωρίστηκε από …»)
+        $state['messages'] = ($state['type'] ?? '') === 'registered' ? [] : ["Το email είχε ήδη μεταφερθεί στα αναγνωσμένα ($who)."];
         $state['warnings'] = ($state['moved'] ?? null) === false && InboxSync::active()   // R5zj; else the server's list gives it back, workable
             ? ['Το email δεν είχε μεταφερθεί και παραμένει στα εισερχόμενα. Με το «Αναγνωσμένο» φεύγει από εδώ.'] : [];
-        $this->done[$uid] = $state;
+        $this->done[$uid] = $state + ['by_whom' => true];
         $this->resetErrorBag("forms.$uid");
 
         return true;
@@ -795,7 +834,7 @@ class EmailInbox extends Component
     private function waiting(): void
     {
         foreach (InboxMoves::of($this->mailboxId, $this->uidValidity, $this->uids) as $uid => $row) {
-            $this->done[$uid] = InboxMoves::state($row);
+            $this->done[$uid] = InboxMoves::state($row) + ['by_whom' => true];   // R5zm: «Καταχωρίστηκε από …»
         }
     }
 

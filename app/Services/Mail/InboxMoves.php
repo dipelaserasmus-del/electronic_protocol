@@ -105,11 +105,11 @@ final class InboxMoves
         }
         $p = Protocol::allYears()->find($m->protocol_id);   // its number may have changed since
 
-        $by = $m->action === 'read' ? '' : " ($who)";   // marked read after its move had failed: by someone else, perhaps
-
+        // R5zm: by whom is the page's first line («Καταχωρίστηκε από …»); marked read after its move had failed: by
+        // someone else, perhaps, so no name
         return ['type' => 'registered', 'protocol_id' => $m->protocol_id, 'label' => $p ? "{$p->protocolnum}/{$p->etos}" : (string) $m->label,
-            'messages' => ["Το email έχει ήδη καταχωριστεί$by: δεν καταχωρίζεται ξανά.", ...$waits], 'warnings' => $warnings,
-            'move' => $m->status, 'user' => $m->user_name];
+            'messages' => $waits, 'warnings' => $warnings,
+            'move' => $m->status, 'user' => $m->action === 'read' ? null : $m->user_name];
     }
 
     /** How many of these e-mails are done with and only wait to be moved: the badge does not count them @param list<int> $uids */

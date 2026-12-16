@@ -176,7 +176,12 @@
                                 <div class="text-end flex-shrink-0 inbox-sidebar-when">
                                     <small class="d-block text-body-secondary text-nowrap">{{ $date($m['date'], 'd/m H:i') }}</small>
                                     @if (($done[$uid]['type'] ?? null) === 'registered')
-                                        <span class="badge text-bg-success inbox-sidebar-done"><i class="bi bi-check-lg" aria-hidden="true"></i> {{ $done[$uid]['label'] }}</span>
+                                        @if (isset($done[$uid]['lost']))
+                                            {{-- R5zm: registered by someone else at this user's click --}}
+                                            <span class="badge text-bg-warning inbox-sidebar-done" title="Καταχωρίστηκε από άλλον χρήστη: η φόρμα σας δεν καταχωρίστηκε"><i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i> {{ $done[$uid]['label'] }}</span>
+                                        @else
+                                            <span class="badge text-bg-success inbox-sidebar-done"><i class="bi bi-check-lg" aria-hidden="true"></i> {{ $done[$uid]['label'] }}</span>
+                                        @endif
                                     @elseif (($done[$uid]['type'] ?? null) === 'read')
                                         <span class="badge text-bg-secondary inbox-sidebar-done">αναγνωσμένο</span>
                                     @endif
@@ -193,7 +198,8 @@
                 @foreach ($messages as $uid => $m)
                     @php $f = $forms[$uid] ?? []; $state = $done[$uid] ?? null; $n = $first + $loop->index; $x = $extra[$uid] ?? null;
                          $saved = ($state['type'] ?? null) === 'registered';
-                         $mark = match ($state['type'] ?? null) { 'registered' => ' is-saved', 'read' => ' is-read', default => '' }; @endphp
+                         $mark = match ($state['type'] ?? null) { 'registered' => ' is-saved', 'read' => ' is-read', default => '' }
+                             .(isset($state['lost']) ? ' is-lost' : ''); @endphp
                     {{-- R5x (owner, 2026-11-26): registered: marked in any look («none» too). R5y (owner, 2026-11-27): the whole
                          e-mail tinted and bordered green; moved to «Αναγνωσμένα»: grey --}}
                     {{-- R5p (owner, 2026-11-23): each e-mail in an envelope: the sender and the date as the address strip,
@@ -234,13 +240,46 @@
                         @if ($state)
                             <div class="card-body">
                                 @if ($state['type'] === 'registered')
-                                    <x-notice type="{{ $state['warnings'] ? 'warning' : 'success' }}" class="mb-0 inbox-done">
-                                        Καταχωρίστηκε με αριθμό <strong>{{ $state['label'] }}</strong>
+                                    @php
+                                        // R5zm (owner, 2026-12-16): registered by someone else (or in another tab): said in the first
+                                        // line, by whom. At this user's own click («lost»): amber, a heading of its own, and what
+                                        // they had filled in that was not saved, against the muscle memory of a green «done»
+                                        $by = ($state['by_whom'] ?? false) ? (trim((string) ($state['user'] ?? '')) ?: null) : false;
+                                        $lost = $state['lost'] ?? null;
+                                        $byWhom = $by === null ? 'από άλλον χρήστη'
+                                            : ($by === auth()->user()->name ? ($lost !== null ? 'από εσάς, σε άλλη καρτέλα ή παράθυρο,' : 'από εσάς') : 'από τον χρήστη '.$by);
+                                    @endphp
+                                    <x-notice type="{{ $lost !== null || $state['warnings'] ? 'warning' : 'success' }}" class="{{ 'mb-0 inbox-done'.($lost !== null ? ' inbox-done-lost' : '') }}">
+                                        @if ($lost !== null)
+                                            <div class="fw-bold fs-5 mb-1 inbox-lost-head">Η φόρμα σας ΔΕΝ καταχωρίστηκε</div>
+                                            Το email καταχωρίστηκε ήδη, λίγο πριν από εσάς, <strong>{{ $byWhom }}</strong> με αριθμό <strong>{{ $state['label'] }}</strong>
+                                        @elseif ($by !== false)
+                                            Καταχωρίστηκε <strong>{{ $byWhom }}</strong> με αριθμό <strong>{{ $state['label'] }}</strong>
+                                        @else
+                                            Καταχωρίστηκε με αριθμό <strong>{{ $state['label'] }}</strong>
+                                        @endif
                                         @if (\App\Models\TrashedProtocol::where('protocol_id', $state['protocol_id'])->exists())
                                             {{-- R4h: deleted since: it is in the trash --}}
                                             <span class="badge text-bg-secondary ms-1 inbox-in-trash">το πρωτόκολλο είναι στον κάδο</span>
                                         @else
                                             <a href="{{ url('/home/'.$state['protocol_id']) }}" target="_blank" class="ms-1">Άνοιγμα πρωτοκόλλου ↗</a>
+                                        @endif
+                                        @if ($lost !== null)
+                                            <div class="mt-2 inbox-lost">
+                                                @if ($lost === [])
+                                                    Ό,τι είχατε συμπληρώσει υπάρχει ήδη στο πρωτόκολλο.
+                                                @else
+                                                    <div class="fw-semibold">Όσα είχατε συμπληρώσει και δεν αποθηκεύτηκαν (αν χρειάζεται, διορθώστε το πρωτόκολλο):</div>
+                                                    <table class="table table-sm table-borderless mb-0 w-auto small inbox-lost-fields">
+                                                        <thead><tr><th scope="col">Πεδίο</th><th scope="col">Η φόρμα σας</th>@if ($lost[0][2] !== null)<th scope="col">Στο πρωτόκολλο</th>@endif</tr></thead>
+                                                        <tbody>
+                                                            @foreach ($lost as [$label, $typed, $kept])
+                                                                <tr><th scope="row" class="fw-normal">{{ $label }}</th><td class="fw-semibold text-break">{{ $typed }}</td>@if ($kept !== null)<td class="text-break">{{ $kept !== '' ? $kept : '—' }}</td>@endif</tr>
+                                                            @endforeach
+                                                        </tbody>
+                                                    </table>
+                                                @endif
+                                            </div>
                                         @endif
                                         @if ($state['messages'] || $state['warnings'])
                                             <ul class="mb-0 ps-3">

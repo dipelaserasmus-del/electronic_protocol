@@ -107,11 +107,11 @@ test.describe('the mail server does not answer', () => {
       return p;
     };
     const card = (p, name) => p.locator('article.inbox-message', { hasText: name });
-    const register = async (p, name) => {
+    const register = async (p, name, folder = 0) => {
       const message = card(p, name);
       const uid = await message.getAttribute('data-uid');
       await message.locator(`#f-${uid}-fakelos`).click();
-      await message.locator(`#folder-list-${uid} li[role=option]`).first().click();
+      await message.locator(`#folder-list-${uid} li[role=option]`).nth(folder).click();
       await message.locator('[data-action="register"]').click();
       const done = message.locator('.inbox-done');
       const anyway = message.locator('[data-action="register-anyway"]');   // sent in the same second: «similar» (R5d)
@@ -134,10 +134,14 @@ test.describe('the mail server does not answer', () => {
       await expect(first.locator('.inbox-move-pending')).toBeVisible();
       await first.scrollIntoViewIfNeeded();
       await evidence(one, 'r5zk-registered');
-      const same = await register(two, names[0]);   // the same e-mail, from the other user's older page
-      await expect(same).toContainText('έχει ήδη καταχωριστεί');
+      // the same e-mail, from the other user's older page, with another folder (owner, 2026-12-16: Φ10 against Φ1)
+      const same = await register(two, names[0], 1);
+      // R5zm: amber, by whom, and the folder they had chosen, which was not saved
+      await expect(same).toContainText('Η φόρμα σας ΔΕΝ καταχωρίστηκε');
+      await expect(same.locator('.inbox-done-lost')).toContainText('από τον χρήστη');
+      await expect(same.locator('.inbox-lost-fields')).toContainText('Φάκελος');
       await same.scrollIntoViewIfNeeded();
-      await evidence(two, 'r5zk-second-user');
+      await evidence(two, 'r5zm-not-saved');   // R5zk's picture was «r5zk-second-user»
       await register(two, names[1]);
       await card(one, names[2]).locator('[data-action="mark-read"]').click();
       await expect(card(one, names[2]).locator('.inbox-done')).toContainText('Σημειώθηκε ως αναγνωσμένο');

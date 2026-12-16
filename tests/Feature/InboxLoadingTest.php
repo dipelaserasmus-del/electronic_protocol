@@ -144,7 +144,7 @@ class InboxLoadingTest extends FeatureTestCase
         config(['imap.deferred_inbox' => true]);
 
         Livewire::actingAs($this->writer())->test(EmailInbox::class)
-            ->assertSee('Το email είχε ήδη καταχωριστεί')->assertSee('inbox-done', false)
+            ->assertSee('Καταχωρίστηκε <strong>από τον χρήστη', false)->assertSee('inbox-done', false)
             ->set('forms.1.fakelos', 'Φ.1')->call('register', 1, false)
             ->call('connect')->assertDontSee('inbox-message', false);   // gone from the server's list
         $this->assertSame(1, \App\Models\Protocol::count());

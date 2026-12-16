@@ -82,6 +82,37 @@ class InboxMoveLaterTest extends FeatureTestCase
         return InboxMove::where('uid', $uid)->firstOrFail();
     }
 
+    /**
+     * R5zm (owner, 2026-12-16): two users save the same e-mail half a second apart. The second one's form is not saved:
+     * the card says so in amber, by whom it was registered, and what they had typed that the protocol does not have
+     */
+    public function test_the_second_of_two_saves_says_its_form_was_not_saved(): void
+    {
+        $a = $this->open($this->anna);
+        $b = $this->open($this->bob);
+        $this->register($a, $this->anna, 2)->assertHasNoErrors()->assertDontSee('ΔΕΝ καταχωρίστηκε')->assertDontSee('is-lost', false);
+        $b->set('forms.2.in_perilipsi', 'Η περίληψη του δεύτερου');
+        $html = $this->register($b, $this->bob, 2)->assertHasNoErrors()->assertSet('done.2.by_whom', true)->html();
+        $this->assertSame(1, Protocol::count());
+        $label = $b->get('done')[2]['label'];
+        $this->assertStringContainsString('Η φόρμα σας ΔΕΝ καταχωρίστηκε', $html);
+        $this->assertMatchesRegularExpression('~λίγο πριν από εσάς, <strong>από τον χρήστη Άννα Δοκιμαστική</strong> με αριθμό <strong>'.preg_quote($label, '~').'</strong>~u', $html);
+        $this->assertStringContainsString('is-saved is-lost', $html, 'amber, not the green of a save of their own');
+        $this->assertStringContainsString('text-bg-warning inbox-sidebar-done', $html);
+        $this->assertSame([['Περίληψη εισερχομένου', 'Η περίληψη του δεύτερου', trim(Protocol::sole()->in_perilipsi)]], $b->get('done')[2]['lost']);
+        $this->assertStringContainsString('Η περίληψη του δεύτερου', $html);
+        $this->assertStringNotContainsString('δεν καταχωρίζεται ξανά', $html, 'said once, in the first line');
+
+        // after «Ανανέωση» it is only a registered e-mail, by whom: no alarm any more
+        $this->actingAs($this->bob);
+        $again = $b->call('refresh')->html();
+        $this->assertStringNotContainsString('ΔΕΝ καταχωρίστηκε', $again);
+        $this->assertStringContainsString('Καταχωρίστηκε <strong>από τον χρήστη Άννα Δοκιμαστική</strong>', $again);
+        // and to Anna her own save
+        $this->actingAs($this->anna);
+        $this->assertStringContainsString('Καταχωρίστηκε <strong>από εσάς</strong>', $this->open($this->anna)->html());
+    }
+
     /** the owner's question of 2026-12-12: three users, the mail server silent, two save the same e-mail */
     public function test_an_outage_from_beginning_to_end(): void
     {
@@ -91,7 +122,8 @@ class InboxMoveLaterTest extends FeatureTestCase
         $b = $this->open($this->bob);
         $this->register($a, $this->anna, 2)->assertHasNoErrors()->assertSet('done.2.type', 'registered')->assertSee('Εκκρεμεί η μεταφορά του email')
             ->assertDispatched('inbox-count', count: 7);
-        $this->register($b, $this->bob, 2)->assertHasNoErrors()->assertSee('Το email έχει ήδη καταχωριστεί (Άννα Δοκιμαστική): δεν καταχωρίζεται ξανά.')->assertDispatched('inbox-count', count: 7);
+        $this->register($b, $this->bob, 2)->assertHasNoErrors()->assertSee('Η φόρμα σας ΔΕΝ καταχωρίστηκε')->assertSee('από τον χρήστη Άννα Δοκιμαστική')
+            ->assertDispatched('inbox-count', count: 7);
         $this->register($b, $this->bob, 3)->assertHasNoErrors()->assertDispatched('inbox-count', count: 6);
         $b->call('markRead', 1)->assertHasNoErrors()->assertSet('done.1.type', 'read')->assertDispatched('inbox-count', count: 5);
         $this->assertSame(2, Protocol::count());
