@@ -238,6 +238,25 @@ The administrators get an e-mail with *ΣΦΑΛΜΑ*, or see a message on every 
 - *Έλεγχος* found missing or damaged files (red): that backup is not safe to restore. Make a new full backup, and check
   the disk of the backups' folder.
 
+## A drive is running out of space, or its measurement is old
+
+The administrators see a message on every page, and *Αντίγραφα ασφαλείας* shows the drive in yellow or red
+([Backups, Space](../admin/backups.md)):
+
+- *Ο δίσκος … έχει ελεύθερο μόνο το …* (yellow, or red under the red limit): the drive itself is filling. Free space
+  on it: `./ops.sh cleanup` ([details](ops-sh.md#cleanup-what-piles-up)), fewer full backups kept
+  (*Ρυθμίσεις → Αντίγραφα ασφαλείας*), old files of other programs, or the data on a bigger drive
+  ([Data on another drive](data-on-another-drive.md)). The message goes away by itself at the next measurement
+  (30 minutes) once there is room.
+- *Ο δίσκος … έχει ελεύθερα …, λιγότερα από όσα χρειάζεται η εφαρμογή εκεί …*: the percent is fine, but the drive has
+  less room than the next backups or a restore need (the message says what it counts). The same remedies.
+- *Ο ελεύθερος χώρος των δίσκων μετρήθηκε τελευταία φορά …*: the server no longer measures. `./ops.sh status` says
+  why under *Free space*: cron not running in WSL (`sudo systemctl enable --now cron`, see
+  [`disk-report`](ops-sh.md#disk-report-the-drives-free-space)) or the cron lines gone (`./ops.sh disk-report --install`).
+  `storage/logs/disk-report.log` has the last run's messages.
+- *Εκτίμηση: ο δίσκος … θα γεμίσει σε …*: only an estimate from the last weeks' growth; a year imported or a large
+  deletion changes it at once. Check the drive and plan the space, but do not rely on the estimate alone.
+
 ## A test restore failed
 
 The page and the e-mail say why:
