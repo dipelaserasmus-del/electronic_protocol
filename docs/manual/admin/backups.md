@@ -174,9 +174,28 @@ first).
 ### Space
 
 Under the list, *Χώρος των αντιγράφων* shows how much the full backups, the year archives and the daily backups take,
-and their total. Keep an eye on the free space of the disk yourself (or ask the system operator): the application gives
-no warning when it runs low. It checks the room only before an export to folders.
-Backups kept in the application's own folder use the server's disk; a folder on another disk is better.
+and their total. Backups kept in the application's own folder use the server's disk; a folder on another disk is better.
+
+Under it, *Ελεύθερος χώρος των δίσκων* shows each drive of the server: what it holds (*η βάση δεδομένων*, *τα
+συνημμένα*, *ο φάκελος αντιγράφων*, *το αρχείο παλαιών ετών*, *τα πλήρη αντίγραφα*, *τα ημερήσια αντίγραφα*), its free
+space, a bar of its use and when it was measured. The server measures it every 30 minutes; the system operator turns
+that on once ([`./ops.sh disk-report --install`](../sysops/ops-sh.md#disk-report-the-drives-free-space)). Until then the
+card says *Δεν υπάρχει ακόμη μέτρηση* and the free space is the system operator's to watch.
+
+- **A drive running low.** A yellow message on every page when a drive with the application's data has less than
+  20 % free, a red one below 10 %. It also comes when a drive has less room than the application needs there,
+  whatever its percent: twice the database (a restore first makes a safety backup), the attachments of a month, three
+  full and three daily backups where those are written; red below half of that. The limits are in *Ρυθμίσεις →
+  Αντίγραφα ασφαλείας → Ελεύθερος χώρος* ([Settings](settings.md#free-space)); the link *Όρια* of the card opens them.
+  The message goes by itself when there is room again.
+- **The estimate.** *Εκτίμηση: γεμίζει σε* says in about how many days or months a drive fills up, at the rate of the
+  last weeks: of the drive's free space, and of the database, the attachments and the backups on it (the shorter of
+  the two). It needs a week of measurements. **It is an estimate: do not rely on it alone.** A year imported or a large
+  deletion changes it at once. Under 30 days, a yellow message says so on every page.
+- **An old measurement.** When the last one is more than two hours old while the application runs, the card says
+  *παλιά* and a yellow message asks you to tell the system operator: the measuring on the server stopped.
+
+![The drives' free space on Αντίγραφα ασφαλείας](../img/admin-backups-disk-space.png)
 
 ### Encryption
 

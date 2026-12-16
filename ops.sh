@@ -35,6 +35,9 @@
 #                                            3, or <n>), a restore's old files and the copies of .env after a week, the
 #                                            old server's copied files after a month, Docker's unused images and old
 #                                            build cache; lists it with sizes and asks «yes» first
+#   ./ops.sh disk-report [--install|--remove] the drives' real free space, for the application's «Αντίγραφα ασφαλείας»
+#                                            page (storage/conf/host-disks.json); --install: every 30 minutes and at
+#                                            start-up by this user's cron, --remove: no longer
 #   ./ops.sh help                            this text (also -h, --help)
 #
 # Commands that replace data ask «yes» first; --yes (or OPS_YES=1) answers it (for scripts).
@@ -56,6 +59,7 @@
 #   ./ops.sh export-old /mnt/c/move                          the way back: the data for the old version, on C:
 #   ./ops.sh update                                          a new version: shows what is new, asks yes, does it all
 #   ./ops.sh cleanup                                         what piles up over the months, with sizes; asks yes
+#   ./ops.sh disk-report --install                           the free space on the backups page, kept up to date
 set -euo pipefail
 # errexit also inside $(…) (bash 4.4+, as on the server); every step of a backup is checked explicitly as well
 shopt -s inherit_errexit 2>/dev/null || true
@@ -177,6 +181,101 @@ wsl_disk_folder() {
     | tr -d '\r' | sed 's/^\\\\?\\//' | head -n 1 || true
 }
 
+# P21 (owner, 2026-12-16): the drives' real free space for the application. The containers cannot see it (on WSL the
+# code folder is on Ubuntu's virtual disk, whose df is its 1 TB maximum), so it is measured here, on the server, by
+# the user's cron, and written where the app reads it (storage/ is the containers' /var/www/html/storage).
+DISK_REPORT=storage/conf/host-disks.json
+DISK_MARK="# protocol-disk-report $PWD"   # each folder its own cron lines (the rehearsal and the real one)
+is_wsl() {
+  case "${OPS_WSL:-}" in 1) return 0 ;; 0) return 1 ;; esac
+  [ -e /proc/sys/fs/binfmt_misc/WSLInterop ] || grep -qi microsoft /proc/version 2>/dev/null
+}
+# the drive letter (lower case) of Ubuntu's disk: given by the cron line (cron has no WSL_DISTRO_NAME), else asked
+ubuntu_drive() {
+  if [ -n "${OPS_UBUNTU_DRIVE:-}" ]; then echo "$OPS_UBUNTU_DRIVE"; return; fi
+  wsl_disk_folder | cut -c1 | tr 'A-Z' 'a-z'
+}
+# the drive of Docker Desktop's disk (the database): its setting «disk image location», else C: where Docker is installed
+docker_drive() {
+  if [ -n "${OPS_DOCKER_DRIVE:-}" ]; then echo "$OPS_DOCKER_DRIVE"; return; fi
+  local f d
+  for f in "$WIN_DRIVES"/c/Users/*/AppData/Roaming/Docker/settings-store.json "$WIN_DRIVES"/c/Users/*/AppData/Roaming/Docker/settings.json; do
+    [ -f "$f" ] || continue
+    d=$(sed -n 's/.*"CustomWslDistroDir"[[:space:]]*:[[:space:]]*"\([A-Za-z]\):.*/\1/p' "$f" | head -n 1 | tr 'A-Z' 'a-z')
+    if [ -n "$d" ]; then echo "$d"; return; fi
+  done
+  for f in "$WIN_DRIVES"/c/Users/*/AppData/Local/Docker/wsl; do [ -d "$f" ] && { echo c; return; }; done
+  return 0
+}
+host_path() {   # a folder of .env (OFFSITE_BACKUP_DIR, ARCHIVE_DIR) as an absolute path, its default if empty
+  local v; v=$(env_value "$1" 2>/dev/null || true); [ -n "$v" ] || v=$2
+  case "$v" in ./*) v="$PWD/${v#./}" ;; /*) ;; *) v="$PWD/$v" ;; esac
+  echo "$v"
+}
+df_line() {   # df_line <path>: «size free device mount» in bytes (df -P -k: the same on Linux, WSL and macOS)
+  df -P -k "$1" 2>/dev/null | awk 'NR == 2 { m = $6; for (i = 7; i <= NF; i++) m = m " " $i; printf "%.0f %.0f %s %s\n", $2 * 1024, $4 * 1024, $1, m }'
+}
+# one line per drive: name, mount, size, free, what it holds (database, files, offsite, archive; comma-separated)
+disk_rows() {
+  local offsite archive
+  offsite=$(host_path OFFSITE_BACKUP_DIR ./storage/offsite); archive=$(host_path ARCHIVE_DIR ./storage/archive)
+  if is_wsl; then
+    local ub dk d l holds line od ad
+    ub=$(ubuntu_drive); dk=$(docker_drive)
+    letter_of() { case "$1" in "$WIN_DRIVES"/[a-z]|"$WIN_DRIVES"/[a-z]/*) echo "${1#"$WIN_DRIVES"/}" | cut -c1 ;; *) echo "$ub" ;; esac; }
+    od=$(letter_of "$offsite"); ad=$(letter_of "$archive")
+    for d in "$WIN_DRIVES"/[a-z]; do
+      [ -d "$d" ] || continue
+      l=$(basename "$d"); holds=""
+      [ "$l" = "$dk" ] && holds="$holds,database"
+      [ "$l" = "$ub" ] && holds="$holds,files"
+      [ "$l" = "$od" ] && holds="$holds,offsite"
+      [ "$l" = "$ad" ] && holds="$holds,archive"
+      line=$(df_line "$d") || continue; [ -n "$line" ] || continue
+      set -- $line
+      printf '%s\t%s\t%s\t%s\t%s\n' "$(echo "$l" | tr 'a-z' 'A-Z'):" "$d" "$1" "$2" "${holds#,}"
+    done
+  else
+    local root role p
+    root=$($DOCKER info -f '{{.DockerRootDir}}' 2>/dev/null || true); [ -n "$root" ] || root=/var/lib/docker
+    for role in database files offsite archive; do
+      case $role in database) p=$root ;; files) p="$PWD/storage/app" ;; offsite) p=$offsite ;; archive) p=$archive ;; esac
+      line=$(df_line "$p") || continue; [ -n "$line" ] || continue
+      printf '%s\t%s\n' "$role" "$line"
+    done | awk -F'\t' '{ split($2, a, " "); m = substr($2, length(a[1]) + length(a[2]) + length(a[3]) + 4)
+        # one filesystem once: a /dev/… device seen under two mounts (Docker'"'"'s folder bind-mounted) is the same disk
+        k = (a[3] ~ /^\/dev\//) ? a[3] : m
+        if (!(k in size)) { order[++n] = k; size[k] = a[1]; free[k] = a[2]; holds[k] = $1; mnt[k] = m }
+        else { holds[k] = holds[k] "," $1; if (length(m) < length(mnt[k])) mnt[k] = m } }
+      END { for (i = 1; i <= n; i++) { k = order[i]; printf "%s\t%s\t%s\t%s\t%s\n", mnt[k], mnt[k], size[k], free[k], holds[k] } }'
+  fi
+}
+disk_report() {   # disk_report [--quiet]: measures and writes $DISK_REPORT (a temporary file, then renamed)
+  local rows tmp
+  rows=$(disk_rows)
+  [ -n "$rows" ] || die "no drive could be measured (df gave nothing)."
+  mkdir -p "$(dirname "$DISK_REPORT")"
+  tmp="$DISK_REPORT.tmp.$$"
+  ( umask 022
+    printf '%s\n' "$rows" | awk -F'\t' -v at="$(date -u +%Y-%m-%dT%H:%M:%SZ)" -v host="$(is_wsl && echo wsl || echo linux)" '
+      function q(s) { gsub(/\\/, "\\\\", s); gsub(/"/, "\\\"", s); return "\"" s "\"" }
+      BEGIN { printf "{\"format\":1,\"measured_at\":%s,\"host\":%s,\"drives\":[", q(at), q(host) }
+      { h = ""; n = split($5, r, ","); for (i = 1; i <= n; i++) if (r[i] != "") h = h (h == "" ? "" : ",") q(r[i])
+        printf "%s{\"name\":%s,\"mount\":%s,\"size\":%.0f,\"free\":%.0f,\"holds\":[%s]}", (NR > 1 ? "," : ""), q($1), q($2), $3, $4, h }
+      END { print "]}" }' > "$tmp" ) || { rm -f "$tmp"; die "cannot write $DISK_REPORT."; }
+  mv -f "$tmp" "$DISK_REPORT" || { rm -f "$tmp"; die "cannot write $DISK_REPORT."; }
+  [ "${1:-}" = "--quiet" ] && return 0
+  echo "Written: $DISK_REPORT ($(date '+%Y-%m-%d %H:%M'))"
+  printf '%s\n' "$rows" | while IFS="$(printf '\t')" read -r name mount size free holds; do
+    printf '  %-4s %9s free of %9s  %s\n' "$name" "$(human "$free")" "$(human "$size")" "${holds:+(}$(printf '%s' "$holds" | sed 's/database/the database/;s/files/attachments and backups/;s/offsite/the backups'"'"' folder/;s/archive/the old years'"'"' archive/;s/,/, /g')${holds:+)}"
+  done
+}
+cron_running() { pgrep -x cron >/dev/null 2>&1 || pgrep -x crond >/dev/null 2>&1; }
+# a line is this folder's when it ENDS with the whole marker (review of P21: /srv/protocol must not take
+# /srv/protocol-rehearsal's lines)
+own_cron() { awk -v m="$DISK_MARK" -v keep="$1" '{ own = length($0) >= length(m) && substr($0, length($0) - length(m) + 1) == m } (keep == "own") == own'; }
+cron_lines() { crontab -l 2>/dev/null | own_cron others || true; }
+
 dump_db() {   # dump_db <file.sql.gz>: the whole database, checked
   in_db 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --quick --no-tablespaces --routines --default-character-set=utf8mb4 "$MYSQL_DATABASE" 2>/dev/null' | gzip > "$1"
   gunzip -c "$1" | tail -n 1 | grep -q '^-- Dump completed' || { rm -f "$1"; die "the database copy is incomplete (no «-- Dump completed» at its end)."; }
@@ -295,6 +394,57 @@ case "${1:-help}" in
     else
       df -h . | tail -1
     fi
+    # P21: the report the application reads, and whether cron keeps it up to date
+    if [ -f "$DISK_REPORT" ]; then
+      echo "Report for the application: measured $(sed -n 's/.*"measured_at":"\([^"]*\)".*/\1/p' "$DISK_REPORT") (UTC)"
+    else
+      echo "Report for the application: none yet (./ops.sh disk-report --install)"
+    fi
+    if [ -n "$(crontab -l 2>/dev/null | own_cron own)" ]; then echo "  kept up to date by cron$(cron_running || echo ', but cron is NOT running')"
+    else echo "  not kept up to date: ./ops.sh disk-report --install"; fi
+    ;;
+
+  disk-report)
+    case "${2:-}" in
+      "") disk_report ;;
+      --quiet) disk_report --quiet ;;
+      --install)
+        command -v crontab >/dev/null 2>&1 || die "cron is not installed: sudo apt install cron, then this again."
+        case "$PWD" in *"'"*|*%*) die "this folder's name has ' or %, which a cron line cannot hold: $PWD" ;; esac
+        envs=""
+        if is_wsl; then
+          ub=$(ubuntu_drive); dk=$(docker_drive)
+          [ -n "$ub" ] || die "the drive of Ubuntu's disk could not be found (run it in the Ubuntu window, not through sudo)."
+          envs="OPS_WSL=1 OPS_UBUNTU_DRIVE=$ub ${dk:+OPS_DOCKER_DRIVE=$dk }"
+        fi
+        disk_report
+        cmdline="cd '$PWD' && ${envs}./ops.sh disk-report --quiet > storage/logs/disk-report.log 2>&1"
+        others=$(cron_lines)   # read whole before crontab - replaces it
+        { [ -z "$others" ] || printf '%s\n' "$others"
+          echo "*/30 * * * * $cmdline $DISK_MARK"
+          echo "@reboot sleep 90 && $cmdline $DISK_MARK"; } | crontab - || die "the cron lines could not be written (crontab)."
+        say "Set up"
+        echo "This user's cron measures the drives every 30 minutes and 90 seconds after the server starts."
+        echo "The application's «Αντίγραφα ασφαλείας» page shows it. To stop it: ./ops.sh disk-report --remove"
+        if ! cron_running; then
+          echo
+          echo "WARNING: cron is not running, so the report will not be kept up to date."
+          if is_wsl; then
+            echo "  On WSL cron runs with systemd: in /etc/wsl.conf put the lines «[boot]» and «systemd=true»"
+            echo "  (sudo nano /etc/wsl.conf), then in Windows PowerShell «wsl --shutdown» and open Ubuntu again."
+          fi
+          echo "  Start it: sudo systemctl enable --now cron   (or: sudo service cron start)"
+        fi
+        ;;
+      --remove)
+        command -v crontab >/dev/null 2>&1 || die "cron is not installed: nothing to remove."
+        others=$(cron_lines)
+        { [ -z "$others" ] || printf '%s\n' "$others"; } | crontab - || die "the cron lines could not be written (crontab)."
+        echo "The free-space report is no longer kept up to date by cron (the last one stays in $DISK_REPORT;"
+        echo "the application calls it old after 2 hours)."
+        ;;
+      *) die "disk-report takes nothing, --install or --remove." ;;
+    esac
     ;;
 
   backup)

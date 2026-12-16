@@ -27,6 +27,7 @@ Every command step by step, with examples and what its messages mean: [The `ops.
 | Command | What it does | Changes data? |
 |---|---|---|
 | `./ops.sh status` | the containers, the code's version, database changes not applied yet, the last backups, the folder of Ubuntu's disk and every Windows drive's free space | no |
+| `./ops.sh disk-report [--install \| --remove]` | measures every drive's free space for the application's *Αντίγραφα ασφαλείας* page; `--install` sets cron to measure every 30 minutes (once per server), `--remove` takes it away ([details](ops-sh.md#disk-report-the-drives-free-space)) | no (writes `storage/conf/host-disks.json`; `--install` the crontab) |
 | `./ops.sh backup [folder]` | **everything**: database, files, `.env`, in `<folder>/protocol-backup-<date>_<time>` (default `~/protocol-backups`); checked | no (writes the backup) |
 | `./ops.sh restore <backup folder>` | puts a backup back: database and files; backs up the present state first | **yes** (replaces) |
 | `./ops.sh restore-full [name]` | puts an in-app full backup back (as *Επαναφορά* on the page): checked first, a safety backup, put back on a failure; without a name, the list. `--recover <folder>`: the emergency restore the failure's message gives when the roll-back failed too | **yes** (replaces) |

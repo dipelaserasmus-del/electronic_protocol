@@ -330,7 +330,8 @@ seconds and run it again). A new installation never has them.</p>
 <em>Προγραμματισμένο πλήρες αντίγραφο</em> is off, make one there with <em>Πλήρες αντίγραφο τώρα</em>. Then <code>./ops.sh backup</code>
 onto a disk off the PC (<a href="backups-and-restore.html">Backups and restore</a>).</li>
 <li><code>./ops.sh status</code>: enough free space on every drive under <em>Free space</em> (or <code>df -h /mnt/c /mnt/d</code>; not <code>df -h ~</code>,
-which shows Ubuntu's virtual disk at its maximum size).</li>
+which shows Ubuntu's virtual disk at its maximum size). Its last line says whether cron keeps the measurement for
+<em>Αντίγραφα ασφαλείας</em> up to date (<a href="ops-sh.html#disk-report-the-drives-free-space"><code>disk-report</code></a>).</li>
 </ol>
 <h2 id="see-also">See also<a href="#see-also" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <ul>

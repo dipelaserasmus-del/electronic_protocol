@@ -71,7 +71,7 @@ test('backup settings: the daily, the full and the shared settings apart, the da
   await expect(page.getByRole('heading', { name: 'Έντυπα ημερήσια αντίγραφα' })).toBeVisible();
   await expect(page.locator('#part-daily-notice')).toContainText('Προσοχή! Μόνο για αναφορά και εκτύπωση. Δεν χρησιμοποιούνται για επαναφορά συστήματος.');
   await expect(page.getByRole('heading', { name: 'Πλήρη αντίγραφα' })).toBeVisible();
-  await expect(page.locator('.settings-part-rule')).toHaveCount(3);   // Z26: a fourth part, Ωράριο λειτουργίας
+  await expect(page.locator('.settings-part-rule')).toHaveCount(4);   // Z26: a fourth part, Ωράριο λειτουργίας; P21: a fifth, Ελεύθερος χώρος
   // each part above the next: the daily settings, then the full ones, then the folder and the e-mails
   const y = async (sel) => (await page.locator(sel).boundingBox()).y;
   expect(await y('#s-dailyBackupKeepDays')).toBeLessThan(await y('#part-full'));
@@ -79,6 +79,8 @@ test('backup settings: the daily, the full and the shared settings apart, the da
   expect(await y('#part-common')).toBeLessThan(await y('#s-dailyBackupDir'));
   expect(await y('#s-dailyBackupNotify')).toBeLessThan(await y('#part-hours'));
   expect(await y('#part-hours')).toBeLessThan(await y('#s-workDays'));
+  expect(await y('#s-workEnd')).toBeLessThan(await y('#part-space'));
+  expect(await y('#part-space')).toBeLessThan(await y('#s-diskWarnPercent'));
   await evidence(page, 'r7d-settings', { fullPage: true });
 });
 

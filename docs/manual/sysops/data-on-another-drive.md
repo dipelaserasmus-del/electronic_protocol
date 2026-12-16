@@ -87,7 +87,9 @@ behind the application's back breaks its protocol. To remove files, use the appl
 
 **Watch it** with `./ops.sh status` (*Free space*: every Windows drive, and which one holds Ubuntu's disk), or in
 Ubuntu `df -h /mnt/e` for drive `E:`. Not `df -h ~`: inside Ubuntu that shows the virtual disk's maximum size (1 TB),
-not the drive's real free space. The administrators see on *Αντίγραφα ασφαλείας* how much the backups take.
+not the drive's real free space. The administrators see on *Αντίγραφα ασφαλείας* how much the backups take, and,
+once you run `./ops.sh disk-report --install`, every drive's real free space with a message when one runs low
+([`disk-report`](ops-sh.md#disk-report-the-drives-free-space)).
 **Free it** with `./ops.sh cleanup` (old backups made before changes, leftovers, old Docker images; it lists them with
 sizes and asks first: [details](ops-sh.md#cleanup-what-piles-up)).
 

@@ -355,7 +355,8 @@ docker compose exec db sh -c 'rm -f /var/lib/mysql/binlog.[0-9]* /var/lib/mysql/
 το <em>Προγραμματισμένο πλήρες αντίγραφο</em> είναι ανενεργό, πάρτε ένα εκεί με το <em>Πλήρες αντίγραφο τώρα</em>. Μετά εκτελέστε <code>./ops.sh backup</code>
 σε έναν δίσκο εκτός του υπολογιστή (<a href="backups-and-restore.html">Αντίγραφα ασφαλείας και επαναφορά</a>).</li>
 <li><code>./ops.sh status</code>: αρκετός ελεύθερος χώρος σε κάθε μονάδα δίσκου κάτω από το <em>Free space</em> (ή <code>df -h /mnt/c /mnt/d</code>· όχι <code>df -h ~</code>,
-που δείχνει τον εικονικό δίσκο του Ubuntu στο μέγιστο μέγεθός του).</li>
+που δείχνει τον εικονικό δίσκο του Ubuntu στο μέγιστο μέγεθός του). Η τελευταία του γραμμή λέει αν το cron κρατά
+ενημερωμένη τη μέτρηση για τα <em>Αντίγραφα ασφαλείας</em> (<a href="ops-sh.html#disk-report-the-drives-free-space"><code>disk-report</code></a>).</li>
 </ol>
 <h2 id="δείτε-επίσης">Δείτε επίσης<a href="#δείτε-επίσης" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <ul>

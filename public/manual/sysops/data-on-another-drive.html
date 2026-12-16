@@ -133,7 +133,9 @@ behind the application's back breaks its protocol. To remove files, use the appl
 <h2 id="free-space-and-getting-it-back">Free space, and getting it back<a href="#free-space-and-getting-it-back" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <p><strong>Watch it</strong> with <code>./ops.sh status</code> (<em>Free space</em>: every Windows drive, and which one holds Ubuntu's disk), or in
 Ubuntu <code>df -h /mnt/e</code> for drive <code>E:</code>. Not <code>df -h ~</code>: inside Ubuntu that shows the virtual disk's maximum size (1 TB),
-not the drive's real free space. The administrators see on <em>Αντίγραφα ασφαλείας</em> how much the backups take.
+not the drive's real free space. The administrators see on <em>Αντίγραφα ασφαλείας</em> how much the backups take, and,
+once you run <code>./ops.sh disk-report --install</code>, every drive's real free space with a message when one runs low
+(<a href="ops-sh.html#disk-report-the-drives-free-space"><code>disk-report</code></a>).
 <strong>Free it</strong> with <code>./ops.sh cleanup</code> (old backups made before changes, leftovers, old Docker images; it lists them with
 sizes and asks first: <a href="ops-sh.html#cleanup-what-piles-up">details</a>).</p>
 <p><strong>A virtual disk only grows.</strong> Files deleted inside Ubuntu (old backups, a detached year) free space <em>inside</em> the disk,

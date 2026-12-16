@@ -84,3 +84,7 @@ Schedule::call(fn () => \App\Support\SchedulerHeartbeat::beat())->everyMinute()-
 // hour (it deletes only files past the policy, so a second pass does nothing): at 03:17 alone it never ran on a server
 // switched off at night
 Schedule::command('logs:prune')->hourlyAt(17)->when($outsideWorkingHours)->when(fn (): bool => ! ScheduledJobs::busy());
+
+// P21: today's free space of each drive (the server's ./ops.sh disk-report) and the application's size, for the forecast
+// on «Αντίγραφα ασφαλείας» (App\Services\Disks\HostDisks); a few small queries, so also in the working hours
+Schedule::command('disks:record')->hourlyAt(23)->when($databaseReady)->withoutOverlapping(30);

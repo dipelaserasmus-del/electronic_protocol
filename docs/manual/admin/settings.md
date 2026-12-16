@@ -196,6 +196,16 @@ earlier time, or ask the system operator to switch the server off later
 
 ![Ωράριο λειτουργίας in the section Αντίγραφα ασφαλείας of Ρυθμίσεις](../img/admin-settings-working-hours.png)
 
+<a id="free-space"></a>
+**Ελεύθερος χώρος.** The limits of the messages about the drives' free space, measured on the server and shown on
+[Backups](backups.md#space). A message also comes when a drive has less room than the application needs there
+(twice the database, the attachments of a month, three backups), whatever its percent.
+
+| Setting | What it does | Default |
+|---|---|---|
+| *Προειδοποίηση κάτω από (% ελεύθερο)* | A yellow message to the administrators when a drive with the application's data has less free space. | 20 |
+| *Κόκκινο μήνυμα κάτω από (% ελεύθερο)* | A red message below this, or below half of the room the application needs. | 10 |
+
 ![The section Αντίγραφα ασφαλείας of Ρυθμίσεις](../img/admin-settings-backups.png)
 
 See [Backups](backups.md): [full backups](backups.md#full-backups), [daily backups](backups.md#daily-backups).

@@ -162,6 +162,11 @@ again at the end. If a command stops half-way, the application may stay closed o
 <td><strong>yes</strong>: deletes old backups made before changes and other leftovers</td>
 </tr>
 <tr>
+<td><a href="#disk-report-the-drives-free-space"><code>disk-report [--install|--remove]</code></a></td>
+<td>once, so that the backups page shows the drives' free space (<code>--install</code>)</td>
+<td>no (writes <code>storage/conf/host-disks.json</code> and this user's cron)</td>
+</tr>
+<tr>
 <td><a href="#before-you-start"><code>help</code></a></td>
 <td>the list with examples</td>
 <td>no</td>
@@ -211,7 +216,9 @@ full, followed by <code>could not list them (the error above)</code>.</p>
 <ul>
 <li>which Windows folder holds Ubuntu's disk (<code>ext4.vhdx</code>), where the code, the attachments and the application's
 backups live;</li>
-<li>the real free space of every Windows drive (<code>C:</code>, <code>E:</code>, …).</li>
+<li>the real free space of every Windows drive (<code>C:</code>, <code>E:</code>, …);</li>
+<li>when the drives were last measured for the application, and whether cron keeps that up to date
+(<a href="#disk-report-the-drives-free-space"><code>disk-report</code></a>).</li>
 </ul>
 <p>Inside Ubuntu, <code>df</code> shows the virtual disk's maximum size (1 TB), not the drive's real space. Trust these lines
 instead. More in <a href="data-on-another-drive.html">Keep the data on another drive</a>.</p>
@@ -521,6 +528,33 @@ cache can free <code>0B</code> here: <code>docker builder prune -f</code> delete
 </code></pre>
 <p>On Windows the space returns to the drive only after the virtual disks are compacted
 (<a href="data-on-another-drive.html#free-space-and-getting-it-back">Free space, and getting it back</a>).</p>
+<h2 id="disk-report-the-drives-free-space"><code>disk-report</code>: the drives' free space<a href="#disk-report-the-drives-free-space" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh disk-report --install   # once: measures now, then every 30 minutes and after each start-up
+./ops.sh disk-report             # measures now and shows it
+./ops.sh disk-report --remove    # no longer
+</code></pre>
+<p>The application cannot see the drives' real free space from inside its containers (on Windows its folder is on
+Ubuntu's virtual disk, which always shows 1 TB). This command measures it here, on the server, and writes it to
+<code>storage/conf/host-disks.json</code>, which the application reads: the administrators see it on <em>Αντίγραφα ασφαλείας</em>, with
+a message when a drive runs low and an estimate of when it fills up (<a href="../admin/backups.html#space">Backups → Space</a>).</p>
+<ul>
+<li><strong>What it measures.</strong> On Windows (WSL): every Windows drive, and which one holds the database (Docker's disk: its
+<em>disk image location</em> in Docker Desktop's settings, else <code>C:</code>), the attachments and the application's backups
+(Ubuntu's disk), the backups' folder (<code>OFFSITE_BACKUP_DIR</code>) and the archive (<code>ARCHIVE_DIR</code>). On Linux: the
+filesystems of the same four, each once.</li>
+<li><strong><code>--install</code></strong> measures once and shows it, then adds two lines to <strong>this user's</strong> cron (<code>crontab -l</code> shows them):
+every 30 minutes, and 90 seconds after the server starts. It writes the drives it found into the lines
+(<code>OPS_UBUNTU_DRIVE</code>, <code>OPS_DOCKER_DRIVE</code>): cron cannot ask Windows. Run it again after moving Ubuntu's or Docker's
+disk to another drive. Each code folder has its own lines, so a rehearsal copy next to the real one keeps its own.
+Run again, it changes nothing. The last run's messages are in <code>storage/logs/disk-report.log</code>.</li>
+<li><strong>Cron must run.</strong> On WSL cron runs with systemd: if <code>--install</code> says <code>WARNING: cron is not running</code>, put the two
+lines <code>[boot]</code> and <code>systemd=true</code> in <code>/etc/wsl.conf</code> (<code>sudo nano /etc/wsl.conf</code>), run <code>wsl --shutdown</code> in Windows
+PowerShell, open Ubuntu again, then <code>sudo systemctl enable --now cron</code>. Ubuntu must keep running for cron to run:
+Docker Desktop's integration with Ubuntu keeps it running while Docker Desktop is open.</li>
+<li><strong>Windows' Task Scheduler</strong> is not needed. Only on a WSL where cron cannot run, a task in it can run
+<code>wsl -d Ubuntu -- bash -lc &quot;cd ~/electronic_protocol &amp;&amp; ./ops.sh disk-report --quiet&quot;</code> every 30 minutes instead.</li>
+<li><strong><code>--remove</code></strong> takes the lines out. The last measurement stays; after two hours the page calls it old.</li>
+</ul>
 <h2 id="settings-for-the-command">Settings for the command<a href="#settings-for-the-command" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <p>Put a setting in front of the command, on the same line:</p>
 <table>
@@ -544,7 +578,12 @@ cache can free <code>0B</code> here: <code>docker builder prune -f</code> delete
 </tr>
 <tr>
 <td><code>OPS_WIN_DRIVES</code></td>
-<td>where <code>status</code> looks for the Windows drives (default <code>/mnt</code>)</td>
+<td>where <code>status</code> and <code>disk-report</code> look for the Windows drives (default <code>/mnt</code>)</td>
+<td>rarely needed</td>
+</tr>
+<tr>
+<td><code>OPS_UBUNTU_DRIVE</code>, <code>OPS_DOCKER_DRIVE</code></td>
+<td>the drive letter (<code>c</code>, <code>e</code>, …) of Ubuntu's disk and of Docker's disk, for <code>disk-report</code>; <code>--install</code> writes them into the cron lines</td>
 <td>rarely needed</td>
 </tr>
 <tr>
@@ -623,6 +662,10 @@ cache can free <code>0B</code> here: <code>docker builder prune -f</code> delete
 <tr>
 <td>The disk is getting full</td>
 <td><code>./ops.sh status</code> → <em>Free space</em>; <code>./ops.sh cleanup</code>; <a href="data-on-another-drive.html">Keep the data on another drive</a></td>
+</tr>
+<tr>
+<td>The backups page says <em>Δεν υπάρχει ακόμη μέτρηση</em>, or that the measurement is old</td>
+<td><code>./ops.sh disk-report --install</code> (again); check that cron runs (<a href="#disk-report-the-drives-free-space"><code>disk-report</code></a>)</td>
 </tr>
 <tr>
 <td>Every few months</td>
@@ -704,6 +747,16 @@ cache can free <code>0B</code> here: <code>docker builder prune -f</code> delete
 <td><code>δοκιμάστε ξανά</code> (<code>restore-full</code>)</td>
 <td>a backup or a check of the application is running</td>
 <td>wait a few minutes, then again</td>
+</tr>
+<tr>
+<td><code>WARNING: cron is not running</code> (<code>disk-report --install</code>)</td>
+<td>the lines are written, but nothing runs them</td>
+<td>start cron (<a href="#disk-report-the-drives-free-space"><code>disk-report</code></a>)</td>
+</tr>
+<tr>
+<td><code>STOPPED: the drive of Ubuntu's disk could not be found</code> (<code>disk-report --install</code>)</td>
+<td>it was run where Windows cannot be asked (through <code>sudo</code>, or outside WSL's own window)</td>
+<td>run it as yourself in the Ubuntu window</td>
 </tr>
 </tbody>
 </table>

@@ -286,7 +286,8 @@ seconds and run it again). A new installation never has them.
    *Προγραμματισμένο πλήρες αντίγραφο* is off, make one there with *Πλήρες αντίγραφο τώρα*. Then `./ops.sh backup`
    onto a disk off the PC ([Backups and restore](backups-and-restore.md)).
 4. `./ops.sh status`: enough free space on every drive under *Free space* (or `df -h /mnt/c /mnt/d`; not `df -h ~`,
-   which shows Ubuntu's virtual disk at its maximum size).
+   which shows Ubuntu's virtual disk at its maximum size). Its last line says whether cron keeps the measurement for
+   *Αντίγραφα ασφαλείας* up to date ([`disk-report`](ops-sh.md#disk-report-the-drives-free-space)).
 
 ## See also
 

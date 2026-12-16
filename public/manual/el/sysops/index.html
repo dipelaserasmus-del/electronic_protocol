@@ -66,6 +66,10 @@
 <td><a href="data-on-another-drive.html">Τα δεδομένα σε άλλη μονάδα δίσκου</a></td>
 </tr>
 <tr>
+<td>Πώς βλέπουν οι Διαχειριστές τον ελεύθερο χώρο των δίσκων, και πώς παίρνουν μήνυμα πριν γεμίσει ένας;</td>
+<td><a href="ops-sh.html#disk-report-the-drives-free-space">Το εργαλείο <code>ops.sh</code> → disk-report</a> (<code>./ops.sh disk-report --install</code>, μία φορά)</td>
+</tr>
+<tr>
 <td>SSD ή HDD: ποια διάταξη είναι ταχύτερη, ποια ασφαλέστερη και τι κοστίζει; Ένα πλήρες παράδειγμα</td>
 <td><a href="drive-layout-example.html">Πού να μπουν τα δεδομένα: ένα παράδειγμα με SSD και HDD</a></td>
 </tr>
@@ -207,6 +211,11 @@
 <td>Τα πλήρη αντίγραφα ασφαλείας</td>
 <td><code>storage/app/arxeio/backups/full-backups</code>, ή <code>full-backups</code> στον φάκελο του <code>OFFSITE_BACKUP_DIR</code></td>
 <td>Η βάση δεδομένων και κάθε αρχείο, το καθένα μία φορά· τα φτιάχνει το container <code>scheduler</code> σύμφωνα με το πρόγραμμα ή όταν το ζητήσει ένας Διαχειριστής· δίπλα τους ένα <code>README.txt</code> και οι μετατροπείς <code>convert-to-folders.*</code>, και οι εξαγωγές της σελίδας στο <code>exports/</code>. Όχι το <code>.env</code>. Δείτε <a href="backups-and-restore.html#the-full-backup-in-the-application">Αντίγραφα ασφαλείας και επαναφορά</a>.</td>
+</tr>
+<tr>
+<td>Ο ελεύθερος χώρος των δίσκων, για την εφαρμογή</td>
+<td><code>storage/conf/host-disks.json</code></td>
+<td>Τον γράφει κάθε 30 λεπτά το <code>./ops.sh disk-report</code> από το cron αυτού του χρήστη· φαίνεται στα <em>Αντίγραφα ασφαλείας</em>. Δείτε <a href="ops-sh.html#disk-report-the-drives-free-space"><code>disk-report</code></a>.</td>
 </tr>
 <tr>
 <td>Τα ημερήσια αντίγραφα ασφαλείας</td>
