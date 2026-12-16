@@ -133,12 +133,22 @@ class InboxMoveLaterTest extends FeatureTestCase
         \App\Models\Config::setConfigValueOf('allowUserChangeKeepSelect', 1);
         $a = $this->open($this->anna);
         $b = $this->open($this->bob);
-        $this->register($a, $this->anna, 2)->assertHasNoErrors();
-        $saved = (string) Protocol::sole()->keep;
-        $other = $saved === '20' ? '10' : '20';
+        $folders = \App\Models\Keepvalue::retentionOf('Φ.1');
+        [$annas, $bobs] = $folders === '10' ? ['20', '30'] : ['10', '20'];
+        $this->actingAs($this->anna);
+        $a->set('forms.2.files', [])->set('forms.2.fakelos', 'Φ.1')->set('forms.2.keep', $annas)->call('register', 2, false, true)->assertHasNoErrors();
+        // stored on the protocol's files (the e-mail itself at least), not on the protocol
+        $this->assertSame($annas, (string) \App\Models\Attachment::where('protocol_id', Protocol::sole()->id)->value('keep'));
         $this->actingAs($this->bob);
-        $b->set('forms.2.files', [])->set('forms.2.fakelos', 'Φ.1')->set('forms.2.keep', $other)->call('register', 2, false, true)->assertHasNoErrors();
-        $this->assertSame([['Διατήρηση', $other, $saved]], $b->get('done')[2]['lost']);
+        $b->set('forms.2.files', [])->set('forms.2.fakelos', 'Φ.1')->set('forms.2.keep', $bobs)->call('register', 2, false, true)->assertHasNoErrors();
+        $this->assertSame([['Διατήρηση', $bobs, $annas]], $b->get('done')[2]['lost']);
+
+        // the same retention as the protocol's: nothing lost (Codex review on #409: it read the protocol, always «—»)
+        $this->actingAs($this->anna);
+        $a->set('forms.3.files', [])->set('forms.3.fakelos', 'Φ.1')->set('forms.3.keep', $annas)->call('register', 3, false, true)->assertHasNoErrors();
+        $this->actingAs($this->bob);
+        $b->set('forms.3.files', [])->set('forms.3.fakelos', 'Φ.1')->set('forms.3.keep', $annas)->call('register', 3, false, true)->assertHasNoErrors();
+        $this->assertSame([], $b->get('done')[3]['lost']);
     }
 
     /** the owner's question of 2026-12-12: three users, the mail server silent, two save the same e-mail */
