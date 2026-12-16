@@ -34,7 +34,7 @@ Legend
 | Folder codes | (2026-11-20) **The dot after Φ is optional and never counts** (the old app wrote both `Φ.2` and `Φ12`): `Φ12` = `Φ.12` = `φ12` in search (fields, `φάκελος:`, free words), the folder picker and folder merges; protocols keep their code as written. The dots inside the number count (`Φ.1.1` ≠ `Φ.11`). `App\Support\FolderCode` (+ `folderKey` in tags.js). |
 | Names and addresses | (2026-12-15) Latin names **Theseus** and **Ariadne** (the myth's English spellings, [BRANDING.md](../BRANDING.md)). On the office LAN: `http://theseus.protokollo.local` (port 80) and `http://ariadne.protokollo.local:8088`, both names to the server's fixed address, **no front server** (task P20). The names work without the internet: each PC's `hosts` file, not the router's or sch.gr's DNS (kept out for now). |
 | HTTPS | (2026-12-15) **Optional, outside the project's scope**: the application runs over plain HTTP inside the LAN (passwords cross the LAN unencrypted: accepted). A system operator who puts it anywhere else brings and manages a reverse proxy with a certificate; the application only needs `APP_URL=https://…` and `TRUSTED_PROXIES` ([security.md](../manual/sysops/security.md#https-optional)). No HTTPS on the dev stack either. |
-| Free space | (2026-12-16, revises 2026-12-04) The application **shows the drives' real free space and warns** (task P21): measured on the server by a cron job in Ubuntu (`./ops.sh disk-report`, WSL or a Linux-only server; Windows' Task Scheduler only as a fall-back), read by the app from a file, shown on *Αντίγραφα ασφαλείας*. Set up on the 8090 rehearsal too. |
+| Free space | (2026-12-16, revises 2026-12-04) The application **shows the drives' real free space and warns** (task P21): measured on the server by a cron job in Ubuntu (`./ops.sh disk-report`, WSL or a Linux-only server; Windows' Task Scheduler only as a fall-back), read by the app from a file, shown on *Αντίγραφα ασφαλείας*. Set up on the 8090 rehearsal too. Limits (question 23): 20 % / 10 %, also corrected for the application's own size (the room a backup or a restore needs); a forecast of the time left, always shown as an estimate not to rely on alone. |
 | Folders | (2026-11-19) The owner's list is the folders glossary ([`docs/FOLDERS.md`](../FOLDERS.md)). Heading + text in one description. Φ.13 kept, «(Καταργήθηκε)». **Φ.43 is merged into Φ.46 — also in every later data migration / the move to the new version** (`merges` in `folders.json`). |
 
 ## Plan overview
@@ -431,9 +431,26 @@ the drives' free space and warns.
     (`wsl -d Ubuntu -- … ./ops.sh disk-report`).
   - **On *Αντίγραφα ασφαλείας*** (administrators): a *Ελεύθερος χώρος* card under the backups' size: each drive, free of
     size, what is on it, when it was measured. A **warning banner** for the administrators when a drive that holds the
-    application's data is below its limit (settings in *Ρυθμίσεις → Αρχεία → Αντίγραφα ασφαλείας*; default: a warning below
-    20 % and a red one below 10 %, until the owner chooses), and when the report is **older than 2 hours while the
-    scheduler runs** (the cron job stopped). No file yet: a line for the administrators naming the system operator's
+    application's data is below its limit, and when the report is **older than 2 hours while the scheduler runs** (the
+    cron job stopped).
+  - **The limits (owner, 2026-12-16, question 23: «go with your suggestion»).** A warning below **20 %** free and a red one
+    below **10 %** (settings in *Ρυθμίσεις → Αρχεία → Αντίγραφα ασφαλείας*). **Corrected for the application's size**
+    (owner: «compensate this if needed for the cases that the app's data (DB and attachments) take up X GBs»): a
+    percentage alone misleads on a small drive with a large database, or a huge drive. So a drive is also in warning when
+    its free space is less than the room the application needs to keep working on it: on the drive of the database, twice
+    the database (a restore from the page first makes a safety backup, then loads the dump); on the drive of the
+    attachments, a month of their growth; on the backups' drive, three of the latest full backups' own cost (dump + new
+    files). Red when it is less than half of that. The banner says which rule it is (the percentage or the room needed).
+  - **A forecast, as an estimate (owner: «give a prediction (also based on the recent automatic backups size) as to how
+    much time the admin has until they are out of space … they should not rely solely on this prediction»).** Per drive:
+    the growth per day over the last 30 days, worked out two ways, and the shorter time shown: (a) the drive's own free
+    space, from one report a day kept in the database (counts everything, also other programs and the retention's
+    deletions); (b) the application's own growth: the database, the attachments and the recent automatic backups' cost
+    (the daily backups and the full backups' manifests; the tiers' deletions taken off). Shown as «περίπου N ημέρες» /
+    «περίπου N μήνες», with the words **«Εκτίμηση από τον ρυθμό των τελευταίων εβδομάδων: μην βασίζεστε μόνο σε αυτήν»**;
+    under 7 days of figures, or no growth, no number («Δεν υπάρχουν ακόμη αρκετά στοιχεία» / «Δεν αυξάνεται»). A warning
+    banner when the estimate is under 30 days, worded as an estimate. Tests: steady growth, a jump (an imported year), a
+    retention deletion, too few days, a stale report. No file yet: a line for the administrators naming the system operator's
     command, no banner.
   - The app's own free-space checks (`InboxSync`, `FullExports`) use the report's figure for their drive when it is fresh,
     `disk_free_space()` otherwise, as now.
@@ -892,7 +909,7 @@ X01 can be moved earlier at any time (it is generic and doesn't depend on module
 | Fifth role «Υπεύθυνος Πρωτοκόλλου»: the administrator's powers over protocols, no administration | S08 |
 | Detach old years into ΑΡΙΑΔΝΗ, a separate read-only archive | AR00, AR01a, AR01b, AR01c, AR02, AR03, AR04, AR05 |
 | The data on a larger second drive (instead of the old junction), free space, compacting | P03 |
-| The drives' real free space measured on the server (cron, WSL or Linux), shown on the backups page with warnings | P21 |
+| The drives' real free space measured on the server (cron, WSL or Linux), shown on the backups page with warnings; a forecast of the time left, as an estimate | P21 |
 | Compress the large scanned PDFs (not signed ones), at night; first measure it on the real copy | PC01, PC02 (on hold) |
 | An MCP server: ask an AI assistant about what is stored in the application (changes by a user, the files they handled), through the application's own rules | MC01–MC05 (on hold, for the future) |
 | The inbox's browser tests that fail now and then (the R5zb Tab test, the debugbar's stylesheet on /inbox) | Z29 (done) |
