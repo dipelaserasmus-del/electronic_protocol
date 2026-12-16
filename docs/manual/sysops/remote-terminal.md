@@ -97,10 +97,12 @@ administrator account the keys go in one file for all administrators, `C:\Progra
 
 ```powershell
 Add-Content -Path C:\ProgramData\ssh\administrators_authorized_keys -Value '<the key line>'
-icacls.exe "C:\ProgramData\ssh\administrators_authorized_keys" /inheritance:r /grant "Administrators:F" /grant "SYSTEM:F"
+icacls.exe "C:\ProgramData\ssh\administrators_authorized_keys" /inheritance:r /grant "*S-1-5-32-544:F" /grant "*S-1-5-18:F"
 ```
 
-The `icacls` line is needed: the server ignores the file if others may change it.
+The `icacls` line is needed: the server ignores the file if others may change it. It names the groups by their
+numbers (`*S-1-5-32-544` = Administrators, `*S-1-5-18` = SYSTEM), which are the same in every language of Windows:
+on a Greek Windows the name `Administrators` is not found.
 
 The same from the client is possible: sign in with the password (`ssh <user>@<server>.local`), type `powershell.exe`,
 then the `Add-Content` line. If it says *access denied*, do it at the server.

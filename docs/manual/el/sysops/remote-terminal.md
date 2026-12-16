@@ -109,10 +109,12 @@ cat ~/.ssh/id_ed25519.pub
 
 ```powershell
 Add-Content -Path C:\ProgramData\ssh\administrators_authorized_keys -Value '<the key line>'
-icacls.exe "C:\ProgramData\ssh\administrators_authorized_keys" /inheritance:r /grant "Administrators:F" /grant "SYSTEM:F"
+icacls.exe "C:\ProgramData\ssh\administrators_authorized_keys" /inheritance:r /grant "*S-1-5-32-544:F" /grant "*S-1-5-18:F"
 ```
 
-Η γραμμή `icacls` χρειάζεται: ο διακομιστής αγνοεί το αρχείο αν μπορούν να το αλλάξουν και άλλοι.
+Η γραμμή `icacls` χρειάζεται: ο διακομιστής αγνοεί το αρχείο αν μπορούν να το αλλάξουν και άλλοι. Ονομάζει τις ομάδες
+με τους αριθμούς τους (`*S-1-5-32-544` = Administrators, `*S-1-5-18` = SYSTEM), που είναι ίδιοι σε κάθε γλώσσα των
+Windows: σε ελληνικά Windows το όνομα `Administrators` δεν βρίσκεται.
 
 Το ίδιο γίνεται και από τον πελάτη: συνδεθείτε με τον κωδικό (`ssh <user>@<server>.local`), πληκτρολογήστε
 `powershell.exe`, μετά τη γραμμή `Add-Content`. Αν απαντήσει *access denied*, κάντε το στον διακομιστή.
