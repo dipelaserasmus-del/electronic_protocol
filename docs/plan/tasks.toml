@@ -664,6 +664,9 @@ tasks = [
   # 10/11, «working throughout our LAN even if our internet connection is down», sch.gr's DNS kept out, HTTPS optional
   # owner, 2026-12-15: «as of now, the fixed address for the production server is …» (not in the repository)
   { id = "P20", title = "The LAN names theseus.protokollo.local (port 80) and ariadne.protokollo.local:8088 without a front server or the internet: a script for each PC's hosts file, the server's fixed address, APP_URL / APP_EXTRA_HOSTS / ΑΡΙΑΔΝΗ's address in the deployment guide and the sysops manual (English and Greek)", phase = "Z", batch = 21, size = "M", deps = ["P01", "AR05"], status = "done", pr = 406 },
+  # owner, 2026-12-16: «add disk task but prioritize it to run inside wsl as a cron job (for the cases where the server runs
+  # linux only)»; revises 2026-12-04 (R6r: the administrators watch the free space themselves); set up on the rehearsal too
+  { id = "P21", title = "The drives' real free space: ./ops.sh disk-report (WSL drives or Linux filesystems) to storage/app/host-disks.json from the user's cron (--install / --remove; Task Scheduler only a fall-back), a «Ελεύθερος χώρος» card and warning banner on Αντίγραφα ασφαλείας (limits in Ρυθμίσεις, a stale report named), InboxSync / FullExports use it; manual English and Greek", phase = "Z", batch = 21, size = "M", deps = ["P03", "R6r"], status = "todo" },
 ]
 
 [sizes]

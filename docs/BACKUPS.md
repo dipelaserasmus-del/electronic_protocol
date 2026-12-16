@@ -366,7 +366,7 @@ check failed), `missing` ✗ (the period is over and none is kept), `pending` (i
 `before` (over before `fullBackupSince`); plus a row of the year archives. `#years-table` (download, delete).
 `#backup-space` (`space()`): full backups (per folder that still holds them, the store's size after its last backup,
 plus every backup's database: a changed folder setting does not hide the old ones; review of R6r), year archives,
-daily archives, total. Free space is the administrators' (owner, 2026-12-04: no automatic check).
+daily archives, total. Free space is the administrators' (owner, 2026-12-04: no automatic check); revised 2026-12-16: P21 (planned) measures the drives on the server and shows them here with warnings.
 
 **Told.** E-mails as R6q for each scheduled backup; `sendYear()` for a year archive; `ScheduledFullBackups::alert()`
 (after the daily and full ones): a failed year archive (until «Το είδα»), or no scheduled backup asked for

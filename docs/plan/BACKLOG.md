@@ -34,6 +34,7 @@ Legend
 | Folder codes | (2026-11-20) **The dot after Φ is optional and never counts** (the old app wrote both `Φ.2` and `Φ12`): `Φ12` = `Φ.12` = `φ12` in search (fields, `φάκελος:`, free words), the folder picker and folder merges; protocols keep their code as written. The dots inside the number count (`Φ.1.1` ≠ `Φ.11`). `App\Support\FolderCode` (+ `folderKey` in tags.js). |
 | Names and addresses | (2026-12-15) Latin names **Theseus** and **Ariadne** (the myth's English spellings, [BRANDING.md](../BRANDING.md)). On the office LAN: `http://theseus.protokollo.local` (port 80) and `http://ariadne.protokollo.local:8088`, both names to the server's fixed address, **no front server** (task P20). The names work without the internet: each PC's `hosts` file, not the router's or sch.gr's DNS (kept out for now). |
 | HTTPS | (2026-12-15) **Optional, outside the project's scope**: the application runs over plain HTTP inside the LAN (passwords cross the LAN unencrypted: accepted). A system operator who puts it anywhere else brings and manages a reverse proxy with a certificate; the application only needs `APP_URL=https://…` and `TRUSTED_PROXIES` ([security.md](../manual/sysops/security.md#https-optional)). No HTTPS on the dev stack either. |
+| Free space | (2026-12-16, revises 2026-12-04) The application **shows the drives' real free space and warns** (task P21): measured on the server by a cron job in Ubuntu (`./ops.sh disk-report`, WSL or a Linux-only server; Windows' Task Scheduler only as a fall-back), read by the app from a file, shown on *Αντίγραφα ασφαλείας*. Set up on the 8090 rehearsal too. |
 | Folders | (2026-11-19) The owner's list is the folders glossary ([`docs/FOLDERS.md`](../FOLDERS.md)). Heading + text in one description. Φ.13 kept, «(Καταργήθηκε)». **Φ.43 is merged into Φ.46 — also in every later data migration / the move to the new version** (`merges` in `folders.json`). |
 
 ## Plan overview
@@ -395,6 +396,56 @@ internet connection is down»; HTTPS «could be outside of our scope for some sy
   may be taken for a search), Firefox's DNS over HTTPS checked once. Nothing on today's production server before the
   move (working rule 9).
 - **Not in it.** HTTPS (owner: optional, outside the scope), DNS entries at the router or sch.gr (later, if wanted).
+
+### The drives' free space on the backups page (owner, 2026-12-16): P21
+
+Owner: «would running a `df -h` suffice in the scheduler, save the relevant information somewhere and then the app could
+periodically check the free space? especially since the backups and possibly the previous years … may take too much
+space»; «add disk task but prioritize it to run inside wsl as a cron job (for the cases where the server runs linux
+only)»; «my previous decision on 2026-12-04 was based on your suggestion that it was not possible to get a reliable free
+space report from WSL»; «we'll also set this up on the rehearsal version on the prod server». This **revises the
+2026-12-04 decision** (R6r: «let the admins be responsible for keeping up with the free space»): the application now shows
+the drives' free space and warns.
+
+| ID | Task | Area | Pri | Size | Deps |
+|---|---|---|---|---|---|
+| P21 | The drives' free space measured on the server by a cron job (`./ops.sh disk-report`), shown on *Αντίγραφα ασφαλείας* with warnings | ops + backups | P2 | M | P03, R6r |
+
+- **Why on the server, not in the scheduler.** The `scheduler` container sees only its own filesystems, and the project
+  folder inside it is on Ubuntu's virtual disk (`ext4.vhdx`), whose `df` shows its maximum size (1 TB), not a drive's real
+  space. PHP's `disk_free_space()` in the app (`InboxSync`, `FullExports`, `YearPackages`) measures the same wrong thing on
+  Windows. On the server itself, in Ubuntu, `df /mnt/c`, `df /mnt/d` give the Windows drives' real free space (`./ops.sh
+  status` already prints them, P03).
+- **What the task does.**
+  - `./ops.sh disk-report` writes `storage/app/host-disks.json` (written to a temporary file, then renamed): when it was
+    measured, `wsl` or `linux`, and per drive its size, free space and what is on it. **WSL:** every Windows drive
+    (`/mnt/<letter>`), which one holds Ubuntu's disk (the code, attachments, in-app backups), Docker's disk (the database)
+    where it can be found, and the drives of `OFFSITE_BACKUP_DIR` and `ARCHIVE_DIR`. **Linux:** the filesystems of the
+    project folder, Docker's data root (the database), `OFFSITE_BACKUP_DIR` and `ARCHIVE_DIR`, each filesystem once.
+  - `./ops.sh disk-report --install` adds one line to the user's crontab (every 30 minutes, marked with the folder's path,
+    so the rehearsal's copy and the real one each have their own; run again it changes nothing); `--remove` takes it out.
+    On WSL it checks that cron runs (systemd on in `/etc/wsl.conf`, `cron` active) and says what to do if not;
+    `./ops.sh status` says whether the report is set up and how old it is.
+  - **Ubuntu's cron is the way, on WSL and on a Linux-only server alike.** Windows' Task Scheduler is not needed with it
+    (one or the other, never both); the manual gives it only as the fall-back for a WSL where cron cannot run
+    (`wsl -d Ubuntu -- … ./ops.sh disk-report`).
+  - **On *Αντίγραφα ασφαλείας*** (administrators): a *Ελεύθερος χώρος* card under the backups' size: each drive, free of
+    size, what is on it, when it was measured. A **warning banner** for the administrators when a drive that holds the
+    application's data is below its limit (settings in *Ρυθμίσεις → Αρχεία → Αντίγραφα ασφαλείας*; default: a warning below
+    20 % and a red one below 10 %, until the owner chooses), and when the report is **older than 2 hours while the
+    scheduler runs** (the cron job stopped). No file yet: a line for the administrators naming the system operator's
+    command, no banner.
+  - The app's own free-space checks (`InboxSync`, `FullExports`) use the report's figure for their drive when it is fresh,
+    `disk_free_space()` otherwise, as now.
+  - Docs: BACKUPS.md, the sysops manual (data-on-another-drive, daily-operation, the install page) and the administrator's
+    backups page, English and Greek; DEPLOYMENT.md (set it up at the move). Tests: `tests/shell/ops-sh.test.sh` (fake
+    `df`, `crontab`, WSL and Linux), PHPUnit (reading the file, a broken or old file, the limits, the banner), the browser
+    (the card and the banner, screenshots).
+- **The rehearsal (owner, 2026-12-16).** After the merge the owner runs `./ops.sh disk-report --install` in the 8090
+  rehearsal's folder on the server: an owner-approved exception to working rule 9 for the rehearsal only (one crontab line
+  of the rehearsal's user, nothing of the old version touched); `--remove` takes it out. At the move the real folder gets
+  its own line (DEPLOYMENT.md).
+- **Not in it.** E-mails about free space (the banner, as for the backups), cleaning up by itself, charts over time.
 
 ### Later — not in the current development cycle
 Recorded for future consideration; `status = "on-hold"` in the tracker, so it stays out of the plan's totals and
@@ -841,6 +892,7 @@ X01 can be moved earlier at any time (it is generic and doesn't depend on module
 | Fifth role «Υπεύθυνος Πρωτοκόλλου»: the administrator's powers over protocols, no administration | S08 |
 | Detach old years into ΑΡΙΑΔΝΗ, a separate read-only archive | AR00, AR01a, AR01b, AR01c, AR02, AR03, AR04, AR05 |
 | The data on a larger second drive (instead of the old junction), free space, compacting | P03 |
+| The drives' real free space measured on the server (cron, WSL or Linux), shown on the backups page with warnings | P21 |
 | Compress the large scanned PDFs (not signed ones), at night; first measure it on the real copy | PC01, PC02 (on hold) |
 | An MCP server: ask an AI assistant about what is stored in the application (changes by a user, the files they handled), through the application's own rules | MC01–MC05 (on hold, for the future) |
 | The inbox's browser tests that fail now and then (the R5zb Tab test, the debugbar's stylesheet on /inbox) | Z29 (done) |
