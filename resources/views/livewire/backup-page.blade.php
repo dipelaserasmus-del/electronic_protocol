@@ -583,13 +583,64 @@
         </div>
     @endif
 
-    {{-- R6r: how much the backups take (owner, 2026-12-04: the administrators watch the free space themselves) --}}
+    {{-- R6r: how much the backups take; P21 (owner, 2026-12-16, revising 2026-12-04): and the drives' free space, measured
+         on the server by ./ops.sh disk-report (App\Services\Disks\HostDisks), with the forecast always worded as an estimate --}}
     <div class="card shadow-sm mb-4" id="backup-space">
         <div class="card-body py-2 small">
             <strong>Χώρος των αντιγράφων:</strong>
             πλήρη {{ $size($space['full']) }} · αρχεία ετών {{ $size($space['years']) }} · ημερήσια {{ $size($space['daily']) }} ·
             <strong>σύνολο {{ $size($space['total']) }}</strong>.
-            <span class="text-body-secondary">Ο ελεύθερος χώρος του δίσκου ελέγχεται από εσάς ή τον υπεύθυνο του διακομιστή.</span>
+        </div>
+        <div class="card-body border-top py-2 small" id="disk-space">
+            <div class="d-flex flex-wrap align-items-baseline gap-2 mb-1">
+                <strong><i class="bi bi-device-hdd me-1" aria-hidden="true"></i>Ελεύθερος χώρος των δίσκων</strong>
+                @if ($disks['state'] === 'ok')
+                    <span class="text-body-secondary" id="disk-measured">μέτρηση {{ $disks['measured_at']->format('d/m/Y H:i') }}
+                        @if ($disks['stale']) <span class="badge text-bg-warning">παλιά: η μέτρηση του διακομιστή δεν τρέχει</span> @endif</span>
+                @endif
+                <a href="{{ url('/settings?section=backups') }}" class="ms-auto">Όρια</a>
+            </div>
+            @if ($disks['state'] === 'missing')
+                <p class="mb-0 text-body-secondary" id="disk-missing">Δεν υπάρχει ακόμη μέτρηση. Ο υπεύθυνος του διακομιστή την ενεργοποιεί μία φορά
+                    με την εντολή <code>./ops.sh disk-report --install</code>· ως τότε, ο ελεύθερος χώρος ελέγχεται από εκείνον.</p>
+            @elseif ($disks['state'] === 'broken')
+                <p class="mb-0 text-danger" id="disk-broken">Η μέτρηση του διακομιστή δεν διαβάζεται. Ο υπεύθυνος του διακομιστή την ξαναγράφει
+                    με την εντολή <code>./ops.sh disk-report</code>.</p>
+            @else
+                <div class="table-responsive">
+                <table class="table table-sm align-middle mb-1" id="disk-table">
+                    <thead><tr>
+                        <th scope="col">Δίσκος</th><th scope="col">Περιέχει</th>
+                        <th scope="col" class="text-end">Ελεύθερα</th><th scope="col" style="min-width: 9rem">Χρήση</th>
+                        <th scope="col">Εκτίμηση: γεμίζει σε</th>
+                    </tr></thead>
+                    <tbody>
+                    @foreach ($disks['drives'] as $d)
+                        @php $bar = ['ok' => 'bg-success', 'warning' => 'bg-warning', 'danger' => 'bg-danger'][$d['level']]; @endphp
+                        <tr data-drive="{{ $d['name'] }}" class="{{ $d['holds'] === [] ? 'text-body-secondary' : '' }}">
+                            <td class="text-nowrap fw-semibold">{{ $d['name'] }}</td>
+                            <td>{{ $d['labels'] !== '' ? $d['labels'] : '—' }}</td>
+                            <td class="text-end text-nowrap">{{ $size($d['free']) }} από {{ $size($d['size']) }}
+                                <span class="text-body-secondary">({{ \App\Services\Disks\HostDisks::percent($d['percent']) }})</span></td>
+                            <td>
+                                <div class="progress" role="progressbar" style="height: .6rem" aria-label="Χρήση του {{ $d['name'] }}"
+                                     aria-valuenow="{{ (int) round(100 - $d['percent']) }}" aria-valuemin="0" aria-valuemax="100">
+                                    <div class="progress-bar {{ $bar }}" style="width: {{ max(1, (int) round(100 - $d['percent'])) }}%"></div>
+                                </div>
+                                @if ($d['level'] !== 'ok')
+                                    <div class="{{ $d['level'] === 'danger' ? 'text-danger' : 'text-warning-emphasis' }} disk-level">{{ \App\Services\Disks\HostDisks::levelMessage($d) }}</div>
+                                @endif
+                            </td>
+                            <td class="disk-forecast">{{ $d['holds'] === [] ? '—' : $d['forecast'] }}</td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+                </div>
+                <p class="mb-0 text-body-secondary" id="disk-estimate-note"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Η εκτίμηση βγαίνει από
+                    τον ρυθμό των τελευταίων εβδομάδων (του δίσκου και της βάσης, των συνημμένων και των αντιγράφων): μην βασίζεστε μόνο σε αυτήν.
+                    Ένα έτος που εισάγεται ή μια μεγάλη διαγραφή την αλλάζουν απότομα.</p>
+            @endif
         </div>
     </div>
 

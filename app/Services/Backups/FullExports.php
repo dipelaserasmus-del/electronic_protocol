@@ -81,7 +81,8 @@ final class FullExports
         if (file_exists($out)) {
             return 'Η εξαγωγή αυτού του αντιγράφου υπάρχει ήδη ('.$out.')· διαγράψτε την πρώτα.';
         }
-        $free = self::$freeSpace !== null ? (self::$freeSpace)($directory) : @disk_free_space($directory);
+        // P21: the drive's real free space from the server's report, as before without a recent one
+        $free = self::$freeSpace !== null ? (self::$freeSpace)($directory) : (\App\Services\Disks\HostDisks::freeFor($directory) ?? @disk_free_space($directory));
         $need = self::needed($backup);
         if ($free !== false && $free < $need) {
             return 'Δεν χωράει: χρειάζονται περίπου '.FileBadge::size($need).', ο δίσκος των αντιγράφων έχει ελεύθερα '

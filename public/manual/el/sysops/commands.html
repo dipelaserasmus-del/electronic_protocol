@@ -99,6 +99,11 @@
 <td>όχι</td>
 </tr>
 <tr>
+<td><code>./ops.sh disk-report [--install | --remove]</code></td>
+<td>μετρά τον ελεύθερο χώρο κάθε μονάδας δίσκου για τη σελίδα <em>Αντίγραφα ασφαλείας</em> της εφαρμογής· το <code>--install</code> ρυθμίζει το cron να μετρά κάθε 30 λεπτά (μία φορά σε κάθε διακομιστή), το <code>--remove</code> το αφαιρεί (<a href="ops-sh.html#disk-report-the-drives-free-space">λεπτομέρειες</a>)</td>
+<td>όχι (γράφει το <code>storage/conf/host-disks.json</code>· το <code>--install</code> το crontab)</td>
+</tr>
+<tr>
 <td><code>./ops.sh backup [folder]</code></td>
 <td><strong>τα πάντα</strong>: βάση δεδομένων, αρχεία, <code>.env</code>, στο <code>&lt;folder&gt;/protocol-backup-&lt;date&gt;_&lt;time&gt;</code> (προεπιλογή <code>~/protocol-backups</code>)· ελέγχεται</td>
 <td>όχι (γράφει το αντίγραφο ασφαλείας)</td>

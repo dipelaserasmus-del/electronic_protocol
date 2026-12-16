@@ -252,7 +252,9 @@ final class SettingsCatalog
                     'full' => ['title' => 'Πλήρη αντίγραφα', 'icon' => 'safe'],
                     'common' => ['title' => 'Και για τα δύο', 'icon' => 'sliders'],
                     // Z26 (owner, 2026-12-09)
-                    'hours' => ['title' => 'Ωράριο λειτουργίας', 'icon' => 'clock', 'notice' => 'partials.working-hours-notice']],
+                    'hours' => ['title' => 'Ωράριο λειτουργίας', 'icon' => 'clock', 'notice' => 'partials.working-hours-notice'],
+                    // P21 (owner, 2026-12-16)
+                    'space' => ['title' => 'Ελεύθερος χώρος', 'icon' => 'device-hdd']],
                 'settings' => [
                 'dailyBackup' => ['label' => 'Ημερήσιο αντίγραφο ασφαλείας', 'kind' => 'bool', 'default' => '0', 'part' => 'daily',
                     'help' => 'Κάθε μέρα ένα αρχείο zip με τα πρωτόκολλα της ημέρας (σε αρχείο CSV, με όλα τα πεδία τους) και τα συνημμένα τους, '
@@ -353,6 +355,17 @@ final class SettingsCatalog
                     'rules' => ['required', 'in:'.implode(',', array_keys(\App\Services\Backups\DailyBackups::times()))],
                     'help' => 'Προεπιλογή 23:00, μετά το προγραμματισμένο πλήρες αντίγραφο των 21:00, ώστε να δοκιμάζεται εκείνο.',
                     'more' => 'Αν τότε γίνεται ακόμη ένα αντίγραφο, η δοκιμή περιμένει να τελειώσει.'],
+                // P21 (owner, 2026-12-16, question 23: «go with your suggestion»): the banner's limits (App\Services\Disks\HostDisks)
+                'diskWarnPercent' => ['label' => 'Προειδοποίηση κάτω από (% ελεύθερο)', 'kind' => 'int', 'part' => 'space',
+                    'rules' => ['nullable', 'integer', 'min:1', 'max:90'],
+                    'help' => 'Κίτρινο μήνυμα στους Διαχειριστές όταν ένας δίσκος με δεδομένα της εφαρμογής έχει λιγότερο ελεύθερο. Κενό = '.\App\Services\Disks\HostDisks::DEFAULT_WARN.'.',
+                    'more' => 'Ο ελεύθερος χώρος μετριέται στον διακομιστή (./ops.sh disk-report, από τον υπεύθυνο του διακομιστή) και '
+                        .'φαίνεται στη σελίδα Αντίγραφα ασφαλείας. Το μήνυμα βγαίνει και όταν ο δίσκος έχει λιγότερο χώρο από όσο χρειάζεται '
+                        .'η εφαρμογή εκεί (δύο φορές τη βάση δεδομένων, τα συνημμένα ενός μήνα, τρία αντίγραφα), όσο κι αν είναι το ποσοστό.'],
+                'diskDangerPercent' => ['label' => 'Κόκκινο μήνυμα κάτω από (% ελεύθερο)', 'kind' => 'int',
+                    'rules' => ['nullable', 'integer', 'min:1', 'max:90'],
+                    'help' => 'Κόκκινο μήνυμα όταν ο ελεύθερος χώρος πέσει κάτω από αυτό, ή κάτω από τον μισό χώρο που χρειάζεται η εφαρμογή. Κενό = '.\App\Services\Disks\HostDisks::DEFAULT_DANGER.'.',
+                    'more' => 'Το μήνυμα φεύγει μόνο του όταν υπάρξει ξανά χώρος. Αν τα δύο όρια δοθούν ανάποδα, το μικρότερο είναι το κόκκινο.'],
                 // Z26 (owner, 2026-12-09): the scheduler's jobs never start during the working hours (App\Support\WorkingHours)
                 'workDays' => ['label' => 'Εργάσιμες μέρες', 'kind' => 'days', 'default' => \App\Support\WorkingHours::DEFAULT_DAYS, 'part' => 'hours',
                     'rules' => ['nullable', 'regex:/^[1-7](,[1-7])*$/'],
@@ -529,7 +542,7 @@ final class SettingsCatalog
             // R7d: three parts (the settings' 'part'): the daily backups, the full ones, the folder and the e-mails of both
             ['dailyBackup', 'dailyBackupTime', 'dailyBackupKeepDays', 'fullBackup', 'fullBackupTime',
                 'fullKeepDaily', 'fullKeepWeekly', 'fullKeepMonthly', 'fullKeepYearly', 'yearArchive', 'fullBackupEncrypt', 'restoreTest', 'restoreTestTime',
-                'dailyBackupDir', 'dailyBackupNotify', 'workDays', 'workStart', 'workEnd']],
+                'dailyBackupDir', 'dailyBackupNotify', 'workDays', 'workStart', 'workEnd', 'diskWarnPercent', 'diskDangerPercent']],
         // AR01c (owner, 2026-12-07)
         // R7e (owner, 2026-12-08): the owner's description from the settings planner
         'archive' => ['Αρχεία', 'Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)', 'archive', 'Εάν έχετε εγκαταστήσει το βοηθητικό λογισμικό ΑΡΙΑΔΝΗ, δηλώνετε τη '

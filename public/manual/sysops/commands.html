@@ -95,6 +95,11 @@ what each one does, and whether it changes data. All of them are typed in the <s
 <td>no</td>
 </tr>
 <tr>
+<td><code>./ops.sh disk-report [--install | --remove]</code></td>
+<td>measures every drive's free space for the application's <em>Αντίγραφα ασφαλείας</em> page; <code>--install</code> sets cron to measure every 30 minutes (once per server), <code>--remove</code> takes it away (<a href="ops-sh.html#disk-report-the-drives-free-space">details</a>)</td>
+<td>no (writes <code>storage/conf/host-disks.json</code>; <code>--install</code> the crontab)</td>
+</tr>
+<tr>
 <td><code>./ops.sh backup [folder]</code></td>
 <td><strong>everything</strong>: database, files, <code>.env</code>, in <code>&lt;folder&gt;/protocol-backup-&lt;date&gt;_&lt;time&gt;</code> (default <code>~/protocol-backups</code>); checked</td>
 <td>no (writes the backup)</td>

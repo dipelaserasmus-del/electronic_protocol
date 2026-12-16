@@ -226,6 +226,29 @@ test('user: the user menu', async ({ page }) => {
 });
 
 // --- the administrator ---
+// P21: the drives' free space on «Αντίγραφα ασφαλείας», from a report as ./ops.sh disk-report writes it on the server
+// (an invented layout: the database on the SSD, the data on a second drive, the backups on a third); the report that was
+// there before is put back
+test('admin: the drives\' free space (P21)', async ({ page }) => {
+  const report = path.join(__dirname, '..', '..', 'storage', 'conf', 'host-disks.json');
+  const before = fs.existsSync(report) ? fs.readFileSync(report) : null;
+  const GB = 1024 ** 3;
+  fs.mkdirSync(path.dirname(report), { recursive: true });
+  fs.writeFileSync(report, JSON.stringify({ format: 1, measured_at: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), host: 'wsl',
+    drives: [['C:', 477, 301, ['database']], ['D:', 1863, 1640, ['files', 'archive']], ['E:', 931, 140, ['offsite']]]
+      .map(([name, size, free, holds]) => ({ name, mount: `/mnt/${name[0].toLowerCase()}`, size: size * GB, free: free * GB, holds })) }));
+  try {
+    await login(page, 'admin');
+    await page.goto('/backups');
+    await expect(page.locator('#disk-table tbody tr')).toHaveCount(3);
+    await page.waitForLoadState('networkidle');
+    await asInProduction(page);
+    await page.locator('#backup-space').screenshot({ path: path.join(DIR, 'admin-backups-disk-space.png') });
+  } finally {
+    if (before !== null) fs.writeFileSync(report, before); else fs.rmSync(report, { force: true });
+  }
+});
+
 const ADMIN_PAGES = [
   ['admin-menu', '/home/list', async (page) => page.locator('nav.app-topbar #nav-user').click()],
   ['admin-users', '/users'],

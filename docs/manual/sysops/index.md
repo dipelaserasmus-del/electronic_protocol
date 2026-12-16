@@ -13,6 +13,7 @@ application (*Διαχείριση*: users, settings, backups, logs) are in the 
 | How do I install the new version on a new PC? | [Install a new server](install.md) |
 | Do I need Ubuntu (WSL)? Is Docker Desktop alone enough? | Both are needed: [Install → Why Ubuntu](install.md#1-docker-desktop-and-ubuntu) |
 | How do I keep the data on a larger second drive (the old version's junction), and get disk space back? | [Keep the data on another drive](data-on-another-drive.md) |
+| How do the administrators see the drives' free space, and get a message before one is full? | [The `ops.sh` tool → disk-report](ops-sh.md#disk-report-the-drives-free-space) (`./ops.sh disk-report --install`, once) |
 | SSD or HDD: which layout is faster, which is safer, and what does it cost? A worked example | [Where to put the data: an example](drive-layout-example.md) |
 | How do I move the data (database, files, settings) from the old version to the new one? | [Move from the old version](moving-from-the-old-version.md) (step by step, or `./ops.sh import-old` in one command) |
 | How do I go back to the old version with the latest data, if the new one has a bug that stops the work? | [Back to the old version](back-to-the-old-version.md) (`./ops.sh export-old`) |
@@ -57,6 +58,7 @@ All paths are inside the **code folder** (except the `ops.sh` backups), normally
 | The attachment files | `storage/app/arxeio` | One folder per protocol folder. |
 | Deleted files (the trash) | `storage/app/trash` | Kept for the days set in *Ρυθμίσεις → Κάδος*. |
 | The full backups | `storage/app/arxeio/backups/full-backups`, or `full-backups` in the folder of `OFFSITE_BACKUP_DIR` | The database and every file, each file once; made by the `scheduler` container on schedule or when an administrator asks; a `README.txt` and the converters `convert-to-folders.*` next to them, the page's exports in `exports/`. Not `.env`. See [Backups and restore](backups-and-restore.md#the-full-backup-in-the-application). |
+| The drives' free space, for the application | `storage/conf/host-disks.json` | Written every 30 minutes by `./ops.sh disk-report` from this user's cron; shown on *Αντίγραφα ασφαλείας*. See [`disk-report`](ops-sh.md#disk-report-the-drives-free-space). |
 | The daily backups | `storage/app/arxeio/backups/daily`, or the folder of `OFFSITE_BACKUP_DIR` | `daily-<day>_<time>.zip`, made by the `scheduler` container. See [Backups and restore](backups-and-restore.md#the-daily-backup-in-the-application). |
 | The `ops.sh` backups | `~/protocol-backups` (outside the code folder), or the folder of `OPS_BACKUP_DIR` | `protocol-backup-…` from `./ops.sh backup`, `before-…` made before each update, way back, restore and move. Each holds a copy of `.env` (`env.txt`, the passwords): keep it private. See [The `ops.sh` tool](ops-sh.md). |
 | The archive of old years | the folder of `ARCHIVE_DIR` (empty: `storage/archive`) | One folder per year, written from *Παλαιά έτη (ΑΡΙΑΔΝΗ)* by the `scheduler` container; opens with no application. Not in the backups: keep a second copy. See [The archive of old years](old-years-archive.md). |

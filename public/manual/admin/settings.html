@@ -484,6 +484,31 @@ tried again the next evening; when two in a row were cut off, the red message on
 earlier time, or ask the system operator to switch the server off later
 (<a href="../sysops/daily-operation.html#switching-the-server-off-at-night">Switching the server off at night</a>).</p>
 <p><img src="../img/admin-settings-working-hours.png" alt="Ωράριο λειτουργίας in the section Αντίγραφα ασφαλείας of Ρυθμίσεις" /></p>
+<p><a id="free-space"></a>
+<strong>Ελεύθερος χώρος.</strong> The limits of the messages about the drives' free space, measured on the server and shown on
+<a href="backups.html#space">Backups</a>. A message also comes when a drive has less room than the application needs there
+(twice the database, the attachments of a month, three backups), whatever its percent.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Προειδοποίηση κάτω από (% ελεύθερο)</em></td>
+<td>A yellow message to the administrators when a drive with the application's data has less free space.</td>
+<td>20</td>
+</tr>
+<tr>
+<td><em>Κόκκινο μήνυμα κάτω από (% ελεύθερο)</em></td>
+<td>A red message below this, or below half of the room the application needs.</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
 <p><img src="../img/admin-settings-backups.png" alt="The section Αντίγραφα ασφαλείας of Ρυθμίσεις" /></p>
 <p>See <a href="backups.html">Backups</a>: <a href="backups.html#full-backups">full backups</a>, <a href="backups.html#daily-backups">daily backups</a>.</p>
 <p><a id="archive"></a></p>

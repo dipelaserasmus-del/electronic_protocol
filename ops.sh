@@ -261,7 +261,7 @@ disk_report() {   # disk_report [--quiet]: measures and writes $DISK_REPORT (a t
       function q(s) { gsub(/\\/, "\\\\", s); gsub(/"/, "\\\"", s); return "\"" s "\"" }
       BEGIN { printf "{\"format\":1,\"measured_at\":%s,\"host\":%s,\"drives\":[", q(at), q(host) }
       { h = ""; n = split($5, r, ","); for (i = 1; i <= n; i++) if (r[i] != "") h = h (h == "" ? "" : ",") q(r[i])
-        printf "%s{\"name\":%s,\"mount\":%s,\"size\":%s,\"free\":%s,\"holds\":[%s]}", (NR > 1 ? "," : ""), q($1), q($2), $3 + 0, $4 + 0, h }
+        printf "%s{\"name\":%s,\"mount\":%s,\"size\":%.0f,\"free\":%.0f,\"holds\":[%s]}", (NR > 1 ? "," : ""), q($1), q($2), $3, $4, h }
       END { print "]}" }' > "$tmp" ) || { rm -f "$tmp"; die "cannot write $DISK_REPORT."; }
   mv -f "$tmp" "$DISK_REPORT" || { rm -f "$tmp"; die "cannot write $DISK_REPORT."; }
   [ "${1:-}" = "--quiet" ] && return 0

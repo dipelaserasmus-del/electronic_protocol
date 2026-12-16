@@ -82,6 +82,7 @@ sudo mount -t drvfs E: /mnt/e
 | [`update [--again]`](#update-a-new-version) | υπάρχει νέα έκδοση της εφαρμογής | όχι, αλλά **κλείνει** την εφαρμογή για λίγα λεπτά (πρώτα ένα αντίγραφο ασφαλείας) |
 | [`update --back [folder]`](#update-a-new-version) | μια ενημέρωση της εφαρμογής πήγε στραβά: πίσω στην έκδοση πριν από αυτήν, με τα δεδομένα του αντιγράφου της | **ναι**: αντικαθιστά (πρώτα ένα αντίγραφο της τωρινής κατάστασης) |
 | [`cleanup [--keep <n>]`](#cleanup-what-piles-up) | κάθε λίγους μήνες, ή όταν το `status` δείχνει λίγο ελεύθερο χώρο | **ναι**: διαγράφει παλιά αντίγραφα που έγιναν πριν από αλλαγές και άλλα υπολείμματα |
+| [`disk-report [--install\|--remove]`](#disk-report-the-drives-free-space) | μία φορά, για να δείχνει η σελίδα των αντιγράφων τον ελεύθερο χώρο των δίσκων (`--install`) | όχι (γράφει το `storage/conf/host-disks.json` και το cron αυτού του χρήστη) |
 | [`help`](#before-you-start) | ο κατάλογος με παραδείγματα | όχι |
 
 <a id="status-is-everything-all-right"></a>
@@ -127,7 +128,9 @@ sudo mount -t drvfs E: /mnt/e
 6. **Free space**:
    - ποιος φάκελος των Windows περιέχει τον δίσκο του Ubuntu (`ext4.vhdx`), όπου βρίσκονται ο κώδικας, τα συνημμένα και
      τα αντίγραφα ασφαλείας της εφαρμογής·
-   - τον πραγματικό ελεύθερο χώρο κάθε μονάδας δίσκου των Windows (`C:`, `E:`, …).
+   - τον πραγματικό ελεύθερο χώρο κάθε μονάδας δίσκου των Windows (`C:`, `E:`, …)·
+   - πότε μετρήθηκαν τελευταία φορά οι δίσκοι για την εφαρμογή, και αν το cron το κρατά ενημερωμένο
+     ([`disk-report`](#disk-report-the-drives-free-space)).
 
    Μέσα στο Ubuntu, το `df` δείχνει το μέγιστο μέγεθος του εικονικού δίσκου (1 TB), όχι τον πραγματικό χώρο της
    μονάδας δίσκου. Εμπιστευτείτε αντί γι' αυτό αυτές τις γραμμές. Περισσότερα στη σελίδα
@@ -471,6 +474,41 @@ Done. Freed in all: 1.3 GB (folders and files 98.0 MB, Docker 1.2 GB).
 Στα Windows ο χώρος επιστρέφει στη μονάδα δίσκου μόνο αφού γίνει συμπύκνωση των εικονικών δίσκων
 ([Ελεύθερος χώρος και πώς τον παίρνετε πίσω](data-on-another-drive.md#free-space-and-getting-it-back)).
 
+<a id="disk-report-the-drives-free-space"></a>
+## `disk-report`: ο ελεύθερος χώρος των δίσκων
+
+```bash
+./ops.sh disk-report --install   # once: measures now, then every 30 minutes and after each start-up
+./ops.sh disk-report             # measures now and shows it
+./ops.sh disk-report --remove    # no longer
+```
+
+Η εφαρμογή δεν βλέπει τον πραγματικό ελεύθερο χώρο των δίσκων μέσα από τα containers της (στα Windows ο φάκελός της
+είναι στον εικονικό δίσκο του Ubuntu, που δείχνει πάντα 1 TB). Αυτή η εντολή τον μετρά εδώ, στον διακομιστή, και τον
+γράφει στο `storage/conf/host-disks.json`, που διαβάζει η εφαρμογή: οι Διαχειριστές τον βλέπουν στα *Αντίγραφα
+ασφαλείας*, με μήνυμα όταν ένας δίσκος γεμίζει και μια εκτίμηση για το πότε θα γεμίσει
+([Αντίγραφα ασφαλείας → Χώρος](../admin/backups.md#space)).
+
+- **Τι μετρά.** Στα Windows (WSL): κάθε μονάδα δίσκου των Windows, και ποια περιέχει τη βάση δεδομένων (τον δίσκο του
+  Docker: τη θέση του *disk image location* στις ρυθμίσεις του Docker Desktop, αλλιώς `C:`), τα συνημμένα και τα
+  αντίγραφα της εφαρμογής (τον δίσκο του Ubuntu), τον φάκελο των αντιγράφων (`OFFSITE_BACKUP_DIR`) και το αρχείο
+  (`ARCHIVE_DIR`). Στο Linux: τα συστήματα αρχείων των ίδιων τεσσάρων, το καθένα μία φορά.
+- **Το `--install`** μετρά μία φορά και το δείχνει, και μετά προσθέτει δύο γραμμές στο cron **αυτού του χρήστη** (τις
+  δείχνει το `crontab -l`): κάθε 30 λεπτά, και 90 δευτερόλεπτα μετά την εκκίνηση του διακομιστή. Γράφει στις γραμμές τις
+  μονάδες δίσκου που βρήκε (`OPS_UBUNTU_DRIVE`, `OPS_DOCKER_DRIVE`): το cron δεν μπορεί να ρωτήσει τα Windows. Τρέξτε το
+  ξανά αφού μετακινήσετε τον δίσκο του Ubuntu ή του Docker σε άλλη μονάδα. Κάθε φάκελος κώδικα έχει τις δικές του
+  γραμμές, οπότε ένα δοκιμαστικό αντίγραφο δίπλα στο κανονικό κρατά τις δικές του. Αν το τρέξετε ξανά, δεν αλλάζει
+  τίποτα. Τα μηνύματα της τελευταίας εκτέλεσης είναι στο `storage/logs/disk-report.log`.
+- **Το cron πρέπει να τρέχει.** Στο WSL το cron τρέχει με το systemd: αν το `--install` λέει
+  `WARNING: cron is not running`, βάλτε τις δύο γραμμές `[boot]` και `systemd=true` στο `/etc/wsl.conf` (`sudo nano /etc/wsl.conf`), τρέξτε
+  `wsl --shutdown` στο PowerShell των Windows, ανοίξτε ξανά το Ubuntu, και μετά `sudo systemctl enable --now cron`. Το
+  Ubuntu πρέπει να μένει ανοιχτό για να τρέχει το cron: η σύνδεση του Docker Desktop με το Ubuntu το κρατά ανοιχτό όσο
+  είναι ανοιχτό το Docker Desktop.
+- **Ο Χρονοπρογραμματιστής εργασιών των Windows** δεν χρειάζεται. Μόνο σε ένα WSL όπου το cron δεν μπορεί να τρέξει,
+  μια εργασία του μπορεί να τρέχει αντί γι' αυτό κάθε 30 λεπτά το
+  `wsl -d Ubuntu -- bash -lc "cd ~/electronic_protocol && ./ops.sh disk-report --quiet"`.
+- **Το `--remove`** αφαιρεί τις γραμμές. Η τελευταία μέτρηση μένει· μετά από δύο ώρες η σελίδα τη λέει παλιά.
+
 ## Ρυθμίσεις για την εντολή
 
 Βάλτε μια ρύθμιση μπροστά από την εντολή, στην ίδια γραμμή:
@@ -479,7 +517,8 @@ Done. Freed in all: 1.3 GB (folders and files 98.0 MB, Docker 1.2 GB).
 |---|---|---|
 | `OPS_BACKUP_DIR` | ο φάκελος των αντιγράφων ασφαλείας (προεπιλογή `~/protocol-backups`): εκεί γράφει το `backup` όταν δεν δώσετε φάκελο και εκεί πηγαίνουν τα αντίγραφα που **γίνονται πριν** από κάθε αλλαγή· εκεί ψάχνουν τα `status`, `update --back` και `cleanup`. Δώστε τον ίδιο κάθε φορά | `OPS_BACKUP_DIR=/mnt/e/protocol-backups ./ops.sh restore …` |
 | `--yes` ή `OPS_YES=1` | απαντά `yes` για εσάς: μόνο για script, ποτέ με το χέρι | `./ops.sh restore … --yes` |
-| `OPS_WIN_DRIVES` | πού ψάχνει το `status` τις μονάδες δίσκου των Windows (προεπιλογή `/mnt`) | χρειάζεται σπάνια |
+| `OPS_WIN_DRIVES` | πού ψάχνουν το `status` και το `disk-report` τις μονάδες δίσκου των Windows (προεπιλογή `/mnt`) | χρειάζεται σπάνια |
+| `OPS_UBUNTU_DRIVE`, `OPS_DOCKER_DRIVE` | το γράμμα (`c`, `e`, …) της μονάδας δίσκου με τον δίσκο του Ubuntu και με τον δίσκο του Docker, για το `disk-report`· το `--install` τα γράφει στις γραμμές του cron | χρειάζεται σπάνια |
 | `OPS_COMPOSE` | μια άλλη εντολή `docker compose` | μόνο για προγραμματιστές |
 | `OPS_DOCKER` | μια άλλη εντολή `docker` (`cleanup`, ο καθαρισμός των image στο `update`) | μόνο για προγραμματιστές |
 
@@ -501,6 +540,7 @@ Done. Freed in all: 1.3 GB (folders and files 98.0 MB, Docker 1.2 GB).
 | Κάποιος έχει τον δίσκο των αντιγράφων αλλά όχι την εφαρμογή (άλλος υπολογιστής, ο διακομιστής χάθηκε) | στα Windows διπλό κλικ στο `convert-to-folders.cmd` στον φάκελο `full-backups` του δίσκου· σε Linux / macOS `python3 convert-to-folders.py` εκεί ([λεπτομέρειες](backups-and-restore.md#normal-folders-without-the-application))· ένα κρυπτογραφημένο αντίγραφο χρειάζεται το κλειδί σε έναν διακομιστή: `export-full` |
 | Κάτι φαίνεται λάθος | `./ops.sh status`, και μετά [Αντιμετώπιση προβλημάτων](troubleshooting.md) |
 | Ο δίσκος γεμίζει | `./ops.sh status` → *Free space*· `./ops.sh cleanup`· [Τα δεδομένα σε άλλη μονάδα δίσκου](data-on-another-drive.md) |
+| Η σελίδα των αντιγράφων γράφει *Δεν υπάρχει ακόμη μέτρηση*, ή ότι η μέτρηση είναι παλιά | `./ops.sh disk-report --install` (ξανά)· ελέγξτε ότι τρέχει το cron ([`disk-report`](#disk-report-the-drives-free-space)) |
 | Κάθε λίγους μήνες | `./ops.sh cleanup`: παλιά αντίγραφα που έγιναν πριν από αλλαγές, υπολείμματα, παλιά image του Docker |
 
 ## Μηνύματα και τι σημαίνουν
@@ -520,6 +560,8 @@ Done. Freed in all: 1.3 GB (folders and files 98.0 MB, Docker 1.2 GB).
 | `a file changed while it was copied` (`backup`) | κάποιος δούλευε | τίποτα: το συμπιεσμένο αρχείο μπορεί να χρησιμοποιηθεί κανονικά |
 | `κρυπτογραφημένο με το κλειδί …, που δεν υπάρχει στο .env` (`restore-full`, `export-full`, `restore-test`) | το αντίγραφο είναι κρυπτογραφημένο και το `.env` δεν έχει το κλειδί του | βάλτε εκείνο το κλειδί στο `.env` (`BACKUP_KEY`, ή `BACKUP_OLD_KEYS` για ένα παλαιότερο), και μετά ξανά |
 | `δοκιμάστε ξανά` (`restore-full`) | γίνεται ένα αντίγραφο ή ένας έλεγχος της εφαρμογής | περιμένετε λίγα λεπτά, και μετά ξανά |
+| `WARNING: cron is not running` (`disk-report --install`) | οι γραμμές γράφτηκαν, αλλά κανείς δεν τις εκτελεί | ξεκινήστε το cron ([`disk-report`](#disk-report-the-drives-free-space)) |
+| `STOPPED: the drive of Ubuntu's disk could not be found` (`disk-report --install`) | εκτελέστηκε από εκεί όπου δεν μπορεί να ρωτήσει τα Windows (μέσω `sudo`, ή έξω από το παράθυρο του WSL) | εκτελέστε το ως ο εαυτός σας στο παράθυρο του Ubuntu |
 
 ## Δείτε επίσης
 

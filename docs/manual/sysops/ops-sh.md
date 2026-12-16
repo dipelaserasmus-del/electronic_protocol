@@ -75,6 +75,7 @@ sudo mount -t drvfs E: /mnt/e
 | [`update [--again]`](#update-a-new-version) | a new version of the application exists | no, but **closes** the application for a few minutes (a backup first) |
 | [`update --back [folder]`](#update-a-new-version) | an update went wrong: back to the version before it, with its backup's data | **yes**: replaces (a backup of now first) |
 | [`cleanup [--keep <n>]`](#cleanup-what-piles-up) | every few months, or when `status` shows little free space | **yes**: deletes old backups made before changes and other leftovers |
+| [`disk-report [--install\|--remove]`](#disk-report-the-drives-free-space) | once, so that the backups page shows the drives' free space (`--install`) | no (writes `storage/conf/host-disks.json` and this user's cron) |
 | [`help`](#before-you-start) | the list with examples | no |
 
 ## `status`: is everything all right?
@@ -116,7 +117,9 @@ Changes nothing. It shows, in order:
 6. **Free space**:
    - which Windows folder holds Ubuntu's disk (`ext4.vhdx`), where the code, the attachments and the application's
      backups live;
-   - the real free space of every Windows drive (`C:`, `E:`, …).
+   - the real free space of every Windows drive (`C:`, `E:`, …);
+   - when the drives were last measured for the application, and whether cron keeps that up to date
+     ([`disk-report`](#disk-report-the-drives-free-space)).
 
    Inside Ubuntu, `df` shows the virtual disk's maximum size (1 TB), not the drive's real space. Trust these lines
    instead. More in [Keep the data on another drive](data-on-another-drive.md).
@@ -421,6 +424,36 @@ Done. Freed in all: 1.3 GB (folders and files 98.0 MB, Docker 1.2 GB).
 On Windows the space returns to the drive only after the virtual disks are compacted
 ([Free space, and getting it back](data-on-another-drive.md#free-space-and-getting-it-back)).
 
+## `disk-report`: the drives' free space
+
+```bash
+./ops.sh disk-report --install   # once: measures now, then every 30 minutes and after each start-up
+./ops.sh disk-report             # measures now and shows it
+./ops.sh disk-report --remove    # no longer
+```
+
+The application cannot see the drives' real free space from inside its containers (on Windows its folder is on
+Ubuntu's virtual disk, which always shows 1 TB). This command measures it here, on the server, and writes it to
+`storage/conf/host-disks.json`, which the application reads: the administrators see it on *Αντίγραφα ασφαλείας*, with
+a message when a drive runs low and an estimate of when it fills up ([Backups → Space](../admin/backups.md#space)).
+
+- **What it measures.** On Windows (WSL): every Windows drive, and which one holds the database (Docker's disk: its
+  *disk image location* in Docker Desktop's settings, else `C:`), the attachments and the application's backups
+  (Ubuntu's disk), the backups' folder (`OFFSITE_BACKUP_DIR`) and the archive (`ARCHIVE_DIR`). On Linux: the
+  filesystems of the same four, each once.
+- **`--install`** measures once and shows it, then adds two lines to **this user's** cron (`crontab -l` shows them):
+  every 30 minutes, and 90 seconds after the server starts. It writes the drives it found into the lines
+  (`OPS_UBUNTU_DRIVE`, `OPS_DOCKER_DRIVE`): cron cannot ask Windows. Run it again after moving Ubuntu's or Docker's
+  disk to another drive. Each code folder has its own lines, so a rehearsal copy next to the real one keeps its own.
+  Run again, it changes nothing. The last run's messages are in `storage/logs/disk-report.log`.
+- **Cron must run.** On WSL cron runs with systemd: if `--install` says `WARNING: cron is not running`, put the two
+  lines `[boot]` and `systemd=true` in `/etc/wsl.conf` (`sudo nano /etc/wsl.conf`), run `wsl --shutdown` in Windows
+  PowerShell, open Ubuntu again, then `sudo systemctl enable --now cron`. Ubuntu must keep running for cron to run:
+  Docker Desktop's integration with Ubuntu keeps it running while Docker Desktop is open.
+- **Windows' Task Scheduler** is not needed. Only on a WSL where cron cannot run, a task in it can run
+  `wsl -d Ubuntu -- bash -lc "cd ~/electronic_protocol && ./ops.sh disk-report --quiet"` every 30 minutes instead.
+- **`--remove`** takes the lines out. The last measurement stays; after two hours the page calls it old.
+
 ## Settings for the command
 
 Put a setting in front of the command, on the same line:
@@ -429,7 +462,8 @@ Put a setting in front of the command, on the same line:
 |---|---|---|
 | `OPS_BACKUP_DIR` | the folder of the backups (default `~/protocol-backups`): where `backup` writes without a folder and where the backups **made before** each change go; `status`, `update --back` and `cleanup` look there. Give the same one every time | `OPS_BACKUP_DIR=/mnt/e/protocol-backups ./ops.sh restore …` |
 | `--yes` or `OPS_YES=1` | answers `yes` for you: only for scripts, never by hand | `./ops.sh restore … --yes` |
-| `OPS_WIN_DRIVES` | where `status` looks for the Windows drives (default `/mnt`) | rarely needed |
+| `OPS_WIN_DRIVES` | where `status` and `disk-report` look for the Windows drives (default `/mnt`) | rarely needed |
+| `OPS_UBUNTU_DRIVE`, `OPS_DOCKER_DRIVE` | the drive letter (`c`, `e`, …) of Ubuntu's disk and of Docker's disk, for `disk-report`; `--install` writes them into the cron lines | rarely needed |
 | `OPS_COMPOSE` | another `docker compose` command | developers only |
 | `OPS_DOCKER` | another `docker` command (`cleanup`, the image clean-up of `update`) | developers only |
 
@@ -451,6 +485,7 @@ Put a setting in front of the command, on the same line:
 | Someone has the backup disk but no application (another PC, the server lost) | on Windows double-click `convert-to-folders.cmd` in its `full-backups` folder; Linux / macOS `python3 convert-to-folders.py` there ([details](backups-and-restore.md#normal-folders-without-the-application)); an encrypted backup needs the key on a server: `export-full` |
 | Something looks wrong | `./ops.sh status`, then [Troubleshooting](troubleshooting.md) |
 | The disk is getting full | `./ops.sh status` → *Free space*; `./ops.sh cleanup`; [Keep the data on another drive](data-on-another-drive.md) |
+| The backups page says *Δεν υπάρχει ακόμη μέτρηση*, or that the measurement is old | `./ops.sh disk-report --install` (again); check that cron runs ([`disk-report`](#disk-report-the-drives-free-space)) |
 | Every few months | `./ops.sh cleanup`: old backups made before changes, leftovers, old Docker images |
 
 ## Messages and what they mean
@@ -470,6 +505,8 @@ Put a setting in front of the command, on the same line:
 | `a file changed while it was copied` (`backup`) | someone was working | nothing: the archive is still usable |
 | `κρυπτογραφημένο με το κλειδί …, που δεν υπάρχει στο .env` (`restore-full`, `export-full`, `restore-test`) | the backup is encrypted and `.env` lacks its key | put that key into `.env` (`BACKUP_KEY`, or `BACKUP_OLD_KEYS` for an older one), then again |
 | `δοκιμάστε ξανά` (`restore-full`) | a backup or a check of the application is running | wait a few minutes, then again |
+| `WARNING: cron is not running` (`disk-report --install`) | the lines are written, but nothing runs them | start cron ([`disk-report`](#disk-report-the-drives-free-space)) |
+| `STOPPED: the drive of Ubuntu's disk could not be found` (`disk-report --install`) | it was run where Windows cannot be asked (through `sudo`, or outside WSL's own window) | run it as yourself in the Ubuntu window |
 
 ## See also
 

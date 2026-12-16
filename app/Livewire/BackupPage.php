@@ -275,6 +275,7 @@ class BackupPage extends Component
             'tiers' => ScheduledFullBackups::tiersOf(ScheduledFullBackups::kept()),
             'report' => ScheduledFullBackups::enabled() || ScheduledFullBackups::kept()->isNotEmpty() ? ScheduledFullBackups::report($now) : [],
             'space' => ScheduledFullBackups::space(),
+            'disks' => \App\Services\Disks\HostDisks::overview($now),   // P21: the drives' free space from the server
             'yearsOn' => YearArchives::enabled(), 'years' => YearArchive::orderByDesc('year')->orderByDesc('id')->get(),
             'daily' => DailyBackup::orderByDesc('window_to')->orderByDesc('id')->limit(120)->get(),
             'dailyOn' => DailyBackups::enabled(), 'dailyDir' => BackupDestination::current(), 'dailyChosen' => BackupDestination::chosen() !== null,

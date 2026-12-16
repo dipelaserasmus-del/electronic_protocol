@@ -65,6 +65,10 @@ application (<em>Διαχείριση</em>: users, settings, backups, logs) are 
 <td><a href="data-on-another-drive.html">Keep the data on another drive</a></td>
 </tr>
 <tr>
+<td>How do the administrators see the drives' free space, and get a message before one is full?</td>
+<td><a href="ops-sh.html#disk-report-the-drives-free-space">The <code>ops.sh</code> tool → disk-report</a> (<code>./ops.sh disk-report --install</code>, once)</td>
+</tr>
+<tr>
 <td>SSD or HDD: which layout is faster, which is safer, and what does it cost? A worked example</td>
 <td><a href="drive-layout-example.html">Where to put the data: an example</a></td>
 </tr>
@@ -205,6 +209,11 @@ application (<em>Διαχείριση</em>: users, settings, backups, logs) are 
 <td>The full backups</td>
 <td><code>storage/app/arxeio/backups/full-backups</code>, or <code>full-backups</code> in the folder of <code>OFFSITE_BACKUP_DIR</code></td>
 <td>The database and every file, each file once; made by the <code>scheduler</code> container on schedule or when an administrator asks; a <code>README.txt</code> and the converters <code>convert-to-folders.*</code> next to them, the page's exports in <code>exports/</code>. Not <code>.env</code>. See <a href="backups-and-restore.html#the-full-backup-in-the-application">Backups and restore</a>.</td>
+</tr>
+<tr>
+<td>The drives' free space, for the application</td>
+<td><code>storage/conf/host-disks.json</code></td>
+<td>Written every 30 minutes by <code>./ops.sh disk-report</code> from this user's cron; shown on <em>Αντίγραφα ασφαλείας</em>. See <a href="ops-sh.html#disk-report-the-drives-free-space"><code>disk-report</code></a>.</td>
 </tr>
 <tr>
 <td>The daily backups</td>

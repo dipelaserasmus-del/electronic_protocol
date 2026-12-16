@@ -254,9 +254,27 @@ for small years; copy large ones from the backups' folder), <em>Διαγραφή
 first).</p>
 <h3 id="space">Space<a href="#space" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
 <p>Under the list, <em>Χώρος των αντιγράφων</em> shows how much the full backups, the year archives and the daily backups take,
-and their total. Keep an eye on the free space of the disk yourself (or ask the system operator): the application gives
-no warning when it runs low. It checks the room only before an export to folders.
-Backups kept in the application's own folder use the server's disk; a folder on another disk is better.</p>
+and their total. Backups kept in the application's own folder use the server's disk; a folder on another disk is better.</p>
+<p>Under it, <em>Ελεύθερος χώρος των δίσκων</em> shows each drive of the server: what it holds (<em>η βάση δεδομένων</em>, <em>τα
+συνημμένα</em>, <em>ο φάκελος αντιγράφων</em>, <em>το αρχείο παλαιών ετών</em>, <em>τα πλήρη αντίγραφα</em>, <em>τα ημερήσια αντίγραφα</em>), its free
+space, a bar of its use and when it was measured. The server measures it every 30 minutes; the system operator turns
+that on once (<a href="../sysops/ops-sh.html#disk-report-the-drives-free-space"><code>./ops.sh disk-report --install</code></a>). Until then the
+card says <em>Δεν υπάρχει ακόμη μέτρηση</em> and the free space is the system operator's to watch.</p>
+<ul>
+<li><strong>A drive running low.</strong> A yellow message on every page when a drive with the application's data has less than
+20 % free, a red one below 10 %. It also comes when a drive has less room than the application needs there,
+whatever its percent: twice the database (a restore first makes a safety backup), the attachments of a month, three
+full and three daily backups where those are written; red below half of that. The limits are in <em>Ρυθμίσεις →
+Αντίγραφα ασφαλείας → Ελεύθερος χώρος</em> (<a href="settings.html#free-space">Settings</a>); the link <em>Όρια</em> of the card opens them.
+The message goes by itself when there is room again.</li>
+<li><strong>The estimate.</strong> <em>Εκτίμηση: γεμίζει σε</em> says in about how many days or months a drive fills up, at the rate of the
+last weeks: of the drive's free space, and of the database, the attachments and the backups on it (the shorter of
+the two). It needs a week of measurements. <strong>It is an estimate: do not rely on it alone.</strong> A year imported or a large
+deletion changes it at once. Under 30 days, a yellow message says so on every page.</li>
+<li><strong>An old measurement.</strong> When the last one is more than two hours old while the application runs, the card says
+<em>παλιά</em> and a yellow message asks you to tell the system operator: the measuring on the server stopped.</li>
+</ul>
+<p><img src="../img/admin-backups-disk-space.png" alt="The drives' free space on Αντίγραφα ασφαλείας" /></p>
 <h3 id="encryption">Encryption<a href="#encryption" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
 <p>If the backups' folder can be seen by others (a network disk, a folder synced with the cloud, a USB disk that may be
 lost), turn on <em>Κρυπτογράφηση των πλήρων αντιγράφων</em> in <em>Ρυθμίσεις → Αντίγραφα ασφαλείας</em>. From then on every new full

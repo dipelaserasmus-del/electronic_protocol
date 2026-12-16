@@ -169,6 +169,11 @@ sudo mount -t drvfs E: /mnt/e
 <td><strong>ναι</strong>: διαγράφει παλιά αντίγραφα που έγιναν πριν από αλλαγές και άλλα υπολείμματα</td>
 </tr>
 <tr>
+<td><a href="#disk-report-the-drives-free-space"><code>disk-report [--install|--remove]</code></a></td>
+<td>μία φορά, για να δείχνει η σελίδα των αντιγράφων τον ελεύθερο χώρο των δίσκων (<code>--install</code>)</td>
+<td>όχι (γράφει το <code>storage/conf/host-disks.json</code> και το cron αυτού του χρήστη)</td>
+</tr>
+<tr>
 <td><a href="#before-you-start"><code>help</code></a></td>
 <td>ο κατάλογος με παραδείγματα</td>
 <td>όχι</td>
@@ -222,7 +227,9 @@ sudo mount -t drvfs E: /mnt/e
 <ul>
 <li>ποιος φάκελος των Windows περιέχει τον δίσκο του Ubuntu (<code>ext4.vhdx</code>), όπου βρίσκονται ο κώδικας, τα συνημμένα και
 τα αντίγραφα ασφαλείας της εφαρμογής·</li>
-<li>τον πραγματικό ελεύθερο χώρο κάθε μονάδας δίσκου των Windows (<code>C:</code>, <code>E:</code>, …).</li>
+<li>τον πραγματικό ελεύθερο χώρο κάθε μονάδας δίσκου των Windows (<code>C:</code>, <code>E:</code>, …)·</li>
+<li>πότε μετρήθηκαν τελευταία φορά οι δίσκοι για την εφαρμογή, και αν το cron το κρατά ενημερωμένο
+(<a href="#disk-report-the-drives-free-space"><code>disk-report</code></a>).</li>
 </ul>
 <p>Μέσα στο Ubuntu, το <code>df</code> δείχνει το μέγιστο μέγεθος του εικονικού δίσκου (1 TB), όχι τον πραγματικό χώρο της
 μονάδας δίσκου. Εμπιστευτείτε αντί γι' αυτό αυτές τις γραμμές. Περισσότερα στη σελίδα
@@ -570,6 +577,38 @@ Bitwarden), μαζί με το αποτύπωμά του, χωριστά από 
 </code></pre>
 <p>Στα Windows ο χώρος επιστρέφει στη μονάδα δίσκου μόνο αφού γίνει συμπύκνωση των εικονικών δίσκων
 (<a href="data-on-another-drive.html#free-space-and-getting-it-back">Ελεύθερος χώρος και πώς τον παίρνετε πίσω</a>).</p>
+<p><a id="disk-report-the-drives-free-space"></a></p>
+<h2 id="disk-report-ο-ελεύθερος-χώρος-των-δίσκων"><code>disk-report</code>: ο ελεύθερος χώρος των δίσκων<a href="#disk-report-ο-ελεύθερος-χώρος-των-δίσκων" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh disk-report --install   # once: measures now, then every 30 minutes and after each start-up
+./ops.sh disk-report             # measures now and shows it
+./ops.sh disk-report --remove    # no longer
+</code></pre>
+<p>Η εφαρμογή δεν βλέπει τον πραγματικό ελεύθερο χώρο των δίσκων μέσα από τα containers της (στα Windows ο φάκελός της
+είναι στον εικονικό δίσκο του Ubuntu, που δείχνει πάντα 1 TB). Αυτή η εντολή τον μετρά εδώ, στον διακομιστή, και τον
+γράφει στο <code>storage/conf/host-disks.json</code>, που διαβάζει η εφαρμογή: οι Διαχειριστές τον βλέπουν στα <em>Αντίγραφα
+ασφαλείας</em>, με μήνυμα όταν ένας δίσκος γεμίζει και μια εκτίμηση για το πότε θα γεμίσει
+(<a href="../admin/backups.html#space">Αντίγραφα ασφαλείας → Χώρος</a>).</p>
+<ul>
+<li><strong>Τι μετρά.</strong> Στα Windows (WSL): κάθε μονάδα δίσκου των Windows, και ποια περιέχει τη βάση δεδομένων (τον δίσκο του
+Docker: τη θέση του <em>disk image location</em> στις ρυθμίσεις του Docker Desktop, αλλιώς <code>C:</code>), τα συνημμένα και τα
+αντίγραφα της εφαρμογής (τον δίσκο του Ubuntu), τον φάκελο των αντιγράφων (<code>OFFSITE_BACKUP_DIR</code>) και το αρχείο
+(<code>ARCHIVE_DIR</code>). Στο Linux: τα συστήματα αρχείων των ίδιων τεσσάρων, το καθένα μία φορά.</li>
+<li><strong>Το <code>--install</code></strong> μετρά μία φορά και το δείχνει, και μετά προσθέτει δύο γραμμές στο cron <strong>αυτού του χρήστη</strong> (τις
+δείχνει το <code>crontab -l</code>): κάθε 30 λεπτά, και 90 δευτερόλεπτα μετά την εκκίνηση του διακομιστή. Γράφει στις γραμμές τις
+μονάδες δίσκου που βρήκε (<code>OPS_UBUNTU_DRIVE</code>, <code>OPS_DOCKER_DRIVE</code>): το cron δεν μπορεί να ρωτήσει τα Windows. Τρέξτε το
+ξανά αφού μετακινήσετε τον δίσκο του Ubuntu ή του Docker σε άλλη μονάδα. Κάθε φάκελος κώδικα έχει τις δικές του
+γραμμές, οπότε ένα δοκιμαστικό αντίγραφο δίπλα στο κανονικό κρατά τις δικές του. Αν το τρέξετε ξανά, δεν αλλάζει
+τίποτα. Τα μηνύματα της τελευταίας εκτέλεσης είναι στο <code>storage/logs/disk-report.log</code>.</li>
+<li><strong>Το cron πρέπει να τρέχει.</strong> Στο WSL το cron τρέχει με το systemd: αν το <code>--install</code> λέει
+<code>WARNING: cron is not running</code>, βάλτε τις δύο γραμμές <code>[boot]</code> και <code>systemd=true</code> στο <code>/etc/wsl.conf</code> (<code>sudo nano /etc/wsl.conf</code>), τρέξτε
+<code>wsl --shutdown</code> στο PowerShell των Windows, ανοίξτε ξανά το Ubuntu, και μετά <code>sudo systemctl enable --now cron</code>. Το
+Ubuntu πρέπει να μένει ανοιχτό για να τρέχει το cron: η σύνδεση του Docker Desktop με το Ubuntu το κρατά ανοιχτό όσο
+είναι ανοιχτό το Docker Desktop.</li>
+<li><strong>Ο Χρονοπρογραμματιστής εργασιών των Windows</strong> δεν χρειάζεται. Μόνο σε ένα WSL όπου το cron δεν μπορεί να τρέξει,
+μια εργασία του μπορεί να τρέχει αντί γι' αυτό κάθε 30 λεπτά το
+<code>wsl -d Ubuntu -- bash -lc &quot;cd ~/electronic_protocol &amp;&amp; ./ops.sh disk-report --quiet&quot;</code>.</li>
+<li><strong>Το <code>--remove</code></strong> αφαιρεί τις γραμμές. Η τελευταία μέτρηση μένει· μετά από δύο ώρες η σελίδα τη λέει παλιά.</li>
+</ul>
 <h2 id="ρυθμίσεις-για-την-εντολή">Ρυθμίσεις για την εντολή<a href="#ρυθμίσεις-για-την-εντολή" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <p>Βάλτε μια ρύθμιση μπροστά από την εντολή, στην ίδια γραμμή:</p>
 <table>
@@ -593,7 +632,12 @@ Bitwarden), μαζί με το αποτύπωμά του, χωριστά από 
 </tr>
 <tr>
 <td><code>OPS_WIN_DRIVES</code></td>
-<td>πού ψάχνει το <code>status</code> τις μονάδες δίσκου των Windows (προεπιλογή <code>/mnt</code>)</td>
+<td>πού ψάχνουν το <code>status</code> και το <code>disk-report</code> τις μονάδες δίσκου των Windows (προεπιλογή <code>/mnt</code>)</td>
+<td>χρειάζεται σπάνια</td>
+</tr>
+<tr>
+<td><code>OPS_UBUNTU_DRIVE</code>, <code>OPS_DOCKER_DRIVE</code></td>
+<td>το γράμμα (<code>c</code>, <code>e</code>, …) της μονάδας δίσκου με τον δίσκο του Ubuntu και με τον δίσκο του Docker, για το <code>disk-report</code>· το <code>--install</code> τα γράφει στις γραμμές του cron</td>
 <td>χρειάζεται σπάνια</td>
 </tr>
 <tr>
@@ -672,6 +716,10 @@ Bitwarden), μαζί με το αποτύπωμά του, χωριστά από 
 <tr>
 <td>Ο δίσκος γεμίζει</td>
 <td><code>./ops.sh status</code> → <em>Free space</em>· <code>./ops.sh cleanup</code>· <a href="data-on-another-drive.html">Τα δεδομένα σε άλλη μονάδα δίσκου</a></td>
+</tr>
+<tr>
+<td>Η σελίδα των αντιγράφων γράφει <em>Δεν υπάρχει ακόμη μέτρηση</em>, ή ότι η μέτρηση είναι παλιά</td>
+<td><code>./ops.sh disk-report --install</code> (ξανά)· ελέγξτε ότι τρέχει το cron (<a href="#disk-report-the-drives-free-space"><code>disk-report</code></a>)</td>
 </tr>
 <tr>
 <td>Κάθε λίγους μήνες</td>
@@ -753,6 +801,16 @@ Bitwarden), μαζί με το αποτύπωμά του, χωριστά από 
 <td><code>δοκιμάστε ξανά</code> (<code>restore-full</code>)</td>
 <td>γίνεται ένα αντίγραφο ή ένας έλεγχος της εφαρμογής</td>
 <td>περιμένετε λίγα λεπτά, και μετά ξανά</td>
+</tr>
+<tr>
+<td><code>WARNING: cron is not running</code> (<code>disk-report --install</code>)</td>
+<td>οι γραμμές γράφτηκαν, αλλά κανείς δεν τις εκτελεί</td>
+<td>ξεκινήστε το cron (<a href="#disk-report-the-drives-free-space"><code>disk-report</code></a>)</td>
+</tr>
+<tr>
+<td><code>STOPPED: the drive of Ubuntu's disk could not be found</code> (<code>disk-report --install</code>)</td>
+<td>εκτελέστηκε από εκεί όπου δεν μπορεί να ρωτήσει τα Windows (μέσω <code>sudo</code>, ή έξω από το παράθυρο του WSL)</td>
+<td>εκτελέστε το ως ο εαυτός σας στο παράθυρο του Ubuntu</td>
 </tr>
 </tbody>
 </table>
