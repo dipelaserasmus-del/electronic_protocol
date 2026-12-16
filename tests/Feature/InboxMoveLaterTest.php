@@ -127,6 +127,26 @@ class InboxMoveLaterTest extends FeatureTestCase
         $this->assertStringNotContainsString('υπάρχει ήδη στο πρωτόκολλο', $b->html());
     }
 
+    /** R5zm, Codex review on #409: attachments ticked by the second save and not kept by the first */
+    public function test_attachments_ticked_by_the_second_save_are_listed_too(): void
+    {
+        $a = $this->open($this->anna);
+        $b = $this->open($this->bob);
+        $uid = collect($a->get('forms'))->search(fn ($f) => count((array) ($f['files'] ?? [])) >= 1);
+        $this->assertNotFalse($uid, 'an e-mail with an attachment');
+        $keys = array_keys($a->get('forms')[$uid]['files']);
+        $this->register($a, $this->anna, $uid)->assertHasNoErrors();   // none of its attachments kept
+        $this->actingAs($this->bob);
+        $b->set("forms.$uid.fakelos", 'Φ.1')->call('register', $uid, false, true)->assertHasNoErrors();   // all of them ticked
+        $lost = $b->get('done')[$uid]['lost'];
+        $this->assertCount(1, $lost);
+        [$label, $typed, $kept] = $lost[0];
+        $this->assertSame('Συνημμένα', $label);
+        $this->assertSame('κανένα', $kept);
+        $this->assertNotSame('κανένα', $typed);
+        $this->assertCount(count($keys), explode(', ', $typed));
+    }
+
     /** R5zm, Codex review on #409: Διατήρηση too, when users may choose it */
     public function test_a_retention_chosen_by_the_second_save_is_listed_too(): void
     {

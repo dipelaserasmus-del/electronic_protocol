@@ -578,6 +578,19 @@ class EmailInbox extends Component
                 $lost[] = [ProtocolForm::LABELS['keep'], $keep, $kept];
             }
         }
+        // the e-mail's attachments ticked to be kept (Codex review on #409), by name: the protocol's files say which of them
+        // it holds by the key in their stored name («<number>-<date>_<key>_<name>», as inbox-saved-files reads it)
+        $all = collect($summary['attachments'] ?? [])->mapWithKeys(fn ($a) => [(string) $a['key'] => (string) $a['name']]);
+        $ticked = array_map('strval', array_keys(array_filter((array) ($form['files'] ?? []))));
+        sort($ticked);
+        $held = $p === null ? null : \App\Models\Attachment::where('protocol_id', $p->id)->pluck('savedPath')
+            ->map(fn ($path) => preg_match('~^\d+-\d{8}_(\d+(?:-\d+)*)_~', basename((string) $path), $m) ? $m[1] : null)
+            ->filter()->unique()->sort()->values()->all();
+        $offeredFiles = $all->keys()->map(fn ($k) => (string) $k)->sort()->values()->all();
+        $listed = fn (array $keys) => $keys === [] ? 'κανένα' : collect($keys)->map(fn ($k) => $all[$k] ?? $k)->implode(', ');
+        if ($all->isNotEmpty() && ($held === null ? $ticked !== $offeredFiles : $ticked !== $held)) {
+            $lost[] = ['Συνημμένα', $listed($ticked), $held === null ? null : $listed($held)];
+        }
         // the users chosen for Διεκπεραίωση / Ενημέρωση (Codex review on #409), as names
         $names = fn (array $ids) => \App\Models\User::whereIn('id', $ids)->orderBy('name')->pluck('name')->implode(', ');
         foreach (['handle' => 'd', 'inform' => 'e'] as $field => $type) {
