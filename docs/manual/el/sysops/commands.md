@@ -306,6 +306,7 @@ docker compose exec app php artisan users:reset-2fa admin
   βήμα που είναι γραμμένο σε αυτό το εγχειρίδιο (για παράδειγμα ένας νέος κωδικός πρόσβασης στην
   [Αντιμετώπιση προβλημάτων](troubleshooting.md#sign-in-problems)).
 
+<a id="never-on-the-server"></a>
 ## Ποτέ στον διακομιστή
 
 Οι εντολές αυτές διαγράφουν ή αντικαθιστούν τη βάση δεδομένων: **`migrate:fresh`**, **`migrate:refresh`**,

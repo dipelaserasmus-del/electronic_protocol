@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cheat-sheet: the terminal commands · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="cheat-sheet-the-terminal-commands">Cheat-sheet: the terminal commands<a href="#cheat-sheet-the-terminal-commands" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>The system operator's commands on one page, grouped by the question they answer, each with one line on what it does.
+Every group ends with the manual page that explains it in full: read it before a command that <strong>replaces data</strong> the
+first time. To keep a copy, print this page from the browser (Print → Save as PDF).</p>
+<p>Unless a line says <em>PowerShell</em>, type the commands in the <strong>Ubuntu</strong> window, in the code folder:</p>
+<pre><code class="language-bash">cd ~/electronic_protocol      # the code folder: every command below starts here
+./ops.sh help                 # the list of ops.sh commands, with examples
+./ops.sh status               # is everything all right: containers, version, last backups, free space
+</code></pre>
+<p><code>ops.sh</code> asks you to type <code>yes</code> before it replaces anything, and backs up the present state first.</p>
+<h2 id="install-docker-the-application-and-a-fresh-installation">Install Docker, the application and a fresh installation<a href="#install-docker-the-application-and-a-fresh-installation" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><strong>Windows: Docker Desktop and Ubuntu.</strong> Install Docker Desktop from docker.com (<em>All-users installation</em>, <em>WSL 2</em>),
+turn on <em>Start Docker Desktop when you sign in</em> and, after Ubuntu is installed, <em>WSL integration</em> for Ubuntu. Then in
+<em>PowerShell as administrator</em>:</p>
+<pre><code class="language-powershell">wsl --install -d Ubuntu       # installs Ubuntu in WSL; restart Windows if it asks, then open Ubuntu once
+</code></pre>
+<p><strong>The code and the settings</strong> (Ubuntu window):</p>
+<pre><code class="language-bash">sudo apt update &amp;&amp; sudo apt install -y git      # git, to download the code
+git clone https://github.com/dipelaserasmus-del/electronic_protocol.git ~/electronic_protocol      # the code, in Ubuntu's own disk
+cd ~/electronic_protocol
+cp .env.example .env          # the settings, from the template
+nano .env                     # fill in APP_URL, APP_EXTRA_HOSTS, APP_PORT, DB_PASSWORD, DB_ROOT_PASSWORD, MAIL_..., IMAP_...
+</code></pre>
+<p><strong>Start the containers:</strong></p>
+<pre><code class="language-bash">docker compose up -d --build      # builds the image (10-20 minutes the first time), starts app, db, nginx, scheduler
+docker compose exec -u &quot;$(id -u):$(id -g)&quot; -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction      # the PHP libraries
+docker compose exec app php artisan key:generate --force      # writes a new APP_KEY into .env (only on a new installation)
+docker compose exec app chmod -R a+rwX storage bootstrap/cache      # lets the web server write its files and logs
+docker compose ps                 # all four containers must say running
+</code></pre>
+<p><strong>An empty database</strong> (skip it when you bring data with <code>import-old</code> or a backup):</p>
+<pre><code class="language-bash">docker compose exec app php artisan migrate --force --seed      # the tables, the five roles and the default settings; no users
+</code></pre>
+<p>Then open <code>APP_URL</code> in the browser: <em>Εγγραφή</em> creates the first administrator, and registration closes. Afterwards:</p>
+<pre><code class="language-bash">./ops.sh restore-test             # once: gives the database user the right the monthly test restore needs
+./ops.sh disk-report --install    # once: the backups page shows the drives' free space
+</code></pre>
+<p>More: <a href="install.html">Install a new server</a>, <a href="configuration.html">Configuration</a>, <a href="data-on-another-drive.html">Keep the data on another drive</a>.</p>
+<h2 id="bring-in-the-old-versions-data-database-attachments-stamp-logo-and-banner">Bring in the old version's data: database, attachments, stamp, logo and banner<a href="#bring-in-the-old-versions-data-database-attachments-stamp-logo-and-banner" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li><strong>On the old server</strong>, export the database with phpMyAdmin (<code>http://localhost/phpmyadmin</code>): the database →
+<em>Export</em> → <em>Quick</em>, <em>SQL</em> → <em>Export</em>. Save it as <code>C:\move\protocol.sql</code>.</li>
+<li><strong>The stamp:</strong> put the folder <code>stamp</code> (<code>template.json</code> and <code>emblem.png</code>) into the code folder as <code>local-data/stamp</code>.
+<code>import-old</code> then loads it by itself.</li>
+<li><strong>Everything in one command</strong> (database, attachments, trash, stamp):</li>
+</ol>
+<pre><code class="language-bash">./ops.sh import-old /mnt/c/move/protocol.sql &quot;/mnt/c/xampp/htdocs/&lt;old folder&gt;/storage/app&quot;      # asks yes; backs up, copies the files, loads the database, migrate, files in place, stamp
+</code></pre>
+<p>The second argument is the old version's <code>storage\app</code> folder (the one with <code>arxeio</code> inside); a junction to another
+drive is fine. The line «PDFs whose old stamp is taken out» must say 0.</p>
+<p><strong>The stamp alone</strong>, later or again:</p>
+<pre><code class="language-bash">docker compose exec app php artisan stamp:import local-data/stamp --preview      # only draws it: look at local-data/stamp/preview.png
+docker compose exec app php artisan stamp:import local-data/stamp                # replaces the current stamp
+docker compose exec app php artisan stamp:old                                    # counts files with the old stamp inside: must say 0
+</code></pre>
+<p><strong>The logo and the banner</strong> have no command: an administrator uploads them in <em>Ρυθμίσεις → Λογότυπο και banner</em>
+(square logo, at least 144 × 144; banner about 5:1, at least 1200 wide).</p>
+<p><strong>The steps of <code>import-old</code> by hand</strong>, if you need to repeat only one of them. The line that empties <code>arxeio</code> and
+<code>trash</code> runs <strong>only during the move</strong>, never once people work on the new version: <code>attachments:import</code> never
+overwrites a file already in place, so without it a file the rehearsal put there would stay old.</p>
+<pre><code class="language-bash">mkdir -p local-data/server-files
+cp -rL &quot;/mnt/c/xampp/htdocs/&lt;old folder&gt;/storage/app/.&quot; local-data/server-files/ 2&gt; local-data/copy-errors.txt      # copies the old files (follows junctions)
+sed -E '/^(CREATE DATABASE|USE) /d' /mnt/c/move/protocol.sql | docker compose exec -T db sh -c 'mysql -uroot -p&quot;$MYSQL_ROOT_PASSWORD&quot; --default-character-set=utf8mb4 &quot;$MYSQL_DATABASE&quot;'      # loads the dump: replaces the database
+docker compose exec app php artisan migrate:adopt-legacy                          # marks the old tables as already created
+docker compose exec app php artisan migrate --force                               # brings them to the new version
+docker compose exec app sh -c 'k=storage/app/.backups-kept; rm -rf &quot;$k&quot;; [ ! -d storage/app/arxeio/backups ] || mv storage/app/arxeio/backups &quot;$k&quot;; rm -rf storage/app/arxeio storage/app/trash; mkdir -p storage/app/arxeio; [ ! -d &quot;$k&quot; ] || mv &quot;$k&quot; storage/app/arxeio/backups'      # empties arxeio and trash (only the rehearsal's files), keeping the application's backups
+docker compose exec app php artisan attachments:import local-data/server-files --apply      # puts each file where the database says
+docker compose exec app php artisan attachments:fill-metadata                     # sizes and fingerprints of the files
+docker compose exec app php artisan folders:glossary --apply                      # the folders' descriptions and agreed merges
+docker compose exec app chmod -R a+rwX storage/app
+</code></pre>
+<p>More: <a href="moving-from-the-old-version.html">Move from the old version</a> (with the rehearsal and the checks), <a href="ops-sh.html#import-old-the-old-versions-data-into-the-new-one">The <code>ops.sh</code> tool → import-old</a>, <a href="../admin/branding.html">Logo and banner</a>.</p>
+<h2 id="update-to-a-new-version-or-go-back">Update to a new version, or go back<a href="#update-to-a-new-version-or-go-back" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh update               # shows what is new, asks yes, backs up, takes the new code, rebuilds if needed, migrate, opens again
+./ops.sh update --again       # after a failed update, once the cause is fixed: the steps again on the same code
+./ops.sh update --back        # back to the version before the last update, with that update's backup (data registered since is lost)
+./ops.sh update --back ~/protocol-backups/before-update-&lt;date&gt;_&lt;time&gt;      # the same, from the backup you name
+</code></pre>
+<p>After a way back, <code>./ops.sh update</code> takes the newest version again.</p>
+<p><strong>Security updates of PHP, MySQL and nginx</strong> (every few months):</p>
+<pre><code class="language-bash">docker compose build --pull       # the app image again, from the newest Ubuntu image
+docker compose pull db nginx      # the newest mysql:8.4 and nginx:stable
+docker compose up -d              # replaces the changed containers; data kept
+./ops.sh cleanup                  # removes the old images left behind
+</code></pre>
+<p><strong>Which version runs:</strong></p>
+<pre><code class="language-bash">git log -1 --format='%h %ci %s'                     # the code's version
+docker compose exec app php artisan about           # Laravel, PHP, environment, debug
+docker compose exec app php artisan migrate:status  # every line must say Ran
+</code></pre>
+<p>More: <a href="updates.html">Updates</a>, <a href="ops-sh.html#update-a-new-version">The <code>ops.sh</code> tool → update</a>.</p>
+<h2 id="full-backups-create-restore-test">Full backups: create, restore, test<a href="#full-backups-create-restore-test" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><strong>Everything in one folder, with <code>.env</code></strong> (the only backup that holds the passwords; keep it private):</p>
+<pre><code class="language-bash">./ops.sh backup                            # into ~/protocol-backups/protocol-backup-&lt;date&gt;_&lt;time&gt;
+./ops.sh backup /mnt/e/protocol-backups    # straight onto an external disk (E:)
+./ops.sh restore ~/protocol-backups/protocol-backup-&lt;date&gt;_&lt;time&gt;      # puts it back: database and files (a backup of now first)
+</code></pre>
+<p><strong>The application's full backups</strong> (the ones on <em>Διαχείριση → Αντίγραφα ασφαλείας</em>):</p>
+<pre><code class="language-bash">docker compose exec -u www-data app php artisan backups:full --now     # a full backup now (database and every file)
+docker compose exec app php artisan backups:full --list                # the last five
+./ops.sh restore-full                      # the list, newest first
+./ops.sh restore-full full-&lt;date&gt;_&lt;time&gt;   # checks it, makes a safety backup, restores, signs everyone out
+./ops.sh restore-test                      # loads the newest full backup into a test database and checks it; changes nothing
+</code></pre>
+<p><strong>Check a database file by hand:</strong></p>
+<pre><code class="language-bash">gunzip -t storage/app/arxeio/backups/full-backups/copies/full-&lt;date&gt;_&lt;time&gt;/database.sql.gz &amp;&amp; echo &quot;file OK&quot;
+zcat storage/app/arxeio/backups/full-backups/copies/full-&lt;date&gt;_&lt;time&gt;/database.sql.gz | tail -n 1     # must start with -- Dump completed
+</code></pre>
+<p><strong>Only when a message tells you, or on a new PC</strong> (the folder as the application sees it):</p>
+<pre><code class="language-bash">./ops.sh restore-full --recover /mnt/offsite/full-backups/copies/full-&lt;date&gt;_&lt;time&gt;      # the emergency restore, no safety backup
+</code></pre>
+<p>More: <a href="backups-and-restore.html">Backups and restore</a> (also <a href="backups-and-restore.html#a-whole-new-pc">a whole new PC</a> and <a href="backups-and-restore.html#a-whole-new-pc-from-the-applications-full-backups">from the full backups</a>), <a href="ops-sh.html#restore-full-put-back-a-full-backup-of-the-application">The <code>ops.sh</code> tool → restore-full</a>.</p>
+<h2 id="a-full-backup-as-ordinary-folders">A full backup as ordinary folders<a href="#a-full-backup-as-ordinary-folders" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>The full backups keep each file once, under its fingerprint. To get one backup as normal folders and file names:</p>
+<pre><code class="language-bash">./ops.sh export-full                                       # the list, newest first
+./ops.sh export-full full-&lt;date&gt;_&lt;time&gt; /mnt/e/exports     # writes /mnt/e/exports/full-&lt;date&gt;_&lt;time&gt;: database.sql.gz, files/, manifest.json, README.txt
+</code></pre>
+<p><strong>Without the application</strong> (another PC, the server lost), in the <code>full-backups</code> folder on the backup disk:</p>
+<pre><code class="language-bash">python3 convert-to-folders.py full-&lt;date&gt;_&lt;time&gt; /mnt/e/exports      # the same result, no Docker; on Windows double-click convert-to-folders.cmd
+</code></pre>
+<p>An encrypted backup needs the key in <code>.env</code>: only <code>export-full</code> reads it. An administrator can also click <em>Εξαγωγή σε
+φακέλους</em> on the backup's row.</p>
+<p>More: <a href="backups-and-restore.html#normal-folders-without-the-application">Backups and restore → One backup as ordinary folders</a>, <a href="ops-sh.html#export-full-a-full-backup-as-normal-folders">The <code>ops.sh</code> tool → export-full</a>.</p>
+<h2 id="back-to-the-old-version-xampp">Back to the old version (XAMPP)<a href="#back-to-the-old-version-xampp" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><code>export-old</code> writes the application's <strong>present</strong> data in the old version's format, and <strong>closes</strong> the new version:</p>
+<pre><code class="language-bash">./ops.sh export-old /mnt/c/move-back       # asks yes; backs up, writes protocol-for-old-version.sql and storage-app\arxeio, \trash, README-for-old-version.txt
+tail -n 1 /mnt/c/move-back/for-old-version-*/protocol-for-old-version.sql      # must start with -- Export completed
+</code></pre>
+<p>To go back with the data of <strong>one full backup</strong> instead, restore that backup first, then export:</p>
+<pre><code class="language-bash">./ops.sh restore-full full-&lt;date&gt;_&lt;time&gt;   # replaces the present data (a safety backup first)
+./ops.sh export-old /mnt/c/move-back
+</code></pre>
+<p>Then follow <code>README-for-old-version.txt</code> on Windows. The last of its steps on this side:</p>
+<pre><code class="language-bash">docker compose stop                                # gives port 80 back to XAMPP; keeps everything (never down -v)
+docker compose exec app php artisan up             # instead, to open the new version again
+</code></pre>
+<p>Forward again later: <code>./ops.sh import-old</code> with a new phpMyAdmin export (the section above).</p>
+<p>More: <a href="back-to-the-old-version.html">Back to the old version, and forward again</a>, <a href="ops-sh.html#export-old-the-way-back-to-the-old-version">The <code>ops.sh</code> tool → export-old</a>.</p>
+<h2 id="disk-space-check-it-free-it">Disk space: check it, free it<a href="#disk-space-check-it-free-it" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><strong>Check:</strong></p>
+<pre><code class="language-bash">./ops.sh status                    # Free space: every Windows drive, and which one holds Ubuntu's disk
+df -h /mnt/c /mnt/e                # the real free space of C: and E: (not df -h ~: that shows 1 TB)
+du -sh storage/app/arxeio storage/app/arxeio/backups storage/logs      # attachments, the application's backups, logs
+docker system df                   # Docker: images, containers, build cache, the database volume
+</code></pre>
+<p><strong>Free:</strong></p>
+<pre><code class="language-bash">./ops.sh cleanup                   # lists old backups made before changes, leftovers, unused images; asks yes; says what it freed
+./ops.sh cleanup --keep 5          # keeps the newest 5 backups made before changes instead of 3
+docker builder prune -f            # all of Docker's build cache, if cleanup was not enough
+</code></pre>
+<p><strong>Never</strong> <code>docker volume prune</code> or <code>docker compose down -v</code>: the database is a Docker volume. Delete the
+application's own backups on <em>Αντίγραφα ασφαλείας</em>, not by hand.</p>
+<p><strong>Give the space back to Windows</strong> (a virtual disk only grows; after a large clean-up, outside office hours):</p>
+<pre><code class="language-bash">docker compose exec app php artisan down      # closes the application
+</code></pre>
+<p>Quit Docker Desktop, then in <em>PowerShell as administrator</em>:</p>
+<pre><code class="language-powershell">cd \\wsl$\Ubuntu\home\&lt;your user&gt;\electronic_protocol
+powershell -ExecutionPolicy Bypass -File tools\windows\compact-wsl-disks.ps1      # trims, shuts WSL down, compacts Ubuntu's and Docker's disks
+</code></pre>
+<p>Start Docker Desktop, then <code>docker compose exec app php artisan up</code>.</p>
+<p>More: <a href="daily-operation.html#disk-space">Daily operation → Disk space</a>, <a href="data-on-another-drive.html#free-space-and-getting-it-back">Keep the data on another drive → Free space</a>, <a href="ops-sh.html#cleanup-what-piles-up">The <code>ops.sh</code> tool → cleanup</a>.</p>
+<h2 id="an-administrator-cannot-sign-in">An administrator cannot sign in<a href="#an-administrator-cannot-sign-in" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><strong>A new password</strong> for an administrator (when e-mail does not work either). Replace <code>admin</code> and the password:</p>
+<pre><code class="language-bash">docker compose exec app php artisan tinker --execute=&quot;App\Models\User::where('username', 'admin')-&gt;first()-&gt;update(['password' =&gt; Illuminate\Support\Facades\Hash::make('a-new-long-password')]);&quot;
+</code></pre>
+<p><strong>Lost phone</strong> (<em>Έλεγχος δύο βημάτων</em>):</p>
+<pre><code class="language-bash">docker compose exec app php artisan users:reset-2fa admin      # removes that user's phone code; set up again at the next sign-in
+docker compose exec app php artisan users:reset-2fa --all      # every user: needed after a new APP_KEY
+</code></pre>
+<p><em>Εγγραφή</em> (the first administrator's registration) is open only on a database with <strong>no active administrator</strong>,
+and only while <code>storage/conf/.denyregister</code> does not exist. On a server with data (after <code>import-old</code> or a restore)
+it stays closed: give an administrator a new password as above instead.</p>
+<p>More: <a href="troubleshooting.html#sign-in-problems">Troubleshooting → Sign-in problems</a>, <a href="install.html#6-the-first-administrator">Install a new server → The first administrator</a>, <a href="commands.html#users">Command-line tools → Users</a>.</p>
+<h2 id="never-on-the-server">Never on the server<a href="#never-on-the-server" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><code>docker compose down -v</code>, <code>docker volume prune</code>, and <code>php artisan</code> <code>migrate:fresh</code>, <code>migrate:refresh</code>,
+<code>migrate:reset</code>, <code>migrate:rollback</code>, <code>db:wipe</code> (and <code>db:seed</code> on a database with data): they delete the database.
+Never <code>./dev.sh</code> either: it is the developers' tool.</p>
+<p>More: <a href="commands.html#never-on-the-server">Command-line tools → Never on the server</a>.</p>
+<h2 id="see-also">See also<a href="#see-also" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="ops-sh.html"><code>ops.sh</code>: the system operator's tool</a>: every command step by step, and what its messages mean.</li>
+<li><a href="commands.html">Command-line tools</a>: every <code>artisan</code> command.</li>
+<li><a href="troubleshooting.html">Troubleshooting</a>.</li>
+</ul>
+
+</main>
+</body>
+</html>

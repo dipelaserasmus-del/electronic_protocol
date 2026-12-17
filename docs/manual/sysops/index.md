@@ -10,6 +10,7 @@ application (*Διαχείριση*: users, settings, backups, logs) are in the 
 
 | Question | Page |
 |---|---|
+| Which command do I type for …? Every command of this manual on one page, to print | [Cheat-sheet: the terminal commands](cheat-sheet.md) |
 | How do I install the new version on a new PC? | [Install a new server](install.md) |
 | Do I need Ubuntu (WSL)? Is Docker Desktop alone enough? | Both are needed: [Install → Why Ubuntu](install.md#1-docker-desktop-and-ubuntu) |
 | How do I keep the data on a larger second drive (the old version's junction), and get disk space back? | [Keep the data on another drive](data-on-another-drive.md) |
@@ -111,6 +112,7 @@ docker compose ps
 13. [The archive of old years](old-years-archive.md): the folder of the year packages (`ARCHIVE_DIR`), checking a package from the command line, ΑΡΙΑΔΝΗ and its address (also the address the server uses for the search), years moved to the archive and restores, the second copy.
 14. [Where to put the data: an example](drive-layout-example.md): one server with an SSD and an HDD, four layouts compared (speed, backups, a failing drive), the one chosen and why, a checklist.
 15. [Remote terminal (SSH)](remote-terminal.md): the server's Ubuntu terminal from another computer: Windows' OpenSSH server, keys, copying files, what works differently, from outside the office.
+16. [Cheat-sheet: the terminal commands](cheat-sheet.md): the commands of this manual on one page, by question (install, move, update, backups, folders, way back, disk space, sign-in), each with a line on what it does and a link to its page.
 
 ## See also
 
