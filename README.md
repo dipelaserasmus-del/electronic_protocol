@@ -56,7 +56,7 @@
 
 ## Σελίδες για το έργο
 
-Τρεις σελίδες για την πορεία της νέας έκδοσης, στα ελληνικά και στα αγγλικά, στον [ιστότοπο του έργου](https://dipelaserasmus-del.github.io/electronic_protocol/) (ανοίγουν
+Σελίδες για την πορεία και τη δομή της νέας έκδοσης, στα ελληνικά και στα αγγλικά, στον [ιστότοπο του έργου](https://dipelaserasmus-del.github.io/electronic_protocol/) (ανοίγουν
 χωρίς λογαριασμό):
 
 - **Εκδόσεις πλατφόρμας και βιβλιοθηκών** ([ελληνικά](https://dipelaserasmus-del.github.io/electronic_protocol/versions.el.html) · [English](https://dipelaserasmus-del.github.io/electronic_protocol/versions.html)):
@@ -66,6 +66,8 @@
   κώδικα είναι ακόμη ο αρχικός, γραμμή προς γραμμή· commits, εργασίες και η άδεια χρήσης στον χρόνο.
 - **Ημερολόγιο PR GitHub** ([ελληνικά](https://dipelaserasmus-del.github.io/electronic_protocol/prlog.el.html) · [English](https://dipelaserasmus-del.github.io/electronic_protocol/prlog.html)): κάθε μέρα της
   ανακατασκευής, τα pull requests, τα ευρήματα του αυτόματου ελέγχου και τα αποτελέσματα του CI.
+- **Σχήμα της βάσης δεδομένων** ([ελληνικά](https://dipelaserasmus-del.github.io/electronic_protocol/schema.el.html) · [English](https://dipelaserasmus-del.github.io/electronic_protocol/schema.html)): όλοι οι πίνακες
+  ανά περιοχή, με τα κλειδιά και τις συνδέσεις τους και μια εξήγηση για κάθε στήλη· ενημερώνεται με κάθε migration.
 
 Οι ίδιες σελίδες και στο [wiki](https://github.com/dipelaserasmus-del/electronic_protocol/wiki/Σελίδες-για-το-έργο-Pages-about-the-project).
 
