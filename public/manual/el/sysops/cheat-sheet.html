@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Σύνοψη εντολών του τερματικού · Εγχειρίδιο · Ηλ. Πρωτόκολλο ΘΗΣΕΑΣ</title>
+    <style>
+        :root { --ink: #1f2a33; --muted: #5b6770; --line: #dde3e8; --accent: #2c5f8a; --paper: #fbf7f0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+        .bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 1rem; align-items: center; padding: .6rem 1rem; background: var(--accent); }
+        .bar a { color: #fff; text-decoration: none; font-weight: 500; }
+        .bar a:hover { text-decoration: underline; }
+        .bar .app { margin-left: auto; opacity: .9; font-weight: 400; }
+        main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; background: #fff; min-height: calc(100vh - 2.8rem); box-shadow: 0 0 0 1px var(--line); }
+        h1, h2, h3, h4 { line-height: 1.25; margin: 1.6em 0 .6em; }
+        h1 { margin-top: .4em; font-size: 2rem; color: var(--accent); }
+        h2 { padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+        a { color: var(--accent); }
+        p:has(> a[id]:only-child:empty) { margin: 0; }   /* a named place (<a id>) takes no room */
+        [id] { scroll-margin-top: 3.5rem; }   /* a #section link stops below the sticky bar (W04) */
+        .anchor { margin-left: .4em; color: var(--line); text-decoration: none; font-weight: 400; }
+        h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { color: var(--muted); }
+        img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: .4rem; }
+        table { border-collapse: collapse; width: 100%; margin: 1em 0; display: block; overflow-x: auto; }
+        th, td { border: 1px solid var(--line); padding: .4em .6em; text-align: left; vertical-align: top; }
+        th { background: #f3f6f8; }
+        code { font-size: .9em; background: #f3f6f8; padding: .1em .3em; border-radius: .25rem; }
+        pre { background: #f3f6f8; padding: .8em 1em; overflow-x: auto; border-radius: .4rem; }
+        pre code { padding: 0; background: none; }
+        blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+        @media print { .bar { display: none; } main { box-shadow: none; max-width: none; } }
+    </style>
+</head>
+<body>
+<nav class="bar" aria-label="Εγχειρίδιο">
+    <a href="../index.html">Εγχειρίδιο χρήσης</a>
+    <a class="app" href="../../../">Η εφαρμογή →</a>
+</nav>
+<main>
+<h1 id="σύνοψη-εντολών-του-τερματικού">Σύνοψη εντολών του τερματικού<a href="#σύνοψη-εντολών-του-τερματικού" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h1>
+<p>Οι εντολές του υπεύθυνου του διακομιστή σε μία σελίδα, ομαδοποιημένες ανά ερώτηση, η καθεμία με μία γραμμή για το τι
+κάνει. Κάθε ομάδα τελειώνει με τη σελίδα του εγχειριδίου που την εξηγεί αναλυτικά: διαβάστε την πριν εκτελέσετε για
+πρώτη φορά μια εντολή που <strong>αντικαθιστά δεδομένα</strong>. Για να κρατήσετε αντίγραφο, τυπώστε τη σελίδα από τον
+φυλλομετρητή (Print → Save as PDF).</p>
+<p>Εκτός αν μια γραμμή γράφει <em>PowerShell</em>, πληκτρολογείτε τις εντολές στο παράθυρο του <strong>Ubuntu</strong>, στον φάκελο του
+κώδικα:</p>
+<pre><code class="language-bash">cd ~/electronic_protocol      # ο φάκελος του κώδικα: όλες οι παρακάτω εντολές ξεκινούν από εδώ
+./ops.sh help                 # οι εντολές του ops.sh, με παραδείγματα
+./ops.sh status               # είναι όλα εντάξει: container, έκδοση, τελευταία αντίγραφα, ελεύθερος χώρος
+</code></pre>
+<p>Το <code>ops.sh</code> σας ζητά να πληκτρολογήσετε <code>yes</code> πριν αντικαταστήσει οτιδήποτε, και παίρνει πρώτα αντίγραφο της
+τρέχουσας κατάστασης.</p>
+<h2 id="εγκατάσταση-του-docker-της-εφαρμογής-και-νέα-εγκατάσταση">Εγκατάσταση του Docker, της εφαρμογής και νέα εγκατάσταση<a href="#εγκατάσταση-του-docker-της-εφαρμογής-και-νέα-εγκατάσταση" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><strong>Windows: Docker Desktop και Ubuntu.</strong> Εγκαταστήστε το Docker Desktop από το docker.com (<em>All-users installation</em>,
+<em>WSL 2</em>), ενεργοποιήστε το <em>Start Docker Desktop when you sign in</em> και, αφού εγκατασταθεί το Ubuntu, το <em>WSL
+integration</em> για το Ubuntu. Έπειτα, στο <em>PowerShell</em> ως διαχειριστής:</p>
+<pre><code class="language-powershell">wsl --install -d Ubuntu       # εγκαθιστά το Ubuntu στο WSL· κάντε επανεκκίνηση αν σας ζητηθεί και ανοίξτε το Ubuntu μία φορά
+</code></pre>
+<p><strong>Ο κώδικας και οι ρυθμίσεις</strong> (παράθυρο του Ubuntu):</p>
+<pre><code class="language-bash">sudo apt update &amp;&amp; sudo apt install -y git      # το git, για τη λήψη του κώδικα
+git clone https://github.com/dipelaserasmus-del/electronic_protocol.git ~/electronic_protocol      # ο κώδικας, στον δίσκο του Ubuntu
+cd ~/electronic_protocol
+cp .env.example .env          # οι ρυθμίσεις, από το πρότυπο
+nano .env                     # συμπληρώστε APP_URL, APP_EXTRA_HOSTS, APP_PORT, DB_PASSWORD, DB_ROOT_PASSWORD, MAIL_..., IMAP_...
+</code></pre>
+<p><strong>Εκκίνηση των container:</strong></p>
+<pre><code class="language-bash">docker compose up -d --build      # δημιουργεί το image (10-20 λεπτά την πρώτη φορά), ξεκινά τα app, db, nginx, scheduler
+docker compose exec -u &quot;$(id -u):$(id -g)&quot; -e COMPOSER_HOME=/tmp/composer app composer install --no-dev --optimize-autoloader --no-interaction      # οι βιβλιοθήκες PHP
+docker compose exec app php artisan key:generate --force      # γράφει νέο APP_KEY στο .env (μόνο σε νέα εγκατάσταση)
+docker compose exec app chmod -R a+rwX storage bootstrap/cache      # ο διακομιστής ιστού μπορεί να γράφει τα αρχεία του και τα αρχεία καταγραφής
+docker compose ps                 # και τα τέσσερα container πρέπει να είναι σε λειτουργία (running)
+</code></pre>
+<p><strong>Κενή βάση δεδομένων</strong> (παραλείψτε την όταν φέρνετε δεδομένα με το <code>import-old</code> ή από αντίγραφο):</p>
+<pre><code class="language-bash">docker compose exec app php artisan migrate --force --seed      # οι πίνακες, οι πέντε ρόλοι και οι προεπιλεγμένες ρυθμίσεις· κανένας χρήστης
+</code></pre>
+<p>Έπειτα ανοίξτε το <code>APP_URL</code> στον φυλλομετρητή: η <em>Εγγραφή</em> δημιουργεί τον πρώτο Διαχειριστή και η εγγραφή κλείνει.
+Μετά:</p>
+<pre><code class="language-bash">./ops.sh restore-test             # μία φορά: δίνει στον χρήστη της βάσης το δικαίωμα που χρειάζεται η μηνιαία δοκιμαστική επαναφορά
+./ops.sh disk-report --install    # μία φορά: η σελίδα των αντιγράφων δείχνει τον ελεύθερο χώρο των δίσκων
+</code></pre>
+<p>Περισσότερα: <a href="install.html">Εγκατάσταση νέου διακομιστή</a>, <a href="configuration.html">Ρυθμίσεις του διακομιστή</a>, <a href="data-on-another-drive.html">Τα δεδομένα σε άλλη μονάδα δίσκου</a>.</p>
+<h2 id="τα-δεδομένα-της-παλιάς-έκδοσης-βάση-συνημμένα-σφραγίδα-λογότυπο-και-banner">Τα δεδομένα της παλιάς έκδοσης: βάση, συνημμένα, σφραγίδα, λογότυπο και banner<a href="#τα-δεδομένα-της-παλιάς-έκδοσης-βάση-συνημμένα-σφραγίδα-λογότυπο-και-banner" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ol>
+<li><strong>Στον παλιό διακομιστή</strong>, κάντε εξαγωγή της βάσης με το phpMyAdmin (<code>http://localhost/phpmyadmin</code>): η βάση →
+<em>Export</em> → <em>Quick</em>, <em>SQL</em> → <em>Export</em>. Αποθηκεύστε την ως <code>C:\move\protocol.sql</code>.</li>
+<li><strong>Η σφραγίδα:</strong> βάλτε τον φάκελο <code>stamp</code> (<code>template.json</code> και <code>emblem.png</code>) στον φάκελο του κώδικα ως
+<code>local-data/stamp</code>. Το <code>import-old</code> τη φορτώνει μόνο του.</li>
+<li><strong>Όλα με μία εντολή</strong> (βάση, συνημμένα, κάδος, σφραγίδα):</li>
+</ol>
+<pre><code class="language-bash">./ops.sh import-old /mnt/c/move/protocol.sql &quot;/mnt/c/xampp/htdocs/&lt;old folder&gt;/storage/app&quot;      # ζητά yes· αντίγραφο, αντιγραφή αρχείων, φόρτωση βάσης, migrate, αρχεία στη θέση τους, σφραγίδα
+</code></pre>
+<p>Το δεύτερο όρισμα είναι ο φάκελος <code>storage\app</code> της παλιάς έκδοσης (αυτός που περιέχει το <code>arxeio</code>)· ένας σύνδεσμος
+φακέλου (junction) σε άλλη μονάδα δίσκου δεν πειράζει. Η γραμμή «PDFs whose old stamp is taken out» πρέπει να γράφει 0.</p>
+<p><strong>Μόνο η σφραγίδα</strong>, αργότερα ή ξανά:</p>
+<pre><code class="language-bash">docker compose exec app php artisan stamp:import local-data/stamp --preview      # μόνο τη σχεδιάζει: δείτε το local-data/stamp/preview.png
+docker compose exec app php artisan stamp:import local-data/stamp                # αντικαθιστά την τρέχουσα σφραγίδα
+docker compose exec app php artisan stamp:old                                    # μετρά τα αρχεία με την παλιά σφραγίδα μέσα: πρέπει να γράφει 0
+</code></pre>
+<p><strong>Το λογότυπο και το banner</strong> δεν έχουν εντολή: τα ανεβάζει ένας Διαχειριστής στις <em>Ρυθμίσεις → Λογότυπο και banner</em>
+(τετράγωνο λογότυπο, τουλάχιστον 144 × 144· banner περίπου 5:1, πλάτος τουλάχιστον 1200).</p>
+<p><strong>Τα βήματα του <code>import-old</code> με το χέρι</strong>, αν χρειαστεί να επαναλάβετε μόνο ένα από αυτά:</p>
+<pre><code class="language-bash">mkdir -p local-data/server-files
+cp -rL &quot;/mnt/c/xampp/htdocs/&lt;old folder&gt;/storage/app/.&quot; local-data/server-files/ 2&gt; local-data/copy-errors.txt      # αντιγράφει τα παλιά αρχεία (ακολουθεί τους συνδέσμους φακέλων)
+sed -E '/^(CREATE DATABASE|USE) /d' /mnt/c/move/protocol.sql | docker compose exec -T db sh -c 'mysql -uroot -p&quot;$MYSQL_ROOT_PASSWORD&quot; --default-character-set=utf8mb4 &quot;$MYSQL_DATABASE&quot;'      # φορτώνει την εξαγωγή: αντικαθιστά τη βάση
+docker compose exec app php artisan migrate:adopt-legacy                          # σημειώνει τους παλιούς πίνακες ως ήδη δημιουργημένους
+docker compose exec app php artisan migrate --force                               # τους φέρνει στη νέα έκδοση
+docker compose exec app php artisan attachments:import local-data/server-files --apply      # βάζει κάθε αρχείο εκεί που λέει η βάση
+docker compose exec app php artisan attachments:fill-metadata                     # μεγέθη και αποτυπώματα των αρχείων
+docker compose exec app php artisan folders:glossary --apply                      # οι περιγραφές των φακέλων αρχειοθέτησης και οι συμφωνημένες συγχωνεύσεις
+docker compose exec app chmod -R a+rwX storage/app
+</code></pre>
+<p>Περισσότερα: <a href="moving-from-the-old-version.html">Μετάβαση από την παλιά έκδοση</a> (με τη δοκιμαστική μετάβαση και τους ελέγχους), <a href="ops-sh.html#import-old-the-old-versions-data-into-the-new-one"><code>ops.sh</code> → import-old</a>, <a href="../admin/branding.html">Λογότυπο και banner</a>.</p>
+<h2 id="ενημέρωση-σε-νέα-έκδοση-ή-επιστροφή">Ενημέρωση σε νέα έκδοση, ή επιστροφή<a href="#ενημέρωση-σε-νέα-έκδοση-ή-επιστροφή" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<pre><code class="language-bash">./ops.sh update               # δείχνει τι νέο υπάρχει, ζητά yes, παίρνει αντίγραφο, φέρνει τον νέο κώδικα, rebuild αν χρειάζεται, migrate, ανοίγει ξανά
+./ops.sh update --again       # μετά από ενημέρωση που απέτυχε, αφού διορθωθεί η αιτία: τα βήματα ξανά στον ίδιο κώδικα
+./ops.sh update --back        # επιστροφή στην προηγούμενη έκδοση, με το αντίγραφο εκείνης της ενημέρωσης (χάνονται όσα καταχωρίστηκαν μετά)
+./ops.sh update --back ~/protocol-backups/before-update-&lt;date&gt;_&lt;time&gt;      # το ίδιο, από το αντίγραφο που ορίζετε
+</code></pre>
+<p>Μετά από μια επιστροφή, το <code>./ops.sh update</code> φέρνει ξανά τη νεότερη έκδοση.</p>
+<p><strong>Ενημερώσεις ασφαλείας των PHP, MySQL και nginx</strong> (κάθε λίγους μήνες):</p>
+<pre><code class="language-bash">docker compose build --pull       # το image της εφαρμογής ξανά, από το νεότερο image του Ubuntu
+docker compose pull db nginx      # τα νεότερα mysql:8.4 και nginx:stable
+docker compose up -d              # αντικαθιστά τα container που άλλαξαν· τα δεδομένα μένουν
+./ops.sh cleanup                  # αφαιρεί τα παλιά image που έμειναν
+</code></pre>
+<p><strong>Ποια έκδοση εκτελείται:</strong></p>
+<pre><code class="language-bash">git log -1 --format='%h %ci %s'                     # η έκδοση του κώδικα
+docker compose exec app php artisan about           # Laravel, PHP, περιβάλλον, debug
+docker compose exec app php artisan migrate:status  # κάθε γραμμή πρέπει να γράφει Ran
+</code></pre>
+<p>Περισσότερα: <a href="updates.html">Ενημερώσεις της εφαρμογής</a>, <a href="ops-sh.html#update-a-new-version"><code>ops.sh</code> → update</a>.</p>
+<h2 id="πλήρη-αντίγραφα-δημιουργία-επαναφορά-δοκιμή">Πλήρη αντίγραφα: δημιουργία, επαναφορά, δοκιμή<a href="#πλήρη-αντίγραφα-δημιουργία-επαναφορά-δοκιμή" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><strong>Όλα σε έναν φάκελο, μαζί με το <code>.env</code></strong> (το μόνο αντίγραφο που περιέχει τους κωδικούς· κρατήστε το ιδιωτικό):</p>
+<pre><code class="language-bash">./ops.sh backup                            # στο ~/protocol-backups/protocol-backup-&lt;date&gt;_&lt;time&gt;
+./ops.sh backup /mnt/e/protocol-backups    # κατευθείαν σε εξωτερικό δίσκο (E:)
+./ops.sh restore ~/protocol-backups/protocol-backup-&lt;date&gt;_&lt;time&gt;      # επαναφορά: βάση και αρχεία (πρώτα αντίγραφο της τρέχουσας κατάστασης)
+</code></pre>
+<p><strong>Τα πλήρη αντίγραφα της εφαρμογής</strong> (αυτά της <em>Διαχείριση → Αντίγραφα ασφαλείας</em>):</p>
+<pre><code class="language-bash">docker compose exec -u www-data app php artisan backups:full --now     # ένα πλήρες αντίγραφο τώρα (βάση και κάθε αρχείο)
+docker compose exec app php artisan backups:full --list                # τα πέντε τελευταία
+./ops.sh restore-full                      # η λίστα, νεότερο πρώτο
+./ops.sh restore-full full-&lt;date&gt;_&lt;time&gt;   # το ελέγχει, παίρνει αντίγραφο ασφαλείας, κάνει επαναφορά, αποσυνδέει όλους
+./ops.sh restore-test                      # φορτώνει το νεότερο πλήρες αντίγραφο σε δοκιμαστική βάση και το ελέγχει· δεν αλλάζει τίποτα
+</code></pre>
+<p><strong>Έλεγχος ενός αρχείου βάσης με το χέρι:</strong></p>
+<pre><code class="language-bash">gunzip -t storage/app/arxeio/backups/full-backups/copies/full-&lt;date&gt;_&lt;time&gt;/database.sql.gz &amp;&amp; echo &quot;file OK&quot;
+zcat storage/app/arxeio/backups/full-backups/copies/full-&lt;date&gt;_&lt;time&gt;/database.sql.gz | tail -n 1     # πρέπει να αρχίζει με -- Dump completed
+</code></pre>
+<p><strong>Μόνο όταν το ζητά ένα μήνυμα, ή σε νέο υπολογιστή</strong> (ο φάκελος όπως τον βλέπει η εφαρμογή):</p>
+<pre><code class="language-bash">./ops.sh restore-full --recover /mnt/offsite/full-backups/copies/full-&lt;date&gt;_&lt;time&gt;      # η επαναφορά έκτακτης ανάγκης, χωρίς αντίγραφο ασφαλείας πρώτα
+</code></pre>
+<p>Περισσότερα: <a href="backups-and-restore.html">Αντίγραφα ασφαλείας και επαναφορά</a> (και <a href="backups-and-restore.html#a-whole-new-pc">ένας εντελώς νέος υπολογιστής</a>, <a href="backups-and-restore.html#a-whole-new-pc-from-the-applications-full-backups">από τα πλήρη αντίγραφα</a>), <a href="ops-sh.html#restore-full-put-back-a-full-backup-of-the-application"><code>ops.sh</code> → restore-full</a>.</p>
+<h2 id="ένα-πλήρες-αντίγραφο-ως-απλοί-φάκελοι">Ένα πλήρες αντίγραφο ως απλοί φάκελοι<a href="#ένα-πλήρες-αντίγραφο-ως-απλοί-φάκελοι" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Τα πλήρη αντίγραφα κρατούν κάθε αρχείο μία φορά, με το αποτύπωμά του. Για ένα αντίγραφο με κανονικούς φακέλους και
+ονόματα αρχείων:</p>
+<pre><code class="language-bash">./ops.sh export-full                                       # η λίστα, νεότερο πρώτο
+./ops.sh export-full full-&lt;date&gt;_&lt;time&gt; /mnt/e/exports     # γράφει το /mnt/e/exports/full-&lt;date&gt;_&lt;time&gt;: database.sql.gz, files/, manifest.json, README.txt
+</code></pre>
+<p><strong>Χωρίς την εφαρμογή</strong> (άλλος υπολογιστής, ο διακομιστής χάθηκε), στον φάκελο <code>full-backups</code> του δίσκου των αντιγράφων:</p>
+<pre><code class="language-bash">python3 convert-to-folders.py full-&lt;date&gt;_&lt;time&gt; /mnt/e/exports      # το ίδιο αποτέλεσμα, χωρίς Docker· στα Windows διπλό κλικ στο convert-to-folders.cmd
+</code></pre>
+<p>Ένα κρυπτογραφημένο αντίγραφο χρειάζεται το κλειδί του <code>.env</code>: μόνο το <code>export-full</code> το διαβάζει. Ένας Διαχειριστής
+μπορεί επίσης να πατήσει <em>Εξαγωγή σε φακέλους</em> στη γραμμή του αντιγράφου.</p>
+<p>Περισσότερα: <a href="backups-and-restore.html#normal-folders-without-the-application">Αντίγραφα ασφαλείας και επαναφορά → Ένα αντίγραφο ως απλοί φάκελοι</a>, <a href="ops-sh.html#export-full-a-full-backup-as-normal-folders"><code>ops.sh</code> → export-full</a>.</p>
+<h2 id="επιστροφή-στην-παλιά-έκδοση-xampp">Επιστροφή στην παλιά έκδοση (XAMPP)<a href="#επιστροφή-στην-παλιά-έκδοση-xampp" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p>Το <code>export-old</code> γράφει τα <strong>τρέχοντα</strong> δεδομένα της εφαρμογής στη μορφή της παλιάς έκδοσης και <strong>κλείνει</strong> τη νέα
+έκδοση:</p>
+<pre><code class="language-bash">./ops.sh export-old /mnt/c/move-back       # ζητά yes· αντίγραφο, γράφει τα protocol-for-old-version.sql, storage-app\arxeio, \trash, README-for-old-version.txt
+tail -n 1 /mnt/c/move-back/for-old-version-*/protocol-for-old-version.sql      # πρέπει να αρχίζει με -- Export completed
+</code></pre>
+<p>Για επιστροφή με τα δεδομένα <strong>ενός πλήρους αντιγράφου</strong>, κάντε πρώτα επαναφορά εκείνου του αντιγράφου, μετά εξαγωγή:</p>
+<pre><code class="language-bash">./ops.sh restore-full full-&lt;date&gt;_&lt;time&gt;   # αντικαθιστά τα τρέχοντα δεδομένα (πρώτα αντίγραφο ασφαλείας)
+./ops.sh export-old /mnt/c/move-back
+</code></pre>
+<p>Έπειτα ακολουθήστε το <code>README-for-old-version.txt</code> στα Windows. Το τελευταίο βήμα του από αυτή την πλευρά:</p>
+<pre><code class="language-bash">docker compose stop                                # αφήνει τη θύρα 80 στο XAMPP· κρατά τα πάντα (ποτέ down -v)
+docker compose exec app php artisan up             # αντί γι' αυτό, για να ανοίξει ξανά η νέα έκδοση
+</code></pre>
+<p>Ξανά εμπρός αργότερα: <code>./ops.sh import-old</code> με νέα εξαγωγή από το phpMyAdmin (η παραπάνω ενότητα).</p>
+<p>Περισσότερα: <a href="back-to-the-old-version.html">Επιστροφή στην παλιά έκδοση και ξανά εμπρός</a>, <a href="ops-sh.html#export-old-the-way-back-to-the-old-version"><code>ops.sh</code> → export-old</a>.</p>
+<h2 id="χώρος-στον-δίσκο-έλεγχος-και-αποδέσμευση">Χώρος στον δίσκο: έλεγχος και αποδέσμευση<a href="#χώρος-στον-δίσκο-έλεγχος-και-αποδέσμευση" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><strong>Έλεγχος:</strong></p>
+<pre><code class="language-bash">./ops.sh status                    # ελεύθερος χώρος: κάθε μονάδα δίσκου των Windows, και ποια έχει τον δίσκο του Ubuntu
+df -h /mnt/c /mnt/e                # ο πραγματικός ελεύθερος χώρος των C: και E: (όχι df -h ~: δείχνει 1 TB)
+du -sh storage/app/arxeio storage/app/arxeio/backups storage/logs      # συνημμένα, τα αντίγραφα της εφαρμογής, αρχεία καταγραφής
+docker system df                   # Docker: image, container, cache του build, το volume της βάσης
+</code></pre>
+<p><strong>Αποδέσμευση:</strong></p>
+<pre><code class="language-bash">./ops.sh cleanup                   # δείχνει παλιά αντίγραφα πριν από αλλαγές, υπολείμματα, αχρησιμοποίητα image· ζητά yes· λέει πόσο χώρο ελευθέρωσε
+./ops.sh cleanup --keep 5          # κρατά τα 5 νεότερα αντίγραφα πριν από αλλαγές αντί για 3
+docker builder prune -f            # όλη η cache του build του Docker, αν ο καθαρισμός δεν έφτασε
+</code></pre>
+<p><strong>Ποτέ</strong> <code>docker volume prune</code> ή <code>docker compose down -v</code>: η βάση δεδομένων είναι volume του Docker. Τα αντίγραφα της
+ίδιας της εφαρμογής διαγράφονται στη σελίδα <em>Αντίγραφα ασφαλείας</em>, όχι με το χέρι.</p>
+<p><strong>Επιστροφή του χώρου στα Windows</strong> (ένας εικονικός δίσκος μόνο μεγαλώνει· μετά από μεγάλο καθαρισμό, εκτός ωραρίου):</p>
+<pre><code class="language-bash">docker compose exec app php artisan down      # κλείνει την εφαρμογή
+</code></pre>
+<p>Κλείστε το Docker Desktop και έπειτα, στο <em>PowerShell</em> ως διαχειριστής:</p>
+<pre><code class="language-powershell">cd \\wsl$\Ubuntu\home\&lt;your user&gt;\electronic_protocol
+powershell -ExecutionPolicy Bypass -File tools\windows\compact-wsl-disks.ps1      # trim, τερματισμός του WSL, συμπύκνωση των δίσκων του Ubuntu και του Docker
+</code></pre>
+<p>Ξεκινήστε το Docker Desktop και έπειτα <code>docker compose exec app php artisan up</code>.</p>
+<p>Περισσότερα: <a href="daily-operation.html#disk-space">Καθημερινή λειτουργία → Χώρος στον δίσκο</a>, <a href="data-on-another-drive.html#free-space-and-getting-it-back">Τα δεδομένα σε άλλη μονάδα δίσκου → Ελεύθερος χώρος</a>, <a href="ops-sh.html#cleanup-what-piles-up"><code>ops.sh</code> → cleanup</a>.</p>
+<h2 id="ένας-διαχειριστής-δεν-μπορεί-να-συνδεθεί">Ένας Διαχειριστής δεν μπορεί να συνδεθεί<a href="#ένας-διαχειριστής-δεν-μπορεί-να-συνδεθεί" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><strong>Νέος κωδικός</strong> για έναν Διαχειριστή (όταν ούτε το e-mail λειτουργεί). Αλλάξτε το <code>admin</code> και τον κωδικό:</p>
+<pre><code class="language-bash">docker compose exec app php artisan tinker --execute=&quot;App\Models\User::where('username', 'admin')-&gt;first()-&gt;update(['password' =&gt; Illuminate\Support\Facades\Hash::make('a-new-long-password')]);&quot;
+</code></pre>
+<p><strong>Χαμένο κινητό</strong> (<em>Έλεγχος δύο βημάτων</em>):</p>
+<pre><code class="language-bash">docker compose exec app php artisan users:reset-2fa admin      # αφαιρεί τον κωδικό κινητού του χρήστη· ρυθμίζεται ξανά στην επόμενη σύνδεση
+docker compose exec app php artisan users:reset-2fa --all      # για όλους τους χρήστες: απαραίτητο μετά από νέο APP_KEY
+</code></pre>
+<p>Η <em>Εγγραφή</em> (η εγγραφή του πρώτου Διαχειριστή) είναι ανοιχτή μόνο σε βάση <strong>χωρίς ενεργό Διαχειριστή</strong>, και μόνο όσο
+δεν υπάρχει το <code>storage/conf/.denyregister</code>. Σε διακομιστή με δεδομένα (μετά το <code>import-old</code> ή μια επαναφορά) μένει
+κλειστή: δώστε σε έναν Διαχειριστή νέο κωδικό όπως παραπάνω.</p>
+<p>Περισσότερα: <a href="troubleshooting.html#sign-in-problems">Αντιμετώπιση προβλημάτων → Προβλήματα σύνδεσης</a>, <a href="install.html#6-the-first-administrator">Εγκατάσταση νέου διακομιστή → Ο πρώτος Διαχειριστής</a>, <a href="commands.html#users">Εργαλεία γραμμής εντολών → Χρήστες</a>.</p>
+<h2 id="ποτέ-στον-διακομιστή">Ποτέ στον διακομιστή<a href="#ποτέ-στον-διακομιστή" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<p><code>docker compose down -v</code>, <code>docker volume prune</code>, και τα <code>php artisan</code> <code>migrate:fresh</code>, <code>migrate:refresh</code>,
+<code>migrate:reset</code>, <code>migrate:rollback</code>, <code>db:wipe</code> (και <code>db:seed</code> σε βάση με δεδομένα): διαγράφουν τη βάση δεδομένων.
+Ούτε ποτέ το <code>./dev.sh</code>: είναι το εργαλείο των προγραμματιστών.</p>
+<p>Περισσότερα: <a href="commands.html#never-on-the-server">Εργαλεία γραμμής εντολών → Ποτέ στον διακομιστή</a>.</p>
+<h2 id="δείτε-επίσης">Δείτε επίσης<a href="#δείτε-επίσης" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
+<ul>
+<li><a href="ops-sh.html"><code>ops.sh</code>: το εργαλείο του υπεύθυνου του διακομιστή</a>: κάθε εντολή βήμα προς βήμα, και τι σημαίνουν τα μηνύματά του.</li>
+<li><a href="commands.html">Εργαλεία γραμμής εντολών</a>: κάθε εντολή <code>artisan</code>.</li>
+<li><a href="troubleshooting.html">Αντιμετώπιση προβλημάτων</a>.</li>
+</ul>
+
+</main>
+</body>
+</html>

@@ -134,6 +134,7 @@ docker compose exec app php artisan migrate --force --seed
 *Συγγραφέας*, *Αναγνώστης*) και τις
 προεπιλεγμένες ρυθμίσεις. Δεν δημιουργεί κανέναν χρήστη.
 
+<a id="6-the-first-administrator"></a>
 ## 6. Ο πρώτος Διαχειριστής
 
 1. Ανοίξτε το `APP_URL` στον φυλλομετρητή του διακομιστή, για παράδειγμα `http://localhost`.
