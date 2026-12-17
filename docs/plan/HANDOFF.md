@@ -138,7 +138,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-17 08:20 | V10 | #PR | composer.lock: guzzlehttp/guzzle 8.7.0 → 8.8.1, psr7 3.6.1 → 3.7.0 (GHSA-jxpx-53gf-mvvw, high, failed the required audit on #419); VERSIONS.md (row green, Done table, V01–V10) |
+| 2026-12-17 08:20 | V10 | #420 | composer.lock: guzzlehttp/guzzle 8.7.0 → 8.8.1, psr7 3.6.1 → 3.7.0 (GHSA-jxpx-53gf-mvvw, high, failed the required audit on #419); VERSIONS.md (row green, Done table, V01–V10) |
 | 2026-12-16 19:05 | Z56 | #417 | Docs audit of #402–#416 (Batch 21): BATCH-21.md; TASK-LOG rows for the docs-only #403, #407, #414; OWNER-TODO's next message (P21 «planned» → Batch 21 done, steps 274–279); HANDOFF's waiting-on-owner (277, 278) and «Next» (rehearsal done, Batch 21); agent README (LAN names, remote terminal); PITFALLS (a cancelled run's red summary job, an apt mirror mid-sync, Docker's docs unreachable) |
 | 2026-12-16 18:28 | P24 | #416 | `ops.sh update --again` while `@{u}` is ahead: `newer=1`, list headed «Newer on GitHub (n), NOT taken by --again», plan «The update's steps run again on the code the server has … NOT taken», «2/2 The code stays as it is (--again)», a note after `now:`; behaviour unchanged (no merge with --again); manual updates/ops-sh EN+GR; test ops-sh «P24» |
 | 2026-12-16 14:10 | P23 | #415 | Manual page `sysops/remote-terminal.md` (EN+GR, glossary title): Windows' OpenSSH + `DefaultShell` wsl.exe, why not sshd in WSL / mirrored networking, winget under WSUS, firewall, `administrators_authorized_keys` + icacls, `PasswordAuthentication no`, scp = Windows paths, P22's build hint, Tailscale; linked from sysops index, daily-operation, updates; test question S12 |
