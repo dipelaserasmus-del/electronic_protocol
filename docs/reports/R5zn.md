@@ -25,7 +25,9 @@ only on save («Ο Αρ. Πρωτοκόλλου είναι έως 999.999.»).
   border turns amber instead of green. The save is not blocked.
 - The same for a saved protocol whose number is changed. Its own number never warns, also when it is the highest (the
   next number counts it). A free number below the next one (filling a gap) says nothing new.
-- Without numbering per year (`yearInUse` off) the next number is the book's, as the save gives it.
+- Without numbering per year (`yearInUse` off) the next number is the book's, as the save gives it: the latest year's
+  highest + 1. A number in an older year does not move it, so it is not warned (`ProtocolNumbering::nextMovedBy()`;
+  found by the Codex review of #424: an unchanged protocol of an older year was warned).
 - **Over 999.999**: red while typing, with the save's own text (`ProtocolWriter::tooLargeMessage()`, shared).
 - **The final check on *Αποθήκευση***: it already existed, for both a new protocol and a saved one's changed number.
   The save takes the numbering lock, looks again whether another protocol has the number, and only then writes; the
@@ -41,6 +43,7 @@ only on save («Ο Αρ. Πρωτοκόλλου είναι έως 999.999.»).
 - PHPUnit (`ProtocolFormTest`): `test_a_number_above_the_next_one_is_warned` (next number: no warning; +1; 125000;
   22500; 126435500 red; a gap below: no warning; saved with the jump), `test_a_saved_protocols_number_changed_above_the_next_one_is_warned`
   (the highest's own number quiet, another year without protocols), `test_without_numbering_per_year_the_next_number_is_the_books`,
+  `test_without_numbering_per_year_an_older_years_number_is_not_warned` (fails without the fix),
   `test_a_number_taken_by_another_user_meanwhile_is_refused_on_save` (new and saved). The whole suite on MySQL.
 - Browser (`e2e/tests/protocol-form.spec.js`, two tests, `EVIDENCE=R5zn`). The jump is never saved there: it would
   move the shared demo book's numbering for every other test. The race uses a second browser window as another user.

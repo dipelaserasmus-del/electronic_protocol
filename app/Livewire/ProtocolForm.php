@@ -845,8 +845,11 @@ class ProtocolForm extends Component
         if (! $other) {
             // R5zn (owner, 2026-12-17): free but above the next number (a copy-paste, a key pressed twice): every
             // automatic number would continue after it. A warning, it can be saved; also when a saved one's number changes
-            $next = app(ProtocolNumbering::class)->next((int) $this->form['etos']);
-            return (int) $num > $next ? ['ahead', ['next' => $next, 'typed' => (int) $num, 'empty' => (int) $num - $next]] : ['free'];
+            // a saved protocol's own number and year never warn (Codex review of #424: in the legacy mode an older year's)
+            $own = $this->protocolId && (int) $num === (int) $this->protocol()->protocolnum
+                && (int) $this->form['etos'] === (int) $this->protocol()->etos;
+            $next = $own ? null : app(ProtocolNumbering::class)->nextMovedBy((int) $this->form['etos']);
+            return $next !== null && (int) $num > $next ? ['ahead', ['next' => $next, 'typed' => (int) $num, 'empty' => (int) $num - $next]] : ['free'];
         }
         return [ProtocolWriter::isPlaceholder($other) ? 'placeholder' : 'taken', $other];
     }

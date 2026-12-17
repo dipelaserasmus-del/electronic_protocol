@@ -95,6 +95,26 @@ class ProtocolFormTest extends FeatureTestCase
     }
 
     /**
+     * R5zn, Codex review of #424: without numbering per year next() reads only the latest year, so a number in an older
+     * year never moves it: an older year's protocol, as it is or with another number, says nothing about a jump.
+     */
+    public function test_without_numbering_per_year_an_older_years_number_is_not_warned(): void
+    {
+        $this->setting('protocolValidate', 0);
+        $this->setting('yearInUse', 0);
+        $year = (int) now()->year;
+        $older = Protocol::factory()->number(100, $year - 1)->create();
+        Protocol::factory()->number(20, $year)->create();
+
+        Livewire::actingAs($this->admin())->test(ProtocolForm::class, ['protocol' => $older])
+            ->assertDontSeeHtml('id="number-ahead"')
+            ->set('form.protocolnum', '150')->assertSee('✔ Ελεύθερος')->assertDontSeeHtml('id="number-ahead"')
+            ->set('form.etos', (string) $year)->assertSee('Μεγαλύτερος από τον επόμενο (21):');   // moved into the latest year
+        Livewire::actingAs($this->admin())->test(ProtocolForm::class)
+            ->set('form.protocolnum', '30')->assertSee('Μεγαλύτερος από τον επόμενο (21):');
+    }
+
+    /**
      * R5zn (owner, 2026-12-17): «Αποθήκευση» checks the number once more: taken by another user since the form showed
      * it «Ελεύθερος» (a new protocol, or a saved one's number changed), nothing is saved, the form keeps what was typed
      * and the field says who has it now.

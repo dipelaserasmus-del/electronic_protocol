@@ -51,6 +51,21 @@ class ProtocolNumbering
     }
 
     /**
+     * R5zn: the next automatic number a number typed for this year is measured against, or null when saving a number in
+     * that year does not move the automatic numbering: without numbering per year (legacy mode) next() reads only the
+     * latest year, so a number in an older year never changes it (Codex review of #424).
+     */
+    public function nextMovedBy(int $etos): ?int
+    {
+        if (! Config::getConfigValueOf('yearInUse') && Protocol::allYears()->count() > 0
+            && $etos < (int) Protocol::allYears()->max('etos')) {
+            return null;
+        }
+
+        return $this->next($etos);
+    }
+
+    /**
      * Did the user type a number different from the one the form proposed?
      * The new-protocol form sends the proposed number in the hidden field `protocolnum_proposed`.
      */

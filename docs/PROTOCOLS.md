@@ -271,12 +271,14 @@ and files are removed again and `AttachmentsNotSaved` is thrown, so the e-mail c
 - **Next number** = max of the year + 1; `firstProtocolNum` on an empty book (`test_next_number_is_max_plus_one_per_year`).
 - R5zn (owner, 2026-12-17): **a free number above `next($etos)` is the state `ahead`** of `ProtocolForm::checkNumber()`
   (`['ahead', ['next', 'typed', 'empty']]`, `#number-ahead`, `border-warning` instead of `is-valid`): a warning, never
-  quieted by R1g, never a save error. `next()` counts the protocol being edited, so its own number never warns. Over
+  quieted by R1g, never a save error. Measured against `ProtocolNumbering::nextMovedBy($etos)`: `next()`, or null
+  without numbering per year for a year older than the latest (`next()` reads only the latest year, so such a number
+  never moves it; Codex review of #424). A saved protocol's own number and year never warn. Over
   `MAX_NUMBER` is the state `too-large` with `ProtocolWriter::tooLargeMessage()`, the save's own text. A number taken
   by another user after the form showed it free is refused by the save's check under the lock, the form keeps its
   values and the field turns to *✖ Δεσμευμένος* (`ProtocolFormTest`: `test_a_number_above_the_next_one_is_warned`,
   `test_a_saved_protocols_number_changed_above_the_next_one_is_warned`,
-  `test_without_numbering_per_year_the_next_number_is_the_books`,
+  `test_without_numbering_per_year_the_next_number_is_the_books`, `test_without_numbering_per_year_an_older_years_number_is_not_warned`,
   `test_a_number_taken_by_another_user_meanwhile_is_refused_on_save`; e2e `protocol-form.spec.js`, never saving a jump).
 - **«ΕΛΕΥΘΕΡΟ»** (`isPlaceholder()`: the subject, ignoring case, `Έ`, spaces and `.!-*`) is replaced only after confirmation
   and never when it has attachments (also trashed ones); a real protocol is never replaced
