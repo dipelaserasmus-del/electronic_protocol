@@ -138,7 +138,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-17 09:40 | RD03 | #PR | README *Ανάπτυξη*: the owner's note (blockquote, Greek) on docs/ written by AI, to be given to an AI assistant as reference; «wiki» links to the repository's wiki; two typos fixed |
+| 2026-12-17 09:40 | RD03 | #421 | README *Ανάπτυξη*: the owner's note (blockquote, Greek) on docs/ written by AI, to be given to an AI assistant as reference; «wiki» links to the repository's wiki; two typos fixed |
 | 2026-12-17 08:20 | V10 | #420 | composer.lock: guzzlehttp/guzzle 8.7.0 → 8.8.1, psr7 3.6.1 → 3.7.0 (GHSA-jxpx-53gf-mvvw, high, failed the required audit on #419); VERSIONS.md (row green, Done table, V01–V10) |
 | 2026-12-17 07:47 | F11 | #419 | Dockerfile: `Acquire::By-Hash "force"` in 80-retries; `apt_update()` (5 tries, pauses 30/60/120/240 s, lists emptied between) for both `apt-get update` (first and F10's); `ServerConfigTest::test_the_image_build_survives_…` keeps F09–F11; PITFALLS' mirror-sync line updated |
 | 2026-12-16 19:05 | Z56 | #417 | Docs audit of #402–#416 (Batch 21): BATCH-21.md; TASK-LOG rows for the docs-only #403, #407, #414; OWNER-TODO's next message (P21 «planned» → Batch 21 done, steps 274–279); HANDOFF's waiting-on-owner (277, 278) and «Next» (rehearsal done, Batch 21); agent README (LAN names, remote terminal); PITFALLS (a cancelled run's red summary job, an apt mirror mid-sync, Docker's docs unreachable) |
