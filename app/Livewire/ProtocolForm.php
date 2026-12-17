@@ -815,6 +815,26 @@ class ProtocolForm extends Component
         return $flag ? \App\Services\DateOrder::message($flag, Auth::user()) : null;
     }
 
+    /**
+     * R5zo (owner, 2026-12-17): «Ενεργό έτος πρωτοκόλλησης» still holds a past year (in January, not yet changed by the
+     * administrator): said as the new protocol's form opens, to everyone who registers, not only after Αποθήκευση. Red
+     * when the save will be refused (Έλεγχοι-περιορισμοί on: ProtocolWriter's own rule), amber when it would be saved
+     * in that year. An empty setting follows the calendar year by itself: nothing to say.
+     *
+     * @return array{active: int, now: int, refused: bool, admin: bool}|null
+     */
+    private function yearBehind(?User $user): ?array
+    {
+        $active = (int) Config::getConfigValueOf('yearInUse');
+        $now = (int) Carbon::now()->year;
+        if ($active === 0 || $active >= $now) {
+            return null;
+        }
+
+        return ['active' => $active, 'now' => $now, 'refused' => (bool) Config::getConfigValueOf('protocolValidate'),
+            'admin' => \App\Support\Roles::of($user) === \App\Support\Roles::ADMIN];
+    }
+
     /** AR01c: a change refused because the year is locked or in ΑΡΙΑΔΝΗ: a message, not an error page */
     public function exception($e, $stopPropagation): void
     {
@@ -923,6 +943,7 @@ class ProtocolForm extends Component
             },
             'numberStatus' => $this->numberStatus($access),
             'dateWarning' => $this->dateWarning($access),
+            'yearBehind' => $protocol->exists ? null : $this->yearBehind($user),
             'nextNumber' => $protocol->exists ? null : app(ProtocolNumbering::class)->next((int) ($this->form['etos'] ?: $this->activeYear())),
             'sameSubject' => $this->similar('thema'),
             'sameIncoming' => $this->similar('in_num'),
