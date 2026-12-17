@@ -142,6 +142,43 @@ class ProtocolFormTest extends FeatureTestCase
         $this->assertSame(5, $saved->fresh()->protocolnum);
     }
 
+    /**
+     * R5zo (owner, 2026-12-17): in January, with «Ενεργό έτος πρωτοκόλλησης» still last year, the new protocol's form says
+     * so as it opens, to every user who registers: red when Αποθήκευση will be refused (checks on), amber when it would
+     * be saved in last year (checks off); the administrator gets the link to the setting, the others «Ενημερώστε τον
+     * διαχειριστή». Nothing with the new year written, with the setting empty, or on a saved protocol.
+     */
+    public function test_a_banner_when_the_year_in_use_is_still_last_year(): void
+    {
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2027-01-04 08:30'));
+        $saved = Protocol::factory()->number(5, 2026)->create();
+        $this->setting('yearInUse', 2026);
+        $this->setting('protocolValidate', 1);
+
+        $writer = Livewire::actingAs($this->writer())->test(ProtocolForm::class)
+            ->assertSee('Το «Ενεργό έτος πρωτοκόλλησης» είναι 2026, ενώ σήμερα είναι 2027.')
+            ->assertSee('Νέο πρωτόκολλο δεν καταχωρίζεται μέχρι να αλλάξει.')->assertSee('Ενημερώστε τον διαχειριστή.')
+            ->assertDontSeeHtml('/settings?setting=yearInUse');
+        $this->assertMatchesRegularExpression('/alert alert-danger[^"]*" role="alert" id="year-behind"/', $writer->html());
+        // as said: the save is refused
+        $writer->set('form.thema', 'Πρώτο του 2027')->set('form.fakelos', 'Φ.1')->call('save')->assertHasErrors('etos');
+
+        Livewire::actingAs($this->admin())->test(ProtocolForm::class)
+            ->assertSeeHtml('/settings?setting=yearInUse')->assertSee('2027 (η αρίθμηση ξεκινά από το 1) ή κενό (ο αριθμός συνεχίζει).')
+            ->assertDontSee('Ενημερώστε τον διαχειριστή.');
+
+        $this->setting('protocolValidate', 0);
+        $amber = Livewire::actingAs($this->writer())->test(ProtocolForm::class)
+            ->assertSee('Το νέο πρωτόκολλο θα καταχωριστεί στο 2026, με τον επόμενο αριθμό του 2026.');
+        $this->assertMatchesRegularExpression('/alert alert-warning[^"]*" role="alert" id="year-behind"/', $amber->html());
+
+        Livewire::actingAs($this->admin())->test(ProtocolForm::class, ['protocol' => $saved])->assertDontSeeHtml('id="year-behind"');
+        foreach ([2027, ''] as $value) {
+            $this->setting('yearInUse', $value);
+            Livewire::actingAs($this->writer())->test(ProtocolForm::class)->assertDontSeeHtml('id="year-behind"');
+        }
+    }
+
     /** R1g: an existing protocol's own number says nothing until it is changed; a number from a missing-number row does. */
     /** R1o (owner, 2026-11-26): the time left to change the protocol in days, hours and minutes, not «5936 λεπτά». */
     public function test_the_time_left_to_change_it_is_readable(): void

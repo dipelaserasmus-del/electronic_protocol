@@ -34,6 +34,10 @@ At the top of the form there are *Έτος*, *Αριθμός πρωτοκόλλ�
   in the meantime, nothing is saved, the form keeps what you typed and the field shows *✖ Δεσμευμένος από το …*:
   choose another number, or empty the field to get the next free one.
 
+In the first days of a new year a banner may say *Το «Ενεργό έτος πρωτοκόλλησης» είναι …, ενώ σήμερα είναι …*: the
+administrator has not yet written the new year in the settings. When it is red, the protocol cannot be saved until
+they do; tell the administrator. When it is orange, the protocol is saved in last year's numbering.
+
 If you change the date and it does not fit the order of the numbers, a warning ⚠ appears under it. You can still
 save. See [Protocol checks](checks.md).
 

@@ -1065,3 +1065,40 @@ test('Αρχή έκδοσης first; each date level with the field beside it (R
   }
   await evidence(page, 'r1zc-incoming-outgoing', { fullPage: true });
 });
+
+// R5zo: «Ενεργό έτος πρωτοκόλλησης» still last year (as in January before the administrator changes it): the form says
+// so as it opens. The browser cannot move the server's clock; last year in the setting is the same situation.
+test('the year in use still last year: a banner on the new protocol (R5zo)', async ({ page }) => {
+  const lastYear = new Date().getFullYear() - 1;
+  await login(page, 'admin');
+  const previousYear = await setSetting(page, 'yearInUse', lastYear);
+  const previousValidate = await setSetting(page, 'protocolValidate', 1);
+  try {
+    await page.context().clearCookies();
+    await login(page, 'writer');
+    await page.goto('/home');
+    const banner = page.locator('#year-behind');
+    await expect(banner).toHaveClass(/alert-danger/);
+    await expect(banner).toContainText(`Το «Ενεργό έτος πρωτοκόλλησης» είναι ${lastYear}, ενώ σήμερα είναι ${lastYear + 1}.`);
+    await expect(banner).toContainText('Νέο πρωτόκολλο δεν καταχωρίζεται μέχρι να αλλάξει.');
+    await expect(banner).toContainText('Ενημερώστε τον διαχειριστή.');
+    await evidence(page, 'r5zo-writer-refused', { clip: { x: 0, y: 0, width: 1440, height: 420 } });
+
+    await page.context().clearCookies();
+    await login(page, 'admin');
+    await setSetting(page, 'protocolValidate', 0);
+    await page.goto('/home');
+    await expect(banner).toHaveClass(/alert-warning/);
+    await expect(banner).toContainText(`Το νέο πρωτόκολλο θα καταχωριστεί στο ${lastYear}`);
+    await evidence(page, 'r5zo-admin-amber', { clip: { x: 0, y: 0, width: 1440, height: 420 } });
+    await banner.getByRole('link', { name: /Ρυθμίσεις/ }).click();
+    await expect(page.locator('#s-yearInUse')).toBeVisible();
+  } finally {
+    await page.context().clearCookies();
+    await login(page, 'admin');
+    await setSetting(page, 'yearInUse', previousYear);
+    await setSetting(page, 'protocolValidate', previousValidate);
+  }
+  await page.goto('/home');
+  await expect(page.locator('#year-behind')).toHaveCount(0);
+});

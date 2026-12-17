@@ -69,6 +69,26 @@
                     <i class="bi bi-envelope-paper" aria-hidden="true"></i><span>{{ $emailNotice }}</span>
                 </div>
             @endif
+            @if ($yearBehind)
+                {{-- R5zo: «Ενεργό έτος πρωτοκόλλησης» still last year: red when Αποθήκευση will be refused, amber otherwise --}}
+                <div class="alert {{ $yearBehind['refused'] ? 'alert-danger' : 'alert-warning' }} d-flex align-items-start gap-2 py-2" role="alert" id="year-behind">
+                    <i class="bi bi-calendar-x" aria-hidden="true"></i>
+                    <div>
+                        <strong>Το «Ενεργό έτος πρωτοκόλλησης» είναι {{ $yearBehind['active'] }}, ενώ σήμερα είναι {{ $yearBehind['now'] }}.</strong>
+                        @if ($yearBehind['refused'])
+                            Νέο πρωτόκολλο δεν καταχωρίζεται μέχρι να αλλάξει.
+                        @else
+                            Το νέο πρωτόκολλο θα καταχωριστεί στο {{ $yearBehind['active'] }}, με τον επόμενο αριθμό του {{ $yearBehind['active'] }}.
+                        @endif
+                        @if ($yearBehind['admin'])
+                            Αλλάξτε το στις <a href="{{ url('/settings?setting=yearInUse') }}" class="alert-link">Ρυθμίσεις → Αρίθμηση και έλεγχοι</a>:
+                            {{ $yearBehind['now'] }} (η αρίθμηση ξεκινά από το 1) ή κενό (ο αριθμός συνεχίζει).
+                        @else
+                            Ενημερώστε τον διαχειριστή.
+                        @endif
+                    </div>
+                </div>
+            @endif
             {{-- number, year, date: TAB from the number goes straight to the date (owner). R1g (owner, 2026-11-18): the number is
                  the most important piece of information, so it is large, in the middle; the year small next to it. --}}
             <div class="number-head">
