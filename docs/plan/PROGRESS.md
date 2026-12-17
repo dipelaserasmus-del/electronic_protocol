@@ -7,8 +7,8 @@
 
 | | |
 |---|---|
-| Tasks done | **364 / 364** `██████████████████████████████` 100% |
-| Effort done (PERT) | **149.0 / 149.0 h** `██████████████████████████████` 100% |
+| Tasks done | **365 / 365** `██████████████████████████████` 100% |
+| Effort done (PERT) | **149.3 / 149.3 h** `██████████████████████████████` 100% |
 | Remaining effort, one agent in sequence | **0.0 h ± 0.0** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 4.9 h ± 0.5 |
 | In progress | — |
@@ -48,7 +48,7 @@
 | 18 | ✅Z34 ✅Z31 ✅Z32 ✅Z33 ✅Z35 ✅Z36 | 6/6 | `██████████` |
 | 19 | ✅GR01 ✅GR02 ✅GR03 ✅W04 ✅Z37 | 5/5 | `██████████` |
 | 20 | ✅X03 ✅X04 ✅Z38 ✅V05 ✅V06 ✅Z39 ✅Z40 ✅Z42 ✅P12 ✅P13 ✅P14 ✅P15 ✅P16 ✅P17 ✅P18 ✅P19 ✅Z41 ✅Z43 ✅V07 ✅V08 ✅W06 ✅W07 ✅W08 ✅W05 ✅R3q ✅Z44 ✅R5ze ✅Z45 ✅R5zf ✅R1zc ✅R5zg ✅R5zh ✅R5zi ✅R2z ✅R5zj ✅R5zk ✅R5zl ✅Z46 ✅R3r ✅Z47 ✅Z48 ✅Z49 ✅Z50 ✅Z51 ✅Z52 ✅Z53 ✅Z54 ✅Z55 ✅R5zm | 49/49 | `██████████` |
-| 21 | ✅V09 ✅V10 ✅P20 ✅P21 ✅P21b ✅P22 ✅P23 ✅P24 ✅Z56 ✅F11 | 10/10 | `██████████` |
+| 21 | ✅RD03 ✅V09 ✅V10 ✅P20 ✅P21 ✅P21b ✅P22 ✅P23 ✅P24 ✅Z56 ✅F11 | 11/11 | `██████████` |
 
 ## Dependency network
 
@@ -344,6 +344,7 @@ flowchart LR
     LIC02["LIC02<br/>NOTICE: LICENSE applies from 2026-12-04 (PR #266); older versions keep the licence file they came with"]
     V04["V04<br/>Versions report brought in line with the artifact page: state after V03 / S05, upgrades done / left / kept, rechecked 2026-12-05; PHPUnit 13.5.1, the one newer release, taken (owner)"]
     RD02["RD02<br/>Old files removed: docker-install.sh / .bat, .env-docker, server.php, public/web.config and .htaccess, config/ide-helper.php and broadcasting.php"]
+    RD03["RD03<br/>README: the owner's note that docs/ was written by an AI system (some Greek expressions not right, far more detail than needed), to be used as reference material for an AI assistant; the manuals in the wiki (linked)"]
     Z23["Z23<br/>Batch 15 closed: BATCH-15.md; docs audit (S08 in Final deployment, Your next message, HANDOFF Next, execution order 12–16, ARCHITECTURE); Batch 16 (ΑΡΙΑΔΝΗ) scheduled with AR04"]
     Z24["Z24<br/>Batch 16 closed: BATCH-16.md; docs audit (40 findings: OWNER-TODO next message and ΑΡΙΑΔΝΗ decisions, Final deployment, HANDOFF, BACKLOG, task log, ARCHITECTURE, PITFALLS, ARCHIVE/BACKUPS/FILES guides, manual; ariadne DOC01)"]
     P06["P06<br/>Normal folders from a full backup without the system operator: a README.txt in every backup's folder and the full backups' folder, standalone converters next to the backups (convert-to-folders.cmd / .ps1 on Windows, .py elsewhere; no application, Docker or server; not for encrypted backups), and «Εξαγωγή σε φακέλους» on the backups page, written by the scheduler into full-backups/exports/<name>"]
@@ -772,6 +773,7 @@ flowchart LR
   LIC01 --> LIC02
   V03 --> V04
   RD01 --> RD02
+  RD01 --> RD03
   R5c --> R7c
   R6m --> R7c
   D13 --> Z23
@@ -938,7 +940,7 @@ flowchart LR
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37,X03,X04,Z38,V05,V06,Z39,Z40,Z42,P12,P13,P14,P15,P16,P17,P18,P19,Z41,Z43,V07,V08,V09,V10,W06,W07,W08,W05,R3q,Z44,R5ze,Z45,R5zf,R1zc,R5zg,R5zh,R5zi,R2z,R5zj,R5zk,R5zl,Z46,R3r,Z47,Z48,Z49,Z50,Z51,Z52,Z53,Z54,Z55,P20,P21,P21b,R5zm,P22,P23,P24,Z56,F11 done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,RD03,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37,X03,X04,Z38,V05,V06,Z39,Z40,Z42,P12,P13,P14,P15,P16,P17,P18,P19,Z41,Z43,V07,V08,V09,V10,W06,W07,W08,W05,R3q,Z44,R5ze,Z45,R5zf,R1zc,R5zg,R5zh,R5zi,R2z,R5zj,R5zk,R5zl,Z46,R3r,Z47,Z48,Z49,Z50,Z51,Z52,Z53,Z54,Z55,P20,P21,P21b,R5zm,P22,P23,P24,Z56,F11 done
   class R4r,PC02,MC01,MC02,MC03,MC04,MC05,FR01,FR02,FR03,FR04,FR05,FR06,FR07 onhold
   class FR01,FR02,FR04,FR05,FR06,FR07 critical
 ```
@@ -1334,16 +1336,17 @@ gantt
   Z55 Docs audit of PRs #381–#400  OWNER-TODO (the trial held, steps 268–272), HANDOFF, BATCH-20, the knowledge base, DEPLOYMENT (backup times for a PC off every evening), the task log's docs-only PRs :done, z55, 2026-11-18 07:34, 19m
   R5zm A save beaten by another user's by a moment  the card amber, «Η φόρμα σας ΔΕΝ καταχωρίστηκε», by whom, and what was filled in that the protocol does not have; every e-mail done by someone else says by whom; the stamp button only when a file takes a stamp :done, r5zm, 2026-11-18 07:53, 19m
   section Batch 21
-  V09 Symfony 8.2.2  the security releases of 16 December (http-foundation, error-handler, …); composer audit clean; VERSIONS.md :done, v09, 2026-11-18 08:12, 19m
-  V10 guzzlehttp/guzzle 8.7.0 → 8.8.1 and psr7 3.6.1 → 3.7.0  GHSA-jxpx-53gf-mvvw (high, 17 December); composer audit clean; VERSIONS.md :done, v10, 2026-11-18 08:31, 19m
-  P20 The LAN names theseus.protokollo.local (port 80) and ariadne.protokollo.local 8088 without a front server or the internet  a script for each PC's hosts file, the server's fixed address, APP_URL / APP_EXTRA_HOSTS / ΑΡΙΑΔΝΗ's address in the deployment guide and the sysops manual (English and Greek) :done, p20, 2026-11-18 08:50, 33m
-  P21 The drives' real free space  ./ops.sh disk-report (WSL drives or Linux filesystems) to storage/conf/host-disks.json from the user's cron (--install / --remove), a «Ελεύθερος χώρος» card and warning banner on Αντίγραφα ασφαλείας (20 % / 10 % in Ρυθμίσεις, corrected for the room a backup or a restore needs; a stale report named; the days left as an estimate from the 30-day growth of the drive and of the database, attachments and recent backups), InboxSync / FullExports use it; manual English and Greek :done, p21, 2026-11-18 09:23, 33m
-  P21b P21's docs completed  Troubleshooting for the free-space messages (English and Greek), the stale «administrators watch the free space» lines :done, p21b, 2026-11-18 09:56, 19m
-  P22 ops.sh (update, --again, --back) and dev.sh up recognise «error getting credentials» from the image build over SSH  after Docker's message, why (no Windows sign-in, no Docker Desktop logins) and the two ways on (the server's own Ubuntu window; an empty DOCKER_CONFIG after a check that compose and buildx are found); no automatic retry; manual Updates English and Greek :done, p22, 2026-11-18 10:15, 19m
-  P23 Manual page «Remote terminal (SSH)», English and Greek  Windows' OpenSSH server with wsl.exe as the shell (not sshd in WSL, not networkingMode=mirrored), install under WSUS (winget), firewall, keys in administrators_authorized_keys (not ssh-copy-id), passwords off, scp paths, the image build over SSH (P22), Tailscale from outside :done, p23, 2026-11-18 10:34, 19m
-  P24 ops.sh update --again with a newer version on GitHub  listed as NOT taken, the question and step 2/2 say the code stays, a closing note that ./ops.sh update takes it; behaviour unchanged; manual English and Greek :done, p24, 2026-11-18 10:53, 19m
-  Z56 Docs audit of #402–#416 (Batch 21)  BATCH-21.md; the docs-only #403, #407, #414 in the task log; OWNER-TODO's next message (Batch 21's steps 274–279); HANDOFF's waiting-on-owner and «Next»; agent README (LAN names, remote terminal); PITFALLS (cancelled runs, an apt mirror mid-sync, Docker's docs); test questions A11, S13 :done, z56, 2026-11-18 11:12, 19m
-  F11 Docker image  indexes by their hash (Acquire  By-Hash force) and apt-get update tried five times, 30 s to 4 min apart, from empty lists, when an Ubuntu mirror is being updated; ServerConfigTest keeps F09–F11 :done, f11, 2026-11-18 11:31, 19m
+  RD03 README  the owner's note that docs/ was written by an AI system (some Greek expressions not right, far more detail than needed), to be used as reference material for an AI assistant; the manuals in the wiki (linked) :done, rd03, 2026-11-18 08:12, 19m
+  V09 Symfony 8.2.2  the security releases of 16 December (http-foundation, error-handler, …); composer audit clean; VERSIONS.md :done, v09, 2026-11-18 08:31, 19m
+  V10 guzzlehttp/guzzle 8.7.0 → 8.8.1 and psr7 3.6.1 → 3.7.0  GHSA-jxpx-53gf-mvvw (high, 17 December); composer audit clean; VERSIONS.md :done, v10, 2026-11-18 08:50, 19m
+  P20 The LAN names theseus.protokollo.local (port 80) and ariadne.protokollo.local 8088 without a front server or the internet  a script for each PC's hosts file, the server's fixed address, APP_URL / APP_EXTRA_HOSTS / ΑΡΙΑΔΝΗ's address in the deployment guide and the sysops manual (English and Greek) :done, p20, 2026-11-18 09:09, 33m
+  P21 The drives' real free space  ./ops.sh disk-report (WSL drives or Linux filesystems) to storage/conf/host-disks.json from the user's cron (--install / --remove), a «Ελεύθερος χώρος» card and warning banner on Αντίγραφα ασφαλείας (20 % / 10 % in Ρυθμίσεις, corrected for the room a backup or a restore needs; a stale report named; the days left as an estimate from the 30-day growth of the drive and of the database, attachments and recent backups), InboxSync / FullExports use it; manual English and Greek :done, p21, 2026-11-18 09:42, 33m
+  P21b P21's docs completed  Troubleshooting for the free-space messages (English and Greek), the stale «administrators watch the free space» lines :done, p21b, 2026-11-18 10:15, 19m
+  P22 ops.sh (update, --again, --back) and dev.sh up recognise «error getting credentials» from the image build over SSH  after Docker's message, why (no Windows sign-in, no Docker Desktop logins) and the two ways on (the server's own Ubuntu window; an empty DOCKER_CONFIG after a check that compose and buildx are found); no automatic retry; manual Updates English and Greek :done, p22, 2026-11-18 10:34, 19m
+  P23 Manual page «Remote terminal (SSH)», English and Greek  Windows' OpenSSH server with wsl.exe as the shell (not sshd in WSL, not networkingMode=mirrored), install under WSUS (winget), firewall, keys in administrators_authorized_keys (not ssh-copy-id), passwords off, scp paths, the image build over SSH (P22), Tailscale from outside :done, p23, 2026-11-18 10:53, 19m
+  P24 ops.sh update --again with a newer version on GitHub  listed as NOT taken, the question and step 2/2 say the code stays, a closing note that ./ops.sh update takes it; behaviour unchanged; manual English and Greek :done, p24, 2026-11-18 11:12, 19m
+  Z56 Docs audit of #402–#416 (Batch 21)  BATCH-21.md; the docs-only #403, #407, #414 in the task log; OWNER-TODO's next message (Batch 21's steps 274–279); HANDOFF's waiting-on-owner and «Next»; agent README (LAN names, remote terminal); PITFALLS (cancelled runs, an apt mirror mid-sync, Docker's docs); test questions A11, S13 :done, z56, 2026-11-18 11:31, 19m
+  F11 Docker image  indexes by their hash (Acquire  By-Hash force) and apt-get update tried five times, 30 s to 4 min apart, from empty lists, when an Ubuntu mirror is being updated; ServerConfigTest keeps F09–F11 :done, f11, 2026-11-18 11:50, 19m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -1705,6 +1708,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z54** | Codex review R08: «Αποστολή ξανά» on two rows for the same protocol and address at once leaves one waiting and closes the other (the unique open_key handled like the check before it), no error page; an unused permit is taken back | Z53 | 0.3 | 0.1 | 10.5 | 10.8 | 16.0 | 16.3 | 5.5 | #400 |
 | ✅ | **Z55** | Docs audit of PRs #381–#400: OWNER-TODO (the trial held, steps 268–272), HANDOFF, BATCH-20, the knowledge base, DEPLOYMENT (backup times for a PC off every evening), the task log's docs-only PRs | Z54 | 0.3 | 0.1 | 10.8 | 11.2 | 16.3 | 16.6 | 5.5 | #401 |
 | ✅ | **R5zm** | A save beaten by another user's by a moment: the card amber, «Η φόρμα σας ΔΕΝ καταχωρίστηκε», by whom, and what was filled in that the protocol does not have; every e-mail done by someone else says by whom; the stamp button only when a file takes a stamp | R5zk | 0.3 | 0.1 | 8.5 | 8.9 | 16.3 | 16.6 | 7.7 | #409 |
+| ✅ | **RD03** | README: the owner's note that docs/ was written by an AI system (some Greek expressions not right, far more detail than needed), to be used as reference material for an AI assistant; the manuals in the wiki (linked) | RD01 | 0.3 | 0.1 | 8.1 | 8.4 | 16.3 | 16.6 | 8.2 | #421 |
 | ✅ | **V09** | Symfony 8.2.2: the security releases of 16 December (http-foundation, error-handler, …); composer audit clean; VERSIONS.md | V08 | 0.3 | 0.1 | 10.9 | 11.3 | 16.0 | 16.3 | 5.0 | #411 |
 | ✅ | **V10** | guzzlehttp/guzzle 8.7.0 → 8.8.1 and psr7 3.6.1 → 3.7.0: GHSA-jxpx-53gf-mvvw (high, 17 December); composer audit clean; VERSIONS.md | V09 | 0.3 | 0.1 | 11.3 | 11.6 | 16.3 | 16.6 | 5.0 | #420 |
 | ✅ | **P20** | The LAN names theseus.protokollo.local (port 80) and ariadne.protokollo.local:8088 without a front server or the internet: a script for each PC's hosts file, the server's fixed address, APP_URL / APP_EXTRA_HOSTS / ΑΡΙΑΔΝΗ's address in the deployment guide and the sysops manual (English and Greek) | P01, AR05 | 0.5 | 0.1 | 10.8 | 11.3 | 16.1 | 16.6 | 5.3 | #406 |
