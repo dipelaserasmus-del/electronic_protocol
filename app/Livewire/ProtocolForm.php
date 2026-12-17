@@ -782,8 +782,8 @@ class ProtocolForm extends Component
     }
 
     /**
-     * The number field's state: null (not editable), ['auto'], ['free'], ['taken', Protocol], ['placeholder', Protocol]
-     * or ['invalid']. "Δεσμευμένος" = used by another protocol (owner's term).
+     * The number field's state: null (not editable), ['auto'], ['free'], ['ahead', [next, typed, empty]], ['taken', Protocol],
+     * ['placeholder', Protocol], ['invalid'] or ['too-large']. "Δεσμευμένος" = used by another protocol (owner's term).
      */
     private function numberStatus(ProtocolAccess $access): ?array
     {
@@ -833,6 +833,9 @@ class ProtocolForm extends Component
         if (! ctype_digit($num) || (int) $num < 1 || ! ctype_digit(trim($this->form['etos']))) {
             return ['invalid'];
         }
+        if ((int) $num > ProtocolNumbering::MAX_NUMBER) {
+            return ['too-large'];   // R5zn: said while typing, as the save says it (it said «✔ Ελεύθερος»)
+        }
         // AR01c: a year locked or detached to ΑΡΙΑΔΝΗ: never «free» (its numbers are not given again)
         if (\App\Services\Archive\DetachedYears::isFrozen((int) $this->form['etos'])) {
             return ['detached', \App\Services\Archive\DetachedYears::state((int) $this->form['etos'])];
@@ -840,7 +843,13 @@ class ProtocolForm extends Component
         $other = Protocol::allYears()->where('etos', (int) $this->form['etos'])->where('protocolnum', (int) $num)
             ->when($this->protocolId, fn ($q) => $q->where('id', '!=', $this->protocolId))->first();
         if (! $other) {
-            return ['free'];
+            // R5zn (owner, 2026-12-17): free but above the next number (a copy-paste, a key pressed twice): every
+            // automatic number would continue after it. A warning, it can be saved; also when a saved one's number changes
+            // a saved protocol's own number and year never warn (Codex review of #424: in the legacy mode an older year's)
+            $own = $this->protocolId && (int) $num === (int) $this->protocol()->protocolnum
+                && (int) $this->form['etos'] === (int) $this->protocol()->etos;
+            $next = $own ? null : app(ProtocolNumbering::class)->nextMovedBy((int) $this->form['etos']);
+            return $next !== null && (int) $num > $next ? ['ahead', ['next' => $next, 'typed' => (int) $num, 'empty' => (int) $num - $next]] : ['free'];
         }
         return [ProtocolWriter::isPlaceholder($other) ? 'placeholder' : 'taken', $other];
     }

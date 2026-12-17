@@ -26,6 +26,13 @@ At the top of the form there are *Έτος*, *Αριθμός πρωτοκόλλ�
   next free one. Under the field the form says *✔ Ελεύθερος*, or *✖ Δεσμευμένος από το …* (choose another number). A
   number kept with the subject «ΕΛΕΥΘΕΡΟ» says *Κρατημένος ως «ΕΛΕΥΘΕΡΟ»*: tick *Το νέο πρωτόκολλο παίρνει τη θέση
   του* to register the new protocol in its place.
+- A free number **above the next one** (for example 125000 instead of 12500, after a copy-paste or a key pressed twice)
+  shows a warning ⚠ *Μεγαλύτερος από τον επόμενο …* in orange: it says which numbers would stay empty and that the
+  automatic numbering would continue after the number you typed. Check the number; you can still save. The same
+  happens when you change the number of a saved protocol. A number over 999.999 is refused at once.
+- When you press *Αποθήκευση*, the number is checked once more. If another user saved a protocol with the same number
+  in the meantime, nothing is saved, the form keeps what you typed and the field shows *✖ Δεσμευμένος από το …*:
+  choose another number, or empty the field to get the next free one.
 
 If you change the date and it does not fit the order of the numbers, a warning ⚠ appears under it. You can still
 save. See [Protocol checks](checks.md).

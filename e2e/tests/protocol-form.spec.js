@@ -1,5 +1,6 @@
 // R1b: the rebuilt protocol form. The number says at once whether it is free; TAB from the number goes to the date
-// and typing the day completes it; an existing subject is a notice next to the field (no YES/NO dialog).
+// and typing the day completes it; an existing subject is a notice next to the field (no YES/NO dialog). R5zn: a free
+// number above the next one is warned in amber; «Αποθήκευση» refuses a number another user took meanwhile.
 const { test, expect } = require('@playwright/test');
 const { login, evidence, setSetting, fillProtocol, saveProtocol, notice } = require('./helpers');
 
@@ -43,6 +44,61 @@ test.describe('administrator with registration checks off', () => {
     await fillProtocol(page, { thema: `R1b ημερομηνία ${Date.now()}`, fakelos: 'first' });
     await saveProtocol(page);
     await expect(page.locator('#f-protocoldate')).toHaveValue(next);
+  });
+
+  // R5zn: never saved here: a jump would move the shared demo book's numbering for every other test
+  test('number above the next one: free, warned in amber (R5zn)', async ({ page }) => {
+    await page.goto('/home');
+    const number = page.locator('#f-protocolnum');
+    const status = page.locator('#number-status');
+    const next = Number(await number.getAttribute('placeholder'));
+
+    await number.fill(String(next));
+    await expect(status).toContainText('Ελεύθερος');
+    await expect(page.locator('#number-ahead')).toHaveCount(0);
+
+    await number.fill(`${next}0`);   // a key pressed twice
+    const ahead = page.locator('#number-ahead');
+    await expect(ahead).toContainText(`Μεγαλύτερος από τον επόμενο (${next})`);
+    await expect(ahead).toContainText(`θα συνεχίσει από το ${next * 10 + 1}`);
+    await expect(status).toContainText('Ελεύθερος');
+    await expect(number).toHaveClass(/border-warning/);
+    await expect(number).not.toHaveClass(/is-valid/);
+    expect(await ahead.evaluate((el) => getComputedStyle(el).color)).not.toBe(await status.locator('.text-success').evaluate((el) => getComputedStyle(el).color));
+    await evidence(page, 'r5zn-number-ahead', { clip: { x: 0, y: 0, width: 1440, height: 420 } });
+
+    await number.fill('126435500');   // a copy-paste
+    await expect(status).toContainText('Ο Αρ. Πρωτοκόλλου είναι έως 999.999.');
+    await expect(number).toHaveClass(/is-invalid/);
+    await evidence(page, 'r5zn-number-too-large', { clip: { x: 0, y: 0, width: 1440, height: 420 } });
+  });
+
+  test('a number taken by another user meanwhile is refused on save (R5zn)', async ({ page, browser }) => {
+    await page.goto('/home');
+    const number = page.locator('#f-protocolnum');
+    const next = await number.getAttribute('placeholder');
+    await number.fill(next);
+    await expect(page.locator('#number-status')).toContainText('Ελεύθερος');
+    await fillProtocol(page, { thema: `R5zn δικό μου ${Date.now()}`, fakelos: 'first' });
+
+    // another user, in another browser, saves the same number first
+    const other = await browser.newContext();
+    const otherPage = await other.newPage();
+    await login(otherPage, 'admin');
+    await otherPage.goto('/home');
+    await otherPage.locator('#f-protocolnum').fill(next);
+    await fillProtocol(otherPage, { thema: `R5zn του άλλου ${Date.now()}`, fakelos: 'first' });
+    await saveProtocol(otherPage);
+    const theirs = otherPage.url();
+    await other.close();
+
+    await saveProtocol(page, { expectSaved: false });
+    await expect(page.locator('#protocol-form')).toContainText(`Ο Αρ. Πρωτοκόλλου ${next} υπάρχει ήδη για το έτος`);
+    await expect(page.locator('#number-status')).toContainText('Δεσμευμένος από το');
+    await expect(page.locator('#number-status a')).toHaveAttribute('href', new RegExp(`${theirs.match(/\/home\/\d+$/)[0]}$`));
+    await expect(page.locator('#f-thema')).toHaveValue(/R5zn δικό μου/);
+    await expect(page).toHaveURL(/\/home$/);
+    await evidence(page, 'r5zn-number-taken-on-save', { clip: { x: 0, y: 0, width: 1440, height: 420 } });
   });
 });
 

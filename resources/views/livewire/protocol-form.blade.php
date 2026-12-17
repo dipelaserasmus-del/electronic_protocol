@@ -106,7 +106,7 @@
                 <div class="number-head-number text-center">
                     <label for="f-protocolnum" class="form-label small fw-semibold mb-1">Αριθμός πρωτοκόλλου</label>
                     @if ($access->number)
-                        <input id="f-protocolnum" class="form-control text-center fw-bold protocol-number @if ($e('protocolnum') || in_array($numberStatus[0] ?? '', ['taken', 'invalid', 'detached'], true)) is-invalid @elseif (in_array($numberStatus[0] ?? '', ['free', 'quiet'], true)) is-valid @endif"
+                        <input id="f-protocolnum" class="form-control text-center fw-bold protocol-number @if ($e('protocolnum') || in_array($numberStatus[0] ?? '', ['taken', 'invalid', 'too-large', 'detached'], true)) is-invalid @elseif (in_array($numberStatus[0] ?? '', ['free', 'quiet'], true)) is-valid @elseif (($numberStatus[0] ?? '') === 'ahead') border-warning @endif"
                                inputmode="numeric" autocomplete="off" value="{{ $form['protocolnum'] }}" wire:model.live.debounce.400ms="form.protocolnum"
                                @if ($nextNumber) placeholder="{{ $nextNumber }}" @endif autofocus>
                         {{-- said only when the user changes the number (or it is a problem) --}}
@@ -118,8 +118,25 @@
                                 @case('free')
                                     <span class="text-success">✔ Ελεύθερος</span>
                                     @break
+                                @case('ahead')
+                                    {{-- R5zn: free, but above the next number: a warning, it can be saved --}}
+                                    <span class="text-success">✔ Ελεύθερος</span>
+                                    <div class="text-warning-emphasis mt-1" id="number-ahead" role="status">
+                                        <i class="bi bi-exclamation-triangle-fill text-warning" aria-hidden="true"></i>
+                                        Μεγαλύτερος από τον επόμενο ({{ $numberStatus[1]['next'] }}):
+                                        @if ($numberStatus[1]['empty'] === 1)
+                                            θα μείνει κενός ο {{ $numberStatus[1]['next'] }}
+                                        @else
+                                            θα μείνουν κενοί οι {{ $numberStatus[1]['next'] }}–{{ $numberStatus[1]['typed'] - 1 }} ({{ $numberStatus[1]['empty'] }} αριθμοί)
+                                        @endif
+                                        και η αυτόματη αρίθμηση θα συνεχίσει από το {{ $numberStatus[1]['typed'] + 1 }}. Ελέγξτε ότι γράφτηκε σωστά.
+                                    </div>
+                                    @break
                                 @case('invalid')
                                     <span class="text-danger">Γράψτε θετικό ακέραιο αριθμό.</span>
+                                    @break
+                                @case('too-large')
+                                    <span class="text-danger">{{ \App\Services\Protocols\ProtocolWriter::tooLargeMessage() }}</span>
                                     @break
                                 @case('detached')
                                     {{-- AR01c --}}
