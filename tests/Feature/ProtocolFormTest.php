@@ -30,6 +30,98 @@ class ProtocolFormTest extends FeatureTestCase
             ->set('form.protocolnum', '')->assertSee('Κενό: ο επόμενος ελεύθερος');
     }
 
+    /**
+     * R5zn (owner, 2026-12-17): a free number above the next one (a copy-paste, a key pressed twice) is still «Ελεύθερος»
+     * but warned in amber, with the numbers left empty and where the automatic numbering would go on; it can be saved.
+     * A gap below the next number is filled without a word; over 999.999 is red while typing, as the save says it.
+     */
+    public function test_a_number_above_the_next_one_is_warned(): void
+    {
+        $this->setting('protocolValidate', 0);
+        Protocol::factory()->number(12499)->create();
+        $form = Livewire::actingAs($this->admin())->test(ProtocolForm::class);
+
+        $form->set('form.protocolnum', '12500')->assertSee('✔ Ελεύθερος')->assertDontSeeHtml('id="number-ahead"');
+        $this->assertMatchesRegularExpression('/protocol-number\s+is-valid/', $form->html());
+
+        $form->set('form.protocolnum', '12501')->assertSee('✔ Ελεύθερος')->assertSeeHtml('id="number-ahead"')
+            ->assertSee('Μεγαλύτερος από τον επόμενο (12500):')->assertSee('θα μείνει κενός ο 12500')
+            ->assertSee('θα συνεχίσει από το 12502');
+        foreach (['125000' => ['12500–124999', '112500 αριθμοί', 125001], '22500' => ['12500–22499', '10000 αριθμοί', 22501]] as $typed => [$range, $count, $after]) {
+            $form->set('form.protocolnum', (string) $typed)->assertSee('✔ Ελεύθερος')
+                ->assertSee("θα μείνουν κενοί οι $range ($count)")->assertSee("θα συνεχίσει από το $after");
+            $this->assertMatchesRegularExpression('/protocol-number\s+border-warning/', $form->html());
+            $this->assertDoesNotMatchRegularExpression('/protocol-number\s+is-(valid|invalid)/', $form->html());
+        }
+
+        $form->set('form.protocolnum', '126435500')->assertSee('Ο Αρ. Πρωτοκόλλου είναι έως 999.999.')
+            ->assertDontSee('Ελεύθερος')->assertDontSeeHtml('id="number-ahead"');
+        $this->assertMatchesRegularExpression('/protocol-number\s+is-invalid/', $form->html());
+
+        $form->set('form.protocolnum', '1250')->assertSee('✔ Ελεύθερος')->assertDontSeeHtml('id="number-ahead"');   // a gap
+
+        // a warning only: saved with the number typed
+        $form->set('form.protocolnum', '125000')->set('form.thema', 'Με λάθος αριθμό')->set('form.fakelos', 'Φ.1')
+            ->call('save')->assertHasNoErrors();
+        $this->assertTrue(Protocol::where('protocolnum', 125000)->where('thema', 'Με λάθος αριθμό')->exists());
+    }
+
+    /** R5zn: the same when the number of a saved protocol changes; its own number, even the highest, says nothing */
+    public function test_a_saved_protocols_number_changed_above_the_next_one_is_warned(): void
+    {
+        $this->setting('protocolValidate', 0);
+        $lower = Protocol::factory()->number(20)->create();
+        $highest = Protocol::factory()->number(21)->create();
+
+        Livewire::actingAs($this->admin())->test(ProtocolForm::class, ['protocol' => $highest])
+            ->assertDontSeeHtml('id="number-ahead"')->assertDontSee('Ελεύθερος');
+        Livewire::actingAs($this->admin())->test(ProtocolForm::class, ['protocol' => $lower])
+            ->set('form.protocolnum', '22')->assertSee('✔ Ελεύθερος')->assertDontSeeHtml('id="number-ahead"')
+            ->set('form.protocolnum', '30')->assertSeeHtml('id="number-ahead"')
+            ->assertSee('Μεγαλύτερος από τον επόμενο (22):')->assertSee('θα μείνουν κενοί οι 22–29 (8 αριθμοί)')
+            ->set('form.etos', (string) (now()->year - 1))->set('form.protocolnum', '3')   // a year without protocols: next is 1
+            ->assertSee('Μεγαλύτερος από τον επόμενο (1):')->assertSee('θα μείνουν κενοί οι 1–2 (2 αριθμοί)');
+    }
+
+    /** R5zn: without numbering per year the next number goes on from the latest year's highest */
+    public function test_without_numbering_per_year_the_next_number_is_the_books(): void
+    {
+        $this->setting('protocolValidate', 0);
+        $this->setting('yearInUse', 0);
+        Protocol::factory()->number(50)->create();
+        Livewire::actingAs($this->admin())->test(ProtocolForm::class)
+            ->set('form.protocolnum', '51')->assertDontSeeHtml('id="number-ahead"')
+            ->set('form.protocolnum', '510')->assertSee('Μεγαλύτερος από τον επόμενο (51):');
+    }
+
+    /**
+     * R5zn (owner, 2026-12-17): «Αποθήκευση» checks the number once more: taken by another user since the form showed
+     * it «Ελεύθερος» (a new protocol, or a saved one's number changed), nothing is saved, the form keeps what was typed
+     * and the field says who has it now.
+     */
+    public function test_a_number_taken_by_another_user_meanwhile_is_refused_on_save(): void
+    {
+        $this->setting('protocolValidate', 0);
+        Protocol::factory()->number(9)->create();
+        $form = Livewire::actingAs($this->admin())->test(ProtocolForm::class)
+            ->set('form.protocolnum', '10')->set('form.thema', 'Δικό μου')->set('form.fakelos', 'Φ.1')->assertSee('✔ Ελεύθερος');
+        $other = Protocol::factory()->number(10)->create(['user_id' => $this->writer()->id, 'thema' => 'Του άλλου']);
+        $form->call('save')->assertHasErrors('protocolnum')->assertNoRedirect()
+            ->assertSee('Ο Αρ. Πρωτοκόλλου 10 υπάρχει ήδη για το έτος')
+            ->assertSee('✖ Δεσμευμένος από το')->assertSeeHtml('/home/'.$other->id)
+            ->assertSet('form.thema', 'Δικό μου')->assertSet('form.protocolnum', '10');
+        $this->assertFalse(Protocol::where('thema', 'Δικό μου')->exists());
+
+        $saved = Protocol::factory()->number(5)->create(['thema' => 'Αποθηκευμένο']);
+        $edit = Livewire::actingAs($this->admin())->test(ProtocolForm::class, ['protocol' => $saved])
+            ->set('form.protocolnum', '11')->assertSee('✔ Ελεύθερος');
+        $third = Protocol::factory()->number(11)->create(['user_id' => $this->writer()->id]);
+        $edit->call('save')->assertHasErrors('protocolnum')
+            ->assertSee('Ο Αρ. Πρωτοκόλλου 11 υπάρχει ήδη για το έτος')->assertSeeHtml('/home/'.$third->id)
+            ->assertSet('form.protocolnum', '11');
+        $this->assertSame(5, $saved->fresh()->protocolnum);
+    }
+
     /** R1g: an existing protocol's own number says nothing until it is changed; a number from a missing-number row does. */
     /** R1o (owner, 2026-11-26): the time left to change the protocol in days, hours and minutes, not «5936 λεπτά». */
     public function test_the_time_left_to_change_it_is_readable(): void

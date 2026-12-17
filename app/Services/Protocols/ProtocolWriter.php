@@ -712,7 +712,7 @@ final class ProtocolWriter
         // Z17c (second security review): a typo like 99999999 made the next numbers follow it and the gap check list
         // every number before it (memory: the list failed for everybody)
         if ($num !== null && $num > self::MAX_NUMBER && ! isset($errors['protocolnum'])) {
-            $errors['protocolnum'] = 'Ο Αρ. Πρωτοκόλλου είναι έως '.number_format(self::MAX_NUMBER, 0, ',', '.').'.';
+            $errors['protocolnum'] = self::tooLargeMessage();
         }
         foreach (self::SHORT as $f) {
             if (mb_strlen((string) $record[$f]) > 255) {
@@ -855,6 +855,12 @@ final class ProtocolWriter
                 'replace_placeholder' => 'Επιβεβαιώστε ότι το νέο πρωτόκολλο παίρνει τη θέση του.',
             ]);
         }
+    }
+
+    /** Z17c; R5zn: the form says the same while the number is typed */
+    public static function tooLargeMessage(): string
+    {
+        return 'Ο Αρ. Πρωτοκόλλου είναι έως '.number_format(self::MAX_NUMBER, 0, ',', '.').'.';
     }
 
     private function takenMessage(int $num, int $etos): string
