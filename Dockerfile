@@ -14,7 +14,11 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 # F09: an Ubuntu mirror that stops answering (security.ubuntu.com, 2026-11-23) made apt wait without end and the CI
 # image builds hang for an hour: every request now gives up after 30 s and is tried again, up to 5 times.
-RUN printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' \
+# F11: while Ubuntu's mirror was being updated (2026-12-16, for more than an hour) `apt-get update` failed with «File
+# has unexpected size … Mirror sync in progress?»: the index list (InRelease) was new, a Packages file still the old one.
+# Indexes are fetched by their hash (Acquire::By-Hash "force"; the archive announces «Acquire-By-Hash: yes»), whose files
+# never change, so a new list cannot meet an old file; and `apt-get update` is tried again below (apt_update).
+RUN printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\nAcquire::By-Hash "force";\n' \
       > /etc/apt/apt.conf.d/80-retries
 
 # ext-imap is intentionally NOT installed: it was removed from PHP core in 8.4, depends on the
@@ -26,7 +30,17 @@ RUN printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\nAcquire::https:
 # (libtiff6, 2026-11-26), and every other build failed. If the install fails, the security updates are taken from the
 # image's main archive instead (the first URIs of ubuntu.sources: archive.ubuntu.com, for amd64 and arm64 alike on
 # 26.04), which carries the same «-security» suite.
-RUN packages="ca-certificates curl unzip git tzdata \
+# F11: apt_update tries `apt-get update` up to five times, 30 s, 1, 2 and 4 minutes apart, each time from empty lists
+# (a half-fetched index is not kept), and says so in the build's output; the fifth failure stops the build as before.
+RUN apt_update() { \
+      for pause in 30 60 120 240 stop; do \
+        apt-get update && return 0; \
+        [ "$pause" != stop ] || return 1; \
+        echo "F11: apt-get update failed (an Ubuntu mirror being updated?); trying again in $pause s"; \
+        sleep "$pause"; rm -rf /var/lib/apt/lists/*; mkdir -p /var/lib/apt/lists/partial; \
+      done; \
+    } \
+ && packages="ca-certificates curl unzip git tzdata \
       php${PHP_VERSION}-fpm php${PHP_VERSION}-cli \
       php${PHP_VERSION}-mysql php${PHP_VERSION}-sqlite3 \
       php${PHP_VERSION}-mbstring php${PHP_VERSION}-xml php${PHP_VERSION}-zip \
@@ -36,12 +50,12 @@ RUN packages="ca-certificates curl unzip git tzdata \
       mysql-client \
       libatomic1 libstdc++6" \
  && sources=/etc/apt/sources.list.d/ubuntu.sources \
- && apt-get update \
+ && apt_update \
  && if ! apt-get install -y --no-install-recommends $packages; then \
       main="$(sed -n 's/^URIs: *//p' "$sources" | head -n 1)"; \
       echo "F10: security.ubuntu.com failed; security updates from $main"; \
       sed -i "s|http://security.ubuntu.com/ubuntu/|$main|" "$sources" \
-      && apt-get update && apt-get install -y --no-install-recommends $packages; \
+      && apt_update && apt-get install -y --no-install-recommends $packages; \
     fi \
  && apt-get clean && rm -rf /var/lib/apt/lists/*
 

@@ -25,6 +25,23 @@ class ServerConfigTest extends TestCase
         $this->assertMatchesRegularExpression('~^expose_php\s*=\s*Off~mi', $this->file('docker/php/local.ini'));
     }
 
+    /**
+     * F09, F10, F11: Ubuntu's mirrors failed the image build three ways (one hung, one answered 404 for a security
+     * update, one was half way through an update). The image keeps the three answers: timeouts and retries, the main
+     * archive when security.ubuntu.com fails, indexes by their hash and `apt-get update` tried again.
+     */
+    public function test_the_image_build_survives_an_ubuntu_mirror_that_is_slow_missing_files_or_being_updated(): void
+    {
+        $docker = $this->file('Dockerfile');
+        $this->assertStringContainsString('Acquire::Retries "5"', $docker, 'F09');
+        $this->assertStringContainsString('Acquire::http::Timeout "30"', $docker, 'F09');
+        $this->assertStringContainsString('Acquire::By-Hash "force"', $docker, 'F11: indexes by their hash');
+        $this->assertStringContainsString('sed -i "s|http://security.ubuntu.com/ubuntu/|$main|" "$sources"', $docker, 'F10');
+        $this->assertMatchesRegularExpression('~apt_update\(\) \{\s*\\\\\s*for pause in 30 60 120 240 stop; do~', $docker, 'F11: five tries');
+        $this->assertDoesNotMatchRegularExpression('~&& apt-get update\b~', $docker, 'F11: every apt-get update goes through apt_update');
+        $this->assertSame(2, substr_count($docker, '&& apt_update'), 'F11: both updates (the first and F10\'s) are tried again');
+    }
+
     public function test_nginx_runs_only_the_entry_point_hides_dot_files_and_its_version(): void
     {
         $nginx = (string) preg_replace('/\s+/', ' ', $this->file('docker/nginx/conf.d/app.conf'));
