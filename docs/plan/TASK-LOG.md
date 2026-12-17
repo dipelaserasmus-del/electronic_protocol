@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-17 10:49 | — | #PRNUM | Database schema page on the site (`pages/schema.html`, `schema.el.html`, shared `schema.css` / `schema.js`, data `schema.json`) and a row on the wiki page *Σελίδες για το έργο*; `php artisan schema:page` (`App\Support\SchemaPage`) writes the structure from the migrated database and keeps the English and Greek descriptions; `SchemaPageTest` fails a PR whose migrations the page does not show |
+| 2026-12-17 10:49 | — | #423 | Database schema page on the site (`pages/schema.html`, `schema.el.html`, shared `schema.css` / `schema.js`, data `schema.json`) and a row on the wiki page *Σελίδες για το έργο*; `php artisan schema:page` (`App\Support\SchemaPage`) writes the structure from the migrated database and keeps the English and Greek descriptions; `SchemaPageTest` fails a PR whose migrations the page does not show |
 | 2026-12-17 09:40 | RD03 | #421 | README *Ανάπτυξη*: the owner's note (blockquote, Greek) on docs/ written by AI, to be given to an AI assistant as reference; «wiki» links to the repository's wiki; two typos fixed |
 | 2026-12-17 08:20 | V10 | #420 | composer.lock: guzzlehttp/guzzle 8.7.0 → 8.8.1, psr7 3.6.1 → 3.7.0 (GHSA-jxpx-53gf-mvvw, high, failed the required audit on #419); VERSIONS.md (row green, Done table, V01–V10) |
 | 2026-12-17 07:47 | F11 | #419 | Dockerfile: `Acquire::By-Hash "force"` in 80-retries; `apt_update()` (5 tries, pauses 30/60/120/240 s, lists emptied between) for both `apt-get update` (first and F10's); `ServerConfigTest::test_the_image_build_survives_…` keeps F09–F11; PITFALLS' mirror-sync line updated |
