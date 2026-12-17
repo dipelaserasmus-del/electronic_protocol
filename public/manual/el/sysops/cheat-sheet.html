@@ -99,12 +99,16 @@ docker compose exec app php artisan stamp:old                                   
 </code></pre>
 <p><strong>Το λογότυπο και το banner</strong> δεν έχουν εντολή: τα ανεβάζει ένας Διαχειριστής στις <em>Ρυθμίσεις → Λογότυπο και banner</em>
 (τετράγωνο λογότυπο, τουλάχιστον 144 × 144· banner περίπου 5:1, πλάτος τουλάχιστον 1200).</p>
-<p><strong>Τα βήματα του <code>import-old</code> με το χέρι</strong>, αν χρειαστεί να επαναλάβετε μόνο ένα από αυτά:</p>
+<p><strong>Τα βήματα του <code>import-old</code> με το χέρι</strong>, αν χρειαστεί να επαναλάβετε μόνο ένα από αυτά. Η γραμμή που αδειάζει τα
+<code>arxeio</code> και <code>trash</code> εκτελείται <strong>μόνο κατά τη μετάβαση</strong>, ποτέ όταν δουλεύουν ήδη χρήστες στη νέα έκδοση: το
+<code>attachments:import</code> δεν αντικαθιστά ποτέ ένα αρχείο που υπάρχει ήδη, οπότε χωρίς αυτήν ένα αρχείο της δοκιμαστικής
+μετάβασης θα έμενε παλιό.</p>
 <pre><code class="language-bash">mkdir -p local-data/server-files
 cp -rL &quot;/mnt/c/xampp/htdocs/&lt;old folder&gt;/storage/app/.&quot; local-data/server-files/ 2&gt; local-data/copy-errors.txt      # αντιγράφει τα παλιά αρχεία (ακολουθεί τους συνδέσμους φακέλων)
 sed -E '/^(CREATE DATABASE|USE) /d' /mnt/c/move/protocol.sql | docker compose exec -T db sh -c 'mysql -uroot -p&quot;$MYSQL_ROOT_PASSWORD&quot; --default-character-set=utf8mb4 &quot;$MYSQL_DATABASE&quot;'      # φορτώνει την εξαγωγή: αντικαθιστά τη βάση
 docker compose exec app php artisan migrate:adopt-legacy                          # σημειώνει τους παλιούς πίνακες ως ήδη δημιουργημένους
 docker compose exec app php artisan migrate --force                               # τους φέρνει στη νέα έκδοση
+docker compose exec app sh -c 'k=storage/app/.backups-kept; rm -rf &quot;$k&quot;; [ ! -d storage/app/arxeio/backups ] || mv storage/app/arxeio/backups &quot;$k&quot;; rm -rf storage/app/arxeio storage/app/trash; mkdir -p storage/app/arxeio; [ ! -d &quot;$k&quot; ] || mv &quot;$k&quot; storage/app/arxeio/backups'      # αδειάζει τα arxeio και trash (μόνο τα αρχεία της δοκιμαστικής μετάβασης), κρατώντας τα αντίγραφα της εφαρμογής
 docker compose exec app php artisan attachments:import local-data/server-files --apply      # βάζει κάθε αρχείο εκεί που λέει η βάση
 docker compose exec app php artisan attachments:fill-metadata                     # μεγέθη και αποτυπώματα των αρχείων
 docker compose exec app php artisan folders:glossary --apply                      # οι περιγραφές των φακέλων αρχειοθέτησης και οι συμφωνημένες συγχωνεύσεις

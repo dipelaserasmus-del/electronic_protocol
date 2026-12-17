@@ -85,7 +85,9 @@ docker compose exec app php artisan stamp:old                                   
 **The logo and the banner** have no command: an administrator uploads them in *Ρυθμίσεις → Λογότυπο και banner*
 (square logo, at least 144 × 144; banner about 5:1, at least 1200 wide).
 
-**The steps of `import-old` by hand**, if you need to repeat only one of them:
+**The steps of `import-old` by hand**, if you need to repeat only one of them. The line that empties `arxeio` and
+`trash` runs **only during the move**, never once people work on the new version: `attachments:import` never
+overwrites a file already in place, so without it a file the rehearsal put there would stay old.
 
 ```bash
 mkdir -p local-data/server-files
@@ -93,6 +95,7 @@ cp -rL "/mnt/c/xampp/htdocs/<old folder>/storage/app/." local-data/server-files/
 sed -E '/^(CREATE DATABASE|USE) /d' /mnt/c/move/protocol.sql | docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 "$MYSQL_DATABASE"'      # loads the dump: replaces the database
 docker compose exec app php artisan migrate:adopt-legacy                          # marks the old tables as already created
 docker compose exec app php artisan migrate --force                               # brings them to the new version
+docker compose exec app sh -c 'k=storage/app/.backups-kept; rm -rf "$k"; [ ! -d storage/app/arxeio/backups ] || mv storage/app/arxeio/backups "$k"; rm -rf storage/app/arxeio storage/app/trash; mkdir -p storage/app/arxeio; [ ! -d "$k" ] || mv "$k" storage/app/arxeio/backups'      # empties arxeio and trash (only the rehearsal's files), keeping the application's backups
 docker compose exec app php artisan attachments:import local-data/server-files --apply      # puts each file where the database says
 docker compose exec app php artisan attachments:fill-metadata                     # sizes and fingerprints of the files
 docker compose exec app php artisan folders:glossary --apply                      # the folders' descriptions and agreed merges

@@ -89,7 +89,10 @@ docker compose exec app php artisan stamp:old                                   
 **Το λογότυπο και το banner** δεν έχουν εντολή: τα ανεβάζει ένας Διαχειριστής στις *Ρυθμίσεις → Λογότυπο και banner*
 (τετράγωνο λογότυπο, τουλάχιστον 144 × 144· banner περίπου 5:1, πλάτος τουλάχιστον 1200).
 
-**Τα βήματα του `import-old` με το χέρι**, αν χρειαστεί να επαναλάβετε μόνο ένα από αυτά:
+**Τα βήματα του `import-old` με το χέρι**, αν χρειαστεί να επαναλάβετε μόνο ένα από αυτά. Η γραμμή που αδειάζει τα
+`arxeio` και `trash` εκτελείται **μόνο κατά τη μετάβαση**, ποτέ όταν δουλεύουν ήδη χρήστες στη νέα έκδοση: το
+`attachments:import` δεν αντικαθιστά ποτέ ένα αρχείο που υπάρχει ήδη, οπότε χωρίς αυτήν ένα αρχείο της δοκιμαστικής
+μετάβασης θα έμενε παλιό.
 
 ```bash
 mkdir -p local-data/server-files
@@ -97,6 +100,7 @@ cp -rL "/mnt/c/xampp/htdocs/<old folder>/storage/app/." local-data/server-files/
 sed -E '/^(CREATE DATABASE|USE) /d' /mnt/c/move/protocol.sql | docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 "$MYSQL_DATABASE"'      # φορτώνει την εξαγωγή: αντικαθιστά τη βάση
 docker compose exec app php artisan migrate:adopt-legacy                          # σημειώνει τους παλιούς πίνακες ως ήδη δημιουργημένους
 docker compose exec app php artisan migrate --force                               # τους φέρνει στη νέα έκδοση
+docker compose exec app sh -c 'k=storage/app/.backups-kept; rm -rf "$k"; [ ! -d storage/app/arxeio/backups ] || mv storage/app/arxeio/backups "$k"; rm -rf storage/app/arxeio storage/app/trash; mkdir -p storage/app/arxeio; [ ! -d "$k" ] || mv "$k" storage/app/arxeio/backups'      # αδειάζει τα arxeio και trash (μόνο τα αρχεία της δοκιμαστικής μετάβασης), κρατώντας τα αντίγραφα της εφαρμογής
 docker compose exec app php artisan attachments:import local-data/server-files --apply      # βάζει κάθε αρχείο εκεί που λέει η βάση
 docker compose exec app php artisan attachments:fill-metadata                     # μεγέθη και αποτυπώματα των αρχείων
 docker compose exec app php artisan folders:glossary --apply                      # οι περιγραφές των φακέλων αρχειοθέτησης και οι συμφωνημένες συγχωνεύσεις
