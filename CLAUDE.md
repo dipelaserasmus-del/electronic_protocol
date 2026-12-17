@@ -53,4 +53,5 @@ for the feature you touch and update it in the same PR, e.g. [`docs/RELATED-NUMB
 ./dev.sh doctor    # set-up status, no data (owner can send it)
 sh tests/shell/dev-sh.test.sh   # dev.sh checks (fake docker; CI runs it on macOS bash 3.2 too)
 python3 docs/plan/tools/pert.py   # regenerate PROGRESS.md
+./dev.sh artisan schema:page      # after a migration: the database schema page (pages/schema.json), then describe what is new
 ```

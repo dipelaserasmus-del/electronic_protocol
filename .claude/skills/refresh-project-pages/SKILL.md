@@ -13,6 +13,11 @@ Three pages, each in English and Greek, live in four places that must agree:
 | Ship of Theseus Ledger | `pages/theseus.html`, `pages/theseus.el.html` | EN https://claude.ai/artifact/GCReAGwqKnFGQw66WnTQay · EL https://claude.ai/artifact/Bhn11M8j2hyxYT29ErX8fy |
 | GitHub PR Log | `pages/prlog.html`, `pages/prlog.el.html` (generated) | EN doc https://claude.ai/artifact/Fnbw8x9QdsMwXmrd39xs8e (id 77bdf079-fac8-4091-ad02-c771a416389b) · EL doc https://claude.ai/artifact/5udSmMFXNSgRZbQU9NQYFP (id 27bdb0b2-bbbc-43ec-b1eb-6211638397c6) |
 
+A fourth page, the **database schema** (`pages/schema.html`, `pages/schema.el.html`, data `pages/schema.json`), is
+not refreshed here (claude.ai copies: EN https://claude.ai/artifact/3ZjWMLohrBsrb6SWyortmN · EL
+https://claude.ai/artifact/1yUfYVqx6N62xVDt4gM4Pg, four files each): `php artisan schema:page` updates it in the PR of each migration and `SchemaPageTest` enforces it.
+Check it only in step 5 (it loads `schema.json`, so open it through a local HTTP server, not `file://`).
+
 The site (https://dipelaserasmus-del.github.io/electronic_protocol/) is published by `.github/workflows/pages.yml` on
 a merge that changes `pages/`; the wiki page *Σελίδες για το έργο · Pages about the project* comes from
 `docs/wiki/project-pages.md` through `.github/workflows/wiki.yml`. Guide: [`docs/MANUAL-WIKI.md`](../../../docs/MANUAL-WIKI.md).

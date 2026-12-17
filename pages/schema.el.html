@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Σχήμα της βάσης δεδομένων του ΘΗΣΕΑ</title>
+<meta name="claude:search" content="Διαδραστικό διάγραμμα οντοτήτων-συσχετίσεων της βάσης MySQL ενός ηλεκτρονικού πρωτοκόλλου: οι πίνακες ανά περιοχή, με γραμμές για τα foreign keys και για τις συνδέσεις που κρατά η εφαρμογή. Με τον δείκτη πάνω σε μια στήλη φαίνονται ο τύπος, τα κλειδιά και τι κρατά· με ένα πάτημα σε πίνακα, οι συνδέσεις του.">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="schema.css">
+</head>
+<body>
+<header><div class="wrap">
+<nav><a href="index.html">Σελίδες για το έργο</a><span class="lang"><a href="schema.html" lang="en">English</a></span></nav>
+<h1 id="h1">Σχήμα της βάσης δεδομένων του ΘΗΣΕΑ</h1>
+<p id="lead"></p>
+<div class="figs" id="figs"></div>
+</div></header>
+<div class="bar"><div class="wrap">
+<input type="search" id="q" placeholder="Αναζήτηση πίνακα ή στήλης" aria-label="Αναζήτηση πίνακα ή στήλης">
+<div class="zoom"><button id="zo" aria-label="Σμίκρυνση">−</button><span id="zl">100%</span><button id="zi" aria-label="Μεγέθυνση">+</button><button id="zf">Προσαρμογή</button></div>
+<label class="tg"><input type="checkbox" id="actors"> Συνδέσεις «ποιος το έκανε» προς users</label>
+<button id="clr">Καθαρισμός επιλογής</button>
+<div class="legend" id="legend"></div>
+<div class="groups" id="groups"></div>
+</div></div>
+<main>
+<div id="view" aria-label="Διάγραμμα των πινάκων"><div id="sizer"><div id="canvas"></div></div></div>
+<aside id="panel" aria-live="polite"></aside>
+</main>
+<div class="note">Παράγεται από τη βάση μετά τα migrations με την εντολή <code>php artisan schema:page</code> (πίνακες, στήλες, τύποι, κλειδιά, ευρετήρια)· οι περιγραφές και οι συνδέσεις που κρατά η εφαρμογή γράφονται με το χέρι στο <code>pages/schema.json</code>. Το CI αποτυγχάνει όταν ένα migration αλλάζει το σχήμα και η σελίδα δεν ενημερώθηκε. Οι στήλες είναι με τη σειρά της βάσης.</div>
+<div id="tip" role="tooltip"></div>
+<script src="schema.js"></script>
+</body>
+</html>

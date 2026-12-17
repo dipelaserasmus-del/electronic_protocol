@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ΘΗΣΕΑΣ database schema</title>
+<meta name="claude:search" content="An interactive entity-relationship diagram of the MySQL database behind an electronic protocol registry: its tables grouped by area, with lines for foreign keys and for links kept only by the application. Hover any column for its type, keys and what it holds; click a table to see its relations. Like a database ER diagram or schema browser.">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="schema.css">
+</head>
+<body>
+<header><div class="wrap">
+<nav><a href="index.html">Pages about the project</a><span class="lang"><a href="schema.el.html" lang="el">Ελληνικά</a></span></nav>
+<h1 id="h1">ΘΗΣΕΑΣ database schema</h1>
+<p id="lead"></p>
+<div class="figs" id="figs"></div>
+</div></header>
+<div class="bar"><div class="wrap">
+<input type="search" id="q" placeholder="Find a table or column" aria-label="Find a table or column">
+<div class="zoom"><button id="zo" aria-label="Zoom out">−</button><span id="zl">100%</span><button id="zi" aria-label="Zoom in">+</button><button id="zf">Fit</button></div>
+<label class="tg"><input type="checkbox" id="actors"> “Who did it” links to users</label>
+<button id="clr">Clear selection</button>
+<div class="legend" id="legend"></div>
+<div class="groups" id="groups"></div>
+</div></div>
+<main>
+<div id="view" aria-label="Diagram of the tables"><div id="sizer"><div id="canvas"></div></div></div>
+<aside id="panel" aria-live="polite"></aside>
+</main>
+<div class="note">Generated from the migrated database by <code>php artisan schema:page</code> (tables, columns, types, keys, indexes); the descriptions and the links the application keeps are written by hand in <code>pages/schema.json</code>. CI fails when a migration changes the schema and this page was not updated. Column order is the database's.</div>
+<div id="tip" role="tooltip"></div>
+<script src="schema.js"></script>
+</body>
+</html>

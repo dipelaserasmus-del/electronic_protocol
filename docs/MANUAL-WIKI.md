@@ -1,6 +1,6 @@
 # Το εγχειρίδιο στο wiki (the manual in the repository's wiki)
 
-Last update: 2026-12-13 14:30 (W08: the refresh-project-pages skill, the PR Log on the site); 2026-12-13 12:10 (W07: the project site in pages/, GitHub Pages, Greek and English); 2026-12-13 10:39 (W05: the pages about the project from docs/wiki, linked from Home and _Sidebar); 2026-12-11 00:25 (Z43 docs audit: GR03 follow-up caught up: the repository from `GITHUB_REPOSITORY` or `origin`); 2026-12-10 10:26 (GR03: ΑΡΙΑΔΝΗ's wiki, the same tool); 2026-12-10 09:55 (GR02: first version)
+Last update: 2026-12-17 10:49 (the database schema page on the site and the wiki page); 2026-12-13 14:30 (W08: the refresh-project-pages skill, the PR Log on the site); 2026-12-13 12:10 (W07: the project site in pages/, GitHub Pages, Greek and English); 2026-12-13 10:39 (W05: the pages about the project from docs/wiki, linked from Home and _Sidebar); 2026-12-11 00:25 (Z43 docs audit: GR03 follow-up caught up: the repository from `GITHUB_REPOSITORY` or `origin`); 2026-12-10 10:26 (GR03: ΑΡΙΑΔΝΗ's wiki, the same tool); 2026-12-10 09:55 (GR02: first version)
 
 The manual, in both editions (English, `docs/manual/`, and Greek, `docs/manual/el/`), is published as the GitHub
 wiki of this repository: <https://github.com/dipelaserasmus-del/electronic_protocol/wiki>. ΑΡΙΑΔΝΗ's manual the same
@@ -50,7 +50,7 @@ own editor is lost at the next publish (the footer of every wiki page says so).
   no account anywhere. The owner turns Pages on once (*Settings → Pages → Source: GitHub Actions*). When the versions
   report changes, update both `pages/versions.html` and `pages/versions.el.html` in the same PR.
 - **Refreshing all project pages (W08):** the `refresh-project-pages` skill
-  ([SKILL.md](../.claude/skills/refresh-project-pages/SKILL.md)) brings the three pages (versions, Ship of Theseus
+  ([SKILL.md](../.claude/skills/refresh-project-pages/SKILL.md)) brings the three refreshed pages (versions, Ship of Theseus
   Ledger, GitHub PR Log) up to date in English and Greek, on the site, in the wiki page and as the owner's claude.ai
   copies. `tools/project_pages/prlog_page.py` turns the PR Log doc's Markdown export into `pages/prlog.html` and
   `pages/prlog.el.html` (without the owner's byline, the charts or the rows about their GitHub account);
