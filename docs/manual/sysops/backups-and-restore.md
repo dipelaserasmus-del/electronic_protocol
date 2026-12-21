@@ -124,7 +124,7 @@ simpler): a file in `store` may be needed by every backup. The converter and `ex
 on the page (*Διαγραφή*): it removes only the files no other backup needs. Copying the whole `full-backups` folder to another
 disk copies all the backups. A backup deleted by hand all the same is noticed: the page marks it *δεν βρέθηκε στον
 δίσκο* and the administrators see a line about it ([admin manual](../admin/backups.md#a-backup-not-on-the-disk)); it
-stays listed until its *Διαγραφή* on the page, so still delete with that button.
+stays listed until its *Διαγραφή* on the page, so still delete with that button. Each folder of backups (and the daily and year archives' folders) holds an empty file `.theseas-backups`: leave it, it tells the application that an empty folder is the folder itself and not an unplugged disk.
 
 **Years moved to the archive.** When an administrator removes a year for good (*Διαχείριση → Παλαιά έτη (ΑΡΙΑΔΝΗ)*),
 the full backups let go of its files, the older backups included: they are then only in the archive. Restoring an older

@@ -29,6 +29,9 @@ final class BackupPresence
     /** seconds a check is kept (the page polls every 5 s; the banner is on every page an administrator opens) */
     public const TTL = 10;
 
+    /** Z57: an empty file the application keeps in each folder of backups (see reachable()) */
+    public const MARKER = '.theseas-backups';
+
     /**
      * The backups not on the disk: kind ('full', 'daily', 'years') => [id => MISSING | UNREACHABLE]; one present is not
      * listed.
@@ -72,18 +75,44 @@ final class BackupPresence
         return self::check(fresh: true)[$kind][$id] ?? null;
     }
 
-    /** A folder there, with something in it (an unmounted disk leaves an empty mount point) */
+    /**
+     * A folder there, with something in it (an unmounted disk leaves an empty mount point). Its last backup deleted by
+     * hand leaves it empty but not unplugged: the application's mark in it (MARKER, written with the backups and here,
+     * while it holds them) says it is the folder itself.
+     */
     public static function reachable(string $dir): bool
     {
         clearstatcache(true, $dir);
         if ($dir === '' || ! is_dir($dir)) {
             return false;
         }
+        if (is_file(self::markerOf($dir))) {
+            return true;
+        }
         try {
-            return (new \FilesystemIterator($dir))->valid();
+            $there = (new \FilesystemIterator($dir))->valid();
         } catch (\Throwable) {
             return false;   // not readable
         }
+        if ($there) {
+            self::mark($dir);   // folders of backups made before the mark
+        }
+
+        return $there;
+    }
+
+    /** The mark of a folder of backups (an empty file; best effort: a folder that cannot take it is judged by its files) */
+    public static function mark(string $dir): void
+    {
+        $marker = self::markerOf($dir);
+        if (! is_file($marker)) {
+            @file_put_contents($marker, '');
+        }
+    }
+
+    private static function markerOf(string $dir): string
+    {
+        return rtrim($dir, '/').'/'.self::MARKER;
     }
 
     /**

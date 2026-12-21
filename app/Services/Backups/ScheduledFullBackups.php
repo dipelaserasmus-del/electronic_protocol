@@ -341,11 +341,17 @@ final class ScheduledFullBackups
     {
         $root = BackupDestination::fullRoot();
         $gone = fn (string $kind) => array_keys($absent[$kind] ?? []);
-        $present = fn () => FullBackup::where('status', FullBackup::OK)->whereNotIn('id', $gone('full'));
-        // review of R6r: every folder that still holds full backups (the setting may have changed), each store once
-        $full = (int) $present()->sum('database_bytes');
-        foreach ($present()->whereNotNull('directory')->distinct()->pluck('directory') as $dir) {
-            $full += (int) $present()->where('directory', $dir)->orderByDesc('id')->value('store_bytes');
+        $ok = fn () => FullBackup::where('status', FullBackup::OK);
+        $full = (int) $ok()->whereNotIn('id', $gone('full'))->sum('database_bytes');
+        // review of R6r: every folder that still holds full backups (the setting may have changed), each store once.
+        // Review of Z57: the store is shared and a copy deleted by hand leaves it, so a folder that is there counts the
+        // size measured last (also by a backup now missing); a folder not available, nothing.
+        $unreachable = array_keys(array_filter($absent['full'] ?? [], fn ($s) => $s === BackupPresence::UNREACHABLE));
+        $offline = $ok()->whereIn('id', $unreachable)->distinct()->pluck('directory')->all();
+        foreach ($ok()->whereNotNull('directory')->distinct()->pluck('directory') as $dir) {
+            if (! in_array($dir, $offline, true)) {
+                $full += (int) $ok()->where('directory', $dir)->orderByDesc('id')->value('store_bytes');
+            }
         }
         $years = (int) YearArchive::where('status', YearArchive::OK)->whereNotNull('file')->whereNotIn('id', $gone('years'))->sum('size');
         $daily = (int) DailyBackup::whereNotNull('archive')->whereNotIn('id', $gone('daily'))->sum('size');

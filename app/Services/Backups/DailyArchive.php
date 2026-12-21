@@ -105,6 +105,7 @@ final class DailyArchive
         if (! is_dir($dir) && ! @mkdir($dir, 0775, true) && ! is_dir($dir)) {
             throw new RuntimeException("Ο φάκελος $dir δεν υπάρχει και δεν μπορεί να δημιουργηθεί.");
         }
+        BackupPresence::mark($dir);   // Z57: its last backup deleted by hand leaves it empty, not unplugged
         $target = rtrim($dir, '/').'/'.$name;
         $partial = rtrim($dir, '/').'/.'.$name.'.partial';
         $csv = tempnam(self::tempDir(), 'dailycsv');

@@ -43,12 +43,12 @@ class BackupPresenceTest extends FeatureTestCase
         parent::tearDown();
     }
 
-    private function full(string $at, string $directory, bool $onDisk = true, int $bytes = 100): FullBackup
+    private function full(string $at, string $directory, bool $onDisk = true, int $bytes = 100, int $store = 1000): FullBackup
     {
         $t = CarbonImmutable::parse($at);
         $b = FullBackup::create(['kind' => 'scheduled', 'status' => FullBackup::OK, 'requested_at' => $t, 'started_at' => $t,
             'finished_at' => $t->addMinutes(5), 'name' => 'full-'.$t->format('Y-m-d_His'), 'directory' => $directory,
-            'database_bytes' => $bytes, 'store_bytes' => 1000]);
+            'database_bytes' => $bytes, 'store_bytes' => $store]);
         if ($onDisk) {
             File::ensureDirectoryExists($b->folder());
             file_put_contents($b->folder().'/'.FullBackups::DATABASE, 'x');
@@ -135,6 +135,18 @@ class BackupPresenceTest extends FeatureTestCase
         $this->actingAs($this->admin())->get('/home')->assertDontSee('δεν βρέθηκαν στον δίσκο');
     }
 
+    /** Review of Z57: the store is shared; the newest copy deleted by hand leaves it as it was measured last. */
+    public function test_a_copy_deleted_by_hand_keeps_the_size_of_the_shared_store(): void
+    {
+        $this->full('2026-12-02 21:00', $this->root.'/full', store: 1000);
+        $gone = $this->full('2026-12-03 21:00', $this->root.'/full', bytes: 7000, store: 100000);
+        File::deleteDirectory($gone->folder());   // by hand: the copy's folder, not the store
+
+        $states = BackupPresence::check();
+        $this->assertSame([$gone->id => BackupPresence::MISSING], $states['full']);
+        $this->assertSame(100000 + 100, ScheduledFullBackups::space($states)['full'], 'the store as measured last, without the missing database');
+    }
+
     public function test_a_folder_that_is_not_available_is_said_so_and_nothing_is_deleted(): void
     {
         $missingRoot = $this->full('2026-12-02 21:00', $this->root.'/elsewhere', onDisk: false);   // the folder is not there
@@ -164,6 +176,21 @@ class BackupPresenceTest extends FeatureTestCase
         file_put_contents($this->root.'/unplugged/'.$emptyMount->archive, 'zip');
         $this->assertNull(BackupPresence::stateOf('full', $missingRoot->id));
         $this->assertNull(BackupPresence::stateOf('daily', $emptyMount->id));
+    }
+
+    /** CI of Z57: the only zip of a folder deleted by hand leaves the folder empty; it is not an unplugged disk */
+    public function test_the_last_backup_of_a_folder_deleted_by_hand_is_not_found_not_unplugged(): void
+    {
+        $dir = $this->root.'/daily-alone';
+        File::ensureDirectoryExists($dir);
+        $only = $this->daily('2026-12-02', true, $dir);
+        $this->assertSame([], BackupPresence::check()['daily']);
+        $this->assertFileExists($dir.'/'.BackupPresence::MARKER, 'the folder is marked while it holds backups');
+
+        unlink($dir.'/'.$only->archive);
+        $this->assertSame([$only->id => BackupPresence::MISSING], BackupPresence::check(fresh: true)['daily']);
+        // a mount point never marked (the disk unplugged) stays «not available»
+        $this->assertFileDoesNotExist($this->root.'/unplugged/'.BackupPresence::MARKER);
     }
 
     public function test_the_check_is_kept_a_few_seconds_and_redone_when_the_rows_change(): void

@@ -584,13 +584,16 @@ Owner, 2026-12-18: a backup whose files were deleted by hand, or whose disk is n
 `BackupPresence::check()` looks at the rows that say a file is there (full backups `ok` with a name and a folder, daily
 backups with an `archive`, year archives `ok` with a `file`): each row's folder (`directory`) is asked once; one missing,
 or empty (an unmounted disk leaves its empty mount point; `FilesystemIterator::valid()`), is **unreachable** for all its
-rows; otherwise a full backup without its folder `copies/<name>`, an archive without its zip, is **missing**. Only
+rows, unless it holds the application's mark `.theseas-backups` (`BackupPresence::MARKER`: written by `DailyArchive::write()`,
+`YearArchives` and by the check while the folder holds files; CI of Z57: the last zip of a folder deleted by hand left it
+empty, not unplugged); otherwise a full backup without its folder `copies/<name>`, an archive without its zip, is **missing**. Only
 `is_dir` / `is_file` and a folder's first entry; cached `TTL` (10 s) under a key made of the rows themselves, so a new,
 deleted or moved row is checked at once and the page's 5 s poll (or the banner on every page) asks the disk at most
 every 10 s. The check **changes no row**. On the page (`$absent`): the row's badge (`BackupPresence::LABELS`:
 *δεν βρέθηκε στον δίσκο* / *ο δίσκος/φάκελος δεν είναι διαθέσιμος*, `data-absent`), no *Λήψη* / *Έλεγχος* /
 *Επαναφορά* / *Εξαγωγή*; the tiers' badges from `kept()` without them, `report($now, $absentIds)` without them (their
-period is not ✓), `space($absent)` without them (and without the store of a folder whose every backup is away).
+period is not ✓), `space($absent)` without their databases; the shared store of a folder that is there counts as measured last, also by a
+backup now missing (review of Z57: a copy deleted by hand leaves the store), a folder not available counts nothing.
 *Διαγραφή* stays for a missing one (`FullBackups::delete()` with its folder gone; `deleteArchive()`, `YearArchives::delete()`
 forget it), and is refused for an unreachable one (`BackupPage::unavailable()`, checked anew: its row would go while its
 files are still on the disk that is away). `prune()` is unchanged. The banner `BackupPresence::alert()` is the last of
