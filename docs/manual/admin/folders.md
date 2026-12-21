@@ -74,12 +74,13 @@ whoever registers it. The users get an e-mail as with every assignment, if the s
 
 The rules apply only to protocols saved from now on. To apply them to the protocols already in the folder:
 
-1. Save the rules first.
-2. Open the folder again with *Επεξεργασία*. Under the users, click
-   *Εφαρμογή και στα N υπάρχοντα πρωτόκολλα του φακέλου…*.
-3. Choose which protocols: *Όσα δεν έχουν διεκπεραιωθεί* (those without a «Διεκπεραιώθηκε» date), *Όλα*, or
+1. Save the rules: when you changed the users and the folder already has protocols, the form stays open after
+   *Αποθήκευση*, with the question below already asked (*Ο φάκελος αποθηκεύτηκε … θέλετε να εφαρμοστούν και στα N
+   υπάρχοντα πρωτόκολλα του φακέλου;*). Later, you can also open the folder with *Επεξεργασία* and click
+   *Εφαρμογή και στα N υπάρχοντα πρωτόκολλα του φακέλου…* under the users.
+2. Choose which protocols: *Όσα δεν έχουν διεκπεραιωθεί* (those without a «Διεκπεραιώθηκε» date), *Όλα*, or
    *Του ενεργού έτους*. Next to each choice you see how many protocols will change.
-4. Click *Εφαρμογή σε N*, or *Άκυρο*.
+3. Click *Εφαρμογή σε N*, or *Άκυρο* (*Όχι τώρα* right after a save; it closes the form).
 
 Assignments that already exist stay. The users do **not** get an e-mail for these older protocols.
 

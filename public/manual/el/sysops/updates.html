@@ -152,17 +152,17 @@ GitHub έχει νεότερη έκδοση, την παραθέτει ως <em>
 Docker Desktop φυλάσσονται στη Διαχείριση διαπιστευτηρίων των Windows (Credential Manager), όπου δεν φτάνει ένα
 τερματικό που άνοιξε μέσω SSH με κλειδί. Το <code>./ops.sh</code> το εξηγεί κάτω από το μήνυμα του Docker. Είτε:</p>
 <ul>
-<li>εκτελέστε <code>./ops.sh update --again</code> στο δικό του παράθυρο Ubuntu του διακομιστή (στον ίδιο τον διακομιστή, ή μέσω
-απομακρυσμένης επιφάνειας εργασίας)· είτε</li>
-<li>μέσω SSH, αυτή τη φορά, με κενές ρυθμίσεις Docker. Ελέγξτε πρώτα ότι το Docker βρίσκει ακόμη τα μέρη του με αυτές
-(πρέπει να απαντήσουν και οι δύο εντολές· αν αποτύχει μία, ακολουθήστε τον πρώτο τρόπο):
+<li>μέσω SSH, <strong>μία φορά, μόνιμα</strong> (συνιστάται· επιβεβαιωμένο με την ενσωμάτωση WSL του Docker Desktop), κενές ρυθμίσεις
+Docker για τις συνδέσεις σας, μετά νέα σύνδεση SSH και <code>./ops.sh update --again</code>:
 <pre><code class="language-bash">mkdir -p ~/.docker-nocreds &amp;&amp; echo '{}' &gt; ~/.docker-nocreds/config.json
-DOCKER_CONFIG=~/.docker-nocreds docker compose ps &amp;&amp; DOCKER_CONFIG=~/.docker-nocreds docker buildx version
+echo 'export DOCKER_CONFIG=$HOME/.docker-nocreds' &gt;&gt; ~/.bashrc
 </code></pre>
-και μετά:
-<pre><code class="language-bash">DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again
-</code></pre>
-</li>
+Τι αλλάζει, πώς το ελέγχετε και πώς το αναιρείτε: <a href="remote-terminal.html">Απομακρυσμένο τερματικό (SSH)</a> (<em>Η δημιουργία
+του image της εφαρμογής</em>). Μόνο αυτή τη φορά, αντί γι' αυτό: <code>DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again</code>.
+Αν έχετε αμφιβολία, ελέγξτε πρώτα ότι το Docker βρίσκει τα μέρη του με αυτές (πρέπει να απαντήσουν και οι δύο):
+<code>DOCKER_CONFIG=~/.docker-nocreds docker compose ps &amp;&amp; DOCKER_CONFIG=~/.docker-nocreds docker buildx version</code>· είτε</li>
+<li>εκτελέστε <code>./ops.sh update --again</code> στο δικό του παράθυρο Ubuntu του διακομιστή (στον ίδιο τον διακομιστή, ή μέσω
+απομακρυσμένης επιφάνειας εργασίας).</li>
 </ul>
 <p>Οι ενημερώσεις που δεν ξαναδημιουργούν το image, τα αντίγραφα ασφαλείας και οι επαναφορές λειτουργούν μέσω SSH όπως
 είναι. Η ρύθμιση του SSH, και τι άλλο λειτουργεί διαφορετικά μέσω αυτού: <a href="remote-terminal.html">Απομακρυσμένο τερματικό (SSH)</a>.</p>
