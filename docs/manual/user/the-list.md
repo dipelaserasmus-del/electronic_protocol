@@ -91,7 +91,8 @@ Your browser remembers whether you last used a number or a date.
 
 A yellow band may appear above the filters:
 
-- *Κενά στην αρίθμηση*: protocol numbers are missing (for example 87 and 89 exist, 88 does not). The band lists them.
+- *Κενά στην αρίθμηση*: protocol numbers are missing (for example 87 and 89 exist, 88 does not). The band lists them;
+  click a number to go to its green *ΚΕΝΟ* row in the list (below), as *Μετάβαση σε* does.
   Administrators and protocol managers (*Υπεύθυνος Πρωτοκόλλου*) see it, the ones who can fill a missing number; assigners and
   writers do not (they see only *Έλεγχοι: N ευρήματα*).
 - At its right, in small type, how many findings the protocol checks have in their period (for example *τους
@@ -106,6 +107,9 @@ With *Όλα* and sorting by number, each missing number appears as a green row 
 *ΚΕΝΑ* for a run of numbers (administrators and protocol managers). Those who may choose the number (registration
 checks off) see the button
 *Καταχώριση με αριθμό …* in it.
+
+A missing number clicked in the band, or typed into *Μετάβαση σε*, takes you to its *ΚΕΝΟ* row, framed in yellow for a
+moment. If another filter or sorting was on, the list first changes to *Όλα*, sorted by number, and a message says so.
 
 ## Warnings ⚠
 

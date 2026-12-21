@@ -34,7 +34,14 @@
             <strong>Κενά στην αρίθμηση:</strong>
             <span>{{ $gapCount }} {{ $gapCount === 1 ? 'αριθμός' : 'αριθμοί' }}
                 @foreach ($numberGaps as $gapYear => $gapNumbers)
-                    · έτος {{ $gapYear }}: {{ \App\Services\NumberGaps::compact(array_slice($gapNumbers, 0, 12)) }}@if (count($gapNumbers) > 12) …@endif
+                    {{-- R2za (owner, 2026-12-18): each number (a run: its first) goes to its «ΚΕΝΟ» row, as «Μετάβαση σε» --}}
+                    · έτος {{ $gapYear }}:
+                    @foreach (\App\Services\NumberGaps::runs([$gapYear => array_slice($gapNumbers, 0, 12)]) as $gapRun)
+                        <button type="button" class="btn btn-link alert-link p-0 align-baseline border-0 gap-jump"
+                                wire:click="goTo('number', '{{ $gapRun['from'] }}/{{ $gapYear }}')" data-gap-jump="{{ $gapYear }}-{{ $gapRun['from'] }}"
+                                title="Μετάβαση στο κενό {{ $gapRun['from'] }}/{{ $gapYear }} στη λίστα">{{ $gapRun['from'] === $gapRun['to'] ? $gapRun['from'] : $gapRun['from'].'–'.$gapRun['to'] }}</button>@if (! $loop->last),@endif
+                    @endforeach
+                    @if (count($gapNumbers) > 12) …@endif
                 @endforeach
             </span>
             <small class="text-body-secondary">
@@ -344,7 +351,7 @@
                     @if ($gap)
                         @php $single = $gap['from'] === $gap['to']; $first = $sort === 'desc' ? $gap['to'] : $gap['from']; @endphp
                         {{-- R2d (owner, 2026-11-18): green, dimmed text, the number first, the button in the middle --}}
-                        <tr wire:key="gap-{{ $gap['year'] }}-{{ $gap['from'] }}" class="gap-row">
+                        <tr wire:key="gap-{{ $gap['year'] }}-{{ $gap['from'] }}" class="gap-row" data-gap="{{ $gap['year'] }}-{{ $gap['from'] }}">
                             <td colspan="7" data-full-row>
                                 <div class="gap-row-grid">
                                     <span class="gap-label">
