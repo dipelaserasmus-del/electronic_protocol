@@ -3,6 +3,14 @@
 const { test, expect } = require('@playwright/test');
 const { login, evidence, setSetting, openInbox, inboxReady } = require('./helpers');
 
+/** The admin's Κείμενο / HTML choice back to its default (HTML): a test that stopped half-way may have left text. */
+async function showHtml(page) {
+  const status = await page.evaluate(async () => (await fetch('/preferences', { method: 'POST', credentials: 'same-origin',
+    body: JSON.stringify({ key: 'inboxPart', value: 'html' }),
+    headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, Accept: 'application/json', 'Content-Type': 'application/json' } })).status);
+  expect(status).toBe(200);
+}
+
 /** The message (<article>) of the synthetic e-mail whose text contains `text`, on whichever page it is. */
 async function findEmail(page, text) {
   for (const p of [1, 2, 3, 4, 5, 6, 7, 8]) {
@@ -103,21 +111,24 @@ test('inbox: the list on the left goes to a message; attachments show type and s
 
 test('inbox: text or HTML with one switch, every e-mail at once, saved with the account (R5zr)', async ({ page }) => {
   await login(page, 'admin');
-  await page.evaluate(() => localStorage.setItem('inbox.part.text', 'closed'));   // R5c's fold, remembered before
-  await openInbox(page, '/inbox');
-  expect(await page.evaluate(() => localStorage.getItem('inbox.part.text'))).toBeNull();   // its keys are gone
-  await expect(page.locator('[data-part-toggle]')).toHaveCount(0);
-  const parts = page.locator('article.inbox-message .inbox-part:has([data-part-switch])');
-  expect(await parts.count()).toBeGreaterThan(1);
-  const first = parts.first();
-  const toggle = first.locator('[data-part-switch]');
-  const saved = () => page.waitForResponse((r) => r.url().endsWith('/preferences') && r.request().method() === 'POST');
-  // HTML by default: the switch on (green), the text hidden
-  await expect(toggle).toBeChecked();
-  await expect(toggle).toHaveCSS('background-color', 'rgb(52, 199, 89)');
-  await expect(first.locator('.inbox-html')).toBeVisible();
-  await expect(first.locator('.inbox-text')).toBeHidden();
+  // a longer page: other tests register e-mails, and a registered one shows its parts only after «Εμφάνιση email»
+  const previousFetch = await setSetting(page, 'emailNumFetch', 20);
   try {
+    await showHtml(page);
+    await page.evaluate(() => localStorage.setItem('inbox.part.text', 'closed'));   // R5c's fold, remembered before
+    await openInbox(page, '/inbox');
+    expect(await page.evaluate(() => localStorage.getItem('inbox.part.text'))).toBeNull();   // its keys are gone
+    await expect(page.locator('[data-part-toggle]')).toHaveCount(0);
+    const parts = page.locator('article.inbox-message .inbox-part:has([data-part-switch])');
+    expect(await parts.count()).toBeGreaterThan(1);
+    const first = parts.first();
+    const toggle = first.locator('[data-part-switch]');
+    const saved = () => page.waitForResponse((r) => r.url().endsWith('/preferences') && r.request().method() === 'POST');
+    // HTML by default: the switch on (green), the text hidden
+    await expect(toggle).toBeChecked();
+    await expect(toggle).toHaveCSS('background-color', 'rgb(52, 199, 89)');
+    await expect(first.locator('.inbox-html')).toBeVisible();
+    await expect(first.locator('.inbox-text')).toBeHidden();
     await first.scrollIntoViewIfNeeded();
     await evidence(page, 'r5zr-html', { clip: await first.boundingBox() });
     let answer = saved();
@@ -143,8 +154,8 @@ test('inbox: text or HTML with one switch, every e-mail at once, saved with the 
     await expect(first.locator('.inbox-html')).toBeVisible();
     await expect(first.locator('.inbox-text')).toBeHidden();
   } finally {
-    await page.evaluate(async () => fetch('/preferences', { method: 'POST', credentials: 'same-origin', body: JSON.stringify({ key: 'inboxPart', value: 'html' }),
-      headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, Accept: 'application/json', 'Content-Type': 'application/json' } }));
+    await showHtml(page);
+    await setSetting(page, 'emailNumFetch', previousFetch);
   }
 });
 
@@ -625,8 +636,11 @@ test('the last check\'s e-mails are shown at once while the server is slow (R5n)
 
 test('switching Κείμενο / HTML keeps the clicked e-mail in place; form sections as in the protocol form (R5o, R5zr)', async ({ page }) => {
   await login(page, 'admin');
-  const previous = await setSetting(page, 'emailNumFetch', 5);
+  // R5zr: a page long enough below the clicked switch (the e-mails below it change too: on a short page the window
+  // would be at the page's end, with nowhere to scroll to)
+  const previous = await setSetting(page, 'emailNumFetch', 20);
   try {
+    await showHtml(page);
     await openInbox(page);
     const messages = page.locator('article.inbox-message');
     expect(await messages.count()).toBeGreaterThan(2);
