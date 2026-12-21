@@ -731,7 +731,7 @@ Docker Desktop's integration with Ubuntu keeps it running while Docker Desktop i
 <tr>
 <td><code>error getting credentials … logon session does not exist</code>, then <code>WHY: Docker could not read the logins it keeps</code> and <code>STOPPED: the image could not be built</code> (<code>update</code>, over SSH)</td>
 <td>the image build asks Docker Desktop's stored logins (Windows' Credential Manager), which a terminal opened over SSH with a key cannot reach</td>
-<td><code>./ops.sh update --again</code> in the server's own Ubuntu window; or the empty <code>DOCKER_CONFIG</code> way it prints (<a href="updates.html#if-a-step-fails">Updates</a>)</td>
+<td>once: the empty Docker configuration in <code>~/.bashrc</code> (<a href="remote-terminal.html">Remote terminal</a>, <a href="updates.html#if-a-step-fails">Updates</a>), then <code>./ops.sh update --again</code>; or that command in the server's own Ubuntu window</td>
 </tr>
 <tr>
 <td><code>STOPPED: the backup does not name a version this code folder has</code> (<code>update --back</code>)</td>

@@ -711,6 +711,8 @@ tasks = [
   { id = "Z57", title = "/backups: a full, daily or year backup whose folder / zip is gone is «δεν βρέθηκε στον δίσκο», one whose folder cannot be reached «ο δίσκος/φάκελος δεν είναι διαθέσιμος»: no ✓ of a tier, no space, a banner; rows never changed; Διαγραφή forgets one not found, refused while the disk is away", phase = "Z", batch = 22, size = "M", deps = ["R6r", "R6p"], status = "done", pr = 434 },
   # owner, 2026-12-18: «routes/console.php daily-cleanup should call PurgeTrashDaily::runOnce() without returning its bool, which logs a false "failed exit code 1"»
   { id = "Z58", title = "The scheduler's hourly daily-cleanup no longer returns runOnce()'s bool: «nothing to do» was logged as a failed job (exit code 1)", phase = "Z", batch = 22, size = "S", deps = ["Z53"], status = "done", pr = 435 },
+  # owner, 2026-12-21: the batch closes with a docs audit (CLAUDE.md, workflow 7)
+  { id = "Z59", title = "Docs audit of #418–#435 (Batch 22): BATCH-22.md; the docs-only #418, #422, #426 in the task log; HANDOFF's «Next»; OWNER-TODO's next message; the ops.sh table's SSH line as P25 recommends; PITFALLS", phase = "Z", batch = 22, size = "S", deps = ["Z57", "R5zr"], status = "done", pr = 436 },
 ]
 
 [sizes]
