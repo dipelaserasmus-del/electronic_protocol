@@ -44,8 +44,12 @@ Artisan::command('audit:purge', function () {
 // Z26: the day's clean-up of the trash and the audit log once a day outside the working hours, also when the server was
 // off at midnight (the date claimed: App\Http\Middleware\PurgeTrashDaily::runOnce(), which also runs it on the first
 // request of the day). Z53 (Codex review R07): the scheduler's only way to it; `attachments:purge-trash` and
-// `audit:purge` were also scheduled daily at midnight, a second path the same night, and stay for running by hand
-Schedule::call(fn () => \App\Http\Middleware\PurgeTrashDaily::runOnce())->hourly()->name('daily-cleanup')
+// `audit:purge` were also scheduled daily at midnight, a second path the same night, and stay for running by hand.
+// Z58: its bool is not returned: a callback that returns false is a failed job to the scheduler («exit code 1» logged
+// every hour once the day's clean-up was done); nothing to do is no failure
+Schedule::call(function (): void {
+    \App\Http\Middleware\PurgeTrashDaily::runOnce();
+})->hourly()->name('daily-cleanup')
     ->when($databaseReady)->when($outsideWorkingHours)->when($cleanupsTurn);
 
 // R6p: the daily backup. Checked every minute by the scheduler container (`schedule:work`); it does something only when
