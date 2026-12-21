@@ -70,9 +70,12 @@ class ListGotoTest extends FeatureTestCase
 
     public function test_a_missing_number_shows_the_nearest(): void
     {
-        $p = $this->numbers([1, 2, 3, 5, 8]);
+        // R2za: a writer does not see the gaps (A11), so a missing number is still «the nearest»; users who see the gaps
+        // go to the «ΚΕΝΟ» row (test_a_gap_goes_to_its_row)
+        $w = $this->writer();
+        $p = $this->numbers([1, 2, 3, 5, 8], $w->id);
         $y = $this->year;
-        $t = Livewire::actingAs($this->admin())->test(ProtocolList::class)
+        $t = Livewire::actingAs($w)->test(ProtocolList::class)
             ->call('goTo', 'number', '6');
         $t->assertDispatched('list-goto', id: $p[5]->id)
             ->assertDispatched('toast', fn ($n, $params) => $params['type'] === 'warning'
@@ -82,6 +85,42 @@ class ListGotoTest extends FeatureTestCase
 
         // equally near: the lower one
         $t->call('goTo', 'number', '4')->assertDispatched('list-goto', id: $p[3]->id);
+    }
+
+    /** R2za (owner, 2026-12-18): a missing number goes to its «ΚΕΝΟ» row, drawn under the protocol above it */
+    public function test_a_gap_goes_to_its_row(): void
+    {
+        $p = $this->numbers([1, 2, 3, 5, 8]);
+        $y = $this->year;
+        // newest first: 8 [ΚΕΝΑ 6–7] 5 | [ΚΕΝΟ 4] 3 2 | 1
+        $t = Livewire::actingAs($this->admin())->test(ProtocolList::class)
+            ->call('goTo', 'number', '7');
+        $t->assertDispatched('list-goto', id: $p[8]->id, gap: "$y-6")->assertNotDispatched('toast');
+        $this->assertSame(1, $this->page($t));
+        $this->assertStringContainsString('data-gap="'.$y.'-6"', $t->html());
+
+        $t->call('goTo', 'number', "4/$y")->assertDispatched('list-goto', id: $p[5]->id, gap: "$y-4");
+        $this->assertSame(1, $this->page($t));   // the row of 4 is drawn right after 5, on 5's page
+
+        // the gaps notice: each number is a button that does the same
+        $this->assertStringContainsString("goTo('number', '6/$y')", $t->html());
+        $this->assertStringContainsString('data-gap-jump="'.$y.'-4"', $t->html());
+    }
+
+    /** R2za: the «ΚΕΝΟ» rows are only in «Όλα» sorted by number: the list changes to it first, and says so */
+    public function test_a_gap_switches_the_list_to_show_its_row(): void
+    {
+        $admin = $this->admin();
+        $p = $this->numbers([1, 2, 3, 5, 8], $admin->id);
+        $y = $this->year;
+        $t = Livewire::actingAs($admin)->test(ProtocolList::class)
+            ->set('filter', 'a')->call('sortBy', 'protocoldate')
+            ->call('goTo', 'number', '4');
+        $t->assertSet('filter', '')->assertSet('field', 'protocolnum')->assertSet('sort', 'desc')
+            ->assertDispatched('list-goto', id: $p[5]->id, gap: "$y-4")
+            ->assertDispatched('toast', fn ($n, $params) => $params['type'] === 'info'
+                && $params['message'] === 'Η λίστα άλλαξε σε «Όλα», ταξινομημένη κατά αριθμό, για να φανεί το κενό.');
+        $this->assertStringContainsString('data-gap="'.$y.'-4"', $t->html());
     }
 
     public function test_a_number_the_filter_hides_offers_the_whole_list(): void

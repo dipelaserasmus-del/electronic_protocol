@@ -509,6 +509,8 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 }
 .protocol-table > tbody > tr.protocol-row.goto-flash > td { animation: list-goto-flash 3s ease-out; }
 .protocol-table > tbody > tr.protocol-row.goto-flash > td:first-child { border-left: 4px solid var(--bs-warning); }
+// R2za: a «ΚΕΝΟ» row reached from the gaps notice or «Μετάβαση σε» (its green background stays): a yellow frame
+.protocol-table > tbody > tr.gap-row.goto-flash > td { outline: 3px solid var(--bs-warning); outline-offset: -3px; }
 
 // R2h: the row's actions under ⋮ (narrow column)
 .row-actions-cell { width: 4.75rem; }   // R2i: ▾ and ⋮
