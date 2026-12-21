@@ -420,13 +420,21 @@ class ProtocolList extends Component
         $gaps = $seesGaps ? app(NumberGaps::class)->find() : [];
 
         $protocols = $this->pageOf($this->query(), $this->perPage());   // review of R2e: past the end → the last page
+        // A14: the date of the «ΚΕΝΟ» rows of this page, when certain (two queries a row, only the rows drawn)
+        $gapRows = $this->gapRows($gaps);
+        foreach ($protocols->getCollection() as $p) {
+            $key = $p->etos.':'.$p->protocolnum;
+            if (isset($gapRows[$key])) {
+                $gapRows[$key]['date'] = NumberGaps::sureDate($gapRows[$key]['year'], $gapRows[$key]['from'], $gapRows[$key]['to']);
+            }
+        }
 
         return view('livewire.protocol-list', [
             'protocols' => $protocols,
             // R2f: dates out of order with the numbers, or after today (a warning beside the date)
             'emailFileFirst' => \App\Support\EmailFile::firstSetting(),   // R2r: read once for the page
             'dateFlags' => app(\App\Services\DateOrder::class)->flags($protocols->getCollection()->pluck('etos')),
-            'gapRows' => $this->gapRows($gaps),
+            'gapRows' => $gapRows,
             'gapCount' => array_sum(array_map('count', $gaps)),
             'gapFrom' => (int) Config::getConfigValueOf('firstProtocolNum'),
             'folders' => Keepvalue::pluck('describe', 'fakelos'),

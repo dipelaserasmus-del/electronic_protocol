@@ -359,6 +359,10 @@
                                         @else <span class="fw-semibold">{{ $gap['from'] }}–{{ $gap['to'] }}/{{ $gap['year'] }}</span> ΚΕΝΑ
                                             · {{ $gap['to'] - $gap['from'] + 1 }} αριθμοί
                                         @endif
+                                        {{-- A14 (owner, 2026-12-18): the date, when the protocols before and after share it --}}
+                                        @if ($gap['date'] ?? null)
+                                            <span class="gap-date ms-1" title="Την ίδια ημερομηνία έχουν το πρωτόκολλο πριν και το πρωτόκολλο μετά">· {{ $gap['date']->format('d/m/Y') }}</span>
+                                        @endif
                                     </span>
                                     @if ($canCreate && $gap['year'] == $formYear)
                                         <a href="{{ url('/home') }}?num={{ $first }}" class="btn btn-sm btn-outline-success rounded-pill gap-create">
