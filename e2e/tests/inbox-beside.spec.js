@@ -121,6 +121,25 @@ test('the e-mail beside its form: it follows the form, goes green with the proto
     expect(Math.abs(docked.width - paneBox.width)).toBeLessThan(3);
     await expect(page.locator('#preview-stamp-later')).toBeVisible();   // R5z: the stamp comes with the number
     await evidence(page, 'r5zb-preview-in-pane');
+    // R5zq (owner, 2026-12-18): the e-mail's bar and subject stay in view, the preview below them, also after a scroll
+    const title = pane.locator('.inbox-pane-title');
+    await expect(title).toHaveAttribute('title', (await title.innerText()).trim());   // the whole subject on hover
+    await expect(title).toHaveCSS('-webkit-line-clamp', '2');
+    const underHead = async () => {
+      const [head, bar, box] = await Promise.all([pane.locator('.inbox-pane-subject').boundingBox(),
+        pane.locator('.inbox-pane-head').boundingBox(), modal.boundingBox()]);
+      expect(bar.y).toBeGreaterThanOrEqual(0);
+      expect(Math.abs(box.y - (head.y + head.height))).toBeLessThan(3);
+      expect(head.height).toBeLessThan(80);   // two lines at most
+    };
+    await expect(pane.locator('.inbox-pane-head')).toBeInViewport();
+    await underHead();
+    await page.mouse.move(400, 500);
+    await page.mouse.wheel(0, 300);
+    await page.waitForTimeout(300);
+    await expect(pane.locator('.inbox-pane-head')).toBeInViewport();
+    await underHead();
+    await evidence(page, 'r5zq-head-above-preview');
     await message.locator(`#f-${uid}-in_topos_ekdosis`).fill('Δοκιμή');   // the form beside it
     await expect(message.locator(`#f-${uid}-in_topos_ekdosis`)).toHaveValue('Δοκιμή');
     await modal.locator('#preview-title').click();
