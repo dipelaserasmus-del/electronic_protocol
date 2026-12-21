@@ -1010,6 +1010,8 @@ class EmailInbox extends Component
             'season' => \App\Support\UserPreferences::season($user),
             // R5zb (owner, 2026-12-08): the e-mail beside its form, in a pane on the right (where the page is wide enough)
             'beside' => \App\Support\UserPreferences::inboxMailBeside($user),
+            // R5zr (owner, 2026-12-18): Κείμενο or HTML, one switch in their place, the same for every e-mail
+            'mailPart' => \App\Support\UserPreferences::inboxPart($user),
             'lastPage' => max(1, (int) ceil($this->total / max(1, $this->perPage))),
             // R5g: for the list pager above and below the e-mails
             'paginator' => new \Illuminate\Pagination\LengthAwarePaginator(array_fill(0, count($this->uids), null), $this->total, max(1, $this->perPage), $this->page),

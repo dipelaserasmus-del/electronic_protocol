@@ -423,7 +423,7 @@ class InboxTest extends FeatureTestCase
             $this->assertStringContainsString('id="msg-'.$uid.'"', $html);
         }
         $page->assertSee('Πρόσκληση ημερίδας 2026.pdf')            // 01: attachment name
-            ->assertSeeHtml('data-part-toggle="text"')->assertSeeHtml('data-part-toggle="html"')
+            ->assertSeeHtml('data-part-switch')->assertSeeHtml('data-part-shown="html"')   // R5zr: one switch, HTML by default
             ->assertSeeHtml('/viewEmailAttachment/1/0');
         // size of the decoded attachment, as stored (not of its base64 text)
         $size = strlen(\App\Support\Mail\MailContent::attachment(\App\Support\Mail\MailParser::parse($this->mailbox->messages[1]), '0')['content']);
