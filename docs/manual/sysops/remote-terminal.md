@@ -155,9 +155,24 @@ Then `ssh <short>` is enough. If the name `<server>.local` is not found, use the
   ```
 - **Building the application's image** over SSH stops with *error getting credentials … A specified logon session
   does not exist*: Docker Desktop keeps its logins in Windows' Credential Manager, which a session signed in with a key
-  cannot reach. `./ops.sh` explains it and prints the two ways on: the same command in the server's own Ubuntu window,
-  or once with an empty Docker configuration after a check ([Updates → If a step fails](updates.md#if-a-step-fails)).
-  Updates that do not rebuild the image, backups and restores work over SSH.
+  cannot reach. The cure, confirmed on the server with Docker Desktop's WSL integration (compose and buildx found, the
+  image rebuilt, the public images pulled without a login): an **empty Docker configuration**. Since SSH is the usual
+  way in, set it **once, for good**, signed in over SSH:
+  ```bash
+  mkdir -p ~/.docker-nocreds && echo '{}' > ~/.docker-nocreds/config.json
+  echo 'export DOCKER_CONFIG=$HOME/.docker-nocreds' >> ~/.bashrc
+  ```
+  Then sign out and in again (a new SSH session) and check: `echo $DOCKER_CONFIG` shows `/home/<user>/.docker-nocreds`.
+  From then on `./ops.sh update` builds the image over SSH as well.
+  - *What you give up:* a Docker Hub login saved in Docker Desktop is not used in these sessions. The application
+    needs none: it uses public images only.
+  - *To undo it:* remove the `export DOCKER_CONFIG=…` line from `~/.bashrc` and sign in again.
+  - *Only once instead:* put `DOCKER_CONFIG=~/.docker-nocreds` in front of the one command, e.g.
+    `DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again`.
+
+  `./ops.sh` explains the error and prints these ways on, with the check commands for when in doubt; or run the command
+  in the server's own Ubuntu window ([Updates → If a step fails](updates.md#if-a-step-fails)). Updates that do not
+  rebuild the image, backups and restores work over SSH in any case.
 - **A dropped connection** stops the command that was running in it. An interrupted update is finished with
   `./ops.sh update --again` (it makes a new backup first and runs every step again).
 

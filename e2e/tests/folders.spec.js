@@ -115,11 +115,19 @@ test('a folder\'s automatic assignment applied to its existing protocols (R6i)',
   await page.locator('#folder-save').click();
   await expect(page.locator('#app-toasts .toast').last()).toContainText('ενημερώθηκε');
 
-  // …until applied to it: the question, with how many each choice changes
+  // …until applied to it. R6za (owner, 2026-12-18): the save keeps the form open with the question already asked
+  // (before, «Αποθήκευση» closed the form and the folder had to be opened again)
+  const box = page.locator('#folder-apply');
+  await expect(page.locator('#folder-apply-saved')).toContainText('στο 1 υπάρχον πρωτόκολλο του φακέλου;');
+  await expect(page.locator('#folder-apply-close')).toHaveText('Όχι τώρα');
+  await box.scrollIntoViewIfNeeded();
+  await evidence(page, 'r6za-after-save', { clip: await page.locator('#folder-form').boundingBox() });
+  // «Όχι τώρα» closes the form; opened again, the button asks as before (R6i)
+  await page.locator('#folder-apply-close').click();
+  await expect(page.locator('#folder-form')).toHaveCount(0);
   await row.getByRole('button', { name: 'Επεξεργασία' }).click();
   await expect(page.locator('#folder-apply-open')).toContainText('Εφαρμογή και στο 1 υπάρχον πρωτόκολλο του φακέλου');
   await page.locator('#folder-apply-open').click();
-  const box = page.locator('#folder-apply');
   await expect(box).toContainText('Σε ποια υπάρχοντα πρωτόκολλα');
   await expect(box.locator('label[for="apply-open"]')).toContainText('(1 πρωτόκολλο αλλάζει)');
   await expect(box.locator('#apply-open')).toBeChecked();
