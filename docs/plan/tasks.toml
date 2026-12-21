@@ -696,7 +696,7 @@ tasks = [
   # owner, 2026-12-18: «after editing a folder, clicking Αποθήκευση returns the admin to the main screen. in the case where the admin selects a user for Διεκπεραίωση or Ενημέρωση they don't get the chance to perform the action "Εφαρμογή και στα * υπάρχοντα πρωτόκολλα του φακέλου"»
   { id = "R6za", title = "Folders: a save that changes the folder's users (and the folder has protocols) keeps the form open with «Εφαρμογή και στα N υπάρχοντα πρωτόκολλα» already asked; «Όχι τώρα» / «Εφαρμογή» close it", phase = "R", batch = 22, size = "S", deps = ["R6i"], status = "done", pr = 428 },
   # owner, 2026-12-18: «/backups: show a backup whose files are no longer on disk … never change or delete rows … only stat calls or a short cache»
-  { id = "Z57", title = "/backups: a full, daily or year backup whose folder / zip is gone is «δεν βρέθηκε στον δίσκο», one whose folder cannot be reached «ο δίσκος/φάκελος δεν είναι διαθέσιμος»: no ✓ of a tier, no space, a banner; rows never changed; Διαγραφή forgets one not found, refused while the disk is away", phase = "Z", batch = 22, size = "M", deps = ["R6r", "R6p"], status = "done" }
+  { id = "Z57", title = "/backups: a full, daily or year backup whose folder / zip is gone is «δεν βρέθηκε στον δίσκο», one whose folder cannot be reached «ο δίσκος/φάκελος δεν είναι διαθέσιμος»: no ✓ of a tier, no space, a banner; rows never changed; Διαγραφή forgets one not found, refused while the disk is away", phase = "Z", batch = 22, size = "M", deps = ["R6r", "R6p"], status = "done", pr = 434 }
 ]
 
 [sizes]
