@@ -30,8 +30,13 @@
                 <button type="button" class="btn btn-sm btn-link text-reset px-1 text-nowrap" x-on:click="go({{ $uid }})" data-action="to-form"
                         title="Στη φόρμα αυτού του email"><i class="bi bi-arrow-left-square me-1" aria-hidden="true"></i>στη φόρμα</button>
             </header>
+            {{-- R5zq (owner, 2026-12-18): the subject out of the part that scrolls, under the bar: both always in view, so a
+                 file open in the preview (docked below them, preview.js) is always seen as this e-mail's; two lines at most,
+                 the whole subject on hover --}}
+            <div class="inbox-pane-subject small">
+                <h2 class="h6 mb-0 text-break inbox-pane-title" id="pane-title-{{ $uid }}" title="{{ $subject }}">{{ $subject }}</h2>
+            </div>
             <div class="card-body inbox-pane-body small" tabindex="-1">
-                <h2 class="h6 mb-2 text-break" id="pane-title-{{ $uid }}">{{ $subject }}</h2>
                 @if ($state)
                     @if ($state['type'] === 'registered')
                         <x-notice type="{{ $state['warnings'] ? 'warning' : 'success' }}" class="mb-2 py-2">

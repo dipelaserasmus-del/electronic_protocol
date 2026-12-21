@@ -703,6 +703,8 @@ tasks = [
   { id = "R2za", title = "List: the numbers of «Κενά στην αρίθμηση» are links; a missing number (clicked or typed into «Μετάβαση σε») goes to its «ΚΕΝΟ» row, the list switched to «Όλα» by number if needed", phase = "R", batch = 22, size = "S", deps = ["R2x", "R2c"], status = "done", pr = 427 },
   # owner, 2026-12-18: «if I'm using the three pane view and previewing a file in the right pane, saving the email and scrolling to the next one keeps the preview open and does not update the right pane»
   { id = "R5zp", title = "The inbox's three-pane view: after registering, scrolling to the next e-mail lets the registered one go: the pane shows the next e-mail and the docked preview closes", phase = "R", batch = 22, size = "S", deps = ["R5zg"], status = "done", pr = 431 },
+  # owner, 2026-12-18: «even when previewing an attachment at the right pane (when on 3-pane view) it is still useful to keep the email header always visible»
+  { id = "R5zq", title = "The inbox's three-pane view: the e-mail's bar and subject (two lines at most, the whole in a tooltip) stay in view; a file's preview docks below them", phase = "R", batch = 22, size = "S", deps = ["R5zb"], status = "done", pr = 432 },
   # owner, 2026-12-18: «in the checks screen and for the missing protocol numbers we can also display the date if we're confident about it (we could check for previous and next date of the existing protocols)»
   { id = "A14", title = "Checks and the list: a run of missing numbers shows its date when the protocols just below and just above it share it (NumberGaps::sureDate)", phase = "R", batch = 22, size = "S", deps = ["A08"], status = "done", pr = 429 },
 ]
