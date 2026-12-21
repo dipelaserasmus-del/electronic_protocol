@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-21 22:46 | Z59 | #PR | Docs audit of #418–#435 (Batch 22): BATCH-22.md; TASK-LOG rows for the docs-only #418, #422, #426; HANDOFF's «Next» (Batch 22); OWNER-TODO's next message (Batch 22 done, steps 280–289; R5zn's «of today» dated); the ops.sh table's SSH line in the manual as P25 recommends (`~/.bashrc` first, both editions); PITFALLS (no CI on a conflicting PR, the tracker's lost comma, root-run artisan and compiled views) |
+| 2026-12-21 22:46 | Z59 | #436 | Docs audit of #418–#435 (Batch 22): BATCH-22.md; TASK-LOG rows for the docs-only #418, #422, #426; HANDOFF's «Next» (Batch 22); OWNER-TODO's next message (Batch 22 done, steps 280–289; R5zn's «of today» dated); the ops.sh table's SSH line in the manual as P25 recommends (`~/.bashrc` first, both editions); PITFALLS (no CI on a conflicting PR, the tracker's lost comma, root-run artisan and compiled views) |
 | 2026-12-17 15:55 | — | #426 | Manual: `sysops/cheat-sheet.md` (EN+GR), the system operator's terminal commands on one page; linked from the sysops index, `commands.md` and `install.md`; GLOSSARY-EL (logged by the Z59 audit) |
 | 2026-12-17 10:31 | — | #422 | Project pages refreshed 2026-12-17 (`/refresh-project-pages`), English and Greek, on the site and the wiki page (logged by the Z59 audit) |
 | 2026-12-16 19:38 | — | #418 | Project pages refreshed 2026-12-16 (evening) (`/refresh-project-pages`), English and Greek, on the site and the wiki page (logged by the Z59 audit) |

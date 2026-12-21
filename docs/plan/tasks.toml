@@ -710,7 +710,7 @@ tasks = [
   # owner, 2026-12-18: «/backups: show a backup whose files are no longer on disk … never change or delete rows … only stat calls or a short cache»
   { id = "Z57", title = "/backups: a full, daily or year backup whose folder / zip is gone is «δεν βρέθηκε στον δίσκο», one whose folder cannot be reached «ο δίσκος/φάκελος δεν είναι διαθέσιμος»: no ✓ of a tier, no space, a banner; rows never changed; Διαγραφή forgets one not found, refused while the disk is away", phase = "Z", batch = 22, size = "M", deps = ["R6r", "R6p"], status = "done", pr = 434 },
   # owner, 2026-12-21: the batch closes with a docs audit (CLAUDE.md, workflow 7)
-  { id = "Z59", title = "Docs audit of #418–#435 (Batch 22): BATCH-22.md; the docs-only #418, #422, #426 in the task log; HANDOFF's «Next»; OWNER-TODO's next message; the ops.sh table's SSH line as P25 recommends; PITFALLS", phase = "Z", batch = 22, size = "S", deps = ["Z57", "R5zr"], status = "done" },
+  { id = "Z59", title = "Docs audit of #418–#435 (Batch 22): BATCH-22.md; the docs-only #418, #422, #426 in the task log; HANDOFF's «Next»; OWNER-TODO's next message; the ops.sh table's SSH line as P25 recommends; PITFALLS", phase = "Z", batch = 22, size = "S", deps = ["Z57", "R5zr"], status = "done", pr = 436 },
 ]
 
 [sizes]
