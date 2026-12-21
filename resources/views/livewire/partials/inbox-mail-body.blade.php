@@ -30,37 +30,53 @@
         </div>
     </div>
 @endif
-@if (trim((string) ($m['text'] ?? '')) !== '' && ! ($m['empty'] ?? false))
-    <section class="inbox-part" x-data="inboxPart('text')">
-        <button type="button" class="btn btn-sm btn-link px-0 text-reset fw-semibold inbox-part-toggle" x-on:click="toggle()" :aria-expanded="open" data-part-toggle="text">
-            <i class="bi" :class="open ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true"></i> Κείμενο
-        </button>
-        <div class="inbox-text" x-show="open" x-cloak>{{ $m['text'] }}</div>
-    </section>
-@endif
-@if (($m['has_html'] ?? false) && ! ($m['empty'] ?? false))
-    <section class="inbox-part" x-data="inboxPart('html')">
-        <button type="button" class="btn btn-sm btn-link px-0 text-reset fw-semibold inbox-part-toggle" x-on:click="toggle()" :aria-expanded="open" data-part-toggle="html">
-            <i class="bi" :class="open ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true"></i> Εμφάνιση HTML
-        </button>
-        {{-- R5o (owner, 2026-11-23): was the pill «HTML σε νέα καρτέλα» among the actions --}}
-        <a href="{{ url('/viewEmailHtml/'.$uid) }}" target="_blank" rel="noopener" class="btn btn-sm btn-link px-1 text-reset inbox-html-tab"
-           title="Άνοιγμα του HTML σε νέα καρτέλα" aria-label="Άνοιγμα του HTML σε νέα καρτέλα"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
-        {{-- the frame in wire:ignore (fitted by the browser); the @if outside it: Livewire's markers of an @if inside an
-             ignored element break its redraw of the e-mail («reading 'before'», R5zb) --}}
-        @if ($beside)
-            {{-- R5zb: with the pane each e-mail is on the page twice (below its form and in the pane) and only one copy
-                 is shown: the frame loads when it comes into view, so the hidden copy loads nothing --}}
-            <div x-show="open" x-cloak wire:ignore>
-                <iframe class="inbox-html w-100 border rounded" title="Το email ως HTML" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-                        data-src="{{ url('/viewEmailHtml/'.$uid) }}" x-intersect.once="$el.src || ($el.src = $el.dataset.src)" x-on:load="fit($el)"></iframe>
-            </div>
-        @else
-            <div x-show="open" x-cloak wire:ignore>
-                <iframe class="inbox-html w-100 border rounded" title="Το email ως HTML" loading="lazy"
-                        sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-                        src="{{ url('/viewEmailHtml/'.$uid) }}" x-on:load="fit($el)"></iframe>
-            </div>
+{{-- R5zr (owner, 2026-12-18): the text and the HTML in one place, a switch between them (as on a phone); the choice is the
+     user's (preference inboxPart, html by default), the same for every e-mail of the page, below the form and in the pane.
+     It replaced R5c's two folds and their keys in the browser («drop the collapse»). An e-mail with one part shows it. --}}
+@php
+    $hasText = trim((string) ($m['text'] ?? '')) !== '' && ! ($m['empty'] ?? false);
+    $hasHtml = ($m['has_html'] ?? false) && ! ($m['empty'] ?? false);
+    $mailPart ??= 'html';
+    $shown = $hasText && $hasHtml ? $mailPart : ($hasHtml ? 'html' : 'text');
+@endphp
+@if ($hasText || $hasHtml)
+    <section class="inbox-part" x-data="inboxPart(@js($mailPart), {{ $hasText && $hasHtml ? 'true' : 'false' }})" data-part-shown="{{ $shown }}">
+        <div class="inbox-part-head">
+            @if ($hasText && $hasHtml)
+                <span :class="{ 'is-on': shown() === 'text' }" x-on:click="choose('text')" @class(['inbox-part-name', 'is-on' => $shown === 'text'])>Κείμενο</span>
+                <input type="checkbox" role="switch" class="inbox-part-switch" data-part-switch data-url="{{ url('/preferences') }}"
+                       aria-label="Εμφάνιση HTML (αλλιώς το κείμενο)" title="Κείμενο ή HTML: η επιλογή σας ισχύει για όλα τα email"
+                       @checked($shown === 'html') :checked="shown() === 'html'" x-on:change="choose($event.target.checked ? 'html' : 'text')">
+                <span :class="{ 'is-on': shown() === 'html' }" x-on:click="choose('html')" @class(['inbox-part-name', 'is-on' => $shown === 'html'])>HTML</span>
+            @else
+                <span class="inbox-part-name is-on">{{ $hasHtml ? 'HTML' : 'Κείμενο' }}</span>
+            @endif
+            @if ($hasHtml)
+                {{-- R5o (owner, 2026-11-23): was the pill «HTML σε νέα καρτέλα» among the actions --}}
+                <a href="{{ url('/viewEmailHtml/'.$uid) }}" target="_blank" rel="noopener" class="btn btn-sm btn-link px-1 text-reset inbox-html-tab"
+                   title="Άνοιγμα του HTML σε νέα καρτέλα" aria-label="Άνοιγμα του HTML σε νέα καρτέλα"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
+            @endif
+        </div>
+        @if ($hasText)
+            <div class="inbox-text" x-show="shown() === 'text'" @if ($shown !== 'text') style="display: none" @endif>{{ $m['text'] }}</div>
+        @endif
+        @if ($hasHtml)
+            {{-- the frame in wire:ignore (fitted by the browser); the @if outside it: Livewire's markers of an @if inside an
+                 ignored element break its redraw of the e-mail («reading 'before'», R5zb) --}}
+            @if ($beside)
+                {{-- R5zb: with the pane each e-mail is on the page twice (below its form and in the pane) and only one copy
+                     is shown: the frame loads when it comes into view, so the hidden copy loads nothing --}}
+                <div x-show="shown() === 'html'" @if ($shown !== 'html') style="display: none" @endif wire:ignore>
+                    <iframe class="inbox-html w-100 border rounded" title="Το email ως HTML" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+                            data-src="{{ url('/viewEmailHtml/'.$uid) }}" x-intersect.once="$el.src || ($el.src = $el.dataset.src)" x-on:load="fit($el)"></iframe>
+                </div>
+            @else
+                <div x-show="shown() === 'html'" @if ($shown !== 'html') style="display: none" @endif wire:ignore>
+                    <iframe class="inbox-html w-100 border rounded" title="Το email ως HTML" loading="lazy"
+                            sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+                            src="{{ url('/viewEmailHtml/'.$uid) }}" x-on:load="fit($el)"></iframe>
+                </div>
+            @endif
         @endif
     </section>
 @endif
