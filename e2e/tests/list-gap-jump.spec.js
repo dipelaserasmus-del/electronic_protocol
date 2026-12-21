@@ -34,8 +34,9 @@ test('a missing number in the gaps notice goes to its ΚΕΝΟ row (R2za)', asyn
     await settled(page);
     await evidence(page, 'r2za-notice-click', { clip: { x: 0, y: 0, width: 1440, height: 640 } });
 
-    // typed into «Μετάβαση σε»: the same row, also from another filter (the list changes to «Όλα» and says so)
-    await page.goto('/home/list/a?page=2');
+    // typed into «Μετάβαση σε», from another page: the same row (the change of filter to «Όλα» is in ListGotoTest:
+    // a filtered list may have a single page, and then no pager and no «Μετάβαση σε», as in CI's demo database)
+    await page.goto('/home/list?page=2');
     const box = page.locator('#pager-top .list-goto');
     await page.evaluate(() => localStorage.removeItem('protocolList.gotoMode'));
     await page.reload();
@@ -43,8 +44,8 @@ test('a missing number in the gaps notice goes to its ΚΕΝΟ row (R2za)', asyn
     await box.locator('#list-goto-number').press('Enter');
     await expect(row).toHaveClass(/goto-flash/);
     await expect(row).toBeInViewport();
-    await expect(page.locator('#app-toasts .toast').last()).toContainText('Η λίστα άλλαξε σε «Όλα»');
-    await expect(page.locator('[data-filter=all]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#pager-top .page-item.active')).toHaveText('1');
+    await expect(page.locator('#app-toasts .toast')).toHaveCount(0);   // no «nearest» message
     await settled(page);
     await evidence(page, 'r2za-typed');
 

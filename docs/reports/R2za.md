@@ -33,8 +33,10 @@ the band's buttons and `data-gap` on the rows in `protocol-list.blade.php`; `app
   describes is unchanged for writers). `ListGotoTest`, `NumberGapsTest`, `ProtocolListTest`: 56 tests green.
 - Browser `e2e/tests/list-gap-jump.spec.js`: a number left out, then from page 3 a click on it in the band → page 1, the
   row in view, framed, its button focused, no message
-  ([screenshot](img/R2za/r2za-notice-click.png)); the number typed into *Μετάβαση σε* from *Καταχωρίσεις* page 2 → the
-  same row, *Όλα* chosen, the message ([screenshot](img/R2za/r2za-typed.png)); then the gap is filled again.
+  ([screenshot](img/R2za/r2za-notice-click.png)); the number typed into *Μετάβαση σε* from page 2 → the
+  same row on page 1, no message ([screenshot](img/R2za/r2za-typed.png)); then the gap is filled again. (The first
+  version typed it from *Καταχωρίσεις* page 2; CI's demo database has a single page there, so no pager and no
+  *Μετάβαση σε*: the change of filter stays covered by the PHPUnit test above.)
   `list-goto.spec.js`, `protocol-list.spec.js`, `checks.spec.js` pass too (an /inbox scrolling check in
   `protocol-list.spec.js` failed in the sandbox only: this change does not touch the inbox; CI runs it).
 
