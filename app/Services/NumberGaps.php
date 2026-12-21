@@ -123,6 +123,20 @@ class NumberGaps
     }
 
     /**
+     * A14 (owner, 2026-12-18): the date of a run of missing numbers, when it is certain: the closest protocol below the
+     * run and the closest above it (of that year) have the same protocol date, so every number between them was taken on
+     * that day. Different dates, or a side without a protocol: null (the run may belong to either day). Two queries.
+     */
+    public static function sureDate(int $year, int $from, int $to): ?\Carbon\CarbonImmutable
+    {
+        $below = Protocol::whereEtos($year)->where('protocolnum', '<', $from)->orderByDesc('protocolnum')->first();
+        $above = $below ? Protocol::whereEtos($year)->where('protocolnum', '>', $to)->orderBy('protocolnum')->first() : null;
+        $day = $below?->dateOf('protocoldate');
+
+        return $day && $above && $day->equalTo($above->dateOf('protocoldate')) ? $day : null;
+    }
+
+    /**
      * R2c: the missing numbers as runs of consecutive numbers, for the placeholder rows of the list.
      *
      * @param  array<int, int[]>  $gaps  the result of find()

@@ -102,7 +102,8 @@
                                     @foreach ($tableRules as $key => $rule) data-{{ $key }}="{{ count($row['marks'][$key] ?? []) }}" @endforeach>
                                     @if ($gap)
                                         <td class="text-nowrap fw-semibold ps-3 checks-ref">{{ $row['ref'] }}</td>
-                                        <td></td>
+                                        {{-- A14 (owner, 2026-12-18): the date only when certain (the protocols before and after share it) --}}
+                                        <td class="text-nowrap text-body-secondary gap-date">@if ($gap['sure_date'] ?? null)<span title="Την ίδια ημερομηνία έχουν το πρωτόκολλο πριν και το πρωτόκολλο μετά">{{ $gap['sure_date']->format('d/m/Y') }}</span>@endif</td>
                                         <td class="text-body-secondary fst-italic">{{ $gap['from'] === $gap['to'] ? 'Λείπει από την αρίθμηση' : 'Λείπουν από την αρίθμηση' }}</td>
                                     @else
                                         <td class="text-nowrap fw-semibold ps-3"><a href="{{ $href }}" target="_blank" rel="noopener" class="checks-ref">{{ $row['ref'] }}</a></td>

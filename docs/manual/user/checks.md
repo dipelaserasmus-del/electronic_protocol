@@ -41,7 +41,9 @@ to open the protocol.
 ### Κενά στην αρίθμηση (missing numbers)
 
 Numbers missing between the protocols of the period, for example 87 and 89 exist but 88 does not. Each line names
-the protocols on either side, with their dates. Administrators and protocol managers (*Υπεύθυνος Πρωτοκόλλου*) see this
+the protocols on either side, with their dates. When those two protocols have the same date, the missing number
+surely had it too: it is shown in the *Ημ/νία* column (and in the list's *ΚΕΝΟ* row); otherwise the date stays empty.
+Administrators and protocol managers (*Υπεύθυνος Πρωτοκόλλου*) see this
 check, the ones who can fill a missing number; assigners and writers do not.
 
 A missing number usually means that a protocol was deleted, or that a number was typed by hand. Ask the
