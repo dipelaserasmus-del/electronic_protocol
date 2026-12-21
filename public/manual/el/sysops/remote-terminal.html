@@ -141,13 +141,16 @@ Restart-Service sshd
 <p><a id="what-works-differently-over-ssh"></a></p>
 <h2 id="τι-λειτουργεί-διαφορετικά-μέσω-ssh">Τι λειτουργεί διαφορετικά μέσω SSH<a href="#τι-λειτουργεί-διαφορετικά-μέσω-ssh" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <ul>
-<li><strong>Εντολές στην ίδια γραμμή</strong> (<code>ssh &lt;short&gt; &quot;./ops.sh status&quot;</code>) μπορεί να μη λειτουργούν: τα Windows δίνουν την εντολή
-στο <code>wsl.exe</code> σε μορφή που δεν δέχεται. Συνδεθείτε, και μετά πληκτρολογήστε την εντολή.</li>
-<li><strong>Η αντιγραφή αρχείων</strong> (<code>scp</code>, <code>sftp</code>) εξυπηρετείται από τα Windows, όχι από το Ubuntu: οι διαδρομές στον διακομιστή
+<li>
+<p><strong>Εντολές στην ίδια γραμμή</strong> (<code>ssh &lt;short&gt; &quot;./ops.sh status&quot;</code>) μπορεί να μη λειτουργούν: τα Windows δίνουν την εντολή
+στο <code>wsl.exe</code> σε μορφή που δεν δέχεται. Συνδεθείτε, και μετά πληκτρολογήστε την εντολή.</p>
+</li>
+<li>
+<p><strong>Η αντιγραφή αρχείων</strong> (<code>scp</code>, <code>sftp</code>) εξυπηρετείται από τα Windows, όχι από το Ubuntu: οι διαδρομές στον διακομιστή
 είναι διαδρομές των Windows. Μια σχετική διαδρομή ξεκινά στο <code>C:\Users\&lt;user&gt;</code>· μια απόλυτη γράφεται
 <code>/C:/Users/&lt;user&gt;/…</code>. Οι φάκελοι του ίδιου του Ubuntu (<code>~/protocol-backups</code>, ο φάκελος του κώδικα) δεν είναι
 προσβάσιμοι έτσι. Το <code>C:\</code> των Windows είναι το <code>/mnt/c</code> στο Ubuntu, οπότε μεταφέρετε τα αρχεία μέσω ενός φακέλου που
-βλέπουν και τα δύο, για παράδειγμα <code>C:\Users\&lt;user&gt;\transfer</code>:
+βλέπουν και τα δύο, για παράδειγμα <code>C:\Users\&lt;user&gt;\transfer</code>:</p>
 <pre><code class="language-bash"># once, signed in to the server (Ubuntu)
 mkdir -p /mnt/c/Users/&lt;user&gt;/transfer
 # on the client
@@ -156,14 +159,34 @@ scp backup.tar.gz &lt;short&gt;:transfer/
 cp /mnt/c/Users/&lt;user&gt;/transfer/backup.tar.gz ~/
 </code></pre>
 </li>
-<li><strong>Η δημιουργία του image της εφαρμογής</strong> μέσω SSH σταματά με <em>error getting credentials … A specified logon session
+<li>
+<p><strong>Η δημιουργία του image της εφαρμογής</strong> μέσω SSH σταματά με <em>error getting credentials … A specified logon session
 does not exist</em>: το Docker Desktop φυλάει τα στοιχεία σύνδεσής του στη Διαχείριση διαπιστευτηρίων των Windows, όπου
-δεν φτάνει μια σύνδεση με κλειδί. Το <code>./ops.sh</code> το εξηγεί και τυπώνει τους δύο τρόπους να συνεχίσετε: την ίδια εντολή
-στο δικό του παράθυρο Ubuntu του διακομιστή, ή μία φορά με κενές ρυθμίσεις Docker μετά από έλεγχο
-(<a href="updates.html#if-a-step-fails">Ενημερώσεις της εφαρμογής: Αν ένα βήμα αποτύχει</a>). Οι ενημερώσεις που δεν
-ξαναδημιουργούν το image, τα αντίγραφα ασφαλείας και οι επαναφορές λειτουργούν μέσω SSH.</li>
-<li><strong>Μια σύνδεση που κόβεται</strong> σταματά την εντολή που έτρεχε σε αυτήν. Μια ενημέρωση που διακόπηκε ολοκληρώνεται με
-<code>./ops.sh update --again</code> (παίρνει πρώτα νέο αντίγραφο ασφαλείας και εκτελεί ξανά κάθε βήμα).</li>
+δεν φτάνει μια σύνδεση με κλειδί. Η λύση, επιβεβαιωμένη στον διακομιστή με την ενσωμάτωση WSL του Docker Desktop
+(βρέθηκαν τα compose και buildx, το image ξαναδημιουργήθηκε, τα δημόσια images κατέβηκαν χωρίς σύνδεση): <strong>κενές
+ρυθμίσεις Docker</strong>. Αφού το SSH είναι ο συνήθης τρόπος πρόσβασης, ορίστε τις <strong>μία φορά, μόνιμα</strong>, συνδεδεμένοι
+μέσω SSH:</p>
+<pre><code class="language-bash">mkdir -p ~/.docker-nocreds &amp;&amp; echo '{}' &gt; ~/.docker-nocreds/config.json
+echo 'export DOCKER_CONFIG=$HOME/.docker-nocreds' &gt;&gt; ~/.bashrc
+</code></pre>
+<p>Μετά αποσυνδεθείτε και συνδεθείτε ξανά (νέα σύνδεση SSH) και ελέγξτε: το <code>echo $DOCKER_CONFIG</code> δείχνει
+<code>/home/&lt;user&gt;/.docker-nocreds</code>. Από εκεί και πέρα το <code>./ops.sh update</code> δημιουργεί το image και μέσω SSH.</p>
+<ul>
+<li><em>Τι χάνετε:</em> μια σύνδεση στο Docker Hub αποθηκευμένη στο Docker Desktop δεν χρησιμοποιείται σε αυτές τις συνδέσεις.
+Η εφαρμογή δεν χρειάζεται καμία: χρησιμοποιεί μόνο δημόσια images.</li>
+<li><em>Για να το αναιρέσετε:</em> σβήστε τη γραμμή <code>export DOCKER_CONFIG=…</code> από το <code>~/.bashrc</code> και συνδεθείτε ξανά.</li>
+<li><em>Μόνο μία φορά, αντί γι' αυτό:</em> βάλτε <code>DOCKER_CONFIG=~/.docker-nocreds</code> μπροστά από τη μία εντολή, π.χ.
+<code>DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again</code>.</li>
+</ul>
+<p>Το <code>./ops.sh</code> εξηγεί το σφάλμα και τυπώνει αυτούς τους τρόπους, με τις εντολές ελέγχου για όταν έχετε αμφιβολία· ή
+εκτελέστε την εντολή στο δικό του παράθυρο Ubuntu του διακομιστή (<a href="updates.html#if-a-step-fails">Ενημερώσεις της εφαρμογής: Αν ένα βήμα
+αποτύχει</a>). Οι ενημερώσεις που δεν ξαναδημιουργούν το image, τα αντίγραφα ασφαλείας και οι
+επαναφορές λειτουργούν σε κάθε περίπτωση μέσω SSH.</p>
+</li>
+<li>
+<p><strong>Μια σύνδεση που κόβεται</strong> σταματά την εντολή που έτρεχε σε αυτήν. Μια ενημέρωση που διακόπηκε ολοκληρώνεται με
+<code>./ops.sh update --again</code> (παίρνει πρώτα νέο αντίγραφο ασφαλείας και εκτελεί ξανά κάθε βήμα).</p>
+</li>
 </ul>
 <p><a id="from-outside-the-office"></a></p>
 <h2 id="από-έξω-από-το-γραφείο">Από έξω από το γραφείο<a href="#από-έξω-από-το-γραφείο" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
