@@ -161,7 +161,9 @@ is yours only and follows you to every computer; at first the e-mail is below it
   number *◂ N από M*. When the form is half scrolled up, the tab stays just below the top bar for as long as any of the
   form is on the screen.
 - The files keep their ✓ in the form, above the buttons. On the right the same files open with 👁, in the column
-  itself, so you can still type in the form; a file without its ✓ says *δεν θα αποθηκευτεί*.
+  itself, so you can still type in the form; a file without its ✓ says *δεν θα αποθηκευτεί*. The file opens below
+  the column's top line and the e-mail's subject, which stay in view, so you always see whose file it is (a long
+  subject shows two lines; hold the mouse over it for the whole).
 - If a file is open over the column when you press *Καταχώριση*, the window turns to the same file of the new protocol:
   *Με σφραγίδα* works at once.
 - After *Καταχώριση* the column turns green: the number, and the protocol's files with *Με σφραγίδα* to print them at
