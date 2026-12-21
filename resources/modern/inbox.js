@@ -51,7 +51,7 @@ function inboxPage() {
         init() {
             this.pane = this.firstUid();
             // scrolling past several e-mails quickly: the pane follows when the page settles, without flickering
-            this.$watch('current', () => this.follow());
+            this.$watch('current', () => { this.letGo(); this.follow(); });
             this.$watch('working', () => this.follow());
         },
         firstUid() {
@@ -80,6 +80,19 @@ function inboxPage() {
         work(uid) {
             this.working = uid;
         },
+        /**
+         * R5zp (owner, 2026-12-18): another e-mail came to the middle of the screen while the one worked on is done
+         * (registered or read: it has no form left). Its card may stay partly on screen, so its «left» never comes and the
+         * pane (with a file open over it) stayed on it for good. Done, it lets the pane go: not during Z29's moment after
+         * «inbox-done» (held), nor while the keyboard is in its pane.
+         */
+        letGo() {
+            const uid = this.working;
+            if (uid === null || uid === this.current || this.held === uid) return;
+            if (!document.getElementById('msg-' + uid)?.classList.contains('is-done')) return;
+            if (document.getElementById('pane-' + uid)?.contains(document.activeElement)) return;
+            this.working = null;
+        },
         /** the form worked on has left the screen: the pane follows the scrolling again (not while the keyboard is in it) */
         left(uid) {
             if (this.held === uid) return;   // just registered: it left only while the page was redrawn (done() below)
@@ -104,6 +117,8 @@ function inboxPage() {
                     this.left(uid);
                     this.follow(true);
                 }
+                // (R5zp: not let go here when still on screen: the redraw itself moves the next e-mail to the middle;
+                // the user's next scroll does, through letGo())
             }, 1000);
         },
         /** a pane section drawn (the choice switched on, another page, the first connection): show the right one */

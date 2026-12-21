@@ -448,4 +448,26 @@ test('registered with its PDF open: the window offers the stamp at once (R5zg) @
   await expect(page.locator('#preview-stamp-later')).toBeHidden();
   await expect(page.locator('#preview-body iframe')).toHaveAttribute('src', /\/download\/\d+/);
   await evidence(page, 'r5zg-stamp-after-register', { clip: await modal.locator('.modal-header').boundingBox() });
+
+  // R5zp (owner, 2026-12-18): then the user scrolls on to the next e-mail (the wheel, over the forms): once its form is
+  // the one in the middle of the screen, the pane shows it and the preview of the registered one's file closes
+  // (the e-mail after it, or the one before when it is the page's last: scrolling up then)
+  const [next, step] = await message.evaluate((el) => {
+    const all = [...document.querySelectorAll('article.inbox-message')];
+    const at = all.indexOf(el.closest('article.inbox-message'));
+    return all[at + 1] ? [all[at + 1].dataset.uid, 200] : [all[at - 1]?.dataset.uid ?? null, -200];
+  });
+  expect(next, 'another e-mail on the page').not.toBeNull();
+  await page.waitForTimeout(1200);   // Z29's hold after «inbox-done» is over
+  await page.mouse.move(400, 500);
+  for (let i = 0; i < 40; i++) {
+    const box = await page.locator(`#msg-${next}`).boundingBox();
+    if (box && box.y < 480 && box.y + box.height > 480) break;
+    await page.mouse.wheel(0, step);
+    await page.waitForTimeout(60);
+  }
+  await expect(page.locator(`#pane-${next}`)).toBeVisible();
+  await expect(pane).toBeHidden();
+  await expect(modal).toBeHidden();
+  await evidence(page, 'r5zp-next-email-after-scroll');
 });
