@@ -694,7 +694,7 @@ tasks = [
   # owner, 2026-12-17: «make sure we display a banner when the year changes but the admin has set the previous year as active in the settings»; red when saving will be refused, amber when it won't; no automatic change of the setting; «does a user with the role of Συγγραφέας see a banner»
   { id = "R5zo", title = "The new protocol's form: a banner when «Ενεργό έτος πρωτοκόλλησης» is still a past year, to every user who registers; red with Έλεγχοι-περιορισμοί on (the save is refused), amber otherwise; the administrator's link to the setting; manual English and Greek", phase = "R", batch = 22, size = "S", deps = ["R5zn"], status = "done", pr = 425 },
   # owner, 2026-12-18: «if I'm using the three pane view and previewing a file in the right pane, saving the email and scrolling to the next one keeps the preview open and does not update the right pane»
-  { id = "R5zp", title = "The inbox's three-pane view: after registering, scrolling to the next e-mail lets the registered one go: the pane shows the next e-mail and the docked preview closes", phase = "R", batch = 22, size = "S", deps = ["R5zg"], status = "done" }
+  { id = "R5zp", title = "The inbox's three-pane view: after registering, scrolling to the next e-mail lets the registered one go: the pane shows the next e-mail and the docked preview closes", phase = "R", batch = 22, size = "S", deps = ["R5zg"], status = "done", pr = 431 }
 ]
 
 [sizes]
