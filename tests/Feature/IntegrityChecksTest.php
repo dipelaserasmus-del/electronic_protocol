@@ -115,7 +115,44 @@ class IntegrityChecksTest extends FeatureTestCase
         $this->assertSame('Λείπει 1 αριθμός, ανάμεσα στο 87 (03/11/2026) και στο 89 (05/11/2026).', $findings[0]->message);
         $this->assertSame('Λείπουν 5 αριθμοί, ανάμεσα στο 89 (05/11/2026) και στο 95 (06/11/2026).', $findings[1]->message);
         $this->assertNull($findings[0]->protocolId);
-        $this->assertSame(['year' => 2026, 'from' => 90, 'to' => 94], $findings[1]->meta);
+        $this->assertSame(['year' => 2026, 'from' => 90, 'to' => 94, 'sure_date' => null], $findings[1]->meta);   // A14: two dates: none
+    }
+
+    /**
+     * A14 (owner, 2026-12-18): a missing number's date is shown when certain: the protocols just before and just after
+     * the run have the same date. Different dates, or no protocol on one side: no date.
+     */
+    public function test_a_gap_has_a_date_when_both_neighbours_share_it(): void
+    {
+        $this->travelTo(Carbon::parse('2026-11-28 10:00'));
+        $this->book(2026, [20], '1110');
+        $this->book(2026, [23], '1110');   // 21–22 between two protocols of 10/11: that day
+        $this->book(2026, [25], '1111');   // 24 between 10/11 and 11/11: not certain
+        [$from, $to] = [CarbonImmutable::parse('2026-11-01'), CarbonImmutable::parse('2026-11-28')];
+
+        $findings = app(NumberGapRule::class)->findings($from, $to);
+        $this->assertSame(['21–22/2026', '24/2026'], array_map(fn (Finding $f) => $f->ref, $findings));
+        $this->assertSame('2026-11-10', $findings[0]->meta['sure_date']->format('Y-m-d'));
+        $this->assertSame('10/11/2026', $findings[0]->date->format('d/m/Y'));
+        $this->assertStringEndsWith('Ημερομηνία: 10/11/2026 (την ίδια έχουν τα πρωτόκολλα πριν και μετά).', $findings[0]->message);
+        $this->assertNull($findings[1]->meta['sure_date']);
+        $this->assertStringNotContainsString('Ημερομηνία:', $findings[1]->message);
+
+        $this->assertSame('2026-11-10', NumberGaps::sureDate(2026, 21, 22)->format('Y-m-d'));
+        $this->assertNull(NumberGaps::sureDate(2026, 24, 24));
+        $this->assertNull(NumberGaps::sureDate(2026, 26, 30), 'nothing above: not certain');
+        $this->assertNull(NumberGaps::sureDate(2026, 1, 19), 'nothing below: not certain');
+
+        // on the page: in the date column of the gap's row, only for the certain one
+        $html = Livewire::actingAs($this->admin())->test(\App\Livewire\IntegrityChecks::class)->html();
+        $this->assertMatchesRegularExpression('~data-gap="21–22/2026".*?class="text-nowrap text-body-secondary gap-date">(<!--.*?-->)*<span[^>]*>10/11/2026</span>~s', $html);
+        $this->assertMatchesRegularExpression('~data-gap="24/2026".*?class="text-nowrap text-body-secondary gap-date">(<!--.*?-->)*</td>~s', $html);
+
+        // and in the list's «ΚΕΝΟ» rows
+        $this->setting('showRowsInPage', 50);
+        $list = Livewire::actingAs($this->admin())->test(\App\Livewire\ProtocolList::class)->html();
+        $this->assertMatchesRegularExpression('~21–22/2026</span> ΚΕΝΑ.*?gap-date[^>]*>· 10/11/2026</span>~s', $list);
+        $this->assertSame(1, substr_count($list, 'class="gap-date'), 'only the certain run has a date');
     }
 
     /** A07/A08: the page's table: a row per protocol, a row per run of missing numbers, no column for the other checks */
@@ -139,7 +176,7 @@ class IntegrityChecksTest extends FeatureTestCase
         $this->assertSame(['dates'], array_keys($rows[0]['marks']), 'the protocols next to a gap are not marked (A08)');
         $this->assertStringContainsString('δεν ταιριάζει με τη σειρά των αριθμών', $rows[0]['marks']['dates'][0]);
         $this->assertNull($rows[1]['id'], 'the missing number: a row of its own');
-        $this->assertSame(['year' => 2026, 'from' => 12, 'to' => 12], $rows[1]['gap']);
+        $this->assertSame(['year' => 2026, 'from' => 12, 'to' => 12, 'sure_date' => null], $rows[1]['gap']);
         $this->assertSame(['gaps'], array_keys($rows[1]['marks']));
         $this->assertNull($rows[1]['subject']);
         $this->assertSame(['duplicates'], array_keys($rows[2]['marks']));
