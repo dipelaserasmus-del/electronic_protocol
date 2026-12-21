@@ -38,6 +38,16 @@ class ListGotoTest extends FeatureTestCase
         return $out;
     }
 
+    /**
+     * the gaps are looked for among the protocols dated in the checks' window (the last 6 months, NumberGaps::find); the
+     * factory dates a protocol on a random day of its year, so a gap test dates its protocols today (it failed in CI when
+     * the lowest ones fell before the window)
+     */
+    private function datedToday(array $protocols): void
+    {
+        Protocol::whereKey(array_map(fn ($x) => $x->id, $protocols))->update(['protocoldate' => now()->toDateString()]);
+    }
+
     public function test_a_number_goes_to_its_page_and_row(): void
     {
         $p = $this->numbers([1, 2, 3, 4, 5, 6, 7]);
@@ -91,6 +101,7 @@ class ListGotoTest extends FeatureTestCase
     public function test_a_gap_goes_to_its_row(): void
     {
         $p = $this->numbers([1, 2, 3, 5, 8]);
+        $this->datedToday($p);
         $y = $this->year;
         // newest first: 8 [ΚΕΝΑ 6–7] 5 | [ΚΕΝΟ 4] 3 2 | 1
         $t = Livewire::actingAs($this->admin())->test(ProtocolList::class)
@@ -112,6 +123,7 @@ class ListGotoTest extends FeatureTestCase
     {
         $admin = $this->admin();
         $p = $this->numbers([1, 2, 3, 5, 8], $admin->id);
+        $this->datedToday($p);
         $y = $this->year;
         $t = Livewire::actingAs($admin)->test(ProtocolList::class)
             ->set('filter', 'a')->call('sortBy', 'protocoldate')
