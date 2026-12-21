@@ -131,7 +131,10 @@ running() { [ -n "$(compose ps -q app 2>/dev/null)" ]; }
 # message prints what it means and the ways on (the caller's STOPPED text follows). The empty Docker configuration is
 # not used automatically: the CLI then finds compose and buildx only in the system's plugin folders (docker/cli,
 # cli-plugins/manager: <config dir>/cli-plugins, cliPluginsExtraDirs, then /usr/{local/,}{lib,libexec}/docker/cli-plugins),
-# which nobody could check on the server's Docker Desktop: the hint has the owner check it first.
+# which nobody could check on the server's Docker Desktop: the hint had the owner check it first. P25 (owner, 2026-12-18):
+# confirmed on the server (Docker Desktop's WSL integration: compose and buildx found, the image rebuilt, public images
+# pulled without a login), so the hint now puts the permanent way first (DOCKER_CONFIG in ~/.bashrc) and keeps the
+# check for «if in doubt».
 creds_hint() {   # creds_hint <file with Docker's output>
   grep -qi -e 'error getting credentials' -e 'logon session does not exist' "$1" 2>/dev/null || return 0
   cat >&2 <<'EOF'
@@ -139,15 +142,20 @@ creds_hint() {   # creds_hint <file with Docker's output>
 WHY: Docker could not read the logins it keeps («error getting credentials»). It asks for them before it builds the
 image, even when it only needs public images. With Docker Desktop they are kept in Windows' Credential Manager, which
 only a session with the Windows sign-in can reach: a terminal opened over SSH with a key (no password) cannot.
-Two ways on:
-  - run the command below again in the server's own Ubuntu window (at the server itself, or over a remote desktop);
-  - or, over SSH, this once, with an empty Docker configuration (public images need no login). First check that Docker
-    still finds its parts with it; if either command fails, use the first way:
+Ways on:
+  - over SSH, once for good (recommended; it works with Docker Desktop's WSL integration): an empty Docker
+    configuration for your Ubuntu sessions (public images need no login):
       mkdir -p ~/.docker-nocreds && echo '{}' > ~/.docker-nocreds/config.json
-      DOCKER_CONFIG=~/.docker-nocreds docker compose ps && DOCKER_CONFIG=~/.docker-nocreds docker buildx version
-    then put DOCKER_CONFIG=~/.docker-nocreds in front of the command below, e.g.
+      echo 'export DOCKER_CONFIG=$HOME/.docker-nocreds' >> ~/.bashrc
+    then sign in again (a new SSH session), check that  echo $DOCKER_CONFIG  shows that folder, and run the command
+    below again. To undo it: remove that line from ~/.bashrc.
+  - or only this once: put DOCKER_CONFIG=~/.docker-nocreds in front of the command below, e.g.
       DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again
-Manual: docs/manual/sysops/updates.md («If a step fails»).
+  - or run the command below again in the server's own Ubuntu window (at the server itself, or over a remote desktop).
+  If in doubt, check that Docker still finds its parts with the empty configuration (both commands must answer; if
+  one fails, use the server's own window):
+      DOCKER_CONFIG=~/.docker-nocreds docker compose ps && DOCKER_CONFIG=~/.docker-nocreds docker buildx version
+Manual: docs/manual/sysops/remote-terminal.md (building the image) and updates.md («If a step fails»).
 EOF
 }
 compose_up() {   # compose_up <compose up's options>

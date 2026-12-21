@@ -119,18 +119,18 @@ docker compose logs -f app
 Docker Desktop φυλάσσονται στη Διαχείριση διαπιστευτηρίων των Windows (Credential Manager), όπου δεν φτάνει ένα
 τερματικό που άνοιξε μέσω SSH με κλειδί. Το `./ops.sh` το εξηγεί κάτω από το μήνυμα του Docker. Είτε:
 
-- εκτελέστε `./ops.sh update --again` στο δικό του παράθυρο Ubuntu του διακομιστή (στον ίδιο τον διακομιστή, ή μέσω
-  απομακρυσμένης επιφάνειας εργασίας)· είτε
-- μέσω SSH, αυτή τη φορά, με κενές ρυθμίσεις Docker. Ελέγξτε πρώτα ότι το Docker βρίσκει ακόμη τα μέρη του με αυτές
-  (πρέπει να απαντήσουν και οι δύο εντολές· αν αποτύχει μία, ακολουθήστε τον πρώτο τρόπο):
+- μέσω SSH, **μία φορά, μόνιμα** (συνιστάται· επιβεβαιωμένο με την ενσωμάτωση WSL του Docker Desktop), κενές ρυθμίσεις
+  Docker για τις συνδέσεις σας, μετά νέα σύνδεση SSH και `./ops.sh update --again`:
   ```bash
   mkdir -p ~/.docker-nocreds && echo '{}' > ~/.docker-nocreds/config.json
-  DOCKER_CONFIG=~/.docker-nocreds docker compose ps && DOCKER_CONFIG=~/.docker-nocreds docker buildx version
+  echo 'export DOCKER_CONFIG=$HOME/.docker-nocreds' >> ~/.bashrc
   ```
-  και μετά:
-  ```bash
-  DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again
-  ```
+  Τι αλλάζει, πώς το ελέγχετε και πώς το αναιρείτε: [Απομακρυσμένο τερματικό (SSH)](remote-terminal.md) (*Η δημιουργία
+  του image της εφαρμογής*). Μόνο αυτή τη φορά, αντί γι' αυτό: `DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again`.
+  Αν έχετε αμφιβολία, ελέγξτε πρώτα ότι το Docker βρίσκει τα μέρη του με αυτές (πρέπει να απαντήσουν και οι δύο):
+  `DOCKER_CONFIG=~/.docker-nocreds docker compose ps && DOCKER_CONFIG=~/.docker-nocreds docker buildx version`· είτε
+- εκτελέστε `./ops.sh update --again` στο δικό του παράθυρο Ubuntu του διακομιστή (στον ίδιο τον διακομιστή, ή μέσω
+  απομακρυσμένης επιφάνειας εργασίας).
 
 Οι ενημερώσεις που δεν ξαναδημιουργούν το image, τα αντίγραφα ασφαλείας και οι επαναφορές λειτουργούν μέσω SSH όπως
 είναι. Η ρύθμιση του SSH, και τι άλλο λειτουργεί διαφορετικά μέσω αυτού: [Απομακρυσμένο τερματικό (SSH)](remote-terminal.md).
