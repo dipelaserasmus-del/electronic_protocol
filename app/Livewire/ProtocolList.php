@@ -101,6 +101,7 @@ class ProtocolList extends Component
     {
         $notes = [];
         $link = null;
+        $gap = null;
         if ($mode === 'date') {
             $text = \App\Support\DateInput::expand($value);
             if (! $text) {
@@ -119,7 +120,17 @@ class ProtocolList extends Component
                 return;
             }
             $year = ($m[2] ?? '') !== '' ? (int) $m[2] : (int) (Config::getConfigValueOf('yearInUse') ?: Carbon::now()->year);
-            [$id, $note, $link] = $this->numberTarget((int) $m[1], $year);
+            // R2za (owner, 2026-12-18): a missing number goes to its «ΚΕΝΟ» row, not to the nearest protocol
+            $gapTarget = $this->gapTarget((int) $m[1], $year);
+            if ($gapTarget !== null) {
+                [$id, $listNote, $gap] = $gapTarget;
+                $note = null;
+                if ($listNote !== null) {
+                    $notes[] = $listNote;
+                }
+            } else {
+                [$id, $note, $link] = $this->numberTarget((int) $m[1], $year);
+            }
         } else {
             return;
         }
@@ -131,7 +142,7 @@ class ProtocolList extends Component
             // its place in the list as the page shows it: the same query, the same order, ids only
             $position = array_search($id, $this->query()->toBase()->pluck('protocols.id')->map(fn ($v) => (int) $v)->all(), true);
             $this->setPage(intdiv((int) $position, $this->perPage()) + 1);
-            $this->dispatch('list-goto', id: $id);
+            $gap !== null ? $this->dispatch('list-goto', id: $id, gap: $gap) : $this->dispatch('list-goto', id: $id);
         }
         if ($notes) {
             $type = $id === null || $note !== null ? 'warning' : 'info';
@@ -139,6 +150,43 @@ class ProtocolList extends Component
                 ? $this->dispatch('toast', message: implode(' ', $notes), type: $type, url: $link, label: 'Εμφάνιση στα «Όλα»')
                 : $this->dispatch('toast', message: implode(' ', $notes), type: $type);
         }
+    }
+
+    /**
+     * R2za (owner, 2026-12-18): a number missing from the numbering (one of the gaps the list shows, for users who see
+     * them): [id of the protocol its «ΚΕΝΟ» row is drawn under, a note if the list had to change, "year-from" of the
+     * row], or null when the number is not a gap. The rows are only in the whole list sorted by number (R2c): another
+     * filter, user or sort is changed to that first, and said.
+     */
+    private function gapTarget(int $num, int $year): ?array
+    {
+        if (! \App\Services\Integrity\Checks::seesGaps(Auth::user())) {
+            return null;
+        }
+        $gaps = app(NumberGaps::class)->find();
+        if (! in_array($num, array_map('intval', $gaps[$year] ?? []), true)) {
+            return null;
+        }
+        $note = null;
+        if ($this->filter !== '' || $this->who !== 'me' || $this->field !== 'protocolnum') {
+            $this->filter = '';
+            $this->who = 'me';
+            if ($this->field !== 'protocolnum') {
+                $this->field = 'protocolnum';
+                $this->sort = 'desc';
+            }
+            $note = 'Η λίστα άλλαξε σε «Όλα», ταξινομημένη κατά αριθμό, για να φανεί το κενό.';
+        }
+        foreach ($this->gapRows($gaps) as $key => $run) {
+            if ($run['year'] === $year && $run['from'] <= $num && $num <= $run['to']) {
+                $after = (int) explode(':', (string) $key)[1];
+                $id = $this->query()->toBase()->reorder()->where('protocols.etos', $year)->where('protocols.protocolnum', $after)->value('protocols.id');
+
+                return $id === null ? null : [(int) $id, $note, $year.'-'.$run['from']];
+            }
+        }
+
+        return null;
     }
 
     /** R2x: [id or null, note or null, «Όλα» link or null] for number/year in the list as it is */
