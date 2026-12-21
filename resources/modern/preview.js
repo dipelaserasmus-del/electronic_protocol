@@ -122,7 +122,11 @@ function placeDock() {
     const box = pane()?.getBoundingClientRect();
     const modal = $('preview-modal');
     if (!box || !modal || box.width === 0) return;
-    for (const [k, v] of Object.entries({ left: box.left, top: box.top, width: box.width, height: box.height })) {
+    // R5zq (owner, 2026-12-18): below the e-mail's bar and subject, which stay in view: whose file this is
+    const head = [...pane().querySelectorAll('.inbox-pane-mail')].find((s) => s.offsetParent !== null)
+        ?.querySelector('.inbox-pane-subject')?.getBoundingClientRect();
+    const top = head && head.bottom > box.top && head.bottom < box.bottom - 120 ? head.bottom : box.top;
+    for (const [k, v] of Object.entries({ left: box.left, top, width: box.width, height: box.bottom - top })) {
         modal.style.setProperty(`--dock-${k}`, `${Math.round(v)}px`);
     }
 }
