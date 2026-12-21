@@ -53,6 +53,12 @@
                                     <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Εφαρμογή και {{ $editedCount === 1 ? 'στο 1 υπάρχον πρωτόκολλο' : 'στα '.$editedCount.' υπάρχοντα πρωτόκολλα' }} του φακέλου…</button>
                                 <span class="small text-body-secondary ms-1">Η αυτόματη ανάθεση ισχύει μόνο για όσα αποθηκεύονται από εδώ και πέρα.</span>
                             @else
+                                @if ($justSaved)
+                                    {{-- R6za (owner, 2026-12-18): right after «Αποθήκευση» changed the folder's users --}}
+                                    <div class="small text-success-emphasis mb-1" id="folder-apply-saved"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Ο φάκελος
+                                        αποθηκεύτηκε. Οι νέοι χρήστες ισχύουν για όσα πρωτόκολλα μπαίνουν στον φάκελο από εδώ και πέρα· θέλετε να εφαρμοστούν και
+                                        {{ $editedCount === 1 ? 'στο 1 υπάρχον πρωτόκολλο' : 'στα '.$editedCount.' υπάρχοντα πρωτόκολλα' }} του φακέλου;</div>
+                                @endif
                                 <div class="small fw-semibold mb-1">Σε ποια υπάρχοντα πρωτόκολλα του {{ $editingFolder?->fakelos }} να εφαρμοστεί η αυτόματη ανάθεση;</div>
                                 @foreach (\App\Services\Folders\FolderCatalog::EXISTING_SCOPES as $scope => $label)
                                     <div class="form-check">
@@ -67,7 +73,7 @@
                                 <div class="d-flex gap-2">
                                     <button type="button" class="btn btn-sm btn-primary rounded-pill" wire:click="applyToExisting" id="folder-apply-run"
                                             @disabled(! ($existingCounts[$applyScope] ?? 0))>Εφαρμογή σε {{ $existingCounts[$applyScope] ?? 0 }}</button>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" wire:click="closeApply">Άκυρο</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" wire:click="closeApply" id="folder-apply-close">{{ $justSaved ? 'Όχι τώρα' : 'Άκυρο' }}</button>
                                 </div>
                             @endif
                         </div>

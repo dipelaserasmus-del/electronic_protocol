@@ -88,6 +88,8 @@ class FolderAdmin extends Component
     {
         self::authorizeAdmin();
         $this->resetForm();
+        $this->justSaved = false;
+        $this->applyOpen = false;
         $this->importOpen = false;
         $this->formOpen = true;
     }
@@ -98,6 +100,7 @@ class FolderAdmin extends Component
         $f = Keepvalue::with('assignments')->findOrFail($id);
         $this->resetErrorBag();
         $this->applyOpen = false;
+        $this->justSaved = false;
         $this->editing = $f->id;
         $this->form = [
             'fakelos' => (string) $f->fakelos,
@@ -116,12 +119,20 @@ class FolderAdmin extends Component
         $this->resetForm();
         $this->formOpen = false;
         $this->applyOpen = false;
+        $this->justSaved = false;
     }
 
     /** R6i: the box «Εφαρμογή και στα υπάρχοντα πρωτόκολλα» of the folder being edited, and the protocols chosen */
     public bool $applyOpen = false;
 
     public string $applyScope = 'open';
+
+    /**
+     * R6za (owner, 2026-12-18): the users of «Διεκπεραίωση» / «Ενημέρωση» were just changed and saved, and the folder has
+     * protocols: the form stays open with the box above already open, so the change can go to those protocols too
+     * («Όχι τώρα» or «Εφαρμογή» closes the form, as «Αποθήκευση» did before).
+     */
+    public bool $justSaved = false;
 
     public function openApply(): void
     {
@@ -133,6 +144,9 @@ class FolderAdmin extends Component
     public function closeApply(): void
     {
         $this->applyOpen = false;
+        if ($this->justSaved) {
+            $this->cancel();   // R6za: «Όχι τώρα»
+        }
     }
 
     /** R6i (owner, 2026-11-25): the saved rules of this folder to the protocols already in it, as chosen; no e-mails */
@@ -145,6 +159,9 @@ class FolderAdmin extends Component
         }
         $n = $catalog->applyRulesToExisting($folder, $this->applyScope);
         $this->applyOpen = false;
+        if ($this->justSaved) {
+            $this->cancel();   // R6za: done, back to the folders as after a save
+        }
         $this->dispatch('toast', message: $n
             ? "Η αυτόματη ανάθεση του {$folder->fakelos} εφαρμόστηκε σε $n ".($n === 1 ? 'πρωτόκολλο' : 'πρωτόκολλα').' (χωρίς e-mail).'
             : 'Κανένα πρωτόκολλο δεν χρειαζόταν αλλαγή.', type: 'success');
@@ -153,7 +170,8 @@ class FolderAdmin extends Component
     public function save(FolderCatalog $catalog): void
     {
         self::authorizeAdmin();
-        $folder = $this->editing ? Keepvalue::findOrFail($this->editing) : null;
+        $folder = $this->editing ? Keepvalue::with('assignments')->findOrFail($this->editing) : null;
+        $rulesBefore = $folder ? self::rulesOf($folder) : null;
         try {
             $saved = $catalog->save($folder, $this->form);
         } catch (ValidationException $e) {
@@ -163,7 +181,28 @@ class FolderAdmin extends Component
             return;
         }
         $this->dispatch('toast', message: $folder ? "Ο φάκελος {$saved->fakelos} ενημερώθηκε." : "Ο φάκελος {$saved->fakelos} προστέθηκε.", type: 'success');
+
+        // R6za (owner, 2026-12-18): new users for the folder's protocols, and protocols already in it: offer them the change
+        $saved = Keepvalue::with('assignments')->find($saved->id);
+        $rulesAfter = $saved ? self::rulesOf($saved) : [];
+        $count = $saved ? ($catalog->protocolCounts(\Illuminate\Support\Facades\Auth::user())[mb_strtolower($saved->fakelos)] ?? 0) : 0;
+        if ($folder && $rulesAfter !== $rulesBefore && ($rulesAfter['d'] || $rulesAfter['e']) && $count > 0) {
+            $this->editing = $saved->id;
+            $this->justSaved = true;
+            $this->applyOpen = true;
+            $this->applyScope = 'open';
+
+            return;
+        }
         $this->cancel();
+    }
+
+    /** R6za: the folder's users per kind, sorted, to see whether a save changed them */
+    private static function rulesOf(Keepvalue $f): array
+    {
+        $of = fn (string $type) => $f->assignments->where('type', $type)->pluck('user_id')->map(fn ($id) => (int) $id)->sort()->values()->all();
+
+        return ['d' => $of('d'), 'e' => $of('e')];
     }
 
     public function delete(int $id, FolderCatalog $catalog): void
