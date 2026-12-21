@@ -693,6 +693,8 @@ tasks = [
   { id = "R5zn", title = "The protocol form: a free number above the next one is still «Ελεύθερος» but warned in amber (the numbers left empty, where the automatic numbering goes on; amber border), new or saved protocol, it can be saved; over 999.999 red while typing; the save's re-check under the lock of a number another user took meanwhile, tested through the form (new and saved); manual English and Greek", phase = "R", batch = 22, size = "S", deps = ["R1b"], status = "done", pr = 424 },
   # owner, 2026-12-17: «make sure we display a banner when the year changes but the admin has set the previous year as active in the settings»; red when saving will be refused, amber when it won't; no automatic change of the setting; «does a user with the role of Συγγραφέας see a banner»
   { id = "R5zo", title = "The new protocol's form: a banner when «Ενεργό έτος πρωτοκόλλησης» is still a past year, to every user who registers; red with Έλεγχοι-περιορισμοί on (the save is refused), amber otherwise; the administrator's link to the setting; manual English and Greek", phase = "R", batch = 22, size = "S", deps = ["R5zn"], status = "done", pr = 425 },
+  # owner, 2026-12-18: «after editing a folder, clicking Αποθήκευση returns the admin to the main screen. in the case where the admin selects a user for Διεκπεραίωση or Ενημέρωση they don't get the chance to perform the action "Εφαρμογή και στα * υπάρχοντα πρωτόκολλα του φακέλου"»
+  { id = "R6za", title = "Folders: a save that changes the folder's users (and the folder has protocols) keeps the form open with «Εφαρμογή και στα N υπάρχοντα πρωτόκολλα» already asked; «Όχι τώρα» / «Εφαρμογή» close it", phase = "R", batch = 22, size = "S", deps = ["R6i"], status = "done", pr = 428 },
 ]
 
 [sizes]
