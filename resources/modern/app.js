@@ -154,14 +154,16 @@ window.addEventListener('toast', e => window.appToast(e.detail?.message ?? '', e
    head) and lit for a moment; its link gets the focus. A ?goto= address is used once. ---------- */
 window.addEventListener('list-goto', e => {
     const id = String(e.detail?.id ?? '');
+    // R2za: a missing number: its «ΚΕΝΟ» row (drawn right after the protocol `id`)
+    const gap = e.detail?.gap ? String(e.detail.gap) : '';
     const show = (tries = 0) => {
-        const row = document.querySelector(`.protocol-row[data-id="${CSS.escape(id)}"]`);
+        const row = document.querySelector(gap ? `tr.gap-row[data-gap="${CSS.escape(gap)}"]` : `.protocol-row[data-id="${CSS.escape(id)}"]`);
         if (!row) { if (tries < 60) requestAnimationFrame(() => show(tries + 1)); return; }   // the new page not drawn yet
         row.scrollIntoView({ block: 'center' });
         row.classList.remove('goto-flash');
         void row.offsetWidth;   // the same row again: restart the light
         row.classList.add('goto-flash');
-        row.querySelector('a.stretched-link-row')?.focus({ preventScroll: true });
+        row.querySelector(gap ? 'a.gap-create' : 'a.stretched-link-row')?.focus({ preventScroll: true });
         clearTimeout(row.gotoTimer);
         row.gotoTimer = setTimeout(() => row.classList.remove('goto-flash'), 3500);
     };
