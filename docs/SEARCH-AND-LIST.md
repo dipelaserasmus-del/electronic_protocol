@@ -1,6 +1,6 @@
 # Λίστα πρωτοκόλλων και αναζήτηση (protocol list and search)
 
-Last update: 2026-12-12 11:00 (R2z: «Ανανέωση» and «Τελευταία ανανέωση» before the list's ⚙); 2026-12-11 09:13 (R3q: sorting by a column shows `#list-sorting` and dims the list (`.list-busy`) while `sortBy` runs); 2026-12-11 00:25 (Z43 docs audit: Z41 caught up: keyword suggestions read a Mac's decomposed names and texts as NFC, whole accented words); 2026-12-08 12:30 (R7f: a .eml dropped on the list → «Νέο πρωτόκολλο από email», guide PROTOCOLS.md); 2026-12-08 12:04 (R3o: the results page has no «Σύνθετη αναζήτηση» / «Λίστα» pills, the search box's sliders button carries the search to /find; R2x: «Μετάβαση σε» a protocol number or a date in the upper pager, `goTo()`, `?goto=`); 2026-12-08 09:43 (AR05: the box «Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκαν …» under the results' count, setting `ariadneSearch`, `/search/ariadne`, which searches ΑΡΙΑΔΝΗ can run, the 1 s rule, the cache and the down flag, every user; the note «Το έτος 2015 βρίσκεται …» singular for one year); 2026-12-03 14:14 (A13: the checks' period, `gapCheckUnit`; A11: the gaps band and «ΚΕΝΟ» rows not for writers; R3n: the advanced search page titled «Σύνθετη αναζήτηση πρωτοκόλλων», no Λίστα / Νέο pills; Z17c: at most 500 characters and 12 words a search; folder codes read once a request; K01)
+Last update: 2026-12-21 18:55 (R2za: the gaps band's numbers and a missing number in «Μετάβαση σε» go to the «ΚΕΝΟ» row, `gapTarget()`); 2026-12-12 11:00 (R2z: «Ανανέωση» and «Τελευταία ανανέωση» before the list's ⚙); 2026-12-11 09:13 (R3q: sorting by a column shows `#list-sorting` and dims the list (`.list-busy`) while `sortBy` runs); 2026-12-11 00:25 (Z43 docs audit: Z41 caught up: keyword suggestions read a Mac's decomposed names and texts as NFC, whole accented words); 2026-12-08 12:30 (R7f: a .eml dropped on the list → «Νέο πρωτόκολλο από email», guide PROTOCOLS.md); 2026-12-08 12:04 (R3o: the results page has no «Σύνθετη αναζήτηση» / «Λίστα» pills, the search box's sliders button carries the search to /find; R2x: «Μετάβαση σε» a protocol number or a date in the upper pager, `goTo()`, `?goto=`); 2026-12-08 09:43 (AR05: the box «Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκαν …» under the results' count, setting `ariadneSearch`, `/search/ariadne`, which searches ΑΡΙΑΔΝΗ can run, the 1 s rule, the cache and the down flag, every user; the note «Το έτος 2015 βρίσκεται …» singular for one year); 2026-12-03 14:14 (A13: the checks' period, `gapCheckUnit`; A11: the gaps band and «ΚΕΝΟ» rows not for writers; R3n: the advanced search page titled «Σύνθετη αναζήτηση πρωτοκόλλων», no Λίστα / Νέο pills; Z17c: at most 500 characters and 12 words a search; folder codes read once a request; K01)
 
 The **protocol list** (`/home/list`, the landing page) shows the protocol book a page at a time, newest first, with
 filters (all / mine / registered by / to handle / to inform / handled), a user selector for administrators and
@@ -75,7 +75,8 @@ protocols ΑΡΙΑΔΝΗ, the archive of old years, finds for the same search, w
    (selector: users with open `d` assignments first, with their count), `gapRows()`, the poll interval
    (`60 × minutesRefreshInterval` seconds; 0 = no `wire:poll`), `canCreate`
    (`ProtocolNumbering::userMayChooseNumber()`), the title.
-5. The view: one yellow band `#numberGaps` (*Κενά στην αρίθμηση*, the first 12 numbers per year via `compact()`, and on
+5. The view: one yellow band `#numberGaps` (*Κενά στην αρίθμηση*, the first 12 numbers per year as runs of `NumberGaps::runs()`,
+   each a button `.gap-jump` `data-gap-jump="year-from"` calling `goTo('number', 'from/year')` (R2za), and on
    its right `#checks-count` + link *Έλεγχοι*), or `#checks-notice` when there are no gaps but `checksCount > 0`
    (R2w). Then the pills (`FILTERS`, tooltips `FILTER_HELP`), the selector `#list-who`, *Αναλυτικά* (Alpine,
    `localStorage` key `protocolList.detailed`, not a user preference), the pager above and below.
@@ -85,7 +86,8 @@ protocols ΑΡΙΑΔΝΗ, the archive of old years, finds for the same search, w
 7. «ΚΕΝΟ» rows (R2c): `gapRows()` only when the list is the whole book in number order (`filter ''`, `who me`,
    `field protocolnum`); each run from `NumberGaps::runs()` is keyed `"year:number"` of the protocol it follows (desc:
    `to + 1`; asc: `from − 1`, or for a year's first run the nearest existing number below). The button
-   *Καταχώριση με αριθμό N* (`/home?num=N`) appears only if `canCreate` and the run's year is `yearInUse`.
+   *Καταχώριση με αριθμό N* (`/home?num=N`) appears only if `canCreate` and the run's year is `yearInUse`. The row
+   carries `data-gap="year-from"` (R2za: the target of a jump).
 8. ↻ next to *Λίστα* in the top bar dispatches `list-refresh` (`resources/modern/app.js`); `refreshList()` just re-renders.
    R2z: *Ανανέωση* `#list-refresh` before ⚙ calls the same; `#list-refreshed-at` is the time of the last render (every
    render reads the list again: a refresh, the automatic one, a filter, a page), so it needs no state of its own.
@@ -95,7 +97,12 @@ list fills it with a thin separator (`.vr`) and a small form: *Αρ. ▾* / *Η�
 `protocolList.gotoMode`), a text field (the date one is a `data-date-input` field, so the date input's script expands
 «9» and opens the calendar), ➜. `wire:ignore` keeps what was typed across renders. Below `md` the form hides behind a
 *Μετάβαση* button. Enter or ➜ calls `goTo($mode, $value)`:
-1. number: `N` or `N/YYYY` (no year: `yearInUse`). `numberTarget()` looks in `query()` (same filter, user, limit) for
+1. number: `N` or `N/YYYY` (no year: `yearInUse`). R2za (owner, 2026-12-18): first `gapTarget()`: for a user who sees
+   the gaps (`Checks::seesGaps()`) and a number in `NumberGaps::find()`, the list is switched to `filter ''`, `who me`,
+   `protocolnum` (desc if the field changed; an info toast says so) and the target is the protocol its «ΚΕΝΟ» row is drawn
+   under (`gapRows()`' key), with `gap: "year-from"` in `list-goto`; `app.js` then scrolls to `tr.gap-row[data-gap]`,
+   frames it (`.gap-row.goto-flash`: an outline, the row's green stays) and focuses `a.gap-create`. No «nearest» toast.
+   Otherwise `numberTarget()` looks in `query()` (same filter, user, limit) for
    that year: the exact row, else the nearest number of that year (the lower on a tie). When the filter or user choice
    hid it but the whole list has it (within what a limited user may see), the toast says «δεν είναι σε αυτή τη λίστα»
    with a link «Εμφάνιση στα «Όλα»» to `/home/list?goto=N/YYYY`.
@@ -290,7 +297,7 @@ everyone may read it, so its counts are not limited to `ownOrAssigned` (an excep
 
 ### Tests
 - `tests/Feature/ProtocolListTest.php`: filters, old addresses, user selector, limit, sorting, pager, ⚠ and folder
-  flags, row actions, detailed view, title and ↻. `tests/Feature/ListGotoTest.php`: «Μετάβαση σε» (R2x).
+  flags, row actions, detailed view, title and ↻. `tests/Feature/ListGotoTest.php`: «Μετάβαση σε» (R2x), a gap's row (R2za).
 - `tests/Feature/NumberGapsTest.php`: `find()`, the band, gap rows and their button, the settings.
 - `tests/Feature/SearchTest.php` (`/find`, `ProtocolSearch`), `tests/Feature/SearchWhenAndWhoTest.php` (relative dates,
   registrar, quick dates), `tests/Feature/GlobalSearchTest.php` (box, `/search`, `/search/suggest`),
@@ -299,6 +306,6 @@ everyone may read it, so its counts are not limited to `ownOrAssigned` (an excep
   `tests/Feature/IntegrityChecksTest.php` (the list's band and count).
 - AR05: `tests/Feature/AriadneSearchParamsTest.php` (the mapping), `AriadneCountTest.php` (the call, `Http::fake`),
   `AriadneBoxTest.php` (the route, the box's texts, the slot); `DetachedYearsLinksTest` (the notes, singular for one year).
-- e2e: `e2e/tests/protocol-list.spec.js`, `list-goto.spec.js` (R2x), `search.spec.js`, `global-search.spec.js`, `search-when-who.spec.js`,
+- e2e: `e2e/tests/protocol-list.spec.js`, `list-goto.spec.js` (R2x), `list-gap-jump.spec.js` (R2za), `search.spec.js`, `global-search.spec.js`, `search-when-who.spec.js`,
   `ariadne-search.spec.js` (AR05: ΑΡΙΑΔΝΗ unreachable → no box, in CI; the box from a `page.route` answer, skipped
   without a detached year; the evidence against a real ΑΡΙΑΔΝΗ only with `ARIADNE_E2E`).
