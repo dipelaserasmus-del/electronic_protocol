@@ -52,9 +52,12 @@ final class NumberGapRule implements Rule
                 $before !== null => ', μετά το '.$side($before),
                 default => '',
             };
-            $message = ($count === 1 ? 'Λείπει 1 αριθμός' : "Λείπουν {$count} αριθμοί").$around.'.';
+            // A14 (owner, 2026-12-18): the run's date when the protocols on either side share it (shown in the table)
+            $sure = NumberGaps::sureDate($run['year'], $run['from'], $run['to']);
+            $message = ($count === 1 ? 'Λείπει 1 αριθμός' : "Λείπουν {$count} αριθμοί").$around.'.'
+                .($sure ? ' Ημερομηνία: '.$sure->format('d/m/Y').' (την ίδια έχουν τα πρωτόκολλα πριν και μετά).' : '');
             $ref = ($count === 1 ? $run['from'] : $run['from'].'–'.$run['to']).'/'.$run['year'];
-            $findings[] = new Finding($message, $ref, date: ($before ?? $after)?->dateOf('protocoldate'), meta: $run);
+            $findings[] = new Finding($message, $ref, date: $sure ?? ($before ?? $after)?->dateOf('protocoldate'), meta: $run + ['sure_date' => $sure]);
         }
 
         return $findings;
