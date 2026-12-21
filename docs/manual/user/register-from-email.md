@@ -57,8 +57,10 @@ At the top right:
 Each e-mail has the registration form at the top, and the e-mail itself below it:
 
 - *Από*, *Προς*, *Κοιν.*, *Θέμα*, *Απάντηση σε*. A long list of recipients shows *και άλλοι … ▾*; press it to see all.
-- *Κείμενο*: the text. *Εμφάνιση HTML*: the e-mail as it was designed. ↗ next to it opens it in a new tab. Press a
-  title to fold or open it.
+- *Κείμενο* ⟷ *HTML*: the e-mail's text, or the e-mail as it was designed (HTML, the first time), in the same place;
+  the switch between the two words changes it (a click on a word too) for every e-mail of the page, and your choice
+  stays with your account, on every computer, until you change it. ↗ next to it opens the HTML in a new tab. An e-mail
+  with only one of the two shows that one, without a switch.
 - *Συνημμένα*: while the e-mail waits, its files are in the form, just above the buttons, each ticked (saved with the
   protocol) and with 👁 for a preview; after registering they show with the e-mail. See [Attachments](attachments.md).
 

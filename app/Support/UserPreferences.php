@@ -21,17 +21,20 @@ use Carbon\CarbonInterface;
  * - backupMail (R6p, owner 2026-12-03): administrators only: 'on' (default) / 'off', the daily backup's e-mails to them
  * - inboxMail (R5zb, owner 2026-12-08): where the inbox shows each e-mail: 'below' its form (default, as before) or
  *   'beside' it, in a pane on the right that follows the form being worked on (only where the page is wide enough)
+ * - inboxPart (R5zr, owner 2026-12-18): which part of an e-mail the inbox shows, 'html' (default) or 'text', with a
+ *   switch in its place (every e-mail of the page, below the form and in the pane); an e-mail with one part shows that
  */
 final class UserPreferences
 {
-    public const DEFAULTS = ['width' => 'full', 'stamped' => 'yes', 'backupMail' => 'on', 'inboxMail' => 'below'];
+    public const DEFAULTS = ['width' => 'full', 'stamped' => 'yes', 'backupMail' => 'on', 'inboxMail' => 'below', 'inboxPart' => 'html'];
 
     /** allowed values per key */
     public const VALUES = ['width' => ['full', 'narrow'], 'home' => ['all', 'd', 'e'], 'stamped' => ['yes', 'no'],   // R4f: files with the stamp or the original
         'envelope' => ['none', 'airmail', 'paper', 'plain'],   // R5q
         'inboxOrder' => ['newest', 'oldest'],   // R5v
         'backupMail' => ['on', 'off'],   // R6p
-        'inboxMail' => ['below', 'beside']];   // R5zb
+        'inboxMail' => ['below', 'beside'],   // R5zb
+        'inboxPart' => ['html', 'text']];   // R5zr
 
     /** R3j (owner, 2026-11-25): numeric choices: [min, max, step]; null clears the choice (back to the default) */
     public const RANGES = ['narrowWidth' => [40, 160, 5]];
@@ -87,6 +90,12 @@ final class UserPreferences
     public static function inboxMailBeside(?User $user): bool
     {
         return self::get($user, 'inboxMail') === 'beside';
+    }
+
+    /** R5zr (owner, 2026-12-18): the part of the e-mails the inbox shows, 'html' (default) or 'text' */
+    public static function inboxPart(?User $user): string
+    {
+        return (string) self::get($user, 'inboxPart');
     }
 
     /** R3e (owner, 2026-11-20): the home pages a user can choose (key => [label, icon, address]) */
