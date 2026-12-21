@@ -129,6 +129,16 @@ damaged, and you get an e-mail. A damaged backup should not be used: make a new 
 <li><em>Διαγραφή</em> deletes the backup. Files that other backups still need are kept; only files no backup needs any more are
 removed.</li>
 </ul>
+<p><a id="a-backup-not-on-the-disk"></a>
+<strong>A backup that is no longer on the disk.</strong> The page checks, every few seconds, that each backup's files are still there:
+a full backup's folder, a daily or year archive's zip. One that was deleted outside the application (by hand, on the
+server or on the backups' disk) shows a yellow <em>δεν βρέθηκε στον δίσκο</em>; when the backups' disk or folder itself
+cannot be reached (an external disk not connected, a network folder not available) it shows <em>ο δίσκος/φάκελος δεν
+είναι διαθέσιμος</em>. Either way it has no <em>Λήψη</em>, <em>Έλεγχος</em>, <em>Επαναφορά</em> or <em>Εξαγωγή σε φακέλους</em>, it counts for no
+period in <a href="#the-report">the report</a> (no ✓) and not in <a href="#space">Space</a>, and a yellow line at the top of every page tells
+the administrators. Nothing is changed or deleted by itself: a backup not found stays listed until you press its
+<em>Διαγραφή</em>, which then removes it from the list; while its disk is not available it has no <em>Διαγραφή</em> (connect the
+disk and the backup is back as it was). Delete backups with <em>Διαγραφή</em>, not by hand.</p>
 <p><a id="normal-folders-from-a-full-backup"></a></p>
 <h3 id="normal-folders-from-a-full-backup">Normal folders from a full backup<a href="#normal-folders-from-a-full-backup" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
 <p>In the backups' folder the files of a full backup are kept under coded names (each file once for every backup), so
@@ -423,7 +433,9 @@ goes into the next good backup.</li>
 </tr>
 </tbody>
 </table>
-<p>Click <em>Λήψη</em> to download an archive, <em>Διαγραφή</em> to delete it. Archives older than
+<p>Click <em>Λήψη</em> to download an archive, <em>Διαγραφή</em> to delete it. An archive deleted outside the application shows <em>δεν
+βρέθηκε στον δίσκο</em> (or <em>ο δίσκος/φάκελος δεν είναι διαθέσιμος</em>), as the <a href="#a-backup-not-on-the-disk">full backups</a> do;
+its <em>Διαγραφή</em> then only removes it from the list. Archives older than
 <em>Διατήρηση των ημερήσιων αντιγράφων για Ν ημέρες</em> (default 90) are deleted by themselves.</p>
 <h3 id="messages-to-the-administrators">Messages to the administrators<a href="#messages-to-the-administrators" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h3>
 <p>These apply to the full backups too.</p>

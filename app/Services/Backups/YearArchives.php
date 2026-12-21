@@ -94,6 +94,7 @@ final class YearArchives
             if (! is_dir($dir) && ! @mkdir($dir, 0775, true) && ! is_dir($dir)) {
                 throw new RuntimeException("Δεν δημιουργείται ο φάκελος $dir.");
             }
+            BackupPresence::mark($dir);   // Z57: its last backup deleted by hand leaves it empty, not unplugged
             $store = FileStore::for((string) $from->directory, $manifest);
             $files = array_values(array_filter($manifest['files'], fn ($f) => ($f['year'] ?? null) === $year));
             $protocols = DB::table('protocols')->where('etos', $year)->count();

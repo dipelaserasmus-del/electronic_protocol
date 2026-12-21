@@ -75,6 +75,17 @@ The space the backups take is under [Space](#space).
 - *Διαγραφή* deletes the backup. Files that other backups still need are kept; only files no backup needs any more are
   removed.
 
+<a id="a-backup-not-on-the-disk"></a>
+**A backup that is no longer on the disk.** The page checks, every few seconds, that each backup's files are still there:
+a full backup's folder, a daily or year archive's zip. One that was deleted outside the application (by hand, on the
+server or on the backups' disk) shows a yellow *δεν βρέθηκε στον δίσκο*; when the backups' disk or folder itself
+cannot be reached (an external disk not connected, a network folder not available) it shows *ο δίσκος/φάκελος δεν
+είναι διαθέσιμος*. Either way it has no *Λήψη*, *Έλεγχος*, *Επαναφορά* or *Εξαγωγή σε φακέλους*, it counts for no
+period in [the report](#the-report) (no ✓) and not in [Space](#space), and a yellow line at the top of every page tells
+the administrators. Nothing is changed or deleted by itself: a backup not found stays listed until you press its
+*Διαγραφή*, which then removes it from the list; while its disk is not available it has no *Διαγραφή* (connect the
+disk and the backup is back as it was). Delete backups with *Διαγραφή*, not by hand.
+
 <a id="normal-folders-from-a-full-backup"></a>
 ### Normal folders from a full backup
 
@@ -329,7 +340,9 @@ The table shows one row for each backup, newest first:
 | *Αρχείο* | The file's name; *διαγράφηκε* when the archive was deleted (the row stays as the day's record). |
 | *Μέγεθος* | The size of the archive. |
 
-Click *Λήψη* to download an archive, *Διαγραφή* to delete it. Archives older than
+Click *Λήψη* to download an archive, *Διαγραφή* to delete it. An archive deleted outside the application shows *δεν
+βρέθηκε στον δίσκο* (or *ο δίσκος/φάκελος δεν είναι διαθέσιμος*), as the [full backups](#a-backup-not-on-the-disk) do;
+its *Διαγραφή* then only removes it from the list. Archives older than
 *Διατήρηση των ημερήσιων αντιγράφων για Ν ημέρες* (default 90) are deleted by themselves.
 
 ### Messages to the administrators
