@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\DailyBackup;
 use App\Services\Audit\AuditLog;
 use App\Services\Backups\BackupDestination;
+use App\Services\Backups\BackupPresence;
 use App\Services\Backups\DailyBackups;
 use App\Models\FullBackup;
 use App\Models\FullExport;
@@ -163,6 +164,9 @@ class BackupPage extends Component
     {
         self::authorizeAdmin();
         $backup = FullBackup::findOrFail($id);
+        if ($this->unavailable('full', $backup->id)) {
+            return;
+        }
         $problem = app(FullBackups::class)->delete($backup);
         if ($problem === null) {   // Z33 (C36): who deleted which backup, in Ιστορικό ενεργειών
             AuditLog::record('deleted', 'backup', $backup->id, null, null, ['name' => $backup->name, 'kind' => 'full']);
@@ -204,6 +208,9 @@ class BackupPage extends Component
     {
         self::authorizeAdmin();
         $archive = YearArchive::findOrFail($id);
+        if ($this->unavailable('years', $archive->id)) {
+            return;
+        }
         $problem = app(YearArchives::class)->delete($archive);
         if ($problem === null) {
             AuditLog::record('deleted', 'backup', $archive->id, null, null, ['name' => $archive->file, 'kind' => 'year']);   // Z33 (C36)
@@ -230,6 +237,9 @@ class BackupPage extends Component
     {
         self::authorizeAdmin();
         $run = DailyBackup::findOrFail($id);
+        if ($this->unavailable('daily', $run->id)) {
+            return;
+        }
         // review of R6p: the row forgets the file only when it is really gone (a read-only disk keeps it listed)
         if (! $run->deleteArchive()) {
             $this->dispatch('toast', message: 'Το αρχείο δεν διαγράφηκε: ο φάκελος '.$run->directory.' δεν επιτρέπει διαγραφή.', type: 'error');
@@ -240,10 +250,26 @@ class BackupPage extends Component
         $this->dispatch('toast', message: 'Διαγράφηκε το αρχείο του αντιγράφου.', type: 'success');
     }
 
+    /**
+     * Z57: a backup on a disk that is not available is not deleted: its row would go while its files are still on that
+     * disk. One not found on a disk that is there is deleted as any other (its row, and the store's unused files).
+     */
+    private function unavailable(string $kind, int $id): bool
+    {
+        if (BackupPresence::stateOf($kind, $id) !== BackupPresence::UNREACHABLE) {
+            return false;
+        }
+        $this->dispatch('toast', message: 'Ο δίσκος ή ο φάκελος του αντιγράφου δεν είναι διαθέσιμος· συνδέστε τον και δοκιμάστε ξανά.', type: 'warning');
+
+        return true;
+    }
+
     public function render()
     {
         $now = CarbonImmutable::now();
         $next = DailyBackups::scheduledAt($now);
+        // Z57: the backups whose files are not on the disk (or whose disk is not available): marked, no ✓, no space
+        $absent = BackupPresence::check();
 
         $full = FullBackup::with('canceller')->orderByDesc('id')->limit(120)->get();
         $restores = FullRestore::with('requester')->orderByDesc('id')->limit(20)->get();
@@ -272,9 +298,9 @@ class BackupPage extends Component
             'schedulerAlive' => SchedulerHeartbeat::alive(), 'schedulerLast' => SchedulerHeartbeat::last(),
             'schedulerPaused' => SchedulerHeartbeat::paused(),   // Z25
             'scheduledOn' => ScheduledFullBackups::enabled(), 'scheduledTime' => ScheduledFullBackups::time(),
-            'tiers' => ScheduledFullBackups::tiersOf(ScheduledFullBackups::kept()),
-            'report' => ScheduledFullBackups::enabled() || ScheduledFullBackups::kept()->isNotEmpty() ? ScheduledFullBackups::report($now) : [],
-            'space' => ScheduledFullBackups::space(),
+            'tiers' => ScheduledFullBackups::tiersOf(ScheduledFullBackups::kept()->reject(fn (FullBackup $b) => isset($absent['full'][$b->id]))),
+            'report' => ScheduledFullBackups::enabled() || ScheduledFullBackups::kept()->isNotEmpty() ? ScheduledFullBackups::report($now, array_keys($absent['full'])) : [],
+            'space' => ScheduledFullBackups::space($absent), 'absent' => $absent,
             'disks' => \App\Services\Disks\HostDisks::overview($now),   // P21: the drives' free space from the server
             'yearsOn' => YearArchives::enabled(), 'years' => YearArchive::orderByDesc('year')->orderByDesc('id')->get(),
             'daily' => DailyBackup::orderByDesc('window_to')->orderByDesc('id')->limit(120)->get(),

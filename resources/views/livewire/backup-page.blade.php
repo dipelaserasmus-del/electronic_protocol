@@ -243,7 +243,9 @@
             </thead>
             <tbody>
                 @forelse ($full as $b)
-                    <tr wire:key="f-{{ $b->id }}" class="full-row" data-id="{{ $b->id }}" data-status="{{ $b->status }}">
+                    {{-- Z57: not on the disk (deleted by hand) or on a disk that is not available: marked, no ✓ of a tier, only «Διαγραφή» --}}
+                    @php $gone = $absent['full'][$b->id] ?? null; @endphp
+                    <tr wire:key="f-{{ $b->id }}" @class(['full-row', 'is-absent' => $gone]) data-id="{{ $b->id }}" data-status="{{ $b->status }}" @if ($gone) data-absent="{{ $gone }}" @endif>
                         <td class="text-nowrap">
                             {{ ($b->finished_at ?? $b->requested_at)->format('d/m/Y H:i') }}
                             <div class="small text-body-secondary">
@@ -254,6 +256,9 @@
                         <td>
                             @if ($b->status === \App\Models\FullBackup::OK)
                                 <span class="badge text-bg-success">Ολοκληρώθηκε</span>
+                                @if ($gone)
+                                    <span class="badge text-bg-warning backup-absent"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ \App\Services\Backups\BackupPresence::LABELS[$gone] }}</span>
+                                @endif
                                 @foreach ($tiers[$b->id] ?? [] as $tier)
                                     <span class="badge text-bg-light border fw-normal full-tier">{{ mb_strtolower(\App\Services\Backups\ScheduledFullBackups::LABELS[$tier]) }}</span>
                                 @endforeach
@@ -268,7 +273,7 @@
                                     <span class="badge text-bg-light border fw-normal full-encrypted" title="Κλειδί {{ \App\Services\Backups\BackupKey::display($b->key_fingerprint) }}"><i class="bi bi-lock" aria-hidden="true"></i> κρυπτογραφημένο</span>
                                     @unless ($keyKnown($b->key_fingerprint))<div class="small text-danger full-key-missing">λείπει το κλειδί {{ \App\Services\Backups\BackupKey::display($b->key_fingerprint) }} από το .env</div>@endunless
                                 @endif
-                                @unless ($b->databasePath())<div class="small text-danger">δεν βρίσκεται στον φάκελο</div>@endunless
+                                @if (! $gone && ! $b->databasePath())<div class="small text-danger">δεν βρίσκεται στον φάκελο</div>@endif
                             @elseif ($b->status === \App\Models\FullBackup::QUEUED)
                                 <span class="badge text-bg-secondary">Σε αναμονή</span>
                                 @if ($schedulerAlive && $schedulerPaused)
@@ -312,7 +317,7 @@
                             @endif
                         </td>
                         <td class="text-end text-nowrap">
-                            @if ($b->status === \App\Models\FullBackup::OK && ! $b->busy())
+                            @if ($b->status === \App\Models\FullBackup::OK && ! $b->busy() && ! $gone)
                                 @if ($b->databasePath() && $keyKnown($b->key_fingerprint))
                                     <a class="btn btn-sm btn-outline-primary rounded-pill" href="{{ url('/downloadFullBackup/'.$b->id) }}" title="Μόνο η βάση δεδομένων (database.sql.gz)">Λήψη βάσης</a>
                                 @endif
@@ -335,7 +340,7 @@
                                 <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill full-cancel" wire:click="cancelFull({{ $b->id }})"
                                         @disabled($b->cancel_requested_at !== null)
                                         data-confirm="{{ in_array($b->status, [\App\Models\FullBackup::QUEUED, \App\Models\FullBackup::RUNNING], true) ? 'Να ακυρωθεί το πλήρες αντίγραφο; Ό,τι έχει γραφτεί ως τώρα διαγράφεται.' : 'Να ακυρωθεί ο έλεγχος;' }}">Ακύρωση</button>
-                            @else
+                            @elseif ($gone !== \App\Services\Backups\BackupPresence::UNREACHABLE)
                                 <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" wire:click="deleteFull({{ $b->id }})"
                                         data-confirm="Να διαγραφεί το πλήρες αντίγραφο της {{ ($b->finished_at ?? $b->requested_at)->format('d/m/Y H:i') }}; Τα αρχεία που χρειάζονται άλλα αντίγραφα μένουν.">Διαγραφή</button>
                             @endif
@@ -550,7 +555,8 @@
                 </thead>
                 <tbody>
                     @forelse ($years as $y)
-                        <tr wire:key="y-{{ $y->id }}" class="year-row" data-year="{{ $y->year }}" data-status="{{ $y->status }}">
+                        @php $gone = $absent['years'][$y->id] ?? null; @endphp
+                        <tr wire:key="y-{{ $y->id }}" @class(['year-row', 'is-absent' => $gone]) data-year="{{ $y->year }}" data-status="{{ $y->status }}" @if ($gone) data-absent="{{ $gone }}" @endif>
                             <td class="fw-semibold">{{ $y->year }}
                                 @if ($y->key_fingerprint)<i class="bi bi-lock ms-1 year-encrypted" title="Κρυπτογραφημένο· κλειδί {{ \App\Services\Backups\BackupKey::display($y->key_fingerprint) }}" aria-label="κρυπτογραφημένο"></i>@endif
                             </td>
@@ -559,18 +565,22 @@
                                 @if ($y->status !== \App\Models\YearArchive::OK)
                                     <span class="badge text-bg-danger">Σφάλμα</span><div class="text-danger text-break">{{ $y->error }}</div>
                                 @elseif (! $y->file)<div class="text-body-secondary">το αρχείο διαγράφηκε</div>
-                                @elseif (! $y->path())<div class="text-danger">δεν βρίσκεται στον φάκελο</div>@endif
+                                @elseif ($gone)<div><span class="badge text-bg-warning backup-absent"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ \App\Services\Backups\BackupPresence::LABELS[$gone] }}</span></div>@endif
                             </td>
                             <td class="text-end">{{ $y->protocols }}</td>
                             <td class="text-end">{{ $y->files }}</td>
                             <td class="text-end small text-nowrap">{{ $y->size ? $size($y->size) : '' }}</td>
                             <td class="text-end text-nowrap">
-                                @if ($y->path())
+                                @if ($y->file && ! $gone)
                                     @if ($keyKnown($y->key_fingerprint))
                                         <a class="btn btn-sm btn-outline-primary rounded-pill" href="{{ url('/downloadYearArchive/'.$y->id) }}">Λήψη</a>
                                     @endif
                                     <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" wire:click="deleteYear({{ $y->id }})"
                                             data-confirm="Να διαγραφεί το αρχείο του έτους {{ $y->year }}; Δεν θα δημιουργηθεί ξανά· κρατήστε πρώτα ένα αντίγραφό του αλλού.">Διαγραφή</button>
+                                @elseif ($gone === \App\Services\Backups\BackupPresence::MISSING)
+                                    {{-- Z57: already gone from the disk: «Διαγραφή» only forgets its file (the year is not made again) --}}
+                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" wire:click="deleteYear({{ $y->id }})"
+                                            data-confirm="Το αρχείο του έτους {{ $y->year }} δεν βρέθηκε στον δίσκο. Να διαγραφεί και από τη λίστα; Δεν θα δημιουργηθεί ξανά.">Διαγραφή</button>
                                 @endif
                             </td>
                         </tr>
@@ -688,8 +698,8 @@
             </thead>
             <tbody>
                 @forelse ($daily as $r)
-                    @php $path = $r->archivePath(); @endphp
-                    <tr wire:key="d-{{ $r->id }}" class="daily-row" data-id="{{ $r->id }}" data-status="{{ $r->status }}">
+                    @php $gone = $absent['daily'][$r->id] ?? null; $path = $r->archive && $r->directory && ! $gone; @endphp
+                    <tr wire:key="d-{{ $r->id }}" @class(['daily-row', 'is-absent' => $gone]) data-id="{{ $r->id }}" data-status="{{ $r->status }}" @if ($gone) data-absent="{{ $gone }}" @endif>
                         <td class="text-nowrap">
                             {{ $r->day->format('d/m/Y') }}
                             <div class="small text-body-secondary">
@@ -727,7 +737,8 @@
                             @if ($r->archive)
                                 {{ $r->archive }}
                                 @if ($r->with_database)<span class="badge text-bg-light border">+ βάση</span>@endif
-                                @unless ($path)<div class="text-danger">δεν βρίσκεται στον φάκελο</div>@endunless
+                                @if ($gone)<div><span class="badge text-bg-warning backup-absent"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ \App\Services\Backups\BackupPresence::LABELS[$gone] }}</span></div>
+                                @elseif (! $path)<div class="text-danger">δεν βρίσκεται στον φάκελο</div>@endif
                             @elseif ($r->status === \App\Models\DailyBackup::OK)
                                 <span class="text-body-secondary">διαγράφηκε</span>
                             @endif
@@ -738,6 +749,10 @@
                                 <a class="btn btn-sm btn-outline-primary rounded-pill" href="{{ url('/downloadDailyBackup/'.$r->id) }}">Λήψη</a>
                                 <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" wire:click="deleteDaily({{ $r->id }})"
                                         data-confirm="Να διαγραφεί το {{ $r->archive }};">Διαγραφή</button>
+                            @elseif ($gone === \App\Services\Backups\BackupPresence::MISSING)
+                                {{-- Z57: already gone from the disk: «Διαγραφή» only forgets it (the row stays, as the day's record) --}}
+                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" wire:click="deleteDaily({{ $r->id }})"
+                                        data-confirm="Το {{ $r->archive }} δεν βρέθηκε στον δίσκο. Να διαγραφεί και από τη λίστα;">Διαγραφή</button>
                             @endif
                         </td>
                     </tr>

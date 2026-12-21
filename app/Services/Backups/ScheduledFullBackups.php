@@ -274,14 +274,17 @@ final class ScheduledFullBackups
      * The report of the page: one row per tier, one cell per period, newest first.
      * A cell: ok (a good backup is kept for it), missing (due, none), before (before it was turned on), pending (not due yet).
      *
+     * Z57: $absent, the ids of backups not on the disk (BackupPresence): they count for no period.
+     *
+     * @param  list<int>  $absent
      * @return array<string, list<array{label: string, state: string, title: string}>>
      */
-    public static function report(?CarbonImmutable $now = null): array
+    public static function report(?CarbonImmutable $now = null, array $absent = []): array
     {
         $now ??= CarbonImmutable::now();
         $since = self::since();
         // all good scheduled ones, also those whose check failed (shown as ⚠), not only the tiers' candidates
-        $backups = FullBackup::where('status', FullBackup::OK)->whereIn('kind', self::SCHEDULED)->get();
+        $backups = FullBackup::where('status', FullBackup::OK)->whereIn('kind', self::SCHEDULED)->whereNotIn('id', $absent)->get();
         $keep = self::keep();
         $months = ['', 'Ιαν', 'Φεβ', 'Μαρ', 'Απρ', 'Μαΐ', 'Ιουν', 'Ιουλ', 'Αυγ', 'Σεπ', 'Οκτ', 'Νοε', 'Δεκ'];
         $cell = function (CarbonImmutable $from, CarbonImmutable $to, string $label) use ($now, $since, $backups): array {
@@ -328,18 +331,24 @@ final class ScheduledFullBackups
     /**
      * How much the backups take (the drives' free space: HostDisks, P21).
      *
+     * Z57: $absent (BackupPresence::check()): the backups not on the disk count nothing; a folder of full backups
+     * that is not available, not its store either.
+     *
+     * @param  array{full?: array<int, string>, daily?: array<int, string>, years?: array<int, string>}  $absent
      * @return array{full: int, years: int, daily: int, total: int, full_dir: string}
      */
-    public static function space(): array
+    public static function space(array $absent = []): array
     {
         $root = BackupDestination::fullRoot();
+        $gone = fn (string $kind) => array_keys($absent[$kind] ?? []);
+        $present = fn () => FullBackup::where('status', FullBackup::OK)->whereNotIn('id', $gone('full'));
         // review of R6r: every folder that still holds full backups (the setting may have changed), each store once
-        $full = (int) FullBackup::where('status', FullBackup::OK)->sum('database_bytes');
-        foreach (FullBackup::where('status', FullBackup::OK)->whereNotNull('directory')->distinct()->pluck('directory') as $dir) {
-            $full += (int) FullBackup::where('status', FullBackup::OK)->where('directory', $dir)->orderByDesc('id')->value('store_bytes');
+        $full = (int) $present()->sum('database_bytes');
+        foreach ($present()->whereNotNull('directory')->distinct()->pluck('directory') as $dir) {
+            $full += (int) $present()->where('directory', $dir)->orderByDesc('id')->value('store_bytes');
         }
-        $years = (int) YearArchive::where('status', YearArchive::OK)->whereNotNull('file')->sum('size');
-        $daily = (int) DailyBackup::whereNotNull('archive')->sum('size');
+        $years = (int) YearArchive::where('status', YearArchive::OK)->whereNotNull('file')->whereNotIn('id', $gone('years'))->sum('size');
+        $daily = (int) DailyBackup::whereNotNull('archive')->whereNotIn('id', $gone('daily'))->sum('size');
 
         return ['full' => $full, 'years' => $years, 'daily' => $daily, 'total' => $full + $years + $daily, 'full_dir' => $root];
     }
