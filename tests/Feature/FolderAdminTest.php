@@ -266,6 +266,57 @@ class FolderAdminTest extends FeatureTestCase
         }
     }
 
+    /**
+     * R6za (owner, 2026-12-18): «Αποθήκευση» after the folder's users changed closed the form, and with it the box
+     * «Εφαρμογή και στα … υπάρχοντα πρωτόκολλα»: the administrator had to open the folder again. Now the form stays
+     * open with the box open; «Όχι τώρα» or «Εφαρμογή» closes it. A save that changes no user closes it as before.
+     */
+    public function test_a_save_that_changes_the_users_offers_the_existing_protocols(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        $this->setting('yearInUse', 2026);
+        $admin = $this->admin();
+        $handler = $this->writer();
+        $folder = Keepvalue::create(['fakelos' => 'Φ.970', 'describe' => 'Δοκιμή']);
+        Protocol::factory()->number(1)->create(['fakelos' => 'Φ.970', 'etos' => 2026]);
+        Protocol::factory()->number(2)->create(['fakelos' => 'Φ.970', 'etos' => 2026]);
+
+        // a user chosen and saved: the form stays, the box is open with the counts
+        $page = $this->page($admin)->call('edit', $folder->id)
+            ->set('form.d', [(string) $handler->id])->call('save')
+            ->assertHasNoErrors()->assertDispatched('toast', type: 'success')
+            ->assertSet('formOpen', true)->assertSet('editing', $folder->id)
+            ->assertSet('justSaved', true)->assertSet('applyOpen', true)
+            ->assertSeeHtml('id="folder-apply-saved"')->assertSee('Ο φάκελος')->assertSee('στα 2 υπάρχοντα πρωτόκολλα του φακέλου;')
+            ->assertSee('Εφαρμογή σε 2')->assertSee('Όχι τώρα');
+        $this->assertSame(1, FolderAssignment::where('keepvalue_id', $folder->id)->count(), 'saved');
+
+        // «Εφαρμογή»: the protocols get the user (no e-mail) and the form closes, as after a save
+        $page->call('applyToExisting')->assertSet('formOpen', false)->assertSet('justSaved', false)->assertSet('editing', null);
+        $this->assertSame(2, Protocol::assignedTo($handler->id, 'd')->count());
+        \Illuminate\Support\Facades\Mail::assertNothingSent();
+
+        // «Όχι τώρα»: the form closes, nothing applied
+        $other = $this->writer();
+        $page->call('edit', $folder->id)->set('form.e', [(string) $other->id])->call('save')
+            ->assertSet('applyOpen', true)->call('closeApply')
+            ->assertSet('formOpen', false)->assertSet('justSaved', false);
+        $this->assertSame(0, Protocol::assignedTo($other->id, 'e')->count());
+
+        // a save that changes no user (only the description): closed at once, as before
+        $page->call('edit', $folder->id)->set('form.describe', 'Άλλη περιγραφή')->call('save')
+            ->assertSet('formOpen', false)->assertSet('applyOpen', false);
+
+        // users changed, but no protocol in the folder: closed at once
+        $empty = Keepvalue::create(['fakelos' => 'Φ.971']);
+        $page->call('edit', $empty->id)->set('form.d', [(string) $handler->id])->call('save')
+            ->assertSet('formOpen', false)->assertSet('justSaved', false);
+
+        // a new folder: closed at once, as before
+        $page->call('create')->set('form.fakelos', 'Φ.972')->set('form.d', [(string) $handler->id])->call('save')
+            ->assertHasNoErrors()->assertSet('formOpen', false);
+    }
+
     public function test_search_by_code_or_word(): void
     {
         Keepvalue::create(['fakelos' => 'Φ.993.2', 'describe' => 'Μετακινήσεις ζωολογικού κήπου']);

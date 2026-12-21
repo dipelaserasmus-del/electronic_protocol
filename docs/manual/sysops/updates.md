@@ -109,17 +109,17 @@ the logins it keeps before every image build, even when it only needs public ima
 in Windows' Credential Manager, which a terminal opened over SSH with a key cannot reach. `./ops.sh` says so below
 Docker's message. Either:
 
-- run `./ops.sh update --again` in the server's own Ubuntu window (at the server itself, or over a remote desktop); or
-- over SSH, this once, with an empty Docker configuration. First check that Docker still finds its parts with it (both
-  commands must answer; if one fails, use the first way):
+- over SSH, **once for good** (recommended; confirmed with Docker Desktop's WSL integration), an empty Docker
+  configuration for your sessions, then a new SSH session and `./ops.sh update --again`:
   ```bash
   mkdir -p ~/.docker-nocreds && echo '{}' > ~/.docker-nocreds/config.json
-  DOCKER_CONFIG=~/.docker-nocreds docker compose ps && DOCKER_CONFIG=~/.docker-nocreds docker buildx version
+  echo 'export DOCKER_CONFIG=$HOME/.docker-nocreds' >> ~/.bashrc
   ```
-  then:
-  ```bash
-  DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again
-  ```
+  What it changes, how to check and undo it: [Remote terminal (SSH)](remote-terminal.md) (*Building the application's
+  image*). Only this once instead: `DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again`. If in doubt, check first
+  that Docker finds its parts with it (both must answer):
+  `DOCKER_CONFIG=~/.docker-nocreds docker compose ps && DOCKER_CONFIG=~/.docker-nocreds docker buildx version`; or
+- run `./ops.sh update --again` in the server's own Ubuntu window (at the server itself, or over a remote desktop).
 
 Updates that do not rebuild the image, backups and restores work over SSH as they are. Setting up SSH, and what else
 works differently over it: [Remote terminal (SSH)](remote-terminal.md).

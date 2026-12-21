@@ -528,13 +528,17 @@ if out=$( (FAKE_CREDS_BAD=1 upd update --again --yes) 2>&1); then st=0; else st=
 if [ "$st" = 1 ] && printf '%s\n' "$out" | grep -q "error getting credentials - err" \
    && printf '%s\n' "$out" | grep -q "^WHY: Docker could not read the logins it keeps" \
    && printf '%s\n' "$out" | grep -q "server's own Ubuntu window" \
+   && printf '%s\n' "$out" | grep -qF "echo 'export DOCKER_CONFIG=\$HOME/.docker-nocreds' >> ~/.bashrc" \
+   && printf '%s\n' "$out" | grep -qF 'echo $DOCKER_CONFIG' && printf '%s\n' "$out" | grep -q "remove that line from ~/.bashrc" \
+   && printf '%s\n' "$out" | grep -q "If in doubt, check" \
+   && [ "$(printf '%s\n' "$out" | grep -n "/.bashrc$" | head -1 | cut -d: -f1)" -lt "$(printf '%s\n' "$out" | grep -n "If in doubt" | cut -d: -f1)" ] \
    && printf '%s\n' "$out" | grep -q "DOCKER_CONFIG=~/.docker-nocreds docker compose ps && DOCKER_CONFIG=~/.docker-nocreds docker buildx version" \
    && printf '%s\n' "$out" | grep -q "DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again" \
    && [ "$(printf '%s\n' "$out" | grep -n "error getting credentials - err" | cut -d: -f1)" -lt "$(printf '%s\n' "$out" | grep -n "^WHY:" | cut -d: -f1)" ] \
    && [ "$(printf '%s\n' "$out" | grep -n "^WHY:" | cut -d: -f1)" -lt "$(printf '%s\n' "$out" | grep -n "^STOPPED: the image could not be built" | cut -d: -f1)" ] \
    && printf '%s\n' "$out" | grep -q "run the steps again:  ./ops.sh update --again" && printf '%s\n' "$out" | grep -q "update --back .*before-update-" \
    && ! grep -q "composer install" "$LOG" && ! grep -q "artisan up" "$LOG"; then
-  ok "update: a build refused for Docker's stored logins → Docker's message, the hint, then STOPPED with --again / --back (P22)"
+  ok "update: a build refused for Docker's stored logins → Docker's message, the hint (the ~/.bashrc line first, P25), then STOPPED with --again / --back (P22)"
 else printf '%s\n' "$out"; fail "update with the credential helper's failure"; fi
 # another build failure: Docker's message and STOPPED as before, no hint
 : > "$LOG"
