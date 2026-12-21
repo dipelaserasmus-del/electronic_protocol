@@ -3,6 +3,14 @@
 const { test, expect } = require('@playwright/test');
 const { login, evidence, setSetting, openInbox, inboxReady } = require('./helpers');
 
+/** The admin's Κείμενο / HTML choice back to its default (HTML): a test that stopped half-way may have left text. */
+async function showHtml(page) {
+  const status = await page.evaluate(async () => (await fetch('/preferences', { method: 'POST', credentials: 'same-origin',
+    body: JSON.stringify({ key: 'inboxPart', value: 'html' }),
+    headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, Accept: 'application/json', 'Content-Type': 'application/json' } })).status);
+  expect(status).toBe(200);
+}
+
 /** The message (<article>) of the synthetic e-mail whose text contains `text`, on whichever page it is. */
 async function findEmail(page, text) {
   for (const p of [1, 2, 3, 4, 5, 6, 7, 8]) {
@@ -101,22 +109,54 @@ test('inbox: the list on the left goes to a message; attachments show type and s
   await expect(attachment).toContainText(/\d+(,\d)? (B|KB|MB)/);
 });
 
-test('inbox: text and HTML open and close together, and the browser remembers it (R5c)', async ({ page }) => {
+test('inbox: text or HTML with one switch, every e-mail at once, saved with the account (R5zr)', async ({ page }) => {
   await login(page, 'admin');
-  await openInbox(page, '/inbox');
-  const texts = page.locator('.inbox-text');
-  await expect(texts.first()).toBeVisible();
+  // a longer page: other tests register e-mails, and a registered one shows its parts only after «Εμφάνιση email»
+  const previousFetch = await setSetting(page, 'emailNumFetch', 20);
+  try {
+    await showHtml(page);
+    await page.evaluate(() => localStorage.setItem('inbox.part.text', 'closed'));   // R5c's fold, remembered before
+    await openInbox(page, '/inbox');
+    expect(await page.evaluate(() => localStorage.getItem('inbox.part.text'))).toBeNull();   // its keys are gone
+    await expect(page.locator('[data-part-toggle]')).toHaveCount(0);
+    const parts = page.locator('article.inbox-message .inbox-part:has([data-part-switch])');
+    expect(await parts.count()).toBeGreaterThan(1);
+    const first = parts.first();
+    const toggle = first.locator('[data-part-switch]');
+    const saved = () => page.waitForResponse((r) => r.url().endsWith('/preferences') && r.request().method() === 'POST');
+    // HTML by default: the switch on (green), the text hidden
+    await expect(toggle).toBeChecked();
+    await expect(toggle).toHaveCSS('background-color', 'rgb(52, 199, 89)');
+    await expect(first.locator('.inbox-html')).toBeVisible();
+    await expect(first.locator('.inbox-text')).toBeHidden();
+    await first.scrollIntoViewIfNeeded();
+    await evidence(page, 'r5zr-html', { clip: await first.boundingBox() });
+    let answer = saved();
+    await toggle.click();
+    expect((await answer).ok()).toBe(true);
+    for (const part of await parts.all()) {   // every e-mail of the page
+      await expect(part.locator('.inbox-text')).toBeVisible();
+      await expect(part.locator('.inbox-html')).toBeHidden();
+    }
+    await expect(toggle).not.toBeChecked();
+    await expect(first.locator('.inbox-part-name.is-on')).toHaveText('Κείμενο');
+    await evidence(page, 'r5zr-text', { clip: await first.boundingBox() });
 
-  await page.locator('[data-part-toggle="text"]').first().click();
-  await expect(texts.first()).toBeHidden();
-  for (const t of await texts.all()) await expect(t).toBeHidden();   // every message's text
-
-  await page.reload();
-  await inboxReady(page);
-  await expect(texts.first()).toBeHidden();                           // remembered
-  await expect(page.locator('[data-part-toggle="text"]').first()).toHaveAttribute('aria-expanded', 'false');
-  await page.locator('[data-part-toggle="text"]').first().click();
-  await expect(texts.first()).toBeVisible();
+    await page.reload();   // saved with the account, not in this browser
+    await inboxReady(page);
+    await expect(toggle).not.toBeChecked();
+    await expect(first.locator('.inbox-text')).toBeVisible();
+    // the word «HTML» switches too
+    answer = saved();
+    await first.locator('.inbox-part-name', { hasText: 'HTML' }).click();
+    expect((await answer).ok()).toBe(true);
+    await expect(toggle).toBeChecked();
+    await expect(first.locator('.inbox-html')).toBeVisible();
+    await expect(first.locator('.inbox-text')).toBeHidden();
+  } finally {
+    await showHtml(page);
+    await setSetting(page, 'emailNumFetch', previousFetch);
+  }
 });
 
 test('winmail.dat (Outlook): its text and files are shown and registered instead of it (R5b)', async ({ page }) => {
@@ -594,51 +634,39 @@ test('the last check\'s e-mails are shown at once while the server is slow (R5n)
   await expect(page.locator('#inbox-stale-note')).toHaveCount(0);
 });
 
-test('opening Κείμενο / HTML keeps the clicked e-mail in place; form sections as in the protocol form (R5o)', async ({ page }) => {
+test('switching Κείμενο / HTML keeps the clicked e-mail in place; form sections as in the protocol form (R5o, R5zr)', async ({ page }) => {
   await login(page, 'admin');
-  const previous = await setSetting(page, 'emailNumFetch', 5);
+  // R5zr: a page long enough below the clicked switch (the e-mails below it change too: on a short page the window
+  // would be at the page's end, with nowhere to scroll to)
+  const previous = await setSetting(page, 'emailNumFetch', 20);
   try {
+    await showHtml(page);
     await openInbox(page);
     const messages = page.locator('article.inbox-message');
     expect(await messages.count()).toBeGreaterThan(2);
-    // start with every Κείμενο closed (it opens / closes in all e-mails at once)
-    const firstText = page.locator('[data-part-toggle="text"]').first();
-    if ((await firstText.getAttribute('aria-expanded')) === 'true') {
-      await firstText.click();
-      await page.waitForTimeout(2200);   // that click keeps its toggle in place for 2 s (a user's scroll would stop it)
-    }
-
-    // a lower e-mail's toggle: the e-mails above it grow when it is clicked
-    const toggle = page.locator('[data-part-toggle="text"]').nth(2);
-    // in the middle of the window (a toggle out of view would be scrolled to by the click itself)
-    await toggle.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-    const before = (await toggle.boundingBox()).y;
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await page.waitForTimeout(600);
-    expect(Math.abs((await toggle.boundingBox()).y - before)).toBeLessThan(4);
-
-    // and closing it again
-    const again = (await toggle.boundingBox()).y;
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await page.waitForTimeout(600);
-    expect(Math.abs((await toggle.boundingBox()).y - again)).toBeLessThan(4);
-
-    // HTML: frames load late and are fitted to their content; the clicked toggle still stays
-    const html = page.locator('[data-part-toggle="html"]');
-    if (await html.count() > 1) {
-      if ((await html.first().getAttribute('aria-expanded')) === 'true') await html.first().click();
-      const h = html.nth(1);
-      await h.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-      const top = (await h.boundingBox()).y;
-      await h.click();
+    // R5zr: the switch (Κείμενο / HTML) changes every e-mail at once; the e-mails above the clicked one change height,
+    // and the clicked switch stays where it was
+    const switches = page.locator('article.inbox-message [data-part-switch]');
+    if (await switches.count() > 2) {
+      const sw = switches.nth(2);
+      // in the middle of the window (a switch out of view would be scrolled to by the click itself)
+      await sw.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const wasHtml = await sw.isChecked();
+      const before = (await sw.boundingBox()).y;
+      await sw.click();
+      await expect(sw).toBeChecked({ checked: !wasHtml });
+      await page.waitForTimeout(1500);   // the HTML frames load late and are fitted to their content
+      expect(Math.abs((await sw.boundingBox()).y - before)).toBeLessThan(4);
+      const again = (await sw.boundingBox()).y;
+      const back = page.waitForResponse((r) => r.url().endsWith('/preferences') && r.request().method() === 'POST');
+      await sw.click();
+      await expect(sw).toBeChecked({ checked: wasHtml });
+      await back;
       await page.waitForTimeout(1500);
-      expect(Math.abs((await h.boundingBox()).y - top)).toBeLessThan(4);
-      await h.click();
+      expect(Math.abs((await sw.boundingBox()).y - again)).toBeLessThan(4);
     }
 
-    // the form: Εισερχόμενο (green) open, Εξερχόμενο (blue) folded; HTML in a new tab is an icon by «Εμφάνιση HTML»
+    // the form: Εισερχόμενο (green) open, Εξερχόμενο (blue) folded; HTML in a new tab is an icon by the switch
     const first = messages.first();
     await expect(first.locator('[data-section="incoming"] legend')).toHaveClass(/bg-success-subtle/);
     const out = first.locator('[data-section="outgoing"]');
