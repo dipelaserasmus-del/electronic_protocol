@@ -459,10 +459,12 @@ test('registered with its PDF open: the window offers the stamp at once (R5zg) @
   });
   expect(next, 'another e-mail on the page').not.toBeNull();
   await page.waitForTimeout(1200);   // Z29's hold after «inbox-done» is over
+  // until its form fills the band the page watches (x-intersect on the article: 40%–45% of the window's height)
+  const height = page.viewportSize().height;
   await page.mouse.move(400, 500);
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 60; i++) {
     const box = await page.locator(`#msg-${next}`).boundingBox();
-    if (box && box.y < 480 && box.y + box.height > 480) break;
+    if (box && box.y < height * 0.38 && box.y + box.height > height * 0.47) break;
     await page.mouse.wheel(0, step);
     await page.waitForTimeout(60);
   }
