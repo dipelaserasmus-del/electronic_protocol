@@ -1,20 +1,12 @@
-// R5c: the inbox page (livewire/email-inbox). The list on the left scrolls to a message and marks the one being read;
-// the text and HTML of the e-mails open and close together, and this browser remembers the choice.
-const KEY = 'inbox.part.';
+// R5c: the inbox page (livewire/email-inbox). The list on the left scrolls to a message and marks the one being read.
+// R5zr (owner, 2026-12-18): the text or the HTML of the e-mails, one switch in their place, saved with the user's account
+// (preference inboxPart); R5c's folds, remembered by this browser, are gone with their keys («drop the collapse»).
+import { savePreference } from './preferences';
 
-function remembered(kind) {
-    try {
-        return localStorage.getItem(KEY + kind) !== 'closed';   // open unless closed before
-    } catch {
-        return true;
-    }
-}
-
-function remember(kind, open) {
-    try {
-        localStorage.setItem(KEY + kind, open ? 'open' : 'closed');
-    } catch { /* private window: only this page */ }
-}
+try {
+    localStorage.removeItem('inbox.part.text');
+    localStorage.removeItem('inbox.part.html');
+} catch { /* private window: nothing kept */ }
 
 /** Height of an HTML frame = its content (same origin; the frame runs no scripts). */
 export function fit(frame) {
@@ -215,24 +207,32 @@ export function keepInPlace(el, top) {
     stopKeeping = stop;
 }
 
-/** One collapsible part of an e-mail: x-data="inboxPart('text')" or ('html'). */
-function inboxPart(kind) {
+/**
+ * R5zr: an e-mail's text or HTML: x-data="inboxPart('html', true)" (the user's choice; both parts there, so a switch).
+ * The switch changes every e-mail of the page at once and saves the choice; an e-mail with one part shows it.
+ */
+function inboxPart(initial, both) {
     return {
-        open: remembered(kind),
+        part: initial,
         init() {
-            this.onChange = e => { if (e.detail.kind === kind) this.open = e.detail.open; };
+            this.onChange = (e) => {
+                this.part = e.detail.part;
+                if (this.shown() === 'html') this.$nextTick(() => this.$root.querySelectorAll('iframe').forEach(fit));
+            };
             window.addEventListener('inbox-part', this.onChange);
         },
         destroy() { window.removeEventListener('inbox-part', this.onChange); },
-        toggle() {
-            const open = !this.open;
-            // R5o (owner, 2026-11-23): the part opens / closes in every e-mail of the page; those above the clicked one
-            // change height and moved it (the page seemed to jump up). The clicked toggle stays where it was.
-            const button = this.$root.querySelector('.inbox-part-toggle');
-            keepInPlace(button, button.getBoundingClientRect().top);
-            remember(kind, open);
-            window.dispatchEvent(new CustomEvent('inbox-part', { detail: { kind, open } }));
-            if (open) this.$nextTick(() => this.$root.querySelectorAll('iframe').forEach(fit));
+        shown() { return both ? this.part : (this.$root.querySelector('.inbox-text') ? 'text' : 'html'); },
+        async choose(part) {
+            if (!both || part === this.part) return;
+            // R5o (owner, 2026-11-23): every e-mail of the page changes; those above the clicked one change height and
+            // would move it (the page seemed to jump): the clicked switch stays where it was
+            const input = this.$root.querySelector('[data-part-switch]');
+            keepInPlace(input, input.getBoundingClientRect().top);
+            window.dispatchEvent(new CustomEvent('inbox-part', { detail: { part } }));
+            if (!(await savePreference(input.dataset.url, 'inboxPart', part))) {
+                window.appToast?.('Η επιλογή δεν αποθηκεύτηκε. Δοκιμάστε ξανά.', 'danger');
+            }
         },
         fit,
     };
