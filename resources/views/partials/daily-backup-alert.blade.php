@@ -8,11 +8,13 @@
      AR01b: after the scheduled backups', a year's removal that stopped, or a year hidden by a record that does not
      verify (App\Services\Archive\YearDetach::alert()), with a link to «Παλαιά έτη (ΑΡΙΑΔΝΗ)».
      P21: after all of them, a drive low on free space, the server's report gone old, or a forecast under 30 days
-     (App\Services\Disks\HostDisks::alert(); no «Το είδα»: it goes when the space is there). --}}
+     (App\Services\Disks\HostDisks::alert(); no «Το είδα»: it goes when the space is there).
+     Z57: last, backups not found on the disk, or a backup folder not available (App\Services\Backups\BackupPresence::alert();
+     no «Το είδα»: it goes when the disk is back or the rows are deleted on the page). --}}
 @if ($user->role?->role === \App\Support\Roles::ADMIN
     && ($backupAlert = \App\Services\Backups\FullRestores::alert() ?? \App\Services\Backups\DailyBackups::alert() ?? \App\Services\Backups\FullBackups::alert()
         ?? \App\Services\Backups\ScheduledFullBackups::alert() ?? \App\Services\Archive\YearDetach::alert() ?? \App\Services\Backups\RestoreTests::alert()
-        ?? \App\Services\Backups\FullExports::alert() ?? \App\Services\Disks\HostDisks::alert()))
+        ?? \App\Services\Backups\FullExports::alert() ?? \App\Services\Disks\HostDisks::alert() ?? \App\Services\Backups\BackupPresence::alert()))
     <div class="alert alert-{{ $backupAlert['type'] }} d-flex flex-wrap align-items-center gap-2 py-2" role="alert" id="daily-backup-alert">
         <i class="bi {{ ($backupAlert['kind'] ?? '') === 'disk' ? 'bi-device-hdd' : 'bi-database-exclamation' }}" aria-hidden="true"></i>
         <div class="me-auto">{{ $backupAlert['message'] }}

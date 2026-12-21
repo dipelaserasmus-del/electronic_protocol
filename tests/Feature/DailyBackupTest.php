@@ -255,6 +255,7 @@ class DailyBackupTest extends FeatureTestCase
             $run->protocols_changed, $run->protocols_deleted, $run->attachments, $run->missing_files]);
         $this->assertSame('daily-2026-12-03_2000.zip', $run->archive);
         $this->assertSame(BackupDestination::defaultPath(), $run->directory, 'no folder chosen: the app\'s own');
+        $this->assertFileExists($run->directory.'/'.\App\Services\Backups\BackupPresence::MARKER, 'Z57: the folder is marked as a folder of backups');
         ['zip' => $zip, 'rows' => $rows, 'names' => $names] = $this->open($run);
         $this->assertSame(['6', '41', '7'], array_column($rows, 'Αρ. πρωτοκόλλου'), 'by number, the deleted last; not the untouched');
         [$rows[0], $rows[1]] = [$rows[1], $rows[0]];   // the new one first below

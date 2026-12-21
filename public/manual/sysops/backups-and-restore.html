@@ -209,7 +209,9 @@ Run from a command prompt: <code>cmd /d /s /c &quot;&quot;E:\full-backups\conver
 <p>Do not delete or rename anything in <code>full-backups</code> by hand (<code>exports/</code> aside, though the page's <em>Διαγραφή</em> is
 simpler): a file in <code>store</code> may be needed by every backup. The converter and <code>export-full</code> only read it. Delete backups
 on the page (<em>Διαγραφή</em>): it removes only the files no other backup needs. Copying the whole <code>full-backups</code> folder to another
-disk copies all the backups.</p>
+disk copies all the backups. A backup deleted by hand all the same is noticed: the page marks it <em>δεν βρέθηκε στον
+δίσκο</em> and the administrators see a line about it (<a href="../admin/backups.html#a-backup-not-on-the-disk">admin manual</a>); it
+stays listed until its <em>Διαγραφή</em> on the page, so still delete with that button. Each folder of backups (and the daily and year archives' folders) holds an empty file <code>.theseas-backups</code>: leave it, it tells the application that an empty folder is the folder itself and not an unplugged disk.</p>
 <p><strong>Years moved to the archive.</strong> When an administrator removes a year for good (<em>Διαχείριση → Παλαιά έτη (ΑΡΙΑΔΝΗ)</em>),
 the full backups let go of its files, the older backups included: they are then only in the archive. Restoring an older
 backup never brings the year back: <code>./ops.sh restore</code>, <code>restore-full</code> and <code>import-old</code> run <code>php artisan archive:detach --heal</code>
