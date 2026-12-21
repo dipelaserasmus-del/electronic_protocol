@@ -166,6 +166,26 @@ class ScheduledJobsTest extends FeatureTestCase
         }
     }
 
+    /**
+     * Z58 (owner, 2026-12-18): the hourly `daily-cleanup` returned runOnce()'s bool, and a callback that returns false is
+     * a failed job to Laravel's scheduler («failed exit code 1» in the scheduler's log every hour after the day's
+     * clean-up was done). Done already, or not its turn: the job itself succeeded.
+     */
+    public function test_the_hourly_cleanup_is_not_a_failed_job_when_there_is_nothing_to_do(): void
+    {
+        $this->at('2026-12-07 19:00');
+        $cleanup = collect(app(Schedule::class)->events())->first(fn ($e) => $e->description === 'daily-cleanup');
+        Config::updateOrCreate(['key' => 'trashLastPurge'], ['value' => now()->toDateString()]);   // done today already
+        $this->assertFalse(PurgeTrashDaily::runOnce());
+        $cleanup->run($this->app);
+        $this->assertSame(0, $cleanup->exitCode, 'nothing to do is no failure');
+
+        Config::where('key', 'trashLastPurge')->update(['value' => '2026-12-06']);   // today's not done yet: done now
+        $cleanup->run($this->app);
+        $this->assertSame(0, $cleanup->exitCode);
+        $this->assertSame('2026-12-07', Config::where('key', 'trashLastPurge')->value('value'));
+    }
+
     public function test_a_missed_test_restore_runs_as_soon_as_the_server_is_on_outside_the_working_hours(): void
     {
         $this->setting('restoreTest', '1');
