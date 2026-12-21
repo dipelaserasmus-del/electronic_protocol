@@ -125,12 +125,15 @@ Restart-Service sshd
 (<code>HostName 192.168.1.10</code>).</p>
 <h2 id="what-works-differently-over-ssh">What works differently over SSH<a href="#what-works-differently-over-ssh" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <ul>
-<li><strong>Commands on the same line</strong> (<code>ssh &lt;short&gt; &quot;./ops.sh status&quot;</code>) may not work: Windows passes the command to
-<code>wsl.exe</code> in a form it does not take. Sign in, then type the command.</li>
-<li><strong>Copying files</strong> (<code>scp</code>, <code>sftp</code>) is served by Windows, not Ubuntu: the paths on the server are Windows paths. A
+<li>
+<p><strong>Commands on the same line</strong> (<code>ssh &lt;short&gt; &quot;./ops.sh status&quot;</code>) may not work: Windows passes the command to
+<code>wsl.exe</code> in a form it does not take. Sign in, then type the command.</p>
+</li>
+<li>
+<p><strong>Copying files</strong> (<code>scp</code>, <code>sftp</code>) is served by Windows, not Ubuntu: the paths on the server are Windows paths. A
 relative path starts in <code>C:\Users\&lt;user&gt;</code>; an absolute one is written <code>/C:/Users/&lt;user&gt;/…</code>. Ubuntu's own folders
 (<code>~/protocol-backups</code>, the code folder) are not reachable this way. Windows' <code>C:\</code> is <code>/mnt/c</code> in Ubuntu, so move
-files through a folder both see, for example <code>C:\Users\&lt;user&gt;\transfer</code>:
+files through a folder both see, for example <code>C:\Users\&lt;user&gt;\transfer</code>:</p>
 <pre><code class="language-bash"># once, signed in to the server (Ubuntu)
 mkdir -p /mnt/c/Users/&lt;user&gt;/transfer
 # on the client
@@ -139,13 +142,32 @@ scp backup.tar.gz &lt;short&gt;:transfer/
 cp /mnt/c/Users/&lt;user&gt;/transfer/backup.tar.gz ~/
 </code></pre>
 </li>
-<li><strong>Building the application's image</strong> over SSH stops with <em>error getting credentials … A specified logon session
+<li>
+<p><strong>Building the application's image</strong> over SSH stops with <em>error getting credentials … A specified logon session
 does not exist</em>: Docker Desktop keeps its logins in Windows' Credential Manager, which a session signed in with a key
-cannot reach. <code>./ops.sh</code> explains it and prints the two ways on: the same command in the server's own Ubuntu window,
-or once with an empty Docker configuration after a check (<a href="updates.html#if-a-step-fails">Updates → If a step fails</a>).
-Updates that do not rebuild the image, backups and restores work over SSH.</li>
-<li><strong>A dropped connection</strong> stops the command that was running in it. An interrupted update is finished with
-<code>./ops.sh update --again</code> (it makes a new backup first and runs every step again).</li>
+cannot reach. The cure, confirmed on the server with Docker Desktop's WSL integration (compose and buildx found, the
+image rebuilt, the public images pulled without a login): an <strong>empty Docker configuration</strong>. Since SSH is the usual
+way in, set it <strong>once, for good</strong>, signed in over SSH:</p>
+<pre><code class="language-bash">mkdir -p ~/.docker-nocreds &amp;&amp; echo '{}' &gt; ~/.docker-nocreds/config.json
+echo 'export DOCKER_CONFIG=$HOME/.docker-nocreds' &gt;&gt; ~/.bashrc
+</code></pre>
+<p>Then sign out and in again (a new SSH session) and check: <code>echo $DOCKER_CONFIG</code> shows <code>/home/&lt;user&gt;/.docker-nocreds</code>.
+From then on <code>./ops.sh update</code> builds the image over SSH as well.</p>
+<ul>
+<li><em>What you give up:</em> a Docker Hub login saved in Docker Desktop is not used in these sessions. The application
+needs none: it uses public images only.</li>
+<li><em>To undo it:</em> remove the <code>export DOCKER_CONFIG=…</code> line from <code>~/.bashrc</code> and sign in again.</li>
+<li><em>Only once instead:</em> put <code>DOCKER_CONFIG=~/.docker-nocreds</code> in front of the one command, e.g.
+<code>DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again</code>.</li>
+</ul>
+<p><code>./ops.sh</code> explains the error and prints these ways on, with the check commands for when in doubt; or run the command
+in the server's own Ubuntu window (<a href="updates.html#if-a-step-fails">Updates → If a step fails</a>). Updates that do not
+rebuild the image, backups and restores work over SSH in any case.</p>
+</li>
+<li>
+<p><strong>A dropped connection</strong> stops the command that was running in it. An interrupted update is finished with
+<code>./ops.sh update --again</code> (it makes a new backup first and runs every step again).</p>
+</li>
 </ul>
 <h2 id="from-outside-the-office">From outside the office<a href="#from-outside-the-office" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <p><strong>Never</strong> forward port 22 from the office router to the server. If the system operator must reach the server from
