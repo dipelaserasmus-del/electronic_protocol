@@ -29,6 +29,9 @@ export function fit(frame) {
     } catch { /* not readable: keep the default height */ }
 }
 
+const USER_SCROLL = ['wheel', 'touchmove', 'keydown'];
+const SCROLL_KEYS = ['PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', ' ', 'Home', 'End'];
+
 function inboxPage() {
     return {
         current: null,
@@ -53,6 +56,17 @@ function inboxPage() {
             // scrolling past several e-mails quickly: the pane follows when the page settles, without flickering
             this.$watch('current', () => { this.letGo(); this.follow(); });
             this.$watch('working', () => this.follow());
+            // R5zp (CI): the redraw after a save may already have brought the next e-mail to the middle (`current` then
+            // does not change when the user scrolls on): the user's own scrolling (not the page's, which follows a
+            // redraw or keeps a switch in place) after Z29's moment lets a done e-mail go
+            this.onScroll = (e) => {
+                if (e.type === 'keydown' && !SCROLL_KEYS.includes(e.key)) return;
+                if (this.working !== null && this.held === null) this.letGo();
+            };
+            USER_SCROLL.forEach((t) => window.addEventListener(t, this.onScroll, { passive: true }));
+        },
+        destroy() {
+            USER_SCROLL.forEach((t) => window.removeEventListener(t, this.onScroll));
         },
         firstUid() {
             const section = this.$root.querySelector('.inbox-pane-mail');
@@ -81,7 +95,8 @@ function inboxPage() {
             this.working = uid;
         },
         /**
-         * R5zp (owner, 2026-12-18): another e-mail came to the middle of the screen while the one worked on is done
+         * R5zp (owner, 2026-12-18): another e-mail in the middle of the screen (or a scroll with one there) while the one
+         * worked on is done
          * (registered or read: it has no form left). Its card may stay partly on screen, so its «left» never comes and the
          * pane (with a file open over it) stayed on it for good. Done, it lets the pane go: not during Z29's moment after
          * «inbox-done» (held), nor while the keyboard is in its pane.

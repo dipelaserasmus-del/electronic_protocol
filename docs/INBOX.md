@@ -350,7 +350,9 @@ Registered or moved to *Αναγνωσμένα* (`inbox-done`, R5y): `done()` ma
 pane to the next one (Z29). When the hold ends, a card that is off the screen by then (the user scrolled away meanwhile)
 is let go as by `left()`, else the pane would stay on it (Codex review on #341). R5zp: a done e-mail's card is short
 and may never leave the screen, so `letGo()` also lets it go when `current` changes (the user scrolled to another
-e-mail), it is no longer held and the focus is not in its pane; the docked preview closes with the pane's change.
+e-mail), and on the user's own scrolling (`wheel`, `touchmove`, the scroll keys: CI of R5zp, the redraw had already
+brought the next e-mail to the middle, so `current` did not change), when it is no longer held and the focus is not in
+its pane; the docked preview closes with the pane's change.
 An e-mail still to be done keeps the pane as before.
 The pane's attachments have no ✓ (`$pane`): `data-tick` names the form's checkbox, the server draws `is-off` from
 `forms.<uid>.files` and `inbox.js` follows a change at once. A 👁 inside the pane opens the preview modal docked over

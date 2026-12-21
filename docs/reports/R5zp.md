@@ -20,6 +20,9 @@ next e-mail, so it was never let go: the pane and the preview stayed on it.
   half-filled form).
 - Only on scrolling: right after the save the page redraws and the next e-mail comes to the middle by itself; the
   registered e-mail (its stamp in the preview, R5zg) stays in the pane until the user scrolls.
+- Found by CI: the redraw may already have brought the next e-mail to the middle, so scrolling on did not change
+  `current` and nothing let go. The user's own scrolling (mouse wheel, touch, the scroll keys; not the page's own
+  adjustments) now lets a done e-mail go as well.
 
 ## How it was verified
 - Browser `e2e/tests/inbox-beside.spec.js` (the R5zg test extended): a file open in the docked preview, the e-mail
