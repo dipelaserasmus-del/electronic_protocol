@@ -693,6 +693,8 @@ tasks = [
   { id = "R5zn", title = "The protocol form: a free number above the next one is still «Ελεύθερος» but warned in amber (the numbers left empty, where the automatic numbering goes on; amber border), new or saved protocol, it can be saved; over 999.999 red while typing; the save's re-check under the lock of a number another user took meanwhile, tested through the form (new and saved); manual English and Greek", phase = "R", batch = 22, size = "S", deps = ["R1b"], status = "done", pr = 424 },
   # owner, 2026-12-17: «make sure we display a banner when the year changes but the admin has set the previous year as active in the settings»; red when saving will be refused, amber when it won't; no automatic change of the setting; «does a user with the role of Συγγραφέας see a banner»
   { id = "R5zo", title = "The new protocol's form: a banner when «Ενεργό έτος πρωτοκόλλησης» is still a past year, to every user who registers; red with Έλεγχοι-περιορισμοί on (the save is refused), amber otherwise; the administrator's link to the setting; manual English and Greek", phase = "R", batch = 22, size = "S", deps = ["R5zn"], status = "done", pr = 425 },
+  # owner, 2026-12-18: «I confirmed that over SSH DOCKER_CONFIG=~/.docker-nocreds works with Docker Desktop's WSL integration on the production server … SSH is my everyday way in»: the permanent way (~/.bashrc) first
+  { id = "P25", title = "Over SSH, the empty Docker configuration set once in ~/.bashrc (confirmed with Docker Desktop's WSL integration): the SSH and updates pages of the manual (both editions) and ops.sh's credentials hint recommend it first; the check kept for «if in doubt»", phase = "Z", batch = 22, size = "S", deps = ["P22", "P23"], status = "done" },
 ]
 
 [sizes]

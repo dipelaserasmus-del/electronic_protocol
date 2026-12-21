@@ -142,16 +142,16 @@ the logins it keeps before every image build, even when it only needs public ima
 in Windows' Credential Manager, which a terminal opened over SSH with a key cannot reach. <code>./ops.sh</code> says so below
 Docker's message. Either:</p>
 <ul>
-<li>run <code>./ops.sh update --again</code> in the server's own Ubuntu window (at the server itself, or over a remote desktop); or</li>
-<li>over SSH, this once, with an empty Docker configuration. First check that Docker still finds its parts with it (both
-commands must answer; if one fails, use the first way):
+<li>over SSH, <strong>once for good</strong> (recommended; confirmed with Docker Desktop's WSL integration), an empty Docker
+configuration for your sessions, then a new SSH session and <code>./ops.sh update --again</code>:
 <pre><code class="language-bash">mkdir -p ~/.docker-nocreds &amp;&amp; echo '{}' &gt; ~/.docker-nocreds/config.json
-DOCKER_CONFIG=~/.docker-nocreds docker compose ps &amp;&amp; DOCKER_CONFIG=~/.docker-nocreds docker buildx version
+echo 'export DOCKER_CONFIG=$HOME/.docker-nocreds' &gt;&gt; ~/.bashrc
 </code></pre>
-then:
-<pre><code class="language-bash">DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again
-</code></pre>
-</li>
+What it changes, how to check and undo it: <a href="remote-terminal.html">Remote terminal (SSH)</a> (<em>Building the application's
+image</em>). Only this once instead: <code>DOCKER_CONFIG=~/.docker-nocreds ./ops.sh update --again</code>. If in doubt, check first
+that Docker finds its parts with it (both must answer):
+<code>DOCKER_CONFIG=~/.docker-nocreds docker compose ps &amp;&amp; DOCKER_CONFIG=~/.docker-nocreds docker buildx version</code>; or</li>
+<li>run <code>./ops.sh update --again</code> in the server's own Ubuntu window (at the server itself, or over a remote desktop).</li>
 </ul>
 <p>Updates that do not rebuild the image, backups and restores work over SSH as they are. Setting up SSH, and what else
 works differently over it: <a href="remote-terminal.html">Remote terminal (SSH)</a>.</p>
