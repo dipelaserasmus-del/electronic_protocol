@@ -74,7 +74,7 @@ The form is already filled in from the e-mail:
 | *Αριθ. εισερχ.* | The time the e-mail was sent (for example `09:15:00`). If the document has its own protocol number, type that number instead. |
 | *Ημ/νία εισερχ.* | The date the e-mail was sent. |
 | *Αρχή έκδοσης* | The sender. |
-| *Περίληψη* | The start of the e-mail's text. |
+| *Περίληψη* | The start of the e-mail's text, up to 1,000 characters (a longer text ends in «…»). In a forwarded e-mail, a long list of recipients is shortened to the first two and «… και άλλοι N». The whole e-mail is kept with the protocol. |
 | *Παραλήπτης* (in *Επιπλέον πεδία Εισερχόμενων*) | Your name. |
 | *Απόδειξη παραλαβής σε* | The address for a receipt (the e-mail's reply address, or its sender). |
 

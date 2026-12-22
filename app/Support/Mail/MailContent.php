@@ -25,9 +25,12 @@ final class MailContent
     /** Longest text kept for the page (the full e-mail is always stored with the protocol). */
     public const TEXT_MAX = 100_000;
 
+    /** Enough for Περίληψη (1,000 characters) after long lists of recipients are shortened (R5zu) */
+    private const HTML_TEXT_MAX = 30_000;
+
     /**
      * @return array{from_name: ?string, from_email: ?string, to: list<string>, cc: list<string>, reply_to: ?string,
-     *     date: ?string, subject: string, text: string, has_html: bool, empty: bool,
+     *     date: ?string, subject: string, text: string, html_text: string, has_html: bool, empty: bool,
      *     attachments: list<array{key: string, name: string, mime: string, size: int}>, winmail: ?array{class: string, report: bool}}
      */
     public static function summary(Message $mail): array
@@ -53,6 +56,8 @@ final class MailContent
             'date' => self::date($mail)?->format(DATE_ATOM),
             'subject' => $subject !== '' ? $subject : self::clean($tnef['subject'] ?? ''),
             'text' => $text,
+            // R5zu: an e-mail with HTML only: its HTML as text, for Περίληψη (the page still shows it as HTML only)
+            'html_text' => self::blank($text) ? mb_substr(SummaryText::fromHtml($html ? $htmlBody : (string) ($tnef['html'] ?? '')), 0, self::HTML_TEXT_MAX) : '',
             'has_html' => $html || ($tnef['html'] ?? null) !== null,
             // R5zc (owner, 2026-12-09): nothing to read in the e-mail itself, so the page says so (not a blank that
             // looks like a fault)

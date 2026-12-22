@@ -555,6 +555,8 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 }
 .protocol-table td { overflow-wrap: anywhere; }
 // review of R2k: only the protocol list (.protocol-table) has ▾ to open a row; the search results show everything
+// R5zu: a summary can have 1,000 characters: a few lines in the detailed view, the whole of it in the protocol
+.protocol-table .summary-clamp { display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .protocol-table .protocol-row:not(.row-open) .row-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 // R2k (owner, 2026-11-20): every cell at most two lines until the row is opened, so all rows are the same height
 .protocol-table .protocol-row:not(.row-open) .attachment-list { display: flex; align-items: center; gap: .25rem; min-width: 0; }
