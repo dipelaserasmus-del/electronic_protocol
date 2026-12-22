@@ -25,5 +25,8 @@ Weight: one small script, no library; nothing runs unless a handle is used.
 
 Manual: *Register from e-mail*, both languages; its pictures are retaken at the end of the batch.
 
+- CI found the date cut by 4px in the narrowest form with a wide system font (DejaVu Sans): less room at the sides of the
+  date there; the browser test now checks that font too (fails without the fix).
+
 ## Owner actions
 Step **295** in OWNER-TODO.
