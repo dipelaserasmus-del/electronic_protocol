@@ -84,6 +84,26 @@ The rules apply only to protocols saved from now on. To apply them to the protoc
 
 Assignments that already exist stay. The users do **not** get an e-mail for these older protocols.
 
+### Remove users from the protocols already in the folder
+
+A user you take out of the folder's settings stays in the protocols they already have, until you remove them there too:
+
+1. Untick the user and click *Αποθήκευση*. If they are assigned in protocols of the folder, the form stays open and asks
+   *Ποιοι χρήστες να αφαιρεθούν από τα υπάρχοντα πρωτόκολλα;*, with them already ticked. Later, you can also open the
+   folder with *Επεξεργασία* and click *Αφαίρεση χρηστών από τα υπάρχοντα πρωτόκολλα…*.
+2. Check who is ticked. The list also has the other users who are assigned in the folder's protocols without being in its
+   settings (*δεν είναι στις ρυθμίσεις του φακέλου*); they are not ticked.
+3. Choose *Όλων των ετών* or *Μόνο του ενεργού έτους*.
+4. Completed protocols (with a «Διεκπεραιώθηκε» date) do **not** change, unless you tick *Και όσα έχουν διεκπεραιωθεί*.
+   They would then no longer show that they had been assigned to these users.
+5. Click *Αφαίρεση από N πρωτόκολλα*, or *Όχι τώρα* (*Άκυρο* when you opened it with the button).
+
+Assignments made by hand to the ticked users are removed too: the application cannot tell them apart. The page says how
+many protocols will be left with nobody. A user you moved from *για Διεκπεραίωση* to *για Ενημέρωση* stays in the
+protocols for *Ενημέρωση*. No e-mail is sent, and each removal is written in the history.
+
+If you replaced one user with another, the form asks both questions: whom to add, and whom to remove.
+
 ## Delete a folder
 
 Click *Διαγραφή* in the folder's row and confirm. You can delete only a folder that has no protocols; otherwise the

@@ -204,7 +204,7 @@ class DetachedYearsScopeTest extends FeatureTestCase
             'app/Services/Audit/AuditPresenter.php' => 1,   // Z34: an audit row's protocol as «N/YYYY» (admins' history; a hidden year's number too)
             'app/Services/Archive/YearPackages.php' => 6, 'app/Services/Backups/DailyArchive.php' => 1,
             'app/Services/Backups/FullBackups.php' => 4, 'app/Services/Backups/YearArchives.php' => 1,
-            'app/Services/Folders/FolderCatalog.php' => 1, 'app/Services/Folders/FolderMerge.php' => 4,
+            'app/Services/Folders/FolderCatalog.php' => 2, 'app/Services/Folders/FolderMerge.php' => 4,
             'app/Services/Folders/Suggestions/FolderSuggester.php' => 1, 'app/Services/Folders/Suggestions/TrainingSet.php' => 2,
             'app/Services/Legacy/LegacyExporter.php' => 1, 'app/Services/Protocols/ProtocolTrash.php' => 5,
             'app/Support/Assignments.php' => 2, 'routes/web.php' => 1,

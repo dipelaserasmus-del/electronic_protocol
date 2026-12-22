@@ -78,6 +78,69 @@
                             @endif
                         </div>
                     @endif
+                    {{-- R6zb (owner, 2026-12-22): users no longer in the folder's settings, taken out of its existing protocols;
+                         the completed ones only when asked --}}
+                    @if ($editing && $canRemove && ! $justSaved)
+                        <div class="mt-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" wire:click="openRemove" id="folder-remove-open">
+                                <i class="bi bi-person-dash me-1" aria-hidden="true"></i>Αφαίρεση χρηστών από τα υπάρχοντα πρωτόκολλα…</button>
+                        </div>
+                    @elseif ($editing && $removal)
+                        @php
+                            $n = $removal['protocols'];
+                            $done = $removal['completed'];
+                            $many = fn (int $c) => $c.' '.($c === 1 ? 'πρωτόκολλο' : 'πρωτόκολλα');
+                        @endphp
+                        <div class="border rounded-3 p-2 mt-2 bg-body-tertiary" id="folder-remove">
+                            @if ($removedNow)
+                                <div class="small text-success-emphasis mb-2" id="folder-remove-saved"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Ο φάκελος
+                                    αποθηκεύτηκε. Αφαιρέσατε χρήστες από την αυτόματη ανάθεση· στα υπάρχοντα πρωτόκολλα του φακέλου παραμένουν, εκτός αν
+                                    τους αφαιρέσετε και από εκεί.</div>
+                            @endif
+                            <fieldset class="mb-2">
+                                <legend class="small fw-semibold mb-1">Ποιοι χρήστες να αφαιρεθούν από τα υπάρχοντα πρωτόκολλα;</legend>
+                                @foreach (collect($removal['users'])->sortBy(fn ($u) => [in_array($u['key'], $removedNow, true) ? 0 : 1, $names[$u['user_id']] ?? '', $u['type']]) as $u)
+                                    <div class="form-check" wire:key="remove-{{ $u['key'] }}">
+                                        <input class="form-check-input" type="checkbox" id="remove-{{ $u['key'] }}" value="{{ $u['key'] }}" wire:model.live="removeUsers">
+                                        <label class="form-check-label small" for="remove-{{ $u['key'] }}">{{ $names[$u['user_id']] ?? '—' }} · {{ $u['type'] === 'd' ? 'Διεκπεραίωση' : 'Ενημέρωση' }}
+                                            <span class="text-body-secondary">({{ $many($u['count']) }})</span>
+                                            <span class="badge text-bg-light border">{{ in_array($u['key'], $removedNow, true) ? 'μόλις αφαιρέθηκε' : 'δεν είναι στις ρυθμίσεις του φακέλου' }}</span>
+                                            @if ($u['moves'])<span class="text-body-secondary">μένει για Ενημέρωση</span>@endif</label>
+                                    </div>
+                                @endforeach
+                            </fieldset>
+                            <fieldset class="mb-2">
+                                <legend class="small fw-semibold mb-1">Από ποια πρωτόκολλα;</legend>
+                                @foreach (['all' => 'Όλων των ετών', 'year' => 'Μόνο του ενεργού έτους ('.$removal['year'].')'] as $value => $label)
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="remove-years" id="remove-years-{{ $value }}" value="{{ $value }}" wire:model.live="removeYears">
+                                        <label class="form-check-label small" for="remove-years-{{ $value }}">{{ $label }}</label>
+                                    </div>
+                                @endforeach
+                                <div class="form-check mt-1">
+                                    <input class="form-check-input" type="checkbox" id="remove-completed" wire:model.live="removeCompleted">
+                                    <label class="form-check-label small" for="remove-completed">Και όσα έχουν διεκπεραιωθεί <span class="text-body-secondary">({{ $done }})</span></label>
+                                </div>
+                                @if ($done && $removeCompleted)
+                                    <div class="small text-danger-emphasis ms-4" id="remove-completed-note"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ $done === 1
+                                        ? 'Στο 1 διεκπεραιωμένο δεν θα φαίνεται πια ότι είχε ανατεθεί σε αυτούς.' : 'Στα '.$done.' διεκπεραιωμένα δεν θα φαίνεται πια ότι είχαν ανατεθεί σε αυτούς.' }}</div>
+                                @elseif ($done)
+                                    <div class="small text-body-secondary ms-4" id="remove-completed-note"><i class="bi bi-shield-check me-1" aria-hidden="true"></i>{{ $done === 1
+                                        ? 'Το 1 διεκπεραιωμένο δεν αλλάζει.' : 'Τα '.$done.' διεκπεραιωμένα δεν αλλάζουν.' }}</div>
+                                @endif
+                            </fieldset>
+                            @if ($n)
+                                <div class="alert alert-warning small py-2 px-3 mb-2" id="remove-warning">Αφαιρούνται και οι αναθέσεις που έγιναν <strong>με το χέρι</strong> στους
+                                    χρήστες που επιλέξατε: η εφαρμογή δεν τις ξεχωρίζει.
+                                    @if ($removal['nobody'])<strong>{{ $many($removal['nobody']) }}</strong> θα {{ $removal['nobody'] === 1 ? 'μείνει' : 'μείνουν' }} χωρίς καμία ανάθεση.@endif</div>
+                            @endif
+                            <p class="small text-body-secondary mb-2">Οι υπόλοιποι χρήστες μένουν όπως είναι. Δεν στέλνεται e-mail. Κάθε αφαίρεση γράφεται στο ιστορικό.</p>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-danger rounded-pill" wire:click="removeFromExisting" wire:loading.attr="disabled" id="folder-remove-run" @disabled(! $n)>Αφαίρεση από {{ $many($n) }}</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" wire:click="closeRemove" id="folder-remove-close">{{ $justSaved ? 'Όχι τώρα' : 'Άκυρο' }}</button>
+                            </div>
+                        </div>
+                    @endif
                 </fieldset>
                 <div class="d-flex gap-2">
                     <button type="submit" class="btn btn-primary rounded-pill" id="folder-save">Αποθήκευση</button>

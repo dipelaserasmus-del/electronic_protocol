@@ -6,6 +6,7 @@ use App\Models\FolderAssignment;
 use App\Models\Keepvalue;
 use App\Models\Protocol;
 use App\Models\User;
+use App\Support\Assignments;
 use App\Support\FolderCode;
 use App\Support\FolderRules;
 use Illuminate\Support\Facades\DB;
@@ -148,6 +149,159 @@ final class FolderCatalog
             }
         });
         return $changed;
+    }
+
+    /**
+     * R6zb (owner, 2026-12-22): the way back of the above. The users assigned in the folder's protocols but not in its
+     * saved settings (just taken out of them, or earlier, or assigned by hand: the assignment does not say which), and what
+     * taking the chosen ones ($keys, "d14") out would do. Completed protocols («Διεκπεραιώθηκε») count only with $completed.
+     * A user moved from διεκπεραίωση to ενημέρωση keeps the ενημέρωση; one moved the other way is not listed, because
+     * applyRulesToExisting turns their ενημέρωση into διεκπεραίωση.
+     *
+     * @param  list<string>  $keys
+     * @return array{year: int, users: list<array{key: string, user_id: int, type: string, count: int, moves: bool}>,
+     *               protocols: int, completed: int, nobody: int}  protocols that change; the completed ones among the
+     *               chosen years, counted whether they are included or not; protocols left with nobody
+     */
+    public function removalPlan(Keepvalue $folder, array $keys, bool $yearOnly, bool $completed): array
+    {
+        [$listed, $informed] = $this->savedKeys($folder);
+        $year = $this->yearInUse();
+        $rows = $this->removableProtocols($folder)->reorder()->toBase()
+            ->join('protocol_assignments as pa', 'pa.protocol_id', '=', 'protocols.id')
+            ->get(['protocols.id', 'protocols.etos', 'protocols.diekp_date', 'pa.user_id', 'pa.type']);
+        $users = $protocols = [];
+        foreach ($rows as $r) {
+            $key = $r->type.(int) $r->user_id;
+            $done = $r->diekp_date !== null;
+            $inYears = ! $yearOnly || (int) $r->etos === $year;
+            if (! isset($listed[$key])) {
+                $users[$key] ??= ['key' => $key, 'user_id' => (int) $r->user_id, 'type' => $r->type, 'count' => 0,
+                    'moves' => $r->type === Assignments::HANDLE && isset($informed[(int) $r->user_id])];
+                $users[$key]['count'] += $inYears && ($completed || ! $done) ? 1 : 0;
+            }
+            if ($inYears) {
+                $protocols[$r->id]['done'] = $done;
+                $protocols[$r->id]['now'][] = ['user_id' => (int) $r->user_id, 'type' => $r->type];
+            }
+        }
+        $keys = array_values(array_intersect($keys, array_keys($users)));
+        $plan = ['year' => $year, 'users' => array_values($users), 'protocols' => 0, 'completed' => 0, 'nobody' => 0];
+        foreach ($protocols as $p) {
+            $left = self::without($p['now'], $keys, $informed);
+            if ($left === $p['now']) {
+                continue;
+            }
+            $plan['completed'] += $p['done'] ? 1 : 0;
+            if ($completed || ! $p['done']) {
+                $plan['protocols']++;
+                $plan['nobody'] += $left === [] ? 1 : 0;
+            }
+        }
+
+        return $plan;
+    }
+
+    /** R6zb: whether some user is assigned in the folder's protocols without being in its settings */
+    public function hasRemovable(Keepvalue $folder): bool
+    {
+        return $this->removalPlan($folder, [], false, true)['users'] !== [];
+    }
+
+    /**
+     * R6zb: takes the chosen users out of the folder's existing protocols; no e-mails, each change in the audit log.
+     *
+     * @param  list<string>  $keys  "d14" / "e10"; one that is in the folder's saved settings is ignored
+     * @return int the protocols that changed
+     */
+    public function removeFromExisting(Keepvalue $folder, array $keys, bool $yearOnly, bool $completed): int
+    {
+        [$listed, $informed] = $this->savedKeys($folder);
+        $keys = array_values(array_filter($keys, fn ($k) => is_string($k) && preg_match('/^[de]\d+$/', $k) && ! isset($listed[$k])));
+        if ($keys === []) {
+            return 0;
+        }
+        $codes = array_map('mb_strtolower', $this->spellings($folder->fakelos));
+        $query = $this->removableProtocols($folder)
+            ->when($yearOnly, fn ($q) => $q->where('etos', $this->yearInUse()))
+            ->when(! $completed, fn ($q) => $q->whereNull('diekp_date'))
+            ->whereHas('assignments', fn ($q) => $q->whereIn(DB::raw('CONCAT(type, user_id)'), $keys));
+        $changed = 0;
+        $query->chunkById(200, function ($protocols) use ($keys, $informed, $completed, $codes, &$changed) {
+            foreach ($protocols as $p) {
+                // the protocol locked and read again, as in applyRulesToExisting: one completed or moved to another folder
+                // meanwhile is left alone, and an assignment someone else just added stays
+                $changed += DB::transaction(function () use ($p, $keys, $informed, $completed, $codes) {
+                    $row = DB::table('protocols')->where('id', $p->id)->lockForUpdate()->first(['fakelos', 'diekp_date']);
+                    if (! $row || (! $completed && $row->diekp_date !== null) || ! in_array(mb_strtolower((string) $row->fakelos), $codes, true)) {
+                        return 0;
+                    }
+                    $now = \App\Models\ProtocolAssignment::where('protocol_id', $p->id)->get()
+                        ->map(fn ($a) => ['user_id' => (int) $a->user_id, 'type' => $a->type])->values()->all();
+                    $left = self::without($now, $keys, $informed);
+                    if ($left === $now) {
+                        return 0;
+                    }
+                    Assignments::replace($p, $left);   // the table only: no e-mail
+
+                    return 1;
+                });
+            }
+        });
+
+        return $changed;
+    }
+
+    /**
+     * @param  list<array{user_id: int, type: string}>  $now
+     * @param  list<string>  $keys
+     * @param  array<int, true>  $informed  users the folder now only informs: διεκπεραίωση becomes ενημέρωση
+     * @return list<array{user_id: int, type: string}>
+     */
+    private static function without(array $now, array $keys, array $informed): array
+    {
+        $left = [];
+        foreach ($now as $a) {
+            if (! in_array($a['type'].$a['user_id'], $keys, true)) {
+                $left[$a['type'].$a['user_id']] = $a;
+            } elseif ($a['type'] === Assignments::HANDLE && isset($informed[$a['user_id']])) {
+                $left[Assignments::INFORM.$a['user_id']] = ['user_id' => $a['user_id'], 'type' => Assignments::INFORM];
+            }
+        }
+
+        return array_values($left);
+    }
+
+    /**
+     * R6zb: what the folder's saved settings keep in its protocols ("d14" => true; whoever is set for διεκπεραίωση also
+     * keeps an ενημέρωση), and the active users it only informs.
+     *
+     * @return array{0: array<string, true>, 1: array<int, true>}
+     */
+    private function savedKeys(Keepvalue $folder): array
+    {
+        $listed = $informed = [];
+        foreach ($folder->assignments()->get() as $a) {
+            $listed[$a->type.(int) $a->user_id] = true;
+            if ($a->type === Assignments::HANDLE) {
+                $listed[Assignments::INFORM.(int) $a->user_id] = true;
+            }
+        }
+        foreach (FolderRules::for($folder->fakelos) as $r) {
+            if ($r['type'] === Assignments::INFORM) {
+                $informed[$r['user_id']] = true;
+            }
+        }
+
+        return [$listed, $informed];
+    }
+
+    private function removableProtocols(Keepvalue $folder): \Illuminate\Database\Eloquent\Builder
+    {
+        $frozen = \App\Services\Archive\DetachedYears::frozen();   // AR01c, as in applyRulesToExisting
+
+        return Protocol::query()->whereIn('fakelos', $this->spellings($folder->fakelos))
+            ->when($frozen !== [], fn ($q) => $q->whereNotIn('etos', $frozen))->orderBy('id');
     }
 
     private function folderProtocols(Keepvalue $folder): \Illuminate\Database\Eloquent\Builder

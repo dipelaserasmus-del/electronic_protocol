@@ -153,6 +153,13 @@ class DetachedYearsGuardTest extends FeatureTestCase
         app(RelatedNumbers::class)->applyToExisting();
         $this->assertNull($this->y['p19'][0]->fresh()->sxetiko);
 
+        // R6zb: a user taken out of a folder's protocols: the locked year's are neither counted nor changed
+        $folder = \App\Models\Keepvalue::where('fakelos', 'Φ.1')->first() ?? \App\Models\Keepvalue::create(['fakelos' => 'Φ.1']);
+        $catalog = app(\App\Services\Folders\FolderCatalog::class);
+        $key = 'd'.\App\Models\ProtocolAssignment::where('protocol_id', $this->y['p25'][0]->id)->sole()->user_id;
+        $this->assertSame(1, $catalog->removalPlan($folder, [$key], false, true)['protocols']);
+        $this->assertSame(1, $catalog->removeFromExisting($folder, [$key], false, true));
+
         $merge = app(FolderMerge::class)->plan('Φ.1', 'Φ.2');
         $this->assertStringContainsString('Ο φάκελος έχει πρωτόκολλα του κλειδωμένου έτους 2019', (string) $merge['error']);
         $this->useArchive();

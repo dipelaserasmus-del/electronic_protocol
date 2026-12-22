@@ -317,6 +317,128 @@ class FolderAdminTest extends FeatureTestCase
             ->assertHasNoErrors()->assertSet('formOpen', false);
     }
 
+    /** R6zb: a folder with one user for διεκπεραίωση, and protocols: 1 open, 2 completed, 3 open of last year, 4 open with another user too */
+    private function folderWithHandler(User $handler, User $byHand): Keepvalue
+    {
+        $this->setting('yearInUse', 2026);
+        $folder = Keepvalue::create(['fakelos' => 'Φ.980']);
+        FolderAssignment::create(['keepvalue_id' => $folder->id, 'user_id' => $handler->id, 'type' => 'd']);
+        Protocol::factory()->number(1)->assignedTo($handler)->create(['fakelos' => 'Φ.980', 'etos' => 2026]);
+        Protocol::factory()->number(2)->assignedTo($handler)->create(['fakelos' => 'Φ.980', 'etos' => 2026, 'diekp_date' => 20260301]);
+        Protocol::factory()->number(3)->assignedTo($handler)->create(['fakelos' => 'Φ.980', 'etos' => 2025]);
+        Protocol::factory()->number(4)->assignedTo($handler, $byHand)->create(['fakelos' => 'Φ.980', 'etos' => 2026]);
+        Protocol::factory()->number(5)->assignedTo($handler)->create(['fakelos' => 'Φ.981', 'etos' => 2026]);   // another folder
+
+        return $folder;
+    }
+
+    /** @return list<int> the numbers of the protocols a user has */
+    private function numbersOf(User $u, string $type = 'd'): array
+    {
+        return Protocol::assignedTo($u->id, $type)->pluck('protocolnum')->map(fn ($n) => (int) $n)->sort()->values()->all();
+    }
+
+    /** R6zb (owner, 2026-12-22): a user taken out of the folder's settings can be taken out of its protocols too; completed ones only when asked */
+    public function test_a_save_that_removes_users_offers_to_remove_them_from_the_existing_protocols(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        [$handler, $byHand] = [$this->writer(), $this->reader()];
+        $folder = $this->folderWithHandler($handler, $byHand);
+
+        $page = $this->page($this->admin())->call('edit', $folder->id)->set('form.d', [])->call('save')
+            ->assertSet('formOpen', true)->assertSet('applyOpen', false)->assertSet('removeOpen', true)
+            ->assertSet('removeUsers', ["d{$handler->id}"])->assertSet('removeCompleted', false)
+            ->assertSeeHtml('id="folder-remove-saved"')->assertSee('μόλις αφαιρέθηκε')
+            ->assertSee('δεν είναι στις ρυθμίσεις του φακέλου')   // the one assigned by hand: listed, not ticked
+            ->assertSee('Το 1 διεκπεραιωμένο δεν αλλάζει.')->assertSeeHtml('<strong>2 πρωτόκολλα</strong>')
+            ->assertSee('Αφαίρεση από 3 πρωτόκολλα')->assertSee('Όχι τώρα');
+        $page->set('removeYears', 'year')->assertSee('Αφαίρεση από 2 πρωτόκολλα')
+            ->set('removeCompleted', true)->assertSee('Αφαίρεση από 3 πρωτόκολλα')->assertSee('δεν θα φαίνεται πια')
+            ->set('removeYears', 'all')->assertSee('Αφαίρεση από 4 πρωτόκολλα')
+            ->set('removeUsers', [])->assertSee('Αφαίρεση από 0 πρωτόκολλα');
+        $this->assertSame([1, 2, 3, 4, 5], $this->numbersOf($handler), 'nothing changes before the button');
+
+        $page->set('removeUsers', ["d{$handler->id}"])->set('removeCompleted', false)
+            ->call('removeFromExisting')->assertDispatched('toast', type: 'success')->assertSet('formOpen', false);
+        $this->assertSame([2, 5], $this->numbersOf($handler), 'the completed one and the other folder keep her');
+        $this->assertSame([4], $this->numbersOf($byHand, 'e'), 'a user not ticked stays');
+        \Illuminate\Support\Facades\Mail::assertNothingSent();
+        \Illuminate\Support\Facades\Mail::assertNothingQueued();
+        $this->assertSame(3, \App\Models\AuditEntry::where('entity_type', 'assignment')->where('action', 'deleted')->count(), 'each removal in the audit log');
+
+        // later, with the button: nobody ticked; the completed one when asked
+        $page->call('edit', $folder->id)->assertSeeHtml('id="folder-remove-open"')->call('openRemove')
+            ->assertSet('removeUsers', [])->assertDontSee('μόλις αφαιρέθηκε')
+            ->set('removeUsers', ["d{$handler->id}"])->assertSee('Αφαίρεση από 0 πρωτόκολλα')
+            ->set('removeCompleted', true)->call('removeFromExisting')->assertSet('formOpen', true)->assertSet('removeOpen', false);
+        $this->assertSame([5], $this->numbersOf($handler));
+    }
+
+    public function test_not_now_leaves_the_protocols_and_a_removed_user_without_protocols_is_not_asked_about(): void
+    {
+        [$handler, $byHand] = [$this->writer(), $this->reader()];
+        $folder = $this->folderWithHandler($handler, $byHand);
+        $unused = $this->writer();
+        FolderAssignment::create(['keepvalue_id' => $folder->id, 'user_id' => $unused->id, 'type' => 'e']);
+
+        $page = $this->page($this->admin())->call('edit', $folder->id)->set('form.e', [])->call('save')
+            ->assertSet('formOpen', false)->assertSet('removeOpen', false);
+        $page->call('edit', $folder->id)->set('form.d', [])->call('save')->assertSet('removeOpen', true)
+            ->call('closeRemove')->assertSet('formOpen', false);
+        $this->assertSame([1, 2, 3, 4, 5], $this->numbersOf($handler));
+    }
+
+    public function test_swapping_users_asks_both_and_moving_one_to_information_keeps_them_informed(): void
+    {
+        [$handler, $byHand, $new] = [$this->writer(), $this->reader(), $this->writer()];
+        $folder = $this->folderWithHandler($handler, $byHand);
+
+        // one user for another: both questions, the form closes after the second
+        $page = $this->page($this->admin())->call('edit', $folder->id)->set('form.d', [(string) $new->id])->call('save')
+            ->assertSet('applyOpen', true)->assertSet('removeOpen', true)
+            ->call('applyToExisting')->assertSet('formOpen', true)->assertSet('removeOpen', true)
+            ->call('removeFromExisting')->assertSet('formOpen', false);
+        $this->assertSame([1, 3, 4], $this->numbersOf($new));
+        $this->assertSame([2, 5], $this->numbersOf($handler));
+
+        // διεκπεραίωση → ενημέρωση
+        $page->call('edit', $folder->id)->set('form.d', [])->set('form.e', [(string) $new->id])->call('save')
+            ->assertSee('μένει για Ενημέρωση')->call('removeFromExisting');
+        $this->assertSame([], $this->numbersOf($new));
+        $this->assertSame([1, 3, 4], $this->numbersOf($new, 'e'));
+
+        // ενημέρωση → διεκπεραίωση: the application of the rule does it, nothing to remove
+        $page->call('closeApply')->call('edit', $folder->id)->set('form.d', [(string) $new->id])->set('form.e', [])->call('save')
+            ->assertSet('applyOpen', true)->assertSet('removeOpen', false);
+    }
+
+    public function test_removal_ignores_the_folders_own_users_and_what_changed_meanwhile_and_is_for_administrators(): void
+    {
+        [$handler, $byHand] = [$this->writer(), $this->reader()];
+        $folder = $this->folderWithHandler($handler, $byHand);
+        $catalog = app(FolderCatalog::class);
+        $this->assertSame(0, $catalog->removeFromExisting($folder, ["d{$handler->id}", 'x1', "d1' or 1"], false, true), 'still in the settings');
+
+        // protocol 1 is completed by someone else after the batch was read: left alone
+        FolderAssignment::where('keepvalue_id', $folder->id)->delete();
+        $one = Protocol::where('protocolnum', 1)->sole();
+        $done = false;
+        \Illuminate\Support\Facades\DB::listen(function ($q) use (&$done, $one) {
+            if (! $done && str_contains($q->sql, 'CONCAT(type, user_id)')) {
+                $done = true;
+                \Illuminate\Support\Facades\DB::table('protocols')->where('id', $one->id)->update(['diekp_date' => 20260401]);
+            }
+        });
+        $this->assertSame(2, $catalog->removeFromExisting($folder, ["d{$handler->id}"], false, false));
+        $this->assertTrue($done);
+        $this->assertSame([1, 2, 5], $this->numbersOf($handler));
+
+        foreach ([$this->assigner(), $handler, $byHand] as $u) {
+            Livewire::actingAs($u)->test(FolderAdmin::class)->call('openRemove')->assertForbidden();
+            Livewire::actingAs($u)->test(FolderAdmin::class)->set('editing', $folder->id)->set('removeOpen', true)->call('removeFromExisting')->assertForbidden();
+        }
+    }
+
     public function test_search_by_code_or_word(): void
     {
         Keepvalue::create(['fakelos' => 'Φ.993.2', 'describe' => 'Μετακινήσεις ζωολογικού κήπου']);
