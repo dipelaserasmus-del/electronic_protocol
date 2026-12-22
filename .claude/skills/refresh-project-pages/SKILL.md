@@ -54,6 +54,8 @@ up-to-date `master` (not a `task/` branch: a refresh is not a planned task, so t
 
 ## 2. Ship of Theseus Ledger
 
+0. The whole history is needed: `git rev-parse --is-shallow-repository` must say `false`, else `git fetch --unshallow origin`
+   (a cloud session clones only the last days; on 2026-12-22 that gave «0 original lines»; the script now refuses).
 1. `N=$(gh api 'repos/dipelaserasmus-del/electronic_protocol/pulls?state=all&per_page=1' --jq '.[0].number')`, then
    `python3 tools/project_pages/ledger_stats.py --prs $N --out <scratchpad>/ledger.json` (about half a minute; the
    first run in a session also clones laravel/laravel, laravel/framework and laravel/ui without file contents and

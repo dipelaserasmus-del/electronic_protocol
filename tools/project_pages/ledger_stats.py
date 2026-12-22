@@ -359,6 +359,10 @@ def measure(stock, prs=None):
     }
 
 
+def is_shallow(cwd=None):
+    return git('rev-parse', '--is-shallow-repository', cwd=cwd).strip() == 'true'
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--out')
@@ -367,6 +371,9 @@ def main(argv=None):
                     help='where the Laravel clones and the stock line list are kept')
     ap.add_argument('--refresh-stock', action='store_true', help='rebuild the stock line list (new Laravel tags)')
     a = ap.parse_args(argv)
+    if is_shallow():
+        sys.exit('This checkout has only the last part of the history (a shallow clone, as in the cloud sandbox): every old line '
+                 'would count as new.\nFirst: git fetch --unshallow origin')
     stock = load_stock(a.stock_cache, a.refresh_stock)
     os.chdir(git('rev-parse', '--show-toplevel').strip())
     text = json.dumps(measure(stock, a.prs), ensure_ascii=False, indent=1)
