@@ -472,8 +472,8 @@ Five requests of 2026-12-22, in four tasks, one PR each, in this order; then Z60
 |---|---|---|---|---|---|
 | R5zs | «N από M» on the form and on the pane at the same height | inbox | P3 | S | R5ze, R5zq |
 | R5zt | *Σχετικοί αριθμοί* in each form; *Επιπλέον πεδία Εισερχόμενων*; *Διατήρηση* moved; both folds remembered | inbox | P2 | M | R5zr, R1zb |
-| R5zu | *Περίληψη* takes the e-mail's first 1,000 characters, without forwarding headers | inbox | P2 | M | D01, R5zt |
-| R7j | The print pages: how much of a summary is printed | print | P2 | S | R5zu |
+| R5zu | *Περίληψη* takes the e-mail's first 1,000 characters, long lists of recipients shortened | inbox | P2 | M | D01, R5zt |
+| R7j | The print pages: how much of a summary, and how many protocols, are printed | print | P2 | M | R5zu |
 
 - **R5zs.** The form's pill (`.inbox-pane-flag`) is held at the top bar + .5rem + .4rem; the pane's (`.inbox-pane-n`) is
   centred in a header that starts at the top bar + .75rem: by the CSS about 9px lower, as in the owner's screenshot. Both
@@ -499,18 +499,18 @@ Five requests of 2026-12-22, in four tasks, one PR each, in this order; then Z60
   - An e-mail with **HTML only** offers an empty *Περίληψη* (only the text part is read): its HTML is turned into text.
   - The same for an .eml dropped in the new protocol's form (R1r), which uses the same defaults.
   - The text goes into the page once per e-mail: check the page's size and memory with a full page of long e-mails (R3p).
-  - **Forwarding headers taken out** (owner, 2026-12-22: «some emails have been forwarded multiple times so the Περίληψη would
-    only contain the forwarding headers rather than useful body text»), before the text is cut at 1,000:
-    - a block goes only when it is clearly one: a separator (*Forwarded message*, *Προωθημένο μήνυμα*, *Original Message*,
-      *Αρχικό μήνυμα* …) with header lines under it, or, without a separator (Outlook), several header lines in a row
-      (*Από / From*, *Ημερομηνία / Στάλθηκε / Date / Sent*, *Προς / To*, *Κοιν. / Cc*, *Θέμα / Subject*), with their folded
-      lines; every level of the chain, `>` marks included; the blank lines left behind closed up;
-    - what people wrote between the blocks stays, signatures too; when unsure the text stays: a lone «Θέμα: …» or «Προς: …»
-      in a letter is not a header;
-    - nothing left (only headers, the document is the attachment): *Περίληψη* empty, not the headers;
-    - only the summary offered in the form: the e-mail shown, and its stored file, stay whole;
-    - tests with invented e-mails: Gmail, Outlook and Thunderbird, Greek and English, one and several levels, headers only,
-      and letters with such words that must stay untouched.
+  - **Long lists of recipients shortened; the forwarding headers stay** (owner, 2026-12-22: «trim down just the part of a long
+    list of recipients … rather than the whole header. the header usually contains useful information that can help prove
+    when that email was forwarded and from whom»; replaces the same day's «filter out the forwarding headers»). Before
+    the text is cut at 1,000:
+    - only *Προς / To*, *Κοιν. / Cc* (and *Bcc*) lines inside a forwarded message's header block, with their folded lines, at
+      every level, `>` marks included: more than **two** recipients → the first two and «… και άλλοι N»;
+    - *Από*, *Ημερομηνία / Στάλθηκε*, *Θέμα*, the separator lines and everything people wrote stay as they are;
+    - a block is recognised by its separator or by several header lines in a row; a lone «Προς: …» in a letter is not
+      touched, and when unsure nothing is shortened. A comma inside a quoted name does not split it;
+    - only the summary offered in the form: the e-mail shown, and its stored file, keep every recipient;
+    - tests with invented e-mails: Gmail, Outlook and Thunderbird, Greek and English, one and several levels, two and forty
+      recipients, and letters with such words that must stay untouched.
   - Excel, the daily CSV and the year packages show what is stored. The list's detailed view: a few lines, the rest on
     opening the protocol.
 - **R7j.** On *Εκτύπωση* (`/print`) and the attachments' print, a choice next to the range: *Περίληψη: έως 250 / έως 500 /
@@ -518,6 +518,12 @@ Five requests of 2026-12-22, in four tasks, one PR each, in this order; then Z60
   change this setting on demand just before hitting print»). It goes with the print's address, so a link without it prints
   500. Both summaries (incoming, outgoing), typed or from an e-mail; a cut one ends in «…». Excel ignores it. «Ολόκληρη»
   is Claude's addition. This settles **question 24** (its earlier answers, a fixed 1,000 and an office-wide setting, are replaced).
+  - **How many protocols** (owner, 2026-12-22: «offer a setting in that screen to let the user choose the limit … default to
+    5000»): a field *Έως πόσα πρωτόκολλα*, for the printout and for Excel, from `PRINT_MAX_ROWS` (5000) each time, not saved.
+    In the address too, checked on the server: never above a ceiling, so that one request cannot use up PHP's 256 MB or
+    nginx's 180 seconds. The ceiling is **measured** first with synthetic protocols with long summaries, for each of the three
+    outputs (Excel is the heavy one); if it is low for Excel, Excel gets its own.
+  - The notice says «όριο στις Ρυθμίσεις», where the limit has not been since R6m (`.env`): it will point to the field.
 
 ### Later — not in the current development cycle
 Recorded for future consideration; `status = "on-hold"` in the tracker, so it stays out of the plan's totals and
