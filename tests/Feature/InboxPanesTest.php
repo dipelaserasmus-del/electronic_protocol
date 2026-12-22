@@ -25,9 +25,11 @@ class InboxPanesTest extends FeatureTestCase
         $save = fn (string $key, mixed $value) => $this->actingAs($user->fresh())->postJson('/preferences', compact('key', 'value'));
         $save('inboxListWidth', 183)->assertOk();
         $save('inboxMailWidth', 450)->assertOk();
-        foreach ([49, 401, 18.3, '183', 'wide', [183], true] as $bad) {
+        foreach ([9, 951, 18.3, '183', 'wide', [183], true] as $bad) {
             $save('inboxListWidth', $bad)->assertStatus(422);
         }
+        $save('inboxMailWidth', 85)->assertOk();   // 20rem of a 3840px screen: the least the page allows there
+        $save('inboxMailWidth', 450)->assertOk();
         $save('inboxMailWidth', '45%;color:red')->assertStatus(422);
 
         $this->actingAs($user->fresh())->get('/inbox')->assertSee('style="--inbox-list: 18.3%;--inbox-mail: 45%"', false);

@@ -44,7 +44,9 @@ function apply(pane, share) {
 
 // one after the other: two at once would each write the user's choices without the other's
 let saving = Promise.resolve();
+const keyTimers = {};   // a pane's save waiting for the next arrow key; any newer save of that pane takes its place
 function save(url, pane, share) {
+    clearTimeout(keyTimers[pane]);
     saving = saving.then(async () => {
         if (!(await savePreference(url, PANES[pane].key, share))) window.appToast?.('Το πλάτος δεν αποθηκεύτηκε. Δοκιμάστε ξανά.', 'danger');
     });
@@ -113,14 +115,12 @@ document.addEventListener('click', (e) => {
     if (reset) original(reset.dataset.url, Object.keys(PANES));
 });
 
-let keyTimer = null;
 document.addEventListener('keydown', (e) => {
     const divider = e.target.closest?.('.inbox-divider');
     if (!divider || e.ctrlKey || e.altKey || e.metaKey) return;
     const { pane, url } = divider.dataset;
     if (e.key === 'Enter') {
         e.preventDefault();
-        clearTimeout(keyTimer);
         original(url, [pane]);
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
@@ -128,8 +128,8 @@ document.addEventListener('keydown', (e) => {
         const by = (e.key === 'ArrowRight' ? 1 : -1) * (pane === 'list' ? 1 : -1) * rem();
         const share = Math.round(fit(m.now + by, m) / m.total * 1000);
         apply(pane, share);
-        clearTimeout(keyTimer);   // several presses: one save, of the last width
-        keyTimer = setTimeout(() => save(url, pane, share), 500);
+        clearTimeout(keyTimers[pane]);   // several presses: one save, of the last width
+        keyTimers[pane] = setTimeout(() => save(url, pane, share), 500);
     }
 });
 document.addEventListener('focusin', (e) => { if (e.target.matches?.('.inbox-divider')) tell(e.target); });
