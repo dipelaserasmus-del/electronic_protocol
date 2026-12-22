@@ -141,3 +141,63 @@ test('a folder\'s automatic assignment applied to its existing protocols (R6i)',
   const handlers = await page.locator('#f-handle option').evaluateAll((os) => os.filter((o) => o.selected).map((o) => o.textContent.trim()));
   expect(handlers).toContain('Συγγραφέας Δοκιμών');
 });
+
+// R6zb (owner, 2026-12-22): users taken out of a folder's settings can be taken out of its existing protocols too; the
+// completed ones («Διεκπεραιώθηκε») stay as they are unless asked
+test('users removed from a folder are removed from its existing protocols, when asked (R6zb)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1200 });
+  const n = String(Date.now()).slice(-6);
+  const code = `Φ.R6zb.${n}`;
+  await login(page, 'admin');
+  await page.goto('/keep');
+  await page.locator('#folder-new').click();
+  await page.locator('#f-fakelos').fill(code);
+  await page.locator('#folder-rules').getByLabel('Συγγραφέας Δοκιμών').first().check();
+  await page.locator('#folder-save').click();
+  await expect(page.locator('#app-toasts .toast').last()).toContainText('προστέθηκε');
+  // two protocols that the folder assigns to her; the second is completed
+  const urls = [];
+  for (const completed of [false, true]) {
+    await page.goto('/home');
+    await fillProtocol(page, { thema: `R6zb πρωτόκολλο ${completed ? 'διεκπεραιωμένο' : 'ανοιχτό'} ${n}`, fakelos: code, ...(completed ? { diekp_date: '22/12/2026' } : {}) });
+    await saveProtocol(page);
+    urls.push(page.url());
+  }
+
+  await page.goto(`/keep?q=${encodeURIComponent(code)}`);
+  const row = page.locator(`.folder-row[data-code="${code}"]`);
+  await row.getByRole('button', { name: 'Επεξεργασία' }).click();
+  await page.locator('#folder-rules').getByLabel('Συγγραφέας Δοκιμών').first().uncheck();
+  await page.locator('#folder-save').click();
+  const box = page.locator('#folder-remove');
+  await expect(box).toContainText('Αφαιρέσατε χρήστες από την αυτόματη ανάθεση');
+  await expect(box.getByLabel(/Συγγραφέας Δοκιμών · Διεκπεραίωση/)).toBeChecked();
+  await expect(page.locator('#remove-completed')).not.toBeChecked();
+  await expect(page.locator('#remove-completed-note')).toContainText('Το 1 διεκπεραιωμένο δεν αλλάζει');
+  await expect(page.locator('#folder-remove-run')).toHaveText('Αφαίρεση από 1 πρωτόκολλο');
+  await box.scrollIntoViewIfNeeded();
+  await evidence(page, 'r6zb-after-save', { clip: await page.locator('#folder-form').boundingBox() });
+  await page.locator('#remove-completed').check();
+  await expect(page.locator('#folder-remove-run')).toHaveText('Αφαίρεση από 2 πρωτόκολλα');
+  await expect(page.locator('#remove-completed-note')).toContainText('δεν θα φαίνεται πια');
+  await evidence(page, 'r6zb-with-completed', { clip: await box.boundingBox() });
+  await page.locator('#remove-completed').uncheck();
+  await expect(page.locator('#folder-remove-run')).toHaveText('Αφαίρεση από 1 πρωτόκολλο');
+  await page.locator('#folder-remove-run').click();
+  await expect(page.locator('#app-toasts .toast').last()).toContainText('αφαιρέθηκαν από 1 πρωτόκολλο');
+  await expect(page.locator('#folder-form')).toHaveCount(0);
+
+  const handlers = async (url) => {
+    await page.goto(url);
+    return page.locator('#f-handle option').evaluateAll((os) => os.filter((o) => o.selected).map((o) => o.textContent.trim()));
+  };
+  expect(await handlers(urls[0])).not.toContain('Συγγραφέας Δοκιμών');
+  expect(await handlers(urls[1])).toContain('Συγγραφέας Δοκιμών');
+
+  // later: the button in the folder's form
+  await page.goto(`/keep?q=${encodeURIComponent(code)}`);
+  await row.getByRole('button', { name: 'Επεξεργασία' }).click();
+  await page.locator('#folder-remove-open').click();
+  await expect(box.getByLabel(/Συγγραφέας Δοκιμών · Διεκπεραίωση/)).not.toBeChecked();
+  await expect(page.locator('#folder-remove-run')).toBeDisabled();
+});

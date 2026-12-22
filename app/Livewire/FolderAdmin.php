@@ -90,6 +90,7 @@ class FolderAdmin extends Component
         $this->resetForm();
         $this->justSaved = false;
         $this->applyOpen = false;
+        $this->resetRemoval();
         $this->importOpen = false;
         $this->formOpen = true;
     }
@@ -100,6 +101,7 @@ class FolderAdmin extends Component
         $f = Keepvalue::with('assignments')->findOrFail($id);
         $this->resetErrorBag();
         $this->applyOpen = false;
+        $this->resetRemoval();
         $this->justSaved = false;
         $this->editing = $f->id;
         $this->form = [
@@ -119,6 +121,7 @@ class FolderAdmin extends Component
         $this->resetForm();
         $this->formOpen = false;
         $this->applyOpen = false;
+        $this->resetRemoval();
         $this->justSaved = false;
     }
 
@@ -144,9 +147,64 @@ class FolderAdmin extends Component
     public function closeApply(): void
     {
         $this->applyOpen = false;
-        if ($this->justSaved) {
-            $this->cancel();   // R6za: «Όχι τώρα»
+        $this->closeWhenAnswered();   // R6za: «Όχι τώρα»
+    }
+
+    /** R6za: right after a save the form closes with its question; R6zb: with both questions asked, after the second */
+    private function closeWhenAnswered(): void
+    {
+        if ($this->justSaved && ! $this->applyOpen && ! $this->removeOpen) {
+            $this->cancel();
         }
+    }
+
+    /**
+     * R6zb (owner, 2026-12-22): the box «Αφαίρεση από τα υπάρχοντα πρωτόκολλα»: users no longer in the folder's settings
+     * taken out of its protocols. Opens after a save that removed users (those ticked), or later with its button (nobody
+     * ticked). Completed protocols change only when «Και όσα έχουν διεκπεραιωθεί» is ticked.
+     */
+    public bool $removeOpen = false;
+
+    /** @var list<string> the users ticked: "d14" (διεκπεραίωση), "e10" (ενημέρωση) */
+    public array $removeUsers = [];
+
+    /** @var list<string> those the last save took out of the settings */
+    public array $removedNow = [];
+
+    public string $removeYears = 'all';   // or 'year': the year in use
+
+    public bool $removeCompleted = false;
+
+    private function resetRemoval(): void
+    {
+        $this->reset('removeOpen', 'removeUsers', 'removedNow', 'removeYears', 'removeCompleted');
+    }
+
+    public function openRemove(): void
+    {
+        self::authorizeAdmin();
+        $this->resetRemoval();
+        $this->removeOpen = $this->editing !== null;
+    }
+
+    public function closeRemove(): void
+    {
+        $this->resetRemoval();
+        $this->closeWhenAnswered();
+    }
+
+    public function removeFromExisting(FolderCatalog $catalog): void
+    {
+        self::authorizeAdmin();
+        $folder = $this->editing ? Keepvalue::find($this->editing) : null;
+        if (! $folder || ! $this->removeOpen) {
+            return;
+        }
+        $n = $catalog->removeFromExisting($folder, $this->removeUsers, $this->removeYears === 'year', $this->removeCompleted);
+        $this->closeRemove();
+        $this->dispatch('toast', message: $n
+            ? "Οι χρήστες αφαιρέθηκαν από $n ".($n === 1 ? 'πρωτόκολλο' : 'πρωτόκολλα')." του {$folder->fakelos} (χωρίς e-mail)."
+            : 'Κανένα πρωτόκολλο δεν χρειαζόταν αλλαγή.', type: 'success');
     }
 
     /** R6i (owner, 2026-11-25): the saved rules of this folder to the protocols already in it, as chosen; no e-mails */
@@ -159,9 +217,7 @@ class FolderAdmin extends Component
         }
         $n = $catalog->applyRulesToExisting($folder, $this->applyScope);
         $this->applyOpen = false;
-        if ($this->justSaved) {
-            $this->cancel();   // R6za: done, back to the folders as after a save
-        }
+        $this->closeWhenAnswered();   // R6za: done, back to the folders as after a save
         $this->dispatch('toast', message: $n
             ? "Η αυτόματη ανάθεση του {$folder->fakelos} εφαρμόστηκε σε $n ".($n === 1 ? 'πρωτόκολλο' : 'πρωτόκολλα').' (χωρίς e-mail).'
             : 'Κανένα πρωτόκολλο δεν χρειαζόταν αλλαγή.', type: 'success');
@@ -186,13 +242,25 @@ class FolderAdmin extends Component
         $saved = Keepvalue::with('assignments')->find($saved->id);
         $rulesAfter = $saved ? self::rulesOf($saved) : [];
         $count = $saved ? ($catalog->protocolCounts(\Illuminate\Support\Facades\Auth::user())[mb_strtolower($saved->fakelos)] ?? 0) : 0;
-        if ($folder && $rulesAfter !== $rulesBefore && ($rulesAfter['d'] || $rulesAfter['e']) && $count > 0) {
-            $this->editing = $saved->id;
-            $this->justSaved = true;
-            $this->applyOpen = true;
-            $this->applyScope = 'open';
+        if ($folder && $rulesAfter !== $rulesBefore && $count > 0) {
+            // R6zb: users taken out of the settings and still assigned in the folder's protocols: offer to remove them there
+            $keys = fn (array $rules) => array_merge(array_map(fn ($id) => "d$id", $rules['d']), array_map(fn ($id) => "e$id", $rules['e']));
+            $gone = array_values(array_intersect(
+                array_column($catalog->removalPlan($saved, [], false, true)['users'], 'key'),
+                array_diff($keys($rulesBefore), $keys($rulesAfter)),
+            ));
+            $added = array_diff($keys($rulesAfter), $keys($rulesBefore)) !== [];
+            if ($added || $gone) {
+                $this->editing = $saved->id;
+                $this->justSaved = true;
+                $this->applyOpen = $added;
+                $this->applyScope = 'open';
+                $this->resetRemoval();
+                $this->removeOpen = $gone !== [];
+                $this->removeUsers = $this->removedNow = $gone;
 
-            return;
+                return;
+            }
         }
         $this->cancel();
     }
@@ -272,6 +340,7 @@ class FolderAdmin extends Component
         } elseif ($desc) {
             $folders = $folders->reverse()->values();
         }
+        $isAdmin = self::isAdmin();
         $users = User::orderBy('name')->get(['id', 'name', 'active']);
 
         // R6i: the folder being edited: its saved rules and, with the box open, how many protocols each choice changes
@@ -281,6 +350,10 @@ class FolderAdmin extends Component
         return view('livewire.folder-admin', [
             'savedRules' => $savedRules,
             'existingCounts' => $this->applyOpen && $editedFolder && $savedRules ? $catalog->existingCounts($editedFolder) : null,
+            // R6zb: the removal box: its users and counts, or only whether there is someone to remove (its button)
+            'removal' => $isAdmin && $this->removeOpen && $editedFolder
+                ? $catalog->removalPlan($editedFolder, $this->removeUsers, $this->removeYears === 'year', $this->removeCompleted) : null,
+            'canRemove' => $isAdmin && ! $this->removeOpen && $editedFolder && $catalog->hasRemovable($editedFolder),
             'editedCount' => $editedFolder ? ($counts[mb_strtolower($editedFolder->fakelos)] ?? 0) : 0,
             'folders' => $folders,
             'total' => Keepvalue::count(),
@@ -288,7 +361,7 @@ class FolderAdmin extends Component
             'names' => $users->pluck('name', 'id'),
             // active users, and inactive ones still in the edited folder's rules (shown so they can be removed)
             'activeUsers' => $users->filter(fn ($u) => $u->active || in_array((string) $u->id, array_map('strval', array_merge($this->form['d'] ?? [], $this->form['e'] ?? [])), true))->values(),
-            'isAdmin' => self::isAdmin(),
+            'isAdmin' => $isAdmin,
             'catalog' => $catalog,
             'withRules' => FolderAssignment::distinct()->count('keepvalue_id'),
         ]);

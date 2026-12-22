@@ -748,6 +748,8 @@ tasks = [
   # owner, 2026-12-22: «Start without the e-mail»
   { id = "R2zc", title = "A morning e-mail with one's own overdue and due assignments; a setting, off by default", phase = "R", batch = 24, size = "M", deps = ["R2zb", "Z26"], status = "on-hold" },
   { id = "Z62", title = "Docs audit of Batch 24: BATCH-24.md", phase = "Z", batch = 24, size = "S", deps = ["S09", "A15", "R2zb"], status = "done", pr = 456 },
+  # owner, 2026-12-22: «I decide to modify the set of users that a folder automatically sets for Διεκπεραίωση, or even clear [it] … Is there a way (there should be) so as to apply the new (un-)set»; completed protocols left alone; «Build R6zb as shown»
+  { id = "R6zb", title = "Folders: users taken out of a folder's automatic assignment can be taken out of its existing protocols too, asked after the save; the completed ones only when ticked", phase = "R", batch = 25, size = "S", deps = ["R6za"], status = "done", pr = 457 },
 ]
 
 [sizes]
