@@ -13,13 +13,18 @@ receipt of one protocol.
    - *Έτος*: the year (it starts with the current year).
    - *Αριθμοί*: from number, to number.
    - *Ημερομηνίες παραλαβής*: from date, to date (for example one month).
-4. A green note says how many protocols match and which, for example *118 πρωτόκολλα (έτους 2026).*
-5. Press *Εκτύπωση*. The book opens in a new tab, with the columns of the protocol book.
-6. In the new tab, press *Εκτύπωση* at the top. The page is A4 landscape, with *Σελίδα N από M* at the foot. You can
+4. If needed, change for this print only (the page starts from the same values each time):
+   - *Έως πόσα πρωτόκολλα*: the most protocols to print (`5000`; up to 8000 at a time for the book, 6000 for the
+     attachments and for Excel).
+   - *Περίληψη στην εκτύπωση*: how much of each summary is printed, *έως 250 χαρακτήρες*, *έως 500 χαρακτήρες* or
+     *ολόκληρη*. A shortened one ends in «…». Excel always has the whole summary.
+5. A green note says how many protocols match and which, for example *118 πρωτόκολλα (έτους 2026).*
+6. Press *Εκτύπωση*. The book opens in a new tab, with the columns of the protocol book.
+7. In the new tab, press *Εκτύπωση* at the top. The page is A4 landscape, with *Σελίδα N από M* at the foot. You can
    also save it as PDF from the print window of your browser.
 
-If too many protocols match, the note is yellow and says that only the first ones are printed. Print the numbers in
-smaller parts.
+If more protocols match than *Έως πόσα πρωτόκολλα*, the note is yellow and says how many are printed. Type a larger
+number there, or print the numbers in smaller parts.
 
 If the administrator limits the list for writers and readers, they do not have the printing pages.
 

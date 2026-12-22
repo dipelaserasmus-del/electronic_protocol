@@ -4,7 +4,7 @@
 <div class="print-page" x-data="{
         link(base, xls) {
             const p = new URLSearchParams();
-            for (const [key, id] of [['etosForMany', 'p-year'], ['aponum', 'p-from'], ['eosnum', 'p-to'], ['apoProtocolDate', 'p-from-date'], ['eosProtocolDate', 'p-to-date']]) {
+            for (const [key, id] of [['etosForMany', 'p-year'], ['aponum', 'p-from'], ['eosnum', 'p-to'], ['apoProtocolDate', 'p-from-date'], ['eosProtocolDate', 'p-to-date'], ['max', 'p-max'], ['perilipsi', 'p-summary']]) {
                 const v = (document.getElementById(id)?.value || '').trim();
                 if (v !== '') p.set(key, v);
             }
@@ -54,6 +54,22 @@
                 </div>
             </div>
 
+            {{-- R7j (owner, 2026-12-22): chosen for this print, not saved --}}
+            <div class="row g-2 mt-1">
+                <div class="col-sm-4">
+                    <label for="p-max" class="form-label small fw-semibold mb-1">Έως πόσα πρωτόκολλα</label>
+                    <input id="p-max" class="form-control" inputmode="numeric" autocomplete="off" wire:model.live.debounce.400ms="max" aria-describedby="p-max-help">
+                    <div id="p-max-help" class="form-text">έως {{ $ceiling }} τη φορά{{ $mode === 'book' && $xlsCeiling !== $ceiling ? ", $xlsCeiling σε Excel" : '' }}</div>
+                </div>
+                <div class="col-sm-5">
+                    <label for="p-summary" class="form-label small fw-semibold mb-1">Περίληψη στην εκτύπωση</label>
+                    <select id="p-summary" class="form-select" autocomplete="off" wire:model.live="summary" @if ($mode === 'book') aria-describedby="p-summary-help" @endif>
+                        @foreach (\App\Services\Printing\PrintRange::SUMMARIES as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
+                    </select>
+                    @if ($mode === 'book')<div id="p-summary-help" class="form-text">Το Excel έχει πάντα ολόκληρη την περίληψη.</div>@endif
+                </div>
+            </div>
+
             <div class="mt-3" id="print-summary" aria-live="polite">
                 @if ($range->ignored)
                     <x-notice type="warning">Δεν ισχύουν και δεν λαμβάνονται υπόψη: {!! implode(', ', $range->ignored) !!}.</x-notice>
@@ -64,8 +80,9 @@
                     <x-notice type="warning">Κανένα πρωτόκολλο @if ($mode === 'attachments') με συνημμένα @endif δεν ταιριάζει.</x-notice>
                 @else
                     <x-notice :type="$count > $limit ? 'warning' : 'success'">
-                        {{ $count }} {{ $count === 1 ? 'πρωτόκολλο' : 'πρωτόκολλα' }}@if ($mode === 'attachments') με συνημμένα @endif ({{ $range->describe() }}).
-                        @if ($count > $limit) Εκτυπώνονται τα πρώτα {{ $limit }} (όριο στις Ρυθμίσεις): χωρίστε τους αριθμούς σε κομμάτια. @endif
+                        {{ $count }} {{ $count === 1 ? 'πρωτόκολλο' : 'πρωτόκολλα' }}{{ $mode === 'attachments' ? ' με συνημμένα' : '' }} ({{ $range->describe() }}).{{-- no @endif before «(»: Blade takes the brackets as its own (R7j: the range was never shown) --}}
+                        @if ($count > $limit) Εκτυπώνονται τα πρώτα {{ $limit }}: @if ($limit < $ceiling) αλλάξτε το «Έως πόσα πρωτόκολλα» ή χωρίστε τους αριθμούς σε κομμάτια. @else χωρίστε τους αριθμούς σε κομμάτια. @endif
+                        @elseif ($mode === 'book' && $count > $xlsLimit) Στο Excel μπαίνουν τα πρώτα {{ $xlsLimit }}. @endif
                     </x-notice>
                 @endif
             </div>

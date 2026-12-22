@@ -23,12 +23,12 @@ final class SummaryText
         return self::cut(self::shortenRecipients(MailContent::blank($text) ? (string) ($summary['html_text'] ?? '') : $text));
     }
 
-    /** At most MAX characters, «…» at the end of a longer text included. */
-    public static function cut(string $text): string
+    /** At most $max characters, «…» at the end of a longer text included. */
+    public static function cut(string $text, int $max = self::MAX): string
     {
         $text = trim((string) preg_replace('~^\s+|\s+$~u', '', $text));
 
-        return mb_strlen($text) <= self::MAX ? $text : rtrim(mb_substr($text, 0, self::MAX - 1)).'…';
+        return mb_strlen($text) <= $max ? $text : rtrim(mb_substr($text, 0, $max - 1)).'…';
     }
 
     /** An HTML body as plain text: a line per block or table row. */

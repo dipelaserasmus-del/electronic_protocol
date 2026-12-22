@@ -6,7 +6,7 @@
 
 @section('title', 'Πρωτόκολλα με συνημμένα '.$range->describe())
 @section('heading')
-    {{ $protocols->count() }} {{ $protocols->count() === 1 ? 'πρωτόκολλο' : 'πρωτόκολλα' }} με συνημμένα@if ($total > $protocols->count()) <strong>από {{ $total }}: τα υπόλοιπα δεν χωρούν στο όριο των Ρυθμίσεων</strong>@endif
+    {{ $protocols->count() }} {{ $protocols->count() === 1 ? 'πρωτόκολλο' : 'πρωτόκολλα' }} με συνημμένα@if ($total > $protocols->count()) <strong>από {{ $total }}: τα υπόλοιπα δεν χωρούν στο όριο της εκτύπωσης («Έως πόσα πρωτόκολλα»)</strong>@endif
 @endsection
 
 @section('content')
@@ -43,9 +43,9 @@
                                 @if ($p->in_topos_ekdosis)<br>✧ {{ $p->in_topos_ekdosis }}@endif
                                 @if ($p->in_arxi_ekdosis)<br>✦ {{ $p->in_arxi_ekdosis }}@endif
                             </td>
-                            <td rowspan="{{ $n }}" class="break">{{ $p->thema }}@if ($p->in_perilipsi)<br>✧ {{ $p->in_perilipsi }}@endif</td>
+                            <td rowspan="{{ $n }}" class="break">{{ $p->thema }}@if ($p->in_perilipsi)<br>✧ {{ $range->summaryOf($p->in_perilipsi) }}@endif</td>
                             <td rowspan="{{ $n }}" class="break">{{ $d($p, 'out_date') }}@if ($p->out_to)@if ($p->out_date)<br>@endif✧ {{ $p->out_to }}@endif</td>
-                            <td rowspan="{{ $n }}" class="break">{{ $p->out_perilipsi }}</td>
+                            <td rowspan="{{ $n }}" class="break">{{ $range->summaryOf($p->out_perilipsi) }}</td>
                             <td rowspan="{{ $n }}" class="nowrap">{{ $p->fakelos }}</td>
                         @endif
                         <td class="break">{{ $a->name }}@if ($a->name && $a->ada)<br>@endif @if ($a->ada)<span class="small">ΑΔΑ: {{ $a->ada }}</span>@endif</td>
