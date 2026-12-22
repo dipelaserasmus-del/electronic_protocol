@@ -14,7 +14,8 @@ jobs:
   tests:
     name: Tests (PHP ${{ matrix.php }}, MySQL 8.4)
     # F09: a hung step (e.g. an unreachable package mirror) fails here instead of running for 6 hours
-    timeout-minutes: 15
+    # Z60: 15 → 25: the suite takes 7 to 14 minutes by the runner; at 15 a run was cancelled after all its tests had passed (#441)
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
