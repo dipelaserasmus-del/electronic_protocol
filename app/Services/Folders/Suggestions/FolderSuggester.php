@@ -169,7 +169,7 @@ final class FolderSuggester
                 return;
             }
             $names = DB::table('attachments')->where('protocol_id', $protocol->id)->whereNull('deleted_at')->pluck('name')->all();
-            $features = Features::of($protocol->thema, $protocol->in_arxi_ekdosis, array_map('strval', $names));
+            $features = Features::ofListed($protocol->thema, $protocol->in_arxi_ekdosis, array_map('strval', $names));
             $key = FolderCode::key($folder);
             DB::transaction(function () use ($features, $key) {
                 if ($features !== []) {

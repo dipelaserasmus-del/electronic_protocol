@@ -46,7 +46,7 @@ final class FolderSuggestion
         if ($mode !== 'learn') {
             return null;
         }
-        $s = FolderSuggester::suggest(Features::of($subject, $sender, $fileNames));
+        $s = FolderSuggester::suggest(Features::ofListed($subject, $sender, $fileNames));
         $folder = $s === null ? null : (self::folders()[$s['folder']] ?? null);   // a folder no longer in the list: none
         if ($folder === null) {
             return null;

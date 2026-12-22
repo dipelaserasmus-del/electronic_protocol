@@ -46,7 +46,7 @@ class FolderSuggestRulesTest extends FeatureTestCase
         $texts = SuggestRules::texts('ΑΙΤΗΣΗ  κανονικής άδειας', 'Σχολείο Δοκιμής <School@Dokimi.Example.gr>', ['Βεβαίωση.pdf', 'email_20261112_103626.eml']);
 
         $this->assertSame('school@dokimi.example.gr', $texts['address']);
-        $this->assertSame('Σχολείο Δοκιμής', $texts['name']);
+        $this->assertSame(['Σχολείο Δοκιμής'], $texts['name']);
         $this->assertSame(['Βεβαίωση.pdf'], $texts['file'], 'not the saved e-mail file');
 
         $yes = [

@@ -83,7 +83,7 @@ class SenderNamesTest extends FeatureTestCase
     public function test_the_designated_name_finds_the_protocols_registered_under_the_other_names(): void
     {
         $byAddress = $this->sentBy('Grammateia <dim1@dokimi.example.gr>');
-        $byAlias = $this->sentBy(self::SENT_AS);
+        $byAlias = $this->sentBy(str_replace(' ', '  ', self::SENT_AS).' <unlisted@dokimi.example.gr>');   // repeated spaces too (Codex review on #460)
         $new = $this->sentBy(self::NAME.' <dim1@dokimi.example.gr>');
         $others = [$this->sentBy('2o DHMOTIKO SCHOLEIO <dim2@dokimi.example.gr>'), $this->sentBy(self::SENT_AS.' <dim2@dokimi.example.gr>'),
             $this->sentBy(self::SENT_AS.' GEORGIOU'), $this->sentBy('')];
@@ -133,14 +133,20 @@ class SenderNamesTest extends FeatureTestCase
         $a = $this->sentBy($old, ['thema' => 'Αίτηση', 'in_num' => '55', 'in_date' => '2026-12-01', 'protocoldate' => '2026-12-01', 'etos' => 2026]);
         $b = $this->sentBy($new, ['thema' => 'Άλλο', 'in_num' => '55', 'in_date' => '2026-12-02', 'protocoldate' => '2026-12-02', 'etos' => 2026]);
         $days = [CarbonImmutable::parse('2026-12-01'), CarbonImmutable::parse('2026-12-31')];
-        $this->assertNotSame(Features::of('Θ', $old), Features::of('Θ', $new));
+        $this->assertNotSame(Features::ofListed('Θ', $old), Features::ofListed('Θ', $new));
         $this->assertFalse(SuggestRules::matches($rule, 'all', SuggestRules::texts('Θ', $new)));
         $this->assertCount(0, (new DuplicateRule())->findings(...$days));
         $this->sender();
 
-        $this->assertSame(Features::of('Θ', $old), Features::of('Θ', $new));
+        $this->assertSame(Features::ofListed('Θ', $old), Features::ofListed('Θ', $new));
         $this->assertTrue(SuggestRules::matches($rule, 'all', SuggestRules::texts('Θ', $new)), 'a rule written for the old name still works');
         $this->assertTrue(SuggestRules::matches([['field' => 'name', 'op' => 'equals', 'value' => self::NAME]], 'all', SuggestRules::texts('Θ', $old)));
+        $this->assertCount(1, (new DuplicateRule())->findings(...$days));
+        // Codex review on #460: the other name alone, or another address of the sender
+        $a->update(['in_arxi_ekdosis' => self::SENT_AS]);
+        $this->assertCount(1, (new DuplicateRule())->findings(...$days));
+        KnownSender::sole()->update(['addresses' => ['dim1@dokimi.example.gr', 'b@dokimi.example.gr'], 'aliases' => []]);
+        $a->update(['in_arxi_ekdosis' => 'X <b@dokimi.example.gr>']);
         $this->assertCount(1, (new DuplicateRule())->findings(...$days));
     }
 

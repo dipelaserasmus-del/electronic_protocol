@@ -105,9 +105,9 @@ final class SenderNames
             $w->orWhereRaw("$address IN (".self::marks($addresses).')', $addresses);
         }
         if ($aliases !== []) {
-            // the same other name with the address of another listed sender is that sender's
+            // repeated spaces do not count, as in key() (Codex review on #460); the same other name with the address of another listed sender is that sender's
             $all = $this->all()->flatMap(fn (KnownSender $s) => $s->addresses)->values()->all();
-            $w->orWhere(fn ($q) => $q->whereRaw("TRIM(BOTH '\"' FROM TRIM(SUBSTRING_INDEX(in_arxi_ekdosis, '<', 1))) IN (".self::marks($aliases).')', $aliases)
+            $w->orWhere(fn ($q) => $q->whereRaw("TRIM(BOTH '\"' FROM TRIM(REGEXP_REPLACE(SUBSTRING_INDEX(in_arxi_ekdosis, '<', 1), '[[:space:]]+', ' '))) IN (".self::marks($aliases).')', $aliases)
                 ->when($all !== [], fn ($x) => $x->whereRaw("$address NOT IN (".self::marks($all).')', $all)));
         }
     }

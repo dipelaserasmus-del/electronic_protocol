@@ -43,10 +43,10 @@ final class DuplicateRule implements Rule
         'subject' => 'ίδιο θέμα, αποστολέας και ημερομηνία εισερχομένου',
     ];
 
-    /** FR03: a listed sender under any of its names is the same sender */
+    /** FR03: a listed sender under any of its names, from any of its addresses, is the same sender */
     private static function sender(Protocol $p): string
     {
-        return self::fold(app(\App\Services\Senders\SenderNames::class)->sender((string) $p->in_arxi_ekdosis));
+        return self::fold(app(\App\Services\Senders\SenderNames::class)->of($p->in_arxi_ekdosis)?->name ?? $p->in_arxi_ekdosis);
     }
 
     public function key(): string

@@ -18,7 +18,7 @@ For users: [the manual's page](manual/admin/sender-names.md).
 | Which listed sender it is; the prefill; the search | `App\Services\Senders\SenderNames` (scoped: one instance and one read of the list per request; `KnownSender` forgets it when saved or deleted) |
 | Checking, saving, many at once, the CSV | `App\Services\Senders\SenderList` |
 | The page | *Ρυθμίσεις → Ονομασίες αποστολέων* (`SettingsCatalog::PAGES`), `App\Livewire\SendersPage`, `livewire/senders-page.blade.php`, `resources/modern/senders.js` (reads a CSV in the browser: UTF-8, else windows-1253) |
-| Used by | `EmailRegistration::defaults()` (inbox and `.eml` in the form), `ProtocolSearch` (`orListed()`: the words and *Αρχή έκδοσης*), `search/results.blade.php`, `SearchController::suggest()`, the inbox (`.sender-sent-as`), `Features::of()` and `SuggestRules::texts()` (folder suggestions), `DuplicateRule` |
+| Used by | `EmailRegistration::defaults()` (inbox and `.eml` in the form), `ProtocolSearch` (`orListed()`: the words and *Αρχή έκδοσης*), `search/results.blade.php`, `SearchController::suggest()`, the inbox (`.sender-sent-as`), `Features::ofListed()` and `SuggestRules::texts()` (folder suggestions), `DuplicateRule` |
 
 ## The rules the code keeps (tests check them)
 

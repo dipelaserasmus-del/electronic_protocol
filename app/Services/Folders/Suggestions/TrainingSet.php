@@ -37,7 +37,7 @@ final class TrainingSet
                     return;
                 }
                 $out[] = ['date' => (string) $p->protocoldate, 'folder' => FolderCode::key((string) $p->fakelos),
-                    'features' => Features::of($p->thema, $p->in_arxi_ekdosis, $names[$p->id] ?? [])];
+                    'features' => Features::ofListed($p->thema, $p->in_arxi_ekdosis, $names[$p->id] ?? [])];
             });
 
         return $out;
