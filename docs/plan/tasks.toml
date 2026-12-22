@@ -726,7 +726,7 @@ tasks = [
   # owner, 2026-12-22: «is there a way to fit more of the subject/attachment content in this pane?» → option Γ, «add both today»
   { id = "R5zv", title = "The inbox's list on the left: number, sender and date on one line, the subject over two full lines, the first attachment's name and «+N», the rest in a tooltip; 20rem where there is room; the chosen row's date readable", phase = "R", batch = 23, size = "S", deps = ["R5zs"], status = "done", pr = 442 },
   # owner, 2026-12-22: «would it be possible for the panes widths to be re-sizable?» … «their choice should be persisted/saved per user»
-  { id = "R5zw", title = "The inbox's panes: widths changed by dragging their borders (or with the keyboard), saved per user as shares of the page; double click = the original width", phase = "R", batch = 23, size = "M", deps = ["R5zt", "R5zv"], status = "todo" },
+  { id = "R5zw", title = "The inbox's panes: widths changed by dragging their borders (or with the keyboard), saved per user as shares of the page; double click = the original width", phase = "R", batch = 23, size = "M", deps = ["R5zt", "R5zv"], status = "done", pr = 443 },
   # owner, 2026-12-22: «apply the seasonal decorations in all the panes in the email screen as well as the home screen? keep it subtle of course»
   { id = "HD02", title = "The holiday touch, subtle, on every pane of the inbox (list, form, e-mail) and on the home screen (the list of protocols); the same switches as HD01", phase = "E", batch = 23, size = "S", deps = ["HD01", "R5zw"], status = "todo" },
   # CI, 2026-12-22: GHSA-3jp3-hwvj-8g9p (league/commonmark, medium) failed the required dependency audit on the planning PR (#437)

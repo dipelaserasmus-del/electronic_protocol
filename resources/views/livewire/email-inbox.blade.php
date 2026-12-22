@@ -197,6 +197,10 @@
                         </a>
                     @endforeach
                 </nav>
+                {{-- R5zw (owner, 2026-12-22): the borders of the three columns can be dragged (inbox-panes.js); beside the forms only --}}
+                @if ($beside)
+                    @include('livewire.partials.inbox-divider', ['pane' => 'list', 'label' => 'Πλάτος της λίστας'])
+                @endif
             </aside>
 
             <div class="col-lg-9 inbox-main">
@@ -654,6 +658,7 @@
                  is wide enough (app.scss); after the forms, so Tab goes from form to form --}}
             @if ($beside)
                 <aside class="inbox-reading" id="inbox-reading" aria-label="Το email">
+                    @include('livewire.partials.inbox-divider', ['pane' => 'mail', 'label' => 'Πλάτος του email'])
                     @include('livewire.partials.inbox-pane')
                 </aside>
             @endif

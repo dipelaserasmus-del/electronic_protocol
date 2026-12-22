@@ -395,15 +395,28 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
    one; no new container in the inbox (R3p: memory). From 1400px of page: the list, the forms, the e-mail (three panes);
    from 1100px: the forms and the e-mail, the list hidden (the pagers and the scrolling still go everywhere); narrower:
    as before, the e-mail below its form. .inbox-beside-on / -off: shown only with / without the pane. */
-.inbox-reading, .inbox-beside-on { display: none; }
+.inbox-reading, .inbox-beside-on, .inbox-panes-reset { display: none; }
 .inbox-mail-nofit { display: none; }
 .inbox-beside .inbox-mail-nofit { display: block; }
+// R5zw (owner, 2026-12-22): the columns' widths are the user's (--inbox-list, --inbox-mail on <body>: shares of the page,
+// UserPreferences::inboxWidths()), within what each column needs: the list 12rem to 35%, the e-mail 20rem, the form 25rem.
+// inbox-panes.js keeps the same limits (LIMITS) while a border is dragged
+@function inbox-list-width($original) { @return clamp(12rem, var(--inbox-list, #{$original}), 35%); }
+@function inbox-mail-width($original, $list: 0px) { @return clamp(20rem, var(--inbox-mail, #{$original}), calc(100% - #{$list} - 25rem)); }
 @mixin inbox-beside-fits {
     .inbox-beside .inbox-mail-nofit { display: none; }
-    .inbox-beside .inbox-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(24rem, 42%); align-items: stretch; }
+    .inbox-beside .inbox-layout { display: grid; grid-template-columns: minmax(0, 1fr) inbox-mail-width(42%); align-items: stretch; }
     .inbox-beside .inbox-layout > * { width: auto; max-width: none; min-width: 0; }
     .inbox-beside .inbox-aside { display: none !important; }
     .inbox-beside .inbox-reading { display: block; }
+    .inbox-beside .inbox-aside, .inbox-beside .inbox-reading { position: relative; }   // for their borders (.inbox-divider)
+    .inbox-beside .inbox-panes-reset { display: flex; align-items: center; }
+    // the forms' column is narrower than the window says, and as wide as the user made it: the fields go one under the other
+    // by the width of their own row (100%): under 35.5rem (about 40rem of column: side by side the date was cut) each takes
+    // all of it, above it its share. In place of thresholds of the page (R5zb), and with no container (R3p: memory)
+    @each $n in (2, 3, 4, 5, 6, 7, 8, 9) {
+        .inbox-beside .inbox-main .col-md-#{$n} { flex: 0 0 auto; width: clamp(#{percentage(calc($n / 12))}, calc((35.5rem - 100%) * 999), 100%); }
+    }
     .inbox-beside .inbox-beside-on { display: block; }
     .inbox-beside .inbox-beside-off, .inbox-beside .inbox-message > .inbox-mail { display: none !important; }
     // the last form can reach the middle of the screen too (its e-mail then shows in the pane); the room for ↑ (R5w)
@@ -419,31 +432,32 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
     .inbox-beside .inbox-message.is-in-pane > .inbox-message-head { padding-right: 8.5rem; }
 }
 @mixin inbox-beside-list {
-    .inbox-beside .inbox-layout { grid-template-columns: 16rem minmax(0, 1fr) minmax(24rem, 40%); }
+    .inbox-beside .inbox-layout { grid-template-columns: inbox-list-width(16rem) minmax(0, 1fr) inbox-mail-width(40%, inbox-list-width(16rem)); }
     .inbox-beside .inbox-aside { display: block !important; }
 }
 // R5zv: a roomier list where the form keeps its 40rem beside it: from 1650px of page (60% less 20rem and the gaps)
 @mixin inbox-beside-list-wide {
-    .inbox-beside .inbox-layout { grid-template-columns: 20rem minmax(0, 1fr) minmax(24rem, 40%); }
-}
-// beside the pane the forms' column is narrower than the window says: their fields one under the other below 40rem of
-// column (as R3p for the narrow page: side by side the date was cut). The column is about 58% of the page (with the
-// list: 60% less 16rem), so: pages under 1150px, and under 1520px with the list; on the full page the window also holds
-// the notepad's strip (N05: <main> 2.5rem a side) and maybe a classic scrollbar, so there up to 1190px and 1580px
-@mixin inbox-beside-stack {
-    .inbox-beside .inbox-main [class*="col-md-"] { flex: 0 0 auto; width: 100%; }
+    .inbox-beside .inbox-layout { grid-template-columns: inbox-list-width(20rem) minmax(0, 1fr) inbox-mail-width(40%, inbox-list-width(20rem)); }
 }
 @media (min-width: 1100px) { body:not(.layout-narrow) { @include inbox-beside-fits; } }
 @media (min-width: 1400px) { body:not(.layout-narrow) { @include inbox-beside-list; } }
 @media (min-width: 1710px) { body:not(.layout-narrow) { @include inbox-beside-list-wide; } }
-@media (min-width: 1100px) and (max-width: 1189.98px), (min-width: 1400px) and (max-width: 1579.98px) {
-    body:not(.layout-narrow) { @include inbox-beside-stack; }
-}
 @container (min-width: 1100px) { .layout-narrow { @include inbox-beside-fits; } }
 @container (min-width: 1400px) { .layout-narrow { @include inbox-beside-list; } }
 @container (min-width: 1650px) { .layout-narrow { @include inbox-beside-list-wide; } }
-@container (min-width: 1100px) and (max-width: 1149.98px) { .layout-narrow { @include inbox-beside-stack; } }
-@container (min-width: 1400px) and (max-width: 1519.98px) { .layout-narrow { @include inbox-beside-stack; } }
+// R5zw: the border between two columns: a grip in the middle of the window; dragged, only a line follows the pointer (the
+// page has tens of thousands of elements), the columns change when it is let go
+.inbox-divider { position: absolute; top: 0; bottom: 0; width: .75rem; z-index: 6; cursor: col-resize; touch-action: none; }
+.inbox-aside > .inbox-divider { right: -.375rem; }
+.inbox-reading > .inbox-divider { left: -.375rem; }
+.inbox-page:not(.inbox-beside) .inbox-divider { display: none; }
+.inbox-divider > span { position: sticky; top: 46vh; display: block; width: .25rem; height: 3.5rem; margin: 0 auto; border-radius: 1rem; background: rgba(var(--bs-secondary-rgb), .4); }
+.inbox-divider:is(:hover, :focus-visible) > span { background: #6f42c1; }
+.inbox-divider:focus { outline: none; }
+.inbox-divider:focus-visible > span { box-shadow: 0 0 0 3px rgba(111, 66, 193, .35); }
+.inbox-divider-guide { position: fixed; top: var(--app-topbar-height, 3.2rem); bottom: 0; left: -1px; width: 2px; background: #6f42c1; z-index: 1080; pointer-events: none; }
+body.inbox-resizing { cursor: col-resize; user-select: none; }
+body.inbox-resizing iframe { pointer-events: none; }   // dragging over a PDF or an HTML e-mail
 // the pane: in place under the top bar, as tall as the window, scrolling on its own
 .inbox-pane { position: sticky; top: var(--inbox-pane-top);
     height: calc(100vh - var(--app-topbar-height, 3.2rem) - 1.75rem); display: flex; flex-direction: column; }   // <main>'s 1rem below
