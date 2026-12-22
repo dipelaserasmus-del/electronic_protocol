@@ -85,9 +85,9 @@ class Attachment extends Model
         // with the same name again overwrites the file at the same path (review finding).
         static::saving(function (Attachment $attachment) {
             if ($attachment->isDirty('savedPath') || $attachment->savedPath) {
-                // A15: a save that is not about the file (a new name, «Διατήρηση») must not hide that the file is lost or
-                // damaged: what is known of it stays
-                if ($attachment->exists && ! $attachment->isDirty('savedPath') && $attachment->sha256 !== null) {
+                // A15: a save that is not about the file's content (a new name, «Διατήρηση», another folder: the same bytes at a
+                // new path) must not hide that the file is lost or damaged: what is known of it stays
+                if ($attachment->exists && $attachment->sha256 !== null) {
                     $path = $attachment->storedFilePath();
                     if ($path === null || \App\Services\Attachments\FileChecks::keepsFingerprint($attachment, \Illuminate\Support\Facades\Storage::path($path))) {
                         return;

@@ -37,6 +37,9 @@ final class FileChecks
     /** A run stops reading after this long; also when the working hours start or a backup waits. The next one reads on. */
     public const MAX_SECONDS = 20 * 60;
 
+    /** Of a run's time, at most this for the suspects and the problems known before; the rest is the day's part's (review of #455) */
+    public int $suspectSeconds = self::MAX_SECONDS / 2;
+
     /** Fewer known files than these: many missing is no sign of a missing disk */
     private const MANY = 10;
 
@@ -130,8 +133,9 @@ final class FileChecks
         foreach (AttachmentProblem::pluck('attachment_id')->shuffle() as $id) {
             $known[$id] = $suspects[$id] ?? true;
         }
+        $start = microtime(true);
         foreach (array_diff_key($suspects, $known) + $known as $id => $reads) {
-            if ($reads && $stop()) {
+            if ($reads && ($stop() || (! $all && microtime(true) - $start > $this->suspectSeconds))) {
                 continue;   // no more reading; a file that is not there is still noted
             }
             $this->examine((int) $id, $run);

@@ -164,6 +164,42 @@ class FileChecksTest extends FeatureTestCase
         $this->assertEqualsCanonicalizing([$gone->id, $changed->id], AttachmentProblem::pluck('attachment_id')->all(), 'the next run finds it');
     }
 
+    /** Review of #455: many damaged files, read again every day, must not keep the day's part from being read */
+    public function test_known_problems_leave_time_for_the_days_part(): void
+    {
+        $changed = $this->file('αρχικό');
+        $good = $this->file('καλό');
+        Storage::put($changed->savedPath, 'χαλασμένο');
+        $this->run_();
+        FileCheckRun::query()->update(['last_id' => $changed->id]);   // the next part starts at the good one
+
+        $checks = app(FileChecks::class);
+        $checks->suspectSeconds = 0;
+        $run = $checks->run(fn () => false);
+        $this->assertSame([1, $good->id], [$run->files_read, $run->last_id], 'only the part was read');
+        $this->assertSame([$changed->id => 'changed'], $this->problems(), 'the known problem stays');
+    }
+
+    /** Review of #455: a protocol's other folder moves its files: the same damaged bytes at a new path */
+    public function test_moving_a_damaged_file_does_not_hide_the_damage_a_new_file_does(): void
+    {
+        $a = $this->file('αρχικό');
+        $hash = $a->sha256;
+        Storage::put($a->savedPath, 'χαλασμένο');
+        $this->run_();
+        Storage::move($a->savedPath, 'arxeio/άλλος/1.pdf');
+        $a->update(['savedPath' => 'arxeio/άλλος/1.pdf']);
+        $this->assertSame($hash, $a->fresh()->sha256);
+        $this->run_();
+        $this->assertSame([$a->id => 'changed'], $this->problems());
+
+        Storage::put('arxeio/άλλος/2.pdf', 'νέο ανέβασμα');
+        $a->update(['savedPath' => 'arxeio/άλλος/2.pdf']);
+        $this->assertSame(hash('sha256', 'νέο ανέβασμα'), $a->fresh()->sha256);
+        $this->run_();
+        $this->assertSame([], $this->problems());
+    }
+
     /** Review of #454: --now while the scheduler's check runs would delete that run's row */
     public function test_two_checks_never_run_together(): void
     {
