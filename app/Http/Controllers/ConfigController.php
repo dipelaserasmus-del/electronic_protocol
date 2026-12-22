@@ -112,6 +112,14 @@ class ConfigController extends Controller implements HasMiddleware
         return \App\Support\SafeBack::redirect();   // Z33 (C43)
     }
 
+    /** A15: «Το είδα» on the banner of the attachments' files missing or changed on the disk */
+    public function fileProblemsSeen(int $id)
+    {
+        \App\Services\Attachments\FileChecks::seen($id);
+
+        return \App\Support\SafeBack::redirect();
+    }
+
     /** R6r: «Το είδα» on the banner of a failed year archive */
     public function yearArchiveSeen(int $id)
     {

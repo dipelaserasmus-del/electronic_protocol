@@ -1,6 +1,6 @@
 # Έλεγχοι πρωτοκόλλου (integrity checks)
 
-Last update: 2026-12-21 19:04 (A14: a run of missing numbers dated when the protocols on either side share the date, `NumberGaps::sureDate()`); 2026-12-10 04:20 (Z33: a limited user's findings filtered in one query, C39); 2026-12-05 13:13 (S08: the missing numbers for administrators and the Υπεύθυνος Πρωτοκόλλου only, no longer assigners; A13: the period of the checks is the setting of the missing numbers, in days, weeks or months (was 30 days); A12: «Όλα» / «Δικά μου» on the page; A11: no missing numbers for writers, who still see every protocol they may open; Z17c: a run of more than 10,000 missing numbers is a typo, not listed; A10: Εκκρεμότητες only by the word in the subject; A09: «Χωρίς φάκελο», a column for every check, boxes that open and close, 10 ημέρες, a spinner; A08: a missing number is a row of the table, columns tinted, rows striped; A07: the table per protocol; R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
+Last update: 2026-12-22 18:48 (A15: the attachments' files on the disk, `FileChecks`); 2026-12-21 19:04 (A14: a run of missing numbers dated when the protocols on either side share the date, `NumberGaps::sureDate()`); 2026-12-10 04:20 (Z33: a limited user's findings filtered in one query, C39); 2026-12-05 13:13 (S08: the missing numbers for administrators and the Υπεύθυνος Πρωτοκόλλου only, no longer assigners; A13: the period of the checks is the setting of the missing numbers, in days, weeks or months (was 30 days); A12: «Όλα» / «Δικά μου» on the page; A11: no missing numbers for writers, who still see every protocol they may open; Z17c: a run of more than 10,000 missing numbers is a typo, not listed; A10: Εκκρεμότητες only by the word in the subject; A09: «Χωρίς φάκελο», a column for every check, boxes that open and close, 10 ημέρες, a spinner; A08: a missing number is a row of the table, columns tinted, rows striped; A07: the table per protocol; R2w: one band in the list; A06: without an attachment, the last of the five checks; A05: possible duplicates; A04: pending protocols; A03: dates out of order; A01: the engine, the page, the gaps rule)
 
 **Έλεγχοι πρωτοκόλλου** (user menu → *Έλεγχοι πρωτοκόλλου*, address `/checks`) shows what looks wrong in the protocol
 book for a range of protocol dates, by default the **checks' period** (A13: the setting *Έλεγχος κενών αριθμών και
@@ -58,6 +58,10 @@ missing numbers, a band *Έλεγχοι: N ευρήματα* with *Προβολ�
 | **Εκκρεμότητες** | The pending protocols of the range: the word *εκκρεμότητα* in the subject (any case or accents, also *ΕΚΚΡΕΜΟΤΗΤΕΣ*). Only the subject (your decision of 2026-11-30, A10): a protocol without a folder is the next check, not counted twice. The search's *Έλεγχος εκκρεμοτήτων* still finds both. A reminder, not a mistake, so the list's *Έλεγχοι* line does not count it. | A04, A10 |
 | **Χωρίς φάκελο** | Protocols of the range without a folder, except the «ΕΛΕΥΘΕΡΟ» placeholder. On hold until their content arrives (your decision of 2026-11-18), so the list's *Έλεγχοι* line does not count them. | A09 |
 
+**Αρχεία που λείπουν ή άλλαξαν στον δίσκο (A15, owner 2026-12-22):** a box of its own at the end, not a `Rule`: it is about the disk, for all
+years, whatever the range, and is not in the table nor in the list's count. Found once a day by the scheduler, not when the page opens. The
+administrators also get the banner of the backups' failures, until *Το είδα*.
+
 The list's own gap notice (A02) and its *Έλεγχοι* line look at the same period (A13, owner 2026-12-03): the setting
 *Έλεγχος κενών αριθμών και ασυνεχειών για το τελευταίο διάστημα* in *Ρυθμίσεις → Αρίθμηση και έλεγχοι*, a number and
 its unit (ημέρες / εβδομάδες / μήνες), at most 730 days, 104 weeks or 24 months. The page opens with that period and
@@ -79,6 +83,7 @@ looks at the range you choose.
 | Gaps in a date range | `App\Services\NumberGaps::between()` (A02's `find()` stays for the list) |
 | Page | `app/Livewire/IntegrityChecks.php`, `resources/views/livewire/integrity-checks.blade.php`, route `/checks` |
 | The table per protocol (A07) | `Checks::TABLE` (its columns), `Checks::byProtocol()` (its rows), sorting in the browser: `resources/modern/checks-table.js` (Alpine `checksTable`) |
+| The files on the disk (A15): the daily check, its findings, the banner | `app/Services/Attachments/FileChecks.php`, `attachments:check-files` (`CheckFilesCommand`), models `AttachmentProblem` / `FileCheckRun`, `Checks::filesFor()` (who sees what); `FileChecksTest`, `e2e/tests/file-checks.spec.js` |
 | Menu entry | `App\Support\Navigation::manage()` (group *Φάκελοι*) |
 | List line | `ProtocolList::render()` (`checksCount`); in `protocol-list.blade.php` `#checks-count` inside `#numberGaps`, or `#checks-notice` when there are no gaps (R2w) |
 | Tests | `tests/Feature/IntegrityChecksTest.php`, `e2e/tests/checks.spec.js` |
@@ -138,6 +143,13 @@ looks at the range you choose.
   other in `sxetiko` (`N/YYYY`, leading zeros ignored); a group of more than `MAX_SHARED` (3) protocols sharing a
   value is skipped; a deleted attachment does not count (soft deletes); the other protocol is named only if the
   viewer may see it («με άλλο πρωτόκολλο» otherwise).
+
+- **`FileChecks` (A15)** only reads files and never writes `attachments`. «Newly missing» = a known `sha256` and no file; no `sha256` and no file =
+  lost before (`old_missing`, counted only). So nothing may clear or renew a fingerprint because a file is gone or damaged:
+  `Attachment`'s `saving` hook keeps it when the path is the same and the file is missing, or is still what an open `changed` finding saw
+  (`keepsFingerprint()`). Code that changes a stored file in place must save the row after it (`OldStamps`), or it is reported.
+  More than half of at least 10 known files missing, or no `arxeio/`: `unavailable`, nothing recorded, no reading. The reading part goes on
+  from `file_check_runs.last_id`; the job is last in `ScheduledJobs::ORDER` and gives way to a waiting backup.
 
 ### Before changing it
 - The list runs `Checks::listCount()` on every load and auto-refresh: an `inList()` rule must be cheap for the checks'

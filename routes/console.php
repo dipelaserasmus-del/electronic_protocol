@@ -84,6 +84,11 @@ Schedule::command('receipts:retry')->everyMinute()->when($databaseReady)->when(f
 // (App\Support\SchedulerHeartbeat)
 Schedule::call(fn () => \App\Support\SchedulerHeartbeat::beat())->everyMinute()->name('scheduler-heartbeat');
 
+// A15: the attachments' files, once a day outside the working hours: missing or changed on the disk (App\Services\Attachments\
+// FileChecks); in the background, up to 20 minutes, after the backups that wait. Its mutex names the database, as inbox:sync's
+Schedule::command('attachments:check-files')->everyMinute()->when($databaseReady)->when(fn (): bool => \App\Services\Attachments\FileChecks::due())
+    ->createMutexNameUsing(ScheduledJobs::key().':files')->withoutOverlapping(60)->runInBackground();
+
 // Z25: the log files' retention, LOG_DAILY_DAYS (30) days (App\Services\Logs\LogRetention); no database needed. Z47: every
 // hour (it deletes only files past the policy, so a second pass does nothing): at 03:17 alone it never ran on a server
 // switched off at night

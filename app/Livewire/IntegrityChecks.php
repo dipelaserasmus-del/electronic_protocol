@@ -107,6 +107,8 @@ class IntegrityChecks extends Component
             'results' => $results,
             'table' => $results ? Checks::byProtocol($results) : [],   // A07
             'total' => $results ? array_sum(array_map(fn ($r) => count($r['findings']), $results)) : 0,
+            'files' => $checks->filesFor($user, $this->filter === 'm'),   // A15: all years, whatever the range
+            'filesRun' => \App\Services\Attachments\FileChecks::lastRun(),
             'canCreate' => $numbering->userMayChooseNumber($user),
             'formYear' => (int) (\App\Models\Config::getConfigValueOf('yearInUse') ?: CarbonImmutable::now()->year),
         ]);

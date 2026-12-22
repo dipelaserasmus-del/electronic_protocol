@@ -80,6 +80,22 @@ count it. Protocols without a folder are in *Χωρίς φάκελο* (the searc
 Protocols without a folder (not the «ΕΛΕΥΘΕΡΟ» placeholder), waiting for their content. A reminder, like
 *Εκκρεμότητες*, so the *Λίστα* does not count it.
 
+## Files missing or changed on the disk
+
+The last box, *Αρχεία που λείπουν ή άλλαξαν στον δίσκο*, is about the server's disk and not about the period: it covers all years. Once a
+day, outside the working hours, the application looks for the file of every attachment and reads a part of the files whole, so that all are
+read about once a month. The box says when the last check was.
+
+- *Λείπει*: the file is no longer on the disk. *Άλλαξε*: it is there, but its content is not what was saved. *Δεν διαβάζεται*: the disk does
+  not give it; the disk may be failing.
+- Administrators also see a red message at the top of every page, until one of them clicks *Το είδα*. A new problem shows it again.
+- **What to do.** Look for the file in a full backup made before the date of the finding: export the backup to
+  [normal folders](backups.md#normal-folders-from-a-full-backup), then upload the file to the protocol again and delete the damaged
+  attachment. When several files appear at once, tell the system operator first: it may be the disk.
+- Files that the old application had already lost are only counted, in one line.
+- *Ο φάκελος με τα συνημμένα δεν ήταν διαθέσιμος*: most files were missing at once, so it is probably the disk or its connection, not the
+  files.
+
 ## The band in the Λίστα
 
 The *Λίστα* shows one yellow band:

@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\Cache;
  * Z47 (owner, 2026-12-14): the scheduler's own jobs run one after the other, never at the same time. When several are
  * waiting (the server was off at their times, or the working hours held them back), they run in a fixed order:
  * the daily backup (quick, it keeps the latest changes), the full backup, the test restore (it tests the newest full
- * backup), then the day's clean-up (the trash and the audit log: after the backups, which still hold what it deletes).
+ * backup), then the day's clean-up (the trash and the audit log: after the backups, which still hold what it deletes), and last
+ * the look at the attachments' files (A15), which stops by itself when a backup waits.
  *
  * A job takes its turn with run(): it is not run (null) while another one holds the turn, or while a job earlier in
  * ORDER is waiting; the scheduler tries it again the next minute. What an administrator asks for on a page («… τώρα»)
@@ -33,8 +34,11 @@ final class ScheduledJobs
 
     public const CLEANUP = 'cleanup';
 
+    /** A15: App\Services\Attachments\FileChecks */
+    public const FILE_CHECK = 'file-check';
+
     /** The order the waiting jobs run in */
-    public const ORDER = [self::DAILY_BACKUP, self::FULL_BACKUP, self::RESTORE_TEST, self::CLEANUP];
+    public const ORDER = [self::DAILY_BACKUP, self::FULL_BACKUP, self::RESTORE_TEST, self::CLEANUP, self::FILE_CHECK];
 
     /** How the jobs' clean-up of a run the server's shutdown cut off begins its error (DailyBackups, FullBackups, RestoreTests) */
     public const CUT_OFF = 'Διακόπηκε πριν ολοκληρωθεί';

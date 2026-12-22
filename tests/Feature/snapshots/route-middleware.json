@@ -275,6 +275,11 @@
         "auth",
         "web"
     ],
+    "POST fileProblemsSeen/{id}": [
+        "admin:home",
+        "auth",
+        "web"
+    ],
     "POST fullBackupSeen/{id}": [
         "admin:home",
         "auth",

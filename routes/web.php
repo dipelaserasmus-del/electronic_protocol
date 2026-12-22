@@ -133,6 +133,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/fullRestoreSeen/{id}', [ConfigController::class, 'fullRestoreSeen'])->where('id', '[0-9]{1,18}');   // R6s
     Route::post('/restoreTestSeen/{id}', [ConfigController::class, 'restoreTestSeen'])->where('id', '[0-9]{1,18}');   // R6v
     Route::post('/fullExportSeen/{id}', [ConfigController::class, 'fullExportSeen'])->where('id', '[0-9]{1,18}');   // P06
+    Route::post('/fileProblemsSeen/{id}', [ConfigController::class, 'fileProblemsSeen'])->where('id', '[0-9]{1,18}');   // A15
     Route::post('/detachedYearSeen/{id}', [ConfigController::class, 'detachedYearSeen'])->where('id', '[0-9]{1,18}');   // AR01b
     Route::get('/downloadDailyBackup/{id}', [ConfigController::class, 'downloadDailyBackup'])->where('id', '[0-9]{1,18}');   // R6p
     Route::post('/dailyBackupSeen/{id}', [ConfigController::class, 'dailyBackupSeen'])->where('id', '[0-9]{1,18}');   // R6p
