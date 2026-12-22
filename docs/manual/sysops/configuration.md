@@ -80,7 +80,7 @@ The column *Production* says what to do on the office server: **set** = you must
 | Key | Default | Production | Meaning |
 |---|---|---|---|
 | `AUDIT_KEEP_DAYS` | empty (= 0) | check | Days that *Ιστορικό ενεργειών* keeps entries. Older entries are removed once a day. Empty or `0` keeps everything. Example: `1825` = five years. |
-| `PRINT_MAX_ROWS` | `5000` | keep | The most protocols in one printout or Excel file. The printout says when more were left out. |
+| `PRINT_MAX_ROWS` | `5000` | keep | What *Έως πόσα πρωτόκολλα* starts from on the page *Εκτύπωση*. Users can change it for one print, up to 8000 for the book and 6000 for the attachments and Excel. A larger value here is allowed and needs more memory for PHP. |
 | `ATTACHMENT_MAX_KB` | `65536` (64 MB) | keep | The largest attachment, in KB. PHP and nginx accept 66 MB per request (64 MB per file plus the request's own packaging): see [Troubleshooting](troubleshooting.md#uploads-are-refused). |
 | `ATTACHMENT_PREVIEW_MAX_KB` | `10240` (10 MB) | keep | The largest Word, spreadsheet or text file that is converted for the preview. Larger ones are only downloaded. |
 

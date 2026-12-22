@@ -47,6 +47,46 @@ test('print page: count, protocol book, Excel, attachments (R7)', async ({ page,
   await evidence(files, 'r7-attachments-print');
 });
 
+// R7j (owner, 2026-12-22): how many protocols and how much of each Περίληψη, chosen just before this print and not saved
+test('the number of protocols and the length of the summaries are chosen for this print (R7j)', async ({ page, context }) => {
+  await login(page, 'admin');
+  await page.goto('/home');
+  const text = 'Κείμενο της περίληψης. '.repeat(30).trim();
+  await fillProtocol(page, { thema: `R7j περίληψη ${Date.now()}`, fakelos: 'first' });
+  await page.fill('#f-in_perilipsi', text);
+  await saveProtocol(page);
+  const [, num] = (await page.title()).match(/Πρωτόκολλο (\d+)\//);
+  await page.goto('/print');
+  await expect(page.locator('#p-max')).toHaveValue('5000');
+  await expect(page.locator('#p-summary')).toHaveValue('500');
+  await page.fill('#p-from', num);
+  await expect(page.locator('#print-summary')).toContainText('1 πρωτόκολλο');
+  // chosen and printed at once: the address is built at the click
+  const print = async () => {
+    const [tab] = await Promise.all([context.waitForEvent('page'), page.locator('#print-open').click()]);
+    await tab.waitForLoadState();
+    const cell = await tab.locator('#protocol-book .book-row').last().locator('td').nth(2).innerText();
+    await tab.close();
+    return cell.replace(/\s+/g, ' ');
+  };
+  expect(await print()).toContain('…');
+  await page.selectOption('#p-summary', 'all');
+  expect(await print()).toContain(text);
+  await page.selectOption('#p-summary', '250');
+  expect((await print()).length).toBeLessThan(320);
+  await page.fill('#p-from', '');
+  await page.fill('#p-max', '3');
+  await expect(page.locator('#print-summary')).toContainText('Εκτυπώνονται τα πρώτα 3: αλλάξτε το «Έως πόσα πρωτόκολλα»');
+  await evidence(page, 'r7j-print-page');
+  const [tab] = await Promise.all([context.waitForEvent('page'), page.locator('#print-open').click()]);
+  await expect(tab.locator('#protocol-book .book-row')).toHaveCount(3);
+  await expect(tab.locator('body')).toContainText('τα υπόλοιπα δεν χωρούν στο όριο της εκτύπωσης');
+  await tab.close();
+  await page.goto('/print');   // not saved
+  await expect(page.locator('#p-max')).toHaveValue('5000');
+  await expect(page.locator('#p-summary')).toHaveValue('500');
+});
+
 test('receipt of a protocol on the print layout (R7)', async ({ page, context }) => {
   const subject = `R7 απόδειξη ${Date.now()}`;
   await login(page, 'writer');

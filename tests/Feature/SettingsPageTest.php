@@ -163,9 +163,9 @@ class SettingsPageTest extends FeatureTestCase
         $this->assertSame('/usr/bin/mysqldump', (string) Config::getConfigValueOf('mysqldumpPath'));
         $this->assertSame('700', (string) Config::getConfigValueOf('maxRowsInXlsExport'));
         // the print limit is PRINT_MAX_ROWS (config app.print_max_rows), not the old row
-        $this->assertSame(5000, \App\Services\Printing\PrintRange::limit());
+        $this->assertSame(5000, \App\Services\Printing\PrintRange::defaultLimit());
         config(['app.print_max_rows' => 12]);
-        $this->assertSame(12, \App\Services\Printing\PrintRange::limit());
+        $this->assertSame(12, \App\Services\Printing\PrintRange::defaultLimit());
     }
 
     /**
@@ -268,7 +268,7 @@ class SettingsPageTest extends FeatureTestCase
             (string) Config::getConfigValueOf('mysqldumpPath'));
         $this->assertSame('Δεν χρησιμοποιείται πια: ορίζεται στο .env ως PRINT_MAX_ROWS (δείτε το .env.example). Παλιά τιμή: 700',
             (string) Config::getConfigValueOf('maxRowsInXlsExport'));
-        $this->assertSame(5000, \App\Services\Printing\PrintRange::limit(), 'the row is not read');
+        $this->assertSame(5000, \App\Services\Printing\PrintRange::defaultLimit(), 'the row is not read');
         $this->assertStringStartsWith('Δεν χρησιμοποιείται πια: ορίζεται στο .env ως APP_TIMEZONE', (string) Config::getConfigValueOf('timeZone'));
         $this->assertSame('Europe/Athens', \App\Services\Mail\EmailRegistration::zone()->getName(), 'the time zone is APP_TIMEZONE');
         config(['app.timezone' => 'Europe/London']);

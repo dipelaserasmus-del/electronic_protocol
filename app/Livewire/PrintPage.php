@@ -24,6 +24,10 @@ class PrintPage extends Component
     public string $fromDate = '';
     public string $toDate = '';
 
+    // R7j (owner, 2026-12-22): for this print only, starting from the same values each time
+    public string $max = '';
+    public string $summary = PrintRange::SUMMARY;
+
     #[\Livewire\Attributes\Locked]   // Z03: set from the role in mount(), never by the browser
     public bool $mayPrintAttachments = false;
 
@@ -41,6 +45,7 @@ class PrintPage extends Component
         $this->mayPrintAttachments = auth()->user()?->role?->role !== \App\Support\Roles::READER;
         $this->mode = $mode === 'attachments' && $this->mayPrintAttachments ? 'attachments' : 'book';
         $this->year = (string) (Config::getConfigValueOf('yearInUse') ?: Carbon::now()->year);
+        $this->max = (string) PrintRange::defaultLimit();
     }
 
     public function setMode(string $mode): void
@@ -53,6 +58,7 @@ class PrintPage extends Component
         return PrintRange::fromInput([
             'etosForMany' => $this->year, 'aponum' => $this->from, 'eosnum' => $this->to,
             'apoProtocolDate' => $this->fromDate, 'eosProtocolDate' => $this->toDate,
+            'max' => $this->max, 'perilipsi' => $this->summary,
         ]);
     }
 
@@ -69,7 +75,10 @@ class PrintPage extends Component
         return view('livewire.print-page', [
             'range' => $range,
             'count' => $count,
-            'limit' => PrintRange::limit(),
+            'limit' => $range->limit($this->mode),
+            'ceiling' => PrintRange::ceiling($this->mode),
+            'xlsCeiling' => PrintRange::ceiling('xls'),
+            'xlsLimit' => $range->limit('xls'),
             'printUrl' => $range->isEmpty() ? null : $target.'?'.http_build_query($range->params()),
             'xlsUrl' => $range->isEmpty() || $this->mode !== 'book' ? null : url('/printed').'?'.http_build_query($range->params() + ['target' => 'xls']),
         ]);

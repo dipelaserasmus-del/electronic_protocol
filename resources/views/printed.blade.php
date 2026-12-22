@@ -8,7 +8,7 @@
 
 @section('title', 'Πρωτόκολλο '.$range->describe())
 @section('heading')
-    {{ $protocols->count() }} {{ $protocols->count() === 1 ? 'πρωτόκολλο' : 'πρωτόκολλα' }}@if ($total > $protocols->count()) <strong>από {{ $total }}: τα υπόλοιπα δεν χωρούν στο όριο των Ρυθμίσεων</strong>@endif
+    {{ $protocols->count() }} {{ $protocols->count() === 1 ? 'πρωτόκολλο' : 'πρωτόκολλα' }}@if ($total > $protocols->count()) <strong>από {{ $total }}: τα υπόλοιπα δεν χωρούν στο όριο της εκτύπωσης («Έως πόσα πρωτόκολλα»)</strong>@endif
 @endsection
 @section('toolbar')<a class="secondary" href="{{ url('/printed').'?'.http_build_query($range->params() + ['target' => 'xls']) }}">Excel</a>@endsection
 
@@ -52,10 +52,10 @@
                         {{ $p->in_num }}@if ($p->in_num && $p->in_date)/@endif{{ $d($p, 'in_date') }}
                         {!! $sub('✧', $p->in_topos_ekdosis) !!}{!! $sub('✦', $p->in_arxi_ekdosis) !!}
                     </td>
-                    <td class="break">{{ $p->thema }}{!! $sub('✧', $p->in_perilipsi) !!}</td>
+                    <td class="break">{{ $p->thema }}{!! $sub('✧', $range->summaryOf($p->in_perilipsi)) !!}</td>
                     <td class="break">{{ $p->in_paraliptis }}</td>
                     <td class="break">{{ $d($p, 'out_date') }}{!! $sub('✧', $p->out_to) !!}</td>
-                    <td class="break">{{ $p->out_perilipsi }}</td>
+                    <td class="break">{{ $range->summaryOf($p->out_perilipsi) }}</td>
                     <td class="break">{{ $handlers[$p->id] ?? '' }}{!! $sub('✧', $d($p, 'diekp_date')) !!}</td>
                     <td class="break">{{ $p->fakelos }}{!! $sub('✧', $p->sxetiko) !!}{!! $sub('✦', $p->paratiriseis) !!}</td>
                 </tr>

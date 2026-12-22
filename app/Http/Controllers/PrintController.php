@@ -51,7 +51,7 @@ class PrintController extends Controller implements HasMiddleware
             return redirect('/print');
         }
         $total = $range->query()->count();
-        $protocols = $range->query()->with('assignments')->limit(PrintRange::limit())->get();
+        $protocols = $range->query()->with('assignments')->limit($range->limit(request('target') === 'xls' ? 'xls' : 'book'))->get();
         $handlers = $this->handlerNames($protocols);
 
         if (request('target') === 'xls') {
@@ -70,7 +70,7 @@ class PrintController extends Controller implements HasMiddleware
         }
         $query = $range->query()->has('attachments');
         $total = (clone $query)->count();
-        $protocols = $query->with(['attachments' => fn ($q) => $q->orderBy('id')])->limit(PrintRange::limit())->get();
+        $protocols = $query->with(['attachments' => fn ($q) => $q->orderBy('id')])->limit($range->limit('attachments'))->get();
 
         return view('printedAttachments', ['protocols' => $protocols, 'range' => $range, 'total' => $total, 'ignoredFilters' => $range->ignored]);
     }

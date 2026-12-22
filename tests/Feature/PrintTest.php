@@ -79,6 +79,57 @@ class PrintTest extends FeatureTestCase
         $this->actingAs($this->writer())->get('/printed?etosForMany=2026')->assertSee('από 2: τα υπόλοιπα δεν χωρούν')->assertDontSee('Έκτο');
     }
 
+    /** R7j (owner, 2026-12-22): how many protocols, chosen for one print; not saved, never above the measured ceiling */
+    public function test_the_number_of_protocols_is_chosen_for_this_print(): void
+    {
+        $this->book();
+        $writer = $this->writer();
+        $this->actingAs($writer)->get('/printed?etosForMany=2026&max=1')->assertSee('από 2: τα υπόλοιπα δεν χωρούν στο όριο της εκτύπωσης')->assertDontSee('Έκτο');
+        $this->actingAs($writer)->get('/printed?etosForMany=2026')->assertSee('Έκτο');   // the next one starts from the default
+        foreach (['0', '-3', 'abc', '9999999999', '1.5'] as $bad) {
+            $this->actingAs($writer)->get('/printed?etosForMany=2026&max='.$bad)->assertOk()->assertSee('Έκτο')->assertSee("Έως πόσα πρωτόκολλα «{$bad}»");
+        }
+        $this->actingAs($writer)->get('/printed?etosForMany=2026&max[]=1&perilipsi[]=x')->assertOk()->assertSee('Έκτο');
+
+        $range = fn (array $in) => PrintRange::fromInput($in);
+        $this->assertSame([5000, 5000, 5000], array_map(fn ($o) => $range([])->limit($o), ['book', 'attachments', 'xls']));
+        $this->assertSame([8000, 6000, 6000], array_map(fn ($o) => $range(['max' => '900000'])->limit($o), ['book', 'attachments', 'xls']));
+        config(['app.print_max_rows' => 20000]);   // the operator's own choice wins over the ceiling
+        $this->assertSame(20000, $range(['max' => '900000'])->limit('xls'));
+
+        config(['app.print_max_rows' => 1]);
+        Livewire::actingAs($writer)->test(PrintPage::class)->assertSet('max', '1')->assertSet('summary', '500')
+            ->set('year', '2026')->assertSee('Εκτυπώνονται τα πρώτα 1:')->assertSee('αλλάξτε το «Έως πόσα πρωτόκολλα»')->assertDontSee('Ρυθμίσεις)')
+            ->set('max', '2')->assertDontSee('Εκτυπώνονται τα πρώτα')->assertSee('/printed?etosForMany=2026&amp;max=2', false)
+            ->set('summary', 'all')->assertSee('perilipsi=all', false);
+    }
+
+    /** R7j: the summaries, incoming and outgoing, as long as chosen on the printouts; whole in Excel */
+    public function test_the_length_of_the_summaries_is_chosen_for_this_print(): void
+    {
+        $p = Protocol::factory()->number(7, 2026)->create(['in_perilipsi' => str_repeat('α', 700), 'out_perilipsi' => str_repeat('β', 700)]);
+        Attachment::factory()->create(['protocol_id' => $p->id, 'name' => 'α.pdf']);
+        Protocol::factory()->number(8, 2026)->create(['in_perilipsi' => str_repeat('γ', 250)]);
+        $writer = $this->writer();
+        foreach (['/printed', '/printedAttachments'] as $page) {
+            foreach (['' => 499, '&perilipsi=500' => 499, '&perilipsi=250' => 249, '&perilipsi=77' => 499] as $choice => $length) {
+                $html = $this->actingAs($writer)->get("$page?etosForMany=2026$choice")->assertOk()->getContent();
+                foreach (['α', 'β'] as $letter) {
+                    $this->assertMatchesRegularExpression("~(?<!$letter)$letter{{$length}}…~u", $html, "$page $choice");
+                }
+            }
+            $this->actingAs($writer)->get("$page?etosForMany=2026&perilipsi=all")->assertSee(str_repeat('α', 700))->assertSee(str_repeat('β', 700));
+        }
+        $this->actingAs($writer)->get('/printed?etosForMany=2026&perilipsi=250')->assertSee(str_repeat('γ', 250))->assertDontSee('γ…');
+        $this->actingAs($writer)->get('/printed?etosForMany=2026&perilipsi=77')->assertSee('Περίληψη «77»');
+        // the printout's own Excel button keeps the choices; Excel has every summary whole
+        $this->actingAs($writer)->get('/printed?etosForMany=2026&perilipsi=250&max=9')->assertSee('max=9&amp;perilipsi=250&amp;target=xls', false);
+        Excel::fake();
+        $this->actingAs($writer)->get('/printed?etosForMany=2026&perilipsi=250&target=xls');
+        Excel::matchByRegex();
+        Excel::assertDownloaded('/xlsx$/', fn (\App\Exports\ProtocolExport $export) => str_contains($export->view()->render(), str_repeat('α', 700)));
+    }
+
     public function test_excel_export(): void
     {
         $this->book();
@@ -108,7 +159,7 @@ class PrintTest extends FeatureTestCase
     {
         $this->book();
         Livewire::actingAs($this->writer())->test(PrintPage::class)
-            ->set('year', '2026')->assertSee('2 πρωτόκολλα')->assertSee('/printed?etosForMany=2026', false)
+            ->set('year', '2026')->assertSee('2 πρωτόκολλα (έτους 2026).')->assertSee('/printed?etosForMany=2026', false)
             ->set('from', 'abc')->assertSee('Από αριθμό «abc»')
             ->set('from', '')->set('year', '')->assertSee('Συμπληρώστε έτος')
             ->set('year', '2030')->assertSee('Κανένα πρωτόκολλο');
