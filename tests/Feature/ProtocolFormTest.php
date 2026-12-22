@@ -319,6 +319,23 @@ class ProtocolFormTest extends FeatureTestCase
         $this->assertSame('Με αρχείο, αλλαγμένο', $p->fresh()->thema);
     }
 
+    /** R1zd (owner, 2026-12-22): the page read the same protocol two or three times (the dev machine's N+1 warning) */
+    public function test_the_page_of_a_saved_protocol_reads_its_files_and_assignments_once(): void
+    {
+        $this->setting('protocolValidate', 0);   // an administrator may change the number, so it is checked while the page is drawn
+        $p = Protocol::factory()->number(42)->create(['fakelos' => 'Φ.1']);
+        Attachment::factory()->count(2)->withFile()->create(['protocol_id' => $p->id]);
+        $seen = [];
+        \Illuminate\Support\Facades\DB::listen(function ($q) use (&$seen) {
+            if (preg_match('~^select \* from `(attachments|protocol_assignments)` where `[^`]+`\.`protocol_id` in~', $q->sql, $m)) {
+                $seen[] = $m[1];
+            }
+        });
+        $this->actingAs($this->admin())->get('/home/'.$p->id)->assertOk();
+
+        $this->assertEqualsCanonicalizing(['attachments', 'protocol_assignments'], $seen);
+    }
+
     /** R1m (owner, 2026-11-25): an attachment that is only an ΑΔΑ: the pill says ΑΔΑ, the code is the link on the left */
     public function test_an_ada_only_attachment_shows_its_code_on_the_left(): void
     {
@@ -327,7 +344,7 @@ class ProtocolFormTest extends FeatureTestCase
         Attachment::factory()->create(['protocol_id' => $p->id, 'name' => null, 'savedPath' => null, 'ada' => '9ΒΥΞ46ΝΚΠΔ-ΤΤΤ']);
         Attachment::factory()->withFile()->create(['protocol_id' => $p->id, 'name' => 'απόφαση.pdf', 'ada' => 'ΩΡΖ46ΝΚΠΔ-ΑΑΑ']);
         $html = Livewire::actingAs($this->admin())->test(ProtocolForm::class, ['protocol' => $p])->html();
-        preg_match_all('~<div class="d-flex flex-wrap align-items-center gap-2 border-bottom py-1 attachment-row".*?(?=<div class="d-flex flex-wrap align-items-center gap-2 border-bottom py-1 attachment-row"|</section>)~s', $html, $rows);
+        preg_match_all('~<div class="file-row border-bottom py-1 attachment-row".*?(?=<div class="file-row border-bottom py-1 attachment-row"|</section>)~s', $html, $rows);
         $ada = collect($rows[0])->first(fn ($r) => str_contains($r, '9ΒΥΞ46ΝΚΠΔ-ΤΤΤ'));
         $file = collect($rows[0])->first(fn ($r) => str_contains($r, 'απόφαση.pdf'));
 

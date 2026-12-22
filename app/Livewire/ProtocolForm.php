@@ -186,6 +186,9 @@ class ProtocolForm extends Component
         }
     }
 
+    /** R1zd: the protocol being drawn (this request only): its number and date are checked against it, not read again each time */
+    private ?Protocol $drawn = null;
+
     private function protocol(): Protocol
     {
         if (! $this->protocolId) {
@@ -808,7 +811,7 @@ class ProtocolForm extends Component
         }
         $num = trim((string) $this->form['protocolnum']);
         $number = ctype_digit($num) && (int) $num > 0 ? (int) $num
-            : ($this->protocolId ? (int) $this->protocol()->protocolnum : null);   // a new one numbered on save: after the last
+            : ($this->protocolId ? (int) ($this->drawn ?? $this->protocol())->protocolnum : null);   // a new one numbered on save: after the last
         $date = Carbon::createFromFormat(DateInput::FORMAT, $text)->startOfDay();
         $flag = app(\App\Services\DateOrder::class)->check($date, (int) $this->form['etos'], $number, $this->protocolId);
 
@@ -866,8 +869,8 @@ class ProtocolForm extends Component
             // R5zn (owner, 2026-12-17): free but above the next number (a copy-paste, a key pressed twice): every
             // automatic number would continue after it. A warning, it can be saved; also when a saved one's number changes
             // a saved protocol's own number and year never warn (Codex review of #424: in the legacy mode an older year's)
-            $own = $this->protocolId && (int) $num === (int) $this->protocol()->protocolnum
-                && (int) $this->form['etos'] === (int) $this->protocol()->etos;
+            $saved = $this->protocolId ? ($this->drawn ?? $this->protocol()) : null;
+            $own = $saved && (int) $num === (int) $saved->protocolnum && (int) $this->form['etos'] === (int) $saved->etos;
             $next = $own ? null : app(ProtocolNumbering::class)->nextMovedBy((int) $this->form['etos']);
             return $next !== null && (int) $num > $next ? ['ahead', ['next' => $next, 'typed' => (int) $num, 'empty' => (int) $num - $next]] : ['free'];
         }
@@ -926,7 +929,7 @@ class ProtocolForm extends Component
 
     public function render()
     {
-        $protocol = $this->protocol();
+        $protocol = $this->drawn = $this->protocol();   // read after the request's action, so it shows what was just saved
         $user = Auth::user();
         $access = ProtocolAccess::for($user, $protocol);
         $isReader = ProtocolPolicy::role($user) === ProtocolPolicy::READER;

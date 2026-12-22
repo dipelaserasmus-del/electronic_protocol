@@ -755,6 +755,20 @@ body.inbox-resizing iframe { pointer-events: none; }   // dragging over a PDF or
 // R1q (owner, 2026-11-27): a file added but not saved yet: the whole line tinted (theme colours), «ΝΕΟ» before it
 .upload-row { background: var(--bs-warning-bg-subtle); border-left: 4px solid var(--bs-warning) !important; border-radius: .25rem; margin-bottom: 2px; }
 .upload-new { letter-spacing: .04em; }
+// R1zd (owner, 2026-12-22): one line per file: type, size, 👁 | the name, the only part that wraps | ✎ ✕, each in the same place
+.file-row { display: flex; align-items: center; gap: .5rem; }
+.file-row > * { flex: none; }
+.file-row > .file-badge { min-width: 7rem; }   // the names start one under the other
+.file-row > .file-row-main { flex: 1 1 0; min-width: 0; }
+.file-row-new { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; }
+.file-row-new > span { flex: 1 1 22rem; min-width: 0; }   // in a narrow panel the ΑΔΑ goes under every name
+.file-row-new > input { width: 9rem !important; }
+// a phone: the name of every file on its own line, under its type and buttons
+@include media-breakpoint-down(sm) {
+    .file-row { flex-wrap: wrap; }
+    .file-row > .file-row-main { order: 1; flex-basis: 100%; }
+    .file-row > button:last-child { margin-left: auto; }
+}
 // FS02: «Εκμάθηση τώρα» next to the two dates, level with the fields (below their labels)
 @media (min-width: 992px) { .suggest-range-button { padding-top: calc(.875em * 1.5 + .375rem); } }
 

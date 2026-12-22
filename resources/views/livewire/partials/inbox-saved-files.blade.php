@@ -18,12 +18,12 @@
             {{-- R5zg (Codex review on #372): the e-mail's attachment it was saved from, by the key registration puts in the
                  stored name («<number>-<date>_<key>_<name>»): two attachments may share a name, so the window never matches by name --}}
             @php($fromKey = preg_match('~^\d+-\d{8}_(\d+(?:-\d+)*)_~', basename((string) $a->savedPath), $km) ? $km[1] : '')
-            <div class="d-flex flex-wrap align-items-center gap-2 py-1 border-bottom inbox-saved-file" wire:key="{{ $where }}-saved-{{ $uid }}-{{ $a->id }}" @if ($fromKey !== '') data-mail-key="{{ $fromKey }}" @endif>
+            <div class="file-row py-1 border-bottom inbox-saved-file" wire:key="{{ $where }}-saved-{{ $uid }}-{{ $a->id }}" @if ($fromKey !== '') data-mail-key="{{ $fromKey }}" @endif>
                 <x-file-badge :name="$a->name" :size="$a->size" :mime="$a->mimeType" />
                 <x-preview-button :name="$a->name" :download="url('/download/'.$a->id)" :preview="url('/preview/'.$a->id)"
                                   :group="($where === 'pane' ? 'pane-saved-' : 'saved-').$state['protocol_id']" :stamp-in-file="(bool) $a->stamp_in_file"
                                   :stampable="\App\Services\Stamp\StampedCopy::applies($a)" :stamp-place="$a" />
-                <a href="{{ url('/download/'.$a->id) }}" target="_blank" class="text-break small">{{ $a->name }}</a>
+                <a href="{{ url('/download/'.$a->id) }}" target="_blank" class="text-break small file-row-main">{{ $a->name }}</a>
             </div>
         @endforeach
     </div>

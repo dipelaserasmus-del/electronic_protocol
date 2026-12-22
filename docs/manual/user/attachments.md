@@ -97,7 +97,7 @@ file you uploaded does not change: the stamp is added when you open, download or
 
 ## Rename a file
 
-1. Press ✎ next to the file's name.
+1. Press ✎ at the right of the file's line.
 2. Type the new name. The ending (for example `.pdf`) stays as it is.
 3. Press Enter or *Αποθήκευση*. To stop, press Escape or *Άκυρο*.
 
