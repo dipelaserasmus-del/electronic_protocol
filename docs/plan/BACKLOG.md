@@ -498,8 +498,10 @@ Five requests of 2026-12-22, in three tasks, one PR each, in this order; then Z6
   - The same for an .eml dropped in the new protocol's form (R1r), which uses the same defaults.
   - The text goes into the page once per e-mail: check the page's size and memory with a full page of long e-mails (R3p).
   - The summary is also in the list's detailed view, the printed book, the attachments' print, Excel, the daily CSV and the
-    year packages. **Question 24** (default unless the owner says otherwise): stored, Excel, CSV and packages whole; the
-    printed pages show the first 500 characters and «…»; the list's detailed view a few lines.
+    year packages. **Question 24, answered 2026-12-22** («Print the first
+    1000 characters if possible. If not, lower the limit to 500 characters»): stored, Excel, CSV and packages whole; the
+    printed pages show the first 1,000 characters and «…» (500 only if 1,000 does not work in the printed layout: check
+    the book and the attachments' print with several long summaries); the list's detailed view a few lines.
 
 ### Later — not in the current development cycle
 Recorded for future consideration; `status = "on-hold"` in the tracker, so it stays out of the plan's totals and
