@@ -1491,7 +1491,8 @@ Open *Εισερχόμενα*.
 26. ~~The morning e-mail for deadlines (R2zc)~~ Answered 2026-12-22: «Start without the e-mail». On hold; ask for it if deadlines are still
    missed with the filters of R2zb.
 27. **Contacts and forwarding: when?** (2026-12-22) I recommend after the move. If the move is more than a few weeks away, the directory
-    of contacts (FR02) can be built before it: it sends nothing and stays off until you turn it on.
+    of contacts and the searches by a school's designated name (FR02, FR03) can be built before it: they send nothing and stay off
+    until you turn them on.
 
 ## Final deployment (when all tasks are completed and verified)
 1. **The guide is ready: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** (P01): Docker Desktop and the code, **a rehearsal on
@@ -1913,11 +1914,12 @@ any time; each fix is a small task with its own PR.
   when it is released (expected early 2027).
 - E-mails over 48 MB (Z17b): *Εισερχόμενα* lists them with *Το e-mail είναι πολύ μεγάλο…* and does not download them;
   open such an e-mail in webmail and register its attachments with *Νέο*.
-- Contacts and forwarding (2026-12-22, FR01–FR09): **planned, not started**; it starts when you say. The plan is in
+- Contacts and forwarding (2026-12-22, FR01–FR10): **planned, not started**; it starts when you say. The plan is in
   [BACKLOG.md](docs/plan/BACKLOG.md) («Batches 26–28»). Optional for the whole application: an administrator turns it on, off by
-  default. First the directory and plain forwarding by *Υπεύθυνος Πρωτοκόλλου* and administrators, sent in the background
-  with a copy in the sent folder and time to cancel; then recognised senders, your rules and outgoing documents to groups;
-  learning and LDAP only if needed. Replies come to the office. Your decisions of 2026-12-12 still hold: at most about 100
+  default. First the directory and searches by a school's designated name (they also find protocols registered under its other
+  names), then forwarding, with groups easy to choose, by *Υπεύθυνος Πρωτοκόλλου* and administrators, sent in the background
+  with a copy in the sent folder and time to cancel; then your rules, learning from past forwards and outgoing
+  documents to groups; LDAP only if needed. Replies come to the office. Your decisions of 2026-12-12 still hold: at most about 100
   recipients, Bcc for groups, teachers' addresses may be kept, `10040/12-12-2026` before the subject, *Εξερχόμενο* never filled.
 - An MCP server over the application's data (2026-12-09, MC01–MC05): **on hold, for the future.** An assistant that
   answers «what did X change last week», «which files did X handle» from the data, as each user's own screens allow,

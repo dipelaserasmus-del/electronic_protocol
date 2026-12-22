@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-22 23:31 | — | #459 | Contacts and forwarding planned (docs only): FR01–FR09 in Batches 26–28, optional app-wide and off by default, the owner's answers of 2026-12-22; starts when the owner says (question 27) |
+| 2026-12-22 23:31 | — | #459 | Contacts and forwarding planned (docs only): FR01–FR10 in Batches 26–28, optional app-wide and off by default, the owner's answers of 2026-12-22; starts when the owner says (question 27) |
 | 2026-12-22 21:19 | — | #458 | Docs only: OWNER-TODO's next message cut to the 13 steps that matter before the move (older messages moved down, whole), question 2 answered; the move-day checklist has `protokollo.local`, the backup times and New Year |
 | 2026-12-22 19:54 | R6zb | #457 | `FolderCatalog::removalPlan()` / `removeFromExisting()`: users assigned in a folder's protocols but not in its settings removed from them, offered after the save or with a button; completed protocols only when ticked; no e-mails, audit log ([R6zb](../reports/R6zb.md)) |
 | 2026-12-22 19:03 | Z62 | #456 | Docs audit of Batch 24: BATCH-24.md; OWNER-TODO's next message, HANDOFF's «Next», ARCHITECTURE (Batch 24, test counts), PITFALLS (guards a filtered run misses), DEPLOYMENT (fill-metadata and A15) ([Z62](../reports/Z62.md)) |

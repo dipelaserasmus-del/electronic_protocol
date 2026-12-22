@@ -618,7 +618,7 @@ come first because they also help before the move. Milestone M4 is the point to 
 - **Not in it.** Search inside PDFs (a measurement first), restricted folders, automatic accessibility checks, HTTPS: each its own
   decision, after the move.
 
-### Batches 26–28 — contacts and forwarding (owner, 2026-12-22): FR01–FR09
+### Batches 26–28 — contacts and forwarding (owner, 2026-12-22): FR01–FR10
 Owner: «Plan it your way», after the summary and suggestions of 2026-12-22, and «make this contacts and forwarding
 mechanism optional inside the app. The admin should decide whether they will enable it app-wide». **Planned, not
 started**: no code until the owner says when. The background and the decisions of 2026-12-10/12 are under «Later» below;
@@ -637,10 +637,39 @@ where the two differ, this section holds.
 - **The protocol's number** is not essential to the schools. It stays before the subject when there is one (it costs nothing
   and helps when a school calls or answers); *Προώθηση* without a protocol remains possible.
 
-**Optional, app-wide.** One setting, *Επαφές και προώθηση email*, **off by default**, which only an administrator changes.
+**Added the same day by the owner**
+- «learning from past forwards would be very useful»: planned now (FR10), no longer «only if needed».
+- «most of the emails are going to be forwarded to specific groups or recipients rather than one recipient so having an easy
+  way to select groups is important».
+- «for us is is very important to be able to include the designated naming in our searches so we can easily find protocols
+  that derived from that school unit»: senders' names come right after the directory (FR03), before anything is sent.
+
+**Optional, app-wide.** One setting, *Επαφές και προώθηση email*, **off by default**, which only an administrator changes, with
+three values: off, contacts only (names and search, nothing is sent), contacts and forwarding.
 Off: no menu entry, button, field or suggestion, and the routes and Livewire actions refuse too (not only hidden). Turning
 it off keeps the contacts and the record of past forwards; the forwards still waiting are shown first and the administrator
 chooses to let them go or cancel them. Every task below has a test with the setting off.
+
+**The designated name in the searches (FR03)**
+- A school unit is one contact: its designated name, its addresses and its **other names**, as its e-mails write them (e.g.
+  `1o DHMOTIKO SCHOLEIO AGIOU NIKOLAOU` for *1ο Δημοτικό Σχολείο Αγίου Νικολάου*).
+- **New e-mails:** the address recognises the contact and *Αρχή έκδοσης* is filled with the designated name.
+- **Protocols already registered:** a search for the designated name also finds those whose *Αρχή έκδοσης* has one of the
+  contact's other names, in the search box, `από:`, the filters of the *Λίστα* and the advanced search; the results say why
+  («και ως: …»). Nothing stored is rewritten. Today only the text is stored with a protocol, not the sender's address, so
+  for these the other names are what connects them.
+- **A list of the names in use** in *Αρχή έκδοσης* with no contact, the most frequent first, each with the nearest contacts
+  (accents, case, Greeklish); one click makes it another name. **Never by itself:** a name cut short, like `1o DHMOTIKO SCHOLEIO
+  AGIOU`, may fit two schools. Such a name can be left without a contact.
+
+**Choosing groups (FR08).** One field for groups and contacts: typing finds both, without accents and by other names. The
+user's most used and latest groups are one click away under it. A chosen group shows how many it has and opens to take
+out someone for this e-mail only; several groups together count each address once. A choice can be saved as a new group.
+
+**Learning (FR10).** From the first forward (FR08) the application records what was forwarded to whom, so it can learn from
+then on; the sent folder's older forwards may give it a start (first the measurement on the owner's copy, totals only). It
+offers groups first, as the suggested folder does (FS01–FS04); the user ticks them and nothing is sent by itself. The
+administrator's rules come before what was learned.
 
 **How it is built**
 - **Nobody waits for the mail server.** A forward is written to an outbox in the database and the scheduler sends it
@@ -674,17 +703,18 @@ chooses to let them go or cancel them. Every task below has a test with the sett
 |----|------|-------|------|---------|
 | FR01 | **What sch.gr accepts**: from its own documentation, and a test with the owner's test mailbox and addresses only: the most recipients and size per message, whether it keeps a sent copy itself, the sent folder's name | 26 | S | — |
 | FR02 | **The setting and the directory**: contacts (correct name, addresses, nicknames, kind, school code, linked user) and groups; an administrator's page; import from CSV and Thunderbird's address books with a preview; export for the Thunderbirds. Sends nothing | 26 | L | — |
+| FR03 | **The designated names**: senders recognised by their address, the designated name in the inbox and *Αρχή έκδοσης*; searches by it find old protocols under the other names too; the list of names in use without a contact | 26 | L | FR02 |
 | FR04 | **The outbox**: rows, batches, limits, *Αναίρεση*, refused addresses, «check», the sent copy; a list of what waits and what failed. Tested with a silent, a slow and a refusing server | 26 | L | FR01, FR02 |
-| FR08 | **Forwarding from the inbox**: *Καταχώριση και προώθηση* / *Προώθηση* (+ *Αναγνωσμένο*) / *Καταχώριση*; the recipients field, the confirmation, *Διεκπεραίωση* / *Ενημέρωση* for linked users; forwarding an e-mail already registered, from its protocol | 26 | L | FR04 |
+| FR08 | **Forwarding from the inbox**: *Καταχώριση και προώθηση* / *Προώθηση* (+ *Αναγνωσμένο*) / *Καταχώριση*; the recipients field with groups first (most used, search, part of a group), the confirmation, *Διεκπεραίωση* / *Ενημέρωση* for linked users; forwarding an e-mail already registered, from its protocol | 26 | L | FR04 |
 | FR07 | **Security review, tests per role and with the setting off, manual (both editions), `docs/FORWARDING.md`**: before anyone turns it on | 26 | M | FR08 |
-| FR03 | **Senders recognised by their address**: the correct name in the inbox and *Αρχή έκδοσης*; «Προσθήκη ως …» with the nearest contacts; a report on old protocols, none renamed by itself | 27 | M | FR07 |
-| FR05 | **Rules**: sender, subject or file name → groups and contacts offered, never sent by themselves; shown / taken / changed counted | 27 | M | FR03 |
+| FR05 | **Rules**: sender, subject or file name → groups and contacts offered, never sent by themselves; shown / taken / changed counted | 27 | M | FR03, FR07 |
+| FR10 | **Learning from past forwards**: first the measurement on the owner's copy (totals only), then recipients offered from the sender's contact and groups, the subject and the files' names, after the rules | 27 | L | FR05 |
 | FR06 | **Outgoing documents to a group**, from the protocol's form, through the same outbox | 27 | M | FR07 |
-| FR09 | **Later, only if needed** (on hold): learning from past forwards if the rules are not enough (first the measurement on the owner's copy, totals only); LDAP if exporting to the Thunderbirds is not enough | 28 | L | FR05 |
+| FR09 | **Later, only if needed** (on hold): LDAP, if exporting to the Thunderbirds is not enough | 28 | L | FR02 |
 
 **When.** After the move is the recommendation, not a technical need: the switch-over should have as few new things as
 possible; forwarding is the first feature that e-mails many people outside the office, which cannot be taken back; and
-the way back to the old version does not carry the contacts. FR02 sends nothing and could be built earlier.
+the way back to the old version does not carry the contacts. FR02 and FR03 send nothing and could be built earlier.
 
 ### Later — not in the current development cycle
 Recorded for future consideration; `status = "on-hold"` in the tracker, so it stays out of the plan's totals and
@@ -937,7 +967,7 @@ where this text differs (LDAP, the queue, what each FR number is), that section 
   further opinion needed, owner 2026-12-12); tests per role and with Mailpit / GreenMail for hundreds of recipients; the manual (a
   user page, an administrator page for the directory and rules, a sysops line for LDAP) and a feature guide.
 
-The tasks FR01–FR09: the table in «Batches 26–28» above.
+The tasks FR01–FR10: the table in «Batches 26–28» above.
 
 **AR00–AR04 — Old years detached into ΑΡΙΑΔΝΗ, a separate read-only archive** (owner, 2026-12-04 for later;
 designed with the owner 2026-12-07; all done in Batch 16). After some years a protocol year is no longer used day to day but must stay
