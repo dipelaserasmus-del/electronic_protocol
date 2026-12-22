@@ -2,6 +2,7 @@
 """W08: the project-page tools (PR Log page builder, ledger line rules). Run: python3 tests/project_pages/test_project_pages.py -v"""
 import os
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'tools', 'project_pages'))
@@ -96,6 +97,25 @@ class LedgerRules(unittest.TestCase):
             self.assertTrue(ledger_stats.EXCLUDE.search(path), path)
         for path in ['app/Models/Protocol.php', 'config/app.php', 'e2e/tests/a.spec.js', 'Dockerfile']:
             self.assertFalse(ledger_stats.EXCLUDE.search(path), path)
+
+    def test_a_shallow_clone_is_refused(self):
+        """Without the whole history every original line counts as new (2026-12-22: «0 planks original»)"""
+        with tempfile.TemporaryDirectory() as d:
+            full, part = os.path.join(d, 'full'), os.path.join(d, 'part')
+            ledger_stats.git('init', '-q', full)
+            for n in '12':
+                ledger_stats.git('-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-q', '--allow-empty', '-m', n, cwd=full)
+            ledger_stats.git('clone', '-q', '--depth', '1', 'file://' + full, part)
+            self.assertFalse(ledger_stats.is_shallow(full))
+            self.assertTrue(ledger_stats.is_shallow(part))
+            here = os.getcwd()
+            try:
+                os.chdir(part)
+                with self.assertRaises(SystemExit) as stop:
+                    ledger_stats.main([])
+            finally:
+                os.chdir(here)
+            self.assertIn('--unshallow', str(stop.exception))
 
     def test_stock_lines_match_by_file_name_and_trimmed_text(self):
         stock = {'app.php': {"'name' => env('APP_NAME', 'Laravel'),"}}
