@@ -74,8 +74,8 @@ The form is already filled in from the e-mail:
 | *Αριθ. εισερχ.* | The time the e-mail was sent (for example `09:15:00`). If the document has its own protocol number, type that number instead. |
 | *Ημ/νία εισερχ.* | The date the e-mail was sent. |
 | *Αρχή έκδοσης* | The sender. |
-| *Παραλήπτης* | Your name. |
 | *Περίληψη* | The start of the e-mail's text. |
+| *Παραλήπτης* (in *Επιπλέον πεδία Εισερχόμενων*) | Your name. |
 | *Απόδειξη παραλαβής σε* | The address for a receipt (the e-mail's reply address, or its sender). |
 
 Steps:
@@ -84,17 +84,25 @@ Steps:
    one (*💡 Πρόταση: Φ.… · …*, when the administrator has turned it on): click it to choose that folder, or choose
    another. Hold the mouse over it to see which words of the e-mail it went by, or which administrator's rule
    (*Από τον κανόνα «…» του διαχειριστή*).
-2. Check the other fields and correct them if needed. *Τόπος έκδοσης* is empty: fill it in if you know it.
+2. Check the other fields and correct them if needed. The fields that seldom change are in *Επιπλέον πεδία Εισερχόμενων*:
+   click it to open it.
+   - *Σχετικοί αριθμοί*: type a protocol number (`12/2026`, or `12` for this year) and press Enter. A green ✔ means that
+     the protocol exists (↗ opens it in a new tab), an orange ⚠ that it does not.
+   - *Παραλήπτης*: your name, already filled in.
+   - *Τόπος έκδοσης*: empty; fill it in if you know it.
 3. If the e-mail is an outgoing document, open *Εξερχόμενο* and fill it in.
-4. Optional: add *Λέξεις κλειδιά* (click a suggestion under the field to add it) and check *Διατήρηση*.
+4. Optional: add *Λέξεις κλειδιά* (click a suggestion under the field to add it).
 5. Optional: open *Ανάθεση και απόδειξη παραλαβής*. Administrators, protocol managers (*Υπεύθυνος Πρωτοκόλλου*) and
-   assigners can assign the protocol here (*Διεκπεραίωση*, *Ενημέρωση*, *Διεκπεραίωση έως*); the others see only the
-   receipt addresses. See [Assignments](assignments.md).
+   assigners can assign the protocol here (*Διεκπεραίωση*, *Ενημέρωση*, *Διεκπεραίωση έως*). Everyone sees *Διατήρηση*
+   (it follows the folder) and the address for the receipt. See [Assignments](assignments.md).
 6. In *Συνημμένα*, the ticked files are saved with the protocol. Untick a file that you do not want to keep (for
    example a logo).
 7. Press one of the buttons at the bottom of the form:
    - *Καταχώριση*: register the e-mail.
    - *Καταχώριση και απόδειξη*: register it and send a receipt to the address in *Απόδειξη παραλαβής σε*.
+
+*Επιπλέον πεδία Εισερχόμενων* and *Ανάθεση και απόδειξη παραλαβής* open or close in every e-mail of the page at once, and
+the page remembers your choice. A closed one with something filled in says so next to its name.
 
 The administrator may require a receipt for every e-mail. Then only *Καταχώριση και απόδειξη* is shown.
 

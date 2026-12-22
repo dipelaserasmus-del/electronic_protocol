@@ -290,44 +290,8 @@
                              Green ✔ = the protocol exists (↗ opens it in a new tab), orange ⚠ = no such protocol. --}}
                         <div class="col-md-6 mb-2" x-data="tagBox('sxetiko')">
                             <label for="f-sxetiko" class="form-label small fw-semibold mb-1">Σχετικοί αριθμοί</label>
-                            <div class="form-control d-flex flex-wrap align-items-center gap-1 tag-box @if ($e('sxetiko')) is-invalid @endif" id="related-box"
-                                 x-on:click.self="$el.querySelector('#f-sxetiko')?.focus()">
-                                @foreach ($related as $i => $r)
-                                    @php
-                                        $title = match (true) {
-                                            $r['detached'] ?? false => 'Στο αρχείο ΑΡΙΑΔΝΗ (το έτος αποσπάστηκε)',   // AR01c
-                                            $r['protocol'] !== null => $r['protocol']->thema,
-                                            $r['exists'] => 'Υπάρχει πρωτόκολλο με αυτόν τον αριθμό',
-                                            (bool) preg_match('~^\d+/\d{4}$~', $r['text']) => 'Δεν υπάρχει πρωτόκολλο '.$r['text'],
-                                            default => 'Δεν είναι αριθμός πρωτοκόλλου (π.χ. 12/2026)',
-                                        };
-                                    @endphp
-                                    <span class="badge rounded-pill border d-inline-flex align-items-center gap-1 tag-pill related-pill {{ ($r['detached'] ?? false) ? 'tag-archive text-bg-light' : ($r['exists'] ? 'tag-ok' : 'tag-missing') }}"
-                                          wire:key="rel-{{ $i }}-{{ $r['text'] }}" data-tag="{{ $r['text'] }}" title="{{ $title }}">
-                                        <span class="d-inline-flex align-items-center gap-1" x-show="editing !== {{ $i }}">
-                                            @if ($r['detached'] ?? false)<i class="bi bi-archive tag-icon" aria-hidden="true"></i>@elseif ($r['exists'])<x-icon name="check" class="tag-icon" />@else<x-icon name="warning" class="tag-icon" />@endif
-                                            <button type="button" class="tag-text" x-on:click="edit({{ $i }})" aria-label="Αλλαγή {{ $r['text'] }}">{{ $r['text'] }}</button>
-                                            @if (($r['detached'] ?? false) && $r['ariadne'])
-                                                {{-- AR01c: the year is in ΑΡΙΑΔΝΗ --}}
-                                                <a href="{{ $r['ariadne'] }}" target="_blank" rel="noopener" class="tag-open text-reset text-decoration-none related-ariadne"
-                                                   aria-label="Άνοιγμα του {{ $r['text'] }} στην ΑΡΙΑΔΝΗ">↗</a>
-                                            @endif
-                                            @if ($r['protocol'])
-                                                <a href="{{ url('/home/'.$r['protocol']->id) }}" target="_blank" class="tag-open text-reset text-decoration-none"
-                                                   aria-label="Άνοιγμα του {{ $r['text'] }} σε νέα καρτέλα">↗</a>
-                                            @endif
-                                            <button type="button" class="btn-close" style="font-size: .55em" x-on:click="pending($wire.removeTag('sxetiko', {{ $i }}), '')"
-                                                    aria-label="Αφαίρεση {{ $r['text'] }}"></button>
-                                        </span>
-                                        <input class="tag-edit" data-edit="{{ $i }}" x-show="editing === {{ $i }}" x-cloak autocomplete="off" aria-label="Αλλαγή {{ $r['text'] }}"
-                                               x-on:keydown="key($event, {{ $i }})" x-on:blur="left($event, {{ $i }})">
-                                    </span>
-                                @endforeach
-                                <input id="f-sxetiko" class="border-0 flex-grow-1 p-0 bg-transparent tag-input" autocomplete="off"
-                                       placeholder="{{ $related ? '' : 'π.χ. 12/2026' }}" aria-describedby="sxetiko-help"
-                                       x-on:keydown="key($event)" x-on:input="typed($event)" x-on:blur="left($event)">
-                            </div>
-                            @if ($e('sxetiko'))<div class="invalid-feedback d-block">{{ $e('sxetiko') }}</div>@endif
+                            @include('livewire.partials.related-tags', ['related' => $related, 'id' => 'f-sxetiko', 'args' => '', 'error' => $e('sxetiko'),
+                                'boxId' => 'related-box', 'help' => 'sxetiko-help'])
                             {{-- R1zb (owner, 2026-12-09): a copy offers the original's number, as the keywords are offered --}}
                             @if ($suggestedRelated)
                                 <div class="d-flex flex-wrap align-items-center gap-1 mt-1 related-suggestions" id="related-suggestions">

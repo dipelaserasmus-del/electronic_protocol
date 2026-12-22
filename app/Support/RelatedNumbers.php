@@ -22,16 +22,30 @@ class RelatedNumbers
      */
     public static function resolve(?string $value, int $year): array
     {
-        $refs = [];
-        foreach (TagList::related($year)->tokens($value) as $text) {
-            if (preg_match('~^(\d{1,9})(?:/(\d{4}))?$~', $text, $m)) {
-                $refs[] = ['text' => $text, 'num' => (int) $m[1], 'year' => isset($m[2]) ? (int) $m[2] : $year];
-            } else {
-                $refs[] = ['text' => $text, 'num' => null, 'year' => null];
+        return self::resolveMany([$value], $year)[0];
+    }
+
+    /**
+     * R5zt: resolve() for several fields at once (the inbox: one form per e-mail), looked up in one query.
+     *
+     * @param array<array-key, ?string> $values
+     * @return array<array-key, list<array{text: string, exists: bool, protocol: ?Protocol, detached?: bool, ariadne?: ?string}>> by the same keys
+     */
+    public static function resolveMany(array $values, int $year): array
+    {
+        $all = [];
+        foreach ($values as $key => $value) {
+            $all[$key] = [];
+            foreach (TagList::related($year)->tokens($value) as $text) {
+                if (preg_match('~^(\d{1,9})(?:/(\d{4}))?$~', $text, $m)) {
+                    $all[$key][] = ['text' => $text, 'num' => (int) $m[1], 'year' => isset($m[2]) ? (int) $m[2] : $year];
+                } else {
+                    $all[$key][] = ['text' => $text, 'num' => null, 'year' => null];
+                }
             }
         }
         $hidden = \App\Services\Archive\DetachedYears::hidden();
-        $wanted = array_filter($refs, fn ($r) => $r['num'] !== null && ! in_array($r['year'], $hidden, true));
+        $wanted = array_filter(array_merge(...array_values($all)), fn ($r) => $r['num'] !== null && ! in_array($r['year'], $hidden, true));
         $found = collect();
         if ($wanted) {
             $found = Protocol::query()
@@ -43,7 +57,7 @@ class RelatedNumbers
                 ->get()
                 ->keyBy(fn ($p) => $p->protocolnum . '/' . $p->etos);
         }
-        return array_map(function ($r) use ($found, $hidden) {
+        $one = function ($r) use ($found, $hidden) {
             if ($r['num'] !== null && in_array($r['year'], $hidden, true)) {
                 return ['text' => $r['text'], 'exists' => false, 'protocol' => null, 'detached' => true,
                     'ariadne' => \App\Support\Ariadne::url($r['year'], $r['num'])];
@@ -56,6 +70,7 @@ class RelatedNumbers
                 'exists' => $p !== null,
                 'protocol' => $p && Gate::allows('view', $p) ? $p : null,   // others' protocols: no link, no subject
             ];
-        }, $refs);
+        };
+        return array_map(fn ($refs) => array_map($one, $refs), $all);
     }
 }

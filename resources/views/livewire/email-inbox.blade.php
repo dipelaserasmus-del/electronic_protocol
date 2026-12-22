@@ -407,23 +407,39 @@
                                                            wire:model.live.blur="forms.{{ $uid }}.in_arxi_ekdosis" value="{{ $f['in_arxi_ekdosis'] ?? '' }}">
                                                     @if ($err($uid, 'in_arxi_ekdosis'))<div class="invalid-feedback">{{ $err($uid, 'in_arxi_ekdosis') }}</div>@endif
                                                 </div>
-                                                <div class="col-md-5">
-                                                    <label for="f-{{ $uid }}-in_topos_ekdosis" class="form-label small fw-semibold mb-1">Τόπος έκδοσης</label>
-                                                    <input id="f-{{ $uid }}-in_topos_ekdosis" class="form-control" autocomplete="off" list="suggest-in_topos_ekdosis"
-                                                           wire:model="forms.{{ $uid }}.in_topos_ekdosis" value="{{ $f['in_topos_ekdosis'] ?? '' }}">
-                                                </div>
-                                                <div class="col-md-7">
-                                                    <label for="f-{{ $uid }}-in_paraliptis" class="form-label small fw-semibold mb-1">Παραλήπτης</label>
-                                                    <input id="f-{{ $uid }}-in_paraliptis" class="form-control @if ($err($uid, 'in_paraliptis')) is-invalid @endif" autocomplete="off" list="suggest-in_paraliptis"
-                                                           wire:model="forms.{{ $uid }}.in_paraliptis" value="{{ $f['in_paraliptis'] ?? '' }}">
-                                                    @if ($err($uid, 'in_paraliptis'))<div class="invalid-feedback">{{ $err($uid, 'in_paraliptis') }}</div>@endif
-                                                </div>
                                                 <div class="col-12">
                                                     <label for="f-{{ $uid }}-in_perilipsi" class="form-label small fw-semibold mb-1">Περίληψη</label>
                                                     <textarea id="f-{{ $uid }}-in_perilipsi" rows="2" class="form-control @if ($err($uid, 'in_perilipsi')) is-invalid @endif" wire:model="forms.{{ $uid }}.in_perilipsi">{{ $f['in_perilipsi'] ?? '' }}</textarea>
                                                     @if ($err($uid, 'in_perilipsi'))<div class="invalid-feedback">{{ $err($uid, 'in_perilipsi') }}</div>@endif
                                                 </div>
                                                 </div>
+                                                {{-- R5zt (owner, 2026-12-22): seldom changed, folded: open or closed in every form at once, saved per user
+                                                     (data-fold, inbox.js); a field with an error opens it in this form only. While folded, a
+                                                     note says what is filled in there (not the user's own name, offered as Παραλήπτης) --}}
+                                                @php $wrong = $err($uid, 'sxetiko') || $err($uid, 'in_paraliptis') || $err($uid, 'in_topos_ekdosis'); @endphp
+                                                <details class="mt-2 inbox-more" data-fold="inboxExtra" data-url="{{ url('/preferences') }}" @if ($wrong) data-fold-error @endif @if ($folds['inboxExtra'] || $wrong) open @endif>
+                                                    <summary class="small fw-semibold">Επιπλέον πεδία Εισερχόμενων
+                                                        <span class="fw-normal inbox-fold-note" x-text="foldNote({{ $uid }}, 'inboxExtra', @js((string) auth()->user()->name))"></span></summary>
+                                                    <div class="row g-2 mt-0">
+                                                        <div class="col-md-4" x-data="tagBox('sxetiko', false, [{{ $uid }}])">
+                                                            <label for="f-{{ $uid }}-sxetiko" class="form-label small fw-semibold mb-1"
+                                                                   title="Αριθμός (π.χ. 12/2026 ή 12) και Enter ή κόμμα. Κλικ σε ετικέτα για αλλαγή.">Σχετικοί αριθμοί</label>
+                                                            @include('livewire.partials.related-tags', ['related' => $x['related'], 'id' => "f-$uid-sxetiko", 'args' => ", $uid", 'error' => $err($uid, 'sxetiko')])
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <label for="f-{{ $uid }}-in_paraliptis" class="form-label small fw-semibold mb-1">Παραλήπτης</label>
+                                                            <input id="f-{{ $uid }}-in_paraliptis" class="form-control @if ($err($uid, 'in_paraliptis')) is-invalid @endif" autocomplete="off" list="suggest-in_paraliptis"
+                                                                   wire:model="forms.{{ $uid }}.in_paraliptis" value="{{ $f['in_paraliptis'] ?? '' }}">
+                                                            @if ($err($uid, 'in_paraliptis'))<div class="invalid-feedback">{{ $err($uid, 'in_paraliptis') }}</div>@endif
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <label for="f-{{ $uid }}-in_topos_ekdosis" class="form-label small fw-semibold mb-1">Τόπος έκδοσης</label>
+                                                            <input id="f-{{ $uid }}-in_topos_ekdosis" class="form-control @if ($err($uid, 'in_topos_ekdosis')) is-invalid @endif" autocomplete="off" list="suggest-in_topos_ekdosis"
+                                                                   wire:model="forms.{{ $uid }}.in_topos_ekdosis" value="{{ $f['in_topos_ekdosis'] ?? '' }}">
+                                                            @if ($err($uid, 'in_topos_ekdosis'))<div class="invalid-feedback">{{ $err($uid, 'in_topos_ekdosis') }}</div>@endif
+                                                        </div>
+                                                    </div>
+                                                </details>
                                             </div>
                                         </fieldset>
                                     </div>
@@ -472,7 +488,7 @@
                                         </div>
                                     @endif
                                     {{-- R5d: keywords as tags (R1f), with suggestions from the e-mail's subject --}}
-                                    <div class="col-md-8" x-data="tagBox('keywords', true, [{{ $uid }}])">
+                                    <div class="col-12" x-data="tagBox('keywords', true, [{{ $uid }}])">
                                         <label for="f-{{ $uid }}-keywords" class="form-label small fw-semibold mb-1">Λέξεις κλειδιά</label>
                                         <div class="position-relative">
                                             <div class="form-control d-flex flex-wrap align-items-center gap-1 tag-box @if ($err($uid, 'keywords')) is-invalid @endif"
@@ -517,20 +533,14 @@
                                             </div>
                                         @endif
                                     </div>
-                                    <div class="col-md-4">
-                                        <label for="f-{{ $uid }}-keep" class="form-label small fw-semibold mb-1">Διατήρηση</label>
-                                        <select id="f-{{ $uid }}-keep" class="form-select" wire:model="forms.{{ $uid }}.keep" @disabled(! $mayChangeKeep)
-                                                @unless ($mayChangeKeep) title="Οι ρυθμίσεις δεν επιτρέπουν αλλαγή: ακολουθεί τον φάκελο" @endunless>
-                                            <option value="">—</option>
-                                            @foreach ($keepYears as $y)<option value="{{ $y }}" @selected((string) $y === ($f['keep'] ?? ''))>{{ $y }} {{ $y == 1 ? 'έτος' : 'έτη' }}</option>@endforeach
-                                            @foreach ($keepWords as $w)<option value="{{ $w }}" @selected((string) $w === ($f['keep'] ?? ''))>{{ $w }}</option>@endforeach
-                                        </select>
-                                    </div>
                                 </div>
 
                                 {{-- less used: assignment (administrators and Αναθέτων) and the receipt's address --}}
-                                <details class="mt-2 inbox-more" @if ($err($uid, 'handle') || $err($uid, 'diekp_eos') || $err($uid, 'reply_to_email')) open @endif>
-                                    <summary class="small fw-semibold">Ανάθεση και απόδειξη παραλαβής</summary>
+                                {{-- R5zt: with Διατήρηση; open or closed in every form at once, saved per user --}}
+                                @php $wrong = $err($uid, 'handle') || $err($uid, 'diekp_eos') || $err($uid, 'reply_to_email') || $err($uid, 'keep'); @endphp
+                                <details class="mt-2 inbox-more" data-fold="inboxAssign" data-url="{{ url('/preferences') }}" @if ($wrong) data-fold-error @endif @if ($folds['inboxAssign'] || $wrong) open @endif>
+                                    <summary class="small fw-semibold">Ανάθεση και απόδειξη παραλαβής
+                                        <span class="fw-normal inbox-fold-note" x-text="foldNote({{ $uid }}, 'inboxAssign')"></span></summary>
                                     <div class="row g-2 mt-1">
                                         @if ($canAssign)
                                             <div class="col-md-4">
@@ -551,6 +561,7 @@
                                                 <input id="f-{{ $uid }}-diekp_eos" class="form-control @if ($err($uid, 'diekp_eos')) is-invalid @endif" autocomplete="off" placeholder="ηη/μμ/εεεε"
                                                        wire:model="forms.{{ $uid }}.diekp_eos" value="{{ $f['diekp_eos'] ?? '' }}">
                                                 @if ($err($uid, 'diekp_eos'))<div class="invalid-feedback">{{ $err($uid, 'diekp_eos') }}</div>@endif
+                                                <div class="mt-2">@include('livewire.partials.inbox-keep')</div>
                                             </div>
                                         @endif
                                         <div class="col-md-8">
@@ -559,6 +570,9 @@
                                                    wire:model="forms.{{ $uid }}.reply_to_email" value="{{ $f['reply_to_email'] ?? '' }}">
                                             @if ($err($uid, 'reply_to_email'))<div class="invalid-feedback">{{ $err($uid, 'reply_to_email') }}</div>@endif
                                         </div>
+                                        @unless ($canAssign)
+                                            <div class="col-md-4">@include('livewire.partials.inbox-keep')</div>
+                                        @endunless
                                     </div>
                                 </details>
 
