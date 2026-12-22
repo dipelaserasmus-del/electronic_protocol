@@ -1,6 +1,6 @@
 # R2zb — *Εκπρόθεσμα* and *Λήγουν*: assignments that are late or due
 
-Date: 2026-12-22 19:05. Batch 24 (owner, 2026-12-22).
+Date: 2026-12-22 19:01. Batch 24 (owner, 2026-12-22).
 
 ## What was missing
 The deadline (*Έως*) was a coloured badge and a sort. There was no way to ask for what is late: one had to scroll and look for red.
