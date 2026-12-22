@@ -411,6 +411,12 @@ class ProtocolList extends Component
         return $rows;
     }
 
+    /** HD02: the holiday touch turned on or off under ⚙ (preferences.js): the list is drawn again */
+    #[On('envelope-changed')]
+    public function seasonChanged(): void
+    {
+    }
+
     public function render()
     {
         $user = Auth::user();
@@ -452,6 +458,7 @@ class ProtocolList extends Component
             'title' => $this->title(),
             // R2z (owner, 2026-12-12): every render reads the list again (also the one every minutesRefreshInterval)
             'refreshedAt' => now()->format('H:i'),
+            'season' => \App\Support\UserPreferences::season($user),   // HD02
         ]);
     }
 }

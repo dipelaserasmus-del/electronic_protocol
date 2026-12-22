@@ -94,6 +94,7 @@ class ProtocolListTest extends FeatureTestCase
     /** R2m (owner, 2026-11-25): «Λίστα Πρωτοκόλλων»; no Νέο on the page; ↻ next to «Λίστα»; ↑ back to the top. R2z: «Ανανέωση» on the page too */
     public function test_the_list_header_names_the_screen_and_refresh_is_in_the_top_bar(): void
     {
+        $this->setting('inboxSeasonal', '0');   // HD02: the holiday drawing at the title, some days only (SeasonalEnvelopesTest)
         $writer = $this->writer();
         $html = $this->actingAs($writer)->get('/home/list')->assertOk()->getContent();
         $list = substr($html, strpos($html, 'class="protocol-list"'));

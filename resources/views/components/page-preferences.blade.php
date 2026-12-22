@@ -3,7 +3,8 @@
     row (under the top bar), no longer in the user menu. Each page shows only the choices it can use:
     - Πλάτος σελίδας: every page (all of them are drawn in <main>, which the narrow width centres);
     - Αρχική σελίδα: the protocol list only (<x-page-preferences home />);
-    - Εμφάνιση των e-mail, the holiday switch (HD01), Σειρά των e-mail (R3m) and Το email (R5zb: below the form or beside
+    - the holiday switch (HD01): the inbox and, HD02, the protocol list;
+    - Εμφάνιση των e-mail, Σειρά των e-mail (R3m) and Το email (R5zb: below the form or beside
       it): the inbox only (<x-page-preferences envelope />), right after its «Ανανέωση».
     - E-mail για τα αντίγραφα ασφαλείας (R6p): the backups page, administrators only (<x-page-preferences backups />).
     - Διάταξη ενοτήτων (R1za): the protocol page only (<x-page-preferences :form="$layout['columns']" />): Μία στήλη /
@@ -25,7 +26,7 @@
         'width' => 'Πόσο φαρδιές εμφανίζονται οι σελίδες: σε όλη την οθόνη ή στενές, στο κέντρο (με − / + γίνονται στενότερες ή φαρδύτερες, με ↺ ξανά όπως ήταν). Ισχύει σε όλες τις σελίδες και ακολουθεί τον λογαριασμό σας σε κάθε υπολογιστή.',
         'home' => 'Ποια λίστα ανοίγει μετά τη σύνδεση και με το «Λίστα» ή το όνομα της εφαρμογής πάνω αριστερά. Ακολουθεί τον λογαριασμό σας σε κάθε υπολογιστή.',
         'envelope' => 'Πώς ξεχωρίζουν μεταξύ τους τα e-mail στα Εισερχόμενα: με περίγραμμα φακέλου ή μόνο με μια γραμμή. Αφορά μόνο εσάς· όσο δεν επιλέγετε, ισχύει η αρχική επιλογή των Ρυθμίσεων.',
-        'season' => 'Στις γιορτές (Χριστούγεννα, Πάσχα, καλοκαίρι) οι φάκελοι των e-mail αλλάζουν λίγο: ένα χρώμα και ένα μικρό σχέδιο. Με «Όχι» μένουν όπως πάντα ως την επόμενη περίοδο γιορτών. Αφορά μόνο εσάς.',
+        'season' => 'Στις γιορτές (Χριστούγεννα, Πάσχα, καλοκαίρι) τα Εισερχόμενα και η λίστα πρωτοκόλλων αλλάζουν λίγο: ένα χρώμα και ένα μικρό σχέδιο. Με «Όχι» μένουν και τα δύο όπως πάντα ως την επόμενη περίοδο γιορτών. Αφορά μόνο εσάς.',
         'backupMail' => 'Αν θα λαμβάνετε στο e-mail σας το μήνυμα μετά από κάθε ημερήσιο αντίγραφο ασφαλείας (και για τα σφάλματα). Αφορά μόνο εσάς· οι άλλοι Διαχειριστές το επιλέγουν για τον εαυτό τους. Με «Όχι», ένα σφάλμα το βλέπετε ακόμη ως μήνυμα στην εφαρμογή.',
         'form' => 'Πώς είναι τοποθετημένες οι ενότητες της σελίδας του πρωτοκόλλου. Σύρετε μια ενότητα από τη λαβή της ⠿ για να τη μετακινήσετε και πατήστε ▴ / ▾ για να την κλείσετε ή να την ανοίξετε. Οι δύο στήλες χωρούν μόνο σε φαρδιά σελίδα· όταν δεν χωρούν, η επιλογή δεν εμφανίζεται. Ακολουθεί τον λογαριασμό σας σε κάθε υπολογιστή.',
         'inboxMail' => 'Καθορίζει το μέρος της οθόνης όπου εμφανίζεται το περιεχόμενο ενός email: είτε κάτω από τη φόρμα είτε δίπλα στη φόρμα. Η επιλογή «δίπλα» λαμβάνεται υπ\' όψιν μόνο εφόσον το πλάτος του παραθύρου και της οθόνης διαθέτει αρκετό χώρο. Ακολουθεί τον λογαριασμό σας σε κάθε υπολογιστή.',
@@ -79,7 +80,10 @@
                     <i class="bi bi-check2 ms-auto ps-3 preference-check" aria-hidden="true"></i></button>
             @endforeach
 
-            {{-- HD01 (owner, 2026-12-02): a holiday period's touch on the envelopes: only while there is one and the
+        @endif
+
+        @if ($envelope || $home)
+            {{-- HD01 (owner, 2026-12-02): a holiday period's touch on the inbox and (HD02) the list of protocols: only while there is one and the
                  administrator allows it (inboxSeasonal); «Όχι» lasts until the next period --}}
             @php $seasonPeriod = \App\Support\UserPreferences::seasonPeriod(); @endphp
             @if ($seasonPeriod)
@@ -91,7 +95,9 @@
                         <i class="bi bi-check2 ms-auto ps-3 preference-check" aria-hidden="true"></i></button>
                 @endforeach
             @endif
+        @endif
 
+        @if ($envelope)
             {{-- R3m (owner, 2026-12-02): the inbox's order (R5v), here instead of next to the count; back to the first page --}}
             <h6 class="dropdown-header">{!! $tip('inboxOrder', 'Σειρά των e-mail') !!}</h6>
             @php $newestFirst = \App\Support\UserPreferences::inboxNewestFirst($user); @endphp

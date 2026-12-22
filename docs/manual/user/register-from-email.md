@@ -197,8 +197,8 @@ On the *Εισερχόμενα* page, press **⚙** after *Ανανέωση*. Un
 γραμμή)*, *Αεροπορικός φάκελος*, *Χάρτινος φάκελος* or *Λιτός φάκελος*. The choice is yours only.
 
 In the holidays the envelopes change a little: a different colour in the stripes and a small drawing next to the
-number. This happens at Christmas (1 December to 15 January), at Easter (from 15 days before Orthodox Easter to Easter
-Monday) and in summer (1 June to 30 August). *Καμία (μόνο μια γραμμή)* never changes. To turn it off, press **⚙** and,
+number. The list on the left, the e-mail's column and the list of protocols get a thin line in the same colours. This happens at Christmas (1 December to 15 January), at Easter (from 15 days before Orthodox Easter to Easter
+Monday) and in summer (1 June to 30 August). With *Καμία (μόνο μια γραμμή)* the inbox never changes. To turn it off on both pages, press **⚙** (here or on the list) and,
 under the holiday's name (for example *Χριστουγεννιάτικος στολισμός*), choose *Όχι, ως τις επόμενες γιορτές*. It stays
 off for you until the next holidays begin, then comes back by itself; choose *Ναι* to bring it back earlier. If an
 administrator has turned it off for everyone, the choice is not in the menu.

@@ -10,6 +10,18 @@ test.skip(!process.env.MANUAL, 'only with MANUAL=1 (the manual\'s screenshots)')
 
 const DIR = path.join(__dirname, '..', '..', 'docs', 'manual', 'img');
 
+// HD01 / HD02: the manual shows the pages as they are all year, not a holiday's touch
+let seasonal = null;
+const setSeasonal = async (browser, value) => {
+  const page = await browser.newPage();
+  await login(page, 'admin');
+  const before = await setSetting(page, 'inboxSeasonal', value);
+  await page.close();
+  return before;
+};
+test.beforeAll(async ({ browser }) => { seasonal = await setSeasonal(browser, '0'); });
+test.afterAll(async ({ browser }) => { await setSeasonal(browser, seasonal ?? '1'); });
+
 /** the page as a user sees it in production: no «(DEV)» in the name */
 async function asInProduction(page) {
   await page.evaluate(() => {
@@ -94,21 +106,14 @@ test('user: a protocol and its attachments', async ({ page }) => {
 
 test('user: the inbox', async ({ page }) => {
   await login(page, 'admin');
-  // HD01: the manual shows the envelopes as they are all year, not a holiday's touch
-  const previousSeasonal = await setSetting(page, 'inboxSeasonal', '0');
-  try {
-    await openInbox(page);
-    await shot(page, 'user-inbox');
-  } finally {
-    await setSetting(page, 'inboxSeasonal', previousSeasonal ?? '1');
-  }
+  await openInbox(page);
+  await shot(page, 'user-inbox');
 });
 
 // R5zb: the e-mail beside its form (⚙ «Περιεχόμενο των email»), on a 1920 screen
 test('user: the inbox with the e-mail beside the form', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 960 });
   await login(page, 'admin');
-  const previousSeasonal = await setSetting(page, 'inboxSeasonal', '0');
   const prefer = (value) => page.evaluate(async (value) => {
     const r = await fetch('/preferences', { method: 'POST', credentials: 'same-origin', body: JSON.stringify({ key: 'inboxMail', value }),
       headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, Accept: 'application/json', 'Content-Type': 'application/json' } });
@@ -124,7 +129,6 @@ test('user: the inbox with the e-mail beside the form', async ({ page }) => {
     await shot(page, 'user-inbox-beside');
   } finally {
     await prefer('below').catch(() => {});
-    await setSetting(page, 'inboxSeasonal', previousSeasonal ?? '1');
   }
 });
 
