@@ -179,6 +179,7 @@ jobs:
     name: Browser tests (part ${{ matrix.part }})
     timeout-minutes: 45   # F09
     runs-on: ubuntu-latest
+    env: { DB_FORWARD_PORT: 13306 }   # Z61: the default 33060 is in the range of outgoing connections, sometimes taken
     strategy:
       fail-fast: false
       matrix:

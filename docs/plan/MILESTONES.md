@@ -76,3 +76,36 @@ Where the project stands:
   (Z34), a penetration test of the running application (Z35), then the batch's close (Z36). After it: the owner's
   rehearsal of the move on port 8090 and the move itself.
 - Production still runs the old version and is untouched until the migration.
+
+## M4 — Batch 23 and its follow-ups done (2026-12-22 15:42)
+Tag: `milestone-M4-batch-23` on `41fd77f7` (`master` after PR #448, X05). Asked for by the owner on 2026-12-22, to be able to
+come back to this point. To be pushed by the owner from their computer (OWNER-TODO, step 300; tags cannot be pushed
+from the cloud sandbox). Until then the commit itself marks the point: it stays in `master`'s history.
+
+```bash
+git fetch origin && git tag -a milestone-M4-batch-23 41fd77f7 -m "M4: Batch 23 and its follow-ups done (R5zx, R1zd, X05)" && git push origin milestone-M4-batch-23
+```
+
+Where the project stands:
+- **389 of 403 tasks done** (Batches 1–23 and R5zx, R1zd, X05; PRs #2–#448); the other 14 are on hold by the owner's choice
+  (R4r, PC02, MC01–MC05, FR01–FR07). Since M3: the third security review and the penetration test (Z33, Z35), the Greek
+  manual, the wiki and the project's web pages (GR01–GR03, W04–W08), the protocol's history in its form (X03), the
+  reliability fixes (Z47–Z54), the rehearsal of the move (2026-12-14/15) and its fixes (P14–P25), the owner's requests of
+  Batches 20–23 (the three-pane inbox, missing numbers as links, resizable columns, the print page's choices).
+- **Platform:** Laravel 13.46.0, Livewire 4.4.12, PHP 8.5 (8.4 and 8.6 also tested), MySQL 8.4; versions and what is newer:
+  [VERSIONS.md](../reports/VERSIONS.md).
+- **Tests:** 1,856 PHPUnit tests on MySQL, 381 Playwright browser tests in 82 specs.
+- **Documents:** the feature guides, the manual (49 pages, English and Greek), DEPLOYMENT.md.
+- **Next:** nothing is planned; the owner's open steps, then the move. Production still runs the old version.
+
+### Going back to M4
+- **The project (`master`).** The owner asks for it («go back to M4»); it is done with a PR that puts the files back as
+  they were at `41fd77f7` (`git restore --source=41fd77f7 --staged --worktree .`), or that reverts only the PRs they
+  name. Never by rewriting `master`: what came after stays in the history and can be brought back.
+- **Only to look at it** on a development computer: `git switch --detach 41fd77f7`, then `./dev.sh up`; `git switch master`
+  returns to the newest.
+- **The database.** Going back in the code does not undo a later change of the database. The last migration at M4 is
+  `2026_12_16_000001_create_disk_space_days_tables`. If a newer one has run, load the data again after going back: the
+  demo with `./dev.sh reset`, the copy of the real data with `./dev.sh real load`. An installation run with `ops.sh` goes
+  back one update with `./ops.sh update --back`, which also restores the backup made before that update (what was
+  registered since is lost).

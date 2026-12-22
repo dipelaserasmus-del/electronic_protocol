@@ -29,9 +29,10 @@ says enough to choose an e-mail, and each user sets the three columns to their o
 - [R5zx](R5zx.md) (owner, the same day): the date control on one line on every page, step **297**.
 - [R1zd](R1zd.md) (owner, the same day): the files of a protocol, one steady line each; the N+1 pop-up on the development machine, step **298**.
 - [X05](X05.md) (owner, the same day): a protocol number typed without its year is the current year's, step **299**.
+- [Z61](Z61.md): the docs audit of these three; milestone **M4** ([MILESTONES.md](../plan/MILESTONES.md)), step **300**.
 
 ## Owner
 
-Steps **290**–**296** in [OWNER-TODO](../../OWNER-TODO.md). Still open from earlier batches: the notes on the trial of 14 December
+Steps **290**–**299** in [OWNER-TODO](../../OWNER-TODO.md). Still open from earlier batches: the notes on the trial of 14 December
 (261–263), the backup times (271), steps 273–289, then question 2 and the move ([DEPLOYMENT.md](../DEPLOYMENT.md)). Nothing else
 is planned.
