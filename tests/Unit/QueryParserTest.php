@@ -152,6 +152,28 @@ class QueryParserTest extends TestCase
         }
     }
 
+    /** R2zb: έως: is the assignment's deadline; the relative words look ahead */
+    public function test_deadline(): void
+    {
+        $range = fn (string $text) => array_map(fn ($d) => $d?->format('d/m/Y'), $this->parse($text)->dates['diekp_eos']);
+        $this->assertSame(['20/11/2026', '20/11/2026'], $range('έως:20/11/2026'));
+        $this->assertSame([null, '17/11/2026'], $range('εως:..17/11/2026'));
+        $this->assertSame(['18/11/2026', '18/11/2026'], $range('έως:σήμερα'));
+        $this->assertSame(['19/11/2026', '19/11/2026'], $range('προθεσμία:αύριο'));
+        $this->assertSame(['16/11/2026', '22/11/2026'], $range('έως:εβδομάδα'), 'Monday to Sunday');
+        $this->assertSame(['18/11/2026', '24/11/2026'], $range('έως:7μέρες'), 'the next 7 days, today included');
+        $this->assertSame(['01/11/2026', '30/11/2026'], $range('έως:μήνας'));
+        $this->assertSame(['17/11/2026', '17/11/2026'], $range('due:χθες'));
+        foreach (['έως:εβδομάδα', 'έως:7μέρες', 'έως:αύριο', 'έως:..20/11/2026'] as $text) {
+            $this->assertSame($text, QueryParser::format($this->parse($text)));
+        }
+        foreach (['έως:τελευταίες7', 'έως:last7', 'έως:κάποτε'] as $wrong) {
+            $parser = new QueryParser();
+            $this->assertSame([], $this->parse($wrong, $parser)->dates, $wrong);
+            $this->assertCount(1, $parser->ignored, $wrong);
+        }
+    }
+
     /** R3i: χρήστης: / καταχώρισε: / user: = who registered the protocol */
     public function test_registrar(): void
     {

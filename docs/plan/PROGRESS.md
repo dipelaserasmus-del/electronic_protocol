@@ -7,12 +7,12 @@
 
 | | |
 |---|---|
-| Tasks done | **392 / 394** `██████████████████████████████` 99% |
-| Effort done (PERT) | **159.6 / 160.5 h** `██████████████████████████████` 99% |
-| Remaining effort, one agent in sequence | **0.9 h ± 0.1** of agent working time (calendar time depends on plan usage limits and your reviews) |
+| Tasks done | **393 / 394** `██████████████████████████████` 100% |
+| Effort done (PERT) | **160.2 / 160.5 h** `██████████████████████████████` 100% |
+| Remaining effort, one agent in sequence | **0.3 h ± 0.1** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 4.9 h ± 0.5 |
 | In progress | — |
-| Next task | **R2zb** — Λίστα: overdue assignments and those due in the next 7 days, as filters with their count; the deadline in the search |
+| Next task | **Z62** — Docs audit of Batch 24: BATCH-24.md |
 | On hold | R4r (Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong)), PC02 (Compress the PDF attachments at night: never signed / encrypted / forms / PDF/A, conservative settings, kept only when clearly smaller, checked, originals kept for a while, audit), MC01 (MCP server, the owner's decisions: where the data may go (cloud with the DPO's opinion / counts only / a local model), what «handled» means for a file, which roles), MC02 (Read-only MCP server: a route behind nginx, tools on ProtocolSearch / ProtocolPolicy / AuditEntry (search, one protocol, a user's activity, files, assignments, checks), results capped), MC03 (MCP server: per-user tokens under ⚙ (expiry, revocable, administrators see all); every tool answers as that user), MC04 (MCP server: every call in Ιστορικό ενεργειών, tests per tool and role, security review, manual and guide), MC05 (MCP server: writing tools (register, assign) with a confirmation, through ProtocolWriter; maybe never), FR01 (Forwarding, the owner's decisions and a measurement (decided 2026-12-12: ~100 recipients at most, large groups only Υπεύθυνος Πρωτοκόλλου and admins, teachers' addresses may be kept, LDAP optional, the office's own LDAP written by the application, Thunderbird groups tested by the owner when FR01 starts): what is sent, out_to; a report on how well the sent folder's past forwards predict recipients), FR02 (Directory of recipients: contacts (correct name, addresses, labels / nicknames, kind, school code) and groups; administrator's page, CSV and Thunderbird import, optional LDAP (an existing one read, or the office's own shared with every Thunderbird)), FR03 (Senders recognised by their address: the correct name in the inbox and Αρχή έκδοσης; «Προσθήκη ως …» with the nearest contacts (accents, case, Greeklish); a report on renaming old protocols), FR04 (Forwarding from the inbox: register and forward / forward and mark read / register; recipients field, number/date before the subject, Εξερχόμενο not filled, Bcc for groups, a queue in batches, retries, history), FR05 (Suggested recipients: rules, then learning (as FS01–FS04) from the application's forwards and the sent folder; counted shown / taken / changed), FR06 (Outgoing protocols sent to a group: the recipients field on a new protocol's form, suggested from the user, the folder and the subject), FR07 (Forwarding: security review (mass mail, LDAP credentials, personal data), tests per role, manual and guide), R2zc (A morning e-mail with one's own overdue and due assignments; a setting, off by default) |
 
 **Critical path (remaining):** FR01 → FR02 → FR04 → FR05 → FR06 → FR07
@@ -51,7 +51,7 @@
 | 21 | ✅RD03 ✅V09 ✅V10 ✅P20 ✅P21 ✅P21b ✅P22 ✅P23 ✅P24 ✅Z56 ✅F11 | 11/11 | `██████████` |
 | 22 | ✅R5zn ✅R5zo ✅R6za ✅P25 ✅R5zr ✅R2za ✅R5zp ✅R5zq ✅A14 ✅Z57 ✅Z58 ✅Z59 | 12/12 | `██████████` |
 | 23 | ✅R5zs ✅R5zt ✅R5zu ✅R7j ✅R5zv ✅R5zw ✅HD02 ✅V11 ✅R5zx ✅R1zd ✅X05 ✅Z60 ✅Z61 | 13/13 | `██████████` |
-| 24 | ✅S09 ✅A15 ⬜R2zb ⬜Z62 | 2/4 | `█████░░░░░` |
+| 24 | ✅S09 ✅A15 ✅R2zb ⬜Z62 | 3/4 | `████████░░` |
 
 ## Dependency network
 
@@ -1030,8 +1030,8 @@ flowchart LR
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,RD03,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37,X03,X04,Z38,V05,V06,Z39,Z40,Z42,P12,P13,P14,P15,P16,P17,P18,P19,Z41,Z43,V07,V08,V09,V10,W06,W07,W08,W05,R3q,Z44,R5ze,Z45,R5zf,R1zc,R5zg,R5zh,R5zi,R2z,R5zj,R5zk,R5zl,Z46,R3r,Z47,Z48,Z49,Z50,Z51,Z52,Z53,Z54,Z55,P20,P21,P21b,R5zm,P22,P23,P24,Z56,F11,R5zn,R5zo,R6za,P25,R5zr,R2za,R5zp,R5zq,A14,Z57,Z58,Z59,R5zs,R5zt,R5zu,R7j,R5zv,R5zw,HD02,V11,R5zx,R1zd,X05,Z60,Z61,S09,A15 done
-  class R2zb,Z62 todo
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,RD03,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37,X03,X04,Z38,V05,V06,Z39,Z40,Z42,P12,P13,P14,P15,P16,P17,P18,P19,Z41,Z43,V07,V08,V09,V10,W06,W07,W08,W05,R3q,Z44,R5ze,Z45,R5zf,R1zc,R5zg,R5zh,R5zi,R2z,R5zj,R5zk,R5zl,Z46,R3r,Z47,Z48,Z49,Z50,Z51,Z52,Z53,Z54,Z55,P20,P21,P21b,R5zm,P22,P23,P24,Z56,F11,R5zn,R5zo,R6za,P25,R5zr,R2za,R5zp,R5zq,A14,Z57,Z58,Z59,R5zs,R5zt,R5zu,R7j,R5zv,R5zw,HD02,V11,R5zx,R1zd,X05,Z60,Z61,S09,A15,R2zb done
+  class Z62 todo
   class R4r,PC02,MC01,MC02,MC03,MC04,MC05,FR01,FR02,FR03,FR04,FR05,FR06,FR07,R2zc onhold
   class FR01,FR02,FR04,FR05,FR06,FR07 critical
 ```
@@ -1468,7 +1468,7 @@ gantt
   section Batch 24
   S09 Χρήστες  Τελευταία κίνηση kept for good (today it goes blank with the session), active accounts unused for long marked :done, s09, 2026-11-18 21:28, 19m
   A15 Έλεγχοι  attachments whose file is missing or changed on the disk, looked for at night; those missing from before counted apart :done, a15, 2026-11-18 21:47, 33m
-  R2zb Λίστα  overdue assignments and those due in the next 7 days, as filters with their count; the deadline in the search :r2zb, 2026-11-18 22:20, 33m
+  R2zb Λίστα  overdue assignments and those due in the next 7 days, as filters with their count; the deadline in the search :done, r2zb, 2026-11-18 22:20, 33m
   Z62 Docs audit of Batch 24  BATCH-24.md :z62, 2026-11-18 22:53, 19m
 ```
 
@@ -1869,7 +1869,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z61** | Docs audit of R5zx, R1zd, X05; milestone M4 | Z60, R5zx, R1zd, X05 | 0.3 | 0.1 | 14.6 | 14.9 | 16.3 | 16.6 | 1.7 | #450 |
 | ✅ | **S09** | Χρήστες: Τελευταία κίνηση kept for good (today it goes blank with the session), active accounts unused for long marked | R6a, X01 | 0.3 | 0.1 | 4.2 | 4.5 | 16.0 | 16.3 | 11.8 | #453 |
 | ✅ | **A15** | Έλεγχοι: attachments whose file is missing or changed on the disk, looked for at night; those missing from before counted apart | D03, A06, Z47 | 0.5 | 0.1 | 8.6 | 9.1 | 15.7 | 16.3 | 7.2 | #454 |
-| ⬜ | **R2zb** | Λίστα: overdue assignments and those due in the next 7 days, as filters with their count; the deadline in the search | R2u, R3i | 0.5 | 0.1 | 5.6 | 6.1 | 15.5 | 16.1 | 9.9 |  |
+| ✅ | **R2zb** | Λίστα: overdue assignments and those due in the next 7 days, as filters with their count; the deadline in the search | R2u, R3i | 0.5 | 0.1 | 5.6 | 6.1 | 15.5 | 16.1 | 9.9 | #455 |
 | ⏸️ | **R2zc** | A morning e-mail with one's own overdue and due assignments; a setting, off by default | R2zb, Z26 | 0.5 | 0.1 | 8.0 | 8.6 | 16.1 | 16.6 | 8.0 |  |
 | ⬜ | **Z62** | Docs audit of Batch 24: BATCH-24.md | S09, A15, R2zb | 0.3 | 0.1 | 9.1 | 9.4 | 16.3 | 16.6 | 7.2 |  |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 16.3 | 16.6 | 16.3 | #169 |

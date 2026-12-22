@@ -94,6 +94,10 @@ words (for example, <code>φακ</code> offers <code>φάκελος:</code>). Yo
 <td><code>σήμερα</code>, <code>χθες</code>, <code>εβδομάδα</code> (since Monday), <code>7μέρες</code> (the last 7 days, today included), <code>μήνας</code>, <code>φέτος</code>, <code>πέρσι</code>. These words also work with <code>ημ:</code>, <code>ημεισ:</code> and <code>ημεξ:</code>.</td>
 </tr>
 <tr>
+<td><code>έως:εβδομάδα</code></td>
+<td>The deadline of the assignment (<em>Διεκπεραίωση έως</em>): a date (that day), a period (<code>έως:..31/1/2026</code> = up to that day), or <code>σήμερα</code>, <code>αύριο</code>, <code>εβδομάδα</code> (this week, Monday to Sunday), <code>7μέρες</code> (the next 7 days, today included), <code>μήνας</code>. It also finds what is already done.</td>
+</tr>
+<tr>
 <td><code>φάκελος:φ12</code></td>
 <td>Folder: a code or a word of its description. <code>φάκελος:κανένας</code> finds protocols without a folder.</td>
 </tr>
@@ -160,7 +164,7 @@ answer within a second.</li>
 <li><code>ανάθεση:</code>, <code>χρήστης:</code>, <code>είναι:εκκρεμές</code> (or <em>Μόνο εκκρεμότητες</em>), <code>κενό:</code>, <code>συνημμένο:</code>;</li>
 <li>a protocol number or a range (<code>αρ:5</code>, <code>αρ:120-130</code>; a number of an archived year, such as <code>αρ:5/2015</code>, gives the
 button <em>Άνοιγμα στην ΑΡΙΑΔΝΗ</em> instead);</li>
-<li>the incoming or outgoing date (<code>ημεισ:</code>, <code>ημεξ:</code>);</li>
+<li>the incoming or outgoing date (<code>ημεισ:</code>, <code>ημεξ:</code>), or the deadline (<code>έως:</code>);</li>
 <li>a year still in this application (<code>έτος:2026</code>), or dates that touch no archived year;</li>
 <li>a folder prefix or a word of a folder's description: only an exact folder code (<code>φάκελος:Φ.12.1</code>) is passed on;</li>
 <li>a word whose last part is a single letter, such as «Υ.Α.»;</li>

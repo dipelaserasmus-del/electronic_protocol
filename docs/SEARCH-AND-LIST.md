@@ -1,6 +1,6 @@
 # Λίστα πρωτοκόλλων και αναζήτηση (protocol list and search)
 
-Last update: 2026-12-22 14:14 (X05: a protocol number without its year is the current year's); 2026-12-22 11:59 (HD02: in the holidays a line over the head and a drawing at the title, `UserPreferences::season()`, guide INBOX.md; off under ⚙); 2026-12-21 18:55 (R2za: the gaps band's numbers and a missing number in «Μετάβαση σε» go to the «ΚΕΝΟ» row, `gapTarget()`); 2026-12-12 11:00 (R2z: «Ανανέωση» and «Τελευταία ανανέωση» before the list's ⚙); 2026-12-11 09:13 (R3q: sorting by a column shows `#list-sorting` and dims the list (`.list-busy`) while `sortBy` runs); 2026-12-11 00:25 (Z43 docs audit: Z41 caught up: keyword suggestions read a Mac's decomposed names and texts as NFC, whole accented words); 2026-12-08 12:30 (R7f: a .eml dropped on the list → «Νέο πρωτόκολλο από email», guide PROTOCOLS.md); 2026-12-08 12:04 (R3o: the results page has no «Σύνθετη αναζήτηση» / «Λίστα» pills, the search box's sliders button carries the search to /find; R2x: «Μετάβαση σε» a protocol number or a date in the upper pager, `goTo()`, `?goto=`); 2026-12-08 09:43 (AR05: the box «Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκαν …» under the results' count, setting `ariadneSearch`, `/search/ariadne`, which searches ΑΡΙΑΔΝΗ can run, the 1 s rule, the cache and the down flag, every user; the note «Το έτος 2015 βρίσκεται …» singular for one year); 2026-12-03 14:14 (A13: the checks' period, `gapCheckUnit`; A11: the gaps band and «ΚΕΝΟ» rows not for writers; R3n: the advanced search page titled «Σύνθετη αναζήτηση πρωτοκόλλων», no Λίστα / Νέο pills; Z17c: at most 500 characters and 12 words a search; folder codes read once a request; K01)
+Last update: 2026-12-22 19:05 (R2zb: *Εκπρόθεσμα*, *Λήγουν* and `έως:`); 2026-12-22 14:14 (X05: a protocol number without its year is the current year's); 2026-12-22 11:59 (HD02: in the holidays a line over the head and a drawing at the title, `UserPreferences::season()`, guide INBOX.md; off under ⚙); 2026-12-21 18:55 (R2za: the gaps band's numbers and a missing number in «Μετάβαση σε» go to the «ΚΕΝΟ» row, `gapTarget()`); 2026-12-12 11:00 (R2z: «Ανανέωση» and «Τελευταία ανανέωση» before the list's ⚙); 2026-12-11 09:13 (R3q: sorting by a column shows `#list-sorting` and dims the list (`.list-busy`) while `sortBy` runs); 2026-12-11 00:25 (Z43 docs audit: Z41 caught up: keyword suggestions read a Mac's decomposed names and texts as NFC, whole accented words); 2026-12-08 12:30 (R7f: a .eml dropped on the list → «Νέο πρωτόκολλο από email», guide PROTOCOLS.md); 2026-12-08 12:04 (R3o: the results page has no «Σύνθετη αναζήτηση» / «Λίστα» pills, the search box's sliders button carries the search to /find; R2x: «Μετάβαση σε» a protocol number or a date in the upper pager, `goTo()`, `?goto=`); 2026-12-08 09:43 (AR05: the box «Στο αρχείο ΑΡΙΑΔΝΗ (παλαιά έτη) βρέθηκαν …» under the results' count, setting `ariadneSearch`, `/search/ariadne`, which searches ΑΡΙΑΔΝΗ can run, the 1 s rule, the cache and the down flag, every user; the note «Το έτος 2015 βρίσκεται …» singular for one year); 2026-12-03 14:14 (A13: the checks' period, `gapCheckUnit`; A11: the gaps band and «ΚΕΝΟ» rows not for writers; R3n: the advanced search page titled «Σύνθετη αναζήτηση πρωτοκόλλων», no Λίστα / Νέο pills; Z17c: at most 500 characters and 12 words a search; folder codes read once a request; K01)
 
 The **protocol list** (`/home/list`, the landing page) shows the protocol book a page at a time, newest first, with
 filters (all / mine / registered by / to handle / to inform / handled), a user selector for administrators and
@@ -78,7 +78,9 @@ protocols ΑΡΙΑΔΝΗ, the archive of old years, finds for the same search, w
 5. The view: one yellow band `#numberGaps` (*Κενά στην αρίθμηση*, the first 12 numbers per year as runs of `NumberGaps::runs()`,
    each a button `.gap-jump` `data-gap-jump="year-from"` calling `goTo('number', 'from/year')` (R2za), and on
    its right `#checks-count` + link *Έλεγχοι*), or `#checks-notice` when there are no gaps but `checksCount > 0`
-   (R2w). Then the pills (`FILTERS`, tooltips `FILTER_HELP`), the selector `#list-who`, *Αναλυτικά* (Alpine,
+   (R2w). Then the pills (`FILTERS`, tooltips `FILTER_HELP`; R2zb: `o` *Εκπρόθεσμα* and `w` *Λήγουν* are `d` with the deadline
+   before today / today to `DUE_DAYS` ahead, their number from `dueCounts()`: **one query, the same conditions as `query()`**, for the
+   user the list is about; change both together; with 0 the pill is hidden below `md`), the selector `#list-who`, *Αναλυτικά* (Alpine,
    `localStorage` key `protocolList.detailed`, not a user preference), the pager above and below.
 6. Rows: ⚠ `.date-flag` with `DateOrder::message($flag, auth()->user())`; *Χωρίς φάκελο* `.folder-flag` when
    `fakelos` is blank (R2n); assignee pills, deadline colour `deadlineTone()`; files ordered by `EmailFile::ordered()`;
@@ -126,7 +128,7 @@ search words (`OPERATORS`) whose name starts with the last word typed. Enter ope
 **The query parser** (`QueryParser::tokens()`, `parse()`): words, `"quoted phrases"` (an unclosed quote takes the
 rest), `op:value`, `op:"value"`. Operator names are folded (`TagList::fold`: case, accents, final ς) and looked up in
 `OPERATORS`: `αρ` (`125`, `120-130`, `125/2026` also sets the year), `έτος` (`2026`, `όλα`), `ημ`/`πότε`, `ημεισ`,
-`ημεξ` (a date, `a..b`, `a - b`, or `relative()`: σήμερα, χθες, εβδομάδα, μήνας, φέτος, πέρσι, `7μέρες`), `φάκελος`
+`ημεξ` (a date, `a..b`, `a - b`, or `relative()`: σήμερα, χθες, εβδομάδα, μήνας, φέτος, πέρσι, `7μέρες`), `έως` (R2zb: `diekp_eos`; its relative words look ahead, `relativeAhead()`), `φάκελος`
 (`κανένας` = `NO_FOLDER`), text fields (`θέμα`, `από`, `προς`, `εισ`, `τόπος`, `παραλήπτης`, `περίληψη`,
 `περίληψηεξ`, `σχετ`, `λέξη`, `παρατηρήσεις`, `συνημμένο`, `αδα`; one value per field), `ανάθεση` (name or
 `κανένας`), `χρήστης` (who registered it), `κενό:<field>`, `είναι:εκκρεμές`, plus English and short forms. An unknown
@@ -185,7 +187,7 @@ parameters (`q`, `year`, `from`, `to`, `folder`, and always `years` = the hidden
 | `αρ:` a number or a range | no box (AR01c's notice already links an exact number of a detached year) |
 | `έτος:` | a detached year → `year`; a year still in ΘΗΣΕΑΣ → no box. **The advanced search fills in `yearInUse`**: no box until the year is cleared (or set to a detached one) |
 | `ημ:` / `πότε:` (protocol date, relative ones too) | `from` / `to` as `Y-m-d`; a range that touches no detached year → no box |
-| `ημεισ:`, `ημεξ:` (incoming / outgoing dates) | no box |
+| `ημεισ:`, `ημεξ:` (incoming / outgoing dates), `έως:` (the deadline) | no box |
 | `φάκελος:` | exactly one folder of the list (`ProtocolSearch::exactFolder()`, «φ1.1» → «Φ.1.1») → `folder`; a prefix, a description or `κανένας` → no box. ΑΡΙΑΔΝΗ matches the code exactly: older spellings of a code there are not counted |
 | `κενό:`, `ανάθεση:`, `χρήστης:`, `είναι:εκκρεμές` (and the advanced search's menus, the pending check) | no box |
 | a part not used (`$ignored`) | no box |

@@ -33,7 +33,11 @@ class ProtocolList extends Component
      * '' all, 'm' mine (registered by me or assigned to me), 'a' registered by (the menu's per-user link
      * /home/list/a/{id}), 'd' to handle, 'e' to inform, 'f' handled
      */
-    public const FILTERS = ['' => 'Όλα', 'm' => 'Δικά μου', 'a' => 'Καταχωρίσεις', 'd' => 'προς Διεκπεραίωση', 'e' => 'προς Ενημέρωση', 'f' => 'Διεκπεραιώθηκε'];
+    public const FILTERS = ['' => 'Όλα', 'm' => 'Δικά μου', 'a' => 'Καταχωρίσεις', 'd' => 'προς Διεκπεραίωση', 'o' => 'Εκπρόθεσμα', 'w' => 'Λήγουν',
+        'e' => 'προς Ενημέρωση', 'f' => 'Διεκπεραιώθηκε'];
+
+    /** R2zb: «Λήγουν»: the deadline is today or in the next so many days */
+    public const DUE_DAYS = 7;
 
     /** R2u (owner, 2026-11-27): what each filter shows, as its tooltip («the user» = you, or the one chosen next to them) */
     public const FILTER_HELP = [
@@ -41,6 +45,8 @@ class ProtocolList extends Component
         'm' => 'Όσα καταχωρίσατε εσείς ή σας έχουν ανατεθεί (για διεκπεραίωση ή για ενημέρωση). Με επιλεγμένο χρήστη: τα δικά του.',
         'a' => 'Μόνο όσα καταχωρίσατε εσείς (όχι όσα σας έχουν απλώς ανατεθεί). Με επιλεγμένο χρήστη: όσα καταχώρισε εκείνος.',
         'd' => 'Όσα έχουν ανατεθεί για διεκπεραίωση και δεν έχουν διεκπεραιωθεί ακόμη.',
+        'o' => 'Όσα έχουν ανατεθεί για διεκπεραίωση, δεν έχουν διεκπεραιωθεί και η προθεσμία τους («Έως») πέρασε.',
+        'w' => 'Όσα έχουν ανατεθεί για διεκπεραίωση, δεν έχουν διεκπεραιωθεί και η προθεσμία τους («Έως») είναι σήμερα ή στις επόμενες 7 ημέρες.',
         'e' => 'Όσα έχουν ανατεθεί για ενημέρωση.',
         'f' => 'Όσα έχουν ανατεθεί για διεκπεραίωση και έχουν διεκπεραιωθεί.',
     ];
@@ -313,11 +319,37 @@ class ProtocolList extends Component
             '' => $this->who === 'me' ? null : $q->ownOrAssigned((int) $for),
             'm' => $for === null ? null : $q->ownOrAssigned($for),
             'a' => $for === null ? null : $q->where('user_id', $for),
-            'd' => ($for === null ? $q->assignedFor('d') : $q->assignedTo($for, 'd'))->whereNull('diekp_date'),
+            'd', 'o', 'w' => ($for === null ? $q->assignedFor('d') : $q->assignedTo($for, 'd'))->whereNull('diekp_date'),
             'e' => $for === null ? $q->assignedFor('e') : $q->assignedTo($for, 'e'),
             'f' => ($for === null ? $q->assignedFor('d') : $q->assignedTo($for, 'd'))->whereNotNull('diekp_date'),
         };
+        // R2zb (owner, 2026-12-22): late, or due soon
+        match ($this->filter) {
+            'o' => $q->where('diekp_eos', '<', Carbon::today()->toDateString()),
+            'w' => $q->whereBetween('diekp_eos', [Carbon::today()->toDateString(), Carbon::today()->addDays(self::DUE_DAYS)->toDateString()]),
+            default => null,
+        };
         return $q;
+    }
+
+    /**
+     * R2zb: how many «Εκπρόθεσμα» and «Λήγουν» would show, for the user the list is about (the one signed in, unless
+     * another is chosen), so the number is always what the filter opens. One query.
+     *
+     * @return array{o: int, w: int}
+     */
+    private function dueCounts(): array
+    {
+        $user = Auth::user();
+        $for = $this->who === 'all' ? null : ($this->who === 'me' ? (int) $user->id : (int) $this->who);
+        $q = Protocol::query()->whereNull('diekp_date')->where('diekp_eos', '<=', Carbon::today()->addDays(self::DUE_DAYS)->toDateString());
+        $for === null ? $q->assignedFor('d') : $q->assignedTo($for, 'd');
+        if (ProtocolPolicy::isLimited($user)) {
+            $q->ownOrAssigned((int) $user->id);
+        }
+        $row = $q->toBase()->selectRaw('COUNT(*) AS n, SUM(diekp_eos < ?) AS late', [Carbon::today()->toDateString()])->first();
+
+        return ['o' => (int) $row->late, 'w' => (int) $row->n - (int) $row->late];
     }
 
     /** Bootstrap colour of the deadline (legacy rule: < 1 day danger, < 3 warning, < 6 info), none once handled. */
@@ -455,6 +487,7 @@ class ProtocolList extends Component
             'refreshSeconds' => (int) round(60 * (float) Config::getConfigValueOf('minutesRefreshInterval')),
             'diavgeiaUrl' => Config::getConfigValueOf('diavgeiaUrl'),
             'canSeeOthers' => $this->canSeeOthers(),
+            'dueCounts' => $this->dueCounts(),   // R2zb
             'title' => $this->title(),
             // R2z (owner, 2026-12-12): every render reads the list again (also the one every minutesRefreshInterval)
             'refreshedAt' => now()->format('H:i'),

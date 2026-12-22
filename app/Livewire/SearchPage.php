@@ -57,6 +57,13 @@ class SearchPage extends Component
     #[Url(as: 'out_to_date')]
     public string $outTo = '';
 
+    /** R2zb: the assignment's deadline («Διεκπεραίωση έως») */
+    #[Url(as: 'due_from')]
+    public string $dueFrom = '';
+
+    #[Url(as: 'due_to')]
+    public string $dueTo = '';
+
     /** '' any, SearchCriteria::NO_FOLDER, or a folder code */
     #[Url]
     public string $folder = '';
@@ -154,7 +161,7 @@ class SearchPage extends Component
      */
     public function pendingCheck(): void
     {
-        $this->reset('num', 'inFrom', 'inTo', 'outFrom', 'outTo', 'folder', 'text', 'empty', 'assignee', 'by', 'words');
+        $this->reset('num', 'inFrom', 'inTo', 'outFrom', 'outTo', 'dueFrom', 'dueTo', 'folder', 'text', 'empty', 'assignee', 'by', 'words');
         $this->pending = true;
         $this->search();
     }
@@ -195,6 +202,7 @@ class SearchPage extends Component
             'from' => $date('protocoldate', 0), 'to' => $date('protocoldate', 1),
             'in_from' => $date('in_date', 0), 'in_to' => $date('in_date', 1),
             'out_from' => $date('out_date', 0), 'out_to_date' => $date('out_date', 1),
+            'due_from' => $date('diekp_eos', 0), 'due_to' => $date('diekp_eos', 1),
             'folder' => $c->folder === SearchCriteria::NO_FOLDER ? $c->folder : ProtocolSearch::folderCode($c->folder),
             't' => $c->text,
             'empty' => $empty,
@@ -236,7 +244,8 @@ class SearchPage extends Component
                 $this->addError('year', 'Τέσσερα ψηφία (π.χ. 2026) ή κενό για όλα τα έτη.');
             }
         }
-        foreach (['protocoldate' => ['from', 'to'], 'in_date' => ['inFrom', 'inTo'], 'out_date' => ['outFrom', 'outTo']] as $field => [$a, $b]) {
+        foreach (['protocoldate' => ['from', 'to'], 'in_date' => ['inFrom', 'inTo'], 'out_date' => ['outFrom', 'outTo'],
+            'diekp_eos' => ['dueFrom', 'dueTo']] as $field => [$a, $b]) {
             $range = [$this->date($a), $this->date($b)];
             if ($range[0] && $range[1] && $range[0]->gt($range[1])) {
                 $this->addError($b, 'Η ημερομηνία «έως» είναι πριν από την «από».');

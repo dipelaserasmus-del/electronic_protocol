@@ -89,13 +89,13 @@ final class Ariadne
         }
         $set = fn (?string $v) => trim((string) $v) !== '';
         // ΑΡΙΑΔΝΗ has none of these: a number or a range (AR01c links a number of a detached year itself), the dates of
-        // the incoming and outgoing document, empty fields, the assignee, who registered it, the pending check
+        // the incoming and outgoing document, the deadline (R2zb), empty fields, the assignee, who registered it, the pending check
         if ($c->number !== null || $c->numberTo !== null || $c->empty !== [] || $c->pending
             || $c->assigneeId !== null || $set($c->assigneeName) || $c->registrarId !== null || $set($c->registrarName)
             || $c->folder === SearchCriteria::NO_FOLDER || $set($c->text['name'] ?? null)) {
             return null;
         }
-        foreach (['in_date', 'out_date'] as $field) {
+        foreach (['in_date', 'out_date', 'diekp_eos'] as $field) {
             if (($c->dates[$field][0] ?? null) || ($c->dates[$field][1] ?? null)) {
                 return null;
             }
