@@ -12,13 +12,13 @@
     <form wire:submit="check" class="card card-body shadow-sm mb-3" id="checks-range">
         <div class="row g-2 align-items-end">
             <div class="col-sm-6 col-lg-3">
-                <x-date-input name="from" id="checks-from" label="Ημ/νία από" :value="$from" wire:model="from" help="" />
+                <x-date-input label-class="form-label small fw-semibold mb-1" name="from" id="checks-from" label="Ημ/νία από" :value="$from" wire:model="from" help="" />
             </div>
             <div class="col-sm-6 col-lg-3">
-                <x-date-input name="to" id="checks-to" label="Ημ/νία έως" :value="$to" wire:model="to" help="" />
+                <x-date-input label-class="form-label small fw-semibold mb-1" name="to" id="checks-to" label="Ημ/νία έως" :value="$to" wire:model="to" help="" />
             </div>
             {{-- A09: the quick ranges run the checks at once (no «Έλεγχος» needed); a spinner while a run is on its way --}}
-            <div class="col-lg-6 d-flex flex-wrap align-items-center gap-2">
+            <div class="col-lg-6 beside-date d-flex flex-wrap align-items-center gap-2">
                 <button type="submit" class="btn btn-primary" id="checks-run" wire:loading.attr="disabled" wire:target="check,range"><i class="bi bi-clipboard-check me-1" aria-hidden="true"></i>Έλεγχος</button>
                 <button type="button" class="btn btn-outline-secondary" wire:click="range('short')" id="checks-short" wire:loading.attr="disabled" wire:target="check,range">{{ \App\Services\Integrity\Checks::SHORT_DAYS }} ημέρες</button>
                 <button type="button" class="btn btn-outline-secondary" wire:click="range('days')" id="checks-days" wire:loading.attr="disabled" wire:target="check,range">{{ \App\Services\Integrity\CheckPeriod::current()->label() }}</button>

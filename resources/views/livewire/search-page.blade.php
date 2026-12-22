@@ -32,10 +32,10 @@
                                 @if ($e('year'))<div class="invalid-feedback">{{ $e('year') }}</div>@else<div class="form-text">Κενό: όλα τα έτη.</div>@endif
                             </div>
                             <div class="col-sm-6 col-lg-12">
-                                <x-date-input name="from" id="s-from" label="Ημ/νία από" :value="$from" wire:model="from" help="" />
+                                <x-date-input label-class="form-label small fw-semibold mb-1" name="from" id="s-from" label="Ημ/νία από" :value="$from" wire:model="from" help="" />
                             </div>
                             <div class="col-sm-6 col-lg-12">
-                                <x-date-input name="to" id="s-to" label="Ημ/νία έως" :value="$to" wire:model="to" help="" />
+                                <x-date-input label-class="form-label small fw-semibold mb-1" name="to" id="s-to" label="Ημ/νία έως" :value="$to" wire:model="to" help="" />
                             </div>
                             {{-- R3i: fill «από / έως» and search (the dates decide the year) --}}
                             <div class="col-12 d-flex flex-wrap gap-1" id="quick-dates" role="group" aria-label="Γρήγορες ημερομηνίες">
@@ -151,10 +151,10 @@
                     <div class="col-md-6">{{ $field('out_perilipsi', 'Περίληψη εξερχομένου') }}</div>
                     <div class="col-md-6">{{ $field('name', 'Όνομα συνημμένου') }}</div>
                     <div class="col-md-6">{{ $field('ada', 'ΑΔΑ') }}</div>
-                    <div class="col-md-6 col-xl-3"><x-date-input name="inFrom" id="s-in-from" label="Ημ/νία εισερχ. από" :value="$inFrom" wire:model="inFrom" help="" /></div>
-                    <div class="col-md-6 col-xl-3"><x-date-input name="inTo" id="s-in-to" label="Ημ/νία εισερχ. έως" :value="$inTo" wire:model="inTo" help="" /></div>
-                    <div class="col-md-6 col-xl-3"><x-date-input name="outFrom" id="s-out-from" label="Ημ/νία εξερχ. από" :value="$outFrom" wire:model="outFrom" help="" /></div>
-                    <div class="col-md-6 col-xl-3"><x-date-input name="outTo" id="s-out-to" label="Ημ/νία εξερχ. έως" :value="$outTo" wire:model="outTo" help="" /></div>
+                    <div class="col-md-6 col-xxl-3"><x-date-input label-class="form-label small fw-semibold mb-1" name="inFrom" id="s-in-from" label="Ημ/νία εισερχ. από" :value="$inFrom" wire:model="inFrom" help="" /></div>
+                    <div class="col-md-6 col-xxl-3"><x-date-input label-class="form-label small fw-semibold mb-1" name="inTo" id="s-in-to" label="Ημ/νία εισερχ. έως" :value="$inTo" wire:model="inTo" help="" /></div>
+                    <div class="col-md-6 col-xxl-3"><x-date-input label-class="form-label small fw-semibold mb-1" name="outFrom" id="s-out-from" label="Ημ/νία εξερχ. από" :value="$outFrom" wire:model="outFrom" help="" /></div>
+                    <div class="col-md-6 col-xxl-3"><x-date-input label-class="form-label small fw-semibold mb-1" name="outTo" id="s-out-to" label="Ημ/νία εξερχ. έως" :value="$outTo" wire:model="outTo" help="" /></div>
                 </div>
                 <fieldset class="mt-2" id="empty-fields">
                     <legend class="form-label small fw-semibold mb-1">Να είναι κενό το πεδίο</legend>

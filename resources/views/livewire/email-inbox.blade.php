@@ -412,7 +412,7 @@
                                                     <x-date-input name="in_date" :id="'f-'.$uid.'-in_date'" :error="$err($uid, 'in_date')" :value="$f['in_date'] ?? ''" :help="false"
                                                                   wire:model="forms.{{ $uid }}.in_date" />
                                                 </div>
-                                                <div class="col-md-6">
+                                                <div class="col-12 beside-date">
                                                     <label for="f-{{ $uid }}-in_arxi_ekdosis" class="form-label small fw-semibold mb-1">Αρχή έκδοσης</label>
                                                     <input id="f-{{ $uid }}-in_arxi_ekdosis" class="form-control @if ($err($uid, 'in_arxi_ekdosis')) is-invalid @endif" autocomplete="off" list="suggest-in_arxi_ekdosis"
                                                            wire:model.live.blur="forms.{{ $uid }}.in_arxi_ekdosis" value="{{ $f['in_arxi_ekdosis'] ?? '' }}">

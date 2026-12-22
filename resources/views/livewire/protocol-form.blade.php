@@ -361,7 +361,7 @@
                 <legend class="card-header h6 mb-0 w-100 bg-success-subtle section-head"><x-form.section-head id="incoming" :open="$open('incoming')">Εισερχόμενο</x-form.section-head></legend>
                 <div class="card-body" @unless ($open('incoming')) hidden @endunless>
                     <div class="row g-2">
-                        <x-form.text class="col-md-5" name="in_num" :value="$form['in_num']" live label="Αριθμός εισερχομένου" :error="$e('in_num')" />
+                        <x-form.text class="col-md-5 beside-date" name="in_num" :value="$form['in_num']" live label="Αριθμός εισερχομένου" :error="$e('in_num')" />
                         <div class="col-md-7 mb-2">
                             <x-date-input label-class="form-label small fw-semibold mb-1" name="in_date" label="Ημ/νία εισερχομένου" :value="$form['in_date']" id="f-in_date"
                                           wire:model.live.change="form.in_date" :readonly="! $access->in" help="" />
@@ -409,7 +409,7 @@
                 <legend class="card-header h6 mb-0 w-100 bg-info-subtle section-head"><x-form.section-head id="outgoing" :open="$open('outgoing')">Εξερχόμενο</x-form.section-head></legend>
                 <div class="card-body" @unless ($open('outgoing')) hidden @endunless>
                     <div class="row g-2">
-                        <x-form.text class="col-md-6" name="out_to" :value="$form['out_to']" label="Απευθύνεται σε" list="suggest-out_to" :error="$e('out_to')" />
+                        <x-form.text class="col-md-6 beside-date" name="out_to" :value="$form['out_to']" label="Απευθύνεται σε" list="suggest-out_to" :error="$e('out_to')" />
                         <div class="col-md-6 mb-2">
                             <x-date-input label-class="form-label small fw-semibold mb-1" name="out_date" label="Ημ/νία εξερχομένου" :value="$form['out_date']" id="f-out_date"
                                           wire:model.change="form.out_date" :readonly="! $access->out" help="" />

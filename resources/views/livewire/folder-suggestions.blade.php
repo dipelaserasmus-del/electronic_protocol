@@ -69,10 +69,10 @@
         <div class="row g-2 align-items-start">
             @if ($period === 'range')
                 <div class="col-sm-6 col-lg-3">
-                    <x-date-input name="from" id="suggest-from" label="Ημ/νία από" :value="$from" wire:model="from" help="" />
+                    <x-date-input label-class="form-label small fw-semibold mb-1" name="from" id="suggest-from" label="Ημ/νία από" :value="$from" wire:model="from" help="" />
                 </div>
                 <div class="col-sm-6 col-lg-3">
-                    <x-date-input name="to" id="suggest-to" label="Ημ/νία έως" :value="$to" wire:model="to" help="" />
+                    <x-date-input label-class="form-label small fw-semibold mb-1" name="to" id="suggest-to" label="Ημ/νία έως" :value="$to" wire:model="to" help="" />
                 </div>
             @endif
             <div class="col-12 col-lg-auto d-flex flex-wrap align-items-center gap-2 @if ($period === 'range') suggest-range-button @endif">

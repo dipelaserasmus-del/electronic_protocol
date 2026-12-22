@@ -477,6 +477,7 @@ The requests of 2026-12-22, in seven tasks, one PR each, in this order; then Z60
 | R5zv | The inbox's list on the left: more of the subject, the attachment's name | inbox | P2 | S | R5zs |
 | R5zw | The three panes' widths changed by dragging, saved per user | inbox | P2 | M | R5zt, R5zv |
 | HD02 | The holiday touch on every pane of the inbox and on the home screen | inbox, list | P3 | S | HD01, R5zw |
+| R5zx | The date control on one line on every page (added after the batch, owner) | all pages | P3 | S | R5zw |
 
 - **R5zs.** The form's pill (`.inbox-pane-flag`) is held at the top bar + .5rem + .4rem; the pane's (`.inbox-pane-n`) is
   centred in a header that starts at the top bar + .75rem: by the CSS about 9px lower, as in the owner's screenshot. Both

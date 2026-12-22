@@ -25,6 +25,9 @@ says enough to choose an e-mail, and each user sets the three columns to their o
 - The print page has a ceiling: 8000 protocols for the book, 6000 for attachments and Excel (measured; more would fail).
 - The form has no extra holiday line: its envelope is already decorated.
 
+## Added after the batch
+- [R5zx](R5zx.md) (owner, the same day): the date control on one line on every page, step **297**.
+
 ## Owner
 
 Steps **290**–**296** in [OWNER-TODO](../../OWNER-TODO.md). Still open from earlier batches: the notes on the trial of 14 December
