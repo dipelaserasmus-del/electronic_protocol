@@ -44,8 +44,9 @@ At the top right:
 
 ## Find an e-mail
 
-- The list on the left shows the e-mails of the current page: the sender, the subject, the time, and 📎 when the
-  e-mail has attachments. Click one and the page goes to it. ‹ and › at the top of the list change page.
+- The list on the left shows the e-mails of the current page: the number, the sender, the time, the subject, and 📎 with
+  the name of the first attachment (*+2*: two more). An arrow before the subject means that the e-mail was forwarded (↱)
+  or is a reply (↰). Keep the pointer on a row to read everything in full. Click one and the page goes to it. ‹ and › at the top of the list change page.
   The list stays when you make the page narrow (⚙ → *Στενό, στο κέντρο*, then −); only on a small window, such as a
   phone, it is hidden.
 - The page buttons above the e-mails work as in the list of protocols.
