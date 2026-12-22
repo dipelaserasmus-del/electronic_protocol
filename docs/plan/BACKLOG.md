@@ -618,6 +618,74 @@ come first because they also help before the move. Milestone M4 is the point to 
 - **Not in it.** Search inside PDFs (a measurement first), restricted folders, automatic accessibility checks, HTTPS: each its own
   decision, after the move.
 
+### Batches 26–28 — contacts and forwarding (owner, 2026-12-22): FR01–FR09
+Owner: «Plan it your way», after the summary and suggestions of 2026-12-22, and «make this contacts and forwarding
+mechanism optional inside the app. The admin should decide whether they will enable it app-wide». **Planned, not
+started**: no code until the owner says when. The background and the decisions of 2026-12-10/12 are under «Later» below;
+where the two differ, this section holds.
+
+**The owner's answers (2026-12-22)**
+- **The office's flow.** An e-mail arrives at the central account; an *Υπεύθυνος Πρωτοκόλλου* forwards it to a person, some
+  people or a department, or to some or all school units. Department staff have accounts but do not use the application
+  daily: the forwarded e-mail is how they first hear of it. Those called to act on a protocol may write an outgoing
+  document and add it to that protocol.
+- **Volume.** 50–100 e-mails in the working hours and 5–10 after them (handled the next day); up to 200 on a busy day. The
+  mail server may be very slow at busy times.
+- **A copy in the mailbox's sent folder:** yes.
+- **Replies** may go to the office or the original sender; the owner sees this as mostly about receipts. Chosen here: **the
+  office**, so that an answer arrives in *Εισερχόμενα* and can be registered. The original sender stays visible in the text.
+- **The protocol's number** is not essential to the schools. It stays before the subject when there is one (it costs nothing
+  and helps when a school calls or answers); *Προώθηση* without a protocol remains possible.
+
+**Optional, app-wide.** One setting, *Επαφές και προώθηση email*, **off by default**, which only an administrator changes.
+Off: no menu entry, button, field or suggestion, and the routes and Livewire actions refuse too (not only hidden). Turning
+it off keeps the contacts and the record of past forwards; the forwards still waiting are shown first and the administrator
+chooses to let them go or cancel them. Every task below has a test with the setting off.
+
+**How it is built**
+- **Nobody waits for the mail server.** A forward is written to an outbox in the database and the scheduler sends it
+  (`QUEUE_CONNECTION` stays `sync`), as `ReceiptRetries` does. Its rules are kept: a permit outside the database, claimed
+  rows, and **at most once by itself**: a forward that may have gone out is never sent again without a person («check»).
+  This settles the open point of 2026-12-12 (whether a queue is needed): it is, because of the slow server, not the size.
+- **Its own copy of the e-mail**, kept until it is sent: `saveEmailAs` may store only an HTML page with the protocol, and an
+  e-mail forwarded without a protocol is stored nowhere.
+- **A new message from the office's account** with the original text and attachments and a short header (from, date, subject),
+  not the original sender's address as *From*: mail servers would take that for a forgery.
+- **Bcc in batches**, so the attachments go to the server once per batch and not once per recipient. Symfony's transport
+  stops at the first address the server refuses, before the text is given: that address is set aside, shown, and the batch
+  goes to the others. Without this, one wrong address would stop a whole group.
+- **Limits.** `docs/reports/R5zl.md` records sch.gr's: 1,600 recipients an hour from Greece, 2,000 a day to other providers.
+  At 100 recipients, 16 forwards reach the hourly one. The outbox counts recipients, not messages, stays below the limits,
+  leaves room for receipts and sends small forwards before large ones. The most recipients per message is not known (FR01).
+- **Against mistakes.** Before sending: the groups by name and the total («σε 63 παραλήπτες»), duplicates counted once. Then
+  *Αναίρεση* for at least 30 seconds, and until the scheduler takes it. The same e-mail already forwarded: when, by whom
+  and to whom, before a second one.
+- **Rights.** Forwarding: *Υπεύθυνος Πρωτοκόλλου* and administrators, from the server side in every action. (Decided
+  2026-12-12 for large groups; the flow above is theirs too. Other roles only if the owner asks.)
+- **Department staff who are users.** A contact may be linked to a user. After choosing such recipients with *Καταχώριση και
+  προώθηση*, the form offers *Διεκπεραίωση* or *Ενημέρωση* for them in the same step, never by itself; the e-mail then has
+  the protocol's link.
+- **The sent copy** is put in the sent folder in the background, after the send. It is looked for by Message-ID first, so a
+  lost answer gives no second copy; a failure here never sends the e-mail again.
+- **The record**: whom, when and by whom, on the protocol and in *Ιστορικό ενεργειών*. *Εξερχόμενο* is never filled.
+- **Failures** that come back later (a full mailbox) arrive as e-mails in *Εισερχόμενα*, as today.
+
+| ID | Task | Batch | Size | Depends |
+|----|------|-------|------|---------|
+| FR01 | **What sch.gr accepts**: from its own documentation, and a test with the owner's test mailbox and addresses only: the most recipients and size per message, whether it keeps a sent copy itself, the sent folder's name | 26 | S | — |
+| FR02 | **The setting and the directory**: contacts (correct name, addresses, nicknames, kind, school code, linked user) and groups; an administrator's page; import from CSV and Thunderbird's address books with a preview; export for the Thunderbirds. Sends nothing | 26 | L | — |
+| FR04 | **The outbox**: rows, batches, limits, *Αναίρεση*, refused addresses, «check», the sent copy; a list of what waits and what failed. Tested with a silent, a slow and a refusing server | 26 | L | FR01, FR02 |
+| FR08 | **Forwarding from the inbox**: *Καταχώριση και προώθηση* / *Προώθηση* (+ *Αναγνωσμένο*) / *Καταχώριση*; the recipients field, the confirmation, *Διεκπεραίωση* / *Ενημέρωση* for linked users; forwarding an e-mail already registered, from its protocol | 26 | L | FR04 |
+| FR07 | **Security review, tests per role and with the setting off, manual (both editions), `docs/FORWARDING.md`**: before anyone turns it on | 26 | M | FR08 |
+| FR03 | **Senders recognised by their address**: the correct name in the inbox and *Αρχή έκδοσης*; «Προσθήκη ως …» with the nearest contacts; a report on old protocols, none renamed by itself | 27 | M | FR07 |
+| FR05 | **Rules**: sender, subject or file name → groups and contacts offered, never sent by themselves; shown / taken / changed counted | 27 | M | FR03 |
+| FR06 | **Outgoing documents to a group**, from the protocol's form, through the same outbox | 27 | M | FR07 |
+| FR09 | **Later, only if needed** (on hold): learning from past forwards if the rules are not enough (first the measurement on the owner's copy, totals only); LDAP if exporting to the Thunderbirds is not enough | 28 | L | FR05 |
+
+**When.** After the move is the recommendation, not a technical need: the switch-over should have as few new things as
+possible; forwarding is the first feature that e-mails many people outside the office, which cannot be taken back; and
+the way back to the old version does not carry the contacts. FR02 sends nothing and could be built earlier.
+
 ### Later — not in the current development cycle
 Recorded for future consideration; `status = "on-hold"` in the tracker, so it stays out of the plan's totals and
 batches until the owner schedules it.
@@ -761,7 +829,8 @@ application's own rules.
 **FR01–FR07 — Forwarding an e-mail to the right people, with suggested recipients and a directory of contacts**
 (owner, 2026-12-10: «with the same logic that the suggested folders feature learns from previous user actions, do the
 same with suggesting groups of contacts that an email will be forwarded to … we shall not implement it in this
-development cycle»). **On hold, for the future.** No code now.
+development cycle»). **Background only since 2026-12-22**: the plan, its order and the tasks are in «Batches 26–28» above, and
+where this text differs (LDAP, the queue, what each FR number is), that section holds.
 
 **Decided by the owner (2026-12-12)**, still on hold:
 - **At most about 100 recipients** for one e-mail (the worst case). The design is sized for that, not for thousands:
@@ -868,15 +937,7 @@ development cycle»). **On hold, for the future.** No code now.
   further opinion needed, owner 2026-12-12); tests per role and with Mailpit / GreenMail for hundreds of recipients; the manual (a
   user page, an administrator page for the directory and rules, a sysops line for LDAP) and a feature guide.
 
-| ID | Task | Cat | Pri | Size | Depends |
-|----|------|-----|-----|------|---------|
-| FR01 | **The owner's decisions and a measurement** (on hold; decided 2026-12-12: at most ~100 recipients, large groups only Υπεύθυνος Πρωτοκόλλου and administrators, teachers' names and addresses may be kept, the directory in the application with LDAP optional): with the office's own LDAP the application writes to it, Thunderbird's groups tested by the owner on one PC, groups never on the mail server, forwarded as it came with `N/DD-MM-YYYY` before the subject, *Εξερχόμενο* never filled by a forward (decided 2026-12-12); a read-only report on the real copy (owner runs it, totals only) of how well the **sent folder**'s past forwards can be matched to protocols and predicted (as FS01) | Decision | P3 | M | FS04 |
-| FR02 | **The directory** (on hold): contacts (correct name, addresses, labels / nicknames, kind, school code) and groups (which ones are large); an administrator's page; import from CSV and Thunderbird's address books; **optional** LDAP behind a thin layer (off by default): an existing LDAP read when asked, or the office's own LDAP **written by the application** and read by every Thunderbird | Feature | P3 | L | FR01 |
-| FR03 | **Senders recognised by their address** (on hold): the correct name shown in the inbox and filled into *Αρχή έκδοσης*; «Προσθήκη ως …» for an unknown sender with the nearest contacts (accents, case, Greeklish); a report of old protocols whose sender would be renamed, the rewrite only if the owner wants it | Feature | P3 | M | FR02 |
-| FR04 | **Forwarding from the inbox** (on hold): *Καταχώριση και προώθηση* / *Προώθηση* (+ *Αναγνωσμένο*) / *Καταχώριση*, the recipients field (groups and contacts), the number and date before the subject (`10040/12-12-2026 …`), *Εξερχόμενο* not filled, Bcc for groups, a queue in batches, failures with *Ξανά*, the history and the protocol record each forward | Feature | P3 | L | FR02 |
-| FR05 | **Suggested recipients** (on hold): rules (FS04's conditions → a list of recipients), then learning (FS01's features + the sender's contact and groups) from the application's forwards and, to start with, the sent folder; shown / taken / changed counted as FS03; settings and minimum confidence as FS02 | Feature | P3 | L | FR03, FR04 |
-| FR06 | **Outgoing protocols to a group** (on hold): the recipients field on a new protocol's form, its file sent to the chosen groups; suggested from the user, the folder and the subject | Feature | P3 | M | FR05 |
-| FR07 | **Security review, tests per role, manual and guide** (on hold): mass-mailing limits and rights, LDAP credentials, personal data; the manual's user / administrator / sysops pages; a feature guide `docs/FORWARDING.md` | Feature | P3 | M | FR04, FR05, FR06 |
+The tasks FR01–FR09: the table in «Batches 26–28» above.
 
 **AR00–AR04 — Old years detached into ΑΡΙΑΔΝΗ, a separate read-only archive** (owner, 2026-12-04 for later;
 designed with the owner 2026-12-07; all done in Batch 16). After some years a protocol year is no longer used day to day but must stay
