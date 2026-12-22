@@ -220,12 +220,12 @@
                                             $p->in_paraliptis ? 'προς '.$p->in_paraliptis : null,
                                         ])->filter()->implode(' · ') }}</div>
                                 @endif
-                                @if ($p->in_perilipsi)<div><span class="fw-semibold">Περίληψη εισ.:</span> {{ $p->in_perilipsi }}</div>@endif
+                                @if ($p->in_perilipsi)<div class="summary-clamp"><span class="fw-semibold">Περίληψη εισ.:</span> {{ $p->in_perilipsi }}</div>@endif
                                 @if ($p->out_to || $p->out_date)
                                     <div><span class="fw-semibold">Εξερχόμενο:</span>
                                         {{ collect([$p->out_to, $p->out_date ? $p->dateOf('out_date')?->format('d/m/Y') : null])->filter()->implode(' · ') }}</div>
                                 @endif
-                                @if ($p->out_perilipsi)<div><span class="fw-semibold">Περίληψη εξ.:</span> {{ $p->out_perilipsi }}</div>@endif
+                                @if ($p->out_perilipsi)<div class="summary-clamp"><span class="fw-semibold">Περίληψη εξ.:</span> {{ $p->out_perilipsi }}</div>@endif
                                 @if ($p->keywords)<div><span class="fw-semibold">Λέξεις:</span> {{ $p->keywords }}</div>@endif
                                 @if ($p->sxetiko)
                                     <div><span class="fw-semibold">Σχετικοί:</span>

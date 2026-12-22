@@ -164,7 +164,7 @@ final class EmailRegistration
             'out_date' => '',
             'out_perilipsi' => '',
             'diekp_date' => '',
-            'in_perilipsi' => mb_substr(trim((string) preg_replace('~^\s+|\s+$~u', '', $summary['text'])), 0, 250),
+            'in_perilipsi' => \App\Support\Mail\SummaryText::of($summary),   // R5zu: up to 1,000 characters (was 250)
             'sxetiko' => '',   // R5zt
             'keywords' => '',
             'keep' => (string) $keep,
