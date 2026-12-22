@@ -44,7 +44,7 @@
             </div>
             <div class="col-sm-6 col-lg-2 beside-date">
                 <label for="history-protocol" class="form-label small fw-semibold mb-1">Πρωτόκολλο</label>
-                <input id="history-protocol" class="form-control @error('protocol') is-invalid @enderror" placeholder="π.χ. 125/2026"
+                <input id="history-protocol" class="form-control @error('protocol') is-invalid @enderror" placeholder="π.χ. 125" title="Αριθμός πρωτοκόλλου του τρέχοντος έτους· για άλλο έτος π.χ. 125/2025"
                        wire:model="protocol" inputmode="numeric">
                 @error('protocol')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>

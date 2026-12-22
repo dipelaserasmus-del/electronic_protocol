@@ -27,7 +27,13 @@ final class ProtocolSearch
 
     public function query(SearchCriteria $c, User $user): Builder
     {
-        $q = Protocol::query()->with('attachments', 'assignments')->orderByDesc('etos')->orderByDesc('protocolnum');
+        $q = Protocol::query()->with('attachments', 'assignments');
+        $year = $c->year ?? $c->numberYear;   // X05: of a number typed without one; null = any year's
+        // X05: the protocol whose number was typed comes first, before those that only contain the number somewhere
+        if (count($c->words) === 1 && preg_match('~^(\d{1,9})(?:/(\d{4}))?$~D', self::wholeOf(trim($c->words[0]))[0], $m) && (isset($m[2]) || $year)) {
+            $q->orderByRaw('(protocolnum = ? AND etos = ?) DESC', [(int) $m[1], (int) ($m[2] ?? $year)]);
+        }
+        $q->orderByDesc('etos')->orderByDesc('protocolnum');
         if (ProtocolPolicy::isLimited($user)) {
             $q->ownOrAssigned((int) $user->id);
         }
@@ -71,9 +77,15 @@ final class ProtocolSearch
             }
             if (in_array($field, SearchCriteria::ATTACHMENT_FIELDS, true)) {
                 $onAttachment[] = fn ($a) => self::contains($a, $field, $value, $whole);
-            } elseif ($field === 'sxetiko' && preg_match('~^\d+(/\d{4})?$~', $value)) {
+            } elseif ($field === 'sxetiko' && preg_match('~^\d+(/\d{4})?$~D', $value, $m)) {
                 // a related number is matched whole: "12" finds "12/2026" and "12", not "112" or "5/2012"
-                $q->where('sxetiko', 'REGEXP', '(^|[^0-9/])' . $value . '([^0-9]|$)');
+                // X05: without a year it is the year searched («12» finds «12/2026» and a bare «12» of 2026, not «12/2025»)
+                if (isset($m[1]) || ! $year) {
+                    $q->where('sxetiko', 'REGEXP', '(^|[^0-9/])' . $value . '([^0-9]|$)');
+                } else {
+                    $q->where(fn ($w) => $w->where('sxetiko', 'REGEXP', "(^|[^0-9/]){$value}/{$year}([^0-9]|$)")
+                        ->orWhere(fn ($b) => $b->where('etos', $year)->where('sxetiko', 'REGEXP', "(^|[^0-9/]){$value}(?![0-9])(?!/[0-9]{4}([^0-9]|$))")));
+                }
                 if ($whole) {
                     self::contains($q, 'sxetiko', $value, true);   // and no letter next to it: not "Α120" (review of R3f)
                 }
@@ -118,7 +130,7 @@ final class ProtocolSearch
         foreach ($c->words as $word) {
             [$word, $whole] = self::wholeOf(trim($word));
             if ($word !== '') {
-                $q->where(fn ($w) => $this->anyField($w, $word, $whole));
+                $q->where(fn ($w) => $this->anyField($w, $word, $whole, $year));
             }
         }
 
@@ -129,8 +141,8 @@ final class ProtocolSearch
         return $q;
     }
 
-    /** R3b: one free word, anywhere: a text field, the folder, an attachment, or the number (125 or 125/2026) */
-    private function anyField(Builder $w, string $word, bool $whole = false): void
+    /** R3b: one free word, anywhere: a text field, the folder, an attachment, or the number (125: of $year when given; or 125/2026) */
+    private function anyField(Builder $w, string $word, bool $whole = false, ?int $year = null): void
     {
         foreach (array_diff(array_keys(SearchCriteria::TEXT_FIELDS), SearchCriteria::ATTACHMENT_FIELDS) as $field) {
             $w->orWhere(fn ($f) => self::contains($f, $field, $word, $whole));
@@ -144,7 +156,7 @@ final class ProtocolSearch
             ->orWhereHas('attachments', fn ($a) => $a->where(fn ($x) => self::contains($x, 'name', $word, $whole))
                 ->orWhere(fn ($x) => self::contains($x, 'ada', $word, $whole)));
         if (preg_match('~^(\d{1,9})(?:/(\d{4}))?$~', $word, $m)) {
-            $w->orWhere(fn ($n) => isset($m[2]) ? $n->where('protocolnum', (int) $m[1])->where('etos', (int) $m[2]) : $n->where('protocolnum', (int) $m[1]));
+            $w->orWhere(fn ($n) => isset($m[2]) ? $n->where('protocolnum', (int) $m[1])->where('etos', (int) $m[2]) : $n->where('protocolnum', (int) $m[1])->when($year, fn ($y) => $y->where('etos', $year)));
         }
     }
 

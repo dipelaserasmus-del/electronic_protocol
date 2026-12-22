@@ -128,6 +128,23 @@ final class QueryParser
         return $c;
     }
 
+    /**
+     * X05 (owner, 2026-12-22): parse() for the search box of the top bar: a number without a year is the current year's
+     * («125», αρ:125, σχετ:125), unless the text gives a year (έτος:2025, έτος:όλα) or a protocol date.
+     */
+    public function parseBox(string $text): SearchCriteria
+    {
+        $c = $this->parse($text);
+        if (! $this->yearGiven && ! isset($c->dates['protocoldate'])) {
+            $c->numberYear = \App\Support\ProtocolNumber::currentYear();
+            if ($c->number !== null) {
+                $c->year = $c->numberYear;   // αρ: is the protocol's own number: nothing of another year can match
+            }
+        }
+
+        return $c;
+    }
+
     private function apply(SearchCriteria $c, string $target, string $value, ?CarbonImmutable $today): bool
     {
         $folded = TagList::fold($value);

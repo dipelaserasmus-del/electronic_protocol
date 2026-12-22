@@ -180,7 +180,9 @@ class TrashPage extends Component
         $files = fn () => Trash::visibleTo($user);   // R4s: what each user sees of the files, on every request
         $visible = ProtocolTrash::visibleTo($user);
         if (($q = trim($this->search)) !== '') {
-            $visible->where(fn ($w) => ctype_digit($q) ? $w->where('protocolnum', (int) $q) : $w->where('thema', 'like', \App\Services\Search\ProtocolSearch::like($q)));
+            $number = \App\Support\ProtocolNumber::parse($q);   // X05: «51» the current year's, «51/2025» another's
+            $visible->where(fn ($w) => $number ? $w->where('protocolnum', $number[0])->where('etos', $number[1])
+                : $w->where('thema', 'like', \App\Services\Search\ProtocolSearch::like($q)));
         }
         if ($this->tab === 'protocols') {
             return view('livewire.trash-page', [

@@ -115,13 +115,13 @@ class ProtocolList extends Component
             }
             [$id, $note] = $this->dateTarget(Carbon::createFromFormat('!d/m/Y', $text));
         } elseif ($mode === 'number') {
-            if (! preg_match('~^\s*(\d{1,9})\s*(?:/\s*(\d{4})\s*)?$~', $value, $m)) {
+            $number = \App\Support\ProtocolNumber::parse($value);
+            if (! $number) {
                 $this->dispatch('toast', message: 'Γράψτε αριθμό πρωτοκόλλου, π.χ. 10600 ή 10600/2025.', type: 'error');
                 return;
             }
-            $year = ($m[2] ?? '') !== '' ? (int) $m[2] : (int) (Config::getConfigValueOf('yearInUse') ?: Carbon::now()->year);
             // R2za (owner, 2026-12-18): a missing number goes to its «ΚΕΝΟ» row, not to the nearest protocol
-            $gapTarget = $this->gapTarget((int) $m[1], $year);
+            $gapTarget = $this->gapTarget(...$number);
             if ($gapTarget !== null) {
                 [$id, $listNote, $gap] = $gapTarget;
                 $note = null;
@@ -129,7 +129,7 @@ class ProtocolList extends Component
                     $notes[] = $listNote;
                 }
             } else {
-                [$id, $note, $link] = $this->numberTarget((int) $m[1], $year);
+                [$id, $note, $link] = $this->numberTarget(...$number);
             }
         } else {
             return;

@@ -31,7 +31,7 @@
             @if ($days > 0) Μένουν {{ $days }} ημέρες και μετά διαγράφονται οριστικά. @endif
         </x-notice>
         <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
-            <input type="search" class="form-control w-auto" placeholder="Αριθμός ή θέμα" aria-label="Αναζήτηση στον κάδο"
+            <input type="search" class="form-control w-auto" placeholder="Αριθμός ή θέμα" title="Αριθμός πρωτοκόλλου του τρέχοντος έτους (για άλλο έτος π.χ. 125/2025) ή λέξη του θέματος" aria-label="Αναζήτηση στον κάδο"
                    wire:model.live.debounce.400ms="search" id="trash-search">
             <x-list-pager :paginator="$protocols" position="top" class="ms-auto justify-content-end" />
         </div>

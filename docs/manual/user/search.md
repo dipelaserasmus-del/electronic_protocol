@@ -21,9 +21,9 @@ Escape closes the suggestions.
 - With several words, a protocol must contain all of them, in any field.
 - Put a phrase in quotes: `"άδεια μητρότητας"`.
 - At most 12 words are used in one search (the page lists the rest under *Δεν χρησιμοποιήθηκαν*).
-- A number such as `125` or `125/2026` finds that protocol number, and also protocols that contain it in a field.
-  Use `αρ:125` for the protocol number only.
-- Without a year, every year is searched.
+- A number such as `125` finds protocol 125 of the current year, first in the list, and also protocols of any year that
+  contain it in a field. For another year, type `125/2025`. Use `αρ:125` for the protocol number only.
+- Words are searched in every year. For a protocol number in every year, add `έτος:όλα`: `αρ:125 έτος:όλα`.
 
 ## Search words
 
@@ -101,7 +101,7 @@ filed under exactly that code, not those an old year wrote in another spelling o
 
 Press the sliders button at the right of the search box. The page *Σύνθετη αναζήτηση πρωτοκόλλων* opens.
 
-- **Αριθμός και ημερομηνία**: *Αριθμός πρωτοκόλλου* (`125` or `120-130`), *Έτος* (filled in with the current year
+- **Αριθμός και ημερομηνία**: *Αριθμός πρωτοκόλλου* (`125`, `120-130` or `125/2025`), *Έτος* (filled in with the current year
   when the page opens; clear it to search all years), *Ημ/νία από*, *Ημ/νία έως*. The buttons *Σήμερα*, *Χθες*,
   *Εβδομάδα*, *7 μέρες*, *30 μέρες*, *Μήνας*, *Φέτος*, *Πέρσι* fill in the dates and search.
 - **Περιεχόμενο**: *Οπουδήποτε* (words in any field; it also accepts the search words above), the switch *Ολόκληρες

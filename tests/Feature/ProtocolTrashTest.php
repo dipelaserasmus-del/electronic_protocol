@@ -177,7 +177,10 @@ class ProtocolTrashTest extends FeatureTestCase
         Livewire::actingAs($admin)->test(TrashPage::class, ['tab' => 'protocols'])
             ->assertSee('Εκδρομή Ε τάξης')->assertSee('Άλλο θέμα')
             ->set('search', 'εκδρομη')->assertSee('Εκδρομή Ε τάξης')->assertDontSee('Άλλο θέμα')
-            ->set('search', '51')->assertSee('Άλλο θέμα')->assertDontSee('Εκδρομή Ε τάξης');
+            ->set('search', '51')->assertSee('Άλλο θέμα')->assertDontSee('Εκδρομή Ε τάξης')
+            // X05: the number alone is the current year's; another year's with its year
+            ->set('search', '51/'.$p->etos)->assertSee('Άλλο θέμα')->assertDontSee('Εκδρομή Ε τάξης')
+            ->set('search', '51/'.($p->etos - 1))->assertDontSee('Άλλο θέμα');
 
         // R3h: administrators are told it is in the trash; others get the same page as for any missing number
         $this->actingAs($admin)->get("/protocol/50/{$p->etos}")->assertNotFound()->assertSee('Στον κάδο')->assertSee('Άνοιγμα στον κάδο');

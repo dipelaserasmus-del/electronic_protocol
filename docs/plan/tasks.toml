@@ -735,6 +735,8 @@ tasks = [
   { id = "R5zx", title = "The date control (◀ date ▶ Σήμερα 📅) on one line on every page that has it", phase = "R", batch = 23, size = "S", deps = ["R5zw"], status = "done", pr = 446 },
   # owner, 2026-12-22 (screenshot from the development machine): the N+1 pop-up; «the controls next to the attachments should not collapse»
   { id = "R1zd", title = "The files of a protocol: one steady line each; no N+1 pop-up on opening a protocol", phase = "R", batch = 23, size = "S", deps = ["R5zx"], status = "done", pr = 447 },
+  # owner, 2026-12-22 (screenshot of /history): «whenever I type just the number, assume … the current year … app-wide»
+  { id = "X05", title = "A protocol number typed without its year is the current year's, everywhere", phase = "Z", batch = 23, size = "S", deps = ["X02"], status = "done", pr = 448 },
   { id = "Z60", title = "Docs audit of Batch 23: BATCH-23.md", phase = "Z", batch = 23, size = "S", deps = ["R5zs", "R5zt", "R5zu", "R7j", "R5zv", "R5zw", "HD02", "V11"], status = "done", pr = 445 },
 ]
 

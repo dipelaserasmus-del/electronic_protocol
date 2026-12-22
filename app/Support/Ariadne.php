@@ -45,7 +45,7 @@ final class Ariadne
      * no box (tests/Feature/AriadneSearchParamsTest.php checks the list against the class)
      */
     public const RULED = ['number', 'numberTo', 'year', 'dates', 'relative', 'folder', 'text', 'empty', 'assigneeId',
-        'assigneeName', 'registrarId', 'registrarName', 'pending', 'words'];
+        'assigneeName', 'registrarId', 'registrarName', 'pending', 'words', 'numberYear'];   // numberYear: only how ΘΗΣΕΑΣ reads a bare number
 
     public static function url(?int $year = null, ?int $number = null): ?string
     {

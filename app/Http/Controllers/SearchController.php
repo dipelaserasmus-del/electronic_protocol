@@ -26,7 +26,7 @@ class SearchController extends Controller
     {
         $q = request()->query('q');   // Z33 (C21): q[]=… is no text (a cast of the list was a server error)
         $text = is_string($q) ? mb_substr(trim($q), 0, 200) : '';
-        $criteria = (new QueryParser())->parse($text);
+        $criteria = (new QueryParser())->parseBox($text);
         if (mb_strlen($text) < 2 || $criteria->isEmpty()) {
             return response()->json(['items' => [], 'more' => false]);
         }

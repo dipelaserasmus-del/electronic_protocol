@@ -238,6 +238,14 @@ class SearchTest extends FeatureTestCase
 
         $this->assertSame(['Σκέτο 12', 'Σχετικό με 12'], $this->subjects($this->criteria(['text' => ['sxetiko' => '12']])));
         $this->assertSame(['Σχετικό με 12'], $this->subjects($this->criteria(['text' => ['sxetiko' => '12/2026']])));
+
+        // X05: without a year it is the year searched, not the same number of another year
+        Protocol::factory()->number(5)->create(['thema' => 'Σχετικό με περσινό 12', 'sxetiko' => '12/2025']);
+        Protocol::factory()->number(6, 2025)->create(['thema' => 'Περσινό σκέτο 12', 'sxetiko' => '12']);
+        $this->assertSame(['Σκέτο 12', 'Σχετικό με 12'], $this->subjects($this->criteria(['text' => ['sxetiko' => '12'], 'year' => 2026])));
+        $this->assertSame(['Σκέτο 12', 'Σχετικό με 12'], $this->subjects($this->criteria(['text' => ['sxetiko' => '12'], 'numberYear' => 2026])));
+        $this->assertCount(4, $this->subjects($this->criteria(['text' => ['sxetiko' => '12']])), 'every year asked');
+        $this->assertSame(['Σχετικό με περσινό 12'], $this->subjects($this->criteria(['text' => ['sxetiko' => '12/2025']])));
     }
 
     public function test_empty_fields_and_attachments(): void
@@ -298,6 +306,18 @@ class SearchTest extends FeatureTestCase
         $this->assertSame([120, 130], SearchCriteria::parseNumber('120 - 130'));
         $this->assertSame([120, 130], SearchCriteria::parseNumber('130–120'));
         $this->assertNull(SearchCriteria::parseNumber('12a'));
+    }
+
+    /** X05: the number's field takes the year too; it goes to «Έτος» */
+    public function test_a_number_with_its_year_in_the_number_field(): void
+    {
+        Protocol::factory()->number(7, 2025)->create(['thema' => 'Περσινό επτά']);
+        Protocol::factory()->number(7, 2026)->create(['thema' => 'Φετινό επτά']);
+
+        Livewire::actingAs($this->admin())->test(SearchPage::class)->set('num', '7')->call('search')
+            ->assertSee('Φετινό επτά')->assertDontSee('Περσινό επτά')
+            ->set('num', '7/2025')->call('search')->assertHasNoErrors()->assertSet('num', '7')->assertSet('year', '2025')
+            ->assertSee('Περσινό επτά')->assertDontSee('Φετινό επτά');
     }
 
     public function test_highlight_ignores_case_and_accents_and_escapes(): void

@@ -109,7 +109,7 @@
                             <div class="col-md-6">{{ $field('in_arxi_ekdosis', 'Από (αρχή έκδοσης)', 'suggest-in_arxi_ekdosis') }}</div>
                             <div class="col-md-6">{{ $field('out_to', 'Προς (απευθύνεται)', 'suggest-out_to') }}</div>
                             <div class="col-md-4">{{ $field('in_num', 'Αρ. εισερχομένου', null, '=120: μόνο το 120, όχι 234120') }}</div>
-                            <div class="col-md-4">{{ $field('sxetiko', 'Σχετικοί αριθμοί', null, 'π.χ. 12 ή 12/2026') }}</div>
+                            <div class="col-md-4">{{ $field('sxetiko', 'Σχετικοί αριθμοί', null, '12: του έτους που ψάχνετε· άλλου: 12/2025') }}</div>
                             <div class="col-md-4">{{ $field('keywords', 'Λέξεις κλειδιά') }}</div>
                             <div class="col-md-6">
                                 <label for="s-assignee" class="form-label small fw-semibold mb-1">Ανάθεση (διεκπεραίωση)</label>

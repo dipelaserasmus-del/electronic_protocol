@@ -1,6 +1,6 @@
 # Ιστορικό ενεργειών (audit log)
 
-Last update: 2026-12-15 01:16 (Z53: `audit:purge` by hand, the scheduler runs it in `daily-cleanup`); 2026-12-11 09:30 (X04: the history under «Τελευταία αλλαγή» a light timeline, small, no link); 2026-12-10 13:40 (X03: the protocol's history under «Τελευταία αλλαγή», also for the Υπεύθυνος Πρωτοκόλλου); 2026-12-10 05:41 (Z36 docs audit: the backups' entries written by hand, Z33 C36); 2026-12-10 04:50 (Z33: the CSV streamed from its own address, C37; backups downloaded or deleted on the page, type `backup`, C36); 2026-12-07 17:35 (AR01b: the detach steps' actions; a download from a frozen year recorded without its protocol; AR01c: `year_reapplied`, type `year`; a detached year's history leaves with it, a second query-level exception; S06: the two-step sign-in's entries; Z17e: reset requests and failed resets; Z17c: the CSV keeps formulas as text; Z17a: login_locked, password_reset; FS04: folder_suggest_rule; FS02: folders_learned; X02: the page; X01: recording)
+Last update: 2026-12-22 14:14 (X05: a number without its year); 2026-12-15 01:16 (Z53: `audit:purge` by hand, the scheduler runs it in `daily-cleanup`); 2026-12-11 09:30 (X04: the history under «Τελευταία αλλαγή» a light timeline, small, no link); 2026-12-10 13:40 (X03: the protocol's history under «Τελευταία αλλαγή», also for the Υπεύθυνος Πρωτοκόλλου); 2026-12-10 05:41 (Z36 docs audit: the backups' entries written by hand, Z33 C36); 2026-12-10 04:50 (Z33: the CSV streamed from its own address, C37; backups downloaded or deleted on the page, type `backup`, C36); 2026-12-07 17:35 (AR01b: the detach steps' actions; a download from a frozen year recorded without its protocol; AR01c: `year_reapplied`, type `year`; a detached year's history leaves with it, a second query-level exception; S06: the two-step sign-in's entries; Z17e: reset requests and failed resets; Z17c: the CSV keeps formulas as text; Z17a: login_locked, password_reset; FS04: folder_suggest_rule; FS02: folders_learned; X02: the page; X01: recording)
 
 The application writes down **who did what and when**: every protocol, attachment, assignment, folder, user and
 setting created, changed or deleted, every sign-in, download and e-mail registration. Nothing in the log can be changed
@@ -15,7 +15,7 @@ or deleted from the application; old entries leave only by the retention you cho
 **Where to see it** (administrators only: it shows every user's actions and computers):
 
 - *Διαχείριση → Ιστορικό ενεργειών* (`/history`): newest first, 50 a page. Filters: *Χρήστης* (or «κανένας»: the
-  automatic clean-ups and failed sign-ins), *Ενέργεια*, *Ημ/νία από / έως*, *Πρωτόκολλο* (`125/2026`); *Αναζήτηση*
+  automatic clean-ups and failed sign-ins), *Ενέργεια*, *Ημ/νία από / έως*, *Πρωτόκολλο* (`125`: the current year's, `125/2025`; X05); *Αναζήτηση*
   applies them, *Καθαρισμός* clears them. The filters are in the address, so a search can be bookmarked.
 - A protocol's **Ιστορικό** (in its column of actions on the right, next to *Απόδειξη*) opens the page for that protocol:
   its own changes and those of its attachments and assignments, and what was written when it had that number (moved to

@@ -479,6 +479,7 @@ The requests of 2026-12-22, in seven tasks, one PR each, in this order; then Z60
 | HD02 | The holiday touch on every pane of the inbox and on the home screen | inbox, list | P3 | S | HD01, R5zw |
 | R5zx | The date control on one line on every page (added after the batch, owner) | all pages | P3 | S | R5zw |
 | R1zd | The files of a protocol: one steady line each; no N+1 pop-up on opening a protocol (added after the batch, owner) | form, inbox | P2 | S | R5zx |
+| X05 | A protocol number typed without its year is the current year's, everywhere (added after the batch, owner) | history, search, bin | P2 | S | X02 |
 
 - **R5zs.** The form's pill (`.inbox-pane-flag`) is held at the top bar + .5rem + .4rem; the pane's (`.inbox-pane-n`) is
   centred in a header that starts at the top bar + .75rem: by the CSS about 9px lower, as in the owner's screenshot. Both

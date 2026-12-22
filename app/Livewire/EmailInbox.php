@@ -315,7 +315,7 @@ class EmailInbox extends Component
     /** The year a registered e-mail gets (as EmailRegistration): a bare related number is of this year */
     private static function year(): int
     {
-        return (int) (Config::getConfigValueOf('yearInUse') ?: Carbon::now()->year);
+        return \App\Support\ProtocolNumber::currentYear();
     }
 
     /**

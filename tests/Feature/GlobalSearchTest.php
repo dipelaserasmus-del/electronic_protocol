@@ -29,6 +29,32 @@ class GlobalSearchTest extends FeatureTestCase
         $this->actingAs($this->reader())->get('/search?q=' . urlencode('11/2026'))->assertSeeText('Αίτηση μετάθεσης φετινή')->assertDontSee('περσινή');
     }
 
+    /** X05 (owner, 2026-12-22): a number without its year is the current year's protocol, first in the list */
+    public function test_a_number_without_its_year_is_the_current_year_s(): void
+    {
+        Protocol::factory()->number(125, 2025)->create(['thema' => 'Περσινό εκατόν είκοσι πέντε']);
+        Protocol::factory()->number(125, 2026)->create(['thema' => 'Φετινό εκατόν είκοσι πέντε']);
+        Protocol::factory()->number(300, 2026)->create(['thema' => 'Απάντηση στο 125']);
+        Protocol::factory()->number(8, 2025)->create(['thema' => 'Παλιό με κείμενο 125']);
+        $reader = $this->reader();
+        $search = fn (string $q) => $this->actingAs($reader)->get('/search?q='.urlencode($q))->assertOk();
+
+        // as text it is still found in every year
+        $search('125')->assertSeeTextInOrder(['Φετινό εκατόν', 'Απάντηση στο', 'Παλιό με κείμενο'])->assertDontSee('Περσινό εκατόν');
+        $this->assertSame(['125/2026', '300/2026', '8/2025'],
+            array_column($this->actingAs($reader)->get('/search/suggest?q=125')->json('items'), 'number'));
+        $search('αρ:125')->assertSee('Φετινό εκατόν')->assertDontSee('Περσινό εκατόν')->assertDontSee('Απάντηση στο');
+        $search('125/2025')->assertSee('Περσινό εκατόν')->assertDontSee('Φετινό εκατόν');
+        $search('αρ:125/2025')->assertSee('Περσινό εκατόν')->assertDontSee('Φετινό εκατόν');
+        foreach (['125 έτος:όλα', 'αρ:125 έτος:όλα', 'αρ:120-130 έτος:όλα'] as $all) {
+            $search($all)->assertSee('Περσινό εκατόν')->assertSee('Φετινό εκατόν');
+        }
+        $search('αρ:125 έτος:2025')->assertSee('Περσινό εκατόν')->assertDontSee('Φετινό εκατόν');
+        // a protocol date decides the year
+        Protocol::where('protocolnum', 125)->where('etos', 2025)->update(['protocoldate' => '2025-05-05']);
+        $search('αρ:125 ημ:1/5/2025..31/5/2025')->assertSee('Περσινό εκατόν');
+    }
+
     public function test_results_page_says_what_was_not_used_and_asks_for_text(): void
     {
         $this->actingAs($this->reader())->get('/search?q=' . urlencode('έτος:πέρσι'))

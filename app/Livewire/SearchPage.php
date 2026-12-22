@@ -8,7 +8,6 @@ use App\Services\Search\ProtocolSearch;
 use App\Services\Search\QueryParser;
 use App\Services\Search\SearchCriteria;
 use App\Support\DateInput;
-use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Url;
@@ -115,7 +114,7 @@ class SearchPage extends Component
 
     public static function currentYear(): int
     {
-        return (int) (Config::getConfigValueOf('yearInUse') ?: Carbon::now()->year);
+        return \App\Support\ProtocolNumber::currentYear();
     }
 
     public function search(): void
@@ -203,6 +202,10 @@ class SearchPage extends Component
         $this->resetErrorBag();
         $c = new SearchCriteria();
 
+        // X05: a number with its year here too («125/2025»): the year goes to its field
+        if (str_contains($this->num, '/') && ($typed = \App\Support\ProtocolNumber::parse($this->num))) {
+            [$this->num, $this->year, $this->yearPrefilled] = [(string) $typed[0], (string) $typed[1], false];
+        }
         if (trim($this->num) !== '') {
             $n = SearchCriteria::parseNumber($this->num);
             if ($n) {

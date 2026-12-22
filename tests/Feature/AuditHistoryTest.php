@@ -99,11 +99,29 @@ class AuditHistoryTest extends FeatureTestCase
         $this->assertSame(['purged protocol', 'purged attachment', 'trashed protocol', 'trashed attachment', 'created attachment', 'created protocol'], $history());
     }
 
+    /** X05 (owner, 2026-12-22): the number alone is the current year's; the field then says which year */
+    public function test_a_number_without_its_year_is_the_current_year_s(): void
+    {
+        $admin = $this->admin();
+        $this->actingAs($admin);
+        Protocol::factory()->number(7, 2025)->create();
+        $now = Protocol::factory()->number(7, 2026)->create();
+
+        Livewire::actingAs($admin)->test(AuditHistory::class)->set('protocol', ' 7 ')->call('apply')
+            ->assertHasNoErrors()->assertSet('protocol', '7/2026')->assertSeeHtml('href="'.url('/home/'.$now->id).'"');
+        $this->assertSame([$now->id], $this->found($admin, ['protocol' => '7'])->pluck('protocol_id')->unique()->values()->all());
+        $csv = $this->get('/history/export?protocol=7')->assertOk()->streamedContent();
+        $this->assertStringContainsString('7/2026', $csv);
+        $this->assertStringNotContainsString('7/2025', $csv);
+        $this->setting('yearInUse', 2025);   // the year new protocols get, not the calendar's
+        Livewire::actingAs($admin)->test(AuditHistory::class)->set('protocol', '7')->call('apply')->assertSet('protocol', '7/2025');
+    }
+
     public function test_wrong_filters_are_refused(): void
     {
         Livewire::actingAs($this->admin())->test(AuditHistory::class)
-            ->set('from', '31/02/2026')->set('protocol', '125')->call('apply')
-            ->assertHasErrors(['from', 'protocol'])->assertSee('Γράψτε αριθμό/έτος');
+            ->set('from', '31/02/2026')->set('protocol', '125α')->call('apply')
+            ->assertHasErrors(['from', 'protocol'])->assertSee('Γράψτε αριθμό πρωτοκόλλου');
     }
 
     public function test_the_export_has_every_filtered_entry_whole_for_excel(): void
