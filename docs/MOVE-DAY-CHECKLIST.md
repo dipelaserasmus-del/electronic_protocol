@@ -11,10 +11,10 @@ Date: ____________ Start: ______ Users told: ☐
 
 ## Before the day
 
-- [ ] The backup times chosen (owner's step 271): daily ______ full ______
+- [ ] The backup times (owner's step 271): daily **19:00**, full **19:30** (the first full backup took about 30 minutes) ☐ or: daily ______ full ______
 - [ ] The stamp on the server: `local-data/stamp/template.json` (+ `emblem.png`) in `~/electronic_protocol`
 - [ ] The addresses the users type, from the old shortcuts on 2–3 office PCs:
-  name ______________ other name ______________ IP ______________
+  name **protokollo.local** other name ______________ IP ______________
   a path after the name (e.g. `/…/public`)? ☐ no ☐ yes: shortcuts to replace on the day
 - [ ] At hand: the Windows administrator's password, my own sign-in for the application, a USB disk
 
@@ -45,6 +45,8 @@ Date: ____________ Start: ______ Users told: ☐
   - *Αντίγραφα ασφαλείας*: folder `/mnt/offsite` ☐ daily on ☐ *Προγραμματισμένο πλήρες αντίγραφο* on ☐
     the times of step 271 ☐ *Ωράριο λειτουργίας* ☐
   - *Αρίθμηση και έλεγχοι → Αριθμός πρωτοκόλλου για ξεκίνημα* ☐ *Κάδος* (days) ☐
+  - **Moving in January, or later in the new year:** *Ενεργό έτος πρωτοκόλλησης* = the new year ☐ and
+    *Αριθμός πρωτοκόλλου για ξεκίνημα* empty, or this year's own first number ☐
   - *Λογαριασμός εισερχομένων* ☐ *Φάκελος εισερχομένων* ☐ → *Εισερχόμενα* shows today's e-mails ☐
   - the three settings for a mail server that does not answer: **off** for now (on after the switch, if wanted)
 - [ ] **7.** *Αντίγραφα ασφαλείας → Πλήρες αντίγραφο τώρα* (runs in the background; go on), later *Έλεγχος* →
@@ -59,7 +61,7 @@ Date: ____________ Start: ______ Users told: ☐
 - [ ] **10.** In `.env` (`nano .env`):
   ```
   APP_PORT=80
-  APP_URL=http://<the name the users type most>
+  APP_URL=http://protokollo.local
   APP_EXTRA_HOSTS=<every other name and the IP, with commas>
   ```
   then:
@@ -91,6 +93,9 @@ Date: ____________ Start: ______ Users told: ☐
 - [ ] The same evening: `./ops.sh status` shows the full backup of step 7 as checked ☐
   USB copy: `./ops.sh backup /mnt/<usb letter>` ☐
 - [ ] The next morning: the daily backup's e-mail arrived ☐ `docker compose logs --tail 20 scheduler` clean ☐
+- [ ] **Moved before New Year?** On 1 January, or before the first protocol of the year: *Ρυθμίσεις → Αρίθμηση και έλεγχοι →
+  Ενεργό έτος πρωτοκόλλησης* = the new year, so the numbers start again from 1 ☐
+- [ ] The unused accounts made inactive (*Χρήστες*), when convenient: only after the move, the import brings the old users ☐
 - [ ] The first days: if something stops the work, the way back to the old version with the latest data:
   `./ops.sh export-old`, then [back-to-the-old-version.md](manual/sysops/back-to-the-old-version.md).
 
