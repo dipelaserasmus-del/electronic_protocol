@@ -156,6 +156,17 @@ function inboxPage() {
             };
             this.$nextTick(() => focus(20));
         },
+        /** R5zt: what is filled in inside a closed fold of an e-mail's form (offered: what the form put in Παραλήπτης) */
+        foldNote(uid, fold, offered = '') {
+            const f = this.$wire.forms?.[uid];
+            if (!f) return '';
+            const has = (v) => (Array.isArray(v) ? v.length > 0 : String(v ?? '').trim() !== '');
+            const filled = fold === 'inboxExtra'
+                ? [has(f.sxetiko) && 'σχετικοί αριθμοί', has(f.in_paraliptis) && f.in_paraliptis.trim() !== offered.trim() && 'παραλήπτης', has(f.in_topos_ekdosis) && 'τόπος έκδοσης']
+                : [has(f.handle) && 'διεκπεραίωση', has(f.inform) && 'ενημέρωση', has(f.diekp_eos) && 'διεκπεραίωση έως'];
+            const list = filled.filter(Boolean).join(', ');
+            return list ? `· συμπληρωμένα: ${list}` : '';
+        },
         paneLabel() {
             return this.pane === null ? '' : (document.getElementById('pane-' + this.pane)?.dataset.label ?? '');
         },
@@ -267,6 +278,36 @@ function inboxPart(initial, both) {
         fit,
     };
 }
+
+/**
+ * R5zt (owner, 2026-12-22): the forms' folds (<details data-fold="inboxExtra | inboxAssign">) open or close in every e-mail
+ * of the page at once, and the choice is saved with the user's account, as R5zr's switch. One opened by an error
+ * (data-fold-error) stays open while the others close, unless it is the one clicked. A redraw answered before the choice
+ * was saved would bring the old state back: the choice is applied again after each one.
+ */
+const folds = {};
+const applyFolds = (except = null) => Object.entries(folds).forEach(([key, open]) => {
+    document.querySelectorAll(`details[data-fold="${key}"]`).forEach((d) => {
+        if (d !== except && !(d.hasAttribute('data-fold-error') && !open)) d.open = open;
+    });
+});
+document.addEventListener('click', async (e) => {
+    const summary = e.target.closest?.('details[data-fold] > summary');
+    if (!summary) return;
+    e.preventDefault();   // the browser's own toggle: this one only
+    const fold = summary.parentElement;
+    const open = !fold.open;
+    keepInPlace(summary, summary.getBoundingClientRect().top);   // those above it change the page's height (R5o)
+    folds[fold.dataset.fold] = open;
+    fold.open = open;
+    applyFolds(fold);
+    if (!(await savePreference(fold.dataset.url, fold.dataset.fold, open ? 'open' : 'closed'))) {
+        window.appToast?.('Η επιλογή δεν αποθηκεύτηκε. Δοκιμάστε ξανά.', 'danger');
+    }
+});
+document.addEventListener('livewire:init', () => {
+    window.Livewire.hook('commit', ({ succeed }) => succeed(() => queueMicrotask(() => applyFolds())));
+});
 
 /**
  * R5m (owner, 2026-11-23): when the web server gives up waiting (502/503/504) or nothing comes back, Livewire would show

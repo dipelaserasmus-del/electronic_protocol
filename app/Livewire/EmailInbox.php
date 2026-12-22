@@ -59,7 +59,7 @@ class EmailInbox extends Component
 {
     /** The fields each e-mail's form shows (errors about anything else go above the form) */
     public const FIELDS = ['fakelos', 'thema', 'in_num', 'in_date', 'in_topos_ekdosis', 'in_arxi_ekdosis', 'in_paraliptis',
-        'in_perilipsi', 'out_to', 'out_date', 'out_perilipsi', 'diekp_date', 'keywords', 'keep', 'handle', 'diekp_eos', 'reply_to_email'];
+        'in_perilipsi', 'out_to', 'out_date', 'out_perilipsi', 'diekp_date', 'sxetiko', 'keywords', 'keep', 'handle', 'diekp_eos', 'reply_to_email'];
 
     #[Url(as: 'page', except: 1)]
     public int $page = 1;
@@ -289,27 +289,33 @@ class EmailInbox extends Component
 
     /**
      * R5d: Λέξεις κλειδιά as tags (as in the protocol form): add what was typed or a suggestion, edit in place, remove.
-     * Called by tagBox('keywords', true, [uid]).
+     * Called by tagBox('keywords', true, [uid]). R5zt: Σχετικοί αριθμοί too (tagBox('sxetiko', false, [uid])).
      */
     public function addTag(string $field, string $typed, int $uid): void
     {
-        $this->tagged($field, $uid, fn (string $value) => TagList::keywords()->add($value, $typed));
+        $this->tagged($field, $uid, fn (TagList $list, string $value) => $list->add($value, $typed));
     }
 
     public function editTag(string $field, int $index, string $typed, int $uid): void
     {
-        $this->tagged($field, $uid, fn (string $value) => TagList::keywords()->replace($value, $index, $typed));
+        $this->tagged($field, $uid, fn (TagList $list, string $value) => $list->replace($value, $index, $typed));
     }
 
     public function removeTag(string $field, int $index, int $uid): void
     {
-        $this->tagged($field, $uid, fn (string $value) => TagList::keywords()->remove($value, $index));
+        $this->tagged($field, $uid, fn (TagList $list, string $value) => $list->remove($value, $index));
     }
 
     private function tagged(string $field, int $uid, \Closure $change): void
     {
-        abort_unless($field === 'keywords' && isset($this->forms[$uid]), 400);
-        $this->forms[$uid]['keywords'] = $change((string) ($this->forms[$uid]['keywords'] ?? ''));
+        abort_unless(in_array($field, ['keywords', 'sxetiko'], true) && isset($this->forms[$uid]), 400);
+        $this->forms[$uid][$field] = $change(TagList::for($field, self::year()), (string) ($this->forms[$uid][$field] ?? ''));
+    }
+
+    /** The year a registered e-mail gets (as EmailRegistration): a bare related number is of this year */
+    private static function year(): int
+    {
+        return (int) (Config::getConfigValueOf('yearInUse') ?: Carbon::now()->year);
     }
 
     /**
@@ -369,7 +375,7 @@ class EmailInbox extends Component
             $form['diekp_date'] = '';
         }
         $input = array_intersect_key($form, array_flip(['fakelos', 'thema', 'in_num', 'in_date', 'in_topos_ekdosis', 'in_arxi_ekdosis',
-            'in_paraliptis', 'in_perilipsi', 'out_to', 'out_date', 'out_perilipsi', 'diekp_date', 'keywords', 'keep', 'diekp_eos']))
+            'in_paraliptis', 'in_perilipsi', 'out_to', 'out_date', 'out_perilipsi', 'diekp_date', 'sxetiko', 'keywords', 'keep', 'diekp_eos']))
             + ['diekperaiosi' => array_merge(array_map(fn ($id) => "d$id", (array) ($form['handle'] ?? [])), array_map(fn ($id) => "e$id", (array) ($form['inform'] ?? [])))];
         $keys = array_map('strval', array_keys(array_filter((array) ($form['files'] ?? []))));
         $to = $receipt ? (trim((string) ($form['reply_to_email'] ?? '')) ?: null) : null;
@@ -559,7 +565,7 @@ class EmailInbox extends Component
         $dates = ['in_date', 'out_date', 'diekp_eos', 'diekp_date'];
         $lost = [];
         foreach (['fakelos', 'thema', 'in_num', 'in_date', 'in_topos_ekdosis', 'in_arxi_ekdosis', 'in_paraliptis', 'in_perilipsi',
-            'out_to', 'out_date', 'out_perilipsi', 'diekp_eos', 'diekp_date', 'keywords'] as $field) {
+            'out_to', 'out_date', 'out_perilipsi', 'diekp_eos', 'diekp_date', 'sxetiko', 'keywords'] as $field) {
             $typed = trim((string) ($form[$field] ?? ''));
             $saved = $p === null ? null : (in_array($field, $dates, true) ? ($p->{$field}?->format('d/m/Y') ?? '') : trim((string) $p->getRawOriginal($field)));
             if ($typed === '' || $typed === trim((string) ($offered[$field] ?? ''))) {
@@ -980,6 +986,9 @@ class EmailInbox extends Component
         // R5d: per e-mail still to register: similar protocols, keyword suggestions, the subject offered when it has none
         $known = \Illuminate\Support\Facades\Cache::remember('inbox-keywords:'.$user->id, 60, fn () => Suggestions::keywords($user));
         $spellings = \Illuminate\Support\Facades\Cache::remember('inbox-spellings:'.$user->id, 600, fn () => Suggestions::spellings($user));   // R5e
+        // R5zt: Σχετικοί αριθμοί of every form, looked up together
+        $related = \App\Support\RelatedNumbers::resolveMany(array_map(fn ($uid) => (string) ($this->forms[$uid]['sxetiko'] ?? ''),
+            array_combine($open = array_keys(array_diff_key($messages, $this->done)), $open)), self::year());
         $extra = [];
         foreach ($messages as $uid => $m) {
             if (isset($this->done[$uid])) {
@@ -989,6 +998,7 @@ class EmailInbox extends Component
             $extra[$uid] = [
                 'similar' => $this->similar($uid),
                 'keywords' => $tags,
+                'related' => $related[$uid],
                 // R5e: the attachments' names too
                 'suggested' => KeywordSuggestions::for((string) ($m['subject'] ?? ''), (string) ($m['text'] ?? ''), $known, $tags,
                     array_column($m['attachments'] ?? [], 'name'), $spellings),
@@ -1012,6 +1022,9 @@ class EmailInbox extends Component
             'beside' => \App\Support\UserPreferences::inboxMailBeside($user),
             // R5zr (owner, 2026-12-18): Κείμενο or HTML, one switch in their place, the same for every e-mail
             'mailPart' => \App\Support\UserPreferences::inboxPart($user),
+            // R5zt (owner, 2026-12-22): the forms' two folds, open or closed in every e-mail alike, per user
+            'folds' => ['inboxExtra' => \App\Support\UserPreferences::get($user, 'inboxExtra') === 'open',
+                'inboxAssign' => \App\Support\UserPreferences::get($user, 'inboxAssign') === 'open'],
             'lastPage' => max(1, (int) ceil($this->total / max(1, $this->perPage))),
             // R5g: for the list pager above and below the e-mails
             'paginator' => new \Illuminate\Pagination\LengthAwarePaginator(array_fill(0, count($this->uids), null), $this->total, max(1, $this->perPage), $this->page),

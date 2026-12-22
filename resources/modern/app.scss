@@ -366,6 +366,7 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 .inbox-mail .inbox-headers dt { font-weight: 500; color: var(--bs-secondary-color); }
 .inbox-html { min-height: 3rem; height: 16rem; background: #fff; }
 .inbox-more > summary { cursor: pointer; color: var(--bs-secondary-color); }
+.inbox-more[open] > summary > .inbox-fold-note { display: none; }   // R5zt: only while folded
 .inbox-part-head { display: flex; align-items: center; gap: .45rem; min-height: 2rem; margin-bottom: .25rem; }
 // R5zr (owner, 2026-12-18): Κείμενο ⟷ HTML, a switch as on a phone (iOS): grey when the text shows, green for the HTML
 .inbox-part-name { font-weight: 600; color: var(--bs-secondary-color); cursor: pointer; user-select: none; }

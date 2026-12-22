@@ -165,6 +165,7 @@ final class EmailRegistration
             'out_perilipsi' => '',
             'diekp_date' => '',
             'in_perilipsi' => mb_substr(trim((string) preg_replace('~^\s+|\s+$~u', '', $summary['text'])), 0, 250),
+            'sxetiko' => '',   // R5zt
             'keywords' => '',
             'keep' => (string) $keep,
             'diekp_eos' => '',

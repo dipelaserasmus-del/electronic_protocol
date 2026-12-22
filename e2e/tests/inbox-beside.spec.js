@@ -140,8 +140,8 @@ test('the e-mail beside its form: it follows the form, goes green with the proto
     await expect(pane.locator('.inbox-pane-head')).toBeInViewport();
     await underHead();
     await evidence(page, 'r5zq-head-above-preview');
-    await message.locator(`#f-${uid}-in_topos_ekdosis`).fill('Δοκιμή');   // the form beside it
-    await expect(message.locator(`#f-${uid}-in_topos_ekdosis`)).toHaveValue('Δοκιμή');
+    await message.locator(`#f-${uid}-in_perilipsi`).fill('Δοκιμή');   // the form beside it
+    await expect(message.locator(`#f-${uid}-in_perilipsi`)).toHaveValue('Δοκιμή');
     await modal.locator('#preview-title').click();
     await page.keyboard.press('Escape');
     await expect(modal).toBeHidden();
@@ -255,7 +255,8 @@ test('Tab goes through a form in order, then to the pane only when asked (R5zb) 
     }
     const ids = seen.map((s) => s.id);
     // the fields in the order they are read, then the buttons, then the way to the e-mail beside
-    const order = ['thema', 'in_num', 'in_date', 'in_arxi_ekdosis', 'in_topos_ekdosis', 'in_paraliptis', 'in_perilipsi', 'keywords', 'keep']
+    // R5zt: Σχετικοί, Παραλήπτης, Τόπος έκδοσης and Διατήρηση are in the two folds, closed by default: one Tab stop each
+    const order = ['thema', 'in_num', 'in_date', 'in_arxi_ekdosis', 'in_perilipsi', 'keywords']
       .map((f) => `f-${uid}-${f}`).concat(['register', 'register-receipt', 'mark-read', 'to-pane']);
     let from = 0;
     for (const id of order) {

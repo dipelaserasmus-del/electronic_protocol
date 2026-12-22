@@ -1,6 +1,6 @@
 # Σχετικοί αριθμοί in both protocols
 
-Last update: 2026-12-10 04:25 (Z33: a link written on save keeps the other protocol's updated_at, C34); 2026-12-09 07:41 (R1zb: a copy offers the original's number in the form; AR01c: a number of a year detached to ΑΡΙΑΔΝΗ is a grey tag linked there; never written into a locked year; Z17c: on save only into protocols the saver may see; R6l; the form's display helper named in R1o)
+Last update: 2026-12-22 11:22 (R5zt: also in the inbox's forms); 2026-12-10 04:25 (Z33: a link written on save keeps the other protocol's updated_at, C34); 2026-12-09 07:41 (R1zb: a copy offers the original's number in the form; AR01c: a number of a year detached to ΑΡΙΑΔΝΗ is a grey tag linked there; never written into a locked year; Z17c: on save only into protocols the saver may see; R6l; the form's display helper named in R1o)
 
 A protocol's **Σχετικοί αριθμοί** (column `protocols.sxetiko`, at most 255 characters) list the other protocols it
 relates to, e.g. `125/2026, 40/2025`. The setting **Σχετικοί αριθμοί και στα δύο πρωτόκολλα** (key
@@ -75,6 +75,7 @@ What it does: **if protocol A names protocol B in its Σχετικοί, B gets A
 | How the form tokenizes what is typed | `TagList::related()` in [`app/Support/TagList.php`](../app/Support/TagList.php) |
 | A copy offers the original's number (R1zb), one click adds it | `suggestedRelated()` / `$copyOfNumber` in [`ProtocolForm.php`](../app/Livewire/ProtocolForm.php), `#related-suggestions` in `protocol-form.blade.php`; see [PROTOCOLS.md](PROTOCOLS.md) |
 | The form's green / orange pills and links (display only, a bare number = the protocol's own year) | `App\Support\RelatedNumbers::resolve()` in [`app/Support/RelatedNumbers.php`](../app/Support/RelatedNumbers.php): not the service above, despite the name |
+| The tags' markup, shared by the protocol form and the inbox's forms (R5zt; there a bare number = the year in use, `resolveMany()` for all forms at once) | [`related-tags.blade.php`](../resources/views/livewire/partials/related-tags.blade.php) |
 | Tests | [`tests/Feature/RelatedNumbersTest.php`](../tests/Feature/RelatedNumbersTest.php); browser: `R6l` in [`e2e/tests/settings.spec.js`](../e2e/tests/settings.spec.js) |
 | History | [`docs/reports/R6l.md`](reports/R6l.md) |
 

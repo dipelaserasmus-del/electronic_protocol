@@ -23,10 +23,13 @@ use Carbon\CarbonInterface;
  *   'beside' it, in a pane on the right that follows the form being worked on (only where the page is wide enough)
  * - inboxPart (R5zr, owner 2026-12-18): which part of an e-mail the inbox shows, 'html' (default) or 'text', with a
  *   switch in its place (every e-mail of the page, below the form and in the pane); an e-mail with one part shows that
+ * - inboxExtra, inboxAssign (R5zt, owner 2026-12-22): the folds «Επιπλέον πεδία Εισερχόμενων» and «Ανάθεση και απόδειξη
+ *   παραλαβής» of the inbox's forms, 'closed' (default) or 'open', the same in every e-mail's form
  */
 final class UserPreferences
 {
-    public const DEFAULTS = ['width' => 'full', 'stamped' => 'yes', 'backupMail' => 'on', 'inboxMail' => 'below', 'inboxPart' => 'html'];
+    public const DEFAULTS = ['width' => 'full', 'stamped' => 'yes', 'backupMail' => 'on', 'inboxMail' => 'below', 'inboxPart' => 'html',
+        'inboxExtra' => 'closed', 'inboxAssign' => 'closed'];
 
     /** allowed values per key */
     public const VALUES = ['width' => ['full', 'narrow'], 'home' => ['all', 'd', 'e'], 'stamped' => ['yes', 'no'],   // R4f: files with the stamp or the original
@@ -34,7 +37,8 @@ final class UserPreferences
         'inboxOrder' => ['newest', 'oldest'],   // R5v
         'backupMail' => ['on', 'off'],   // R6p
         'inboxMail' => ['below', 'beside'],   // R5zb
-        'inboxPart' => ['html', 'text']];   // R5zr
+        'inboxPart' => ['html', 'text'],   // R5zr
+        'inboxExtra' => ['open', 'closed'], 'inboxAssign' => ['open', 'closed']];   // R5zt
 
     /** R3j (owner, 2026-11-25): numeric choices: [min, max, step]; null clears the choice (back to the default) */
     public const RANGES = ['narrowWidth' => [40, 160, 5]];
