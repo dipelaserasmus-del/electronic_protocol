@@ -22,6 +22,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // R6p review: every DatabaseBackup the container makes (the daily backup's) runs MYSQLDUMP_PATH, as the page's does
         $this->app->bind(\App\Services\DatabaseBackup::class, fn () => new \App\Services\DatabaseBackup(config('database.mysqldump_path')));
+        // FR03: the list of senders is read once per request (App\Models\KnownSender forgets it when one is saved or deleted)
+        $this->app->scoped(\App\Services\Senders\SenderNames::class);
     }
 
     /**

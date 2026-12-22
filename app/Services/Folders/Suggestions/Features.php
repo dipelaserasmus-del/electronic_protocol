@@ -43,7 +43,8 @@ final class Features
             }
         }
 
-        $sender = (string) $sender;
+        // FR03: a listed sender is one sender, whatever name its e-mails carry
+        $sender = app(\App\Services\Senders\SenderNames::class)->sender((string) $sender);
         $address = self::address($sender);
         if ($address !== null) {
             $out['a:'.$address] = true;

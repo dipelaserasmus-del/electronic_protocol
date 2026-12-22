@@ -131,10 +131,11 @@ class SettingsPageTest extends FeatureTestCase
         // FS02 (owner, 2026-11-30): «Προτεινόμενος φάκελος» added after «Καταχώριση»; R6n (owner, 2026-12-02): «Λογότυπο και
         // banner» after «Υπηρεσία/Οργανισμός», «Έντυπη σφραγίδα» after «Συνημμένα»; S06 (owner, 2026-12-03): «Ασφάλεια
         // σύνδεσης» (the two-step sign-in) after them, untitled as they are; R6p (owner, 2026-12-03): «Αντίγραφα ασφαλείας»
-        // after «Κάδος»; AR01c (owner, 2026-12-07): «Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)» after «Αντίγραφα ασφαλείας»
-        $this->assertSame(['office', 'branding', 'security', 'numbering', 'display', 'registration', 'suggestions', 'rights', 'files', 'stamp', 'trash', 'backups', 'archive', 'mailbox', 'inbox', 'notifications'],
+        // after «Κάδος»; AR01c (owner, 2026-12-07): «Αρχείο παλαιών ετών (ΑΡΙΑΔΝΗ)» after «Αντίγραφα ασφαλείας»;
+        // FR03 (owner, 2026-12-22): «Ονομασίες αποστολέων» after «Προτεινόμενος φάκελος»
+        $this->assertSame(['office', 'branding', 'security', 'numbering', 'display', 'registration', 'suggestions', 'senders', 'rights', 'files', 'stamp', 'trash', 'backups', 'archive', 'mailbox', 'inbox', 'notifications'],
             array_keys(SettingsCatalog::SECTIONS));
-        $this->assertSame([null, null, null, 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Αρχεία', 'Αρχεία', 'Αρχεία', 'Αρχεία', 'Αρχεία', 'E-mail', 'E-mail', 'E-mail'],
+        $this->assertSame([null, null, null, 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Πρωτόκολλο', 'Αρχεία', 'Αρχεία', 'Αρχεία', 'Αρχεία', 'Αρχεία', 'E-mail', 'E-mail', 'E-mail'],
             array_column(SettingsCatalog::SECTIONS, 0));
         foreach (['allowUserChangeKeepSelect' => 'rights', 'saveEmailAs' => 'files', 'sendEmailOnDiekperaiosiChange' => 'notifications',
             'alwaysSendReceitForEmails' => 'notifications', 'daysToCheckEmailBack' => 'inbox', 'titleColor' => 'office', 'folderSuggestMode' => 'suggestions', 'twoFactor' => 'security', 'dailyBackupDir' => 'backups'] as $key => $section) {

@@ -51,6 +51,7 @@ Each Greek page's first heading is exactly the text below. **Every link to a pag
 | admin/stamp.md | The file stamp | Η έντυπη σφραγίδα |
 | admin/folders.md | Folders and retention | Φάκελοι και διατήρηση |
 | admin/folder-suggestions.md | Suggested folder | Προτεινόμενος φάκελος |
+| admin/sender-names.md | Senders' names | Ονομασίες αποστολέων |
 | admin/inbox-and-mail.md | Inbox and e-mail | Εισερχόμενα και e-mail |
 | admin/backups.md | Backups | Αντίγραφα ασφαλείας |
 | admin/old-years.md | Old years (ΑΡΙΑΔΝΗ) | Παλαιά έτη (ΑΡΙΑΔΝΗ) |

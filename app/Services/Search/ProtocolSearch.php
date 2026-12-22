@@ -6,6 +6,7 @@ use App\Models\Keepvalue;
 use App\Models\Protocol;
 use App\Models\User;
 use App\Policies\ProtocolPolicy;
+use App\Services\Senders\SenderNames;
 use App\Support\FolderCode;
 use App\Support\TagList;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,6 +20,8 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * R3f (owner, 2026-11-20): a value starting with "=" is matched as a whole word (or number): "=120" finds "120",
  * "120/3" and "αρ. 120", not "234120" or "1205". Case, accents and final ς are still ignored.
+ *
+ * FR03: a text looked for in Αρχή έκδοσης is also looked for in the designated names of the senders (SenderNames).
  */
 final class ProtocolSearch
 {
@@ -89,6 +92,11 @@ final class ProtocolSearch
                 if ($whole) {
                     self::contains($q, 'sxetiko', $value, true);   // and no letter next to it: not "Α120" (review of R3f)
                 }
+            } elseif ($field === 'in_arxi_ekdosis') {
+                $q->where(function ($w) use ($field, $value, $whole) {
+                    self::contains($w, $field, $value, $whole);
+                    app(SenderNames::class)->orListed($w, $value, $whole);   // FR03
+                });
             } else {
                 self::contains($q, $field, $value, $whole);
             }
@@ -147,6 +155,7 @@ final class ProtocolSearch
         foreach (array_diff(array_keys(SearchCriteria::TEXT_FIELDS), SearchCriteria::ATTACHMENT_FIELDS) as $field) {
             $w->orWhere(fn ($f) => self::contains($f, $field, $word, $whole));
         }
+        app(SenderNames::class)->orListed($w, $word, $whole);   // FR03
         $w->orWhere(fn ($f) => self::contains($f, 'fakelos', $word, $whole));
         // D08: a word that is a folder's code ("φ12", "Φ.12") finds every spelling of it; a number alone stays a number
         if (preg_match('/^\p{L}/u', $word) && ($codes = self::exactFolders($word, self::allCodes()))) {
@@ -244,7 +253,7 @@ final class ProtocolSearch
     }
 
     /** The column contains the text; whole (R3f): as a word of its own, not inside a longer word or number. */
-    private static function contains($query, string $column, string $value, bool $whole)
+    public static function contains($query, string $column, string $value, bool $whole)
     {
         // whole: the regexp alone, which ignores case and accents itself (review of R3f: also Latin accents and accents
         // stored as separate marks, which the collation's LIKE does not always match)

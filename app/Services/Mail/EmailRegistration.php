@@ -6,6 +6,7 @@ use App\Models\Config;
 use App\Models\User;
 use App\Services\Protocols\ProtocolWriter;
 use App\Services\Protocols\SaveResult;
+use App\Services\Senders\SenderNames;
 use App\Support\Mail\MailContent;
 use App\Support\Mail\MailParser;
 use Carbon\Carbon;
@@ -141,7 +142,7 @@ final class EmailRegistration
 
     /**
      * The form of a message as the inbox fills it in (the old inbox's defaults): subject, the time and date it was sent
-     * as Αριθ./Ημνία εισερχομένου, the sender as Αρχή έκδοσης, the user as Παραλήπτης, the start of the text as Περίληψη.
+     * as Αριθ./Ημνία εισερχομένου, the sender as Αρχή έκδοσης (FR03: a listed sender with its designated name), the user as Παραλήπτης, the start of the text as Περίληψη.
      *
      * @return array<string, mixed>
      */
@@ -157,7 +158,7 @@ final class EmailRegistration
             'in_num' => $date?->format('H:i:s') ?? '',
             'in_date' => $date?->format('d/m/Y') ?? Carbon::today()->format('d/m/Y'),
             'in_topos_ekdosis' => '',
-            'in_arxi_ekdosis' => MailContent::sender($summary),
+            'in_arxi_ekdosis' => app(SenderNames::class)->sender(MailContent::sender($summary)),   // FR03: a listed sender's designated name
             'in_paraliptis' => (string) $user->name,
             // R5o (owner, 2026-11-23): some e-mails in the inbox are outgoing documents: the Εξερχόμενο fields, empty
             'out_to' => '',

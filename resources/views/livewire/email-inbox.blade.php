@@ -417,6 +417,10 @@
                                                     <input id="f-{{ $uid }}-in_arxi_ekdosis" class="form-control @if ($err($uid, 'in_arxi_ekdosis')) is-invalid @endif" autocomplete="off" list="suggest-in_arxi_ekdosis"
                                                            wire:model.live.blur="forms.{{ $uid }}.in_arxi_ekdosis" value="{{ $f['in_arxi_ekdosis'] ?? '' }}">
                                                     @if ($err($uid, 'in_arxi_ekdosis'))<div class="invalid-feedback">{{ $err($uid, 'in_arxi_ekdosis') }}</div>@endif
+                                                    {{-- FR03: a listed sender whose e-mail carries another name --}}
+                                                    @if ($m['from_name'] && app(\App\Services\Senders\SenderNames::class)->otherwise(\App\Support\Mail\MailContent::sender($m)))
+                                                        <div class="form-text mt-0 sender-sent-as">Στο e-mail: {{ $m['from_name'] }}</div>
+                                                    @endif
                                                 </div>
                                                 <div class="col-12">
                                                     <label for="f-{{ $uid }}-in_perilipsi" class="form-label small fw-semibold mb-1">Περίληψη</label>

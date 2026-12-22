@@ -529,6 +529,9 @@ final class SettingsCatalog
             ['protocolValidate', 'saveCycleSxetiko', 'rowsToSearchGiaSimplirosi', 'rowsToShowGiaSimplirosi']],
         'suggestions' => ['Πρωτόκολλο', 'Προτεινόμενος φάκελος', 'lightbulb', 'Ο φάκελος που προτείνεται κατά την καταχώριση: από κανόνες ή από όσα έμαθε η εφαρμογή από τα υπάρχοντα πρωτόκολλα.',
             ['folderSuggestMode', 'folderSuggestMinConfidence', 'folderSuggestLearnOnSave']],
+        // FR03 (owner, 2026-12-22): no settings of its own
+        'senders' => ['Πρωτόκολλο', 'Ονομασίες αποστολέων', 'person-vcard', 'Οι σωστές ονομασίες αποστολέων που έχουν άλλο όνομα στα e-mail τους (π.χ. σχολείων): συμπληρώνονται στην Αρχή έκδοσης και βρίσκονται στην αναζήτηση.',
+            []],
         'rights' => ['Πρωτόκολλο', 'Δικαιώματα', 'shield-lock', 'Τι μπορούν να αλλάξουν οι Συγγραφείς και οι Αναθέτοντες, ποια πρωτόκολλα βλέπουν στη λίστα και ποιος ορίζει τον χρόνο διατήρησης.',
             ['allowWriterUpdateProtocol', 'allowWriterUpdateProtocolTimeInMinutes', 'allowWriterUpdateProtocolTimeUnit', 'allowWriterChangeDate', 'limitProtocolAccessList', 'allowUserChangeKeepSelect']],
         'files' => ['Αρχεία', 'Συνημμένα', 'paperclip', 'Η σφραγίδα, η Διαύγεια, και πώς φυλάσσεται και πού φαίνεται το αρχείο του e-mail.',
@@ -560,7 +563,7 @@ final class SettingsCatalog
      * R6n (owner, 2026-12-02): the sections drawn by a page of their own (a Livewire component, under the section's
      * settings if it has any); these were pages of the user menu (/branding, /stamp, /folder-suggestions now redirect here).
      */
-    public const PAGES = ['branding' => 'branding-page', 'suggestions' => 'folder-suggestions', 'stamp' => 'stamp-designer',
+    public const PAGES = ['branding' => 'branding-page', 'suggestions' => 'folder-suggestions', 'senders' => 'senders-page', 'stamp' => 'stamp-designer',
         'inbox' => 'inbox-sync-status', 'notifications' => 'receipt-retries-status'];   // R5zj, R5zl
 
     /**

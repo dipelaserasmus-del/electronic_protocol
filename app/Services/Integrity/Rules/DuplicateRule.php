@@ -43,6 +43,12 @@ final class DuplicateRule implements Rule
         'subject' => 'ίδιο θέμα, αποστολέας και ημερομηνία εισερχομένου',
     ];
 
+    /** FR03: a listed sender under any of its names is the same sender */
+    private static function sender(Protocol $p): string
+    {
+        return self::fold(app(\App\Services\Senders\SenderNames::class)->sender((string) $p->in_arxi_ekdosis));
+    }
+
     public function key(): string
     {
         return 'duplicates';
@@ -123,19 +129,19 @@ final class DuplicateRule implements Rule
             $eachPair(
                 $near()->whereIn(DB::raw(self::spacesSql('in_num')), $numbers)->get(self::COLUMNS)->groupBy(fn ($p) => self::fold($p->in_num)),
                 'in_num',
-                fn ($a, $b) => self::fold($a->in_arxi_ekdosis) === '' || self::fold($b->in_arxi_ekdosis) === ''
-                    || self::fold($a->in_arxi_ekdosis) === self::fold($b->in_arxi_ekdosis),
+                fn ($a, $b) => self::sender($a) === '' || self::sender($b) === ''
+                    || self::sender($a) === self::sender($b),
             );
         }
 
         // the same subject, sender and incoming date
-        $full = fn (Protocol $p) => self::fold($p->thema) !== '' && self::fold($p->in_arxi_ekdosis) !== '' && $p->in_date
+        $full = fn (Protocol $p) => self::fold($p->thema) !== '' && self::sender($p) !== '' && $p->in_date
             && ! ProtocolWriter::isPlaceholder($p);
         $subjects = $base->filter($full)->pluck('thema')->map(self::spaces(...))->unique()->values();
         if ($subjects->isNotEmpty()) {
             $eachPair(
                 $near()->whereIn(DB::raw(self::spacesSql('thema')), $subjects)->whereNotNull('in_date')->get(self::COLUMNS)->filter($full)
-                    ->groupBy(fn ($p) => self::fold($p->thema)."\n".self::fold($p->in_arxi_ekdosis)."\n".$p->dateOf('in_date')?->toDateString()),
+                    ->groupBy(fn ($p) => self::fold($p->thema)."\n".self::sender($p)."\n".$p->dateOf('in_date')?->toDateString()),
                 'subject',
             );
         }
