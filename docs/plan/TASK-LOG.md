@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-23 01:10 | FR01 | #PR | What sch.gr accepts, documents only: 100 recipients and 30 MB a message, 1,600 recipients an hour, 4,000 + 2,000 a day; the values FR04 starts with; sch.gr is not reachable from the cloud session, its own server not tested; the owner's go-ahead for Batch 26 before the move ([FR01](../reports/FR01.md)) |
+| 2026-12-23 01:10 | FR01 | #461 | What sch.gr accepts, documents only: 100 recipients and 30 MB a message, 1,600 recipients an hour, 4,000 + 2,000 a day; the values FR04 starts with; sch.gr is not reachable from the cloud session, its own server not tested; the owner's go-ahead for Batch 26 before the move ([FR01](../reports/FR01.md)) |
 | 2026-12-23 00:37 | FR03 | #460 | `known_senders` (`KnownSender`, `Senders\SenderNames`, `Senders\SenderList`), page *Ρυθμίσεις → Ονομασίες αποστολέων*: designated name, addresses, aliases; prefill of *Αρχή έκδοσης*, `ProtocolSearch` through `orListed()`, folder suggestions and duplicates; many at once from Excel / CSV; guide SENDER-NAMES.md ([FR03](../reports/FR03.md)) |
 | 2026-12-22 23:31 | — | #459 | Contacts and forwarding planned (docs only): FR01–FR10 in Batches 26–28, optional app-wide and off by default, the owner's answers of 2026-12-22; starts when the owner says (question 27) |
 | 2026-12-22 21:19 | — | #458 | Docs only: OWNER-TODO's next message cut to the 13 steps that matter before the move (older messages moved down, whole), question 2 answered; the move-day checklist has `protokollo.local`, the backup times and New Year |
