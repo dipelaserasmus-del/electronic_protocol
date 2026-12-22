@@ -464,6 +464,101 @@ the drives' free space and warns.
   its own line (DEPLOYMENT.md).
 - **Not in it.** E-mails about free space (the banner, as for the backups), cleaning up by itself, charts over time.
 
+### Batch 23 — the e-mail screen (owner, 2026-12-22): R5zs, R5zt, R5zu, R7j, R5zv, R5zw, HD02
+
+The requests of 2026-12-22, in seven tasks, one PR each, in this order; then Z60, the docs audit.
+
+| ID | Task | Area | Pri | Size | Deps |
+|---|---|---|---|---|---|
+| R5zs | «N από M» on the form and on the pane at the same height | inbox | P3 | S | R5ze, R5zq |
+| R5zt | *Σχετικοί αριθμοί* in each form; *Επιπλέον πεδία Εισερχόμενων*; *Διατήρηση* moved; both folds remembered | inbox | P2 | M | R5zr, R1zb |
+| R5zu | *Περίληψη* takes the e-mail's first 1,000 characters, long lists of recipients shortened | inbox | P2 | M | D01, R5zt |
+| R7j | The print pages: how much of a summary, and how many protocols, are printed | print | P2 | M | R5zu |
+| R5zv | The inbox's list on the left: more of the subject, the attachment's name | inbox | P2 | S | R5zs |
+| R5zw | The three panes' widths changed by dragging, saved per user | inbox | P2 | M | R5zt, R5zv |
+| HD02 | The holiday touch on every pane of the inbox and on the home screen | inbox, list | P3 | S | HD01, R5zw |
+
+- **R5zs.** The form's pill (`.inbox-pane-flag`) is held at the top bar + .5rem + .4rem; the pane's (`.inbox-pane-n`) is
+  centred in a header that starts at the top bar + .75rem: by the CSS about 9px lower, as in the owner's screenshot. Both
+  get their place from one shared value. Browser test: the two centres within 1px while the form's pill is held, on the
+  full and the narrow page, waiting and registered. At the very top of the page the form's pill still sits in its card.
+- **R5zt.**
+  - *Σχετικοί αριθμοί*: the protocol form's tag box moved to a shared partial (`12` → `12/<year in use>`, green / orange /
+    grey ΑΡΙΑΔΝΗ, subject on hover, ↗). `EmailInbox::addTag / editTag / removeTag` take `sxetiko` too; `sxetiko` joins
+    `FIELDS`, the saved input, `EmailRegistration::defaults()` and `lostEntries()`. The links are looked up in one query
+    for the page, not one per e-mail. `saveCycleSxetiko` applies by itself (`ProtocolWriter::afterSave()`).
+  - *Επιπλέον πεδία Εισερχόμενων*, at the end of the green section, after *Περίληψη*: *Σχετικοί*, *Παραλήπτης*, *Τόπος
+    έκδοσης*, in that order.
+  - *Διατήρηση* goes into *Ανάθεση και απόδειξη παραλαβής*, under *Διεκπεραίωση έως*; for a user who may not assign (no
+    such field) it stays in the same section, beside *Απόδειξη παραλαβής σε*.
+  - **Found while planning:** *Ανάθεση και απόδειξη παραλαβής* is a plain `<details>`: it opens for one e-mail and
+    nothing is remembered. So both folds get the wanted behaviour, as R5zr's switch: preferences `inboxExtra` and
+    `inboxAssign` (closed by default), every form at once, saved with the account. A field with an error opens its fold
+    in that form only and does not change the preference; a closed fold with something typed in it says so.
+- **R5zu.**
+  - Today: the first **250** characters (`EmailRegistration::defaults()`), not 255. The new limit for the
+    text taken from an e-mail is **1,000** characters, a longer one ending in «…». The field itself still takes 16,000
+    (`Protocol::LONG_TEXT_MAX`) for whoever types or pastes more; the whole e-mail is kept with the protocol as its file.
+  - An e-mail with **HTML only** offers an empty *Περίληψη* (only the text part is read): its HTML is turned into text.
+  - The same for an .eml dropped in the new protocol's form (R1r), which uses the same defaults.
+  - The text goes into the page once per e-mail: check the page's size and memory with a full page of long e-mails (R3p).
+  - **Long lists of recipients shortened; the forwarding headers stay** (owner, 2026-12-22: «trim down just the part of a long
+    list of recipients … rather than the whole header. the header usually contains useful information that can help prove
+    when that email was forwarded and from whom»; replaces the same day's «filter out the forwarding headers»). Before
+    the text is cut at 1,000:
+    - only *Προς / To*, *Κοιν. / Cc* (and *Bcc*) lines inside a forwarded message's header block, with their folded lines, at
+      every level, `>` marks included: more than **two** recipients → the first two and «… και άλλοι N»;
+    - *Από*, *Ημερομηνία / Στάλθηκε*, *Θέμα*, the separator lines and everything people wrote stay as they are;
+    - a block is recognised by its separator or by several header lines in a row; a lone «Προς: …» in a letter is not
+      touched, and when unsure nothing is shortened. A comma inside a quoted name does not split it;
+    - only the summary offered in the form: the e-mail shown, and its stored file, keep every recipient;
+    - tests with invented e-mails: Gmail, Outlook and Thunderbird, Greek and English, one and several levels, two and forty
+      recipients, and letters with such words that must stay untouched.
+  - Excel, the daily CSV and the year packages show what is stored. The list's detailed view: a few lines, the rest on
+    opening the protocol.
+- **R7j.** On *Εκτύπωση* (`/print`) and the attachments' print, a choice next to the range: *Περίληψη: έως 250 / έως 500 /
+  ολόκληρη*. It starts at **500** each time and is not saved, neither for the office nor per user (owner, 2026-12-22: «the user could
+  change this setting on demand just before hitting print»). It goes with the print's address, so a link without it prints
+  500. Both summaries (incoming, outgoing), typed or from an e-mail; a cut one ends in «…». Excel ignores it. «Ολόκληρη»
+  is Claude's addition. This settles **question 24** (its earlier answers, a fixed 1,000 and an office-wide setting, are replaced).
+  - **How many protocols** (owner, 2026-12-22: «offer a setting in that screen to let the user choose the limit … default to
+    5000»): a field *Έως πόσα πρωτόκολλα*, for the printout and for Excel, from `PRINT_MAX_ROWS` (5000) each time, not saved.
+    In the address too, checked on the server: never above a ceiling, so that one request cannot use up PHP's 256 MB or
+    nginx's 180 seconds. The ceiling is **measured** first with synthetic protocols with long summaries, for each of the three
+    outputs (Excel is the heavy one); if it is low for Excel, Excel gets its own.
+  - The notice says «όριο στις Ρυθμίσεις», where the limit has not been since R6m (`.env`): it will point to the field.
+- **R5zv** (owner, 2026-12-22, from pictures: option Γ, «add both today»). Each row of `#inbox-sidebar`: the number alone (the total
+  is in the list's header and in «N από M» of the form and the pane), the sender and the date on one line; the subject over
+  the full width, up to two lines, its leading «Fwd: / Re: / ΠΡΘ: / ΑΠ:» shown as one small ↪ / ↩ (with a text for screen
+  readers; only here, the subject itself is unchanged); the first attachment's name and «+N». The whole sender, subject and
+  attachment names in a tooltip. The done badges (✓ number, αναγνωσμένο, R5zm's amber) keep their place and room. The list is
+  20rem wide where the page has room, 16rem otherwise. The chosen row's date is dark on blue now: readable contrast.
+  Attachment names must come from what the list already loads, with no extra request per e-mail to the mail server; a
+  background-synced inbox (R5zj) too.
+- **R5zw** (owner, 2026-12-22: «would it be possible for the panes widths to be re-sizable», «their choice should be
+  persisted/saved per user»). Two borders in the three-pane view (list | form | e-mail), one in the view without the list:
+  dragging, ← → on the keyboard (`role="separator"`), double click = the original width.
+  - Saved per user on release, in `UserPreferences` (new key, checked on the server), as **shares of the page's width**, so they
+    fit another screen; drawn by the server at once (no jump on load), kept through Livewire's updates and page changes. The way
+    back under ⚙ too. If saving fails, the message says so.
+  - A least width for each pane, applied again when the window gets smaller; below the widths where the panes exist nothing
+    changes and the saved shares wait.
+  - The page has tens of thousands of elements: while dragging only a guide line moves, the panes change once on release;
+    dragging works over a PDF / HTML frame (pointer capture, frames ignore the pointer meanwhile).
+  - The form's fields must follow the form's **own** width: today R3p's thresholds count a fixed 16rem list. No container on
+    `.inbox-main` as a whole (INBOX.md: the browser tests ran short of memory); find a cheaper way and measure it.
+  - The docked file preview (`preview.js`) follows the pane; `keep` / `adjust` in `inbox.js` keep the e-mail being read in place.
+    Specs in Chromium and, if available, Firefox.
+- **HD02** (owner, 2026-12-22: «apply the seasonal decorations in all the panes in the email screen as well as the home
+  screen? keep it subtle of course»). HD01's touch, today only on the envelopes, also on: the list on the left (a thin line in
+  the season's colours along its top), the form's and the e-mail pane's bars (the same line, one small drawing), and the home
+  screen, taken as **the list of protocols** (the page after login): the same line and one small drawing at its title.
+  - Existing drawings and colours; nothing moves, nothing covers a text or takes a click, no layout shift, not in print,
+    hidden from screen readers; readable in the dark theme.
+  - The same switches: `inboxSeasonal` for everyone, ⚙ per user until the next period, now also in the list's ⚙; their texts
+    say what they cover. «Καμία» in the inbox stays without any decoration there.
+  - Evidence for the three seasons with a fixed date.
+
 ### Later — not in the current development cycle
 Recorded for future consideration; `status = "on-hold"` in the tracker, so it stays out of the plan's totals and
 batches until the owner schedules it.
@@ -842,6 +937,7 @@ depend on one application, and the attachments, which take too much space, go to
 16. **Batch 16** (owner, 2026-12-07): **ΑΡΙΑΔΝΗ** — AR00 → AR01a → AR02 → AR04 → AR03 → AR01c → AR01b; then the docs audit
 17. **Batch 17** (owner, 2026-12-08 / 12-09): AR05 the search counts what ΑΡΙΑΔΝΗ finds, with a button to it; P06 normal folders from a full backup without the system operator (README, converters, *Εξαγωγή σε φακέλους*); R7e, R2x, R3o, R7f, R3p, R1za, R5za, Z25, R7g, R5zb, R1zb, R7h, R5zc, R5zd, P07–P11, Z26–Z28, R7i, Z29; Z30 the docs audit; summary [BATCH-17](../reports/BATCH-17.md)
 18. **Batch 18 — finishing touches** (owner, 2026-12-09): Z34 (each role's typical day) → Z31 (everything asked for, checked) → Z32 (the manual) → milestone M3 → Z33 (third security review) → Z35 (penetration test) → Z36 (the batch closed, the last docs audit)
+19. **Batch 23** (owner, 2026-12-22; Batches 19–22 in HANDOFF): R5zs → R5zt → R5zu → R7j → R5zv → R5zw → HD02; Z60 the docs audit
 
 X01 can be moved earlier at any time (it is generic and doesn't depend on module rebuilds).
 

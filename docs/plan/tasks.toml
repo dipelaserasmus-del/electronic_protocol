@@ -713,6 +713,25 @@ tasks = [
   { id = "Z58", title = "The scheduler's hourly daily-cleanup no longer returns runOnce()'s bool: «nothing to do» was logged as a failed job (exit code 1)", phase = "Z", batch = 22, size = "S", deps = ["Z53"], status = "done", pr = 435 },
   # owner, 2026-12-21: the batch closes with a docs audit (CLAUDE.md, workflow 7)
   { id = "Z59", title = "Docs audit of #418–#435 (Batch 22): BATCH-22.md; the docs-only #418, #422, #426 in the task log; HANDOFF's «Next»; OWNER-TODO's next message; the ops.sh table's SSH line as P25 recommends; PITFALLS", phase = "Z", batch = 22, size = "S", deps = ["Z57", "R5zr"], status = "done", pr = 436 },
+  # ---------------- Batch 23 (owner, 2026-12-22) ----------------
+  # owner, 2026-12-22: «make the two numbered indicators (n out of m) align properly whenever they move together»
+  { id = "R5zs", title = "The inbox's three-pane view: the form's «N από M ▸» and the pane's «◂ N από M» at the same height while the form's is held under the top bar", phase = "R", batch = 23, size = "S", deps = ["R5ze", "R5zq"], status = "todo" },
+  # owner, 2026-12-22: «add the Σχετικό field in the email screen»; «Σχετικό, Παραλήπτης, Τόπος έκδοσης … under a collapsible sub-section named Επιπλέον πεδία Εισερχόμενων … screen-wide … saved per user»; «move the Διατήρηση field inside the Ανάθεση και απόδειξη παραλαβής»
+  { id = "R5zt", title = "The inbox's form: Σχετικοί αριθμοί (tags checked as in the protocol form); Σχετικοί, Παραλήπτης, Τόπος έκδοσης folded in «Επιπλέον πεδία Εισερχόμενων»; Διατήρηση under Διεκπεραίωση έως; both folds open or close in every e-mail at once, saved per user", phase = "R", batch = 23, size = "M", deps = ["R5zr", "R1zb"], status = "todo" },
+  # owner, 2026-12-22: «the Περίληψη field right now only includes the first 255 characters … include the whole content if possible … prune it if it doesn't [fit]»
+  # owner, 2026-12-22, after discussion: «store the 1000 characters»; «trim down just the part of a long list of recipients … rather than the whole header»
+  { id = "R5zu", title = "Περίληψη from an e-mail: its first 1,000 characters (was 250), also of an HTML-only e-mail, long lists of recipients in forwarded messages' headers shortened (the first two and «… και άλλοι N»)", phase = "R", batch = 23, size = "M", deps = ["D01", "R5zt"], status = "todo" },
+  # owner, 2026-12-22: «default to 500 characters … placed at the /print screen … change this setting on demand just before hitting print»; «let the user choose the limit of how many protocols … default to 5000»
+  { id = "R7j", title = "Εκτύπωση and the attachments' print: how much of a summary is printed (250, 500 or whole; 500 each time) and how many protocols are printed or exported (5000 each time, up to a measured ceiling); neither saved", phase = "R", batch = 23, size = "M", deps = ["R5zu"], status = "todo" },
+  # owner, 2026-12-22: «is there a way to fit more of the subject/attachment content in this pane?» → option Γ, «add both today»
+  { id = "R5zv", title = "The inbox's list on the left: number, sender and date on one line, the subject over two full lines, the first attachment's name and «+N», the rest in a tooltip; 20rem where there is room; the chosen row's date readable", phase = "R", batch = 23, size = "S", deps = ["R5zs"], status = "todo" },
+  # owner, 2026-12-22: «would it be possible for the panes widths to be re-sizable?» … «their choice should be persisted/saved per user»
+  { id = "R5zw", title = "The inbox's panes: widths changed by dragging their borders (or with the keyboard), saved per user as shares of the page; double click = the original width", phase = "R", batch = 23, size = "M", deps = ["R5zt", "R5zv"], status = "todo" },
+  # owner, 2026-12-22: «apply the seasonal decorations in all the panes in the email screen as well as the home screen? keep it subtle of course»
+  { id = "HD02", title = "The holiday touch, subtle, on every pane of the inbox (list, form, e-mail) and on the home screen (the list of protocols); the same switches as HD01", phase = "E", batch = 23, size = "S", deps = ["HD01", "R5zw"], status = "todo" },
+  # CI, 2026-12-22: GHSA-3jp3-hwvj-8g9p (league/commonmark, medium) failed the required dependency audit on the planning PR (#437)
+  { id = "V11", title = "league/commonmark 2.10.12 → 2.11.1: GHSA-3jp3-hwvj-8g9p (medium, 22 December); composer audit clean; VERSIONS.md", phase = "Z", batch = 23, size = "S", deps = ["V10"], status = "done", pr = 437 },
+  { id = "Z60", title = "Docs audit of Batch 23: BATCH-23.md", phase = "Z", batch = 23, size = "S", deps = ["R5zs", "R5zt", "R5zu", "R7j", "R5zv", "R5zw", "HD02", "V11"], status = "todo" },
 ]
 
 [sizes]
