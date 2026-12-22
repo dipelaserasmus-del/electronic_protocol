@@ -56,7 +56,7 @@ class PrintController extends Controller implements HasMiddleware
 
         if (request('target') === 'xls') {
             $name = FileNames::clean(trim((string) \App\Models\Config::getConfigValueOf('ipiresiasName').' - πρωτόκολλο '.$range->describe().' - '.Carbon::now()->format('Ymd-His')).'.xlsx');
-            return Excel::download(new ProtocolExport('printedXls', ['protocols' => $protocols, 'range' => $range, 'handlers' => $handlers]), $name);
+            return Excel::download(new ProtocolExport('printedXls', ['protocols' => $protocols, 'range' => $range, 'total' => $total, 'handlers' => $handlers]), $name);
         }
 
         return view('printed', ['protocols' => $protocols, 'range' => $range, 'total' => $total, 'handlers' => $handlers, 'ignoredFilters' => $range->ignored]);

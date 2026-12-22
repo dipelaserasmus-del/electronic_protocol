@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Builder;
  *    printout says when the range had more (before R7 it was cut silently);
  *  - perilipsi: how much of each Περίληψη a printout shows, 250 / 500 (default) characters or all; Excel has all of it.
  */
-final class PrintRange
+class PrintRange
 {
     public const NUMBERS = ['etosForMany' => 'Έτος', 'aponum' => 'Από αριθμό', 'eosnum' => 'Έως αριθμό'];
 

@@ -104,6 +104,23 @@ class PrintTest extends FeatureTestCase
             ->set('summary', 'all')->assertSee('perilipsi=all', false);
     }
 
+    /** R7j (Codex review on #441): Excel may have fewer protocols than the printout: its button and the file say so */
+    public function test_a_shorter_excel_says_so(): void
+    {
+        $this->book();
+        $two = Protocol::where('etos', 2026)->get();
+        $range = new class extends PrintRange {
+            public function limit(string $output): int { return $output === 'xls' ? 1 : 2; }
+        };
+        $range->year = 2026;
+        $data = ['range' => $range, 'total' => 2, 'handlers' => [], 'ignoredFilters' => []];
+        $this->actingAs($this->writer());
+        $this->assertStringContainsString('>Excel (τα πρώτα 1)</a>', view('printed', $data + ['protocols' => $two])->render());
+        $this->assertStringContainsString('ΠΡΩΤΟΚΟΛΛΟ ΈΤΟΥΣ 2026 (ΤΑ ΠΡΩΤΑ 1 ΑΠΟ 2)', view('printedXls', $data + ['protocols' => $two->take(1)])->render());
+        $this->assertStringNotContainsString('ΤΑ ΠΡΩΤΑ', view('printedXls', $data + ['protocols' => $two])->render());
+        $this->get('/printed?etosForMany=2026')->assertSee('>Excel</a>', false);
+    }
+
     /** R7j: the summaries, incoming and outgoing, as long as chosen on the printouts; whole in Excel */
     public function test_the_length_of_the_summaries_is_chosen_for_this_print(): void
     {

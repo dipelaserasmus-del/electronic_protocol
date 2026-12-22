@@ -13,6 +13,7 @@ On *Εκτύπωση*, for the book and the attachments, chosen for one print an
 - ***Έως πόσα πρωτόκολλα***: starts at 5000 (`PRINT_MAX_ROWS`), for the printout and Excel.
 - ***Περίληψη στην εκτύπωση***: *έως 250 χαρακτήρες*, *έως 500* (the start) or *ολόκληρη*, for incoming and outgoing. A
   shortened one ends in «…». Excel always has the whole.
+- When Excel would have fewer protocols than the printout (its ceiling is lower), its button there and the file's title say so.
 - The notes point to the field; the range is shown. A wrong value in the address is ignored and said so.
 
 ## The ceilings, measured
@@ -30,7 +31,7 @@ every summary, 6000 rows in Excel took 258 MB, over the limit: then the range mu
 over these ceilings.
 
 ## How it was verified
-- `tests/Feature/PrintTest.php`: two new tests (number, length, wrong values, ceilings, not saved, Excel whole); all pass.
+- `tests/Feature/PrintTest.php`: three new tests (number, length, wrong values, ceilings, not saved, Excel whole); all pass.
 - Browser, `e2e/tests/printing.spec.js`, Chromium: new R7j test passes. [Screenshot](img/R7j/r7j-print-page.png). One older test
   of the file (the Excel file's name) fails in this sandbox's browser, with and without this change; CI runs it.
 

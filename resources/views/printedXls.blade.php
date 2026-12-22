@@ -7,7 +7,7 @@
     <thead>
         <tr>
             <th colspan="2">{{ \App\Models\Config::getConfigValueOf('ipiresiasName') }}</th>
-            <th colspan="6">ΠΡΩΤΟΚΟΛΛΟ {{ mb_strtoupper($range->describe()) }}</th>
+            <th colspan="6">ΠΡΩΤΟΚΟΛΛΟ {{ mb_strtoupper($range->describe()) }}{{ $total > $protocols->count() ? " (ΤΑ ΠΡΩΤΑ {$protocols->count()} ΑΠΟ $total)" : '' }}</th>
         </tr>
         <tr>
             <th rowspan="2">Αύξ.Αριθ.<br>Ημ.Παραλ.</th>

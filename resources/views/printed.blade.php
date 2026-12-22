@@ -10,7 +10,8 @@
 @section('heading')
     {{ $protocols->count() }} {{ $protocols->count() === 1 ? 'πρωτόκολλο' : 'πρωτόκολλα' }}@if ($total > $protocols->count()) <strong>από {{ $total }}: τα υπόλοιπα δεν χωρούν στο όριο της εκτύπωσης («Έως πόσα πρωτόκολλα»)</strong>@endif
 @endsection
-@section('toolbar')<a class="secondary" href="{{ url('/printed').'?'.http_build_query($range->params() + ['target' => 'xls']) }}">Excel</a>@endsection
+{{-- R7j: Excel has a lower ceiling: said on its button when it would have fewer protocols than this printout --}}
+@section('toolbar')<a class="secondary" href="{{ url('/printed').'?'.http_build_query($range->params() + ['target' => 'xls']) }}">Excel{{ $range->limit('xls') < $protocols->count() ? ' (τα πρώτα '.$range->limit('xls').')' : '' }}</a>@endsection
 
 @section('content')
     @include('partials.ignoredFiltersNotice')
