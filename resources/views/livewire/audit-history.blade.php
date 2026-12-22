@@ -17,7 +17,7 @@
 
     <form wire:submit="apply" class="card card-body shadow-sm mb-3" id="history-filters">
         <div class="row g-2 align-items-end">
-            <div class="col-sm-6 col-lg-2">
+            <div class="col-sm-6 col-lg-2 beside-date">
                 <label for="history-user" class="form-label small fw-semibold mb-1">Χρήστης</label>
                 <select id="history-user" class="form-select" wire:model="user">
                     <option value="">Όλοι</option>
@@ -27,7 +27,7 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-sm-6 col-lg-2">
+            <div class="col-sm-6 col-lg-2 beside-date">
                 <label for="history-action" class="form-label small fw-semibold mb-1">Ενέργεια</label>
                 <select id="history-action" class="form-select" wire:model="action">
                     <option value="">Όλες</option>
@@ -37,18 +37,18 @@
                 </select>
             </div>
             <div class="col-sm-6 col-lg-2">
-                <x-date-input name="from" id="history-from" label="Ημ/νία από" :value="$from" wire:model="from" help="" />
+                <x-date-input label-class="form-label small fw-semibold mb-1" name="from" id="history-from" label="Ημ/νία από" :value="$from" wire:model="from" help="" />
             </div>
             <div class="col-sm-6 col-lg-2">
-                <x-date-input name="to" id="history-to" label="Ημ/νία έως" :value="$to" wire:model="to" help="" />
+                <x-date-input label-class="form-label small fw-semibold mb-1" name="to" id="history-to" label="Ημ/νία έως" :value="$to" wire:model="to" help="" />
             </div>
-            <div class="col-sm-6 col-lg-2">
+            <div class="col-sm-6 col-lg-2 beside-date">
                 <label for="history-protocol" class="form-label small fw-semibold mb-1">Πρωτόκολλο</label>
                 <input id="history-protocol" class="form-control @error('protocol') is-invalid @enderror" placeholder="π.χ. 125/2026"
                        wire:model="protocol" inputmode="numeric">
                 @error('protocol')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
-            <div class="col-sm-6 col-lg-2 d-flex flex-wrap gap-2">   {{-- Z34: on a 1440px page the column is narrower than both buttons --}}
+            <div class="col-sm-6 col-lg-2 beside-date d-flex flex-wrap gap-2">   {{-- Z34: on a 1440px page the column is narrower than both buttons --}}
                 <button type="submit" class="btn btn-primary" id="history-apply"><i class="bi bi-search me-1" aria-hidden="true"></i>Αναζήτηση</button>
                 <button type="button" class="btn btn-outline-secondary" wire:click="clear" id="history-clear">Καθαρισμός</button>
             </div>
