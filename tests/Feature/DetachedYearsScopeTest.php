@@ -208,6 +208,7 @@ class DetachedYearsScopeTest extends FeatureTestCase
             'app/Services/Folders/Suggestions/FolderSuggester.php' => 1, 'app/Services/Folders/Suggestions/TrainingSet.php' => 2,
             'app/Services/Legacy/LegacyExporter.php' => 1, 'app/Services/Protocols/ProtocolTrash.php' => 5,
             'app/Support/Assignments.php' => 2, 'routes/web.php' => 1,
+            'app/Support/LastSeen.php' => 1,   // S09: the latest sign-in per user, of the audit log's login rows (no protocol)
             'app/Services/Disks/HostDisks.php' => 1,   // P21: the size of every stored attachment (a locked year's files still take the disk)
         ];
         $found = [];
