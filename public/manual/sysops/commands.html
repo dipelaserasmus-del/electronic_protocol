@@ -291,6 +291,11 @@ server:</p>
 <td>after <code>attachments:import</code></td>
 </tr>
 <tr>
+<td><code>attachments:check-files [--now] [--all]</code></td>
+<td><strong>yes</strong> (the findings only)</td>
+<td>run by the <code>scheduler</code> container once a day; <code>--now</code> to run it at once</td>
+</tr>
+<tr>
 <td><code>folders:glossary</code></td>
 <td>only with <code>--apply</code></td>
 <td>once, at the move from the old version</td>
@@ -448,6 +453,9 @@ source folder, and it keeps a file that is already in place.</li>
 <li><strong><code>attachments:fill-metadata [--all]</code></strong> — writes into the database the size and the fingerprint (SHA-256) of each
 attachment file that has none. <em>Πιθανές διπλές καταχωρίσεις</em> uses them. <code>--all</code> measures every file again. The files
 are only read.</li>
+<li><strong><code>attachments:check-files [--now] [--all]</code></strong> — looks for attachment files that are missing or changed on the disk; the findings are on
+<a href="../admin/checks.html#files-missing-or-changed-on-the-disk"><em>Έλεγχοι πρωτοκόλλου</em></a>. The <code>scheduler</code> runs it once a day, outside the working
+hours. <code>--now</code> runs it at once; with <code>--all</code> it reads every file whole (long). It prints counts only and changes no file.</li>
 <li><strong><code>folders:glossary [--apply] [--brief]</code></strong> — the folders' full descriptions and the agreed merges of folders (for
 example Φ.43 into Φ.46, with their files). Without <code>--apply</code> it only shows what it would do. <code>--brief</code> shows counts
 only. (<code>--docs</code> is for developers.)</li>

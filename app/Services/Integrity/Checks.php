@@ -126,6 +126,19 @@ final class Checks
         return $rows;
     }
 
+    /**
+     * A15: the attachments whose file is missing or changed on the disk, of all years (App\Services\Attachments\FileChecks),
+     * that $user may see; $mine as in run().
+     *
+     * @return list<Finding>
+     */
+    public function filesFor(User $user, bool $mine = false): array
+    {
+        $found = $this->visible($user, \App\Services\Attachments\FileChecks::findings());
+
+        return $mine ? $this->mine($user, $found) : $found;
+    }
+
     /** How many findings of the inList() rules the checks' period has (the list's «Έλεγχοι» line) */
     public function listCount(User $user, ?CarbonImmutable $today = null): int
     {

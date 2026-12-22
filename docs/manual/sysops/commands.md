@@ -133,6 +133,7 @@ Make a backup before any command marked **changes data** ([Backups and restore](
 | `key:generate --force` | **yes** (`.env`) | once, at installation |
 | `attachments:import` | only with `--apply` | once, at the move from the old version |
 | `attachments:fill-metadata` | **yes** (database) | after `attachments:import` |
+| `attachments:check-files [--now] [--all]` | **yes** (the findings only) | run by the `scheduler` container once a day; `--now` to run it at once |
 | `folders:glossary` | only with `--apply` | once, at the move from the old version |
 | `stamp:import` | **yes**, except with `--preview` | to load the official stamp |
 | `stamp:old` | only with `--apply` or `--none-stamped` | once, at the move from the old version |
@@ -195,6 +196,9 @@ These commands are used once, in the order of [Move from the old version](moving
 - **`attachments:fill-metadata [--all]`** — writes into the database the size and the fingerprint (SHA-256) of each
   attachment file that has none. *Πιθανές διπλές καταχωρίσεις* uses them. `--all` measures every file again. The files
   are only read.
+- **`attachments:check-files [--now] [--all]`** — looks for attachment files that are missing or changed on the disk; the findings are on
+  [*Έλεγχοι πρωτοκόλλου*](../admin/checks.md#files-missing-or-changed-on-the-disk). The `scheduler` runs it once a day, outside the working
+  hours. `--now` runs it at once; with `--all` it reads every file whole (long). It prints counts only and changes no file.
 - **`folders:glossary [--apply] [--brief]`** — the folders' full descriptions and the agreed merges of folders (for
   example Φ.43 into Φ.46, with their files). Without `--apply` it only shows what it would do. `--brief` shows counts
   only. (`--docs` is for developers.)

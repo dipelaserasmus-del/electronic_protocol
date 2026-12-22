@@ -303,6 +303,11 @@ docker compose exec app php artisan help attachments:import
 <td>μετά το <code>attachments:import</code></td>
 </tr>
 <tr>
+<td><code>attachments:check-files [--now] [--all]</code></td>
+<td><strong>ναι</strong> (μόνο τα ευρήματα)</td>
+<td>το εκτελεί το container <code>scheduler</code> μία φορά την ημέρα· με <code>--now</code> εκτελείται αμέσως</td>
+</tr>
+<tr>
 <td><code>folders:glossary</code></td>
 <td>μόνο με <code>--apply</code></td>
 <td>μία φορά, κατά τη μετάβαση από την παλιά έκδοση</td>
@@ -464,6 +469,10 @@ docker compose exec app php artisan help attachments:import
 <li><strong><code>attachments:fill-metadata [--all]</code></strong> — γράφει στη βάση δεδομένων το μέγεθος και το αποτύπωμα (SHA-256) κάθε
 συνημμένου αρχείου που δεν τα έχει. Τα χρησιμοποιεί ο έλεγχος <em>Πιθανές διπλές καταχωρίσεις</em>. Το <code>--all</code> μετρά ξανά
 κάθε αρχείο. Τα αρχεία μόνο διαβάζονται.</li>
+<li><strong><code>attachments:check-files [--now] [--all]</code></strong> — αναζητά συνημμένα αρχεία που λείπουν ή άλλαξαν στον δίσκο· τα ευρήματα είναι στη σελίδα
+<a href="../admin/checks.html#files-missing-or-changed-on-the-disk"><em>Έλεγχοι πρωτοκόλλου</em></a>. Το <code>scheduler</code> το εκτελεί μία φορά την ημέρα, εκτός του
+ωραρίου λειτουργίας. Με <code>--now</code> εκτελείται αμέσως· με <code>--all</code> διαβάζει ολόκληρο κάθε αρχείο (αργεί). Τυπώνει μόνο πλήθη και δεν αλλάζει
+κανένα αρχείο.</li>
 <li><strong><code>folders:glossary [--apply] [--brief]</code></strong> — οι πλήρεις περιγραφές των φακέλων αρχειοθέτησης και οι συμφωνημένες
 συγχωνεύσεις φακέλων (για παράδειγμα ο Φ.43 στον Φ.46, με τα αρχεία τους). Χωρίς <code>--apply</code> μόνο δείχνει τι θα έκανε.
 Το <code>--brief</code> δείχνει μόνο πλήθη. (Το <code>--docs</code> είναι για τους προγραμματιστές.)</li>

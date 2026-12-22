@@ -635,6 +635,39 @@
     {"n":"migration","type":"varchar(255)","null":false,"default":null,"key":"","auto":false,"d":{"en":"Migration file name.","el":"Το όνομα του αρχείου migration."}},
     {"n":"batch","type":"int","null":false,"default":null,"key":"","auto":false,"d":{"en":"Run batch number.","el":"Ο αριθμός της ομάδας εκτέλεσης."}}
    ]
+  },
+  {
+   "name": "attachment_problems",
+   "group": "system",
+   "desc": {"en":"Attachments whose file is missing, changed or unreadable on the disk, found by the daily check.","el":"Συνημμένα που το αρχείο τους λείπει, άλλαξε ή δεν διαβάζεται στον δίσκο, από τον καθημερινό έλεγχο."},
+   "indexes": ["PRIMARY KEY (id)","UNIQUE (attachment_id)"],
+   "cols": [
+    {"n":"id","type":"bigint unsigned","null":false,"default":null,"key":"PK","auto":true,"d":{"en":"Internal id.","el":"Εσωτερικό id."}},
+    {"n":"attachment_id","type":"bigint unsigned","null":false,"default":null,"key":"UQ","auto":false,"d":{"en":"The attachment.","el":"Το συνημμένο."}},
+    {"n":"problem","type":"varchar(20)","null":false,"default":null,"key":"","auto":false,"d":{"en":"missing, changed or unreadable.","el":"missing (λείπει), changed (άλλαξε) ή unreadable (δεν διαβάζεται)."}},
+    {"n":"found_sha256","type":"char(64)","null":true,"default":null,"key":"","auto":false,"d":{"en":"For a changed file: the fingerprint of what is on the disk now.","el":"Για αρχείο που άλλαξε: το αποτύπωμα αυτού που υπάρχει τώρα στον δίσκο."}},
+    {"n":"found_at","type":"timestamp","null":false,"default":"CURRENT_TIMESTAMP","key":"","auto":false,"d":{"en":"When it was first found.","el":"Πότε βρέθηκε για πρώτη φορά."}},
+    {"n":"alert_seen_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"When an administrator pressed «Το είδα».","el":"Πότε ένας Διαχειριστής πάτησε «Το είδα»."}}
+   ]
+  },
+  {
+   "name": "file_check_runs",
+   "group": "system",
+   "desc": {"en":"The daily checks of the attachments' files, kept for 90 days.","el":"Οι καθημερινοί έλεγχοι των αρχείων των συνημμένων· μένουν 90 ημέρες."},
+   "indexes": ["PRIMARY KEY (id)","INDEX (started_at)"],
+   "cols": [
+    {"n":"id","type":"bigint unsigned","null":false,"default":null,"key":"PK","auto":true,"d":{"en":"Internal id.","el":"Εσωτερικό id."}},
+    {"n":"started_at","type":"timestamp","null":false,"default":"CURRENT_TIMESTAMP","key":"IX","auto":false,"d":{"en":"Start.","el":"Έναρξη."}},
+    {"n":"finished_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"End; empty while it runs or if it was cut off.","el":"Λήξη· κενό όσο εκτελείται ή αν διακόπηκε."}},
+    {"n":"files","type":"int unsigned","null":false,"default":"0","key":"","auto":false,"d":{"en":"Files with a known fingerprint, all looked for.","el":"Αρχεία με γνωστό αποτύπωμα: αναζητήθηκαν όλα."}},
+    {"n":"old_missing","type":"int unsigned","null":false,"default":"0","key":"","auto":false,"d":{"en":"Missing files that were never measured (lost before the new version).","el":"Αρχεία που λείπουν και δεν μετρήθηκαν ποτέ (χάθηκαν πριν από τη νέα έκδοση)."}},
+    {"n":"unmeasured","type":"int unsigned","null":false,"default":"0","key":"","auto":false,"d":{"en":"Files that exist but have no fingerprint to compare.","el":"Αρχεία που υπάρχουν αλλά δεν έχουν αποτύπωμα για σύγκριση."}},
+    {"n":"files_read","type":"int unsigned","null":false,"default":"0","key":"","auto":false,"d":{"en":"Files read whole in this run.","el":"Αρχεία που διαβάστηκαν ολόκληρα σε αυτόν τον έλεγχο."}},
+    {"n":"bytes_read","type":"bigint unsigned","null":false,"default":"0","key":"","auto":false,"d":{"en":"Bytes read.","el":"Bytes που διαβάστηκαν."}},
+    {"n":"last_id","type":"bigint unsigned","null":false,"default":"0","key":"","auto":false,"d":{"en":"The last attachment read; the next run goes on from here.","el":"Το τελευταίο συνημμένο που διαβάστηκε· ο επόμενος έλεγχος συνεχίζει από εδώ."}},
+    {"n":"unavailable","type":"tinyint(1)","null":false,"default":"0","key":"","auto":false,"d":{"en":"The files' folder was not there, or most files were missing: nothing recorded.","el":"Ο φάκελος των αρχείων δεν ήταν διαθέσιμος ή έλειπαν τα περισσότερα: δεν καταγράφηκε τίποτα."}},
+    {"n":"error","type":"text","null":true,"default":null,"key":"","auto":false,"d":{"en":"The error, when the run failed.","el":"Το σφάλμα, αν ο έλεγχος απέτυχε."}}
+   ]
   }
  ],
  "relations": [
@@ -665,6 +698,7 @@
   {"from":"detached_years.backup_id","to":"full_backups.id","kind":"logical","note":{"en":"Backup before removal","el":"Αντίγραφο πριν από την αφαίρεση"}},
   {"from":"detached_year_files.year","to":"detached_years.year","kind":"code","note":{"en":"Files of the year","el":"Τα αρχεία του έτους"}},
   {"from":"detached_year_files.attachment_id","to":"attachments.id","kind":"logical","note":{"en":"The attachment","el":"Το συνημμένο"}},
+  {"from":"attachment_problems.attachment_id","to":"attachments.id","kind":"logical","note":{"en":"The attachment","el":"Το συνημμένο"}},
   {"from":"attachments.deleted_by","to":"users.id","kind":"actor","note":{"en":"Trashed by","el":"Στον κάδο από"}},
   {"from":"trashed_protocols.user_id","to":"users.id","kind":"actor","note":{"en":"Registered by","el":"Καταχωρίστηκε από"}},
   {"from":"trashed_protocols.deleted_by","to":"users.id","kind":"actor","note":{"en":"Deleted by","el":"Διαγράφηκε από"}},

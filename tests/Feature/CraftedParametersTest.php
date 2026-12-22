@@ -19,7 +19,7 @@ class CraftedParametersTest extends FeatureTestCase
             $this->get($url)->assertNotFound();
         }
         foreach (['/attachments/%s/stamp-place', '/fullBackupSeen/', '/yearArchiveSeen/', '/fullRestoreSeen/', '/restoreTestSeen/',
-            '/fullExportSeen/', '/detachedYearSeen/', '/dailyBackupSeen/'] as $path) {
+            '/fullExportSeen/', '/fileProblemsSeen/', '/detachedYearSeen/', '/dailyBackupSeen/'] as $path) {
             $url = str_contains($path, '%s') ? sprintf($path, self::HUGE) : $path.self::HUGE;
             $this->post($url, ['place' => 'left'])->assertNotFound();
         }

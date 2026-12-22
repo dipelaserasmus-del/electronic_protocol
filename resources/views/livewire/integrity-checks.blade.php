@@ -73,7 +73,7 @@
                     </button>
                 </h2>
                 <div class="collapse show" id="checks-table-body" wire:ignore.self>
-                <div class="table-responsive" x-data="checksTable" wire:key="checks-table-{{ \Illuminate\Support\Str::random(8) }}">
+                <div class="table-responsive position-relative" x-data="checksTable" wire:key="checks-table-{{ \Illuminate\Support\Str::random(8) }}">
                     <table class="table table-sm table-striped table-hover align-middle mb-0 small">
                         <thead>
                             <tr>
@@ -170,4 +170,46 @@
         @endforeach
     @endif
     </div>
+
+    {{-- A15 (owner, 2026-12-22): what the night's look at the files found (App\Services\Attachments\FileChecks), of all years --}}
+    <section class="card shadow-sm mb-3" id="check-files" data-count="{{ count($files) }}">
+        <h2 class="card-header h6 mb-0 d-flex align-items-center gap-2">
+            <span class="me-auto">Αρχεία που λείπουν ή άλλαξαν στον δίσκο <span class="fw-normal text-body-secondary">(όλα τα έτη)</span></span>
+            @if ($files)
+                <span class="badge text-bg-danger rounded-pill">{{ count($files) }}</span>
+            @elseif ($filesRun && ! $filesRun->unavailable && ! $filesRun->error)
+                <span class="badge text-bg-success rounded-pill"><i class="bi bi-check-lg" aria-hidden="true"></i> κανένα</span>
+            @endif
+        </h2>
+        <div class="card-body py-2 small text-body-secondary">
+            @if (! $filesRun)
+                Δεν έχει γίνει ακόμη έλεγχος. Γίνεται μόνος του μία φορά την ημέρα, εκτός του ωραρίου λειτουργίας.
+            @elseif ($filesRun->unavailable)
+                <span class="text-danger-emphasis">Στον έλεγχο της {{ $filesRun->started_at->format('d/m/Y H:i') }} ο φάκελος με τα συνημμένα δεν ήταν διαθέσιμος ή έλειπαν τα περισσότερα αρχεία. Ενημερώστε τον Διαχειριστή.</span>
+            @elseif ($filesRun->error)
+                <span class="text-danger-emphasis">Ο έλεγχος της {{ $filesRun->started_at->format('d/m/Y H:i') }} δεν ολοκληρώθηκε.</span>
+            @else
+                Τελευταίος έλεγχος: {{ $filesRun->started_at->format('d/m/Y H:i') }}. Κάθε μέρα ελέγχεται αν υπάρχουν όλα τα αρχεία και διαβάζεται
+                ολόκληρο ένα μέρος τους, ώστε να διαβάζονται όλα περίπου μία φορά τον μήνα.
+            @endif
+            @if ($files)
+                <div>Ένα αρχείο που χάθηκε ή άλλαξε υπάρχει στα πλήρη αντίγραφα ασφαλείας που έγιναν πριν από αυτό: ζητήστε το από τον Διαχειριστή.</div>
+            @endif
+            @if ($filesRun?->old_missing)
+                <div id="check-files-old">{{ $filesRun->old_missing === 1 ? 'Ένα ακόμη αρχείο έλειπε' : 'Άλλα '.$filesRun->old_missing.' αρχεία έλειπαν' }} ήδη πριν από την πρώτη καταγραφή των αρχείων από τη νέα έκδοση και δεν {{ $filesRun->old_missing === 1 ? 'μετρά' : 'μετρούν' }} παραπάνω.</div>
+            @endif
+        </div>
+        @if ($files)
+            <ul class="list-group list-group-flush">
+                @foreach ($files as $i => $f)
+                    <li class="list-group-item d-flex flex-wrap align-items-center gap-2 checks-finding" wire:key="file-{{ $i }}">
+                        <a href="{{ url('/home/'.$f->protocolId) }}" class="fw-semibold text-nowrap checks-ref">{{ $f->ref }}</a>
+                        @if ($f->date)<span class="text-body-secondary text-nowrap">{{ $f->date->format('d/m/Y') }}</span>@endif
+                        <span class="checks-message text-break">{{ $f->message }}</span>
+                        @if ($f->subject)<span class="text-body-secondary text-truncate checks-subject" style="max-width: 40rem">{{ $f->subject }}</span>@endif
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
 </div>
