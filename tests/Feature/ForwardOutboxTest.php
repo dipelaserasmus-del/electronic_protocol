@@ -402,6 +402,22 @@ class ForwardOutboxTest extends FeatureTestCase
         $this->assertSame(1000, ForwardLimits::of('forwardPerHour'));
     }
 
+    public function test_one_that_fits_goes_however_many_wait_for_the_limit_before_it(): void
+    {
+        $this->setting('forwardPerMessage', '10');
+        $this->setting('forwardPerDayOther', '100');
+        $sent = $this->forward(array_map(fn ($i) => "a$i@other.test", range(1, 100)));
+        $this->pass(1, 'minutes');
+        $this->runNow();
+        $this->assertSame(['sent' => 100], $this->people($sent));
+        $large = $this->forward(array_map(fn ($i) => "u$i@other.test", range(1, 520)));   // 52 messages, none fits today
+        $this->pass(1, 'minutes');
+        $own = $this->forward(20);
+        $this->pass(1, 'minutes');
+        $this->assertSame('full', $this->runNow());
+        $this->assertSame([['waiting' => 520], ['sent' => 20]], [$this->people($large), $this->people($own)]);
+    }
+
     public function test_nothing_is_tried_after_two_days(): void
     {
         $this->smtp('silent');
@@ -410,9 +426,11 @@ class ForwardOutboxTest extends FeatureTestCase
         $this->runNow();
         $this->assertSame(['failed' => 2], $this->people($f));
         $this->assertFileDoesNotExist($this->dir.'/connections');
+        $this->assertFalse(Outbox::anyWork(), 'looked at today');
         $this->pass(31, 'days');
         Cache::forget(Outbox::key('tidied'));
-        $this->runNow();
+        $this->assertTrue(Outbox::anyWork(), 'the scheduler comes also when nothing waits');
+        $this->artisan('forwards:send')->assertSuccessful();
         $this->assertSame([], Storage::disk('local')->files('forwards'), 'let go after a month');
         $this->assertSame(1, Forward::count(), 'the record stays');
     }

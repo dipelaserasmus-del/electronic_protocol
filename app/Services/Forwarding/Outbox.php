@@ -302,10 +302,11 @@ final class Outbox
 
     // ---- the scheduler ----
 
-    /** Anything for the scheduler: to send, or to copy into the sent folder */
+    /** Anything for the scheduler: to send, to copy into the sent folder, or (once a day) e-mails kept that may be let go */
     public static function anyWork(): bool
     {
-        return self::anyWaiting() || (self::hasTable() && Forward::where('copy', Forward::COPY_PENDING)->exists());
+        return self::anyWaiting() || (self::hasTable() && (Forward::where('copy', Forward::COPY_PENDING)->exists()
+            || (! Cache::has(self::key('tidied')) && Storage::disk('local')->files('forwards') !== [])));
     }
 
     public static function anyWaiting(): bool
@@ -348,24 +349,30 @@ final class Outbox
             return 'wait';
         }
         $done = [];
+        $full = false;
         while (true) {
             if (app()->isDownForMaintenance() || microtime(true) > $until) {
                 return 'stopped';
             }
             $waiting = $this->next($done);
             if ($waiting->isEmpty()) {
-                return 'ok';
+                return $full ? 'full' : 'ok';
             }
-            // the first that fits in what is left of the limits: a small one need not wait for tomorrow behind a large one
-            $batch = $waiting->first(function (ForwardBatch $b) {
+            // the first that fits in what is left of the limits: a small one need not wait for tomorrow behind a large one.
+            // One that does not fit now is not looked at again in this run, so those behind it get their turn, however many it has
+            $batch = null;
+            foreach ($waiting as $b) {
+                $done[] = $b->id;
                 $to = $b->recipients()->where('status', ForwardRecipient::WAITING)->pluck('address');
-
-                return ForwardLimits::room($to->count(), $to->filter(ForwardLimits::isOther(...))->count());
-            });
-            if ($batch === null) {
-                return 'full';
+                if (ForwardLimits::room($to->count(), $to->filter(ForwardLimits::isOther(...))->count())) {
+                    $batch = $b;
+                    break;
+                }
+                $full = true;
             }
-            $done[] = $batch->id;
+            if ($batch === null) {
+                continue;
+            }
             if (! $this->send($batch)) {
                 return 'failed';
             }
