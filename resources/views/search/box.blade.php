@@ -15,7 +15,7 @@
         <button type="submit" class="btn btn-light" title="Αναζήτηση" aria-label="Αναζήτηση"><i class="bi bi-search" aria-hidden="true"></i></button>
         {{-- R3o: on the results page it opens the advanced screen with the same search (the page has no pill for it) --}}
         @php
-            $advancedCriteria = request()->is('search') ? (new \App\Services\Search\QueryParser())->parse((string) request('q')) : null;
+            $advancedCriteria = request()->is('search') ? (new \App\Services\Search\QueryParser())->parseBox((string) request('q')) : null;
             $advancedUrl = $advancedCriteria && ! $advancedCriteria->isEmpty()
                 ? url('/find') . '?' . http_build_query(\App\Livewire\SearchPage::paramsFor($advancedCriteria))
                 : url('/find');

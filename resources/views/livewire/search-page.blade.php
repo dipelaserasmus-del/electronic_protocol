@@ -29,7 +29,7 @@
                             <div class="col-5">
                                 <label for="s-year" class="form-label small fw-semibold mb-1">Έτος</label>
                                 <input id="s-year" class="form-control @if ($e('year')) is-invalid @endif" wire:model="year" value="{{ $year }}" inputmode="numeric" maxlength="4" placeholder="όλα">
-                                @if ($e('year'))<div class="invalid-feedback">{{ $e('year') }}</div>@else<div class="form-text">Κενό: όλα τα έτη.</div>@endif
+                                @if ($e('year'))<div class="invalid-feedback">{{ $e('year') }}</div>@else<div class="form-text">Κενό: όλα τα έτη{{ $year === '' && $numberYear !== '' ? ' (σκέτοι αριθμοί: του '.$numberYear.')' : '' }}.</div>@endif
                             </div>
                             <div class="col-sm-6 col-lg-12">
                                 <x-date-input label-class="form-label small fw-semibold mb-1" name="from" id="s-from" label="Ημ/νία από" :value="$from" wire:model="from" help="" />

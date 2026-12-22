@@ -50,6 +50,15 @@ class GlobalSearchTest extends FeatureTestCase
             $search($all)->assertSee('Περσινό εκατόν')->assertSee('Φετινό εκατόν');
         }
         $search('αρ:125 έτος:2025')->assertSee('Περσινό εκατόν')->assertDontSee('Φετινό εκατόν');
+        // the «Σύνθετη αναζήτηση» button carries the same rule (Codex review of #448)
+        Protocol::factory()->number(9, 2026)->create(['thema' => 'Σχετικό φετινό', 'sxetiko' => '125/2026']);
+        Protocol::factory()->number(9, 2025)->create(['thema' => 'Σχετικό περσινό', 'sxetiko' => '125/2025']);
+        foreach (['αρ:125' => ['Περσινό εκατόν', 'Φετινό εκατόν'], '125' => ['Περσινό εκατόν', 'Παλιό με κείμενο'], 'σχετ:125' => ['Σχετικό περσινό', 'Σχετικό φετινό']] as $q => [$not, $yes]) {
+            preg_match('~<a href="([^"]+)"[^>]*id="app-search-advanced"~', $search($q)->assertSee($yes)->assertDontSee($not)->getContent(), $m);
+            $this->actingAs($reader)->get(html_entity_decode($m[1]))->assertOk()->assertSee($yes)->assertDontSee($not);
+        }
+        preg_match('~<a href="([^"]+)"[^>]*id="app-search-advanced"~', $search('125 έτος:όλα')->getContent(), $m);
+        $this->actingAs($reader)->get(html_entity_decode($m[1]))->assertSee('Περσινό εκατόν')->assertSee('Φετινό εκατόν');
         // a protocol date decides the year
         Protocol::where('protocolnum', 125)->where('etos', 2025)->update(['protocoldate' => '2025-05-05']);
         $search('αρ:125 ημ:1/5/2025..31/5/2025')->assertSee('Περσινό εκατόν');
