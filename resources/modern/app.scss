@@ -417,6 +417,8 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
     @each $n in (2, 3, 4, 5, 6, 7, 8, 9) {
         .inbox-beside .inbox-main .col-md-#{$n} { flex: 0 0 auto; width: clamp(#{percentage(calc($n / 12))}, calc((35.5rem - 100%) * 999), 100%); }
     }
+    // the narrowest form (25rem): less room at the sides of the date, so a wide system font (DejaVu Sans) is not cut
+    .inbox-beside .inbox-main .date-input .form-control:not(.is-invalid) { padding-inline: .35rem; }
     .inbox-beside .inbox-beside-on { display: block; }
     .inbox-beside .inbox-beside-off, .inbox-beside .inbox-message > .inbox-mail { display: none !important; }
     // the last form can reach the middle of the screen too (its e-mail then shows in the pane); the room for ↑ (R5w)
