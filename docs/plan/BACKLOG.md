@@ -562,6 +562,62 @@ The requests of 2026-12-22, in seven tasks, one PR each, in this order; then Z60
     say what they cover. «Καμία» in the inbox stays without any decoration there.
   - Evidence for the three seasons with a fixed date.
 
+### Batch 24 — nothing forgotten, nothing lost (owner, 2026-12-22): S09, A15, R2zb, R2zc
+
+From Claude's recommendations of 2026-12-22. Four tasks, one PR each, in this order; then Z62, the docs audit. S09 and A15
+come first because they also help before the move. Milestone M4 is the point to come back to.
+
+| ID | Task | Area | Pri | Size | Deps |
+|---|---|---|---|---|---|
+| S09 | *Τελευταία κίνηση* kept for good; unused accounts marked | users | P2 | S | R6a, X01 |
+| A15 | *Έλεγχοι*: files missing or changed on the disk | checks, files | P1 | M | D03, A06, Z47 |
+| R2zb | Overdue and due assignments: filters, count, search | list, search | P1 | M | R2u, R3i |
+| R2zc | A morning e-mail with one's own assignments due | mail | P3 | M | R2zb, Z26 |
+
+- **S09.** Today the column reads the open sessions, so it goes blank when the session is gone, and an account unused for
+  months looks like one that signed out yesterday.
+  - A new column on `users` keeps the time, written at most once every few minutes by what already notes the activity
+    (`TouchUserActivity`) and at each sign-in. Filled in once, by the migration, from the sign-ins in *Ιστορικό ενεργειών*.
+    A user with none shows *ποτέ*.
+  - An **active** account without activity for more than 90 days gets a quiet mark, and the page a filter for them.
+    Nothing is deactivated by itself. Without any record the mark says «no sign-in recorded», not «unused»: right after
+    the move everybody is so.
+  - Not an entry in the history at each change; administrators only, as the page. The way back to the old version
+    (`legacy:export`) leaves the column out. The manual's *Who is online* changes.
+- **A15.** *Χωρίς συνημμένο* finds protocols without an attachment's row; nothing tells of a row whose file is no longer on
+  the disk or is no longer the same.
+  - A scheduled job outside the working hours, in line with the others (`ScheduledJobs`): each night whether **every**
+    file is there with its size; the whole content (SHA-256, stored since D03) for a part of them, so that all are read
+    within about a month. How many a night is measured on the demo. It only reads: no file and no fingerprint is changed.
+  - The result is stored; *Έλεγχοι* shows it at once in a part of its own, for all years and not only the page's range:
+    protocol, file, *λείπει* or *άλλαξε*, since when, and when the last look was.
+  - **Missing from before is apart.** The office's data came with files already missing. A file with no stored fingerprint
+    was never seen by the new version: these are counted in one folded line, so a new loss is not lost among them.
+  - If very many go missing at once, the disk or folder is not available: one message says so, no list of thousands.
+  - Left out: files in the trash, *ΑΔΑ* rows (no file), detached years. The stamp *μέσα στο αρχείο* and every other way the
+    application itself changes a file must store the new fingerprint: checked first, else they would all show as changed.
+  - The message says what to do: the file is in the full backups. Who sees what: as the rest of *Έλεγχοι*.
+- **R2zb.** *Έως* is a coloured badge and a sort; there is no way to ask for «what is late».
+  - Two more filters after *προς Διεκπεραίωση*: *Εκπρόθεσμα* (deadline before today) and *Λήγουν* (today and the next 7
+    days), only assignments for handling not yet done. With *Όλοι οι χρήστες* or a colleague for those who may choose
+    them today; the limited users' rule stays.
+  - A number on each filter for oneself, only when there is something; red for *Εκπρόθεσμα*. The list opens after sign-in,
+    so this is the reminder on the home screen. One count query, measured on many protocols, with an index if needed.
+  - In the search: `έως:` as the other dates (`έως:εβδομάδα`, a day, a range), a date field in the advanced search, and the
+    words in the box's suggestions. ΑΡΙΑΔΝΗ's count must not break on a field it does not know: left out of what is sent.
+  - The badge's colours stay as they are. On the phone the filters must still fit on their line.
+- **R2zc.** One e-mail per user, on working days at a set time (the working days of *Ωράριο λειτουργίας*), with their own
+  overdue and due assignments: number, subject, deadline, link. Nobody with nothing gets one.
+  - *Ρυθμίσεις → Ειδοποιήσεις*, **off by default**, with the time; each user can stop their own under ⚙.
+  - Never twice the same day, also after a restart; not sent late in the day if the server was off in the morning. Inactive
+    users and users without an e-mail are left out; a refused e-mail goes to the log, no repeated tries.
+  - The subject goes into the e-mail, as in the assignment's e-mail today. The rehearsal copies must not send: the same
+    protection as the other scheduled e-mails, checked first.
+  - **Question 26** (OWNER-TODO): whether it is wanted, and whether anyone else is told. Without an answer it is built off
+    and tells only the person assigned.
+- **Not in it.** Search inside PDFs (a measurement first), restricted folders, automatic accessibility checks, HTTPS: each its own
+  decision, after the move.
+
 ### Later — not in the current development cycle
 Recorded for future consideration; `status = "on-hold"` in the tracker, so it stays out of the plan's totals and
 batches until the owner schedules it.
@@ -941,6 +997,7 @@ depend on one application, and the attachments, which take too much space, go to
 17. **Batch 17** (owner, 2026-12-08 / 12-09): AR05 the search counts what ΑΡΙΑΔΝΗ finds, with a button to it; P06 normal folders from a full backup without the system operator (README, converters, *Εξαγωγή σε φακέλους*); R7e, R2x, R3o, R7f, R3p, R1za, R5za, Z25, R7g, R5zb, R1zb, R7h, R5zc, R5zd, P07–P11, Z26–Z28, R7i, Z29; Z30 the docs audit; summary [BATCH-17](../reports/BATCH-17.md)
 18. **Batch 18 — finishing touches** (owner, 2026-12-09): Z34 (each role's typical day) → Z31 (everything asked for, checked) → Z32 (the manual) → milestone M3 → Z33 (third security review) → Z35 (penetration test) → Z36 (the batch closed, the last docs audit)
 19. **Batch 23** (owner, 2026-12-22; Batches 19–22 in HANDOFF): R5zs → R5zt → R5zu → R7j → R5zv → R5zw → HD02; Z60 the docs audit
+20. **Batch 24** (owner, 2026-12-22): S09 → A15 → R2zb → R2zc; Z62 the docs audit
 
 X01 can be moved earlier at any time (it is generic and doesn't depend on module rebuilds).
 
