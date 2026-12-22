@@ -102,7 +102,8 @@ filed under exactly that code, not those an old year wrote in another spelling o
 Press the sliders button at the right of the search box. The page *Σύνθετη αναζήτηση πρωτοκόλλων* opens.
 
 - **Αριθμός και ημερομηνία**: *Αριθμός πρωτοκόλλου* (`125`, `120-130` or `125/2025`), *Έτος* (filled in with the current year
-  when the page opens; clear it to search all years), *Ημ/νία από*, *Ημ/νία έως*. The buttons *Σήμερα*, *Χθες*,
+  when the page opens; clear it to search all years; when the search came from the box with a number such as `125`, the
+  line under the empty *Έτος* says that such numbers are the current year's), *Ημ/νία από*, *Ημ/νία έως*. The buttons *Σήμερα*, *Χθες*,
   *Εβδομάδα*, *7 μέρες*, *30 μέρες*, *Μήνας*, *Φέτος*, *Πέρσι* fill in the dates and search.
 - **Περιεχόμενο**: *Οπουδήποτε* (words in any field; it also accepts the search words above), the switch *Ολόκληρες
   λέξεις* (whole words only), *Φάκελος*, *Θέμα*, *Από (αρχή έκδοσης)*, *Προς (απευθύνεται)*, *Αρ. εισερχομένου*,
