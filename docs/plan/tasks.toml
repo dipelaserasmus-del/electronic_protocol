@@ -747,7 +747,7 @@ tasks = [
   { id = "R2zb", title = "Λίστα: overdue assignments and those due in the next 7 days, as filters with their count; the deadline in the search", phase = "R", batch = 24, size = "M", deps = ["R2u", "R3i"], status = "done", pr = 455 },
   # owner, 2026-12-22: «Start without the e-mail»
   { id = "R2zc", title = "A morning e-mail with one's own overdue and due assignments; a setting, off by default", phase = "R", batch = 24, size = "M", deps = ["R2zb", "Z26"], status = "on-hold" },
-  { id = "Z62", title = "Docs audit of Batch 24: BATCH-24.md", phase = "Z", batch = 24, size = "S", deps = ["S09", "A15", "R2zb"], status = "todo" },
+  { id = "Z62", title = "Docs audit of Batch 24: BATCH-24.md", phase = "Z", batch = 24, size = "S", deps = ["S09", "A15", "R2zb"], status = "done", pr = 456 },
 ]
 
 [sizes]
