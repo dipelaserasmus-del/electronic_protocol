@@ -42,7 +42,8 @@ e-mail.
 
 - In the top bar, press ▾ next to *Λίστα*. Under *Δικά μου* choose *προς Διεκπεραίωση*, *προς Ενημέρωση* or
   *Διεκπεραιώθηκε*.
-- Or, in the list, press the filter buttons with the same names. See [The list of protocols](the-list.md).
+- Or, in the list, press the filter buttons with the same names. *Εκπρόθεσμα* shows the late ones and *Λήγουν* those due
+  within 7 days, each with its number. See [The list of protocols](the-list.md).
 - You can make *προς Διεκπεραίωση* your home page: ⚙ on the list → *Αρχική σελίδα*. See [The screen](the-screen.md).
 
 In the column *Ανάθεση* of the list, each colleague is a pill (in a short row only the first one, then *+N*: open the

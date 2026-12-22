@@ -36,7 +36,8 @@ final class SearchCriteria
     /** Fields that can be asked to be empty ('fakelos' = no folder, 'diekperaiosi' = nobody assigned) */
     public const EMPTY_FIELDS = ['fakelos' => 'Φάκελος', 'diekperaiosi' => 'Ανάθεση'] + self::TEXT_FIELDS;
 
-    public const DATE_FIELDS = ['protocoldate' => 'Ημ/νία πρωτοκόλλου', 'in_date' => 'Ημ/νία εισερχομένου', 'out_date' => 'Ημ/νία εξερχομένου'];
+    public const DATE_FIELDS = ['protocoldate' => 'Ημ/νία πρωτοκόλλου', 'in_date' => 'Ημ/νία εισερχομένου', 'out_date' => 'Ημ/νία εξερχομένου',
+        'diekp_eos' => 'Διεκπεραίωση έως'];   // R2zb: the assignment's deadline
 
     /** Protocol number, or the first of a range */
     public ?int $number = null;

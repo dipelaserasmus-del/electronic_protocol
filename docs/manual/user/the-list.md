@@ -41,8 +41,14 @@ Under the title there is a row of buttons. Hold the mouse over a button to see w
 | *Δικά μου* | The protocols you registered, and those assigned to you. |
 | *Καταχωρίσεις* | Only the protocols you registered. |
 | *προς Διεκπεραίωση* | Protocols assigned for handling that are not done yet. |
+| *Εκπρόθεσμα* | Of those, the ones whose deadline (*Έως*) has passed. |
+| *Λήγουν* | Of those, the ones whose deadline is today or in the next 7 days. |
 | *προς Ενημέρωση* | Protocols assigned for information. |
 | *Διεκπεραιώθηκε* | Protocols assigned for handling that are done. |
+
+*Εκπρόθεσμα* and *Λήγουν* carry a number when there is something in them: your own assignments, or those of the user
+chosen next to the buttons. So you see what is late as soon as the list opens. On a phone, the one with nothing in it is
+hidden.
 
 **Administrators, protocol managers and assigners** also have a user selector next to the buttons: *Εγώ* or *Όλοι οι
 χρήστες* (with *Όλα* only *Όλοι οι χρήστες*), or one colleague. The users with open assignments come first (*Με

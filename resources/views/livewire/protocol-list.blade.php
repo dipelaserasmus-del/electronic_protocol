@@ -70,9 +70,11 @@
     {{-- filters --}}
     <div class="d-flex flex-wrap align-items-center gap-2 mb-2" role="group" aria-label="Φίλτρα">
         @foreach (\App\Livewire\ProtocolList::FILTERS as $key => $label)
+            {{-- R2zb: «Εκπρόθεσμα» and «Λήγουν» with their number; with none they leave the phone's narrow screen --}}
+            @php $due = $dueCounts[$key] ?? null; @endphp
             <button type="button" wire:click="setFilter('{{ $key }}')" data-filter="{{ $key === '' ? 'all' : $key }}"
-                    class="btn btn-sm rounded-pill {{ $filter === $key ? 'btn-primary' : 'btn-outline-primary' }}" title="{{ \App\Livewire\ProtocolList::FILTER_HELP[$key] }}"
-                    @if ($filter === $key) aria-pressed="true" @endif>{{ $label }}</button>
+                    class="btn btn-sm rounded-pill {{ $filter === $key ? 'btn-primary' : 'btn-outline-primary' }} {{ $due === 0 && $filter !== $key ? 'd-none d-md-inline-block' : '' }}" title="{{ \App\Livewire\ProtocolList::FILTER_HELP[$key] }}"
+                    @if ($filter === $key) aria-pressed="true" @endif>{{ $label }}@if ($due) <span class="badge rounded-pill {{ $key === 'o' ? 'text-bg-danger' : 'text-bg-warning' }}" data-due="{{ $key }}">{{ $due }}</span>@endif</button>
         @endforeach
         @if ($canSeeOthers)
             <label for="list-who" class="visually-hidden">Χρήστης</label>

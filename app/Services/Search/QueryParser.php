@@ -25,6 +25,7 @@ final class QueryParser
         'ημ' => 'date:protocoldate', 'ημερομηνια' => 'date:protocoldate', 'date' => 'date:protocoldate',
         'ποτε' => 'date:protocoldate', 'when' => 'date:protocoldate',   // R3i
         'ημεισ' => 'date:in_date', 'ημεξ' => 'date:out_date',
+        'εωσ' => 'date:diekp_eos', 'προθεσμια' => 'date:diekp_eos', 'due' => 'date:diekp_eos',   // R2zb
         'φακελοσ' => 'folder', 'φακ' => 'folder', 'folder' => 'folder',
         'θεμα' => 'text:thema', 'subject' => 'text:thema',
         'απο' => 'text:in_arxi_ekdosis', 'from' => 'text:in_arxi_ekdosis',
@@ -47,7 +48,7 @@ final class QueryParser
 
     /** Names written by format() (and shown in the help), per target */
     public const NAMES = [
-        'number' => 'αρ', 'year' => 'έτος', 'date:protocoldate' => 'ημ', 'date:in_date' => 'ημεισ', 'date:out_date' => 'ημεξ', 'folder' => 'φάκελος', 'text:thema' => 'θέμα',
+        'number' => 'αρ', 'year' => 'έτος', 'date:protocoldate' => 'ημ', 'date:in_date' => 'ημεισ', 'date:out_date' => 'ημεξ', 'date:diekp_eos' => 'έως', 'folder' => 'φάκελος', 'text:thema' => 'θέμα',
         'text:in_arxi_ekdosis' => 'από', 'text:out_to' => 'προς', 'text:in_num' => 'εισ', 'text:in_topos_ekdosis' => 'τόπος',
         'text:in_paraliptis' => 'παραλήπτης', 'text:in_perilipsi' => 'περίληψη', 'text:out_perilipsi' => 'περίληψηεξ',
         'text:sxetiko' => 'σχετ', 'text:keywords' => 'λέξη', 'text:paratiriseis' => 'παρατηρήσεις', 'text:name' => 'συνημμένο',
@@ -181,8 +182,9 @@ final class QueryParser
             case 'date:protocoldate':
             case 'date:in_date':
             case 'date:out_date':
+            case 'date:diekp_eos':
                 $field = substr($target, 5);
-                if ($relative = self::relative($value, $today)) {
+                if ($relative = $field === 'diekp_eos' ? self::relativeAhead($value, $today) : self::relative($value, $today)) {
                     [$c->relative[$field], $c->dates[$field]] = $relative;
                     return true;
                 }
@@ -228,6 +230,7 @@ final class QueryParser
             'number' => 'αριθμός, από-έως ή αριθμός/έτος (π.χ. αρ:125, αρ:120-130, αρ:125/2026)',
             'year' => 'τετραψήφιο έτος ή «όλα»',
             'date:protocoldate', 'date:in_date', 'date:out_date' => 'ημερομηνία, διάστημα ή σήμερα, χθες, εβδομάδα, 7μέρες, μήνας, φέτος, πέρσι (π.χ. ημ:9/1/2026, ημ:1/1/2026..31/3/2026, πότε:χθες)',
+            'date:diekp_eos' => 'ημερομηνία, διάστημα ή σήμερα, αύριο, εβδομάδα, 7μέρες, μήνας (π.χ. έως:9/1/2026, έως:..31/1/2026, έως:εβδομάδα)',
             'empty' => 'όνομα πεδίου (π.χ. κενό:φάκελος, κενό:θέμα)',
             'is' => 'μόνο είναι:εκκρεμές',
             default => str_starts_with($target, 'text:') ? 'μία τιμή ανά πεδίο (βάλτε τη φράση σε εισαγωγικά)' : 'μη έγκυρη τιμή',
@@ -265,6 +268,32 @@ final class QueryParser
             default => null,
         };
         return $range ? [$word, $range] : null;
+    }
+
+    /**
+     * R2zb: the same words for a deadline, which is ahead: εβδομάδα and μήνας are whole (to Sunday, to the month's end), 7μέρες
+     * the next 7 days from today, and αύριο. The others as in relative().
+     *
+     * @return array{0: string, 1: array{0: CarbonImmutable, 1: CarbonImmutable}}|null
+     */
+    public static function relativeAhead(string $value, ?CarbonImmutable $today = null): ?array
+    {
+        $today = ($today ?? CarbonImmutable::now())->startOfDay();
+        if (in_array(TagList::fold(trim($value)), ['αυριο', 'tomorrow'], true)) {
+            return ['αύριο', [$today->addDay(), $today->addDay()]];
+        }
+        $found = self::relative($value, $today);
+        if ($found === null || preg_match('/^(τελευταιεσ|last)\d/u', TagList::fold(trim($value)))) {   // «the last 7» is not ahead
+            return null;
+        }
+        [$word, [$from]] = $found;
+
+        return match (true) {
+            $word === 'εβδομάδα' => [$word, [$from, $from->addDays(6)]],
+            $word === 'μήνας' => [$word, [$from, $from->endOfMonth()->startOfDay()]],
+            str_ends_with($word, 'μέρες') => [$word, [$today, $today->addDays((int) $word - 1)]],
+            default => $found,
+        };
     }
 
     /**

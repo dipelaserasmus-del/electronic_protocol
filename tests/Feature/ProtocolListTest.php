@@ -148,6 +148,43 @@ class ProtocolListTest extends FeatureTestCase
         $this->actingAs($me)->get('/home/list')->assertSee('Του άλλου');
     }
 
+    /** R2zb (owner, 2026-12-22): «Εκπρόθεσμα» and «Λήγουν» (today and the next 7 days), with their number */
+    public function test_overdue_and_due_assignments(): void
+    {
+        $this->travelTo('2026-11-18 10:00:00');
+        [$me, $other] = [$this->writer(), $this->writer()];
+        $make = fn (int $n, $who, string $thema, ?string $eos, array $more = []) => Protocol::factory()->number($n)->assignedTo($who)->create(['thema' => $thema, 'diekp_eos' => $eos] + $more);
+        $make(1, $me, 'Χθεσινό', '2026-11-17');
+        $make(2, $me, 'Σημερινό', '2026-11-18');
+        $make(3, $me, 'Σε επτά', '2026-11-25');
+        $make(4, $me, 'Σε οκτώ', '2026-11-26');
+        $make(5, $me, 'Άνευ ημέρας', null);
+        $make(6, $me, 'Τελειωμένο', '2026-11-01', ['diekp_date' => '2026-11-10']);
+        $make(7, $other, 'Ξένο αργό', '2026-11-02');
+        Protocol::factory()->number(8)->assignedTo(null, $me)->create(['thema' => 'Προς γνώση', 'diekp_eos' => '2026-11-02']);
+        $numbers = function ($list) {
+            preg_match_all('~data-due="(\w)">(\d+)<~', $list->html(), $m);
+            return array_combine($m[1], $m[2]);
+        };
+
+        $list = Livewire::actingAs($me)->test(ProtocolList::class);
+        $this->assertSame(['o' => '1', 'w' => '2'], $numbers($list), 'also before a filter is chosen');
+        $list->call('setFilter', 'o')->assertSee('Χθεσινό');
+        foreach (['Σημερινό', 'Σε επτά', 'Άνευ ημέρας', 'Τελειωμένο', 'Ξένο αργό', 'Προς γνώση'] as $no) {
+            $list->assertDontSee($no);
+        }
+        $list->call('setFilter', 'w')->assertSee('Σημερινό')->assertSee('Σε επτά')->assertDontSee('Χθεσινό')->assertDontSee('Σε οκτώ')->assertDontSee('Προς γνώση');
+        $this->actingAs($me)->get('/home/list/o')->assertOk()->assertSee('Χθεσινό')->assertDontSee('Ξένο αργό');
+
+        // an assigner: a colleague's or everybody's, and the number follows the choice
+        $boss = Livewire::actingAs($this->assigner())->test(ProtocolList::class);
+        $this->assertSame([], $numbers($boss), 'nothing of their own: no number');
+        $boss->set('filter', 'o')->set('who', (string) $other->id)->assertSee('Ξένο αργό')->assertDontSee('Χθεσινό');
+        $this->assertSame(['o' => '1'], $numbers($boss));
+        $boss->set('who', 'all')->assertSee('Ξένο αργό')->assertSee('Χθεσινό');
+        $this->assertSame(['o' => '2', 'w' => '2'], $numbers($boss));
+    }
+
     public function test_assigners_see_another_users_or_everybodys_list_writers_never(): void
     {
         [$a, $b] = [$this->writer(), $this->writer()];

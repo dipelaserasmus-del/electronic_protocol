@@ -2,7 +2,7 @@
 @php
     $e = fn (string $f) => $errors->first($f);
     $moreFields = array_diff(array_keys($textFields), $mainText);
-    $moreUsed = array_filter(array_intersect_key($text, array_flip($moreFields))) || $empty || $inFrom || $inTo || $outFrom || $outTo;
+    $moreUsed = array_filter(array_intersect_key($text, array_flip($moreFields))) || $empty || $inFrom || $inTo || $outFrom || $outTo || $dueFrom || $dueTo;
     $field = function (string $name, string $label, ?string $list = null, ?string $help = null) use ($text, $e) {
         return view('search.field', compact('name', 'label', 'list', 'help') + ['value' => $text[$name] ?? '', 'error' => $e('text.'.$name)]);
     };
@@ -155,6 +155,8 @@
                     <div class="col-md-6 col-xxl-3"><x-date-input label-class="form-label small fw-semibold mb-1" name="inTo" id="s-in-to" label="Ημ/νία εισερχ. έως" :value="$inTo" wire:model="inTo" help="" /></div>
                     <div class="col-md-6 col-xxl-3"><x-date-input label-class="form-label small fw-semibold mb-1" name="outFrom" id="s-out-from" label="Ημ/νία εξερχ. από" :value="$outFrom" wire:model="outFrom" help="" /></div>
                     <div class="col-md-6 col-xxl-3"><x-date-input label-class="form-label small fw-semibold mb-1" name="outTo" id="s-out-to" label="Ημ/νία εξερχ. έως" :value="$outTo" wire:model="outTo" help="" /></div>
+                    <div class="col-md-6 col-xxl-3"><x-date-input label-class="form-label small fw-semibold mb-1" name="dueFrom" id="s-due-from" label="Προθεσμία διεκπ. από" :value="$dueFrom" wire:model="dueFrom" help="" /></div>
+                    <div class="col-md-6 col-xxl-3"><x-date-input label-class="form-label small fw-semibold mb-1" name="dueTo" id="s-due-to" label="Προθεσμία διεκπ. έως" :value="$dueTo" wire:model="dueTo" help="" /></div>
                 </div>
                 <fieldset class="mt-2" id="empty-fields">
                     <legend class="form-label small fw-semibold mb-1">Να είναι κενό το πεδίο</legend>

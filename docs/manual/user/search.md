@@ -38,6 +38,7 @@ words (for example, `φακ` offers `φάκελος:`). You can mix them with pl
 | `έτος:2026` | Year. |
 | `ημ:1/1/2026..31/3/2026` | Protocol date, or a period. `ημεισ:` the incoming date, `ημεξ:` the outgoing date. |
 | `πότε:σήμερα` | `σήμερα`, `χθες`, `εβδομάδα` (since Monday), `7μέρες` (the last 7 days, today included), `μήνας`, `φέτος`, `πέρσι`. These words also work with `ημ:`, `ημεισ:` and `ημεξ:`. |
+| `έως:εβδομάδα` | The deadline of the assignment (*Διεκπεραίωση έως*): a date (that day), a period (`έως:..31/1/2026` = up to that day), or `σήμερα`, `αύριο`, `εβδομάδα` (this week, Monday to Sunday), `7μέρες` (the next 7 days, today included), `μήνας`. It also finds what is already done. |
 | `φάκελος:φ12` | Folder: a code or a word of its description. `φάκελος:κανένας` finds protocols without a folder. |
 | `από:` `προς:` `θέμα:` | Sender (*Αρχή έκδοσης*), recipient (*Απευθύνεται σε*), subject. |
 | `εισ:` `σχετ:` `λέξη:` | Incoming number, related numbers, keywords. |
@@ -85,7 +86,7 @@ what ΑΡΙΑΔΝΗ found:
 - `ανάθεση:`, `χρήστης:`, `είναι:εκκρεμές` (or *Μόνο εκκρεμότητες*), `κενό:`, `συνημμένο:`;
 - a protocol number or a range (`αρ:5`, `αρ:120-130`; a number of an archived year, such as `αρ:5/2015`, gives the
   button *Άνοιγμα στην ΑΡΙΑΔΝΗ* instead);
-- the incoming or outgoing date (`ημεισ:`, `ημεξ:`);
+- the incoming or outgoing date (`ημεισ:`, `ημεξ:`), or the deadline (`έως:`);
 - a year still in this application (`έτος:2026`), or dates that touch no archived year;
 - a folder prefix or a word of a folder's description: only an exact folder code (`φάκελος:Φ.12.1`) is passed on;
 - a word whose last part is a single letter, such as «Υ.Α.»;
