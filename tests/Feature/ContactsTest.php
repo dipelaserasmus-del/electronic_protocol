@@ -217,6 +217,19 @@ class ContactsTest extends FeatureTestCase
         $this->assertSame($ldif, ContactFiles::ldif());
     }
 
+    public function test_a_group_without_contacts_survives_the_way_out_and_in(): void
+    {
+        Directory::saveGroup(null, 'Κενή ομάδα', []);
+        $this->contact('Α', 'a@dokimi.example.gr');
+        $ldif = ContactFiles::ldif();
+        ContactGroup::query()->delete();
+        $this->assertSame(['Κενή ομάδα'], ContactFiles::plan(ContactFiles::read($ldif))['groups']);
+        $this->assertSame(0, ContactGroup::count());
+        ContactFiles::import(ContactFiles::read($ldif));
+        ContactFiles::import(ContactFiles::read($ldif));
+        $this->assertSame(['Κενή ομάδα' => 0], ContactGroup::withCount('contacts')->pluck('contacts_count', 'name')->all());
+    }
+
     public function test_thunderbirds_csv_in_english_and_in_greek(): void
     {
         $this->import("First Name,Last Name,Display Name,Nickname,Primary Email,Secondary Email\nΝίκη,Δοκιμή,,,niki@dokimi.example.gr,\n,,\"Τμήμα Α, Προσωπικό\",ΤΑ,tma@dokimi.example.gr,tma2@dokimi.example.gr\n,,,,only@dokimi.example.gr,\n");

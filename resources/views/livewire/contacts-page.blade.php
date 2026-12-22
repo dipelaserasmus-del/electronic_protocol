@@ -46,7 +46,7 @@
             @endif
             <div class="text-danger small mt-2" x-show="problem" x-text="problem" x-cloak></div>
             @if ($plan !== null)
-                @php $doing = $plan['newCount'] + $plan['changedCount']; @endphp
+                @php $doing = $plan['newCount'] + $plan['changedCount'] + $plan['groupsCount']; @endphp
                 <div class="border rounded-3 p-2 mt-3 small" id="contacts-plan" role="status">
                     <strong class="d-block">Τι θα γίνει (δεν έχει αποθηκευτεί τίποτα ακόμη)</strong>
                     <ul class="mb-0">

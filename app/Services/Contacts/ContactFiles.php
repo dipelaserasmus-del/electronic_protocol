@@ -111,7 +111,7 @@ final class ContactFiles
                 continue;
             }
             if (in_array('groupofnames', array_map('strtolower', $of['objectclass'] ?? []), true)) {
-                $name = trim((string) preg_replace('/\s+/u', ' ', str_replace('|', ' ', $one('cn'))));
+                $name = trim(mb_substr((string) preg_replace('/\s+/u', ' ', str_replace('|', ' ', $one('cn'))), 0, Directory::MAX_LENGTH));
                 if ($name !== '') {
                     $members = array_map(fn ($m) => preg_match('/.*mail=([^,]+)/is', $m, $x) ? mb_strtolower(trim($x[1])) : '', $of['member'] ?? []);
                     $groups[$name] = array_values(array_unique([...$groups[$name] ?? [], ...array_filter($members)]));
@@ -239,6 +239,12 @@ final class ContactFiles
         }
 
         $groups = ContactGroup::with('contacts:id')->get()->keyBy(fn (ContactGroup $g) => SenderNames::key($g->name));
+        foreach ($lists as $name => $addresses) {   // also a list without members, or none of them known
+            if (! $groups->has($key = SenderNames::key((string) $name))) {
+                $out['groups'][] = (string) $name;
+                $groups->put($key, $write ? Directory::saveGroup(null, (string) $name, []) : new ContactGroup(['name' => $name]));
+            }
+        }
         foreach ($touched as $id => $contact) {
             $was = $before[$id];
             $join = array_filter($member[$id] ?? [], fn ($name, $key) => $was === null || ! ($groups->get($key)?->contacts->contains('id', $contact->id) ?? false), ARRAY_FILTER_USE_BOTH);
