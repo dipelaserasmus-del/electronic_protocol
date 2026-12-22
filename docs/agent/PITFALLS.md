@@ -557,5 +557,6 @@ What has cost time before, one item each: the symptom, then what to do. Add a li
 - **«failed to bind host port 0.0.0.0:33060» in CI** (Z61): 33060 is in the range Linux gives to outgoing connections, so
   now and then the runner already uses it. The browser tests set `DB_FORWARD_PORT` below that range.
 - **A filtered test run misses the guards** (S09): `ManualBuiltTest` (a manual page changed without `artisan manual:build`) and
-  `DetachedYearsScopeTest` (a new raw query on `protocols`, `attachments` or `audit_log` not reviewed) failed only in CI. Before a PR add to the
-  filter: `ManualBuilt|DetachedYearsScope|SchemaPage|CraftedParameters`.
+  `DetachedYearsScopeTest` (a new raw query on `protocols`, `attachments` or `audit_log` not reviewed) failed only in CI; so did
+  `ConsoleEnglishTest` for A15 (it counts the scheduled commands). Before a PR add to the filter:
+  `ManualBuilt|DetachedYearsScope|SchemaPage|CraftedParameters|ConsoleEnglish`.
