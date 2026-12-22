@@ -158,6 +158,7 @@ class User extends Authenticatable
         'two_factor_required' => 'boolean',
         'two_factor_last_step' => 'integer',
         'remember_set_at' => 'datetime',   // Z36
+        'last_seen_at' => 'datetime',   // S09: App\Support\LastSeen
     ];
 
     /**

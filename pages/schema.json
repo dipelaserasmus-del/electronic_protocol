@@ -115,7 +115,8 @@
     {"n":"two_factor_secret","type":"text","null":true,"default":null,"key":"","auto":false,"d":{"en":"Encrypted TOTP secret.","el":"Το κρυπτογραφημένο μυστικό TOTP."}},
     {"n":"two_factor_confirmed_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"When two-factor sign-in was confirmed.","el":"Πότε επιβεβαιώθηκε η σύνδεση δύο βημάτων."}},
     {"n":"two_factor_required","type":"tinyint(1)","null":false,"default":"0","key":"","auto":false,"d":{"en":"An administrator requires two-factor sign-in for this user.","el":"Ο διαχειριστής απαιτεί σύνδεση δύο βημάτων για αυτόν τον χρήστη."}},
-    {"n":"two_factor_last_step","type":"bigint unsigned","null":true,"default":null,"key":"","auto":false,"d":{"en":"Last TOTP time step used, so a code cannot be reused.","el":"Το τελευταίο χρονικό βήμα TOTP που χρησιμοποιήθηκε, ώστε ένας κωδικός να μη χρησιμοποιηθεί ξανά."}}
+    {"n":"two_factor_last_step","type":"bigint unsigned","null":true,"default":null,"key":"","auto":false,"d":{"en":"Last TOTP time step used, so a code cannot be reused.","el":"Το τελευταίο χρονικό βήμα TOTP που χρησιμοποιήθηκε, ώστε ένας κωδικός να μη χρησιμοποιηθεί ξανά."}},
+    {"n":"last_seen_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"Last time the user did something in the application; kept after the session is gone.","el":"Η τελευταία κίνηση του χρήστη στην εφαρμογή· μένει και όταν τελειώσει η σύνδεση."}}
    ]
   },
   {

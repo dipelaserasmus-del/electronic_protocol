@@ -583,7 +583,7 @@ come first because they also help before the move. Milestone M4 is the point to 
     Nothing is deactivated by itself. Without any record the mark says «no sign-in recorded», not «unused»: right after
     the move everybody is so.
   - Not an entry in the history at each change; administrators only, as the page. The way back to the old version
-    (`legacy:export`) leaves the column out. The manual's *Who is online* changes.
+    (`legacy:export`) copies it along, as every added column of `users`. The manual's *Who is online* changes.
 - **A15.** *Χωρίς συνημμένο* finds protocols without an attachment's row; nothing tells of a row whose file is no longer on
   the disk or is no longer the same.
   - A scheduled job outside the working hours, in line with the others (`ScheduledJobs`): each night whether **every**
@@ -606,7 +606,7 @@ come first because they also help before the move. Milestone M4 is the point to 
   - In the search: `έως:` as the other dates (`έως:εβδομάδα`, a day, a range), a date field in the advanced search, and the
     words in the box's suggestions. ΑΡΙΑΔΝΗ's count must not break on a field it does not know: left out of what is sent.
   - The badge's colours stay as they are. On the phone the filters must still fit on their line.
-- **R2zc.** One e-mail per user, on working days at a set time (the working days of *Ωράριο λειτουργίας*), with their own
+- **R2zc.** *On hold: «Start without the e-mail» (owner, 2026-12-22); the filters first.* One e-mail per user, on working days at a set time (the working days of *Ωράριο λειτουργίας*), with their own
   overdue and due assignments: number, subject, deadline, link. Nobody with nothing gets one.
   - *Ρυθμίσεις → Ειδοποιήσεις*, **off by default**, with the time; each user can stop their own under ⚙.
   - Never twice the same day, also after a restart; not sent late in the day if the server was off in the morning. Inactive
@@ -997,7 +997,7 @@ depend on one application, and the attachments, which take too much space, go to
 17. **Batch 17** (owner, 2026-12-08 / 12-09): AR05 the search counts what ΑΡΙΑΔΝΗ finds, with a button to it; P06 normal folders from a full backup without the system operator (README, converters, *Εξαγωγή σε φακέλους*); R7e, R2x, R3o, R7f, R3p, R1za, R5za, Z25, R7g, R5zb, R1zb, R7h, R5zc, R5zd, P07–P11, Z26–Z28, R7i, Z29; Z30 the docs audit; summary [BATCH-17](../reports/BATCH-17.md)
 18. **Batch 18 — finishing touches** (owner, 2026-12-09): Z34 (each role's typical day) → Z31 (everything asked for, checked) → Z32 (the manual) → milestone M3 → Z33 (third security review) → Z35 (penetration test) → Z36 (the batch closed, the last docs audit)
 19. **Batch 23** (owner, 2026-12-22; Batches 19–22 in HANDOFF): R5zs → R5zt → R5zu → R7j → R5zv → R5zw → HD02; Z60 the docs audit
-20. **Batch 24** (owner, 2026-12-22): S09 → A15 → R2zb → R2zc; Z62 the docs audit
+20. **Batch 24** (owner, 2026-12-22): S09 → A15 → R2zb (R2zc, the e-mail, on hold); Z62 the docs audit
 
 X01 can be moved earlier at any time (it is generic and doesn't depend on module rebuilds).
 

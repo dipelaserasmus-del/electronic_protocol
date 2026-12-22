@@ -23,6 +23,7 @@ class TouchUserActivity
                 ->where('id', $request->session()->getId())
                 ->where('user_id', Auth::id())
                 ->update(['last_activity' => time()]);
+            \App\Support\LastSeen::touch(Auth::user());   // S09: kept after the session is gone
         }
 
         return $next($request);

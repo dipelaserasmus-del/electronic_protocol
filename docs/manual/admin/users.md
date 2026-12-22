@@ -14,7 +14,7 @@ Open it from the user menu: *Διαχείριση* → *Χρήστες*.
   *Τελευταία κίνηση*.
 - Your own row has the mark *εσείς*. An inactive user has the mark *ανενεργός* and grey text.
 - Above the list: a search box (*Όνομα, username ή e-mail*), a role filter (*Όλοι οι ρόλοι*) and a state filter
-  (*Ενεργοί και ανενεργοί*, *Μόνο ενεργοί*, *Μόνο ανενεργοί*).
+  (*Ενεργοί και ανενεργοί*, *Μόνο ενεργοί*, *Μόνο ανενεργοί*, *Ενεργοί χωρίς κίνηση 90 ημερών*).
 - Under the list: *Ρόλοι*, one card per role with what the role can do and how many active users have it. Click the
   number to show only those users.
 
@@ -108,8 +108,15 @@ case deactivate the user instead, so that the name stays in the lists.
 
 ## Who is online
 
-The column *Τελευταία κίνηση* shows the date and time of the user's last action in the application. It is empty for a
-user who is not signed in on any computer. On a narrow screen this column is hidden: make the window wider.
+The column *Τελευταία κίνηση* shows the date and time when the user last used the application, accurate to about 5 minutes. It
+stays after the user signs out. It says *δεν έχει καταγραφεί* when no activity is known: for a new user who has not signed in
+yet, and, just after the move from the old version, for everyone who has not signed in to the new one. On a narrow screen this
+column is hidden: make the window wider.
+
+**Accounts nobody uses.** An active user without activity for more than 90 days has the mark *χωρίς κίνηση … ημέρες*
+beside the name. To see them all, choose *Ενεργοί χωρίς κίνηση 90 ημερών* in the state filter; it also shows users with no known
+activity whose account is older than 90 days. The application does not deactivate anyone by itself: if a person no longer uses
+the application, press *Επεξεργασία* and clear *Ενεργός*.
 
 ## Rules that protect you
 

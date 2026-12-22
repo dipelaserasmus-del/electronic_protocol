@@ -50,7 +50,7 @@ user registered), <em>Εκκρεμή</em> (open assignments for Διεκπερα
 <em>Τελευταία κίνηση</em>.</li>
 <li>Your own row has the mark <em>εσείς</em>. An inactive user has the mark <em>ανενεργός</em> and grey text.</li>
 <li>Above the list: a search box (<em>Όνομα, username ή e-mail</em>), a role filter (<em>Όλοι οι ρόλοι</em>) and a state filter
-(<em>Ενεργοί και ανενεργοί</em>, <em>Μόνο ενεργοί</em>, <em>Μόνο ανενεργοί</em>).</li>
+(<em>Ενεργοί και ανενεργοί</em>, <em>Μόνο ενεργοί</em>, <em>Μόνο ανενεργοί</em>, <em>Ενεργοί χωρίς κίνηση 90 ημερών</em>).</li>
 <li>Under the list: <em>Ρόλοι</em>, one card per role with what the role can do and how many active users have it. Click the
 number to show only those users.</li>
 </ul>
@@ -149,8 +149,14 @@ user's own choice, the user signs in with the password only until turning it on 
 assignment, for example an account made by mistake. Otherwise the button is grey: point to it to read why. In that
 case deactivate the user instead, so that the name stays in the lists.</p>
 <h2 id="who-is-online">Who is online<a href="#who-is-online" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
-<p>The column <em>Τελευταία κίνηση</em> shows the date and time of the user's last action in the application. It is empty for a
-user who is not signed in on any computer. On a narrow screen this column is hidden: make the window wider.</p>
+<p>The column <em>Τελευταία κίνηση</em> shows the date and time when the user last used the application, accurate to about 5 minutes. It
+stays after the user signs out. It says <em>δεν έχει καταγραφεί</em> when no activity is known: for a new user who has not signed in
+yet, and, just after the move from the old version, for everyone who has not signed in to the new one. On a narrow screen this
+column is hidden: make the window wider.</p>
+<p><strong>Accounts nobody uses.</strong> An active user without activity for more than 90 days has the mark <em>χωρίς κίνηση … ημέρες</em>
+beside the name. To see them all, choose <em>Ενεργοί χωρίς κίνηση 90 ημερών</em> in the state filter; it also shows users with no known
+activity whose account is older than 90 days. The application does not deactivate anyone by itself: if a person no longer uses
+the application, press <em>Επεξεργασία</em> and clear <em>Ενεργός</em>.</p>
 <h2 id="rules-that-protect-you">Rules that protect you<a href="#rules-that-protect-you" class="anchor" aria-hidden="true" tabindex="-1" title="Σύνδεσμος σε αυτή την ενότητα">#</a></h2>
 <ul>
 <li><strong>At least one active administrator always remains.</strong> The application refuses to deactivate, demote or delete the

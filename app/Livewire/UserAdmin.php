@@ -4,8 +4,8 @@ namespace App\Livewire;
 
 use App\Models\User;
 use App\Services\Users\UserAccounts;
+use App\Support\LastSeen;
 use App\Support\Roles;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -29,7 +29,7 @@ class UserAdmin extends Component
     #[Url(as: 'role', except: '')]
     public string $roleFilter = '';
 
-    /** '' all, 'active', 'inactive' */
+    /** '' all, 'active', 'inactive', 'idle' (S09: active, unused for long: LastSeen) */
     #[Url(as: 'state', except: '')]
     public string $stateFilter = '';
 
@@ -163,18 +163,15 @@ class UserAdmin extends Component
             $query->whereNotNull('active');
         } elseif ($this->stateFilter === 'inactive') {
             $query->whereNull('active');
+        } elseif ($this->stateFilter === 'idle') {
+            LastSeen::whereIdle($query);
         }
         $users = $this->pageOf($query, 50);
-
-        $lastSeen = DB::table(config('session.table', 'sessions'))
-            ->whereIn('user_id', $users->pluck('id'))->groupBy('user_id')
-            ->selectRaw('user_id, MAX(last_activity) AS t')->pluck('t', 'user_id');
 
         return view('livewire.user-admin', [
             'users' => $users,
             'roles' => $roles,
             'roleCounts' => User::query()->whereNotNull('active')->groupBy('role_id')->selectRaw('role_id, COUNT(*) AS n')->pluck('n', 'role_id'),
-            'lastSeen' => $lastSeen,
             'accounts' => $accounts,
             'me' => auth()->id(),
             'editingUser' => $this->editing ? User::find($this->editing) : null,

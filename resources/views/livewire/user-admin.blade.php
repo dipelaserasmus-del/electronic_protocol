@@ -82,6 +82,7 @@
             <option value="">Ενεργοί και ανενεργοί</option>
             <option value="active">Μόνο ενεργοί</option>
             <option value="inactive">Μόνο ανενεργοί</option>
+            <option value="idle">Ενεργοί χωρίς κίνηση {{ \App\Support\LastSeen::IDLE_DAYS }} ημερών</option>
         </select>
         <span class="small text-body-secondary ms-auto">{{ $users->total() }} {{ $users->total() === 1 ? 'χρήστης' : 'χρήστες' }}</span>
     </div>
@@ -110,6 +111,7 @@
                             {{ $u->name }}
                             @if ($u->id === $me)<span class="badge text-bg-light border ms-1">εσείς</span>@endif
                             @if (! $u->active)<span class="badge text-bg-secondary ms-1">ανενεργός</span>@endif
+                            @if ($idle = \App\Support\LastSeen::idleDays($u))<span class="badge text-bg-light border ms-1 user-idle" title="Τελευταία κίνηση: {{ $u->last_seen_at->format('d/m/Y') }}. Αν δεν χρησιμοποιεί πια την εφαρμογή, κάντε τον λογαριασμό ανενεργό.">χωρίς κίνηση {{ $idle }} ημέρες</span>@endif
                             @if ($u->hasTwoFactor())<span class="badge text-bg-light border ms-1" title="Έλεγχος δύο βημάτων ρυθμισμένος"><i class="bi bi-shield-check" aria-hidden="true"></i> 2FA</span>@elseif ($u->two_factor_required)<span class="badge text-bg-light border ms-1" title="Έλεγχος δύο βημάτων υποχρεωτικός, όχι ακόμη ρυθμισμένος"><i class="bi bi-shield-exclamation" aria-hidden="true"></i> 2FA</span>@endif
                         </td>
                         <td class="text-break">{{ $u->username }}</td>
@@ -119,8 +121,9 @@
                         <td class="d-none d-md-table-cell text-end small">
                             @if ($u->open_assignments_count)<a href="{{ url('/home/list/d/'.$u->id) }}">{{ $u->open_assignments_count }}</a>@endif
                         </td>
-                        <td class="d-none d-xl-table-cell small">
-                            {{ isset($lastSeen[$u->id]) ? \Carbon\Carbon::createFromTimestamp($lastSeen[$u->id])->timezone(config('app.timezone'))->format('d/m/Y H:i') : '' }}
+                        <td class="d-none d-xl-table-cell small user-seen">
+                            {{-- S09: kept in users.last_seen_at, also after the session is gone --}}
+                            @if ($u->last_seen_at){{ $u->last_seen_at->format('d/m/Y H:i') }}@else<span class="text-body-secondary">δεν έχει καταγραφεί</span>@endif
                         </td>
                         <td class="text-end text-nowrap">
                             <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" wire:click="edit({{ $u->id }})"
