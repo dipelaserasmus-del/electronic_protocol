@@ -111,6 +111,9 @@
                     <i class="bi bi-check2 ms-auto ps-3 preference-check" aria-hidden="true"></i></button>
             @endforeach
             <div class="px-3 pb-1 small text-body-secondary inbox-mail-nofit" id="inbox-mail-nofit">Σε αυτό το πλάτος δεν χωρά δίπλα: το email φαίνεται κάτω από τη φόρμα.</div>
+            {{-- R5zw: the columns' own widths, dragged on the page: back to the original ones --}}
+            <button type="button" class="dropdown-item inbox-panes-reset" id="inbox-widths-reset" data-url="{{ $url }}"
+                    @disabled(\App\Support\UserPreferences::inboxWidths($user) === '')><i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>Αρχικά πλάτη των στηλών</button>
         @endif
 
         @if ($form)

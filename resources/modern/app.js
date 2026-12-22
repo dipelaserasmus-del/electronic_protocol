@@ -9,6 +9,7 @@ import './search';
 import './preferences';
 import './inbox';
 import './unsaved';   // R1k
+import './inbox-panes';   // R5zw
 import './inbox-count';   // R5f
 import './notes';   // N05
 import './preview';   // R4c

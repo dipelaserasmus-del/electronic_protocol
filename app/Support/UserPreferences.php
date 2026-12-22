@@ -25,6 +25,9 @@ use Carbon\CarbonInterface;
  *   switch in its place (every e-mail of the page, below the form and in the pane); an e-mail with one part shows that
  * - inboxExtra, inboxAssign (R5zt, owner 2026-12-22): the folds «Επιπλέον πεδία Εισερχόμενων» and «Ανάθεση και απόδειξη
  *   παραλαβής» of the inbox's forms, 'closed' (default) or 'open', the same in every e-mail's form
+ * - inboxListWidth, inboxMailWidth (R5zw, owner 2026-12-22): the widths of the inbox's list and of the e-mail beside its
+ *   form, dragged by the user, in thousandths of the page (so they fit another screen); null = the original widths. The
+ *   least widths are kept by app.scss (.inbox-layout)
  */
 final class UserPreferences
 {
@@ -41,7 +44,9 @@ final class UserPreferences
         'inboxExtra' => ['open', 'closed'], 'inboxAssign' => ['open', 'closed']];   // R5zt
 
     /** R3j (owner, 2026-11-25): numeric choices: [min, max, step]; null clears the choice (back to the default) */
-    public const RANGES = ['narrowWidth' => [40, 160, 5]];
+    public const RANGES = ['narrowWidth' => [40, 160, 5],
+        // R5zw: thousandths of the page; wide enough for the least widths (rem, app.scss) on any screen (review of #443)
+        'inboxListWidth' => [10, 950, 1], 'inboxMailWidth' => [10, 950, 1]];
 
     /** choices that null removes (the default comes back): R3j's numbers, and R5q's look (the setting inboxEnvelope) */
     public const CLEARABLE = ['envelope'];
@@ -145,6 +150,18 @@ final class UserPreferences
         }
         $value = $user?->preferences[$key] ?? null;
         return self::valid($key, $value) ? $value : (self::DEFAULTS[$key] ?? null);
+    }
+
+    /** R5zw: the user's own widths of the inbox's columns as CSS variables for <body> ('' = none of their own) */
+    public static function inboxWidths(?User $user): string
+    {
+        $css = '';
+        foreach (['inboxListWidth' => '--inbox-list', 'inboxMailWidth' => '--inbox-mail'] as $key => $name) {
+            if (($share = self::get($user, $key)) !== null) {
+                $css .= "$name: ".($share / 10).'%;';
+            }
+        }
+        return $css;
     }
 
     public static function valid(string $key, mixed $value): bool

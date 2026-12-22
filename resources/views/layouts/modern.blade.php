@@ -19,6 +19,8 @@
     $narrow = $user && \App\Support\UserPreferences::get($user, 'width') === 'narrow';
     // R3j (owner, 2026-11-25): the narrow page's own width (− / +), in rem; none = the default
     $narrowWidth = $user ? \App\Support\UserPreferences::get($user, 'narrowWidth') : null;
+    // R5zw: the inbox's columns too: on <body>, outside what Livewire draws again
+    $bodyStyle = rtrim(($narrowWidth ? '--narrow-width: '.(int) $narrowWidth.'rem;' : '').\App\Support\UserPreferences::inboxWidths($user), ';');
 @endphp
 <!DOCTYPE html>
 <html lang="el">
@@ -31,7 +33,7 @@
     @vite(['resources/modern/app.scss', 'resources/modern/app.js'])
     @livewireStyles
 </head>
-<body class="bg-body-tertiary @if ($narrow) layout-narrow @endif @if ($user) has-notepad @endif"@if ($narrowWidth) style="--narrow-width: {{ (int) $narrowWidth }}rem"@endif>
+<body class="bg-body-tertiary @if ($narrow) layout-narrow @endif @if ($user) has-notepad @endif"@if ($bodyStyle !== '') style="{{ $bodyStyle }}"@endif>
 {{-- R3e (owner, 2026-11-20): the menu stays open from 768px up (it folded under 992px); see app.scss --}}
 <nav class="navbar navbar-expand-md navbar-dark bg-primary app-topbar sticky-top shadow-sm"
      @if ($topbarColor) style="background-color: {{ $topbarColor }} !important" @endif

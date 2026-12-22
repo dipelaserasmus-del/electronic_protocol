@@ -183,6 +183,10 @@ is yours only and follows you to every computer; at first the e-mail is below it
 - It needs a wide page: on a whole 1920 screen there is the list, the form and the e-mail; on a narrower window (from
   1100 pixels) the list on the left is hidden; on half a screen, or a narrow page (⚙ → *Στενό, στο κέντρο*), the e-mail
   stays below its form, and the menu under ⚙ says so. Widen the window and it comes back.
+- **The widths are yours.** Drag the small grey handle between two columns: a line shows where the border will go. The
+  widths are saved with your account and keep their share on another screen; no column becomes too narrow to use. Double
+  click on the handle brings back the original width; **⚙** → *Αρχικά πλάτη των στηλών* brings back both. With the
+  keyboard: Tab to the handle, then ← or →; Enter for the original width, Esc to give up while dragging.
 - Some e-mails arrive with no text at all, often only with a file (from a scanner or a phone). Where the text would be,
   a dashed box then says *Το email δεν έχει κείμενο* and *Δεν πρόκειται για σφάλμα εμφάνισης*: nothing is missing, the
   sender wrote nothing. The same box is shown below the form.
