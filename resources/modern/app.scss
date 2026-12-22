@@ -884,3 +884,4 @@ body.inbox-resizing iframe { pointer-events: none; }   // dragging over a PDF or
 .stamp-toggle-input:disabled + .stamp-toggle-face { opacity: .4; }
 
 .senders-search { max-width: 16rem; }   // FR03
+.contacts-pick { max-height: 20rem; overflow-y: auto; }   // FR02
