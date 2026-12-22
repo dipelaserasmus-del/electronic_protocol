@@ -653,11 +653,13 @@ chooses to let them go or cancel them. Every task below has a test with the sett
 **The designated name in the searches (FR03)**
 - A school unit is one contact: its designated name, its addresses and its **other names**, as its e-mails write them (e.g.
   `1o DHMOTIKO SCHOLEIO AGIOU NIKOLAOU` for *1ο Δημοτικό Σχολείο Αγίου Νικολάου*).
-- **New e-mails:** the address recognises the contact and *Αρχή έκδοσης* is filled with the designated name.
+- **New e-mails:** the address recognises the contact and *Αρχή έκδοσης* is filled with the designated name
+  followed by the address, as `MailContent::sender` writes it today (`Name <address>`).
 - **Protocols already registered:** a search for the designated name also finds those whose *Αρχή έκδοσης* has one of the
-  contact's other names, in the search box, `από:`, the filters of the *Λίστα* and the advanced search; the results say why
-  («και ως: …»). Nothing stored is rewritten. Today only the text is stored with a protocol, not the sender's address, so
-  for these the other names are what connects them.
+  contact's addresses or other names, in the search box, `από:`, the filters of the *Λίστα* and the advanced search; the results say why
+  («και ως: …»). Nothing stored is rewritten. A protocol registered from the inbox has the sender's
+  address in *Αρχή έκδοσης*, unless the user changed the text: the address connects it for certain. The other names are for
+  the rest (typed by hand, or the address taken out).
 - **A list of the names in use** in *Αρχή έκδοσης* with no contact, the most frequent first, each with the nearest contacts
   (accents, case, Greeklish); one click makes it another name. **Never by itself:** a name cut short, like `1o DHMOTIKO SCHOLEIO
   AGIOU`, may fit two schools. Such a name can be left without a contact.
