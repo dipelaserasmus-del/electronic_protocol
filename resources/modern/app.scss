@@ -431,15 +431,19 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 @container (min-width: 1100px) and (max-width: 1149.98px) { .layout-narrow { @include inbox-beside-stack; } }
 @container (min-width: 1400px) and (max-width: 1519.98px) { .layout-narrow { @include inbox-beside-stack; } }
 // the pane: in place under the top bar, as tall as the window, scrolling on its own
-.inbox-pane { position: sticky; top: calc(var(--app-topbar-height, 3.2rem) + .75rem);
+.inbox-pane { position: sticky; top: var(--inbox-pane-top);
     height: calc(100vh - var(--app-topbar-height, 3.2rem) - 1.75rem); display: flex; flex-direction: column; }   // <main>'s 1rem below
 .inbox-pane-mail { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border-color: rgba(111, 66, 193, .35); }
 .inbox-pane-mail:focus { outline: none; }
 .inbox-pane-mail:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 2px; }
 .inbox-pane-head { background: rgba(111, 66, 193, .12); }
 // R5ze: the tab on the form (.inbox-pane-flag) and the column's number (.inbox-pane-n): the same filled pill, a pair
-.inbox-pane-flag { display: none; position: sticky; top: calc(var(--app-topbar-height, 3.2rem) + .5rem); height: 0; z-index: 5; }
-.inbox-pane-flag > span { position: absolute; top: .4rem; right: .6rem; }
+// R5zs (owner, 2026-12-22): held under the top bar, the two are at the same height: the tab is held where the pane is
+// (+ its 1px border) and centred on the height of the pane's bar, so a change of either moves both
+.inbox-page { --inbox-pane-top: calc(var(--app-topbar-height, 3.2rem) + .75rem); --inbox-pane-bar: 2.95rem; }
+.inbox-pane-head { min-height: var(--inbox-pane-bar); }
+.inbox-pane-flag { display: none; position: sticky; top: calc(var(--inbox-pane-top) + 1px); height: 0; z-index: 5; }
+.inbox-pane-flag > span { position: absolute; top: calc(var(--inbox-pane-bar) / 2); right: .6rem; transform: translateY(-50%); }
 .inbox-pane-flag > span, .inbox-pane-n { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .55rem;
     border-radius: 50rem; background: #6f42c1; color: #fff; font-size: .8rem; font-weight: 600; white-space: nowrap;
     box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }

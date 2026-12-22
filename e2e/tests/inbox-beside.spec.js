@@ -492,3 +492,29 @@ test('registered with its PDF open: the window offers the stamp at once (R5zg) @
   await expect(modal).toBeHidden();
   await evidence(page, 'r5zp-next-email-after-scroll');
 });
+
+test('«N από M» on the form and on the pane at the same height while the form is scrolled (R5zs) @firefox', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 960 });
+  await login(page, 'writer');
+  expect(await prefer(page, 'inboxMail', 'beside')).toBe(true);
+  for (const envelope of ['airmail', 'none']) {
+    expect(await prefer(page, 'envelope', envelope)).toBe(true);
+    await openInbox(page, '/inbox');
+    const message = page.locator('article.inbox-message:not(.is-done)').nth(1);
+    const uid = await message.getAttribute('data-uid');
+    await page.locator(`.inbox-sidebar-item[href="#msg-${uid}"]`).click();
+    await expect(page.locator(`#pane-${uid}`)).toBeVisible();
+    await page.waitForTimeout(1200);   // the list's smooth scroll and its hold (inbox.js go())
+    const middle = async (s) => { const b = await page.locator(s).boundingBox(); return b.y + b.height / 2; };
+    const apart = async () => Math.abs(await middle(`#msg-${uid} .inbox-pane-flag > span`) - await middle(`#pane-${uid} .inbox-pane-n`));
+    await page.mouse.move(700, 600);
+    for (const by of [150, 200]) {   // the form's head has left: its pill is held under the top bar
+      await page.mouse.wheel(0, by);
+      await page.waitForTimeout(400);
+      expect(await page.locator(`#msg-${uid} .inbox-message-head`).evaluate((el) => el.getBoundingClientRect().top)).toBeLessThan(60);
+      expect(await apart()).toBeLessThan(1);
+    }
+    if (envelope === 'airmail') await evidence(page, 'r5zs-same-height');
+  }
+  expect(await prefer(page, 'envelope', null)).toBe(true);
+});
