@@ -39,7 +39,7 @@ class SearchController extends Controller
                 'number' => $p->protocolnum . '/' . $p->etos,
                 'date' => $p->dateOf('protocoldate')?->format('d/m/Y'),
                 'html' => Highlight::html(mb_strimwidth((string) $p->thema, 0, 140, '…'), $mark),   // escaped, marks only
-                'from' => $p->in_arxi_ekdosis ?: ($p->out_to ? '→ ' . $p->out_to : null),
+                'from' => (($known = app(\App\Services\Senders\SenderNames::class)->otherwise($p->in_arxi_ekdosis)) !== null ? "{$known} · " : '').$p->in_arxi_ekdosis ?: ($p->out_to ? '→ ' . $p->out_to : null),
             ])->values(),
             'more' => $found->count() > self::SUGGEST,
         ]);

@@ -660,8 +660,8 @@ our supervision. this would not influence the forwarding of emails»)
   the designated name and the address (`Name <address>`, as `MailContent::sender` writes it), and the name the e-mail came with is
   shown beside it. The user can change it, as today. The same for an .eml dropped in the protocol form.
 - **Protocols already registered** are not rewritten: a search for the designated name also finds those whose *Αρχή έκδοσης* has
-  one of the school's addresses or aliases, in the search box, `από:`, the filters of the *Λίστα* and the advanced search,
-  and the results say why («και ως: …»). One registered from the inbox has the address there unless the user took it out.
+  one of the school's addresses or aliases, in the search box, `από:` and the advanced search (the *Λίστα* has no text search),
+  and the results show the designated name under the sender. **Done: FR03, [SENDER-NAMES.md](../SENDER-NAMES.md).** One registered from the inbox has the address there unless the user took it out.
 - **An alias that fits two schools** (a name cut short) is never decided by itself: the page says so when it is typed.
 - To check: the folder suggestions learn from *Αρχή έκδοσης* (`Features::of`), and `DuplicateRule` compares it: both must
   take the old and the designated name of a school as the same sender.
@@ -706,7 +706,7 @@ administrator's rules come before what was learned.
 
 | ID | Task | Batch | Size | Depends |
 |----|------|-------|------|---------|
-| FR03 | **The schools' designated names**: the list of supervised school units with addresses and aliases; *Αρχή έκδοσης* prefilled with the designated name; searches by it find the old protocols too. Independent of forwarding | 26 | M | — |
+| FR03 | **Senders' aliases** (first the supervised schools): the list of senders with their designated name, addresses and aliases; *Αρχή έκδοσης* prefilled with the designated name; searches by it find the old protocols too. Independent of forwarding | 26 | M | — |
 | FR01 | **What sch.gr accepts**: from its own documentation, and a test with the owner's test mailbox and addresses only: the most recipients and size per message, whether it keeps a sent copy itself, the sent folder's name | 26 | S | — |
 | FR02 | **The setting and the directory**: contacts (correct name, addresses, nicknames, kind, school code, linked user) and groups; an administrator's page; import from CSV and Thunderbird's address books with a preview; export for the Thunderbirds. Sends nothing | 26 | L | FR03 |
 | FR04 | **The outbox**: rows, batches, limits, *Αναίρεση*, refused addresses, «check», the sent copy; a list of what waits and what failed. Tested with a silent, a slow and a refusing server | 26 | L | FR01, FR02 |

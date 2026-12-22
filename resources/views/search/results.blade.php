@@ -63,7 +63,12 @@
                             @endforeach
                         </td>
                         <td class="d-none d-lg-table-cell small">
-                            @if ($p->in_arxi_ekdosis)<div>← {!! $mark('in_arxi_ekdosis', $p->in_arxi_ekdosis) !!}</div>@endif
+                            @if ($p->in_arxi_ekdosis)<div>← {!! $mark('in_arxi_ekdosis', $p->in_arxi_ekdosis) !!}</div>
+                                {{-- FR03: a sender registered under another of its names: why it was found --}}
+                                @if ($known = app(\App\Services\Senders\SenderNames::class)->otherwise($p->in_arxi_ekdosis))
+                                    <div class="text-body-secondary sender-name" title="Η ονομασία του αποστολέα στη λίστα «Ονομασίες αποστολέων»"><i class="bi bi-person-vcard me-1" aria-hidden="true"></i>{!! $mark('in_arxi_ekdosis', $known) !!}</div>
+                                @endif
+                            @endif
                             @if ($p->out_to)<div>→ {!! $mark('out_to', $p->out_to) !!}</div>@endif
                         </td>
                         <td class="d-none d-md-table-cell small">

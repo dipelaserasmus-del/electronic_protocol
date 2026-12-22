@@ -1,6 +1,6 @@
 # Προτεινόμενος φάκελος (folder suggestions)
 
-Last update: 2026-12-09 16:11 (Z27: MySQL's binary log is off); 2026-12-02 22:33 (Z16: the state line's menu path; R6n: the page is a section of Ρυθμίσεις; R1t: the form's Θέμα sent as typed; a save without a folder shows the suggestion with a warning; FS04; FS03)
+Last update: 2026-12-23 00:34 (FR03: a listed sender is one sender under all its names, [SENDER-NAMES.md](SENDER-NAMES.md)); 2026-12-09 16:11 (Z27: MySQL's binary log is off); 2026-12-02 22:33 (Z16: the state line's menu path; R6n: the page is a section of Ρυθμίσεις; R1t: the form's Θέμα sent as typed; a save without a folder shows the suggestion with a warning; FS04; FS03)
 
 When an e-mail is registered from the inbox, or a protocol is entered in the form, the application suggests a folder
 under *Φάκελος*: «Πρόταση: Φ.12 — …». A click selects it; ignoring it changes nothing. The suggestion comes from the

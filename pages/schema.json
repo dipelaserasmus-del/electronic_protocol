@@ -668,6 +668,20 @@
     {"n":"unavailable","type":"tinyint(1)","null":false,"default":"0","key":"","auto":false,"d":{"en":"The files' folder was not there, or most files were missing: nothing recorded.","el":"Ο φάκελος των αρχείων δεν ήταν διαθέσιμος ή έλειπαν τα περισσότερα: δεν καταγράφηκε τίποτα."}},
     {"n":"error","type":"text","null":true,"default":null,"key":"","auto":false,"d":{"en":"The error, when the run failed.","el":"Το σφάλμα, αν ο έλεγχος απέτυχε."}}
    ]
+  },
+  {
+   "name": "known_senders",
+   "group": "mail",
+   "desc": {"en":"Senders with their designated name: it fills in Αρχή έκδοσης and is found by the search, whatever name their e-mails carry.","el":"Αποστολείς με τη σωστή ονομασία τους: συμπληρώνεται στην Αρχή έκδοσης και βρίσκεται στην αναζήτηση, όποιο όνομα κι αν έχουν τα e-mail τους."},
+   "indexes": ["PRIMARY KEY (id)","UNIQUE (name)"],
+   "cols": [
+    {"n":"id","type":"bigint unsigned","null":false,"default":null,"key":"PK","auto":true,"d":{"en":"Internal id.","el":"Εσωτερικό id."}},
+    {"n":"name","type":"varchar(191)","null":false,"default":null,"key":"UQ","auto":false,"d":{"en":"The designated name.","el":"Η ονομασία του αποστολέα."}},
+    {"n":"addresses","type":"json","null":false,"default":null,"key":"","auto":false,"d":{"en":"Its e-mail addresses (a list, lower case).","el":"Οι διευθύνσεις e-mail του (λίστα, με πεζά)."}},
+    {"n":"aliases","type":"json","null":false,"default":null,"key":"","auto":false,"d":{"en":"Its other names, as its e-mails write them (a list).","el":"Οι άλλες ονομασίες του, όπως τις γράφουν τα e-mail του (λίστα)."}},
+    {"n":"created_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"When the row was created (Laravel).","el":"Πότε δημιουργήθηκε η γραμμή."}},
+    {"n":"updated_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"When the row was last changed (Laravel).","el":"Πότε άλλαξε τελευταία φορά η γραμμή."}}
+   ]
   }
  ],
  "relations": [

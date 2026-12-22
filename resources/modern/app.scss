@@ -882,3 +882,5 @@ body.inbox-resizing iframe { pointer-events: none; }   // dragging over a PDF or
 .stamp-toggle-input:checked + .stamp-toggle-face { background: #6f42c1; border-color: #6f42c1; color: #fff; }
 .stamp-toggle-input:focus-visible + .stamp-toggle-face { outline: 0; box-shadow: 0 0 0 .25rem rgba(111, 66, 193, .35); }
 .stamp-toggle-input:disabled + .stamp-toggle-face { opacity: .4; }
+
+.senders-search { max-width: 16rem; }   // FR03

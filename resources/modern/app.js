@@ -15,6 +15,7 @@ import './notes';   // N05
 import './preview';   // R4c
 import './checks-table';   // A07
 import './ariadne-hint';   // AR05
+import './senders';   // FR03
 import './protocol-history';   // X03
 
 window.bootstrap = bootstrap;

@@ -222,7 +222,7 @@ test.describe('Z34 admin: typical day', () => {
       if (!wasCurrent) await expect(page).toHaveURL(new RegExp(`section=${id}(&|$)`));
       await expect(page.locator(`.settings-nav-item[data-section="${id}"]`)).toHaveAttribute('aria-current', 'page');
       await expect(page.locator('h2').first()).toHaveText(title);
-      if (['branding', 'stamp', 'suggestions'].includes(id)) continue;   // sections with a page of their own
+      if (['branding', 'stamp', 'suggestions', 'senders'].includes(id)) continue;   // sections with a page of their own
       await expect(page.locator('#settings-save')).toBeVisible();
       await expect(page.locator(`#set-${id}`)).toBeVisible();
     }

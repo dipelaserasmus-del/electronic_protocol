@@ -25,6 +25,16 @@ final class Features
     private static ?array $common = null;
 
     /**
+     * of(), with a listed sender (FR03) under its designated name, whatever name its e-mails carry
+     *
+     * @return list<string>
+     */
+    public static function ofListed(?string $subject, ?string $sender, array $fileNames = []): array
+    {
+        return self::of($subject, app(\App\Services\Senders\SenderNames::class)->sender((string) $sender), $fileNames);
+    }
+
+    /**
      * @param list<string> $fileNames
      * @return list<string>
      */

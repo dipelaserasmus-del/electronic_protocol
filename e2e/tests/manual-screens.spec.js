@@ -292,6 +292,17 @@ const ADMIN_PAGES = [
     await expect(page.locator('#suggest-done')).toBeVisible();
     await page.evaluate(() => document.querySelector('#set-suggestions-page').scrollIntoView({ block: 'start' }));
   }],
+  // FR03: invented senders, listed for the picture (and left out again by senders.spec.js's names: none is an e-mail of the demo)
+  ['admin-sender-names', '/settings?section=senders', async (page) => {
+    if (!(await page.locator('#senders-table').count())) {
+      await page.locator('#senders-many').click();
+      await page.locator('#senders-many-text').fill(['1ο Δημοτικό Σχολείο Αγίου Νικολάου\tdim1@sch.example.test\t1o DHMOTIKO SCHOLEIO AGIOU',
+        '1ο Δημοτικό Σχολείο Αγίου Γεωργίου\tdim-georgiou@sch.example.test\tDIM SXOLEIO AG GEORGIOU', '2ο Νηπιαγωγείο Παραδείγματος\tnip2@sch.example.test\tNipiagogeio 2'].join('\n'));
+      await page.locator('#senders-many-save').click();
+      await expect(page.locator('#senders-table')).toBeVisible();
+      await page.reload();
+    }
+  }],
   ['admin-settings-suggestions', '/settings?setting=folderSuggestMode'],
   // R7c: «Φάκελος εισερχομένων», once its list has come from the mail server
   ['admin-inbox-folder', '/settings?section=mailbox', async (page) => {

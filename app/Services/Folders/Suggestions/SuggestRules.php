@@ -36,7 +36,7 @@ final class SuggestRules
      * The active rules that match these texts (self::texts), in their order (lazily: the caller takes the first whose
      * folder is still in the list).
      *
-     * @param array{subject: string, address: string, name: string, file: list<string>} $texts
+     * @param array{subject: string, address: string, name: list<string>, file: list<string>} $texts
      * @return \Generator<int, FolderSuggestRule>
      */
     public static function matching(array $texts): \Generator
@@ -52,7 +52,7 @@ final class SuggestRules
      * Does a rule (its conditions and match) fit these texts (self::texts)?
      *
      * @param list<array{field: string, op: string, value: string}> $conditions
-     * @param array{subject: string, address: string, name: string, file: list<string>} $texts
+     * @param array{subject: string, address: string, name: list<string>, file: list<string>} $texts
      */
     public static function matches(array $conditions, string $match, array $texts): bool
     {
@@ -84,7 +84,7 @@ final class SuggestRules
      * e-mail), the files' names (not the saved e-mail file itself).
      *
      * @param list<string> $fileNames
-     * @return array{subject: string, address: string, name: string, file: list<string>}
+     * @return array{subject: string, address: string, name: list<string>, file: list<string>}
      */
     public static function texts(?string $subject, ?string $sender, array $fileNames = []): array
     {
@@ -93,7 +93,8 @@ final class SuggestRules
         return [
             'subject' => (string) $subject,
             'address' => (string) (Features::address($sender) ?? ''),
-            'name' => trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('/<[^>]*>|\S+@\S+/u', ' ', $sender))),
+            // FR03: a rule written for the name a sender's e-mails carry still matches, now that the form has the designated one
+            'name' => app(\App\Services\Senders\SenderNames::class)->namesOf($sender),
             'file' => array_values(array_filter(array_map('strval', $fileNames), fn (string $n) => ! EmailFile::is($n))),
         ];
     }

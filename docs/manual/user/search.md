@@ -50,6 +50,9 @@ words (for example, `φακ` offers `φάκελος:`). You can mix them with pl
 
 A value with spaces goes in quotes: `από:"Δήμος Πατρέων"`.
 
+A sender on the office's [list](../admin/sender-names.md) is found by its proper name, also in protocols that have another name for it:
+its name is then shown under the sender. *1ο* also finds *11ο* and *21ο*; `=1ο` finds only the 1st.
+
 ## The results page
 
 ![Search results](../img/user-search-results.png)
