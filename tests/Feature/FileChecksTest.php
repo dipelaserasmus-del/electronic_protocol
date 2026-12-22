@@ -149,6 +149,39 @@ class FileChecksTest extends FeatureTestCase
     }
 
     /** Renaming a lost or damaged attachment, or its «Διατήρηση», must not make the file look right */
+    /** Review of #454: the files with a wrong size are read too, so the time limit holds for them as well */
+    public function test_damaged_files_are_not_read_past_the_limit_but_missing_ones_are_noted(): void
+    {
+        $changed = $this->file('αλλαγμένο.pdf');
+        $gone = $this->file('χαμένο.pdf');
+        Storage::put($changed->savedPath, 'άλλο μήκος από πριν, πολύ μεγαλύτερο');
+        Storage::delete($gone->savedPath);
+
+        $run = app(FileChecks::class)->run(fn () => true);
+        $this->assertSame(0, $run->files_read);
+        $this->assertSame([$gone->id], AttachmentProblem::pluck('attachment_id')->all());
+        $this->run_();
+        $this->assertEqualsCanonicalizing([$gone->id, $changed->id], AttachmentProblem::pluck('attachment_id')->all(), 'the next run finds it');
+    }
+
+    /** Review of #454: --now while the scheduler's check runs would delete that run's row */
+    public function test_two_checks_never_run_together(): void
+    {
+        config(['database.connections.other' => config('database.connections.'.config('database.default'))]);
+        $other = DB::connection('other');
+        $this->assertSame(1, (int) $other->scalar('SELECT GET_LOCK(?, 0)', [FileChecks::lockName()]));
+        $running = FileCheckRun::create(['started_at' => now(), 'last_id' => 5]);
+
+        $this->assertNull(app(FileChecks::class)->run(fn () => false));
+        $this->artisan('attachments:check-files --now')->expectsOutputToContain('already running')->assertExitCode(1);
+        $this->assertNotNull($running->fresh(), 'the other run keeps its row');
+
+        $other->scalar('SELECT RELEASE_LOCK(?)', [FileChecks::lockName()]);
+        DB::purge('other');
+        $this->artisan('attachments:check-files --now')->assertExitCode(0);
+        $this->assertNotNull(app(FileChecks::class)->run(fn () => false), 'released after a run');
+    }
+
     public function test_a_save_that_is_not_about_the_file_does_not_hide_the_problem(): void
     {
         [$lost, $changed] = [$this->file('χάθηκε'), $this->file('αρχικό')];

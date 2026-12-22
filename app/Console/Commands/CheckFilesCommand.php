@@ -21,6 +21,11 @@ class CheckFilesCommand extends Command
         if ($this->option('now')) {
             $all = (bool) $this->option('all');
             $run = $checks->run(fn (): bool => false, $all);
+            if ($run === null) {
+                $this->warn('A check is already running: try again when it has finished.');
+
+                return self::FAILURE;
+            }
         } else {
             $run = FileChecks::due() ? ScheduledJobs::run(ScheduledJobs::FILE_CHECK, fn () => $checks->run()) : null;
         }

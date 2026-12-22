@@ -12,6 +12,7 @@ use App\Support\ScheduledJobs;
 use App\Support\WorkingHours;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -56,8 +57,29 @@ final class FileChecks
     }
 
     /** @param  (callable(): bool)|null  $stop  asked now and then while reading: stop here? (null: the scheduler's rules)
-     *  @param  bool  $all  read every file whole, not only the run's part */
-    public function run(?callable $stop = null, bool $all = false): FileCheckRun
+     *  @param  bool  $all  read every file whole, not only the run's part
+     *  @return FileCheckRun|null  null: a check is already running (one by hand and the scheduler's never run together) */
+    public function run(?callable $stop = null, bool $all = false): ?FileCheckRun
+    {
+        // MySQL's own lock and not the cache's: it goes with the connection, so a run cut off never blocks the next ones
+        $lock = self::lockName();
+        if ((int) DB::scalar('SELECT GET_LOCK(?, 0)', [$lock]) !== 1) {
+            return null;
+        }
+        try {
+            return $this->runLocked($stop, $all);
+        } finally {
+            DB::scalar('SELECT RELEASE_LOCK(?)', [$lock]);
+        }
+    }
+
+    /** One per database: the demo and the real-data copy may share the server */
+    public static function lockName(): string
+    {
+        return 'file-check:'.md5((string) DB::connection()->getDatabaseName());
+    }
+
+    private function runLocked(?callable $stop, bool $all): FileCheckRun
     {
         $from = (int) FileCheckRun::orderByDesc('id')->value('last_id');
         FileCheckRun::whereNull('finished_at')->delete();   // cut off (the server went down): this one does its work
@@ -93,7 +115,7 @@ final class FileChecks
                     $missing++;
                 }
                 if (! $there || ($a->size !== null && @filesize(Storage::path($a->savedPath)) !== $a->size)) {
-                    $suspects[$a->id] = true;
+                    $suspects[$a->id] = $there;   // there: it has to be read
                 }
             }
         });
@@ -103,10 +125,15 @@ final class FileChecks
             return;
         }
         // what was found before is looked at again whole: corrected, or still so; one no longer in the check goes
-        foreach (AttachmentProblem::pluck('attachment_id') as $id) {
-            $suspects[$id] = true;
+        // The new ones first, the known in any order, so each gets its turn also when the time is not enough for all
+        $known = [];
+        foreach (AttachmentProblem::pluck('attachment_id')->shuffle() as $id) {
+            $known[$id] = $suspects[$id] ?? true;
         }
-        foreach (array_keys($suspects) as $id) {
+        foreach (array_diff_key($suspects, $known) + $known as $id => $reads) {
+            if ($reads && $stop()) {
+                continue;   // no more reading; a file that is not there is still noted
+            }
             $this->examine((int) $id, $run);
         }
         $this->readPart($run, $stop, $all ? $run->files : (int) ceil($run->files / self::READ_DAYS));
