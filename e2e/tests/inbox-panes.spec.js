@@ -95,6 +95,10 @@ test('no column gets too narrow; keyboard, double click, Esc; the fields follow 
   });
   expect(await fields()).toEqual({ stacked: true, dateCut: false, over: false });
   await evidence(page, 'r5zw-narrow-form');
+  // with a wide system font too (the date was cut on CI's computer)
+  const wide = await page.addStyleTag({ content: 'body, input, .btn { font-family: "DejaVu Sans" !important; }' });
+  expect((await fields()).dateCut).toBe(false);
+  await wide.evaluate((el) => el.remove());
   await page.setViewportSize({ width: 1420, height: 900 });   // a smaller window: the least widths again
   now = await widths(page);
   expect(now.form).toBeGreaterThan(25 * 16 - 2);
