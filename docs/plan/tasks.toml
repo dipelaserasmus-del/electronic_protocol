@@ -733,6 +733,8 @@ tasks = [
   { id = "V11", title = "league/commonmark 2.10.12 → 2.11.1: GHSA-3jp3-hwvj-8g9p (medium, 22 December); composer audit clean; VERSIONS.md", phase = "Z", batch = 23, size = "S", deps = ["V10"], status = "done", pr = 437 },
   # owner, 2026-12-22: «tidy the date control everywhere throughout the app»
   { id = "R5zx", title = "The date control (◀ date ▶ Σήμερα 📅) on one line on every page that has it", phase = "R", batch = 23, size = "S", deps = ["R5zw"], status = "done", pr = 446 },
+  # owner, 2026-12-22 (screenshot from the development machine): the N+1 pop-up; «the controls next to the attachments should not collapse»
+  { id = "R1zd", title = "The files of a protocol: one steady line each; no N+1 pop-up on opening a protocol", phase = "R", batch = 23, size = "S", deps = ["R5zx"], status = "done", pr = 447 },
   { id = "Z60", title = "Docs audit of Batch 23: BATCH-23.md", phase = "Z", batch = 23, size = "S", deps = ["R5zs", "R5zt", "R5zu", "R7j", "R5zv", "R5zw", "HD02", "V11"], status = "done", pr = 445 },
 ]
 

@@ -498,7 +498,7 @@
                         <div class="d-flex justify-content-end mb-1" wire:ignore><x-stamp-toggle id="form-stamp" /></div>
                     @endif
                     @forelse ($attachments as $a)
-                        <div class="d-flex flex-wrap align-items-center gap-2 border-bottom py-1 attachment-row" wire:key="att-{{ $a->id }}">
+                        <div class="file-row border-bottom py-1 attachment-row" wire:key="att-{{ $a->id }}">
                             {{-- R1m (owner, 2026-11-25): only an ΑΔΑ (no file): the pill says ΑΔΑ and the code itself, on the left, is the link --}}
                             @php $adaOnly = ! $a->savedPath && $a->ada; @endphp
                             @if ($adaOnly)
@@ -511,14 +511,16 @@
                                 <x-preview-button :name="$a->name" :download="url('/download/'.$a->id)" :preview="url('/preview/'.$a->id)" :group="'protocol-'.$protocol->id"
                                                   :stamp-in-file="(bool) $a->stamp_in_file" :stampable="\App\Services\Stamp\StampedCopy::applies($a)" :stamp-place="$a" />
                             @endif
+                            {{-- R1zd (owner, 2026-12-22): only the name wraps; what goes with it (ΑΔΑ, stamp) is under it, ✕ always at the right --}}
+                            <div class="file-row-main">
                             @if ($a->savedPath && $access->canSave)
                                 {{-- R4d: ✎ renames (the name shown; the file keeps its path; the extension stays) --}}
                                 @php
                                     $ext = \App\Services\Protocols\ProtocolWriter::extensionOf($a);
                                     $base = $ext !== '' && str_ends_with(mb_strtolower((string) $a->name), '.'.mb_strtolower($ext)) ? mb_substr($a->name, 0, -mb_strlen($ext) - 1) : (string) $a->name;
                                 @endphp
-                                <div class="me-auto d-flex align-items-center gap-1 flex-grow-1 attachment-name" x-data="{ editing: false, base: @js($base) }">
-                                    <a href="{{ url('/download/'.$a->id) }}" target="_blank" class="text-break" x-show="! editing">{{ $a->name }}</a>
+                                <div class="d-flex align-items-center gap-2 attachment-name" x-data="{ editing: false, base: @js($base) }">
+                                    <a href="{{ url('/download/'.$a->id) }}" target="_blank" class="text-break me-auto" x-show="! editing">{{ $a->name }}</a>
                                     <button type="button" class="btn btn-sm btn-link p-0 text-body-secondary" x-show="! editing" data-action="rename"
                                             x-on:click="editing = true; base = @js($base); $nextTick(() => { $refs.input.focus(); $refs.input.select() })"
                                             title="Μετονομασία" aria-label="Μετονομασία του «{{ $a->name }}»"><i class="bi bi-pencil" aria-hidden="true"></i></button>
@@ -550,6 +552,7 @@
                                 @if ($diavgeiaUrl)<a href="{{ $diavgeiaUrl . rawurlencode($a->ada) }}" target="_blank" class="badge text-bg-light">ΑΔΑ {{ $a->ada }}</a>
                                 @else<span class="badge text-bg-light">ΑΔΑ {{ $a->ada }}</span>@endif
                             @endif
+                            </div>
                             @if ($access->canSave)
                                 <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" wire:click="removeAttachment({{ $a->id }})"
                                         data-confirm="Να μεταφερθεί στον κάδο το «{{ $a->name ?: $a->ada }}»;" title="Στον κάδο" aria-label="Στον κάδο">✕</button>
@@ -562,14 +565,16 @@
                     @if ($access->canSave)
                         @foreach ((array) $uploads as $i => $file)
                             {{-- R1q (owner, 2026-11-27): a file not saved yet: a coloured «ΝΕΟ» and the whole line tinted --}}
-                            <div class="d-flex flex-wrap align-items-center gap-2 border-bottom py-1 px-2 upload-row" wire:key="upload-{{ $i }}-{{ $file->getFilename() }}"
+                            <div class="file-row border-bottom py-1 px-2 upload-row" wire:key="upload-{{ $i }}-{{ $file->getFilename() }}"
                                  title="Νέο αρχείο: αποθηκεύεται με το πρωτόκολλο">
                                 <span class="badge text-bg-warning upload-new">ΝΕΟ</span>
                                 <x-file-badge :name="$file->getClientOriginalName()" :size="$file->getSize()" />
-                                <span class="me-auto text-break">{{ $file->getClientOriginalName() }}
+                                <div class="file-row-main file-row-new">
+                                <span class="text-break">{{ $file->getClientOriginalName() }}
                                     <span class="visually-hidden">(νέο: αποθηκεύεται με το πρωτόκολλο)</span></span>
                                 <input class="form-control form-control-sm w-auto" placeholder="ΑΔΑ" aria-label="ΑΔΑ του {{ $file->getClientOriginalName() }}"
                                        wire:model="uploadAdas.{{ $i }}" autocomplete="off">
+                                </div>
                                 <button type="button" class="btn btn-sm btn-link" wire:click="removeUpload({{ $i }})">αφαίρεση</button>
                             </div>
                         @endforeach
