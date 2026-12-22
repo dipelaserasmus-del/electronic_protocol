@@ -720,7 +720,9 @@ tasks = [
   { id = "R5zt", title = "The inbox's form: Σχετικοί αριθμοί (tags checked as in the protocol form); Σχετικοί, Παραλήπτης, Τόπος έκδοσης folded in «Επιπλέον πεδία Εισερχόμενων»; Διατήρηση under Διεκπεραίωση έως; both folds open or close in every e-mail at once, saved per user", phase = "R", batch = 23, size = "M", deps = ["R5zr", "R1zb"], status = "todo" },
   # owner, 2026-12-22: «the Περίληψη field right now only includes the first 255 characters … include the whole content if possible … prune it if it doesn't [fit]»
   { id = "R5zu", title = "Περίληψη from an e-mail: its whole text (also of an HTML-only e-mail), up to the 16,000 characters the field takes, cut with «…» beyond them; long summaries kept short on the list and in print", phase = "R", batch = 23, size = "S", deps = ["D01", "R5zt"], status = "todo" },
-  { id = "Z60", title = "Docs audit of Batch 23: BATCH-23.md", phase = "Z", batch = 23, size = "S", deps = ["R5zs", "R5zt", "R5zu"], status = "todo" },
+  # CI, 2026-12-22: GHSA-3jp3-hwvj-8g9p (league/commonmark, medium) failed the required dependency audit on the planning PR (#437)
+  { id = "V11", title = "league/commonmark 2.10.12 → 2.11.1: GHSA-3jp3-hwvj-8g9p (medium, 22 December); composer audit clean; VERSIONS.md", phase = "Z", batch = 23, size = "S", deps = ["V10"], status = "done", pr = 437 },
+  { id = "Z60", title = "Docs audit of Batch 23: BATCH-23.md", phase = "Z", batch = 23, size = "S", deps = ["R5zs", "R5zt", "R5zu", "V11"], status = "todo" },
 ]
 
 [sizes]

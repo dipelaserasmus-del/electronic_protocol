@@ -7,8 +7,8 @@
 
 | | |
 |---|---|
-| Tasks done | **377 / 381** `██████████████████████████████` 99% |
-| Effort done (PERT) | **153.6 / 155.2 h** `██████████████████████████████` 99% |
+| Tasks done | **378 / 382** `██████████████████████████████` 99% |
+| Effort done (PERT) | **154.0 / 155.5 h** `██████████████████████████████` 99% |
 | Remaining effort, one agent in sequence | **1.5 h ± 0.2** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 4.9 h ± 0.5 |
 | In progress | — |
@@ -50,7 +50,7 @@
 | 20 | ✅X03 ✅X04 ✅Z38 ✅V05 ✅V06 ✅Z39 ✅Z40 ✅Z42 ✅P12 ✅P13 ✅P14 ✅P15 ✅P16 ✅P17 ✅P18 ✅P19 ✅Z41 ✅Z43 ✅V07 ✅V08 ✅W06 ✅W07 ✅W08 ✅W05 ✅R3q ✅Z44 ✅R5ze ✅Z45 ✅R5zf ✅R1zc ✅R5zg ✅R5zh ✅R5zi ✅R2z ✅R5zj ✅R5zk ✅R5zl ✅Z46 ✅R3r ✅Z47 ✅Z48 ✅Z49 ✅Z50 ✅Z51 ✅Z52 ✅Z53 ✅Z54 ✅Z55 ✅R5zm | 49/49 | `██████████` |
 | 21 | ✅RD03 ✅V09 ✅V10 ✅P20 ✅P21 ✅P21b ✅P22 ✅P23 ✅P24 ✅Z56 ✅F11 | 11/11 | `██████████` |
 | 22 | ✅R5zn ✅R5zo ✅R6za ✅P25 ✅R5zr ✅R2za ✅R5zp ✅R5zq ✅A14 ✅Z57 ✅Z58 ✅Z59 | 12/12 | `██████████` |
-| 23 | ⬜R5zs ⬜R5zt ⬜R5zu ⬜Z60 | 0/4 | `░░░░░░░░░░` |
+| 23 | ⬜R5zs ⬜R5zt ⬜R5zu ✅V11 ⬜Z60 | 1/5 | `██░░░░░░░░` |
 
 ## Dependency network
 
@@ -430,6 +430,7 @@ flowchart LR
     Z57["Z57<br/>/backups: a full, daily or year backup whose folder / zip is gone is «δεν βρέθηκε στον δίσκο», one whose folder cannot be reached «ο δίσκος/φάκελος δεν είναι διαθέσιμος»: no ✓ of a tier, no space, a banner; rows never changed; Διαγραφή forgets one not found, refused while the disk is away"]
     Z58["Z58<br/>The scheduler's hourly daily-cleanup no longer returns runOnce()'s bool: «nothing to do» was logged as a failed job (exit code 1)"]
     Z59["Z59<br/>Docs audit of #418–#435 (Batch 22): BATCH-22.md; the docs-only #418, #422, #426 in the task log; HANDOFF's «Next»; OWNER-TODO's next message; the ops.sh table's SSH line as P25 recommends; PITFALLS"]
+    V11["V11<br/>league/commonmark 2.10.12 → 2.11.1: GHSA-3jp3-hwvj-8g9p (medium, 22 December); composer audit clean; VERSIONS.md"]
     Z60["Z60<br/>Docs audit of Batch 23: BATCH-23.md"]
   end
   subgraph E["6 Extensions"]
@@ -976,15 +977,17 @@ flowchart LR
   R1zb --> R5zt
   D01 --> R5zu
   R5zt --> R5zu
+  V10 --> V11
   R5zs --> Z60
   R5zt --> Z60
   R5zu --> Z60
+  V11 --> Z60
   classDef done fill:#d4edda,stroke:#28a745,color:#155724
   classDef inprogress fill:#cce5ff,stroke:#004085,color:#004085
   classDef todo fill:#ffffff,stroke:#6c757d,color:#212529
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
-  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,RD03,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37,X03,X04,Z38,V05,V06,Z39,Z40,Z42,P12,P13,P14,P15,P16,P17,P18,P19,Z41,Z43,V07,V08,V09,V10,W06,W07,W08,W05,R3q,Z44,R5ze,Z45,R5zf,R1zc,R5zg,R5zh,R5zi,R2z,R5zj,R5zk,R5zl,Z46,R3r,Z47,Z48,Z49,Z50,Z51,Z52,Z53,Z54,Z55,P20,P21,P21b,R5zm,P22,P23,P24,Z56,F11,R5zn,R5zo,R6za,P25,R5zr,R2za,R5zp,R5zq,A14,Z57,Z58,Z59 done
+  class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,RD03,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37,X03,X04,Z38,V05,V06,Z39,Z40,Z42,P12,P13,P14,P15,P16,P17,P18,P19,Z41,Z43,V07,V08,V09,V10,W06,W07,W08,W05,R3q,Z44,R5ze,Z45,R5zf,R1zc,R5zg,R5zh,R5zi,R2z,R5zj,R5zk,R5zl,Z46,R3r,Z47,Z48,Z49,Z50,Z51,Z52,Z53,Z54,Z55,P20,P21,P21b,R5zm,P22,P23,P24,Z56,F11,R5zn,R5zo,R6za,P25,R5zr,R2za,R5zp,R5zq,A14,Z57,Z58,Z59,V11 done
   class R5zs,R5zt,R5zu,Z60 todo
   class R4r,PC02,MC01,MC02,MC03,MC04,MC05,FR01,FR02,FR03,FR04,FR05,FR06,FR07 onhold
   class FR01,FR02,FR04,FR05,FR06,FR07 critical
@@ -1409,7 +1412,8 @@ gantt
   R5zs The inbox's three-pane view  the form's «N από M ▸» and the pane's «◂ N από M» at the same height while the form's is held under the top bar :r5zs, 2026-11-18 16:25, 19m
   R5zt The inbox's form  Σχετικοί αριθμοί (tags checked as in the protocol form); Σχετικοί, Παραλήπτης, Τόπος έκδοσης folded in «Επιπλέον πεδία Εισερχόμενων»; Διατήρηση under Διεκπεραίωση έως; both folds open or close in every e-mail at once, saved per user :r5zt, 2026-11-18 16:44, 33m
   R5zu Περίληψη from an e-mail  its whole text (also of an HTML-only e-mail), up to the 16,000 characters the field takes, cut with «…» beyond them; long summaries kept short on the list and in print :r5zu, 2026-11-18 17:17, 19m
-  Z60 Docs audit of Batch 23  BATCH-23.md :z60, 2026-11-18 17:36, 19m
+  V11 league/commonmark 2.10.12 → 2.11.1  GHSA-3jp3-hwvj-8g9p (medium, 22 December); composer audit clean; VERSIONS.md :done, v11, 2026-11-18 17:36, 19m
+  Z60 Docs audit of Batch 23  BATCH-23.md :z60, 2026-11-18 17:55, 19m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -1634,7 +1638,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R1x** | Form: the receipt note shows in Παρατηρήσεις at once and a later save keeps it (was overwritten) | R1w | 0.3 | 0.1 | 9.1 | 9.4 | 15.6 | 16.0 | 6.6 | #250 |
 | ✅ | **R4s** | Trash: writers and assigners see, download and restore the files they removed (restore while they may edit the protocol); the message links to the trash | R4h | 0.3 | 0.1 | 3.4 | 3.7 | 15.6 | 16.0 | 12.2 | #243 |
 | ✅ | **R3n** | Advanced search (/find): title «Σύνθετη αναζήτηση πρωτοκόλλων», no «Λίστα» / «Νέο» pills in its title row | R3l | 0.3 | 0.1 | 6.7 | 7.0 | 15.6 | 16.0 | 9.0 | #245 |
-| ✅ | **V03** | Upgrades: Node 26, Vite 8, Guzzle 8, Playwright 1.65, GitHub Actions, newest patches; CI on PHP 8.6; markpdf kept only as the fail-over | V02 | 0.5 | 0.1 | 8.8 | 9.3 | 13.2 | 13.8 | 4.5 | #241 |
+| ✅ | **V03** | Upgrades: Node 26, Vite 8, Guzzle 8, Playwright 1.65, GitHub Actions, newest patches; CI on PHP 8.6; markpdf kept only as the fail-over | V02 | 0.5 | 0.1 | 8.8 | 9.3 | 13.2 | 13.7 | 4.4 | #241 |
 | ✅ | **S05** | Sign-in, passwords and registration without laravel/ui (Laravel's Auth, RateLimiter, password broker); package removed | Z17a | 0.3 | 0.1 | 12.0 | 12.3 | 15.7 | 16.1 | 3.7 | #253 |
 | ✅ | **S06** | Two-step sign-in: TOTP code from a phone app, off by default; required per user by the administrator; reset; 5-day remembered computer | S05 | 0.5 | 0.1 | 12.3 | 12.9 | 16.1 | 16.6 | 3.7 | #254 |
 | ✅ | **R7a** | Receipt e-mail laid out as the printable receipt: the stamp (number, date) as an inline picture, the receiver, one view for both receipts | R7, R4e | 0.3 | 0.1 | 4.7 | 5.0 | 16.0 | 16.3 | 11.2 | #248 |
@@ -1670,7 +1674,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **S08** | Fifth role «Υπεύθυνος Πρωτοκόλλου»: the administrator's powers over protocols (all fields, number / date / delete with the checks off, gaps, restore from the trash), above Αναθέτων, no administration; gaps no longer for Αναθέτων | S02, S07, A11 | 0.5 | 0.1 | 6.7 | 7.2 | 15.1 | 15.6 | 8.4 | #287 |
 | ✅ | **RD01** | README rewritten for the new version: features, the manual, Docker quick start and links to the guides, the licence unchanged, Συντελεστές (Claude Code too, and on Πληροφορίες); the old XAMPP / SQLite steps out | S08, LIC01 | 0.3 | 0.1 | 7.8 | 8.1 | 15.6 | 16.0 | 7.9 | #288 |
 | ✅ | **LIC02** | NOTICE: LICENSE applies from 2026-12-04 (PR #266); older versions keep the licence file they came with | LIC01 | 0.3 | 0.1 | 7.8 | 8.1 | 16.0 | 16.3 | 8.2 | #292 |
-| ✅ | **V04** | Versions report brought in line with the artifact page: state after V03 / S05, upgrades done / left / kept, rechecked 2026-12-05; PHPUnit 13.5.1, the one newer release, taken (owner) | V03 | 0.3 | 0.1 | 9.3 | 9.6 | 13.8 | 14.1 | 4.5 | #291 |
+| ✅ | **V04** | Versions report brought in line with the artifact page: state after V03 / S05, upgrades done / left / kept, rechecked 2026-12-05; PHPUnit 13.5.1, the one newer release, taken (owner) | V03 | 0.3 | 0.1 | 9.3 | 9.6 | 13.7 | 14.0 | 4.4 | #291 |
 | ✅ | **RD02** | Old files removed: docker-install.sh / .bat, .env-docker, server.php, public/web.config and .htaccess, config/ide-helper.php and broadcasting.php | RD01 | 0.3 | 0.1 | 8.1 | 8.4 | 16.3 | 16.6 | 8.2 | #290 |
 | ✅ | **R7c** | Inbox: the folder it reads chosen by an administrator (Ρυθμίσεις → Φάκελος εισερχομένων), for everyone, its name shown, a missing one said and never created; config/imapFolders.php and the sch / gmail accounts out, every value in .env (complete .env.example, CI check); the move carries the old code's mailbox settings over | R5c, R6m | 0.5 | 0.1 | 5.6 | 6.1 | 15.7 | 16.3 | 10.1 | #294 |
 | ✅ | **Z23** | Batch 15 closed: BATCH-15.md; docs audit (S08 in Final deployment, Your next message, HANDOFF Next, execution order 12–16, ARCHITECTURE); Batch 16 (ΑΡΙΑΔΝΗ) scheduled with AR04 | D13 | 0.3 | 0.1 | 4.8 | 5.1 | 16.3 | 16.6 | 11.5 | #300 |
@@ -1725,8 +1729,8 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **X03** | The protocol's history under «Τελευταία αλλαγή»: a popover loaded on demand for Διαχειριστής and Υπεύθυνος Πρωτοκόλλου (403 for the others), newest 15 entries, «Όλο το ιστορικό» for administrators; the owner's answers to questions 16–20 recorded | X02, S08 | 0.5 | 0.1 | 7.2 | 7.8 | 15.7 | 16.3 | 8.5 | #347 |
 | ✅ | **X04** | The history under «Τελευταία αλλαγή» restyled: a light timeline at 12px, a dot per action, at most two lines per entry, closed in the page itself until clicked, floating over the page, no «Όλο το ιστορικό» link | X03 | 0.3 | 0.1 | 7.8 | 8.1 | 16.3 | 16.6 | 8.5 | #363 |
 | ✅ | **Z38** | Encrypted year archives without twice the year's free space: the archive streamed with maennchen/zipstream-php, encrypted as it is written (SealWriterStream), the free-space refusal gone | Z33 | 0.5 | 0.1 | 14.9 | 15.4 | 16.1 | 16.6 | 1.2 | #348 |
-| ✅ | **V05** | Patch releases of 2026-12-10: Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; VERSIONS.md and the versions page in line (google2fa, bacon-qr-code, zipstream rows) | V04 | 0.3 | 0.1 | 9.6 | 10.0 | 14.1 | 14.4 | 4.5 | #352 |
-| ✅ | **V06** | Guzzle checked again: 8.6.5 still the newest, its advisory GHSA-q8xj-qg45-4pvq (low) noted in VERSIONS.md and the versions page; filp/whoops 2.19.4 | V05 | 0.3 | 0.1 | 10.0 | 10.3 | 14.4 | 14.8 | 4.5 | #354 |
+| ✅ | **V05** | Patch releases of 2026-12-10: Laravel 13.46.0, Livewire 4.4.12, Symfony 8.2.1, Guzzle 8.6.5, PHPUnit 13.5.2, Vite 8.4.2, sass 1.109.0; VERSIONS.md and the versions page in line (google2fa, bacon-qr-code, zipstream rows) | V04 | 0.3 | 0.1 | 9.6 | 10.0 | 14.0 | 14.4 | 4.4 | #352 |
+| ✅ | **V06** | Guzzle checked again: 8.6.5 still the newest, its advisory GHSA-q8xj-qg45-4pvq (low) noted in VERSIONS.md and the versions page; filp/whoops 2.19.4 | V05 | 0.3 | 0.1 | 10.0 | 10.3 | 14.4 | 14.7 | 4.4 | #354 |
 | ✅ | **Z39** | An e-mail body whose declared charset cannot read it (UTF-8 Greek labelled windows-1253, an unknown charset name) read as UTF-8, else Windows-1253, else ISO-8859-1: no longer «unreadable» in the inbox, a 500 in its HTML frame or a failed registration | Z33 | 0.3 | 0.1 | 14.9 | 15.2 | 15.1 | 15.4 | 0.2 | #351 |
 | ✅ | **Z40** | The browser tests' saveProtocol waits for the save's own redirect: a second save to the page already open (/home/N) returned at once and the redirect reloaded the page in the next step (X03 red in CI); a spec that slows the redirect | X03 | 0.3 | 0.1 | 7.8 | 8.1 | 16.3 | 16.6 | 8.5 | #355 |
 | ✅ | **Z42** | OWNER-TODO: Your next message in two parts — the application (239, 241, 240, 192) and the rehearsal on 8090 in order (242, 243, 218–222) | V06 | 0.3 | 0.1 | 10.3 | 10.6 | 15.4 | 15.7 | 5.1 | #356 |
@@ -1740,8 +1744,8 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **P19** | Every command of the application prints English: archive:check (PackageChecker problems in Greek for the page and English for the terminal), folders:glossary (FolderMerge error_en, FolderCatalog validation in English), folders:learn; ConsoleEnglishTest reads every command and every shell script | P18 | 0.3 | 0.1 | 12.0 | 12.4 | 16.3 | 16.6 | 4.2 | #392 |
 | ✅ | **Z41** | File names the same on Windows, Linux and macOS: a stored name in Unicode NFC and never ending in a dot or a space, a new folder code neither; no two names in a folder differing only in capitals (two files in one save had one row); new stored paths within 160 characters; the names checker counts both; keyword suggestions read a Mac's names whole | Z39 | 0.3 | 0.1 | 15.2 | 15.5 | 15.4 | 15.7 | 0.2 | #353 |
 | ✅ | **Z43** | Docs audit of Batch 19, Batch 20 and the tasks after it: 45 findings, 41 confirmed and fixed (OWNER-TODO's newest steps and the rehearsal's order, Batch 20's summary, P13 in Batch 20, ARCHITECTURE, PITFALLS, CONVENTIONS, seven guides, eight manual pages in both editions), 4 refuted | Z41, Z42 | 0.5 | 0.1 | 15.5 | 16.1 | 15.7 | 16.3 | 0.2 | #357 |
-| ✅ | **V07** | The development debug bar (fruitcake/laravel-debugbar) removed: the package and the two only it used, SecurityHeaders' Z29 switch, the real copy's DEBUGBAR_OPEN_STORAGE, the browser tests' workarounds; a test that it stays gone | V06 | 0.3 | 0.1 | 10.3 | 10.6 | 14.8 | 15.1 | 4.5 | #359 |
-| ✅ | **V08** | The two releases of 10 December found on 2026-12-12: guzzlehttp/guzzle 8.7.0, league/commonmark 2.10.12; VERSIONS.md and the versions page | V07 | 0.3 | 0.1 | 10.6 | 10.9 | 15.1 | 15.4 | 4.5 | #381 |
+| ✅ | **V07** | The development debug bar (fruitcake/laravel-debugbar) removed: the package and the two only it used, SecurityHeaders' Z29 switch, the real copy's DEBUGBAR_OPEN_STORAGE, the browser tests' workarounds; a test that it stays gone | V06 | 0.3 | 0.1 | 10.3 | 10.6 | 14.7 | 15.0 | 4.4 | #359 |
+| ✅ | **V08** | The two releases of 10 December found on 2026-12-12: guzzlehttp/guzzle 8.7.0, league/commonmark 2.10.12; VERSIONS.md and the versions page | V07 | 0.3 | 0.1 | 10.6 | 10.9 | 15.0 | 15.3 | 4.4 | #381 |
 | ✅ | **W06** | Πληροφορίες: the manual's link for everyone, the installed version for signed-in users; the README says the manual is in Greek too and links it | W04, V08 | 0.3 | 0.1 | 15.2 | 15.5 | 16.3 | 16.6 | 1.1 | #384 |
 | ✅ | **W07** | The project pages (versions, Ship of Theseus Ledger) in Greek and English as a GitHub Pages site (pages/), linked from the README and the wiki, so visitors need no claude.ai account | W05 | 0.3 | 0.1 | 15.5 | 15.8 | 15.7 | 16.1 | 0.2 | #386 |
 | ✅ | **W08** | refresh-project-pages skill: the versions page, the Ship of Theseus Ledger and the GitHub PR Log refreshed in English and Greek on the site, the wiki and claude.ai; PR Log pages on the site; ledger measured by a script | W07 | 0.5 | 0.1 | 15.8 | 16.4 | 16.1 | 16.6 | 0.2 | #388 |
@@ -1772,8 +1776,8 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z55** | Docs audit of PRs #381–#400: OWNER-TODO (the trial held, steps 268–272), HANDOFF, BATCH-20, the knowledge base, DEPLOYMENT (backup times for a PC off every evening), the task log's docs-only PRs | Z54 | 0.3 | 0.1 | 10.8 | 11.2 | 16.3 | 16.6 | 5.5 | #401 |
 | ✅ | **R5zm** | A save beaten by another user's by a moment: the card amber, «Η φόρμα σας ΔΕΝ καταχωρίστηκε», by whom, and what was filled in that the protocol does not have; every e-mail done by someone else says by whom; the stamp button only when a file takes a stamp | R5zk | 0.3 | 0.1 | 8.5 | 8.9 | 16.3 | 16.6 | 7.7 | #409 |
 | ✅ | **RD03** | README: the owner's note that docs/ was written by an AI system (some Greek expressions not right, far more detail than needed), to be used as reference material for an AI assistant; the manuals in the wiki (linked) | RD01 | 0.3 | 0.1 | 8.1 | 8.4 | 16.3 | 16.6 | 8.2 | #421 |
-| ✅ | **V09** | Symfony 8.2.2: the security releases of 16 December (http-foundation, error-handler, …); composer audit clean; VERSIONS.md | V08 | 0.3 | 0.1 | 10.9 | 11.3 | 16.0 | 16.3 | 5.0 | #411 |
-| ✅ | **V10** | guzzlehttp/guzzle 8.7.0 → 8.8.1 and psr7 3.6.1 → 3.7.0: GHSA-jxpx-53gf-mvvw (high, 17 December); composer audit clean; VERSIONS.md | V09 | 0.3 | 0.1 | 11.3 | 11.6 | 16.3 | 16.6 | 5.0 | #420 |
+| ✅ | **V09** | Symfony 8.2.2: the security releases of 16 December (http-foundation, error-handler, …); composer audit clean; VERSIONS.md | V08 | 0.3 | 0.1 | 10.9 | 11.3 | 15.3 | 15.6 | 4.4 | #411 |
+| ✅ | **V10** | guzzlehttp/guzzle 8.7.0 → 8.8.1 and psr7 3.6.1 → 3.7.0: GHSA-jxpx-53gf-mvvw (high, 17 December); composer audit clean; VERSIONS.md | V09 | 0.3 | 0.1 | 11.3 | 11.6 | 15.6 | 16.0 | 4.4 | #420 |
 | ✅ | **P20** | The LAN names theseus.protokollo.local (port 80) and ariadne.protokollo.local:8088 without a front server or the internet: a script for each PC's hosts file, the server's fixed address, APP_URL / APP_EXTRA_HOSTS / ΑΡΙΑΔΝΗ's address in the deployment guide and the sysops manual (English and Greek) | P01, AR05 | 0.5 | 0.1 | 10.8 | 11.3 | 16.1 | 16.6 | 5.3 | #406 |
 | ✅ | **P21** | The drives' real free space: ./ops.sh disk-report (WSL drives or Linux filesystems) to storage/conf/host-disks.json from the user's cron (--install / --remove), a «Ελεύθερος χώρος» card and warning banner on Αντίγραφα ασφαλείας (20 % / 10 % in Ρυθμίσεις, corrected for the room a backup or a restore needs; a stale report named; the days left as an estimate from the 30-day growth of the drive and of the database, attachments and recent backups), InboxSync / FullExports use it; manual English and Greek | P03, R6r | 0.5 | 0.1 | 6.7 | 7.2 | 15.7 | 16.3 | 9.0 | #410 |
 | ✅ | **P21b** | P21's docs completed: Troubleshooting for the free-space messages (English and Greek), the stale «administrators watch the free space» lines | P21 | 0.3 | 0.1 | 7.2 | 7.6 | 16.3 | 16.6 | 9.0 | #412 |
@@ -1797,7 +1801,8 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ⬜ | **R5zs** | The inbox's three-pane view: the form's «N από M ▸» and the pane's «◂ N από M» at the same height while the form's is held under the top bar | R5ze, R5zq | 0.3 | 0.1 | 12.3 | 12.7 | 16.0 | 16.3 | 3.6 |  |
 | ⬜ | **R5zt** | The inbox's form: Σχετικοί αριθμοί (tags checked as in the protocol form); Σχετικοί, Παραλήπτης, Τόπος έκδοσης folded in «Επιπλέον πεδία Εισερχόμενων»; Διατήρηση under Διεκπεραίωση έως; both folds open or close in every e-mail at once, saved per user | R5zr, R1zb | 0.5 | 0.1 | 12.6 | 13.1 | 15.4 | 16.0 | 2.8 |  |
 | ⬜ | **R5zu** | Περίληψη from an e-mail: its whole text (also of an HTML-only e-mail), up to the 16,000 characters the field takes, cut with «…» beyond them; long summaries kept short on the list and in print | D01, R5zt | 0.3 | 0.1 | 13.1 | 13.4 | 16.0 | 16.3 | 2.8 |  |
-| ⬜ | **Z60** | Docs audit of Batch 23: BATCH-23.md | R5zs, R5zt, R5zu | 0.3 | 0.1 | 13.4 | 13.8 | 16.3 | 16.6 | 2.8 |  |
+| ✅ | **V11** | league/commonmark 2.10.12 → 2.11.1: GHSA-3jp3-hwvj-8g9p (medium, 22 December); composer audit clean; VERSIONS.md | V10 | 0.3 | 0.1 | 11.6 | 11.9 | 16.0 | 16.3 | 4.4 | #437 |
+| ⬜ | **Z60** | Docs audit of Batch 23: BATCH-23.md | R5zs, R5zt, R5zu, V11 | 0.3 | 0.1 | 13.4 | 13.8 | 16.3 | 16.6 | 2.8 |  |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 16.3 | 16.6 | 16.3 | #169 |
 | ⏸️ | **R4r** | Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong) | R4c | 0.5 | 0.1 | 2.8 | 3.4 | 16.1 | 16.6 | 13.2 |  |
 | ⏸️ | **PC02** | Compress the PDF attachments at night: never signed / encrypted / forms / PDF/A, conservative settings, kept only when clearly smaller, checked, originals kept for a while, audit | PC01 | 0.5 | 0.1 | 0.5 | 1.1 | 16.1 | 16.6 | 15.5 |  |
