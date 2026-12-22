@@ -127,6 +127,26 @@ test('no column gets too narrow; keyboard, double click, Esc; the fields follow 
   expect(Math.abs((await widths(page)).list - original.list)).toBeLessThan(2);
 });
 
+test('a reset right after an arrow key wins, both borders are saved, and the least width of a very wide screen too (R5zw, review of #443)', async ({ page }) => {
+  const posts = [];
+  page.on('request', (r) => { if (r.url().endsWith('/preferences') && r.method() === 'POST') posts.push(r.postDataJSON()); });
+  const [list, mail] = ['list', 'mail'].map((p) => page.locator(`.inbox-divider[data-pane="${p}"]`));
+  await list.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(900);
+  expect(posts.map((p) => p.value)).toEqual([null]);
+  posts.length = 0;
+  await page.keyboard.press('ArrowRight');
+  await mail.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(() => posts.map((p) => p.key).sort()).toEqual(['inboxListWidth', 'inboxMailWidth']);
+  await page.setViewportSize({ width: 3840, height: 1000 });
+  const answer = saved(page);
+  await drag(page, 'mail', 2000);
+  expect((await answer).status()).toBe(200);
+});
+
 test('a file\'s preview over the e-mail follows its column, and the form stays in place (R5zw)', async ({ page }) => {
   const uid = await page.evaluate(() => [...document.querySelectorAll('article.inbox-message')].slice(1).find((a) => !a.classList.contains('is-done') && a.querySelector('.inbox-attachment [data-preview-kind]'))?.dataset.uid);
   expect(uid).toBeTruthy();

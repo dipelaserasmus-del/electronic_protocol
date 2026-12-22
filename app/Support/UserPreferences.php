@@ -45,7 +45,8 @@ final class UserPreferences
 
     /** R3j (owner, 2026-11-25): numeric choices: [min, max, step]; null clears the choice (back to the default) */
     public const RANGES = ['narrowWidth' => [40, 160, 5],
-        'inboxListWidth' => [50, 400, 1], 'inboxMailWidth' => [100, 800, 1]];   // R5zw: thousandths of the page
+        // R5zw: thousandths of the page; wide enough for the least widths (rem, app.scss) on any screen (review of #443)
+        'inboxListWidth' => [10, 950, 1], 'inboxMailWidth' => [10, 950, 1]];
 
     /** choices that null removes (the default comes back): R3j's numbers, and R5q's look (the setting inboxEnvelope) */
     public const CLEARABLE = ['envelope'];
