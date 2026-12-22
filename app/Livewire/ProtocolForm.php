@@ -201,7 +201,7 @@ class ProtocolForm extends Component
 
     private function activeYear(): int
     {
-        return (int) (Config::getConfigValueOf('yearInUse') ?: Carbon::now()->year);
+        return \App\Support\ProtocolNumber::currentYear();
     }
 
     private function keepFor(?string $folder): string

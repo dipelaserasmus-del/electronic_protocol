@@ -31,7 +31,8 @@ The blue note at the top says how many days the protocols stay, for example *Μ�
 οριστικά.* For each protocol, the column *Διαγραφή* shows when it was deleted and the date it will be deleted for
 good (*οριστικά*).
 
-To find a protocol, type its number or a word of its subject in the box *Αριθμός ή θέμα*.
+To find a protocol, type its number or a word of its subject in the box *Αριθμός ή θέμα*. A number
+alone is the current year's; for another year type for example `125/2025`.
 
 ## Restore a deleted protocol
 

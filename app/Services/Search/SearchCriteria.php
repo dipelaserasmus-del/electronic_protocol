@@ -46,6 +46,12 @@ final class SearchCriteria
 
     public ?int $year = null;
 
+    /**
+     * X05 (owner, 2026-12-22): the year of a protocol number typed without one, when no year was asked for: «125» as a
+     * number is this year's; as text it is still found in every year. Null: any year's (έτος:όλα, or a date decides).
+     */
+    public ?int $numberYear = null;
+
     /** @var array<string, array{0: ?CarbonImmutable, 1: ?CarbonImmutable}> date field => [from, to] (both included) */
     public array $dates = [];
 

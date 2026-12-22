@@ -1,6 +1,6 @@
 # Conventions
 
-Last update: 2026-12-22 13:15 (R5zx: a date field and the field beside it); 2026-12-14 14:09 (P19: every command English); 2026-12-14 13:42 (P18: the scheduled commands English too); 2026-12-14 10:43 (P17: terminal output English, TwoLanguageException); 2026-12-11 00:25 (Z43 docs audit: stored file names through FileNames, Z41; GR01: the Greek manual is the exception to English docs, both editions and public/manual in the same PR); 2026-12-10 05:41 (Z33/Z35: untrusted requests — SafeBack, 18-digit route ids, string-only values, env() only in config); 2026-12-08 12:25 (R5za: task IDs with two letters after R5z; RD01: the README is a front page; S08: role rules through Roles::writes / assigns / managesProtocols; Z14: update-manual, docs-audit, Task documents check; Z12: the close-task skill; K01)
+Last update: 2026-12-22 14:14 (X05: typed protocol numbers); 2026-12-22 13:15 (R5zx: a date field and the field beside it); 2026-12-14 14:09 (P19: every command English); 2026-12-14 13:42 (P18: the scheduled commands English too); 2026-12-14 10:43 (P17: terminal output English, TwoLanguageException); 2026-12-11 00:25 (Z43 docs audit: stored file names through FileNames, Z41; GR01: the Greek manual is the exception to English docs, both editions and public/manual in the same PR); 2026-12-10 05:41 (Z33/Z35: untrusted requests — SafeBack, 18-digit route ids, string-only values, env() only in config); 2026-12-08 12:25 (R5za: task IDs with two letters after R5z; RD01: the README is a front page; S08: role rules through Roles::writes / assigns / managesProtocols; Z14: update-manual, docs-audit, Task documents check; Z12: the close-task skill; K01)
 
 How code and documents are written in this repository, and why. The working rules (branches, PRs, evidence, the
 hard rules on real data) are in [`CLAUDE.md`](../../CLAUDE.md) and are not repeated here.
@@ -19,6 +19,8 @@ hard rules on real data) are in [`CLAUDE.md`](../../CLAUDE.md) and are not repea
   forgets a role. A role row is found by its name, never by its id.
 - **Escape first, then mark.** Users' text is escaped before any highlighting or formatting (`Highlight::html`,
   notifications that turn back only bare tags, the notepad). Blade `{!! !!}` only on such prepared HTML.
+- **A typed protocol number** goes through `App\Support\ProtocolNumber::parse()` (X05, owner): `125` is the current year's
+  (`yearInUse`), `125/2025` another's. Never ask the user for the current year.
 - **Dates**: work with `CarbonImmutable` (`DateOnly` cast, `Protocol::dateOf()`); typed dates go through
   `DateInput::expand()` (`9`, `9/4`, `09/04/2026`); the format shown is `d/m/Y`; times are Europe/Athens
   (`APP_TIMEZONE`).

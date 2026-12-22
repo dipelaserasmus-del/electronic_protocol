@@ -147,6 +147,7 @@ class AriadneSearchParamsTest extends FeatureTestCase
             'registrarName' => [fn (SearchCriteria $c) => $c->registrarName = 'Γιάννης', null],
             'pending' => [fn (SearchCriteria $c) => $c->pending = true, null],
             'words' => [fn (SearchCriteria $c) => $c->words[] = 'αίτηση', ['q' => 'άδεια αίτηση']],
+            'numberYear' => [fn (SearchCriteria $c) => $c->numberYear = 2026, ['q' => 'άδεια']],
         ];
         $this->assertEqualsCanonicalizing($properties, array_keys($set), 'every criterion is tried below');
         foreach ($set as $property => [$apply, $expected]) {

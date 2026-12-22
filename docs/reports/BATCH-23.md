@@ -28,6 +28,7 @@ says enough to choose an e-mail, and each user sets the three columns to their o
 ## Added after the batch
 - [R5zx](R5zx.md) (owner, the same day): the date control on one line on every page, step **297**.
 - [R1zd](R1zd.md) (owner, the same day): the files of a protocol, one steady line each; the N+1 pop-up on the development machine, step **298**.
+- [X05](X05.md) (owner, the same day): a protocol number typed without its year is the current year's, step **299**.
 
 ## Owner
 

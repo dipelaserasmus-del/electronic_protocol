@@ -8,7 +8,6 @@ use App\Services\Search\ProtocolSearch;
 use App\Services\Search\QueryParser;
 use App\Services\Search\SearchCriteria;
 use App\Support\DateInput;
-use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Url;
@@ -103,6 +102,13 @@ class SearchPage extends Component
      */
     public bool $yearPrefilled = false;
 
+    /**
+     * X05 (Codex review of #448): from the search box, with «Έτος» empty: the year of the bare numbers in «Οπουδήποτε» and
+     * «Σχετικοί αριθμοί» (SearchCriteria::$numberYear), so the same search finds the same here. The hint of «Έτος» says it.
+     */
+    #[Url(as: 'ny')]
+    public string $numberYear = '';
+
     public function mount(): void
     {
         if (! request()->query->has('year')) {
@@ -115,7 +121,7 @@ class SearchPage extends Component
 
     public static function currentYear(): int
     {
-        return (int) (Config::getConfigValueOf('yearInUse') ?: Carbon::now()->year);
+        return \App\Support\ProtocolNumber::currentYear();
     }
 
     public function search(): void
@@ -127,6 +133,7 @@ class SearchPage extends Component
     public function updatedYear(): void
     {
         $this->yearPrefilled = false;   // the user's own year counts
+        $this->numberYear = '';
     }
 
     /** R3i: a quick date button fills «Ημ/νία από / έως» (the dates decide the year, so the year is cleared) and searches */
@@ -183,6 +190,7 @@ class SearchPage extends Component
         return array_filter([
             's' => 1,
             'year' => (string) ($c->year ?? ''),   // empty: every year (the screen fills in this year only when it is missing)
+            'ny' => $c->year === null && self::hasBareNumber($c) ? (string) $c->numberYear : '',
             'num' => $c->number === null ? '' : $c->number . ($c->numberTo !== null ? '-' . $c->numberTo : ''),
             'from' => $date('protocoldate', 0), 'to' => $date('protocoldate', 1),
             'in_from' => $date('in_date', 0), 'in_to' => $date('in_date', 1),
@@ -197,12 +205,22 @@ class SearchPage extends Component
         ], fn ($v, $k) => $k === 'year' || ($v !== '' && $v !== []), ARRAY_FILTER_USE_BOTH);
     }
 
+    /** A protocol number without its year in the free words or in «Σχετικοί αριθμοί» (X05) */
+    private static function hasBareNumber(SearchCriteria $c): bool
+    {
+        return (bool) array_filter([...$c->words, $c->text['sxetiko'] ?? ''], fn ($v) => preg_match('~^\d+$~D', ProtocolSearch::wholeOf(trim($v))[0]));
+    }
+
     /** Builds the criteria from the fields; wrong fields get an error and give null. */
     public function criteria(): ?SearchCriteria
     {
         $this->resetErrorBag();
         $c = new SearchCriteria();
 
+        // X05: a number with its year here too («125/2025»): the year goes to its field
+        if (str_contains($this->num, '/') && ($typed = \App\Support\ProtocolNumber::parse($this->num))) {
+            [$this->num, $this->year, $this->yearPrefilled] = [(string) $typed[0], (string) $typed[1], false];
+        }
         if (trim($this->num) !== '') {
             $n = SearchCriteria::parseNumber($this->num);
             if ($n) {
@@ -257,6 +275,9 @@ class SearchPage extends Component
         $c->relative = array_intersect_key($typed->relative, $typedDates);
         if (isset($typedDates['protocoldate']) && ! $parser->yearGiven && $this->yearPrefilled) {
             $c->year = null;   // R3i: a typed protocol date (πότε:πέρσι, ημ:20/12/2025..) decides the year, not the prefilled one
+        }
+        if ($c->year === null && ! $parser->yearGiven && ! isset($c->dates['protocoldate']) && preg_match('/^\d{4}$/D', $this->numberYear)) {
+            $c->numberYear = (int) $this->numberYear;
         }
         $c->folder = $c->folder !== '' ? $c->folder : $typed->folder;
         $c->text += $typed->text;

@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Policies\ProtocolPolicy;
 use App\Services\Audit\AuditPresenter;
 use App\Support\DateInput;
+use App\Support\ProtocolNumber;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
@@ -43,7 +44,7 @@ class AuditHistory extends Component
     #[Url]
     public string $to = '';
 
-    /** «125/2026» */
+    /** «125/2026», or «125»: the current year's (X05) */
     #[Url]
     public string $protocol = '';
 
@@ -69,8 +70,11 @@ class AuditHistory extends Component
             }
         }
         $this->protocol = trim($this->protocol);
-        if ($this->protocol !== '' && self::number($this->protocol) === null) {
-            $this->addError('protocol', 'Γράψτε αριθμό/έτος, π.χ. 125/2026.');
+        if ($this->protocol !== '') {
+            $number = ProtocolNumber::parse($this->protocol);
+            // X05: the field then shows the year that was searched
+            $number ? $this->protocol = implode('/', $number)
+                : $this->addError('protocol', 'Γράψτε αριθμό πρωτοκόλλου, π.χ. 125, ή 125/2025 για άλλο έτος.');
         }
         $this->resetPage();
     }
@@ -172,7 +176,7 @@ class AuditHistory extends Component
                 $q->where('created_at', $op, $field === 'to' ? $day->addDay() : $day);
             }
         }
-        if (($number = self::number($protocol)) !== null) {
+        if (($number = ProtocolNumber::parse($protocol)) !== null) {
             // every entry of the protocols that have or had this number (their attachments and assignments too): the one
             // with it now, and (review of X02) one that had it and is in the trash, purged, or back with a new number,
             // whose id only the log's own entries under that number still know
@@ -186,15 +190,9 @@ class AuditHistory extends Component
         return $q;
     }
 
-    /** «125/2026» → [125, 2026] */
-    private static function number(string $text): ?array
-    {
-        return preg_match('~^\s*(\d{1,9})\s*/\s*(\d{4})\s*$~', $text, $m) ? [(int) $m[1], (int) $m[2]] : null;
-    }
-
     public function render()
     {
-        $number = self::number($this->protocol);
+        $number = ProtocolNumber::parse($this->protocol);
         AuditPresenter::fresh();
 
         return view('livewire.audit-history', [
