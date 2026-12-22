@@ -18,8 +18,8 @@ Date: 2026-12-22 11:29. Asked by the owner, 2026-12-22.
 - The e-mail shown and the file kept with the protocol keep every recipient. Protocols already saved do not change.
 
 ## How it was verified
-- `tests/Unit/SummaryTextTest.php` (24 tests, invented e-mails): Gmail, Outlook, Thunderbird, Apple Mail, Greek and English,
-  names with commas, folded lines, two levels; eight texts that must stay as they are; HTML to text; 3,000 recipients.
+- `tests/Unit/SummaryTextTest.php` (27 tests, invented e-mails): Gmail, Outlook, Thunderbird, Apple Mail, Greek and English,
+  names with commas, folded lines, two levels; ten texts that must stay as they are; HTML to text; 3,000 recipients.
 - `tests/Feature/InboxSummaryTest.php` (3 tests); 308 mail, inbox and list tests pass.
 - Browser, `e2e/tests/email-summary.spec.js`, Chromium: [the form](img/R5zu/r5zu-summary.png), [the list](img/R5zu/r5zu-list.png).
 

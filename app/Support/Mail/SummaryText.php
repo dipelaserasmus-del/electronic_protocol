@@ -167,9 +167,11 @@ final class SummaryText
         $joined = $value;
         $failed = 0;
         foreach ($more as $k => $line) {
-            $ended = $joined === '' || preg_match('~[,;]$~', $joined) === 1;
             $joined = trim($joined.' '.$line);
-            $list = str_contains($line, '@') || $ended ? self::parse($joined) : null;
+            // only addresses go on to the next line: after «Α; Β; Γ;» the text may follow at once, and a sentence, also a
+            // Greek question with its «;», looks like a name (Codex review on #440)
+            $list = str_contains($line, '@') ? self::parse($joined) : null;
+            $list = $list !== null && $list['addresses'] ? $list : null;
             if ($list !== null) {
                 [$best, $used, $failed] = [$list, $k + 1, 0];
             } elseif (++$failed > 2) {

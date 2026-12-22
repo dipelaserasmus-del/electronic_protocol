@@ -62,6 +62,9 @@ class SummaryTextTest extends TestCase
             'the text right under the list' => [
                 "---------- Forwarded message ---------\nFrom: d@example.test\nTo: ".implode(', ', $forty)."\nΚαλημέρα σας, το κείμενο.",
                 "---------- Forwarded message ---------\nFrom: d@example.test\nTo: $two … και άλλοι 38\nΚαλημέρα σας, το κείμενο."],
+            'names, the text right below' => [
+                "-----Original Message-----\nFrom: d@example.test\nSent: Monday\nTo: Alice; Bob; Carol\nPlease approve the purchase.",
+                "-----Original Message-----\nFrom: d@example.test\nSent: Monday\nTo: Alice; Bob … και άλλος 1\nPlease approve the purchase."],
             'no separator, but From, Date and To with addresses' => [
                 "From: d@example.test\nDate: Monday\nTo: ".implode(', ', $forty)."\nSubject: x",
                 "From: d@example.test\nDate: Monday\nTo: $two … και άλλοι 38\nSubject: x"],
@@ -87,6 +90,8 @@ class SummaryTextTest extends TestCase
             "a letter's heading with a date and names" => ["Από: Σχολείο\nΗμερομηνία: 7/12/2026\nΠρος: Διεύθυνση; Συμβούλους; Γονείς\nΘέμα: Εκδρομή"],
             'a list not understood' => ["---------- Forwarded message ---------\nFrom: d@example.test\nTo: a@example.test, κάποιοι άλλοι, b@example.test, c@example.test\n"],
             'a list going on in a way not understood' => ["---------- Forwarded message ---------\nFrom: d@example.test\nTo: a@example.test, b@example.test, c@example.test,\nκάποιοι άλλοι και ακόμη\n"],
+            'names ending in «;», the text right below' => ["-----Original Message-----\nFrom: d@example.test\nSent: Monday\nTo: Alice; Bob; Carol;\nPlease approve the purchase."],
+            'the same with a Greek question' => ["________________________________\nΑπό: Δ\nΣτάλθηκε: Δευτέρα\nΠρος: Άννα; Βασίλης; Γιώργος;\nΘα έρθετε την Πέμπτη; Στείλτε στο a@example.test"],
             'text with such words' => ["Στείλτε το προς: όλους, γονείς, μαθητές.\nΘέμα: το ταξίδι\nΑπό: Δευτέρα\nΑπό: Τρίτη"],
             'not UTF-8' => ["To: \xC1\xC2, a@example.test, b@example.test, c@example.test"],
         ];
