@@ -162,6 +162,11 @@ final class ImapMailbox implements Mailbox
         return array_map('intval', $this->search(['HEADER', 'Message-ID', $this->client->getConnection()->escapeString($messageId)]));
     }
 
+    public function append(string $raw): void
+    {
+        $this->folder->appendMessage($raw, ['\\Seen'], now()->format('d-M-Y H:i:s O'));
+    }
+
     /**
      * R5zk: a search in the folder as it is now (selected again), refused if the server renumbered it meanwhile. Only the
      * numbers of its answer: without a match the library gives back the server's «OK» line.

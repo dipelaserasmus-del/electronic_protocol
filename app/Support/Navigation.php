@@ -108,6 +108,9 @@ final class Navigation
         if ($role === self::ADMIN) {
             $groups[$files][] = ['label' => 'Εκκαθάριση', 'icon' => 'eraser', 'url' => url('/arxeio')];
         }
+        if (ContactsMode::forwarding() && Roles::managesProtocols($user)) {   // FR04: only while it is on
+            $groups[$files][] = ['label' => 'Προωθήσεις', 'icon' => 'forward', 'url' => url('/forwards')];
+        }
         if (\App\Services\Protocols\ProtocolTrash::mayOpen($user)) {   // R4b administrators; R4h others: their own deleted protocols
             $groups[$files][] = ['label' => 'Κάδος', 'icon' => 'trash3', 'url' => url('/trash')];
         }

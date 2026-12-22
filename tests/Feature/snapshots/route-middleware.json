@@ -68,6 +68,10 @@
         "auth",
         "web"
     ],
+    "GET forwards": [
+        "auth",
+        "web"
+    ],
     "GET goto/{etos}/{protocolnum}/{step?}": [
         "auth",
         "web"

@@ -48,6 +48,9 @@ class LegacyExport extends Command
         if ($n['receipts_waiting'] > 0) {
             $this->warn("  WARNING: {$n['receipts_waiting']} receipt(s) still wait to be sent (R5zl). The old version will not send them, and after a return the new one asks an administrator first (the list: «Ρυθμίσεις → Ειδοποιήσεις»).");
         }
+        if ($n['forwards_waiting'] > 0) {
+            $this->warn("  WARNING: {$n['forwards_waiting']} forwarded e-mail(s) still wait to be sent (FR04). The old version will not send them, and after a return the new one asks a person first (the list: «Προωθήσεις»).");
+        }
         if ($n['emails_waiting'] > 0) {
             $this->warn("  WARNING: {$n['emails_waiting']} registered or read e-mail(s) still wait in the mail server's inbox (R5zk). The old version would offer them as new. "
                 .'Open the new version (docker compose exec app php artisan up), wait for the mail server (docker compose exec -u www-data app php artisan inbox:sync --now), and export again; or move them in the webmail (the list: «Ρυθμίσεις → Εισερχόμενα»).');

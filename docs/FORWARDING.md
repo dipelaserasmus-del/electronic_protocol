@@ -1,6 +1,6 @@
 # Contacts, groups and forwarding
 
-Last update: 2026-12-23 01:21 (FR02: contacts and groups; the forwarding itself follows with FR04, FR08, FR07)
+Last update: 2026-12-23 01:43 (FR04: the outbox; the buttons follow with FR08); 2026-12-23 01:21 (FR02: contacts and groups)
 
 Optional for the whole application (owner, 2026-12-22): one setting, `contactsMode`, administrators only, **off by default**. The plan is in
 [BACKLOG](plan/BACKLOG.md) («Batches 26–28»); what sch.gr accepts is in [FR01](reports/FR01.md). For users: [the manual's page](manual/admin/contacts.md).
@@ -9,11 +9,17 @@ Optional for the whole application (owner, 2026-12-22): one setting, `contactsMo
 
 | What | Where |
 |---|---|
-| On or off | `App\Support\ContactsMode`: `contacts()` before anything of this is shown or done |
+| On or off | `App\Support\ContactsMode`: `contacts()` before anything of this is shown or done, `forwarding()` before anything is sent |
 | Contacts and groups | tables `contacts` (`addresses`, `aliases` JSON lists; `code`, `user_id` optional), `contact_groups`, `contact_group_members`; models `Contact`, `ContactGroup` |
 | Checking, saving, deleting one, each in the action history | `App\Services\Contacts\Directory` |
 | Many at once (Excel, CSV, Thunderbird's CSV and LDIF) and back out | `App\Services\Contacts\ContactFiles`: `read()` → `plan()` (shown) → `import()` |
 | The page | `/contacts`, `App\Livewire\ContactsPage`, `livewire/contacts-page.blade.php`; the file is read in the browser (`resources/modern/senders.js`) |
+| The outbox | `App\Services\Forwarding\Outbox`: `add()`, `cancel()`, `retry()`, `seen()`, `before()`; `run()` by `forwards:send` (scheduler, every minute) |
+| Its rows | `forwards` (one a click, stays as the record), `forward_batches` (one a message to the server), `forward_recipients` (one an address); the e-mail itself in `storage/app/private/forwards/<token>.eml` until nobody needs it |
+| The message | `ForwardMessage`: rebuilt from the original (text, HTML, inline pictures, attachments) with the note and the sender's details above; same Message-ID for every batch |
+| Limits, pauses | `ForwardLimits` (settings, and their least and most), `SendingPause` (also keeps the receipts' pause: the same account) |
+| The copy in the sent folder | `SentCopies`: after the last batch, looked up by Message-ID before it is put |
+| Page and notices | `/forwards` (`ForwardsPage`), `ForwardsStatus` under the setting, `SettingsPage::turnForwardingOff()` |
 
 ## The rules the code keeps (tests check them)
 
@@ -29,8 +35,22 @@ Optional for the whole application (owner, 2026-12-22): one setting, `contactsMo
 - **The CSV reads back unchanged.** Cells that a spreadsheet would run as a formula get a `'`, which `read()` takes off.
 - The linked user is only written here; it does nothing until FR08.
 
+**The outbox**
+
+- **Nothing goes in without `Outbox::add()`**, which refuses while forwarding is off, to roles that may not, with a wrong address, over the size, and while the
+  scheduler does not run (nobody would send it). `ForwardRefused` carries the text for the user.
+- **At most once by itself.** A batch is «sending» and its permit (cache, outside the database) used up before the server is asked. No permit, a process that ended, a
+  lost answer, nobody here for 15 minutes: «check», for a person. Do not add a path that sends without a permit. Same rules as [the receipts](INBOX.md).
+- **Certainly not sent** (silent, limit, login) waits again, and `SendingPause` holds all of them. One address refused: set aside, the rest go; «for now» is tried 3 times.
+  The e-mail itself refused: every batch of it stops.
+- **Limits count recipients tried** in the last hour and day, not e-mails. The batch that fits goes first, so small ones do not wait.
+- **The copy never causes a second sending**: it has its own state (`forwards.copy`), and its failure is only shown.
+- **Off with forwards waiting**: the administrator chooses first. Let go, they are still sent; `retry()` refuses.
+- The old version never sends them: `LegacyExporter` takes the permits away. The full backups do not copy `forwards/`.
+
 Not the same as [*Ονομασίες αποστολέων*](SENDER-NAMES.md) (FR03), which corrects senders' names and works without this. Its senders can be copied here.
 
 ## Before changing it
 
-`ContactsTest`, `LivewireAccessTest`, `RouteAccessTest`; browser `e2e/tests/contacts.spec.js`. A real Thunderbird has not read the LDIF yet: OWNER-TODO, step 307.
+`ContactsTest`, `ForwardOutboxTest` (a real SMTP conversation: `tests/Support/smtp-server.php`), `LivewireAccessTest`, `RouteAccessTest`; browser `e2e/tests/contacts.spec.js`,
+`forwards.spec.js`. A real Thunderbird has not read the LDIF yet: OWNER-TODO, step 307.

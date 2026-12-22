@@ -59,10 +59,10 @@ class ConsoleEnglishTest extends FeatureTestCase
             }
         }
         foreach (['backups:daily', 'backups:full', 'archive:packages', 'archive:detach',
-            'inbox:sync', 'receipts:retry', 'attachments:check-files', 'logs:prune', 'disks:record'] as $expected) {
+            'inbox:sync', 'receipts:retry', 'forwards:send', 'attachments:check-files', 'logs:prune', 'disks:record'] as $expected) {
             $this->assertContains($expected, $names, 'scheduled');
         }
-        $this->assertSame(11, $this->assertCommandsEnglish(array_values(array_unique($names))), 'audit:purge is a closure: below');
+        $this->assertSame(12, $this->assertCommandsEnglish(array_values(array_unique($names))), 'audit:purge is a closure: below');
         $this->assertNotContains('audit:purge', $names, 'Z53: by hand only, the scheduler runs its work in daily-cleanup');
 
         // the closure commands of routes/console.php

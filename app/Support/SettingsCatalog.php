@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Models\Config;
+use App\Services\Forwarding\ForwardLimits;
+use App\Services\Forwarding\SentCopies;
 use App\Services\Mail\InboxMoves;
 use App\Services\Mail\InboxSync;
 use App\Services\Mail\ReceiptRetries;
@@ -30,7 +32,7 @@ final class SettingsCatalog
      * what it does, the default, an example, related settings). 'box' puts settings that work together in one
      * frame; the group's 'boxes' give its title and the line that says how they combine (R6d).
      * 'part' starts a part of the section under a line, with a heading and maybe a notice (a view), from the group's
-     * 'parts' (R7d).
+     * 'parts' (R7d). 'when' => [another setting of the section, a value]: shown only while that one has it on the page (FR04).
      *
      * R6f (owner, 2026-11-25): grouped as GitHub's settings: SECTIONS says which section (and heading) each setting is in;
      * this list keeps each setting's text and rules (its own groups are only how it was written).
@@ -490,13 +492,43 @@ final class SettingsCatalog
                         .'που δεν στάλθηκε εμφανίζεται ως προειδοποίηση και τη στέλνετε εσείς από το πρωτόκολλο.'],
             ]],
             // FR02 (owner, 2026-12-22): optional for the whole application, off by default
-            'contacts' => ['title' => 'Επαφές και προώθηση', 'icon' => 'people', 'settings' => [
+            'contacts' => ['title' => 'Επαφές και προώθηση', 'icon' => 'people',
+                'parts' => ['forwarding' => ['title' => 'Προώθηση', 'icon' => 'forward'], 'forwardlimits' => ['title' => 'Όρια αποστολής', 'icon' => 'speedometer2']], 'settings' => [
                 ContactsMode::SETTING => ['label' => 'Επαφές και προώθηση e-mail', 'kind' => 'select', 'default' => ContactsMode::OFF,
                     'options' => ContactsMode::OPTIONS, 'rules' => ['required', 'in:'.implode(',', array_keys(ContactsMode::OPTIONS))],
-                    'help' => 'Κλειστό: δεν φαίνεται τίποτα σε κανέναν. Μόνο επαφές: ο κατάλογος με τις επαφές και τις ομάδες τους, χωρίς καμία αποστολή.',
+                    'help' => 'Κλειστό: δεν φαίνεται τίποτα σε κανέναν. Μόνο επαφές: ο κατάλογος με τις επαφές και τις ομάδες τους, χωρίς καμία αποστολή. '
+                        .'Επαφές και προώθηση: και αποστολή e-mail σε αυτές.',
                     'more' => 'Ισχύει για όλη την εφαρμογή. Με «Μόνο επαφές» οι Διαχειριστές έχουν στο μενού τη σελίδα «Επαφές»: σχολικές μονάδες, τμήματα, '
-                        .'πρόσωπα και υπηρεσίες σε ομάδες, με εισαγωγή από Excel ή Thunderbird. Δεν στέλνεται κανένα e-mail. Αν το κλείσετε, οι επαφές '
+                        .'πρόσωπα και υπηρεσίες σε ομάδες, με εισαγωγή από Excel ή Thunderbird. Δεν στέλνεται κανένα e-mail. Με «Επαφές και προώθηση» οι Διαχειριστές και ο Υπεύθυνος Πρωτοκόλλου '
+                        .'μπορούν και να προωθούν e-mail σε αυτές· τίποτα δεν στέλνεται χωρίς να το πατήσει κάποιος. Αν το κλείσετε, οι επαφές '
                         .'και οι ομάδες μένουν και θα είναι εκεί όταν το ανοίξετε ξανά.'],
+                'forwardUndoSeconds' => ['label' => 'Χρόνος για «Αναίρεση» μιας προώθησης (δευτερόλεπτα)', 'kind' => 'int', 'default' => (string) ForwardLimits::SETTINGS['forwardUndoSeconds'][0], 'when' => [ContactsMode::SETTING, ContactsMode::FORWARDING], 'part' => 'forwarding',
+                    'rules' => ['required', 'integer', 'between:'.ForwardLimits::SETTINGS['forwardUndoSeconds'][1].','.ForwardLimits::SETTINGS['forwardUndoSeconds'][2]],
+                    'help' => 'Από 30 έως 600. Μέχρι τότε δεν στέλνεται τίποτα.',
+                    'more' => 'Μετά το πάτημα της προώθησης το e-mail περιμένει τόσα δευτερόλεπτα πριν σταλεί, ώστε να προλάβετε ένα λάθος. Στέλνεται μέσα στο επόμενο λεπτό. Προεπιλογή: 60.'],
+                SentCopies::SETTING => ['label' => 'Φάκελος απεσταλμένων', 'kind' => 'text', 'default' => '', 'when' => [ContactsMode::SETTING, ContactsMode::FORWARDING], 'rules' => ['nullable', 'string', 'max:255'],
+                    'help' => 'Κενό: η εφαρμογή τον βρίσκει μόνη της (Sent, Απεσταλμένα).',
+                    'more' => 'Αντίγραφο κάθε προώθησης μπαίνει στα απεσταλμένα του λογαριασμού e-mail της υπηρεσίας, όπως κάνει και το Thunderbird. Γράψτε όνομα μόνο αν το αντίγραφο πηγαίνει σε άλλον φάκελο από αυτόν που θέλετε, π.χ. INBOX.Sent.'],
+                'forwardPerMessage' => ['label' => 'Παραλήπτες σε κάθε μήνυμα', 'kind' => 'int', 'default' => (string) ForwardLimits::SETTINGS['forwardPerMessage'][0], 'when' => [ContactsMode::SETTING, ContactsMode::FORWARDING], 'part' => 'forwardlimits',
+                    'rules' => ['required', 'integer', 'between:'.ForwardLimits::SETTINGS['forwardPerMessage'][1].','.ForwardLimits::SETTINGS['forwardPerMessage'][2]],
+                    'help' => 'Μια μεγάλη ομάδα χωρίζεται σε περισσότερα μηνύματα. Όριο του sch.gr: 100.',
+                    'more' => 'Οι παραλήπτες δεν βλέπουν ο ένας τον άλλον. Προεπιλογή: 50.'],
+                'forwardPerHour' => ['label' => 'Παραλήπτες την ώρα', 'kind' => 'int', 'default' => (string) ForwardLimits::SETTINGS['forwardPerHour'][0], 'when' => [ContactsMode::SETTING, ContactsMode::FORWARDING],
+                    'rules' => ['required', 'integer', 'between:'.ForwardLimits::SETTINGS['forwardPerHour'][1].','.ForwardLimits::SETTINGS['forwardPerHour'][2]],
+                    'help' => 'Όριο του sch.gr: 1.600 από την Ελλάδα.',
+                    'more' => 'Μετράνε οι παραλήπτες, όχι τα e-mail. Όταν συμπληρωθεί το όριο, οι υπόλοιποι περιμένουν και στέλνονται αργότερα μόνοι τους. Κρατήστε το χαμηλότερα από του sch.gr: από τον ίδιο λογαριασμό φεύγουν και οι αποδείξεις και ό,τι στέλνετε με το Thunderbird. Προεπιλογή: 1000.'],
+                'forwardPerDay' => ['label' => 'Παραλήπτες την ημέρα', 'kind' => 'int', 'default' => (string) ForwardLimits::SETTINGS['forwardPerDay'][0], 'when' => [ContactsMode::SETTING, ContactsMode::FORWARDING],
+                    'rules' => ['required', 'integer', 'between:'.ForwardLimits::SETTINGS['forwardPerDay'][1].','.ForwardLimits::SETTINGS['forwardPerDay'][2]],
+                    'help' => 'Όριο του sch.gr: 4.000 σε διευθύνσεις sch.gr και 2.000 σε άλλους παρόχους.',
+                    'more' => 'Μετράνε οι τελευταίες 24 ώρες. Προεπιλογή: 3000.'],
+                'forwardPerDayOther' => ['label' => 'Από αυτούς, σε άλλους παρόχους', 'kind' => 'int', 'default' => (string) ForwardLimits::SETTINGS['forwardPerDayOther'][0], 'when' => [ContactsMode::SETTING, ContactsMode::FORWARDING],
+                    'rules' => ['required', 'integer', 'between:'.ForwardLimits::SETTINGS['forwardPerDayOther'][1].','.ForwardLimits::SETTINGS['forwardPerDayOther'][2]],
+                    'help' => 'Διευθύνσεις εκτός του δικτύου της υπηρεσίας (π.χ. gmail.com). Όριο του sch.gr: 2.000.',
+                    'more' => 'Το δίκτυο της υπηρεσίας είναι το τέλος της διεύθυνσης από την οποία στέλνει η εφαρμογή, π.χ. sch.gr. Προεπιλογή: 1500.'],
+                'forwardMaxMb' => ['label' => 'Μέγιστο μέγεθος μηνύματος (MB)', 'kind' => 'int', 'default' => (string) ForwardLimits::SETTINGS['forwardMaxMb'][0], 'when' => [ContactsMode::SETTING, ContactsMode::FORWARDING],
+                    'rules' => ['required', 'integer', 'between:'.ForwardLimits::SETTINGS['forwardMaxMb'][1].','.ForwardLimits::SETTINGS['forwardMaxMb'][2]],
+                    'help' => 'Όριο του sch.gr: 30. Τα συνημμένα μεγαλώνουν κατά ένα τρίτο όταν στέλνονται.',
+                    'more' => 'Ένα μεγαλύτερο e-mail δεν προωθείται και η εφαρμογή το λέει αμέσως. Προεπιλογή: 28.'],
             ]],
             // S06 (owner, 2026-12-03): two-step sign-in, off by default
             'security' => ['title' => 'Ασφάλεια σύνδεσης', 'icon' => 'shield-check', 'settings' => [
@@ -568,7 +600,7 @@ final class SettingsCatalog
             ['sendEmailOnDiekperaiosiChange', 'alwaysSendReceitForEmails', ReceiptRetries::SETTING]],
         // FR02 (owner, 2026-12-22)
         'contacts' => ['E-mail', 'Επαφές και προώθηση', 'people', 'Προαιρετικό: κατάλογος με επαφές και ομάδες (σχολεία, τμήματα, πρόσωπα). Κλειστό, αν δεν το ανοίξετε.',
-            [ContactsMode::SETTING]],
+            [ContactsMode::SETTING, 'forwardUndoSeconds', SentCopies::SETTING, 'forwardPerMessage', 'forwardPerHour', 'forwardPerDay', 'forwardPerDayOther', 'forwardMaxMb']],
     ];
 
     /**
@@ -576,7 +608,7 @@ final class SettingsCatalog
      * settings if it has any); these were pages of the user menu (/branding, /stamp, /folder-suggestions now redirect here).
      */
     public const PAGES = ['branding' => 'branding-page', 'suggestions' => 'folder-suggestions', 'senders' => 'senders-page', 'stamp' => 'stamp-designer',
-        'inbox' => 'inbox-sync-status', 'notifications' => 'receipt-retries-status'];   // R5zj, R5zl
+        'inbox' => 'inbox-sync-status', 'notifications' => 'receipt-retries-status', 'contacts' => 'forwards-status'];   // R5zj, R5zl, FR04
 
     /**
      * The sections in their order, each with its settings (definitions in SECTIONS' order) and the boxes they use.

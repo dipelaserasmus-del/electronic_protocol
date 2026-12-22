@@ -246,7 +246,10 @@ The first three sections are explained, with the tasks they serve, in [Inbox and
 | *Ειδοποιήσεις* | *Αποστολή email σε όποιον ανατίθεται πρωτόκολλο* | Off |
 | *Ειδοποιήσεις* | *Αποστολή απόδειξης για κάθε e-mail που καταχωρίζεται* | Off |
 | *Ειδοποιήσεις* | *Αυτόματη αποστολή αργότερα, για τις αποδείξεις που δεν στάλθηκαν*: a receipt is sent by itself once the outgoing mail server answers. See [Inbox and e-mail](inbox-and-mail.md). | Off |
-| *Επαφές και προώθηση* | *Επαφές και προώθηση e-mail*: *Κλειστό*, or *Μόνο επαφές* (the page *Επαφές* for administrators; nothing is sent). See [Contacts and groups](contacts.md). | *Κλειστό* |
+| *Επαφές και προώθηση* | *Επαφές και προώθηση e-mail*: *Κλειστό*, *Μόνο επαφές* (the page *Επαφές* for administrators; nothing is sent), or *Επαφές και προώθηση* (e-mails can also be sent on to them). If e-mails wait to be sent when you turn it off, the page asks whether to send or cancel them. See [Contacts and groups](contacts.md). | *Κλειστό* |
+| *Επαφές και προώθηση* | *Χρόνος για «Αναίρεση» μιας προώθησης*: how long an e-mail waits before it is sent, so that a mistake can be taken back. This and the next two rows appear only with *Επαφές και προώθηση*. | 60 seconds |
+| *Επαφές και προώθηση* | *Φάκελος απεσταλμένων*: where the copy of what is sent goes in the office's mailbox. Empty: the application finds it. | Empty |
+| *Επαφές και προώθηση* | *Όρια αποστολής*: recipients in each message, per hour and per day, of them at other providers, and the size of a message. Keep them below what sch.gr allows, which is written under each one. | 50, 1000, 3000, 1500, 28 MB |
 
 ## Settings that are not on this page
 

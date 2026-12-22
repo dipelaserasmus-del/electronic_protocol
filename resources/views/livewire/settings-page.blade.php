@@ -56,6 +56,7 @@
                         <p class="small text-body-secondary mb-2">{{ $boxDef['help'] }}</p>
                 @endif
                 @foreach ($segment['settings'] as $key => $def)
+                    @isset($def['when'])<div x-data x-show="$wire.values.{{ $def['when'][0] }} === '{{ $def['when'][1] }}'" @if (($values[$def['when'][0]] ?? '') !== $def['when'][1]) x-cloak @endif>@endisset   {{-- FR04 --}}
                     @if (! empty($def['part']))
                         {{-- R7d (owner, 2026-12-07): a part of the section, under a line (none above the first) --}}
                         @php $partDef = $g['parts'][$def['part']]; @endphp
@@ -69,11 +70,15 @@
                     @if ($key === 'saveCycleSxetiko' && $relatedOn)
                         @include('livewire.partials.related-existing')
                     @endif
+                    @isset($def['when'])</div>@endisset
                 @endforeach
                 @if ($segment['box'])
                     </fieldset>
                 @endif
             @endforeach
+            @if ($current === 'contacts' && $forwardsLeft)
+                @include('livewire.partials.forwards-left')
+            @endif
             <hr class="mt-1 mb-3">
             <button type="submit" class="btn btn-primary rounded-pill" id="settings-save">Αποθήκευση</button>
         </form>

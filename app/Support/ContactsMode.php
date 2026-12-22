@@ -20,11 +20,19 @@ final class ContactsMode
     /** the contacts only: nothing is sent */
     public const CONTACTS = 'contacts';
 
-    public const OPTIONS = [self::OFF => 'Κλειστό', self::CONTACTS => 'Μόνο επαφές'];
+    /** FR04: and e-mails forwarded to them */
+    public const FORWARDING = 'forwarding';
+
+    public const OPTIONS = [self::OFF => 'Κλειστό', self::CONTACTS => 'Μόνο επαφές', self::FORWARDING => 'Επαφές και προώθηση'];
 
     public static function contacts(): bool
     {
         return self::value() !== self::OFF;
+    }
+
+    public static function forwarding(): bool
+    {
+        return self::value() === self::FORWARDING;
     }
 
     /** Anything that is not one of the options is off */

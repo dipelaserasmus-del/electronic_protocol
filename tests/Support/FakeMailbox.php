@@ -160,6 +160,18 @@ final class FakeMailbox implements Mailbox
         return array_keys(array_filter($this->messages, fn (string $raw) => stripos($raw, $messageId) !== false));
     }
 
+    /** FR04: the folder of every e-mail put in a folder @var list<string> */
+    public array $appended = [];
+
+    public function append(string $raw): void
+    {
+        $this->appended[] = $this->folder;
+        $this->messages[($this->messages === [] ? 0 : max(array_keys($this->messages))) + 1] = $raw;
+        if ($this->loseAnswers) {
+            throw new \RuntimeException('empty response');
+        }
+    }
+
     /** UIDs downloaded so far, in order. @return list<int> */
     public function downloaded(): array
     {

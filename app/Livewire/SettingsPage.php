@@ -57,6 +57,14 @@ class SettingsPage extends Component
     #[Locked]
     public ?string $mailFoldersError = null;
 
+    /**
+     * FR04: forwarding is being turned off while e-mails wait to be forwarded: how many, for the question; null: not asked
+     *
+     * @var array{forwards: int, recipients: int}|null
+     */
+    #[Locked]
+    public ?array $forwardsLeft = null;
+
     /** Z03 (security review): on every request, not only when the page opens (a demoted administrator's open page) */
     public function boot(): void
     {
@@ -83,6 +91,7 @@ class SettingsPage extends Component
         $this->values = SettingsCatalog::values();
         $this->section = $section;
         $this->relatedPlan = null;
+        $this->forwardsLeft = null;
     }
 
     private static function authorizeAdmin(): void
@@ -90,9 +99,35 @@ class SettingsPage extends Component
         abort_unless(auth()->user()?->role?->role === Roles::ADMIN, 403);
     }
 
+    /** FR04: the answer: «να σταλούν» (the scheduler sends them, though it is off) or «να ακυρωθούν» */
+    public function turnForwardingOff(bool $cancel): void
+    {
+        self::authorizeAdmin();
+        if ($this->forwardsLeft === null) {
+            return;
+        }
+        $this->forwardsLeft = null;
+        if ($cancel) {
+            \App\Services\Forwarding\Outbox::cancelAll();
+        }
+        $this->store();
+    }
+
     public function save(): void
     {
         self::authorizeAdmin();
+        $this->forwardsLeft = null;
+        if ($this->section === 'contacts' && \App\Support\ContactsMode::forwarding() && ($this->values[\App\Support\ContactsMode::SETTING] ?? '') !== \App\Support\ContactsMode::FORWARDING
+            && ($left = \App\Services\Forwarding\Outbox::waiting())['forwards'] > 0) {
+            $this->forwardsLeft = $left;
+
+            return;
+        }
+        $this->store();
+    }
+
+    private function store(): void
+    {
         // R6f: only this section's settings (the others are not on the page)
         $section = isset(SettingsCatalog::SECTIONS[$this->section]) ? $this->section : array_key_first(SettingsCatalog::SECTIONS);
         $keys = array_flip(SettingsCatalog::SECTIONS[$section][4]);

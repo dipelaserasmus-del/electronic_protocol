@@ -126,6 +126,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/backups', [ConfigController::class, 'backups']);
     Route::view('/old-years', 'old-years');   // AR01a: App\Livewire\OldYearsPage (administrators: its boot checks the role)
     Route::view('/contacts', 'contacts');   // FR02: App\Livewire\ContactsPage (administrators, 404 while the setting is off: its boot)
+    Route::view('/forwards', 'forwards');   // FR04: App\Livewire\ForwardsPage (administrators and Υπεύθυνος Πρωτοκόλλου, 404 while forwarding is off: its boot)
     Route::get('/logs', [ConfigController::class, 'logs']);   // R6e: log viewer (administrators)
     Route::get('/downloadFullBackup/{id}', [ConfigController::class, 'downloadFullBackup'])->where('id', '[0-9]{1,18}');   // R6q
     Route::post('/fullBackupSeen/{id}', [ConfigController::class, 'fullBackupSeen'])->where('id', '[0-9]{1,18}');   // R6q
