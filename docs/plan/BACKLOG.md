@@ -464,15 +464,16 @@ the drives' free space and warns.
   its own line (DEPLOYMENT.md).
 - **Not in it.** E-mails about free space (the banner, as for the backups), cleaning up by itself, charts over time.
 
-### Batch 23 — the e-mail screen (owner, 2026-12-22): R5zs, R5zt, R5zu
+### Batch 23 — the e-mail screen (owner, 2026-12-22): R5zs, R5zt, R5zu, R7j
 
-Five requests of 2026-12-22, in three tasks, one PR each, in this order; then Z60, the docs audit.
+Five requests of 2026-12-22, in four tasks, one PR each, in this order; then Z60, the docs audit.
 
 | ID | Task | Area | Pri | Size | Deps |
 |---|---|---|---|---|---|
 | R5zs | «N από M» on the form and on the pane at the same height | inbox | P3 | S | R5ze, R5zq |
 | R5zt | *Σχετικοί αριθμοί* in each form; *Επιπλέον πεδία Εισερχόμενων*; *Διατήρηση* moved; both folds remembered | inbox | P2 | M | R5zr, R1zb |
-| R5zu | *Περίληψη* takes the e-mail's first 1,000 characters; a setting for its length in print | inbox, settings, print | P2 | S | D01, R5zt |
+| R5zu | *Περίληψη* takes the e-mail's first 1,000 characters, without forwarding headers | inbox | P2 | M | D01, R5zt |
+| R7j | The print pages: how much of a summary is printed | print | P2 | S | R5zu |
 
 - **R5zs.** The form's pill (`.inbox-pane-flag`) is held at the top bar + .5rem + .4rem; the pane's (`.inbox-pane-n`) is
   centred in a header that starts at the top bar + .75rem: by the CSS about 9px lower, as in the owner's screenshot. Both
@@ -498,15 +499,25 @@ Five requests of 2026-12-22, in three tasks, one PR each, in this order; then Z6
   - An e-mail with **HTML only** offers an empty *Περίληψη* (only the text part is read): its HTML is turned into text.
   - The same for an .eml dropped in the new protocol's form (R1r), which uses the same defaults.
   - The text goes into the page once per e-mail: check the page's size and memory with a full page of long e-mails (R3p).
-  - The summary is also in the list's detailed view, the printed book, the attachments' print, Excel, the daily CSV and the
-    year packages. **Question 24, answered 2026-12-22**, the
-    owner's last word («store the 1000 characters, include them in the excel export but for the printing specifically
-    offer a setting that prunes the field if it contains more than 250 or 500 characters»; it replaces «the whole content»
-    and the fixed 1,000 in print): Excel, the daily CSV and the year packages show what is stored.
-  - **The setting** (office-wide, *Ρυθμίσεις → Λίστες και αναζήτηση*): *Περίληψη στην εκτύπωση*: 250, 500 (default) or whole.
-    It applies to both summaries (incoming, outgoing) in the printed book and the attachments' print, typed by hand or
-    from an e-mail; a cut one ends in «…». Nothing stored changes. The default and «whole» are Claude's proposal.
-  - The list's detailed view: a few lines, the rest on opening the protocol.
+  - **Forwarding headers taken out** (owner, 2026-12-22: «some emails have been forwarded multiple times so the Περίληψη would
+    only contain the forwarding headers rather than useful body text»), before the text is cut at 1,000:
+    - a block goes only when it is clearly one: a separator (*Forwarded message*, *Προωθημένο μήνυμα*, *Original Message*,
+      *Αρχικό μήνυμα* …) with header lines under it, or, without a separator (Outlook), several header lines in a row
+      (*Από / From*, *Ημερομηνία / Στάλθηκε / Date / Sent*, *Προς / To*, *Κοιν. / Cc*, *Θέμα / Subject*), with their folded
+      lines; every level of the chain, `>` marks included; the blank lines left behind closed up;
+    - what people wrote between the blocks stays, signatures too; when unsure the text stays: a lone «Θέμα: …» or «Προς: …»
+      in a letter is not a header;
+    - nothing left (only headers, the document is the attachment): *Περίληψη* empty, not the headers;
+    - only the summary offered in the form: the e-mail shown, and its stored file, stay whole;
+    - tests with invented e-mails: Gmail, Outlook and Thunderbird, Greek and English, one and several levels, headers only,
+      and letters with such words that must stay untouched.
+  - Excel, the daily CSV and the year packages show what is stored. The list's detailed view: a few lines, the rest on
+    opening the protocol.
+- **R7j.** On *Εκτύπωση* (`/print`) and the attachments' print, a choice next to the range: *Περίληψη: έως 250 / έως 500 /
+  ολόκληρη*. It starts at **500** each time and is not saved, neither for the office nor per user (owner, 2026-12-22: «the user could
+  change this setting on demand just before hitting print»). It goes with the print's address, so a link without it prints
+  500. Both summaries (incoming, outgoing), typed or from an e-mail; a cut one ends in «…». Excel ignores it. «Ολόκληρη»
+  is Claude's addition. This settles **question 24** (its earlier answers, a fixed 1,000 and an office-wide setting, are replaced).
 
 ### Later — not in the current development cycle
 Recorded for future consideration; `status = "on-hold"` in the tracker, so it stays out of the plan's totals and
@@ -886,7 +897,7 @@ depend on one application, and the attachments, which take too much space, go to
 16. **Batch 16** (owner, 2026-12-07): **ΑΡΙΑΔΝΗ** — AR00 → AR01a → AR02 → AR04 → AR03 → AR01c → AR01b; then the docs audit
 17. **Batch 17** (owner, 2026-12-08 / 12-09): AR05 the search counts what ΑΡΙΑΔΝΗ finds, with a button to it; P06 normal folders from a full backup without the system operator (README, converters, *Εξαγωγή σε φακέλους*); R7e, R2x, R3o, R7f, R3p, R1za, R5za, Z25, R7g, R5zb, R1zb, R7h, R5zc, R5zd, P07–P11, Z26–Z28, R7i, Z29; Z30 the docs audit; summary [BATCH-17](../reports/BATCH-17.md)
 18. **Batch 18 — finishing touches** (owner, 2026-12-09): Z34 (each role's typical day) → Z31 (everything asked for, checked) → Z32 (the manual) → milestone M3 → Z33 (third security review) → Z35 (penetration test) → Z36 (the batch closed, the last docs audit)
-19. **Batch 23** (owner, 2026-12-22; Batches 19–22 in HANDOFF): R5zs → R5zt → R5zu; Z60 the docs audit
+19. **Batch 23** (owner, 2026-12-22; Batches 19–22 in HANDOFF): R5zs → R5zt → R5zu → R7j; Z60 the docs audit
 
 X01 can be moved earlier at any time (it is generic and doesn't depend on module rebuilds).
 
