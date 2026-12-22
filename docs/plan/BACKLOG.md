@@ -642,27 +642,30 @@ where the two differ, this section holds.
 - «most of the emails are going to be forwarded to specific groups or recipients rather than one recipient so having an easy
   way to select groups is important».
 - «for us is is very important to be able to include the designated naming in our searches so we can easily find protocols
-  that derived from that school unit»: senders' names come right after the directory (FR03), before anything is sent.
+  that derived from that school unit»: the schools' names (FR03) come first, on their own (below).
 
 **Optional, app-wide.** One setting, *Επαφές και προώθηση email*, **off by default**, which only an administrator changes, with
-three values: off, contacts only (names and search, nothing is sent), contacts and forwarding.
+three values: off, contacts only (nothing is sent), contacts and forwarding. The schools' names (FR03) do not depend on it.
 Off: no menu entry, button, field or suggestion, and the routes and Livewire actions refuse too (not only hidden). Turning
 it off keeps the contacts and the record of past forwards; the forwards still waiting are shown first and the administrator
 chooses to let them go or cancel them. Every task below has a test with the setting off.
 
-**The designated name in the searches (FR03)**
-- A school unit is one contact: its designated name, its addresses and its **other names**, as its e-mails write them (e.g.
-  `1o DHMOTIKO SCHOLEIO AGIOU NIKOLAOU` for *1ο Δημοτικό Σχολείο Αγίου Νικολάου*).
-- **New e-mails:** the address recognises the contact and *Αρχή έκδοσης* is filled with the designated name
-  followed by the address, as `MailContent::sender` writes it today (`Name <address>`).
-- **Protocols already registered:** a search for the designated name also finds those whose *Αρχή έκδοσης* has one of the
-  contact's addresses or other names, in the search box, `από:`, the filters of the *Λίστα* and the advanced search; the results say why
-  («και ως: …»). Nothing stored is rewritten. A protocol registered from the inbox has the sender's
-  address in *Αρχή έκδοσης*, unless the user changed the text: the address connects it for certain. The other names are for
-  the rest (typed by hand, or the address taken out).
-- **A list of the names in use** in *Αρχή έκδοσης* with no contact, the most frequent first, each with the nearest contacts
-  (accents, case, Greeklish); one click makes it another name. **Never by itself:** a name cut short, like `1o DHMOTIKO SCHOLEIO
-  AGIOU`, may fit two schools. Such a name can be left without a contact.
+**The schools' designated names (FR03): on its own, not part of forwarding** (owner, 2026-12-22: «a simple sender/contact
+alias(es) would suffice … we do not need aliases or stored contacts for every sender of course, just for the school units under
+our supervision. this would not influence the forwarding of emails»)
+- **A short list of the supervised school units**, kept by administrators: the designated name, its e-mail address(es) and its
+  aliases, as its e-mails write it (`1o DHMOTIKO SCHOLEIO AGIOU` for *1ο Δημοτικό Σχολείο Αγίου Νικολάου*). Pasted or
+  imported from CSV once. Every other sender stays exactly as today. No setting: an empty list changes nothing.
+- **A new e-mail from a listed school** (by its address, else by an alias of one school only): *Αρχή έκδοσης* is prefilled with
+  the designated name and the address (`Name <address>`, as `MailContent::sender` writes it), and the name the e-mail came with is
+  shown beside it. The user can change it, as today. The same for an .eml dropped in the protocol form.
+- **Protocols already registered** are not rewritten: a search for the designated name also finds those whose *Αρχή έκδοσης* has
+  one of the school's addresses or aliases, in the search box, `από:`, the filters of the *Λίστα* and the advanced search,
+  and the results say why («και ως: …»). One registered from the inbox has the address there unless the user took it out.
+- **An alias that fits two schools** (a name cut short) is never decided by itself: the page says so when it is typed.
+- To check: the folder suggestions learn from *Αρχή έκδοσης* (`Features::of`), and `DuplicateRule` compares it: both must
+  take the old and the designated name of a school as the same sender.
+- The contacts of FR02, when they come, take the schools from this list, so nothing is typed twice.
 
 **Choosing groups (FR08).** One field for groups and contacts: typing finds both, without accents and by other names. The
 user's most used and latest groups are one click away under it. A chosen group shows how many it has and opens to take
@@ -703,9 +706,9 @@ administrator's rules come before what was learned.
 
 | ID | Task | Batch | Size | Depends |
 |----|------|-------|------|---------|
+| FR03 | **The schools' designated names**: the list of supervised school units with addresses and aliases; *Αρχή έκδοσης* prefilled with the designated name; searches by it find the old protocols too. Independent of forwarding | 26 | M | — |
 | FR01 | **What sch.gr accepts**: from its own documentation, and a test with the owner's test mailbox and addresses only: the most recipients and size per message, whether it keeps a sent copy itself, the sent folder's name | 26 | S | — |
-| FR02 | **The setting and the directory**: contacts (correct name, addresses, nicknames, kind, school code, linked user) and groups; an administrator's page; import from CSV and Thunderbird's address books with a preview; export for the Thunderbirds. Sends nothing | 26 | L | — |
-| FR03 | **The designated names**: senders recognised by their address, the designated name in the inbox and *Αρχή έκδοσης*; searches by it find old protocols under the other names too; the list of names in use without a contact | 26 | L | FR02 |
+| FR02 | **The setting and the directory**: contacts (correct name, addresses, nicknames, kind, school code, linked user) and groups; an administrator's page; import from CSV and Thunderbird's address books with a preview; export for the Thunderbirds. Sends nothing | 26 | L | FR03 |
 | FR04 | **The outbox**: rows, batches, limits, *Αναίρεση*, refused addresses, «check», the sent copy; a list of what waits and what failed. Tested with a silent, a slow and a refusing server | 26 | L | FR01, FR02 |
 | FR08 | **Forwarding from the inbox**: *Καταχώριση και προώθηση* / *Προώθηση* (+ *Αναγνωσμένο*) / *Καταχώριση*; the recipients field with groups first (most used, search, part of a group), the confirmation, *Διεκπεραίωση* / *Ενημέρωση* for linked users; forwarding an e-mail already registered, from its protocol | 26 | L | FR04 |
 | FR07 | **Security review, tests per role and with the setting off, manual (both editions), `docs/FORWARDING.md`**: before anyone turns it on | 26 | M | FR08 |
@@ -716,7 +719,8 @@ administrator's rules come before what was learned.
 
 **When.** After the move is the recommendation, not a technical need: the switch-over should have as few new things as
 possible; forwarding is the first feature that e-mails many people outside the office, which cannot be taken back; and
-the way back to the old version does not carry the contacts. FR02 and FR03 send nothing and could be built earlier.
+the way back to the old version does not carry the contacts. FR03 is separate, small and sends
+nothing: it can be built before the move. FR02 sends nothing either.
 
 ### Later — not in the current development cycle
 Recorded for future consideration; `status = "on-hold"` in the tracker, so it stays out of the plan's totals and
