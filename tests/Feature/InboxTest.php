@@ -829,9 +829,10 @@ class InboxTest extends FeatureTestCase
         $this->assertStringNotContainsString('HTML σε νέα καρτέλα</', $html);
         $this->assertStringNotContainsString('αποθηκεύεται με το πρωτόκολλο', $html);
         // the list on the left shows each e-mail's place, as its header; headers are lavender (inbox-message-head)
-        $this->assertSame(8, substr_count($html, 'inbox-sidebar-n'));
-        $this->assertMatchesRegularExpression('~inbox-sidebar-n">1 από 8</span>~', $html);
-        $this->assertMatchesRegularExpression('~inbox-sidebar-n">8 από 8</span>~', $html);
+        // (R5zv: the number alone, the total is in the pager and in the e-mail's «N από M»)
+        $this->assertSame(8, substr_count($html, 'inbox-sidebar-n"'));
+        $this->assertMatchesRegularExpression('~inbox-sidebar-n">1</span>~', $html);
+        $this->assertMatchesRegularExpression('~inbox-sidebar-n">8</span>~', $html);
         $this->assertSame(8, substr_count($html, 'card-header d-flex flex-wrap gap-2 align-items-baseline inbox-message-head'));
         // R5p (replaces R5o's thin line): each e-mail in an envelope, «N από M», the sender and the date on its strip
         $this->assertSame(8, substr_count($html, 'class="inbox-envelope inbox-envelope-airmail"'));

@@ -159,34 +159,41 @@
                         </div>
                     @endif
                     @foreach ($messages as $uid => $m)
-                        <a href="#msg-{{ $uid }}" class="list-group-item list-group-item-action py-2 inbox-sidebar-item @if (isset($done[$uid])) is-done @endif"
+                        @php $from = (string) ($m['from_name'] ?: $m['from_email']); $mark = \App\Support\Mail\SubjectMark::split((string) $m['subject']);
+                             $files = array_map(strval(...), array_column($m['attachments'], 'name')); @endphp
+                        <a href="#msg-{{ $uid }}" title="{{ implode("\n", array_filter([$from, $m['subject'], $files ? 'Συνημμένα: '.implode(', ', $files) : ''])) }}" class="list-group-item list-group-item-action py-2 inbox-sidebar-item @if (isset($done[$uid])) is-done @endif"
                            wire:key="side-{{ $uid }}" x-on:click.prevent="go({{ $uid }})" :class="{ active: current === {{ $uid }} }">
-                            {{-- R5o (owner, 2026-11-23): place in the inbox, as in the e-mail's header; the result (✓ number) under the time --}}
-                            <div class="d-flex gap-2">
-                                <div class="flex-grow-1" style="min-width: 0">
-                                    <div class="d-flex gap-1 align-items-baseline">
-                                        <span class="badge rounded-pill border text-reset fw-normal inbox-sidebar-n">{{ $first + $loop->index }} από {{ $total }}</span>
-                                        <span class="fw-semibold text-truncate flex-grow-1">{{ $m['from_name'] ?: $m['from_email'] }}</span>
-                                    </div>
-                                    <div class="small text-truncate">
-                                        @if ($m['attachments'])<i class="bi bi-paperclip" aria-label="με συνημμένα"></i>@endif
-                                        {{ $m['subject'] !== '' ? $m['subject'] : '(χωρίς θέμα)' }}
-                                    </div>
-                                </div>
-                                <div class="text-end flex-shrink-0 inbox-sidebar-when">
-                                    <small class="d-block text-body-secondary text-nowrap">{{ $date($m['date'], 'd/m H:i') }}</small>
-                                    @if (($done[$uid]['type'] ?? null) === 'registered')
-                                        @if (isset($done[$uid]['lost']))
-                                            {{-- R5zm: registered by someone else at this user's click --}}
-                                            <span class="badge text-bg-warning inbox-sidebar-done" title="Καταχωρίστηκε από άλλον χρήστη: η φόρμα σας δεν καταχωρίστηκε"><i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i> {{ $done[$uid]['label'] }}</span>
-                                        @else
-                                            <span class="badge text-bg-success inbox-sidebar-done"><i class="bi bi-check-lg" aria-hidden="true"></i> {{ $done[$uid]['label'] }}</span>
-                                        @endif
-                                    @elseif (($done[$uid]['type'] ?? null) === 'read')
-                                        <span class="badge text-bg-secondary inbox-sidebar-done">αναγνωσμένο</span>
+                            {{-- R5o (owner, 2026-11-23): its place in the inbox; the result (✓ number) under the time. R5zv (owner, 2026-12-22):
+                                 the number alone (the total is in the pager above and in «N από M»), the subject over the whole
+                                 width on up to two lines, its «Fwd: / Re:» as one mark, the first attachment's name --}}
+                            <div class="inbox-sidebar-when">
+                                <small class="d-block text-nowrap">{{ $date($m['date'], 'd/m H:i') }}</small>
+                                @if (($done[$uid]['type'] ?? null) === 'registered')
+                                    @if (isset($done[$uid]['lost']))
+                                        {{-- R5zm: registered by someone else at this user's click --}}
+                                        <span class="badge text-bg-warning inbox-sidebar-done" title="Καταχωρίστηκε από άλλον χρήστη: η φόρμα σας δεν καταχωρίστηκε"><i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i> {{ $done[$uid]['label'] }}</span>
+                                    @else
+                                        <span class="badge text-bg-success inbox-sidebar-done"><i class="bi bi-check-lg" aria-hidden="true"></i> {{ $done[$uid]['label'] }}</span>
                                     @endif
-                                </div>
+                                @elseif (($done[$uid]['type'] ?? null) === 'read')
+                                    <span class="badge text-bg-secondary inbox-sidebar-done">αναγνωσμένο</span>
+                                @endif
                             </div>
+                            <div class="d-flex gap-2 align-items-baseline inbox-sidebar-from">
+                                <span class="small inbox-sidebar-n">{{ $first + $loop->index }}</span>
+                                <span class="fw-semibold text-truncate">{{ $from }}</span>
+                            </div>
+                            <div class="small inbox-sidebar-subject">
+                                @if ($mark['mark'])<i class="bi {{ $mark['mark'] === 'forward' ? 'bi-arrow-90deg-right' : 'bi-arrow-90deg-left' }}" aria-hidden="true"></i><span class="visually-hidden">{{ $mark['mark'] === 'forward' ? 'Προώθηση:' : 'Απάντηση:' }}</span>@endif
+                                {{ $mark['subject'] !== '' ? $mark['subject'] : '(χωρίς θέμα)' }}
+                            </div>
+                            @if ($files)
+                                <div class="small d-flex gap-1 inbox-sidebar-files">
+                                    <i class="bi bi-paperclip" aria-label="Συνημμένα:"></i>
+                                    <span class="text-truncate">{{ $files[0] }}</span>
+                                    @if (count($files) > 1)<span class="fw-semibold flex-shrink-0">+{{ count($files) - 1 }}</span>@endif
+                                </div>
+                            @endif
                         </a>
                     @endforeach
                 </nav>

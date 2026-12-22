@@ -46,7 +46,7 @@ function inboxPage() {
         init() {
             this.pane = this.firstUid();
             // scrolling past several e-mails quickly: the pane follows when the page settles, without flickering
-            this.$watch('current', () => { this.letGo(); this.follow(); });
+            this.$watch('current', () => { this.letGo(); this.follow(); this.listFollows(); });
             this.$watch('working', () => this.follow());
             // R5zp (CI): the redraw after a save may already have brought the next e-mail to the middle (`current` then
             // does not change when the user scrolls on): the user's own scrolling (not the page's, which follows a
@@ -166,6 +166,15 @@ function inboxPage() {
                 : [has(f.handle) && 'διεκπεραίωση', has(f.inform) && 'ενημέρωση', has(f.diekp_eos) && 'διεκπεραίωση έως'];
             const list = filled.filter(Boolean).join(', ');
             return list ? `· συμπληρωμένα: ${list}` : '';
+        },
+        /** R5zv: the chosen row stays in view in the list on the left, whose rows may be more than fit in the window */
+        listFollows() {
+            const list = document.getElementById('inbox-sidebar');
+            const row = list?.querySelector(`a[href="#msg-${this.current}"]`);
+            if (!row || list.scrollHeight <= list.clientHeight) return;
+            const [box, at] = [list.getBoundingClientRect(), row.getBoundingClientRect()];
+            if (at.top < box.top) list.scrollTop -= box.top - at.top;
+            else if (at.bottom > box.bottom) list.scrollTop += at.bottom - box.bottom;
         },
         paneLabel() {
             return this.pane === null ? '' : (document.getElementById('pane-' + this.pane)?.dataset.label ?? '');
