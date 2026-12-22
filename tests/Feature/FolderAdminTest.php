@@ -433,6 +433,19 @@ class FolderAdminTest extends FeatureTestCase
         $this->assertTrue($done);
         $this->assertSame([1, 2, 5], $this->numbersOf($handler));
 
+        // review of R6zb: moved to another year meanwhile, with only the year in use chosen: left alone
+        $moved = Protocol::factory()->number(6)->assignedTo($handler)->create(['fakelos' => 'Φ.980', 'etos' => 2026]);
+        $done = false;
+        \Illuminate\Support\Facades\DB::listen(function ($q) use (&$done, $moved) {
+            if (! $done && str_contains($q->sql, 'CONCAT(type, user_id)')) {
+                $done = true;
+                \Illuminate\Support\Facades\DB::table('protocols')->where('id', $moved->id)->update(['etos' => 2025]);
+            }
+        });
+        $this->assertSame(0, $catalog->removeFromExisting($folder, ["d{$handler->id}"], true, false));
+        $this->assertTrue($done);
+        $this->assertContains(6, $this->numbersOf($handler));
+
         foreach ([$this->assigner(), $handler, $byHand] as $u) {
             Livewire::actingAs($u)->test(FolderAdmin::class)->call('openRemove')->assertForbidden();
             Livewire::actingAs($u)->test(FolderAdmin::class)->set('editing', $folder->id)->set('removeOpen', true)->call('removeFromExisting')->assertForbidden();

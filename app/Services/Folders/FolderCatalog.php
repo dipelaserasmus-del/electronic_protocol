@@ -222,18 +222,21 @@ final class FolderCatalog
             return 0;
         }
         $codes = array_map('mb_strtolower', $this->spellings($folder->fakelos));
+        $year = $yearOnly ? $this->yearInUse() : null;
+        $frozen = \App\Services\Archive\DetachedYears::frozen();
         $query = $this->removableProtocols($folder)
-            ->when($yearOnly, fn ($q) => $q->where('etos', $this->yearInUse()))
+            ->when($year !== null, fn ($q) => $q->where('etos', $year))
             ->when(! $completed, fn ($q) => $q->whereNull('diekp_date'))
             ->whereHas('assignments', fn ($q) => $q->whereIn(DB::raw('CONCAT(type, user_id)'), $keys));
         $changed = 0;
-        $query->chunkById(200, function ($protocols) use ($keys, $informed, $completed, $codes, &$changed) {
+        $query->chunkById(200, function ($protocols) use ($keys, $informed, $completed, $codes, $year, $frozen, &$changed) {
             foreach ($protocols as $p) {
                 // the protocol locked and read again, as in applyRulesToExisting: one completed or moved to another folder
-                // meanwhile is left alone, and an assignment someone else just added stays
-                $changed += DB::transaction(function () use ($p, $keys, $informed, $completed, $codes) {
-                    $row = DB::table('protocols')->where('id', $p->id)->lockForUpdate()->first(['fakelos', 'diekp_date']);
-                    if (! $row || (! $completed && $row->diekp_date !== null) || ! in_array(mb_strtolower((string) $row->fakelos), $codes, true)) {
+                // or year meanwhile is left alone, and an assignment someone else just added stays
+                $changed += DB::transaction(function () use ($p, $keys, $informed, $completed, $codes, $year, $frozen) {
+                    $row = DB::table('protocols')->where('id', $p->id)->lockForUpdate()->first(['fakelos', 'etos', 'diekp_date']);
+                    if (! $row || (! $completed && $row->diekp_date !== null) || ! in_array(mb_strtolower((string) $row->fakelos), $codes, true)
+                        || ($year !== null && (int) $row->etos !== $year) || in_array((int) $row->etos, $frozen, true)) {
                         return 0;
                     }
                     $now = \App\Models\ProtocolAssignment::where('protocol_id', $p->id)->get()
