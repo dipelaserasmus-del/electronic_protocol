@@ -620,8 +620,8 @@ come first because they also help before the move. Milestone M4 is the point to 
 
 ### Batches 26–28 — contacts and forwarding (owner, 2026-12-22): FR01–FR10
 Owner: «Plan it your way», after the summary and suggestions of 2026-12-22, and «make this contacts and forwarding
-mechanism optional inside the app. The admin should decide whether they will enable it app-wide». **Planned, not
-started**: no code until the owner says when. The background and the decisions of 2026-12-10/12 are under «Later» below;
+mechanism optional inside the app. The admin should decide whether they will enable it app-wide». **Batch 26 started 2026-12-23**
+(owner: «since what we're building will be optional I don't see a reason to wait»). The background and the decisions of 2026-12-10/12 are under «Later» below;
 where the two differ, this section holds.
 
 **The owner's answers (2026-12-22)**
@@ -690,7 +690,8 @@ administrator's rules come before what was learned.
   goes to the others. Without this, one wrong address would stop a whole group.
 - **Limits.** `docs/reports/R5zl.md` records sch.gr's: 1,600 recipients an hour from Greece, 2,000 a day to other providers.
   At 100 recipients, 16 forwards reach the hourly one. The outbox counts recipients, not messages, stays below the limits,
-  leaves room for receipts and sends small forwards before large ones. The most recipients per message is not known (FR01).
+  leaves room for receipts and sends small forwards before large ones. At most 100 recipients a message, 30 MB
+  ([FR01](../reports/FR01.md), with the values the outbox starts with).
 - **Against mistakes.** Before sending: the groups by name and the total («σε 63 παραλήπτες»), duplicates counted once. Then
   *Αναίρεση* for at least 30 seconds, and until the scheduler takes it. The same e-mail already forwarded: when, by whom
   and to whom, before a second one.
@@ -717,7 +718,7 @@ administrator's rules come before what was learned.
 | FR06 | **Outgoing documents to a group**, from the protocol's form, through the same outbox | 27 | M | FR07 |
 | FR09 | **Later, only if needed** (on hold): LDAP, if exporting to the Thunderbirds is not enough | 28 | L | FR02 |
 
-**When.** After the move is the recommendation, not a technical need: the switch-over should have as few new things as
+**When.** Now, before the move (owner, 2026-12-23), off until an administrator turns it on. The recommendation had been to wait: the switch-over should have as few new things as
 possible; forwarding is the first feature that e-mails many people outside the office, which cannot be taken back; and
 the way back to the old version does not carry the contacts. FR03 is separate, small and sends
 nothing: it can be built before the move. FR02 sends nothing either.
