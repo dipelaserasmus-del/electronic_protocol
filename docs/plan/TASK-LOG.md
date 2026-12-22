@@ -10,7 +10,7 @@ its report `docs/reports/<ID>.md`.
 | Date | Task | PR | Notes |
 |---|---|---|---|
 | 2026-12-22 09:12 | V11 | #437 | league/commonmark 2.10.12 → 2.11.1 (composer.lock only): GHSA-3jp3-hwvj-8g9p (medium) failed the required audit on every PR; VERSIONS.md ([V11](../reports/V11.md)) |
-| 2026-12-22 09:11 | — | #437 | Batch 23 planned (docs only): R5zs, R5zt, R5zu, Z60 in tasks.toml and BACKLOG; question 24 in OWNER-TODO |
+| 2026-12-22 09:11 | — | #437 | Batch 23 planned (docs only): R5zs, R5zt, R5zu, R7j, R5zv, R5zw, HD02, Z60 in tasks.toml and BACKLOG; questions 24 and 25 settled |
 | 2026-12-21 22:46 | Z59 | #436 | Docs audit of #418–#435 (Batch 22): BATCH-22.md; TASK-LOG rows for the docs-only #418, #422, #426; HANDOFF's «Next» (Batch 22); OWNER-TODO's next message (Batch 22 done, steps 280–289; R5zn's «of today» dated); the ops.sh table's SSH line in the manual as P25 recommends (`~/.bashrc` first, both editions); PITFALLS (no CI on a conflicting PR, the tracker's lost comma, root-run artisan and compiled views) |
 | 2026-12-17 15:55 | — | #426 | Manual: `sysops/cheat-sheet.md` (EN+GR), the system operator's terminal commands on one page; linked from the sysops index, `commands.md` and `install.md`; GLOSSARY-EL (logged by the Z59 audit) |
 | 2026-12-17 10:31 | — | #422 | Project pages refreshed 2026-12-17 (`/refresh-project-pages`), English and Greek, on the site and the wiki page (logged by the Z59 audit) |

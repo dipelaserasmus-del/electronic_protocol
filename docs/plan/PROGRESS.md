@@ -7,9 +7,9 @@
 
 | | |
 |---|---|
-| Tasks done | **378 / 383** `██████████████████████████████` 99% |
-| Effort done (PERT) | **154.0 / 156.3 h** `██████████████████████████████` 99% |
-| Remaining effort, one agent in sequence | **2.3 h ± 0.2** of agent working time (calendar time depends on plan usage limits and your reviews) |
+| Tasks done | **378 / 386** `█████████████████████████████░` 98% |
+| Effort done (PERT) | **154.0 / 157.5 h** `█████████████████████████████░` 98% |
+| Remaining effort, one agent in sequence | **3.5 h ± 0.3** of agent working time (calendar time depends on plan usage limits and your reviews) |
 | Remaining critical path (if work could run in parallel) | 4.9 h ± 0.5 |
 | In progress | — |
 | Next task | **R5zs** — The inbox's three-pane view: the form's «N από M ▸» and the pane's «◂ N από M» at the same height while the form's is held under the top bar |
@@ -50,7 +50,7 @@
 | 20 | ✅X03 ✅X04 ✅Z38 ✅V05 ✅V06 ✅Z39 ✅Z40 ✅Z42 ✅P12 ✅P13 ✅P14 ✅P15 ✅P16 ✅P17 ✅P18 ✅P19 ✅Z41 ✅Z43 ✅V07 ✅V08 ✅W06 ✅W07 ✅W08 ✅W05 ✅R3q ✅Z44 ✅R5ze ✅Z45 ✅R5zf ✅R1zc ✅R5zg ✅R5zh ✅R5zi ✅R2z ✅R5zj ✅R5zk ✅R5zl ✅Z46 ✅R3r ✅Z47 ✅Z48 ✅Z49 ✅Z50 ✅Z51 ✅Z52 ✅Z53 ✅Z54 ✅Z55 ✅R5zm | 49/49 | `██████████` |
 | 21 | ✅RD03 ✅V09 ✅V10 ✅P20 ✅P21 ✅P21b ✅P22 ✅P23 ✅P24 ✅Z56 ✅F11 | 11/11 | `██████████` |
 | 22 | ✅R5zn ✅R5zo ✅R6za ✅P25 ✅R5zr ✅R2za ✅R5zp ✅R5zq ✅A14 ✅Z57 ✅Z58 ✅Z59 | 12/12 | `██████████` |
-| 23 | ⬜R5zs ⬜R5zt ⬜R5zu ⬜R7j ✅V11 ⬜Z60 | 1/6 | `██░░░░░░░░` |
+| 23 | ⬜R5zs ⬜R5zt ⬜R5zu ⬜R7j ⬜R5zv ⬜R5zw ⬜HD02 ✅V11 ⬜Z60 | 1/9 | `█░░░░░░░░░` |
 
 ## Dependency network
 
@@ -290,6 +290,8 @@ flowchart LR
     R5zt["R5zt<br/>The inbox's form: Σχετικοί αριθμοί (tags checked as in the protocol form); Σχετικοί, Παραλήπτης, Τόπος έκδοσης folded in «Επιπλέον πεδία Εισερχόμενων»; Διατήρηση under Διεκπεραίωση έως; both folds open or close in every e-mail at once, saved per user"]
     R5zu["R5zu<br/>Περίληψη from an e-mail: its first 1,000 characters (was 250), also of an HTML-only e-mail, long lists of recipients in forwarded messages' headers shortened (the first two and «… και άλλοι N»)"]
     R7j["R7j<br/>Εκτύπωση and the attachments' print: how much of a summary is printed (250, 500 or whole; 500 each time) and how many protocols are printed or exported (5000 each time, up to a measured ceiling); neither saved"]
+    R5zv["R5zv<br/>The inbox's list on the left: number, sender and date on one line, the subject over two full lines, the first attachment's name and «+N», the rest in a tooltip; 20rem where there is room; the chosen row's date readable"]
+    R5zw["R5zw<br/>The inbox's panes: widths changed by dragging their borders (or with the keyboard), saved per user as shares of the page; double click = the original width"]
   end
   subgraph Z["5 Finish"]
     A01["A01<br/>Integrity-check engine + page"]
@@ -468,6 +470,7 @@ flowchart LR
     AR05["AR05<br/>Search in ΑΡΙΑΔΝΗ too: the results say how many protocols ΑΡΙΑΔΝΗ finds in the detached years, with a button to the same search there; optional, only when it finds something, never slower (ΑΡΙΑΔΝΗ /search/count)"]
     X03["X03<br/>The protocol's history under «Τελευταία αλλαγή»: a popover loaded on demand for Διαχειριστής and Υπεύθυνος Πρωτοκόλλου (403 for the others), newest 15 entries, «Όλο το ιστορικό» for administrators; the owner's answers to questions 16–20 recorded"]
     X04["X04<br/>The history under «Τελευταία αλλαγή» restyled: a light timeline at 12px, a dot per action, at most two lines per entry, closed in the page itself until clicked, floating over the page, no «Όλο το ιστορικό» link"]
+    HD02["HD02<br/>The holiday touch, subtle, on every pane of the inbox (list, form, e-mail) and on the home screen (the list of protocols); the same switches as HD01"]
   end
   F01 --> F02
   F02 --> S00
@@ -979,11 +982,19 @@ flowchart LR
   D01 --> R5zu
   R5zt --> R5zu
   R5zu --> R7j
+  R5zs --> R5zv
+  R5zt --> R5zw
+  R5zv --> R5zw
+  HD01 --> HD02
+  R5zw --> HD02
   V10 --> V11
   R5zs --> Z60
   R5zt --> Z60
   R5zu --> Z60
   R7j --> Z60
+  R5zv --> Z60
+  R5zw --> Z60
+  HD02 --> Z60
   V11 --> Z60
   classDef done fill:#d4edda,stroke:#28a745,color:#155724
   classDef inprogress fill:#cce5ff,stroke:#004085,color:#004085
@@ -991,7 +1002,7 @@ flowchart LR
   classDef onhold fill:#e2e3e5,stroke:#6c757d,color:#6c757d,stroke-dasharray: 4 3
   classDef critical stroke:#dc3545,stroke-width:3px
   class F01,F03,F02,S00,B03,B08,S02,A02,B03d,B09,F04,L01,L02,F05,F06,F07,S04,B04,B07,B10,N01,N02,N03,N04,D05,D01,R5a,F08,F09,F10,D02,D03,D04,R1a,R1b,R1c,R2,R4a,R4b,R1e,R2b,R2c,D06,R1f,R1g,R2d,R3a,R3b,R3c,R1h,R3d,R1i,R5c,R5d,R5b,R6a,R6b,R1d,R6c,R7,R2e,R6d,R2f,R2g,R2h,R5e,D07,D08,R1j,R3e,R2i,R3f,R1k,R2j,R5f,R5g,R3g,R2k,R5h,R5i,R5j,R5k,L03,R5m,R5n,R5o,R2l,D09,D10,D11,R5l,R3h,R3i,R4d,R4c,R4e,R4f,R4g,R4h,R5p,N05,N06,R6e,R3j,R4i,R5q,R2m,R4j,R5r,R5s,R4k,R5t,R2n,R5u,R6f,R6g,R6h,R6i,R1l,R1m,R1n,R4l,R2o,R2p,R6j,R6k,R2q,R2r,R6l,R3k,R1o,R5v,R2s,R4m,R5w,V01,V01b,R4n,R4o,R4p,R5y,R4q,R2t,R2u,R1q,R2v,R1p,R5x,R6m,R6n,A01,A03,A04,A05,A06,X01,X02,Z01a,Z01b,Z01c,Z01d,Z01,Z02,Z03,R2w,P01,Z04,K01,Z05,Z06,V02,A07,A08,A09,A10,Z07,Z08,Z09,Z10,Z11,Z12,Z13,Z14,Z15,R3l,FS01,FS02,FS03,FS04,D12,R5z,W01,W02,W03,R1r,R1s,P02,R1t,R1u,R1v,R1w,R3m,R6o,HD01,Z16,Z17a,Z17b,Z17c,Z17d,Z17e,Z18,Z19,A11,A12,R1x,R4s,R3n,V03,S05,S06,R7a,A13,R4t,R1y,R6p,R1z,LIC01,R6q,R6r,P03,P04,R6w,R6x,R6y,R6z,P05,N07,N08,R6s,R6u,R6v,Z20,Z21,Z22,TH01,TH02,D13,R6t,S07,R7b,S08,RD01,LIC02,V04,RD02,RD03,R7c,Z23,R7d,PC01,AR00,AR01a,AR01c,AR01b,AR02,AR04,AR03,Z24,AR05,R7e,R2x,R3o,R7f,R3p,R1za,R5za,R7g,P06,Z25,R5zb,R1zb,R5zd,P07,R7h,P08,P09,P10,P11,Z26,R5zc,Z27,Z28,R7i,Z29,Z30,Z34,Z31,Z32,Z33,Z35,Z36,GR01,GR02,GR03,W04,Z37,X03,X04,Z38,V05,V06,Z39,Z40,Z42,P12,P13,P14,P15,P16,P17,P18,P19,Z41,Z43,V07,V08,V09,V10,W06,W07,W08,W05,R3q,Z44,R5ze,Z45,R5zf,R1zc,R5zg,R5zh,R5zi,R2z,R5zj,R5zk,R5zl,Z46,R3r,Z47,Z48,Z49,Z50,Z51,Z52,Z53,Z54,Z55,P20,P21,P21b,R5zm,P22,P23,P24,Z56,F11,R5zn,R5zo,R6za,P25,R5zr,R2za,R5zp,R5zq,A14,Z57,Z58,Z59,V11 done
-  class R5zs,R5zt,R5zu,R7j,Z60 todo
+  class R5zs,R5zt,R5zu,R7j,R5zv,R5zw,HD02,Z60 todo
   class R4r,PC02,MC01,MC02,MC03,MC04,MC05,FR01,FR02,FR03,FR04,FR05,FR06,FR07 onhold
   class FR01,FR02,FR04,FR05,FR06,FR07 critical
 ```
@@ -1416,8 +1427,11 @@ gantt
   R5zt The inbox's form  Σχετικοί αριθμοί (tags checked as in the protocol form); Σχετικοί, Παραλήπτης, Τόπος έκδοσης folded in «Επιπλέον πεδία Εισερχόμενων»; Διατήρηση under Διεκπεραίωση έως; both folds open or close in every e-mail at once, saved per user :r5zt, 2026-11-18 16:44, 33m
   R5zu Περίληψη from an e-mail  its first 1,000 characters (was 250), also of an HTML-only e-mail, long lists of recipients in forwarded messages' headers shortened (the first two and «… και άλλοι N») :r5zu, 2026-11-18 17:17, 33m
   R7j Εκτύπωση and the attachments' print  how much of a summary is printed (250, 500 or whole; 500 each time) and how many protocols are printed or exported (5000 each time, up to a measured ceiling); neither saved :r7j, 2026-11-18 17:50, 33m
-  V11 league/commonmark 2.10.12 → 2.11.1  GHSA-3jp3-hwvj-8g9p (medium, 22 December); composer audit clean; VERSIONS.md :done, v11, 2026-11-18 18:23, 19m
-  Z60 Docs audit of Batch 23  BATCH-23.md :z60, 2026-11-18 18:42, 19m
+  R5zv The inbox's list on the left  number, sender and date on one line, the subject over two full lines, the first attachment's name and «+N», the rest in a tooltip; 20rem where there is room; the chosen row's date readable :r5zv, 2026-11-18 18:23, 19m
+  R5zw The inbox's panes  widths changed by dragging their borders (or with the keyboard), saved per user as shares of the page; double click = the original width :r5zw, 2026-11-18 18:42, 33m
+  HD02 The holiday touch, subtle, on every pane of the inbox (list, form, e-mail) and on the home screen (the list of protocols); the same switches as HD01 :hd02, 2026-11-18 19:15, 19m
+  V11 league/commonmark 2.10.12 → 2.11.1  GHSA-3jp3-hwvj-8g9p (medium, 22 December); composer audit clean; VERSIONS.md :done, v11, 2026-11-18 19:34, 19m
+  Z60 Docs audit of Batch 23  BATCH-23.md :z60, 2026-11-18 19:53, 19m
 ```
 
 ## CPM table (all tasks, unlimited parallelism)
@@ -1756,7 +1770,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **W05** | The project pages (versions, Ship of Theseus Ledger, GitHub PR Log) linked from the README and a wiki page built from docs/wiki | W04, V08 | 0.3 | 0.1 | 15.2 | 15.5 | 15.4 | 15.7 | 0.2 | #382 |
 | ✅ | **R3q** | Waiting notices: the inbox's order under ⚙ and the list's column sort say they are working (list dimmed); Επεξεργασία of a user scrolls to the top where its form opens | R3m, R6a | 0.3 | 0.1 | 7.5 | 7.9 | 16.3 | 16.6 | 8.7 | #360 |
 | ✅ | **Z44** 🔴 | The real-data copy's web page opened to the network on the owner's choice (APP_BIND in .env.real, default 127.0.0.1; database and Mailpit stay local); dev.sh adds this computer's name, name.local and IPv4 addresses to APP_EXTRA_HOSTS | Z33, Z35 | 0.3 | 0.1 | 16.0 | 16.3 | 16.0 | 16.3 | 0.0 | #361 |
-| ✅ | **R5ze** | The inbox beside its e-mail: the form shown in the pane carries a sticky «N από M ▸» tab (its pair «◂ N από M» in the pane); a click in the list on the left scrolls the whole envelope below the top bar; Enter on «Μετάβαση στο email (δεξιά)» focuses the pane in Firefox too | R5zb | 0.3 | 0.1 | 12.0 | 12.3 | 15.6 | 16.0 | 3.6 | #368 |
+| ✅ | **R5ze** | The inbox beside its e-mail: the form shown in the pane carries a sticky «N από M ▸» tab (its pair «◂ N από M» in the pane); a click in the list on the left scrolls the whole envelope below the top bar; Enter on «Μετάβαση στο email (δεξιά)» focuses the pane in Firefox too | R5zb | 0.3 | 0.1 | 12.0 | 12.3 | 14.4 | 14.8 | 2.4 | #368 |
 | ✅ | **Z45** 🔴 | CI: the browser tests in five parts at once (e2e/parts.txt: three Playwright shards of the untagged tests, two of the scheduler-waiting tests tagged @scheduler-a / @scheduler-b), each with its own dev stack; e2e-all keeps the required name; check-parts.sh: every test in exactly one part, the matrix matches | Z44 | 0.3 | 0.1 | 16.3 | 16.6 | 16.3 | 16.6 | 0.0 | #367 |
 | ✅ | **R5zf** | The inbox's preview honest about the stamp: «Με σφραγίδα» greyed out only while an e-mail is still to be done (none once registered or read); a Word file's window says the stamp is in the downloaded file; printing stays the browser's (owner), the manual says how in Firefox and Safari | R5z, R5t | 0.3 | 0.1 | 6.2 | 6.6 | 15.6 | 16.0 | 9.4 | #371 |
 | ✅ | **R1zc** | The protocol form: Αρχή έκδοσης above Τόπος έκδοσης and Παραλήπτης; the date fields' labels as the form's others (x-date-input label-class), so each date is level with the field beside it | R1b | 0.3 | 0.1 | 4.2 | 4.5 | 16.3 | 16.6 | 12.1 | #370 |
@@ -1797,17 +1811,20 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R5zr** | The inbox: Κείμενο ⟷ HTML in one place with a phone-style switch, every e-mail of the page at once, saved per user (preference inboxPart, HTML by default); R5c's folds and their browser keys removed | R5c, R5zb | 0.5 | 0.1 | 12.0 | 12.6 | 14.1 | 14.6 | 2.1 | #433 |
 | ✅ | **R2za** | List: the numbers of «Κενά στην αρίθμηση» are links; a missing number (clicked or typed into «Μετάβαση σε») goes to its «ΚΕΝΟ» row, the list switched to «Όλα» by number if needed | R2x, R2c | 0.3 | 0.1 | 5.3 | 5.6 | 16.3 | 16.6 | 11.0 | #427 |
 | ✅ | **R5zp** | The inbox's three-pane view: after registering, scrolling to the next e-mail lets the registered one go: the pane shows the next e-mail and the docked preview closes | R5zg | 0.3 | 0.1 | 12.7 | 13.0 | 16.3 | 16.6 | 3.6 | #431 |
-| ✅ | **R5zq** | The inbox's three-pane view: the e-mail's bar and subject (two lines at most, the whole in a tooltip) stay in view; a file's preview docks below them | R5zb | 0.3 | 0.1 | 12.0 | 12.3 | 15.6 | 16.0 | 3.6 | #432 |
+| ✅ | **R5zq** | The inbox's three-pane view: the e-mail's bar and subject (two lines at most, the whole in a tooltip) stay in view; a file's preview docks below them | R5zb | 0.3 | 0.1 | 12.0 | 12.3 | 14.4 | 14.8 | 2.4 | #432 |
 | ✅ | **A14** | Checks and the list: a run of missing numbers shows its date when the protocols just below and just above it share it (NumberGaps::sureDate) | A08 | 0.3 | 0.1 | 5.7 | 6.0 | 16.3 | 16.6 | 10.6 | #429 |
 | ✅ | **Z57** | /backups: a full, daily or year backup whose folder / zip is gone is «δεν βρέθηκε στον δίσκο», one whose folder cannot be reached «ο δίσκος/φάκελος δεν είναι διαθέσιμος»: no ✓ of a tier, no space, a banner; rows never changed; Διαγραφή forgets one not found, refused while the disk is away | R6r, R6p | 0.5 | 0.1 | 6.4 | 6.9 | 15.7 | 16.3 | 9.4 | #434 |
 | ✅ | **Z58** | The scheduler's hourly daily-cleanup no longer returns runOnce()'s bool: «nothing to do» was logged as a failed job (exit code 1) | Z53 | 0.3 | 0.1 | 10.5 | 10.8 | 16.3 | 16.6 | 5.8 | #435 |
 | ✅ | **Z59** | Docs audit of #418–#435 (Batch 22): BATCH-22.md; the docs-only #418, #422, #426 in the task log; HANDOFF's «Next»; OWNER-TODO's next message; the ops.sh table's SSH line as P25 recommends; PITFALLS | Z57, R5zr | 0.3 | 0.1 | 12.6 | 12.9 | 16.3 | 16.6 | 3.7 | #436 |
-| ⬜ | **R5zs** | The inbox's three-pane view: the form's «N από M ▸» and the pane's «◂ N από M» at the same height while the form's is held under the top bar | R5ze, R5zq | 0.3 | 0.1 | 12.3 | 12.7 | 16.0 | 16.3 | 3.6 |  |
+| ⬜ | **R5zs** | The inbox's three-pane view: the form's «N από M ▸» and the pane's «◂ N από M» at the same height while the form's is held under the top bar | R5ze, R5zq | 0.3 | 0.1 | 12.3 | 12.7 | 14.8 | 15.1 | 2.4 |  |
 | ⬜ | **R5zt** | The inbox's form: Σχετικοί αριθμοί (tags checked as in the protocol form); Σχετικοί, Παραλήπτης, Τόπος έκδοσης folded in «Επιπλέον πεδία Εισερχόμενων»; Διατήρηση under Διεκπεραίωση έως; both folds open or close in every e-mail at once, saved per user | R5zr, R1zb | 0.5 | 0.1 | 12.6 | 13.1 | 14.6 | 15.2 | 2.1 |  |
 | ⬜ | **R5zu** | Περίληψη from an e-mail: its first 1,000 characters (was 250), also of an HTML-only e-mail, long lists of recipients in forwarded messages' headers shortened (the first two and «… και άλλοι N») | D01, R5zt | 0.5 | 0.1 | 13.1 | 13.7 | 15.2 | 15.7 | 2.1 |  |
 | ⬜ | **R7j** | Εκτύπωση and the attachments' print: how much of a summary is printed (250, 500 or whole; 500 each time) and how many protocols are printed or exported (5000 each time, up to a measured ceiling); neither saved | R5zu | 0.5 | 0.1 | 13.7 | 14.2 | 15.7 | 16.3 | 2.1 |  |
+| ⬜ | **R5zv** | The inbox's list on the left: number, sender and date on one line, the subject over two full lines, the first attachment's name and «+N», the rest in a tooltip; 20rem where there is room; the chosen row's date readable | R5zs | 0.3 | 0.1 | 12.7 | 13.0 | 15.1 | 15.4 | 2.4 |  |
+| ⬜ | **R5zw** | The inbox's panes: widths changed by dragging their borders (or with the keyboard), saved per user as shares of the page; double click = the original width | R5zt, R5zv | 0.5 | 0.1 | 13.1 | 13.7 | 15.4 | 16.0 | 2.3 |  |
+| ⬜ | **HD02** | The holiday touch, subtle, on every pane of the inbox (list, form, e-mail) and on the home screen (the list of protocols); the same switches as HD01 | HD01, R5zw | 0.3 | 0.1 | 13.7 | 14.0 | 16.0 | 16.3 | 2.3 |  |
 | ✅ | **V11** | league/commonmark 2.10.12 → 2.11.1: GHSA-3jp3-hwvj-8g9p (medium, 22 December); composer audit clean; VERSIONS.md | V10 | 0.3 | 0.1 | 11.6 | 11.9 | 16.0 | 16.3 | 4.4 | #437 |
-| ⬜ | **Z60** | Docs audit of Batch 23: BATCH-23.md | R5zs, R5zt, R5zu, R7j, V11 | 0.3 | 0.1 | 14.2 | 14.6 | 16.3 | 16.6 | 2.1 |  |
+| ⬜ | **Z60** | Docs audit of Batch 23: BATCH-23.md | R5zs, R5zt, R5zu, R7j, R5zv, R5zw, HD02, V11 | 0.3 | 0.1 | 14.2 | 14.6 | 16.3 | 16.6 | 2.1 |  |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 16.3 | 16.6 | 16.3 | #169 |
 | ⏸️ | **R4r** | Word / Excel preview as a PDF, made by a separate converter service (Gotenberg first, OnlyOffice if pages come out wrong) | R4c | 0.5 | 0.1 | 2.8 | 3.4 | 16.1 | 16.6 | 13.2 |  |
 | ⏸️ | **PC02** | Compress the PDF attachments at night: never signed / encrypted / forms / PDF/A, conservative settings, kept only when clearly smaller, checked, originals kept for a while, audit | PC01 | 0.5 | 0.1 | 0.5 | 1.1 | 16.1 | 16.6 | 15.5 |  |
