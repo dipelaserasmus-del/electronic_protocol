@@ -713,6 +713,14 @@ tasks = [
   { id = "Z58", title = "The scheduler's hourly daily-cleanup no longer returns runOnce()'s bool: «nothing to do» was logged as a failed job (exit code 1)", phase = "Z", batch = 22, size = "S", deps = ["Z53"], status = "done", pr = 435 },
   # owner, 2026-12-21: the batch closes with a docs audit (CLAUDE.md, workflow 7)
   { id = "Z59", title = "Docs audit of #418–#435 (Batch 22): BATCH-22.md; the docs-only #418, #422, #426 in the task log; HANDOFF's «Next»; OWNER-TODO's next message; the ops.sh table's SSH line as P25 recommends; PITFALLS", phase = "Z", batch = 22, size = "S", deps = ["Z57", "R5zr"], status = "done", pr = 436 },
+  # ---------------- Batch 23 (owner, 2026-12-22) ----------------
+  # owner, 2026-12-22: «make the two numbered indicators (n out of m) align properly whenever they move together»
+  { id = "R5zs", title = "The inbox's three-pane view: the form's «N από M ▸» and the pane's «◂ N από M» at the same height while the form's is held under the top bar", phase = "R", batch = 23, size = "S", deps = ["R5ze", "R5zq"], status = "todo" },
+  # owner, 2026-12-22: «add the Σχετικό field in the email screen»; «Σχετικό, Παραλήπτης, Τόπος έκδοσης … under a collapsible sub-section named Επιπλέον πεδία Εισερχόμενων … screen-wide … saved per user»; «move the Διατήρηση field inside the Ανάθεση και απόδειξη παραλαβής»
+  { id = "R5zt", title = "The inbox's form: Σχετικοί αριθμοί (tags checked as in the protocol form); Σχετικοί, Παραλήπτης, Τόπος έκδοσης folded in «Επιπλέον πεδία Εισερχόμενων»; Διατήρηση under Διεκπεραίωση έως; both folds open or close in every e-mail at once, saved per user", phase = "R", batch = 23, size = "M", deps = ["R5zr", "R1zb"], status = "todo" },
+  # owner, 2026-12-22: «the Περίληψη field right now only includes the first 255 characters … include the whole content if possible … prune it if it doesn't [fit]»
+  { id = "R5zu", title = "Περίληψη from an e-mail: its whole text (also of an HTML-only e-mail), up to the 16,000 characters the field takes, cut with «…» beyond them; long summaries kept short on the list and in print", phase = "R", batch = 23, size = "S", deps = ["D01", "R5zt"], status = "todo" },
+  { id = "Z60", title = "Docs audit of Batch 23: BATCH-23.md", phase = "Z", batch = 23, size = "S", deps = ["R5zs", "R5zt", "R5zu"], status = "todo" },
 ]
 
 [sizes]
