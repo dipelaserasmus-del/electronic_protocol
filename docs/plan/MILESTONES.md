@@ -79,8 +79,8 @@ Where the project stands:
 
 ## M4 — Batch 23 and its follow-ups done (2026-12-22 15:42)
 Tag: `milestone-M4-batch-23` on `41fd77f7` (`master` after PR #448, X05). Asked for by the owner on 2026-12-22, to be able to
-come back to this point. To be pushed by the owner from their computer (OWNER-TODO, step 300; tags cannot be pushed
-from the cloud sandbox). Until then the commit itself marks the point: it stays in `master`'s history.
+come back to this point. Pushed by the owner from their computer the same day (tags cannot be pushed from the cloud
+sandbox):
 
 ```bash
 git fetch origin && git tag -a milestone-M4-batch-23 41fd77f7 -m "M4: Batch 23 and its follow-ups done (R5zx, R1zd, X05)" && git push origin milestone-M4-batch-23
