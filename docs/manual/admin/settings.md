@@ -228,7 +228,7 @@ See [Old years (ΑΡΙΑΔΝΗ)](old-years.md).
 
 ## E-mail
 
-The three e-mail sections are explained, with the tasks they serve, in [Inbox and e-mail](inbox-and-mail.md).
+The first three sections are explained, with the tasks they serve, in [Inbox and e-mail](inbox-and-mail.md).
 
 | Section | Setting | Default |
 |---|---|---|
@@ -246,6 +246,7 @@ The three e-mail sections are explained, with the tasks they serve, in [Inbox an
 | *Ειδοποιήσεις* | *Αποστολή email σε όποιον ανατίθεται πρωτόκολλο* | Off |
 | *Ειδοποιήσεις* | *Αποστολή απόδειξης για κάθε e-mail που καταχωρίζεται* | Off |
 | *Ειδοποιήσεις* | *Αυτόματη αποστολή αργότερα, για τις αποδείξεις που δεν στάλθηκαν*: a receipt is sent by itself once the outgoing mail server answers. See [Inbox and e-mail](inbox-and-mail.md). | Off |
+| *Επαφές και προώθηση* | *Επαφές και προώθηση e-mail*: *Κλειστό*, or *Μόνο επαφές* (the page *Επαφές* for administrators; nothing is sent). See [Contacts and groups](contacts.md). | *Κλειστό* |
 
 ## Settings that are not on this page
 

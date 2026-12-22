@@ -91,6 +91,7 @@ final class Navigation
                 ['label' => 'Παλαιά έτη (ΑΡΙΑΔΝΗ)', 'icon' => 'archive', 'url' => url('/old-years')],   // AR01a (owner, 2026-12-07): its own page
                 ['label' => 'Αρχεία καταγραφής', 'icon' => 'terminal', 'url' => url('/logs')],   // R6e
                 ['label' => 'Ιστορικό ενεργειών', 'icon' => 'clock-history', 'url' => url('/history')],   // X02
+                ...(ContactsMode::contacts() ? [['label' => 'Επαφές', 'icon' => 'person-rolodex', 'url' => url('/contacts')]] : []),   // FR02: only while it is on
                 // R6n (owner, 2026-12-02): «Λογότυπο και banner», «Προτεινόμενος φάκελος» and «Έντυπη Σφραγίδα» are
                 // sections of Ρυθμίσεις now (App\Support\SettingsCatalog::PAGES)
             ];

@@ -489,6 +489,15 @@ final class SettingsCatalog
                     'more' => 'Μόνο για αποδείξεις παραλαβής. Δοκιμάζει κάθε λίγα λεπτά, έως '.ReceiptRetries::GIVE_UP_HOURS.' ώρες. Κλειστό (προεπιλογή): μια απόδειξη '
                         .'που δεν στάλθηκε εμφανίζεται ως προειδοποίηση και τη στέλνετε εσείς από το πρωτόκολλο.'],
             ]],
+            // FR02 (owner, 2026-12-22): optional for the whole application, off by default
+            'contacts' => ['title' => 'Επαφές και προώθηση', 'icon' => 'people', 'settings' => [
+                ContactsMode::SETTING => ['label' => 'Επαφές και προώθηση e-mail', 'kind' => 'select', 'default' => ContactsMode::OFF,
+                    'options' => ContactsMode::OPTIONS, 'rules' => ['required', 'in:'.implode(',', array_keys(ContactsMode::OPTIONS))],
+                    'help' => 'Κλειστό: δεν φαίνεται τίποτα σε κανέναν. Μόνο επαφές: ο κατάλογος με τις επαφές και τις ομάδες τους, χωρίς καμία αποστολή.',
+                    'more' => 'Ισχύει για όλη την εφαρμογή. Με «Μόνο επαφές» οι Διαχειριστές έχουν στο μενού τη σελίδα «Επαφές»: σχολικές μονάδες, τμήματα, '
+                        .'πρόσωπα και υπηρεσίες σε ομάδες, με εισαγωγή από Excel ή Thunderbird. Δεν στέλνεται κανένα e-mail. Αν το κλείσετε, οι επαφές '
+                        .'και οι ομάδες μένουν και θα είναι εκεί όταν το ανοίξετε ξανά.'],
+            ]],
             // S06 (owner, 2026-12-03): two-step sign-in, off by default
             'security' => ['title' => 'Ασφάλεια σύνδεσης', 'icon' => 'shield-check', 'settings' => [
                 'twoFactor' => ['label' => 'Έλεγχος δύο βημάτων (κωδικός από εφαρμογή στο κινητό)', 'kind' => 'bool', 'default' => '0',
@@ -557,6 +566,9 @@ final class SettingsCatalog
             ['daysToCheckEmailBack', 'emailNumFetch', 'emailFetchOrderDesc', 'inboxEnvelope', 'inboxSeasonal', 'imapTimeout', InboxSync::SETTING, InboxMoves::SETTING]],
         'notifications' => ['E-mail', 'Ειδοποιήσεις', 'bell', 'Τα e-mail που στέλνει η εφαρμογή: στους χρήστες για τις αναθέσεις και στον αποστολέα ως απόδειξη.',
             ['sendEmailOnDiekperaiosiChange', 'alwaysSendReceitForEmails', ReceiptRetries::SETTING]],
+        // FR02 (owner, 2026-12-22)
+        'contacts' => ['E-mail', 'Επαφές και προώθηση', 'people', 'Προαιρετικό: κατάλογος με επαφές και ομάδες (σχολεία, τμήματα, πρόσωπα). Κλειστό, αν δεν το ανοίξετε.',
+            [ContactsMode::SETTING]],
     ];
 
     /**

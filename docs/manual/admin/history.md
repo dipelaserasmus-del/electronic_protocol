@@ -21,6 +21,7 @@ new value**.
 | Assignments of a protocol (Διεκπεραίωση / Ενημέρωση) | added, changed, removed |
 | Folders and their automatic assignments | created, changed, deleted; a merge of two folders as one entry; the rules of the [suggested folder](folder-suggestions.md) (created, changed, moved, deleted) and each learning run |
 | The [list of senders' names](sender-names.md) | added, changed, removed |
+| [Contacts and their groups](contacts.md) | added, changed, deleted |
 | Users | created, changed, deleted. **Passwords are never recorded**: the entry only says that the password changed (`***`). |
 | Settings (*Ρυθμίσεις* and the stamp's design) | the setting, its old and its new value |
 | Sign-in | signed in, signed out, failed sign-in (the username typed, never the password), a wait after many failures, a request for a new-password link, a failed and a completed password reset; the two-step sign-in: a wrong code, a wait after many wrong codes, turned on, turned off, reset by an administrator |

@@ -69,6 +69,8 @@ final class AuditPresenter
         'folder_assignment' => 'Αυτόματη ανάθεση φακέλου',
         'folder_suggest_rule' => 'Κανόνας προτεινόμενου φακέλου',   // FS04
         'known_sender' => 'Ονομασία αποστολέα',   // FR03
+        'contact' => 'Επαφή',   // FR02
+        'contact_group' => 'Ομάδα επαφών',
         'user' => 'Χρήστης',
         'setting' => 'Ρύθμιση',
         'year' => 'Έτος',   // AR01c: a year detached to ΑΡΙΑΔΝΗ
@@ -97,6 +99,8 @@ final class AuditPresenter
         'folder_suggest_rule' => ['name' => 'Όνομα κανόνα', 'folder' => 'Φάκελος', 'match' => 'Αν ισχύει', 'conditions' => 'Συνθήκες', 'position' => 'Σειρά', 'active' => 'Ενεργός'],
         'assignment' => ['type' => 'Είδος (d: διεκπεραίωση, e: ενημέρωση)'],
         'known_sender' => ['name' => 'Ονομασία', 'addresses' => 'E-mail', 'aliases' => 'Άλλες ονομασίες'],
+        'contact' => ['name' => 'Όνομα', 'kind' => 'Είδος', 'code' => 'Κωδικός', 'addresses' => 'E-mail', 'aliases' => 'Άλλες ονομασίες', 'groups' => 'Ομάδες'],
+        'contact_group' => ['name' => 'Όνομα', 'members' => 'Επαφές'],
     ];
 
     /** Longest value shown on the page (the CSV has it whole) */
@@ -124,7 +128,7 @@ final class AuditPresenter
             'folder_suggest_rule' => ($c['name'] ?? ('#'.$e->entity_id)).(isset($c['folder']) ? ' → '.$c['folder'] : ''),
             'user' => $c['username'] ?? self::userName($e->entity_id) ?? $c['typed'] ?? '',
             'year' => $e->entity_id ? (string) $e->entity_id : implode(', ', (array) ($c['years'] ?? [])),   // AR01c
-            'known_sender', 'backup' => $c['name'] ?? ('#'.$e->entity_id),   // Z33
+            'known_sender', 'contact', 'contact_group', 'backup' => $c['name'] ?? ('#'.$e->entity_id),   // Z33
             default => $e->entity_id ? '#'.$e->entity_id : '',
         };
         if ($e->action === 'folders_merged') {

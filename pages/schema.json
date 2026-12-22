@@ -682,6 +682,45 @@
     {"n":"created_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"When the row was created (Laravel).","el":"Πότε δημιουργήθηκε η γραμμή."}},
     {"n":"updated_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"When the row was last changed (Laravel).","el":"Πότε άλλαξε τελευταία φορά η γραμμή."}}
    ]
+  },
+  {
+   "name": "contact_group_members",
+   "group": "mail",
+   "desc": {"en":"Which contacts are in which group.","el":"Ποιες επαφές είναι σε ποια ομάδα."},
+   "indexes": ["PRIMARY KEY (contact_group_id, contact_id)","INDEX (contact_id)","FOREIGN KEY (contact_group_id) → contact_groups.id ON DELETE CASCADE","FOREIGN KEY (contact_id) → contacts.id ON DELETE CASCADE"],
+   "cols": [
+    {"n":"contact_group_id","type":"bigint unsigned","null":false,"default":null,"key":"PK","auto":false,"d":{"en":"The group.","el":"Η ομάδα."}},
+    {"n":"contact_id","type":"bigint unsigned","null":false,"default":null,"key":"PK","auto":false,"d":{"en":"The contact.","el":"Η επαφή."}}
+   ]
+  },
+  {
+   "name": "contact_groups",
+   "group": "mail",
+   "desc": {"en":"Groups of contacts, e.g. all primary schools.","el":"Ομάδες επαφών, π.χ. όλα τα δημοτικά."},
+   "indexes": ["PRIMARY KEY (id)","UNIQUE (name)"],
+   "cols": [
+    {"n":"id","type":"bigint unsigned","null":false,"default":null,"key":"PK","auto":true,"d":{"en":"Number of the row.","el":"Αριθμός της γραμμής."}},
+    {"n":"name","type":"varchar(191)","null":false,"default":null,"key":"UQ","auto":false,"d":{"en":"The group's name.","el":"Το όνομα της ομάδας."}},
+    {"n":"created_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"When it was added.","el":"Πότε προστέθηκε."}},
+    {"n":"updated_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"Last change.","el":"Τελευταία αλλαγή."}}
+   ]
+  },
+  {
+   "name": "contacts",
+   "group": "mail",
+   "desc": {"en":"Contacts: schools, departments, persons, authorities. Used only while the setting «Επαφές και προώθηση» is on.","el":"Επαφές: σχολεία, τμήματα, πρόσωπα, υπηρεσίες. Χρησιμοποιούνται μόνο όσο είναι ανοιχτή η ρύθμιση «Επαφές και προώθηση»."},
+   "indexes": ["PRIMARY KEY (id)","UNIQUE (code)","INDEX (name)","INDEX (user_id)","FOREIGN KEY (user_id) → users.id ON DELETE SET NULL"],
+   "cols": [
+    {"n":"id","type":"bigint unsigned","null":false,"default":null,"key":"PK","auto":true,"d":{"en":"Number of the row.","el":"Αριθμός της γραμμής."}},
+    {"n":"name","type":"varchar(191)","null":false,"default":null,"key":"IX","auto":false,"d":{"en":"Its name, as the office writes it.","el":"Η ονομασία της, όπως τη γράφει η υπηρεσία."}},
+    {"n":"kind","type":"varchar(16)","null":false,"default":"other","key":"","auto":false,"d":{"en":"school, department, person, authority or other.","el":"school, department, person, authority ή other."}},
+    {"n":"code","type":"varchar(32)","null":true,"default":null,"key":"UQ","auto":false,"d":{"en":"A school unit's code.","el":"Κωδικός σχολικής μονάδας."}},
+    {"n":"addresses","type":"json","null":false,"default":null,"key":"","auto":false,"d":{"en":"E-mail addresses; e-mails go to the first.","el":"Διευθύνσεις e-mail· τα e-mail πηγαίνουν στην πρώτη."}},
+    {"n":"aliases","type":"json","null":false,"default":null,"key":"","auto":false,"d":{"en":"Other names, to find it by.","el":"Άλλες ονομασίες, για να βρίσκεται."}},
+    {"n":"user_id","type":"bigint unsigned","null":true,"default":null,"key":"FK","auto":false,"d":{"en":"The user of the application it is, if any.","el":"Ο χρήστης της εφαρμογής, αν είναι."}},
+    {"n":"created_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"When it was added.","el":"Πότε προστέθηκε."}},
+    {"n":"updated_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"Last change.","el":"Τελευταία αλλαγή."}}
+   ]
   }
  ],
  "relations": [

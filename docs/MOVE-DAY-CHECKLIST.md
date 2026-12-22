@@ -31,6 +31,7 @@ Date: ____________ Start: ______ Users told: ☐
 ## B. Into the new version (still on port 8090)
 
 - [ ] **4a.** If senders were listed on this version (*Ρυθμίσεις → Ονομασίες αποστολέων*): *Λήψη CSV* first; the import empties the list ☐
+  The same for *Επαφές*, if it was turned on: *Λήψη → CSV* ☐
 - [ ] **4.** The import (type `yes`; the file copy is the slowest part):
   ```
   ./ops.sh import-old /mnt/c/move/protocol.sql /mnt/c/electronic_protocol/storage/app
@@ -50,7 +51,7 @@ Date: ____________ Start: ______ Users told: ☐
     *Αριθμός πρωτοκόλλου για ξεκίνημα* empty, or this year's own first number ☐
   - *Λογαριασμός εισερχομένων* ☐ *Φάκελος εισερχομένων* ☐ → *Εισερχόμενα* shows today's e-mails ☐
   - the three settings for a mail server that does not answer: **off** for now (on after the switch, if wanted)
-  - *Ονομασίες αποστολέων* → *Πολλοί μαζί* → *Άνοιγμα CSV*: the list of 4a back ☐
+  - *Ονομασίες αποστολέων* → *Πολλοί μαζί* → *Άνοιγμα CSV*: the list of 4a back ☐ *Επαφές* (turn the setting on again) → *Εισαγωγή πολλών* ☐
 - [ ] **7.** *Αντίγραφα ασφαλείας → Πλήρες αντίγραφο τώρα* (runs in the background; go on), later *Έλεγχος* →
   *εντάξει* ☐
 - [ ] **8.** A test protocol with a PDF, **no e-mail recipient** (or a real receipt goes out); the stamp looks

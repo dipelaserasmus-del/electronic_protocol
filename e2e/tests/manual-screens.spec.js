@@ -323,6 +323,29 @@ test('admin: admin-old-years', async ({ page }) => {
   }
 });
 
+// FR02: «Επαφές», with invented contacts; the setting on for the picture only
+test('admin: admin-contacts', async ({ page }) => {
+  await login(page, 'admin');
+  const previous = await setSetting(page, 'contactsMode', 'contacts');
+  try {
+    await page.goto('/contacts');
+    if (!(await page.locator('#contacts-table').count())) {
+      await page.locator('#contacts-many').click();
+      await page.locator('#contacts-many-text').fill(['1ο Δημοτικό Σχολείο Παραδείγματος;dim1@sch.example.test;1ο ΔΣ;Σχολική μονάδα;9010001;Όλα τα σχολεία | Δημοτικά',
+        '2ο Δημοτικό Σχολείο Παραδείγματος;dim2@sch.example.test;2ο ΔΣ;Σχολική μονάδα;9010002;Όλα τα σχολεία | Δημοτικά',
+        '1ο Νηπιαγωγείο Παραδείγματος;nip1@sch.example.test;;Σχολική μονάδα;9010101;Όλα τα σχολεία | Νηπιαγωγεία',
+        'Τμήμα Προσωπικού;prosopiko@office.example.test;;Τμήμα;;'].join('\n'));
+      await page.locator('#contacts-check').click();
+      await page.locator('#contacts-import').click();
+      await expect(page.locator('#contacts-table')).toBeVisible();
+      await page.reload();
+    }
+    await shot(page, 'admin-contacts');
+  } finally {
+    await setSetting(page, 'contactsMode', previous);
+  }
+});
+
 for (const [name, url, act] of ADMIN_PAGES) {
   test(`admin: ${name}`, async ({ page }) => {
     await login(page, 'admin');
