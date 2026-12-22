@@ -479,6 +479,17 @@ body.inbox-resizing iframe { pointer-events: none; }   // dragging over a PDF or
     box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
 :is(.is-saved, .is-read) > .inbox-message > .inbox-pane-flag > span,
 .inbox-pane-mail:is(.is-saved, .is-read) .inbox-pane-n { background: var(--inbox-mark); }
+// HD02 (owner, 2026-12-22): the same touch, subtle, on the inbox's other panes and on the list of protocols: a line of 3px in
+// the season's colours (the forms have it already: their envelope), painted inside the element (background: nothing moves, covers a text or takes a click)
+@mixin season-line { background-image: var(--season-line); background-repeat: no-repeat; background-size: 100% 3px; background-position: left top; }
+.season-line-christmas { --season-line: repeating-linear-gradient(90deg, #c8102e 0 18px, transparent 18px 26px, #1e6b3a 26px 44px, transparent 44px 52px); }
+.season-line-easter { --season-line: repeating-linear-gradient(90deg, #c8102e 0 18px, transparent 18px 26px, #8a5cb8 26px 44px, transparent 44px 52px); }
+.season-line-summer { --season-line: repeating-linear-gradient(90deg, #f28c28 0 18px, transparent 18px 26px, #0096c7 26px 44px, transparent 44px 52px); }
+.inbox-sidebar[class*="season-line-"] > :first-child,   // its pager, or the first e-mail when there is one page
+.inbox-pane-mail > .inbox-pane-head[class*="season-line-"] { @include season-line; }
+// the list of protocols: over its title, in the space that its head has only when it stays in place (R2t, above)
+@media (min-width: 768px) and (min-height: 600px) { .list-head[class*="season-line-"] { @include season-line; } }
+@media print { [class*="season-line-"] { --season-line: none; } .season-pic { display: none; } }
 // the e-mail tinted as below the form (R5j / R5o: lavender)
 // R5zq: the subject between the bar and the part that scrolls: always in view, two lines at most (the whole on hover)
 .inbox-pane-subject { flex: none; padding: .5rem 1rem .45rem; background: rgba(111, 66, 193, .05); box-shadow: inset 4px 0 0 rgba(111, 66, 193, .45);

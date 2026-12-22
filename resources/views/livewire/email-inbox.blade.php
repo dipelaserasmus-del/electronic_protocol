@@ -146,7 +146,7 @@
             {{-- the page's messages: a click scrolls to the message --}}
             {{-- R3p (owner, 2026-12-08): on a wide window the list stays however narrow the page is set (app.scss) --}}
             <aside class="col-lg-3 d-none d-lg-block inbox-aside">
-                <nav class="inbox-sidebar list-group shadow-sm" aria-label="Email της σελίδας" id="inbox-sidebar">
+                <nav class="inbox-sidebar list-group shadow-sm{{ $seasonLine }}" aria-label="Email της σελίδας" id="inbox-sidebar">
                     {{-- R5g: the list on the left is one page of the inbox: which, and the way to the others --}}
                     @if ($lastPage > 1)
                         <div class="list-group-item d-flex align-items-center gap-1 py-1 bg-body-tertiary inbox-sidebar-pager">

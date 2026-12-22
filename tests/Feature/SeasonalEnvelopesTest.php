@@ -182,10 +182,44 @@ class SeasonalEnvelopesTest extends FeatureTestCase
         $this->assertSame('christmas', UserPreferences::season($user));
     }
 
+    /** HD02 (owner, 2026-12-22): a line on the inbox's list and pane (the forms have their envelope), and on the list of protocols; one switch for all */
+    public function test_the_other_panes_and_the_list_of_protocols_get_a_line(): void
+    {
+        $user = $this->writer();
+        $user->forceFill(['preferences' => ['envelope' => 'airmail', 'inboxMail' => 'beside']])->save();
+        $inbox = fn () => Livewire::actingAs($user->fresh())->test(EmailInbox::class)->html();
+        $list = fn () => $this->actingAs($user->fresh())->get('/home/list')->assertOk()->getContent();
+        foreach (['2026-12-20' => 'christmas', '2027-04-25' => 'easter', '2027-07-15' => 'summer'] as $day => $season) {
+            $this->at("$day 10:00");
+            $html = $inbox();
+            foreach (['inbox-sidebar list-group shadow-sm' => 1, 'inbox-pane-head' => 2] as $part => $times) {
+                $this->assertSame($times, substr_count($html, "$part season-line-$season\""), "$day $part");
+            }
+            $html = $list();
+            $this->assertStringContainsString("class=\"list-head season-line-$season\"", $html);
+            $this->assertMatchesRegularExpression("~<h1[^>]*id=\"list-title\">[^<]+<span class=\"season-pic season-pic-$season ms-2\" aria-hidden=\"true\"></span></h1>~", $html);
+            $this->assertStringContainsString('data-preference="season"', $html, 'the switch under the list\'s ⚙ too');
+        }
+        $user->forceFill(['preferences' => ['envelope' => 'none', 'inboxMail' => 'beside']])->save();
+        $this->assertStringNotContainsString('season-line-', $inbox(), '«Καμία»: nothing in the inbox');
+        $this->assertStringContainsString('season-line-summer', $list());
+
+        $user->forceFill(['preferences' => ['envelope' => 'airmail', 'inboxMail' => 'beside']])->save();
+        $this->actingAs($user->fresh())->postJson('/preferences', ['key' => 'season', 'value' => 'off'])->assertOk();
+        $this->assertStringNotContainsString('season-line-', $inbox().$list(), 'off for the user');
+        $this->actingAs($user->fresh())->postJson('/preferences', ['key' => 'season', 'value' => 'on'])->assertOk();
+        $this->setting('inboxSeasonal', '0');
+        $this->assertStringNotContainsString('season-', $list(), 'off for everyone: no switch either');
+        $this->assertStringNotContainsString('season-line-', $inbox());
+        $this->setting('inboxSeasonal', '1');
+        $this->at('2027-10-15 10:00');
+        $this->assertStringNotContainsString('season-', $list(), 'outside the periods');
+    }
+
     public function test_the_setting_is_on_the_inbox_section_of_the_settings(): void
     {
         $this->setting('inboxSeasonal', null);
         $this->actingAs($this->admin())->get('/settings?section=inbox')->assertOk()
-            ->assertSee('Εποχικός στολισμός των φακέλων στα Εισερχόμενα');
+            ->assertSee('Εποχικός στολισμός στα Εισερχόμενα και στη λίστα πρωτοκόλλων');
     }
 }

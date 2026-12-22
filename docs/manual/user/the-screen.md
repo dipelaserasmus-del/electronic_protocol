@@ -63,9 +63,11 @@ shows only the choices it can use. Point at the ⓘ next to a heading (or tap it
 - *Αρχική σελίδα* (only on the list pages): the page that opens after you sign in, and when you press the
   application's name or *Λίστα*: *Όλα τα πρωτόκολλα*, *προς Διεκπεραίωση* or *προς Ενημέρωση*.
 - *Εμφάνιση των e-mail*, *Σειρά των e-mail*, *Περιεχόμενο των email* (*Κάτω από τη φόρμα* or *Δίπλα στη φόρμα,
-  εφόσον υπάρχει χώρος*) and, in the holidays, the holiday decoration (for example *Χριστουγεννιάτικος στολισμός*):
-  only on the *Εισερχόμενα* page, after *Ανανέωση*. See [Register an e-mail](register-from-email.md) and
+  εφόσον υπάρχει χώρος*): only on the *Εισερχόμενα* page, after *Ανανέωση*. See [Register an e-mail](register-from-email.md) and
   [the e-mail beside its form](register-from-email.md#see-the-e-mail-beside-its-form).
+- In the holidays, the holiday decoration (for example *Χριστουγεννιάτικος στολισμός*): on the list pages and on
+  *Εισερχόμενα*; one choice for both. See
+  [the look of the e-mails](register-from-email.md#choose-the-look-and-the-order-of-the-e-mails).
 - *Διάταξη ενοτήτων* (only on the protocol page): one or two columns and *Επαναφορά διάταξης*. See
   [Register a protocol](register-a-protocol.md#arrange-the-sections).
 - *E-mail για τα αντίγραφα ασφαλείας* (administrators, only on *Αντίγραφα ασφαλείας*): whether the daily backup's

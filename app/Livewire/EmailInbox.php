@@ -1017,7 +1017,9 @@ class EmailInbox extends Component
             // R5p: the envelope's look; R5q (owner, 2026-11-25): each user's own, the setting the default; «none» = a line
             'envelope' => \App\Support\UserPreferences::envelope($user),
             // HD01 (owner, 2026-12-02): a holiday period's small touch on the envelopes ('christmas'…), null = none
-            'season' => \App\Support\UserPreferences::season($user),
+            'season' => $season = \App\Support\UserPreferences::season($user),
+            // HD02: the line on the list and the pane (the forms have their envelope); «Καμία» stays without any decoration
+            'seasonLine' => $season && \App\Support\UserPreferences::envelope($user) !== 'none' ? ' season-line-'.$season : '',
             // R5zb (owner, 2026-12-08): the e-mail beside its form, in a pane on the right (where the page is wide enough)
             'beside' => \App\Support\UserPreferences::inboxMailBeside($user),
             // R5zr (owner, 2026-12-18): Κείμενο or HTML, one switch in their place, the same for every e-mail
