@@ -288,7 +288,7 @@ flowchart LR
     A14["A14<br/>Checks and the list: a run of missing numbers shows its date when the protocols just below and just above it share it (NumberGaps::sureDate)"]
     R5zs["R5zs<br/>The inbox's three-pane view: the form's «N από M ▸» and the pane's «◂ N από M» at the same height while the form's is held under the top bar"]
     R5zt["R5zt<br/>The inbox's form: Σχετικοί αριθμοί (tags checked as in the protocol form); Σχετικοί, Παραλήπτης, Τόπος έκδοσης folded in «Επιπλέον πεδία Εισερχόμενων»; Διατήρηση under Διεκπεραίωση έως; both folds open or close in every e-mail at once, saved per user"]
-    R5zu["R5zu<br/>Περίληψη from an e-mail: its whole text (also of an HTML-only e-mail), up to the 16,000 characters the field takes, cut with «…» beyond them; long summaries kept short on the list and in print"]
+    R5zu["R5zu<br/>Περίληψη from an e-mail: its first 1,000 characters (was 250), also of an HTML-only e-mail; a setting for the length of a summary in print (250, 500 or whole); Excel as stored"]
   end
   subgraph Z["5 Finish"]
     A01["A01<br/>Integrity-check engine + page"]
@@ -1411,7 +1411,7 @@ gantt
   section Batch 23
   R5zs The inbox's three-pane view  the form's «N από M ▸» and the pane's «◂ N από M» at the same height while the form's is held under the top bar :r5zs, 2026-11-18 16:25, 19m
   R5zt The inbox's form  Σχετικοί αριθμοί (tags checked as in the protocol form); Σχετικοί, Παραλήπτης, Τόπος έκδοσης folded in «Επιπλέον πεδία Εισερχόμενων»; Διατήρηση under Διεκπεραίωση έως; both folds open or close in every e-mail at once, saved per user :r5zt, 2026-11-18 16:44, 33m
-  R5zu Περίληψη from an e-mail  its whole text (also of an HTML-only e-mail), up to the 16,000 characters the field takes, cut with «…» beyond them; long summaries kept short on the list and in print :r5zu, 2026-11-18 17:17, 19m
+  R5zu Περίληψη from an e-mail  its first 1,000 characters (was 250), also of an HTML-only e-mail; a setting for the length of a summary in print (250, 500 or whole); Excel as stored :r5zu, 2026-11-18 17:17, 19m
   V11 league/commonmark 2.10.12 → 2.11.1  GHSA-3jp3-hwvj-8g9p (medium, 22 December); composer audit clean; VERSIONS.md :done, v11, 2026-11-18 17:36, 19m
   Z60 Docs audit of Batch 23  BATCH-23.md :z60, 2026-11-18 17:55, 19m
 ```
@@ -1800,7 +1800,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z59** | Docs audit of #418–#435 (Batch 22): BATCH-22.md; the docs-only #418, #422, #426 in the task log; HANDOFF's «Next»; OWNER-TODO's next message; the ops.sh table's SSH line as P25 recommends; PITFALLS | Z57, R5zr | 0.3 | 0.1 | 12.6 | 12.9 | 16.3 | 16.6 | 3.7 | #436 |
 | ⬜ | **R5zs** | The inbox's three-pane view: the form's «N από M ▸» and the pane's «◂ N από M» at the same height while the form's is held under the top bar | R5ze, R5zq | 0.3 | 0.1 | 12.3 | 12.7 | 16.0 | 16.3 | 3.6 |  |
 | ⬜ | **R5zt** | The inbox's form: Σχετικοί αριθμοί (tags checked as in the protocol form); Σχετικοί, Παραλήπτης, Τόπος έκδοσης folded in «Επιπλέον πεδία Εισερχόμενων»; Διατήρηση under Διεκπεραίωση έως; both folds open or close in every e-mail at once, saved per user | R5zr, R1zb | 0.5 | 0.1 | 12.6 | 13.1 | 15.4 | 16.0 | 2.8 |  |
-| ⬜ | **R5zu** | Περίληψη from an e-mail: its whole text (also of an HTML-only e-mail), up to the 16,000 characters the field takes, cut with «…» beyond them; long summaries kept short on the list and in print | D01, R5zt | 0.3 | 0.1 | 13.1 | 13.4 | 16.0 | 16.3 | 2.8 |  |
+| ⬜ | **R5zu** | Περίληψη from an e-mail: its first 1,000 characters (was 250), also of an HTML-only e-mail; a setting for the length of a summary in print (250, 500 or whole); Excel as stored | D01, R5zt | 0.3 | 0.1 | 13.1 | 13.4 | 16.0 | 16.3 | 2.8 |  |
 | ✅ | **V11** | league/commonmark 2.10.12 → 2.11.1: GHSA-3jp3-hwvj-8g9p (medium, 22 December); composer audit clean; VERSIONS.md | V10 | 0.3 | 0.1 | 11.6 | 11.9 | 16.0 | 16.3 | 4.4 | #437 |
 | ⬜ | **Z60** | Docs audit of Batch 23: BATCH-23.md | R5zs, R5zt, R5zu, V11 | 0.3 | 0.1 | 13.4 | 13.8 | 16.3 | 16.6 | 2.8 |  |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 16.3 | 16.6 | 16.3 | #169 |

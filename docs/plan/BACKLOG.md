@@ -472,7 +472,7 @@ Five requests of 2026-12-22, in three tasks, one PR each, in this order; then Z6
 |---|---|---|---|---|---|
 | R5zs | «N από M» on the form and on the pane at the same height | inbox | P3 | S | R5ze, R5zq |
 | R5zt | *Σχετικοί αριθμοί* in each form; *Επιπλέον πεδία Εισερχόμενων*; *Διατήρηση* moved; both folds remembered | inbox | P2 | M | R5zr, R1zb |
-| R5zu | *Περίληψη* takes the e-mail's whole text | inbox, list, print | P2 | S | D01, R5zt |
+| R5zu | *Περίληψη* takes the e-mail's first 1,000 characters; a setting for its length in print | inbox, settings, print | P2 | S | D01, R5zt |
 
 - **R5zs.** The form's pill (`.inbox-pane-flag`) is held at the top bar + .5rem + .4rem; the pane's (`.inbox-pane-n`) is
   centred in a header that starts at the top bar + .75rem: by the CSS about 9px lower, as in the owner's screenshot. Both
@@ -492,16 +492,21 @@ Five requests of 2026-12-22, in three tasks, one PR each, in this order; then Z6
     `inboxAssign` (closed by default), every form at once, saved with the account. A field with an error opens its fold
     in that form only and does not change the preference; a closed fold with something typed in it says so.
 - **R5zu.**
-  - Today: the first **250** characters (`EmailRegistration::defaults()`), not 255. The column is TEXT since D01 and the save
-    accepts 16,000 characters (`Protocol::LONG_TEXT_MAX`); a longer text is cut there, ending in «…».
+  - Today: the first **250** characters (`EmailRegistration::defaults()`), not 255. The new limit for the
+    text taken from an e-mail is **1,000** characters, a longer one ending in «…». The field itself still takes 16,000
+    (`Protocol::LONG_TEXT_MAX`) for whoever types or pastes more; the whole e-mail is kept with the protocol as its file.
   - An e-mail with **HTML only** offers an empty *Περίληψη* (only the text part is read): its HTML is turned into text.
   - The same for an .eml dropped in the new protocol's form (R1r), which uses the same defaults.
   - The text goes into the page once per e-mail: check the page's size and memory with a full page of long e-mails (R3p).
   - The summary is also in the list's detailed view, the printed book, the attachments' print, Excel, the daily CSV and the
-    year packages. **Question 24, answered 2026-12-22** («Print the first
-    1000 characters if possible. If not, lower the limit to 500 characters»): stored, Excel, CSV and packages whole; the
-    printed pages show the first 1,000 characters and «…» (500 only if 1,000 does not work in the printed layout: check
-    the book and the attachments' print with several long summaries); the list's detailed view a few lines.
+    year packages. **Question 24, answered 2026-12-22**, the
+    owner's last word («store the 1000 characters, include them in the excel export but for the printing specifically
+    offer a setting that prunes the field if it contains more than 250 or 500 characters»; it replaces «the whole content»
+    and the fixed 1,000 in print): Excel, the daily CSV and the year packages show what is stored.
+  - **The setting** (office-wide, *Ρυθμίσεις → Λίστες και αναζήτηση*): *Περίληψη στην εκτύπωση*: 250, 500 (default) or whole.
+    It applies to both summaries (incoming, outgoing) in the printed book and the attachments' print, typed by hand or
+    from an e-mail; a cut one ends in «…». Nothing stored changes. The default and «whole» are Claude's proposal.
+  - The list's detailed view: a few lines, the rest on opening the protocol.
 
 ### Later — not in the current development cycle
 Recorded for future consideration; `status = "on-hold"` in the tracker, so it stays out of the plan's totals and
