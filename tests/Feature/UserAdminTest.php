@@ -215,4 +215,83 @@ class UserAdminTest extends FeatureTestCase
         User::factory()->writer()->count(12)->create()->each(fn ($u) => Protocol::factory()->create(['user_id' => $u->id]));
         $this->assertSame($few, $queries());
     }
+
+    /** S09: the last activity stays when the session is gone; it was read from the open sessions only */
+    public function test_the_last_activity_stays_after_the_session_is_gone(): void
+    {
+        $writer = $this->writer();
+        \Carbon\Carbon::setTestNow('2026-12-01 10:00:00');
+        $this->actingAs($writer->fresh())->get('/home/list')->assertOk();
+        DB::table('sessions')->delete();
+        $this->assertSame('2026-12-01 10:00:00', (string) $writer->fresh()->last_seen_at);
+
+        $this->page($this->admin())->set('search', $writer->username)->assertSee('01/12/2026 10:00');
+    }
+
+    public function test_the_last_activity_is_written_at_most_every_five_minutes_and_is_no_change_of_the_account(): void
+    {
+        $writer = $this->writer();
+        $changed = (string) $writer->fresh()->updated_at;
+        $entries = \App\Models\AuditEntry::where('action', 'updated')->count();
+        foreach (['10:00:00' => '10:00:00', '10:04:00' => '10:00:00', '10:06:00' => '10:06:00'] as $at => $kept) {
+            \Carbon\Carbon::setTestNow("2026-12-01 $at");
+            $this->actingAs($writer->fresh())->get('/home/list')->assertOk();
+            $this->assertSame("2026-12-01 $kept", (string) $writer->fresh()->last_seen_at, $at);
+        }
+        $this->assertSame($changed, (string) $writer->fresh()->updated_at);
+        $this->assertSame($entries, \App\Models\AuditEntry::where('action', 'updated')->count());
+    }
+
+    public function test_active_accounts_unused_for_long_are_marked_and_found(): void
+    {
+        $admin = $this->admin();
+        \Carbon\Carbon::setTestNow('2026-12-22 10:00:00');
+        $make = function (string $name, ?string $seen, string $created = '2026-01-10', bool $active = true): void {
+            $u = User::factory()->writer()->create(['name' => $name, 'username' => $name, 'email' => "$name@school.test"] + ($active ? [] : ['active' => null]));
+            DB::table('users')->where('id', $u->id)->update(['last_seen_at' => $seen, 'created_at' => $created]);
+        };
+        $make('palios', '2026-08-01 09:00:00');
+        $make('oriakos', '2026-09-23 10:00:00');   // 90 days: not more
+        $make('prosfatos', '2026-12-20 09:00:00');
+        $make('agnostos', null);
+        $make('kainourgios', null, '2026-12-20');
+        $make('anenergos', '2026-02-01 09:00:00', active: false);
+
+        $all = $this->page($admin);
+        $this->assertSame(1, substr_count($all->html(), 'user-idle'));
+        $all->assertSee('χωρίς κίνηση 143 ημέρες')->assertSee('δεν έχει καταγραφεί');
+
+        $idle = $this->page($admin)->set('stateFilter', 'idle');
+        $idle->assertSee('palios')->assertSee('agnostos');
+        foreach (['oriakos', 'prosfatos', 'kainourgios', 'anenergos'] as $not) {
+            $idle->assertDontSee($not);
+        }
+    }
+
+    /** S09: between a code update and its migration the page requests go on without the column */
+    public function test_a_user_read_without_the_column_is_not_written(): void
+    {
+        $writer = $this->writer();
+        $attributes = $writer->fresh()->getAttributes();
+        unset($attributes['last_seen_at']);
+        \App\Support\LastSeen::touch((new User)->setRawAttributes($attributes, true));
+        $this->assertNull($writer->fresh()->last_seen_at);
+    }
+
+    /** S09: the migration fills in what is known: the latest sign-in or the open session, in Greek time */
+    public function test_the_one_time_fill_takes_the_latest_sign_in_or_open_session(): void
+    {
+        [$signedIn, $open, $never] = [$this->writer(), $this->writer(), $this->writer()];
+        foreach (['2026-11-20 08:00:00', '2026-11-25 09:30:00'] as $at) {
+            DB::table('audit_log')->insert(['action' => 'login', 'user_id' => $signedIn->id, 'created_at' => $at]);
+        }
+        DB::table('audit_log')->insert(['action' => 'login', 'user_id' => $open->id, 'created_at' => '2026-11-20 08:00:00']);
+        DB::table('sessions')->insert(['id' => 's09', 'user_id' => $open->id, 'payload' => '',
+            'last_activity' => \Carbon\Carbon::parse('2026-11-26 11:00:00')->timestamp]);
+
+        \App\Support\LastSeen::fillFromHistory();
+        $this->assertSame('2026-11-25 09:30:00', (string) $signedIn->fresh()->last_seen_at);
+        $this->assertSame('2026-11-26 11:00:00', (string) $open->fresh()->last_seen_at);
+        $this->assertNull($never->fresh()->last_seen_at);
+    }
 }

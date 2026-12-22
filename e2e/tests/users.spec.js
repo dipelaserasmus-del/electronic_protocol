@@ -85,3 +85,21 @@ test('editing a user from far down the list scrolls up to the form (R6aa)', asyn
   await evidence(page, 'r6aa-user-form-in-view');
   await page.locator('#user-form').getByRole('button', { name: /Άκυρο|Ακύρωση/ }).click();
 });
+
+// S09: Τελευταία κίνηση is kept with the account, so it is still there after the user signs out
+test('the last activity stays after signing out, and unused accounts can be found (S09)', async ({ page, browser }) => {
+  const other = await browser.newContext();
+  const theirs = await other.newPage();
+  await login(theirs, 'reader');
+  await other.request.get('/home/list');
+  await other.close();
+
+  await login(page, 'admin');
+  await page.goto('/users');
+  const seen = page.locator('.user-row[data-username="reader"] .user-seen');
+  await expect(seen).toHaveText(/^\s*\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}\s*$/);
+  await evidence(page, 's09-last-activity');
+  await page.locator('#user-state').selectOption('idle');
+  await expect(page.locator('.user-row[data-username="reader"]')).toHaveCount(0);
+  await expect(page.locator('.user-row[data-username="admin"]')).toHaveCount(0);
+});
