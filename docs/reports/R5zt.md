@@ -23,7 +23,7 @@ An e-mail's form had no *Σχετικοί αριθμοί*: they were added after
 - Browser, `e2e/tests/inbox-folds.spec.js` (2 tests) and the inbox and protocol form specs, Chromium; `inbox-beside.spec.js`
   follows the new Tab order. [Open](img/R5zt/r5zt-form.png), [closed](img/R5zt/r5zt-folded.png).
 
-Manual: *Register from e-mail*, both languages (its pictures are retaken with R5zv, which changes the same screen).
+Manual: *Register from e-mail*, both languages (its pictures are retaken with HD02, at the end of the batch).
 
 ## Owner actions
 Step **291** in OWNER-TODO.

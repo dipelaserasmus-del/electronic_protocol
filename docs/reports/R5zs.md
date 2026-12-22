@@ -15,7 +15,7 @@ values (`--inbox-pane-top`, `--inbox-pane-bar`), so a later change of either mov
   scroll positions, the middles of the two pills are less than 1 px apart. Before the change the test measured 9.3 px.
   All 8 tests of the file pass in Chromium. [Screenshot](img/R5zs/r5zs-same-height.png).
 
-Manual: no change (its picture shows the form at the top; retaken with R5zv, which changes the same screen).
+Manual: no change (its picture shows the form at the top; retaken with HD02, at the end of the batch).
 
 ## Owner actions
 Step **290** in OWNER-TODO.
