@@ -9,7 +9,7 @@ its report `docs/reports/<ID>.md`.
 ## Task log
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-23 01:39 | FR04 | #PR | The outbox of forwarded e-mails (`Forwarding\Outbox`, `forwards:send`): batches of 50 that do not see each other, limits by recipients, *Αναίρεση*, at most once by itself, refused addresses set aside, one copy in the sent folder; page *Προωθήσεις*; `contactsMode` = `forwarding`. No button forwards yet (FR08) |
+| 2026-12-23 01:39 | FR04 | #463 | The outbox of forwarded e-mails (`Forwarding\Outbox`, `forwards:send`): batches of 50 that do not see each other, limits by recipients, *Αναίρεση*, at most once by itself, refused addresses set aside, one copy in the sent folder; page *Προωθήσεις*; `contactsMode` = `forwarding`. No button forwards yet (FR08) |
 | 2026-12-23 01:22 | FR02 | #462 | Contacts and groups (`contactsMode`, off by default), administrators only: page *Επαφές*, import from Excel / Thunderbird (CSV, LDIF) with a preview, export CSV / LDIF. Sends nothing. New guide FORWARDING.md. Report: FR02.md |
 | 2026-12-23 01:10 | FR01 | #461 | What sch.gr accepts, documents only: 100 recipients and 30 MB a message, 1,600 recipients an hour, 4,000 + 2,000 a day; the values FR04 starts with; sch.gr is not reachable from the cloud session, its own server not tested; the owner's go-ahead for Batch 26 before the move ([FR01](../reports/FR01.md)) |
 | 2026-12-23 00:37 | FR03 | #460 | `known_senders` (`KnownSender`, `Senders\SenderNames`, `Senders\SenderList`), page *Ρυθμίσεις → Ονομασίες αποστολέων*: designated name, addresses, aliases; prefill of *Αρχή έκδοσης*, `ProtocolSearch` through `orListed()`, folder suggestions and duplicates; many at once from Excel / CSV; guide SENDER-NAMES.md ([FR03](../reports/FR03.md)) |
