@@ -245,8 +245,9 @@ class ForwardFromInboxTest extends FeatureTestCase
             $this->inbox()->set("forms.$uid.fakelos", 'Φ.1')->call('register', $uid)->assertHasNoErrors()->assertSeeHtml('data-action="forward-registered"');
             $p = Protocol::orderByDesc('id')->first();
             // files somebody added later never go out, whatever they are called
-            $this->saveProtocol($this->admin(), ['thema' => $p->thema, 'fakelos' => $p->fakelos, 'in_arxi_ekdosis' => $p->in_arxi_ekdosis, 'att1' => \Illuminate\Http\UploadedFile::fake()->createWithContent('123_internal.pdf', '%PDF-1.4 internal'),
+            $this->saveProtocol($this->admin(), ['thema' => $p->thema, 'fakelos' => $p->fakelos, 'att1' => \Illuminate\Http\UploadedFile::fake()->createWithContent('123_internal.pdf', '%PDF-1.4 internal'),
                 'att2' => \Illuminate\Http\UploadedFile::fake()->createWithContent('email_20261213_101010.eml', "Subject: internal\r\n\r\ninternal")], $p);
+            $p->fresh()->forceFill(['in_arxi_ekdosis' => "Υπηρεσία <ypiresia$uid@example.test>"])->save();   // the test's form has it empty
             $p = $p->fresh();
             $this->assertCount(4, $p->attachments);
             $box = $this->box(ForwardBox::PROTOCOL, $p->id)->assertSet('subject', "{$p->protocolnum}/14-12-2026 Message $uid")->call('addContact', $this->contacts['Τμήμα Προσωπικού']->id)
