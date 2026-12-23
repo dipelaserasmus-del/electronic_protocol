@@ -47,9 +47,13 @@ class ForwardBox extends Component
     #[Locked]
     public int $id = 0;
 
-    /** The mailbox and folder that number is of, as the page showing it said (folder()) */
+    /** FR07: the mailbox and folder that number is of, as the page showing it said */
     #[Locked]
     public string $from = '';
+
+    /** FR07: whom the user sees in the window: if a group changes meanwhile, nobody gets it unseen */
+    #[Locked]
+    public string $seen = '';
 
     /** @var list<string> protocols like the one about to be registered (EmailInbox::askForward), to be said here */
     #[Locked]
@@ -211,6 +215,9 @@ class ForwardBox extends Component
         $to = Recipients::of($this->pick);
         try {
             Outbox::check($user, $to->people);
+            if ($this->seen !== self::who($to)) {
+                throw new ForwardRefused('Οι παραλήπτες άλλαξαν όσο ήταν ανοιχτό το παράθυρο (άλλαξε μια ομάδα ή μια επαφή). Δείτε τους και πατήστε ξανά.');
+            }
             match ($this->mode) {
                 self::REGISTER => $this->handOver(),
                 self::ONLY => $this->sendOnly($user, $to),
@@ -225,6 +232,11 @@ class ForwardBox extends Component
             report($e);
             $this->problem = 'Δεν προωθήθηκε. Κωδικός σφάλματος: '.\App\Exceptions\Handler::errorId();
         }
+    }
+
+    private static function who(Recipients $to): string
+    {
+        return hash('sha256', implode(',', array_keys($to->people)));
     }
 
     /** The inbox holds the form: it registers the e-mail and then forwards it. What was chosen stays here, if it is refused */
@@ -326,6 +338,7 @@ class ForwardBox extends Component
     public function render()
     {
         $to = Recipients::of($this->pick);
+        $this->seen = self::who($to);
         $before = collect();
         $mayAssign = false;
         if ($this->mode === self::PROTOCOL) {

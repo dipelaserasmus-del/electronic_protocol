@@ -1,6 +1,6 @@
 # Contacts, groups and forwarding
 
-Last update: 2026-12-23 02:06 (FR08: the buttons); 2026-12-23 01:43 (FR04: the outbox); 2026-12-23 01:21 (FR02: contacts and groups)
+Last update: 2026-12-23 02:17 (FR07: the security review); 2026-12-23 02:06 (FR08: the buttons); 2026-12-23 01:43 (FR04: the outbox); 2026-12-23 01:21 (FR02: contacts and groups)
 
 Optional for the whole application (owner, 2026-12-22): one setting, `contactsMode`, administrators only, **off by default**. The plan is in
 [BACKLOG](plan/BACKLOG.md) («Batches 26–28»); what sch.gr accepts is in [FR01](reports/FR01.md). For users: the manual's pages on [contacts](manual/admin/contacts.md) and [forwarding](manual/user/forward-an-email.md).
@@ -62,9 +62,20 @@ Optional for the whole application (owner, 2026-12-22): one setting, `contactsMo
 - **Only the e-mail goes out**, never a file added to the protocol: `attachments.from_email`, set only by `EmailRegistration` and taken away when a file is put over it. Never by its name. *Εξερχόμενο* is never filled.
 - A done protocol is not opened again by an assignment from here.
 
+**Against misuse (FR07)**
+
+- **Who**: `Roles::managesProtocols` and `ContactsMode::forwarding()` in `boot()` or in the action itself, and again in `Outbox::check()`. A page left open does nothing after the setting or the role changed.
+- **An incoming e-mail is not trusted.** `ForwardMessage` makes a new message: no header of the original goes along (Reply-To, Bcc, receipts, lists), nor who else had got it. «Από, Ημερομηνία, Θέμα» stand
+  above its text also when its HTML tries to hide them: `bodyStart()` trusts a `<body>` only after a real head, and the lines' own style wins over its style sheets.
+- **The sender writes the Message-ID**, so it only *says* «forwarded before»; whether a second click is the same forward is decided by the e-mail's bytes.
+- **Nobody gets it unseen**: `ForwardBox::$seen` is whom the window showed; if a group changed meanwhile, it asks again.
+- Names and subjects lose line breaks; an address with anything but an address is refused.
+- The e-mails wait outside the web folder (`storage/app/forwards`). Readers of the protocol see groups and numbers, not addresses; those who forward see the addresses on «Προωθήσεις», administrators also in the history.
+- Links and files of the e-mail go to the recipients as they came: it is the person who looks first (the manual says so).
+
 Not the same as [*Ονομασίες αποστολέων*](SENDER-NAMES.md) (FR03), which corrects senders' names and works without this. Its senders can be copied here.
 
 ## Before changing it
 
-`ContactsTest`, `ForwardFromInboxTest`, `ForwardOutboxTest` (a real SMTP conversation: `tests/Support/smtp-server.php`), `LivewireAccessTest`, `RouteAccessTest`; browser `e2e/tests/contacts.spec.js`,
+`ContactsTest`, `ForwardFromInboxTest`, `ForwardingSecurityTest` (each role with each choice of the setting), `ForwardOutboxTest` (a real SMTP conversation: `tests/Support/smtp-server.php`), `LivewireAccessTest`, `RouteAccessTest`; browser `e2e/tests/contacts.spec.js`,
 `forwards.spec.js`, `forward-from-inbox.spec.js`. A real Thunderbird has not read the LDIF yet: OWNER-TODO, step 307.

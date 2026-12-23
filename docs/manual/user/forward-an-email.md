@@ -3,7 +3,8 @@
 Send an e-mail of the office on to schools, departments, colleagues or anyone else, from *Εισερχόμενα* or from its protocol. **It is
 optional and off** until an administrator turns it on. Then the *Υπεύθυνος Πρωτοκόλλου* and the administrators have it.
 
-Nothing is ever sent without your click.
+Nothing is ever sent without your click. **Look at the e-mail first**: its links and files go to the recipients as they came, from the office's address. If you do not trust it, do not
+forward it.
 
 ## Register it and forward it together
 

@@ -96,7 +96,8 @@ final class Outbox
         $subject = mb_substr(self::line($subject), 0, 500);
         $note = trim((string) ($more['note'] ?? ''));
         $source = self::sourceKey($raw);
-        $open = hash('sha256', $source.'|'.$subject.'|'.$note.'|'.implode(',', array_keys($people)));
+        // the e-mail by its bytes, not by the Message-ID its sender wrote (FR07); a protocol's may be made again, with other bytes
+        $open = hash('sha256', ($protocol === null ? hash('sha256', $raw) : 'protocol '.$protocol->id).'|'.$source.'|'.$subject.'|'.$note.'|'.implode(',', array_keys($people)));
         if (($waiting = Forward::where('open_key', $open)->first()) !== null) {
             return $waiting;
         }
