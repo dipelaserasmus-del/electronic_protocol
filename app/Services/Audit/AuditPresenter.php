@@ -33,6 +33,8 @@ final class AuditPresenter
         'two_factor_reset' => 'Επαναφορά ελέγχου δύο βημάτων (Διαχειριστής)',
         'downloaded' => 'Λήψη αρχείου',
         'email_registered' => 'Καταχώριση e-mail',
+        'forward_asked' => 'Προώθηση e-mail',   // FR04
+        'forward_cancelled' => 'Ακύρωση προώθησης e-mail',
         'folders_merged' => 'Συγχώνευση φακέλων',
         'folders_learned' => 'Εκμάθηση φακέλων',   // FS02
         'year_reapplied' => 'Επανεφαρμογή απόσπασης μετά από επαναφορά',   // AR01c
@@ -54,6 +56,7 @@ final class AuditPresenter
         'deleted' => 'danger', 'login' => 'secondary', 'logout' => 'secondary', 'login_failed' => 'danger', 'login_locked' => 'danger', 'password_reset' => 'warning', 'password_reset_requested' => 'secondary', 'password_reset_failed' => 'danger',
         'two_factor_failed' => 'danger', 'two_factor_locked' => 'danger', 'two_factor_enabled' => 'success', 'two_factor_disabled' => 'warning', 'two_factor_reset' => 'warning',   // S06
         'downloaded' => 'light', 'email_registered' => 'success', 'folders_merged' => 'primary', 'folders_learned' => 'info',
+        'forward_asked' => 'info', 'forward_cancelled' => 'warning',   // FR04
         'year_reapplied' => 'danger',   // AR01c: rows deleted
         // AR01b: the removal red, the lock amber, the unlock green
         'year_lock_requested' => 'warning', 'year_locked' => 'warning', 'year_lock_failed' => 'warning', 'year_unlocked' => 'success',
@@ -71,6 +74,7 @@ final class AuditPresenter
         'known_sender' => 'Ονομασία αποστολέα',   // FR03
         'contact' => 'Επαφή',   // FR02
         'contact_group' => 'Ομάδα επαφών',
+        'forward' => 'E-mail',   // FR04
         'user' => 'Χρήστης',
         'setting' => 'Ρύθμιση',
         'year' => 'Έτος',   // AR01c: a year detached to ΑΡΙΑΔΝΗ
@@ -101,6 +105,7 @@ final class AuditPresenter
         'known_sender' => ['name' => 'Ονομασία', 'addresses' => 'E-mail', 'aliases' => 'Άλλες ονομασίες'],
         'contact' => ['name' => 'Όνομα', 'kind' => 'Είδος', 'code' => 'Κωδικός', 'addresses' => 'E-mail', 'aliases' => 'Άλλες ονομασίες', 'groups' => 'Ομάδες'],
         'contact_group' => ['name' => 'Όνομα', 'members' => 'Επαφές'],
+        'forward' => ['recipients' => 'Παραλήπτες', 'groups' => 'Ομάδες', 'addresses' => 'Διευθύνσεις'],
     ];
 
     /** Longest value shown on the page (the CSV has it whole) */
@@ -128,6 +133,7 @@ final class AuditPresenter
             'folder_suggest_rule' => ($c['name'] ?? ('#'.$e->entity_id)).(isset($c['folder']) ? ' → '.$c['folder'] : ''),
             'user' => $c['username'] ?? self::userName($e->entity_id) ?? $c['typed'] ?? '',
             'year' => $e->entity_id ? (string) $e->entity_id : implode(', ', (array) ($c['years'] ?? [])),   // AR01c
+            'forward' => '«'.($c['subject'] ?? '').'»'.(isset($c['protocol']) ? ' ('.$c['protocol'].')' : ''),   // FR04
             'known_sender', 'contact', 'contact_group', 'backup' => $c['name'] ?? ('#'.$e->entity_id),   // Z33
             default => $e->entity_id ? '#'.$e->entity_id : '',
         };

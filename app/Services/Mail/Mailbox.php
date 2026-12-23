@@ -41,4 +41,7 @@ interface Mailbox
 
     /** R5zk: the messages with this Message-ID, as far as the server's search goes (part of it matches too) @return list<int> */
     public function findByMessageId(string $messageId): array;
+
+    /** FR04: a whole e-mail put into this folder, as read (a sent one). @throws \Throwable when the server refuses */
+    public function append(string $raw): void;
 }

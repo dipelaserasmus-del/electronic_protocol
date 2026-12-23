@@ -72,7 +72,7 @@ final class FullBackups
      * R5zj: also left out of new backups, but NOT in EXCLUDED: a manifest naming an EXCLUDED path is refused, and older
      * backups hold these (the inbox's e-mails kept from the mail server: they are still there, or were registered)
      */
-    public const NOT_COPIED = ['mail-cache/'];
+    public const NOT_COPIED = ['mail-cache/', 'forwards/'];   // FR04: e-mails about to be sent: after a restore never by themselves
 
     private const LOCK = 'full-backup';
 

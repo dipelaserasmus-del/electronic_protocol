@@ -23,6 +23,8 @@ class LivewireAccessTest extends FeatureTestCase
         Livewire\FolderSuggestions::class => ['manager', 'assigner', 'writer', 'reader'],   // FS02
         Livewire\SendersPage::class => ['manager', 'assigner', 'writer', 'reader'],   // FR03
         Livewire\ContactsPage::class => ['manager', 'assigner', 'writer', 'reader'],   // FR02 (and ContactsTest: refused to everyone while off)
+        Livewire\ForwardsPage::class => ['assigner', 'writer', 'reader'],   // FR04 (ForwardOutboxTest: and to everyone while off)
+        Livewire\ForwardsStatus::class => ['manager', 'assigner', 'writer', 'reader'],
         Livewire\BrandingPage::class => ['manager', 'assigner', 'writer', 'reader'],   // W03
         Livewire\SettingsPage::class => ['manager', 'assigner', 'writer', 'reader'],
         Livewire\InboxSyncStatus::class => ['manager', 'assigner', 'writer', 'reader'],   // R5zj

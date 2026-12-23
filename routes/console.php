@@ -80,6 +80,11 @@ Schedule::command('inbox:sync')->everyMinute()->when($databaseReady)->when(fn ()
 Schedule::command('receipts:retry')->everyMinute()->when($databaseReady)->when(fn (): bool => \App\Services\Mail\ReceiptRetries::anyWaiting())
     ->createMutexNameUsing(\App\Services\Mail\ReceiptRetries::key('mutex'))->withoutOverlapping(10)->runInBackground();
 
+// FR04: the forwarded e-mails that wait (App\Services\Forwarding\Outbox), and their copies for the sent folder; also after forwarding was
+// turned off, when the administrator chose to let them go
+Schedule::command('forwards:send')->everyMinute()->when($databaseReady)->when(fn (): bool => \App\Services\Forwarding\Outbox::anyWork())
+    ->createMutexNameUsing(\App\Services\Forwarding\Outbox::key('mutex'))->withoutOverlapping(15)->runInBackground();
+
 // R6t: the scheduler says it is running, every minute; the backups page warns when it has not for a few minutes
 // (App\Support\SchedulerHeartbeat)
 Schedule::call(fn () => \App\Support\SchedulerHeartbeat::beat())->everyMinute()->name('scheduler-heartbeat');

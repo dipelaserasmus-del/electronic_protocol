@@ -721,6 +721,73 @@
     {"n":"created_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"When it was added.","el":"Πότε προστέθηκε."}},
     {"n":"updated_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"Last change.","el":"Τελευταία αλλαγή."}}
    ]
+  },
+  {
+   "name": "forward_batches",
+   "group": "mail",
+   "desc": {"en":"The messages a forward is sent in, each to some of its recipients.","el":"Τα μηνύματα με τα οποία στέλνεται μια προώθηση, το καθένα σε μερικούς παραλήπτες."},
+   "indexes": ["PRIMARY KEY (id)","INDEX (forward_id)","INDEX (status)","UNIQUE (token)","INDEX (tried_at)","FOREIGN KEY (forward_id) → forwards.id ON DELETE CASCADE"],
+   "cols": [
+    {"n":"id","type":"bigint unsigned","null":false,"default":null,"key":"PK","auto":true,"d":{"en":"Number of the row.","el":"Αριθμός της γραμμής."}},
+    {"n":"forward_id","type":"bigint unsigned","null":false,"default":null,"key":"FK","auto":false,"d":{"en":"The forward.","el":"Η προώθηση."}},
+    {"n":"token","type":"char(36)","null":false,"default":null,"key":"UQ","auto":false,"d":{"en":"Its permit's name; the permit is outside the database, so nothing is sent twice.","el":"Το όνομα της άδειας αποστολής του· η άδεια είναι έξω από τη βάση, ώστε τίποτα να μη σταλεί δύο φορές."}},
+    {"n":"status","type":"varchar(12)","null":false,"default":null,"key":"IX","auto":false,"d":{"en":"pending, sending, sent, check (it may have been sent), failed, closed.","el":"pending, sending, sent, check (μπορεί να στάλθηκε), failed, closed."}},
+    {"n":"next_try_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"Not before then.","el":"Όχι πριν από τότε."}},
+    {"n":"tried_at","type":"timestamp","null":true,"default":null,"key":"IX","auto":false,"d":{"en":"When the mail server was last asked: for the limits.","el":"Πότε ρωτήθηκε τελευταία ο διακομιστής: για τα όρια."}},
+    {"n":"tried","type":"int unsigned","null":false,"default":"0","key":"","auto":false,"d":{"en":"For how many recipients.","el":"Για πόσους παραλήπτες."}},
+    {"n":"tried_other","type":"int unsigned","null":false,"default":"0","key":"","auto":false,"d":{"en":"Of them, at other providers.","el":"Από αυτούς, σε άλλους παρόχους."}},
+    {"n":"error","type":"varchar(500)","null":true,"default":null,"key":"","auto":false,"d":{"en":"What the server said.","el":"Τι είπε ο διακομιστής."}},
+    {"n":"finished_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"When it ended.","el":"Πότε τελείωσε."}}
+   ]
+  },
+  {
+   "name": "forward_recipients",
+   "group": "mail",
+   "desc": {"en":"The addresses of a forward and what became of each.","el":"Οι διευθύνσεις μιας προώθησης και τι έγινε με την καθεμία."},
+   "indexes": ["PRIMARY KEY (id)","INDEX (address)","INDEX (contact_id)","INDEX (forward_batch_id)","UNIQUE (forward_id, address)","FOREIGN KEY (contact_id) → contacts.id ON DELETE SET NULL","FOREIGN KEY (forward_batch_id) → forward_batches.id ON DELETE SET NULL","FOREIGN KEY (forward_id) → forwards.id ON DELETE CASCADE"],
+   "cols": [
+    {"n":"id","type":"bigint unsigned","null":false,"default":null,"key":"PK","auto":true,"d":{"en":"Number of the row.","el":"Αριθμός της γραμμής."}},
+    {"n":"forward_id","type":"bigint unsigned","null":false,"default":null,"key":"FK","auto":false,"d":{"en":"The forward.","el":"Η προώθηση."}},
+    {"n":"forward_batch_id","type":"bigint unsigned","null":true,"default":null,"key":"FK","auto":false,"d":{"en":"The message it is in.","el":"Το μήνυμα στο οποίο ανήκει."}},
+    {"n":"contact_id","type":"bigint unsigned","null":true,"default":null,"key":"FK","auto":false,"d":{"en":"The contact, if it is one.","el":"Η επαφή, αν είναι."}},
+    {"n":"name","type":"varchar(191)","null":true,"default":null,"key":"","auto":false,"d":{"en":"The name then.","el":"Η ονομασία τότε."}},
+    {"n":"address","type":"varchar(254)","null":false,"default":null,"key":"UQ","auto":false,"d":{"en":"The e-mail address.","el":"Η διεύθυνση e-mail."}},
+    {"n":"status","type":"varchar(12)","null":false,"default":null,"key":"","auto":false,"d":{"en":"waiting, sent, refused, check, failed, cancelled.","el":"waiting, sent, refused, check, failed, cancelled."}},
+    {"n":"tries","type":"tinyint unsigned","null":false,"default":"0","key":"","auto":false,"d":{"en":"Times it was refused for now.","el":"Πόσες φορές δεν έγινε δεκτή προσωρινά."}},
+    {"n":"error","type":"varchar(500)","null":true,"default":null,"key":"","auto":false,"d":{"en":"Why it was not sent.","el":"Γιατί δεν στάλθηκε."}},
+    {"n":"sent_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"When it was sent.","el":"Πότε στάλθηκε."}}
+   ]
+  },
+  {
+   "name": "forwards",
+   "group": "mail",
+   "desc": {"en":"E-mails someone forwarded: whom, when and by whom. The row stays as the record; the e-mail itself is kept only until it is sent.","el":"E-mail που προώθησε κάποιος: σε ποιους, πότε και από ποιον. Η γραμμή μένει ως ιστορικό· το ίδιο το e-mail κρατιέται μόνο μέχρι να σταλεί."},
+   "indexes": ["PRIMARY KEY (id)","INDEX (created_at)","UNIQUE (open_key)","INDEX (protocol_id)","INDEX (source_key)","UNIQUE (token)","INDEX (user_id)"],
+   "cols": [
+    {"n":"id","type":"bigint unsigned","null":false,"default":null,"key":"PK","auto":true,"d":{"en":"Number of the row.","el":"Αριθμός της γραμμής."}},
+    {"n":"token","type":"char(36)","null":false,"default":null,"key":"UQ","auto":false,"d":{"en":"Names the kept copy of the e-mail and its Message-ID.","el":"Δίνει όνομα στο αντίγραφο του e-mail και στο Message-ID του."}},
+    {"n":"open_key","type":"varchar(64)","null":true,"default":null,"key":"UQ","auto":false,"d":{"en":"The same e-mail to the same people while it waits: once.","el":"Το ίδιο e-mail στους ίδιους όσο περιμένει: μία φορά."}},
+    {"n":"source_key","type":"varchar(64)","null":false,"default":null,"key":"IX","auto":false,"d":{"en":"Which e-mail it is, to tell whether it was forwarded before.","el":"Ποιο e-mail είναι, για να φαίνεται αν έχει προωθηθεί ξανά."}},
+    {"n":"protocol_id","type":"int unsigned","null":true,"default":null,"key":"IX","auto":false,"d":{"en":"The protocol it was forwarded from, if any.","el":"Το πρωτόκολλο από το οποίο προωθήθηκε, αν υπάρχει."}},
+    {"n":"label","type":"varchar(40)","null":true,"default":null,"key":"","auto":false,"d":{"en":"Its number and year.","el":"Ο αριθμός και το έτος του."}},
+    {"n":"subject","type":"varchar(500)","null":false,"default":null,"key":"","auto":false,"d":{"en":"The subject it is sent with.","el":"Το θέμα με το οποίο στέλνεται."}},
+    {"n":"original_from","type":"varchar(500)","null":true,"default":null,"key":"","auto":false,"d":{"en":"Who had sent the e-mail.","el":"Ποιος είχε στείλει το e-mail."}},
+    {"n":"note","type":"text","null":true,"default":null,"key":"","auto":false,"d":{"en":"What the user wrote above the e-mail.","el":"Τι έγραψε ο χρήστης πάνω από το e-mail."}},
+    {"n":"groups","type":"json","null":false,"default":null,"key":"","auto":false,"d":{"en":"The names of the groups chosen.","el":"Τα ονόματα των ομάδων που επιλέχθηκαν."}},
+    {"n":"total","type":"int unsigned","null":false,"default":null,"key":"","auto":false,"d":{"en":"How many recipients.","el":"Πόσοι παραλήπτες."}},
+    {"n":"bytes","type":"int unsigned","null":false,"default":null,"key":"","auto":false,"d":{"en":"Size of the message.","el":"Μέγεθος του μηνύματος."}},
+    {"n":"user_id","type":"bigint unsigned","null":true,"default":null,"key":"IX","auto":false,"d":{"en":"Who forwarded it.","el":"Ποιος το προώθησε."}},
+    {"n":"user_name","type":"varchar(255)","null":true,"default":null,"key":"","auto":false,"d":{"en":"The user's name then.","el":"Το όνομα του χρήστη τότε."}},
+    {"n":"created_at","type":"timestamp","null":false,"default":"CURRENT_TIMESTAMP","key":"IX","auto":false,"d":{"en":"When it was added.","el":"Πότε προστέθηκε."}},
+    {"n":"send_after","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"It can be taken back until then.","el":"Μέχρι τότε αναιρείται."}},
+    {"n":"expires_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"Not tried after that.","el":"Μετά δεν δοκιμάζεται."}},
+    {"n":"finished_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"When nothing of it waited any more.","el":"Πότε δεν περίμενε τίποτα πια."}},
+    {"n":"seen_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"A person saw what was not sent.","el":"Κάποιος είδε τι δεν στάλθηκε."}},
+    {"n":"copy","type":"varchar(12)","null":false,"default":"none","key":"","auto":false,"d":{"en":"The copy in the sent folder: none, pending, done, failed.","el":"Το αντίγραφο στα απεσταλμένα: none, pending, done, failed."}},
+    {"n":"copy_tries","type":"tinyint unsigned","null":false,"default":"0","key":"","auto":false,"d":{"en":"Tries to put the copy there.","el":"Προσπάθειες για το αντίγραφο."}},
+    {"n":"copy_next_at","type":"timestamp","null":true,"default":null,"key":"","auto":false,"d":{"en":"The next try.","el":"Η επόμενη προσπάθεια."}},
+    {"n":"copy_error","type":"varchar(500)","null":true,"default":null,"key":"","auto":false,"d":{"en":"Why it was not put there.","el":"Γιατί δεν μπήκε."}}
+   ]
   }
  ],
  "relations": [

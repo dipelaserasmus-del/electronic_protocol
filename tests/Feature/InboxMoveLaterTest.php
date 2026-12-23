@@ -400,6 +400,7 @@ class InboxMoveLaterTest extends FeatureTestCase
             public function move(int $uid, string $folder): void {}
             public function has(int $uid): bool { return true; }
             public function findByMessageId(string $messageId): array { return []; }
+            public function append(string $raw): void {}
         };
         $this->app->instance(\App\Services\Mail\MailboxConnector::class, new class($stays) extends \App\Services\Mail\MailboxConnector {
             public function __construct(private \App\Services\Mail\Mailbox $m) {}
