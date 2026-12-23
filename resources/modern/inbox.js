@@ -173,7 +173,8 @@ function inboxPage() {
             const row = list?.querySelector(`a[href="#msg-${this.current}"]`);
             if (!row || list.scrollHeight <= list.clientHeight) return;
             const [box, at] = [list.getBoundingClientRect(), row.getBoundingClientRect()];
-            if (at.top < box.top) list.scrollTop -= box.top - at.top;
+            const top = list.querySelector('.inbox-sidebar-pager')?.getBoundingClientRect().bottom ?? box.top;   // R5zy: it stays in place, rows pass under it
+            if (at.top < top) list.scrollTop -= top - at.top;
             else if (at.bottom > box.bottom) list.scrollTop += at.bottom - box.bottom;
         },
         paneLabel() {

@@ -252,6 +252,9 @@ body.sorting .form-zone { min-height: 4rem; outline: 2px dashed rgba(var(--bs-pr
 
 /* R5c: the inbox. The list on the left stays in view; a message scrolled to stops below the top bar. */
 .inbox-sidebar { position: sticky; top: calc(var(--app-topbar-height, 3.2rem) + .75rem); max-height: calc(100vh - var(--app-topbar-height, 3.2rem) - 1.5rem); overflow-y: auto; }
+/* R5zy (owner, 2026-12-23): «Σελίδα 1 από 6» stays at the top of the list while its rows scroll (over the chosen one: z-index 2) */
+.inbox-sidebar > .inbox-sidebar-pager { position: sticky; top: 0; z-index: 3; }
+.inbox-sidebar { scroll-padding-top: 2.75rem; }   // a row reached with Tab stops below it
 .inbox-sidebar-item.is-done:not(.active) { opacity: .65; }
 // R5zv (owner, 2026-12-22): the time (and the ✓ number under it) on the right of the sender, the subject below over the whole
 // width, two lines at most; on the chosen row everything readable on the blue
