@@ -18,7 +18,7 @@ use Symfony\Component\Mime\Part\DataPart;
 final class ForwardMessage
 {
     /** @param list<Address> $to one recipient sees their own address; several are not shown to each other: the office stands there */
-    public static function build(string $raw, string $subject, ?string $note, string $token, array $to = []): Email
+    public static function build(string $raw, string $subject, ?string $note, string $token, array $to = [], ?string $link = null): Email
     {
         $mail = MailParser::parse($raw);
         $summary = MailContent::summary($mail);
@@ -32,8 +32,9 @@ final class ForwardMessage
             'Ημερομηνία' => $summary['date'] === null ? '' : (new \DateTimeImmutable($summary['date']))->setTimezone(EmailRegistration::zone())->format('d/m/Y H:i'),
             'Θέμα' => $summary['subject']], fn ($v) => $v !== '');
         $note = trim((string) $note);
+        $open = $link === null ? '' : 'Στην εφαρμογή του πρωτοκόλλου: '.$link;   // FR08: only to users who got the protocol
         $text = MailContent::text($mail);
-        $email->text(($note !== '' ? $note."\n\n" : '')."---------- Προωθημένο e-mail ----------\n"
+        $email->text(($note !== '' ? $note."\n\n" : '').($open !== '' ? $open."\n\n" : '')."---------- Προωθημένο e-mail ----------\n"
             .implode("\n", array_map(fn ($k, $v) => "$k: $v", array_keys($head), $head))."\n\n".(trim($text) !== '' ? $text : $summary['html_text']), 'utf-8');
 
         $html = MailContent::html($mail);
@@ -56,6 +57,7 @@ final class ForwardMessage
         if ($html !== null && trim($html) !== '') {
             $html = (string) preg_replace('~<meta\b[^>]*charset[^>]*>~i', '', $html);   // it is UTF-8 now
             $block = '<div style="font-family:sans-serif;font-size:14px">'.($note !== '' ? '<p>'.nl2br(e($note)).'</p>' : '')
+                .($link !== null ? '<p><a href="'.e($link).'">Άνοιγμα στην εφαρμογή του πρωτοκόλλου</a></p>' : '')
                 .'<p style="color:#555;border-top:1px solid #bbb;padding-top:8px">Προωθημένο e-mail<br>'
                 .implode('<br>', array_map(fn ($k, $v) => "<b>$k:</b> ".e($v), array_keys($head), $head)).'</p></div>';
             $with = preg_replace_callback('~<body\b[^>]*>~i', fn ($m) => $m[0].$block, $html, 1, $found);
@@ -71,11 +73,12 @@ final class ForwardMessage
         return 'forward.'.$token.'@'.(substr((string) strrchr((string) config('mail.from.address'), '@'), 1) ?: 'localhost');
     }
 
-    public static function of(Forward $forward, string $raw): Email
+    public static function of(Forward $forward, string $raw, bool $linked = false): Email
     {
         $only = $forward->total === 1 ? $forward->recipients()->first() : null;
 
-        return self::build($raw, $forward->subject, $forward->note, $forward->token, $only === null ? [] : [new Address($only->address, (string) $only->name)]);
+        return self::build($raw, $forward->subject, $forward->note, $forward->token, $only === null ? [] : [new Address($only->address, (string) $only->name)],
+            $linked ? url('/home/'.$forward->protocol_id) : null);
     }
 
     public static function size(Email $email): int

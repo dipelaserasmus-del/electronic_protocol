@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int|null $forward_batch_id
  * @property string|null $name
  * @property string $address
+ * @property bool $linked FR08: a user who got the protocol in the same step: the link is in their e-mail
  * @property string $status
  * @property int $tries
  * @property string|null $error
@@ -37,5 +38,5 @@ class ForwardRecipient extends Model
 
     protected $guarded = ['id'];
 
-    protected $casts = ['forward_id' => 'integer', 'forward_batch_id' => 'integer', 'contact_id' => 'integer', 'tries' => 'integer', 'sent_at' => 'immutable_datetime'];
+    protected $casts = ['forward_id' => 'integer', 'forward_batch_id' => 'integer', 'contact_id' => 'integer', 'tries' => 'integer', 'linked' => 'boolean', 'sent_at' => 'immutable_datetime'];
 }

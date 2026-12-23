@@ -55,7 +55,8 @@
     {"n":"deleted_by","type":"int unsigned","null":true,"default":null,"key":"","auto":false,"d":{"en":"The user who moved it to the trash.","el":"Ποιος το έβαλε στον κάδο."}},
     {"n":"stamp_in_file","type":"tinyint(1)","null":false,"default":"0","key":"","auto":false,"d":{"en":"The protocol stamp (σφραγίδα) is drawn into the file itself.","el":"Η σφραγίδα του πρωτοκόλλου μπαίνει μέσα στο ίδιο το αρχείο."}},
     {"n":"stamp_place","type":"varchar(16)","null":true,"default":null,"key":"","auto":false,"d":{"en":"Where on the page the stamp goes.","el":"Η θέση της σφραγίδας στη σελίδα."}},
-    {"n":"stamp_opaque","type":"tinyint(1)","null":false,"default":"0","key":"","auto":false,"d":{"en":"Opaque (αδιαφανής) rather than transparent stamp.","el":"Αδιαφανής και όχι διάφανη σφραγίδα."}}
+    {"n":"stamp_opaque","type":"tinyint(1)","null":false,"default":"0","key":"","auto":false,"d":{"en":"Opaque (αδιαφανής) rather than transparent stamp.","el":"Αδιαφανής και όχι διάφανη σφραγίδα."}},
+    {"n":"from_email","type":"tinyint(1)","null":false,"default":"0","key":"","auto":false,"d":{"en":"Came with the e-mail the protocol was registered from; only such files are forwarded.","el":"Ήρθε με το e-mail από το οποίο καταχωρίστηκε το πρωτόκολλο· μόνο τέτοια αρχεία προωθούνται."}}
    ]
   },
   {
@@ -752,6 +753,7 @@
     {"n":"contact_id","type":"bigint unsigned","null":true,"default":null,"key":"FK","auto":false,"d":{"en":"The contact, if it is one.","el":"Η επαφή, αν είναι."}},
     {"n":"name","type":"varchar(191)","null":true,"default":null,"key":"","auto":false,"d":{"en":"The name then.","el":"Η ονομασία τότε."}},
     {"n":"address","type":"varchar(254)","null":false,"default":null,"key":"UQ","auto":false,"d":{"en":"The e-mail address.","el":"Η διεύθυνση e-mail."}},
+    {"n":"linked","type":"tinyint(1)","null":false,"default":"0","key":"","auto":false,"d":{"en":"Gets the link to the protocol too (a user of the application).","el":"Παίρνει και τον σύνδεσμο του πρωτοκόλλου (χρήστης της εφαρμογής)."}},
     {"n":"status","type":"varchar(12)","null":false,"default":null,"key":"","auto":false,"d":{"en":"waiting, sent, refused, check, failed, cancelled.","el":"waiting, sent, refused, check, failed, cancelled."}},
     {"n":"tries","type":"tinyint unsigned","null":false,"default":"0","key":"","auto":false,"d":{"en":"Times it was refused for now.","el":"Πόσες φορές δεν έγινε δεκτή προσωρινά."}},
     {"n":"error","type":"varchar(500)","null":true,"default":null,"key":"","auto":false,"d":{"en":"Why it was not sent.","el":"Γιατί δεν στάλθηκε."}},

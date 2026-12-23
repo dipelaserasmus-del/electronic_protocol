@@ -57,6 +57,8 @@ use Livewire\Component;
  */
 class EmailInbox extends Component
 {
+    use Concerns\ForwardsEmails;   // FR08
+
     /** The fields each e-mail's form shows (errors about anything else go above the form) */
     public const FIELDS = ['fakelos', 'thema', 'in_num', 'in_date', 'in_topos_ekdosis', 'in_arxi_ekdosis', 'in_paraliptis',
         'in_perilipsi', 'out_to', 'out_date', 'out_perilipsi', 'diekp_date', 'sxetiko', 'keywords', 'keep', 'handle', 'diekp_eos', 'reply_to_email'];
@@ -1039,6 +1041,10 @@ class EmailInbox extends Component
             'keepYears' => Keepvalue::whereNotNull('keep')->distinct()->orderBy('keep')->pluck('keep'),
             'keepWords' => Keepvalue::whereNotNull('keep_alt')->distinct()->orderBy('keep_alt')->pluck('keep_alt'),
             'users' => User::get_writers_and_admins(),
+            // FR08: the buttons, and which e-mails were forwarded; what was not sent to everybody
+            'mayForward' => $mayForward = self::mayForward(),
+            'forwarded' => $this->forwardedOnes(),
+            'forwardsNotSent' => $mayForward ? \App\Services\Forwarding\Outbox::attention() : 0,
             'zone' => EmailRegistration::zone(),
             'connecting' => $this->connecting,
             'stale' => $this->stale,

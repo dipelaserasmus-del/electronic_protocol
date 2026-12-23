@@ -53,7 +53,7 @@ final class EmailRegistration
                 continue;
             }
             // the key in the stored name keeps two attachments with the same name apart (as before)
-            $files[] = ['content' => $part['content'], 'name' => $part['name'], 'mime' => $part['mime'], 'prefix' => $key.'_'];
+            $files[] = ['content' => $part['content'], 'name' => $part['name'], 'mime' => $part['mime'], 'prefix' => $key.'_', 'from_email' => true];
         }
 
         // review of R5c: the number is given on save, dated today, in the year in use, whoever registers (also users who
@@ -127,7 +127,7 @@ final class EmailRegistration
                 'name' => "email_$stamp.html", 'mime' => 'text/html'];
 
         // never stamped; without a folder it goes to arxeio/emails (as before)
-        return $row + ['stamp' => false, 'dir' => 'arxeio/emails'];
+        return $row + ['stamp' => false, 'dir' => 'arxeio/emails', 'from_email' => true];
     }
 
     /** The application's time zone (APP_TIMEZONE; R6m: was the configs key timeZone), for the dates shown and filled in. */

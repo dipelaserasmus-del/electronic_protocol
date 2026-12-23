@@ -24,6 +24,7 @@ class LivewireAccessTest extends FeatureTestCase
         Livewire\SendersPage::class => ['manager', 'assigner', 'writer', 'reader'],   // FR03
         Livewire\ContactsPage::class => ['manager', 'assigner', 'writer', 'reader'],   // FR02 (and ContactsTest: refused to everyone while off)
         Livewire\ForwardsPage::class => ['assigner', 'writer', 'reader'],   // FR04 (ForwardOutboxTest: and to everyone while off)
+        Livewire\ForwardBox::class => ['assigner', 'writer', 'reader'],   // FR08 (ForwardFromInboxTest)
         Livewire\ForwardsStatus::class => ['manager', 'assigner', 'writer', 'reader'],
         Livewire\BrandingPage::class => ['manager', 'assigner', 'writer', 'reader'],   // W03
         Livewire\SettingsPage::class => ['manager', 'assigner', 'writer', 'reader'],

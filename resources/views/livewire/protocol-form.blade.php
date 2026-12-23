@@ -63,6 +63,9 @@
                      form, so the filled-in fields are changes not saved, as after a drop here) --}}
                 <div hidden data-list-email x-init="setTimeout(() => $wire.takeListEmail())"></div>
             @endif
+            @if ($protocol->exists && \App\Support\ContactsMode::forwarding())
+                <livewire:forwarded-note :protocol="$protocol->id" :key="'forwarded-'.$protocol->id" />   {{-- FR08 --}}
+            @endif
             @if ($emailNotice !== '' && ! $protocol->exists)
                 {{-- R1r: what an e-mail file (.eml) filled in; nothing is saved until Αποθήκευση --}}
                 <div class="alert alert-info d-flex align-items-start gap-2 py-2" role="status" id="email-filled">
@@ -104,6 +107,10 @@
                         @if (\App\Support\Roles::writes(auth()->user()))   {{-- Z34: the receipt's route is for writers (PrintController), not readers --}}
                             <x-pill :href="url('/receipt/'.$protocol->id)" target="_blank" data-action="receipt" title="Απόδειξη παραλαβής, σε νέα καρτέλα">
                                 <i class="bi bi-receipt me-1" aria-hidden="true"></i>Απόδειξη</x-pill>
+                        @endif
+                        @if (\App\Livewire\EmailInbox::mayForward() && \App\Services\Forwarding\ProtocolEmail::file($protocol))   {{-- FR08 --}}
+                            <x-pill x-on:click="Livewire.dispatch('forward-open', { mode: 'protocol', id: {{ $protocol->id }} })" data-action="forward" title="Προώθηση του e-mail με το οποίο καταχωρίστηκε">
+                                <i class="bi bi-forward me-1" aria-hidden="true"></i>Προώθηση</x-pill>
                         @endif
                         @if (\App\Livewire\AuditHistory::allowed(auth()->user()))   {{-- X02: administrators --}}
                             <x-pill :href="url('/history').'?protocol='.urlencode($protocol->protocolnum.'/'.$protocol->etos)" data-action="history"

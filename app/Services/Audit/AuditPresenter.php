@@ -87,7 +87,7 @@ final class AuditPresenter
         'diekperaiosi' => 'Ανάθεση', 'diekp_eos' => 'Διεκπεραίωση έως', 'diekp_date' => 'Διεκπεραιώθηκε την', 'reply_to_email' => 'Απόδειξη σε', 'email_date' => 'Ημ/νία e-mail',
         'flags' => 'Σημάνσεις', 'type' => 'Είδος', 'savedPath' => 'Αρχείο στον δίσκο', 'mimeType' => 'Τύπος αρχείου', 'size' => 'Μέγεθος',
         'sha256' => 'Αποτύπωμα', 'keep' => 'Διατήρηση', 'expires' => 'Λήξη', 'stamp_place' => 'Θέση σφραγίδας',
-        'stamp_opaque' => 'Αδιαφανής σφραγίδα', 'stamp_in_file' => 'Σφραγίδα στο αρχείο', 'deleted_at' => 'Στον κάδο από',
+        'stamp_opaque' => 'Αδιαφανής σφραγίδα', 'stamp_in_file' => 'Σφραγίδα στο αρχείο', 'from_email' => 'Από το e-mail', 'deleted_at' => 'Στον κάδο από',
         'deleted_by' => 'Στον κάδο από τον χρήστη', 'trashed_from' => 'Αρχική θέση', 'protocol_label' => 'Πρωτόκολλο',
         'name' => 'Όνομα', 'username' => 'Όνομα χρήστη', 'email' => 'E-mail', 'role_id' => 'Ρόλος', 'password' => 'Κωδικός',
         'active' => 'Ενεργός', 'describe' => 'Περιγραφή', 'remarks' => 'Παρατηρήσεις', 'keep_alt' => 'Διατήρηση (εναλλακτική)',
@@ -198,7 +198,7 @@ final class AuditPresenter
         return match ($field) {
             'user_id', 'deleted_by' => self::userName((int) $v) ?? '#'.$v,
             'protocol_id' => self::protocolLabel((int) $v),   // Z34: an assignment's protocol by its number, not the id
-            'active', 'stamp_opaque', 'stamp_in_file', 'two_factor_required' => (bool) $v,   // stored as 1 / 0: ναι / όχι
+            'active', 'stamp_opaque', 'stamp_in_file', 'from_email', 'two_factor_required' => (bool) $v,   // stored as 1 / 0: ναι / όχι
             'role_id' => self::lookup('roles', fn () => \App\Models\Role::pluck('role', 'id')->all())[(int) $v] ?? '#'.$v,
             default => $v,
         };
