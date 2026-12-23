@@ -138,7 +138,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-23 02:19 | FR07 | #PR | Security review of forwarding: four weak points closed (hidden sender lines, equal Message-IDs, a group or folder changed while the window is open), each role with each choice tested ([report](../reports/FR07.md)) |
+| 2026-12-23 02:19 | FR07 | #465 | Security review of forwarding: four weak points closed (hidden sender lines, equal Message-IDs, a group or folder changed while the window is open), each role with each choice tested ([report](../reports/FR07.md)) |
 | 2026-12-23 02:06 | FR08 | #464 | «Καταχώριση και προώθηση» and «Προώθηση» on Εισερχόμενα and the protocol, one window for the recipients; optional, off ([report](../reports/FR08.md)) |
 | 2026-12-23 01:39 | FR04 | #463 | The outbox of forwarded e-mails (`Forwarding\Outbox`, `forwards:send`): batches of 50 that do not see each other, limits by recipients, *Αναίρεση*, at most once by itself, refused addresses set aside, one copy in the sent folder; page *Προωθήσεις*; `contactsMode` = `forwarding`. No button forwards yet (FR08) |
 | 2026-12-23 01:22 | FR02 | #462 | Contacts and groups (`contactsMode`, off by default), administrators only: page *Επαφές*, import from Excel / Thunderbird (CSV, LDIF) with a preview, export CSV / LDIF. Sends nothing. New guide FORWARDING.md. Report: FR02.md |
