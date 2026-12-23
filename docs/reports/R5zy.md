@@ -16,7 +16,8 @@ panel. I shouldn't be able to do this».
 ## How it was verified
 - New browser test in `e2e/tests/inbox-list.spec.js`: the list scrolled with the wheel, the header in place and in front of the
   rows; back up to an e-mail, its row below the header. It failed before the change.
-- Browser: `inbox-list`, `inbox-panes` and `inbox-beside`, 14 passed.
+- Browser: every inbox spec in the order CI runs them, 50 passed. (The first version of the new test needed 13 e-mails in the mailbox;
+  in the full run fewer are left by then. It shows 6 a page now.)
 - Picture: [the list scrolled](img/R5zy/r5zy-header.png).
 
 ## Owner actions

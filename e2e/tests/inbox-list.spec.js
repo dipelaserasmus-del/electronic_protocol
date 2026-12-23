@@ -73,13 +73,14 @@ test('the list says more of each e-mail, wider where there is room (R5zv)', asyn
 
 // R5zy (owner, 2026-12-23): «I can scroll past the header on the left side panel. I shouldn't be able to do this»
 test('the header of the list on the left stays while its e-mails scroll (R5zy)', async ({ page }) => {
-  await page.setViewportSize({ width: 1920, height: 500 });
+  await page.setViewportSize({ width: 1920, height: 400 });
   await login(page, 'admin');
-  const previous = await setSetting(page, 'emailNumFetch', '12');
+  const previous = await setSetting(page, 'emailNumFetch', '6');   // few: earlier tests have registered some, and one page has no header
   try {
     await openInbox(page, '/inbox');
     const header = page.locator('.inbox-sidebar-pager');
     const items = page.locator('.inbox-sidebar-item');
+    await expect(header).toBeVisible();
     await items.first().click();
     await expect(items.first()).toHaveClass(/active/);
     await page.waitForTimeout(500);   // the page's own scroll to the e-mail
