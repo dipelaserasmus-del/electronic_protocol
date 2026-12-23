@@ -489,7 +489,7 @@ class ForwardOutboxTest extends FeatureTestCase
         $mail = MailParser::parse((string) file_get_contents($this->dir.'/text'));
         $html = (string) MailContent::html($mail);
         $this->assertStringContainsString('Γεια', $html);
-        $this->assertStringContainsString('<b>Από:</b> a@example.gov.test', $html);
+        $this->assertStringContainsString('Από: a@example.gov.test', $html);
         $this->assertStringContainsString('&lt;b&gt;σημείωμα', $html);
         $this->assertStringNotContainsString('iso-8859-7', $html);
         $this->assertSame(1, preg_match('/cid:(\S+?)"/', $html, $m));

@@ -56,15 +56,29 @@ final class ForwardMessage
         }
         if ($html !== null && trim($html) !== '') {
             $html = (string) preg_replace('~<meta\b[^>]*charset[^>]*>~i', '', $html);   // it is UTF-8 now
-            $block = '<div style="font-family:sans-serif;font-size:14px">'.($note !== '' ? '<p>'.nl2br(e($note)).'</p>' : '')
-                .($link !== null ? '<p><a href="'.e($link).'">Άνοιγμα στην εφαρμογή του πρωτοκόλλου</a></p>' : '')
-                .'<p style="color:#555;border-top:1px solid #bbb;padding-top:8px">Προωθημένο e-mail<br>'
-                .implode('<br>', array_map(fn ($k, $v) => "<b>$k:</b> ".e($v), array_keys($head), $head)).'</p></div>';
-            $with = preg_replace_callback('~<body\b[^>]*>~i', fn ($m) => $m[0].$block, $html, 1, $found);
-            $email->html($found && $with !== null ? $with : $block.$html, 'utf-8');
+            // FR07: «!important» here wins over any style sheet of the e-mail, which could hide these lines
+            $show = 'display:block!important;visibility:visible!important;opacity:1!important;position:static!important;font-size:14px!important;';
+            $block = '<div style="'.$show.'font-family:sans-serif">'.($note !== '' ? '<p style="'.$show.'">'.nl2br(e($note)).'</p>' : '')
+                .($link !== null ? '<p style="'.$show.'"><a href="'.e($link).'">Άνοιγμα στην εφαρμογή του πρωτοκόλλου</a></p>' : '')
+                .'<p style="'.$show.'color:#555!important;border-top:1px solid #bbb;padding-top:8px">Προωθημένο e-mail<br>'
+                .implode('<br>', array_map(fn ($k, $v) => "$k: ".e($v), array_keys($head), $head)).'</p></div>';
+            $at = self::bodyStart($html);
+            $email->html(substr($html, 0, $at).$block.substr($html, $at), 'utf-8');
         }
 
         return $email;
+    }
+
+    /**
+     * FR07: where the page's content begins: after its «<body>», when only what belongs to a page's head stands before it. In any other
+     * e-mail (one without a body, or made so that a «<body>» stands inside a comment or an attribute, where our lines would not be seen): 0.
+     */
+    private static function bodyStart(string $html): int
+    {
+        $attributes = '(?:[^>"\']|"[^"]*"|\'[^\']*\')*+';
+        $head = '\s++|<!--(?!-?>).*?-->|<!doctype[^>]*+>|<\?xml[^>]*+>|<!\[[^>]*+>|<(title|style|script|noscript|xml)\b'.$attributes.'>.*?</\1\s*+>|</?(?:html|head|meta|link|base)\b'.$attributes.'>';
+
+        return preg_match('~^\xEF?\xBB?\xBF?(?>'.$head.')*+<body\b'.$attributes.'>~is', $html, $m) === 1 ? strlen($m[0]) : 0;
     }
 
     /** The same for every batch: a mail program that gets it twice knows it as one e-mail; and the sent copy is found by it */
