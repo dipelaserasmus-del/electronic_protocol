@@ -714,6 +714,7 @@ administrator's rules come before what was learned.
 | FR08 | **Forwarding from the inbox**: *Καταχώριση και προώθηση* / *Προώθηση* (+ *Αναγνωσμένο*) / *Καταχώριση*; the recipients field with groups first (most used, search, part of a group), the confirmation, *Διεκπεραίωση* / *Ενημέρωση* for linked users; forwarding an e-mail already registered, from its protocol | 26 | L | FR04 |
 | FR07 | **Security review, tests per role and with the setting off, manual (both editions), `docs/FORWARDING.md`**: before anyone turns it on | 26 | M | FR08 |
 | FR05 | **Rules**: sender, subject or file name → groups and contacts offered, never sent by themselves; shown / taken / changed counted | 27 | M | FR03, FR07 |
+| FR10a | **The report on past forwards** (owner, 2026-12-23): a script the owner runs offline on Thunderbird's folders, totals only ([FORWARD-LEARNING.md](../FORWARD-LEARNING.md)) | 27 | M | — |
 | FR10 | **Learning from past forwards**: first the measurement on the owner's copy (totals only), then recipients offered from the sender's contact and groups, the subject and the files' names, after the rules | 27 | L | FR05 |
 | FR06 | **Outgoing documents to a group**, from the protocol's form, through the same outbox | 27 | M | FR07 |
 | FR09 | **Later, only if needed** (on hold): LDAP, if exporting to the Thunderbirds is not enough | 28 | L | FR02 |

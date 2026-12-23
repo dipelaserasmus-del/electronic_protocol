@@ -160,6 +160,8 @@ jobs:
           python3 tools/manual_wiki.py --check
       - name: The project-page tools (W08)
         run: python3 tests/project_pages/test_project_pages.py -v
+      - name: The report of past forwards (FR10a)
+        run: python3 tests/forwards/test_forward_report.py -v
       - name: No user data committed (stored files, local-data/, real .env files)
         run: |
           bad=$(git ls-files storage/app local-data .env .env.development .env.real \
