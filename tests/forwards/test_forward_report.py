@@ -143,6 +143,10 @@ class ForwardReport(unittest.TestCase):
         self.assertEqual((6, 1, 1, 4), tuple(n[k] for k in ('forwards', 'how mark', 'how attached', 'how subject')))
         self.assertEqual((2, 1, 1, 2), tuple(n[k] for k in ('by mark', 'by subject', 'by text', 'no sender')))
         self.assertEqual((1, 1), (n['no recipients'], n['only to ourselves']))
+        # only the sent e-mails given: the attached original still says who had sent it (Codex review on #470)
+        alone, n = fr.study([m for m in found.values() if m.sender == OFFICE], {OFFICE})
+        self.assertEqual((0, 3), (n['by mark'], n['by text']))
+        self.assertIn('a:b@x.example.gr', set().union(*(e.features for e in alone)))
         senders = [next((f for f in e.features if f.startswith('a:')), None) for e in examples]
         self.assertCountEqual(['a:a@x.example.gr', 'a:a@x.example.gr', 'a:gone@x.example.gr', 'a:b@x.example.gr'], senders)
 
@@ -172,6 +176,12 @@ class ForwardReport(unittest.TestCase):
         self.assertEqual(d.add(frozenset(SCHOOLS[:20])), d.add(frozenset(SCHOOLS[:21])))
         self.assertNotEqual(d.add(frozenset(SCHOOLS[:20])), d.add(frozenset(SCHOOLS[:8])))
         self.assertIsNone(d.find(frozenset(SCHOOLS[:2])))
+        # changed little by little until it is another group: the first set is no longer it (Codex review on #470)
+        d = fr.Destinations()
+        first = d.add(frozenset(SCHOOLS[:10]))
+        self.assertEqual([first, first], [d.add(frozenset(SCHOOLS[1:11])), d.add(frozenset(SCHOOLS[2:12]))])
+        self.assertIsNone(d.find(frozenset(SCHOOLS[:10])))
+        self.assertEqual(first, d.find(frozenset(SCHOOLS[1:11])))
         # each e-mail goes to someone new: nothing can be right
         examples = []
         for i in range(60):

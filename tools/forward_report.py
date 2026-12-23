@@ -150,7 +150,7 @@ class Reader:
         self.body, self.kept = [], 0
         self.part, self.parts = None, []
         self.nested = None
-        self.nested_ids = []
+        self.nested_ids, self.nested_sender = [], ''
 
     def line(self, line):
         if self.in_head:
@@ -178,6 +178,7 @@ class Reader:
             if line in (b'\n', b'\r\n') or len(self.nested) > 400:
                 h = headers_of(self.nested)
                 self.nested_ids += MESSAGE_ID.findall(h.get(b'message-id', b'').decode('utf-8', 'replace'))
+                self.nested_sender = self.nested_sender or next(iter(addresses(h.get(b'from'))), '')
                 self.nested = None
             else:
                 self.nested.append(line[:4096])
@@ -212,7 +213,7 @@ class Reader:
         m.forward = 'mark' if marked else 'attached' if self.nested_ids and named else 'subject' if named else ''
         m.refs = tuple(ident(i) for i in (marked or self.nested_ids)) if m.forward else ()
         m.files = tuple(sorted({w for p in self.parts for w in words(re.sub(r'\.\w{1,5}$', '', file_name(p)))}))
-        m.inner = inner_sender(h, b''.join(self.body)) if m.forward else ''
+        m.inner = (self.nested_sender or inner_sender(h, b''.join(self.body))) if m.forward else ''
         m.sent = False
         return m
 
@@ -345,13 +346,17 @@ class Destinations:
         self.exact, self.members, self.of_person = {}, [], collections.defaultdict(set)
 
     def find(self, people):
-        if people in self.exact:
-            return self.exact[people]
+        d = self.exact.get(people)
+        if d is not None and self.alike(d, people) >= SAME:   # the group may have changed since then
+            return d
         if len(people) < BIG:
             return None
         common = collections.Counter(d for p in people for d in self.of_person.get(p, ()))
-        best = max(common.items(), key=lambda x: x[1] / len(self.members[x[0]] | people), default=None)
-        return best[0] if best and best[1] / len(self.members[best[0]] | people) >= SAME else None
+        best = max(common, key=lambda d: self.alike(d, people), default=None)
+        return best if best is not None and self.alike(best, people) >= SAME else None
+
+    def alike(self, d, people):
+        return len(self.members[d] & people) / len(self.members[d] | people)
 
     def add(self, people):
         d = self.find(people)
