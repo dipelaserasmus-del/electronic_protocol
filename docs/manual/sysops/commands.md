@@ -150,6 +150,7 @@ Make a backup before any command marked **changes data** ([Backups and restore](
 | `archive:packages` | no (writes the year packages) | run by the `scheduler` container every minute |
 | `inbox:sync [--now]` | **yes** (moves waiting e-mails to their folder, downloads the Inbox) | run by the `scheduler` container every minute, when *Λήψη όλων των email στο παρασκήνιο* is on or e-mails wait to be moved; `--now`: without waiting for the next try. Only as `www-data`: `docker compose exec -u www-data app php artisan inbox:sync --now` |
 | `receipts:retry [--now]` | **yes** (sends waiting receipts) | run by the `scheduler` container every minute while receipts wait; `--now` as above, also only as `www-data` |
+| `forwards:send [--now]` | **yes** (sends the e-mails being forwarded) | run by the `scheduler` container every minute while e-mails wait on *Προωθήσεις*; only if an administrator turned forwarding on. `--now` as above, also only as `www-data` |
 | `attachments:purge-trash` | **yes** (deletes for good) | the same work runs by itself once a day (the day's clean-up); by hand if needed |
 | `audit:purge` | **yes** (deletes old history) | the same work runs by itself once a day (the day's clean-up); by hand if needed |
 | `logs:prune` | **yes** (deletes log files older than `LOG_DAILY_DAYS`, 30 days) | runs by itself every hour outside the working hours; by hand if needed ([how long the logs are kept](daily-operation.md#how-long-the-logs-are-kept)) |
