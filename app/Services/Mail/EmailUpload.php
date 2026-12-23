@@ -37,7 +37,7 @@ final class EmailUpload
      * The form's values, the e-mail's date, the reply address and its attachments; null when it is not an e-mail
      * that can be read (no headers at all, or the parser gave up).
      *
-     * @return array{fields: array<string, string>, email_date: string, reply_to: string, subject: string,
+     * @return array{fields: array<string, string>, email_date: string, sender: string, reply_to: string, subject: string,
      *               files: list<TemporaryUploadedFile>}|null
      */
     public static function read(UploadedFile $file, User $user): ?array
@@ -74,6 +74,7 @@ final class EmailUpload
         return [
             'fields' => array_map('strval', $fields),
             'email_date' => $date->setTimezone(EmailRegistration::zone())->format('d/m/Y H:i:s'),
+            'sender' => MailContent::sender($summary),   // FR11: as the e-mail has it, before SenderNames
             'reply_to' => (string) $defaults['reply_to_email'],
             'subject' => (string) $summary['subject'],
             'files' => $files,

@@ -380,7 +380,9 @@
                         </x-notice>
                     @endif
                     {{-- R1zc (owner): Αρχή έκδοσης first, then Τόπος έκδοσης and Παραλήπτης --}}
-                    <x-form.text name="in_arxi_ekdosis" :value="$form['in_arxi_ekdosis']" live label="Αρχή έκδοσης" list="suggest-in_arxi_ekdosis" :error="$e('in_arxi_ekdosis')" />
+                    <x-form.text name="in_arxi_ekdosis" :value="$form['in_arxi_ekdosis']" live label="Αρχή έκδοσης" list="suggest-in_arxi_ekdosis" :error="$e('in_arxi_ekdosis')">
+                        @include('livewire.partials.sender-corrected', ['sent' => $emailSender, 'now' => $form['in_arxi_ekdosis'], 'field' => 'form.in_arxi_ekdosis'])
+                    </x-form.text>
                     <div class="row g-2">
                         <x-form.text class="col-md-6" name="in_topos_ekdosis" :value="$form['in_topos_ekdosis']" label="Τόπος έκδοσης" list="suggest-in_topos_ekdosis" :error="$e('in_topos_ekdosis')" />
                         <x-form.text class="col-md-6" name="in_paraliptis" :value="$form['in_paraliptis']" label="Παραλήπτης" list="suggest-in_paraliptis" :error="$e('in_paraliptis')" />
