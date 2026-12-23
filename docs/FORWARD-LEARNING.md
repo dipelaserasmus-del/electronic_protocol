@@ -1,6 +1,6 @@
 # Learning from past forwards (FR10)
 
-Last update: 2026-12-23 20:35 (FR10a: the report)
+Last update: 2026-12-23 22:13 (FR10b: compared with the most used people and groups)
 
 **State:** FR10a, the report the owner runs, is ready. FR10 (suggested recipients in the application) is decided from its numbers. Nothing here is part of the running application.
 
@@ -12,7 +12,7 @@ On the development computer, not the server. Python 3.9 or newer is enough (Fedo
    only on the server is not in its files.
 2. **Copy its folders to the disk.** In Thunderbird: *Help → Troubleshooting Information → Profile Folder → Open Folder*. Close Thunderbird, and copy `ImapMail` (and `Mail`, if it has the account's local folders) to the external disk. The
    sent e-mails matter most; the inbox and its subfolders give the original of each forward.
-3. **Run it** in the code folder, with the folder's own path (more than one may be given):
+3. **Run it** in the code folder, with the folder's own path (more than one may be given, e.g. an archive of older years):
 
    ```bash
    python3 tools/forward_report.py "/run/media/$USER/DISK/ImapMail"
@@ -46,6 +46,7 @@ If it says that no folder of sent e-mails was recognised, add `--mine office@exa
 - **«Without recipients (Bcc not kept)»**: how much of the past cannot teach anything.
 - **«The most possible»**: how often the same people had been chosen before. No method can do better.
 - **«From the sender only»** near **«Sender, subject and files»**: the administrator's rules (FR05) would be enough, without learning. Much lower: learning is worth it.
+- **The two small tables** (1–4 people, 5 or more): the same three ways for each kind. Learning is worth it only where its line is clearly better than «Always the most used».
 - **«It is sure of its first guess in … and then right in …»**: when the application could offer one group, already ticked or not.
 
 Tests: `python3 tests/forwards/test_forward_report.py -v` (CI: *Progress tracker & data hygiene*). Next: FR10, after the owner has seen the numbers; forwarding itself: [FORWARDING.md](FORWARDING.md).
