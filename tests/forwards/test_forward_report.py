@@ -101,6 +101,7 @@ class ForwardReport(unittest.TestCase):
             self.assertEqual('50%', value(out, 'Received e-mails that were forwarded'))
             self.assertEqual('2', value(out, '(5 people or more, used 3 times or more)'))
             self.assertRegex(out, r'Sender, subject and files\s+100%\s+100%')
+            self.assertRegex(out, r'Always the most used people\s+100%\n')   # all the small ones go to one colleague
             self.assertRegex(out, r'Always the most used ones\s+0%\s+100%')   # they come in turn: the most used is never the next
             for private in ('@', 'example', 'Fwd: Ε', 'Εγκύκλιος', 'Office <', 'INBOX', 'Απεσταλ', 'mail.', d):
                 self.assertNotIn(private, out)
@@ -189,7 +190,17 @@ class ForwardReport(unittest.TestCase):
             e.when, e.to, e.features, e.known = i * 86400, frozenset({f'p{i}@x'}), {'t:same'}, True
             examples.append(e)
         r, _ = fr.evaluate(examples, 0.5)
-        self.assertEqual((30, 0, 0, 0), (r['tested'], r['seen before'], r['all 3'], r['few found']))
+        self.assertEqual((30, 0, 0, 0), (r['tested'], r['seen before'], r['all 3'], r['few all']))
+
+    def test_the_people_offered_are_compared_with_simply_the_most_used_ones(self):
+        examples = []
+        for i in range(120):                       # twelve senders, each for a colleague of their own
+            e = fr.Example()
+            e.when, e.to, e.features, e.known = i * 86400, frozenset({f'p{i % 12}@x'}), {f'a:s{i % 12}@x', f't:word{i}'}, True
+            examples.append(e)
+        r, _ = fr.evaluate(examples, 0.5)
+        self.assertEqual((60, 60, 60), (r['few'], r['few sender'], r['few all']))
+        self.assertEqual((0, 0), (r['few most'], r['many']))   # in turn: the next one is never among the 5 most used
 
     def test_it_can_neither_write_nor_use_the_network(self):
         code = ('import sys; sys.path.insert(0, sys.argv[1]); import forward_report as f, os, socket\nf.guard()\n'

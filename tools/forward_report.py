@@ -462,7 +462,7 @@ def evaluate(examples, share):
     cut = len(examples) - int(len(examples) * share)
     dests, start = Destinations(), examples[0].when
     ways = {'most': Learner(start, ''), 'sender': Learner(start, 'ad'), 'all': Learner(start, 'adtfn')}
-    persons = Learner(start, 'adtfn')
+    persons = {way: Learner(start, learner.kinds) for way, learner in ways.items()}
     r = collections.Counter()
     for i, e in enumerate(examples):
         if i >= cut:
@@ -475,15 +475,21 @@ def evaluate(examples, share):
                     r['sure'] += 1
                     r['sure right'] += got[0][0] == actual
                 for k in (1, 3):
-                    r[f'{way} {k}'] += actual is not None and actual in [d for d, _ in got[:k]]
+                    right = actual is not None and actual in [d for d, _ in got[:k]]
+                    r[f'{way} {k}'] += right
+                    r[f'many {way} {k}'] += right and len(e.to) >= BIG
             if len(e.to) < BIG:
                 r['few'] += 1
-                r['few found'] += e.to <= {p for p, _ in persons.guess(e.features, 5)}
+                for way, learner in persons.items():
+                    r[f'few {way}'] += e.to <= {p for p, _ in learner.guess(e.features, 5)}
+            else:
+                r['many'] += 1
         e.dest = dests.add(e.to)
         for learner in ways.values():
             learner.learn(e.features, (e.dest,), e.when)
         if len(e.to) < BIG:
-            persons.learn(e.features, e.to, e.when)
+            for learner in persons.values():
+                learner.learn(e.features, e.to, e.when)
     return r, dests
 
 
@@ -606,7 +612,13 @@ def main():
         print(f"  {label:<44}{pct(r[way + ' 1'], t):>12}{pct(r[way + ' 3'], t):>14}")
     row('The most possible (those people had been chosen before)', pct(r['seen before'], t))
     row('It is sure of its first guess in', pct(r['sure'], t), f"and then right in {pct(r['sure right'], r['sure'])}")
-    row(f'To 1–{BIG - 1} people: all of them among 5 offered', pct(r['few found'], r['few']))
+    print(f"\n  Of these, the {r['few']:,} to 1–{BIG - 1} people: all of them among 5 people offered")
+    for way, label in (('most', 'Always the most used people'), ('sender', 'From the sender only'), ('all', 'Sender, subject and files')):
+        print(f"  {label:<44}{pct(r['few ' + way], r['few']):>12}")
+    print(f"\n  Of these, the {r['many']:,} to {BIG} people or more: the right group")
+    print(f"  {'':<44}{'first':>12}{'in first 3':>14}")
+    for way, label in (('most', 'Always the most used groups'), ('sender', 'From the sender only'), ('all', 'Sender, subject and files')):
+        print(f"  {label:<44}{pct(r[f'many {way} 1'], r['many']):>12}{pct(r[f'many {way} 3'], r['many']):>14}")
     print('\nNo names, addresses or subjects are in this report.')
 
     if a.show_groups:
