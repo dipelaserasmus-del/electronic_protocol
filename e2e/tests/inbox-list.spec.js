@@ -70,3 +70,39 @@ test('the list says more of each e-mail, wider where there is room (R5zv)', asyn
     await setSetting(page, 'emailNumFetch', previous);
   }
 });
+
+// R5zy (owner, 2026-12-23): «I can scroll past the header on the left side panel. I shouldn't be able to do this»
+test('the header of the list on the left stays while its e-mails scroll (R5zy)', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 400 });
+  await login(page, 'admin');
+  const previous = await setSetting(page, 'emailNumFetch', '6');   // few: earlier tests have registered some, and one page has no header
+  try {
+    await openInbox(page, '/inbox');
+    const header = page.locator('.inbox-sidebar-pager');
+    const items = page.locator('.inbox-sidebar-item');
+    await expect(header).toBeVisible();
+    await items.first().click();
+    await expect(items.first()).toHaveClass(/active/);
+    await page.waitForTimeout(500);   // the page's own scroll to the e-mail
+    await page.locator('#inbox-sidebar').hover();
+    await page.mouse.wheel(0, 150);
+    await expect.poll(() => page.locator('#inbox-sidebar').evaluate((el) => el.scrollTop)).toBeGreaterThan(40);
+    // in place, and in front of the rows, the chosen one included
+    expect(await header.evaluate((el) => {
+      const [h, list] = [el.getBoundingClientRect(), el.parentElement.getBoundingClientRect()];
+      return Math.abs(h.top - list.top) <= 2 && el.contains(document.elementFromPoint(h.left + h.width / 2, h.top + h.height / 2));
+    })).toBe(true);
+    await evidence(page, 'r5zy-header');
+
+    // going back up to an e-mail, the list stops with its row below the header, not under it
+    await page.locator('#inbox-sidebar').evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    await items.nth(1).evaluate((el) => document.querySelector(el.getAttribute('href')).scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await expect.poll(() => page.evaluate(() => {
+      const row = document.querySelector('.inbox-sidebar-item.active').getBoundingClientRect();
+      return row.top >= document.querySelector('.inbox-sidebar-pager').getBoundingClientRect().bottom - 1;
+    })).toBe(true);
+    await expect(items.last()).not.toHaveClass(/active/);
+  } finally {
+    await setSetting(page, 'emailNumFetch', previous);
+  }
+});

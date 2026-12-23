@@ -756,6 +756,8 @@ tasks = [
   { id = "Z63", title = "Docs audit of Batch 26: BATCH-26.md", phase = "Z", batch = 26, size = "S", deps = ["FR07"], status = "done", pr = 466 },
   # owner, 2026-12-23, after step 305: «there is no note under it to signify this … if the user clicks on it, replace the Αρχή έκδοσης with the original»
   { id = "FR11", title = "Αρχή έκδοσης corrected from the senders' list: always said, and one click puts back what the e-mail had; the three choices of Επαφές και προώθηση explained", phase = "E", batch = 26, size = "S", deps = ["FR03", "FR02"], status = "done", pr = 468 },
+  # owner, 2026-12-23 (screenshot): «I can scroll past the header on the left side panel. I shouldn't be able to do this»
+  { id = "R5zy", title = "The inbox's list on the left: its header (Σελίδα 1 από 6) stays in place while the e-mails scroll", phase = "R", batch = 26, size = "S", deps = ["R5zv"], status = "done", pr = 467 },
   { id = "FR05", title = "Rules that offer recipients: sender, subject or file name to groups and contacts; shown / taken / changed counted", phase = "E", batch = 27, size = "M", deps = ["FR03", "FR07"], status = "todo" },
   { id = "FR10", title = "Recipients learned from past forwards: a measurement first, then groups and contacts offered after the rules", phase = "E", batch = 27, size = "L", deps = ["FR05"], status = "todo" },
   { id = "FR06", title = "Outgoing documents sent to a group from the protocol's form, through the same outbox", phase = "E", batch = 27, size = "M", deps = ["FR07"], status = "todo" },
