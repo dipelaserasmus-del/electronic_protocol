@@ -871,7 +871,7 @@ same with suggesting groups of contacts that an email will be forwarded to … w
 development cycle»). **Background only since 2026-12-22**: the plan, its order and the tasks are in «Batches 26–28» above, and
 where this text differs (LDAP, the queue, what each FR number is), that section holds.
 
-**Decided by the owner (2026-12-12)**, still on hold:
+**Decided by the owner (2026-12-12)**, when it was still on hold:
 - **At most about 100 recipients** for one e-mail (the worst case). The design is sized for that, not for thousands:
   Bcc split into a few messages within the mail server's limit on recipients per message (a setting); whether a
   queue is needed at that size is decided in FR04.
@@ -1098,7 +1098,7 @@ depend on one application, and the attachments, which take too much space, go to
 18. **Batch 18 — finishing touches** (owner, 2026-12-09): Z34 (each role's typical day) → Z31 (everything asked for, checked) → Z32 (the manual) → milestone M3 → Z33 (third security review) → Z35 (penetration test) → Z36 (the batch closed, the last docs audit)
 19. **Batch 23** (owner, 2026-12-22; Batches 19–22 in HANDOFF): R5zs → R5zt → R5zu → R7j → R5zv → R5zw → HD02; Z60 the docs audit
 20. **Batch 24** (owner, 2026-12-22): S09 → A15 → R2zb (R2zc, the e-mail, on hold); Z62 the docs audit
-21. **Batch 26** (owner, 2026-12-22/23; Batch 25 was R6zb alone): FR03 → FR01 → FR02 → FR04 → FR08 → FR07; Z63 the docs audit. Then Batch 27 when the owner says: FR05 → FR10 → FR06
+21. **Batch 26** (owner, 2026-12-22/23; Batch 25 was R6zb alone): FR03 → FR01 → FR02 → FR04 → FR08 → FR07; Z63 the docs audit; then FR11, R5zy and, first of Batch 27, the owner's report FR10a, FR10b; Z64 the docs audit. The rest of Batch 27 when the owner says: FR05 → FR10 → FR06
 
 X01 can be moved earlier at any time (it is generic and doesn't depend on module rebuilds).
 

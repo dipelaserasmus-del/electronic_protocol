@@ -1,9 +1,9 @@
 # Contacts, groups and forwarding
 
-Last update: 2026-12-23 02:17 (FR07: the security review); 2026-12-23 02:06 (FR08: the buttons); 2026-12-23 01:43 (FR04: the outbox); 2026-12-23 01:21 (FR02: contacts and groups)
+Last update: 2026-12-23 22:52 (Z64: where learning from past forwards stands); 2026-12-23 02:17 (FR07: the security review); 2026-12-23 02:06 (FR08: the buttons); 2026-12-23 01:43 (FR04: the outbox); 2026-12-23 01:21 (FR02: contacts and groups)
 
 Optional for the whole application (owner, 2026-12-22): one setting, `contactsMode`, administrators only, **off by default**. The plan is in
-[BACKLOG](plan/BACKLOG.md) («Batches 26–28»); what sch.gr accepts is in [FR01](reports/FR01.md). For users: the manual's pages on [contacts](manual/admin/contacts.md) and [forwarding](manual/user/forward-an-email.md).
+[BACKLOG](plan/BACKLOG.md) («Batches 26–28»); what sch.gr accepts is in [FR01](reports/FR01.md). For users: the manual's pages on [contacts](manual/admin/contacts.md) and [forwarding](manual/user/forward-an-email.md). Suggested recipients are not built yet (Batch 27); the owner's offline report on past forwards: [FORWARD-LEARNING.md](FORWARD-LEARNING.md).
 
 ## Where the code is
 
