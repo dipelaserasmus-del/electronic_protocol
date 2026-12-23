@@ -1908,7 +1908,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **FR08** | Forwarding from the inbox and from a protocol: register and forward / forward / register, recipients field, confirmation with the number of recipients, Διεκπεραίωση or Ενημέρωση for linked users | FR04 | 1.1 | 0.2 | 2.8 | 3.8 | 13.3 | 14.4 | 10.6 | #464 |
 | ✅ | **FR07** | Forwarding: security review, tests per role and with the setting off, manual in both editions, docs/FORWARDING.md | FR08 | 0.5 | 0.1 | 3.8 | 4.4 | 14.4 | 15.0 | 10.6 | #465 |
 | ✅ | **Z63** | Docs audit of Batch 26: BATCH-26.md | FR07 | 0.3 | 0.1 | 4.4 | 4.7 | 16.3 | 16.6 | 11.9 | #466 |
-| ✅ | **FR11** | Αρχή έκδοσης corrected from the senders' list: always said, and one click puts back what the e-mail had; the three choices of Επαφές και προώθηση explained | FR03, FR02 | 0.3 | 0.1 | 1.6 | 2.0 | 16.3 | 16.6 | 14.6 |  |
+| ✅ | **FR11** | Αρχή έκδοσης corrected from the senders' list: always said, and one click puts back what the e-mail had; the three choices of Επαφές και προώθηση explained | FR03, FR02 | 0.3 | 0.1 | 1.6 | 2.0 | 16.3 | 16.6 | 14.6 | #468 |
 | ⬜ | **FR05** | Rules that offer recipients: sender, subject or file name to groups and contacts; shown / taken / changed counted | FR03, FR07 | 0.5 | 0.1 | 4.4 | 4.9 | 15.0 | 15.5 | 10.6 |  |
 | ⬜ | **FR10** | Recipients learned from past forwards: a measurement first, then groups and contacts offered after the rules | FR05 | 1.1 | 0.2 | 4.9 | 6.0 | 15.5 | 16.6 | 10.6 |  |
 | ⬜ | **FR06** | Outgoing documents sent to a group from the protocol's form, through the same outbox | FR07 | 0.5 | 0.1 | 4.4 | 4.9 | 16.1 | 16.6 | 11.7 |  |
