@@ -1922,7 +1922,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **R5zy** | The inbox's list on the left: its header (Σελίδα 1 από 6) stays in place while the e-mails scroll | R5zv | 0.3 | 0.1 | 13.0 | 13.3 | 16.3 | 16.6 | 3.3 | #467 |
 | ⬜ | **FR05** | Rules that offer recipients: sender, subject or file name to groups and contacts; shown / taken / changed counted | FR03, FR07 | 0.5 | 0.1 | 4.4 | 4.9 | 15.0 | 15.5 | 10.6 |  |
 | ✅ | **FR10a** | A report the owner runs offline on the office's own past forwards (Thunderbird's folders): what could be learned, totals only | — | 0.5 | 0.1 | 0.0 | 0.5 | 14.6 | 15.2 | 14.6 | #470 |
-| ✅ | **FR10b** | The report on past forwards compares the people and the groups offered with simply the most used ones | FR10a | 0.3 | 0.1 | 0.5 | 0.9 | 15.2 | 15.5 | 14.6 |  |
+| ✅ | **FR10b** | The report on past forwards compares the people and the groups offered with simply the most used ones | FR10a | 0.3 | 0.1 | 0.5 | 0.9 | 15.2 | 15.5 | 14.6 | #471 |
 | ⬜ | **FR10** | Recipients learned from past forwards: a measurement first, then groups and contacts offered after the rules | FR05, FR10a, FR10b | 1.1 | 0.2 | 4.9 | 6.0 | 15.5 | 16.6 | 10.6 |  |
 | ⬜ | **FR06** | Outgoing documents sent to a group from the protocol's form, through the same outbox | FR07 | 0.5 | 0.1 | 4.4 | 4.9 | 16.1 | 16.6 | 11.7 |  |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 16.3 | 16.6 | 16.3 | #169 |

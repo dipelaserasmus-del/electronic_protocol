@@ -138,7 +138,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-23 22:13 | FR10b | #PR | After the owner's first run: part 4 of `tools/forward_report.py` compares the people (1–4) and the groups (5+) offered with simply the most used ones ([report](../reports/FR10b.md)) |
+| 2026-12-23 22:13 | FR10b | #471 | After the owner's first run: part 4 of `tools/forward_report.py` compares the people (1–4) and the groups (5+) offered with simply the most used ones ([report](../reports/FR10b.md)) |
 | 2026-12-23 20:35 | FR10a | #470 | Owner: learn from the office's own past forwards; `tools/forward_report.py` reads Thunderbird's folders offline (no writing, no network), learns from the older forwards, guesses the newest, prints totals only ([report](../reports/FR10a.md), [guide](../FORWARD-LEARNING.md)) |
 | 2026-12-23 16:16 | — | #469 | Docs only: the owner's steps 275, 277, 279, 282–288 and 310 ticked; OWNER-TODO's next message: 12 steps before the move |
 | 2026-12-23 10:15 | R5zy | #467 | `.inbox-sidebar-pager` sticky, `listFollows()` stops below it; browser test ([R5zy](../reports/R5zy.md)) |
