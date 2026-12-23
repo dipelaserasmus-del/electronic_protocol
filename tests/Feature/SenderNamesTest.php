@@ -219,13 +219,39 @@ class SenderNamesTest extends FeatureTestCase
         $mail = fn (string $from) => "From: $from\r\nTo: protocol@sender.test\r\nSubject: Documents\r\nDate: Tue, 22 Dec 2026 10:00:00 +0200\r\nMessage-ID: <".md5($from)
             ."@dokimi.example.gr>\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nText\r\n";
         $mailbox->messages[1] = $mail('"'.self::SENT_AS.'" <dim1@dokimi.example.gr>');
+        $mailbox->messages[3] = $mail('dim1@dokimi.example.gr');
         $mailbox->messages[2] = $mail('"Some Office" <office@dokimi.example.gr>');
 
         $page = Livewire::actingAs($this->writer())->test(EmailInbox::class)
             ->assertSet('forms.1.in_arxi_ekdosis', self::NAME.' <dim1@dokimi.example.gr>')
             ->assertSet('forms.2.in_arxi_ekdosis', 'Some Office <office@dokimi.example.gr>')
-            ->assertSee('Στο e-mail: '.self::SENT_AS)->assertDontSee('Στο e-mail: Some Office');
+            ->assertSee('Αυτόματα διορθωμένο. Επαναφορά;')->assertSee(self::SENT_AS.'</button>', false)
+            // FR11: the e-mail has no name at all
+            ->assertSet('forms.3.in_arxi_ekdosis', self::NAME.' <dim1@dokimi.example.gr>');
+        $notes = fn () => substr_count($page->html(), 'sender-corrected');
+        $this->assertSame(2, $notes());
+        $this->assertStringContainsString('>dim1@dokimi.example.gr</button>', $page->html());
+        // put back, corrected again, and nothing once the user wrote something else
+        $page->set('forms.3.in_arxi_ekdosis', 'dim1@dokimi.example.gr')->assertSee('Όπως ήρθε στο e-mail. Διόρθωση;')->assertSee(self::NAME.'</button>', false);
+        $page->set('forms.3.in_arxi_ekdosis', 'Κάποιος άλλος');
+        $this->assertSame(1, $notes());
         $page->set('forms.1.fakelos', 'Φ.1')->call('register', 1)->assertHasNoErrors();
         $this->assertSame(self::NAME.' <dim1@dokimi.example.gr>', Protocol::where('thema', 'Documents')->sole()->in_arxi_ekdosis);
+    }
+
+    /** FR11: the same note when an e-mail file fills the protocol form in */
+    public function test_the_form_filled_from_an_e_mail_file_says_the_sender_was_corrected(): void
+    {
+        $this->sender();
+        $eml = fn () => \Illuminate\Http\UploadedFile::fake()->createWithContent('mail.eml', 'From: "'.self::SENT_AS."\" <dim1@dokimi.example.gr>\r\nTo: protocol@sender.test\r\n"
+            ."Subject: Documents\r\nDate: Tue, 22 Dec 2026 10:00:00 +0200\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nText\r\n");
+        $page = Livewire::actingAs($this->writer())->test(\App\Livewire\ProtocolForm::class)->assertDontSee('Αυτόματα διορθωμένο')->set('picked', [$eml()])
+            ->assertSet('form.in_arxi_ekdosis', self::NAME.' <dim1@dokimi.example.gr>')->assertSee('Αυτόματα διορθωμένο. Επαναφορά;')->assertSee(self::SENT_AS.'</button>', false)
+            ->set('form.in_arxi_ekdosis', self::SENT_AS.' <dim1@dokimi.example.gr>')->assertSee('Όπως ήρθε στο e-mail. Διόρθωση;');
+        $page->call('removeUpload', 0)->assertDontSee('Όπως ήρθε στο e-mail');
+
+        // what the user had typed stays, without a note
+        Livewire::actingAs($this->writer())->test(\App\Livewire\ProtocolForm::class)->set('form.in_arxi_ekdosis', 'Κάποιος')->set('picked', [$eml()])
+            ->assertSet('form.in_arxi_ekdosis', 'Κάποιος')->assertDontSee('Αυτόματα διορθωμένο');
     }
 }

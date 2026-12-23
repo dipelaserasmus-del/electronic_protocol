@@ -111,6 +111,9 @@ class ProtocolForm extends Component
     /** review of R1r: the new file (its temporary name) whose e-mail filled the form in; date and reply address are its own */
     #[Locked]
     public string $emailSource = '';
+    /** FR11: its sender as it came, when it filled Αρχή έκδοσης in (partials/sender-corrected) */
+    #[Locked]
+    public string $emailSender = '';
 
     /**
      * R7f: an e-mail file dropped on the list (ListEmailDrop), the name of its temporary file; the page takes it right
@@ -609,6 +612,7 @@ class ProtocolForm extends Component
             }
         }
         $this->emailSource = $file->getFilename();
+        $this->emailSender = in_array(self::LABELS['in_arxi_ekdosis'], $filled, true) ? $mail['sender'] : '';
         $this->emailDate = $mail['email_date'];
         $this->emailReplyTo = $mail['reply_to'];
 
@@ -658,7 +662,7 @@ class ProtocolForm extends Component
     {
         // review of R1r: the e-mail that filled the form removed: its date and reply address go with it (the fields stay)
         if ($this->emailSourceIndex() === $index) {
-            $this->emailSource = $this->emailReplyTo = $this->emailNotice = '';
+            $this->emailSource = $this->emailSender = $this->emailReplyTo = $this->emailNotice = '';
             $this->emailDate = null;
         }
         $uploads = array_values((array) $this->uploads);

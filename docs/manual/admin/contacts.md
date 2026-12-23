@@ -5,6 +5,14 @@ administrator turns it on. Only administrators see it. **Nothing is sent from th
 
 You can keep the list here once, and give the same address book to every Thunderbird in the office.
 
+## The three choices
+
+| Choice | What there is | For whom |
+|---|---|---|
+| *Κλειστό* | Nothing. | Nobody |
+| *Μόνο επαφές* | An address book: the page *Επαφές*, with contacts and groups. No button that sends an e-mail exists anywhere. Use it to prepare and check your groups before you turn forwarding on, or to give the same address book to every Thunderbird. | Administrators |
+| *Επαφές και προώθηση* | The same address book, and the buttons *Προώθηση* and *Καταχώριση και προώθηση* in *Εισερχόμενα* and on protocols: they send an e-mail to the contacts and groups you choose. | Forwarding: *Υπεύθυνος Πρωτοκόλλου* and administrators. The page *Επαφές*: administrators only |
+
 ## Turn it on
 
 1. Open *Ρυθμίσεις*, then *Επαφές και προώθηση* under *E-mail*.
