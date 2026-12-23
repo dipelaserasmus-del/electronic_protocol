@@ -35,6 +35,7 @@ Each Greek page's first heading is exactly the text below. **Every link to a pag
 | user/the-list.md | The list of protocols | Η λίστα πρωτοκόλλων |
 | user/register-a-protocol.md | Register a protocol | Καταχώριση πρωτοκόλλου |
 | user/register-from-email.md | Register an e-mail | Καταχώριση e-mail |
+| user/forward-an-email.md | Forward an e-mail | Προώθηση e-mail |
 | user/edit-a-protocol.md | Edit, copy or delete a protocol | Επεξεργασία, αντιγραφή ή διαγραφή πρωτοκόλλου |
 | user/attachments.md | Attachments | Συνημμένα |
 | user/assignments.md | Assignments | Αναθέσεις |

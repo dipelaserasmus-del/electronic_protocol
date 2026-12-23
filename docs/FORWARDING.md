@@ -1,9 +1,9 @@
 # Contacts, groups and forwarding
 
-Last update: 2026-12-23 01:43 (FR04: the outbox; the buttons follow with FR08); 2026-12-23 01:21 (FR02: contacts and groups)
+Last update: 2026-12-23 02:06 (FR08: the buttons); 2026-12-23 01:43 (FR04: the outbox); 2026-12-23 01:21 (FR02: contacts and groups)
 
 Optional for the whole application (owner, 2026-12-22): one setting, `contactsMode`, administrators only, **off by default**. The plan is in
-[BACKLOG](plan/BACKLOG.md) («Batches 26–28»); what sch.gr accepts is in [FR01](reports/FR01.md). For users: [the manual's page](manual/admin/contacts.md).
+[BACKLOG](plan/BACKLOG.md) («Batches 26–28»); what sch.gr accepts is in [FR01](reports/FR01.md). For users: the manual's pages on [contacts](manual/admin/contacts.md) and [forwarding](manual/user/forward-an-email.md).
 
 ## Where the code is
 
@@ -19,6 +19,11 @@ Optional for the whole application (owner, 2026-12-22): one setting, `contactsMo
 | The message | `ForwardMessage`: rebuilt from the original (text, HTML, inline pictures, attachments) with the note and the sender's details above; same Message-ID for every batch |
 | Limits, pauses | `ForwardLimits` (settings, and their least and most), `SendingPause` (also keeps the receipts' pause: the same account) |
 | The copy in the sent folder | `SentCopies`: after the last batch, looked up by Message-ID before it is put |
+| Whom | `Recipients::of($pick)`: groups, contacts, typed addresses and who was left out → each address once, always from the database; `find()`, `offered()` |
+| The window | `ForwardBox` (one a page, outside the forms), opened by the event `forward-open`; modes `register`, `only`, `protocol` |
+| On «Εισερχόμενα» | `Concerns\ForwardsEmails` of `EmailInbox`: `askForward()` opens it, `registerAndForward()` does both, `forwarded()` marks it read |
+| A protocol's e-mail | `ProtocolEmail`: its `.eml`, or made again from the page and the e-mail's own files |
+| «Προωθείται σε …» | `ForwardedNote`, on the e-mail's card and the protocol |
 | Page and notices | `/forwards` (`ForwardsPage`), `ForwardsStatus` under the setting, `SettingsPage::turnForwardingOff()` |
 
 ## The rules the code keeps (tests check them)
@@ -33,7 +38,6 @@ Optional for the whole application (owner, 2026-12-22): one setting, `contactsMo
   becomes another name) and its kind unless the line says one. A line that cannot be used, or fits two contacts, is left out and named. `import()` makes the
   plan again on what the directory has at that moment, in one transaction.
 - **The CSV reads back unchanged.** Cells that a spreadsheet would run as a formula get a `'`, which `read()` takes off.
-- The linked user is only written here; it does nothing until FR08.
 
 **The outbox**
 
@@ -48,9 +52,18 @@ Optional for the whole application (owner, 2026-12-22): one setting, `contactsMo
 - **Off with forwards waiting**: the administrator chooses first. Let go, they are still sent; `retry()` refuses.
 - The old version never sends them: `LegacyExporter` takes the permits away. The full backups do not copy `forwards/`.
 
+**The buttons (FR08)**
+
+- **The browser's choice is only ids.** `Recipients` and the assignments are worked out again on the server at the click; a user nobody chose as a recipient is not assigned.
+- **Registered first, then forwarded.** What the outbox would refuse is checked before the registration. Refused by the form: nothing goes in, and the form's assignments are put back.
+  Registered and not forwarded: the card says it. Registered by somebody else meanwhile: not forwarded.
+- **The link to the protocol only to linked users**, in a message of their own (`forward_recipients.linked`).
+- **Only the e-mail goes out**, never a file added to the protocol. *Εξερχόμενο* is never filled.
+- A done protocol is not opened again by an assignment from here.
+
 Not the same as [*Ονομασίες αποστολέων*](SENDER-NAMES.md) (FR03), which corrects senders' names and works without this. Its senders can be copied here.
 
 ## Before changing it
 
-`ContactsTest`, `ForwardOutboxTest` (a real SMTP conversation: `tests/Support/smtp-server.php`), `LivewireAccessTest`, `RouteAccessTest`; browser `e2e/tests/contacts.spec.js`,
-`forwards.spec.js`. A real Thunderbird has not read the LDIF yet: OWNER-TODO, step 307.
+`ContactsTest`, `ForwardFromInboxTest`, `ForwardOutboxTest` (a real SMTP conversation: `tests/Support/smtp-server.php`), `LivewireAccessTest`, `RouteAccessTest`; browser `e2e/tests/contacts.spec.js`,
+`forwards.spec.js`, `forward-from-inbox.spec.js`. A real Thunderbird has not read the LDIF yet: OWNER-TODO, step 307.

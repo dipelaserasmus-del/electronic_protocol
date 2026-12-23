@@ -148,6 +148,11 @@ file.
 - With the e-mail beside the form (next section), the column on the right turns green too and lists the protocol's
   files there, with 👁 and *Με σφραγίδα*, ready to print.
 
+## Forward an e-mail to others
+
+*Καταχώριση και προώθηση…* and *Προώθηση…* are there for the *Υπεύθυνος Πρωτοκόλλου* and administrators, if forwarding is turned on. See
+[Forward an e-mail](forward-an-email.md).
+
 ## An e-mail that is not a protocol
 
 Press *Αναγνωσμένο*. The e-mail leaves the inbox without a protocol and turns grey: *Μεταφέρθηκε στα αναγνωσμένα,

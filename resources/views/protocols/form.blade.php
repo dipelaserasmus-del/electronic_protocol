@@ -5,6 +5,9 @@
 
 @section('content')
     <livewire:protocol-form :protocol="$protocol" :copy="$copy" :prefill-num="$prefillNum" :list-email="$listEmail ?? null" />
+    @if ($protocol?->exists && ! $copy && \App\Livewire\EmailInbox::mayForward() && \App\Services\Forwarding\ProtocolEmail::file($protocol))
+        <livewire:forward-box />   {{-- FR08: outside the form --}}
+    @endif
 
     {{-- values offered while typing (most used in recent protocols) --}}
     @foreach (\App\Support\Suggestions::for(auth()->user()) as $field => $values)

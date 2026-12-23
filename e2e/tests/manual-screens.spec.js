@@ -323,11 +323,8 @@ test('admin: admin-old-years', async ({ page }) => {
   }
 });
 
-// FR02: «Επαφές», with invented contacts; the setting on for the picture only
-test('admin: admin-contacts', async ({ page }) => {
-  await login(page, 'admin');
-  const previous = await setSetting(page, 'contactsMode', 'contacts');
-  try {
+/** «Επαφές» with invented contacts (the setting is on) */
+async function demoContacts(page) {
     await page.goto('/contacts');
     if (!(await page.locator('#contacts-table').count())) {
       await page.locator('#contacts-many').click();
@@ -340,7 +337,44 @@ test('admin: admin-contacts', async ({ page }) => {
       await expect(page.locator('#contacts-table')).toBeVisible();
       await page.reload();
     }
+}
+
+// FR02: «Επαφές»; the setting on for the picture only
+test('admin: admin-contacts', async ({ page }) => {
+  await login(page, 'admin');
+  const previous = await setSetting(page, 'contactsMode', 'contacts');
+  try {
+    await demoContacts(page);
     await shot(page, 'admin-contacts');
+  } finally {
+    await setSetting(page, 'contactsMode', previous);
+  }
+});
+
+// FR08: whom an e-mail is forwarded to; nothing is sent
+test('user: user-forward', async ({ page }) => {
+  await login(page, 'admin');
+  const previous = await setSetting(page, 'contactsMode', 'forwarding');
+  try {
+    await demoContacts(page);
+    await openInbox(page);
+    const message = page.locator('article.inbox-message').filter({ has: page.locator('[data-action="register-forward"]') }).first();
+    const uid = await message.getAttribute('data-uid');
+    if (!(await message.locator(`#f-${uid}-fakelos`).inputValue())) {
+      await message.locator(`#f-${uid}-fakelos`).click();
+      await message.locator(`#folder-list-${uid} li[role=option]`).first().click();
+    }
+    const button = message.locator('[data-action="register-forward"]').first();
+    if (!(await button.isVisible())) await message.locator('.pill-more > button').click();
+    await button.click();
+    const dialog = page.locator('#forward-dialog');
+    await dialog.locator('#forward-find').fill('ολα τα σχ');
+    await dialog.locator('.forward-found [role=option]').first().click();
+    await dialog.locator('.forward-group').click();
+    await expect(dialog.locator('#forward-send')).toContainText('σε 3 παραλήπτες');
+    await dialog.locator('#forward-note').fill('Για ενημέρωσή σας.');
+    await page.waitForTimeout(400);
+    await shot(page, 'user-forward');
   } finally {
     await setSetting(page, 'contactsMode', previous);
   }

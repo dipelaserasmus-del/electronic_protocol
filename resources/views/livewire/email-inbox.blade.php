@@ -76,6 +76,12 @@
         </x-notice>
     @endif
 
+    {{-- FR08: forwards that did not go to everybody --}}
+    @if ($forwardsNotSent)
+        <x-notice type="warning" id="forwards-not-sent"><strong>{{ $forwardsNotSent === 1 ? 'Μία προώθηση δεν στάλθηκε σε όλους' : $forwardsNotSent.' προωθήσεις δεν στάλθηκαν σε όλους' }}, ή δεν είναι βέβαιο ότι στάλθηκε.</strong>
+            <a href="{{ url('/forwards') }}">Προωθήσεις</a></x-notice>
+    @endif
+
     {{-- R5zj: the e-mails come from the background download; the server has stopped answering it --}}
     @if ($silentSince && ! $failure)
         <x-notice type="warning" id="inbox-silent">
@@ -248,6 +254,9 @@
                             <small class="{{ $envelope === 'none' ? 'text-body-secondary text-nowrap' : 'visually-hidden' }}">{{ $date($m['date'], 'd/m/Y H:i:s') }}</small>
                         </header>
 
+                        @isset($forwarded[$uid])
+                            <div class="px-3 pt-2"><livewire:forwarded-note :source="$forwarded[$uid]['source']" :protocol="$state['protocol_id'] ?? null" :key="'forwarded-'.$uid.'-'.($state['protocol_id'] ?? 0)" /></div>
+                        @endisset
                         @if ($state)
                             <div class="card-body">
                                 @if ($state['type'] === 'registered')
@@ -335,6 +344,10 @@
                                     <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" x-on:click="toggleMail({{ $uid }})" :aria-expanded="(!! mailShown[{{ $uid }}]).toString()"
                                             aria-expanded="false" aria-controls="{{ $beside ? 'mail-'.$uid.' pane-mail-'.$uid : 'mail-'.$uid }}" data-action="show-mail">
                                         <span x-show="! mailShown[{{ $uid }}]">Εμφάνιση email ▾</span><span x-show="mailShown[{{ $uid }}]" x-cloak>Απόκρυψη ▴</span></button>
+                                    @if ($mayForward && $saved)
+                                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" data-action="forward-registered"
+                                                x-on:click="Livewire.dispatch('forward-open', { mode: 'protocol', id: {{ $state['protocol_id'] }} })"><i class="bi bi-forward me-1" aria-hidden="true"></i>Προώθηση</button>
+                                    @endif
                                     @if ($next)
                                         <button type="button" class="btn btn-sm btn-outline-primary rounded-pill" x-on:click="go({{ $next }})" data-action="next-mail">
                                             Επόμενο email ↓</button>
@@ -631,6 +644,14 @@
                                     <x-pill :variant="$receiptOnly ? 'primary' : 'secondary'" wire:click="register({{ $uid }}, true)" wire:loading.attr="disabled" wire:target="register,markRead" data-action="register-receipt">
                                         <i class="bi bi-envelope-check" aria-hidden="true"></i> Καταχώριση και απόδειξη
                                     </x-pill>
+                                    @if ($mayForward)   {{-- FR08: both open the dialog; nothing is sent by them --}}
+                                        <x-pill wire:click="askForward({{ $uid }}, true)" wire:loading.attr="disabled" wire:target="register,markRead,askForward,registerAndForward" data-action="register-forward">
+                                            <i class="bi bi-forward-fill" aria-hidden="true"></i> Καταχώριση και προώθηση…
+                                        </x-pill>
+                                        <x-pill wire:click="askForward({{ $uid }}, false)" wire:loading.attr="disabled" wire:target="register,markRead,askForward,registerAndForward" data-action="forward" title="Προώθηση χωρίς πρωτόκολλο">
+                                            <i class="bi bi-forward" aria-hidden="true"></i> Προώθηση…
+                                        </x-pill>
+                                    @endif
                                     <x-pill wire:click="markRead({{ $uid }})" wire:loading.attr="disabled" wire:target="register,markRead" data-action="mark-read" title="Το email φεύγει από τα εισερχόμενα χωρίς πρωτόκολλο">
                                         <i class="bi bi-envelope-open" aria-hidden="true"></i> Αναγνωσμένο
                                     </x-pill>

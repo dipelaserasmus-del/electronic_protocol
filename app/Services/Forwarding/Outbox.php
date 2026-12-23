@@ -84,12 +84,66 @@ final class Outbox
     /**
      * Into the outbox. The same e-mail to the same people while it waits (a second click): the one that waits.
      *
-     * @param list<array{address: string, name?: ?string, contact_id?: ?int}> $recipients
-     * @param array{note?: ?string, groups?: list<string>, protocol?: ?Protocol} $more
+     * @param list<array{address: string, name?: ?string, contact_id?: ?int, linked?: bool}> $recipients linked: the protocol's link in their e-mail
+     * @param array{note?: ?string, groups?: list<string>, protocol?: ?Protocol, from?: ?string} $more from: who had sent it, when $raw does not say
      *
      * @throws ForwardRefused nothing was written; the message says why
      */
     public static function add(User $user, string $raw, string $subject, array $recipients, array $more = []): Forward
+    {
+        $people = self::check($user, $recipients);
+        $protocol = $more['protocol'] ?? null;
+        $subject = mb_substr(self::line($subject), 0, 500);
+        $note = trim((string) ($more['note'] ?? ''));
+        $source = self::sourceKey($raw);
+        $open = hash('sha256', $source.'|'.$subject.'|'.$note.'|'.implode(',', array_keys($people)));
+        if (($waiting = Forward::where('open_key', $open)->first()) !== null) {
+            return $waiting;
+        }
+        $token = (string) Str::uuid();
+        $bytes = self::checkSize($raw, $subject, $note, $token);
+        $from = MailContent::sender(MailContent::summary(MailParser::parse($raw))) ?: self::line((string) ($more['from'] ?? ''));
+        $forward = new Forward(['token' => $token, 'open_key' => $open, 'source_key' => $source, 'protocol_id' => $protocol?->id,
+            'label' => $protocol === null ? null : "{$protocol->protocolnum}/{$protocol->etos}", 'subject' => $subject,
+            'original_from' => mb_substr($from, 0, 500), 'note' => $note === '' ? null : $note,
+            'groups' => array_values($more['groups'] ?? []), 'total' => count($people), 'bytes' => $bytes, 'user_id' => $user->id,
+            'user_name' => mb_substr((string) $user->name, 0, 255), 'created_at' => now(), 'copy' => Forward::COPY_NONE,
+            'send_after' => now()->addSeconds(ForwardLimits::of('forwardUndoSeconds')), 'expires_at' => now()->addHours(self::GIVE_UP_HOURS)]);
+        if (! Storage::disk('local')->put($forward->path(), $raw)) {
+            throw new ForwardRefused('Δεν προωθήθηκε: το e-mail δεν μπόρεσε να αποθηκευτεί. Ενημερώστε τον υπεύθυνο του διακομιστή.');
+        }
+        $permits = [];
+        try {
+            if (! self::anyWaiting()) {
+                self::here();   // from now on the scheduler comes every minute
+            }
+            DB::transaction(function () use ($forward, $people, &$permits) {
+                $forward->save();
+                // the office's own network first: it has the higher limit
+                uksort($people, fn ($a, $b) => ForwardLimits::isOther($a) <=> ForwardLimits::isOther($b));
+                self::batches($forward, new \Illuminate\Database\Eloquent\Collection(array_map(fn ($p) => ForwardRecipient::create($p + ['forward_id' => $forward->id, 'status' => ForwardRecipient::WAITING]), array_values($people))), $permits);
+            });
+        } catch (\Throwable $e) {
+            array_map(fn ($t) => Cache::forget(self::permitKey($t)), $permits);
+            Storage::disk('local')->delete($forward->path());
+            if ($e instanceof \Illuminate\Database\UniqueConstraintViolationException && ($waiting = Forward::where('open_key', $open)->first()) !== null) {
+                return $waiting;   // the same at the same moment
+            }
+            throw $e;
+        }
+        AuditLog::record('forward_asked', 'forward', $forward->id, $protocol?->id, self::toWhom($forward->groups, $forward->recipients()->orderBy('id')->pluck('address')->all()), self::about($forward), $user);
+
+        return $forward;
+    }
+
+    /**
+     * Would add() take it? Asked before a protocol is saved in the same step (FR08), so that it is not registered and then not sent.
+     *
+     * @return array<string, array{address: string, name: ?string, contact_id: ?int, linked: bool}> each address once
+     *
+     * @throws ForwardRefused
+     */
+    public static function check(User $user, array $recipients): array
     {
         if (! ContactsMode::forwarding()) {
             throw new ForwardRefused('Η προώθηση e-mail δεν είναι ενεργοποιημένη.');
@@ -107,54 +161,20 @@ final class Outbox
         if (count($people) > self::MAX_RECIPIENTS) {
             throw new ForwardRefused('Έως '.self::MAX_RECIPIENTS.' παραλήπτες κάθε φορά.');
         }
-        $protocol = $more['protocol'] ?? null;
-        $subject = mb_substr(self::line($subject), 0, 500);
-        $note = trim((string) ($more['note'] ?? ''));
-        $source = self::sourceKey($raw);
-        $open = hash('sha256', $source.'|'.$subject.'|'.$note.'|'.implode(',', array_keys($people)));
-        if (($waiting = Forward::where('open_key', $open)->first()) !== null) {
-            return $waiting;
-        }
-        $token = (string) Str::uuid();
-        $message = ForwardMessage::build($raw, $subject, $note, $token);
-        $bytes = ForwardMessage::size($message);
+
+        return $people;
+    }
+
+    /** @return int its bytes, as it will be sent @throws ForwardRefused too large */
+    public static function checkSize(string $raw, string $subject, string $note, string $token = 'x'): int
+    {
+        $bytes = ForwardMessage::size(ForwardMessage::build($raw, $subject, $note, $token));
         $most = ForwardLimits::of('forwardMaxMb');
         if ($bytes > $most * 1024 * 1024) {
             throw new ForwardRefused('Το e-mail είναι πολύ μεγάλο για προώθηση: '.ceil($bytes / 1048576)." MB, με όριο $most MB. Στείλτε το από το πρόγραμμα αλληλογραφίας, χωρίς τα μεγάλα συνημμένα.");
         }
-        $forward = new Forward(['token' => $token, 'open_key' => $open, 'source_key' => $source, 'protocol_id' => $protocol?->id,
-            'label' => $protocol === null ? null : "{$protocol->protocolnum}/{$protocol->etos}", 'subject' => $subject,
-            'original_from' => mb_substr(MailContent::sender(MailContent::summary(MailParser::parse($raw))), 0, 500), 'note' => $note === '' ? null : $note,
-            'groups' => array_values($more['groups'] ?? []), 'total' => count($people), 'bytes' => $bytes, 'user_id' => $user->id,
-            'user_name' => mb_substr((string) $user->name, 0, 255), 'created_at' => now(), 'copy' => Forward::COPY_NONE,
-            'send_after' => now()->addSeconds(ForwardLimits::of('forwardUndoSeconds')), 'expires_at' => now()->addHours(self::GIVE_UP_HOURS)]);
-        if (! Storage::disk('local')->put($forward->path(), $raw)) {
-            throw new ForwardRefused('Δεν προωθήθηκε: το e-mail δεν μπόρεσε να αποθηκευτεί. Ενημερώστε τον υπεύθυνο του διακομιστή.');
-        }
-        $permits = [];
-        try {
-            if (! self::anyWaiting()) {
-                self::here();   // from now on the scheduler comes every minute
-            }
-            DB::transaction(function () use ($forward, $people, &$permits) {
-                $forward->save();
-                // the office's own network first: it has the higher limit
-                uksort($people, fn ($a, $b) => ForwardLimits::isOther($a) <=> ForwardLimits::isOther($b));
-                foreach (array_chunk($people, ForwardLimits::of('forwardPerMessage')) as $some) {
-                    $permits[] = self::batch($forward, new \Illuminate\Database\Eloquent\Collection(array_map(fn ($p) => ForwardRecipient::create($p + ['forward_id' => $forward->id, 'status' => ForwardRecipient::WAITING]), array_values($some))));
-                }
-            });
-        } catch (\Throwable $e) {
-            array_map(fn ($t) => Cache::forget(self::permitKey($t)), $permits);
-            Storage::disk('local')->delete($forward->path());
-            if ($e instanceof \Illuminate\Database\UniqueConstraintViolationException && ($waiting = Forward::where('open_key', $open)->first()) !== null) {
-                return $waiting;   // the same at the same moment
-            }
-            throw $e;
-        }
-        AuditLog::record('forward_asked', 'forward', $forward->id, $protocol?->id, self::toWhom($forward->groups, $forward->recipients()->orderBy('id')->pluck('address')->all()), self::about($forward), $user);
 
-        return $forward;
+        return $bytes;
     }
 
     /** For the action history: which e-mail @return array<string, string> */
@@ -178,7 +198,7 @@ final class Outbox
     /**
      * Each address once, as it will be written
      *
-     * @return array<string, array{address: string, name: ?string, contact_id: ?int}>
+     * @return array<string, array{address: string, name: ?string, contact_id: ?int, linked: bool}>
      */
     private static function unique(array $recipients): array
     {
@@ -188,7 +208,7 @@ final class Outbox
             if (! Directory::isAddress($address)) {
                 throw new ForwardRefused('Μη έγκυρη διεύθυνση e-mail: '.self::line($address).'.');
             }
-            $people[$address] ??= ['address' => $address, 'name' => mb_substr(self::line((string) ($r['name'] ?? '')), 0, 191) ?: null, 'contact_id' => $r['contact_id'] ?? null];
+            $people[$address] ??= ['address' => $address, 'name' => mb_substr(self::line((string) ($r['name'] ?? '')), 0, 191) ?: null, 'contact_id' => $r['contact_id'] ?? null, 'linked' => (bool) ($r['linked'] ?? false)];
         }
         ksort($people);
 
@@ -214,10 +234,25 @@ final class Outbox
      *
      * @return Collection<int, Forward>
      */
-    public static function before(string $sourceKey): Collection
+    public static function before(string $sourceKey, ?int $protocolId = null): Collection
     {
-        return self::hasTable() ? Forward::where('source_key', $sourceKey)
+        return self::hasTable() ? Forward::where(fn ($q) => $q->where('source_key', $sourceKey)->when($protocolId !== null, fn ($q) => $q->orWhere('protocol_id', $protocolId)))
             ->whereHas('recipients', fn ($q) => $q->where('status', '!=', ForwardRecipient::CANCELLED))->orderByDesc('id')->limit(10)->get() : collect();
+    }
+
+    /**
+     * The messages to these recipients; those who get the protocol's link in ones of their own (FR08)
+     *
+     * @param \Illuminate\Database\Eloquent\Collection<int, ForwardRecipient> $recipients
+     * @param list<string> $permits filled as they are made, to be taken back if the transaction fails
+     */
+    private static function batches(Forward $forward, \Illuminate\Database\Eloquent\Collection $recipients, array &$permits): void
+    {
+        foreach ($recipients->partition(fn (ForwardRecipient $r) => $r->linked) as $same) {
+            foreach ($same->chunk(ForwardLimits::of('forwardPerMessage')) as $some) {
+                $permits[] = self::batch($forward, $some);
+            }
+        }
     }
 
     /**
@@ -276,9 +311,7 @@ final class Outbox
                 }
                 ForwardBatch::where('forward_id', $forward->id)->whereIn('status', [ForwardBatch::CHECK, ForwardBatch::FAILED])->update(['status' => ForwardBatch::CLOSED]);
                 ForwardRecipient::whereKey($again->modelKeys())->update(['tries' => 0, 'error' => null]);
-                foreach ($again->chunk(ForwardLimits::of('forwardPerMessage')) as $some) {
-                    $permits[] = self::batch($forward, $some);
-                }
+                self::batches($forward, $again, $permits);
                 $locked->update(['finished_at' => null, 'seen_at' => null, 'send_after' => now(), 'expires_at' => now()->addHours(self::GIVE_UP_HOURS)]);
                 AuditLog::record('forward_asked', 'forward', $forward->id, $forward->protocol_id, self::toWhom([], $again->pluck('address')->all()), ['again' => true] + self::about($forward));
 
@@ -298,6 +331,12 @@ final class Outbox
             $forward->update(['seen_at' => now()]);
             self::finish($forward);
         }
+    }
+
+    /** Forwards that were not sent to somebody, or perhaps not, and nobody said «Εντάξει» yet: said on «Εισερχόμενα» */
+    public static function attention(): int
+    {
+        return self::hasTable() ? Forward::whereNull('seen_at')->whereHas('recipients', fn ($q) => $q->whereIn('status', ForwardRecipient::ATTENTION))->count() : 0;
     }
 
     // ---- the scheduler ----
@@ -407,7 +446,7 @@ final class Outbox
             return true;
         }
         try {
-            $email = ForwardMessage::of($forward, $raw);
+            $email = ForwardMessage::of($forward, $raw, $forward->protocol_id !== null && $people->contains(fn (ForwardRecipient $r) => $r->linked));
         } catch (\Throwable $e) {
             report($e);
             self::settle($mine, ForwardBatch::FAILED, ForwardRecipient::FAILED, $e->getMessage());

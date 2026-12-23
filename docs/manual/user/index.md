@@ -40,22 +40,23 @@ Daily work:
 5. [Edit, copy or delete a protocol](edit-a-protocol.md): changing a saved protocol, time limits, «Αντιγραφή ως νέο».
 6. [Attachments](attachments.md): adding files, previewing them, the stamp, renaming and removing files.
 7. [Register an e-mail](register-from-email.md): dragged from your mail program onto a new protocol (the usual way for writers), or from the *Εισερχόμενα* page.
-8. [Assignments](assignments.md): assigning protocols, finding your assignments, marking them as done.
+8. [Forward an e-mail](forward-an-email.md): to schools, departments or colleagues, with or without registering it. For the *Υπεύθυνος Πρωτοκόλλου* and administrators, if it is turned on.
+9. [Assignments](assignments.md): assigning protocols, finding your assignments, marking them as done.
 
 Finding and checking:
 
-9. [Search](search.md): the search box, the search words, the advanced search, what ΑΡΙΑΔΝΗ finds in the old years, the pending check.
-10. [Printing](printing.md): the protocol book, the attachments printout, Excel, the receipt.
-11. [Protocol checks](checks.md): missing numbers, wrong dates, possible duplicates and more.
-12. [The trash](trash.md): what happens to a deleted protocol or file and how to get it back.
+10. [Search](search.md): the search box, the search words, the advanced search, what ΑΡΙΑΔΝΗ finds in the old years, the pending check.
+11. [Printing](printing.md): the protocol book, the attachments printout, Excel, the receipt.
+12. [Protocol checks](checks.md): missing numbers, wrong dates, possible duplicates and more.
+13. [The trash](trash.md): what happens to a deleted protocol or file and how to get it back.
 
 Your own tools:
 
-13. [Your notepad](notepad.md): private notes and to-do lists on every page.
+14. [Your notepad](notepad.md): private notes and to-do lists on every page.
 
 The old years:
 
-14. [Old years: ΑΡΙΑΔΝΗ](old-years.md): where the years that left the application are, and how to read them.
+15. [Old years: ΑΡΙΑΔΝΗ](old-years.md): where the years that left the application are, and how to read them.
 
 ## See also
 - [Administrator manual](../admin/index.md)

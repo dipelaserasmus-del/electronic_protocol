@@ -11,6 +11,9 @@ You can keep the list here once, and give the same address book to every Thunder
 2. Choose *Μόνο επαφές* and click *Αποθήκευση*.
 3. *Επαφές* is now in the user menu, under *Διαχείριση*.
 
+With *Επαφές και προώθηση* the *Υπεύθυνος Πρωτοκόλλου* and the administrators can also [forward e-mails](../user/forward-an-email.md) to them, and new choices appear below:
+the time for *Αναίρεση*, the sent folder of the mailbox, and how many e-mails are sent at a time. Leave them as they are if you are not sure.
+
 If you choose *Κλειστό* again, the page disappears for everyone. The contacts and groups stay, and are there if you turn it on again.
 
 ![Επαφές](../img/admin-contacts.png)
@@ -22,7 +25,8 @@ If you choose *Κλειστό* again, the page disappears for everyone. The cont
 3. *Είδος*: *Σχολική μονάδα*, *Τμήμα*, *Πρόσωπο*, *Υπηρεσία / φορέας* or *Άλλο*. *Κωδικός μονάδας* is for a school unit's code; it may be empty.
 4. The e-mail addresses, one on each line. **The first one is where e-mails go**; the others only help to recognise the contact. An
    address belongs to one contact.
-5. Other names, if you want to find the contact by them too. You can also choose the user of the application who is this contact, and the groups.
+5. Other names, if you want to find the contact by them too. You can also choose the groups, and the user of the application who is this contact: when an
+   e-mail is forwarded to them, the protocol can be assigned to them too.
 6. Click *Αποθήκευση*.
 
 The search box finds a contact by its name, other names, address or code, without accents. The list beside it shows only one group, or
