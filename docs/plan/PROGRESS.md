@@ -1913,7 +1913,7 @@ te = expected hours; ES/EF = earliest start/finish; LS/LF = latest start/finish;
 | ✅ | **Z63** | Docs audit of Batch 26: BATCH-26.md | FR07 | 0.3 | 0.1 | 4.4 | 4.7 | 16.3 | 16.6 | 11.9 | #466 |
 | ✅ | **FR11** | Αρχή έκδοσης corrected from the senders' list: always said, and one click puts back what the e-mail had; the three choices of Επαφές και προώθηση explained | FR03, FR02 | 0.3 | 0.1 | 1.6 | 2.0 | 16.3 | 16.6 | 14.6 | #468 |
 | ⬜ | **FR05** | Rules that offer recipients: sender, subject or file name to groups and contacts; shown / taken / changed counted | FR03, FR07 | 0.5 | 0.1 | 4.4 | 4.9 | 15.0 | 15.5 | 10.6 |  |
-| ✅ | **FR10a** | A report the owner runs offline on the office's own past forwards (Thunderbird's folders): what could be learned, totals only | — | 0.5 | 0.1 | 0.0 | 0.5 | 15.0 | 15.5 | 15.0 |  |
+| ✅ | **FR10a** | A report the owner runs offline on the office's own past forwards (Thunderbird's folders): what could be learned, totals only | — | 0.5 | 0.1 | 0.0 | 0.5 | 15.0 | 15.5 | 15.0 | #470 |
 | ⬜ | **FR10** | Recipients learned from past forwards: a measurement first, then groups and contacts offered after the rules | FR05, FR10a | 1.1 | 0.2 | 4.9 | 6.0 | 15.5 | 16.6 | 10.6 |  |
 | ⬜ | **FR06** | Outgoing documents sent to a group from the protocol's form, through the same outbox | FR07 | 0.5 | 0.1 | 4.4 | 4.9 | 16.1 | 16.6 | 11.7 |  |
 | ✅ | **B03d** | Date reset on save (closed: not seen again) | — | 0.3 | 0.1 | 0.0 | 0.3 | 16.3 | 16.6 | 16.3 | #169 |

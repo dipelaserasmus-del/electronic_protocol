@@ -138,7 +138,7 @@ file in every task's PR: the current state, the open items, a row in the [task l
 
 | Date | Task | PR | Notes |
 |---|---|---|---|
-| 2026-12-23 20:35 | FR10a | #PR | Owner: learn from the office's own past forwards; `tools/forward_report.py` reads Thunderbird's folders offline (no writing, no network), learns from the older forwards, guesses the newest, prints totals only ([report](../reports/FR10a.md), [guide](../FORWARD-LEARNING.md)) |
+| 2026-12-23 20:35 | FR10a | #470 | Owner: learn from the office's own past forwards; `tools/forward_report.py` reads Thunderbird's folders offline (no writing, no network), learns from the older forwards, guesses the newest, prints totals only ([report](../reports/FR10a.md), [guide](../FORWARD-LEARNING.md)) |
 | 2026-12-23 09:50 | FR11 | #468 | Owner after step 305: the note under *Αρχή έκδοσης* for every correction (also without a name in the e-mail), *Αυτόματα διορθωμένο. Επαναφορά;* with a click that puts back what the e-mail had, and back; also with an .eml; the three choices of *Επαφές και προώθηση* explained ([report](../reports/FR11.md)) |
 | 2026-12-23 02:34 | Z63 | #466 | Docs audit of Batch 26: BATCH-26.md; commands, ARCHITECTURE, INBOX, SETTINGS, PITFALLS, HANDOFF, OWNER-TODO (question 28) ([Z63](../reports/Z63.md)) |
 | 2026-12-23 02:19 | FR07 | #465 | Security review of forwarding: four weak points closed (hidden sender lines, equal Message-IDs, a group or folder changed while the window is open), each role with each choice tested ([report](../reports/FR07.md)) |

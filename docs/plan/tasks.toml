@@ -758,7 +758,7 @@ tasks = [
   { id = "FR11", title = "Αρχή έκδοσης corrected from the senders' list: always said, and one click puts back what the e-mail had; the three choices of Επαφές και προώθηση explained", phase = "E", batch = 26, size = "S", deps = ["FR03", "FR02"], status = "done", pr = 468 },
   { id = "FR05", title = "Rules that offer recipients: sender, subject or file name to groups and contacts; shown / taken / changed counted", phase = "E", batch = 27, size = "M", deps = ["FR03", "FR07"], status = "todo" },
   # owner, 2026-12-23: «we could speed up this learning process if you craft a script that reads these emails (offline of course)»
-  { id = "FR10a", title = "A report the owner runs offline on the office's own past forwards (Thunderbird's folders): what could be learned, totals only", phase = "E", batch = 27, size = "M", deps = [], status = "done" },
+  { id = "FR10a", title = "A report the owner runs offline on the office's own past forwards (Thunderbird's folders): what could be learned, totals only", phase = "E", batch = 27, size = "M", deps = [], status = "done", pr = 470 },
   { id = "FR10", title = "Recipients learned from past forwards: a measurement first, then groups and contacts offered after the rules", phase = "E", batch = 27, size = "L", deps = ["FR05", "FR10a"], status = "todo" },
   { id = "FR06", title = "Outgoing documents sent to a group from the protocol's form, through the same outbox", phase = "E", batch = 27, size = "M", deps = ["FR07"], status = "todo" },
   { id = "FR09", title = "Only if needed: LDAP shared with the Thunderbirds", phase = "E", batch = 0, size = "L", deps = ["FR02"], status = "on-hold" },
