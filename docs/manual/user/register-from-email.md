@@ -74,7 +74,7 @@ The form is already filled in from the e-mail:
 | *Θέμα* | The e-mail's subject. Without a subject, the name of its attachment. |
 | *Αριθ. εισερχ.* | The time the e-mail was sent (for example `09:15:00`). If the document has its own protocol number, type that number instead. |
 | *Ημ/νία εισερχ.* | The date the e-mail was sent. |
-| *Αρχή έκδοσης* | The sender. For a sender on the office's [list](../admin/sender-names.md), its proper name; the name the e-mail came with is under the field (*Στο e-mail: …*). |
+| *Αρχή έκδοσης* | The sender. For a sender on the office's [list](../admin/sender-names.md), its proper name; under the field, *Αυτόματα διορθωμένο. Επαναφορά;* and a click on the name puts back what the e-mail had. |
 | *Περίληψη* | The start of the e-mail's text, up to 1,000 characters (a longer text ends in «…»). In a forwarded e-mail, a long list of recipients is shortened to the first two and «… και άλλοι N». The whole e-mail is kept with the protocol. |
 | *Παραλήπτης* (in *Επιπλέον πεδία Εισερχόμενων*) | Your name. |
 | *Απόδειξη παραλαβής σε* | The address for a receipt (the e-mail's reply address, or its sender). |

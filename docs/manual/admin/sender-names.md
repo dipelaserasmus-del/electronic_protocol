@@ -6,8 +6,8 @@ this page.
 
 What it does for a sender on the list:
 
-- **A new e-mail**: *Αρχή έκδοσης* is filled in with the proper name and the address. The name the e-mail came with is shown
-  under the field (*Στο e-mail: …*). The user can still change the field.
+- **A new e-mail**: *Αρχή έκδοσης* is filled in with the proper name and the address. Under the field
+  it says *Αυτόματα διορθωμένο. Επαναφορά;* with the name (or address) the e-mail came with: a click on it puts that back, and another click corrects it again.
 - **The search**: the proper name also finds the protocols registered earlier under the other names. Under the sender,
   the result shows the proper name.
 

@@ -78,9 +78,17 @@ test('a sender is found by its own name whatever its e-mails say, and its next e
     }
     const field = message.locator('[id^="i-in_arxi_ekdosis"], [wire\\:model\\.live\\.blur$=".in_arxi_ekdosis"]').first();
     await expect(field).toHaveValue(`${NAME} <school2@sch.example.test>`);
-    await expect(message.locator('.sender-sent-as')).toHaveText('Στο e-mail: 2ο Δημοτικό Σχολείο Δοκιμής');
+    // FR11: one click puts back what the e-mail had, another corrects it again
+    const note = message.locator('.sender-corrected');
+    await expect(note).toHaveText(/^\s*Αυτόματα διορθωμένο\. Επαναφορά;\s*2ο Δημοτικό Σχολείο Δοκιμής\s*$/);
     await field.scrollIntoViewIfNeeded();
-    await evidence(page, 'fr03-inbox');
+    await evidence(page, 'fr11-corrected');
+    await note.getByRole('button').click();
+    await expect(field).toHaveValue('2ο Δημοτικό Σχολείο Δοκιμής <school2@sch.example.test>');
+    await expect(note).toContainText('Όπως ήρθε στο e-mail. Διόρθωση;');
+    await evidence(page, 'fr11-put-back');
+    await note.getByRole('button').click();
+    await expect(field).toHaveValue(`${NAME} <school2@sch.example.test>`);
   } finally {
     await removeAll(page);
   }
