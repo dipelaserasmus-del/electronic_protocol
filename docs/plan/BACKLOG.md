@@ -620,7 +620,7 @@ come first because they also help before the move. Milestone M4 is the point to 
 
 ### Batches 26–28 — contacts and forwarding (owner, 2026-12-22): FR01–FR10
 Owner: «Plan it your way», after the summary and suggestions of 2026-12-22, and «make this contacts and forwarding
-mechanism optional inside the app. The admin should decide whether they will enable it app-wide». **Batch 26 started 2026-12-23**
+mechanism optional inside the app. The admin should decide whether they will enable it app-wide». **Batch 26 done 2026-12-23** ([BATCH-26.md](../reports/BATCH-26.md)), started
 (owner: «since what we're building will be optional I don't see a reason to wait»). The background and the decisions of 2026-12-10/12 are under «Later» below;
 where the two differ, this section holds.
 
@@ -1096,6 +1096,7 @@ depend on one application, and the attachments, which take too much space, go to
 18. **Batch 18 — finishing touches** (owner, 2026-12-09): Z34 (each role's typical day) → Z31 (everything asked for, checked) → Z32 (the manual) → milestone M3 → Z33 (third security review) → Z35 (penetration test) → Z36 (the batch closed, the last docs audit)
 19. **Batch 23** (owner, 2026-12-22; Batches 19–22 in HANDOFF): R5zs → R5zt → R5zu → R7j → R5zv → R5zw → HD02; Z60 the docs audit
 20. **Batch 24** (owner, 2026-12-22): S09 → A15 → R2zb (R2zc, the e-mail, on hold); Z62 the docs audit
+21. **Batch 26** (owner, 2026-12-22/23; Batch 25 was R6zb alone): FR03 → FR01 → FR02 → FR04 → FR08 → FR07; Z63 the docs audit. Then Batch 27 when the owner says: FR05 → FR10 → FR06
 
 X01 can be moved earlier at any time (it is generic and doesn't depend on module rebuilds).
 

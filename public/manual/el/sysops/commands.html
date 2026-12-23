@@ -388,6 +388,11 @@ docker compose exec app php artisan help attachments:import
 <td>το εκτελεί το container <code>scheduler</code> κάθε λεπτό όσο περιμένουν αποδείξεις· <code>--now</code> όπως παραπάνω, επίσης μόνο ως <code>www-data</code></td>
 </tr>
 <tr>
+<td><code>forwards:send [--now]</code></td>
+<td><strong>ναι</strong> (στέλνει τα e-mail που προωθούνται)</td>
+<td>το εκτελεί το container <code>scheduler</code> κάθε λεπτό όσο περιμένουν e-mail στις <em>Προωθήσεις</em>· μόνο αν ένας Διαχειριστής ενεργοποίησε την προώθηση. <code>--now</code> όπως παραπάνω, επίσης μόνο ως <code>www-data</code></td>
+</tr>
+<tr>
 <td><code>attachments:purge-trash</code></td>
 <td><strong>ναι</strong> (διαγράφει οριστικά)</td>
 <td>η ίδια εργασία εκτελείται μόνη της μία φορά τη μέρα (ο καθαρισμός της ημέρας)· με το χέρι αν χρειαστεί</td>

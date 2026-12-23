@@ -376,6 +376,11 @@ server:</p>
 <td>run by the <code>scheduler</code> container every minute while receipts wait; <code>--now</code> as above, also only as <code>www-data</code></td>
 </tr>
 <tr>
+<td><code>forwards:send [--now]</code></td>
+<td><strong>yes</strong> (sends the e-mails being forwarded)</td>
+<td>run by the <code>scheduler</code> container every minute while e-mails wait on <em>Προωθήσεις</em>; only if an administrator turned forwarding on. <code>--now</code> as above, also only as <code>www-data</code></td>
+</tr>
+<tr>
 <td><code>attachments:purge-trash</code></td>
 <td><strong>yes</strong> (deletes for good)</td>
 <td>the same work runs by itself once a day (the day's clean-up); by hand if needed</td>
