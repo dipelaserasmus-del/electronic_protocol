@@ -64,10 +64,11 @@ class Attachment extends Model
         'expires',
         'flag',
         'stamp_in_file',   // R4f
+        'from_email',   // FR08
     ];
 
     /** D03: numbers; D04: DATE column, Z01d: read as a date (App\Casts\DateOnly) */
-    protected $casts = ['size' => 'integer', 'deleted_by' => 'integer', 'expires' => \App\Casts\DateOnly::class, 'stamp_in_file' => 'boolean', 'stamp_opaque' => 'boolean'];
+    protected $casts = ['size' => 'integer', 'deleted_by' => 'integer', 'expires' => \App\Casts\DateOnly::class, 'stamp_in_file' => 'boolean', 'stamp_opaque' => 'boolean', 'from_email' => 'boolean'];
 
     public function protocol(){
         return $this->belongsTo('App\Models\Protocol');

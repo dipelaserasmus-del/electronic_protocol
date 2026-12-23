@@ -81,7 +81,7 @@ class ForwardFromInboxTest extends FeatureTestCase
             $this->inbox();   // the page it is opened from
         }
 
-        return Livewire::actingAs($this->who)->test(ForwardBox::class)->call('open', $mode, $id, $subject);
+        return Livewire::actingAs($this->who)->test(ForwardBox::class)->call('open', $mode, $id, $subject, [], ForwardBox::folder($this->mailbox->id(), $this->mailbox->uidValidity()));
     }
 
     private function pick(array $groups = [], array $contacts = [], array $without = [], array $typed = []): array
@@ -244,9 +244,11 @@ class ForwardFromInboxTest extends FeatureTestCase
             $this->setting('saveEmailAs', $as);
             $this->inbox()->set("forms.$uid.fakelos", 'Φ.1')->call('register', $uid)->assertHasNoErrors()->assertSeeHtml('data-action="forward-registered"');
             $p = Protocol::orderByDesc('id')->first();
-            // a file somebody added later never goes out
-            Storage::disk()->put('arxeio/later.txt', 'internal');
-            $p->attachments()->create(['name' => 'later.txt', 'savedPath' => 'arxeio/later.txt', 'mimeType' => 'text/plain', 'ada' => null]);
+            // files somebody added later never go out, whatever they are called
+            $this->saveProtocol($this->admin(), ['thema' => $p->thema, 'fakelos' => $p->fakelos, 'in_arxi_ekdosis' => $p->in_arxi_ekdosis, 'att1' => \Illuminate\Http\UploadedFile::fake()->createWithContent('123_internal.pdf', '%PDF-1.4 internal'),
+                'att2' => \Illuminate\Http\UploadedFile::fake()->createWithContent('email_20261213_101010.eml', "Subject: internal\r\n\r\ninternal")], $p);
+            $p = $p->fresh();
+            $this->assertCount(4, $p->attachments);
             $box = $this->box(ForwardBox::PROTOCOL, $p->id)->assertSet('subject', "{$p->protocolnum}/14-12-2026 Message $uid")->call('addContact', $this->contacts['Τμήμα Προσωπικού']->id)
                 ->assertSee($user->name)->set('assign.'.$user->id, 'e')->call('send')->assertSet('problem', null)->assertDispatched('forward-added');
             $f = Forward::orderByDesc('id')->first();
@@ -267,11 +269,34 @@ class ForwardFromInboxTest extends FeatureTestCase
         $this->box(ForwardBox::PROTOCOL, $p->id)->call('addGroup', $this->groups['all']->id)->call('send')->assertSee('δεν βρέθηκε στον διακομιστή');
         $this->assertSame(2, Forward::count());
 
-        $plain = $this->saveProtocol($this->admin(), ['thema' => 'χωρίς e-mail'])->protocol;
+        $plain = $this->saveProtocol($this->admin(), ['thema' => 'χωρίς e-mail', 'att1' => \Illuminate\Http\UploadedFile::fake()->createWithContent('email_20261213_101010.eml', 'x')])->protocol;
         $this->assertNull(ProtocolEmail::file($plain));
         $this->actingAs($this->who)->get('/home/'.$plain->id)->assertDontSee('data-action="forward"', false);
         $this->setting(ContactsMode::SETTING, '0');
         $this->actingAs($this->who)->get('/home/'.$p->id)->assertDontSee('data-action="forward"', false)->assertDontSee('Προωθ');
+    }
+
+    public function test_a_file_put_over_the_e_mails_own_is_not_the_e_mails(): void
+    {
+        $this->setting('saveEmailAs', '');
+        $this->inbox()->set('forms.1.fakelos', 'Φ.1')->call('register', 1);
+        $p = Protocol::sole();
+        $own = $p->attachments->firstWhere('name', 'doc1.pdf');
+        $this->assertTrue($own->from_email);
+        $this->saveProtocol($this->admin(), ['thema' => $p->thema, 'fakelos' => $p->fakelos, 'att1' => \Illuminate\Http\UploadedFile::fake()->createWithContent('0_doc1.pdf', '%PDF-1.4 other')], $p);
+        $this->assertSame([$own->savedPath, false], [$own->fresh()->savedPath, $own->fresh()->from_email]);
+        $this->assertSame([], MailContent::summary(MailParser::parse(ProtocolEmail::raw($p->fresh())))['attachments']);
+    }
+
+    public function test_the_same_number_in_another_folder_is_not_the_e_mail_the_user_saw(): void
+    {
+        $box = $this->box(ForwardBox::ONLY, 1)->call('addGroup', $this->groups['all']->id);
+        // the administrator chose another folder of the mailbox; its e-mail 1 is shown in another tab
+        $this->mailbox->validity = '99';
+        $this->mailbox->messages[1] = str_replace('Message 1', 'Internal', $this->mailbox->messages[1]);
+        $this->inbox()->assertSee('Internal');
+        $box->call('send')->assertSee('Ανανέωση');
+        $this->assertSame(0, Forward::count());
     }
 
     public function test_a_protocol_already_done_is_not_opened_again_by_an_assignment(): void

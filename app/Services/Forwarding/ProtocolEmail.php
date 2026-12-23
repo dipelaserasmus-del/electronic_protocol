@@ -19,14 +19,19 @@ final class ProtocolEmail
     /** The protocol's copy of its e-mail, if it has one */
     public static function file(Protocol $protocol): ?Attachment
     {
-        return $protocol->attachments->first(fn (Attachment $a) => EmailFile::is($a->name));
+        return $protocol->attachments->first(fn (Attachment $a) => $a->from_email && EmailFile::is(self::storedName($a)));
     }
 
-    /** @return list<Attachment> the files that came with the e-mail («<number>-<date>_<key>_<name>», EmailRegistration) */
+    /** Its name on the disk, without «<number>-<date>_»: the name shown can be changed by a user */
+    private static function storedName(Attachment $a): string
+    {
+        return (string) preg_replace('~^\d+-\d*_~', '', basename((string) $a->savedPath));
+    }
+
+    /** @return list<Attachment> the files that came with the e-mail: by the mark EmailRegistration's save left, not by their names */
     private static function files(Protocol $protocol): array
     {
-        return $protocol->attachments->filter(fn (Attachment $a) => ! EmailFile::is($a->name)
-            && preg_match('~^\d+-\d{8}_\d+(?:-\d+)*_~', basename((string) $a->savedPath)))->values()->all();
+        return $protocol->attachments->filter(fn (Attachment $a) => $a->from_email && ! EmailFile::is(self::storedName($a)))->values()->all();
     }
 
     /** @throws ForwardRefused it has none, or a file is not on the disk */
@@ -34,7 +39,7 @@ final class ProtocolEmail
     {
         $mail = self::file($protocol) ?? throw new ForwardRefused('Το πρωτόκολλο δεν έχει αποθηκευμένο e-mail για προώθηση.');
         $content = self::content($mail);
-        if (str_ends_with(strtolower((string) $mail->name), '.eml')) {
+        if (str_ends_with(strtolower(self::storedName($mail)), '.eml')) {
             return $content;
         }
         $parts = (new Email())->html($content, 'utf-8');

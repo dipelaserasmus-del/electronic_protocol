@@ -26,7 +26,8 @@ if you will still register it.
 
 ## Forward it from its protocol
 
-Open the protocol and click *Προώθηση* at the top right. The button is there only if the protocol came from an e-mail. The e-mail is sent as it came: files that
+Open the protocol and click *Προώθηση* at the top right. The button is there only if the protocol was registered from *Εισερχόμενα*, after the
+version that brought forwarding. The e-mail is sent as it came: files that
 somebody added to the protocol later are not sent.
 
 ## Choose who gets it

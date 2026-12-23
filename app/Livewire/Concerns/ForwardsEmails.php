@@ -59,7 +59,8 @@ trait ForwardsEmails
             $this->similarShown[$uid] = $similar !== [];
         }
         $this->dispatch('forward-open', mode: $register ? ForwardBox::REGISTER : ForwardBox::ONLY, id: $uid,
-            subject: $register ? $this->subject($uid) : (string) (app(Inbox::class)->summary($this->mailboxId, $this->uidValidity, $uid)['subject'] ?? ''), similar: $similar)->to(ForwardBox::class);
+            subject: $register ? $this->subject($uid) : (string) (app(Inbox::class)->summary($this->mailboxId, $this->uidValidity, $uid)['subject'] ?? ''),
+            similar: $similar, from: ForwardBox::folder($this->mailboxId, $this->uidValidity))->to(ForwardBox::class);
     }
 
     /**

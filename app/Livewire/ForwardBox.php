@@ -47,6 +47,10 @@ class ForwardBox extends Component
     #[Locked]
     public int $id = 0;
 
+    /** The mailbox and folder that number is of, as the page showing it said (folder()) */
+    #[Locked]
+    public string $from = '';
+
     /** @var list<string> protocols like the one about to be registered (EmailInbox::askForward), to be said here */
     #[Locked]
     public array $similar = [];
@@ -83,14 +87,14 @@ class ForwardBox extends Component
 
     /** @param list<string> $similar */
     #[On('forward-open')]
-    public function open(string $mode, int $id, string $subject = '', array $similar = []): void
+    public function open(string $mode, int $id, string $subject = '', array $similar = [], string $from = ''): void
     {
         abort_unless(in_array($mode, [self::REGISTER, self::ONLY, self::PROTOCOL], true), 400);
-        if ($this->mode !== $mode || $this->id !== $id) {   // the same again (something was corrected first): what was chosen stays
+        if ($this->mode !== $mode || $this->id !== $id || $this->from !== $from) {   // the same again (something was corrected first): what was chosen stays
             $this->reset('subject', 'note', 'find', 'pick', 'members', 'assign', 'receipt', 'read', 'newGroup');
         }
         $this->reset('problem');
-        [$this->mode, $this->id] = [$mode, $id];
+        [$this->mode, $this->id, $this->from] = [$mode, $id, $from];
         $this->similar = array_values(array_filter($similar, is_string(...)));
         if ($mode === self::PROTOCOL) {
             $p = $this->protocol();
@@ -292,11 +296,20 @@ class ForwardBox extends Component
     {
         abort_unless(InboxAccess::allows(Auth::user()), 403);
         $box = session('inbox');
-        $raw = is_array($box) ? app(Inbox::class)->raw((string) ($box['mailbox'] ?? ''), (string) ($box['uidValidity'] ?? ''), $this->id) : null;
+        if (! is_array($box) || $this->from !== self::folder((string) ($box['mailbox'] ?? ''), (string) ($box['uidValidity'] ?? ''))) {
+            throw new ForwardRefused('Τα εισερχόμενα διαβάστηκαν ξανά, ίσως από άλλον φάκελο. Κλείστε το παράθυρο και πατήστε «Ανανέωση».');
+        }
+        $raw = app(Inbox::class)->raw((string) $box['mailbox'], (string) $box['uidValidity'], $this->id);
         self::whole($raw);
         Outbox::checkSize($raw, $this->subject, $this->note);
 
         return $raw;
+    }
+
+    /** The mailbox's folder a UID belongs to, in one word */
+    public static function folder(string $mailbox, string $validity): string
+    {
+        return hash('sha256', $mailbox.'|'.$validity);
     }
 
     /** @throws ForwardRefused it is not here, or only its headers are (Z17b) */

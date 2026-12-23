@@ -949,7 +949,7 @@ final class ProtocolWriter
                 }
             }
             // R4f review: a file uploaded again over an old one is stored unstamped, whatever the old one carried
-            $values = ['keep' => $keep, 'expires' => $expires] + ($path ? ['stamp_in_file' => false] : []);
+            $values = ['keep' => $keep, 'expires' => $expires] + ($path ? ['stamp_in_file' => false, 'from_email' => (bool) ($row['from_email'] ?? false)] : []);   // FR08: a file put over the e-mail's is not the e-mail's
             // Z33 (C7): stored again at the path of one of this protocol's own rows (the same name replaces the file,
             // R4f): that row takes the new file, its name and type, and the ΑΔΑ typed now (none typed: it keeps its
             // own). Before Z33 a different ΑΔΑ or sniffed type made a second row on the same file, and deleting that

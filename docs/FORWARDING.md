@@ -57,8 +57,9 @@ Optional for the whole application (owner, 2026-12-22): one setting, `contactsMo
 - **The browser's choice is only ids.** `Recipients` and the assignments are worked out again on the server at the click; a user nobody chose as a recipient is not assigned.
 - **Registered first, then forwarded.** What the outbox would refuse is checked before the registration. Refused by the form: nothing goes in, and the form's assignments are put back.
   Registered and not forwarded: the card says it. Registered by somebody else meanwhile: not forwarded.
+- **The window belongs to one mailbox folder** (`ForwardBox::$from`): a UID means nothing without it.
 - **The link to the protocol only to linked users**, in a message of their own (`forward_recipients.linked`).
-- **Only the e-mail goes out**, never a file added to the protocol. *Εξερχόμενο* is never filled.
+- **Only the e-mail goes out**, never a file added to the protocol: `attachments.from_email`, set only by `EmailRegistration` and taken away when a file is put over it. Never by its name. *Εξερχόμενο* is never filled.
 - A done protocol is not opened again by an assignment from here.
 
 Not the same as [*Ονομασίες αποστολέων*](SENDER-NAMES.md) (FR03), which corrects senders' names and works without this. Its senders can be copied here.
